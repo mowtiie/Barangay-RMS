@@ -82,6 +82,15 @@ CREATE TABLE households (
 
 -- ---------------------------------------------------------------------
 -- Table 2: resident_records -- FROM THESIS (+ household_id FK added)
+-- username/password -- PROPOSED ADDITION (Phase 2, confirm with adviser):
+-- the original dictionary's `users` table is for STAFF logins only
+-- (its user_access FK only seeds the 4 staff roles - System
+-- Administrator/Secretary/Chairman/BHW - there is no "Resident" row).
+-- Residents self-register per MODULE_SPEC.md's Registration section
+-- ("name/contact/email/username/password"), so their login credentials
+-- live here instead, on the record the portal account actually
+-- represents. Nullable because BHW/Secretary-encoded offline residents
+-- (no portal account) won't have a username/password.
 -- ---------------------------------------------------------------------
 CREATE TABLE resident_records (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -96,6 +105,8 @@ CREATE TABLE resident_records (
   nationality VARCHAR(50),
   pob TEXT,
   email VARCHAR(50),
+  username VARCHAR(30) NULL UNIQUE,
+  password VARCHAR(255) NULL,
   contact_no VARCHAR(20),
   national_id_no VARCHAR(50),
   sitio VARCHAR(50),
