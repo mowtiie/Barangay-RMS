@@ -1,0 +1,198 @@
+<?php
+/**
+ * =====================================================================
+ * BLOTTERS CONTROLLER — modules/admin/blotters/controller.php
+ * =====================================================================
+ * Same pattern as Residents/Officials/Households: all writes dispatch
+ * via ?action= (add/edit/archive).
+ * =====================================================================
+ */
+
+require_once __DIR__ . '/../../../includes/init.php';
+
+require_role([ROLE_ADMIN, ROLE_SECRETARY]);
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ' . BASE_URL . '/modules/admin/blotters/index.php');
+    exit;
+}
+
+if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+    http_response_code(403);
+    die('Your session expired or this form was submitted incorrectly. Please go back and try again.');
+}
+
+$action = $_GET['action'] ?? '';
+
+switch ($action) {
+    case 'add':
+        handle_add();
+        break;
+    case 'edit':
+        handle_edit();
+        break;
+    case 'archive':
+        handle_archive();
+        break;
+    default:
+        http_response_code(400);
+        die('Unknown action.');
+}
+
+function validate_blotter_input(array $post): array {
+    $errors = [];
+    $data = [];
+
+    $data['blotter_owner'] = trim($post['blotter_owner'] ?? '');
+    $data['blotter_to'] = trim($post['blotter_to'] ?? '');
+    $data['blotter_title'] = trim($post['blotter_title'] ?? '');
+    $data['blotter_desc'] = trim($post['blotter_desc'] ?? '');
+    $data['status'] = trim($post['status'] ?? '');
+    $data['date_filed'] = trim($post['date_filed'] ?? '');
+
+    if ($data['blotter_owner'] === '') {
+        $errors[] = 'Complainant name is required.';
+    }
+
+    if ($data['blotter_to'] === '') {
+        $errors[] = 'Complainee name is required.';
+    }
+
+    if ($data['blotter_title'] === '') {
+        $errors[] = 'Case title is required.';
+    }
+
+    if ($data['blotter_desc'] === '') {
+        $errors[] = 'Case description is required.';
+    }
+
+    if ($data['status'] === '' || !in_array($data['status'], ['Scheduled', 'Active', 'Settled'], true)) {
+        $errors[] = 'Invalid status selected.';
+    }
+
+    if ($data['date_filed'] === '') {
+        $errors[] = 'Date filed is required.';
+    }
+
+    return [$errors, $data];
+}
+
+function handle_add(): void {
+    global $pdo;
+
+    [$errors, $data] = validate_blotter_input($_POST);
+
+    if (!empty($errors)) {
+        flash_form_errors($errors, $_POST);
+        redirect(BASE_URL . '/modules/admin/blotters/create.php');
+    }
+
+    try {
+        $stmt = $pdo->prepare(
+            'INSERT INTO blotters (blotter_owner, blotter_to, blotter_title, blotter_desc, status, date_filed, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, NOW())'
+        );
+        $stmt->execute([
+            $data['blotter_owner'],
+            $data['blotter_to'],
+            $data['blotter_title'],
+            $data['blotter_desc'],
+            $data['status'],
+            $data['date_filed'],
+        ]);
+
+        $new_id = $pdo->lastInsertId();
+
+        log_activity(
+            (int)$_SESSION['user_id'],
+            'Added blotter: ' . $data['blotter_title'] . " (#$new_id)"
+        );
+
+        redirect(BASE_URL . '/modules/admin/blotters/index.php', 'Blotter added successfully.', 'success');
+    } catch (PDOException $e) {
+        error_log('Add blotter failed: ' . $e->getMessage());
+        flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
+        redirect(BASE_URL . '/modules/admin/blotters/create.php');
+    }
+}
+
+function handle_edit(): void {
+    global $pdo;
+
+    $id = (int)($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        die('Missing blotter id.');
+    }
+
+    $stmt = $pdo->prepare('SELECT * FROM blotters WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$id]);
+    $existing = $stmt->fetch();
+
+    if (!$existing) {
+        http_response_code(404);
+        die('Blotter not found or already archived.');
+    }
+
+    [$errors, $data] = validate_blotter_input($_POST);
+
+    if (!empty($errors)) {
+        flash_form_errors($errors, $_POST);
+        redirect(BASE_URL . '/modules/admin/blotters/edit.php?id=' . $id);
+    }
+
+    try {
+        $stmt = $pdo->prepare(
+            'UPDATE blotters SET blotter_owner = ?, blotter_to = ?, blotter_title = ?, blotter_desc = ?, status = ?, date_filed = ?, date_modified = NOW() WHERE id = ?'
+        );
+        $stmt->execute([
+            $data['blotter_owner'],
+            $data['blotter_to'],
+            $data['blotter_title'],
+            $data['blotter_desc'],
+            $data['status'],
+            $data['date_filed'],
+            $id,
+        ]);
+
+        log_activity(
+            (int)$_SESSION['user_id'],
+            'Edited blotter: ' . $data['blotter_title'] . " (#$id)"
+        );
+
+        redirect(BASE_URL . '/modules/admin/blotters/index.php', 'Blotter updated successfully.', 'success');
+    } catch (PDOException $e) {
+        error_log('Edit blotter failed: ' . $e->getMessage());
+        flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
+        redirect(BASE_URL . '/modules/admin/blotters/edit.php?id=' . $id);
+    }
+}
+
+function handle_archive(): void {
+    global $pdo;
+
+    $id = (int)($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        die('Missing blotter id.');
+    }
+
+    $stmt = $pdo->prepare('SELECT blotter_title FROM blotters WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$id]);
+    $blotter = $stmt->fetch();
+
+    if (!$blotter) {
+        http_response_code(404);
+        die('Blotter not found or already archived.');
+    }
+
+    $stmt = $pdo->prepare('UPDATE blotters SET archive = NOW() WHERE id = ?');
+    $stmt->execute([$id]);
+
+    log_activity(
+        (int)$_SESSION['user_id'],
+        'Archived blotter: ' . $blotter['blotter_title'] . " (#$id)"
+    );
+
+    redirect(BASE_URL . '/modules/admin/blotters/index.php', 'Blotter archived.', 'success');
+}
