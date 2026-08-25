@@ -1,0 +1,133 @@
+# Module Spec (post-revision)
+This is the working spec — the thesis text plus every change from
+`Proposal_Revisions_PasteReady.md` already merged in. Treat this file,
+not the original PDF, as the source of truth while building.
+
+---
+
+## 1.0 Residents Portal (public-facing)
+
+### 1.1.1 Document Request
+Resident fills out an application for one of the **four canonical
+documents**: Barangay Clearance, Certificate of Indigency, Certificate
+of Residency, Barangay ID. Pays via E-wallet or bank transfer
+(PayMongo, test mode during demo). On submit, creates a
+`document_request` row with status "Submitted."
+
+### 1.1.2 Request Tracker
+Resident views their request(s) and sees status: **Submission →
+Evaluation → Completed**. Once "Completed," resident can download a
+digital copy of the released document.
+
+### 1.1.3 Survey
+Resident answers the same survey a BHW would normally collect
+house-to-house. **New requirement:** before being finalized into
+`resident_records`, every submission must:
+1. Be checked against existing resident records for duplicate/fraudulent entries.
+2. Be reviewed and verified by the Barangay Secretary or an assigned BHW.
+Store raw answers in `survey_submissions` with `verification_status =
+Pending` until a Secretary/BHW verifies it; only then merge into
+`resident_records`. Seniors / non-tech residents can still be surveyed
+in person by a BHW, who encodes on their behalf (`submitted_via =
+'BHW-Assisted'`).
+
+### 1.1.4 Court Reservation
+Calendar shows real-time availability: booked dates, dates blocked for
+barangay events/holidays, and open dates. Resident picks a date/time
+slot, states a purpose, submits. Staff approve or reject
+(`court_reservations.status`). Resident is notified by SMS and an
+in-app notification.
+
+### 1.2 Chatbot
+Automated FAQ assistant embedded in the resident portal — answers
+common questions, guides users through the document-request flow,
+reduces direct staff contact for basic inquiries. (Scope-appropriate
+implementation: rule-based/keyword matching is sufficient; no external
+LLM API is assumed by the thesis.)
+
+### 1.3 Announcements
+Barangay Chairman/Secretary post announcements, shown on the resident
+page. Residents get a drop-down notification in the top bar when
+logged in; SMS fallback when they're offline/not logged in.
+
+### 1.4 About
+Static info: barangay history, mission/vision, purpose of the portal.
+
+### Registration (feeds all of the above)
+Resident signs up with name/contact/email/username/password, then must
+verify via **GPS location check** + **uploaded valid government ID**
+(PhilSys, Driver's License, Passport, UMID, Postal ID, Voter's
+ID/Certification, Senior Citizen ID, or other recognized gov't ID).
+Only after verification does the resident get full e-services access.
+
+---
+
+## 2.0 Record Management System (staff-facing, role-gated)
+
+### 2.1 Administrative (Officials & Staff) Records
+Barangay Chairman can add/update/archive officials & staff (past and
+present), with name, position, active/inactive status.
+
+### 2.2 Resident Records
+Secretary can add/update/archive resident profiles; includes full
+personal info, a search function, and printable individual profile
+sheets.
+
+### 2.3 Document Request (staff side)
+Secretary reviews incoming requests, approves/rejects, and releases
+documents. Walk-in requests can be added manually by the Secretary and
+printed directly. **Every released document gets a unique QR code**
+that links to a verification page confirming authenticity and
+issuance details.
+
+### 2.4 Blotter Records
+Secretary manages blotter/complaint records: active, settled, and
+scheduled cases.
+
+### 2.5 Household Records — *separate module (post-revision)*
+Lists households and their members. Each household has a household
+number; selecting one shows its resident list. Includes a search
+function. **Does not** absorb revenue/transaction data (see 2.6).
+
+### 2.6 Revenue Records — *separate module (post-revision)*
+Tracks transactions tied to document-request fees: transaction number,
+resident name, amount paid — giving the barangay an organized
+collections record. Reads from `transactions`, linked to
+`document_request`.
+
+### 2.7 Reports
+Generated from stored data, filterable, printable:
+- **Population Report** — full resident list + demographics.
+- **Gender List Report** — filtered by Male/Female.
+- **Voter Status Report** — filtered by Voter/Non-Voter.
+- **Senior Citizen Report** — senior residents + demographics.
+- **Blotter Report** — complainant, complainee, description, status, date filed.
+- **Audit Trail Report** — see 2.8.2; System Administrator + Chairman only.
+
+### 2.8 Utilities
+- **2.8.1 System Users** — Administrator adds/edits/archives staff
+  accounts and access rights.
+- **2.8.2 Activity Logs** *(new, added by revision)* — records login
+  activity, data updates, and document processing; feeds the Audit
+  Trail Report; visible to System Administrator and Barangay Chairman
+  only. Implementation: every mutating action across every module
+  writes to `user_logs` — build this as one shared helper function,
+  not per-module logging.
+- **2.8.3 Backup and Restore** *(renumbered by revision — was 2.8.2)* —
+  Administrator triggers a database export (`mysqldump` or a
+  phpMyAdmin export) and can restore from a backup file if needed.
+  Record each backup event in `backup_logs`.
+
+---
+
+## Deployment notes (from revisions)
+- Shared PHP/MySQL hosting, registered domain, **SSL/HTTPS required**.
+- For the proposal/evaluation demo: deploy publicly using
+  **anonymized sample data** — do not expose real resident PII during
+  defense (RA 10173 compliance).
+- **PayMongo runs in test mode** during the demo so the full payment
+  flow can be shown without moving real money.
+- A true production rollout (real resident data) needs a dedicated,
+  access-controlled hosting environment — call this out explicitly in
+  the Scope and Limitations section of the paper, and don't let the
+  demo deployment quietly become "the" deployment.

@@ -1,0 +1,124 @@
+# Web-Based Census Record Management System with E-Services Portal
+Barangay Balibago, Lian, Batangas — BSIT Capstone (STI College Balayan)
+
+## What this is
+A two-subsystem web app: a public **Residents Portal** and a staff-facing
+**Record Management System**, digitizing barangay census records and
+offering e-services (document requests, court reservations, online survey,
+announcements, chatbot). Full functional spec lives in
+`docs/MODULE_SPEC.md`; the database lives in `docs/DATABASE_SCHEMA.sql`.
+**Read both before building or changing any module** — don't re-derive
+scope from memory or ask to have the thesis re-pasted.
+
+## Tech stack — fixed, do not swap without asking first
+- Frontend: HTML, CSS, JavaScript — vanilla, no framework/bundler.
+- Backend: PHP — procedural or light OOP, **no framework** (no Laravel/Symfony/Composer-heavy stack). This matches the approved proposal.
+- Database: MySQL/MariaDB via phpMyAdmin.
+- Local dev: XAMPP (Apache + MariaDB + PHP).
+- Payments: PayMongo API, **test mode** during demo/defense.
+- Deployment target: shared PHP/MySQL hosting, registered domain, SSL/HTTPS.
+- Version control: Git.
+
+> If a task seems to need a framework or a JS build step, stop and flag it
+> instead of introducing one — the panel/adviser expects the stack above.
+
+## Roles & access (this gates almost every feature — check it first)
+| Role | Can access |
+|---|---|
+| **System Administrator** | Everything: user accounts, system config, backup/restore, all modules. |
+| **Barangay Chairman** | Everything the Secretary can do, **plus** Audit Trail / Activity Logs. |
+| **Barangay Secretary** | Resident/household/blotter/document/revenue records, reports, announcements. **No** system config, **no** activity logs. Verifies and finalizes resident data that BHWs collect. |
+| **Barangay Health Worker (BHW)** | Data-collection modules only: Survey intake, resident/household encoding for offline residents. **No** document processing, reports, system config, or activity logs. |
+| **Resident** | Public portal: register (GPS + gov-ID verification), request documents, track requests, reserve the court, take the survey, view announcements, use the chatbot. |
+
+Every new endpoint/page: ask "which of these five roles reach this?" and
+gate it explicitly — don't rely on hiding a menu link.
+
+## Canonical document list — exactly these four, this order
+1. Barangay Clearance
+2. Certificate of Indigency
+3. Certificate of Residency
+4. Barangay ID
+
+Do **not** add "Certificate to File Action" back in — it was removed in the
+approved revisions. If any old draft text or comment still lists three
+documents, that's stale — the four above are canonical.
+
+## Module map (post-revision — see docs/MODULE_SPEC.md for full detail)
+**1.0 Residents Portal**
+- 1.1 Services → Document Request · Request Tracker · Survey · Court Reservation
+- 1.2 Chatbot
+- 1.3 Announcements
+- 1.4 About
+
+**2.0 Record Management System**
+- 2.1 Officials & Staff Records
+- 2.2 Resident Records
+- 2.3 Document Request (staff review/release + QR generation)
+- 2.4 Blotter Records
+- 2.5 Household Records — **separate module**, do not re-merge with Revenue
+- 2.6 Revenue Records — **separate module**, transactions tied to document fees
+- 2.7 Reports — Population, Gender List, Voter Status, Senior Citizen, Blotter, Audit Trail
+- 2.8 Utilities → 2.8.1 System Users · 2.8.2 Activity Logs · 2.8.3 Backup and Restore
+
+## Database conventions
+- One database, InnoDB engine, `utf8mb4`.
+- Every record table has `date_added`, `date_modified`, `archive`
+  (soft delete — `archive IS NULL` means active).
+- Real foreign keys, not just int columns with an implied relationship.
+- Passwords via `password_hash()` / `password_verify()` only — never
+  plaintext, never MD5/SHA1 (the thesis data dictionary lists
+  `password VARCHAR(50)`; treat that as wrong and store a proper hash
+  in a wider column instead).
+- **All SQL through PDO prepared statements.** No string-concatenated
+  queries anywhere, no exceptions.
+- Every state-changing action (add/update/archive/login/document
+  release/reservation approval/etc.) writes a row to `user_logs` — this
+  *is* the Activity Logs / Audit Trail module (2.8.2), so wire it in as
+  a shared helper, not per-module copy-paste.
+- Two tables in the schema are **proposed additions**, not in the
+  original data dictionary: `households` and `survey_submissions`
+  (plus small lookup tables: `user_access`, `payment_type`,
+  `document_request_status`, `backup_logs`). They're needed to satisfy
+  the revisions (Household split out, BHW-verified survey workflow).
+  Confirm with the adviser before defense if the panel expects the ERD
+  to match 1:1; the SQL comments flag each one.
+
+## Security & compliance — non-negotiable
+- RA 10173 (Data Privacy Act of 2012): collect only what's needed,
+  restrict resident PII to authorized roles, log access to sensitive
+  records.
+- CSRF token on every state-changing form.
+- Escape all output (`htmlspecialchars`) — never echo raw user input.
+- Server-side re-validation of uploads (gov-ID photos, profile pics):
+  extension + MIME + size, store outside the web root or block
+  execution via `.htaccess`.
+- PayMongo: test-mode keys only during development/demo; real keys
+  never committed — use a `.env` file and add it to `.gitignore`.
+
+## Target folder structure
+```
+/config        → db.php (PDO connection), constants, .env loader
+/includes      → auth guard, role guard, helpers (activity logging, QR gen, validation)
+/modules
+  /admin       → officials, residents, households, blotters, document-requests, revenue, reports, utilities
+  /resident    → registration, services, tracker, survey, court-reservation, announcements, chatbot, about
+/assets        → css, js, images
+/uploads       → resident IDs, profile pics, announcement images (not web-executable)
+/docs          → planning docs (this bundle: roadmap, schema, module spec)
+```
+
+## Working agreements for Claude Code
+- Check `docs/MODULE_SPEC.md` and `docs/DATABASE_SCHEMA.sql` before
+  scoping a new module.
+- Once a CRUD module's pattern is set (Resident Records is the
+  reference implementation), reuse it exactly for the next similar
+  module (Household, Officials, Blotters) rather than redesigning —
+  flag it if something forces a deviation.
+- If a request conflicts with the approved revisions in this file,
+  say so instead of quietly changing scope.
+- Don't add tables beyond what's in `docs/DATABASE_SCHEMA.sql` without
+  flagging it as "not in the approved data dictionary — confirm with
+  adviser."
+- See `docs/ROADMAP.md` for build order and which model/subagent fits
+  each phase.
