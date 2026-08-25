@@ -86,25 +86,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Staff Login — Barangay Balibago RMS</title>
+    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
+    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
+    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        }
+        .login-card {
+            background: white;
+            padding: 32px;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        .login-card h1 {
+            text-align: center;
+            margin-bottom: 24px;
+            color: #1e3a8a;
+        }
+        .login-card .form-group {
+            margin-bottom: 20px;
+        }
+        .login-card button {
+            width: 100%;
+        }
+    </style>
 </head>
 <body>
-    <h1>Staff Login</h1>
+    <div class="login-card">
+        <h1>Staff Login</h1>
 
-    <?php if ($error): ?>
-        <p style="color:red;"><?= esc($error) ?></p>
-    <?php endif; ?>
+        <?php if ($error): ?>
+            <div class="alert alert-error"><?= esc($error) ?></div>
+        <?php endif; ?>
 
-    <form method="post" action="login.php">
-        <?= csrf_input() ?>
+        <form method="post" action="login.php">
+            <?= csrf_input() ?>
 
-        <label for="username">Username</label>
-        <input type="text" id="username" name="username" required autofocus>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" class="form-input" required autofocus>
+            </div>
 
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" required>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-input" required>
+            </div>
 
-        <button type="submit">Log In</button>
-    </form>
+            <button type="submit" class="btn btn-primary">Log In</button>
+        </form>
+    </div>
+
+    <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
 </body>
 </html>
