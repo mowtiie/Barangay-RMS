@@ -1,0 +1,359 @@
+<?php
+/**
+ * =====================================================================
+ * RESIDENT RECORDS CONTROLLER — modules/admin/residents/controller.php
+ * =====================================================================
+ * THIS IS THE REFERENCE PATTERN. Officials & Staff, Household Records,
+ * and Blotter Records (built next) copy this exact file structure and
+ * logic: index.php / create.php / edit.php / controller.php, with
+ * controller.php as the ONLY file that ever writes to the database for
+ * that module. Read this whole comment block before replicating it.
+ *
+ * -----------------------------------------------------------------
+ * WHY A SEPARATE CONTROLLER FILE, INSTEAD OF EACH FORM HANDLING ITS
+ * OWN POST?
+ * -----------------------------------------------------------------
+ * create.php and edit.php only ever RENDER a form (GET) or bounce
+ * straight back here (their forms' <form action="controller.php?...">
+ * point here, not at themselves). Every actual database write for this
+ * module goes through this one file, dispatched by a `?action=` query
+ * param (add / edit / archive). That means:
+ *   - There's exactly ONE place to check "is this method POST", "is
+ *     the CSRF token valid", and "is this role allowed" for every
+ *     write this module can make — not one copy per form.
+ *   - create.php and edit.php stay pure display logic, easy to read
+ *     top to bottom without hunting for where the INSERT happens.
+ *   - When something goes wrong, "check controller.php" is always the
+ *     right first move, for any module built this way.
+ *
+ * -----------------------------------------------------------------
+ * WHY PREPARED STATEMENTS FOR EVERY QUERY BELOW
+ * -----------------------------------------------------------------
+ * Every SQL statement here uses $pdo->prepare(...) with `?`
+ * placeholders, then passes actual values separately via ->execute([...]).
+ * The placeholder and the value are sent to MySQL as two independent
+ * things — MySQL is told "here is the query SHAPE" first, then
+ * separately "here are the values to plug in," so a value can never be
+ * reinterpreted as SQL syntax no matter what a user types into a form
+ * field (e.g. a lastname of `'; DROP TABLE resident_records; --`
+ * is just treated as a literal, harmless string). Building a query by
+ * concatenating strings together — "...WHERE id = " . $_GET['id'] — is
+ * exactly what makes SQL injection possible, and CLAUDE.md requires
+ * prepared statements everywhere in this project with no exceptions.
+ *
+ * -----------------------------------------------------------------
+ * WHY SOFT-DELETE (archive) INSTEAD OF ACTUALLY DELETING THE ROW
+ * -----------------------------------------------------------------
+ * "Archiving" a resident sets the `archive` column to the current
+ * timestamp instead of running DELETE FROM resident_records. A row is
+ * considered active when `archive IS NULL`; every SELECT elsewhere in
+ * this module filters on that. We never hard-delete a record table row
+ * because:
+ *   - Census/resident data has real legal and record-keeping weight —
+ *     a resident record referenced by past document requests, blotter
+ *     entries, or transactions shouldn't just vanish, or those other
+ *     records would point at nothing.
+ *   - Mistakes happen. Soft-delete means an accidental archive can be
+ *     undone (by setting archive back to NULL) — a real DELETE cannot.
+ *   - The archive TIMESTAMP itself is useful data: it tells you WHEN a
+ *     record was retired, not just that it was.
+ *
+ * -----------------------------------------------------------------
+ * HOW ROLE-GUARD WORKS HERE
+ * -----------------------------------------------------------------
+ * require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY]) below is
+ * the ENTIRE access-control check for this module (per CLAUDE.md: only
+ * System Administrator, Barangay Chairman, and Barangay Secretary
+ * reach Resident Records — Barangay Health Worker's resident encoding
+ * happens through a different, survey-based path, and Resident isn't a
+ * staff role at all). It runs before ANY of the action handling below,
+ * so a request that fails the role check never gets anywhere near a
+ * query. If you're building the next module and it needs a different
+ * role list, this is the one line to change — see includes/role-guard.php
+ * for the full 5-role breakdown and why "hide the menu link" alone is
+ * never enough (a disallowed request can still hit this URL directly).
+ *
+ * -----------------------------------------------------------------
+ * WHY WE LOG EVERY ACTION
+ * -----------------------------------------------------------------
+ * Every branch below calls log_activity() after a successful write.
+ * That's the Activity Logs / Audit Trail module (2.8.2) — CLAUDE.md
+ * requires every state-changing action to leave a trail, and the
+ * Barangay Chairman's role exists partly to review that trail. Logging
+ * happens AFTER the write succeeds (not before), so a failed save
+ * never produces a misleading "Added resident" log entry for a
+ * resident that isn't actually in the database.
+ *
+ * -----------------------------------------------------------------
+ * WHY VALIDATE ON BOTH THE CLIENT AND THE SERVER
+ * -----------------------------------------------------------------
+ * _form.php's <script> checks required fields/email format/date
+ * validity in the browser, for instant feedback without a round trip.
+ * validate_resident_input() below checks the EXACT SAME rules again,
+ * because client-side JS can always be bypassed — disabled JS, a
+ * hand-crafted POST via curl, or the browser's dev tools editing the
+ * DOM before submit. The server is the only copy of this logic we
+ * actually control, so it's the only copy that can be trusted; the
+ * client-side check exists purely for a nicer user experience, not as
+ * real enforcement.
+ * =====================================================================
+ */
+
+require_once __DIR__ . '/../../../includes/init.php';
+
+require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY]);
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ' . BASE_URL . '/modules/admin/residents/index.php');
+    exit;
+}
+
+// CSRF check happens before ANYTHING else touches $_POST or the
+// database — a request without a valid, session-matched token is
+// rejected outright, no matter which action it claims to be.
+if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+    http_response_code(403);
+    die('Your session expired or this form was submitted incorrectly. Please go back and try again.');
+}
+
+$action = $_GET['action'] ?? '';
+
+switch ($action) {
+    case 'add':
+        handle_add();
+        break;
+    case 'edit':
+        handle_edit();
+        break;
+    case 'archive':
+        handle_archive();
+        break;
+    default:
+        http_response_code(400);
+        die('Unknown action.');
+}
+
+/**
+ * Re-checks every rule _form.php's JS already checked client-side, plus
+ * a couple only the server can verify (does this household_id actually
+ * exist right now). Shared by both handle_add() and handle_edit() so
+ * the two actions can never validate slightly differently by accident.
+ *
+ * @return array{0: string[], 1: array} [errors, cleaned $data]
+ */
+function validate_resident_input(array $post): array {
+    global $pdo;
+    $errors = [];
+    $data = [];
+
+    $data['firstname'] = trim($post['firstname'] ?? '');
+    $data['midname'] = trim($post['midname'] ?? '') ?: null;
+    $data['lastname'] = trim($post['lastname'] ?? '');
+    $data['dob'] = trim($post['dob'] ?? '') ?: null;
+    $data['gender'] = trim($post['gender'] ?? '') ?: null;
+    $data['civil_status'] = trim($post['civil_status'] ?? '') ?: null;
+    $data['religion'] = trim($post['religion'] ?? '') ?: null;
+    $data['nationality'] = trim($post['nationality'] ?? '') ?: null;
+    $data['pob'] = trim($post['pob'] ?? '') ?: null;
+    $data['email'] = trim($post['email'] ?? '') ?: null;
+    $data['contact_no'] = trim($post['contact_no'] ?? '') ?: null;
+    $data['national_id_no'] = trim($post['national_id_no'] ?? '') ?: null;
+    $data['sitio'] = trim($post['sitio'] ?? '') ?: null;
+    $data['vaccination_status'] = ($post['vaccination_status'] ?? '') !== '' ? (int)$post['vaccination_status'] : null;
+    $data['occupation'] = trim($post['occupation'] ?? '') ?: null;
+    $data['house_no'] = trim($post['house_no'] ?? '') ?: null;
+    $data['voter_status'] = trim($post['voter_status'] ?? '') ?: null;
+    $data['precinct_no'] = trim($post['precinct_no'] ?? '') ?: null;
+    $data['household_id'] = ($post['household_id'] ?? '') !== '' ? (int)$post['household_id'] : null;
+
+    if ($data['firstname'] === '') {
+        $errors[] = 'First name is required.';
+    }
+    if ($data['lastname'] === '') {
+        $errors[] = 'Last name is required.';
+    }
+    if ($data['email'] !== null && !is_valid_email($data['email'])) {
+        $errors[] = 'Please enter a valid email address.';
+    }
+    if ($data['dob'] !== null) {
+        $d = DateTime::createFromFormat('Y-m-d', $data['dob']);
+        if (!$d || $d->format('Y-m-d') !== $data['dob']) {
+            $errors[] = 'Date of birth is not a valid date.';
+        } elseif ($d > new DateTime()) {
+            $errors[] = 'Date of birth cannot be in the future.';
+        }
+    }
+    if ($data['household_id'] !== null) {
+        $stmt = $pdo->prepare('SELECT id FROM households WHERE id = ? AND archive IS NULL');
+        $stmt->execute([$data['household_id']]);
+        if (!$stmt->fetch()) {
+            $errors[] = 'Selected household does not exist.';
+        }
+    }
+
+    return [$errors, $data];
+}
+
+function handle_add(): void {
+    global $pdo;
+
+    [$errors, $data] = validate_resident_input($_POST);
+
+    $image_path = null;
+    if (!empty($_FILES['image']['name'])) {
+        // Only JPG/PNG for resident ID photos (spec is explicitly
+        // narrower here than the general ALLOWED_IMAGE_TYPES constant,
+        // which also allows GIF for other upload contexts).
+        $upload = handle_image_upload($_FILES['image'], 'resident-ids', ['image/jpeg', 'image/png']);
+        if (!$upload['ok']) {
+            $errors[] = $upload['error'];
+        } else {
+            $image_path = $upload['path'];
+        }
+    }
+
+    if (!empty($errors)) {
+        flash_form_errors($errors, $_POST);
+        redirect(BASE_URL . '/modules/admin/residents/create.php');
+    }
+
+    // Note for Phase 10 (PayMongo): resident_records has no payment
+    // fields of its own — nothing to hash here. If a future module
+    // ever stores a resident-facing secret (it doesn't today; the
+    // resident portal password added in Phase 2 already goes through
+    // hash_password()), route it through hash_password() the same way,
+    // never store it as-is.
+    try {
+        $stmt = $pdo->prepare(
+            'INSERT INTO resident_records
+                (household_id, firstname, midname, lastname, dob, gender, civil_status, religion,
+                 nationality, pob, email, contact_no, national_id_no, sitio, vaccination_status,
+                 occupation, house_no, image, voter_status, precinct_no, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+        );
+        $stmt->execute([
+            $data['household_id'], $data['firstname'], $data['midname'], $data['lastname'],
+            $data['dob'], $data['gender'], $data['civil_status'], $data['religion'],
+            $data['nationality'], $data['pob'], $data['email'], $data['contact_no'],
+            $data['national_id_no'], $data['sitio'], $data['vaccination_status'],
+            $data['occupation'], $data['house_no'], $image_path, $data['voter_status'], $data['precinct_no'],
+        ]);
+
+        $new_id = $pdo->lastInsertId();
+
+        log_activity(
+            (int)$_SESSION['user_id'],
+            'Added resident: ' . $data['firstname'] . ' ' . $data['lastname'] . " (#$new_id)"
+        );
+
+        redirect(BASE_URL . '/modules/admin/residents/index.php', 'Resident added successfully.', 'success');
+    } catch (PDOException $e) {
+        // Never show the user a raw database error (it can leak schema
+        // details, e.g. column/table names) — log it server-side for
+        // whoever's debugging, show the user a generic message instead.
+        error_log('Add resident failed: ' . $e->getMessage());
+        flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
+        redirect(BASE_URL . '/modules/admin/residents/create.php');
+    }
+}
+
+function handle_edit(): void {
+    global $pdo;
+
+    $id = (int)($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        die('Missing resident id.');
+    }
+
+    $stmt = $pdo->prepare('SELECT * FROM resident_records WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$id]);
+    $existing = $stmt->fetch();
+
+    if (!$existing) {
+        http_response_code(404);
+        die('Resident not found or already archived.');
+    }
+
+    [$errors, $data] = validate_resident_input($_POST);
+
+    $image_path = $existing['image']; // keep the current image unless a new one is uploaded
+    if (!empty($_FILES['image']['name'])) {
+        $upload = handle_image_upload($_FILES['image'], 'resident-ids', ['image/jpeg', 'image/png']);
+        if (!$upload['ok']) {
+            $errors[] = $upload['error'];
+        } else {
+            $image_path = $upload['path'];
+            // NOTE: the previous image file (if there was one) is left
+            // on disk, orphaned. Cleaning up old uploads on replace is
+            // a reasonable future improvement but out of scope here —
+            // flag it if disk usage ever becomes a real concern.
+        }
+    }
+
+    if (!empty($errors)) {
+        flash_form_errors($errors, $_POST);
+        redirect(BASE_URL . '/modules/admin/residents/edit.php?id=' . $id);
+    }
+
+    try {
+        $stmt = $pdo->prepare(
+            'UPDATE resident_records SET
+                household_id = ?, firstname = ?, midname = ?, lastname = ?, dob = ?, gender = ?,
+                civil_status = ?, religion = ?, nationality = ?, pob = ?, email = ?, contact_no = ?,
+                national_id_no = ?, sitio = ?, vaccination_status = ?, occupation = ?, house_no = ?,
+                image = ?, voter_status = ?, precinct_no = ?, date_modified = NOW()
+             WHERE id = ?'
+        );
+        $stmt->execute([
+            $data['household_id'], $data['firstname'], $data['midname'], $data['lastname'],
+            $data['dob'], $data['gender'], $data['civil_status'], $data['religion'],
+            $data['nationality'], $data['pob'], $data['email'], $data['contact_no'],
+            $data['national_id_no'], $data['sitio'], $data['vaccination_status'],
+            $data['occupation'], $data['house_no'], $image_path, $data['voter_status'], $data['precinct_no'],
+            $id,
+        ]);
+
+        log_activity(
+            (int)$_SESSION['user_id'],
+            'Edited resident: ' . $data['firstname'] . ' ' . $data['lastname'] . " (#$id)"
+        );
+
+        redirect(BASE_URL . '/modules/admin/residents/index.php', 'Resident updated successfully.', 'success');
+    } catch (PDOException $e) {
+        error_log('Edit resident failed: ' . $e->getMessage());
+        flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
+        redirect(BASE_URL . '/modules/admin/residents/edit.php?id=' . $id);
+    }
+}
+
+function handle_archive(): void {
+    global $pdo;
+
+    $id = (int)($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        die('Missing resident id.');
+    }
+
+    $stmt = $pdo->prepare('SELECT firstname, lastname FROM resident_records WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$id]);
+    $resident = $stmt->fetch();
+
+    if (!$resident) {
+        http_response_code(404);
+        die('Resident not found or already archived.');
+    }
+
+    // Soft delete: set archive to NOW() instead of DELETE-ing the row.
+    // See the top-of-file comment for why.
+    $stmt = $pdo->prepare('UPDATE resident_records SET archive = NOW() WHERE id = ?');
+    $stmt->execute([$id]);
+
+    log_activity(
+        (int)$_SESSION['user_id'],
+        'Archived resident: ' . $resident['firstname'] . ' ' . $resident['lastname'] . " (#$id)"
+    );
+
+    redirect(BASE_URL . '/modules/admin/residents/index.php', 'Resident archived.', 'success');
+}
