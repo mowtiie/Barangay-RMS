@@ -50,8 +50,8 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW]);
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
                         <li><a href="households/index.php">Household Records</a></li>
                     <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
-                        <li><a href="#blotters">Blotter Records</a></li>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
+                        <li><a href="blotters/index.php">Blotter Records</a></li>
                     <?php endif; ?>
                 </ul>
             </nav>
@@ -86,7 +86,11 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW]);
                                 <button class="btn btn-secondary" disabled style="opacity:0.5;cursor:not-allowed;">🏠 Household Records (Restricted)</button>
                             <?php endif; ?>
 
-                            <a href="#" class="btn btn-secondary" style="opacity:0.5;cursor:not-allowed;">📝 Blotter Records (Coming Soon)</a>
+                            <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
+                                <a href="blotters/index.php" class="btn btn-primary">📝 Blotter Records</a>
+                            <?php else: ?>
+                                <button class="btn btn-secondary" disabled style="opacity:0.5;cursor:not-allowed;">📝 Blotter Records (Restricted)</button>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
