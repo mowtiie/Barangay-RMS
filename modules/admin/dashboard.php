@@ -43,7 +43,11 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW]);
                     <li><a href="dashboard.php" class="active">Dashboard</a></li>
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
                         <li><a href="residents/index.php">Resident Records</a></li>
-                        <li><a href="#officials">Officials & Staff</a></li>
+                    <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN], true)): ?>
+                        <li><a href="officials/index.php">Officials & Staff</a></li>
+                    <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
                         <li><a href="#households">Household Records</a></li>
                         <li><a href="#blotters">Blotter Records</a></li>
                     <?php endif; ?>
@@ -61,16 +65,22 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW]);
                         <h2>Available Modules</h2>
                     </div>
                     <div class="card-body">
-                        <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
-                            <div class="grid grid-cols-2">
+                        <div class="grid grid-cols-2">
+                            <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
                                 <a href="residents/index.php" class="btn btn-primary">👥 Resident Records</a>
-                                <a href="#" class="btn btn-secondary" style="opacity:0.5;cursor:not-allowed;">📋 Officials & Staff (Coming Soon)</a>
-                                <a href="#" class="btn btn-secondary" style="opacity:0.5;cursor:not-allowed;">🏠 Household Records (Coming Soon)</a>
-                                <a href="#" class="btn btn-secondary" style="opacity:0.5;cursor:not-allowed;">📝 Blotter Records (Coming Soon)</a>
-                            </div>
-                        <?php else: ?>
-                            <p class="text-muted">No modules available for your role.</p>
-                        <?php endif; ?>
+                            <?php else: ?>
+                                <button class="btn btn-secondary" disabled style="opacity:0.5;cursor:not-allowed;">👥 Resident Records (Restricted)</button>
+                            <?php endif; ?>
+
+                            <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN], true)): ?>
+                                <a href="officials/index.php" class="btn btn-primary">📋 Officials & Staff</a>
+                            <?php else: ?>
+                                <button class="btn btn-secondary" disabled style="opacity:0.5;cursor:not-allowed;">📋 Officials & Staff (Restricted)</button>
+                            <?php endif; ?>
+
+                            <a href="#" class="btn btn-secondary" style="opacity:0.5;cursor:not-allowed;">🏠 Household Records (Coming Soon)</a>
+                            <a href="#" class="btn btn-secondary" style="opacity:0.5;cursor:not-allowed;">📝 Blotter Records (Coming Soon)</a>
+                        </div>
                     </div>
                 </div>
             </div>
