@@ -1,0 +1,180 @@
+<?php
+/**
+ * =====================================================================
+ * SHARED RESIDENT FORM — modules/admin/residents/_form.php
+ * =====================================================================
+ * create.php and edit.php render an IDENTICAL set of fields (per the
+ * spec), so instead of maintaining two copies that could drift apart
+ * every time a field is added/removed, both pages `require` this one
+ * partial. It's not a standalone page (leading underscore signals
+ * that — don't route to it directly).
+ *
+ * Expects these variables to already be set by the including page:
+ *   $resident    assoc array of current DB values (empty [] for create.php)
+ *   $old         assoc array of resubmitted $_POST values after a failed
+ *                validation attempt (empty [] on a normal, first page load)
+ *   $errors      string[] of validation error messages to display
+ *   $households  array of ['id', 'household_number', 'address'] rows
+ *   $form_action where the form POSTs to, e.g. 'controller.php?action=add'
+ * =====================================================================
+ */
+
+/**
+ * Picks what to show in a field: a value the user just resubmitted
+ * (after a validation error) wins over the value already in the
+ * database, which wins over a blank default. This ordering is what
+ * makes sure a failed submission never throws away what someone typed.
+ */
+function field_value(string $name, array $old, array $resident, string $default = ''): string {
+    if (array_key_exists($name, $old)) {
+        return (string)$old[$name];
+    }
+    if (array_key_exists($name, $resident) && $resident[$name] !== null) {
+        return (string)$resident[$name];
+    }
+    return $default;
+}
+?>
+
+<?php if (!empty($errors)): ?>
+    <ul style="color:red;">
+        <?php foreach ($errors as $err): ?>
+            <li><?= esc($err) ?></li>
+        <?php endforeach; ?>
+    </ul>
+<?php endif; ?>
+
+<form method="post" action="<?= esc($form_action) ?>" enctype="multipart/form-data" id="resident-form">
+    <?= csrf_input() ?>
+
+    <label for="firstname">First Name *</label>
+    <input type="text" id="firstname" name="firstname" value="<?= esc(field_value('firstname', $old, $resident)) ?>" required>
+
+    <label for="midname">Middle Name</label>
+    <input type="text" id="midname" name="midname" value="<?= esc(field_value('midname', $old, $resident)) ?>">
+
+    <label for="lastname">Last Name *</label>
+    <input type="text" id="lastname" name="lastname" value="<?= esc(field_value('lastname', $old, $resident)) ?>" required>
+
+    <label for="dob">Date of Birth</label>
+    <input type="date" id="dob" name="dob" value="<?= esc(field_value('dob', $old, $resident)) ?>" max="<?= date('Y-m-d') ?>">
+
+    <label for="gender">Gender</label>
+    <select id="gender" name="gender">
+        <option value="">-- Select --</option>
+        <?php foreach (['Male', 'Female'] as $g): ?>
+            <option value="<?= esc($g) ?>" <?= field_value('gender', $old, $resident) === $g ? 'selected' : '' ?>><?= esc($g) ?></option>
+        <?php endforeach; ?>
+    </select>
+
+    <label for="civil_status">Civil Status</label>
+    <select id="civil_status" name="civil_status">
+        <option value="">-- Select --</option>
+        <?php foreach (['Single', 'Married', 'Widowed', 'Separated', 'Divorced'] as $cs): ?>
+            <option value="<?= esc($cs) ?>" <?= field_value('civil_status', $old, $resident) === $cs ? 'selected' : '' ?>><?= esc($cs) ?></option>
+        <?php endforeach; ?>
+    </select>
+
+    <label for="religion">Religion</label>
+    <input type="text" id="religion" name="religion" value="<?= esc(field_value('religion', $old, $resident)) ?>">
+
+    <label for="nationality">Nationality</label>
+    <input type="text" id="nationality" name="nationality" value="<?= esc(field_value('nationality', $old, $resident, 'Filipino')) ?>">
+
+    <label for="pob">Place of Birth</label>
+    <input type="text" id="pob" name="pob" value="<?= esc(field_value('pob', $old, $resident)) ?>">
+
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" value="<?= esc(field_value('email', $old, $resident)) ?>">
+
+    <label for="contact_no">Contact Number</label>
+    <input type="text" id="contact_no" name="contact_no" value="<?= esc(field_value('contact_no', $old, $resident)) ?>">
+
+    <label for="national_id_no">Government ID Number</label>
+    <input type="text" id="national_id_no" name="national_id_no" value="<?= esc(field_value('national_id_no', $old, $resident)) ?>">
+
+    <label for="sitio">Sitio</label>
+    <input type="text" id="sitio" name="sitio" value="<?= esc(field_value('sitio', $old, $resident)) ?>">
+
+    <!--
+      vaccination_status is a plain INT column with no lookup table in
+      the schema (docs/DATABASE_SCHEMA.sql doesn't define what the
+      numbers mean). This option list is a reasonable placeholder, not
+      something the data dictionary specifies — confirm the real
+      category set with the adviser before defense.
+    -->
+    <label for="vaccination_status">Vaccination Status</label>
+    <select id="vaccination_status" name="vaccination_status">
+        <option value="">-- Select --</option>
+        <?php $vs_options = ['0' => 'Not Vaccinated', '1' => 'Partially Vaccinated', '2' => 'Fully Vaccinated', '3' => 'Fully Vaccinated + Booster']; ?>
+        <?php foreach ($vs_options as $val => $label): ?>
+            <option value="<?= esc($val) ?>" <?= field_value('vaccination_status', $old, $resident) === $val ? 'selected' : '' ?>><?= esc($label) ?></option>
+        <?php endforeach; ?>
+    </select>
+
+    <label for="occupation">Occupation</label>
+    <input type="text" id="occupation" name="occupation" value="<?= esc(field_value('occupation', $old, $resident)) ?>">
+
+    <label for="house_no">House Number</label>
+    <input type="text" id="house_no" name="house_no" value="<?= esc(field_value('house_no', $old, $resident)) ?>">
+
+    <label for="household_id">Household</label>
+    <select id="household_id" name="household_id">
+        <option value="">-- None --</option>
+        <?php foreach ($households as $h): ?>
+            <option value="<?= (int)$h['id'] ?>" <?= field_value('household_id', $old, $resident) === (string)$h['id'] ? 'selected' : '' ?>>
+                <?= esc($h['household_number'] . ' — ' . $h['address']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+
+    <label for="image">ID / Photo (JPG or PNG)</label>
+    <?php if (!empty($resident['image'])): ?>
+        <div><img src="<?= esc(BASE_URL . '/uploads/' . $resident['image']) ?>" alt="Current photo" style="max-width:150px;display:block;"></div>
+        <p><small>Uploading a new file will replace this.</small></p>
+    <?php endif; ?>
+    <input type="file" id="image" name="image" accept="image/jpeg,image/png">
+
+    <label for="voter_status">Voter Status</label>
+    <select id="voter_status" name="voter_status">
+        <option value="">-- Select --</option>
+        <?php foreach (['Registered', 'Not Registered'] as $vs): ?>
+            <option value="<?= esc($vs) ?>" <?= field_value('voter_status', $old, $resident) === $vs ? 'selected' : '' ?>><?= esc($vs) ?></option>
+        <?php endforeach; ?>
+    </select>
+
+    <label for="precinct_no">Precinct Number</label>
+    <input type="text" id="precinct_no" name="precinct_no" value="<?= esc(field_value('precinct_no', $old, $resident)) ?>">
+
+    <button type="submit">Save</button>
+</form>
+
+<script>
+    // Client-side check ONLY for instant feedback. controller.php's
+    // validate_resident_input() re-checks every one of these rules
+    // independently on the server — client-side validation can always
+    // be bypassed (disabled JS, direct POST via curl, edited DOM), so
+    // it exists purely for a faster feedback loop, never as the actual
+    // enforcement.
+    document.getElementById('resident-form').addEventListener('submit', function (e) {
+        var firstname = document.getElementById('firstname').value.trim();
+        var lastname = document.getElementById('lastname').value.trim();
+        var email = document.getElementById('email').value.trim();
+        var dob = document.getElementById('dob').value;
+
+        if (!firstname || !lastname) {
+            e.preventDefault();
+            alert('First and last name are required.');
+            return;
+        }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            e.preventDefault();
+            alert('Please enter a valid email address.');
+            return;
+        }
+        if (dob && isNaN(new Date(dob).getTime())) {
+            e.preventDefault();
+            alert('Please enter a valid date of birth.');
+        }
+    });
+</script>

@@ -21,6 +21,13 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW]);
 <body>
     <h1>Welcome, <?= esc($_SESSION['username']) ?></h1>
     <p>Role: <?= esc($_SESSION['user_access']) ?></p>
+
+    <ul>
+        <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+            <li><a href="residents/index.php">Resident Records</a></li>
+        <?php endif; ?>
+    </ul>
+
     <p><a href="login.php?logout=1">Log out</a></p>
 </body>
 </html>
