@@ -1,0 +1,281 @@
+/**
+ * =====================================================================
+ * PAGE LAYOUTS — assets/css/layout.css
+ * =====================================================================
+ * High-level page structure for admin and resident-facing areas.
+ * These classes define HOW major sections are arranged, not their
+ * individual styling (components.css handles that).
+ *
+ * MOBILE-FIRST APPROACH:
+ * Default styles make everything work on a phone: single-column layout,
+ * stacked sections, hidden sidebar. Media queries at the bottom enhance
+ * the layout for tablets and desktops (wider screens).
+ *
+ * Two main layouts are available:
+ *   .admin-container  — for staff/Record Management System pages
+ *   .resident-container — for public portal pages (future)
+ * =====================================================================
+ */
+
+/* =====================================================================
+ * ADMIN LAYOUT
+ * Typical structure:
+ *   <div class="admin-container">
+ *     <header class="navbar">...</header>
+ *     <div class="admin-layout">
+ *       <nav class="sidebar">...</nav>
+ *       <div class="main-content">...</div>
+ *     </div>
+ *   </div>
+ * ===================================================================== */
+
+.admin-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-layout {
+    display: flex;
+    flex: 1;
+}
+
+.main-content {
+    flex: 1;
+    padding: var(--spacing-24);
+    background-color: var(--color-secondary);
+    overflow-y: auto;
+}
+
+/* On mobile, sidebar takes full width and is hidden by default */
+.sidebar {
+    display: none;
+    width: 100%;
+    order: -1; /* appears above main-content when shown */
+}
+
+.sidebar.mobile-open {
+    display: block;
+}
+
+/* =====================================================================
+ * RESIDENT LAYOUT (for public portal)
+ * Similar to admin but might have a footer
+ * ===================================================================== */
+
+.resident-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.resident-header {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    padding: var(--spacing-16) var(--spacing-24);
+}
+
+.resident-content {
+    flex: 1;
+    padding: var(--spacing-24);
+    background-color: var(--color-secondary);
+}
+
+.resident-footer {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    padding: var(--spacing-24);
+    text-align: center;
+    border-top: 1px solid #1e2d4d;
+}
+
+/* =====================================================================
+ * CONTENT SECTIONS
+ * ===================================================================== */
+
+.page-header {
+    margin-bottom: var(--spacing-24);
+}
+
+.page-header h1 {
+    margin-bottom: var(--spacing-8);
+}
+
+.breadcrumb {
+    display: flex;
+    gap: var(--spacing-8);
+    margin-bottom: var(--spacing-24);
+    font-size: var(--font-size-small);
+    color: var(--color-text-light);
+}
+
+.breadcrumb a {
+    color: var(--color-primary-light);
+}
+
+.section {
+    background-color: var(--color-white);
+    padding: var(--spacing-24);
+    margin-bottom: var(--spacing-24);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+/* =====================================================================
+ * TOOLBAR / ACTION BARS
+ * ===================================================================== */
+
+.toolbar {
+    display: flex;
+    gap: var(--spacing-16);
+    margin-bottom: var(--spacing-24);
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.toolbar-search {
+    flex: 1;
+    display: flex;
+    gap: var(--spacing-8);
+    min-width: 200px;
+}
+
+.toolbar-search input {
+    flex: 1;
+}
+
+.toolbar-actions {
+    display: flex;
+    gap: var(--spacing-8);
+    flex-wrap: wrap;
+}
+
+/* =====================================================================
+ * GRID SYSTEM
+ * Simple flexbox-based grid for flexible layouts
+ * Usage:
+ *   <div class="grid grid-cols-2">
+ *     <div class="grid-item">...</div>
+ *     <div class="grid-item">...</div>
+ *   </div>
+ * ===================================================================== */
+
+.grid {
+    display: grid;
+    gap: var(--spacing-24);
+    margin-bottom: var(--spacing-24);
+}
+
+.grid-cols-1 {
+    grid-template-columns: 1fr;
+}
+
+.grid-cols-2 {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.grid-cols-3 {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+
+.grid-item {
+    /* content styles handled by .card or other components */
+}
+
+/* =====================================================================
+ * RESPONSIVE BREAKPOINTS
+ * ===================================================================== */
+
+@media (min-width: 768px) {
+    /* Tablet and up: show sidebar, use side-by-side layout */
+    .admin-layout {
+        flex-direction: row;
+    }
+
+    .sidebar {
+        display: block !important;
+        width: 250px;
+        flex-shrink: 0;
+    }
+
+    .main-content {
+        padding: var(--spacing-32);
+    }
+
+    .toolbar {
+        justify-content: space-between;
+    }
+
+    .toolbar-search {
+        max-width: 400px;
+    }
+
+    .grid-cols-2 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid-cols-3 {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    /* Desktop: larger padding, wider main content area */
+    .main-content {
+        padding: var(--spacing-48);
+    }
+
+    .grid-cols-2 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid-cols-3 {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    /* Allow buttons to be inline on desktop */
+    .toolbar-actions {
+        justify-content: flex-start;
+    }
+
+    .btn {
+        width: auto;
+        margin-bottom: 0;
+    }
+}
+
+/* =====================================================================
+ * UTILITY CLASSES
+ * ===================================================================== */
+
+.mt-8 { margin-top: var(--spacing-8); }
+.mt-16 { margin-top: var(--spacing-16); }
+.mt-24 { margin-top: var(--spacing-24); }
+.mt-32 { margin-top: var(--spacing-32); }
+
+.mb-8 { margin-bottom: var(--spacing-8); }
+.mb-16 { margin-bottom: var(--spacing-16); }
+.mb-24 { margin-bottom: var(--spacing-24); }
+.mb-32 { margin-bottom: var(--spacing-32); }
+
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+
+.text-muted { color: var(--color-text-light); }
+.text-bold { font-weight: var(--font-weight-bold); }
+
+.display-none { display: none; }
+.display-block { display: block; }
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+}

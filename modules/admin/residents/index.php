@@ -68,79 +68,125 @@ $message = get_message();
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Resident Records — Barangay Balibago RMS</title>
+    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
+    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
+    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
 </head>
 <body>
-    <h1>Resident Records</h1>
-    <p><a href="<?= esc(BASE_URL) ?>/modules/admin/dashboard.php">&larr; Dashboard</a></p>
+    <div class="admin-container">
+        <!-- HEADER / NAVBAR -->
+        <header class="navbar">
+            <div class="navbar-brand">Barangay RMS</div>
+            <nav class="navbar-menu">
+                <span><?= esc($_SESSION['username']) ?></span>
+                <a href="<?= esc(BASE_URL) ?>/modules/admin/login.php?logout=1">Log out</a>
+            </nav>
+            <button class="hamburger" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </header>
 
-    <?php if ($message): ?>
-        <p style="color: <?= $message['type'] === 'success' ? 'green' : 'red' ?>;"><?= esc($message['text']) ?></p>
-    <?php endif; ?>
+        <div class="admin-layout">
+            <!-- SIDEBAR NAVIGATION -->
+            <nav class="sidebar">
+                <ul class="sidebar-menu">
+                    <li><a href="<?= esc(BASE_URL) ?>/modules/admin/dashboard.php">Dashboard</a></li>
+                    <li><a href="index.php" class="active">Resident Records</a></li>
+                    <li><a href="<?= esc(BASE_URL) ?>/modules/admin/dashboard.php#officials">Officials & Staff</a></li>
+                    <li><a href="<?= esc(BASE_URL) ?>/modules/admin/dashboard.php#households">Household Records</a></li>
+                    <li><a href="<?= esc(BASE_URL) ?>/modules/admin/dashboard.php#blotters">Blotter Records</a></li>
+                </ul>
+            </nav>
 
-    <p><a href="create.php">+ Add Resident</a></p>
+            <!-- MAIN CONTENT -->
+            <div class="main-content">
+                <div class="page-header">
+                    <h1>Resident Records</h1>
+                </div>
 
-    <form method="get" action="index.php">
-        <input type="text" name="q" placeholder="Search by first or last name" value="<?= esc($search) ?>">
-        <button type="submit">Search</button>
-        <?php if ($search !== ''): ?>
-            <a href="index.php">Clear</a>
-        <?php endif; ?>
-    </form>
-
-    <table border="1" cellpadding="6">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>DOB</th>
-                <th>Gender</th>
-                <th>Contact</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php if (empty($residents)): ?>
-                <tr><td colspan="6">No residents found.</td></tr>
-            <?php endif; ?>
-            <?php foreach ($residents as $r): ?>
-                <tr>
-                    <td><?= (int)$r['id'] ?></td>
-                    <td><?= esc(trim($r['firstname'] . ' ' . $r['midname'] . ' ' . $r['lastname'])) ?></td>
-                    <td><?= esc(format_date($r['dob'])) ?></td>
-                    <td><?= esc($r['gender'] ?? '') ?></td>
-                    <td><?= esc($r['contact_no'] ?? '') ?></td>
-                    <td>
-                        <a href="edit.php?id=<?= (int)$r['id'] ?>">Edit</a>
-
-                        <form method="post" action="controller.php?action=archive&id=<?= (int)$r['id'] ?>"
-                              style="display:inline"
-                              onsubmit="return confirm('Archive this resident? They will no longer appear in the active list.');">
-                            <?= csrf_input() ?>
-                            <button type="submit">Archive</button>
-                        </form>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
-
-    <?php if ($total_pages > 1): ?>
-        <div>
-            <?php for ($p = 1; $p <= $total_pages; $p++): ?>
-                <?php
-                $query = ['page' => $p];
-                if ($search !== '') {
-                    $query['q'] = $search;
-                }
-                ?>
-                <?php if ($p === $page): ?>
-                    <strong><?= $p ?></strong>
-                <?php else: ?>
-                    <a href="index.php?<?= esc(http_build_query($query)) ?>"><?= $p ?></a>
+                <?php if ($message): ?>
+                    <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>">
+                        <?= esc($message['text']) ?>
+                    </div>
                 <?php endif; ?>
-            <?php endfor; ?>
+
+                <!-- TOOLBAR: SEARCH + ADD BUTTON -->
+                <div class="toolbar">
+                    <form method="get" action="index.php" class="toolbar-search">
+                        <input type="text" name="q" placeholder="Search by name..." value="<?= esc($search) ?>">
+                        <button type="submit" class="btn btn-secondary">Search</button>
+                        <?php if ($search !== ''): ?>
+                            <a href="index.php" class="btn btn-secondary">Clear</a>
+                        <?php endif; ?>
+                    </form>
+                    <div class="toolbar-actions">
+                        <a href="create.php" class="btn btn-primary">+ Add Resident</a>
+                    </div>
+                </div>
+
+                <!-- RESIDENTS TABLE -->
+                <div class="table-container">
+                    <table class="table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>DOB</th>
+                                <th>Gender</th>
+                                <th>Contact</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (empty($residents)): ?>
+                                <tr><td colspan="6" class="text-center">No residents found.</td></tr>
+                            <?php endif; ?>
+                            <?php foreach ($residents as $r): ?>
+                                <tr>
+                                    <td><?= (int)$r['id'] ?></td>
+                                    <td><?= esc(trim($r['firstname'] . ' ' . $r['midname'] . ' ' . $r['lastname'])) ?></td>
+                                    <td><?= esc(format_date($r['dob'])) ?></td>
+                                    <td><?= esc($r['gender'] ?? '') ?></td>
+                                    <td><?= esc($r['contact_no'] ?? '') ?></td>
+                                    <td>
+                                        <a href="edit.php?id=<?= (int)$r['id'] ?>" class="btn btn-secondary">Edit</a>
+                                        <form method="post" action="controller.php?action=archive&id=<?= (int)$r['id'] ?>" style="display:inline">
+                                            <?= csrf_input() ?>
+                                            <button type="submit" class="btn btn-danger">Archive</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- PAGINATION -->
+                <?php if ($total_pages > 1): ?>
+                    <div class="text-center mt-24">
+                        <?php for ($p = 1; $p <= $total_pages; $p++): ?>
+                            <?php
+                            $query = ['page' => $p];
+                            if ($search !== '') {
+                                $query['q'] = $search;
+                            }
+                            ?>
+                            <?php if ($p === $page): ?>
+                                <strong class="btn btn-secondary" style="cursor:default;"><?= $p ?></strong>
+                            <?php else: ?>
+                                <a href="index.php?<?= esc(http_build_query($query)) ?>" class="btn btn-secondary"><?= $p ?></a>
+                            <?php endif; ?>
+                        <?php endfor; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
         </div>
-    <?php endif; ?>
+    </div>
+
+    <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
 </body>
 </html>

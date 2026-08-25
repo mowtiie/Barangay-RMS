@@ -1,0 +1,154 @@
+/**
+ * =====================================================================
+ * BASE STYLING — assets/css/base.css
+ * =====================================================================
+ * Foundational styles for the entire application. This is the ONLY
+ * stylesheet that defines resets, color tokens, typography scale, and
+ * responsive breakpoints. All other stylesheets (components.css,
+ * layout.css) build on top of these definitions, never override them.
+ *
+ * DESIGN RATIONALE:
+ * - Color scheme uses a small palette: dark blue for authority/headers,
+ *   light gray for content backgrounds (easy on the eyes, not pure white),
+ *   green for affirmative actions (create/save), red for destructive ones
+ *   (archive/delete). This consistency helps users form mental models
+ *   about what an action will do just by looking at its color.
+ * - Typography uses system fonts (no external font loads) so the site
+ *   loads quickly without network dependencies. Font sizes scale from
+ *   a 14px body baseline: headers are 2x/1.7x larger, inputs are the
+ *   same size as body text but with more padding for easier tapping
+ *   on mobile.
+ * - Flexbox layout is the foundation because it's responsive-by-default:
+ *   a flex row becomes a flex column on small screens with one media
+ *   query, no need for complex resets per breakpoint.
+ * - All spacing uses multiples of 8px (8, 16, 24, 32, etc.) so layouts
+ *   feel intentional and aligned, not arbitrary.
+ * =====================================================================
+ */
+
+/**
+ * CSS Custom Properties (variables) — update one token here and it
+ * cascades everywhere it's used. Makes redesigns and dark-mode support
+ * possible without touching component files.
+ */
+:root {
+    /* Colors */
+    --color-primary: #1e3a8a;        /* dark blue: headers, primary nav */
+    --color-primary-light: #3b82f6;  /* lighter blue: hover states */
+    --color-secondary: #f3f4f6;      /* light gray: page backgrounds */
+    --color-success: #10b981;        /* green: create/save/positive actions */
+    --color-danger: #ef4444;         /* red: archive/delete/destructive */
+    --color-warning: #f59e0b;        /* amber: alerts, cautions */
+    --color-border: #e5e7eb;         /* light gray: borders, dividers */
+    --color-text: #1f2937;           /* dark gray: body text */
+    --color-text-light: #6b7280;     /* medium gray: secondary text */
+    --color-white: #ffffff;
+
+    /* Typography — named by size, not role */
+    --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    --font-size-base: 14px;
+    --font-size-small: 12px;
+    --font-size-large: 18px;
+    --font-size-xl: 24px;
+    --font-size-2xl: 32px;
+
+    --line-height-base: 1.5;
+    --line-height-heading: 1.2;
+    --font-weight-normal: 400;
+    --font-weight-bold: 600;
+
+    /* Spacing — multiples of 8px for rhythm */
+    --spacing-2: 2px;
+    --spacing-4: 4px;
+    --spacing-8: 8px;
+    --spacing-16: 16px;
+    --spacing-24: 24px;
+    --spacing-32: 32px;
+    --spacing-48: 48px;
+
+    /* Shadows & borders */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --border-radius-sm: 4px;
+    --border-radius-md: 6px;
+    --border-radius-lg: 8px;
+
+    /* Breakpoints for responsive design */
+    --breakpoint-mobile: 480px;
+    --breakpoint-tablet: 768px;
+    --breakpoint-desktop: 1024px;
+}
+
+/**
+ * CSS RESET
+ * Start from a known, minimal baseline: remove default browser
+ * margins/padding so our own spacing rules work predictably.
+ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-base);
+    color: var(--color-text);
+    background-color: var(--color-secondary);
+}
+
+/* Headings */
+h1 {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-heading);
+    margin-bottom: var(--spacing-16);
+}
+
+h2 {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-heading);
+    margin-bottom: var(--spacing-16);
+}
+
+h3 {
+    font-size: var(--font-size-large);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--spacing-8);
+}
+
+/* Paragraphs & text blocks */
+p {
+    margin-bottom: var(--spacing-16);
+}
+
+a {
+    color: var(--color-primary-light);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Lists */
+ul, ol {
+    margin-left: var(--spacing-24);
+    margin-bottom: var(--spacing-16);
+}
+
+li {
+    margin-bottom: var(--spacing-8);
+}
+
+/**
+ * MOBILE-FIRST RESPONSIVE APPROACH
+ * Default styles (below) are optimized for small screens (phones).
+ * Larger screens get enhanced styles via @media queries at the bottom.
+ * This ensures the site is usable on the smallest device first, then
+ * gets better on larger screens — never the reverse (no mobile-unfriendly
+ * by default, then "squished" into mobile size).
+ */
