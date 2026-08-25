@@ -1,14 +1,36 @@
 <?php
 // Application bootstrap - include this in every page
+//
+// Order matters here:
+//   1. session.php   - starts the session (everything else may need $_SESSION)
+//   2. constants.php - role names, doc types, etc. (no dependencies)
+//   3. db.php         - opens $pdo (auth-helpers/helpers query the DB)
+//   4. helpers.php    - log_activity() etc. (needs $pdo)
+//   5. auth-helpers.php - password hashing, get_user_from_db(), create/destroy_session() (needs $pdo, session)
+//   6. role-guard.php   - require_login()/require_role() (needs helpers.php's log_activity())
+//   7. csrf-token.php   - no dependencies, order-independent
 
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/helpers.php';
-require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/auth-helpers.php';
+require_once __DIR__ . '/role-guard.php';
+require_once __DIR__ . '/csrf-token.php';
 
 // Make PDO available globally
 // (already in $pdo from config/db.php, just ensure it's accessible)
+
+// ---------------------------------------------------------------------
+// BASE_URL — the app's path prefix, e.g. '/Barangay-RMS' locally under
+// XAMPP's htdocs, or '' once deployed to its own domain root in
+// production. Every header('Location: ...') redirect in the app should
+// be built as BASE_URL . '/some/path.php' instead of hardcoding a
+// leading '/', or redirects will 404 in whichever of the two setups
+// BASE_URL doesn't match. Comes from .env (see config/db.php for why
+// environment-specific values live there instead of in committed code)
+// via the $env array that config/db.php already parsed above.
+define('BASE_URL', rtrim($env['BASE_URL'] ?? '', '/'));
 
 // Error reporting
 if (getenv('ENVIRONMENT') === 'development') {

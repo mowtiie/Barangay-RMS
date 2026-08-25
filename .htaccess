@@ -8,12 +8,13 @@
     Deny from all
 </FilesMatch>
 
-<Directory "/uploads">
-    <FilesMatch "\.php$|\.phtml$|\.php3$|\.php4$|\.php5$|\.phar$">
-        Order allow,deny
-        Deny from all
-    </FilesMatch>
-</Directory>
+# NOTE: script-execution blocking for /uploads lives in its OWN
+# .htaccess file inside that folder (uploads/.htaccess), not here.
+# <Directory> blocks are only valid in the main Apache server config —
+# Apache rejects them entirely inside a per-directory .htaccess file
+# (this caused a 500 error the first time this was tried here). A
+# .htaccess placed directly inside /uploads applies to that folder
+# automatically, without needing <Directory> at all.
 
 RewriteEngine On
 
