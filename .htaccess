@@ -1,0 +1,24 @@
+<FilesMatch "\.env$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "\.git">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<Directory "/uploads">
+    <FilesMatch "\.php$|\.phtml$|\.php3$|\.php4$|\.php5$|\.phar$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</Directory>
+
+RewriteEngine On
+
+Options -Indexes
+
+Header set X-Content-Type-Options "nosniff"
+Header set X-Frame-Options "SAMEORIGIN"
+Header set X-XSS-Protection "1; mode=block"
