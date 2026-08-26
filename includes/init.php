@@ -4,15 +4,17 @@
 // Order matters here:
 //   1. session.php   - starts the session (everything else may need $_SESSION)
 //   2. constants.php - role names, doc types, etc. (no dependencies)
-//   3. db.php         - opens $pdo (auth-helpers/helpers query the DB)
-//   4. helpers.php    - log_activity() etc. (needs $pdo)
-//   5. auth-helpers.php - password hashing, get_user_from_db(), create/destroy_session() (needs $pdo, session)
-//   6. role-guard.php   - require_login()/require_role() (needs helpers.php's log_activity())
-//   7. csrf-token.php   - no dependencies, order-independent
+//   3. db.php         - opens $pdo (auth-helpers/helpers/activity-logger query the DB)
+//   4. activity-logger.php - log_activity() (needs $pdo)
+//   5. helpers.php    - esc(), redirect(), etc.
+//   6. auth-helpers.php - password hashing, get_user_from_db(), create/destroy_session() (needs $pdo, session)
+//   7. role-guard.php   - require_login()/require_role() (needs activity-logger.php's log_activity())
+//   8. csrf-token.php   - no dependencies, order-independent
 
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/activity-logger.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/auth-helpers.php';
 require_once __DIR__ . '/role-guard.php';

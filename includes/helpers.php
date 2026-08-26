@@ -6,42 +6,11 @@ function esc($text) {
     return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
 }
 
-/**
- * Writes one row to user_logs — this IS the Activity Logs / Audit Trail
- * module (2.8.2). Every state-changing action (login, add/update/archive,
- * document release, reservation approval, etc.) should call this instead
- * of inserting into user_logs directly, so the logging behavior (and any
- * future changes to it) lives in exactly one place.
- *
- * GOTCHA: user_logs.user_id is NOT NULL with a foreign key to users(id).
- * That means you can only log an action against a real row in the STAFF
- * `users` table. Residents don't have a users(id) row (see the schema
- * note on resident_records.username/password) — resident-initiated
- * actions currently can't be written to user_logs at all. Until/unless
- * that's revisited with the adviser, resident-side code falls back to
- * PHP's error_log() instead of calling this function.
- *
- * @param int $user_id staff user's id (users.id) who performed the action
- * @param string $description human-readable summary, e.g. "Archived resident #42"
- * @param PDO|null $db_override pass a specific PDO instance in tests; normal
- *        callers can omit this and the global $pdo (from config/db.php) is used
- */
-function log_activity(int $user_id, string $description, ?PDO $db_override = null): bool {
-    global $pdo;
-    $db = $db_override ?? $pdo;
-
-    if (!$db) {
-        return false;
-    }
-
-    try {
-        $stmt = $db->prepare('INSERT INTO user_logs (user_id, description, log_date) VALUES (?, ?, NOW())');
-        return $stmt->execute([$user_id, $description]);
-    } catch (PDOException $e) {
-        error_log('Activity logging failed: ' . $e->getMessage());
-        return false;
-    }
-}
+// log_activity() moved to includes/activity-logger.php (required by
+// init.php) — this is the shared helper for writing to user_logs
+// (Activity Logs / Audit Trail, module 2.8.2). See that file for the
+// full doc comment, including the FK gotcha around resident-initiated
+// actions.
 
 // Redirect with message (uses session flash message)
 function redirect($url, $message = null, $type = 'info') {
