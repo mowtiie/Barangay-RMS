@@ -243,6 +243,25 @@ tbody tr:hover {
 }
 
 /* =====================================================================
+ * BADGES
+ * =====================================================================
+ * Small colored status/role pills, e.g. blotter status or a staff
+ * user's role. The base class sets shape/spacing; each caller sets its
+ * own background-color inline based on the value being displayed (see
+ * modules/admin/blotters/index.php and modules/admin/users/index.php).
+ * ===================================================================== */
+
+.badge {
+    display: inline-block;
+    padding: var(--spacing-4, 4px) var(--spacing-8);
+    border-radius: var(--border-radius-md);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    color: #fff;
+    white-space: nowrap;
+}
+
+/* =====================================================================
  * CARDS
  * ===================================================================== */
 
