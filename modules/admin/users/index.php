@@ -91,6 +91,10 @@ function get_role_badge_color(string $role): string {
             <nav class="sidebar">
                 <ul class="sidebar-menu">
                     <li><a href="<?= esc(BASE_URL) ?>/modules/admin/dashboard.php">Dashboard</a></li>
+                    <li><a href="<?= esc(BASE_URL) ?>/modules/admin/residents/index.php">Resident Records</a></li>
+                    <li><a href="<?= esc(BASE_URL) ?>/modules/admin/officials/index.php">Officials & Staff</a></li>
+                    <li><a href="<?= esc(BASE_URL) ?>/modules/admin/households/index.php">Household Records</a></li>
+                    <li><a href="<?= esc(BASE_URL) ?>/modules/admin/blotters/index.php">Blotter Records</a></li>
                     <li><a href="index.php" class="active">System Users</a></li>
                 </ul>
             </nav>
