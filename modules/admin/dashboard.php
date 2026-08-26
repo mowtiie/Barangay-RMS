@@ -53,6 +53,9 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW]);
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
                         <li><a href="blotters/index.php">Blotter Records</a></li>
                     <?php endif; ?>
+                    <?php if ($_SESSION['user_access'] === ROLE_ADMIN): ?>
+                        <li><a href="users/index.php">System Users</a></li>
+                    <?php endif; ?>
                 </ul>
             </nav>
 
@@ -90,6 +93,12 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW]);
                                 <a href="blotters/index.php" class="btn btn-primary">📝 Blotter Records</a>
                             <?php else: ?>
                                 <button class="btn btn-secondary" disabled style="opacity:0.5;cursor:not-allowed;">📝 Blotter Records (Restricted)</button>
+                            <?php endif; ?>
+
+                            <?php if ($_SESSION['user_access'] === ROLE_ADMIN): ?>
+                                <a href="users/index.php" class="btn btn-primary">🔑 System Users</a>
+                            <?php else: ?>
+                                <button class="btn btn-secondary" disabled style="opacity:0.5;cursor:not-allowed;">🔑 System Users (Restricted)</button>
                             <?php endif; ?>
                         </div>
                     </div>
