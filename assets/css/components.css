@@ -160,6 +160,14 @@ textarea.is-invalid {
     color: var(--color-text-light);
 }
 
+/* Row of buttons at the bottom of a form (Save / Cancel) */
+.form-actions {
+    display: flex;
+    gap: var(--spacing-16);
+    flex-wrap: wrap;
+    margin-top: var(--spacing-32);
+}
+
 /* =====================================================================
  * TABLES
  * ===================================================================== */
