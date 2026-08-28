@@ -26,26 +26,37 @@ function field_value(string $name, array $old, array $household, string $default
 ?>
 
 <?php if (!empty($errors)): ?>
-    <ul style="color:red;">
-        <?php foreach ($errors as $err): ?>
-            <li><?= esc($err) ?></li>
-        <?php endforeach; ?>
-    </ul>
+    <div class="alert alert-error">
+        <ul>
+            <?php foreach ($errors as $err): ?>
+                <li><?= esc($err) ?></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
 <?php endif; ?>
 
 <form method="post" action="<?= esc($form_action) ?>" id="household-form">
     <?= csrf_input() ?>
 
-    <label for="household_number">Household Number *</label>
-    <input type="text" id="household_number" name="household_number" value="<?= esc(field_value('household_number', $old, $household)) ?>" required>
+    <div class="form-group">
+        <label for="household_number">Household Number *</label>
+        <input type="text" id="household_number" name="household_number" class="form-input" value="<?= esc(field_value('household_number', $old, $household)) ?>" required>
+    </div>
 
-    <label for="address">Address</label>
-    <input type="text" id="address" name="address" value="<?= esc(field_value('address', $old, $household)) ?>">
+    <div class="form-group">
+        <label for="address">Address</label>
+        <input type="text" id="address" name="address" class="form-input" value="<?= esc(field_value('address', $old, $household)) ?>">
+    </div>
 
-    <label for="sitio">Sitio</label>
-    <input type="text" id="sitio" name="sitio" value="<?= esc(field_value('sitio', $old, $household)) ?>">
+    <div class="form-group">
+        <label for="sitio">Sitio</label>
+        <input type="text" id="sitio" name="sitio" class="form-input" value="<?= esc(field_value('sitio', $old, $household)) ?>">
+    </div>
 
-    <button type="submit">Save</button>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="index.php" class="btn btn-secondary">Cancel</a>
+    </div>
 </form>
 
 <script>
