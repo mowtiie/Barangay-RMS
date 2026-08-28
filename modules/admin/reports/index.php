@@ -26,24 +26,24 @@ $reports = [
         'desc'  => 'Full resident list with demographics. Filterable by sitio and civil status.',
     ],
     [
-        'file'  => 'gender-list.php',
+        'file'  => 'gender.php',
         'title' => 'Gender List Report',
-        'desc'  => 'Residents filtered by gender (Male / Female).',
+        'desc'  => 'Residents filtered by gender (Male / Female). Shows male and female subtotals.',
     ],
     [
         'file'  => 'voter-status.php',
         'title' => 'Voter Status Report',
-        'desc'  => 'Residents filtered by voter registration status.',
+        'desc'  => 'Residents filtered by voter registration status. Voter and non-voter subtotals.',
     ],
     [
         'file'  => 'senior-citizen.php',
         'title' => 'Senior Citizen Report',
-        'desc'  => 'Residents aged 60 and above, with demographics.',
+        'desc'  => 'Residents aged 60 and above, with age, demographics, and voter status.',
     ],
     [
         'file'  => 'blotter.php',
         'title' => 'Blotter Report',
-        'desc'  => 'Complainant, complainee, description, status and date filed.',
+        'desc'  => 'Cases: complainant, complainee, title, status breakdown, and date filed.',
     ],
 ];
 
