@@ -1,0 +1,150 @@
+<?php
+/**
+ * =====================================================================
+ * REPORTS — modules/admin/reports/index.php
+ * =====================================================================
+ * Menu linking to the six report types (MODULE_SPEC.md 2.7).
+ *
+ * Role check: System Administrator, Barangay Secretary, Barangay
+ * Chairman. The Audit Trail Report is restricted further (Admin /
+ * Chairman only) — for the Secretary that card is not rendered at all,
+ * not merely disabled.
+ * =====================================================================
+ */
+
+require_once __DIR__ . '/../../../includes/init.php';
+
+require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY]);
+
+$can_see_audit = in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN], true);
+
+// Every report except Audit Trail is visible to all three report roles.
+$reports = [
+    [
+        'file'  => 'population.php',
+        'title' => 'Population Report',
+        'desc'  => 'Full resident list with demographics. Filterable by sitio and civil status.',
+    ],
+    [
+        'file'  => 'gender-list.php',
+        'title' => 'Gender List Report',
+        'desc'  => 'Residents filtered by gender (Male / Female).',
+    ],
+    [
+        'file'  => 'voter-status.php',
+        'title' => 'Voter Status Report',
+        'desc'  => 'Residents filtered by voter registration status.',
+    ],
+    [
+        'file'  => 'senior-citizen.php',
+        'title' => 'Senior Citizen Report',
+        'desc'  => 'Residents aged 60 and above, with demographics.',
+    ],
+    [
+        'file'  => 'blotter.php',
+        'title' => 'Blotter Report',
+        'desc'  => 'Complainant, complainee, description, status and date filed.',
+    ],
+];
+
+if ($can_see_audit) {
+    $reports[] = [
+        'file'  => 'audit-trail.php',
+        'title' => 'Audit Trail Report',
+        'desc'  => 'Login activity, data changes and document processing. Administrator and Chairman only.',
+    ];
+}
+
+$message = get_message();
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports — Barangay Balibago RMS</title>
+    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
+    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
+    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
+</head>
+<body>
+    <div class="admin-container">
+        <header class="navbar">
+            <div class="navbar-brand">Barangay RMS</div>
+            <nav class="navbar-menu">
+                <span><?= esc($_SESSION['username']) ?></span>
+                <a href="<?= esc(BASE_URL) ?>/modules/admin/login.php?logout=1">Log out</a>
+            </nav>
+            <button class="hamburger" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </header>
+
+        <div class="admin-layout">
+            <nav class="sidebar">
+                <ul class="sidebar-menu">
+                    <li><a href="<?= esc(BASE_URL) ?>/modules/admin/dashboard.php">Dashboard</a></li>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/residents/index.php">Resident Records</a></li>
+                    <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/officials/index.php">Officials & Staff</a></li>
+                    <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/households/index.php">Household Records</a></li>
+                    <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/blotters/index.php">Blotter Records</a></li>
+                    <?php endif; ?>
+                    <?php if ($_SESSION['user_access'] === ROLE_ADMIN): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/users/index.php">System Users</a></li>
+                    <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/revenue/index.php">Revenue Records</a></li>
+                    <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+                        <li><a href="index.php" class="active">Reports</a></li>
+                    <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/activity-logs/index.php">Activity Logs</a></li>
+                    <?php endif; ?>
+                    <?php if ($_SESSION['user_access'] === ROLE_ADMIN): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/utilities/backup-restore.php">Backup & Restore</a></li>
+                    <?php endif; ?>
+                </ul>
+            </nav>
+
+            <div class="main-content">
+                <div class="page-header">
+                    <h1>Reports</h1>
+                    <p class="text-muted">Generated from stored data — filterable and printable.</p>
+                </div>
+
+                <?php if ($message): ?>
+                    <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>">
+                        <?= esc($message['text']) ?>
+                    </div>
+                <?php endif; ?>
+
+                <div class="grid grid-cols-3">
+                    <?php foreach ($reports as $report): ?>
+                        <div class="card">
+                            <div class="card-header">
+                                <h2><?= esc($report['title']) ?></h2>
+                            </div>
+                            <div class="card-body">
+                                <p><?= esc($report['desc']) ?></p>
+                                <a href="<?= esc($report['file']) ?>" class="btn btn-primary">View Report</a>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
+</body>
+</html>
