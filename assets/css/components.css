@@ -440,3 +440,352 @@ tbody tr:hover {
         font-size: 16px; /* prevents auto-zoom on iOS */
     }
 }
+
+/* =====================================================================
+ * RESIDENT PORTAL COMPONENTS
+ * =====================================================================
+ * Public-facing building blocks used across every page under
+ * /modules/resident/ (Home, Services, About, Announcements). These sit
+ * inside the .resident-header/.resident-content/.resident-footer
+ * layout classes (layout.css) — same design tokens as the admin side,
+ * different chrome: a top navbar instead of a sidebar, no "utilitarian"
+ * table density, more breathing room.
+ * ===================================================================== */
+
+/* Small button variant — fits the compact navbar/hero action rows
+   without the full-size .btn padding taking over on mobile. */
+.btn-sm {
+    padding: var(--spacing-4) var(--spacing-16);
+    font-size: var(--font-size-small);
+}
+
+/* --- Top navbar (brand + links + auth area) ------------------------ */
+
+.resident-navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.resident-navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--color-white);
+    font-size: var(--font-size-large);
+    font-weight: var(--font-weight-bold);
+}
+
+.resident-navbar-brand:hover {
+    text-decoration: none;
+    opacity: 0.9;
+}
+
+.resident-logo-placeholder {
+    width: 36px;
+    height: 36px;
+    border: 2px dashed rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+}
+
+/* Collapsible on mobile (same show/hide mechanics as .sidebar, toggled
+   by its own hamburger — see initResidentNav() in ui.js). */
+.resident-nav-menu {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    margin-top: var(--spacing-16);
+}
+
+.resident-nav-menu.mobile-open {
+    display: flex;
+}
+
+.resident-nav-menu a:not(.btn) {
+    display: block;
+    color: var(--color-white);
+    padding: var(--spacing-8) 0;
+}
+
+.resident-nav-menu a:not(.btn):hover {
+    text-decoration: underline;
+}
+
+.resident-nav-auth {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    flex-wrap: wrap;
+    margin-top: var(--spacing-8);
+}
+
+.resident-welcome {
+    color: var(--color-white);
+    font-size: var(--font-size-small);
+}
+
+/* --- Notification bell ---------------------------------------------- */
+
+.notification-bell {
+    position: relative;
+}
+
+.bell-toggle {
+    position: relative;
+    background: none;
+    border: none;
+    color: var(--color-white);
+    font-size: var(--font-size-large);
+    cursor: pointer;
+    padding: var(--spacing-4);
+    line-height: 1;
+}
+
+.badge-count {
+    position: absolute;
+    top: -4px;
+    right: -8px;
+    background-color: var(--color-danger);
+    color: var(--color-white);
+    font-size: 10px;
+    font-weight: var(--font-weight-bold);
+    min-width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+}
+
+.notification-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + var(--spacing-8));
+    right: 0;
+    width: 280px;
+    max-width: 80vw;
+    background-color: var(--color-white);
+    color: var(--color-text);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    z-index: 20;
+}
+
+.notification-dropdown.open {
+    display: block;
+}
+
+.notification-dropdown-header {
+    padding: var(--spacing-16);
+    font-weight: var(--font-weight-bold);
+    background-color: var(--color-secondary);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.notification-item {
+    display: block;
+    padding: var(--spacing-16);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text);
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-item:hover {
+    background-color: var(--color-secondary);
+    text-decoration: none;
+}
+
+.notification-item-title {
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--spacing-4);
+}
+
+.notification-item-date {
+    font-size: var(--font-size-small);
+    color: var(--color-text-light);
+}
+
+.notification-empty {
+    padding: var(--spacing-16);
+    color: var(--color-text-light);
+    font-size: var(--font-size-small);
+    text-align: center;
+}
+
+.notification-dropdown-footer {
+    display: block;
+    padding: var(--spacing-8) var(--spacing-16);
+    text-align: center;
+    font-size: var(--font-size-small);
+    background-color: var(--color-secondary);
+}
+
+/* --- Hero section (Home page) --------------------------------------- */
+
+.hero {
+    background: linear-gradient(135deg, var(--color-primary) 0%, #1e2d4d 100%);
+    color: var(--color-white);
+    padding: var(--spacing-48) var(--spacing-24);
+    text-align: center;
+    border-radius: var(--border-radius-lg);
+    margin-bottom: var(--spacing-32);
+}
+
+.hero-logo-placeholder {
+    width: 72px;
+    height: 72px;
+    border: 2px dashed rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-small);
+    margin: 0 auto var(--spacing-16);
+}
+
+.hero h1 {
+    margin-bottom: var(--spacing-8);
+}
+
+.hero-tagline {
+    font-size: var(--font-size-large);
+    opacity: 0.9;
+    margin-bottom: var(--spacing-16);
+}
+
+.hero-welcome {
+    max-width: 560px;
+    margin: 0 auto var(--spacing-24);
+    opacity: 0.85;
+}
+
+.hero-actions {
+    display: flex;
+    gap: var(--spacing-16);
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.hero-actions .btn {
+    width: auto;
+}
+
+/* --- Feature / service cards ----------------------------------------- */
+
+.feature-card {
+    text-align: center;
+}
+
+.feature-card .card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-8);
+}
+
+.feature-card-icon {
+    font-size: 36px;
+    line-height: 1;
+    margin-bottom: var(--spacing-8);
+}
+
+.feature-card p {
+    color: var(--color-text-light);
+    flex: 1;
+}
+
+/* --- Announcement cards ------------------------------------------------ */
+
+.announcement-image {
+    width: 100%;
+    max-height: 320px;
+    object-fit: cover;
+    display: block;
+}
+
+.announcement-meta {
+    font-size: var(--font-size-small);
+    color: var(--color-text-light);
+    margin-bottom: var(--spacing-8);
+}
+
+/* --- Pagination --------------------------------------------------------- */
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-8);
+    flex-wrap: wrap;
+    margin-top: var(--spacing-24);
+}
+
+.pagination a,
+.pagination span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 var(--spacing-8);
+    border-radius: var(--border-radius-md);
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+}
+
+.pagination a:hover {
+    background-color: var(--color-secondary);
+    text-decoration: none;
+}
+
+.pagination .pagination-current {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    border-color: var(--color-primary);
+}
+
+/* --- Resident-side responsive rules ------------------------------------ */
+
+@media (min-width: 768px) {
+    .resident-navbar {
+        flex-wrap: wrap;
+    }
+
+    .resident-navbar .hamburger {
+        display: none;
+    }
+
+    .resident-nav-menu {
+        display: flex !important;
+        width: auto;
+        flex-direction: row;
+        align-items: center;
+        margin-top: 0;
+    }
+
+    .resident-nav-menu a:not(.btn) {
+        padding: 0;
+    }
+
+    .resident-nav-auth {
+        margin-top: 0;
+    }
+
+    .hero {
+        padding: var(--spacing-48) var(--spacing-48);
+    }
+}

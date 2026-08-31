@@ -1,0 +1,44 @@
+<?php
+/**
+ * =====================================================================
+ * RESIDENT PORTAL FOOTER — modules/resident/partials/footer.php
+ * =====================================================================
+ * Closes out whatever partials/header.php opened (.resident-content-
+ * inner, .resident-content, .resident-container), then renders the
+ * footer and shared scripts. Include this as the last thing on every
+ * public-facing page.
+ * =====================================================================
+ */
+?>
+            </div>
+        </main>
+
+        <footer class="resident-footer">
+            <div class="resident-footer-inner">
+                <div>
+                    <h3>Barangay Balibago</h3>
+                    <p>Lian, Batangas, Philippines</p>
+                    <p>Serving our community with transparency and care.</p>
+                </div>
+                <div>
+                    <h3>Contact</h3>
+                    <p>Barangay Hall, Barangay Balibago, Lian, Batangas</p>
+                    <p>Phone: (043) 000-0000</p>
+                    <p>Email: barangaybalibago.lian@gmail.com</p>
+                </div>
+                <div>
+                    <h3>Quick Links</h3>
+                    <p><a href="services.php">Services</a></p>
+                    <p><a href="announcements.php">Announcements</a></p>
+                    <p><a href="about.php">About</a></p>
+                </div>
+            </div>
+            <div class="resident-footer-bottom">
+                &copy; <?= date('Y') ?> Barangay Balibago, Lian, Batangas. All rights reserved.
+            </div>
+        </footer>
+    </div>
+
+    <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
+</body>
+</html>
