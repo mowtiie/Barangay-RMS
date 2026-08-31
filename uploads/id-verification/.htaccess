@@ -1,0 +1,28 @@
+# =========================================================================
+# uploads/id-verification/.htaccess
+# =========================================================================
+# Government ID scans uploaded at resident registration (Phase 6B) are
+# sensitive PII under RA 10173 and must NEVER be directly browsable —
+# unlike the general /uploads/.htaccess one level up, which only blocks
+# PHP execution and still lets static files (profile pics, announcement
+# images) be served directly.
+#
+# This blocks EVERY direct request to anything in this folder, full
+# stop. The only legitimate way to read one of these files is
+# modules/admin/resident-verification/serve-id.php, which opens the file
+# straight off disk (a filesystem read, not an HTTP request) after its
+# own Admin/Secretary role check — Apache's rules below never apply to
+# that path, only to a browser hitting this URL directly.
+#
+# Both directive styles included so this works whether XAMPP's Apache is
+# configured for the legacy 2.2 access syntax (mod_access_compat) or the
+# modern 2.4 one — matches the belt-and-suspenders most XAMPP configs
+# still need since 2.2-style config is common in older httpd.conf setups.
+# =========================================================================
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

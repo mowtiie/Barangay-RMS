@@ -125,6 +125,76 @@ function handle_image_upload(array $file, string $sub_dir, array $allowed_mime_t
     return ['ok' => true, 'path' => $sub_dir . '/' . $filename, 'error' => null];
 }
 
+/**
+ * Like handle_image_upload() above, but for government ID uploads at
+ * resident self-registration (Phase 6B) — kept as its own function
+ * rather than a parameter tweak to handle_image_upload(), for two
+ * reasons that would otherwise leak PDF-specific logic into every
+ * existing caller of that function:
+ *   1. Accepts application/pdf in addition to jpg/png (a scanned ID is
+ *      often a PDF) — handle_image_upload()'s mime->extension mapping
+ *      only knows about png/jpg and has no PDF case.
+ *   2. The file is REQUIRED here, not optional — registration cannot
+ *      proceed without a government ID, so "no file chosen" is a real
+ *      error, unlike an optional profile photo.
+ *
+ * SECURITY (RA 10173 — a government ID scan is sensitive PII): this
+ * stores into /uploads/id-verification/, a DIFFERENT directory from
+ * /uploads/resident-ids/ (where admin-uploaded resident photos live).
+ * /uploads/id-verification/ has its own .htaccess denying ALL direct
+ * access — not just script execution like the general /uploads/.htaccess
+ * — so the only way to ever read one of these files back is through
+ * modules/admin/resident-verification/serve-id.php, which enforces its
+ * own Admin/Secretary role check before touching the filesystem. Never
+ * point a public <img src="..."> or <a href="..."> straight at a path
+ * this function returns.
+ *
+ * @param array $file one element of $_FILES, e.g. $_FILES['id_document']
+ * @return array{ok: bool, path: ?string, error: ?string} $path (when ok)
+ *         is relative to /uploads/, e.g. 'id-verification/ab12....pdf' —
+ *         store THAT in resident_records.id_document_path
+ */
+function handle_id_document_upload(array $file): array {
+    if (!isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
+        return ['ok' => false, 'path' => null, 'error' => 'Please upload a copy of a valid government ID.'];
+    }
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        return ['ok' => false, 'path' => null, 'error' => 'ID upload failed (error code ' . $file['error'] . ').'];
+    }
+    if ($file['size'] > MAX_UPLOAD_SIZE) {
+        return ['ok' => false, 'path' => null, 'error' => 'ID file is too large (max ' . (int)(MAX_UPLOAD_SIZE / 1024 / 1024) . 'MB).'];
+    }
+
+    // Sniff the ACTUAL file content, never trust the browser-supplied
+    // Content-Type or the original filename's extension — both are just
+    // labels the uploader controls and can lie about.
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mime = finfo_file($finfo, $file['tmp_name']);
+    finfo_close($finfo);
+
+    if (!isset(ALLOWED_ID_DOCUMENT_TYPES[$mime])) {
+        return ['ok' => false, 'path' => null, 'error' => 'Unsupported file type. Please upload a JPG, PNG, or PDF.'];
+    }
+
+    $ext = ALLOWED_ID_DOCUMENT_TYPES[$mime];
+    // Never keep the browser-supplied filename (path traversal risk,
+    // and it may contain the resident's real name/ID number — no
+    // reason to leak that into a filename on disk).
+    $filename = bin2hex(random_bytes(16)) . '.' . $ext;
+
+    $sub_dir = 'id-verification';
+    $upload_dir = dirname(__DIR__) . '/uploads/' . $sub_dir . '/';
+    if (!is_dir($upload_dir)) {
+        mkdir($upload_dir, 0755, true);
+    }
+
+    if (!move_uploaded_file($file['tmp_name'], $upload_dir . $filename)) {
+        return ['ok' => false, 'path' => null, 'error' => 'Could not save the uploaded ID file.'];
+    }
+
+    return ['ok' => true, 'path' => $sub_dir . '/' . $filename, 'error' => null];
+}
+
 // Date formatting
 function format_date($date_string, $format = 'M d, Y') {
     if (empty($date_string)) {
