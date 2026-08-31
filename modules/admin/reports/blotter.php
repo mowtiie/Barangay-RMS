@@ -1,5 +1,15 @@
 <?php
+/**
+ * =====================================================================
+ * BLOTTER REPORT — modules/admin/reports/blotter.php
+ * =====================================================================
+ * Cases (blotters) with status breakdown and date filed.
+ * Filter: status dropdown (Scheduled / Active / Settled / All)
+ * =====================================================================
+ */
+
 require_once __DIR__ . '/../../../includes/init.php';
+
 require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY]);
 
 $status_filter = trim($_GET['status'] ?? '');
@@ -134,7 +144,7 @@ $generated_by = $gb ? trim($gb['fname'] . ' ' . ($gb['mname'] ? $gb['mname'] . '
                             <option value="Settled" <?= $status_filter === 'Settled' ? 'selected' : '' ?>>Settled</option>
                         </select>
                     </div>
-                    <button type="submit" class="btn btn-primary">Apply Filters</button>
+                    <button type="submit" class="btn btn-primary">Apply Filter</button>
                     <?php if ($status_filter !== ''): ?>
                         <a href="blotter.php" class="btn btn-secondary">Clear</a>
                     <?php endif; ?>
