@@ -87,6 +87,61 @@ function initFormValidation() {
 }
 
 /**
+ * RESIDENT PORTAL — MOBILE NAV TOGGLE
+ * Mirrors initMobileMenu() above, but for the public-facing top navbar
+ * (.resident-nav-menu) instead of the admin .sidebar — the two layouts
+ * never appear on the same page, but they use different class names so
+ * this needs its own small toggle rather than reusing the admin one.
+ */
+function initResidentNav() {
+    const hamburger = document.querySelector('.resident-navbar .hamburger');
+    const menu = document.querySelector('.resident-nav-menu');
+
+    if (!hamburger || !menu) {
+        return; // not a resident-portal page
+    }
+
+    hamburger.addEventListener('click', function (e) {
+        e.preventDefault();
+        menu.classList.toggle('mobile-open');
+    });
+
+    menu.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', function () {
+            menu.classList.remove('mobile-open');
+        });
+    });
+}
+
+/**
+ * RESIDENT PORTAL — NOTIFICATION BELL DROPDOWN
+ * Toggles the unread-announcements panel open/closed. This is UI only —
+ * the unread COUNT and the list it shows come from a server-side query
+ * (see partials/header.php); no live/real-time updates yet, that's a
+ * later pass per the phase notes.
+ */
+function initNotificationBell() {
+    const toggle = document.querySelector('.bell-toggle');
+    const dropdown = document.querySelector('.notification-dropdown');
+
+    if (!toggle || !dropdown) {
+        return; // not logged in / no bell on this page
+    }
+
+    toggle.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dropdown.classList.toggle('open');
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!dropdown.contains(e.target) && !toggle.contains(e.target)) {
+            dropdown.classList.remove('open');
+        }
+    });
+}
+
+/**
  * DESTRUCTIVE ACTION CONFIRMATION
  * Before letting an archive/delete button send its POST, ask the user
  * "Are you sure? This cannot be undone." This is the ONLY warning they
@@ -128,6 +183,8 @@ function initDestructiveActions() {
  */
 function initUI() {
     initMobileMenu();
+    initResidentNav();
+    initNotificationBell();
     initFormValidation();
     initDestructiveActions();
 }

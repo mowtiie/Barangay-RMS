@@ -59,8 +59,18 @@
 }
 
 /* =====================================================================
- * RESIDENT LAYOUT (for public portal)
- * Similar to admin but might have a footer
+ * RESIDENT LAYOUT (public portal)
+ * Typical structure (see modules/resident/partials/header.php + footer.php):
+ *   <div class="resident-container">
+ *     <header class="resident-header">
+ *       <div class="resident-navbar">...</div>   (see components.css)
+ *     </header>
+ *     <main class="resident-content">...</main>
+ *     <footer class="resident-footer">...</footer>
+ *   </div>
+ * Distinct from .admin-container on purpose: a top navbar for
+ * everyone, no sidebar — this is the warmer, public-facing side of the
+ * app, not the staff utility panel.
  * ===================================================================== */
 
 .resident-container {
@@ -73,6 +83,7 @@
     background-color: var(--color-primary);
     color: var(--color-white);
     padding: var(--spacing-16) var(--spacing-24);
+    box-shadow: var(--shadow-md);
 }
 
 .resident-content {
@@ -81,12 +92,65 @@
     background-color: var(--color-secondary);
 }
 
+.resident-content-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
 .resident-footer {
     background-color: var(--color-primary);
     color: var(--color-white);
-    padding: var(--spacing-24);
-    text-align: center;
+    padding: var(--spacing-32) var(--spacing-24);
     border-top: 1px solid #1e2d4d;
+}
+
+.resident-footer-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-24);
+}
+
+.resident-footer h3 {
+    color: var(--color-white);
+    font-size: var(--font-size-base);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: var(--spacing-8);
+}
+
+.resident-footer p,
+.resident-footer a {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: var(--font-size-small);
+}
+
+.resident-footer a:hover {
+    color: var(--color-white);
+}
+
+.resident-footer-bottom {
+    text-align: center;
+    font-size: var(--font-size-small);
+    color: rgba(255, 255, 255, 0.6);
+    padding-top: var(--spacing-16);
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+@media (min-width: 768px) {
+    .resident-content {
+        padding: var(--spacing-32);
+    }
+
+    .resident-footer-inner {
+        flex-direction: row;
+        justify-content: space-between;
+    }
+
+    .resident-footer-inner > div {
+        flex: 1;
+    }
 }
 
 /* =====================================================================
