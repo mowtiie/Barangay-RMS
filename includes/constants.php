@@ -37,5 +37,38 @@ define('MAX_UPLOAD_SIZE', 5242880); // 5MB in bytes
 define('ALLOWED_IMAGE_TYPES', ['image/jpeg', 'image/png', 'image/gif']);
 define('ALLOWED_IMAGE_EXTENSIONS', ['jpg', 'jpeg', 'png', 'gif']);
 
+// Government ID uploads (resident registration verification, Phase 6B).
+// Narrower than ALLOWED_IMAGE_TYPES (no GIF; a scanned/photographed ID
+// is a photo or a PDF, never an animation) and includes application/pdf,
+// which ALLOWED_IMAGE_TYPES deliberately doesn't cover since it's not an
+// image format. Maps MIME type -> the extension the stored file gets,
+// so the extension always matches what finfo actually detected in the
+// file's bytes, never what the uploader's filename claimed.
+define('ALLOWED_ID_DOCUMENT_TYPES', [
+    'image/jpeg'      => 'jpg',
+    'image/png'       => 'png',
+    'application/pdf' => 'pdf',
+]);
+
+// Government ID types a resident can pick from when registering
+// (MODULE_SPEC.md Registration section, "PhilSys, Driver's License,
+// Passport, UMID, Postal ID, Voter's ID/Certification, Senior Citizen
+// ID, or other recognized gov't ID").
+define('GOV_ID_TYPES', [
+    'PhilSys ID',
+    "Driver's License",
+    'Passport',
+    'UMID',
+    'Postal ID',
+    "Voter's ID/Certification",
+    'Senior Citizen ID',
+    'Other',
+]);
+
+// Resident registration verification statuses (resident_records.verification_status).
+define('VERIFICATION_PENDING', 'Pending');
+define('VERIFICATION_VERIFIED', 'Verified');
+define('VERIFICATION_REJECTED', 'Rejected');
+
 // Pagination
 define('ITEMS_PER_PAGE', 15);

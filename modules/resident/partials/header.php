@@ -18,12 +18,10 @@
  * PUBLIC pages using this partial do NOT call require_login()/
  * require_role() — Home/Services/About/Announcements are open to
  * everyone per docs/MODULE_SPEC.md 1.1/1.3/1.4. The "logged in as
- * resident" branch below is forward-compatible plumbing: no resident
- * login page exists yet (only register.php), so this only actually
- * lights up once that's built. It checks the session the same way
- * includes/role-guard.php documents a future resident session should
- * be set up (user_id + user_access = ROLE_RESIDENT), so it'll work
- * as-is once login exists.
+ * resident" branch below checks the session the way
+ * includes/role-guard.php documents a resident session should be set
+ * up (user_id + user_access = ROLE_RESIDENT) — see login.php (Phase 6B),
+ * which only grants that session to a 'Verified' account.
  *
  * Expects (all optional):
  *   $page_title   string  — shown in <title>; defaults below
@@ -117,10 +115,10 @@ if ($is_resident) {
                                 </div>
                             </div>
                             <span class="resident-welcome">Hi, <?= esc($_SESSION['username'] ?? 'Resident') ?></span>
-                            <a href="<?= esc(BASE_URL) ?>/modules/admin/login.php?logout=1" class="btn btn-secondary btn-sm">Log out</a>
+                            <a href="login.php?logout=1" class="btn btn-secondary btn-sm">Log out</a>
                         <?php else: ?>
                             <a href="register.php" class="btn btn-primary btn-sm">Register</a>
-                            <a href="coming-soon.php?feature=Login" class="btn btn-secondary btn-sm">Login</a>
+                            <a href="login.php" class="btn btn-secondary btn-sm">Login</a>
                         <?php endif; ?>
                     </div>
                 </nav>

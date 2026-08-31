@@ -5,8 +5,7 @@
  * =====================================================================
  * Shared placeholder for any resident-facing feature that doesn't
  * exist yet (Document Request / Tracker / Survey / Court Reservation —
- * Phase 7-8; resident Login — not yet built). Linked to from
- * services.php and partials/header.php so nothing 404s in the
+ * Phase 7-8). Linked to from services.php so nothing 404s in the
  * meantime. As each real page is built, point its link/button there
  * directly and this page just stops being reachable from the nav.
  *

@@ -43,7 +43,7 @@ require __DIR__ . '/partials/header.php';
             </p>
         <?php else: ?>
             <a href="register.php" class="btn btn-primary">Register</a>
-            <a href="coming-soon.php?feature=Login" class="btn btn-secondary">Login</a>
+            <a href="login.php" class="btn btn-secondary">Login</a>
         <?php endif; ?>
     </div>
 </section>

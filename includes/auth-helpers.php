@@ -112,6 +112,33 @@ function get_user_from_db(string $username) {
 }
 
 /**
+ * Resident-side counterpart to get_user_from_db() (Phase 6B) — looks up
+ * a resident's PORTAL account by username. Residents aren't in `users`
+ * (see the schema note on resident_records), so this is a separate
+ * query against a separate table, not a parameter to the staff version.
+ *
+ * Deliberately does NOT filter on verification_status here — the
+ * caller (modules/resident/login.php) needs to see a Pending/Rejected
+ * row too, so it can show the resident a specific reason instead of the
+ * generic "invalid username or password" a missing row would imply.
+ * Only matches accounts that actually have portal credentials
+ * (username IS NOT NULL) and aren't archived.
+ *
+ * @return array|false the resident row, or false if no matching account exists
+ */
+function get_resident_from_db(string $username) {
+    global $pdo;
+
+    $stmt = $pdo->prepare(
+        'SELECT * FROM resident_records
+         WHERE username = ? AND username IS NOT NULL AND archive IS NULL'
+    );
+    $stmt->execute([$username]);
+
+    return $stmt->fetch();
+}
+
+/**
  * Marks the current session as "logged in" as a specific staff user.
  * Call this ONLY after verify_password() has already succeeded.
  *
@@ -144,11 +171,21 @@ function create_session(int $user_id, string $username, string $user_access): vo
 /**
  * Logs the current user out: wipes all session data, expires the
  * session cookie in the browser, destroys the session server-side, and
- * redirects to the login page. Always call this instead of just doing
+ * redirects to a login page. Always call this instead of just doing
  * unset($_SESSION['user_id']) — that alone would leave other session
  * data (and the session file on disk) behind.
+ *
+ * @param string|null $redirect_url where to send the browser after
+ *        logout. Defaults to the STAFF login page for backward
+ *        compatibility with existing callers (modules/admin/login.php's
+ *        bare destroy_session() call) — pass an explicit URL for any
+ *        other kind of session, e.g. modules/resident/login.php passes
+ *        its own path so a resident logging out doesn't land on the
+ *        staff login screen.
  */
-function destroy_session(): void {
+function destroy_session(?string $redirect_url = null): void {
+    $redirect_url = $redirect_url ?? (BASE_URL . '/modules/admin/login.php');
+
     $_SESSION = [];
 
     // Explicitly expire the cookie in the browser. session_destroy()
@@ -169,10 +206,6 @@ function destroy_session(): void {
 
     session_destroy();
 
-    // NOTE: only /modules/admin/login.php exists right now (staff
-    // side). Once the resident portal has its own login page (Phase 6/7),
-    // this should redirect based on which kind of account was logged
-    // out instead of always going to the staff login.
-    header('Location: ' . BASE_URL . '/modules/admin/login.php');
+    header('Location: ' . $redirect_url);
     exit;
 }

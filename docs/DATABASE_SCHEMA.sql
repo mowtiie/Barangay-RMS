@@ -91,6 +91,20 @@ CREATE TABLE households (
 -- live here instead, on the record the portal account actually
 -- represents. Nullable because BHW/Secretary-encoded offline residents
 -- (no portal account) won't have a username/password.
+--
+-- verification_status / id_document_* / gps_* / verified_* / rejection_reason
+-- -- PROPOSED ADDITION (Phase 6B, confirm with adviser): supports the
+-- Registration verification step in MODULE_SPEC.md ("must verify via
+-- GPS location check + uploaded valid government ID... only after
+-- verification does the resident get full e-services access"). Kept on
+-- THIS table, not `users` -- same reasoning as username/password above:
+-- residents aren't staff. verification_status defaults to NULL (not
+-- 'Pending') because it's only meaningful for self-registered accounts;
+-- a BHW/Secretary-encoded resident with no username has no registration
+-- to verify. register.php sets it to 'Pending' explicitly on insert.
+-- verified_by is nullable and points at the STAFF `users` row (Admin or
+-- Secretary) who approved/rejected, for audit purposes -- mirrors the
+-- verified_by pattern already used on survey_submissions.
 -- ---------------------------------------------------------------------
 CREATE TABLE resident_records (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -116,10 +130,19 @@ CREATE TABLE resident_records (
   image LONGTEXT,
   voter_status VARCHAR(20),
   precinct_no VARCHAR(50),
+  verification_status ENUM('Pending','Verified','Rejected') NULL DEFAULT NULL,
+  id_document_type VARCHAR(50) NULL,
+  id_document_path VARCHAR(255) NULL,
+  gps_lat DECIMAL(10,7) NULL,
+  gps_lng DECIMAL(10,7) NULL,
+  verified_by INT NULL,
+  verified_date DATETIME NULL,
+  rejection_reason TEXT NULL,
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
   archive DATETIME NULL,
-  CONSTRAINT fk_resident_household FOREIGN KEY (household_id) REFERENCES households(id)
+  CONSTRAINT fk_resident_household FOREIGN KEY (household_id) REFERENCES households(id),
+  CONSTRAINT fk_resident_verified_by FOREIGN KEY (verified_by) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------

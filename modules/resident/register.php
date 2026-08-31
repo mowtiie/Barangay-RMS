@@ -7,19 +7,40 @@
  * password land in resident_records — see the schema comment on that
  * table for why residents aren't in the staff `users` table).
  *
- * SCOPE NOTE: this is Phase 2 — account creation only. Per
- * docs/MODULE_SPEC.md, a resident must ALSO pass a GPS location check
- * and upload a valid government ID before getting full e-services
- * access; that verification step (and the admin review queue for it)
- * is Phase 6 work and isn't implemented here yet. The account created
- * on this page should be treated as unverified until then.
+ * PHASE 6B: extends the Phase 2 account-creation form with the
+ * verification step MODULE_SPEC.md's Registration section requires
+ * before a resident gets full e-services access:
+ *   1. A government ID upload (image or PDF).
+ *   2. A browser geolocation capture (GPS lat/lng).
+ * The account is created with verification_status = 'Pending' and is
+ * NOT logged in — modules/admin/resident-verification/ is where an
+ * Admin/Secretary reviews the ID + GPS and approves or rejects it.
+ * Only a 'Verified' account can log in (modules/resident/login.php).
+ *
+ * DESIGN CHOICE — GPS is required, no manual-address fallback: MODULE_SPEC.md
+ * treats the GPS check as one of the two required verification steps, and
+ * a typed address is trivial to fake in a way a device's actual location
+ * isn't. So if geolocation is denied/unavailable, submission is blocked
+ * with the message the phase spec asked for, both client-side (JS, for
+ * immediate feedback) and server-side (the real enforcement — see below).
+ *
+ * LOGGING NOTE: this does NOT call log_activity() for the registration
+ * itself. user_logs.user_id is NOT NULL with a foreign key to the STAFF
+ * `users` table (see includes/activity-logger.php's GOTCHA comment) —
+ * a brand-new resident_records row has no users.id to attach a log row
+ * to, so calling log_activity() here would throw a foreign key
+ * violation. Falls back to error_log(), same as the original Phase 2
+ * version of this file did.
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../includes/init.php';
 
 $errors = [];
-$old = ['firstname' => '', 'lastname' => '', 'email' => '', 'contact_no' => '', 'username' => ''];
+$old = [
+    'firstname' => '', 'lastname' => '', 'email' => '', 'contact_no' => '',
+    'username' => '', 'id_document_type' => '',
+];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
@@ -43,8 +64,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
     $password_confirm = $_POST['password_confirm'] ?? '';
+    $id_document_type = trim($_POST['id_document_type'] ?? '');
+    $gps_lat = trim($_POST['gps_lat'] ?? '');
+    $gps_lng = trim($_POST['gps_lng'] ?? '');
 
-    $old = compact('firstname', 'lastname', 'email', 'contact_no', 'username');
+    $old = compact('firstname', 'lastname', 'email', 'contact_no', 'username', 'id_document_type');
 
     if ($firstname === '' || $lastname === '') {
         $errors[] = 'First and last name are required.';
@@ -65,6 +89,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Password and confirmation do not match.';
     }
 
+    // --- Government ID type ------------------------------------------
+    if (!in_array($id_document_type, GOV_ID_TYPES, true)) {
+        $errors[] = 'Please select a valid government ID type.';
+    }
+
+    // --- Government ID upload (required; jpg/png/pdf, MIME-sniffed) --
+    $id_document_path = null;
+    $id_upload = handle_id_document_upload($_FILES['id_document'] ?? []);
+    if (!$id_upload['ok']) {
+        $errors[] = $id_upload['error'];
+    } else {
+        $id_document_path = $id_upload['path'];
+    }
+
+    // --- GPS coordinates (required — see DESIGN CHOICE note above) ---
+    // SECURITY NOTE: this is presence/range validation only. A client
+    // can report ANY coordinates it wants (spoofed geolocation, a
+    // modified request) — this check catches "no location was sent" or
+    // "garbage was sent," not "the location is genuine." The real
+    // screening happens in modules/admin/resident-verification/review.php,
+    // where a staff member looks at the map link themselves before
+    // approving. Never treat this as an automated residency gatekeeper.
+    if ($gps_lat === '' || $gps_lng === '' || !is_numeric($gps_lat) || !is_numeric($gps_lng)) {
+        $errors[] = 'Location access is required to verify residency. Please enable location services and click "Verify My Location."';
+    } elseif ((float)$gps_lat < -90 || (float)$gps_lat > 90 || (float)$gps_lng < -180 || (float)$gps_lng > 180) {
+        $errors[] = 'The location captured looks invalid. Please try "Verify My Location" again.';
+    }
+
     // Check the username isn't already taken. This is a courtesy check
     // for a friendly error message — the UNIQUE constraint on
     // resident_records.username (see docs/DATABASE_SCHEMA.sql) is the
@@ -82,8 +134,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($errors)) {
         try {
             $stmt = $pdo->prepare(
-                'INSERT INTO resident_records (firstname, lastname, email, contact_no, username, password, date_added)
-                 VALUES (?, ?, ?, ?, ?, ?, NOW())'
+                'INSERT INTO resident_records
+                    (firstname, lastname, email, contact_no, username, password,
+                     id_document_type, id_document_path, gps_lat, gps_lng,
+                     verification_status, date_added)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
             );
             $stmt->execute([
                 $firstname,
@@ -92,16 +147,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $contact_no,
                 $username,
                 hash_password($password), // never store the plaintext $password itself
+                $id_document_type,
+                $id_document_path,
+                (float)$gps_lat,
+                (float)$gps_lng,
+                VERIFICATION_PENDING,
             ]);
 
-            // NOTE: can't call log_activity() here — user_logs.user_id
-            // is NOT NULL with a foreign key to the STAFF `users` table,
-            // and this new account only exists in resident_records.
-            // Falling back to PHP's error log until/unless the adviser
-            // wants user_logs (or a parallel table) to also track
-            // resident-initiated actions. See the GOTCHA note on
-            // log_activity() in includes/helpers.php.
-            error_log('New resident registration: username=' . $username . ', resident_records.id=' . $pdo->lastInsertId());
+            // See the LOGGING NOTE in this file's top comment for why
+            // this is error_log(), not log_activity().
+            error_log('New resident registration (pending verification): username=' . $username . ', resident_records.id=' . $pdo->lastInsertId());
 
             header('Location: register.php?success=1');
             exit;
@@ -117,63 +172,163 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $success = isset($_GET['success']);
+$page_title = 'Register — Barangay Balibago Portal';
+require __DIR__ . '/partials/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Resident Registration — Barangay Balibago Portal</title>
-</head>
-<body>
+
+<div class="page-header">
     <h1>Create Your Resident Account</h1>
+    <p class="text-muted">
+        Registration has two steps: creating your account, then verification.
+        After you submit, an Admin or Secretary will review your government ID
+        and location before your account is activated.
+    </p>
+</div>
 
-    <p><em>Note: after creating your account you'll still need to complete GPS location verification
-    and upload a valid government ID before you get full access to e-services. That step is coming soon.</em></p>
+<?php if ($success): ?>
+    <div class="alert alert-success">
+        Your account has been created and is <strong>pending verification</strong>.
+        You'll be notified once approved — please check back and try logging in later.
+    </div>
+<?php endif; ?>
 
-    <?php if ($success): ?>
-        <p style="color:green;">Account created. You can now log in once the resident login page is available.</p>
-    <?php endif; ?>
-
-    <?php if (!empty($errors)): ?>
-        <ul style="color:red;">
+<?php if (!empty($errors)): ?>
+    <div class="alert alert-error">
+        <ul class="mb-0" style="margin-bottom:0;">
             <?php foreach ($errors as $err): ?>
                 <li><?= esc($err) ?></li>
             <?php endforeach; ?>
         </ul>
-    <?php endif; ?>
+    </div>
+<?php endif; ?>
 
-    <form method="post" action="register.php" id="register-form">
+<div class="section">
+    <form method="post" action="register.php" enctype="multipart/form-data" id="register-form">
         <?= csrf_input() ?>
 
-        <label for="firstname">First Name</label>
-        <input type="text" id="firstname" name="firstname" value="<?= esc($old['firstname']) ?>" required>
+        <div class="form-group">
+            <label for="firstname">First Name</label>
+            <input type="text" id="firstname" name="firstname" class="form-input" value="<?= esc($old['firstname']) ?>" required>
+        </div>
 
-        <label for="lastname">Last Name</label>
-        <input type="text" id="lastname" name="lastname" value="<?= esc($old['lastname']) ?>" required>
+        <div class="form-group">
+            <label for="lastname">Last Name</label>
+            <input type="text" id="lastname" name="lastname" class="form-input" value="<?= esc($old['lastname']) ?>" required>
+        </div>
 
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" value="<?= esc($old['email']) ?>" required>
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" class="form-input" value="<?= esc($old['email']) ?>" required>
+        </div>
 
-        <label for="contact_no">Contact Number</label>
-        <input type="text" id="contact_no" name="contact_no" value="<?= esc($old['contact_no']) ?>" required>
+        <div class="form-group">
+            <label for="contact_no">Contact Number</label>
+            <input type="text" id="contact_no" name="contact_no" class="form-input" value="<?= esc($old['contact_no']) ?>" required>
+        </div>
 
-        <label for="username">Username</label>
-        <input type="text" id="username" name="username" value="<?= esc($old['username']) ?>" minlength="4" required>
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" class="form-input" value="<?= esc($old['username']) ?>" minlength="4" required>
+        </div>
 
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" minlength="8" required>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" class="form-input" minlength="8" required>
+        </div>
 
-        <label for="password_confirm">Confirm Password</label>
-        <input type="password" id="password_confirm" name="password_confirm" minlength="8" required>
+        <div class="form-group">
+            <label for="password_confirm">Confirm Password</label>
+            <input type="password" id="password_confirm" name="password_confirm" class="form-input" minlength="8" required>
+        </div>
 
-        <button type="submit">Register</button>
+        <hr style="border:none;border-top:1px solid var(--color-border);margin:var(--spacing-24) 0;">
+        <h3>Identity Verification</h3>
+        <p class="form-help">
+            Required so we can confirm you're a resident of Barangay Balibago
+            before granting access to e-services.
+        </p>
+
+        <div class="form-group">
+            <label for="id_document_type">Government ID Type</label>
+            <select id="id_document_type" name="id_document_type" class="form-select" required>
+                <option value="">Select an ID type...</option>
+                <?php foreach (GOV_ID_TYPES as $type): ?>
+                    <option value="<?= esc($type) ?>" <?= $old['id_document_type'] === $type ? 'selected' : '' ?>>
+                        <?= esc($type) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="id_document">Upload a Photo/Scan of Your ID</label>
+            <input type="file" id="id_document" name="id_document" accept="image/jpeg,image/png,application/pdf" required>
+            <span class="form-help">JPG, PNG, or PDF. Max 5MB.</span>
+        </div>
+
+        <div class="form-group">
+            <label>Location Verification</label>
+            <p class="form-help">
+                We use your device's location only to confirm you're within
+                Barangay Balibago — this is a one-time check, not continuous tracking.
+            </p>
+            <button type="button" id="verify-location-btn" class="btn btn-secondary">Verify My Location</button>
+            <p id="location-status" class="form-help mt-8">Location not yet verified.</p>
+            <input type="hidden" id="gps_lat" name="gps_lat" value="">
+            <input type="hidden" id="gps_lng" name="gps_lng" value="">
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Register</button>
+        </div>
     </form>
+</div>
 
-    <script>
-        // Client-side check ONLY for instant feedback — the server
-        // (register.php above) re-checks everything independently and
-        // is the actual source of truth. Never trust this alone.
-        document.getElementById('register-form').addEventListener('submit', function (e) {
+<script>
+    (function () {
+        var verifyBtn = document.getElementById('verify-location-btn');
+        var statusEl = document.getElementById('location-status');
+        var latInput = document.getElementById('gps_lat');
+        var lngInput = document.getElementById('gps_lng');
+        var form = document.getElementById('register-form');
+        var REQUIRED_MESSAGE = 'Location access is required to verify residency. Please enable location services.';
+
+        function setStatus(text, ok) {
+            statusEl.textContent = text;
+            statusEl.style.color = ok ? 'var(--color-success)' : 'var(--color-danger)';
+        }
+
+        verifyBtn.addEventListener('click', function () {
+            if (!('geolocation' in navigator)) {
+                setStatus(REQUIRED_MESSAGE, false);
+                return;
+            }
+
+            setStatus('Requesting your location...', true);
+
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    latInput.value = position.coords.latitude;
+                    lngInput.value = position.coords.longitude;
+                    setStatus(
+                        'Location captured (' + position.coords.latitude.toFixed(5) + ', ' + position.coords.longitude.toFixed(5) + ')',
+                        true
+                    );
+                },
+                function () {
+                    latInput.value = '';
+                    lngInput.value = '';
+                    setStatus(REQUIRED_MESSAGE, false);
+                }
+            );
+        });
+
+        // Client-side checks ONLY for instant feedback — register.php
+        // above re-checks everything independently (passwords AND the
+        // GPS fields) and is the actual source of truth. Never trust
+        // this alone; a request built without JS at all still has to
+        // pass the server-side checks.
+        form.addEventListener('submit', function (e) {
             var password = document.getElementById('password').value;
             var confirm = document.getElementById('password_confirm').value;
 
@@ -185,8 +340,15 @@ $success = isset($_GET['success']);
             if (password.length < 8) {
                 e.preventDefault();
                 alert('Password must be at least 8 characters.');
+                return;
+            }
+            if (!latInput.value || !lngInput.value) {
+                e.preventDefault();
+                setStatus(REQUIRED_MESSAGE, false);
+                alert(REQUIRED_MESSAGE + ' Click "Verify My Location" before submitting.');
             }
         });
-    </script>
-</body>
-</html>
+    })();
+</script>
+
+<?php require __DIR__ . '/partials/footer.php'; ?>
