@@ -293,6 +293,28 @@ CREATE TABLE user_logs (
 
 -- ---------------------------------------------------------------------
 -- Table 10: court_reservations -- FROM THESIS
+--
+-- + rejection_reason -- PROPOSED ADDITION, Phase 8B: when staff reject a
+--   request they must give a reason (same as the resident registration
+--   flow, resident_records.rejection_reason), and the resident needs to
+--   see it in "My Reservations" -- user_logs isn't resident-visible, so
+--   the reason lives on the row.
+--
+-- + slot_lock / uq_court_active_slot -- PROPOSED ADDITION, Phase 8A:
+--    a DB-level guarantee that two residents can't both end up holding
+--    the exact same date + time_start + time_end. slot_lock is a STORED
+--    generated column: NULL when status='Rejected' (a rejected request
+--    frees its slot), otherwise a composite key of the three slot
+--    columns. The UNIQUE index on it means a concurrent double-submit
+--    of an identical slot fails at the database with a duplicate-key
+--    error no matter how the two requests interleave -- see
+--    modules/resident/court-reservation/controller.php for how that
+--    error is turned into a "just booked, pick another" message.
+--    Partial/time-range OVERLAP (not exact match) against an already-
+--    Approved reservation is checked in that controller's transaction,
+--    and re-checked with SELECT ... FOR UPDATE when staff approve, in
+--    modules/admin/court-reservations/controller.php -- a UNIQUE index
+--    can't express a range overlap.
 -- ---------------------------------------------------------------------
 CREATE TABLE court_reservations (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -302,8 +324,15 @@ CREATE TABLE court_reservations (
   time_start DATETIME NOT NULL,
   time_end DATETIME NOT NULL,
   status VARCHAR(20) DEFAULT 'Pending',   -- Pending / Approved / Rejected
+  rejection_reason TEXT NULL,             -- set by staff when status -> Rejected (Phase 8B)
   date_created DATETIME DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT fk_court_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id)
+  slot_lock VARCHAR(80)
+    GENERATED ALWAYS AS (
+      IF(status = 'Rejected', NULL,
+         CONCAT(reservation_date, '|', time_start, '|', time_end))
+    ) STORED,
+  CONSTRAINT fk_court_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id),
+  UNIQUE KEY uq_court_active_slot (slot_lock)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -324,6 +353,27 @@ CREATE TABLE survey_submissions (
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_survey_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id),
   CONSTRAINT fk_survey_verifier FOREIGN KEY (verified_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- court_blocked_dates -- PROPOSED ADDITION
+-- MODULE_SPEC.md 1.1.4 distinguishes THREE calendar states: open,
+-- already-booked (a court_reservations row), and "blocked for barangay
+-- events/holidays". court_reservations only covers the first two -- it
+-- has no way to say "the whole of Dec 25 is off the table, nobody
+-- booked it, staff just closed it". This table fills that gap: staff
+-- add a row per blocked day; the resident calendar renders those days
+-- red and non-bookable, and the booking controller rejects them.
+-- Not in the original data dictionary -- confirm with the adviser if
+-- the panel expects the written ERD to match the code 1:1.
+-- ---------------------------------------------------------------------
+CREATE TABLE court_blocked_dates (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  blocked_date DATE NOT NULL UNIQUE,
+  reason VARCHAR(255),
+  added_by INT NOT NULL,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_blocked_user FOREIGN KEY (added_by) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
