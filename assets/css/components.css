@@ -160,6 +160,64 @@ textarea.is-invalid {
     color: var(--color-text-light);
 }
 
+/*
+ * PASSWORD SHOW/HIDE TOGGLE
+ * assets/js/ui.js (initPasswordToggle) wraps every input[type="password"]
+ * on the page in a .password-field div and appends a .password-toggle
+ * button — no PHP template needs to add this markup itself, it's
+ * automatic on every page that loads ui.js.
+ */
+.password-field {
+    position: relative;
+}
+
+.password-field input[type="password"],
+.password-field input[type="text"] {
+    padding-right: 44px;
+}
+
+/*
+ * Scoped as ".password-field .password-toggle" (two classes) rather
+ * than just ".password-toggle" (one class) so this reliably beats
+ * page-local rules like ".login-card button { width: 100%; }" —
+ * those match on one class + one element (button), which otherwise
+ * ties or wins against a single-class selector and stretches this
+ * button to cover the whole input, making it an invisible click trap.
+ */
+.password-field .password-toggle {
+    position: absolute;
+    top: 50%;
+    right: var(--spacing-4);
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--color-text-light);
+    cursor: pointer;
+    border-radius: var(--border-radius-md);
+    line-height: 0;
+}
+
+.password-field .password-toggle:hover {
+    color: var(--color-text);
+    background-color: var(--color-secondary);
+}
+
+.password-field .password-toggle:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.password-field .password-toggle svg {
+    width: 18px;
+    height: 18px;
+}
+
 /* Row of buttons at the bottom of a form (Save / Cancel) */
 .form-actions {
     display: flex;

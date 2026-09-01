@@ -142,6 +142,48 @@ function initNotificationBell() {
 }
 
 /**
+ * PASSWORD SHOW/HIDE TOGGLE
+ * Wraps every password field on the page with an eye-icon button that
+ * toggles the input between type="password" and type="text", so users
+ * can check what they typed before submitting (login, registration,
+ * "add staff user" forms, etc.). Applied automatically to every
+ * input[type="password"] found — no per-page markup needed, see the
+ * .password-field / .password-toggle rules in components.css.
+ */
+const PASSWORD_EYE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+const PASSWORD_EYE_OFF_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.62 21.62 0 0 1 5.06-6.06M9.9 4.24A10.4 10.4 0 0 1 12 4c7 0 11 8 11 8a21.6 21.6 0 0 1-2.61 3.94M14.12 14.12a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+
+function initPasswordToggle() {
+    const passwordInputs = document.querySelectorAll('input[type="password"]');
+
+    passwordInputs.forEach(input => {
+        // Skip inputs already wrapped (defensive — shouldn't normally re-run)
+        if (input.parentElement.classList.contains('password-field')) {
+            return;
+        }
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'password-field';
+        input.parentNode.insertBefore(wrapper, input);
+        wrapper.appendChild(input);
+
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'password-toggle';
+        toggle.setAttribute('aria-label', 'Show password');
+        toggle.innerHTML = PASSWORD_EYE_ICON;
+        wrapper.appendChild(toggle);
+
+        toggle.addEventListener('click', function () {
+            const nowShowing = input.type === 'password';
+            input.type = nowShowing ? 'text' : 'password';
+            toggle.innerHTML = nowShowing ? PASSWORD_EYE_OFF_ICON : PASSWORD_EYE_ICON;
+            toggle.setAttribute('aria-label', nowShowing ? 'Hide password' : 'Show password');
+        });
+    });
+}
+
+/**
  * DESTRUCTIVE ACTION CONFIRMATION
  * Before letting an archive/delete button send its POST, ask the user
  * "Are you sure? This cannot be undone." This is the ONLY warning they
@@ -187,6 +229,7 @@ function initUI() {
     initNotificationBell();
     initFormValidation();
     initDestructiveActions();
+    initPasswordToggle();
 }
 
 /**
