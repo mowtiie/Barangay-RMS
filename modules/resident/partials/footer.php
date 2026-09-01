@@ -9,6 +9,10 @@
  * public-facing page.
  * =====================================================================
  */
+
+// Normally set by partials/header.php (always included before this
+// file); the ?? keeps the footer standalone-safe just in case.
+$portal = $portal ?? (BASE_URL . '/modules/resident');
 ?>
             </div>
         </main>
@@ -28,9 +32,9 @@
                 </div>
                 <div>
                     <h3>Quick Links</h3>
-                    <p><a href="services.php">Services</a></p>
-                    <p><a href="announcements.php">Announcements</a></p>
-                    <p><a href="about.php">About</a></p>
+                    <p><a href="<?= esc($portal) ?>/services.php">Services</a></p>
+                    <p><a href="<?= esc($portal) ?>/announcements.php">Announcements</a></p>
+                    <p><a href="<?= esc($portal) ?>/about.php">About</a></p>
                 </div>
             </div>
             <div class="resident-footer-bottom">

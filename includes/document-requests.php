@@ -1,0 +1,215 @@
+<?php
+/**
+ * =====================================================================
+ * DOCUMENT REQUEST DOMAIN HELPERS — includes/document-requests.php
+ * =====================================================================
+ * Shared logic for the Document Request workflow (Module 2.3 staff side,
+ * and the resident-facing side in a later phase). This file is the ONE
+ * place that knows:
+ *   - how a ref_code is generated and kept unique
+ *   - the canonical status flow (Submitted -> Evaluation -> Completed)
+ *     and which transitions are legal
+ *   - what each of the 4 canonical documents costs
+ *   - the badge colour for each status (matches the palette already used
+ *     by Blotter Records / Revenue Records / System Users)
+ *
+ * NOT auto-loaded by includes/init.php — pull it in with require_once
+ * only on the pages that deal with document requests, so the rest of
+ * the app doesn't carry it. QR rendering lives separately in
+ * includes/qr.php (it drags in a ~1300-line vendored library and is
+ * only needed on the release/print/verify pages).
+ * =====================================================================
+ */
+
+require_once __DIR__ . '/constants.php';
+
+/**
+ * document_request_status lookup, seeded in docs/DATABASE_SCHEMA.sql as
+ * exactly these three rows. The IDs are fixed by that seed (1/2/3) but
+ * we never hard-code the number — always resolve through
+ * docreq_status_id() / docreq_status_name() so a re-imported DB with
+ * different AUTO_INCREMENT values still works.
+ */
+const DOCREQ_STATUS_SUBMITTED  = 'Submitted';
+const DOCREQ_STATUS_EVALUATION = 'Evaluation';
+const DOCREQ_STATUS_COMPLETED  = 'Completed';
+
+const DOCREQ_STATUSES = [
+    DOCREQ_STATUS_SUBMITTED,
+    DOCREQ_STATUS_EVALUATION,
+    DOCREQ_STATUS_COMPLETED,
+];
+
+/**
+ * transac_status values written to document_request.transac_status.
+ * Real payment-driven transitions land in Phase 10 (PayMongo); until
+ * then a request is 'Pending' until staff complete it at the counter,
+ * at which point the fee is considered collected ('Paid'). 'Paid'
+ * matches the value the demo seed data already uses.
+ */
+const DOCREQ_TRANSAC_PENDING = 'Pending';
+const DOCREQ_TRANSAC_PAID    = 'Paid';
+
+/**
+ * Fee per document, in pesos, keyed by document_type.id (1..4 per the
+ * canonical list in CLAUDE.md / the DATABASE_SCHEMA.sql seed).
+ *
+ * DEMO VALUES — the real barangay fee schedule is set by ordinance and
+ * should be confirmed before defense. Certificate of Indigency is free
+ * by design (it is issued precisely to residents who can't pay fees).
+ * A 0.00 fee still writes a transactions row on release, so Revenue
+ * Records shows the full issuance history, not just the paid ones.
+ */
+const DOCREQ_FEES = [
+    1 => 50.00, // Barangay Clearance
+    2 => 0.00,  // Certificate of Indigency (free)
+    3 => 50.00, // Certificate of Residency
+    4 => 30.00, // Barangay ID
+];
+
+/**
+ * Generate a unique 6-character ref_code for a new document_request.
+ *
+ * Format: 6 chars from an unambiguous alphabet (no 0/O, no 1/I) so it
+ * can be read aloud at the counter or typed into the resident tracker
+ * without confusion. Uppercase only, matching the existing seed codes
+ * (A1B2C3, D4E5F6, ...).
+ *
+ * Uniqueness is enforced two ways, belt-and-braces:
+ *   1. We re-roll here if the code already exists in document_request.
+ *   2. document_request.ref_code has a UNIQUE constraint, so even a
+ *      race between two concurrent inserts can't produce a duplicate —
+ *      the loser gets a PDOException and the caller retries.
+ *
+ * @throws RuntimeException if it somehow can't find a free code in a
+ *         sane number of tries (would mean the table is astronomically
+ *         full or something is very wrong).
+ */
+function generate_ref_code(PDO $pdo): string
+{
+    // 32 chars: A-Z + 2-9, minus I and O.
+    $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $check = $pdo->prepare('SELECT 1 FROM document_request WHERE ref_code = ?');
+
+    for ($attempt = 0; $attempt < 20; $attempt++) {
+        $code = '';
+        for ($i = 0; $i < 6; $i++) {
+            $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+        }
+        $check->execute([$code]);
+        if ($check->fetchColumn() === false) {
+            return $code;
+        }
+    }
+
+    throw new RuntimeException('Could not generate a unique ref_code after 20 attempts.');
+}
+
+/**
+ * Resolve a status name ('Submitted'|'Evaluation'|'Completed') to its
+ * document_request_status.id. Result is cached per-request so a list
+ * page rendering 15 rows doesn't run 15 identical lookups.
+ */
+function docreq_status_id(PDO $pdo, string $name): int
+{
+    static $byName = null;
+    if ($byName === null) {
+        $byName = [];
+        foreach ($pdo->query('SELECT id, status_name FROM document_request_status') as $row) {
+            $byName[$row['status_name']] = (int) $row['id'];
+        }
+    }
+    if (!isset($byName[$name])) {
+        throw new InvalidArgumentException("Unknown document request status: {$name}");
+    }
+    return $byName[$name];
+}
+
+/**
+ * Reverse of docreq_status_id() — id back to its name. Returns null for
+ * an id that isn't in the lookup table.
+ */
+function docreq_status_name(PDO $pdo, int $id): ?string
+{
+    static $byId = null;
+    if ($byId === null) {
+        $byId = [];
+        foreach ($pdo->query('SELECT id, status_name FROM document_request_status') as $row) {
+            $byId[(int) $row['id']] = $row['status_name'];
+        }
+    }
+    return $byId[$id] ?? null;
+}
+
+/**
+ * The next status in the forward-only workflow, or null if the request
+ * is already Completed (or the current status is unrecognised).
+ *
+ * Submitted -> Evaluation -> Completed. There is no path back; a
+ * request that shouldn't proceed is Rejected instead (which archives
+ * it — see the controller), not walked backwards.
+ */
+function docreq_next_status(string $current): ?string
+{
+    return match ($current) {
+        DOCREQ_STATUS_SUBMITTED  => DOCREQ_STATUS_EVALUATION,
+        DOCREQ_STATUS_EVALUATION => DOCREQ_STATUS_COMPLETED,
+        default                  => null,
+    };
+}
+
+/**
+ * Human-facing label for the button that advances a request out of its
+ * current status. Keeps the verb consistent between the queue and the
+ * detail page.
+ */
+function docreq_advance_label(string $current): ?string
+{
+    return match ($current) {
+        DOCREQ_STATUS_SUBMITTED  => 'Move to Evaluation',
+        DOCREQ_STATUS_EVALUATION => 'Approve & Release',
+        default                  => null,
+    };
+}
+
+/**
+ * Fee for a document_type id, or 0.00 if the id isn't one of the
+ * canonical four (shouldn't happen — the column has an FK).
+ */
+function docreq_fee(int $docTypeId): float
+{
+    return DOCREQ_FEES[$docTypeId] ?? 0.00;
+}
+
+/**
+ * Badge colour CSS value for a status, matching
+ * get_docreq_status_badge_color() in modules/admin/revenue/index.php
+ * (Submitted = warning/orange, Evaluation = primary-light, Completed =
+ * success/green).
+ */
+function docreq_status_badge_color(?string $status): string
+{
+    return match ($status) {
+        DOCREQ_STATUS_SUBMITTED  => 'var(--color-warning)',
+        DOCREQ_STATUS_EVALUATION => 'var(--color-primary-light)',
+        DOCREQ_STATUS_COMPLETED  => 'var(--color-success)',
+        default                  => 'var(--color-text-light)',
+    };
+}
+
+/**
+ * The public URL a released document's QR code points at. Built from
+ * BASE_URL so it resolves both locally (/Barangay-RMS/...) and on the
+ * deployed domain root. $absolute prepends scheme+host, which the QR
+ * needs (a phone camera can't resolve a site-relative path).
+ */
+function docreq_verify_url(string $qrToken, bool $absolute = true): string
+{
+    $path = BASE_URL . '/modules/verify-document.php?code=' . urlencode($qrToken);
+    if (!$absolute) {
+        return $path;
+    }
+    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    return $scheme . '://' . $host . $path;
+}

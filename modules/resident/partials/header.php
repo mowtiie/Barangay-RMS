@@ -30,6 +30,14 @@
 
 $page_title = $page_title ?? 'Barangay Balibago Portal';
 
+// Absolute base for every portal link below. Was relative ("index.php",
+// "services.php", ...) which only worked because every page including
+// this partial lived directly in modules/resident/. Pages in a
+// sub-folder (e.g. modules/resident/document-request/) need these to
+// resolve from the portal root, not the current directory — so build
+// them from BASE_URL instead.
+$portal = BASE_URL . '/modules/resident';
+
 $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT);
 
 // -----------------------------------------------------------------
@@ -75,7 +83,7 @@ if ($is_resident) {
     <div class="resident-container">
         <header class="resident-header">
             <div class="resident-navbar">
-                <a href="index.php" class="resident-navbar-brand">
+                <a href="<?= esc($portal) ?>/index.php" class="resident-navbar-brand">
                     <span class="resident-logo-placeholder">LOGO</span>
                     Barangay Balibago
                 </a>
@@ -85,10 +93,10 @@ if ($is_resident) {
                     <span></span>
                 </button>
                 <nav class="resident-nav-menu">
-                    <a href="index.php">Home</a>
-                    <a href="services.php">Services</a>
-                    <a href="announcements.php">Announcements</a>
-                    <a href="about.php">About</a>
+                    <a href="<?= esc($portal) ?>/index.php">Home</a>
+                    <a href="<?= esc($portal) ?>/services.php">Services</a>
+                    <a href="<?= esc($portal) ?>/announcements.php">Announcements</a>
+                    <a href="<?= esc($portal) ?>/about.php">About</a>
 
                     <div class="resident-nav-auth">
                         <?php if ($is_resident): ?>
@@ -105,20 +113,20 @@ if ($is_resident) {
                                         <p class="notification-empty">No announcements yet.</p>
                                     <?php else: ?>
                                         <?php foreach ($bell_announcements as $ann): ?>
-                                            <a href="announcements.php" class="notification-item">
+                                            <a href="<?= esc($portal) ?>/announcements.php" class="notification-item">
                                                 <div class="notification-item-title"><?= esc($ann['announcement_title']) ?></div>
                                                 <div class="notification-item-date"><?= esc(format_date($ann['date_added'], 'M d, Y')) ?></div>
                                             </a>
                                         <?php endforeach; ?>
                                     <?php endif; ?>
-                                    <a href="announcements.php" class="notification-dropdown-footer">View all announcements</a>
+                                    <a href="<?= esc($portal) ?>/announcements.php" class="notification-dropdown-footer">View all announcements</a>
                                 </div>
                             </div>
                             <span class="resident-welcome">Hi, <?= esc($_SESSION['username'] ?? 'Resident') ?></span>
-                            <a href="login.php?logout=1" class="btn btn-secondary btn-sm">Log out</a>
+                            <a href="<?= esc($portal) ?>/login.php?logout=1" class="btn btn-secondary btn-sm">Log out</a>
                         <?php else: ?>
-                            <a href="register.php" class="btn btn-primary btn-sm">Register</a>
-                            <a href="login.php" class="btn btn-secondary btn-sm">Login</a>
+                            <a href="<?= esc($portal) ?>/register.php" class="btn btn-primary btn-sm">Register</a>
+                            <a href="<?= esc($portal) ?>/login.php" class="btn btn-secondary btn-sm">Login</a>
                         <?php endif; ?>
                     </div>
                 </nav>
