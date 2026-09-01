@@ -137,7 +137,7 @@ function test_db_connection(PDO $pdo): array {
 
 /**
  * =====================================================================
- * WHAT'S IN census_db — QUICK TABLE REFERENCE (17 tables)
+ * WHAT'S IN census_db — QUICK TABLE REFERENCE (18 tables)
  * =====================================================================
  * Full column-level detail lives in docs/DATABASE_SCHEMA.sql — this is
  * just a map so you know where to look. Every "record" table below
@@ -150,9 +150,15 @@ function test_db_connection(PDO $pdo): array {
  *                         System side (not residents).
  *   resident_records      The core census record for each resident:
  *                         name, DOB, contact info, gov-ID, voter status,
- *                         linked to a household via household_id.
+ *                         linked to a household via household_id. Also
+ *                         carries the portal login + registration-
+ *                         verification columns, and last_seen_announcements
+ *                         (Phase 9A) for the notification bell — all
+ *                         proposed, all here rather than `users` because
+ *                         residents aren't staff.
  *   announcements         Posts shown on the public Residents Portal
- *                         (1.3 Announcements), who posted them.
+ *                         (1.3 Announcements), who posted them. Staff CRUD
+ *                         is modules/admin/announcements/ (Phase 9A).
  *   blotters               Barangay blotter/incident reports — complainant
  *                         and complainee are free-text names, NOT linked
  *                         by foreign key to resident_records (parties
@@ -217,6 +223,10 @@ function test_db_connection(PDO $pdo): array {
  *                          an event/holiday (Phase 8A) — distinct from
  *                          days that merely have a booking. Staff add
  *                          rows; the resident calendar renders them red.
+ *   sms_log                 One row per SMS the system WOULD have sent
+ *                          (Phase 9A) — announcement broadcasts, court
+ *                          reservation approve/reject. No real gateway
+ *                          yet; includes/sms-helper.php writes here.
  *
  * -- SOFT DELETES (archive column) ------------------------------------
  * We NEVER hard-delete a record table row. Instead, "deleting" means
