@@ -65,11 +65,12 @@ $total_pages = max(1, (int)ceil($total / $per_page));
 
 $stmt = $pdo->prepare(
     "SELECT t.id, t.resident_name, t.amount, t.transac_date,
-            dr.ref_code, dt.doctype_name, pt.type_name
+            dr.ref_code, dt.doctype_name, pt.type_name, drs.status_name AS docreq_status_name
      FROM transactions t
      JOIN document_request dr ON t.docreq_id = dr.id
      LEFT JOIN document_type dt ON dr.doc_type = dt.id
      LEFT JOIN payment_type pt ON t.payment_type = pt.id
+     LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
      $where
      ORDER BY t.transac_date DESC
      LIMIT ? OFFSET ?"
@@ -104,6 +105,19 @@ $breakdown_stmt = $pdo->prepare(
 );
 $breakdown_stmt->execute($breakdown_params);
 $breakdown = $breakdown_stmt->fetchAll();
+
+/**
+ * Same badge-color pattern as get_role_badge_color() in users/index.php
+ * and get_status_badge_color() in blotters/index.php.
+ */
+function get_docreq_status_badge_color(?string $status): string {
+    return match ($status) {
+        'Submitted' => 'var(--color-warning)',
+        'Evaluation' => 'var(--color-primary-light)',
+        'Completed' => 'var(--color-success)',
+        default => 'var(--color-text-light)',
+    };
+}
 
 $message = get_message();
 ?>
@@ -179,6 +193,9 @@ $message = get_message();
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/residents/index.php">Resident Records</a></li>
                     <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/resident-verification/index.php">Resident Verification</a></li>
+                    <?php endif; ?>
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/officials/index.php">Officials & Staff</a></li>
                     <?php endif; ?>
@@ -193,6 +210,9 @@ $message = get_message();
                     <?php endif; ?>
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
                         <li><a href="index.php" class="active">Revenue Records</a></li>
+                    <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/reports/index.php">Reports</a></li>
                     <?php endif; ?>
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/activity-logs/index.php">Activity Logs</a></li>
@@ -294,11 +314,12 @@ $message = get_message();
                                 <th>Payment Type</th>
                                 <th>Amount</th>
                                 <th>Transaction Date</th>
+                                <th>Request Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($transactions)): ?>
-                                <tr><td colspan="7" class="text-center">No transactions found.</td></tr>
+                                <tr><td colspan="8" class="text-center">No transactions found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($transactions as $t): ?>
                                 <tr>
@@ -309,6 +330,7 @@ $message = get_message();
                                     <td><?= esc($t['type_name'] ?? '') ?></td>
                                     <td style="text-align: right;">₱<?= number_format($t['amount'] ?? 0, 2) ?></td>
                                     <td><?= esc(format_date($t['transac_date'])) ?></td>
+                                    <td><span class="badge" style="background-color:<?= get_docreq_status_badge_color($t['docreq_status_name']) ?>;"><?= esc($t['docreq_status_name'] ?? 'Unknown') ?></span></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

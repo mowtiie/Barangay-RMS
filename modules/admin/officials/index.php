@@ -47,6 +47,15 @@ $stmt->bindValue($param_index++, $offset, PDO::PARAM_INT);
 $stmt->execute();
 $officials = $stmt->fetchAll();
 
+/**
+ * Same badge-color pattern as get_role_badge_color() in users/index.php
+ * and get_status_badge_color() in blotters/index.php — each page owns
+ * its own color mapping for the statuses it displays.
+ */
+function get_official_status_badge_color(int $status): string {
+    return $status === 1 ? 'var(--color-success)' : 'var(--color-text-light)';
+}
+
 $message = get_message();
 ?>
 <!DOCTYPE html>
@@ -81,6 +90,9 @@ $message = get_message();
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/residents/index.php">Resident Records</a></li>
                     <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/resident-verification/index.php">Resident Verification</a></li>
+                    <?php endif; ?>
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN], true)): ?>
                         <li><a href="index.php" class="active">Officials & Staff</a></li>
                     <?php endif; ?>
@@ -92,6 +104,12 @@ $message = get_message();
                     <?php endif; ?>
                     <?php if ($_SESSION['user_access'] === ROLE_ADMIN): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/users/index.php">System Users</a></li>
+                    <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/revenue/index.php">Revenue Records</a></li>
+                    <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/reports/index.php">Reports</a></li>
                     <?php endif; ?>
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/activity-logs/index.php">Activity Logs</a></li>
@@ -148,7 +166,10 @@ $message = get_message();
                                     <td><?= (int)$o['id'] ?></td>
                                     <td><?= esc(trim($o['firstname'] . ' ' . $o['midname'] . ' ' . $o['lastname'])) ?></td>
                                     <td><?= esc($o['position'] ?? '') ?></td>
-                                    <td><?= ($o['status'] === 1 || $o['status'] === '1') ? '✓ Active' : 'Inactive' ?></td>
+                                    <td>
+                                        <?php $is_active = ($o['status'] === 1 || $o['status'] === '1'); ?>
+                                        <span class="badge" style="background-color:<?= get_official_status_badge_color($is_active ? 1 : 0) ?>;"><?= $is_active ? 'Active' : 'Inactive' ?></span>
+                                    </td>
                                     <td><?= (int)$o['start_term'] ?? '' ?></td>
                                     <td><?= (int)$o['end_term'] ?? '' ?></td>
                                     <td>

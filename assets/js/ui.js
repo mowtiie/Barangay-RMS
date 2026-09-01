@@ -87,6 +87,73 @@ function initFormValidation() {
 }
 
 /**
+ * SUBMIT-BUTTON PROTECTION (prevents double-submit)
+ * Nothing currently stops a double-click (or an impatient second click
+ * while the first request is still in flight) from firing the same
+ * add/edit/archive form twice — e.g. two identical resident records.
+ * Disables the submit button once a POST form is actually about to
+ * submit, and shows a small spinner in its place via the .is-submitting
+ * class (see components.css). Only targets method="post" forms — GET
+ * forms (search/filter bars, report date-range filters) aren't
+ * state-changing, so there's nothing to protect there.
+ */
+function initSubmitProtection() {
+    const forms = document.querySelectorAll('form[method="post"]');
+
+    forms.forEach(form => {
+        form.addEventListener('submit', function () {
+            // If HTML5 validation is about to block this submit,
+            // initFormValidation()'s own listener calls
+            // preventDefault() — checking checkValidity() again here
+            // (it's a live DOM check, not tied to that other listener)
+            // keeps this one from disabling a button whose form isn't
+            // actually going anywhere.
+            if (!form.checkValidity()) {
+                return;
+            }
+
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (!submitBtn || submitBtn.disabled) {
+                return;
+            }
+
+            // Deferred one tick: disabling synchronously inside a
+            // submit handler can, in some browsers, suppress the very
+            // submission it was just approved for.
+            setTimeout(() => {
+                submitBtn.disabled = true;
+                submitBtn.classList.add('is-submitting');
+            }, 0);
+        });
+    });
+}
+
+/**
+ * AUTO-DISMISSING SUCCESS ALERTS
+ * .alert-success messages (from get_message() flash messages) used to
+ * just sit there until the user navigated away. Success is transient —
+ * fade it out after a few seconds so old confirmations don't linger.
+ * Errors (.alert-error) are deliberately left alone: those need to stay
+ * visible until the user has read and acted on them.
+ */
+function initAlertAutoDismiss() {
+    const alerts = document.querySelectorAll('.alert-success');
+
+    alerts.forEach(alert => {
+        setTimeout(() => {
+            alert.style.maxHeight = alert.scrollHeight + 'px';
+            alert.classList.add('alert-dismissing');
+            // Next frame, so the browser registers the starting
+            // max-height above before transitioning it to 0.
+            requestAnimationFrame(() => {
+                alert.style.maxHeight = '0';
+            });
+            setTimeout(() => alert.remove(), 500);
+        }, 4000);
+    });
+}
+
+/**
  * RESIDENT PORTAL — MOBILE NAV TOGGLE
  * Mirrors initMobileMenu() above, but for the public-facing top navbar
  * (.resident-nav-menu) instead of the admin .sidebar — the two layouts
@@ -228,8 +295,10 @@ function initUI() {
     initResidentNav();
     initNotificationBell();
     initFormValidation();
+    initSubmitProtection();
     initDestructiveActions();
     initPasswordToggle();
+    initAlertAutoDismiss();
 }
 
 /**

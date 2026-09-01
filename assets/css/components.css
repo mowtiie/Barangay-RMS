@@ -81,6 +81,42 @@
     border-color: #dc2626;
 }
 
+/*
+ * SUBMIT-IN-PROGRESS SPINNER
+ * assets/js/ui.js (initSubmitProtection) adds this class to a submit
+ * button the instant its form is actually submitting, so a double-click
+ * can't fire the same add/edit/archive request twice. Hides the
+ * button's own label (color: transparent) and centers a small spinner
+ * over it instead — works on any .btn variant since the spinner border
+ * color is white regardless of the button's background.
+ */
+.btn.is-submitting {
+    position: relative;
+    color: transparent !important;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.btn.is-submitting::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: btn-spin 0.6s linear infinite;
+}
+
+@keyframes btn-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 /* Button in a form should not have extra padding — just the text */
 button[type="submit"],
 button[type="button"],
@@ -282,6 +318,21 @@ tbody tr:hover {
     border-radius: var(--border-radius-md);
     border-left: 4px solid transparent;
     font-weight: var(--font-weight-normal);
+    overflow: hidden;
+}
+
+/*
+ * Applied by assets/js/ui.js (initAlertAutoDismiss) a few seconds after
+ * a .alert-success renders, then the element is removed once this
+ * transition finishes. Only success messages auto-dismiss — errors
+ * stay put until the user has read and acted on them.
+ */
+.alert-dismissing {
+    transition: max-height 0.5s ease, opacity 0.5s ease, margin 0.5s ease, padding 0.5s ease;
+    opacity: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 .alert-success {
