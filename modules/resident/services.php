@@ -7,10 +7,10 @@
  * login required to browse; actually submitting a request will require
  * an account once those pages exist.
  *
- * SCOPE NOTE: Document Request / Tracker / Survey / Court Reservation
- * are Phase 7-8 work (see docs/ROADMAP.md). Their buttons link to
- * coming-soon.php for now — swap each href for the real page as it's
- * built, nothing else on this page needs to change.
+ * SCOPE NOTE: Document Request / Tracker (Phase 7A), Survey (Phase 7B),
+ * and Court Reservation (Phase 8A) are all built and linked below.
+ * Nothing here still points at coming-soon.php — the chatbot (1.2) is
+ * separate from this card set.
  * =====================================================================
  */
 
@@ -21,25 +21,25 @@ $services = [
         'icon'  => '&#128196;',
         'title' => 'Document Request',
         'desc'  => 'Apply online for a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID.',
-        'href'  => 'coming-soon.php?feature=' . urlencode('Document Request'),
+        'href'  => 'document-request/index.php',
     ],
     [
         'icon'  => '&#128269;',
         'title' => 'Request Tracker',
         'desc'  => 'Check the status of a document request you already submitted — Submission, Evaluation, or Completed.',
-        'href'  => 'coming-soon.php?feature=' . urlencode('Request Tracker'),
+        'href'  => 'document-request/tracker.php',
     ],
     [
         'icon'  => '&#128203;',
         'title' => 'Survey',
         'desc'  => 'Help us keep barangay records accurate and up to date by answering the resident survey.',
-        'href'  => 'coming-soon.php?feature=' . urlencode('Survey'),
+        'href'  => 'survey/index.php',
     ],
     [
         'icon'  => '&#127967;',
         'title' => 'Court Reservation',
         'desc'  => 'Reserve the barangay court/hall for your event — see open dates and submit a request.',
-        'href'  => 'coming-soon.php?feature=' . urlencode('Court Reservation'),
+        'href'  => 'court-reservation/index.php',
     ],
 ];
 

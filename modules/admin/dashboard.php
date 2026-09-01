@@ -47,6 +47,9 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW]);
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
                         <li><a href="resident-verification/index.php">Resident Verification</a></li>
                     <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY, ROLE_BHW], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/survey-review/index.php">Survey Review</a></li>
+                    <?php endif; ?>
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN], true)): ?>
                         <li><a href="officials/index.php">Officials & Staff</a></li>
                     <?php endif; ?>
@@ -55,6 +58,12 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW]);
                     <?php endif; ?>
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
                         <li><a href="blotters/index.php">Blotter Records</a></li>
+                    <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/document-requests/index.php">Document Requests</a></li>
+                    <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/court-reservations/index.php">Court Reservations</a></li>
                     <?php endif; ?>
                     <?php if ($_SESSION['user_access'] === ROLE_ADMIN): ?>
                         <li><a href="users/index.php">System Users</a></li>
@@ -114,6 +123,18 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW]);
                                 <a href="users/index.php" class="btn btn-primary">🔑 System Users</a>
                             <?php else: ?>
                                 <button class="btn btn-secondary" disabled style="opacity:0.5;cursor:not-allowed;">🔑 System Users (Restricted)</button>
+                            <?php endif; ?>
+
+                            <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY, ROLE_BHW], true)): ?>
+                                <a href="survey-review/index.php" class="btn btn-primary">🩺 Survey Review</a>
+                            <?php else: ?>
+                                <button class="btn btn-secondary" disabled style="opacity:0.5;cursor:not-allowed;">🩺 Survey Review (Restricted)</button>
+                            <?php endif; ?>
+
+                            <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
+                                <a href="court-reservations/index.php" class="btn btn-primary">🏀 Court Reservations</a>
+                            <?php else: ?>
+                                <button class="btn btn-secondary" disabled style="opacity:0.5;cursor:not-allowed;">🏀 Court Reservations (Restricted)</button>
                             <?php endif; ?>
                         </div>
                     </div>
