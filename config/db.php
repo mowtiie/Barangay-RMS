@@ -137,7 +137,7 @@ function test_db_connection(PDO $pdo): array {
 
 /**
  * =====================================================================
- * WHAT'S IN census_db — QUICK TABLE REFERENCE (16 tables)
+ * WHAT'S IN census_db — QUICK TABLE REFERENCE (17 tables)
  * =====================================================================
  * Full column-level detail lives in docs/DATABASE_SCHEMA.sql — this is
  * just a map so you know where to look. Every "record" table below
@@ -177,7 +177,13 @@ function test_db_connection(PDO $pdo): array {
  *                         module (2.8.2) — always log through the shared
  *                         helper, never bypass it with a one-off insert.
  *   court_reservations    Barangay court booking requests: date/time
- *                         range, status (Pending/Approved/Rejected).
+ *                         range, status (Pending/Approved/Rejected),
+ *                         rejection_reason (staff fill it in on reject,
+ *                         Phase 8B — resident sees it in My Reservations).
+ *                         Has a generated `slot_lock` column + UNIQUE
+ *                         index (Phase 8A, proposed) so two residents
+ *                         can't both hold the identical slot — see the
+ *                         .sql comment on the table.
  *
  * -- PROPOSED ADDITIONS (not in the original data dictionary — added to
  *    satisfy the approved revisions; flagged here + in the .sql file so
@@ -207,6 +213,10 @@ function test_db_connection(PDO $pdo): array {
  *                          triggered it — supports 2.8.3 Backup and
  *                          Restore with its own history separate from
  *                          user_logs.
+ *   court_blocked_dates     Days the barangay has closed the court for
+ *                          an event/holiday (Phase 8A) — distinct from
+ *                          days that merely have a booking. Staff add
+ *                          rows; the resident calendar renders them red.
  *
  * -- SOFT DELETES (archive column) ------------------------------------
  * We NEVER hard-delete a record table row. Instead, "deleting" means
