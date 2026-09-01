@@ -65,6 +65,9 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW]);
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/court-reservations/index.php">Court Reservations</a></li>
                     <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/announcements/index.php">Announcements</a></li>
+                    <?php endif; ?>
                     <?php if ($_SESSION['user_access'] === ROLE_ADMIN): ?>
                         <li><a href="users/index.php">System Users</a></li>
                     <?php endif; ?>
@@ -135,6 +138,12 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW]);
                                 <a href="court-reservations/index.php" class="btn btn-primary">🏀 Court Reservations</a>
                             <?php else: ?>
                                 <button class="btn btn-secondary" disabled style="opacity:0.5;cursor:not-allowed;">🏀 Court Reservations (Restricted)</button>
+                            <?php endif; ?>
+
+                            <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+                                <a href="announcements/index.php" class="btn btn-primary">📢 Announcements</a>
+                            <?php else: ?>
+                                <button class="btn btn-secondary" disabled style="opacity:0.5;cursor:not-allowed;">📢 Announcements (Restricted)</button>
                             <?php endif; ?>
                         </div>
                     </div>
