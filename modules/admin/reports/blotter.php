@@ -95,6 +95,9 @@ $generated_by = $gb ? trim($gb['fname'] . ' ' . ($gb['mname'] ? $gb['mname'] . '
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/resident-verification/index.php">Resident Verification</a></li>
                     <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY, ROLE_BHW], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/survey-review/index.php">Survey Review</a></li>
+                    <?php endif; ?>
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/officials/index.php">Officials & Staff</a></li>
                     <?php endif; ?>
@@ -103,6 +106,12 @@ $generated_by = $gb ? trim($gb['fname'] . ' ' . ($gb['mname'] ? $gb['mname'] . '
                     <?php endif; ?>
                     <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/blotters/index.php">Blotter Records</a></li>
+                    <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/document-requests/index.php">Document Requests</a></li>
+                    <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/court-reservations/index.php">Court Reservations</a></li>
                     <?php endif; ?>
                     <?php if ($_SESSION['user_access'] === ROLE_ADMIN): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/users/index.php">System Users</a></li>

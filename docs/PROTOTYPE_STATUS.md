@@ -34,6 +34,14 @@ for the demo. `chairman`, `secretary`, `bhw`, `michaelv`, and `ricodp`
 are brand-new accounts added for this pass (that Chairman/Secretary/BHW
 role tier had no logins to demo before).
 
+**2026-09-01, Phase 7A pass:** every credential in the table above had
+stopped matching its documented password (all 4 staff + all 5 resident
+accounts) — this local `census_db` apparently never got (or lost) the
+reset described above. Re-reset all nine to the values documented here
+so the table is accurate again. Since this data isn't in committed seed
+SQL (see the warning above), it can drift again on a DB reset/reimport —
+if a login here ever stops working, that's very likely why.
+
 ---
 
 ## 1. WORKING — Record Management System (staff side)
@@ -46,9 +54,12 @@ role tier had no logins to demo before).
 | **2.5 Household Records** | ✅ Working | Full CRUD + view household members. Admin/Chairman/Secretary. |
 | **2.4 Blotter Records** | ✅ Working | Full CRUD. Admin + Secretary. |
 | **2.8.1 System Users** | ✅ Working | Admin-only CRUD for staff login accounts (`users` table, `user_access` roles). |
-| **2.6 Revenue Records** | ✅ Working | Read-only view of `transactions` — search, date-range filter, summary cards, per-document breakdown, a colored "Request Status" badge column, pagination all functional. Seeded with 4 sample transactions (₱100 total) so it isn't empty for the demo — nothing in the app itself creates these yet, since the document-release flow (2.3) doesn't exist (see §3). Admin + Secretary. |
+| **2.3 Document Request (staff side)** | ✅ Working | `modules/admin/document-requests/`. Queue with status/channel filters + search, walk-in intake, edit-before-release, and the forward-only workflow **Submitted → Evaluation → Completed**. Completing a request auto-generates its QR verification token, marks the fee **Paid**, and writes the `transactions` row (feeds Revenue Records). Reject archives with the reason logged. Printable issued document (`print.php`) carries the QR. Admin / Chairman / Secretary. |
+| **Public document verification** | ✅ Working | `modules/verify-document.php?code=…` — no login. The page a released document's QR points at; shows document type, ref code, name issued to, purpose, release date for a genuine document, or a clear "no match" otherwise. QR codes render as inline SVG (vendored `includes/lib/qrcode.php`, MIT) — no GD extension needed. |
+| **2.6 Revenue Records** | ✅ Working | Read-only view of `transactions` — search, date-range filter, summary cards, per-document breakdown, a colored "Request Status" badge column, pagination all functional. Seeded with 4 sample transactions (₱100 total); **the app now also creates these automatically** when staff release a document via 2.3. Admin + Secretary. |
 | **2.7 Reports (all six)** | ✅ Working | Population, Gender List, Voter Status, Senior Citizen, Blotter, and Audit Trail reports — all built, filterable, printable. Audit Trail is Admin/Chairman only; the other five also open to Secretary. |
 | **Resident Verification queue** | ✅ Working | `modules/admin/resident-verification/` — staff review list, approve/reject with reason, view uploaded gov-ID. This is how a public registration (§2) gets turned into a usable resident login. |
+| **1.1.3 Survey Review** | ✅ Working | `modules/admin/survey-review/`. Pending-queue + side-by-side comparison against any existing resident the duplicate/fraud check matched (name+DOB or gov-ID number), with an explicit "genuinely new resident" vs. "update to resident #N" radio — never auto-merged. Reject requires a reason (logged, no dedicated column — same pattern as Document Request's reject). `bhw-intake.php` lets a BHW encode the same survey for someone visited in person (`submitted_via = 'BHW-Assisted'`). Admin / Secretary / BHW (deliberately not Chairman — same PII-narrowing rationale as Resident Verification); BHW intake itself is Admin/BHW only. **This is BHW's first real admin-side module** — previously BHW had a dashboard and nothing else. |
 
 ## 2. WORKING — Residents Portal (public side)
 
@@ -57,23 +68,18 @@ role tier had no logins to demo before).
 | **Home / Services / About / Announcements pages** | ✅ Working | Public, no login required. Services page lists the 4 e-services as cards. |
 | **Registration** | ✅ Working | `register.php` — GPS capture + government-ID upload, creates a `resident_records` row with `verification_status = Pending`. |
 | **Resident Login** | ✅ Working, gated | Logs in against `resident_records`. Blocked with a specific message unless staff has approved the account in the Verification queue above (Pending → "check back later", Rejected → shows reason). |
-
-## 3. NOT WORKING / NOT BUILT YET
-
-| Feature | Status | Notes |
-|---|---|---|
-| **Document Request — resident side** (submit a request for the 4 canonical docs) | ❌ Not built | Services page button → "Coming Soon" placeholder. |
-| **Request Tracker** | ❌ Not built | Same — "Coming Soon" placeholder. |
-| **Survey** (BHW/duplicate-check workflow) | ❌ Not built | Same — "Coming Soon" placeholder. |
-| **Court Reservation** | ❌ Not built | Same — "Coming Soon" placeholder. |
-| **2.3 Document Request — staff side** (review/approve/release + QR generation) | ❌ Not built | No `modules/admin/document-requests` yet. The `document_request`/`transactions` rows Revenue Records and the reports show right now (§4) were seeded directly in the DB — nothing in the app itself writes to those tables yet. |
+| **1.1.1 Document Request (resident side)** | ✅ Working | `modules/resident/document-request/`. Verified residents only (a clear "pending verification" / "not approved" message replaces the form otherwise). Pre-fills from the resident's own `resident_records` row (same row as their login — see the module's header comment), submits into the exact same `document_request` table and `Submitted` status the staff queue (2.3) reads. |
+| **1.1.2 Request Tracker** | ✅ Working | `tracker.php` — the resident's own requests, newest first, with a status badge; click through to `view.php` for full detail + a live progress indicator. Once **Completed**: QR code (their own reference copy) + a **Download Document** button (`download.php`, browser print-to-PDF of the same letterhead sheet staff print from). Ownership is enforced in the SQL `WHERE` clause, not just hidden UI — verified via a direct URL-guessing test. |
+| **1.1.3 Survey** | ✅ Working | `modules/resident/survey/`. Any logged-in Resident, Verified or not (deliberately not gated the way Document Request is — see the module's header comment). Pre-fills from the resident's own record but stays fully editable. Submits into `survey_submissions` as `Pending` — never touches `resident_records` directly; a Secretary/BHW has to review it first (see §1's Survey Review). |
+| **1.1.4 Court Reservation (resident side)** | ✅ Working | `modules/resident/court-reservation/`. Verified residents only (same gate as Document Request). Month calendar colour-codes each day — red for barangay-blocked (event/holiday) or already-Approved, blue for has-Pending-request, green for open — then a booking form for date + time range + purpose, saved as `Pending`. **Double-booking is stopped at the database**, not in PHP: `court_reservations` got a generated `slot_lock` column + UNIQUE index so two residents racing the identical slot can't both win (the loser's INSERT fails with a duplicate-key error → "just booked, pick another"); time-range *overlap* against an Approved reservation is checked in the same transaction. Verified with a true 3-way parallel race — only one row survived. My Reservations shows Pending/Approved/Rejected + the rejection reason once staff decide. |
+| **1.1.4 Court Reservation — staff side** | ✅ Working | `modules/admin/court-reservations/`. Admin + Secretary. Pending queue with inline Approve / Reject-with-reason, plus a read-only month calendar (the *same* `court_render_calendar()` the resident view uses). **Approve does a transaction-safe conflict re-check** — `SELECT … FOR UPDATE` on all of that date's rows, so two staff approving overlapping requests at the same instant serialise: the second blocks, re-reads, and is refused with a clear message. Verified with a true 3-way parallel approve race — one approved, two blocked. `blocked-dates.php` is a small add/remove CRUD over `court_blocked_dates`. Rejecting or approving writes a `[NOTIFY-STUB Phase 9]` log line where the real SMS/in-app send plugs in. |
 | **1.2 Chatbot** | ❌ Not built | |
 | **Announcements — staff-side CRUD** | ❌ Not built | Resident-facing announcements page exists and reads the table, but there's no admin UI to create/edit announcements yet — only seed/manual DB rows. |
 | **2.8.2 Activity Logs viewer** | ❌ Not built | The write side (`includes/activity-logger.php`, `log_activity()`) is wired into every CRUD module already — actions ARE being logged to `user_logs`. There's just no admin page to *view* them yet. The sidebar link now opens an in-progress placeholder (shows the live row count from `user_logs`) instead of 404ing. Admin + Chairman. |
 | **2.8.3 Backup & Restore** | ❌ Not built | Sidebar link now opens an in-progress placeholder instead of 404ing. Admin only. |
 | **PayMongo payment integration** | ❌ Not built | Depends on Document Request existing first. |
-| **BHW-specific data-collection views** | ❌ Not built | BHW role exists in the role table/schema but has no dedicated screens yet — only the general CRUD modules, which BHWs shouldn't have full access to per the role table. |
-| **Notifications (resident-facing)** | ❌ Not built | |
+| **BHW-specific data-collection views** | ⚠️ Partial | BHW now has one real screen — **Survey Review** + **BHW Intake** (Phase 7B). No other BHW-specific data-collection views yet. |
+| **Notifications (resident-facing)** | ❌ Not built | Phase 9. Court Reservation approve/reject already calls a `notify_resident_stub()` that writes a `[NOTIFY-STUB Phase 9]` line to the PHP error log — Phase 9 swaps the body of that one function for the real SMS + in-app send. |
 
 ---
 
@@ -91,8 +97,8 @@ It's now seeded with:
 | `households` | 1 | 5 | HH-002 through HH-005 across different sitios |
 | `resident_records` | 3 | 15 | Mixed ages (including 4 seniors 60+, 2 minors), genders, civil statuses, voter statuses, and 2 more portal logins (see §0) |
 | `blotters` | 0 | 5 | Statuses spread across Scheduled / Active / Settled |
-| `document_request` | 0 | 7 | All 4 canonical doc types, statuses spread across Submitted / Evaluation / Completed |
-| `transactions` | 0 | 4 | Tied to the "Completed" requests above — ₱100 total, feeds Revenue Records |
+| `document_request` | 0 | 7 | All 4 canonical doc types, statuses spread across Submitted / Evaluation / Completed. Now also writable in-app via 2.3 (walk-in intake). |
+| `transactions` | 0 | 4 | Tied to the "Completed" requests above — ₱100 total, feeds Revenue Records. Now also written automatically when 2.3 releases a document. |
 | `announcements` | 1 | 3 | 2 more realistic barangay announcements |
 
 This makes every Report (Population, Gender, Voter Status, Senior
@@ -100,6 +106,20 @@ Citizen, Blotter) and Revenue Records show real, non-empty output. The
 seed SQL isn't part of the git repo — it was run directly against the
 local `census_db` — so if the DB ever gets reset/reimported from
 `docs/DATABASE_SCHEMA.sql`, this data will need to be re-added.
+
+**Schema changes since the original seed** (all reflected in
+`docs/DATABASE_SCHEMA.sql`, all marked as proposed additions):
+- Phase 8A added the table **`court_blocked_dates`** (barangay
+  event/holiday closures — a gap in the original schema, which only
+  tracked bookings, not staff-blocked days) and a generated
+  **`court_reservations.slot_lock`** column + `uq_court_active_slot`
+  UNIQUE index (the DB-level double-booking guard).
+- Phase 8B added **`court_reservations.rejection_reason`** (`TEXT NULL`)
+  — staff must give a reason when rejecting, and the resident sees it
+  in *My Reservations* (`user_logs` isn't resident-visible), same idea
+  as `resident_records.rejection_reason`.
+- `court_reservations` and `court_blocked_dates` are both empty — the
+  demo creates bookings and blocks live.
 
 ---
 
@@ -114,7 +134,7 @@ pages, nicer to actually use in front of the panel):
 | **Double-submit protection** | Every state-changing (POST) form. The Save button disables itself and shows a small spinner the instant it submits, so an impatient double-click can't create the same record twice. |
 | **Auto-dismissing success messages** | Green "✓ added/updated/archived successfully" banners now fade out after ~4 seconds instead of sitting on screen until you navigate away. Error banners are left alone — those still need to be read and dealt with. |
 | **Status badges** | Officials & Staff (Active/Inactive) and Revenue Records (new "Request Status" column) now use the same colored pill-badge style Blotter Records and System Users already had, instead of plain text. |
-| **Sidebar navigation consistency** | Every one of the 27 admin pages now shows the same 11-item sidebar in the same order (Resident Verification, Revenue Records, and Reports were previously missing from most pages — only 5-6 pages had the full set). No more dead-end pages where a link you'd expect just isn't there. |
+| **Sidebar navigation consistency** | Every admin page shows the same sidebar in the same order. **Document Requests**, **Survey Review**, and **Court Reservations** were each added to every page's sidebar in the pass that built their module (Survey Review after Resident Verification for Admin/Secretary/BHW; Court Reservations after Document Requests for Admin/Secretary). No more dead-end pages where a link you'd expect just isn't there. |
 | **Contrast fix** | The "Scheduled" blotter status badge was white text on a near-white background (illegible) — recolored for readability. |
 | **Chairman role-gating fix** | Blotter Records and Revenue Records were coded as Admin+Secretary only, silently excluding Chairman — a real bug against CLAUDE.md's role table ("Chairman = everything Secretary can do, plus Activity Logs"). Fixed in both the `require_role()` guard and the sidebar link, everywhere both appear. (Resident Verification has an identical-looking restriction, but its own code comment explains that one is a deliberate RA 10173/PII-privacy narrowing, not a bug — left as-is.) |
 | **Site-wide 404 page** | `/404.php`, wired in via `.htaccess`'s `ErrorDocument 404`, so any mistyped or missing URL gets a branded page instead of Apache's default, with a context-aware "go back" link (Dashboard / Resident Home / Staff Login depending on who's looking at it). |
@@ -130,15 +150,26 @@ pages, nicer to actually use in front of the panel):
 3. Add a household via **Household Records** → view its members.
 4. Add an official, add a blotter case — same CRUD pattern each time.
 5. Open **Reports** → run the Population Report, then Blotter Report, Gender List, Voter Status, and Senior Citizen — all now show seeded data.
-6. Open **Revenue Records** → shows the 4 seeded transactions and the ₱100 total; explain that in the real flow these rows get created automatically when staff release a document (2.3), which isn't built yet.
-7. Log in as `chairman`, `secretary`, and `bhw` in turn to demonstrate role-based menu differences — point out which sidebar items disappear for each (System Users, Activity Logs, Backup & Restore, Officials & Staff, etc.).
+6. Open **Document Requests** → pick a Submitted request, **Move to Evaluation**, then **Approve & Release**. Show the QR code and open its public verification page. Hit **Print Document**. Also add a **walk-in request** to show manual intake.
+7. Open **Revenue Records** → the transaction from the document you just released now appears alongside the 4 seeded ones.
+8. Log in as `chairman`, `secretary`, and `bhw` in turn to demonstrate role-based menu differences — point out which sidebar items disappear for each. `chairman` and `secretary` still see the full CRUD set (minus Chairman's Survey Review/Resident Verification and Secretary's Officials & Staff/Activity Logs/Backup); `bhw` now sees exactly two things — **Dashboard** and **Survey Review** — and is 403'd on everything else if they type the URL (Document Requests, Reports, Residents, Resident Verification, Activity Logs).
+9. As `secretary` or `bhw`, open **Survey Review** → open a `Possible Duplicate`-flagged submission → point out the side-by-side against the matched resident → **Verify & Merge** it (pick "update existing" or "new resident"). Then open a non-flagged one and merge it as new — a fresh row appears in **Resident Records**. Try **Reject** on another with a reason.
+10. As `bhw`, use **+ BHW Intake** to encode a survey the way a BHW would after a house visit — it lands in the same Survey Review queue as `BHW-Assisted`.
 
 **B. Public/resident side**
 1. Visit the Residents Portal home page (no login).
-2. Browse **Services** — click one of the four e-service cards to show the "Coming Soon" placeholder (honest about what's not built yet).
+2. Browse **Services** — all four cards now open real pages (Document Request, Request Tracker, Survey, Court Reservation). Nothing in this card set is a "Coming Soon" stub any more.
 3. **Register** a new resident account (GPS + ID upload).
 4. Switch to the staff side, open the **Resident Verification** queue, approve (or reject with a reason) the pending account.
 5. Go back to the portal and **log in** as that resident — show the gate: it fails until approved, succeeds after. (Or skip straight to this with the pre-seeded `michaelv` / `ricodp` / `mariasantos` accounts from §0 to show all three states without waiting on a fresh registration.)
+6. As a **Verified** resident (e.g. `juandelacruz`), open **Document Request** → submit one → land on **My Document Requests** (tracker) showing it as Submitted with a reference code.
+7. Switch to staff, find that same request in **Document Requests**, **Move to Evaluation** then **Approve & Release**.
+8. Back on the portal, refresh the tracker → now **Completed**, with a **Download Document** button and the same verification QR shown on the staff side.
+9. Log in as `ricodp` (Pending) or `mariasantos` (Rejected) and try to open Document Request directly — the form is replaced with a clear status message, not a blank/broken page.
+10. Log in as any resident (any verification status — Survey deliberately doesn't gate on it) and open **Survey**. Submit once with details that clearly match your own existing record (duplicate-check demo) and once as a made-up "new" person, then switch to staff and review both.
+11. As a **Verified** resident, open **Court Reservation** → pick a green (open) day → submit a date/time/purpose → see it as **Pending** under *My Reservations*.
+12. Switch to `secretary`, open **Court Reservations** → **Approve** that request (its day now shows red on the calendar). Have a second resident request an *overlapping* time the same day, then try to **Approve** that too → it's refused ("the court is already booked from … that day"). **Reject** one with a reason → the first resident sees it in *My Reservations*.
+13. Still as staff, open **Manage Blocked Dates** → block a day for "Barangay Fiesta" → switch to the resident calendar and that day is red and unbookable.
 
 **C. What to say about the gap**
-The core data-management half of the system (RMS: residents, households, officials, blotters, users, revenue, reports, and the registration/verification pipeline) is functionally complete and demoable end-to-end. The e-services half (document requests, tracker, survey, court reservation, chatbot) and the two remaining Utilities pages (Activity Logs viewer, Backup/Restore) are the next build phases (7–9 in the roadmap) and are intentionally stubbed with "Coming Soon" rather than left broken or missing.
+The core data-management half of the system (RMS: residents, households, officials, blotters, users, revenue, reports, the registration/verification pipeline, and the **document request workflow with QR issuance and public verification**) is functionally complete and demoable end-to-end — and so are **all four** resident-facing e-services now, each with its staff-side counterpart: document request + tracker, survey + duplicate-check + verification, and court reservation (calendar → request → staff approve/reject, with a DB-level double-booking guard and a transaction-safe approval race check). What's left: the **chatbot** (1.2), staff-side **Announcements** CRUD, resident **notifications** (Court Reservation already has the Phase-9 stub hook), and the two remaining Utilities pages (Activity Logs viewer, Backup/Restore) — Phase 9 in the roadmap.
