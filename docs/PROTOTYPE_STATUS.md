@@ -69,8 +69,8 @@ role tier had no logins to demo before).
 | **2.3 Document Request — staff side** (review/approve/release + QR generation) | ❌ Not built | No `modules/admin/document-requests` yet. The `document_request`/`transactions` rows Revenue Records and the reports show right now (§4) were seeded directly in the DB — nothing in the app itself writes to those tables yet. |
 | **1.2 Chatbot** | ❌ Not built | |
 | **Announcements — staff-side CRUD** | ❌ Not built | Resident-facing announcements page exists and reads the table, but there's no admin UI to create/edit announcements yet — only seed/manual DB rows. |
-| **2.8.2 Activity Logs viewer** | ❌ Not built | The write side (`includes/activity-logger.php`, `log_activity()`) is wired into every CRUD module already — actions ARE being logged to `user_logs`. There's just no admin page to *view* them yet. Sidebar link exists and 404s. |
-| **2.8.3 Backup & Restore** | ❌ Not built | Sidebar link exists and 404s. |
+| **2.8.2 Activity Logs viewer** | ❌ Not built | The write side (`includes/activity-logger.php`, `log_activity()`) is wired into every CRUD module already — actions ARE being logged to `user_logs`. There's just no admin page to *view* them yet. The sidebar link now opens an in-progress placeholder (shows the live row count from `user_logs`) instead of 404ing. Admin + Chairman. |
+| **2.8.3 Backup & Restore** | ❌ Not built | Sidebar link now opens an in-progress placeholder instead of 404ing. Admin only. |
 | **PayMongo payment integration** | ❌ Not built | Depends on Document Request existing first. |
 | **BHW-specific data-collection views** | ❌ Not built | BHW role exists in the role table/schema but has no dedicated screens yet — only the general CRUD modules, which BHWs shouldn't have full access to per the role table. |
 | **Notifications (resident-facing)** | ❌ Not built | |
@@ -116,6 +116,9 @@ pages, nicer to actually use in front of the panel):
 | **Status badges** | Officials & Staff (Active/Inactive) and Revenue Records (new "Request Status" column) now use the same colored pill-badge style Blotter Records and System Users already had, instead of plain text. |
 | **Sidebar navigation consistency** | Every one of the 27 admin pages now shows the same 11-item sidebar in the same order (Resident Verification, Revenue Records, and Reports were previously missing from most pages — only 5-6 pages had the full set). No more dead-end pages where a link you'd expect just isn't there. |
 | **Contrast fix** | The "Scheduled" blotter status badge was white text on a near-white background (illegible) — recolored for readability. |
+| **Chairman role-gating fix** | Blotter Records and Revenue Records were coded as Admin+Secretary only, silently excluding Chairman — a real bug against CLAUDE.md's role table ("Chairman = everything Secretary can do, plus Activity Logs"). Fixed in both the `require_role()` guard and the sidebar link, everywhere both appear. (Resident Verification has an identical-looking restriction, but its own code comment explains that one is a deliberate RA 10173/PII-privacy narrowing, not a bug — left as-is.) |
+| **Site-wide 404 page** | `/404.php`, wired in via `.htaccess`'s `ErrorDocument 404`, so any mistyped or missing URL gets a branded page instead of Apache's default, with a context-aware "go back" link (Dashboard / Resident Home / Staff Login depending on who's looking at it). |
+| **Activity Logs & Backup and Restore placeholders** | Both sidebar links used to 404 (see §3) — they now open proper in-progress pages, styled like every other admin page (full sidebar, correct role gating), explaining what's live already (Activity Logs' write side) versus what's still to come. |
 
 ---
 
