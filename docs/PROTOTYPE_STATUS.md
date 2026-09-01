@@ -41,12 +41,12 @@ role tier had no logins to demo before).
 | Module | Status | Notes |
 |---|---|---|
 | **Login & RBAC** | ✅ Working | `modules/admin/login.php`. Session-based, role guard on every page. All 5 roles enforced. |
-| **2.1 Officials & Staff Records** | ✅ Working | Full CRUD (add/edit/archive/search). Admin + Chairman only. |
+| **2.1 Officials & Staff Records** | ✅ Working | Full CRUD (add/edit/archive/search), Active/Inactive shown as a colored badge. Admin + Chairman only. |
 | **2.2 Resident Records** | ✅ Working | Full CRUD — this is the reference pattern all other CRUD modules copy. Admin/Chairman/Secretary. |
 | **2.5 Household Records** | ✅ Working | Full CRUD + view household members. Admin/Chairman/Secretary. |
 | **2.4 Blotter Records** | ✅ Working | Full CRUD. Admin + Secretary. |
 | **2.8.1 System Users** | ✅ Working | Admin-only CRUD for staff login accounts (`users` table, `user_access` roles). |
-| **2.6 Revenue Records** | ✅ Working | Read-only view of `transactions` — search, date-range filter, summary cards, per-document breakdown, pagination all functional. Seeded with 4 sample transactions (₱100 total) so it isn't empty for the demo — nothing in the app itself creates these yet, since the document-release flow (2.3) doesn't exist (see §3). Admin + Secretary. |
+| **2.6 Revenue Records** | ✅ Working | Read-only view of `transactions` — search, date-range filter, summary cards, per-document breakdown, a colored "Request Status" badge column, pagination all functional. Seeded with 4 sample transactions (₱100 total) so it isn't empty for the demo — nothing in the app itself creates these yet, since the document-release flow (2.3) doesn't exist (see §3). Admin + Secretary. |
 | **2.7 Reports (all six)** | ✅ Working | Population, Gender List, Voter Status, Senior Citizen, Blotter, and Audit Trail reports — all built, filterable, printable. Audit Trail is Admin/Chairman only; the other five also open to Secretary. |
 | **Resident Verification queue** | ✅ Working | `modules/admin/resident-verification/` — staff review list, approve/reject with reason, view uploaded gov-ID. This is how a public registration (§2) gets turned into a usable resident login. |
 
@@ -90,7 +90,7 @@ It's now seeded with:
 | `officials_staffs` | 1 | 7 | Secretary, Treasurer, 2 Kagawads, SK Chairperson, BHW staff |
 | `households` | 1 | 5 | HH-002 through HH-005 across different sitios |
 | `resident_records` | 3 | 15 | Mixed ages (including 4 seniors 60+, 2 minors), genders, civil statuses, voter statuses, and 2 more portal logins (see §0) |
-| `blotters` | 0 | 5 | Statuses spread across Scheduled / Active / Settled / Resolved |
+| `blotters` | 0 | 5 | Statuses spread across Scheduled / Active / Settled |
 | `document_request` | 0 | 7 | All 4 canonical doc types, statuses spread across Submitted / Evaluation / Completed |
 | `transactions` | 0 | 4 | Tied to the "Completed" requests above — ₱100 total, feeds Revenue Records |
 | `announcements` | 1 | 3 | 2 more realistic barangay announcements |
@@ -103,7 +103,23 @@ local `census_db` — so if the DB ever gets reset/reimported from
 
 ---
 
-## 5. Suggested demo walkthrough (what actually works end-to-end)
+## 5. UI/UX polish added for this consultation
+
+Small, low-risk improvements applied site-wide (not new features — same
+pages, nicer to actually use in front of the panel):
+
+| Change | Where |
+|---|---|
+| **Password show/hide toggle** (eye icon) | Every password field on every page — staff login, resident login, any future "add user" form. Applied automatically by `assets/js/ui.js`, no per-page markup needed. |
+| **Double-submit protection** | Every state-changing (POST) form. The Save button disables itself and shows a small spinner the instant it submits, so an impatient double-click can't create the same record twice. |
+| **Auto-dismissing success messages** | Green "✓ added/updated/archived successfully" banners now fade out after ~4 seconds instead of sitting on screen until you navigate away. Error banners are left alone — those still need to be read and dealt with. |
+| **Status badges** | Officials & Staff (Active/Inactive) and Revenue Records (new "Request Status" column) now use the same colored pill-badge style Blotter Records and System Users already had, instead of plain text. |
+| **Sidebar navigation consistency** | Every one of the 27 admin pages now shows the same 11-item sidebar in the same order (Resident Verification, Revenue Records, and Reports were previously missing from most pages — only 5-6 pages had the full set). No more dead-end pages where a link you'd expect just isn't there. |
+| **Contrast fix** | The "Scheduled" blotter status badge was white text on a near-white background (illegible) — recolored for readability. |
+
+---
+
+## 6. Suggested demo walkthrough (what actually works end-to-end)
 
 **A. Staff side**
 1. Log in at `modules/admin/login.php` as Admin (or another role, to show gating).
