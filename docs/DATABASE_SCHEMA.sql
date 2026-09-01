@@ -105,6 +105,14 @@ CREATE TABLE households (
 -- verified_by is nullable and points at the STAFF `users` row (Admin or
 -- Secretary) who approved/rejected, for audit purposes -- mirrors the
 -- verified_by pattern already used on survey_submissions.
+--
+-- last_seen_announcements -- PROPOSED ADDITION (Phase 9A, confirm with
+-- adviser): timestamp of the last time this resident opened the
+-- announcements notification bell / list. The resident portal's unread
+-- badge counts announcements posted after this. Kept on THIS table, not
+-- `users` -- residents aren't staff (same reasoning as username/password
+-- and the verification_* columns above); the notification bell is
+-- resident-only.
 -- ---------------------------------------------------------------------
 CREATE TABLE resident_records (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -138,6 +146,7 @@ CREATE TABLE resident_records (
   verified_by INT NULL,
   verified_date DATETIME NULL,
   rejection_reason TEXT NULL,
+  last_seen_announcements DATETIME NULL,   -- Phase 9A: unread-announcements bell
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
   archive DATETIME NULL,
@@ -387,6 +396,24 @@ CREATE TABLE backup_logs (
   created_by INT NOT NULL,
   date_created DATETIME DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_backup_user FOREIGN KEY (created_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- sms_log -- PROPOSED ADDITION
+-- Phase 9A. MODULE_SPEC.md 1.2/1.3 call for an "SMS fallback" when a
+-- resident is offline (announcements, court reservation approve/reject).
+-- No real SMS gateway is wired up for the capstone demo -- instead
+-- includes/sms-helper.php's send_sms_notification() writes one row here
+-- per message it WOULD have sent, so the hook is real and testable. A
+-- production provider (Semaphore, Twilio, ...) would be swapped in
+-- inside that one function, leaving this audit table as-is.
+-- Not in the original data dictionary -- confirm with the adviser.
+-- ---------------------------------------------------------------------
+CREATE TABLE sms_log (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  contact_no VARCHAR(50),
+  message TEXT NOT NULL,
+  date_sent DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
 SET FOREIGN_KEY_CHECKS = 1;

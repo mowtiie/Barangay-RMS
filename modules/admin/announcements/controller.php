@@ -1,0 +1,230 @@
+<?php
+/**
+ * =====================================================================
+ * ANNOUNCEMENTS CONTROLLER — modules/admin/announcements/controller.php
+ * =====================================================================
+ * MODULE_SPEC.md 1.3 — "Barangay Chairman/Secretary post announcements,
+ * shown on the resident page." Same CRUD shape as Residents / Officials
+ * / Households / Blotters: this is the ONLY file that writes to the
+ * `announcements` table, dispatched by ?action= (add / edit / archive),
+ * POST-only, CSRF-checked, role-guarded, soft-delete via `archive`.
+ *
+ * Role: System Administrator (everything), Barangay Chairman, Barangay
+ * Secretary. Not BHW (data-collection only).
+ *
+ * SMS FALLBACK (MODULE_SPEC.md 1.3): posting a new announcement fires an
+ * SMS to every verified resident with a number on file, via
+ * send_sms_broadcast_to_residents() in includes/sms-helper.php. That's
+ * a stub that logs to `sms_log` — see that file's header.
+ * =====================================================================
+ */
+
+require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/sms-helper.php';
+
+require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY]);
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ' . BASE_URL . '/modules/admin/announcements/index.php');
+    exit;
+}
+
+if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+    http_response_code(403);
+    die('Your session expired or this form was submitted incorrectly. Please go back and try again.');
+}
+
+$action = $_GET['action'] ?? '';
+
+switch ($action) {
+    case 'add':
+        handle_add();
+        break;
+    case 'edit':
+        handle_edit();
+        break;
+    case 'archive':
+        handle_archive();
+        break;
+    default:
+        http_response_code(400);
+        die('Unknown action.');
+}
+
+function validate_announcement_input(array $post): array
+{
+    $errors = [];
+    $data = [];
+
+    $data['announcement_title'] = trim($post['announcement_title'] ?? '');
+    $data['announcement_desc'] = trim($post['announcement_desc'] ?? '');
+
+    if ($data['announcement_title'] === '') {
+        $errors[] = 'Title is required.';
+    } elseif (mb_strlen($data['announcement_title']) > 100) {
+        $errors[] = 'Title must be 100 characters or fewer.';
+    }
+
+    if ($data['announcement_desc'] === '') {
+        $errors[] = 'Details are required.';
+    }
+
+    return [$errors, $data];
+}
+
+function handle_add(): void
+{
+    global $pdo;
+
+    [$errors, $data] = validate_announcement_input($_POST);
+
+    // Optional image — same validation every other upload in this
+    // project uses: extension is derived from the real MIME finfo reads
+    // out of the bytes, the browser filename is thrown away, /uploads
+    // blocks script execution as a second layer.
+    $image_path = null;
+    if (!empty($_FILES['file_name']['name'])) {
+        $upload = handle_image_upload($_FILES['file_name'], 'announcements', ['image/jpeg', 'image/png']);
+        if (!$upload['ok']) {
+            $errors[] = $upload['error'];
+        } else {
+            $image_path = $upload['path'];
+        }
+    }
+
+    if (!empty($errors)) {
+        flash_form_errors($errors, $_POST);
+        redirect(BASE_URL . '/modules/admin/announcements/create.php');
+    }
+
+    try {
+        $stmt = $pdo->prepare(
+            'INSERT INTO announcements (announcement_title, announcement_desc, file_name, posted_by, date_added)
+             VALUES (?, ?, ?, ?, NOW())'
+        );
+        $stmt->execute([
+            $data['announcement_title'],
+            $data['announcement_desc'],
+            $image_path,
+            (int) $_SESSION['user_id'],
+        ]);
+
+        $new_id = (int) $pdo->lastInsertId();
+
+        log_activity(
+            (int) $_SESSION['user_id'],
+            'Posted announcement: ' . $data['announcement_title'] . " (#$new_id)"
+        );
+
+        // SMS fallback for residents who aren't logged in to see the bell.
+        $sms_count = send_sms_broadcast_to_residents(
+            $pdo,
+            'Barangay Balibago announcement: ' . $data['announcement_title']
+        );
+
+        redirect(
+            BASE_URL . '/modules/admin/announcements/index.php',
+            "Announcement posted. SMS fallback logged for $sms_count resident(s).",
+            'success'
+        );
+    } catch (PDOException $e) {
+        error_log('Add announcement failed: ' . $e->getMessage());
+        flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
+        redirect(BASE_URL . '/modules/admin/announcements/create.php');
+    }
+}
+
+function handle_edit(): void
+{
+    global $pdo;
+
+    $id = (int) ($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        die('Missing announcement id.');
+    }
+
+    $stmt = $pdo->prepare('SELECT * FROM announcements WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$id]);
+    $existing = $stmt->fetch();
+
+    if (!$existing) {
+        http_response_code(404);
+        die('Announcement not found or already archived.');
+    }
+
+    [$errors, $data] = validate_announcement_input($_POST);
+
+    $image_path = $existing['file_name']; // keep current unless replaced
+    if (!empty($_FILES['file_name']['name'])) {
+        $upload = handle_image_upload($_FILES['file_name'], 'announcements', ['image/jpeg', 'image/png']);
+        if (!$upload['ok']) {
+            $errors[] = $upload['error'];
+        } else {
+            // The old file is left on disk on purpose — same call made
+            // by residents/officials edit; a later cleanup pass can
+            // sweep orphans if it matters.
+            $image_path = $upload['path'];
+        }
+    }
+
+    if (!empty($errors)) {
+        flash_form_errors($errors, $_POST);
+        redirect(BASE_URL . '/modules/admin/announcements/edit.php?id=' . $id);
+    }
+
+    try {
+        $stmt = $pdo->prepare(
+            'UPDATE announcements
+             SET announcement_title = ?, announcement_desc = ?, file_name = ?, date_modified = NOW()
+             WHERE id = ?'
+        );
+        $stmt->execute([
+            $data['announcement_title'],
+            $data['announcement_desc'],
+            $image_path,
+            $id,
+        ]);
+
+        log_activity(
+            (int) $_SESSION['user_id'],
+            'Edited announcement: ' . $data['announcement_title'] . " (#$id)"
+        );
+
+        redirect(BASE_URL . '/modules/admin/announcements/index.php', 'Announcement updated.', 'success');
+    } catch (PDOException $e) {
+        error_log('Edit announcement failed: ' . $e->getMessage());
+        flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
+        redirect(BASE_URL . '/modules/admin/announcements/edit.php?id=' . $id);
+    }
+}
+
+function handle_archive(): void
+{
+    global $pdo;
+
+    $id = (int) ($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        die('Missing announcement id.');
+    }
+
+    $stmt = $pdo->prepare('SELECT announcement_title FROM announcements WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$id]);
+    $ann = $stmt->fetch();
+
+    if (!$ann) {
+        http_response_code(404);
+        die('Announcement not found or already archived.');
+    }
+
+    $stmt = $pdo->prepare('UPDATE announcements SET archive = NOW() WHERE id = ?');
+    $stmt->execute([$id]);
+
+    log_activity(
+        (int) $_SESSION['user_id'],
+        'Archived announcement: ' . $ann['announcement_title'] . " (#$id)"
+    );
+
+    redirect(BASE_URL . '/modules/admin/announcements/index.php', 'Announcement archived.', 'success');
+}

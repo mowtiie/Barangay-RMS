@@ -182,23 +182,46 @@ function initResidentNav() {
 
 /**
  * RESIDENT PORTAL — NOTIFICATION BELL DROPDOWN
- * Toggles the unread-announcements panel open/closed. This is UI only —
- * the unread COUNT and the list it shows come from a server-side query
- * (see partials/header.php); no live/real-time updates yet, that's a
- * later pass per the phase notes.
+ * Toggles the unread-announcements panel open/closed. The unread COUNT
+ * and the list come from a server-side query (see partials/header.php).
+ * Opening the panel the first time POSTs to announcements-seen.php,
+ * which sets resident_records.last_seen_announcements = NOW() — so the
+ * count is 0 on the next page load — and the badge is removed right
+ * away for immediate feedback (Phase 9A).
  */
 function initNotificationBell() {
+    const bell = document.querySelector('.notification-bell');
     const toggle = document.querySelector('.bell-toggle');
     const dropdown = document.querySelector('.notification-dropdown');
 
-    if (!toggle || !dropdown) {
+    if (!bell || !toggle || !dropdown) {
         return; // not logged in / no bell on this page
+    }
+
+    let marked = false;
+    function markSeen() {
+        if (marked) return;
+        marked = true;
+
+        const badge = bell.querySelector('.badge-count');
+        if (badge) badge.remove();
+
+        const url = bell.dataset.seenUrl;
+        const csrf = bell.dataset.csrf;
+        if (!url || !csrf) return;
+
+        const body = new FormData();
+        body.append('csrf_token', csrf);
+        fetch(url, { method: 'POST', body: body, credentials: 'same-origin' })
+            .catch(function () { /* non-critical — the count also clears on the announcements page */ });
     }
 
     toggle.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopPropagation();
+        const opening = !dropdown.classList.contains('open');
         dropdown.classList.toggle('open');
+        if (opening) markSeen();
     });
 
     document.addEventListener('click', function (e) {

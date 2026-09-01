@@ -43,17 +43,20 @@ $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESI
 // -----------------------------------------------------------------
 // Unread-announcements bell (resident, logged in, only)
 // -----------------------------------------------------------------
-// There's no per-resident "read" tracking table in the schema, and
-// CLAUDE.md flags new tables as something to confirm with the adviser
-// first — so this uses a session timestamp instead of a schema change.
-// "Unread" = posted after the last time this resident viewed the
-// announcements list (or the whole session, if they haven't yet).
-// Fine for a single-tab session; a real cross-device "seen" state
-// would need its own table later if the panel wants to go further.
+// "Unread" = announcements posted after resident_records
+// .last_seen_announcements (Phase 9A schema addition — a resident's
+// "seen" state persists across devices/sessions now, unlike the earlier
+// session-only timestamp this replaced). NULL last_seen = never opened
+// the bell → everything counts as unread. Opening the bell POSTs to
+// announcements-seen.php, which bumps the column to NOW().
 $unread_count = 0;
 $bell_announcements = [];
 if ($is_resident) {
-    $last_seen = $_SESSION['announcements_last_seen'] ?? '1970-01-01 00:00:00';
+    $seen_stmt = $pdo->prepare(
+        'SELECT last_seen_announcements FROM resident_records WHERE id = ?'
+    );
+    $seen_stmt->execute([(int)$_SESSION['user_id']]);
+    $last_seen = $seen_stmt->fetchColumn() ?: '1970-01-01 00:00:00';
 
     $count_stmt = $pdo->prepare(
         'SELECT COUNT(*) FROM announcements WHERE archive IS NULL AND date_added > ?'
@@ -100,7 +103,9 @@ if ($is_resident) {
 
                     <div class="resident-nav-auth">
                         <?php if ($is_resident): ?>
-                            <div class="notification-bell">
+                            <div class="notification-bell"
+                                 data-seen-url="<?= esc($portal) ?>/announcements-seen.php"
+                                 data-csrf="<?= esc(generate_csrf_token()) ?>">
                                 <button type="button" class="bell-toggle" aria-label="Notifications">
                                     &#128276;
                                     <?php if ($unread_count > 0): ?>

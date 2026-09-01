@@ -16,17 +16,19 @@
  *
  * -----------------------------------------------------------------
  * NOTIFICATION (MODULE_SPEC.md 1.1.4: "Resident is notified by SMS and
- * an in-app notification"): NOT built here. SMS/in-app delivery is
- * Phase 9. Every approve/reject below calls notify_resident_stub(),
- * which for now only writes an error_log() line — Phase 9 replaces the
- * body of that one function with the real send and nothing else in this
- * file has to change.
+ * an in-app notification"): every approve/reject calls
+ * notify_resident_of_reservation(), which (Phase 9A) fires an SMS via
+ * send_sms_notification() in includes/sms-helper.php — a stub that logs
+ * to `sms_log` until a real gateway is wired in. The in-app half is the
+ * resident's My Reservations page, which already reflects the new
+ * status + rejection reason.
  * -----------------------------------------------------------------
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/court-reservations.php';
+require_once __DIR__ . '/../../../includes/sms-helper.php';
 
 require_role([ROLE_ADMIN, ROLE_SECRETARY]);
 
@@ -61,27 +63,29 @@ switch ($action) {
 }
 
 /**
- * PHASE 9 HOOK. Replace the body with the real SMS + in-app
- * notification send; the call sites (approve/reject) don't change.
+ * Notify the resident that their reservation was approved / rejected.
+ * SMS goes out via send_sms_notification() (Phase 9A stub → sms_log);
+ * the in-app side is My Reservations, which already shows the status.
  *
- * @param array  $reservation  the court_reservations row (needs id,
- *               resident_id, reservation_date, time_start, time_end)
+ * @param array  $reservation  court_reservations row + rr.contact_no,
+ *               needs reservation_date/time_start/time_end/contact_no
  * @param string $outcome      'Approved' | 'Rejected'
  * @param string $reason       rejection reason, or '' for an approval
  */
-function notify_resident_stub(array $reservation, string $outcome, string $reason = ''): void
+function notify_resident_of_reservation(array $reservation, string $outcome, string $reason = ''): void
 {
-    error_log(sprintf(
-        '[NOTIFY-STUB Phase 9] Resident #%d should be notified via SMS/in-app: '
-            . 'court reservation #%d for %s (%s–%s) was %s.%s',
-        (int) $reservation['resident_id'],
-        (int) $reservation['id'],
-        $reservation['reservation_date'],
-        date('g:i A', strtotime($reservation['time_start'])),
-        date('g:i A', strtotime($reservation['time_end'])),
-        $outcome,
-        $reason !== '' ? ' Reason: ' . $reason : ''
-    ));
+    $when = date('M j, Y', strtotime($reservation['reservation_date']))
+        . ' (' . date('g:i A', strtotime($reservation['time_start']))
+        . '–' . date('g:i A', strtotime($reservation['time_end'])) . ')';
+
+    if ($outcome === 'Approved') {
+        $msg = "Your court reservation for $when has been approved.";
+    } else {
+        $msg = "Your court reservation for $when was not approved."
+            . ($reason !== '' ? ' Reason: ' . $reason : '');
+    }
+
+    send_sms_notification($reservation['contact_no'] ?? null, $msg);
 }
 
 function handle_approve(): void
@@ -97,7 +101,7 @@ function handle_approve(): void
     // Read the request first (outside the tx) just to have its details
     // for messaging; the authoritative check happens under lock below.
     $stmt = $pdo->prepare(
-        "SELECT cr.*, rr.firstname, rr.lastname
+        "SELECT cr.*, rr.firstname, rr.lastname, rr.contact_no
          FROM court_reservations cr JOIN resident_records rr ON cr.resident_id = rr.id
          WHERE cr.id = ?"
     );
@@ -215,7 +219,7 @@ function handle_approve(): void
         "Approved court reservation #$id — $requester, $date "
             . date('g:i A', strtotime($startDT)) . '–' . date('g:i A', strtotime($endDT))
     );
-    notify_resident_stub($res, 'Approved');
+    notify_resident_of_reservation($res, 'Approved');
 
     redirect('index.php', "Reservation approved for $requester on " . date('M j, Y', strtotime($date)) . '.', 'success');
 }
@@ -235,7 +239,7 @@ function handle_reject(): void
     $staff_id = (int) $_SESSION['user_id'];
 
     $stmt = $pdo->prepare(
-        "SELECT cr.*, rr.firstname, rr.lastname
+        "SELECT cr.*, rr.firstname, rr.lastname, rr.contact_no
          FROM court_reservations cr JOIN resident_records rr ON cr.resident_id = rr.id
          WHERE cr.id = ?"
     );
@@ -262,7 +266,7 @@ function handle_reject(): void
 
     $requester = trim($res['firstname'] . ' ' . $res['lastname']);
     log_activity($staff_id, "Rejected court reservation #$id — $requester — reason: $reason");
-    notify_resident_stub($res, 'Rejected', $reason);
+    notify_resident_of_reservation($res, 'Rejected', $reason);
 
     redirect('index.php', "Reservation rejected for $requester.", 'success');
 }

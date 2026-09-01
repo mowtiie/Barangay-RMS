@@ -43,10 +43,12 @@ $stmt->execute();
 $announcements = $stmt->fetchAll();
 
 // Viewing the full list marks everything posted so far as "seen" for
-// the notification bell (see partials/header.php for the unread-count
-// query this session variable feeds).
+// the notification bell — same UPDATE announcements-seen.php runs when
+// the bell is opened (see partials/header.php for the unread-count
+// query resident_records.last_seen_announcements feeds).
 if (IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT)) {
-    $_SESSION['announcements_last_seen'] = date('Y-m-d H:i:s');
+    $seen = $pdo->prepare('UPDATE resident_records SET last_seen_announcements = NOW() WHERE id = ?');
+    $seen->execute([(int) $_SESSION['user_id']]);
 }
 
 $page_title = 'Announcements — Barangay Balibago Portal';
