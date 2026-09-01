@@ -1,0 +1,12 @@
+# /includes is server-side only — PHP helpers, the role guard, the
+# vendored QR library. Nothing in here is ever meant to be requested
+# directly over HTTP; pages pull these in with require_once. Deny all
+# direct access so e.g. /includes/lib/qrcode.php or /includes/db-style
+# helpers can't be probed from a browser.
+Order allow,deny
+Deny from all
+
+# Apache 2.4 syntax (harmless on 2.2 alongside the lines above).
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>

@@ -87,3 +87,35 @@ function require_role(array $allowed_roles): void {
         die('403 Forbidden — you do not have permission to view this page.');
     }
 }
+
+/**
+ * Resident-portal counterpart to require_role(). Use this at the top of
+ * any resident-facing page that needs a logged-in RESIDENT (document
+ * request, tracker, court reservation, ...).
+ *
+ * Why not just require_role([ROLE_RESIDENT])? Two reasons:
+ *   1. require_login() redirects a logged-out visitor to the STAFF
+ *      login page — wrong door for a resident. This sends them to
+ *      modules/resident/login.php instead.
+ *   2. A logged-in STAFF user hitting a resident page is a wrong-context
+ *      mistake, not an attack — bounce them to their dashboard rather
+ *      than showing a bare 403.
+ *
+ * This does NOT check verification_status — a resident only ever gets a
+ * session once Verified (modules/resident/login.php), and the pages
+ * that care (e.g. the document-request form) re-check it themselves
+ * against the live row so a mid-session rejection still takes effect.
+ */
+function require_resident_login(): void
+{
+    if (empty($_SESSION['user_id'])) {
+        header('Location: ' . BASE_URL . '/modules/resident/login.php');
+        exit;
+    }
+
+    if (($_SESSION['user_access'] ?? null) !== ROLE_RESIDENT) {
+        // A staff session landed on a resident page.
+        header('Location: ' . BASE_URL . '/modules/admin/dashboard.php');
+        exit;
+    }
+}

@@ -1,0 +1,451 @@
+<?php
+/**
+ * =====================================================================
+ * DOCUMENT REQUESTS CONTROLLER — modules/admin/document-requests/controller.php
+ * =====================================================================
+ * The ONLY file in this module that writes to the database. Same shape
+ * as the Resident Records reference controller: POST-only, CSRF-checked,
+ * role-guarded once at the top, dispatched by ?action=. Every branch
+ * calls log_activity() after a successful write (Audit Trail, 2.8.2).
+ *
+ * Actions:
+ *   add      — create a walk-in request (resident_id NULL, status
+ *              Submitted, generated ref_code)
+ *   edit     — fix applicant/purpose/payment before release (blocked
+ *              once Completed)
+ *   advance  — forward-only status step: Submitted -> Evaluation, or
+ *              Evaluation -> Completed. Completing a request also
+ *              generates its QR verification token, marks the fee Paid,
+ *              and writes the transactions (Revenue Records) row — all
+ *              three in one DB transaction so they can't half-happen.
+ *   reject   — the request won't be issued: soft-archive it, with the
+ *              reason recorded in the activity log.
+ *   archive  — plain soft-delete from the detail page.
+ * =====================================================================
+ */
+
+require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/document-requests.php';
+require_once __DIR__ . '/../../../includes/qr.php';
+
+require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY]);
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ' . BASE_URL . '/modules/admin/document-requests/index.php');
+    exit;
+}
+
+if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+    http_response_code(403);
+    die('Your session expired or this form was submitted incorrectly. Please go back and try again.');
+}
+
+$action = $_GET['action'] ?? '';
+
+switch ($action) {
+    case 'add':
+        handle_add();
+        break;
+    case 'edit':
+        handle_edit();
+        break;
+    case 'advance':
+        handle_advance();
+        break;
+    case 'reject':
+        handle_reject();
+        break;
+    case 'archive':
+        handle_archive();
+        break;
+    default:
+        http_response_code(400);
+        die('Unknown action.');
+}
+
+/**
+ * Shared validation for add + edit. Mirrors the client-side checks in
+ * _form.php; the server is the copy that's actually enforced.
+ *
+ * @return array{0: string[], 1: array}  [errors, cleaned data]
+ */
+function validate_docreq_input(array $post): array
+{
+    global $pdo;
+    $errors = [];
+    $d = [];
+
+    $d['firstname'] = trim($post['firstname'] ?? '');
+    $d['midname'] = trim($post['midname'] ?? '') ?: null;
+    $d['lastname'] = trim($post['lastname'] ?? '');
+    $d['dob'] = trim($post['dob'] ?? '') ?: null;
+    $d['pob'] = trim($post['pob'] ?? '') ?: null;
+    $d['email'] = trim($post['email'] ?? '') ?: null;
+    $d['contactno'] = trim($post['contactno'] ?? '') ?: null;
+    $d['doc_type'] = ($post['doc_type'] ?? '') !== '' ? (int) $post['doc_type'] : 0;
+    $d['docreq_purpose'] = trim($post['docreq_purpose'] ?? '');
+    $d['payment_type'] = ($post['payment_type'] ?? '') !== '' ? (int) $post['payment_type'] : null;
+
+    if ($d['firstname'] === '') {
+        $errors[] = 'First name is required.';
+    }
+    if ($d['lastname'] === '') {
+        $errors[] = 'Last name is required.';
+    }
+    if ($d['docreq_purpose'] === '') {
+        $errors[] = 'Purpose is required.';
+    }
+
+    if ($d['doc_type'] <= 0) {
+        $errors[] = 'Please choose a document.';
+    } else {
+        $stmt = $pdo->prepare('SELECT 1 FROM document_type WHERE id = ?');
+        $stmt->execute([$d['doc_type']]);
+        if ($stmt->fetchColumn() === false) {
+            $errors[] = 'That document type does not exist.';
+        }
+    }
+
+    if ($d['email'] !== null && !is_valid_email($d['email'])) {
+        $errors[] = 'Please enter a valid email address.';
+    }
+
+    if ($d['dob'] !== null) {
+        $dt = DateTime::createFromFormat('Y-m-d', $d['dob']);
+        if (!$dt || $dt->format('Y-m-d') !== $d['dob']) {
+            $errors[] = 'Date of birth is not a valid date.';
+        } elseif ($dt > new DateTime()) {
+            $errors[] = 'Date of birth cannot be in the future.';
+        }
+    }
+
+    if ($d['payment_type'] !== null) {
+        $stmt = $pdo->prepare('SELECT 1 FROM payment_type WHERE id = ?');
+        $stmt->execute([$d['payment_type']]);
+        if ($stmt->fetchColumn() === false) {
+            $errors[] = 'That payment method does not exist.';
+        }
+    }
+
+    return [$errors, $d];
+}
+
+function handle_add(): void
+{
+    global $pdo;
+
+    [$errors, $d] = validate_docreq_input($_POST);
+
+    if (!empty($errors)) {
+        flash_form_errors($errors, $_POST);
+        redirect(BASE_URL . '/modules/admin/document-requests/create.php');
+    }
+
+    try {
+        $submitted_id = docreq_status_id($pdo, DOCREQ_STATUS_SUBMITTED);
+
+        // Retry once on the astronomically unlikely event that a
+        // concurrent insert grabbed the same ref_code between our
+        // uniqueness check and this INSERT (the UNIQUE constraint would
+        // throw; we re-roll and try again).
+        for ($try = 0; $try < 2; $try++) {
+            $ref_code = generate_ref_code($pdo);
+            try {
+                $stmt = $pdo->prepare(
+                    'INSERT INTO document_request
+                        (ref_code, resident_id, doc_type, payment_type, firstname, midname, lastname,
+                         dob, pob, email, contactno, docreq_status, docreq_purpose, transac_status, date_added)
+                     VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+                );
+                $stmt->execute([
+                    $ref_code, $d['doc_type'], $d['payment_type'], $d['firstname'], $d['midname'], $d['lastname'],
+                    $d['dob'], $d['pob'], $d['email'], $d['contactno'], $submitted_id, $d['docreq_purpose'],
+                    DOCREQ_TRANSAC_PENDING,
+                ]);
+                break;
+            } catch (PDOException $e) {
+                if ($try === 0 && str_contains($e->getMessage(), 'ref_code')) {
+                    continue;
+                }
+                throw $e;
+            }
+        }
+
+        $new_id = (int) $pdo->lastInsertId();
+
+        log_activity(
+            (int) $_SESSION['user_id'],
+            "Added walk-in document request {$ref_code}: "
+                . $d['firstname'] . ' ' . $d['lastname'] . " (#{$new_id})"
+        );
+
+        redirect(
+            BASE_URL . '/modules/admin/document-requests/view.php?id=' . $new_id,
+            "Walk-in request created. Reference code: {$ref_code}",
+            'success'
+        );
+    } catch (PDOException $e) {
+        error_log('Add document request failed: ' . $e->getMessage());
+        flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
+        redirect(BASE_URL . '/modules/admin/document-requests/create.php');
+    }
+}
+
+function handle_edit(): void
+{
+    global $pdo;
+
+    $id = (int) ($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        die('Missing request id.');
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT dr.*, drs.status_name
+         FROM document_request dr
+         JOIN document_request_status drs ON dr.docreq_status = drs.id
+         WHERE dr.id = ? AND dr.archive IS NULL'
+    );
+    $stmt->execute([$id]);
+    $existing = $stmt->fetch();
+
+    if (!$existing) {
+        http_response_code(404);
+        die('Document request not found or archived.');
+    }
+
+    if ($existing['status_name'] === DOCREQ_STATUS_COMPLETED) {
+        http_response_code(409);
+        die('This request is already Completed and can no longer be edited.');
+    }
+
+    [$errors, $d] = validate_docreq_input($_POST);
+
+    if (!empty($errors)) {
+        flash_form_errors($errors, $_POST);
+        redirect(BASE_URL . '/modules/admin/document-requests/edit.php?id=' . $id);
+    }
+
+    try {
+        $stmt = $pdo->prepare(
+            'UPDATE document_request SET
+                doc_type = ?, payment_type = ?, firstname = ?, midname = ?, lastname = ?,
+                dob = ?, pob = ?, email = ?, contactno = ?, docreq_purpose = ?, date_modified = NOW()
+             WHERE id = ?'
+        );
+        $stmt->execute([
+            $d['doc_type'], $d['payment_type'], $d['firstname'], $d['midname'], $d['lastname'],
+            $d['dob'], $d['pob'], $d['email'], $d['contactno'], $d['docreq_purpose'], $id,
+        ]);
+
+        log_activity(
+            (int) $_SESSION['user_id'],
+            "Edited document request {$existing['ref_code']} (#{$id})"
+        );
+
+        redirect(
+            BASE_URL . '/modules/admin/document-requests/view.php?id=' . $id,
+            'Request updated.',
+            'success'
+        );
+    } catch (PDOException $e) {
+        error_log('Edit document request failed: ' . $e->getMessage());
+        flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
+        redirect(BASE_URL . '/modules/admin/document-requests/edit.php?id=' . $id);
+    }
+}
+
+function handle_advance(): void
+{
+    global $pdo;
+
+    $id = (int) ($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        die('Missing request id.');
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT dr.*, drs.status_name
+         FROM document_request dr
+         JOIN document_request_status drs ON dr.docreq_status = drs.id
+         WHERE dr.id = ? AND dr.archive IS NULL'
+    );
+    $stmt->execute([$id]);
+    $req = $stmt->fetch();
+
+    if (!$req) {
+        http_response_code(404);
+        die('Document request not found or archived.');
+    }
+
+    $current = $req['status_name'];
+    $next = docreq_next_status($current);
+
+    if ($next === null) {
+        redirect(
+            BASE_URL . '/modules/admin/document-requests/view.php?id=' . $id,
+            'This request is already Completed — nothing to advance.',
+            'error'
+        );
+    }
+
+    // Guard against a stale form: the page the button was on must have
+    // shown the same "from" status we're actually transitioning out of.
+    $expected_from = $_POST['from_status'] ?? '';
+    if ($expected_from !== '' && $expected_from !== $current) {
+        redirect(
+            BASE_URL . '/modules/admin/document-requests/view.php?id=' . $id,
+            'This request moved on since you loaded the page. Please review its current status.',
+            'error'
+        );
+    }
+
+    $next_id = docreq_status_id($pdo, $next);
+    $completing = ($next === DOCREQ_STATUS_COMPLETED);
+
+    try {
+        $pdo->beginTransaction();
+
+        if ($completing) {
+            $qr_token = qr_code_token();
+            $fee = docreq_fee((int) $req['doc_type']);
+
+            $upd = $pdo->prepare(
+                'UPDATE document_request
+                 SET docreq_status = ?, qr_code_value = ?, transac_status = ?, date_modified = NOW()
+                 WHERE id = ?'
+            );
+            $upd->execute([$next_id, $qr_token, DOCREQ_TRANSAC_PAID, $id]);
+
+            // One transactions row per released document — but never a
+            // second one if this somehow runs twice.
+            $exists = $pdo->prepare('SELECT 1 FROM transactions WHERE docreq_id = ?');
+            $exists->execute([$id]);
+            if ($exists->fetchColumn() === false) {
+                $name = trim($req['firstname'] . ' ' . $req['lastname']);
+                $ins = $pdo->prepare(
+                    'INSERT INTO transactions (docreq_id, payment_type, resident_name, amount, transac_date)
+                     VALUES (?, ?, ?, ?, NOW())'
+                );
+                $ins->execute([$id, $req['payment_type'], $name, $fee]);
+            }
+        } else {
+            $upd = $pdo->prepare(
+                'UPDATE document_request SET docreq_status = ?, date_modified = NOW() WHERE id = ?'
+            );
+            $upd->execute([$next_id, $id]);
+        }
+
+        $pdo->commit();
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('Advance document request failed: ' . $e->getMessage());
+        redirect(
+            BASE_URL . '/modules/admin/document-requests/view.php?id=' . $id,
+            'Something went wrong updating this request. Please try again.',
+            'error'
+        );
+    }
+
+    log_activity(
+        (int) $_SESSION['user_id'],
+        "Document request {$req['ref_code']} (#{$id}): {$current} -> {$next}"
+            . ($completing ? ' (document released, QR issued)' : '')
+    );
+
+    redirect(
+        BASE_URL . '/modules/admin/document-requests/view.php?id=' . $id,
+        $completing
+            ? "Document released. Reference {$req['ref_code']} is now Completed."
+            : "Request moved to {$next}.",
+        'success'
+    );
+}
+
+function handle_reject(): void
+{
+    global $pdo;
+
+    $id = (int) ($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        die('Missing request id.');
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT dr.ref_code, dr.firstname, dr.lastname, drs.status_name
+         FROM document_request dr
+         JOIN document_request_status drs ON dr.docreq_status = drs.id
+         WHERE dr.id = ? AND dr.archive IS NULL'
+    );
+    $stmt->execute([$id]);
+    $req = $stmt->fetch();
+
+    if (!$req) {
+        http_response_code(404);
+        die('Document request not found or archived.');
+    }
+
+    if ($req['status_name'] === DOCREQ_STATUS_COMPLETED) {
+        redirect(
+            BASE_URL . '/modules/admin/document-requests/view.php?id=' . $id,
+            'A Completed request cannot be rejected — a document was already issued.',
+            'error'
+        );
+    }
+
+    $reason = trim($_POST['reason'] ?? '');
+
+    $stmt = $pdo->prepare('UPDATE document_request SET archive = NOW(), date_modified = NOW() WHERE id = ?');
+    $stmt->execute([$id]);
+
+    log_activity(
+        (int) $_SESSION['user_id'],
+        "Rejected document request {$req['ref_code']} (#{$id})"
+            . ($reason !== '' ? ' — reason: ' . $reason : '')
+    );
+
+    redirect(
+        BASE_URL . '/modules/admin/document-requests/index.php',
+        "Request {$req['ref_code']} rejected.",
+        'success'
+    );
+}
+
+function handle_archive(): void
+{
+    global $pdo;
+
+    $id = (int) ($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        die('Missing request id.');
+    }
+
+    $stmt = $pdo->prepare('SELECT ref_code FROM document_request WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$id]);
+    $req = $stmt->fetch();
+
+    if (!$req) {
+        http_response_code(404);
+        die('Document request not found or already archived.');
+    }
+
+    $stmt = $pdo->prepare('UPDATE document_request SET archive = NOW(), date_modified = NOW() WHERE id = ?');
+    $stmt->execute([$id]);
+
+    log_activity(
+        (int) $_SESSION['user_id'],
+        "Archived document request {$req['ref_code']} (#{$id})"
+    );
+
+    redirect(
+        BASE_URL . '/modules/admin/document-requests/index.php',
+        "Request {$req['ref_code']} archived.",
+        'success'
+    );
+}

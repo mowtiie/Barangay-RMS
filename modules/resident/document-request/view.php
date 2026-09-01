@@ -1,0 +1,130 @@
+<?php
+/**
+ * =====================================================================
+ * REQUEST DETAIL (resident side) — modules/resident/document-request/view.php
+ * =====================================================================
+ * One of the logged-in resident's OWN requests, in full. Ownership is
+ * enforced in the query itself (resident_id = session user) — a
+ * mismatched id behaves exactly like a nonexistent one (404), so
+ * guessing another resident's request id can't distinguish "not yours"
+ * from "doesn't exist."
+ * =====================================================================
+ */
+
+require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/document-requests.php';
+require_once __DIR__ . '/../../../includes/qr.php';
+
+require_resident_login();
+
+$id = (int) ($_GET['id'] ?? 0);
+if ($id <= 0) {
+    http_response_code(400);
+    die('Missing request id.');
+}
+
+$stmt = $pdo->prepare(
+    "SELECT dr.*, dt.doctype_name, drs.status_name, pt.type_name AS payment_name
+     FROM document_request dr
+     LEFT JOIN document_type dt ON dr.doc_type = dt.id
+     LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
+     LEFT JOIN payment_type pt ON dr.payment_type = pt.id
+     WHERE dr.id = ? AND dr.resident_id = ? AND dr.archive IS NULL"
+);
+$stmt->execute([$id, (int) $_SESSION['user_id']]);
+$r = $stmt->fetch();
+
+if (!$r) {
+    http_response_code(404);
+    die('Request not found.');
+}
+
+$status = $r['status_name'];
+$fee = docreq_fee((int) $r['doc_type']);
+$stages = [DOCREQ_STATUS_SUBMITTED, DOCREQ_STATUS_EVALUATION, DOCREQ_STATUS_COMPLETED];
+$current_stage_index = array_search($status, $stages, true);
+
+$page_title = 'Request ' . $r['ref_code'] . ' — Barangay Balibago Portal';
+require __DIR__ . '/../partials/header.php';
+?>
+
+<style>
+    .panel { background: var(--color-white); padding: var(--spacing-24); border-radius: var(--border-radius-lg); box-shadow: var(--shadow-sm); margin-bottom: var(--spacing-24); }
+    .panel h2 { margin-top: 0; }
+    .detail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:var(--spacing-16) var(--spacing-24); }
+    .detail-grid dt { font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase; margin-bottom:2px; }
+    .detail-grid dd { margin:0 0 var(--spacing-16) 0; font-weight:var(--font-weight-medium); }
+    .badge { color:#fff; padding:4px 10px; border-radius:4px; font-size:12px; font-weight:bold; display:inline-block; }
+    .progress { display:flex; gap:var(--spacing-8); margin:var(--spacing-16) 0; }
+    .progress .step { flex:1; text-align:center; padding:var(--spacing-8); border-radius:var(--border-radius-md); background:var(--color-bg); border:1px solid var(--color-border); font-size:var(--font-size-small); }
+    .progress .step.done { background:var(--color-success); color:#fff; border-color:var(--color-success); }
+    .progress .step.current { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+    .qr-box { display:flex; gap:var(--spacing-24); flex-wrap:wrap; align-items:flex-start; }
+    .qr-box .qr-svg { border:1px solid var(--color-border); padding:8px; background:#fff; border-radius:var(--border-radius-md); }
+</style>
+
+<div class="page-header">
+    <h1>Request <?= esc($r['ref_code']) ?></h1>
+</div>
+<p><a href="tracker.php">&larr; Back to my requests</a></p>
+
+<div class="panel">
+    <h2>
+        <span class="badge" style="background-color:<?= docreq_status_badge_color($status) ?>;"><?= esc($status ?? 'Unknown') ?></span>
+        <?= esc($r['doctype_name'] ?? 'Unknown document') ?>
+    </h2>
+
+    <?php if ($status === DOCREQ_STATUS_COMPLETED): ?>
+        <p>Your document has been released. You can download your copy below.</p>
+        <p>
+            <a href="download.php?id=<?= $id ?>" target="_blank" class="btn btn-primary">&#11015;&#65039; Download Document</a>
+        </p>
+    <?php else: ?>
+        <div class="progress">
+            <?php foreach ($stages as $i => $stage): ?>
+                <div class="step <?= $i < $current_stage_index ? 'done' : ($i === $current_stage_index ? 'current' : '') ?>">
+                    <?= esc($stage) ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <p class="text-muted">
+            <?php if ($status === DOCREQ_STATUS_SUBMITTED): ?>
+                We've received your request — barangay staff haven't started reviewing it yet.
+            <?php elseif ($status === DOCREQ_STATUS_EVALUATION): ?>
+                Barangay staff are currently reviewing your request.
+            <?php else: ?>
+                Check back here for updates.
+            <?php endif; ?>
+        </p>
+    <?php endif; ?>
+</div>
+
+<div class="panel">
+    <h2>Request details</h2>
+    <dl class="detail-grid">
+        <div><dt>Reference code</dt><dd><?= esc($r['ref_code']) ?></dd></div>
+        <div><dt>Document</dt><dd><?= esc($r['doctype_name'] ?? 'Unknown') ?></dd></div>
+        <div><dt>Fee</dt><dd>₱<?= number_format($fee, 2) ?><?= $fee == 0.0 ? ' (free)' : '' ?></dd></div>
+        <div><dt>Payment method</dt><dd><?= esc($r['payment_name'] ?: '—') ?></dd></div>
+        <div><dt>Payment status</dt><dd><?= esc($r['transac_status'] ?: '—') ?></dd></div>
+        <div><dt>Date requested</dt><dd><?= esc(format_date($r['date_added'], 'M d, Y g:i A')) ?></dd></div>
+    </dl>
+    <dt style="font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase;">Purpose</dt>
+    <p><?= nl2br(esc($r['docreq_purpose'] ?: '—')) ?></p>
+</div>
+
+<?php if ($status === DOCREQ_STATUS_COMPLETED && !empty($r['qr_code_value'])): ?>
+    <div class="panel">
+        <h2>Verification QR</h2>
+        <p class="text-muted">This is the same code printed on your released document — for your own reference, or to show anyone who needs to confirm it's genuine.</p>
+        <div class="qr-box">
+            <div class="qr-svg"><?= qr_svg(docreq_verify_url($r['qr_code_value']), 5) ?></div>
+            <div style="flex:1; min-width:220px;">
+                <a href="<?= esc(docreq_verify_url($r['qr_code_value'], false)) ?>" target="_blank" class="btn btn-secondary">Open verification page</a>
+                <a href="download.php?id=<?= $id ?>" target="_blank" class="btn btn-primary">Download Document</a>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
+
+<?php require __DIR__ . '/../partials/footer.php'; ?>
