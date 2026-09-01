@@ -23,3 +23,9 @@ Options -Indexes
 Header set X-Content-Type-Options "nosniff"
 Header set X-Frame-Options "SAMEORIGIN"
 Header set X-XSS-Protection "1; mode=block"
+
+# ErrorDocument needs a server-root-relative path (Apache can't read
+# .env / BASE_URL here), so it's hardcoded to this local XAMPP path —
+# /Barangay-RMS/ under htdocs. On deployment to its own domain root,
+# change this to just "/404.php" (matching BASE_URL='' there).
+ErrorDocument 404 /Barangay-RMS/404.php
