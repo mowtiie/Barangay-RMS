@@ -1,0 +1,9 @@
+# modules/webhooks/ — server-to-server callback endpoints (PayMongo).
+#
+# These are INTENTIONALLY public: the caller is a payment provider's
+# server, not a logged-in browser, so there is no session or CSRF token
+# to check. Each endpoint authenticates its caller by verifying a
+# cryptographic signature against a secret in .env before acting.
+#
+# No directory listing; PHP must execute here normally (unlike /uploads).
+Options -Indexes

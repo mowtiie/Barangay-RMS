@@ -280,6 +280,23 @@ function handle_advance(): void
         die('Document request not found or archived.');
     }
 
+    // PayMongo gate (Phase 10): a request paid online can't be worked on
+    // until PayMongo has actually confirmed the payment via webhook
+    // (transac_status = 'Success'). Walk-in / E-Wallet / Bank Transfer
+    // requests are manual-payment and unaffected — staff confirm those
+    // at release time as before.
+    $paymongo_type_id = payment_type_id($pdo, PAYMENT_TYPE_PAYMONGO);
+    $is_paymongo = ($paymongo_type_id !== null && (int) $req['payment_type'] === $paymongo_type_id);
+
+    if ($is_paymongo && $req['transac_status'] !== DOCREQ_TRANSAC_SUCCESS) {
+        redirect(
+            BASE_URL . '/modules/admin/document-requests/view.php?id=' . $id,
+            'This request is awaiting online payment confirmation from PayMongo. '
+                . 'It can be evaluated once the payment shows as confirmed.',
+            'error'
+        );
+    }
+
     $current = $req['status_name'];
     $next = docreq_next_status($current);
 
@@ -312,15 +329,27 @@ function handle_advance(): void
             $qr_token = qr_code_token();
             $fee = docreq_fee((int) $req['doc_type']);
 
+            // Don't downgrade a PayMongo request that the webhook already
+            // marked 'Success' — for manual-payment requests, releasing
+            // the document is the point the fee is considered collected
+            // ('Paid').
+            $transac_status = $req['transac_status'] === DOCREQ_TRANSAC_SUCCESS
+                ? DOCREQ_TRANSAC_SUCCESS
+                : DOCREQ_TRANSAC_PAID;
+
             $upd = $pdo->prepare(
                 'UPDATE document_request
                  SET docreq_status = ?, qr_code_value = ?, transac_status = ?, date_modified = NOW()
                  WHERE id = ?'
             );
-            $upd->execute([$next_id, $qr_token, DOCREQ_TRANSAC_PAID, $id]);
+            $upd->execute([$next_id, $qr_token, $transac_status, $id]);
 
-            // One transactions row per released document — but never a
-            // second one if this somehow runs twice.
+            // One transactions row per released document. A PayMongo
+            // request already has one, written by the webhook the moment
+            // payment was confirmed (real amount, payment_type
+            // 'PayMongo (Test Mode)') — this check makes sure we don't
+            // insert a second, competing row here. Manual-payment
+            // requests get their row created here for the first time.
             $exists = $pdo->prepare('SELECT 1 FROM transactions WHERE docreq_id = ?');
             $exists->execute([$id]);
             if ($exists->fetchColumn() === false) {

@@ -41,6 +41,15 @@ if (!$r) {
 
 $status = $r['status_name'];
 $fee = docreq_fee((int) $r['doc_type']);
+
+// PayMongo (Phase 10): if this request is paid online and the payment
+// isn't through yet, offer the checkout link again — the resident may
+// have closed the tab before paying, or a previous attempt failed.
+$is_paymongo = ($r['payment_name'] === PAYMENT_TYPE_PAYMONGO);
+$show_pay_button = $is_paymongo
+    && !empty($r['paymongo_checkout_url'])
+    && in_array($r['transac_status'], [DOCREQ_TRANSAC_PENDING, DOCREQ_TRANSAC_FAILED], true)
+    && $status !== DOCREQ_STATUS_COMPLETED;
 $stages = [DOCREQ_STATUS_SUBMITTED, DOCREQ_STATUS_EVALUATION, DOCREQ_STATUS_COMPLETED];
 $current_stage_index = array_search($status, $stages, true);
 
@@ -96,6 +105,21 @@ require __DIR__ . '/../partials/header.php';
                 Check back here for updates.
             <?php endif; ?>
         </p>
+
+        <?php if ($show_pay_button): ?>
+            <div class="alert <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'alert-error' : 'alert-info' ?>" style="margin-top:var(--spacing-16);">
+                <?php if ($r['transac_status'] === DOCREQ_TRANSAC_FAILED): ?>
+                    <p style="margin-top:0;">Your last payment attempt didn't go through. You can try again — your request is still active.</p>
+                <?php else: ?>
+                    <p style="margin-top:0;">This request is waiting for your online payment. Staff won't start processing it until the fee is paid.</p>
+                <?php endif; ?>
+                <a href="<?= esc($r['paymongo_checkout_url']) ?>" target="_blank" rel="noopener" class="btn btn-primary">
+                    <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Retry Payment' : 'Complete Payment' ?> — ₱<?= number_format($fee, 2) ?>
+                </a>
+            </div>
+        <?php elseif ($is_paymongo && $r['transac_status'] === DOCREQ_TRANSAC_SUCCESS): ?>
+            <p class="text-muted" style="margin-top:var(--spacing-16);">&#10003; Payment received. Barangay staff will process your request shortly.</p>
+        <?php endif; ?>
     <?php endif; ?>
 </div>
 
