@@ -43,6 +43,12 @@ $portal = $portal ?? (BASE_URL . '/modules/resident');
         </footer>
     </div>
 
+    <?php
+    // Floating FAQ chatbot (MODULE_SPEC.md 1.2) — every resident-facing
+    // page, no login required. Behaviour: assets/js/ui.js initChatbot().
+    require __DIR__ . '/../chatbot/widget.php';
+    ?>
+
     <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
 </body>
 </html>
