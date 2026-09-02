@@ -166,6 +166,9 @@ function create_session(int $user_id, string $username, string $user_access): vo
     $_SESSION['username'] = $username;
     $_SESSION['user_access'] = $user_access;
     $_SESSION['last_activity'] = time();
+    // Fresh login = account was just read from the DB; no need for
+    // role-guard.php's revalidation to re-query it on the very next page.
+    $_SESSION['role_checked_at'] = time();
 }
 
 /**

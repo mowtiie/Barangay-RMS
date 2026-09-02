@@ -40,6 +40,16 @@
 require_once __DIR__ . '/helpers.php';
 
 /**
+ * How often a logged-in STAFF session re-checks its account against the
+ * live `users` row (H3). The session caches user_access from login time;
+ * without this, archiving a staff member or changing their role would
+ * only take effect at the 30-minute idle timeout (or when they next
+ * close the browser). 60s keeps the extra query rare while making a
+ * revoked account unusable almost immediately.
+ */
+const SESSION_REVALIDATE_SECONDS = 60;
+
+/**
  * The most basic gate: is ANYONE logged in? Use this directly only for
  * pages every logged-in role can see (rare) — most pages should use
  * require_role() instead, since "logged in" alone says nothing about
@@ -50,6 +60,52 @@ function require_login(): void {
         header('Location: ' . BASE_URL . '/modules/admin/login.php');
         exit;
     }
+
+    // H3 — re-validate a STAFF session against its live account, so an
+    // archived or demoted staff member loses access within the minute
+    // instead of riding their cached role until the idle timeout.
+    // Residents live in resident_records and are handled by
+    // require_resident_login() below, so skip them here.
+    if (($_SESSION['user_access'] ?? null) !== ROLE_RESIDENT) {
+        revalidate_staff_session();
+    }
+}
+
+/**
+ * Re-reads the current staff session's role from the database (at most
+ * once every SESSION_REVALIDATE_SECONDS) and:
+ *   - destroys the session if the account is gone or archived
+ *     (users.controller.php sets archive = NOW() on removal), or
+ *   - refreshes $_SESSION['user_access'] so a role change takes effect
+ *     on the next guarded page rather than only after re-login.
+ * Called from require_login(); every protected page reaches it via
+ * require_login() or require_role().
+ */
+function revalidate_staff_session(): void {
+    global $pdo;
+
+    $checked_at = $_SESSION['role_checked_at'] ?? 0;
+    if ((time() - $checked_at) < SESSION_REVALIDATE_SECONDS) {
+        return;
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT ua.access_name
+         FROM users u
+         JOIN user_access ua ON u.user_access = ua.id
+         WHERE u.id = ? AND u.archive IS NULL'
+    );
+    $stmt->execute([(int) $_SESSION['user_id']]);
+    $live_role = $stmt->fetchColumn();
+
+    if ($live_role === false) {
+        // Account archived or deleted since login — cut the session off
+        // now. destroy_session() redirects to the staff login and exits.
+        destroy_session(BASE_URL . '/modules/admin/login.php');
+    }
+
+    $_SESSION['user_access'] = $live_role;
+    $_SESSION['role_checked_at'] = time();
 }
 
 /**
@@ -101,10 +157,11 @@ function require_role(array $allowed_roles): void {
  *      mistake, not an attack — bounce them to their dashboard rather
  *      than showing a bare 403.
  *
- * This does NOT check verification_status — a resident only ever gets a
- * session once Verified (modules/resident/login.php), and the pages
- * that care (e.g. the document-request form) re-check it themselves
- * against the live row so a mid-session rejection still takes effect.
+ * Individual pages that care (e.g. the document-request form) also
+ * re-check verification_status themselves; the periodic revalidation
+ * here (H3) is a centralized backstop — a resident archived or
+ * un-verified mid-session loses portal access within the minute on ANY
+ * resident page, not only the ones that thought to check.
  */
 function require_resident_login(): void
 {
@@ -118,4 +175,36 @@ function require_resident_login(): void
         header('Location: ' . BASE_URL . '/modules/admin/dashboard.php');
         exit;
     }
+
+    revalidate_resident_session();
+}
+
+/**
+ * Resident-side counterpart to revalidate_staff_session(): at most once
+ * every SESSION_REVALIDATE_SECONDS, confirm the resident's portal
+ * account still exists, isn't archived, and is still Verified. Any of
+ * those failing destroys the session and bounces to the resident login.
+ */
+function revalidate_resident_session(): void
+{
+    global $pdo;
+
+    $checked_at = $_SESSION['role_checked_at'] ?? 0;
+    if ((time() - $checked_at) < SESSION_REVALIDATE_SECONDS) {
+        return;
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT verification_status
+         FROM resident_records
+         WHERE id = ? AND username IS NOT NULL AND archive IS NULL'
+    );
+    $stmt->execute([(int) $_SESSION['user_id']]);
+    $status = $stmt->fetchColumn();
+
+    if ($status === false || $status !== VERIFICATION_VERIFIED) {
+        destroy_session(BASE_URL . '/modules/resident/login.php');
+    }
+
+    $_SESSION['role_checked_at'] = time();
 }
