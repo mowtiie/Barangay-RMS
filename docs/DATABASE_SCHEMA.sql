@@ -427,4 +427,24 @@ CREATE TABLE sms_log (
   date_sent DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
+-- ---------------------------------------------------------------------
+-- login_attempts -- PROPOSED ADDITION
+-- Phase 11 (security hardening). Rate-limits both logins (staff
+-- modules/admin/login.php and resident modules/resident/login.php):
+-- includes/auth-helpers.php records one row per FAILED attempt keyed by
+-- username + client IP, and blocks further attempts for that pair once
+-- LOGIN_LOCKOUT_THRESHOLD failures land inside LOGIN_LOCKOUT_WINDOW.
+-- A successful login clears the pair's rows. This is a transient
+-- security log, not a business record, so it deliberately does NOT
+-- carry the usual date_added/date_modified/archive columns.
+-- Not in the original data dictionary -- confirm with the adviser.
+-- ---------------------------------------------------------------------
+CREATE TABLE login_attempts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL,
+  ip_address VARCHAR(45) NOT NULL,      -- fits an IPv6 address
+  attempt_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_login_attempts_lookup (username, ip_address, attempt_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 SET FOREIGN_KEY_CHECKS = 1;

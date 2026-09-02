@@ -39,10 +39,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($username === '' || $password === '') {
         $error = 'Invalid username or password.';
+    } elseif (login_is_locked_out($username)) {
+        // H2 — same throttle the staff login uses, keyed on username + IP.
+        $error = 'Too many failed login attempts. Please wait '
+            . LOGIN_LOCKOUT_WINDOW_MINUTES . ' minutes and try again.';
+        error_log('Login lockout (resident): username=' . $username . ' ip=' . login_client_ip());
     } else {
         $resident = get_resident_from_db($username);
 
         if ($resident && verify_password($password, (string)$resident['password'])) {
+            // Correct password (whatever the verification_status) — this
+            // isn't a brute-force attempt, so clear the failure counter.
+            clear_login_attempts($username);
             // Password is correct — now gate on verification, not just
             // "does an account exist." Deliberately distinct messages
             // here (unlike the login failure below) because the
@@ -73,6 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // or the password was wrong — see modules/admin/login.php's
             // matching comment for why (avoids username enumeration).
             $error = 'Invalid username or password.';
+            record_failed_login($username);
             error_log('Failed resident login attempt for username: ' . $username);
         }
     }
