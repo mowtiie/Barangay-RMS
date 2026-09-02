@@ -232,6 +232,109 @@ function initNotificationBell() {
 }
 
 /**
+ * FAQ CHATBOT WIDGET (MODULE_SPEC.md 1.2)
+ * Floating bubble on every resident page (rendered by
+ * modules/resident/chatbot/widget.php via partials/footer.php). Toggles
+ * the chat window, POSTs the typed message to chatbot/controller.php,
+ * and appends the JSON reply. No-ops on pages without the widget.
+ *
+ * Bot replies are inserted as innerHTML — safe because the controller
+ * only ever returns canned strings from includes/chatbot-rules.php and
+ * never echoes any part of the user's message. The user's own message
+ * is inserted as textContent.
+ */
+function initChatbot() {
+    const root = document.getElementById('chatbot');
+    if (!root) {
+        return; // not a resident-portal page
+    }
+
+    const toggle = root.querySelector('.chatbot-toggle');
+    const closeBtn = root.querySelector('.chatbot-close');
+    const messages = root.querySelector('.chatbot-messages');
+    const form = root.querySelector('.chatbot-form');
+    const input = root.querySelector('#chatbot-text');
+    const endpoint = root.dataset.endpoint;
+    const csrf = root.dataset.csrf;
+
+    function openChat() {
+        root.classList.add('chatbot--open');
+        toggle.setAttribute('aria-expanded', 'true');
+        input.focus();
+    }
+    function closeChat() {
+        root.classList.remove('chatbot--open');
+        toggle.setAttribute('aria-expanded', 'false');
+    }
+
+    toggle.addEventListener('click', function () {
+        if (root.classList.contains('chatbot--open')) {
+            closeChat();
+        } else {
+            openChat();
+        }
+    });
+    closeBtn.addEventListener('click', closeChat);
+
+    function addMessage(content, who, asHtml) {
+        const el = document.createElement('div');
+        el.className = 'chatbot-msg chatbot-msg--' + who;
+        if (asHtml) {
+            el.innerHTML = content;
+        } else {
+            el.textContent = content;
+        }
+        messages.appendChild(el);
+        messages.scrollTop = messages.scrollHeight;
+        return el;
+    }
+
+    let busy = false;
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text || busy) {
+            return;
+        }
+
+        addMessage(text, 'user', false);
+        input.value = '';
+        busy = true;
+
+        const typing = addMessage('…', 'bot', false);
+        typing.classList.add('chatbot-msg--typing');
+
+        const body = new URLSearchParams();
+        body.append('csrf_token', csrf);
+        body.append('message', text);
+
+        fetch(endpoint, {
+            method: 'POST',
+            body: body,
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                typing.remove();
+                addMessage(
+                    data && data.reply ? data.reply : 'Sorry, something went wrong. Please try again.',
+                    'bot',
+                    true
+                );
+            })
+            .catch(function () {
+                typing.remove();
+                addMessage("I couldn't reach the server. Please check your connection and try again.", 'bot', false);
+            })
+            .finally(function () {
+                busy = false;
+                input.focus();
+            });
+    });
+}
+
+/**
  * PASSWORD SHOW/HIDE TOGGLE
  * Wraps every password field on the page with an eye-icon button that
  * toggles the input between type="password" and type="text", so users
@@ -317,6 +420,7 @@ function initUI() {
     initMobileMenu();
     initResidentNav();
     initNotificationBell();
+    initChatbot();
     initFormValidation();
     initSubmitProtection();
     initDestructiveActions();
