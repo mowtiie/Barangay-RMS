@@ -132,6 +132,20 @@ local `census_db` — so if the DB ever gets reset/reimported from
     ADD COLUMN paymongo_link_id VARCHAR(64) NULL AFTER qr_code_value,
     ADD COLUMN paymongo_checkout_url VARCHAR(512) NULL AFTER paymongo_link_id;
   ```
+- Phase 11 (security hardening — audit finding H2) added the table
+  **`login_attempts`** — one row per failed login (staff or resident),
+  keyed by username + client IP; `includes/auth-helpers.php` blocks a
+  username+IP pair after 5 failures in 15 minutes. Transient security
+  log, so no `date_added/date_modified/archive`. Run against the local DB:
+  ```sql
+  CREATE TABLE login_attempts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL,
+    ip_address VARCHAR(45) NOT NULL,
+    attempt_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_login_attempts_lookup (username, ip_address, attempt_time)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  ```
 - `court_reservations`, `court_blocked_dates`, and `sms_log` are all
   empty — the demo creates bookings, blocks, and notifications live.
   Announcements has its 3 seed rows.

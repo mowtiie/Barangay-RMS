@@ -41,6 +41,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($username === '' || $password === '') {
         $error = 'Invalid username or password.';
+    } elseif (login_is_locked_out($username)) {
+        // H2 — too many recent failures for this username + IP. Refuse
+        // before touching the DB or running Argon2id, so a brute-force
+        // loop gets no useful signal and no compute out of us.
+        $error = 'Too many failed login attempts. Please wait '
+            . LOGIN_LOCKOUT_WINDOW_MINUTES . ' minutes and try again.';
+        error_log('Login lockout (staff): username=' . $username . ' ip=' . login_client_ip());
     } else {
         // get_user_from_db() uses a PDO prepared statement — the
         // username the user typed is never concatenated into SQL, so
@@ -49,11 +56,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user = get_user_from_db($username);
 
         if ($user && verify_password($password, $user['password'])) {
+            clear_login_attempts($username);
             create_session((int)$user['id'], $user['username'], $user['access_name']);
             log_activity((int)$user['id'], 'Logged in');
             header('Location: ' . BASE_URL . '/modules/admin/dashboard.php');
             exit;
         }
+
+        // Wrong username or password — count it toward the lockout.
+        record_failed_login($username);
 
         // -----------------------------------------------------------
         // SECURITY NOTE: same generic error either way.

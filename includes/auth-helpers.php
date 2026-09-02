@@ -209,3 +209,91 @@ function destroy_session(?string $redirect_url = null): void {
     header('Location: ' . $redirect_url);
     exit;
 }
+
+// =====================================================================
+// LOGIN RATE LIMITING (Phase 11 — H2 from the security audit)
+// =====================================================================
+// Neither login page counted failed attempts, so an attacker could
+// guess passwords against `admin` / `chairman` / a known resident
+// username at full speed — Argon2id slows each try but is not a
+// control. These helpers back both modules/admin/login.php and
+// modules/resident/login.php with a shared throttle:
+//
+//   - every FAILED attempt writes a row to login_attempts, keyed by
+//     the submitted username + the client IP;
+//   - once LOGIN_LOCKOUT_THRESHOLD failures land within
+//     LOGIN_LOCKOUT_WINDOW_MINUTES for that username+IP pair, further
+//     attempts are refused *before* verify_password() even runs;
+//   - a successful login clears that pair's rows.
+//
+// Keyed on username+IP (not username alone) so nobody can lock a real
+// user out just by knowing their username — the legitimate user comes
+// from a different IP and is unaffected.
+
+const LOGIN_LOCKOUT_THRESHOLD = 5;
+const LOGIN_LOCKOUT_WINDOW_MINUTES = 15;
+
+/**
+ * The client's IP, clamped to the column width. We deliberately use
+ * REMOTE_ADDR only and never trust X-Forwarded-For / X-Real-IP here —
+ * those are client-settable, so honouring them would let an attacker
+ * dodge the throttle by sending a new fake IP on every request. If this
+ * app is ever put behind a real reverse proxy, set the trusted proxy
+ * handling in one place (the web server / a front controller), not here.
+ */
+function login_client_ip(): string
+{
+    return substr($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0', 0, 45);
+}
+
+/**
+ * True when the given username + the current client IP have racked up
+ * at least LOGIN_LOCKOUT_THRESHOLD failed attempts inside the rolling
+ * LOGIN_LOCKOUT_WINDOW_MINUTES window. Call this BEFORE get_user_from_db()
+ * / verify_password().
+ */
+function login_is_locked_out(string $username): bool
+{
+    global $pdo;
+
+    // Cutoff computed in PHP and bound as a normal parameter — no INTERVAL
+    // expression, nothing interpolated into the SQL.
+    $cutoff = date('Y-m-d H:i:s', time() - LOGIN_LOCKOUT_WINDOW_MINUTES * 60);
+
+    $stmt = $pdo->prepare(
+        'SELECT COUNT(*) FROM login_attempts
+         WHERE username = ? AND ip_address = ? AND attempt_time > ?'
+    );
+    $stmt->execute([substr($username, 0, 50), login_client_ip(), $cutoff]);
+
+    return (int) $stmt->fetchColumn() >= LOGIN_LOCKOUT_THRESHOLD;
+}
+
+/**
+ * Records one failed login for username + current IP, and opportunistically
+ * prunes rows older than a day so the table can't grow without bound.
+ */
+function record_failed_login(string $username): void
+{
+    global $pdo;
+
+    $pdo->prepare(
+        'INSERT INTO login_attempts (username, ip_address, attempt_time) VALUES (?, ?, NOW())'
+    )->execute([substr($username, 0, 50), login_client_ip()]);
+
+    $pdo->prepare('DELETE FROM login_attempts WHERE attempt_time < ?')
+        ->execute([date('Y-m-d H:i:s', time() - 86400)]);
+}
+
+/**
+ * Clears the failed-attempt rows for username + current IP. Call this on
+ * a SUCCESSFUL login so a user who mistyped a few times isn't still
+ * counted against the threshold on their next visit.
+ */
+function clear_login_attempts(string $username): void
+{
+    global $pdo;
+
+    $pdo->prepare('DELETE FROM login_attempts WHERE username = ? AND ip_address = ?')
+        ->execute([substr($username, 0, 50), login_client_ip()]);
+}
