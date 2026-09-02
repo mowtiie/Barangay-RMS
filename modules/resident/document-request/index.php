@@ -175,7 +175,7 @@ require __DIR__ . '/../partials/header.php';
                         </option>
                     <?php endforeach; ?>
                 </select>
-                <small class="text-muted">This just records your intended payment method for now — actual online payment collection is coming in a later update. Barangay staff will confirm payment when your document is released.</small>
+                <small class="text-muted">Choose <strong>PayMongo (Test Mode)</strong> to pay online now — you'll be taken to a secure checkout page right after submitting, and staff start processing once payment clears. For E-Wallet or Bank Transfer, staff confirm your payment when the document is released.</small>
             </div>
 
             <div class="form-actions">

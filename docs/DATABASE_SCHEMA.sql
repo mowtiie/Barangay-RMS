@@ -214,6 +214,15 @@ CREATE TABLE blotters (
 -- ---------------------------------------------------------------------
 -- Table 5: document_request -- FROM THESIS (+ optional resident_id,
 -- + qr_code_value for the printed-document verification flow, Fig. 26)
+--
+-- + paymongo_link_id / paymongo_checkout_url -- PROPOSED ADDITION,
+--   Phase 10: when a resident chooses "PayMongo (Test Mode)" we create a
+--   PayMongo payment link and store its id (so the webhook can match the
+--   payment back to this request) and its checkout URL (so the resident
+--   can be re-sent to it if they close the tab before paying). Both NULL
+--   for walk-in / E-Wallet / Bank Transfer requests. transac_status
+--   moves Pending -> Success (webhook: link.payment.paid) or
+--   Pending -> Failed (webhook: link.payment.failed).
 -- ---------------------------------------------------------------------
 CREATE TABLE document_request (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -230,8 +239,10 @@ CREATE TABLE document_request (
   contactno VARCHAR(50),
   docreq_status INT NOT NULL,
   docreq_purpose LONGTEXT,
-  transac_status VARCHAR(20) DEFAULT 'Pending',   -- Success / Failed / Pending
+  transac_status VARCHAR(20) DEFAULT 'Pending',   -- Pending / Success / Failed / Paid
   qr_code_value VARCHAR(64) NULL,
+  paymongo_link_id VARCHAR(64) NULL,              -- PROPOSED ADDITION, Phase 10
+  paymongo_checkout_url VARCHAR(512) NULL,        -- PROPOSED ADDITION, Phase 10
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
   archive DATETIME NULL,

@@ -77,7 +77,7 @@ if a login here ever stops working, that's very likely why.
 | **1.3 Announcements — staff-side CRUD** | ✅ Working | `modules/admin/announcements/` (Phase 9A). Same list/create/edit/archive shape as Blotters — Admin / Chairman / Secretary, PDO prepared statements, CSRF, `log_activity()`, soft-delete via `archive`, optional JPG/PNG image (MIME-sniffed by the shared `handle_image_upload()`). Posts show on the public page immediately. Posting also fires an **SMS fallback** to every verified resident with a number on file — `includes/sms-helper.php`'s `send_sms_notification()` writes one row per message to the new `sms_log` table (no real gateway yet; a comment marks where Semaphore/Twilio drops in). Court Reservation approve/reject uses the same helper. |
 | **2.8.2 Activity Logs viewer** | ❌ Not built | The write side (`includes/activity-logger.php`, `log_activity()`) is wired into every CRUD module already — actions ARE being logged to `user_logs`. There's just no admin page to *view* them yet. The sidebar link now opens an in-progress placeholder (shows the live row count from `user_logs`) instead of 404ing. Admin + Chairman. |
 | **2.8.3 Backup & Restore** | ❌ Not built | Sidebar link now opens an in-progress placeholder instead of 404ing. Admin only. |
-| **PayMongo payment integration** | ❌ Not built | Depends on Document Request existing first. |
+| **PayMongo payment integration (test mode)** | ✅ Working (build), ⚠️ demo-blocked by fee amounts | Phase 10. Resident picks "PayMongo (Test Mode)" on a document request → redirected to a real PayMongo test checkout page; `includes/paymongo-helper.php` creates the payment link (Links API, keys from `.env`). `modules/webhooks/paymongo-webhook.php` (public, signature-verified) marks `transac_status = Success` and writes the `transactions` row on `link.payment.paid`, or `Failed` on `link.payment.failed`. Staff can't move a PayMongo request to Evaluation until payment is confirmed ("Awaiting payment confirmation"). Phase 5A's release flow skips inserting a second `transactions` row when the webhook already made one. **Demo caveat:** the demo fees (₱50/₱30/₱0) are below PayMongo's ₱100 Links minimum, so a real test checkout only completes once `DOCREQ_FEES` in `includes/document-fees.php` is bumped to ≥₱100. Needs a public HTTPS webhook URL (ngrok) + `PAYMONGO_*` keys in `.env`. |
 | **BHW-specific data-collection views** | ⚠️ Partial | BHW now has one real screen — **Survey Review** + **BHW Intake** (Phase 7B). No other BHW-specific data-collection views yet. |
 | **Notification bell (resident-facing)** | ✅ Working | Bell in the resident portal top bar (was a Phase-6A shell, now wired up in Phase 9A). Unread badge = announcements posted after `resident_records.last_seen_announcements` (new column — persists across devices, replacing the old session-only timestamp). Opening the bell POSTs to `announcements-seen.php` (CSRF-checked) which bumps that column to `NOW()`, so the count clears; visiting the full announcements list does the same. In-app notifications beyond announcements (e.g. a dedicated feed for reservation decisions) aren't built — that status is on My Reservations. |
 
@@ -122,6 +122,16 @@ local `census_db` — so if the DB ever gets reset/reimported from
   NULL`, for the notification bell — on `resident_records` not `users`
   because the bell is resident-only) and the table **`sms_log`** (one
   row per SMS the stub would have sent).
+- Phase 10 added **`document_request.paymongo_link_id`** (`VARCHAR(64)
+  NULL`) and **`document_request.paymongo_checkout_url`** (`VARCHAR(512)
+  NULL`) — populated only when a resident pays a document fee through
+  PayMongo test checkout; the webhook matches the payment back to the
+  request by `paymongo_link_id`. Run against the local DB:
+  ```sql
+  ALTER TABLE document_request
+    ADD COLUMN paymongo_link_id VARCHAR(64) NULL AFTER qr_code_value,
+    ADD COLUMN paymongo_checkout_url VARCHAR(512) NULL AFTER paymongo_link_id;
+  ```
 - `court_reservations`, `court_blocked_dates`, and `sms_log` are all
   empty — the demo creates bookings, blocks, and notifications live.
   Announcements has its 3 seed rows.

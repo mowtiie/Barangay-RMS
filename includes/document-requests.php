@@ -22,6 +22,11 @@
  */
 
 require_once __DIR__ . '/constants.php';
+// The fee schedule (DOCREQ_FEES / docreq_fee()) lives in its own file
+// so the PayMongo layer can pull an amount without this whole helper.
+// Re-required here so every existing caller of document-requests.php
+// still gets DOCREQ_FEES and docreq_fee() exactly as before.
+require_once __DIR__ . '/document-fees.php';
 
 /**
  * document_request_status lookup, seeded in docs/DATABASE_SCHEMA.sql as
@@ -42,30 +47,48 @@ const DOCREQ_STATUSES = [
 
 /**
  * transac_status values written to document_request.transac_status.
- * Real payment-driven transitions land in Phase 10 (PayMongo); until
- * then a request is 'Pending' until staff complete it at the counter,
- * at which point the fee is considered collected ('Paid'). 'Paid'
- * matches the value the demo seed data already uses.
+ *
+ *   'Pending' — no payment collected yet (freshly submitted, or a
+ *               PayMongo checkout that hasn't been completed).
+ *   'Paid'    — staff confirmed a manual payment (walk-in / E-Wallet /
+ *               Bank Transfer) at release time. Matches the demo seed.
+ *   'Success' — PayMongo test checkout confirmed the payment via
+ *               webhook (Phase 10). Set BEFORE the document is released;
+ *               the release flow leaves an already-'Success' request
+ *               alone rather than downgrading it to 'Paid'.
+ *   'Failed'  — PayMongo reported the payment attempt failed (Phase 10).
+ *               The request itself is untouched so the resident can
+ *               retry the checkout link.
  */
 const DOCREQ_TRANSAC_PENDING = 'Pending';
 const DOCREQ_TRANSAC_PAID    = 'Paid';
+const DOCREQ_TRANSAC_SUCCESS = 'Success';
+const DOCREQ_TRANSAC_FAILED  = 'Failed';
 
 /**
- * Fee per document, in pesos, keyed by document_type.id (1..4 per the
- * canonical list in CLAUDE.md / the DATABASE_SCHEMA.sql seed).
- *
- * DEMO VALUES — the real barangay fee schedule is set by ordinance and
- * should be confirmed before defense. Certificate of Indigency is free
- * by design (it is issued precisely to residents who can't pay fees).
- * A 0.00 fee still writes a transactions row on release, so Revenue
- * Records shows the full issuance history, not just the paid ones.
+ * payment_type.type_name for the PayMongo option (seeded in
+ * docs/DATABASE_SCHEMA.sql). The resident controller and the webhook
+ * both branch on this exact name; the id is resolved through
+ * payment_type_id() so a re-imported DB with different AUTO_INCREMENT
+ * values still works.
  */
-const DOCREQ_FEES = [
-    1 => 50.00, // Barangay Clearance
-    2 => 0.00,  // Certificate of Indigency (free)
-    3 => 50.00, // Certificate of Residency
-    4 => 30.00, // Barangay ID
-];
+const PAYMENT_TYPE_PAYMONGO = 'PayMongo (Test Mode)';
+
+/**
+ * Resolve a payment_type.type_name to its id (or null if it isn't in
+ * the lookup table). Cached per-request.
+ */
+function payment_type_id(PDO $pdo, string $name): ?int
+{
+    static $byName = null;
+    if ($byName === null) {
+        $byName = [];
+        foreach ($pdo->query('SELECT id, type_name FROM payment_type') as $row) {
+            $byName[$row['type_name']] = (int) $row['id'];
+        }
+    }
+    return $byName[$name] ?? null;
+}
 
 /**
  * Generate a unique 6-character ref_code for a new document_request.
@@ -172,14 +195,8 @@ function docreq_advance_label(string $current): ?string
     };
 }
 
-/**
- * Fee for a document_type id, or 0.00 if the id isn't one of the
- * canonical four (shouldn't happen — the column has an FK).
- */
-function docreq_fee(int $docTypeId): float
-{
-    return DOCREQ_FEES[$docTypeId] ?? 0.00;
-}
+// docreq_fee() and DOCREQ_FEES moved to includes/document-fees.php
+// (still available here — this file require_once's that one at the top).
 
 /**
  * Badge colour CSS value for a status, matching

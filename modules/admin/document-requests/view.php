@@ -64,6 +64,14 @@ $status = $r['status_name'];
 $next = docreq_next_status($status);
 $advance_label = docreq_advance_label($status);
 $fee = docreq_fee((int) $r['doc_type']);
+
+// PayMongo gate (Phase 10): an online-paid request can't be advanced
+// until PayMongo confirms the payment via webhook (transac_status =
+// 'Success'). Mirrors the same check in controller.php's handle_advance.
+$paymongo_type_id = payment_type_id($pdo, PAYMENT_TYPE_PAYMONGO);
+$is_paymongo = ($paymongo_type_id !== null && (int) $r['payment_type'] === $paymongo_type_id);
+$awaiting_payment = $is_paymongo && $r['transac_status'] !== DOCREQ_TRANSAC_SUCCESS
+    && $r['transac_status'] !== DOCREQ_TRANSAC_PAID;
 $full_name = trim($r['firstname'] . ' ' . ($r['midname'] ? $r['midname'] . ' ' : '') . $r['lastname']);
 
 $stages = [DOCREQ_STATUS_SUBMITTED, DOCREQ_STATUS_EVALUATION, DOCREQ_STATUS_COMPLETED];
@@ -191,11 +199,16 @@ $message = get_message();
 
                     <div class="action-bar">
                         <?php if ($next !== null): ?>
-                            <form method="post" action="controller.php?action=advance&id=<?= $id ?>" style="display:inline">
-                                <?= csrf_input() ?>
-                                <input type="hidden" name="from_status" value="<?= esc($status) ?>">
-                                <button type="submit" class="btn btn-primary"><?= esc($advance_label) ?></button>
-                            </form>
+                            <?php if ($awaiting_payment): ?>
+                                <span class="badge" style="background-color:var(--color-warning);">Awaiting payment confirmation</span>
+                                <span class="text-muted">This request was paid online via PayMongo — it can't be evaluated until the payment is confirmed<?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? ' (the last attempt failed; the resident can retry from their tracker)' : '' ?>.</span>
+                            <?php else: ?>
+                                <form method="post" action="controller.php?action=advance&id=<?= $id ?>" style="display:inline">
+                                    <?= csrf_input() ?>
+                                    <input type="hidden" name="from_status" value="<?= esc($status) ?>">
+                                    <button type="submit" class="btn btn-primary"><?= esc($advance_label) ?></button>
+                                </form>
+                            <?php endif; ?>
                             <a href="edit.php?id=<?= $id ?>" class="btn btn-secondary">Edit details</a>
                         <?php else: ?>
                             <a href="print.php?id=<?= $id ?>" target="_blank" class="btn btn-primary">Print Document</a>

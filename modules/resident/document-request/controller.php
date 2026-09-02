@@ -27,6 +27,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/document-requests.php';
+require_once __DIR__ . '/../../../includes/paymongo-helper.php';
 
 require_resident_login();
 
@@ -163,6 +164,64 @@ try {
         'Resident document request: resident_records.id=%d submitted request #%d (ref %s)',
         $resident_id, $new_id, $ref_code
     ));
+
+    // -----------------------------------------------------------------
+    // PayMongo path (Phase 10)
+    // -----------------------------------------------------------------
+    // Only when the resident picked "PayMongo (Test Mode)". E-Wallet /
+    // Bank Transfer are unchanged — the request sits at Pending and
+    // staff confirm the payment manually at release time.
+    //
+    // The request row already exists (status Submitted, transac_status
+    // Pending) regardless of what happens next — so a failed / abandoned
+    // checkout just leaves a normal unpaid request the resident (or
+    // staff) can deal with, rather than losing the submission.
+    $paymongo_type_id = payment_type_id($pdo, PAYMENT_TYPE_PAYMONGO);
+    $is_paymongo = ($paymongo_type_id !== null && $d['payment_type'] === $paymongo_type_id);
+    $fee = docreq_fee($d['doc_type']);
+
+    if ($is_paymongo && $fee > 0 && paymongo_is_configured()) {
+        $doc_name = DOC_TYPES[$d['doc_type']] ?? 'Barangay document';
+        $link = create_payment_link(
+            $fee,
+            $doc_name . ' fee — Barangay Balibago (Ref ' . $ref_code . ')',
+            $ref_code
+        );
+
+        if ($link['ok']) {
+            $upd = $pdo->prepare(
+                'UPDATE document_request
+                 SET paymongo_link_id = ?, paymongo_checkout_url = ?, date_modified = NOW()
+                 WHERE id = ?'
+            );
+            $upd->execute([$link['link_id'], $link['checkout_url'], $new_id]);
+
+            error_log(sprintf(
+                'Resident document request #%d (ref %s): PayMongo link %s created, sending resident to checkout',
+                $new_id, $ref_code, $link['link_id']
+            ));
+
+            // Straight to PayMongo's hosted checkout — no flash message,
+            // this isn't a same-site redirect.
+            header('Location: ' . $link['checkout_url']);
+            exit;
+        }
+
+        // Link creation failed (misconfigured keys, amount below
+        // PayMongo's ₱100 minimum, PayMongo down...). Don't strand the
+        // resident — the request is already saved; tell them to pay at
+        // the counter and let staff take it from there.
+        error_log(sprintf(
+            'Resident document request #%d (ref %s): PayMongo link creation failed — %s',
+            $new_id, $ref_code, $link['error']
+        ));
+        redirect(
+            BASE_URL . '/modules/resident/document-request/tracker.php',
+            "Request submitted (reference {$ref_code}), but online payment couldn't be started right now. "
+                . 'Please settle the fee at the barangay hall when you claim your document.',
+            'success'
+        );
+    }
 
     redirect(
         BASE_URL . '/modules/resident/document-request/tracker.php',
