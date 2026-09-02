@@ -1,49 +1,63 @@
 # Barangay Balibago RMS
 
-Web-based Census Record Management System with an E-Services Portal for
-Barangay Balibago, Lian, Batangas. BSIT capstone project (STI College
-Balayan).
+A web-based Census Record Management System with an E-Services Portal
+for Barangay Balibago, Lian, Batangas. BSIT capstone project
+(STI College Balayan).
 
-Two subsystems:
-- **Residents Portal** — public-facing e-services (document requests,
-  court reservations, survey, announcements, chatbot).
-- **Record Management System** — staff-facing census and records
-  management (residents, officials, households, blotters, documents,
-  revenue, reports, utilities).
+The system digitizes the barangay's census records and moves common
+resident transactions online. It has two subsystems: a public
+**Residents Portal** where residents request documents, reserve the
+court, answer the census survey, and read announcements; and a
+staff-facing **Record Management System** where barangay officials
+manage those records and process the requests.
 
 ## Tech stack
 
-- PHP (procedural, no framework)
-- MySQL/MariaDB via PDO (prepared statements only)
-- Vanilla HTML/CSS/JavaScript (no build step)
-- XAMPP for local development
+- **Backend:** PHP (procedural, no framework)
+- **Database:** MySQL / MariaDB, accessed through PDO prepared statements
+- **Frontend:** vanilla HTML, CSS, and JavaScript (no build step)
+- **Payments:** PayMongo API (test mode)
+- **Local dev:** XAMPP (Apache + MariaDB + PHP)
 
-## Setup
+## Subsystems and modules
 
-1. Clone this repo into your XAMPP `htdocs` folder.
-2. Import `docs/DATABASE_SCHEMA.sql` into MySQL/MariaDB (via phpMyAdmin
-   or the CLI).
-3. Create a `.env` file in the project root:
+### 1.0 Residents Portal (public)
 
-   ```
-   DB_HOST=localhost
-   DB_NAME=your_database_name
-   DB_USER=your_db_user
-   DB_PASS=your_db_password
-   BASE_URL=/Barangay-RMS
-   ```
+| Module | Description |
+|---|---|
+| 1.1.1 Document Request | Apply online for a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID. |
+| 1.1.2 Request Tracker | Follow a submitted request through Submitted → Under Evaluation → Completed, then download the released document with its QR code. |
+| 1.1.3 Survey | Resident census survey; answers are reviewed by staff before being merged into the resident's record. |
+| 1.1.4 Court Reservation | Calendar of open / booked / blocked dates; residents submit a date, time, and purpose for staff approval. |
+| 1.2 Chatbot | Rule-based FAQ assistant that answers common questions and points residents to the right e-service. |
+| 1.3 Announcements | Barangay news and updates, with an unread-notification bell for logged-in residents. |
+| 1.4 About | Barangay history, mission and vision, and the purpose of the portal. |
+| Registration & Verification | Residents sign up, then verify with a GPS location check and a government-ID upload before getting full access. |
 
-   Set `BASE_URL` to an empty string once deployed to a domain root.
-4. Start Apache and MySQL in XAMPP.
-5. Visit `http://localhost/Barangay-RMS/modules/admin/login.php` for
-   staff login, or `http://localhost/Barangay-RMS/modules/resident/register.php`
-   for the resident portal.
+### 2.0 Record Management System (staff)
+
+| Module | Description |
+|---|---|
+| 2.1 Officials & Staff Records | Directory of barangay officials and staff, past and present. |
+| 2.2 Resident Records | The core census record for every resident, with search and printable profile sheets. |
+| 2.3 Document Request | Staff queue to review, approve, and release document requests; generates the verification QR code. |
+| 2.4 Blotter Records | Barangay blotter / incident reports. |
+| 2.5 Household Records | Households and their members. |
+| 2.6 Revenue Records | Transactions tied to document fees. |
+| 2.7 Reports | Population, Gender List, Voter Status, Senior Citizen, Blotter, and Audit Trail reports. |
+| 2.8.1 System Users | Manage staff accounts and roles. |
+| 2.8.2 Activity Logs | Audit trail of every state-changing action in the system. |
+| 2.8.3 Backup & Restore | Database backup and restore utilities. |
+
+### Roles
+
+System Administrator, Barangay Chairman, Barangay Secretary, Barangay
+Health Worker (data collection only), and Resident. Every module is
+gated by role.
 
 ## Documentation
 
-- `docs/MODULE_SPEC.md` — full functional spec for every module.
-- `docs/DATABASE_SCHEMA.sql` — database schema.
-- `docs/ROADMAP.md` — build order.
-- `CLAUDE.md` — project conventions and working agreements.
-
-Read the docs above before adding or changing a module.
+- `docs/MODULE_SPEC.md` — full functional spec for every module
+- `docs/DATABASE_SCHEMA.sql` — database schema
+- `docs/ROADMAP.md` — build order
+- `CLAUDE.md` — project conventions
