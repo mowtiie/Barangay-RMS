@@ -12,7 +12,10 @@
  * from what index.php's badge showed, and it's what "Verify & Merge as
  * existing resident" actually targets (never a client-supplied id).
  *
- * Role check: same as index.php — Admin / Secretary / BHW.
+ * Role check: Admin / Secretary / BHW can VIEW a submission here, but
+ * only Admin / Secretary see the Decision form — a BHW collects survey
+ * data, the Secretary finalizes it (CLAUDE.md role table). The
+ * controller enforces the same split on ?action=decide.
  * =====================================================================
  */
 
@@ -42,6 +45,8 @@ if (!$submission) {
 $data = json_decode($submission['submitted_data'], true) ?: [];
 $match = find_matching_resident($pdo, $data);
 $is_pending = $submission['verification_status'] === VERIFICATION_PENDING;
+// BHW can review the comparison but not act on it — see the header note.
+$can_decide = in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true);
 $labels = survey_field_labels();
 
 $message = get_message();
@@ -197,7 +202,14 @@ $message = get_message();
                     </div>
                 </div>
 
-                <?php if ($is_pending): ?>
+                <?php if ($is_pending && !$can_decide): ?>
+                    <div class="alert alert-info">
+                        This submission is still pending. A Barangay Secretary or the
+                        System Administrator reviews and finalizes survey submissions —
+                        your role collects survey data but does not merge it into
+                        Resident Records.
+                    </div>
+                <?php elseif ($is_pending): ?>
                     <div class="card">
                         <div class="card-header"><h2>Decision</h2></div>
                         <div class="card-body">

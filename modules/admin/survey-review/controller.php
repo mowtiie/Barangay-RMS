@@ -13,9 +13,11 @@
  *   intake  — BHW (or Admin) submitting a survey ON BEHALF of a
  *             resident visited in person (submitted_via='BHW-Assisted')
  *
- * verify/reject are POST-only and reachable by Admin/Secretary/BHW
- * (index.php's role list). intake is narrower still — see its own
- * role check below.
+ * The 'decide' action (verify/reject) is POST-only and reachable by
+ * Admin/Secretary ONLY — CLAUDE.md: "Barangay Secretary ... Verifies
+ * and finalizes resident data that BHWs collect." A BHW must not be
+ * able to approve their own intake straight into resident_records.
+ * 'intake' is BHW/Admin only — see its own role check below.
  * =====================================================================
  */
 
@@ -38,6 +40,12 @@ $action = $_GET['action'] ?? '';
 
 switch ($action) {
     case 'decide':
+        // Per-action guard: verifying/rejecting a survey merges data into
+        // resident_records, which is the Secretary's job to finalize —
+        // NOT the BHW who collected it (CLAUDE.md role table). The
+        // controller-wide require_role() below still lets BHW reach this
+        // file for the 'intake' action.
+        require_role([ROLE_ADMIN, ROLE_SECRETARY]);
         handle_decide();
         break;
     case 'intake':
