@@ -11,8 +11,14 @@
  * doesn't verify against PAYMONGO_WEBHOOK_SECRET.
  *
  * Register this URL in the PayMongo dashboard:
- *   https://<public-host>/Barangay-RMS/modules/webhooks/paymongo-webhook.php
- * subscribed to at least  link.payment.paid  and  link.payment.failed .
+ *   {APP_BASE_URL from .env}/modules/webhooks/paymongo-webhook.php
+ * e.g. https://xxxx.ngrok-free.app/Barangay-RMS/modules/webhooks/paymongo-webhook.php
+ * while tunnelling, or https://yourdomain.com/modules/webhooks/paymongo-webhook.php
+ * once deployed — see .env.example's APP_BASE_URL comment (Phase 12A).
+ * PayMongo's Links API has no field to pass this per-link; it's wired
+ * up out-of-band in the dashboard, once, and re-registered by hand
+ * whenever APP_BASE_URL changes (ngrok restart, going live).
+ * Subscribe it to at least  link.payment.paid  and  link.payment.failed .
  *
  * Flow:
  *   1. Read the raw body + Paymongo-Signature header.

@@ -34,6 +34,26 @@ require_once __DIR__ . '/csrf-token.php';
 // via the $env array that config/db.php already parsed above.
 define('BASE_URL', rtrim($env['BASE_URL'] ?? '', '/'));
 
+// ---------------------------------------------------------------------
+// APP_BASE_URL — full origin + path prefix (scheme + host + BASE_URL),
+// e.g. 'https://yourdomain.com' in production, or a tunnel URL like
+// 'https://xxxx.ngrok-free.app/Barangay-RMS' during local PayMongo
+// testing (Phase 12A). Needed anywhere the app builds an ABSOLUTE,
+// publicly-reachable URL that shouldn't depend on which host happened
+// to make the CURRENT request — e.g. a document's QR verification link
+// (docreq_verify_url() in includes/document-requests.php) must resolve
+// the same way whether STAFF release the document from an internal
+// session or the public reaches the app through a tunnel/live domain.
+//
+// Comes from .env's APP_BASE_URL. Left blank, this falls back to
+// guessing scheme+host from the current request (the old behavior,
+// still fine for solo local dev with no tunnel) — set it explicitly for
+// any real deployment so switching hosts is a one-line .env change.
+define('APP_BASE_URL', rtrim($env['APP_BASE_URL'] ?? '', '/') ?: (
+    ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http')
+    . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL
+));
+
 // Error reporting
 if (getenv('ENVIRONMENT') === 'development') {
     error_reporting(E_ALL);

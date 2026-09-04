@@ -18,11 +18,37 @@
 
 RewriteEngine On
 
+# ---------------------------------------------------------------------
+# Phase 12A — force HTTPS on the deployed/tunnelled site, WITHOUT
+# breaking plain http://localhost local dev (XAMPP has no SSL cert
+# configured locally, so redirecting that to https would just break).
+#
+# Three conditions must ALL hold before we redirect:
+#   1. %{HTTPS} off                        — Apache didn't terminate TLS
+#      itself for this request.
+#   2. %{HTTP:X-Forwarded-Proto} !https    — nor did a TLS-terminating
+#      reverse proxy in front of Apache (ngrok, a shared host's load
+#      balancer). Without this check, a request that already arrived
+#      over HTTPS at the proxy — which forwards to Apache as plain HTTP
+#      — would loop: redirect to the same https URL forever, since
+#      Apache's own %{HTTPS} is always "off" behind such a proxy.
+#   3. Host isn't localhost/127.0.0.1      — exempts local XAMPP dev.
+# On real production Apache with mod_ssl doing TLS directly, %{HTTPS}
+# is genuinely "on" for an HTTPS request, so condition 1 alone already
+# stops the redirect there; conditions 2-3 matter for ngrok/shared
+# hosting specifically.
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteCond %{HTTP_HOST} !^localhost(:\d+)?$
+RewriteCond %{HTTP_HOST} !^127\.0\.0\.1(:\d+)?$
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
 Options -Indexes
 
 Header set X-Content-Type-Options "nosniff"
 Header set X-Frame-Options "SAMEORIGIN"
 Header set X-XSS-Protection "1; mode=block"
+Header set Referrer-Policy "strict-origin-when-cross-origin"
 
 # ErrorDocument needs a server-root-relative path (Apache can't read
 # .env / BASE_URL here), so it's hardcoded to this local XAMPP path —
