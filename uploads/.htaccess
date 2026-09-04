@@ -1,4 +1,37 @@
+# =========================================================================
+# uploads/.htaccess — Phase 12A re-confirmation
+# =========================================================================
+# Blocks script execution for the WHOLE /uploads tree (any subfolder not
+# covered by its own stricter .htaccess inherits just this). Direct file
+# listing is also off — belt-and-suspenders with the root .htaccess's
+# "Options -Indexes" (already inherited by every subdirectory, since
+# nothing under /uploads overrides Options otherwise), spelled out again
+# here so this folder's protection doesn't depend on the root file.
+#
+# Which subfolders are meant to be directly browsable vs. role-gated-only:
+#   - uploads/id-verification/  — government ID scans (PII). Its OWN
+#     .htaccess denies ALL direct access, full stop; the only legitimate
+#     read path is modules/admin/resident-verification/serve-id.php
+#     after its own Admin/Secretary role check. See that folder's
+#     .htaccess for the full explanation.
+#   - uploads/resident-ids/, uploads/official-pics/  — admin-uploaded
+#     resident/official photos. These ARE meant to be served directly:
+#     the admin edit forms render them with a plain <img src="/uploads/...">
+#     (modules/admin/residents/_form.php, modules/admin/officials/_form.php).
+#     Filenames are unguessable (bin2hex(random_bytes(16)) in
+#     includes/helpers.php's handle_image_upload()), so this folder-level
+#     protection (no PHP execution, no directory listing) is the right
+#     and sufficient level of lockdown for them — same treatment as
+#     uploads/announcements/ (public-facing post images).
+# =========================================================================
 <FilesMatch "\.(php|phtml|php3|php4|php5|phar)$">
-    Order allow,deny
-    Deny from all
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
 </FilesMatch>
+
+Options -Indexes

@@ -215,18 +215,19 @@ function docreq_status_badge_color(?string $status): string
 }
 
 /**
- * The public URL a released document's QR code points at. Built from
- * BASE_URL so it resolves both locally (/Barangay-RMS/...) and on the
- * deployed domain root. $absolute prepends scheme+host, which the QR
- * needs (a phone camera can't resolve a site-relative path).
+ * The public URL a released document's QR code points at. $absolute
+ * (the default) builds off APP_BASE_URL — scheme+host baked in from
+ * .env, not guessed from whichever request happens to be releasing the
+ * document — which the QR needs (a phone camera can't resolve a
+ * site-relative path) and which matters in practice: staff often
+ * release documents from an internal/localhost session while the
+ * public reaches the app through a different host (an ngrok tunnel,
+ * the live domain). Guessing from $_SERVER at release time would bake
+ * the STAFF session's host into the QR instead of the PUBLIC one. See
+ * includes/init.php's APP_BASE_URL for the fallback when it's unset.
  */
 function docreq_verify_url(string $qrToken, bool $absolute = true): string
 {
-    $path = BASE_URL . '/modules/verify-document.php?code=' . urlencode($qrToken);
-    if (!$absolute) {
-        return $path;
-    }
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    return $scheme . '://' . $host . $path;
+    $route = '/modules/verify-document.php?code=' . urlencode($qrToken);
+    return $absolute ? (APP_BASE_URL . $route) : (BASE_URL . $route);
 }

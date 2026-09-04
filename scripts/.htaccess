@@ -1,0 +1,14 @@
+# /scripts holds CLI-only maintenance scripts (currently just
+# seed-demo-data.php — Phase 12A). NEVER meant to be reachable over
+# HTTP: seed-demo-data.php already refuses to run outside php_sapi_name()
+# === 'cli' as its own PHP-level guard, and this .htaccess is the
+# belt-and-suspenders Apache-level one, same pattern as /includes.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+
+Options -Indexes
