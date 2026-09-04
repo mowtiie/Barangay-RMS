@@ -13,4 +13,11 @@
 /uploads/id-verification/*
 !/uploads/id-verification/.htaccess
 
+# Same gap, same fix, for Phase 12B's backup files -- full database
+# dumps are exactly the kind of thing that must never accidentally end
+# up in git history.
+!/uploads/backups/
+/uploads/backups/*
+!/uploads/backups/.htaccess
+
 .claude/settings.local.json
