@@ -400,10 +400,27 @@ CREATE TABLE court_blocked_dates (
 -- backup_logs -- PROPOSED ADDITION
 -- Supports 2.8.3 Backup and Restore with its own audit trail, separate
 -- from user_logs, so admins can see backup history at a glance.
+--
+-- + action / method -- PROPOSED ADDITION, Phase 12B: this table went
+--   unused until Phase 12B actually built the module (2.8.3 was a
+--   placeholder page before then). MODULE_SPEC.md 1.1 covers both a
+--   backup AND a restore action, so `action` ('Backup'|'Restore')
+--   distinguishes which one a row records -- restore is by far the more
+--   consequential of the two and deserves its own visible history, not
+--   just a mixed-in row that looks like every other backup. `method`
+--   ('mysqldump'|'PHP-native') records which backend actually ran:
+--   includes/backup-helper.php falls back to a pure-PDO implementation
+--   whenever shell_exec() is disabled or the mysqldump/mysql binaries
+--   aren't reachable -- both routine on shared PHP hosting (CLAUDE.md's
+--   deployment target) -- and an admin reading this history later
+--   needs to know which one produced (or restored) a given file, not
+--   just that "a backup happened".
 -- ---------------------------------------------------------------------
 CREATE TABLE backup_logs (
   id INT AUTO_INCREMENT PRIMARY KEY,
   file_name VARCHAR(255) NOT NULL,
+  action VARCHAR(10) NOT NULL DEFAULT 'Backup',   -- 'Backup' | 'Restore' -- PROPOSED ADDITION, Phase 12B
+  method VARCHAR(20) NOT NULL DEFAULT 'mysqldump', -- 'mysqldump' | 'PHP-native' -- PROPOSED ADDITION, Phase 12B
   created_by INT NOT NULL,
   date_created DATETIME DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_backup_user FOREIGN KEY (created_by) REFERENCES users(id)
