@@ -75,7 +75,7 @@ $is_staff = IS_LOGGED_IN && !$is_resident;
         </p>
         <div class="error-actions">
             <?php if ($is_staff): ?>
-                <a href="<?= esc(BASE_URL) ?>/modules/admin/dashboard.php" class="btn btn-primary">Back to Dashboard</a>
+                <a href="<?= esc(admin_landing_url()) ?>" class="btn btn-primary">Back to the admin panel</a>
             <?php elseif ($is_resident): ?>
                 <a href="<?= esc(BASE_URL) ?>/modules/resident/index.php" class="btn btn-primary">Back to Home</a>
             <?php else: ?>

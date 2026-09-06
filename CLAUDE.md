@@ -36,8 +36,10 @@ link. For an **operational module** (records, services, reports), add a
 `permission_modules()` entry in `includes/permissions-catalog.php` and
 gate with `require_permission('module.action')` (page top, and the top
 of each controller `case`). Only the Administrator-fixed things
-(System Users, Backup & Restore, the 2.8.4 matrix, Audit Trail) and the
-shared dashboard use `require_role([...])`.
+(System Users, Role Permissions, Backup & Restore, Audit Trail) use
+`require_role([...])`. There is no dashboard — after login (and anywhere
+that used to point at one) staff go to `admin_landing_url()`, the first
+nav item their role can open (`includes/admin-sidebar.php`).
 
 > REVISION (2026-09, per adviser): the System Administrator was previously
 > "everything, all modules." The adviser required that the Administrator
@@ -101,8 +103,8 @@ work here; the System Administrator does NOT (see the role table above).
   "Temporarily unavailable" card when a flag is off. Tracker / view /
   download / my-reservations stay open regardless (a resident can always
   check what they already filed). Still `require_role`: System Users,
-  Backup & Restore, the 2.8.4 page itself, the Audit Trail
-  (`[ROLE_ADMIN, ROLE_CHAIRMAN]`), and `dashboard.php`.
+  Backup & Restore, the 2.8.4 page itself, and the Audit Trail
+  (`[ROLE_ADMIN, ROLE_CHAIRMAN]`).
 
 ## Database conventions
 - One database, InnoDB engine, `utf8mb4`.

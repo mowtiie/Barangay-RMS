@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             clear_login_attempts($username);
             create_session((int)$user['id'], $user['username'], $user['access_name']);
             log_activity((int)$user['id'], 'Logged in');
-            header('Location: ' . BASE_URL . '/modules/admin/dashboard.php');
+            header('Location: ' . admin_landing_url());
             exit;
         }
 
