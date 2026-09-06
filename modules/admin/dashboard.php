@@ -38,53 +38,7 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW]);
         </header>
 
         <div class="admin-layout">
-            <nav class="sidebar">
-                <ul class="sidebar-menu">
-                    <li><a href="dashboard.php" class="active">Dashboard</a></li>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
-                        <li><a href="residents/index.php">Resident Records</a></li>
-                    <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_SECRETARY], true)): ?>
-                        <li><a href="resident-verification/index.php">Resident Verification</a></li>
-                    <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_SECRETARY, ROLE_BHW], true)): ?>
-                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/survey-review/index.php">Survey Review</a></li>
-                    <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_CHAIRMAN], true)): ?>
-                        <li><a href="officials/index.php">Officials & Staff</a></li>
-                    <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
-                        <li><a href="households/index.php">Household Records</a></li>
-                    <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
-                        <li><a href="blotters/index.php">Blotter Records</a></li>
-                    <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
-                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/document-requests/index.php">Document Requests</a></li>
-                    <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_SECRETARY], true)): ?>
-                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/court-reservations/index.php">Court Reservations</a></li>
-                    <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
-                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/announcements/index.php">Announcements</a></li>
-                    <?php endif; ?>
-                    <?php if ($_SESSION['user_access'] === ROLE_ADMIN): ?>
-                        <li><a href="users/index.php">System Users</a></li>
-                    <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
-                        <li><a href="revenue/index.php">Revenue Records</a></li>
-                    <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
-                        <li><a href="reports/index.php">Reports</a></li>
-                    <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN], true)): ?>
-                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/reports/audit-trail.php">Audit Trail</a></li>
-                    <?php endif; ?>
-                    <?php if ($_SESSION['user_access'] === ROLE_ADMIN): ?>
-                        <li><a href="utilities/backup-restore.php">Backup & Restore</a></li>
-                    <?php endif; ?>
-                </ul>
-            </nav>
+            <?php render_admin_sidebar('dashboard'); ?>
 
             <div class="main-content">
                 <div class="page-header">

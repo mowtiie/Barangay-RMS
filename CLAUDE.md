@@ -90,15 +90,16 @@ work here; the System Administrator does NOT (see the role table above).
   `has_permission()`: `includes/permissions.php`; `require_permission()` /
   `require_feature()`: `includes/role-guard.php`; seed:
   `scripts/migrate-permissions.php --apply`.
-  **Phases A + B done:** every operational page/controller-action is now
+  **Phases A + B + C done:** every operational page/controller-action is
   gated by `require_permission('module.action')` (not `require_role`),
-  reading `role_permissions`. Still `require_role`: the Administrator's four
-  fixed things — System Users, Backup & Restore, the 2.8.4 matrix itself,
-  and the Audit Trail (`[ROLE_ADMIN, ROLE_CHAIRMAN]`) — plus `dashboard.php`.
-  Still TODO: Phase C (sidebar → shared partial driven by the catalog — the
-  40 copy-pasted `<nav class="sidebar">` blocks still use hardcoded
-  `in_array($_SESSION['user_access'], [...])`), Phase D (the matrix UI),
-  Phase E (resident `require_feature`).
+  reading `role_permissions`; and the admin sidebar is ONE function —
+  `render_admin_sidebar('<key>')` in `includes/admin-sidebar.php`, driven
+  by `has_permission()` — replacing the 40 copy-pasted `<nav class="sidebar">`
+  blocks. Still `require_role`: the Administrator's four fixed things —
+  System Users, Backup & Restore, the 2.8.4 matrix itself, and the Audit
+  Trail (`[ROLE_ADMIN, ROLE_CHAIRMAN]`) — plus `dashboard.php`.
+  Still TODO: Phase D (the matrix UI at `modules/admin/permissions/`),
+  Phase E (resident `require_feature` on the 3 e-services).
 
 ## Database conventions
 - One database, InnoDB engine, `utf8mb4`.
