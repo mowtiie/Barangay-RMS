@@ -284,7 +284,7 @@ try {
     $rand_verifier = fn() => $verifiers[array_rand($verifiers)];
 
     // Login/logout trail for every active staff account, spread over the
-    // last ~45 days — this is the bulk of the Activity Logs volume.
+    // last ~45 days — this is the bulk of the Audit Trail report volume.
     foreach ($users as $u) {
         if ($u['archived']) {
             continue;

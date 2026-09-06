@@ -26,9 +26,9 @@ scope from memory or ask to have the thesis re-pasted.
 | Role | Can access |
 |---|---|
 | **System Administrator** | Everything: user accounts, system config, backup/restore, all modules. |
-| **Barangay Chairman** | Everything the Secretary can do, **plus** Audit Trail / Activity Logs. |
-| **Barangay Secretary** | Resident/household/blotter/document/revenue records, reports, announcements. **No** system config, **no** activity logs. Verifies and finalizes resident data that BHWs collect. |
-| **Barangay Health Worker (BHW)** | Data-collection modules only: Survey intake, resident/household encoding for offline residents. **No** document processing, reports, system config, or activity logs. |
+| **Barangay Chairman** | Everything the Secretary can do, **plus** the Audit Trail report. |
+| **Barangay Secretary** | Resident/household/blotter/document/revenue records, reports (**except** Audit Trail), announcements. **No** system config, **no** audit trail. Verifies and finalizes resident data that BHWs collect. |
+| **Barangay Health Worker (BHW)** | Data-collection modules only: Survey intake, resident/household encoding for offline residents. **No** document processing, reports, system config, or audit trail. |
 | **Resident** | Public portal: register (GPS + gov-ID verification), request documents, track requests, reserve the court, take the survey, view announcements, use the chatbot. |
 
 Every new endpoint/page: ask "which of these five roles reach this?" and
@@ -59,7 +59,13 @@ documents, that's stale — the four above are canonical.
 - 2.5 Household Records — **separate module**, do not re-merge with Revenue
 - 2.6 Revenue Records — **separate module**, transactions tied to document fees
 - 2.7 Reports — Population, Gender List, Voter Status, Senior Citizen, Blotter, Audit Trail
-- 2.8 Utilities → 2.8.1 System Users · 2.8.2 Activity Logs · 2.8.3 Backup and Restore
+  (the **Audit Trail report** is the audit-log viewer — filterable + printable, Admin/Chairman only)
+- 2.8 Utilities → 2.8.1 System Users · ~~2.8.2 Activity Logs~~ (withdrawn) · 2.8.3 Backup and Restore
+  > REVISION (2026-09): the standalone **2.8.2 Activity Logs** viewer was
+  > withdrawn — it duplicated the Audit Trail report, which reads the same
+  > `user_logs` table. Logging (`log_activity()` / `user_logs`) is unchanged.
+  > Numbering is kept (2.8.3 stays 2.8.3) so it still lines up with the
+  > written spec. Confirm the withdrawal with the adviser.
 
 ## Database conventions
 - One database, InnoDB engine, `utf8mb4`.
@@ -73,9 +79,10 @@ documents, that's stale — the four above are canonical.
 - **All SQL through PDO prepared statements.** No string-concatenated
   queries anywhere, no exceptions.
 - Every state-changing action (add/update/archive/login/document
-  release/reservation approval/etc.) writes a row to `user_logs` — this
-  *is* the Activity Logs / Audit Trail module (2.8.2), so wire it in as
-  a shared helper, not per-module copy-paste.
+  release/reservation approval/etc.) writes a row to `user_logs` via the
+  shared `log_activity()` helper (`includes/activity-logger.php`) — never
+  per-module copy-paste. This log surfaces to staff through the **Audit
+  Trail report** (2.7, Admin/Chairman only).
 - Two tables in the schema are **proposed additions**, not in the
   original data dictionary: `households` and `survey_submissions`
   (plus small lookup tables: `user_access`, `payment_type`,

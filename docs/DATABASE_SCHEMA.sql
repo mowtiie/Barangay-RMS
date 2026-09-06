@@ -308,7 +308,11 @@ CREATE TABLE transactions (
 
 -- ---------------------------------------------------------------------
 -- Table 9: user_logs -- FROM THESIS
--- This IS the Activity Logs module (2.8.2, added by the revisions).
+-- The system audit log. Written by log_activity() (includes/activity-
+-- logger.php) on every state change; viewed through the Audit Trail
+-- report (modules/admin/reports/audit-trail.php, Admin/Chairman only).
+-- The revision's separate Utilities "Activity Logs" viewer was dropped
+-- in 2026-09 as a duplicate of that report -- this table is unchanged.
 -- ---------------------------------------------------------------------
 CREATE TABLE user_logs (
   id INT AUTO_INCREMENT PRIMARY KEY,

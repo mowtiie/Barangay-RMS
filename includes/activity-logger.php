@@ -3,9 +3,12 @@
  * =====================================================================
  * ACTIVITY LOGGER — includes/activity-logger.php
  * =====================================================================
- * Writes one row to user_logs — this IS the Activity Logs / Audit Trail
- * module (2.8.2 in docs/MODULE_SPEC.md). System Administrator and
- * Barangay Chairman can view this table in the admin panel.
+ * Writes one row to user_logs — the system's audit log. Staff view it
+ * through the Audit Trail report (modules/admin/reports/audit-trail.php,
+ * System Administrator + Barangay Chairman only). The separate Utilities
+ * "Activity Logs" viewer was removed in the 2026-09 revision (it read
+ * the same table) — see docs/MODULE_SPEC.md; the write side here is
+ * unchanged.
  *
  * Call log_activity() EVERY TIME a staff user:
  *   - Adds, edits, or archives a record (resident, official, household,

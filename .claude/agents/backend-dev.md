@@ -18,8 +18,8 @@ Non-negotiables:
   Barangay Secretary, BHW, Resident). Never rely on hiding a nav link
   as the only protection.
 - Every state-changing action calls the shared activity-logging helper
-  so it shows up in `user_logs` / the Activity Logs module — don't
-  write one-off logging per module.
+  (`log_activity()`) so it shows up in `user_logs` / the Audit Trail
+  report — don't write one-off logging per module.
 - CSRF token on every form that changes state; `htmlspecialchars()` on
   every value echoed back to a page.
 - Validate uploaded files server-side (extension, MIME type, size) —

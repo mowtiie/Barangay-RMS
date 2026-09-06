@@ -14,13 +14,14 @@
  * 1. System Administrator — Everything: user accounts, system config,
  *    backup/restore, all modules.
  * 2. Barangay Chairman — Everything the Secretary can do, PLUS the
- *    Audit Trail / Activity Logs (2.8.2).
+ *    Audit Trail report (the audit-log viewer).
  * 3. Barangay Secretary — Resident/household/blotter/document/revenue
- *    records, reports, announcements. NO system config, NO activity
- *    logs. Verifies and finalizes resident data that BHWs collect.
+ *    records, reports (EXCEPT Audit Trail), announcements. NO system
+ *    config, NO audit trail. Verifies and finalizes resident data that
+ *    BHWs collect.
  * 4. Barangay Health Worker (BHW) — Data-collection modules only:
  *    Survey intake, resident/household encoding for offline residents.
- *    NO document processing, reports, system config, or activity logs.
+ *    NO document processing, reports, system config, or audit trail.
  * 5. Resident — Public portal only: register, request documents, track
  *    requests, reserve the court, take the survey, view announcements,
  *    use the chatbot. (Resident accounts live in resident_records, not
@@ -130,7 +131,7 @@ function require_role(array $allowed_roles): void {
     if ($current_role === null || !in_array($current_role, $allowed_roles, true)) {
         // Log the denied attempt BEFORE cutting the request off, so
         // repeated attempts to reach pages a role isn't allowed to see
-        // show up in Activity Logs (2.8.2) — a real signal someone is
+        // show up in the Audit Trail report — a real signal someone is
         // probing for access they shouldn't have, or that a menu is
         // linking somewhere it shouldn't.
         log_activity(

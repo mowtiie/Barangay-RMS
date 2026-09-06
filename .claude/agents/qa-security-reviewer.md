@@ -16,9 +16,9 @@ Check systematically for:
 2. **Missing/incorrect RBAC** — every admin/staff page must check the
    caller's role against the five roles defined in `CLAUDE.md` before
    doing anything; specifically confirm BHW cannot reach document
-   processing, reports, system config, or activity logs, and that only
-   System Administrator + Barangay Chairman can reach Activity Logs /
-   Audit Trail.
+   processing, reports, system config, or the audit trail, and that only
+   System Administrator + Barangay Chairman can reach the Audit Trail
+   report.
 3. **XSS** — any place user input (or DB content sourced from user
    input) is echoed into HTML without `htmlspecialchars()`.
 4. **CSRF** — every state-changing form/endpoint should check a CSRF

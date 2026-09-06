@@ -4,9 +4,8 @@
  * 404 — PAGE NOT FOUND — 404.php
  * =====================================================================
  * Site-wide "not found" page, wired in via .htaccess's ErrorDocument 404
- * directive so it covers EVERY missing URL — mistyped links, and the
- * still-unbuilt Activity Logs / Backup & Restore pages the sidebar
- * already links to (see docs/PROTOTYPE_STATUS.md).
+ * directive so it covers EVERY missing URL — mistyped links and any
+ * sidebar link that points at a page not built yet.
  *
  * Deliberately public: reachable whether or not anyone is logged in
  * (a broken link can happen to a resident, staff, or a guest), so this

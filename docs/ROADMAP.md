@@ -57,10 +57,12 @@ is set — tell Claude explicitly "follow the exact same
 controller/view/query pattern as Resident Records."
 **Agent:** `backend-dev` + `frontend-ui` for forms/tables.
 
-### Phase 4 — Utilities: System Users, Activity Logs, Backup/Restore
+### Phase 4 — Utilities: System Users, activity logging, Backup/Restore
 **Build:** Admin user management with `user_access`; a single shared
 `log_activity()` helper wired into every mutating action from Phases
-2-3 retroactively; `mysqldump`/phpMyAdmin export trigger + restore,
+2-3 retroactively (surfaced through the Audit Trail report in Phase 5,
+not a separate Utilities viewer — see the 2026-09 revision note in
+`docs/MODULE_SPEC.md`); `mysqldump`/phpMyAdmin export trigger + restore,
 logged to `backup_logs`.
 **Model:** `/model sonnet` for the logging helper (cross-cutting,
 easy to get subtly wrong) and the restore path; `/model haiku` for the
