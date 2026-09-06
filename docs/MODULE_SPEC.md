@@ -146,12 +146,13 @@ Generated from stored data, filterable, printable:
   `feature_flags` tables; the catalog of modules/actions and the
   per-role defaults live in `includes/permissions-catalog.php`.
 
-  > STATUS: Phases A + B + C done — the infrastructure, the full
-  > page-by-page swap to `require_permission('module.action')`, and the
-  > admin sidebar collapsed to one permission-driven function
-  > (`render_admin_sidebar()` in `includes/admin-sidebar.php`). Still to
-  > come: the matrix UI (Phase D) and the resident e-service flag wiring
-  > (Phase E).
+  > STATUS: Phases A–D done — infrastructure, the `require_permission()`
+  > swap, the permission-driven sidebar, and the **matrix UI**
+  > (`modules/admin/permissions/`: the Chairman/Secretary/BHW × module ×
+  > action grid + the three e-service toggles, "Save changes" /
+  > "Reset to defaults", every toggle logged). Still to come: Phase E —
+  > wiring `require_feature('eservice.*')` onto the three resident
+  > e-service pages so the toggles actually gate the public forms.
 
 ---
 
