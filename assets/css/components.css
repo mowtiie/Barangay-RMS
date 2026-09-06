@@ -40,12 +40,11 @@
 }
 
 .btn:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-sm);
 }
 
 .btn:active {
-    transform: translateY(0);
+    transform: translateY(1px);
 }
 
 .btn-primary {
@@ -129,14 +128,25 @@ button[type="reset"] {
  * ===================================================================== */
 
 .form-group {
-    margin-bottom: var(--spacing-24);
+    margin-bottom: 18px;
 }
 
 label {
     display: block;
-    margin-bottom: var(--spacing-8);
+    margin-bottom: 6px;
     font-weight: var(--font-weight-bold);
     color: var(--color-text);
+}
+
+/* CRUD add/edit forms (every _form.php has id="<name>-form" and no
+   class) get a white card and a sensible reading width, instead of
+   sprawling full-bleed on the gray page background. */
+.main-content > form[id$="-form"] {
+    background-color: var(--color-white);
+    padding: var(--spacing-24) 28px;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-sm);
+    max-width: 760px;
 }
 
 /* All input types should have the same baseline appearance */
@@ -259,7 +269,42 @@ textarea.is-invalid {
     display: flex;
     gap: var(--spacing-16);
     flex-wrap: wrap;
-    margin-top: var(--spacing-32);
+    margin-top: var(--spacing-24);
+    padding-top: var(--spacing-16);
+    border-top: 1px solid var(--color-border);
+}
+
+/* Report-page action row (Back / Print). The per-page inline <style>
+   blocks only hide this in print; this gives it screen spacing. */
+.report-actions {
+    display: flex;
+    gap: var(--spacing-8);
+    flex-wrap: wrap;
+    margin-bottom: var(--spacing-24);
+}
+
+/* Filter bar — the row of selects/date inputs above a report or a
+   filtered list. Used by every reports/*.php and the Revenue view. */
+.report-toolbar {
+    display: flex;
+    gap: var(--spacing-16);
+    flex-wrap: wrap;
+    align-items: flex-end;
+    background-color: var(--color-white);
+    padding: var(--spacing-16);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: var(--spacing-24);
+}
+
+.report-toolbar .form-group {
+    margin-bottom: 0;
+    min-width: 150px;
+}
+
+.report-summary {
+    font-size: var(--font-size-large);
+    margin-bottom: var(--spacing-16);
 }
 
 /* =====================================================================
@@ -286,26 +331,39 @@ thead {
 }
 
 th {
-    padding: var(--spacing-16);
+    padding: 10px var(--spacing-16);
     text-align: left;
     font-weight: var(--font-weight-bold);
     font-size: var(--font-size-small);
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    white-space: nowrap;
 }
 
 td {
-    padding: var(--spacing-16);
+    padding: 11px var(--spacing-16);
     border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
 }
 
-/* Alternate row colors for readability */
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Row-action buttons are compact so table rows stay dense. */
+td .btn {
+    padding: 5px 12px;
+    font-size: var(--font-size-small);
+}
+
+/* Alternate row colors — a faint tint, clearly still "inside the card"
+   (not var(--color-secondary), which is the page background). */
 .table-striped tbody tr:nth-child(odd) {
-    background-color: var(--color-secondary);
+    background-color: #f8f9fb;
 }
 
 tbody tr:hover {
-    background-color: #f9fafb;
+    background-color: #eef2fb;
 }
 
 /* =====================================================================
