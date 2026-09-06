@@ -491,6 +491,65 @@ tbody tr:hover {
     color: var(--color-white);
 }
 
+/* -------------------------------------------------------------------
+ * Collapsible nav group (a <details> in the sidebar, e.g. Reports)
+ * ------------------------------------------------------------------- */
+.sidebar-menu .nav-group {
+    margin-bottom: var(--spacing-16);
+}
+
+.sidebar-menu .nav-group__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-8) var(--spacing-16);
+    color: var(--color-text);
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    list-style: none;              /* Firefox: hide default triangle */
+    user-select: none;
+    transition: background-color 0.2s ease;
+}
+
+.sidebar-menu .nav-group__summary::-webkit-details-marker {
+    display: none;                 /* Chrome/Safari: hide default triangle */
+}
+
+.sidebar-menu .nav-group__summary::after {
+    content: "\203A";              /* › */
+    font-size: 1.1em;
+    line-height: 1;
+    transition: transform 0.15s ease;
+}
+
+.sidebar-menu .nav-group__details[open] > .nav-group__summary::after {
+    transform: rotate(90deg);
+}
+
+.sidebar-menu .nav-group__summary:hover {
+    background-color: var(--color-secondary);
+}
+
+.sidebar-menu .nav-group__menu {
+    list-style: none;
+    margin: var(--spacing-8) 0 0;
+    padding-left: var(--spacing-12);
+    border-left: 2px solid var(--color-border);
+}
+
+.sidebar-menu .nav-group__menu li {
+    margin-bottom: var(--spacing-8);
+}
+
+.sidebar-menu .nav-group__menu li:last-child {
+    margin-bottom: 0;
+}
+
+.sidebar-menu .nav-group__menu a {
+    padding: 6px var(--spacing-16);
+    font-size: var(--font-size-small);
+}
+
 /* =====================================================================
  * RESPONSIVE ADJUSTMENTS
  * ===================================================================== */

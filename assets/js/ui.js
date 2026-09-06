@@ -51,6 +51,40 @@ function initMobileMenu() {
 }
 
 /**
+ * COLLAPSIBLE SIDEBAR GROUPS
+ * Each group in the admin sidebar is a <details data-group="reports">.
+ * The server renders it open when one of its links is the current page;
+ * otherwise we restore whatever the user last chose (per group, in
+ * localStorage) and remember every toggle. Fails silently if storage
+ * is unavailable (private window, etc.).
+ */
+function initNavGroups() {
+    var groups = document.querySelectorAll('.sidebar .nav-group__details[data-group]');
+
+    groups.forEach(function (details) {
+        var storageKey = 'navgroup:' + details.dataset.group;
+        var hasActiveChild = !!details.querySelector('a.active');
+
+        if (!hasActiveChild) {
+            try {
+                var saved = localStorage.getItem(storageKey);
+                if (saved === 'open') {
+                    details.open = true;
+                } else if (saved === 'closed') {
+                    details.open = false;
+                }
+            } catch (e) { /* storage blocked — leave server default */ }
+        }
+
+        details.addEventListener('toggle', function () {
+            try {
+                localStorage.setItem(storageKey, details.open ? 'open' : 'closed');
+            } catch (e) { /* ignore */ }
+        });
+    });
+}
+
+/**
  * FORM VALIDATION FEEDBACK
  * When a user submits a form with errors, the controller bounces them
  * back to the form page. This function marks invalid inputs visually
@@ -418,6 +452,7 @@ function initDestructiveActions() {
  */
 function initUI() {
     initMobileMenu();
+    initNavGroups();
     initResidentNav();
     initNotificationBell();
     initChatbot();

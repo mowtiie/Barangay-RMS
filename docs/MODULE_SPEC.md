@@ -104,7 +104,10 @@ collections record. Reads from `transactions`, linked to
 `document_request`.
 
 ### 2.7 Reports
-Generated from stored data, filterable, printable:
+Generated from stored data, filterable, printable. Reached from the
+**Reports** group in the sidebar (a collapsible list — there is no
+separate Reports landing page); each report is a page of its own and is
+individually permissioned (2.8.4).
 - **Population Report** — full resident list + demographics.
 - **Gender List Report** — filtered by Male/Female.
 - **Voter Status Report** — filtered by Voter/Non-Voter.
