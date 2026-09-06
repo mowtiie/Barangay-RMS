@@ -18,7 +18,7 @@ require_once __DIR__ . '/../../../includes/document-requests.php';
 require_once __DIR__ . '/../../../includes/qr.php';
 require_once __DIR__ . '/../../../includes/document-print.php';
 
-require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY]);
+require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]);
 
 $id = (int) ($_GET['id'] ?? 0);
 if ($id <= 0) {

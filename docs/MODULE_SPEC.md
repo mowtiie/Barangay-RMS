@@ -64,6 +64,14 @@ Only after verification does the resident get full e-services access.
 
 ## 2.0 Record Management System (staff-facing, role-gated)
 
+> REVISION (2026-09, per adviser): the **System Administrator does NOT
+> have access to the record modules below** (2.1–2.7 operational
+> reports). The Administrator is an IT role — staff user accounts
+> (2.8.1), Backup & Restore (2.8.3), and reading the Audit Trail only.
+> The records work is done by the Barangay Chairman and Secretary. The
+> earlier written spec treats the Administrator as a full super-user;
+> confirm this narrowing with the adviser.
+
 ### 2.1 Administrative (Officials & Staff) Records
 Barangay Chairman can add/update/archive officials & staff (past and
 present), with name, position, active/inactive status.

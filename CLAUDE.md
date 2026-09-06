@@ -25,14 +25,25 @@ scope from memory or ask to have the thesis re-pasted.
 ## Roles & access (this gates almost every feature — check it first)
 | Role | Can access |
 |---|---|
-| **System Administrator** | Everything: user accounts, system config, backup/restore, all modules. |
-| **Barangay Chairman** | Everything the Secretary can do, **plus** the Audit Trail report. |
-| **Barangay Secretary** | Resident/household/blotter/document/revenue records, reports (**except** Audit Trail), announcements. **No** system config, **no** audit trail. Verifies and finalizes resident data that BHWs collect. |
-| **Barangay Health Worker (BHW)** | Data-collection modules only: Survey intake, resident/household encoding for offline residents. **No** document processing, reports, system config, or audit trail. |
+| **System Administrator** | **IT role only, NOT a super-user** (adviser revision 2026-09): staff user accounts (2.8.1), Backup & Restore (2.8.3), and the Audit Trail report (read — for troubleshooting). **No** access to any resident / household / blotter / document / revenue / officials record, resident verification, survey review, announcements, or the operational reports. |
+| **Barangay Chairman** | Everything the Secretary can do, **plus** Officials & Staff records and the Audit Trail report. **No** user accounts, **no** backup/restore. |
+| **Barangay Secretary** | Resident/household/blotter/document/revenue records, resident verification, survey review, the five operational reports, announcements, court reservations. **No** Officials records, **no** Audit Trail, **no** system config. Verifies and finalizes resident data that BHWs collect. |
+| **Barangay Health Worker (BHW)** | Data-collection modules only: Survey intake + review. **No** document processing, reports, system config, or audit trail. |
 | **Resident** | Public portal: register (GPS + gov-ID verification), request documents, track requests, reserve the court, take the survey, view announcements, use the chatbot. |
 
 Every new endpoint/page: ask "which of these five roles reach this?" and
 gate it explicitly — don't rely on hiding a menu link.
+
+> REVISION (2026-09, per adviser): the System Administrator was previously
+> "everything, all modules." The adviser required that the Administrator
+> NOT have full system access (least privilege / separation of duties /
+> RA 10173 data minimisation — an IT administrator has no reason to see a
+> resident's PII, a blotter, or a financial record). Every operational
+> module's `require_role([...])` and sidebar had `ROLE_ADMIN` removed;
+> only System Users, Backup & Restore, and the Audit Trail keep it. The
+> Chairman independently reviews the Audit Trail, including the
+> Administrator's own actions. Confirm with the adviser before defense —
+> the written proposal still says Admin = full access.
 
 ## Canonical document list — exactly these four, this order
 1. Barangay Clearance
@@ -51,15 +62,16 @@ documents, that's stale — the four above are canonical.
 - 1.3 Announcements
 - 1.4 About
 
-**2.0 Record Management System**
-- 2.1 Officials & Staff Records
-- 2.2 Resident Records
-- 2.3 Document Request (staff review/release + QR generation)
-- 2.4 Blotter Records
-- 2.5 Household Records — **separate module**, do not re-merge with Revenue
-- 2.6 Revenue Records — **separate module**, transactions tied to document fees
-- 2.7 Reports — Population, Gender List, Voter Status, Senior Citizen, Blotter, Audit Trail
-  (the **Audit Trail report** is the audit-log viewer — filterable + printable, Admin/Chairman only)
+**2.0 Record Management System** — Chairman + Secretary do the records
+work here; the System Administrator does NOT (see the role table above).
+- 2.1 Officials & Staff Records — Chairman only
+- 2.2 Resident Records — Chairman + Secretary
+- 2.3 Document Request (staff review/release + QR generation) — Chairman + Secretary
+- 2.4 Blotter Records — Chairman + Secretary
+- 2.5 Household Records — **separate module**, do not re-merge with Revenue — Chairman + Secretary
+- 2.6 Revenue Records — **separate module**, transactions tied to document fees — Chairman + Secretary
+- 2.7 Reports — Population, Gender List, Voter Status, Senior Citizen, Blotter (Chairman + Secretary);
+  **Audit Trail** report (the audit-log viewer — filterable + printable) is **Admin + Chairman only**
 - 2.8 Utilities → 2.8.1 System Users · ~~2.8.2 Activity Logs~~ (withdrawn) · 2.8.3 Backup and Restore
   > REVISION (2026-09): the standalone **2.8.2 Activity Logs** viewer was
   > withdrawn — it duplicated the Audit Trail report, which reads the same

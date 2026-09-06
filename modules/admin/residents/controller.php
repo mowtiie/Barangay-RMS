@@ -61,12 +61,14 @@
  * -----------------------------------------------------------------
  * HOW ROLE-GUARD WORKS HERE
  * -----------------------------------------------------------------
- * require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY]) below is
+ * require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]) below is
  * the ENTIRE access-control check for this module (per CLAUDE.md: only
- * System Administrator, Barangay Chairman, and Barangay Secretary
- * reach Resident Records — Barangay Health Worker's resident encoding
- * happens through a different, survey-based path, and Resident isn't a
- * staff role at all). It runs before ANY of the action handling below,
+ * the Barangay Chairman and Barangay Secretary reach Resident Records.
+ * The System Administrator no longer does — 2026-09 revision, adviser:
+ * an IT role has no reason to touch resident PII. Barangay Health
+ * Worker's resident encoding happens through a different, survey-based
+ * path, and Resident isn't a staff role at all). It runs before ANY of
+ * the action handling below,
  * so a request that fails the role check never gets anywhere near a
  * query. If you're building the next module and it needs a different
  * role list, this is the one line to change — see includes/role-guard.php
@@ -101,7 +103,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY]);
+require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . BASE_URL . '/modules/admin/residents/index.php');

@@ -12,7 +12,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-require_role([ROLE_ADMIN, ROLE_CHAIRMAN]);
+require_role([ROLE_CHAIRMAN]);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . BASE_URL . '/modules/admin/officials/index.php');

@@ -15,10 +15,14 @@ Check systematically for:
    flag any string-concatenated SQL immediately.
 2. **Missing/incorrect RBAC** — every admin/staff page must check the
    caller's role against the five roles defined in `CLAUDE.md` before
-   doing anything; specifically confirm BHW cannot reach document
-   processing, reports, system config, or the audit trail, and that only
-   System Administrator + Barangay Chairman can reach the Audit Trail
-   report.
+   doing anything. Per the 2026-09 adviser revision the **System
+   Administrator is NOT a super-user**: confirm it is 403'd on every
+   record module (residents, households, blotters, document requests,
+   revenue, officials, resident verification, survey review,
+   announcements, and the operational reports) and reaches only System
+   Users, Backup & Restore, and the Audit Trail. Confirm BHW reaches
+   only Survey intake/review. Confirm only Admin + Chairman reach the
+   Audit Trail report.
 3. **XSS** — any place user input (or DB content sourced from user
    input) is echoed into HTML without `htmlspecialchars()`.
 4. **CSRF** — every state-changing form/endpoint should check a CSRF

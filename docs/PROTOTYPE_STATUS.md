@@ -46,9 +46,16 @@ if a login here ever stops working, that's very likely why.
 
 ## 1. WORKING — Record Management System (staff side)
 
+> **RBAC revision (2026-09, per adviser):** the "Admin + …" role notes in
+> the rows below are **stale**. The System Administrator is now an IT
+> role only — System Users, Backup & Restore, and reading the Audit Trail
+> — and is **403'd on every record module and operational report**. The
+> records work is Chairman + Secretary. `CLAUDE.md` has the current
+> matrix; the code (`require_role()` + sidebars) matches it.
+
 | Module | Status | Notes |
 |---|---|---|
-| **Login & RBAC** | ✅ Working | `modules/admin/login.php`. Session-based, role guard on every page. All 5 roles enforced. Hardened in Phase 11 (see §4): failed logins are rate-limited per username+IP, and a live session re-checks its role against the DB every 60s so an archived or demoted account loses access almost immediately. |
+| **Login & RBAC** | ✅ Working | `modules/admin/login.php`. Session-based, role guard on every page. All 5 roles enforced. Hardened in Phase 11 (see §4): failed logins are rate-limited per username+IP, and a live session re-checks its role against the DB every 60s so an archived or demoted account loses access almost immediately. **2026-09:** System Administrator narrowed to an IT role (no record-module access) — see the note above. |
 | **2.1 Officials & Staff Records** | ✅ Working | Full CRUD (add/edit/archive/search), Active/Inactive shown as a colored badge. Admin + Chairman only. |
 | **2.2 Resident Records** | ✅ Working | Full CRUD — this is the reference pattern all other CRUD modules copy. Admin/Chairman/Secretary. |
 | **2.5 Household Records** | ✅ Working | Full CRUD + view household members. Admin/Chairman/Secretary. |
@@ -217,14 +224,18 @@ pages, nicer to actually use in front of the panel):
 ## 7. Suggested demo walkthrough (what actually works end-to-end)
 
 **A. Staff side**
-1. Log in at `modules/admin/login.php` as Admin (or another role, to show gating).
+1. Log in at `modules/admin/login.php` (via `/staff`). Use **`chairman`**
+   for steps 2–7 — the records work is Chairman/Secretary now; the
+   System Administrator is IT-only (System Users, Backup & Restore, Audit
+   Trail) and is 403'd on everything below. Log in as `admin` at the end
+   to show that narrowing.
 2. Add a resident via **Resident Records** → show search/edit/archive.
 3. Add a household via **Household Records** → view its members.
 4. Add an official, add a blotter case — same CRUD pattern each time.
 5. Open **Reports** → run the Population Report, then Blotter Report, Gender List, Voter Status, and Senior Citizen — all now show seeded data.
 6. Open **Document Requests** → pick a Submitted request, **Move to Evaluation**, then **Approve & Release**. Show the QR code and open its public verification page. Hit **Print Document**. Also add a **walk-in request** to show manual intake.
 7. Open **Revenue Records** → the transaction from the document you just released now appears alongside the 4 seeded ones.
-8. Log in as `chairman`, `secretary`, and `bhw` in turn to demonstrate role-based menu differences — point out which sidebar items disappear for each. `chairman` and `secretary` still see the full CRUD set (minus Chairman's Survey Review/Resident Verification and Secretary's Officials & Staff/Backup); the **Audit Trail** report is hidden for `secretary` inside Reports. `bhw` now sees exactly two things — **Dashboard** and **Survey Review** — and is 403'd on everything else if they type the URL (Document Requests, Reports, Residents, Resident Verification).
+8. Log in as `admin`, `chairman`, `secretary`, and `bhw` in turn to demonstrate role-based menu differences — point out which sidebar items disappear for each. **`admin` sees only Dashboard, System Users, Audit Trail, Backup & Restore** and is 403'd on every record module (the adviser revision — IT role, not a super-user). `chairman` and `secretary` see the CRUD set (minus Chairman's Survey Review/Resident Verification/Court Reservations and Secretary's Officials & Staff); the **Audit Trail** is Admin/Chairman only. `bhw` sees exactly **Dashboard** and **Survey Review** and is 403'd on everything else.
 9. As `secretary`, open **Survey Review** → open a `Possible Duplicate`-flagged submission → point out the side-by-side against the matched resident → **Verify & Merge** it (pick "update existing" or "new resident"). Then open a non-flagged one and merge it as new — a fresh row appears in **Resident Records**. Try **Reject** on another with a reason. Then open the *same* submission as `bhw` — the decision form is gone and they get a read-only notice instead (audit finding H1, §4): a BHW collects, the Secretary finalizes.
 10. As `bhw`, use **+ BHW Intake** to encode a survey the way a BHW would after a house visit — it lands in the same Survey Review queue as `BHW-Assisted`.
 11. As `secretary` or `chairman`, open **Announcements** → **+ New Announcement** (title + details, optional image). It shows on the public page right away; the success banner says how many residents got the SMS fallback, and `sms_log` now has a row per verified resident with a number on file. Edit and archive it too — archived posts drop off the public page.
