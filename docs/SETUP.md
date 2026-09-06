@@ -79,6 +79,11 @@ the `users` table already has rows — import the schema into an empty
 database first. These are throwaway demo passwords; change or remove
 every account before the database goes anywhere public.
 
+> For a **real deployment** (an actual barangay database, not a demo),
+> don't run the seeder at all — see [§7](#7-deploying-to-production-live-domain).
+> Use `scripts/create-admin.php` to make the one real System
+> Administrator, then build the rest of the staff accounts in the app.
+
 ## 5. Set up the `.env` file
 
 The app reads DB credentials and app config from a `.env` file at the
@@ -121,9 +126,80 @@ Visit:
 http://localhost/Barangay-RMS
 ```
 
+**Staff** reach the Record Management System login at:
+```
+http://localhost/Barangay-RMS/staff
+```
+This is just a convenience redirect to `modules/admin/login.php` — hand
+it to staff instead of the long path. It is intentionally not linked
+from any public portal page (the admin subsystem stays off the public
+site's link graph and out of search results); it isn't a secret, so the
+login page itself carries the real protection (CSRF, per-username+IP
+lockout, enumeration-safe errors, Argon2id, session-role revalidation).
+
 If you see a "Database config error" message, it means either `.env` is
 missing/mis-copied, or the DB credentials in it don't match your MySQL
 setup — re-check step 5.
+
+## 7. Deploying to production (live domain)
+
+Everything above is for local XAMPP. On real shared PHP/MySQL hosting
+with a registered domain and SSL, the shape is the same but a few things
+change. **Do not run `seed-demo-data.php` on a production database** — it
+inserts ~150 fake residents and staff accounts with published passwords.
+
+1. **Upload the code** to the host (Git deploy, or upload the folder).
+   Typically it sits at the domain's web root rather than in a
+   `Barangay-RMS/` subfolder.
+
+2. **Create the database** in the host's control panel (cPanel / phpMyAdmin)
+   and import `docs/DATABASE_SCHEMA.sql` into it. This creates the tables
+   and the four staff *roles* — but **no user accounts**.
+
+3. **Write the production `.env`** (never commit it):
+   ```
+   DB_HOST=localhost            ; or whatever the host specifies
+   DB_NAME=<the DB you created>
+   DB_USER=<DB user>
+   DB_PASS=<DB password>
+
+   BASE_URL=                     ; empty — the app is at the domain root
+   APP_BASE_URL=https://yourdomain.com
+   ```
+   Fill in `PAYMONGO_*` only when you switch payments on (keep test-mode
+   keys during the defense).
+
+4. **Fix the two hardcoded local paths** (they assume `/Barangay-RMS/`):
+   - `.htaccess` → `ErrorDocument 404 /404.php`
+   - `.htaccess` → the HTTPS-redirect block already exempts `localhost`
+     only, so it will correctly force HTTPS on the live domain — leave it.
+
+5. **Create the first admin** over SSH (or the host's web terminal):
+   ```
+   php scripts/create-admin.php
+   ```
+   It prompts for name / email / username / password, stores an Argon2id
+   hash, and touches nothing else — safe on a live DB. If you have no
+   shell at all, generate a hash locally with
+   `php -r "require 'includes/auth-helpers.php'; echo hash_password('…'), PHP_EOL;"`
+   and `INSERT` one `users` row by hand (role = System Administrator).
+
+6. **Log in** at `https://yourdomain.com/staff` as that admin, then create
+   the Barangay Chairman / Secretary / Health Worker accounts under
+   **Utilities → System Users**. That form offers every role, so this is
+   the only account that ever needs a script.
+
+7. **Real residents** register themselves through the public portal and
+   are verified by staff — you don't pre-load them.
+
+### If a demo deployment becomes the real one
+
+If you already ran `seed-demo-data.php` on a deployment and now want to
+use it for real: under **Utilities → System Users**, change the password
+on every seeded staff account and archive the ones you don't need
+(`bhw2`, `bhw3`, `secretary2`, `former.sec`), and clear out the fake
+residents / requests / blotters before going live. Cleaner to start from
+a fresh schema import + `create-admin.php`.
 
 ## Troubleshooting
 
@@ -132,5 +208,6 @@ setup — re-check step 5.
 | "Database config error: .env file not found" | You skipped step 5 — copy `.env.example` to `.env`. |
 | "could not parse .env file" | A line uses `#` for comments instead of `;`, or has stray characters. Compare against `.env.example`. |
 | Blank page / 500 error | Check Apache's error log (`xampp/apache/logs/error.log`) — usually a PHP version mismatch or missing extension. |
-| Can't log in to admin side | No staff account exists yet — run `php scripts/seed-demo-data.php --yes` (it prints the logins), or insert one manually with a proper `password_hash()` value. |
+| Can't log in to admin side | No staff account exists yet — for a demo DB run `php scripts/seed-demo-data.php --yes` (it prints the logins); for a real deployment run `php scripts/create-admin.php`. |
 | MySQL won't start in XAMPP | Port 3306 conflict (another MySQL/MariaDB instance running) — stop the other service or change the port in XAMPP's `my.ini`. |
+| `/staff` gives a 404 | `mod_rewrite` isn't enabled, or `AllowOverride` is `None` for this folder. Use the full path `…/modules/admin/login.php`, or enable `mod_rewrite`. The `staff.php` URL works without rewrite. |
