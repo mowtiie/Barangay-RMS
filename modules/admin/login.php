@@ -98,6 +98,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Keep the staff login out of search-engine results. Not a security
+         control (the path is guessable) — just keeps the administrative
+         subsystem off the public web's index. -->
+    <meta name="robots" content="noindex, nofollow">
     <title>Staff Login — Barangay Balibago RMS</title>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
