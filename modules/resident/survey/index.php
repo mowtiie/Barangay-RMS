@@ -35,6 +35,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/survey.php';
 
 require_resident_login();
+require_feature('eservice.survey');  // System Administrator can switch this e-service off (module 2.8.4)
 
 $stmt = $pdo->prepare('SELECT * FROM resident_records WHERE id = ? AND archive IS NULL');
 $stmt->execute([(int) $_SESSION['user_id']]);

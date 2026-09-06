@@ -90,16 +90,19 @@ work here; the System Administrator does NOT (see the role table above).
   `has_permission()`: `includes/permissions.php`; `require_permission()` /
   `require_feature()`: `includes/role-guard.php`; seed:
   `scripts/migrate-permissions.php --apply`.
-  **Phases A–D done:** operational guards are `require_permission('module.action')`
-  reading `role_permissions`; the admin sidebar is one permission-driven
-  function (`render_admin_sidebar()`); and the **matrix UI is built** —
-  `modules/admin/permissions/` (Admin-only via `require_role`, logs every
-  toggle to `user_logs`, has a "Reset to defaults"). Still `require_role`:
-  System Users, Backup & Restore, the 2.8.4 page itself, the Audit Trail
+  **Complete (Phases A–E).** Operational guards are
+  `require_permission('module.action')` reading `role_permissions`; the
+  admin sidebar is one permission-driven function (`render_admin_sidebar()`);
+  the matrix UI is `modules/admin/permissions/` (Admin-only via
+  `require_role`, logs every toggle); and the three resident e-service
+  pages (document-request / court-reservation / survey — the `index.php`
+  form and `controller.php` submit of each) call
+  `require_feature('eservice.*')`, with `services.php` showing a disabled
+  "Temporarily unavailable" card when a flag is off. Tracker / view /
+  download / my-reservations stay open regardless (a resident can always
+  check what they already filed). Still `require_role`: System Users,
+  Backup & Restore, the 2.8.4 page itself, the Audit Trail
   (`[ROLE_ADMIN, ROLE_CHAIRMAN]`), and `dashboard.php`.
-  Still TODO: **Phase E** — the `feature_flags` toggles exist and save,
-  but nothing calls `require_feature('eservice.*')` on the resident
-  document-request / court-reservation / survey pages yet.
 
 ## Database conventions
 - One database, InnoDB engine, `utf8mb4`.

@@ -22,6 +22,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/survey.php';
 
 require_resident_login();
+require_feature('eservice.survey');  // System Administrator can switch this e-service off (module 2.8.4)
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . BASE_URL . '/modules/resident/survey/index.php');

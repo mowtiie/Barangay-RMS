@@ -27,6 +27,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/document-requests.php';
 
 require_resident_login();
+require_feature('eservice.document_request');  // System Administrator can switch this e-service off (module 2.8.4)
 
 $stmt = $pdo->prepare(
     'SELECT firstname, midname, lastname, dob, pob, email, contact_no, verification_status
