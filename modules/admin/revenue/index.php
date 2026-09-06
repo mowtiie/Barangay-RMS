@@ -227,21 +227,21 @@ $message = get_message();
                 </div>
 
                 <!-- DATE RANGE FILTER -->
-                <form method="get" action="index.php" style="background: var(--color-white); padding: var(--spacing-16); border-radius: var(--border-radius-md); margin-bottom: var(--spacing-24); box-shadow: var(--shadow-sm); display: flex; gap: var(--spacing-16); flex-wrap: wrap; align-items: flex-end;">
-                    <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 150px;">
-                        <label for="from" style="margin-bottom: var(--spacing-4);">From Date</label>
-                        <input type="date" id="from" name="from" class="form-input" value="<?= esc($from_date) ?>" style="margin-bottom: 0;">
+                <form method="get" action="index.php" class="report-toolbar">
+                    <div class="form-group">
+                        <label for="from">From Date</label>
+                        <input type="date" id="from" name="from" class="form-input" value="<?= esc($from_date) ?>">
                     </div>
-                    <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 150px;">
-                        <label for="to" style="margin-bottom: var(--spacing-4);">To Date</label>
-                        <input type="date" id="to" name="to" class="form-input" value="<?= esc($to_date) ?>" style="margin-bottom: 0;">
+                    <div class="form-group">
+                        <label for="to">To Date</label>
+                        <input type="date" id="to" name="to" class="form-input" value="<?= esc($to_date) ?>">
                     </div>
                     <?php if ($search !== ''): ?>
                         <input type="hidden" name="q" value="<?= esc($search) ?>">
                     <?php endif; ?>
-                    <button type="submit" class="btn btn-primary" style="white-space: nowrap;">Filter</button>
+                    <button type="submit" class="btn btn-primary">Filter</button>
                     <?php if ($from_date !== '' || $to_date !== ''): ?>
-                        <a href="index.php<?= $search !== '' ? '?q=' . esc(urlencode($search)) : '' ?>" class="btn btn-secondary" style="white-space: nowrap;">Reset Dates</a>
+                        <a href="index.php<?= $search !== '' ? '?q=' . esc(urlencode($search)) : '' ?>" class="btn btn-secondary">Reset Dates</a>
                     <?php endif; ?>
                 </form>
 

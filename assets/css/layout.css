@@ -158,11 +158,19 @@
  * ===================================================================== */
 
 .page-header {
-    margin-bottom: var(--spacing-24);
+    margin-bottom: var(--spacing-16);
 }
 
 .page-header h1 {
     margin-bottom: var(--spacing-8);
+}
+
+/* The "&larr; Back to list" link that sits between a page-header and a
+   form on the CRUD add/edit pages. */
+.page-header + p {
+    margin-top: 0;
+    margin-bottom: var(--spacing-16);
+    font-size: var(--font-size-small);
 }
 
 .breadcrumb {
