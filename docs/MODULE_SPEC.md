@@ -133,6 +133,24 @@ Generated from stored data, filterable, printable:
 - **2.8.3 Backup and Restore** — Administrator triggers a database
   export (`mysqldump` or a phpMyAdmin export) and can restore from a
   backup file if needed. Record each backup event in `backup_logs`.
+- **2.8.4 Role Permissions** *(new, 2026-09 — confirm with adviser)* —
+  the Administrator manages, in a matrix, which staff role (Chairman /
+  Secretary / BHW) may perform which action (view / add / edit / archive
+  / process / decide / …) on which module, plus global on/off flags for
+  the three resident e-services (Document Request, Court Reservation,
+  Survey). The System Administrator row is NOT in the matrix — its
+  access is fixed in code (System Users, Backup & Restore, this module,
+  and reading the Audit Trail), which is what keeps the "Administrator
+  is not a super-user" rule from being editable away. Every change is
+  written to `user_logs`. Backed by the `role_permissions` and
+  `feature_flags` tables; the catalog of modules/actions and the
+  per-role defaults live in `includes/permissions-catalog.php`.
+
+  > STATUS: Phase A (tables, catalog, `has_permission()` /
+  > `require_permission()`, a parity seed via
+  > `scripts/migrate-permissions.php`) is in place. The page-by-page
+  > swap from `require_role([...])` to `require_permission(...)` and the
+  > matrix UI itself are still to come.
 
 ---
 

@@ -8,8 +8,9 @@
 //   4. activity-logger.php - log_activity() (needs $pdo)
 //   5. helpers.php    - esc(), redirect(), etc.
 //   6. auth-helpers.php - password hashing, get_user_from_db(), create/destroy_session() (needs $pdo, session)
-//   7. role-guard.php   - require_login()/require_role() (needs activity-logger.php's log_activity())
-//   8. csrf-token.php   - no dependencies, order-independent
+//   7. permissions.php  - has_permission() / permissions_for_role() (needs $pdo, constants) — data-driven RBAC (module 2.8.4)
+//   8. role-guard.php   - require_login()/require_role()/require_permission() (needs log_activity() + permissions.php)
+//   9. csrf-token.php   - no dependencies, order-independent
 
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/constants.php';
@@ -17,6 +18,7 @@ require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/activity-logger.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/auth-helpers.php';
+require_once __DIR__ . '/permissions.php';
 require_once __DIR__ . '/role-guard.php';
 require_once __DIR__ . '/csrf-token.php';
 

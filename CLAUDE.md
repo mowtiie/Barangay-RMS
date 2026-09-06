@@ -78,6 +78,16 @@ work here; the System Administrator does NOT (see the role table above).
   > `user_logs` table. Logging (`log_activity()` / `user_logs`) is unchanged.
   > Numbering is kept (2.8.3 stays 2.8.3) so it still lines up with the
   > written spec. Confirm the withdrawal with the adviser.
+- 2.8.4 Role Permissions *(new, in progress — confirm with adviser)* — the
+  System Administrator toggles each staff role's access to each module/action
+  in a matrix, plus on/off flags for the resident e-services. Access checks
+  are moving from hardcoded `require_role([...])` to data-driven
+  `require_permission('module.action')` reading the `role_permissions` table.
+  Catalog + per-role defaults: `includes/permissions-catalog.php`; lookup:
+  `includes/permissions.php`; seed: `scripts/migrate-permissions.php`.
+  **Phase A done** (infra + parity seed); guard swap (Phase B) not yet.
+  The Administrator, System Users, Backup & Restore, the matrix itself, and
+  the Audit Trail stay on `require_role` — never toggleable.
 
 ## Database conventions
 - One database, InnoDB engine, `utf8mb4`.

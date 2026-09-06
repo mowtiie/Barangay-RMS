@@ -43,6 +43,20 @@ Open the **XAMPP Control Panel** and click **Start** on both:
 The schema file only creates tables — it doesn't insert any accounts or
 sample data.
 
+### Seed the role-permissions matrix (required)
+
+The Record Management System's access control is data-driven (module
+2.8.4). After importing the schema, seed the default matrix once:
+
+```
+php scripts/migrate-permissions.php --apply
+```
+
+This creates `role_permissions` / `feature_flags` if the import didn't,
+and fills them with the default per-role access (which reproduces the
+built-in role rules exactly). Idempotent — safe to re-run; `--reset`
+forces every grant back to the default.
+
 ### Optional: demo/sample data
 
 If you want the app pre-filled with fake residents/officials/requests to

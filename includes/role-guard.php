@@ -46,6 +46,10 @@
 // in helpers.php — require it here directly so this file works
 // correctly no matter what order the including page loaded things in.
 require_once __DIR__ . '/helpers.php';
+// require_permission() (below) and revalidate_staff_session() (which
+// refreshes the cached permission list) need the lookup functions in
+// permissions.php. Same belt-and-suspenders require as helpers.php.
+require_once __DIR__ . '/permissions.php';
 
 /**
  * How often a logged-in STAFF session re-checks its account against the
@@ -113,6 +117,11 @@ function revalidate_staff_session(): void {
     }
 
     $_SESSION['user_access'] = $live_role;
+    // Re-snapshot the role's permission list at the same cadence, so an
+    // Admin's change in the 2.8.4 matrix reaches a logged-in staff
+    // member within SESSION_REVALIDATE_SECONDS — exactly like a role
+    // change already does. has_permission() reads this cached array.
+    $_SESSION['permissions'] = session_permission_snapshot($live_role);
     $_SESSION['role_checked_at'] = time();
 }
 
@@ -150,6 +159,61 @@ function require_role(array $allowed_roles): void {
         http_response_code(403);
         die('403 Forbidden — you do not have permission to view this page.');
     }
+}
+
+/**
+ * Data-driven counterpart to require_role() (module 2.8.4). Gate a page
+ * or a controller action on a single permission key
+ * ("<module>.<action>", e.g. 'residents.edit') instead of a hardcoded
+ * role list. The System Administrator can toggle these per role in the
+ * Role Permissions matrix; require_role() stays for the few things that
+ * must NOT be toggleable (System Users, Backup & Restore, the matrix
+ * itself, the Audit Trail).
+ *
+ * Same contract as require_role(): call it at the very top of a
+ * protected page (or the top of a controller's action branch), before
+ * any output or DB writes. Logs the denied attempt to the audit trail,
+ * then 403s.
+ *
+ * Reads the permission list cached in $_SESSION by create_session() /
+ * revalidate_staff_session() — no per-call query on the hot path.
+ */
+function require_permission(string $key): void
+{
+    require_login();
+
+    if (has_permission($key)) {
+        return;
+    }
+
+    log_activity(
+        (int) ($_SESSION['user_id'] ?? 0),
+        'Access denied (missing "' . $key . '"): tried to reach '
+            . ($_SERVER['REQUEST_URI'] ?? 'an unknown page')
+            . ' (role: ' . ($_SESSION['user_access'] ?? 'none') . ')'
+    );
+
+    http_response_code(403);
+    die('403 Forbidden — you do not have permission to view this page.');
+}
+
+/**
+ * Gate a resident-portal page on a feature flag (an e-service the
+ * Administrator can switch off globally in 2.8.4). Call AFTER
+ * require_resident_login(). On a disabled service, bounces the resident
+ * back to the services page with a notice rather than a bare 403.
+ */
+function require_feature(string $flag): void
+{
+    if (feature_enabled($flag)) {
+        return;
+    }
+    $_SESSION['message'] = [
+        'text' => 'That service is temporarily unavailable. Please try again later or visit the barangay hall.',
+        'type' => 'info',
+    ];
+    header('Location: ' . BASE_URL . '/modules/resident/services.php');
+    exit;
 }
 
 /**
