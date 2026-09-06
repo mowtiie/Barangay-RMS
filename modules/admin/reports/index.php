@@ -3,22 +3,25 @@
  * =====================================================================
  * REPORTS — modules/admin/reports/index.php
  * =====================================================================
- * Menu linking to the six report types (MODULE_SPEC.md 2.7).
+ * Menu linking to the report types (MODULE_SPEC.md 2.7).
  *
- * Role check: System Administrator, Barangay Secretary, Barangay
- * Chairman. The Audit Trail Report is restricted further (Admin /
- * Chairman only) — for the Secretary that card is not rendered at all,
- * not merely disabled.
+ * Role check: Barangay Chairman + Barangay Secretary. The System
+ * Administrator does NOT reach this page after the 2026-09 revision
+ * (adviser: the Administrator is an IT role, no operational-records
+ * access) — the Administrator gets to the Audit Trail through its own
+ * sidebar link (reports/audit-trail.php), which stays Admin + Chairman.
+ * The Secretary sees the five operational reports but not Audit Trail.
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY]);
+require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]);
 
-$can_see_audit = in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN], true);
+// Chairman also sees an Audit Trail card here; the Secretary does not.
+$can_see_audit = in_array($_SESSION['user_access'], [ROLE_CHAIRMAN], true);
 
-// Every report except Audit Trail is visible to all three report roles.
+// The five operational reports — visible to Chairman and Secretary.
 $reports = [
     [
         'file'  => 'population.php',
@@ -51,7 +54,7 @@ if ($can_see_audit) {
     $reports[] = [
         'file'  => 'audit-trail.php',
         'title' => 'Audit Trail Report',
-        'desc'  => 'Login activity, data changes and document processing. Administrator and Chairman only.',
+        'desc'  => 'Login activity, data changes and document processing. Chairman and System Administrator only.',
     ];
 }
 
@@ -86,41 +89,44 @@ $message = get_message();
             <nav class="sidebar">
                 <ul class="sidebar-menu">
                     <li><a href="<?= esc(BASE_URL) ?>/modules/admin/dashboard.php">Dashboard</a></li>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/residents/index.php">Resident Records</a></li>
                     <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_SECRETARY], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/resident-verification/index.php">Resident Verification</a></li>
                     <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY, ROLE_BHW], true)): ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_SECRETARY, ROLE_BHW], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/survey-review/index.php">Survey Review</a></li>
                     <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN], true)): ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_CHAIRMAN], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/officials/index.php">Officials & Staff</a></li>
                     <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/households/index.php">Household Records</a></li>
                     <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/blotters/index.php">Blotter Records</a></li>
                     <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/document-requests/index.php">Document Requests</a></li>
                     <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_SECRETARY], true)): ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_SECRETARY], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/court-reservations/index.php">Court Reservations</a></li>
                     <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/announcements/index.php">Announcements</a></li>
                     <?php endif; ?>
                     <?php if ($_SESSION['user_access'] === ROLE_ADMIN): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/users/index.php">System Users</a></li>
                     <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/revenue/index.php">Revenue Records</a></li>
                     <?php endif; ?>
-                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_CHAIRMAN, ROLE_SECRETARY], true)): ?>
                         <li><a href="index.php" class="active">Reports</a></li>
+                    <?php endif; ?>
+                    <?php if (in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_CHAIRMAN], true)): ?>
+                        <li><a href="<?= esc(BASE_URL) ?>/modules/admin/reports/audit-trail.php">Audit Trail</a></li>
                     <?php endif; ?>
                     <?php if ($_SESSION['user_access'] === ROLE_ADMIN): ?>
                         <li><a href="<?= esc(BASE_URL) ?>/modules/admin/utilities/backup-restore.php">Backup & Restore</a></li>

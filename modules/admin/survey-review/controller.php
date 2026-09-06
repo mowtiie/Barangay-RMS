@@ -24,7 +24,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/survey.php';
 
-require_role([ROLE_ADMIN, ROLE_SECRETARY, ROLE_BHW]);
+require_role([ROLE_SECRETARY, ROLE_BHW]);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . BASE_URL . '/modules/admin/survey-review/index.php');
@@ -45,7 +45,7 @@ switch ($action) {
         // NOT the BHW who collected it (CLAUDE.md role table). The
         // controller-wide require_role() below still lets BHW reach this
         // file for the 'intake' action.
-        require_role([ROLE_ADMIN, ROLE_SECRETARY]);
+        require_role([ROLE_SECRETARY]);
         handle_decide();
         break;
     case 'intake':
@@ -189,7 +189,7 @@ function handle_intake(): void
 {
     global $pdo;
 
-    if (!in_array($_SESSION['user_access'], [ROLE_ADMIN, ROLE_BHW], true)) {
+    if (!in_array($_SESSION['user_access'], [ROLE_BHW], true)) {
         http_response_code(403);
         die('403 Forbidden — BHW Intake is only available to Barangay Health Workers.');
     }

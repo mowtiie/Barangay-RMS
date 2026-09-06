@@ -55,6 +55,13 @@ System Administrator, Barangay Chairman, Barangay Secretary, Barangay
 Health Worker (data collection only), and Resident. Every module is
 gated by role.
 
+The **System Administrator is an IT role, not a super-user** (adviser
+revision, 2026-09): it can manage staff accounts (2.8.1), run Backup &
+Restore (2.8.3), and read the Audit Trail — nothing else. The records
+work is done by the Barangay Chairman and Secretary, and the Chairman
+independently reviews the Audit Trail. See `CLAUDE.md` for the full
+matrix.
+
 ### Access
 
 The Residents Portal is the site root. Staff reach the Record Management

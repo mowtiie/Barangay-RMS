@@ -30,7 +30,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/court-reservations.php';
 require_once __DIR__ . '/../../../includes/sms-helper.php';
 
-require_role([ROLE_ADMIN, ROLE_SECRETARY]);
+require_role([ROLE_SECRETARY]);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . BASE_URL . '/modules/admin/court-reservations/index.php');

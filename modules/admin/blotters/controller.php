@@ -10,7 +10,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY]);
+require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . BASE_URL . '/modules/admin/blotters/index.php');

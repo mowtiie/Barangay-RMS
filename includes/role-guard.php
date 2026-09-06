@@ -11,17 +11,24 @@
  * -----------------------------------------------------------------
  * THE 5 ROLES (per CLAUDE.md) AND WHAT EACH ONE CAN ACCESS
  * -----------------------------------------------------------------
- * 1. System Administrator — Everything: user accounts, system config,
- *    backup/restore, all modules.
- * 2. Barangay Chairman — Everything the Secretary can do, PLUS the
- *    Audit Trail report (the audit-log viewer).
+ * 1. System Administrator — IT role, NOT a super-user (adviser revision
+ *    2026-09). ONLY: staff user accounts (2.8.1), Backup & Restore
+ *    (2.8.3), and reading the Audit Trail report. NO access to any
+ *    resident/household/blotter/document/revenue/officials record,
+ *    resident verification, survey review, announcements, or the
+ *    operational reports — an IT admin has no reason to see resident PII
+ *    or financial records (least privilege / RA 10173).
+ * 2. Barangay Chairman — Everything the Secretary can do, PLUS Officials
+ *    & Staff records and the Audit Trail report. NO user accounts, NO
+ *    backup/restore.
  * 3. Barangay Secretary — Resident/household/blotter/document/revenue
- *    records, reports (EXCEPT Audit Trail), announcements. NO system
- *    config, NO audit trail. Verifies and finalizes resident data that
- *    BHWs collect.
+ *    records, resident verification, survey review, the five operational
+ *    reports, announcements, court reservations. NO Officials records,
+ *    NO Audit Trail, NO system config. Verifies and finalizes resident
+ *    data that BHWs collect.
  * 4. Barangay Health Worker (BHW) — Data-collection modules only:
- *    Survey intake, resident/household encoding for offline residents.
- *    NO document processing, reports, system config, or audit trail.
+ *    Survey intake + review. NO document processing, reports, system
+ *    config, or audit trail.
  * 5. Resident — Public portal only: register, request documents, track
  *    requests, reserve the court, take the survey, view announcements,
  *    use the chatbot. (Resident accounts live in resident_records, not
