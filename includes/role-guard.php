@@ -226,8 +226,8 @@ function require_feature(string $flag): void
  *      login page — wrong door for a resident. This sends them to
  *      modules/resident/login.php instead.
  *   2. A logged-in STAFF user hitting a resident page is a wrong-context
- *      mistake, not an attack — bounce them to their dashboard rather
- *      than showing a bare 403.
+ *      mistake, not an attack — bounce them to the admin side (their
+ *      first accessible page) rather than showing a bare 403.
  *
  * Individual pages that care (e.g. the document-request form) also
  * re-check verification_status themselves; the periodic revalidation
@@ -244,7 +244,7 @@ function require_resident_login(): void
 
     if (($_SESSION['user_access'] ?? null) !== ROLE_RESIDENT) {
         // A staff session landed on a resident page.
-        header('Location: ' . BASE_URL . '/modules/admin/dashboard.php');
+        header('Location: ' . admin_landing_url());
         exit;
     }
 

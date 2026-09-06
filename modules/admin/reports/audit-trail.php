@@ -114,7 +114,7 @@ $generated_by = $gb
 
             <div class="main-content">
                 <div class="report-actions no-print">
-                    <a href="<?= esc(BASE_URL) ?>/modules/admin/dashboard.php" class="btn btn-secondary">&larr; Back to Dashboard</a>
+                    <a href="<?= esc(admin_landing_url()) ?>" class="btn btn-secondary">&larr; Back</a>
                     <button type="button" class="btn btn-primary" onclick="window.print()">Print Report</button>
                 </div>
 
