@@ -47,23 +47,37 @@ sample data.
 
 If you want the app pre-filled with fake residents/officials/requests to
 click around with (instead of a blank system), run the seeder **after**
-importing the schema:
+importing the schema, against a **fresh** database:
 
 ```
-php scripts/seed-demo-data.php
+php scripts/seed-demo-data.php          # dry run — reports, changes nothing
+php scripts/seed-demo-data.php --yes     # actually seed
 ```
 
 Run this from the project root (Command Prompt/PowerShell) with PHP on
-PATH, or via `C:\xampp\php\php.exe scripts\seed-demo-data.php`. It only
-inserts obviously-fake data — never run it against a database with real
+PATH, or via `C:\xampp\php\php.exe scripts\seed-demo-data.php --yes`. It
+only inserts obviously-fake data (fictional sitios, `.invalid` emails,
+`DEMO-`prefixed ID numbers) — never run it against a database with real
 resident records.
 
-You'll still need at least one **staff login** to get into the admin
-side — either check `scripts/seed-demo-data.php` for a seeded account, or
-insert one manually into the `officials`/staff-accounts table with a
-`password_hash()`-generated hash (ask whoever set up your local copy if
-one already exists, since plain SQL inserts need a hashed password, not
-plain text).
+The seeder **creates the logins you need** and prints them when it
+finishes:
+
+- **Staff** (admin side, `modules/admin/login.php`): `admin` / `Admin@123`,
+  `chairman` / `Chairman@123`, `secretary` / `Secretary@123`,
+  `bhw` / `BHW@123`, plus a couple of extra Secretary/BHW accounts and one
+  already-archived account for demoing the "archived user loses access"
+  behaviour.
+- **Residents** (portal, `modules/resident/login.php`): `Resident@123` for
+  all of them — `juandelacruz` / `michaelv` are Verified (can log in),
+  `ricodp` is Pending (blocked with the pending message), `mariasantos`
+  is Rejected (blocked, shows the rejection reason), plus more generated
+  accounts in each state.
+
+Because the staff usernames are fixed, the seeder **refuses to run** if
+the `users` table already has rows — import the schema into an empty
+database first. These are throwaway demo passwords; change or remove
+every account before the database goes anywhere public.
 
 ## 5. Set up the `.env` file
 
@@ -118,5 +132,5 @@ setup — re-check step 5.
 | "Database config error: .env file not found" | You skipped step 5 — copy `.env.example` to `.env`. |
 | "could not parse .env file" | A line uses `#` for comments instead of `;`, or has stray characters. Compare against `.env.example`. |
 | Blank page / 500 error | Check Apache's error log (`xampp/apache/logs/error.log`) — usually a PHP version mismatch or missing extension. |
-| Can't log in to admin side | No staff account exists yet — run the seeder (step 4) or insert one manually with a proper `password_hash()` value. |
+| Can't log in to admin side | No staff account exists yet — run `php scripts/seed-demo-data.php --yes` (it prints the logins), or insert one manually with a proper `password_hash()` value. |
 | MySQL won't start in XAMPP | Port 3306 conflict (another MySQL/MariaDB instance running) — stop the other service or change the port in XAMPP's `my.ini`. |
