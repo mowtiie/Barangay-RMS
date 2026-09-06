@@ -66,6 +66,39 @@ INSERT INTO document_type (doctype_name) VALUES
   ('Barangay ID');
 
 -- ---------------------------------------------------------------------
+-- Table 1: users -- FROM THESIS
+-- password widened to fit a real password_hash() output (60-255 chars,
+-- not the varchar(50) in the original dictionary).
+--
+-- Moved ahead of Table 2 (resident_records) below: resident_records has
+-- an FK to users(id) (verified_by), and MariaDB's InnoDB -- unlike
+-- MySQL -- still requires the referenced table to exist at CREATE TABLE
+-- time even with FOREIGN_KEY_CHECKS=0. Creating it out of order here
+-- fails an import on stock XAMPP (MariaDB) with "#1824 - Failed to open
+-- the referenced table 'users'".
+-- ---------------------------------------------------------------------
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  fname VARCHAR(50) NOT NULL,
+  lname VARCHAR(50) NOT NULL,
+  mname VARCHAR(50),
+  email VARCHAR(50) UNIQUE,
+  username VARCHAR(30) NOT NULL UNIQUE,
+  contact_no VARCHAR(50),
+  password VARCHAR(255) NOT NULL,
+  user_access INT NOT NULL,
+  profile_pic TEXT,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  added_by INT NULL,
+  date_modified DATETIME NULL,
+  modified_by INT NULL,
+  archive DATETIME NULL,
+  CONSTRAINT fk_users_access FOREIGN KEY (user_access) REFERENCES user_access(id),
+  CONSTRAINT fk_users_added_by FOREIGN KEY (added_by) REFERENCES users(id),
+  CONSTRAINT fk_users_modified_by FOREIGN KEY (modified_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
 -- households -- PROPOSED ADDITION
 -- Needed because revision #9 splits "Household Records" into its own
 -- module. resident_records gets a household_id FK to belong to one.
@@ -152,32 +185,6 @@ CREATE TABLE resident_records (
   archive DATETIME NULL,
   CONSTRAINT fk_resident_household FOREIGN KEY (household_id) REFERENCES households(id),
   CONSTRAINT fk_resident_verified_by FOREIGN KEY (verified_by) REFERENCES users(id)
-) ENGINE=InnoDB;
-
--- ---------------------------------------------------------------------
--- Table 1: users -- FROM THESIS
--- password widened to fit a real password_hash() output (60-255 chars,
--- not the varchar(50) in the original dictionary).
--- ---------------------------------------------------------------------
-CREATE TABLE users (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  fname VARCHAR(50) NOT NULL,
-  lname VARCHAR(50) NOT NULL,
-  mname VARCHAR(50),
-  email VARCHAR(50) UNIQUE,
-  username VARCHAR(30) NOT NULL UNIQUE,
-  contact_no VARCHAR(50),
-  password VARCHAR(255) NOT NULL,
-  user_access INT NOT NULL,
-  profile_pic TEXT,
-  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
-  added_by INT NULL,
-  date_modified DATETIME NULL,
-  modified_by INT NULL,
-  archive DATETIME NULL,
-  CONSTRAINT fk_users_access FOREIGN KEY (user_access) REFERENCES user_access(id),
-  CONSTRAINT fk_users_added_by FOREIGN KEY (added_by) REFERENCES users(id),
-  CONSTRAINT fk_users_modified_by FOREIGN KEY (modified_by) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
