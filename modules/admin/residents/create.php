@@ -18,7 +18,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 // longer explanation in role-guard.php. Barangay Health Worker has its
 // own, separate data-collection path (Phase 7's survey_submissions
 // workflow) rather than direct access to this CRUD module.
-require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]);
+require_permission('residents.add');
 
 $households = $pdo->query(
     'SELECT id, household_number, address FROM households WHERE archive IS NULL ORDER BY household_number'

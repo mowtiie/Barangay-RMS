@@ -25,7 +25,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/survey.php';
 
-require_role([ROLE_SECRETARY, ROLE_BHW]);
+require_permission('survey_review.view');
 
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $per_page = ITEMS_PER_PAGE;

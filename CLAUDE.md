@@ -31,8 +31,13 @@ scope from memory or ask to have the thesis re-pasted.
 | **Barangay Health Worker (BHW)** | Data-collection modules only: Survey intake + review. **No** document processing, reports, system config, or audit trail. |
 | **Resident** | Public portal: register (GPS + gov-ID verification), request documents, track requests, reserve the court, take the survey, view announcements, use the chatbot. |
 
-Every new endpoint/page: ask "which of these five roles reach this?" and
-gate it explicitly — don't rely on hiding a menu link.
+Every new endpoint/page: gate it explicitly, never rely on hiding a menu
+link. For an **operational module** (records, services, reports), add a
+`permission_modules()` entry in `includes/permissions-catalog.php` and
+gate with `require_permission('module.action')` (page top, and the top
+of each controller `case`). Only the Administrator-fixed things
+(System Users, Backup & Restore, the 2.8.4 matrix, Audit Trail) and the
+shared dashboard use `require_role([...])`.
 
 > REVISION (2026-09, per adviser): the System Administrator was previously
 > "everything, all modules." The adviser required that the Administrator
@@ -80,14 +85,20 @@ work here; the System Administrator does NOT (see the role table above).
   > written spec. Confirm the withdrawal with the adviser.
 - 2.8.4 Role Permissions *(new, in progress — confirm with adviser)* — the
   System Administrator toggles each staff role's access to each module/action
-  in a matrix, plus on/off flags for the resident e-services. Access checks
-  are moving from hardcoded `require_role([...])` to data-driven
-  `require_permission('module.action')` reading the `role_permissions` table.
-  Catalog + per-role defaults: `includes/permissions-catalog.php`; lookup:
-  `includes/permissions.php`; seed: `scripts/migrate-permissions.php`.
-  **Phase A done** (infra + parity seed); guard swap (Phase B) not yet.
-  The Administrator, System Users, Backup & Restore, the matrix itself, and
-  the Audit Trail stay on `require_role` — never toggleable.
+  in a matrix, plus on/off flags for the resident e-services.
+  Catalog + per-role defaults: `includes/permissions-catalog.php`; lookup +
+  `has_permission()`: `includes/permissions.php`; `require_permission()` /
+  `require_feature()`: `includes/role-guard.php`; seed:
+  `scripts/migrate-permissions.php --apply`.
+  **Phases A + B done:** every operational page/controller-action is now
+  gated by `require_permission('module.action')` (not `require_role`),
+  reading `role_permissions`. Still `require_role`: the Administrator's four
+  fixed things — System Users, Backup & Restore, the 2.8.4 matrix itself,
+  and the Audit Trail (`[ROLE_ADMIN, ROLE_CHAIRMAN]`) — plus `dashboard.php`.
+  Still TODO: Phase C (sidebar → shared partial driven by the catalog — the
+  40 copy-pasted `<nav class="sidebar">` blocks still use hardcoded
+  `in_array($_SESSION['user_access'], [...])`), Phase D (the matrix UI),
+  Phase E (resident `require_feature`).
 
 ## Database conventions
 - One database, InnoDB engine, `utf8mb4`.

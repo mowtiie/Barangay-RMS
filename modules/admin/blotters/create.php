@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../../../includes/init.php';
-require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]);
+require_permission('blotters.add');
 
 $flash = get_form_errors();
 $errors = $flash['errors'];

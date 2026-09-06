@@ -13,7 +13,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/document-requests.php';
 
-require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]);
+require_permission('document_requests.edit');
 
 $id = (int) ($_GET['id'] ?? 0);
 if ($id <= 0) {

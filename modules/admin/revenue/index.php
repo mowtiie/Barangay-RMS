@@ -21,7 +21,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]);
+require_permission('revenue.view');
 
 $search = trim($_GET['q'] ?? '');
 $from_date = $_GET['from'] ?? '';

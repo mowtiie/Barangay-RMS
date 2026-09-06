@@ -20,7 +20,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/court-reservations.php';
 
-require_role([ROLE_SECRETARY]);
+require_permission('court_reservations.view');
 
 // --- pending queue -----------------------------------------------------
 $pending = $pdo->query(

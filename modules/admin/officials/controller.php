@@ -12,7 +12,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-require_role([ROLE_CHAIRMAN]);
+require_login();  // per-action gate is in the switch below (module 2.8.4)
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . BASE_URL . '/modules/admin/officials/index.php');
@@ -28,12 +28,15 @@ $action = $_GET['action'] ?? '';
 
 switch ($action) {
     case 'add':
+        require_permission('officials.add');
         handle_add();
         break;
     case 'edit':
+        require_permission('officials.edit');
         handle_edit();
         break;
     case 'archive':
+        require_permission('officials.archive');
         handle_archive();
         break;
     default:
