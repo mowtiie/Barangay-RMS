@@ -459,8 +459,8 @@ tbody tr:hover {
 .sidebar {
     background-color: var(--color-white);
     border-right: 1px solid var(--color-border);
-    padding: var(--spacing-24);
-    min-width: 250px;
+    padding: var(--spacing-16) var(--spacing-8);
+    min-width: 240px;
 }
 
 .sidebar-menu {
@@ -470,84 +470,122 @@ tbody tr:hover {
 }
 
 .sidebar-menu li {
-    margin-bottom: var(--spacing-16);
+    margin-bottom: var(--spacing-2);
 }
 
-.sidebar-menu a {
-    display: block;
-    padding: var(--spacing-8) var(--spacing-16);
+/* Every clickable row — top-level links and group summaries — shares
+ * this shape so the nav reads as one consistent list. */
+.sidebar-menu a,
+.sidebar-menu .nav-group__summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
     color: var(--color-text);
+    font-weight: var(--font-weight-bold);
     border-radius: var(--border-radius-md);
-    transition: background-color 0.2s ease;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.sidebar-menu a:hover {
+.sidebar-menu a:hover,
+.sidebar-menu .nav-group__summary:hover {
     background-color: var(--color-secondary);
     text-decoration: none;
 }
 
 .sidebar-menu a.active {
-    background-color: var(--color-primary-light);
-    color: var(--color-white);
+    background-color: #e8f0fe;               /* soft blue tint */
+    color: var(--color-primary);
+    box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.sidebar-menu .nav-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    opacity: 0.85;
+}
+
+.sidebar-menu a.active .nav-icon {
+    opacity: 1;
+}
+
+.sidebar-menu .nav-divider {
+    height: 1px;
+    background-color: var(--color-border);
+    margin: var(--spacing-8) 12px;
 }
 
 /* -------------------------------------------------------------------
  * Collapsible nav group (a <details> in the sidebar, e.g. Reports)
  * ------------------------------------------------------------------- */
 .sidebar-menu .nav-group {
-    margin-bottom: var(--spacing-16);
+    margin-bottom: var(--spacing-2);
 }
 
 .sidebar-menu .nav-group__summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--spacing-8) var(--spacing-16);
-    color: var(--color-text);
-    border-radius: var(--border-radius-md);
     cursor: pointer;
     list-style: none;              /* Firefox: hide default triangle */
     user-select: none;
-    transition: background-color 0.2s ease;
 }
 
 .sidebar-menu .nav-group__summary::-webkit-details-marker {
     display: none;                 /* Chrome/Safari: hide default triangle */
 }
 
+.sidebar-menu .nav-group__summary span {
+    flex: 1;
+}
+
 .sidebar-menu .nav-group__summary::after {
-    content: "\203A";              /* › */
-    font-size: 1.1em;
-    line-height: 1;
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);     /* points right (collapsed) */
     transition: transform 0.15s ease;
+    opacity: 0.7;
+    margin-right: 3px;
 }
 
 .sidebar-menu .nav-group__details[open] > .nav-group__summary::after {
-    transform: rotate(90deg);
-}
-
-.sidebar-menu .nav-group__summary:hover {
-    background-color: var(--color-secondary);
+    transform: rotate(45deg);      /* points down (expanded) */
 }
 
 .sidebar-menu .nav-group__menu {
     list-style: none;
-    margin: var(--spacing-8) 0 0;
-    padding-left: var(--spacing-12);
-    border-left: 2px solid var(--color-border);
+    margin: 2px 0 0;
+    padding: 0 0 0 24px;           /* line up under the summary label */
 }
 
 .sidebar-menu .nav-group__menu li {
-    margin-bottom: var(--spacing-8);
-}
-
-.sidebar-menu .nav-group__menu li:last-child {
     margin-bottom: 0;
 }
 
 .sidebar-menu .nav-group__menu a {
-    padding: 6px var(--spacing-16);
+    padding: 7px 12px;
     font-size: var(--font-size-small);
+    font-weight: var(--font-weight-normal);
+    color: var(--color-text-light);
+}
+
+.sidebar-menu .nav-group__menu a:hover {
+    color: var(--color-text);
+}
+
+.sidebar-menu .nav-group__menu a::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: currentColor;
+    flex-shrink: 0;
+    opacity: 0.4;
+}
+
+.sidebar-menu .nav-group__menu a.active::before {
+    opacity: 1;
 }
 
 /* =====================================================================
