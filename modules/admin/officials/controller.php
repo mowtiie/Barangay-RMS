@@ -39,6 +39,17 @@ switch ($action) {
         require_permission('officials.archive');
         handle_archive();
         break;
+    case 'bulk_archive':
+        require_permission('officials.archive');
+        bulk_archive_records(
+            'officials_staffs',
+            ['firstname', 'lastname', 'position'],
+            static fn (array $r) => 'Archived official: ' . $r['firstname'] . ' ' . $r['lastname']
+                . ', Position: ' . $r['position'] . ' (#' . $r['id'] . ')',
+            'official',
+            BASE_URL . '/modules/admin/officials/index.php'
+        );
+        break;
     default:
         http_response_code(400);
         die('Unknown action.');

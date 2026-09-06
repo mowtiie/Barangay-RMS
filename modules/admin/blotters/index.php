@@ -116,22 +116,34 @@ function get_status_badge_color(string $status): string {
                             <a href="index.php" class="btn btn-secondary">Clear</a>
                         <?php endif; ?>
                     </form>
-                    <div class="toolbar-actions">
-                        <a href="create.php" class="btn btn-primary">+ Add Blotter</a>
-                    </div>
                 </div>
 
+                <?php render_list_toolbar([
+                    'add'    => ['label' => '+ Add Blotter', 'href' => 'create.php'],
+                    'single' => [
+                        ['label' => 'Edit', 'href' => 'edit.php?id={id}'],
+                    ],
+                    'bulk'   => [
+                        [
+                            'label'       => 'Archive',
+                            'form_action' => 'controller.php?action=bulk_archive',
+                            'noun'        => 'blotter',
+                            'verb'        => 'Archive',
+                        ],
+                    ],
+                ]); ?>
+
                 <div class="table-container">
-                    <table class="table-striped">
+                    <table class="table-striped" data-selectable>
                         <thead>
                             <tr>
+                                <?= render_select_th() ?>
                                 <th>ID</th>
                                 <th>Complainant</th>
                                 <th>Complainee</th>
                                 <th>Title</th>
                                 <th>Status</th>
                                 <th>Date Filed</th>
-                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -140,6 +152,7 @@ function get_status_badge_color(string $status): string {
                             <?php endif; ?>
                             <?php foreach ($blotters as $b): ?>
                                 <tr>
+                                    <?= render_select_td((int)$b['id']) ?>
                                     <td><?= (int)$b['id'] ?></td>
                                     <td><?= esc($b['blotter_owner']) ?></td>
                                     <td><?= esc($b['blotter_to']) ?></td>
@@ -150,13 +163,6 @@ function get_status_badge_color(string $status): string {
                                         </span>
                                     </td>
                                     <td><?= esc(format_date($b['date_filed'])) ?></td>
-                                    <td>
-                                        <a href="edit.php?id=<?= (int)$b['id'] ?>" class="btn btn-secondary">Edit</a>
-                                        <form method="post" action="controller.php?action=archive&id=<?= (int)$b['id'] ?>" style="display:inline">
-                                            <?= csrf_input() ?>
-                                            <button type="submit" class="btn btn-danger">Archive</button>
-                                        </form>
-                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

@@ -49,6 +49,16 @@ switch ($action) {
         require_permission('announcements.archive');
         handle_archive();
         break;
+    case 'bulk_archive':
+        require_permission('announcements.archive');
+        bulk_archive_records(
+            'announcements',
+            ['announcement_title'],
+            static fn (array $r) => 'Archived announcement: ' . $r['announcement_title'] . ' (#' . $r['id'] . ')',
+            'announcement',
+            BASE_URL . '/modules/admin/announcements/index.php'
+        );
+        break;
     default:
         http_response_code(400);
         die('Unknown action.');

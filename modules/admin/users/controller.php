@@ -38,6 +38,18 @@ switch ($action) {
     case 'archive':
         handle_archive();
         break;
+    case 'bulk_archive':
+        // Never archive your own account in a bulk sweep — same guard as
+        // handle_archive(), applied by skipping the id before the write.
+        bulk_archive_records(
+            'users',
+            ['fname', 'lname'],
+            static fn (array $r) => 'Archived user: ' . $r['fname'] . ' ' . $r['lname'] . ' (#' . $r['id'] . ')',
+            'user',
+            BASE_URL . '/modules/admin/users/index.php',
+            static fn (int $id) => $id === (int)$_SESSION['user_id']
+        );
+        break;
     default:
         http_response_code(400);
         die('Unknown action.');

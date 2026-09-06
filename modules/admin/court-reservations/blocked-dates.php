@@ -104,15 +104,26 @@ $old = $flash['old'];
                     </div>
                 </div>
 
+                <?php render_list_toolbar([
+                    'bulk' => [
+                        [
+                            'label'       => 'Remove',
+                            'form_action' => 'controller.php?action=bulk_unblock',
+                            'noun'        => 'blocked date',
+                            'verb'        => 'Remove',
+                        ],
+                    ],
+                ]); ?>
+
                 <div class="table-container">
-                    <table class="table-striped">
+                    <table class="table-striped" data-selectable>
                         <thead>
                             <tr>
+                                <?= render_select_th() ?>
                                 <th>Date</th>
                                 <th>Reason</th>
                                 <th>Reservations that day</th>
                                 <th>Blocked by</th>
-                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -122,6 +133,7 @@ $old = $flash['old'];
                             <?php foreach ($blocked as $b): ?>
                                 <?php $isPast = $b['blocked_date'] < $today; ?>
                                 <tr class="<?= $isPast ? 'past-row' : '' ?>">
+                                    <?= render_select_td((int) $b['id']) ?>
                                     <td>
                                         <?= esc(format_date($b['blocked_date'], 'M d, Y')) ?>
                                         <span class="text-muted">(<?= esc(format_date($b['blocked_date'], 'l')) ?>)</span>
@@ -132,14 +144,6 @@ $old = $flash['old'];
                                             ? '<strong>' . (int) $b['reservation_count'] . '</strong>'
                                             : '0' ?></td>
                                     <td><?= esc(trim(($b['fname'] ?? '') . ' ' . ($b['lname'] ?? '')) ?: 'Unknown') ?></td>
-                                    <td>
-                                        <form method="post" action="controller.php?action=unblock">
-                                            <?= csrf_input() ?>
-                                            <input type="hidden" name="id" value="<?= (int) $b['id'] ?>">
-                                            <button type="submit" class="btn btn-danger"
-                                                    data-confirm="Reopen <?= esc(format_date($b['blocked_date'], 'M j, Y')) ?> for booking?">Remove</button>
-                                        </form>
-                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

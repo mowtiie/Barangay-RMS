@@ -88,15 +88,21 @@ $message = get_message();
                     </div>
                 <?php endif; ?>
 
+                <?php render_list_toolbar([
+                    'single' => [
+                        ['label' => 'Review', 'href' => 'review.php?id={id}', 'class' => 'btn-primary'],
+                    ],
+                ]); ?>
+
                 <div class="table-container">
-                    <table class="table-striped">
+                    <table class="table-striped" data-selectable>
                         <thead>
                             <tr>
+                                <?= render_select_th() ?>
                                 <th>Name</th>
                                 <th>Email</th>
                                 <th>ID Type</th>
                                 <th>Date Registered</th>
-                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -105,13 +111,11 @@ $message = get_message();
                             <?php endif; ?>
                             <?php foreach ($pending as $r): ?>
                                 <tr>
+                                    <?= render_select_td((int)$r['id']) ?>
                                     <td><?= esc(trim($r['firstname'] . ' ' . ($r['midname'] ?? '') . ' ' . $r['lastname'])) ?></td>
                                     <td><?= esc($r['email'] ?? '') ?></td>
                                     <td><?= esc($r['id_document_type'] ?? '') ?></td>
                                     <td><?= esc(format_date($r['date_added'], 'M d, Y h:i A')) ?></td>
-                                    <td>
-                                        <a href="review.php?id=<?= (int)$r['id'] ?>" class="btn btn-primary">Review</a>
-                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

@@ -61,6 +61,10 @@ switch ($action) {
         require_permission('court_reservations.blocked_dates');
         handle_unblock();
         break;
+    case 'bulk_unblock':
+        require_permission('court_reservations.blocked_dates');
+        handle_bulk_unblock();
+        break;
     default:
         http_response_code(400);
         die('Unknown action.');
@@ -346,4 +350,55 @@ function handle_unblock(): void
 
     log_activity($staff_id, "Unblocked court date {$row['blocked_date']}");
     redirect('blocked-dates.php', 'Date reopened for booking.', 'success');
+}
+
+/**
+ * Remove several blocked dates at once — the "Remove" button on the
+ * Blocked Dates page's selection toolbar. Same hard DELETE as
+ * handle_unblock() (a blocked date carries no history worth keeping),
+ * one audit line per date, all-or-nothing in a transaction.
+ */
+function handle_bulk_unblock(): void
+{
+    global $pdo;
+
+    $ids = array_values(array_unique(array_filter(
+        array_map('intval', (array) ($_POST['ids'] ?? [])),
+        static fn ($n) => $n > 0
+    )));
+    if (!$ids) {
+        redirect('blocked-dates.php', 'Nothing was selected.', 'error');
+    }
+
+    $placeholders = implode(',', array_fill(0, count($ids), '?'));
+    $stmt = $pdo->prepare("SELECT id, blocked_date FROM court_blocked_dates WHERE id IN ($placeholders)");
+    $stmt->execute($ids);
+    $rows = $stmt->fetchAll();
+    if (!$rows) {
+        redirect('blocked-dates.php', 'Those blocks were already removed.', 'error');
+    }
+
+    $staff_id = (int) $_SESSION['user_id'];
+    try {
+        $pdo->beginTransaction();
+
+        $found = array_column($rows, 'id');
+        $ph = implode(',', array_fill(0, count($found), '?'));
+        $pdo->prepare("DELETE FROM court_blocked_dates WHERE id IN ($ph)")->execute($found);
+
+        foreach ($rows as $row) {
+            log_activity($staff_id, "Unblocked court date {$row['blocked_date']}");
+        }
+
+        $pdo->commit();
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('Bulk unblock failed: ' . $e->getMessage());
+        redirect('blocked-dates.php', 'Something went wrong. Please try again.', 'error');
+    }
+
+    $n = count($rows);
+    redirect('blocked-dates.php', $n . ' date' . ($n === 1 ? '' : 's') . ' reopened for booking.', 'success');
 }

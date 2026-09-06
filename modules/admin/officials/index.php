@@ -105,22 +105,34 @@ $message = get_message();
                             <a href="index.php" class="btn btn-secondary">Clear</a>
                         <?php endif; ?>
                     </form>
-                    <div class="toolbar-actions">
-                        <a href="create.php" class="btn btn-primary">+ Add Official/Staff</a>
-                    </div>
                 </div>
 
+                <?php render_list_toolbar([
+                    'add'    => ['label' => '+ Add Official/Staff', 'href' => 'create.php'],
+                    'single' => [
+                        ['label' => 'Edit', 'href' => 'edit.php?id={id}'],
+                    ],
+                    'bulk'   => [
+                        [
+                            'label'       => 'Archive',
+                            'form_action' => 'controller.php?action=bulk_archive',
+                            'noun'        => 'official',
+                            'verb'        => 'Archive',
+                        ],
+                    ],
+                ]); ?>
+
                 <div class="table-container">
-                    <table class="table-striped">
+                    <table class="table-striped" data-selectable>
                         <thead>
                             <tr>
+                                <?= render_select_th() ?>
                                 <th>ID</th>
                                 <th>Name</th>
                                 <th>Position</th>
                                 <th>Status</th>
                                 <th>Start Term</th>
                                 <th>End Term</th>
-                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -129,6 +141,7 @@ $message = get_message();
                             <?php endif; ?>
                             <?php foreach ($officials as $o): ?>
                                 <tr>
+                                    <?= render_select_td((int)$o['id']) ?>
                                     <td><?= (int)$o['id'] ?></td>
                                     <td><?= esc(trim($o['firstname'] . ' ' . $o['midname'] . ' ' . $o['lastname'])) ?></td>
                                     <td><?= esc($o['position'] ?? '') ?></td>
@@ -138,13 +151,6 @@ $message = get_message();
                                     </td>
                                     <td><?= (int)$o['start_term'] ?? '' ?></td>
                                     <td><?= (int)$o['end_term'] ?? '' ?></td>
-                                    <td>
-                                        <a href="edit.php?id=<?= (int)$o['id'] ?>" class="btn btn-secondary">Edit</a>
-                                        <form method="post" action="controller.php?action=archive&id=<?= (int)$o['id'] ?>" style="display:inline">
-                                            <?= csrf_input() ?>
-                                            <button type="submit" class="btn btn-danger">Archive</button>
-                                        </form>
-                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

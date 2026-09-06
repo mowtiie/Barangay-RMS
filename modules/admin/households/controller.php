@@ -37,6 +37,16 @@ switch ($action) {
         require_permission('households.archive');
         handle_archive();
         break;
+    case 'bulk_archive':
+        require_permission('households.archive');
+        bulk_archive_records(
+            'households',
+            ['household_number'],
+            static fn (array $r) => 'Archived household: ' . $r['household_number'] . ' (#' . $r['id'] . ')',
+            'household',
+            BASE_URL . '/modules/admin/households/index.php'
+        );
+        break;
     default:
         http_response_code(400);
         die('Unknown action.');
