@@ -146,12 +146,12 @@ Generated from stored data, filterable, printable:
   `feature_flags` tables; the catalog of modules/actions and the
   per-role defaults live in `includes/permissions-catalog.php`.
 
-  > STATUS: Phases A + B done — the infrastructure plus the full
-  > page-by-page swap from `require_role([...])` to
-  > `require_permission('module.action')` across every operational
-  > module and controller action. Still to come: the sidebar refactor
-  > (Phase C), the matrix UI (Phase D), and the resident e-service
-  > flags wiring (Phase E).
+  > STATUS: Phases A + B + C done — the infrastructure, the full
+  > page-by-page swap to `require_permission('module.action')`, and the
+  > admin sidebar collapsed to one permission-driven function
+  > (`render_admin_sidebar()` in `includes/admin-sidebar.php`). Still to
+  > come: the matrix UI (Phase D) and the resident e-service flag wiring
+  > (Phase E).
 
 ---
 

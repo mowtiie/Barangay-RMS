@@ -21,6 +21,7 @@ require_once __DIR__ . '/auth-helpers.php';
 require_once __DIR__ . '/permissions.php';
 require_once __DIR__ . '/role-guard.php';
 require_once __DIR__ . '/csrf-token.php';
+require_once __DIR__ . '/admin-sidebar.php';  // render_admin_sidebar() — the one admin nav (module 2.8.4 Phase C)
 
 // Make PDO available globally
 // (already in $pdo from config/db.php, just ensure it's accessible)
