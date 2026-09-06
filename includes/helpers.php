@@ -7,8 +7,8 @@ function esc($text) {
 }
 
 // log_activity() moved to includes/activity-logger.php (required by
-// init.php) — this is the shared helper for writing to user_logs
-// (Activity Logs / Audit Trail, module 2.8.2). See that file for the
+// init.php) — the shared helper for writing to user_logs, the audit log
+// surfaced through the Audit Trail report (2.7). See that file for the
 // full doc comment, including the FK gotcha around resident-initiated
 // actions.
 

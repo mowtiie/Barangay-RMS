@@ -19,10 +19,10 @@
  *             refuses to proceed at all if the safety backup fails.
  *
  * Every run of either action gets a row in backup_logs (file_name,
- * action, method) AND the usual log_activity() row (user_logs /
- * Activity Logs) — backup_logs is the purpose-built "backup/restore
- * history" view, user_logs is the general audit trail every
- * state-changing action already writes to.
+ * action, method) AND the usual log_activity() row in user_logs —
+ * backup_logs is the purpose-built "backup/restore history" view,
+ * user_logs is the general audit trail (surfaced through the Audit
+ * Trail report) that every state-changing action already writes to.
  *
  * GOTCHA (verified while testing this phase, not a bug): backup_logs is
  * itself a table IN the database being backed up/restored. A backup can

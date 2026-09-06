@@ -77,9 +77,9 @@
  * WHY WE LOG EVERY ACTION
  * -----------------------------------------------------------------
  * Every branch below calls log_activity() after a successful write.
- * That's the Activity Logs / Audit Trail module (2.8.2) — CLAUDE.md
- * requires every state-changing action to leave a trail, and the
- * Barangay Chairman's role exists partly to review that trail. Logging
+ * That feeds the Audit Trail report (2.7) — CLAUDE.md requires every
+ * state-changing action to leave a trail, and the Barangay Chairman's
+ * role exists partly to review that trail. Logging
  * happens AFTER the write succeeds (not before), so a failed save
  * never produces a misleading "Added resident" log entry for a
  * resident that isn't actually in the database.

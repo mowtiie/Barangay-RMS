@@ -44,9 +44,9 @@ manage those records and process the requests.
 | 2.4 Blotter Records | Barangay blotter / incident reports. |
 | 2.5 Household Records | Households and their members. |
 | 2.6 Revenue Records | Transactions tied to document fees. |
-| 2.7 Reports | Population, Gender List, Voter Status, Senior Citizen, Blotter, and Audit Trail reports. |
+| 2.7 Reports | Population, Gender List, Voter Status, Senior Citizen, Blotter, and Audit Trail reports. The **Audit Trail** report is the audit log of every state-changing action (login, add/edit/archive, document release, …) — filterable by user and date, printable, Admin/Chairman only. |
 | 2.8.1 System Users | Manage staff accounts and roles. |
-| 2.8.2 Activity Logs | Audit trail of every state-changing action in the system. |
+| ~~2.8.2 Activity Logs~~ | Withdrawn (2026-09) — the Audit Trail report (2.7) is the audit-log viewer; a separate Utilities screen over the same `user_logs` table was redundant. Logging itself is unchanged. |
 | 2.8.3 Backup & Restore | Database backup and restore utilities. |
 
 ### Roles

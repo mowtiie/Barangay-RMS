@@ -102,21 +102,29 @@ Generated from stored data, filterable, printable:
 - **Voter Status Report** — filtered by Voter/Non-Voter.
 - **Senior Citizen Report** — senior residents + demographics.
 - **Blotter Report** — complainant, complainee, description, status, date filed.
-- **Audit Trail Report** — see 2.8.2; System Administrator + Chairman only.
+- **Audit Trail Report** — the audit log itself: login activity, data
+  updates, document processing — every mutating action across every
+  module. Filterable by user and date range, printable. System
+  Administrator + Barangay Chairman only. Implementation: each mutating
+  action writes to `user_logs` through **one shared helper function**
+  (`log_activity()`), never per-module logging.
+
+  > REVISION (2026-09): the revision's separate **2.8.2 Activity Logs**
+  > Utilities viewer has been withdrawn — it read the same `user_logs`
+  > table as this report and duplicated it. The logging helper and
+  > `user_logs` are unchanged; this report is the single viewer.
+  > Confirm with the adviser (the earlier written spec lists a
+  > standalone Activity Logs module under Utilities).
 
 ### 2.8 Utilities
 - **2.8.1 System Users** — Administrator adds/edits/archives staff
   accounts and access rights.
-- **2.8.2 Activity Logs** *(new, added by revision)* — records login
-  activity, data updates, and document processing; feeds the Audit
-  Trail Report; visible to System Administrator and Barangay Chairman
-  only. Implementation: every mutating action across every module
-  writes to `user_logs` — build this as one shared helper function,
-  not per-module logging.
-- **2.8.3 Backup and Restore** *(renumbered by revision — was 2.8.2)* —
-  Administrator triggers a database export (`mysqldump` or a
-  phpMyAdmin export) and can restore from a backup file if needed.
-  Record each backup event in `backup_logs`.
+- **2.8.2 Activity Logs** — *withdrawn (2026-09), see the Audit Trail
+  Report note above.* Numbering left as-is so the rest still matches
+  the written spec.
+- **2.8.3 Backup and Restore** — Administrator triggers a database
+  export (`mysqldump` or a phpMyAdmin export) and can restore from a
+  backup file if needed. Record each backup event in `backup_logs`.
 
 ---
 

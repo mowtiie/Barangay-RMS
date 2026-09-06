@@ -179,9 +179,10 @@ function test_db_connection(PDO $pdo): array {
  *                         from households (see revision #9 below).
  *   user_logs             Every state-changing action (login, add,
  *                         update, archive, release, etc.) writes a row
- *                         here. THIS is the Activity Logs / Audit Trail
- *                         module (2.8.2) — always log through the shared
- *                         helper, never bypass it with a one-off insert.
+ *                         here — the audit log, viewed through the Audit
+ *                         Trail report (2.7). Always log through the
+ *                         shared helper, never bypass it with a one-off
+ *                         insert.
  *   court_reservations    Barangay court booking requests: date/time
  *                         range, status (Pending/Approved/Rejected),
  *                         rejection_reason (staff fill it in on reject,
