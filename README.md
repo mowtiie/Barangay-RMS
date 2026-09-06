@@ -55,6 +55,13 @@ System Administrator, Barangay Chairman, Barangay Secretary, Barangay
 Health Worker (data collection only), and Resident. Every module is
 gated by role.
 
+### Access
+
+The Residents Portal is the site root. Staff reach the Record Management
+System login at **`/staff`** (a redirect to `modules/admin/login.php`) —
+a short address to hand staff, deliberately not linked from any public
+portal page. See `docs/SETUP.md` for details.
+
 ## Documentation
 
 - `docs/MODULE_SPEC.md` — full functional spec for every module
