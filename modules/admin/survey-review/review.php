@@ -22,7 +22,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/survey.php';
 
-require_role([ROLE_SECRETARY, ROLE_BHW]);
+require_permission('survey_review.view');
 
 $id = (int) ($_GET['id'] ?? 0);
 if ($id <= 0) {
@@ -46,7 +46,9 @@ $data = json_decode($submission['submitted_data'], true) ?: [];
 $match = find_matching_resident($pdo, $data);
 $is_pending = $submission['verification_status'] === VERIFICATION_PENDING;
 // BHW can review the comparison but not act on it — see the header note.
-$can_decide = in_array($_SESSION['user_access'], [ROLE_SECRETARY], true);
+// Permission-driven now (module 2.8.4): the form shows only for a role
+// the Admin has granted survey_review.decide (default: Secretary).
+$can_decide = has_permission('survey_review.decide');
 $labels = survey_field_labels();
 
 $message = get_message();

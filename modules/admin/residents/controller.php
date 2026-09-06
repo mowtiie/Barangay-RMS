@@ -59,21 +59,20 @@
  *     record was retired, not just that it was.
  *
  * -----------------------------------------------------------------
- * HOW ROLE-GUARD WORKS HERE
+ * HOW THE ACCESS CHECK WORKS HERE (module 2.8.4)
  * -----------------------------------------------------------------
- * require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]) below is
- * the ENTIRE access-control check for this module (per CLAUDE.md: only
- * the Barangay Chairman and Barangay Secretary reach Resident Records.
- * The System Administrator no longer does — 2026-09 revision, adviser:
- * an IT role has no reason to touch resident PII. Barangay Health
- * Worker's resident encoding happens through a different, survey-based
- * path, and Resident isn't a staff role at all). It runs before ANY of
- * the action handling below,
- * so a request that fails the role check never gets anywhere near a
- * query. If you're building the next module and it needs a different
- * role list, this is the one line to change — see includes/role-guard.php
- * for the full 5-role breakdown and why "hide the menu link" alone is
- * never enough (a disallowed request can still hit this URL directly).
+ * require_login() at the top only proves "some staff member is signed
+ * in" (and runs the H3 session revalidation). The REAL gate is
+ * per-action: each switch case below calls
+ * require_permission('residents.<action>') before doing anything, and
+ * the System Administrator can turn those on/off per role in the Role
+ * Permissions matrix. The seeded default is Chairman + Secretary for
+ * every residents.* action; the Administrator is never granted any of
+ * them (an IT role has no reason to touch resident PII — 2026-09
+ * adviser revision); a BHW encodes residents through the survey path,
+ * not here. A failed check 403s (and logs to the audit trail) before
+ * any query runs. "Hide the menu link" is never enough — a disallowed
+ * request can still POST straight to this URL.
  *
  * -----------------------------------------------------------------
  * WHY WE LOG EVERY ACTION
@@ -103,7 +102,9 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]);
+// Any logged-in staff member gets past this line; the actual gate is
+// per-action, below (require_permission in each case) — module 2.8.4.
+require_login();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . BASE_URL . '/modules/admin/residents/index.php');
@@ -122,12 +123,15 @@ $action = $_GET['action'] ?? '';
 
 switch ($action) {
     case 'add':
+        require_permission('residents.add');
         handle_add();
         break;
     case 'edit':
+        require_permission('residents.edit');
         handle_edit();
         break;
     case 'archive':
+        require_permission('residents.archive');
         handle_archive();
         break;
     default:

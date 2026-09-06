@@ -30,7 +30,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/court-reservations.php';
 require_once __DIR__ . '/../../../includes/sms-helper.php';
 
-require_role([ROLE_SECRETARY]);
+require_login();  // per-action gate is in the switch below (module 2.8.4)
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . BASE_URL . '/modules/admin/court-reservations/index.php');
@@ -46,15 +46,19 @@ $action = $_GET['action'] ?? '';
 
 switch ($action) {
     case 'approve':
+        require_permission('court_reservations.decide');
         handle_approve();
         break;
     case 'reject':
+        require_permission('court_reservations.decide');
         handle_reject();
         break;
     case 'block':
+        require_permission('court_reservations.blocked_dates');
         handle_block();
         break;
     case 'unblock':
+        require_permission('court_reservations.blocked_dates');
         handle_unblock();
         break;
     default:

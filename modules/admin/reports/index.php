@@ -16,39 +16,28 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]);
+// The Reports menu opens for anyone who can view at least one report
+// (module 2.8.4 — the Admin can toggle each report per role). Each card
+// below is then shown only if the role holds that report's key.
+require_login();
+if (!has_any_permission(REPORT_VIEW_KEYS)) {
+    http_response_code(403);
+    die('403 Forbidden — you do not have permission to view this page.');
+}
 
 // Chairman also sees an Audit Trail card here; the Secretary does not.
 $can_see_audit = in_array($_SESSION['user_access'], [ROLE_CHAIRMAN], true);
 
-// The five operational reports — visible to Chairman and Secretary.
-$reports = [
-    [
-        'file'  => 'population.php',
-        'title' => 'Population Report',
-        'desc'  => 'Full resident list with demographics. Filterable by sitio and civil status.',
-    ],
-    [
-        'file'  => 'gender.php',
-        'title' => 'Gender List Report',
-        'desc'  => 'Residents filtered by gender (Male / Female). Shows male and female subtotals.',
-    ],
-    [
-        'file'  => 'voter-status.php',
-        'title' => 'Voter Status Report',
-        'desc'  => 'Residents filtered by voter registration status. Voter and non-voter subtotals.',
-    ],
-    [
-        'file'  => 'senior-citizen.php',
-        'title' => 'Senior Citizen Report',
-        'desc'  => 'Residents aged 60 and above, with age, demographics, and voter status.',
-    ],
-    [
-        'file'  => 'blotter.php',
-        'title' => 'Blotter Report',
-        'desc'  => 'Cases: complainant, complainee, title, status breakdown, and date filed.',
-    ],
+// Report definitions, each tied to its 2.8.4 permission key.
+$all_reports = [
+    ['key' => 'report_population.view', 'file' => 'population.php',     'title' => 'Population Report',      'desc' => 'Full resident list with demographics. Filterable by sitio and civil status.'],
+    ['key' => 'report_gender.view',     'file' => 'gender.php',         'title' => 'Gender List Report',     'desc' => 'Residents filtered by gender (Male / Female). Shows male and female subtotals.'],
+    ['key' => 'report_voter.view',      'file' => 'voter-status.php',   'title' => 'Voter Status Report',    'desc' => 'Residents filtered by voter registration status. Voter and non-voter subtotals.'],
+    ['key' => 'report_senior.view',     'file' => 'senior-citizen.php', 'title' => 'Senior Citizen Report',  'desc' => 'Residents aged 60 and above, with age, demographics, and voter status.'],
+    ['key' => 'report_blotter.view',    'file' => 'blotter.php',        'title' => 'Blotter Report',         'desc' => 'Cases: complainant, complainee, title, status breakdown, and date filed.'],
 ];
+
+$reports = array_values(array_filter($all_reports, fn ($r) => has_permission($r['key'])));
 
 if ($can_see_audit) {
     $reports[] = [

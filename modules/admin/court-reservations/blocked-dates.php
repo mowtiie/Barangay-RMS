@@ -16,7 +16,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/court-reservations.php';
 
-require_role([ROLE_SECRETARY]);
+require_permission('court_reservations.blocked_dates');
 
 $blocked = $pdo->query(
     "SELECT b.id, b.blocked_date, b.reason, b.date_added,

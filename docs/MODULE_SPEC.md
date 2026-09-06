@@ -146,11 +146,12 @@ Generated from stored data, filterable, printable:
   `feature_flags` tables; the catalog of modules/actions and the
   per-role defaults live in `includes/permissions-catalog.php`.
 
-  > STATUS: Phase A (tables, catalog, `has_permission()` /
-  > `require_permission()`, a parity seed via
-  > `scripts/migrate-permissions.php`) is in place. The page-by-page
-  > swap from `require_role([...])` to `require_permission(...)` and the
-  > matrix UI itself are still to come.
+  > STATUS: Phases A + B done — the infrastructure plus the full
+  > page-by-page swap from `require_role([...])` to
+  > `require_permission('module.action')` across every operational
+  > module and controller action. Still to come: the sidebar refactor
+  > (Phase C), the matrix UI (Phase D), and the resident e-service
+  > flags wiring (Phase E).
 
 ---
 

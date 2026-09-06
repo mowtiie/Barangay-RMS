@@ -17,7 +17,8 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-require_role([ROLE_SECRETARY]);
+// Single action (approve/reject a registration) — module 2.8.4 key.
+require_permission('resident_verification.decide');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('index.php');

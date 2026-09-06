@@ -10,7 +10,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]);
+require_permission('report_gender.view');
 
 $gender_filter = trim($_GET['gender'] ?? '');
 

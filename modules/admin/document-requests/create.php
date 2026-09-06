@@ -12,7 +12,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/document-requests.php';
 
-require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]);
+require_permission('document_requests.add');
 
 $flash = get_form_errors();
 $errors = $flash['errors'];

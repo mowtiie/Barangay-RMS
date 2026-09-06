@@ -10,7 +10,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]);
+require_permission('announcements.view');
 
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $per_page = ITEMS_PER_PAGE;

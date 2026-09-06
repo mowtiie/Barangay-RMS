@@ -134,6 +134,31 @@ function has_permission(string $key, ?string $role = null): bool
 }
 
 /**
+ * True if the current session (or $role) holds ANY of $keys. Handy for a
+ * menu page that should open when the user can reach at least one of the
+ * things it links to — e.g. Reports is visible if any report_*.view is
+ * granted.
+ */
+function has_any_permission(array $keys, ?string $role = null): bool
+{
+    foreach ($keys as $k) {
+        if (has_permission($k, $role)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/** The five operational-report view keys (Reports menu = any of these). */
+const REPORT_VIEW_KEYS = [
+    'report_population.view',
+    'report_gender.view',
+    'report_voter.view',
+    'report_senior.view',
+    'report_blotter.view',
+];
+
+/**
  * The permission-key list to stash in $_SESSION['permissions'] for a
  * role. Called by create_session() (login) and revalidate_staff_session()
  * (the 60s H3 refresh), so an Admin's matrix edit reaches a logged-in

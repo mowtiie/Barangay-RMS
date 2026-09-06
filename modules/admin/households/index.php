@@ -9,7 +9,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]);
+require_permission('households.view');
 
 $search = trim($_GET['q'] ?? '');
 $page = max(1, (int)($_GET['page'] ?? 1));

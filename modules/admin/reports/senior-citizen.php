@@ -10,7 +10,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]);
+require_permission('report_senior.view');
 
 $where = 'archive IS NULL AND dob IS NOT NULL';
 $params = [];

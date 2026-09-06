@@ -18,7 +18,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-require_role([ROLE_CHAIRMAN, ROLE_SECRETARY]);
+require_permission('report_population.view');
 
 // ---------------------------------------------------------------------
 // Filters (GET) — both optional

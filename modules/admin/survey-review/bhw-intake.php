@@ -23,7 +23,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/survey.php';
 
-require_role([ROLE_BHW]);
+require_permission('survey_review.intake');
 
 $flash = get_form_errors();
 $errors = $flash['errors'];

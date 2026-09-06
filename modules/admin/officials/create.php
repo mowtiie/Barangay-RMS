@@ -11,7 +11,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 
 // Only System Administrator and Barangay Chairman can manage officials
-require_role([ROLE_CHAIRMAN]);
+require_permission('officials.add');
 
 $flash = get_form_errors();
 $errors = $flash['errors'];

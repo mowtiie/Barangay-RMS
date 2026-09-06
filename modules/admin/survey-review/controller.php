@@ -24,7 +24,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/survey.php';
 
-require_role([ROLE_SECRETARY, ROLE_BHW]);
+require_login();  // per-action gate is in the switch below (module 2.8.4)
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . BASE_URL . '/modules/admin/survey-review/index.php');
@@ -40,15 +40,14 @@ $action = $_GET['action'] ?? '';
 
 switch ($action) {
     case 'decide':
-        // Per-action guard: verifying/rejecting a survey merges data into
-        // resident_records, which is the Secretary's job to finalize —
-        // NOT the BHW who collected it (CLAUDE.md role table). The
-        // controller-wide require_role() below still lets BHW reach this
-        // file for the 'intake' action.
-        require_role([ROLE_SECRETARY]);
+        // Verifying/rejecting a survey merges data into resident_records,
+        // which is the Secretary's job to finalize — NOT the BHW who
+        // collected it. Distinct 'decide' vs 'intake' permission keys.
+        require_permission('survey_review.decide');
         handle_decide();
         break;
     case 'intake':
+        require_permission('survey_review.intake');
         handle_intake();
         break;
     default:
@@ -179,20 +178,17 @@ function handle_decide(): void
  * BHW (or Admin, per CLAUDE.md's "System Administrator: ... all
  * modules") encoding a survey on behalf of a resident visited in
  * person — MODULE_SPEC.md 1.1.3's "seniors / non-tech residents can
- * still be surveyed in person by a BHW." Secretary and Chairman do NOT
- * get this action even though they can reach the rest of this module —
- * it's BHW's specific data-collection tool (CLAUDE.md: BHW gets
- * "data-collection modules only"); Secretary already has direct
- * Resident Records CRUD and doesn't need a second path to the same data.
+ * still be surveyed in person by a BHW." By default only the BHW holds
+ * survey_review.intake (Secretary already has direct Resident Records
+ * CRUD); the System Administrator can change that in the 2.8.4 matrix.
  */
 function handle_intake(): void
 {
     global $pdo;
 
-    if (!in_array($_SESSION['user_access'], [ROLE_BHW], true)) {
-        http_response_code(403);
-        die('403 Forbidden — BHW Intake is only available to Barangay Health Workers.');
-    }
+    // Defense in depth — the 'intake' case already gated this, but a
+    // direct call shouldn't bypass the permission (module 2.8.4).
+    require_permission('survey_review.intake');
 
     [$errors, $data] = validate_survey_input($_POST);
 
