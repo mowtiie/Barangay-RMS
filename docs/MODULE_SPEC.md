@@ -146,13 +146,15 @@ Generated from stored data, filterable, printable:
   `feature_flags` tables; the catalog of modules/actions and the
   per-role defaults live in `includes/permissions-catalog.php`.
 
-  > STATUS: Phases A–D done — infrastructure, the `require_permission()`
-  > swap, the permission-driven sidebar, and the **matrix UI**
-  > (`modules/admin/permissions/`: the Chairman/Secretary/BHW × module ×
-  > action grid + the three e-service toggles, "Save changes" /
-  > "Reset to defaults", every toggle logged). Still to come: Phase E —
-  > wiring `require_feature('eservice.*')` onto the three resident
-  > e-service pages so the toggles actually gate the public forms.
+  > STATUS: **built and working** (Phases A–E). Infrastructure, the
+  > `require_permission()` swap on every operational page/action, the
+  > permission-driven sidebar, the matrix UI
+  > (`modules/admin/permissions/`), and the resident e-service flags —
+  > `require_feature('eservice.*')` gates the document-request /
+  > court-reservation / survey forms + submits, `services.php` shows a
+  > disabled card when a service is off, and the "Request Tracker" and
+  > "My Reservations" pages stay open so a resident can still check
+  > something they already filed.
 
 ---
 

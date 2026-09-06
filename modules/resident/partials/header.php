@@ -140,3 +140,9 @@ if ($is_resident) {
 
         <main class="resident-content">
             <div class="resident-content-inner">
+                <?php $portal_flash = get_message(); ?>
+                <?php if ($portal_flash): ?>
+                    <div class="alert alert-<?= esc($portal_flash['type'] ?? 'info') ?>">
+                        <?= esc($portal_flash['text']) ?>
+                    </div>
+                <?php endif; ?>

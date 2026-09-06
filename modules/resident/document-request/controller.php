@@ -30,6 +30,7 @@ require_once __DIR__ . '/../../../includes/document-requests.php';
 require_once __DIR__ . '/../../../includes/paymongo-helper.php';
 
 require_resident_login();
+require_feature('eservice.document_request');  // System Administrator can switch this e-service off (module 2.8.4)
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . BASE_URL . '/modules/resident/document-request/index.php');

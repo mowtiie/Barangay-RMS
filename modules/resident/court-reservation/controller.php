@@ -53,6 +53,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/court-reservations.php';
 
 require_resident_login();
+require_feature('eservice.court_reservation');  // System Administrator can switch this e-service off (module 2.8.4)
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . BASE_URL . '/modules/resident/court-reservation/index.php');
