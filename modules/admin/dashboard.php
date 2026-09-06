@@ -82,6 +82,12 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW]);
                                 <button class="btn btn-secondary" disabled style="opacity:0.5;cursor:not-allowed;">🔑 System Users (Restricted)</button>
                             <?php endif; ?>
 
+                            <?php if ($_SESSION['user_access'] === ROLE_ADMIN): ?>
+                                <a href="permissions/index.php" class="btn btn-primary">🎚️ Role Permissions</a>
+                            <?php else: ?>
+                                <button class="btn btn-secondary" disabled style="opacity:0.5;cursor:not-allowed;">🎚️ Role Permissions (Restricted)</button>
+                            <?php endif; ?>
+
                             <?php if (in_array($_SESSION['user_access'], [ROLE_SECRETARY, ROLE_BHW], true)): ?>
                                 <a href="survey-review/index.php" class="btn btn-primary">🩺 Survey Review</a>
                             <?php else: ?>

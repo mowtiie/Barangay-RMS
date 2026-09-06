@@ -48,6 +48,7 @@ function render_admin_sidebar(string $active = ''): void
         ['court_reservations',    'Court Reservations',    '/modules/admin/court-reservations/index.php',     has_permission('court_reservations.view')],
         ['announcements',         'Announcements',         '/modules/admin/announcements/index.php',          has_permission('announcements.view')],
         ['system_users',          'System Users',          '/modules/admin/users/index.php',                  $role === ROLE_ADMIN],
+        ['role_permissions',      'Role Permissions',      '/modules/admin/permissions/index.php',            $role === ROLE_ADMIN],
         ['revenue',               'Revenue Records',       '/modules/admin/revenue/index.php',                has_permission('revenue.view')],
         ['reports',               'Reports',               '/modules/admin/reports/index.php',                has_any_permission(REPORT_VIEW_KEYS)],
         ['audit_trail',           'Audit Trail',           '/modules/admin/reports/audit-trail.php',          in_array($role, [ROLE_ADMIN, ROLE_CHAIRMAN], true)],

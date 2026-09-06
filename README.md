@@ -48,6 +48,7 @@ manage those records and process the requests.
 | 2.8.1 System Users | Manage staff accounts and roles. |
 | ~~2.8.2 Activity Logs~~ | Withdrawn (2026-09) — the Audit Trail report (2.7) is the audit-log viewer; a separate Utilities screen over the same `user_logs` table was redundant. Logging itself is unchanged. |
 | 2.8.3 Backup & Restore | Database backup and restore utilities. |
+| 2.8.4 Role Permissions | *(new, 2026-09)* The Administrator sets, in a matrix, which module/action each staff role (Chairman/Secretary/BHW) may perform, plus on/off switches for the three resident e-services. Data-driven — access checks read the `role_permissions` table. Seed/reset with `scripts/migrate-permissions.php`. |
 
 ### Roles
 

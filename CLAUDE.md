@@ -90,16 +90,16 @@ work here; the System Administrator does NOT (see the role table above).
   `has_permission()`: `includes/permissions.php`; `require_permission()` /
   `require_feature()`: `includes/role-guard.php`; seed:
   `scripts/migrate-permissions.php --apply`.
-  **Phases A + B + C done:** every operational page/controller-action is
-  gated by `require_permission('module.action')` (not `require_role`),
-  reading `role_permissions`; and the admin sidebar is ONE function —
-  `render_admin_sidebar('<key>')` in `includes/admin-sidebar.php`, driven
-  by `has_permission()` — replacing the 40 copy-pasted `<nav class="sidebar">`
-  blocks. Still `require_role`: the Administrator's four fixed things —
-  System Users, Backup & Restore, the 2.8.4 matrix itself, and the Audit
-  Trail (`[ROLE_ADMIN, ROLE_CHAIRMAN]`) — plus `dashboard.php`.
-  Still TODO: Phase D (the matrix UI at `modules/admin/permissions/`),
-  Phase E (resident `require_feature` on the 3 e-services).
+  **Phases A–D done:** operational guards are `require_permission('module.action')`
+  reading `role_permissions`; the admin sidebar is one permission-driven
+  function (`render_admin_sidebar()`); and the **matrix UI is built** —
+  `modules/admin/permissions/` (Admin-only via `require_role`, logs every
+  toggle to `user_logs`, has a "Reset to defaults"). Still `require_role`:
+  System Users, Backup & Restore, the 2.8.4 page itself, the Audit Trail
+  (`[ROLE_ADMIN, ROLE_CHAIRMAN]`), and `dashboard.php`.
+  Still TODO: **Phase E** — the `feature_flags` toggles exist and save,
+  but nothing calls `require_feature('eservice.*')` on the resident
+  document-request / court-reservation / survey pages yet.
 
 ## Database conventions
 - One database, InnoDB engine, `utf8mb4`.
