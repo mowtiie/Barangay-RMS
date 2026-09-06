@@ -169,6 +169,13 @@ function create_session(int $user_id, string $username, string $user_access): vo
     // Fresh login = account was just read from the DB; no need for
     // role-guard.php's revalidation to re-query it on the very next page.
     $_SESSION['role_checked_at'] = time();
+    // Cache this role's data-driven permission list (module 2.8.4) so
+    // has_permission() is an in-memory check, not a query per guard.
+    // Guarded by function_exists() because create-admin.php / the demo
+    // seeder pull in this file without the rest of init.php.
+    $_SESSION['permissions'] = function_exists('session_permission_snapshot')
+        ? session_permission_snapshot($user_access)
+        : [];
 }
 
 /**

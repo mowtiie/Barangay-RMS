@@ -1,0 +1,236 @@
+<?php
+/**
+ * =====================================================================
+ * PERMISSION CATALOG — includes/permissions-catalog.php
+ * =====================================================================
+ * The canonical list of every access-controlled thing in the Record
+ * Management System, and the DEFAULT grant for each staff role.
+ *
+ * This is CODE, not data. The list of modules/actions only changes when
+ * a developer adds a module — at which point this file and the module's
+ * require_permission() calls change together. What the System
+ * Administrator edits at runtime (module 2.8.4 Role Permissions) is the
+ * `role_permissions` TABLE, which is seeded from permission_default_grants()
+ * below by scripts/migrate-permissions.php.
+ *
+ * PERMISSION KEY FORMAT:  "<module>.<action>"   e.g. "residents.edit"
+ *
+ * WHAT'S NOT IN HERE (deliberately — see includes/permissions.php):
+ *   - System Users (2.8.1), Backup & Restore (2.8.3), Role Permissions
+ *     (2.8.4 itself), and the Audit Trail report. Those stay guarded by
+ *     require_role([ROLE_ADMIN]) / require_role([ROLE_ADMIN, ROLE_CHAIRMAN])
+ *     and can NEVER be granted to another role or revoked from the
+ *     Administrator through the UI. That is what keeps the 2026-09
+ *     "System Administrator is not a super-user" rule enforceable.
+ *   - The System Administrator itself. Its access is the fixed set in
+ *     includes/permissions.php (ADMIN_FIXED_PERMISSIONS); it has no row
+ *     in role_permissions and no column in the permissions matrix.
+ * =====================================================================
+ */
+
+require_once __DIR__ . '/constants.php';
+
+/**
+ * Every editable module, in display order, grouped for the matrix UI.
+ *
+ * @return array<string, array{
+ *     label: string,
+ *     group: string,
+ *     route: string,
+ *     actions: array<string,string>   // action key => human label
+ * }>
+ */
+function permission_modules(): array
+{
+    $crud = ['view' => 'View & search', 'add' => 'Add', 'edit' => 'Edit', 'archive' => 'Archive'];
+
+    return [
+        // ---- Records -------------------------------------------------
+        'residents' => [
+            'label'   => 'Resident Records',
+            'group'   => 'Records',
+            'route'   => '/modules/admin/residents/index.php',
+            'actions' => $crud,
+        ],
+        'households' => [
+            'label'   => 'Household Records',
+            'group'   => 'Records',
+            'route'   => '/modules/admin/households/index.php',
+            'actions' => $crud,
+        ],
+        'blotters' => [
+            'label'   => 'Blotter Records',
+            'group'   => 'Records',
+            'route'   => '/modules/admin/blotters/index.php',
+            'actions' => $crud,
+        ],
+        'officials' => [
+            'label'   => 'Officials & Staff Records',
+            'group'   => 'Records',
+            'route'   => '/modules/admin/officials/index.php',
+            'actions' => $crud,
+        ],
+
+        // ---- Services (staff side) ---------------------------------
+        'document_requests' => [
+            'label'   => 'Document Requests',
+            'group'   => 'Services',
+            'route'   => '/modules/admin/document-requests/index.php',
+            'actions' => [
+                'view'    => 'View queue & detail',
+                'add'     => 'Add walk-in request',
+                'edit'    => 'Edit a request',
+                'process' => 'Advance status / reject / release',
+            ],
+        ],
+        'resident_verification' => [
+            'label'   => 'Resident Verification',
+            'group'   => 'Services',
+            'route'   => '/modules/admin/resident-verification/index.php',
+            'actions' => [
+                'view'   => 'View pending registrations',
+                'decide' => 'Approve / reject a registration',
+            ],
+        ],
+        'survey_review' => [
+            'label'   => 'Survey Review',
+            'group'   => 'Services',
+            'route'   => '/modules/admin/survey-review/index.php',
+            'actions' => [
+                'view'   => 'View submission queue',
+                'intake' => 'Encode a BHW-assisted survey',
+                'decide' => 'Verify & merge / reject a submission',
+            ],
+        ],
+        'court_reservations' => [
+            'label'   => 'Court Reservations',
+            'group'   => 'Services',
+            'route'   => '/modules/admin/court-reservations/index.php',
+            'actions' => [
+                'view'          => 'View queue & calendar',
+                'decide'        => 'Approve / reject a reservation',
+                'blocked_dates' => 'Add / remove blocked dates',
+            ],
+        ],
+        'announcements' => [
+            'label'   => 'Announcements',
+            'group'   => 'Services',
+            'route'   => '/modules/admin/announcements/index.php',
+            'actions' => $crud,
+        ],
+
+        // ---- Revenue ----------------------------------------------
+        'revenue' => [
+            'label'   => 'Revenue Records',
+            'group'   => 'Revenue',
+            'route'   => '/modules/admin/revenue/index.php',
+            'actions' => ['view' => 'View transactions'],
+        ],
+
+        // ---- Reports (each individually toggleable) ---------------
+        'report_population' => [
+            'label'   => 'Population Report',
+            'group'   => 'Reports',
+            'route'   => '/modules/admin/reports/population.php',
+            'actions' => ['view' => 'View & print'],
+        ],
+        'report_gender' => [
+            'label'   => 'Gender List Report',
+            'group'   => 'Reports',
+            'route'   => '/modules/admin/reports/gender.php',
+            'actions' => ['view' => 'View & print'],
+        ],
+        'report_voter' => [
+            'label'   => 'Voter Status Report',
+            'group'   => 'Reports',
+            'route'   => '/modules/admin/reports/voter-status.php',
+            'actions' => ['view' => 'View & print'],
+        ],
+        'report_senior' => [
+            'label'   => 'Senior Citizen Report',
+            'group'   => 'Reports',
+            'route'   => '/modules/admin/reports/senior-citizen.php',
+            'actions' => ['view' => 'View & print'],
+        ],
+        'report_blotter' => [
+            'label'   => 'Blotter Report',
+            'group'   => 'Reports',
+            'route'   => '/modules/admin/reports/blotter.php',
+            'actions' => ['view' => 'View & print'],
+        ],
+    ];
+}
+
+/**
+ * Flat list of every valid permission key ("<module>.<action>").
+ *
+ * @return string[]
+ */
+function permission_all_keys(): array
+{
+    $keys = [];
+    foreach (permission_modules() as $mod => $meta) {
+        foreach (array_keys($meta['actions']) as $action) {
+            $keys[] = $mod . '.' . $action;
+        }
+    }
+    return $keys;
+}
+
+/**
+ * The DEFAULT grant per staff role — this reproduces exactly the
+ * hardcoded require_role() matrix as it stood after the 2026-09 RBAC
+ * revision, so seeding these makes the switch to data-driven checks a
+ * no-op on day one. scripts/migrate-permissions.php writes these into
+ * role_permissions; the 2.8.4 UI "Reset to defaults" re-applies them.
+ *
+ * ROLE_ADMIN is intentionally absent — see ADMIN_FIXED_PERMISSIONS in
+ * includes/permissions.php. ROLE_RESIDENT is not a staff role and has
+ * no RMS permissions.
+ *
+ * @return array<string, string[]>  role name => granted permission keys
+ */
+function permission_default_grants(): array
+{
+    $crud = fn(string $m) => ["$m.view", "$m.add", "$m.edit", "$m.archive"];
+    $reports = ['report_population.view', 'report_gender.view', 'report_voter.view', 'report_senior.view', 'report_blotter.view'];
+    $docreq = ['document_requests.view', 'document_requests.add', 'document_requests.edit', 'document_requests.process'];
+
+    return [
+        ROLE_CHAIRMAN => array_merge(
+            $crud('residents'), $crud('households'), $crud('blotters'),
+            $crud('officials'), $crud('announcements'),
+            $docreq,
+            ['revenue.view'],
+            $reports
+        ),
+        ROLE_SECRETARY => array_merge(
+            $crud('residents'), $crud('households'), $crud('blotters'),
+            $crud('announcements'),
+            $docreq,
+            ['revenue.view'],
+            ['resident_verification.view', 'resident_verification.decide'],
+            ['survey_review.view', 'survey_review.decide'],
+            ['court_reservations.view', 'court_reservations.decide', 'court_reservations.blocked_dates'],
+            $reports
+        ),
+        ROLE_BHW => [
+            'survey_review.view',
+            'survey_review.intake',
+        ],
+    ];
+}
+
+/**
+ * Resident-facing e-services that the System Administrator can switch
+ * on/off globally (feature flags, not RBAC). Key => human label.
+ * Stored in the `feature_flags` table; default ON.
+ */
+function feature_flag_catalog(): array
+{
+    return [
+        'eservice.document_request' => 'Document Request (resident portal)',
+        'eservice.court_reservation' => 'Court Reservation (resident portal)',
+        'eservice.survey'            => 'Census Survey (resident portal)',
+    ];
+}

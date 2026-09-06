@@ -475,4 +475,57 @@ CREATE TABLE login_attempts (
   INDEX idx_login_attempts_lookup (username, ip_address, attempt_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ---------------------------------------------------------------------
+-- role_permissions -- PROPOSED ADDITION
+-- Module 2.8.4 (Role Permissions), 2026-09. Data-driven RBAC: instead
+-- of a hardcoded require_role([...]) list per page, each staff role's
+-- access to each module/action is a row here that the System
+-- Administrator edits in a matrix UI.
+--
+--   permission_key = "<module>.<action>" (e.g. 'residents.edit') -- the
+--     canonical list lives in includes/permissions-catalog.php, not a
+--     lookup table (it only changes when a developer adds a module).
+--   user_access    -- FK to the STAFF role. The System Administrator is
+--     deliberately NOT represented here: its access is fixed in code
+--     (includes/permissions.php ADMIN_FIXED_PERMISSIONS), which is what
+--     keeps the 2026-09 "Admin is not a super-user" rule enforceable --
+--     it cannot grant itself record access because there is no row to
+--     write. 'Resident' also has no rows (not a staff role).
+--
+-- Seeded from permission_default_grants() by
+-- scripts/migrate-permissions.php, which reproduces the exact
+-- require_role() matrix as of the 2026-09 RBAC revision so turning this
+-- on is a no-op until the Admin changes something.
+-- Not in the original data dictionary -- confirm with the adviser.
+-- ---------------------------------------------------------------------
+CREATE TABLE role_permissions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_access INT NOT NULL,
+  permission_key VARCHAR(60) NOT NULL,
+  can_access TINYINT(1) NOT NULL DEFAULT 0,
+  date_modified DATETIME NULL,
+  modified_by INT NULL,
+  UNIQUE KEY uq_role_perm (user_access, permission_key),
+  CONSTRAINT fk_rp_access FOREIGN KEY (user_access) REFERENCES user_access(id),
+  CONSTRAINT fk_rp_modby FOREIGN KEY (modified_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- feature_flags -- PROPOSED ADDITION
+-- Module 2.8.4, 2026-09. Global on/off switches for the resident-facing
+-- e-services (Document Request, Court Reservation, Survey), toggled by
+-- the System Administrator. This is a feature flag, not RBAC -- a
+-- disabled service is off for every resident. Unknown / missing flags
+-- default to ON in includes/permissions.php so the portal works before
+-- scripts/migrate-permissions.php runs.
+-- Not in the original data dictionary -- confirm with the adviser.
+-- ---------------------------------------------------------------------
+CREATE TABLE feature_flags (
+  flag_key VARCHAR(40) PRIMARY KEY,
+  enabled TINYINT(1) NOT NULL DEFAULT 1,
+  date_modified DATETIME NULL,
+  modified_by INT NULL,
+  CONSTRAINT fk_ff_modby FOREIGN KEY (modified_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 SET FOREIGN_KEY_CHECKS = 1;
