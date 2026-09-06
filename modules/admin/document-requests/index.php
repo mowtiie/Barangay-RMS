@@ -143,8 +143,6 @@ function dr_query(array $overrides = []): string
         .dr-card--completed { border-left-color:var(--color-success); }
         .badge { color:#fff; padding:4px 8px; border-radius:4px; font-size:12px; font-weight:bold; display:inline-block; }
         .channel-tag { font-size:12px; padding:2px 8px; border-radius:10px; background:var(--color-bg); border:1px solid var(--color-border); }
-        tr.clickable-row { cursor:pointer; }
-        tr.clickable-row:hover td { background:var(--color-bg); }
     </style>
 </head>
 <body>
@@ -211,15 +209,20 @@ function dr_query(array $overrides = []): string
                             <a href="index.php" class="btn btn-secondary">Clear</a>
                         <?php endif; ?>
                     </form>
-                    <div class="toolbar-actions">
-                        <a href="create.php" class="btn btn-primary">+ Add Walk-in Request</a>
-                    </div>
                 </div>
 
+                <?php render_list_toolbar([
+                    'add'    => ['label' => '+ Add Walk-in Request', 'href' => 'create.php'],
+                    'single' => [
+                        ['label' => 'View', 'href' => 'view.php?id={id}', 'class' => 'btn-primary'],
+                    ],
+                ]); ?>
+
                 <div class="table-container">
-                    <table class="table-striped">
+                    <table class="table-striped" data-selectable>
                         <thead>
                             <tr>
+                                <?= render_select_th() ?>
                                 <th>Ref Code</th>
                                 <th>Applicant</th>
                                 <th>Document</th>
@@ -227,7 +230,6 @@ function dr_query(array $overrides = []): string
                                 <th>Payment</th>
                                 <th>Status</th>
                                 <th>Requested</th>
-                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -235,8 +237,8 @@ function dr_query(array $overrides = []): string
                                 <tr><td colspan="8" class="text-center">No document requests found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($requests as $r): ?>
-                                <?php $view_url = 'view.php?id=' . (int) $r['id']; ?>
-                                <tr class="clickable-row" data-href="<?= esc($view_url) ?>">
+                                <tr>
+                                    <?= render_select_td((int)$r['id']) ?>
                                     <td><strong><?= esc($r['ref_code']) ?></strong></td>
                                     <td><?= esc(trim($r['firstname'] . ' ' . ($r['midname'] ? $r['midname'] . ' ' : '') . $r['lastname'])) ?></td>
                                     <td><?= esc($r['doctype_name'] ?? 'Unknown') ?></td>
@@ -248,7 +250,6 @@ function dr_query(array $overrides = []): string
                                         </span>
                                     </td>
                                     <td><?= esc(format_date($r['date_added'], 'M d, Y')) ?></td>
-                                    <td><a href="<?= esc($view_url) ?>" class="btn btn-secondary">View</a></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -271,15 +272,5 @@ function dr_query(array $overrides = []): string
     </div>
 
     <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
-    <script>
-        // Whole-row click → view page (the explicit "View" button still
-        // works for keyboard users and middle-click).
-        document.querySelectorAll('tr.clickable-row').forEach(function (row) {
-            row.addEventListener('click', function (e) {
-                if (e.target.closest('a')) return;
-                window.location = row.dataset.href;
-            });
-        });
-    </script>
 </body>
 </html>

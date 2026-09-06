@@ -83,11 +83,6 @@ $errors = $flash['errors'];
         .summary-card { background:var(--color-white); padding:var(--spacing-16) var(--spacing-24); border-radius:var(--border-radius-lg); box-shadow:var(--shadow-sm); }
         .summary-card h3 { font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase; margin-bottom:var(--spacing-8); }
         .summary-card .value { font-size:var(--font-size-2xl); font-weight:var(--font-weight-bold); }
-        .row-actions form { display:inline; }
-        details.reject-inline { margin-top:6px; }
-        details.reject-inline > summary { cursor:pointer; color:var(--color-danger); font-weight:var(--font-weight-medium); font-size:var(--font-size-small); list-style:none; }
-        details.reject-inline > summary::-webkit-details-marker { display:none; }
-        details.reject-inline textarea { width:100%; margin:6px 0; }
     </style>
 </head>
 <body>
@@ -134,16 +129,22 @@ $errors = $flash['errors'];
                     </div>
                 </div>
 
+                <?php render_list_toolbar([
+                    'single' => [
+                        ['label' => 'Open', 'href' => 'view.php?id={id}', 'class' => 'btn-primary'],
+                    ],
+                ]); ?>
+
                 <div class="table-container">
-                    <table class="table-striped">
+                    <table class="table-striped" data-selectable>
                         <thead>
                             <tr>
+                                <?= render_select_th() ?>
                                 <th>Requester</th>
                                 <th>Date</th>
                                 <th>Time</th>
                                 <th>Purpose</th>
                                 <th>Requested</th>
-                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -152,27 +153,12 @@ $errors = $flash['errors'];
                             <?php endif; ?>
                             <?php foreach ($pending as $r): ?>
                                 <tr>
+                                    <?= render_select_td((int) $r['id']) ?>
                                     <td><?= esc(trim($r['firstname'] . ' ' . ($r['midname'] ? $r['midname'] . ' ' : '') . $r['lastname'])) ?></td>
                                     <td><?= esc(format_date($r['reservation_date'], 'M d, Y')) ?><br><span class="text-muted"><?= esc(format_date($r['reservation_date'], 'l')) ?></span></td>
                                     <td><?= esc(date('g:i A', strtotime($r['time_start']))) ?> &ndash; <?= esc(date('g:i A', strtotime($r['time_end']))) ?></td>
                                     <td><?= nl2br(esc(mb_strimwidth((string) $r['purpose'], 0, 140, '…'))) ?></td>
                                     <td><?= esc(format_date($r['date_created'], 'M d, Y')) ?></td>
-                                    <td class="row-actions">
-                                        <form method="post" action="controller.php?action=approve">
-                                            <?= csrf_input() ?>
-                                            <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
-                                            <button type="submit" class="btn btn-primary">Approve</button>
-                                        </form>
-                                        <details class="reject-inline">
-                                            <summary>Reject…</summary>
-                                            <form method="post" action="controller.php?action=reject">
-                                                <?= csrf_input() ?>
-                                                <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
-                                                <textarea name="reason" rows="2" class="form-input" placeholder="Reason — the resident will see this" required></textarea>
-                                                <button type="submit" class="btn btn-danger">Confirm rejection</button>
-                                            </form>
-                                        </details>
-                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

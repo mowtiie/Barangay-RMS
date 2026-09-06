@@ -91,21 +91,34 @@ $message = get_message();
                             <a href="index.php" class="btn btn-secondary">Clear</a>
                         <?php endif; ?>
                     </form>
-                    <div class="toolbar-actions">
-                        <a href="create.php" class="btn btn-primary">+ Add Household</a>
-                    </div>
                 </div>
 
+                <?php render_list_toolbar([
+                    'add'    => ['label' => '+ Add Household', 'href' => 'create.php'],
+                    'single' => [
+                        ['label' => 'Edit', 'href' => 'edit.php?id={id}'],
+                        ['label' => 'Members', 'href' => 'view-members.php?id={id}'],
+                    ],
+                    'bulk'   => [
+                        [
+                            'label'       => 'Archive',
+                            'form_action' => 'controller.php?action=bulk_archive',
+                            'noun'        => 'household',
+                            'verb'        => 'Archive',
+                        ],
+                    ],
+                ]); ?>
+
                 <div class="table-container">
-                    <table class="table-striped">
+                    <table class="table-striped" data-selectable>
                         <thead>
                             <tr>
+                                <?= render_select_th() ?>
                                 <th>ID</th>
                                 <th>Household Number</th>
                                 <th>Address</th>
                                 <th>Sitio</th>
                                 <th>Members</th>
-                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -121,19 +134,12 @@ $message = get_message();
                                 $member_count = (int)$member_count_stmt->fetch()['count'];
                                 ?>
                                 <tr>
+                                    <?= render_select_td((int)$h['id']) ?>
                                     <td><?= (int)$h['id'] ?></td>
                                     <td><?= esc($h['household_number']) ?></td>
                                     <td><?= esc($h['address'] ?? '') ?></td>
                                     <td><?= esc($h['sitio'] ?? '') ?></td>
                                     <td><?= $member_count ?></td>
-                                    <td>
-                                        <a href="edit.php?id=<?= (int)$h['id'] ?>" class="btn btn-secondary">Edit</a>
-                                        <a href="view-members.php?id=<?= (int)$h['id'] ?>" class="btn btn-secondary">Members</a>
-                                        <form method="post" action="controller.php?action=archive&id=<?= (int)$h['id'] ?>" style="display:inline">
-                                            <?= csrf_input() ?>
-                                            <button type="submit" class="btn btn-danger">Archive</button>
-                                        </form>
-                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

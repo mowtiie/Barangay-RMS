@@ -37,6 +37,16 @@ switch ($action) {
         require_permission('blotters.archive');
         handle_archive();
         break;
+    case 'bulk_archive':
+        require_permission('blotters.archive');
+        bulk_archive_records(
+            'blotters',
+            ['blotter_title'],
+            static fn (array $r) => 'Archived blotter: ' . $r['blotter_title'] . ' (#' . $r['id'] . ')',
+            'blotter',
+            BASE_URL . '/modules/admin/blotters/index.php'
+        );
+        break;
     default:
         http_response_code(400);
         die('Unknown action.');

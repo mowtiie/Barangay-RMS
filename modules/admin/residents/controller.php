@@ -134,6 +134,16 @@ switch ($action) {
         require_permission('residents.archive');
         handle_archive();
         break;
+    case 'bulk_archive':
+        require_permission('residents.archive');
+        bulk_archive_records(
+            'resident_records',
+            ['firstname', 'lastname'],
+            static fn (array $r) => 'Archived resident: ' . $r['firstname'] . ' ' . $r['lastname'] . ' (#' . $r['id'] . ')',
+            'resident',
+            BASE_URL . '/modules/admin/residents/index.php'
+        );
+        break;
     default:
         http_response_code(400);
         die('Unknown action.');

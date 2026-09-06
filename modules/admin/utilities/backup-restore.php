@@ -146,16 +146,22 @@ $message = get_message();
                     regardless of what this table currently shows.
                 </p>
 
+                <?php render_list_toolbar([
+                    'single' => [
+                        ['label' => 'Download', 'href' => 'backup-download.php?file={id}'],
+                    ],
+                ]); ?>
+
                 <div class="table-container">
-                    <table class="table-striped">
+                    <table class="table-striped" data-selectable>
                         <thead>
                             <tr>
+                                <?= render_select_th() ?>
                                 <th>Date</th>
                                 <th>Action</th>
                                 <th>Method</th>
                                 <th>File</th>
                                 <th>By</th>
-                                <th>Download</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -163,7 +169,9 @@ $message = get_message();
                                 <tr><td colspan="6" class="text-center">No backups yet — click "Backup Now" above to create the first one.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($history as $h): ?>
+                                <?php $file_on_disk = is_file($backup_dir . '/' . $h['file_name']); ?>
                                 <tr>
+                                    <?= render_select_td($h['file_name'], $file_on_disk) ?>
                                     <td><?= esc(format_date($h['date_created'], 'M d, Y g:i A')) ?></td>
                                     <td>
                                         <span class="badge" style="background-color:<?= $h['action'] === 'Restore' ? 'var(--color-danger)' : 'var(--color-primary)' ?>; color:white; padding:4px 8px; border-radius:4px; font-size:12px; font-weight:bold;">
@@ -171,15 +179,11 @@ $message = get_message();
                                         </span>
                                     </td>
                                     <td><?= esc($h['method']) ?></td>
-                                    <td><code><?= esc($h['file_name']) ?></code></td>
-                                    <td><?= esc(trim(($h['fname'] ?? '') . ' ' . ($h['lname'] ?? '')) ?: 'Unknown') ?></td>
                                     <td>
-                                        <?php if (is_file($backup_dir . '/' . $h['file_name'])): ?>
-                                            <a href="backup-download.php?file=<?= urlencode($h['file_name']) ?>" class="btn btn-secondary">Download</a>
-                                        <?php else: ?>
-                                            <span class="text-muted">file removed</span>
-                                        <?php endif; ?>
+                                        <code><?= esc($h['file_name']) ?></code>
+                                        <?php if (!$file_on_disk): ?><span class="text-muted"> — file removed</span><?php endif; ?>
                                     </td>
+                                    <td><?= esc(trim(($h['fname'] ?? '') . ' ' . ($h['lname'] ?? '')) ?: 'Unknown') ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

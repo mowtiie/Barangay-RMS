@@ -350,12 +350,6 @@ tbody tr:last-child td {
     border-bottom: none;
 }
 
-/* Row-action buttons are compact so table rows stay dense. */
-td .btn {
-    padding: 5px 12px;
-    font-size: var(--font-size-small);
-}
-
 /* Alternate row colors — a faint tint, clearly still "inside the card"
    (not var(--color-secondary), which is the page background). */
 .table-striped tbody tr:nth-child(odd) {
@@ -364,6 +358,119 @@ td .btn {
 
 tbody tr:hover {
     background-color: #eef2fb;
+}
+
+/* =====================================================================
+ * LIST SELECTION — checkbox column + above-table action toolbar
+ * (see includes/list-controls.php + initTableSelection() in ui.js)
+ * ===================================================================== */
+
+/* The narrow first column that holds each row's checkbox. */
+th.select-col,
+td.select-col {
+    width: 36px;
+    text-align: center;
+    padding-left: var(--spacing-8);
+    padding-right: var(--spacing-8);
+}
+
+th.select-col input,
+td.select-col input {
+    cursor: pointer;
+    width: 16px;
+    height: 16px;
+}
+
+/* A ticked row. !important so it wins over the stripe + hover rules
+   above without needing a more specific selector for each. */
+table[data-selectable] tbody tr.is-selected,
+table[data-selectable] tbody tr.is-selected:hover {
+    background-color: #dbe7fb !important;
+}
+
+/* Rows are clickable to select — hint that. */
+table[data-selectable] tbody tr {
+    cursor: pointer;
+}
+
+table[data-selectable] tbody tr td.text-center {
+    cursor: default;
+}
+
+.selection-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-16);
+    flex-wrap: wrap;
+    background-color: var(--color-white);
+    padding: var(--spacing-8) var(--spacing-16);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: var(--spacing-16);
+}
+
+.selection-toolbar__actions {
+    display: flex;
+    gap: var(--spacing-8);
+    flex-wrap: wrap;
+    margin-left: auto;
+}
+
+.selection-count {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-light);
+}
+
+.btn[data-sel-action]:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* =====================================================================
+ * MODAL — small centered confirmation dialog (bulk-action confirm, etc.)
+ * ===================================================================== */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(17, 24, 39, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-16);
+    z-index: 1000;
+}
+
+.modal-overlay[hidden] {
+    display: none;
+}
+
+.modal {
+    background-color: var(--color-white);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-lg);
+    max-width: 440px;
+    width: 100%;
+    padding: var(--spacing-24);
+}
+
+.modal-title {
+    font-size: var(--font-size-large);
+    margin-bottom: var(--spacing-8);
+}
+
+.modal-body {
+    color: var(--color-text-light);
+    margin-bottom: var(--spacing-24);
+    line-height: 1.5;
+}
+
+.modal-actions {
+    display: flex;
+    gap: var(--spacing-8);
+    justify-content: flex-end;
 }
 
 /* =====================================================================

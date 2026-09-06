@@ -446,6 +446,195 @@ function initDestructiveActions() {
 }
 
 /**
+ * ADMIN LIST SELECTION + ABOVE-TABLE ACTION TOOLBAR
+ * List pages (Residents, Households, the e-service queues, …) no longer
+ * put Edit/Archive/View buttons in every row. Instead each row has a
+ * checkbox and the actions live in a toolbar above the table (rendered
+ * by includes/list-controls.php). This wires the two together:
+ *   - the header "select all" checkbox ticks/unticks every row on the page
+ *   - clicking anywhere on a row (not a link) toggles its checkbox
+ *   - a selected row gets .is-selected (highlight)
+ *   - single-row buttons (data-sel-mode="single") enable ONLY at exactly
+ *     one selected, then navigate to data-sel-href with {id} filled in
+ *   - bulk buttons (data-sel-mode="bulk") enable at one or more selected
+ *     and open the confirm modal; on confirm they post the matching
+ *     hidden <form> with one <input name="ids[]"> per selected row
+ * No-ops on any page without a <table data-selectable>.
+ */
+function initTableSelection() {
+    const table = document.querySelector('table[data-selectable]');
+    const toolbar = document.querySelector('[data-selection-toolbar]');
+    if (!table || !toolbar) {
+        return;
+    }
+
+    const selectAll = table.querySelector('.row-select-all');
+    const modal = document.querySelector('[data-selection-modal]');
+    const countEl = toolbar.querySelector('[data-selection-count]');
+    const actionButtons = Array.from(toolbar.querySelectorAll('[data-sel-action]'));
+
+    const rowBoxes = () => Array.from(table.querySelectorAll('tbody .row-select'));
+    const selectedBoxes = () => rowBoxes().filter(cb => cb.checked);
+
+    function refresh() {
+        const selected = selectedBoxes();
+        const count = selected.length;
+
+        rowBoxes().forEach(cb => {
+            const tr = cb.closest('tr');
+            if (tr) {
+                tr.classList.toggle('is-selected', cb.checked);
+            }
+        });
+
+        if (countEl) {
+            countEl.textContent = count === 0 ? 'No rows selected' : count + ' selected';
+        }
+
+        if (selectAll) {
+            const all = rowBoxes();
+            selectAll.checked = all.length > 0 && count === all.length;
+            selectAll.indeterminate = count > 0 && count < all.length;
+        }
+
+        actionButtons.forEach(btn => {
+            const mode = btn.dataset.selMode;
+            let enabled = false;
+            if (mode === 'single') {
+                enabled = count === 1;
+            } else if (mode === 'bulk') {
+                enabled = count >= 1;
+            }
+            btn.disabled = !enabled;
+        });
+    }
+
+    if (selectAll) {
+        selectAll.addEventListener('change', function () {
+            rowBoxes().forEach(cb => { cb.checked = selectAll.checked; });
+            refresh();
+        });
+    }
+
+    table.addEventListener('change', function (e) {
+        if (e.target.classList && e.target.classList.contains('row-select')) {
+            refresh();
+        }
+    });
+
+    // Click a row (but not a link/button/input inside it) to toggle it.
+    table.querySelectorAll('tbody tr').forEach(tr => {
+        const cb = tr.querySelector('.row-select');
+        if (!cb) {
+            return;
+        }
+        tr.addEventListener('click', function (e) {
+            if (e.target.closest('a, button, input, label')) {
+                return;
+            }
+            cb.checked = !cb.checked;
+            refresh();
+        });
+    });
+
+    actionButtons.forEach(btn => {
+        btn.addEventListener('click', function () {
+            const selected = selectedBoxes();
+            if (!selected.length) {
+                return;
+            }
+
+            if (btn.dataset.selMode === 'single') {
+                if (selected.length !== 1) {
+                    return;
+                }
+                const id = selected[0].value;
+                window.location.href = btn.dataset.selHref.replace('{id}', encodeURIComponent(id));
+                return;
+            }
+
+            // bulk → confirm modal, then submit the hidden form
+            const ids = selected.map(cb => cb.value);
+            const verb = btn.dataset.selVerb || 'Archive';
+            const noun = ids.length === 1
+                ? btn.dataset.selNoun
+                : (btn.dataset.selNounPlural || btn.dataset.selNoun + 's');
+
+            openModal(
+                verb + ' ' + ids.length + ' ' + noun + '?',
+                bulkBodyText(verb, ids.length, noun),
+                () => submitBulk(btn.dataset.selForm, ids)
+            );
+        });
+    });
+
+    function bulkBodyText(verb, n, noun) {
+        if (/^(remove|delete|unblock)/i.test(verb)) {
+            return 'This permanently removes ' + n + ' ' + noun + ' and cannot be undone.';
+        }
+        return 'The ' + n + ' selected ' + noun + ' will be archived and will no longer '
+            + 'appear in the active list. This can be undone later.';
+    }
+
+    function submitBulk(formId, ids) {
+        const form = document.getElementById(formId);
+        if (!form) {
+            return;
+        }
+        form.querySelectorAll('input[name="ids[]"]').forEach(el => el.remove());
+        ids.forEach(id => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'ids[]';
+            input.value = id;
+            form.appendChild(input);
+        });
+        form.submit();
+    }
+
+    // ---- confirm modal ----
+    let pendingConfirm = null;
+
+    function openModal(title, body, onConfirm) {
+        if (!modal) {
+            // No modal on the page (shouldn't happen when a bulk action
+            // exists) — fall back to the native confirm so the action
+            // still can't fire silently.
+            if (window.confirm(body)) { onConfirm(); }
+            return;
+        }
+        modal.querySelector('[data-selection-modal-title]').textContent = title;
+        modal.querySelector('[data-selection-modal-body]').textContent = body;
+        pendingConfirm = onConfirm;
+        modal.hidden = false;
+    }
+
+    function closeModal() {
+        if (modal) {
+            modal.hidden = true;
+        }
+        pendingConfirm = null;
+    }
+
+    if (modal) {
+        modal.querySelector('[data-selection-modal-cancel]').addEventListener('click', closeModal);
+        modal.querySelector('[data-selection-modal-confirm]').addEventListener('click', function () {
+            const fn = pendingConfirm;
+            closeModal();
+            if (fn) { fn(); }
+        });
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) { closeModal(); }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !modal.hidden) { closeModal(); }
+        });
+    }
+
+    refresh();
+}
+
+/**
  * INITIALIZE ALL UI COMPONENTS
  * Call this once on page load to wire up all interactions. This is the
  * only function that gets called directly; all others are just defined.
@@ -459,6 +648,7 @@ function initUI() {
     initFormValidation();
     initSubmitProtection();
     initDestructiveActions();
+    initTableSelection();
     initPasswordToggle();
     initAlertAutoDismiss();
 }

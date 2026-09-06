@@ -105,7 +105,7 @@ $message = get_message();
                     </div>
                 <?php endif; ?>
 
-                <!-- TOOLBAR: SEARCH + ADD BUTTON -->
+                <!-- TOOLBAR: SEARCH -->
                 <div class="toolbar">
                     <form method="get" action="index.php" class="toolbar-search">
                         <input type="text" name="q" placeholder="Search by name..." value="<?= esc($search) ?>">
@@ -114,22 +114,35 @@ $message = get_message();
                             <a href="index.php" class="btn btn-secondary">Clear</a>
                         <?php endif; ?>
                     </form>
-                    <div class="toolbar-actions">
-                        <a href="create.php" class="btn btn-primary">+ Add Resident</a>
-                    </div>
                 </div>
+
+                <!-- SELECTION TOOLBAR: Add / Edit (1 row) / Archive (1+ rows) -->
+                <?php render_list_toolbar([
+                    'add'    => ['label' => '+ Add Resident', 'href' => 'create.php'],
+                    'single' => [
+                        ['label' => 'Edit', 'href' => 'edit.php?id={id}'],
+                    ],
+                    'bulk'   => [
+                        [
+                            'label'       => 'Archive',
+                            'form_action' => 'controller.php?action=bulk_archive',
+                            'noun'        => 'resident',
+                            'verb'        => 'Archive',
+                        ],
+                    ],
+                ]); ?>
 
                 <!-- RESIDENTS TABLE -->
                 <div class="table-container">
-                    <table class="table-striped">
+                    <table class="table-striped" data-selectable>
                         <thead>
                             <tr>
+                                <?= render_select_th() ?>
                                 <th>ID</th>
                                 <th>Name</th>
                                 <th>DOB</th>
                                 <th>Gender</th>
                                 <th>Contact</th>
-                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -138,18 +151,12 @@ $message = get_message();
                             <?php endif; ?>
                             <?php foreach ($residents as $r): ?>
                                 <tr>
+                                    <?= render_select_td((int)$r['id']) ?>
                                     <td><?= (int)$r['id'] ?></td>
                                     <td><?= esc(trim($r['firstname'] . ' ' . $r['midname'] . ' ' . $r['lastname'])) ?></td>
                                     <td><?= esc(format_date($r['dob'])) ?></td>
                                     <td><?= esc($r['gender'] ?? '') ?></td>
                                     <td><?= esc($r['contact_no'] ?? '') ?></td>
-                                    <td>
-                                        <a href="edit.php?id=<?= (int)$r['id'] ?>" class="btn btn-secondary">Edit</a>
-                                        <form method="post" action="controller.php?action=archive&id=<?= (int)$r['id'] ?>" style="display:inline">
-                                            <?= csrf_input() ?>
-                                            <button type="submit" class="btn btn-danger">Archive</button>
-                                        </form>
-                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

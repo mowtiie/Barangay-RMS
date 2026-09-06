@@ -73,23 +73,31 @@ $message = get_message();
                     <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>"><?= esc($message['text']) ?></div>
                 <?php endif; ?>
 
-                <div class="toolbar">
-                    <div></div>
-                    <div class="toolbar-actions">
-                        <a href="create.php" class="btn btn-primary">+ New Announcement</a>
-                    </div>
-                </div>
+                <?php render_list_toolbar([
+                    'add'    => ['label' => '+ New Announcement', 'href' => 'create.php'],
+                    'single' => [
+                        ['label' => 'Edit', 'href' => 'edit.php?id={id}'],
+                    ],
+                    'bulk'   => [
+                        [
+                            'label'       => 'Archive',
+                            'form_action' => 'controller.php?action=bulk_archive',
+                            'noun'        => 'announcement',
+                            'verb'        => 'Archive',
+                        ],
+                    ],
+                ]); ?>
 
                 <div class="table-container">
-                    <table class="table-striped">
+                    <table class="table-striped" data-selectable>
                         <thead>
                             <tr>
+                                <?= render_select_th() ?>
                                 <th>Title</th>
                                 <th>Image</th>
                                 <th>Posted by</th>
                                 <th>Posted</th>
                                 <th>Last edited</th>
-                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -98,18 +106,12 @@ $message = get_message();
                             <?php endif; ?>
                             <?php foreach ($announcements as $a): ?>
                                 <tr>
+                                    <?= render_select_td((int)$a['id']) ?>
                                     <td><?= esc($a['announcement_title']) ?></td>
                                     <td><?= !empty($a['file_name']) ? 'Yes' : '&mdash;' ?></td>
                                     <td><?= esc(trim(($a['fname'] ?? '') . ' ' . ($a['lname'] ?? '')) ?: 'Unknown') ?></td>
                                     <td><?= esc(format_date($a['date_added'], 'M d, Y')) ?></td>
                                     <td><?= $a['date_modified'] ? esc(format_date($a['date_modified'], 'M d, Y')) : '&mdash;' ?></td>
-                                    <td>
-                                        <a href="edit.php?id=<?= (int) $a['id'] ?>" class="btn btn-secondary btn-sm">Edit</a>
-                                        <form method="post" action="controller.php?action=archive&id=<?= (int) $a['id'] ?>" style="display:inline;">
-                                            <?= csrf_input() ?>
-                                            <button type="submit" class="btn btn-danger btn-sm">Archive</button>
-                                        </form>
-                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

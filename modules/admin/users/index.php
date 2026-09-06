@@ -109,22 +109,34 @@ function get_role_badge_color(string $role): string {
                             <a href="index.php" class="btn btn-secondary">Clear</a>
                         <?php endif; ?>
                     </form>
-                    <div class="toolbar-actions">
-                        <a href="create.php" class="btn btn-primary">+ Add User</a>
-                    </div>
                 </div>
 
+                <?php render_list_toolbar([
+                    'add'    => ['label' => '+ Add User', 'href' => 'create.php'],
+                    'single' => [
+                        ['label' => 'Edit', 'href' => 'edit.php?id={id}'],
+                    ],
+                    'bulk'   => [
+                        [
+                            'label'       => 'Archive',
+                            'form_action' => 'controller.php?action=bulk_archive',
+                            'noun'        => 'user',
+                            'verb'        => 'Archive',
+                        ],
+                    ],
+                ]); ?>
+
                 <div class="table-container">
-                    <table class="table-striped">
+                    <table class="table-striped" data-selectable>
                         <thead>
                             <tr>
+                                <?= render_select_th() ?>
                                 <th>ID</th>
                                 <th>Name</th>
                                 <th>Email</th>
                                 <th>Username</th>
                                 <th>Role</th>
                                 <th>Status</th>
-                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -132,8 +144,10 @@ function get_role_badge_color(string $role): string {
                                 <tr><td colspan="7" class="text-center">No users found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($users as $u): ?>
+                                <?php $is_self = (int)$u['id'] === (int)$_SESSION['user_id']; ?>
                                 <tr>
-                                    <td><?= (int)$u['id'] ?></td>
+                                    <?= render_select_td((int)$u['id'], !$is_self) ?>
+                                    <td><?= (int)$u['id'] ?><?= $is_self ? ' <span class="text-muted">(you)</span>' : '' ?></td>
                                     <td><?= esc(trim($u['fname'] . ' ' . $u['mname'] . ' ' . $u['lname'])) ?></td>
                                     <td><?= esc($u['email']) ?></td>
                                     <td><?= esc($u['username']) ?></td>
@@ -144,15 +158,6 @@ function get_role_badge_color(string $role): string {
                                     </td>
                                     <td>
                                         <span class="badge" style="background-color:var(--color-success);">Active</span>
-                                    </td>
-                                    <td>
-                                        <a href="edit.php?id=<?= (int)$u['id'] ?>" class="btn btn-secondary">Edit</a>
-                                        <?php if ((int)$u['id'] !== (int)$_SESSION['user_id']): ?>
-                                            <form method="post" action="controller.php?action=archive&id=<?= (int)$u['id'] ?>" style="display:inline">
-                                                <?= csrf_input() ?>
-                                                <button type="submit" class="btn btn-danger">Archive</button>
-                                            </form>
-                                        <?php endif; ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

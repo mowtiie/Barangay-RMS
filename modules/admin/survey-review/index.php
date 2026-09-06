@@ -113,25 +113,23 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                     </div>
                 </div>
 
-                <div class="toolbar">
-                    <div></div>
-                    <?php if ($is_bhw): ?>
-                        <div class="toolbar-actions">
-                            <a href="bhw-intake.php" class="btn btn-primary">+ BHW Intake</a>
-                        </div>
-                    <?php endif; ?>
-                </div>
+                <?php render_list_toolbar([
+                    'add'    => $is_bhw ? ['label' => '+ BHW Intake', 'href' => 'bhw-intake.php'] : null,
+                    'single' => [
+                        ['label' => 'Review', 'href' => 'review.php?id={id}', 'class' => 'btn-primary'],
+                    ],
+                ]); ?>
 
                 <div class="table-container">
-                    <table class="table-striped">
+                    <table class="table-striped" data-selectable>
                         <thead>
                             <tr>
+                                <?= render_select_th() ?>
                                 <th>Name</th>
                                 <th>Date of Birth</th>
                                 <th>Submitted Via</th>
                                 <th>Flag</th>
                                 <th>Date Submitted</th>
-                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -141,6 +139,7 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                             <?php foreach ($pending as $row): ?>
                                 <?php $data = json_decode($row['submitted_data'], true) ?: []; ?>
                                 <tr>
+                                    <?= render_select_td((int)$row['id']) ?>
                                     <td><?= esc(trim(($data['firstname'] ?? '') . ' ' . ($data['midname'] ?? '') . ' ' . ($data['lastname'] ?? ''))) ?></td>
                                     <td><?= esc(!empty($data['dob']) ? format_date($data['dob']) : '—') ?></td>
                                     <td><?= esc($row['submitted_via']) ?></td>
@@ -152,9 +151,6 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                                         <?php endif; ?>
                                     </td>
                                     <td><?= esc(format_date($row['date_added'], 'M d, Y h:i A')) ?></td>
-                                    <td>
-                                        <a href="review.php?id=<?= (int) $row['id'] ?>" class="btn btn-primary">Review</a>
-                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
