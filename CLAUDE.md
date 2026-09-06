@@ -94,7 +94,11 @@ work here; the System Administrator does NOT (see the role table above).
   `scripts/migrate-permissions.php --apply`.
   **Complete (Phases A–E).** Operational guards are
   `require_permission('module.action')` reading `role_permissions`; the
-  admin sidebar is one permission-driven function (`render_admin_sidebar()`);
+  admin sidebar is one permission-driven function (`render_admin_sidebar()`
+  in `includes/admin-sidebar.php`, driven by `admin_nav_items()` — a flat
+  list where an item with `children` is a collapsible `<details>` group;
+  **Reports** is one, holding the five report pages + Audit Trail, and
+  there is no longer a `reports/index.php` menu page);
   the matrix UI is `modules/admin/permissions/` (Admin-only via
   `require_role`, logs every toggle); and the three resident e-service
   pages (document-request / court-reservation / survey — the `index.php`
