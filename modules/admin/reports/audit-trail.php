@@ -57,6 +57,24 @@ $stmt->execute($params);
 $logs = $stmt->fetchAll();
 $total_logs = count($logs);
 
+// Export rows — shared by the on-screen table, CSV and print-to-PDF.
+$columns = ['Date/Time', 'User', 'Action Description'];
+$rows = [];
+foreach ($logs as $log) {
+    $rows[] = [
+        format_date($log['log_date'], 'M d, Y h:i A'),
+        $log['username'] ?? '',
+        $log['description'] ?? '',
+    ];
+}
+
+$meta = report_meta(
+    'Audit Trail Report',
+    ['User' => $username_filter, 'From date' => $from_date, 'To date' => $to_date],
+    $total_logs
+);
+
+handle_report_export('audit-trail-report', $meta, $columns, $rows);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -96,7 +114,7 @@ $total_logs = count($logs);
             <div class="main-content">
                 <div class="report-actions no-print">
                     <a href="<?= esc(admin_landing_url()) ?>" class="btn btn-secondary">&larr; Back</a>
-                    <button type="button" class="btn btn-primary" onclick="window.print()">Print Report</button>
+                    <?php render_report_export_buttons(); ?>
                 </div>
 
                 <form method="get" action="audit-trail.php" class="report-toolbar no-print">
@@ -125,23 +143,19 @@ $total_logs = count($logs);
                     <?php endif; ?>
                 </form>
 
-                <p class="report-summary"><strong>Total Logged Actions: <?= (int)$total_logs ?></strong></p>
+                <?php render_report_meta_panel($meta); ?>
 
                 <div class="table-container">
                     <table class="table-striped">
                         <thead>
-                            <tr><th>Date/Time</th><th>User</th><th>Action Description</th></tr>
+                            <tr><?php foreach ($columns as $c): ?><th><?= esc($c) ?></th><?php endforeach; ?></tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($logs)): ?>
-                                <tr><td colspan="3" class="text-center">No audit entries found.</td></tr>
+                            <?php if (empty($rows)): ?>
+                                <tr><td colspan="<?= count($columns) ?>" class="text-center">No audit entries found.</td></tr>
                             <?php endif; ?>
-                            <?php foreach ($logs as $log): ?>
-                                <tr>
-                                    <td><?= esc(format_date($log['log_date'], 'M d, Y h:i A')) ?></td>
-                                    <td><?= esc($log['username']) ?></td>
-                                    <td><?= esc($log['description']) ?></td>
-                                </tr>
+                            <?php foreach ($rows as $row): ?>
+                                <tr><?php foreach ($row as $cell): ?><td><?= esc((string) $cell) ?></td><?php endforeach; ?></tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>

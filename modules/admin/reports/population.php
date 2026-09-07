@@ -4,12 +4,17 @@
  * POPULATION REPORT — modules/admin/reports/population.php
  * =====================================================================
  * REFERENCE PATTERN for every report in module 2.7. Later reports
- * (Gender List, Voter Status, Senior Citizen, Blotter) copy this file's
- * structure: role check -> read filters from GET -> single SELECT with
- * archive IS NULL -> summary line -> print-friendly layout.
+ * (Gender List, Voter Status, Senior Citizen, Blotter, Audit Trail) copy
+ * this file's structure: role check -> read filters from GET -> single
+ * SELECT with archive IS NULL -> build $columns + $rows (flat, formatted)
+ * -> report_meta() -> handle_report_export() (CSV / print-to-PDF, no-op
+ * unless ?export=) -> render_report_meta_panel() + the on-screen table
+ * (driven by the same $columns/$rows). Export lives in
+ * includes/report-export.php.
  *
  * READ-ONLY. No add/edit/archive. Filters are GET parameters so a
- * filtered view is a shareable, bookmarkable, printable URL.
+ * filtered view is a shareable, bookmarkable, printable URL — and the
+ * CSV / PDF export links just carry those same GET params.
  *
  * Role check: System Administrator, Barangay Secretary, Barangay
  * Chairman (MODULE_SPEC.md 2.7 — all reports except Audit Trail).
@@ -64,7 +69,35 @@ $stmt = $pdo->prepare(
 );
 $stmt->execute($params);
 $residents = $stmt->fetchAll();
-$total_residents = count($residents);
+
+// ---------------------------------------------------------------------
+// Export rows — one flat, already-formatted array per row, shared by the
+// on-screen table, the CSV download and the print-to-PDF page.
+// ---------------------------------------------------------------------
+$columns = ['Full Name', 'DOB', 'Gender', 'Civil Status', 'Email', 'Contact Number', 'House No.', 'Voter Status'];
+$rows = [];
+foreach ($residents as $r) {
+    $rows[] = [
+        trim($r['firstname'] . ' ' . ($r['midname'] ?? '') . ' ' . $r['lastname']),
+        format_date($r['dob']),
+        $r['gender'] ?? '',
+        $r['civil_status'] ?? '',
+        $r['email'] ?? '',
+        $r['contact_no'] ?? '',
+        $r['house_no'] ?? '',
+        $r['voter_status'] ?? '',
+    ];
+}
+$total_residents = count($rows);
+
+$meta = report_meta(
+    'Population Report',
+    ['Sitio / Purok' => $sitio_filter, 'Civil Status' => $civil_filter],
+    $total_residents
+);
+
+// No-op unless ?export=csv|pdf — must run before any output.
+handle_report_export('population-report', $meta, $columns, $rows);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -150,7 +183,7 @@ $total_residents = count($residents);
             <div class="main-content">
                 <div class="report-actions no-print">
                     <a href="<?= esc(admin_landing_url()) ?>" class="btn btn-secondary">&larr; Back</a>
-                    <button type="button" class="btn btn-primary" onclick="window.print()">Print Report</button>
+                    <?php render_report_export_buttons(); ?>
                 </div>
 
                 <!-- FILTERS (hidden in print) -->
@@ -183,39 +216,20 @@ $total_residents = count($residents);
                     <?php endif; ?>
                 </form>
 
-                <!-- SUMMARY -->
-                <p class="report-summary"><strong>Total Residents: <?= (int)$total_residents ?></strong></p>
+                <?php render_report_meta_panel($meta); ?>
 
                 <!-- REPORT TABLE -->
                 <div class="table-container">
                     <table class="table-striped">
                         <thead>
-                            <tr>
-                                <th>Full Name</th>
-                                <th>DOB</th>
-                                <th>Gender</th>
-                                <th>Civil Status</th>
-                                <th>Email</th>
-                                <th>Contact Number</th>
-                                <th>House No.</th>
-                                <th>Voter Status</th>
-                            </tr>
+                            <tr><?php foreach ($columns as $c): ?><th><?= esc($c) ?></th><?php endforeach; ?></tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($residents)): ?>
-                                <tr><td colspan="8" class="text-center">No residents match the current filters.</td></tr>
+                            <?php if (empty($rows)): ?>
+                                <tr><td colspan="<?= count($columns) ?>" class="text-center">No residents match the current filters.</td></tr>
                             <?php endif; ?>
-                            <?php foreach ($residents as $r): ?>
-                                <tr>
-                                    <td><?= esc(trim($r['firstname'] . ' ' . ($r['midname'] ?? '') . ' ' . $r['lastname'])) ?></td>
-                                    <td><?= esc(format_date($r['dob'])) ?></td>
-                                    <td><?= esc($r['gender'] ?? '') ?></td>
-                                    <td><?= esc($r['civil_status'] ?? '') ?></td>
-                                    <td><?= esc($r['email'] ?? '') ?></td>
-                                    <td><?= esc($r['contact_no'] ?? '') ?></td>
-                                    <td><?= esc($r['house_no'] ?? '') ?></td>
-                                    <td><?= esc($r['voter_status'] ?? '') ?></td>
-                                </tr>
+                            <?php foreach ($rows as $row): ?>
+                                <tr><?php foreach ($row as $cell): ?><td><?= esc((string) $cell) ?></td><?php endforeach; ?></tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>

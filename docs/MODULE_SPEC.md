@@ -104,10 +104,19 @@ collections record. Reads from `transactions`, linked to
 `document_request`.
 
 ### 2.7 Reports
-Generated from stored data, filterable, printable. Reached from the
-**Reports** group in the sidebar (a collapsible list — there is no
-separate Reports landing page); each report is a page of its own and is
-individually permissioned (2.8.4).
+Generated from stored data, filterable, printable, and exportable to
+**CSV** and **PDF**. Reached from the **Reports** group in the sidebar
+(a collapsible list — there is no separate Reports landing page); each
+report is a page of its own and is individually permissioned (2.8.4).
+
+Every report carries a metadata header — barangay letterhead, report
+title, who generated it (name + role), when, the filters applied, and
+the record count — repeated into the CSV and PDF. Export is handled by
+the shared `includes/report-export.php` (`report_meta()` +
+`handle_report_export()`); PDF is the browser "Save as PDF" route off an
+auto-opened print dialog (no PDF library bundled, same as the document
+printout). Each export writes a `user_logs` row (RA 10173: resident PII
+leaving the system is logged).
 - **Population Report** — full resident list + demographics.
 - **Gender List Report** — filtered by Male/Female.
 - **Voter Status Report** — filtered by Voter/Non-Voter.
