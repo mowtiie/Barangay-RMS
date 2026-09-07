@@ -168,7 +168,8 @@ inserts ~150 fake residents and staff accounts with published passwords.
 
 2. **Create the database** in the host's control panel (cPanel / phpMyAdmin)
    and import `docs/DATABASE_SCHEMA.sql` into it. This creates the tables
-   and the four staff *roles* — but **no user accounts**.
+   and the four staff *roles* — but **no user accounts**, and the
+   `role_permissions` / `feature_flags` tables come up **empty**.
 
 3. **Write the production `.env`** (never commit it):
    ```
@@ -183,27 +184,46 @@ inserts ~150 fake residents and staff accounts with published passwords.
    Fill in `PAYMONGO_*` only when you switch payments on (keep test-mode
    keys during the defense).
 
-4. **Fix the two hardcoded local paths** (they assume `/Barangay-RMS/`):
+4. **Seed the role-permissions matrix** (same as §4, now against the live
+   DB — **required**, or every Chairman/Secretary/BHW is locked out of
+   every module because `has_permission()` fails closed on an empty
+   table):
+   ```
+   php scripts/migrate-permissions.php --apply
+   ```
+   CLI-only and idempotent; touches only `role_permissions` /
+   `feature_flags`. No shell? It's the one step that has no web
+   fallback — run it from any machine that can reach the live DB by
+   pointing that box's `.env` at the live credentials, or ask the host
+   to run one command.
+
+5. **Fix the two hardcoded local paths** (they assume `/Barangay-RMS/`):
    - `.htaccess` → `ErrorDocument 404 /404.php`
    - `.htaccess` → the HTTPS-redirect block already exempts `localhost`
      only, so it will correctly force HTTPS on the live domain — leave it.
+   - If the site 500s on every page right after upload, the host is
+     missing `mod_headers` / `mod_rewrite` — wrap the `Header set` and
+     `RewriteEngine` blocks in `<IfModule …>` or have them enabled.
 
-5. **Create the first admin** over SSH (or the host's web terminal):
+6. **Create the first admin** over SSH (or the host's web terminal):
    ```
    php scripts/create-admin.php
    ```
    It prompts for name / email / username / password, stores an Argon2id
-   hash, and touches nothing else — safe on a live DB. If you have no
+   hash, and touches nothing else — safe on a live DB. (If it errors on
+   `PASSWORD_ARGON2ID`, the host's PHP was built without Argon2 support —
+   change `PASSWORD_ARGON2ID` to `PASSWORD_DEFAULT` in
+   `includes/auth-helpers.php` and re-run.) If you have no
    shell at all, generate a hash locally with
    `php -r "require 'includes/auth-helpers.php'; echo hash_password('…'), PHP_EOL;"`
    and `INSERT` one `users` row by hand (role = System Administrator).
 
-6. **Log in** at `https://yourdomain.com/staff` as that admin, then create
+7. **Log in** at `https://yourdomain.com/staff` as that admin, then create
    the Barangay Chairman / Secretary / Health Worker accounts under
    **Utilities → System Users**. That form offers every role, so this is
    the only account that ever needs a script.
 
-7. **Real residents** register themselves through the public portal and
+8. **Real residents** register themselves through the public portal and
    are verified by staff — you don't pre-load them.
 
 ### If a demo deployment becomes the real one
@@ -221,7 +241,8 @@ a fresh schema import + `create-admin.php`.
 |---|---|
 | "Database config error: .env file not found" | You skipped step 5 — copy `.env.example` to `.env`. |
 | "could not parse .env file" | A line uses `#` for comments instead of `;`, or has stray characters. Compare against `.env.example`. |
-| Blank page / 500 error | Check Apache's error log (`xampp/apache/logs/error.log`) — usually a PHP version mismatch or missing extension. |
+| Blank page / 500 error | Check Apache's error log (`xampp/apache/logs/error.log`) — usually a PHP version mismatch or missing extension. On a live host, also `mod_headers`/`mod_rewrite` missing (see §7 step 5). |
+| Logged in as chairman/secretary/bhw but every menu item 403s | `role_permissions` is empty — run `php scripts/migrate-permissions.php --apply` (§4 locally, §7 step 4 on the live DB). |
 | Can't log in to admin side | No staff account exists yet — for a demo DB run `php scripts/seed-demo-data.php --yes` (it prints the logins); for a real deployment run `php scripts/create-admin.php`. |
 | MySQL won't start in XAMPP | Port 3306 conflict (another MySQL/MariaDB instance running) — stop the other service or change the port in XAMPP's `my.ini`. |
 | `/staff` gives a 404 | `mod_rewrite` isn't enabled, or `AllowOverride` is `None` for this folder. Use the full path `…/modules/admin/login.php`, or enable `mod_rewrite`. The `staff.php` URL works without rewrite. |
