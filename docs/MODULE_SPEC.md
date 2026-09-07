@@ -81,6 +81,18 @@ Secretary can add/update/archive resident profiles; includes full
 personal info, a search function, and printable individual profile
 sheets.
 
+**Weeding (residency status).** Separate from archive (which is a
+soft-delete for encoding mistakes / duplicates), staff can mark a
+resident **Deceased** (with date / place / cause of death) or
+**Moved Out** (with date + destination), or restore them to **Active**.
+A weeded record is kept and stays linked to its household and past
+documents, but is excluded from the current population, every resident
+report, and household member counts. The list has an Active / Deceased /
+Moved Out / All filter (defaults to Active). A weeded resident with a
+portal account loses portal access. Every status change is written to
+the Audit Trail. Permission key `residents.weed` (default: Chairman +
+Secretary).
+
 ### 2.3 Document Request (staff side)
 Secretary reviews incoming requests, approves/rejects, and releases
 documents. Walk-in requests can be added manually by the Secretary and
@@ -121,6 +133,9 @@ leaving the system is logged).
 - **Gender List Report** — filtered by Male/Female.
 - **Voter Status Report** — filtered by Voter/Non-Voter.
 - **Senior Citizen Report** — senior residents + demographics.
+- **Deceased Residents Report** — residents marked Deceased (2.2 weeding):
+  name, DOB, age at death, date / place / cause of death, filterable by
+  date-of-death range. A barangay mortality list.
 - **Blotter Report** — complainant, complainee, description, status, date filed.
 - **Audit Trail Report** — the audit log itself: login activity, data
   updates, document processing — every mutating action across every

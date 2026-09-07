@@ -50,7 +50,7 @@ function permission_modules(): array
             'label'   => 'Resident Records',
             'group'   => 'Records',
             'route'   => '/modules/admin/residents/index.php',
-            'actions' => $crud,
+            'actions' => $crud + ['weed' => 'Weed out (mark deceased / moved-out)'],
         ],
         'households' => [
             'label'   => 'Household Records',
@@ -158,6 +158,12 @@ function permission_modules(): array
             'route'   => '/modules/admin/reports/blotter.php',
             'actions' => ['view' => 'View & print'],
         ],
+        'report_deceased' => [
+            'label'   => 'Deceased Residents Report',
+            'group'   => 'Reports',
+            'route'   => '/modules/admin/reports/deceased.php',
+            'actions' => ['view' => 'View & print'],
+        ],
     ];
 }
 
@@ -193,19 +199,21 @@ function permission_all_keys(): array
 function permission_default_grants(): array
 {
     $crud = fn(string $m) => ["$m.view", "$m.add", "$m.edit", "$m.archive"];
-    $reports = ['report_population.view', 'report_gender.view', 'report_voter.view', 'report_senior.view', 'report_blotter.view'];
+    $reports = ['report_population.view', 'report_gender.view', 'report_voter.view', 'report_senior.view', 'report_blotter.view', 'report_deceased.view'];
     $docreq = ['document_requests.view', 'document_requests.add', 'document_requests.edit', 'document_requests.process'];
 
     return [
         ROLE_CHAIRMAN => array_merge(
-            $crud('residents'), $crud('households'), $crud('blotters'),
+            $crud('residents'), ['residents.weed'],
+            $crud('households'), $crud('blotters'),
             $crud('officials'), $crud('announcements'),
             $docreq,
             ['revenue.view'],
             $reports
         ),
         ROLE_SECRETARY => array_merge(
-            $crud('residents'), $crud('households'), $crud('blotters'),
+            $crud('residents'), ['residents.weed'],
+            $crud('households'), $crud('blotters'),
             $crud('announcements'),
             $docreq,
             ['revenue.view'],

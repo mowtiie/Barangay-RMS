@@ -254,8 +254,10 @@ function require_resident_login(): void
 /**
  * Resident-side counterpart to revalidate_staff_session(): at most once
  * every SESSION_REVALIDATE_SECONDS, confirm the resident's portal
- * account still exists, isn't archived, and is still Verified. Any of
- * those failing destroys the session and bounces to the resident login.
+ * account still exists, isn't archived, is still Verified, and hasn't
+ * been "weeded" (residency_status still 'Active' — a resident marked
+ * Deceased / Moved Out loses portal access). Any of those failing
+ * destroys the session and bounces to the resident login.
  */
 function revalidate_resident_session(): void
 {
@@ -267,9 +269,10 @@ function revalidate_resident_session(): void
     }
 
     $stmt = $pdo->prepare(
-        'SELECT verification_status
+        "SELECT verification_status
          FROM resident_records
-         WHERE id = ? AND username IS NOT NULL AND archive IS NULL'
+         WHERE id = ? AND username IS NOT NULL AND archive IS NULL
+           AND residency_status = 'Active'"
     );
     $stmt->execute([(int) $_SESSION['user_id']]);
     $status = $stmt->fetchColumn();

@@ -146,6 +146,21 @@ CREATE TABLE households (
 -- `users` -- residents aren't staff (same reasoning as username/password
 -- and the verification_* columns above); the notification bell is
 -- resident-only.
+--
+-- residency_status / date_of_death / place_of_death / cause_of_death /
+-- moved_out_date / moved_out_to / status_remarks / status_updated_by /
+-- status_updated_at -- PROPOSED ADDITION (Resident "weeding", confirm with
+-- adviser): records a real-world life event -- a resident died or
+-- permanently moved away -- WITHOUT archiving them. `residency_status` is
+-- orthogonal to `archive`: `archive` stays a soft-delete for mistakes
+-- (duplicates / encoding errors), `residency_status` marks a still-valid
+-- historical record that must drop out of the current population, the
+-- resident reports, and household member counts (every such query adds
+-- `AND residency_status = 'Active'`). Fully reversible from the Resident
+-- Records list. Only the columns relevant to the chosen status are
+-- populated; a restore to 'Active' clears them all. status_updated_by /
+-- _at are the audit stamp for the last change (mirrors verified_by /
+-- verified_date above). Staff-facing label: "residency status".
 -- ---------------------------------------------------------------------
 CREATE TABLE resident_records (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -180,11 +195,21 @@ CREATE TABLE resident_records (
   verified_date DATETIME NULL,
   rejection_reason TEXT NULL,
   last_seen_announcements DATETIME NULL,   -- Phase 9A: unread-announcements bell
+  residency_status ENUM('Active','Deceased','Moved Out') NOT NULL DEFAULT 'Active',  -- "weeding": orthogonal to archive
+  date_of_death DATE NULL,
+  place_of_death VARCHAR(150) NULL,
+  cause_of_death VARCHAR(255) NULL,
+  moved_out_date DATE NULL,
+  moved_out_to VARCHAR(255) NULL,
+  status_remarks TEXT NULL,
+  status_updated_by INT NULL,
+  status_updated_at DATETIME NULL,
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
   archive DATETIME NULL,
   CONSTRAINT fk_resident_household FOREIGN KEY (household_id) REFERENCES households(id),
-  CONSTRAINT fk_resident_verified_by FOREIGN KEY (verified_by) REFERENCES users(id)
+  CONSTRAINT fk_resident_verified_by FOREIGN KEY (verified_by) REFERENCES users(id),
+  CONSTRAINT fk_resident_status_updated_by FOREIGN KEY (status_updated_by) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------

@@ -124,14 +124,20 @@ function get_user_from_db(string $username) {
  * Only matches accounts that actually have portal credentials
  * (username IS NOT NULL) and aren't archived.
  *
+ * DOES filter residency_status = 'Active': a resident who has been
+ * "weeded" (marked Deceased or Moved Out in Resident Records) can no
+ * longer use their portal account — and we don't disclose *why* on a
+ * login page, so the generic failure message is the right behaviour.
+ *
  * @return array|false the resident row, or false if no matching account exists
  */
 function get_resident_from_db(string $username) {
     global $pdo;
 
     $stmt = $pdo->prepare(
-        'SELECT * FROM resident_records
-         WHERE username = ? AND username IS NOT NULL AND archive IS NULL'
+        "SELECT * FROM resident_records
+         WHERE username = ? AND username IS NOT NULL AND archive IS NULL
+           AND residency_status = 'Active'"
     );
     $stmt->execute([$username]);
 

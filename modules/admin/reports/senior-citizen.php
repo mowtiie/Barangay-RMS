@@ -12,7 +12,9 @@ require_once __DIR__ . '/../../../includes/init.php';
 
 require_permission('report_senior.view');
 
-$where = 'archive IS NULL AND dob IS NOT NULL';
+// residency_status = 'Active' excludes weeded residents (deceased / moved
+// out) — a deceased senior belongs on the Deceased Residents Report.
+$where = "archive IS NULL AND residency_status = 'Active' AND dob IS NOT NULL";
 $params = [];
 
 // Query all records, filter by age in PHP (age >= 60 means born on or before 60 years ago)

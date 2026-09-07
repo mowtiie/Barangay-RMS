@@ -128,7 +128,8 @@ $message = get_message();
                             <?php foreach ($households as $h): ?>
                                 <?php
                                 $member_count_stmt = $pdo->prepare(
-                                    'SELECT COUNT(*) as count FROM resident_records WHERE household_id = ? AND archive IS NULL'
+                                    "SELECT COUNT(*) as count FROM resident_records
+                                     WHERE household_id = ? AND archive IS NULL AND residency_status = 'Active'"
                                 );
                                 $member_count_stmt->execute([(int)$h['id']]);
                                 $member_count = (int)$member_count_stmt->fetch()['count'];

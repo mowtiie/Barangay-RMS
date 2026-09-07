@@ -62,6 +62,7 @@ function admin_nav_items(): array
             ['key' => 'report_voter',      'label' => 'Voter Status Report',   'path' => '/modules/admin/reports/voter-status.php',   'visible' => has_permission('report_voter.view')],
             ['key' => 'report_senior',     'label' => 'Senior Citizen Report', 'path' => '/modules/admin/reports/senior-citizen.php', 'visible' => has_permission('report_senior.view')],
             ['key' => 'report_blotter',    'label' => 'Blotter Report',        'path' => '/modules/admin/reports/blotter.php',        'visible' => has_permission('report_blotter.view')],
+            ['key' => 'report_deceased',   'label' => 'Deceased Residents Report', 'path' => '/modules/admin/reports/deceased.php',   'visible' => has_permission('report_deceased.view')],
             ['key' => 'audit_trail',       'label' => 'Audit Trail',           'path' => '/modules/admin/reports/audit-trail.php',    'visible' => in_array($role, [ROLE_ADMIN, ROLE_CHAIRMAN], true)],
         ]],
 

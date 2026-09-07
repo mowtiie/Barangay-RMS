@@ -16,7 +16,8 @@ $voter_filter = trim($_GET['voter_status'] ?? '');
 
 $voter_options = ['Voter', 'Non-Voter'];
 
-$where = 'archive IS NULL';
+// Exclude weeded residents (deceased / moved out) — see population.php.
+$where = "archive IS NULL AND residency_status = 'Active'";
 $params = [];
 
 if ($voter_filter !== '') {
