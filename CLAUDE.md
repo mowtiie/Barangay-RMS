@@ -77,7 +77,7 @@ work here; the System Administrator does NOT (see the role table above).
 - 2.4 Blotter Records — Chairman + Secretary
 - 2.5 Household Records — **separate module**, do not re-merge with Revenue — Chairman + Secretary
 - 2.6 Revenue Records — **separate module**, transactions tied to document fees — Chairman + Secretary
-- 2.7 Reports — Population, Gender List, Voter Status, Senior Citizen, Blotter (Chairman + Secretary);
+- 2.7 Reports — Population, Gender List, Voter Status, Senior Citizen, Deceased Residents, Blotter (Chairman + Secretary);
   **Audit Trail** report (the audit-log viewer — filterable + printable) is **Admin + Chairman only**
 - 2.8 Utilities → 2.8.1 System Users · ~~2.8.2 Activity Logs~~ (withdrawn) · 2.8.3 Backup and Restore
   > REVISION (2026-09): the standalone **2.8.2 Activity Logs** viewer was

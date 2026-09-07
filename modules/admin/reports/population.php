@@ -40,7 +40,7 @@ $civil_options = ['Single', 'Married', 'Widowed', 'Separated', 'Divorced'];
 $sitio_options = $pdo->query(
     "SELECT DISTINCT sitio
      FROM resident_records
-     WHERE archive IS NULL AND sitio IS NOT NULL AND sitio <> ''
+     WHERE archive IS NULL AND residency_status = 'Active' AND sitio IS NOT NULL AND sitio <> ''
      ORDER BY sitio"
 )->fetchAll(PDO::FETCH_COLUMN);
 
@@ -48,7 +48,9 @@ $sitio_options = $pdo->query(
 // Report query — the WHERE clause text is built here from fixed
 // strings; only the filter VALUES go through `?` placeholders.
 // ---------------------------------------------------------------------
-$where = 'archive IS NULL';
+// residency_status = 'Active' excludes weeded residents (deceased / moved
+// out) — a population report is the CURRENT population.
+$where = "archive IS NULL AND residency_status = 'Active'";
 $params = [];
 
 if ($sitio_filter !== '') {

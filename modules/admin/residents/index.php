@@ -18,9 +18,27 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_permission('residents.view');
 
 $search = trim($_GET['q'] ?? '');
+
+// Residency-status filter ("weeding"). Defaults to Active so the list is
+// the current population unless staff deliberately look at the rest.
+$status_options = ['Active', 'Deceased', 'Moved Out', 'All'];
+$status_filter = $_GET['status'] ?? 'Active';
+if (!in_array($status_filter, $status_options, true)) {
+    $status_filter = 'Active';
+}
+
 $page = max(1, (int)($_GET['page'] ?? 1));
 $per_page = ITEMS_PER_PAGE;
 $offset = ($page - 1) * $per_page;
+
+/** Pill colour for a residency_status value (see components.css `.badge`). */
+function residency_status_badge_color(string $status): string {
+    return match ($status) {
+        'Deceased'  => 'var(--color-text-light)',
+        'Moved Out' => 'var(--color-warning)',
+        default     => 'var(--color-success)',
+    };
+}
 
 // The WHERE clause TEXT here is a fixed string we build ourselves —
 // never built from user input. Only the actual search VALUE goes
@@ -33,6 +51,10 @@ if ($search !== '') {
     $like = '%' . $search . '%';
     $params[] = $like;
     $params[] = $like;
+}
+if ($status_filter !== 'All') {
+    $where .= ' AND residency_status = ?';
+    $params[] = $status_filter;
 }
 
 $count_stmt = $pdo->prepare("SELECT COUNT(*) AS c FROM resident_records WHERE $where");
@@ -47,7 +69,7 @@ $total_pages = max(1, (int)ceil($total / $per_page));
 // unambiguously an integer — bindValue() lets us be explicit about the
 // type for just these two.
 $stmt = $pdo->prepare(
-    "SELECT id, firstname, midname, lastname, dob, gender, contact_no
+    "SELECT id, firstname, midname, lastname, dob, gender, contact_no, residency_status
      FROM resident_records
      WHERE $where
      ORDER BY lastname, firstname
@@ -109,8 +131,15 @@ $message = get_message();
                 <div class="toolbar">
                     <form method="get" action="index.php" class="toolbar-search">
                         <input type="text" name="q" placeholder="Search by name..." value="<?= esc($search) ?>">
+                        <select name="status" class="form-select" style="width:auto;">
+                            <?php foreach ($status_options as $opt): ?>
+                                <option value="<?= esc($opt) ?>" <?= $status_filter === $opt ? 'selected' : '' ?>>
+                                    <?= $opt === 'All' ? 'All statuses' : esc($opt) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
                         <button type="submit" class="btn btn-secondary">Search</button>
-                        <?php if ($search !== ''): ?>
+                        <?php if ($search !== '' || $status_filter !== 'Active'): ?>
                             <a href="index.php" class="btn btn-secondary">Clear</a>
                         <?php endif; ?>
                     </form>
@@ -121,6 +150,7 @@ $message = get_message();
                     'add'    => ['label' => '+ Add Resident', 'href' => 'create.php'],
                     'single' => [
                         ['label' => 'Edit', 'href' => 'edit.php?id={id}'],
+                        ['label' => 'Weed / change status', 'href' => 'status.php?id={id}'],
                     ],
                     'bulk'   => [
                         [
@@ -143,13 +173,15 @@ $message = get_message();
                                 <th>DOB</th>
                                 <th>Gender</th>
                                 <th>Contact</th>
+                                <th>Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($residents)): ?>
-                                <tr><td colspan="6" class="text-center">No residents found.</td></tr>
+                                <tr><td colspan="7" class="text-center">No residents found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($residents as $r): ?>
+                                <?php $rstatus = $r['residency_status'] ?: 'Active'; ?>
                                 <tr>
                                     <?= render_select_td((int)$r['id']) ?>
                                     <td><?= (int)$r['id'] ?></td>
@@ -157,6 +189,11 @@ $message = get_message();
                                     <td><?= esc(format_date($r['dob'])) ?></td>
                                     <td><?= esc($r['gender'] ?? '') ?></td>
                                     <td><?= esc($r['contact_no'] ?? '') ?></td>
+                                    <td>
+                                        <span class="badge" style="background-color:<?= residency_status_badge_color($rstatus) ?>;">
+                                            <?= esc($rstatus) ?>
+                                        </span>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -171,6 +208,9 @@ $message = get_message();
                             $query = ['page' => $p];
                             if ($search !== '') {
                                 $query['q'] = $search;
+                            }
+                            if ($status_filter !== 'Active') {
+                                $query['status'] = $status_filter;
                             }
                             ?>
                             <?php if ($p === $page): ?>

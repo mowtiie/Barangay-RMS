@@ -565,6 +565,51 @@ try {
     echo "Seeded " . count($resident_ids) . " residents ({$portal_count} with portal logins, {$senior_target} seniors 60+, {$minor_target} minors).\n";
 
     // -------------------------------------------------------------
+    // "Weeding" — a few Deceased + Moved Out residents so the
+    // residency-status filter, the row badges, the Deceased Residents
+    // Report, and the "excluded from Population/Senior" behaviour all
+    // demo with real rows. Back-dated historical state, so (like the
+    // rest of this seeder's history) it isn't written to user_logs.
+    // -------------------------------------------------------------
+    $weed_stmt = $pdo->prepare(
+        "UPDATE resident_records
+            SET residency_status = ?, date_of_death = ?, place_of_death = ?, cause_of_death = ?,
+                moved_out_date = ?, moved_out_to = ?, status_remarks = ?,
+                status_updated_by = ?, status_updated_at = ?
+          WHERE id = ?"
+    );
+    $death_causes = ['Cardiac arrest', 'Pneumonia', 'Stroke (CVA)', 'Complications of diabetes', 'Natural causes (old age)', 'Road traffic accident'];
+    $death_places = ['Batangas Medical Center', 'Lian Rural Health Unit', 'At residence', 'San Juan District Hospital'];
+    $move_dests   = ['Barangay Malaruhatan, Lian, Batangas', 'Poblacion, Nasugbu, Batangas', 'Quezon City (work relocation)', 'Calamba, Laguna'];
+    $weed_actor   = $rand_secretary();
+
+    // Draw the deceased from the senior slice of the bulk load (the
+    // first 13 ids are portal accounts, then ~$senior_target seniors).
+    $senior_pool = array_slice($resident_ids, 13, max(1, $senior_target));
+    shuffle($senior_pool);
+    $deceased_ids = array_slice($senior_pool, 0, min(4, count($senior_pool)));
+    foreach ($deceased_ids as $rid) {
+        $dod = days_ago(random_int(30, 720));
+        $weed_stmt->execute([
+            'Deceased', substr($dod, 0, 10), rand_item($death_places), rand_item($death_causes),
+            null, null, null, $weed_actor['id'], $dod, (int) $rid,
+        ]);
+    }
+
+    $moved_pool = array_values(array_diff($resident_ids, $deceased_ids));
+    shuffle($moved_pool);
+    $moved_ids = array_slice($moved_pool, 0, 2);
+    foreach ($moved_ids as $rid) {
+        $mod = days_ago(random_int(20, 400));
+        $weed_stmt->execute([
+            'Moved Out', null, null, null,
+            substr($mod, 0, 10), rand_item($move_dests), 'Whole family relocated; barangay certificate of transfer issued.',
+            $weed_actor['id'], $mod, (int) $rid,
+        ]);
+    }
+    echo "Weeded " . count($deceased_ids) . " deceased + " . count($moved_ids) . " moved-out residents.\n";
+
+    // -------------------------------------------------------------
     // Blotter records — fictional, mundane, non-defamatory
     // -------------------------------------------------------------
     $blotter_templates = [

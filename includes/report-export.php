@@ -3,8 +3,9 @@
  * =====================================================================
  * REPORT METADATA + CSV / PDF EXPORT — includes/report-export.php
  * =====================================================================
- * Shared by the six report pages in modules/admin/reports/ (Population,
- * Gender List, Voter Status, Senior Citizen, Blotter, Audit Trail).
+ * Shared by the report pages in modules/admin/reports/ (Population,
+ * Gender List, Voter Status, Senior Citizen, Deceased Residents, Blotter,
+ * Audit Trail).
  *
  * Each report page, after it has run its query, builds two plain arrays:
  *   $columns  — string[] of column headings

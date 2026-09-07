@@ -134,6 +134,10 @@ switch ($action) {
         require_permission('residents.archive');
         handle_archive();
         break;
+    case 'set_status':
+        require_permission('residents.weed');
+        handle_set_status();
+        break;
     case 'bulk_archive':
         require_permission('residents.archive');
         bulk_archive_records(
@@ -372,4 +376,135 @@ function handle_archive(): void {
     );
 
     redirect(BASE_URL . '/modules/admin/residents/index.php', 'Resident archived.', 'success');
+}
+
+/**
+ * "Weeding" — records a real-world life event on a resident WITHOUT
+ * archiving them: Deceased or Moved Out (or a restore back to Active).
+ *
+ * This is deliberately its own audited action rather than a field on the
+ * normal edit form (same reasoning as handle_archive() — see the
+ * soft-delete note at the top of this file). `residency_status` is
+ * orthogonal to `archive`: a weeded resident stays a first-class record
+ * (searchable, still linked to their household and past documents) but
+ * drops out of the current population, every resident report, and
+ * household member counts. Fully reversible.
+ *
+ * Only the columns relevant to the chosen status are written; the other
+ * branch (and everything, on a restore to Active) is nulled so a
+ * re-weed can't inherit stale detail from a previous one.
+ */
+function handle_set_status(): void {
+    global $pdo;
+
+    $id = (int)($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        die('Missing resident id.');
+    }
+
+    $stmt = $pdo->prepare('SELECT id, firstname, lastname, dob, residency_status FROM resident_records WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$id]);
+    $resident = $stmt->fetch();
+
+    if (!$resident) {
+        http_response_code(404);
+        die('Resident not found or already archived.');
+    }
+
+    $new_status = trim($_POST['new_status'] ?? '');
+    $valid = ['Active', 'Deceased', 'Moved Out'];
+    if (!in_array($new_status, $valid, true)) {
+        flash_form_errors(['Please choose a valid residency status.'], $_POST);
+        redirect(BASE_URL . '/modules/admin/residents/status.php?id=' . $id);
+    }
+
+    $remarks = trim($_POST['status_remarks'] ?? '') ?: null;
+
+    // Detail columns — default everything to NULL, then fill the branch
+    // that applies. A restore to Active leaves them all NULL.
+    $date_of_death  = null;
+    $place_of_death = null;
+    $cause_of_death = null;
+    $moved_out_date = null;
+    $moved_out_to   = null;
+
+    $errors = [];
+
+    if ($new_status === 'Deceased') {
+        $date_of_death = trim($_POST['date_of_death'] ?? '');
+        $errors = array_merge($errors, validate_past_date($date_of_death, 'Date of death', $resident['dob']));
+        $place_of_death = trim($_POST['place_of_death'] ?? '') ?: null;
+        $cause_of_death = trim($_POST['cause_of_death'] ?? '') ?: null;
+    } elseif ($new_status === 'Moved Out') {
+        $moved_out_date = trim($_POST['moved_out_date'] ?? '');
+        $errors = array_merge($errors, validate_past_date($moved_out_date, 'Date moved out', $resident['dob']));
+        $moved_out_to = trim($_POST['moved_out_to'] ?? '') ?: null;
+    }
+
+    if (!empty($errors)) {
+        flash_form_errors($errors, $_POST);
+        redirect(BASE_URL . '/modules/admin/residents/status.php?id=' . $id);
+    }
+
+    // Empty-string dates become NULL for the query.
+    $date_of_death  = $date_of_death  ?: null;
+    $moved_out_date = $moved_out_date ?: null;
+
+    try {
+        $stmt = $pdo->prepare(
+            'UPDATE resident_records SET
+                residency_status = ?, date_of_death = ?, place_of_death = ?, cause_of_death = ?,
+                moved_out_date = ?, moved_out_to = ?, status_remarks = ?,
+                status_updated_by = ?, status_updated_at = NOW(), date_modified = NOW()
+             WHERE id = ?'
+        );
+        $stmt->execute([
+            $new_status, $date_of_death, $place_of_death, $cause_of_death,
+            $moved_out_date, $moved_out_to, $remarks,
+            (int)$_SESSION['user_id'], $id,
+        ]);
+
+        $name = $resident['firstname'] . ' ' . $resident['lastname'];
+        if ($new_status === 'Active') {
+            $log = "Restored resident to Active: $name (#$id)";
+        } elseif ($new_status === 'Deceased') {
+            $log = "Marked resident as Deceased: $name (#$id) — date of death " . $date_of_death;
+        } else {
+            $log = "Marked resident as Moved Out: $name (#$id) — date " . $moved_out_date;
+        }
+        log_activity((int)$_SESSION['user_id'], $log);
+
+        redirect(BASE_URL . '/modules/admin/residents/index.php', 'Residency status updated.', 'success');
+    } catch (PDOException $e) {
+        error_log('Set resident status failed: ' . $e->getMessage());
+        flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
+        redirect(BASE_URL . '/modules/admin/residents/status.php?id=' . $id);
+    }
+}
+
+/**
+ * Shared date check for the weeding form: required, real calendar date,
+ * not in the future, and not before the resident's date of birth.
+ *
+ * @return string[] error messages (empty if the date is fine)
+ */
+function validate_past_date(string $value, string $label, ?string $dob): array {
+    if ($value === '') {
+        return ["$label is required."];
+    }
+    $d = DateTime::createFromFormat('Y-m-d', $value);
+    if (!$d || $d->format('Y-m-d') !== $value) {
+        return ["$label is not a valid date."];
+    }
+    if ($d > new DateTime()) {
+        return ["$label cannot be in the future."];
+    }
+    if ($dob) {
+        $birth = DateTime::createFromFormat('Y-m-d', $dob);
+        if ($birth && $d < $birth) {
+            return ["$label cannot be before the resident's date of birth."];
+        }
+    }
+    return [];
 }

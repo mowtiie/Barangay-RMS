@@ -196,6 +196,33 @@ local `census_db` — so if the DB ever gets reset/reimported from
     ADD COLUMN action VARCHAR(10) NOT NULL DEFAULT 'Backup' AFTER file_name,
     ADD COLUMN method VARCHAR(20) NOT NULL DEFAULT 'mysqldump' AFTER action;
   ```
+- Resident **"weeding"** (Resident Records 2.2) added nine columns to
+  **`resident_records`** — `residency_status ENUM('Active','Deceased','Moved Out')`
+  plus `date_of_death` / `place_of_death` / `cause_of_death` /
+  `moved_out_date` / `moved_out_to` / `status_remarks` and the
+  `status_updated_by` / `status_updated_at` audit stamp. Records a
+  resident's death or permanent move-out **without** archiving them:
+  orthogonal to `archive` (which stays a soft-delete for mistakes), the
+  record is kept but drops out of the current population, every resident
+  report, and household member counts (each such query gains
+  `AND residency_status = 'Active'`). Reversible from the Resident
+  Records list ("Weed / change status"). New permission keys
+  `residents.weed` and `report_deceased.view` (seed with
+  `php scripts/migrate-permissions.php --apply`), new
+  **Deceased Residents Report** (2.7). Run against the local DB:
+  ```sql
+  ALTER TABLE resident_records
+    ADD COLUMN residency_status ENUM('Active','Deceased','Moved Out') NOT NULL DEFAULT 'Active' AFTER precinct_no,
+    ADD COLUMN date_of_death     DATE         NULL AFTER residency_status,
+    ADD COLUMN place_of_death    VARCHAR(150) NULL AFTER date_of_death,
+    ADD COLUMN cause_of_death    VARCHAR(255) NULL AFTER place_of_death,
+    ADD COLUMN moved_out_date    DATE         NULL AFTER cause_of_death,
+    ADD COLUMN moved_out_to      VARCHAR(255) NULL AFTER moved_out_date,
+    ADD COLUMN status_remarks    TEXT         NULL AFTER moved_out_to,
+    ADD COLUMN status_updated_by INT          NULL AFTER status_remarks,
+    ADD COLUMN status_updated_at DATETIME     NULL AFTER status_updated_by,
+    ADD CONSTRAINT fk_resident_status_updated_by FOREIGN KEY (status_updated_by) REFERENCES users(id);
+  ```
 - `court_reservations`, `court_blocked_dates`, and `sms_log` are all
   empty — the demo creates bookings, blocks, and notifications live.
   Announcements has its 3 seed rows.

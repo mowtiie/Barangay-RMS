@@ -16,7 +16,8 @@ $gender_filter = trim($_GET['gender'] ?? '');
 
 $gender_options = ['Male', 'Female'];
 
-$where = 'archive IS NULL';
+// Exclude weeded residents (deceased / moved out) — see population.php.
+$where = "archive IS NULL AND residency_status = 'Active'";
 $params = [];
 
 if ($gender_filter !== '') {
