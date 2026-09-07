@@ -35,6 +35,30 @@ foreach ($blotters as $b) {
     elseif ($b['status'] === 'Scheduled') $scheduled_count++;
 }
 
+// Export rows — shared by the on-screen table, CSV and print-to-PDF.
+// (The description is kept in full here; the old on-screen 100-char clamp
+// was cosmetic and is dropped so screen / CSV / PDF all match.)
+$columns = ['Complainant', 'Complainee', 'Title', 'Description', 'Status', 'Date Filed'];
+$rows = [];
+foreach ($blotters as $b) {
+    $rows[] = [
+        $b['blotter_owner'] ?? '',
+        $b['blotter_to'] ?? '',
+        $b['blotter_title'] ?? '',
+        $b['blotter_desc'] ?? '',
+        $b['status'] ?? '',
+        format_date($b['date_filed']),
+    ];
+}
+
+$meta = report_meta(
+    'Blotter Report',
+    ['Status' => $status_filter],
+    $total_count,
+    'Active: ' . $active_count . ' · Settled: ' . $settled_count . ' · Scheduled: ' . $scheduled_count
+);
+
+handle_report_export('blotter-report', $meta, $columns, $rows);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -74,7 +98,7 @@ foreach ($blotters as $b) {
             <div class="main-content">
                 <div class="report-actions no-print">
                     <a href="<?= esc(admin_landing_url()) ?>" class="btn btn-secondary">&larr; Back</a>
-                    <button type="button" class="btn btn-primary" onclick="window.print()">Print Report</button>
+                    <?php render_report_export_buttons(); ?>
                 </div>
 
                 <form method="get" action="blotter.php" class="report-toolbar no-print">
@@ -93,26 +117,19 @@ foreach ($blotters as $b) {
                     <?php endif; ?>
                 </form>
 
-                <p class="report-summary"><strong>Total Cases: <?= (int)$total_count ?> (Active: <?= (int)$active_count ?>, Settled: <?= (int)$settled_count ?>, Scheduled: <?= (int)$scheduled_count ?>)</strong></p>
+                <?php render_report_meta_panel($meta); ?>
 
                 <div class="table-container">
                     <table class="table-striped">
                         <thead>
-                            <tr><th>Complainant</th><th>Complainee</th><th>Title</th><th>Description</th><th>Status</th><th>Date Filed</th></tr>
+                            <tr><?php foreach ($columns as $c): ?><th><?= esc($c) ?></th><?php endforeach; ?></tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($blotters)): ?>
-                                <tr><td colspan="6" class="text-center">No cases found.</td></tr>
+                            <?php if (empty($rows)): ?>
+                                <tr><td colspan="<?= count($columns) ?>" class="text-center">No cases found.</td></tr>
                             <?php endif; ?>
-                            <?php foreach ($blotters as $b): ?>
-                                <tr>
-                                    <td><?= esc($b['blotter_owner']) ?></td>
-                                    <td><?= esc($b['blotter_to']) ?></td>
-                                    <td><?= esc($b['blotter_title']) ?></td>
-                                    <td><?= esc(substr($b['blotter_desc'] ?? '', 0, 100) . (strlen($b['blotter_desc'] ?? '') > 100 ? '...' : '')) ?></td>
-                                    <td><?= esc($b['status']) ?></td>
-                                    <td><?= esc(format_date($b['date_filed'])) ?></td>
-                                </tr>
+                            <?php foreach ($rows as $row): ?>
+                                <tr><?php foreach ($row as $cell): ?><td><?= esc((string) $cell) ?></td><?php endforeach; ?></tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>

@@ -43,6 +43,30 @@ foreach ($residents as $r) {
     }
 }
 
+// Export rows — shared by the on-screen table, CSV and print-to-PDF.
+$columns = ['Full Name', 'DOB', 'Gender', 'Civil Status', 'Email', 'Contact Number', 'Precinct No.', 'Voter Status'];
+$rows = [];
+foreach ($residents as $r) {
+    $rows[] = [
+        trim($r['firstname'] . ' ' . ($r['midname'] ?? '') . ' ' . $r['lastname']),
+        format_date($r['dob']),
+        $r['gender'] ?? '',
+        $r['civil_status'] ?? '',
+        $r['email'] ?? '',
+        $r['contact_no'] ?? '',
+        $r['precinct_no'] ?? '',
+        $r['voter_status'] ?? '',
+    ];
+}
+
+$meta = report_meta(
+    'Voter Status Report',
+    ['Voter Status' => $voter_filter],
+    count($rows),
+    'Voters: ' . $voter_count . ' · Non-Voters: ' . $non_voter_count
+);
+
+handle_report_export('voter-status-report', $meta, $columns, $rows);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -84,7 +108,7 @@ foreach ($residents as $r) {
             <div class="main-content">
                 <div class="report-actions no-print">
                     <a href="<?= esc(admin_landing_url()) ?>" class="btn btn-secondary">&larr; Back</a>
-                    <button type="button" class="btn btn-primary" onclick="window.print()">Print Report</button>
+                    <?php render_report_export_buttons(); ?>
                 </div>
 
                 <form method="get" action="voter-status.php" class="report-toolbar no-print">
@@ -105,37 +129,19 @@ foreach ($residents as $r) {
                     <?php endif; ?>
                 </form>
 
-                <p class="report-summary"><strong>Total Voters: <?= (int)$voter_count ?> | Total Non-Voters: <?= (int)$non_voter_count ?></strong></p>
+                <?php render_report_meta_panel($meta); ?>
 
                 <div class="table-container">
                     <table class="table-striped">
                         <thead>
-                            <tr>
-                                <th>Full Name</th>
-                                <th>DOB</th>
-                                <th>Gender</th>
-                                <th>Civil Status</th>
-                                <th>Email</th>
-                                <th>Contact Number</th>
-                                <th>Precinct No.</th>
-                                <th>Voter Status</th>
-                            </tr>
+                            <tr><?php foreach ($columns as $c): ?><th><?= esc($c) ?></th><?php endforeach; ?></tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($residents)): ?>
-                                <tr><td colspan="8" class="text-center">No residents match the current filter.</td></tr>
+                            <?php if (empty($rows)): ?>
+                                <tr><td colspan="<?= count($columns) ?>" class="text-center">No residents match the current filter.</td></tr>
                             <?php endif; ?>
-                            <?php foreach ($residents as $r): ?>
-                                <tr>
-                                    <td><?= esc(trim($r['firstname'] . ' ' . ($r['midname'] ?? '') . ' ' . $r['lastname'])) ?></td>
-                                    <td><?= esc(format_date($r['dob'])) ?></td>
-                                    <td><?= esc($r['gender'] ?? '') ?></td>
-                                    <td><?= esc($r['civil_status'] ?? '') ?></td>
-                                    <td><?= esc($r['email'] ?? '') ?></td>
-                                    <td><?= esc($r['contact_no'] ?? '') ?></td>
-                                    <td><?= esc($r['precinct_no'] ?? '') ?></td>
-                                    <td><?= esc($r['voter_status'] ?? '') ?></td>
-                                </tr>
+                            <?php foreach ($rows as $row): ?>
+                                <tr><?php foreach ($row as $cell): ?><td><?= esc((string) $cell) ?></td><?php endforeach; ?></tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>

@@ -40,6 +40,30 @@ foreach ($all_residents as $r) {
 
 $total_seniors = count($residents);
 
+// Export rows — shared by the on-screen table, CSV and print-to-PDF.
+$columns = ['Full Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Contact Number', 'House No.', 'Voter Status'];
+$rows = [];
+foreach ($residents as $r) {
+    $rows[] = [
+        trim($r['firstname'] . ' ' . ($r['midname'] ?? '') . ' ' . $r['lastname']),
+        format_date($r['dob']),
+        (string) $r['age'],
+        $r['gender'] ?? '',
+        $r['civil_status'] ?? '',
+        $r['contact_no'] ?? '',
+        $r['house_no'] ?? '',
+        $r['voter_status'] ?? '',
+    ];
+}
+
+$meta = report_meta(
+    'Senior Citizen Report',
+    [],
+    $total_seniors,
+    'Criteria: residents aged 60 and above'
+);
+
+handle_report_export('senior-citizen-report', $meta, $columns, $rows);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -81,40 +105,22 @@ $total_seniors = count($residents);
             <div class="main-content">
                 <div class="report-actions no-print">
                     <a href="<?= esc(admin_landing_url()) ?>" class="btn btn-secondary">&larr; Back</a>
-                    <button type="button" class="btn btn-primary" onclick="window.print()">Print Report</button>
+                    <?php render_report_export_buttons(); ?>
                 </div>
 
-                <p class="report-summary"><strong>Total Senior Citizens: <?= (int)$total_seniors ?></strong></p>
+                <?php render_report_meta_panel($meta); ?>
 
                 <div class="table-container">
                     <table class="table-striped">
                         <thead>
-                            <tr>
-                                <th>Full Name</th>
-                                <th>DOB</th>
-                                <th>Age</th>
-                                <th>Gender</th>
-                                <th>Civil Status</th>
-                                <th>Contact Number</th>
-                                <th>House No.</th>
-                                <th>Voter Status</th>
-                            </tr>
+                            <tr><?php foreach ($columns as $c): ?><th><?= esc($c) ?></th><?php endforeach; ?></tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($residents)): ?>
-                                <tr><td colspan="8" class="text-center">No senior citizens on record.</td></tr>
+                            <?php if (empty($rows)): ?>
+                                <tr><td colspan="<?= count($columns) ?>" class="text-center">No senior citizens on record.</td></tr>
                             <?php endif; ?>
-                            <?php foreach ($residents as $r): ?>
-                                <tr>
-                                    <td><?= esc(trim($r['firstname'] . ' ' . ($r['midname'] ?? '') . ' ' . $r['lastname'])) ?></td>
-                                    <td><?= esc(format_date($r['dob'])) ?></td>
-                                    <td><?= (int)$r['age'] ?></td>
-                                    <td><?= esc($r['gender'] ?? '') ?></td>
-                                    <td><?= esc($r['civil_status'] ?? '') ?></td>
-                                    <td><?= esc($r['contact_no'] ?? '') ?></td>
-                                    <td><?= esc($r['house_no'] ?? '') ?></td>
-                                    <td><?= esc($r['voter_status'] ?? '') ?></td>
-                                </tr>
+                            <?php foreach ($rows as $row): ?>
+                                <tr><?php foreach ($row as $cell): ?><td><?= esc((string) $cell) ?></td><?php endforeach; ?></tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>
