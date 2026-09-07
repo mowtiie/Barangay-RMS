@@ -4,7 +4,9 @@
  * ANNOUNCEMENT FORM PARTIAL — modules/admin/announcements/_form.php
  * =====================================================================
  * Shared by create.php and edit.php. Fields: announcement_title,
- * announcement_desc, file_name (optional JPG/PNG image).
+ * announcement_desc, file_name (optional JPG/PNG/WebP image — typically
+ * an infographic). initImagePreview() in assets/js/ui.js renders a
+ * thumbnail of the picked file before the form is saved.
  * =====================================================================
  */
 
@@ -50,14 +52,15 @@ $announcement = $announcement ?? [];
     </div>
 
     <div class="form-group">
-        <label for="file_name">Image (JPG or PNG, optional)</label>
+        <label for="file_name">Image / infographic (optional)</label>
+        <p class="text-muted"><small>JPG, PNG or WebP, up to <?= (int) (MAX_UPLOAD_SIZE / 1024 / 1024) ?>MB. Residents see it on the announcements grid and full-size when they open the post — a portrait infographic works well.</small></p>
         <?php if (!empty($announcement['file_name'])): ?>
             <div>
-                <img src="<?= esc(BASE_URL . '/uploads/' . $announcement['file_name']) ?>" alt="Current image" style="max-width:200px;display:block;margin-bottom:6px;">
+                <img src="<?= esc(BASE_URL . '/uploads/' . $announcement['file_name']) ?>" alt="Current image" style="max-width:280px;display:block;margin-bottom:6px;border-radius:6px;">
                 <p><small>Uploading a new file will replace this.</small></p>
             </div>
         <?php endif; ?>
-        <input type="file" id="file_name" name="file_name" class="form-input" accept="image/jpeg,image/png">
+        <input type="file" id="file_name" name="file_name" class="form-input" accept="image/jpeg,image/png,image/webp" data-image-preview>
     </div>
 
     <div class="form-actions">

@@ -110,7 +110,10 @@ function handle_image_upload(array $file, string $sub_dir, array $allowed_mime_t
         return ['ok' => false, 'path' => null, 'error' => 'Unsupported file type. Allowed: ' . implode(', ', $allowed_mime_types)];
     }
 
-    $ext = $mime === 'image/png' ? 'png' : 'jpg';
+    // MIME is what finfo sniffed from the bytes above, so this maps a
+    // trusted value — not the browser-supplied filename — to an extension.
+    $ext_by_mime = ['image/png' => 'png', 'image/webp' => 'webp', 'image/jpeg' => 'jpg'];
+    $ext = $ext_by_mime[$mime] ?? 'jpg';
     $filename = bin2hex(random_bytes(16)) . '.' . $ext;
 
     $upload_dir = dirname(__DIR__) . '/uploads/' . $sub_dir . '/';

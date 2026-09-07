@@ -97,7 +97,7 @@ function handle_add(): void
     // blocks script execution as a second layer.
     $image_path = null;
     if (!empty($_FILES['file_name']['name'])) {
-        $upload = handle_image_upload($_FILES['file_name'], 'announcements', ['image/jpeg', 'image/png']);
+        $upload = handle_image_upload($_FILES['file_name'], 'announcements', ['image/jpeg', 'image/png', 'image/webp']);
         if (!$upload['ok']) {
             $errors[] = $upload['error'];
         } else {
@@ -170,7 +170,7 @@ function handle_edit(): void
 
     $image_path = $existing['file_name']; // keep current unless replaced
     if (!empty($_FILES['file_name']['name'])) {
-        $upload = handle_image_upload($_FILES['file_name'], 'announcements', ['image/jpeg', 'image/png']);
+        $upload = handle_image_upload($_FILES['file_name'], 'announcements', ['image/jpeg', 'image/png', 'image/webp']);
         if (!$upload['ok']) {
             $errors[] = $upload['error'];
         } else {
