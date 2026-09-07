@@ -411,6 +411,88 @@ function initPasswordToggle() {
 }
 
 /**
+ * IMAGE LIGHTBOX
+ * Click any [data-lightbox] image (announcement infographics, mainly) to
+ * see it full-screen at its real size. Click the overlay or press Escape
+ * to close. One overlay element is reused for every image on the page.
+ */
+function initLightbox() {
+    const triggers = document.querySelectorAll('img[data-lightbox]');
+    if (!triggers.length) {
+        return;
+    }
+
+    let overlay = null;
+
+    function close() {
+        if (overlay) {
+            overlay.remove();
+            overlay = null;
+        }
+    }
+
+    function open(src, alt) {
+        close();
+        overlay = document.createElement('div');
+        overlay.className = 'lightbox';
+
+        const full = document.createElement('img');
+        full.src = src;
+        full.alt = alt || '';
+        overlay.appendChild(full);
+
+        overlay.addEventListener('click', close);
+        document.body.appendChild(overlay);
+    }
+
+    triggers.forEach(img => {
+        img.addEventListener('click', function () {
+            open(img.currentSrc || img.src, img.alt);
+        });
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            close();
+        }
+    });
+}
+
+/**
+ * IMAGE UPLOAD PREVIEW
+ * Show a thumbnail of the chosen file next to a file input marked
+ * [data-image-preview] before the form is submitted — used on the admin
+ * announcement form so staff can confirm the infographic they picked.
+ */
+function initImagePreview() {
+    const inputs = document.querySelectorAll('input[type="file"][data-image-preview]');
+
+    inputs.forEach(input => {
+        const preview = document.createElement('img');
+        preview.className = 'image-preview';
+        preview.hidden = true;
+        preview.alt = 'Selected image preview';
+        preview.style.cssText = 'max-width:280px;display:block;margin-top:8px;border-radius:6px;';
+        input.parentNode.insertBefore(preview, input.nextSibling);
+
+        input.addEventListener('change', function () {
+            const file = input.files && input.files[0];
+            if (!file || !file.type.startsWith('image/')) {
+                preview.hidden = true;
+                preview.removeAttribute('src');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                preview.hidden = false;
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+}
+
+/**
  * DESTRUCTIVE ACTION CONFIRMATION
  * Before letting an archive/delete button send its POST, ask the user
  * "Are you sure? This cannot be undone." This is the ONLY warning they
@@ -651,6 +733,8 @@ function initUI() {
     initTableSelection();
     initPasswordToggle();
     initAlertAutoDismiss();
+    initLightbox();
+    initImagePreview();
 }
 
 /**

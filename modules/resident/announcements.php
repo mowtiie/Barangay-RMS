@@ -3,14 +3,16 @@
  * =====================================================================
  * RESIDENTS PORTAL — ANNOUNCEMENTS — modules/resident/announcements.php
  * =====================================================================
- * Public list of posted announcements (MODULE_SPEC.md 1.3). No login
- * required to view. Posting/editing announcements is staff-side work
- * (Phase 9, not built yet) — this page only reads.
+ * Public grid of posted announcements (MODULE_SPEC.md 1.3). No login
+ * required to view. Posting/editing is staff-side (modules/admin/
+ * announcements/) — this page only reads. Each card links through to
+ * announcements-view.php for the full text + full-size infographic.
  *
  * Image note: announcements.file_name stores a path relative to
  * /uploads/ (the same convention handle_image_upload() in
  * includes/helpers.php returns, e.g. 'announcements/ab12cd.jpg') —
- * rendered below as BASE_URL . '/uploads/' . file_name.
+ * rendered below as BASE_URL . '/uploads/' . file_name. The grid card
+ * crops it to a 16:9 thumbnail; announcements-view.php shows it whole.
  * =====================================================================
  */
 
@@ -63,22 +65,34 @@ require __DIR__ . '/partials/header.php';
 <?php if (empty($announcements)): ?>
     <div class="alert alert-info">No announcements have been posted yet. Check back soon.</div>
 <?php else: ?>
-    <?php foreach ($announcements as $ann): ?>
-        <div class="card">
-            <?php if (!empty($ann['file_name'])): ?>
-                <img
-                    src="<?= esc(BASE_URL . '/uploads/' . $ann['file_name']) ?>"
-                    alt="<?= esc($ann['announcement_title']) ?>"
-                    class="announcement-image"
-                >
-            <?php endif; ?>
-            <div class="card-body">
-                <h2><?= esc($ann['announcement_title']) ?></h2>
-                <p class="announcement-meta">Posted on <?= esc(format_date($ann['date_added'], 'F d, Y')) ?></p>
-                <p><?= nl2br(esc($ann['announcement_desc'] ?? '')) ?></p>
-            </div>
-        </div>
-    <?php endforeach; ?>
+    <div class="announcement-grid">
+        <?php foreach ($announcements as $ann): ?>
+            <?php
+            $view_url = $portal . '/announcements-view.php?id=' . (int) $ann['id'];
+            $plain = trim(preg_replace('/\s+/', ' ', (string) ($ann['announcement_desc'] ?? '')));
+            $excerpt = mb_strlen($plain) > 160 ? mb_substr($plain, 0, 160) . '…' : $plain;
+            ?>
+            <a href="<?= esc($view_url) ?>" class="announcement-card">
+                <?php if (!empty($ann['file_name'])): ?>
+                    <img
+                        src="<?= esc(BASE_URL . '/uploads/' . $ann['file_name']) ?>"
+                        alt="<?= esc($ann['announcement_title']) ?>"
+                        class="announcement-card-media"
+                        loading="lazy"
+                    >
+                <?php else: ?>
+                    <div class="announcement-card-media announcement-card-media--empty" aria-hidden="true">&#128227;</div>
+                <?php endif; ?>
+                <div class="announcement-card-body">
+                    <p class="announcement-meta"><?= esc(format_date($ann['date_added'], 'F d, Y')) ?></p>
+                    <h2><?= esc($ann['announcement_title']) ?></h2>
+                    <?php if ($excerpt !== ''): ?>
+                        <p class="announcement-card-excerpt"><?= esc($excerpt) ?></p>
+                    <?php endif; ?>
+                </div>
+            </a>
+        <?php endforeach; ?>
+    </div>
 
     <?php if ($total_pages > 1): ?>
         <nav class="pagination" aria-label="Announcements pages">
