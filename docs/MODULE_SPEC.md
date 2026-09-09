@@ -121,13 +121,15 @@ Generated from stored data, filterable, printable, and exportable to
 (a collapsible list — there is no separate Reports landing page); each
 report is a page of its own and is individually permissioned (2.8.4).
 
-Every report carries a metadata header — barangay letterhead, report
-title, who generated it (name + role), when, the filters applied, and
-the record count — repeated into the CSV and PDF. Export is handled by
-the shared `includes/report-export.php` (`report_meta()` +
-`handle_report_export()`); PDF is the browser "Save as PDF" route off an
-auto-opened print dialog (no PDF library bundled, same as the document
-printout). Each export writes a `user_logs` row (RA 10173: resident PII
+Every report's CSV and PDF export carries a metadata header — barangay
+letterhead, report title, who generated it (name + role), when, the
+filters applied, and the record count. (This block used to also show on
+the report page itself; that on-screen panel was removed 2026-09-10 —
+the screen now shows just the filter bar + table, and the metadata is
+export-only.) Export is handled by the shared
+`includes/report-export.php` (`report_meta()` + `handle_report_export()`);
+PDF is the browser "Save as PDF" route off an auto-opened print dialog
+(no PDF library bundled, same as the document printout). Each export writes a `user_logs` row (RA 10173: resident PII
 leaving the system is logged).
 - **Population Report** — full resident list + demographics.
 - **Gender List Report** — filtered by Male/Female.

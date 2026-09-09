@@ -110,8 +110,6 @@ handle_report_export('senior-citizen-report', $meta, $columns, $rows);
                     <?php render_report_export_buttons(); ?>
                 </div>
 
-                <?php render_report_meta_panel($meta); ?>
-
                 <div class="table-container">
                     <table class="table-striped">
                         <thead>
