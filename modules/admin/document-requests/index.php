@@ -146,12 +146,13 @@ function dr_query(array $overrides = []): string
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document Requests — Barangay Balibago RMS</title>
+    <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
     <style>
         .dr-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:var(--spacing-16); margin-bottom:var(--spacing-24); }
-        .dr-card { background:var(--color-white); padding:var(--spacing-16) var(--spacing-24); border-radius:var(--border-radius-lg); box-shadow:var(--shadow-sm); border-left:4px solid var(--color-text-light); }
+        .dr-card { background:var(--color-surface); padding:var(--spacing-16) var(--spacing-24); border-radius:var(--border-radius-lg); box-shadow:var(--shadow-sm); border-left:4px solid var(--color-text-light); }
         .dr-card.is-active { outline:2px solid var(--color-primary); }
         .dr-card h3 { font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase; margin-bottom:var(--spacing-8); }
         .dr-card .value { font-size:var(--font-size-2xl); font-weight:var(--font-weight-bold); }
@@ -159,7 +160,7 @@ function dr_query(array $overrides = []): string
         .dr-card--evaluation { border-left-color:var(--color-primary-light); }
         .dr-card--completed { border-left-color:var(--color-success); }
         .badge { color:#fff; padding:4px 8px; border-radius:4px; font-size:12px; font-weight:bold; display:inline-block; }
-        .channel-tag { font-size:12px; padding:2px 8px; border-radius:10px; background:var(--color-bg); border:1px solid var(--color-border); }
+        .channel-tag { font-size:12px; padding:2px 8px; border-radius:10px; background:var(--color-surface-2); border:1px solid var(--color-border); }
     </style>
 </head>
 <body>
