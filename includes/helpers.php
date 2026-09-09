@@ -6,6 +6,26 @@ function esc($text) {
     return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
 }
 
+/**
+ * Inline <head> script that applies the saved dark/light choice BEFORE
+ * the stylesheets paint, so moving between pages doesn't flash the light
+ * theme for a frame first. Mirrors bootstrapTheme() in assets/js/ui.js
+ * (which loads at end-of-body, too late to prevent the flash on its
+ * own). "Follow system" stores nothing and is handled by the
+ * @media (prefers-color-scheme) rule in base.css.
+ *
+ * Call this in every page <head>, immediately before the CSS <link>s.
+ * The admin pages each inline their own <head> (there is no shared
+ * admin header partial), so this is the one shared place that guarantee
+ * lives.
+ */
+function theme_boot(): void
+{
+    echo "<script>(function(){try{var t=localStorage.getItem('theme');"
+       . "if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}"
+       . "catch(e){}})();</script>\n";
+}
+
 // log_activity() moved to includes/activity-logger.php (required by
 // init.php) — the shared helper for writing to user_logs, the audit log
 // surfaced through the Audit Trail report (2.7). See that file for the

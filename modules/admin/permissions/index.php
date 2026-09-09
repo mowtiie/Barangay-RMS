@@ -71,6 +71,7 @@ function granted(array $grants, string $roleName, string $key): bool
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Role Permissions — Barangay Balibago RMS</title>
+    <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
@@ -79,7 +80,7 @@ function granted(array $grants, string $roleName, string $key): bool
         .perm-table th, .perm-table td { padding: 8px 12px; border-bottom: 1px solid var(--color-border); text-align: left; }
         .perm-table thead th { position: sticky; top: 0; z-index: 1; background: var(--color-surface); color: var(--color-text); text-transform: none; letter-spacing: 0; border-bottom: 2px solid var(--color-border); }
         .perm-table th.role-col, .perm-table td.role-col { text-align: center; width: 130px; }
-        .perm-table tr.group-row td { background: var(--color-secondary); font-weight: var(--font-weight-bold); text-transform: uppercase; letter-spacing: .04em; font-size: 11px; color: var(--color-text-light); }
+        .perm-table tr.group-row td { background: var(--color-surface-3); font-weight: var(--font-weight-bold); text-transform: uppercase; letter-spacing: .04em; font-size: 11px; color: var(--color-text-light); }
         .perm-table tr.module-row td { background: var(--color-surface-2); font-weight: var(--font-weight-bold); }
         .perm-table td.action-label { padding-left: 28px; color: var(--color-text); }
         .perm-table input[type=checkbox] { width: 17px; height: 17px; cursor: pointer; }

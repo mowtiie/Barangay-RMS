@@ -78,20 +78,7 @@ if ($is_resident) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($page_title) ?></title>
-    <?php /* Dark mode: apply the stored choice before the CSS paints so
-             there's no light-to-dark flash. "Follow system" stores
-             nothing and is handled by the @media rule in base.css.
-             Mirrors bootstrapTheme() in assets/js/ui.js. */ ?>
-    <script>
-        (function () {
-            try {
-                var t = localStorage.getItem('theme');
-                if (t === 'light' || t === 'dark') {
-                    document.documentElement.setAttribute('data-theme', t);
-                }
-            } catch (e) {}
-        })();
-    </script>
+    <?php theme_boot(); // dark/light before the CSS paints — no flash on navigation ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">

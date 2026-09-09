@@ -103,19 +103,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
          subsystem off the public web's index. -->
     <meta name="robots" content="noindex, nofollow">
     <title>Staff Login — Barangay Balibago RMS</title>
+    <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
-    <script>
-        (function () {
-            try {
-                var t = localStorage.getItem('theme');
-                if (t === 'light' || t === 'dark') {
-                    document.documentElement.setAttribute('data-theme', t);
-                }
-            } catch (e) {}
-        })();
-    </script>
     <style>
         body {
             display: flex;

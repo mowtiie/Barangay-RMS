@@ -129,6 +129,7 @@ $message = get_message();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Revenue Records — Barangay Balibago RMS</title>
+    <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
@@ -140,7 +141,7 @@ $message = get_message();
             margin-bottom: var(--spacing-24);
         }
         .summary-card {
-            background-color: var(--color-white);
+            background-color: var(--color-surface);
             padding: var(--spacing-24);
             border-radius: var(--border-radius-lg);
             box-shadow: var(--shadow-sm);
@@ -154,12 +155,12 @@ $message = get_message();
         .summary-card .value {
             font-size: var(--font-size-2xl);
             font-weight: var(--font-weight-bold);
-            color: var(--color-primary);
+            color: var(--color-accent-strong);
         }
         .breakdown-table {
             width: 100%;
             margin-top: var(--spacing-24);
-            background-color: var(--color-white);
+            background-color: var(--color-surface);
             padding: var(--spacing-24);
             border-radius: var(--border-radius-lg);
             box-shadow: var(--shadow-sm);
