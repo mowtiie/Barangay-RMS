@@ -158,19 +158,34 @@
  * ===================================================================== */
 
 .page-header {
-    margin-bottom: var(--spacing-16);
+    margin-bottom: var(--spacing-24);
+    padding-bottom: var(--spacing-16);
+    border-bottom: 1px solid var(--color-border);
 }
 
 .page-header h1 {
-    margin-bottom: var(--spacing-8);
+    margin-bottom: 0;
 }
 
-/* The "&larr; Back to list" link that sits between a page-header and a
-   form on the CRUD add/edit pages. */
+/* Optional one-line subtitle inside a .page-header (e.g. Document
+   Requests, Revenue). */
+.page-header p {
+    margin: var(--spacing-4) 0 0;
+    color: var(--color-text-light);
+    font-size: var(--font-size-small);
+}
+
+/* A stray <p> right after the header (older pages put the back-link
+   here — new form.php pages put .back-link above the header instead). */
 .page-header + p {
     margin-top: 0;
     margin-bottom: var(--spacing-16);
     font-size: var(--font-size-small);
+}
+
+/* The back-link's own <p> wrapper, sitting above the page header. */
+p:has(> .back-link) {
+    margin: 0 0 var(--spacing-16);
 }
 
 .breadcrumb {

@@ -90,10 +90,11 @@ foreach ($pdo->query('SELECT id, type_name FROM payment_type ORDER BY id') as $r
             <?php render_admin_sidebar('document_requests'); ?>
 
             <div class="main-content">
+                <p><a href="<?= esc($back['href']) ?>" class="back-link"><?= $back['label'] ?></a></p>
+
                 <div class="page-header">
                     <h1><?= esc($heading) ?></h1>
                 </div>
-                <p><a href="<?= esc($back['href']) ?>"><?= $back['label'] ?></a></p>
 
                 <?php if ($is_completed): ?>
                     <div class="alert alert-error">

@@ -124,6 +124,28 @@ button[type="reset"] {
 }
 
 /* =====================================================================
+ * KEYBOARD FOCUS
+ * A visible ring on every interactive element for keyboard users
+ * (inputs/selects/textareas define their own focus style above). Only
+ * on :focus-visible, so a mouse click never leaves a lingering ring.
+ * ===================================================================== */
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+summary:focus-visible,
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+    outline: 2px solid var(--color-primary-light);
+    outline-offset: 2px;
+}
+
+/* On the dark navbar a blue ring barely shows — use white there. */
+.navbar a:focus-visible,
+.navbar button:focus-visible {
+    outline-color: var(--color-white);
+}
+
+/* =====================================================================
  * FORMS
  * ===================================================================== */
 
@@ -223,6 +245,79 @@ textarea.is-invalid {
     margin-top: var(--spacing-4);
     font-size: var(--font-size-small);
     color: var(--color-text-light);
+}
+
+/*
+ * FILE INPUTS
+ * The native control (grey "Choose File" + "no file chosen") looks
+ * nothing like the rest of the form. Strip the wrapper back — some
+ * _form.php files put .form-input on it, some don't — and restyle just
+ * the button half to match .btn-secondary, keeping the filename text
+ * that follows it readable.
+ */
+input[type="file"] {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    padding: var(--spacing-8);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--border-radius-md);
+    background: var(--color-secondary);
+    font-size: var(--font-size-small);
+    color: var(--color-text-light);
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button {
+    margin-right: var(--spacing-16);
+    padding: var(--spacing-8) var(--spacing-16);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    background: var(--color-white);
+    color: var(--color-text);
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background-color: var(--color-secondary);
+    border-color: #d1d5db;
+}
+
+input[type="file"]:focus-visible {
+    outline: none;
+    border-color: var(--color-primary-light);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/*
+ * BACK LINK — the "&larr; Back to list" affordance above CRUD forms
+ * (form.php pages give the <a> class="back-link"). A quiet pill that
+ * lifts on hover, instead of a bare 12px text link that's easy to miss.
+ */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    padding: var(--spacing-4) var(--spacing-16) var(--spacing-4) var(--spacing-8);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-white);
+    color: var(--color-text-light);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.back-link:hover {
+    border-color: var(--color-primary-light);
+    color: var(--color-primary);
+    background: #f5f8ff;
+    text-decoration: none;
 }
 
 /*
@@ -651,35 +746,91 @@ table[data-selectable] tbody tr td.text-center {
  * ===================================================================== */
 
 .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+
+    /* subtle depth from a top-lit gradient, not a flat fill */
     background-color: var(--color-primary);
+    background-image: linear-gradient(180deg, #24479e 0%, var(--color-primary) 100%);
     color: var(--color-white);
-    padding: var(--spacing-16);
+
+    min-height: 56px;
+    padding: var(--spacing-8) var(--spacing-24);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    box-shadow: var(--shadow-md);
-    margin-bottom: var(--spacing-24);
+
+    border-bottom: 3px solid var(--color-primary-light);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
 }
 
 .navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
     font-size: var(--font-size-large);
     font-weight: var(--font-weight-bold);
+    letter-spacing: 0.01em;
     color: var(--color-white);
     text-decoration: none;
 }
 
+.navbar-brand::before {
+    content: "";
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    border-radius: var(--border-radius-sm);
+    background: rgba(255, 255, 255, 0.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3' width='16' height='18' rx='2'/%3E%3Cpath d='M9 3v3h6V3'/%3E%3Cpath d='M8 12h8M8 16h5'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+
 .navbar-menu {
     display: flex;
-    gap: var(--spacing-16);
+    gap: var(--spacing-8);
     align-items: center;
 }
 
+/* the logged-in username reads as an identity chip with a small avatar */
+.navbar-menu > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: var(--spacing-4) var(--spacing-16) var(--spacing-4) var(--spacing-4);
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    text-transform: capitalize;
+}
+
+.navbar-menu > span::before {
+    content: "";
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231e3a8a'%3E%3Ccircle cx='12' cy='8.5' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+
+/* "Log out" is a real action — give it a ghost-button affordance */
 .navbar-menu a {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--spacing-8) var(--spacing-16);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: var(--border-radius-md);
     color: var(--color-white);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .navbar-menu a:hover {
-    text-decoration: underline;
+    background-color: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.75);
+    text-decoration: none;
 }
 
 .hamburger {
@@ -697,6 +848,7 @@ table[data-selectable] tbody tr td.text-center {
     display: block;
     width: 24px;
     height: 3px;
+    border-radius: 2px;
     background-color: var(--color-white);
     transition: all 0.3s ease;
 }
