@@ -66,10 +66,11 @@ $old = $flash['old'];
             <?php render_admin_sidebar('officials'); ?>
 
             <div class="main-content">
+                <p><a href="index.php" class="back-link">&larr; Back to list</a></p>
+
                 <div class="page-header">
                     <h1><?= esc($heading) ?></h1>
                 </div>
-                <p><a href="index.php">&larr; Back to list</a></p>
 
                 <?php require __DIR__ . '/_form.php'; ?>
             </div>
