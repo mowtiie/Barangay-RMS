@@ -13,6 +13,16 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_permission('officials.view');
 
 $search = trim($_GET['q'] ?? '');
+
+// Status filter. Defaults to Active (currently serving) so past-term /
+// inactive officials don't clutter the working list — same defaulting
+// shape as Resident Records' residency-status filter.
+$status_options = ['Active', 'Inactive', 'All'];
+$status_filter = $_GET['status'] ?? 'Active';
+if (!in_array($status_filter, $status_options, true)) {
+    $status_filter = 'Active';
+}
+
 $page = max(1, (int)($_GET['page'] ?? 1));
 $per_page = ITEMS_PER_PAGE;
 $offset = ($page - 1) * $per_page;
@@ -24,6 +34,11 @@ if ($search !== '') {
     $like = '%' . $search . '%';
     $params[] = $like;
     $params[] = $like;
+}
+if ($status_filter === 'Active') {
+    $where .= ' AND status = 1';
+} elseif ($status_filter === 'Inactive') {
+    $where .= ' AND (status = 0 OR status IS NULL)';
 }
 
 $count_stmt = $pdo->prepare("SELECT COUNT(*) AS c FROM officials_staffs WHERE $where");
@@ -97,15 +112,26 @@ $message = get_message();
                     </div>
                 <?php endif; ?>
 
-                <div class="toolbar">
-                    <form method="get" action="index.php" class="toolbar-search">
-                        <input type="text" name="q" placeholder="Search by name..." value="<?= esc($search) ?>">
-                        <button type="submit" class="btn btn-secondary">Search</button>
-                        <?php if ($search !== ''): ?>
-                            <a href="index.php" class="btn btn-secondary">Clear</a>
-                        <?php endif; ?>
-                    </form>
-                </div>
+                <?php render_filter_bar([
+                    'search'  => [
+                        'value'       => $search,
+                        'placeholder' => 'Search by name…',
+                        'label'       => 'Search officials and staff',
+                    ],
+                    'filters' => [
+                        [
+                            'name'    => 'status',
+                            'chip'    => 'Status',
+                            'value'   => $status_filter,
+                            'default' => 'Active',
+                            'options' => [
+                                'Active'   => 'Active',
+                                'Inactive' => 'Inactive',
+                                'All'      => 'All statuses',
+                            ],
+                        ],
+                    ],
+                ]); ?>
 
                 <?php render_list_toolbar([
                     'add'    => ['label' => '+ Add Official/Staff', 'href' => 'create.php'],
@@ -164,6 +190,9 @@ $message = get_message();
                             $query = ['page' => $p];
                             if ($search !== '') {
                                 $query['q'] = $search;
+                            }
+                            if ($status_filter !== 'Active') {
+                                $query['status'] = $status_filter;
                             }
                             ?>
                             <?php if ($p === $page): ?>

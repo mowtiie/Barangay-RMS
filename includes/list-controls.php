@@ -134,6 +134,136 @@ function render_list_toolbar(array $cfg): void
 }
 
 /**
+ * Render a list-page search + filter toolbar ("Approach B").
+ *
+ * A full-width search box, a "Filters" button that toggles a dropdown
+ * panel, and a row of removable chips naming whatever currently narrows
+ * the list ("Showing  Search: "cruz"  ·  Status: Settled  ·  Clear all").
+ *
+ * It is ONE `<form method="get">`. The search box submits with its Search
+ * button or Enter; the panel's "Apply filters" button submits too. A
+ * <select>'s value only takes effect on submit — nothing reloads while
+ * you are still choosing. The panel ships EXPANDED so it works with
+ * JavaScript off; initFilterPanel() in assets/js/ui.js collapses it and
+ * wires the toggle once JS runs.
+ *
+ * @param array $cfg {
+ *   'base'    => string  page URL for chip "remove" links / Clear all
+ *                        (default 'index.php').
+ *   'search'  => ['value' => string, 'placeholder' => string,
+ *                 'label'? => string]
+ *                Omit entirely for a filter-only page (no search box, and
+ *                the standalone Search button is dropped — Apply submits).
+ *   'filters' => list<array{
+ *                   name: string,                 // the ?query param
+ *                   chip: string,                 // chip + <label> prefix, e.g. "Status"
+ *                   value: string,                // current value ($_GET)
+ *                   default: string,              // value that is NOT a chip / count
+ *                   options: array<string,string> // submitted value => shown text
+ *                }>
+ * }
+ */
+function render_filter_bar(array $cfg): void
+{
+    $base    = $cfg['base'] ?? 'index.php';
+    $search  = $cfg['search'] ?? null;
+    $filters = $cfg['filters'] ?? [];
+    $q       = $search['value'] ?? '';
+
+    // Non-default filters drive the count badge and the chips.
+    $active = array_values(array_filter(
+        $filters,
+        static fn ($f) => (string) $f['value'] !== (string) $f['default']
+    ));
+
+    // Current querystring, then a "remove just this one" variant per chip.
+    $current = [];
+    if ($q !== '') {
+        $current['q'] = $q;
+    }
+    foreach ($active as $f) {
+        $current[$f['name']] = $f['value'];
+    }
+    $url = static function (array $params) use ($base): string {
+        $params = array_filter($params, static fn ($v) => $v !== '' && $v !== null);
+        return $params === [] ? $base : $base . '?' . http_build_query($params);
+    };
+
+    $chips = [];
+    if ($q !== '') {
+        $rm = $current;
+        unset($rm['q']);
+        $chips[] = ['label' => 'Search: “' . $q . '”', 'url' => $url($rm)];
+    }
+    foreach ($active as $f) {
+        $rm = $current;
+        unset($rm[$f['name']]);
+        $shown = $f['options'][$f['value']] ?? $f['value'];
+        $chips[] = ['label' => $f['chip'] . ': ' . $shown, 'url' => $url($rm)];
+    }
+    $count = count($active);
+    ?>
+    <div class="toolbar">
+        <form method="get" action="<?= esc($base) ?>" class="filterbar" data-filterbar>
+            <div class="filterbar__main">
+                <?php if ($search !== null): ?>
+                    <div class="filterbar__search">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path>
+                        </svg>
+                        <input type="text" name="q" value="<?= esc($q) ?>"
+                               placeholder="<?= esc($search['placeholder'] ?? 'Search…') ?>"
+                               aria-label="<?= esc($search['label'] ?? ($search['placeholder'] ?? 'Search')) ?>">
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($filters): ?>
+                    <button type="button" class="btn btn-secondary filterbar__toggle"
+                            data-filter-toggle aria-expanded="true" aria-controls="filterPanel">
+                        Filters
+                        <span class="filterbar__count" data-filter-count <?= $count ? '' : 'hidden' ?>><?= (int) $count ?></span>
+                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                    </button>
+                <?php endif; ?>
+
+                <?php if ($search !== null): ?>
+                    <button type="submit" class="btn btn-secondary">Search</button>
+                <?php endif; ?>
+            </div>
+
+            <?php if ($filters): ?>
+                <div class="filterbar__panel" id="filterPanel" data-filter-panel>
+                    <?php foreach ($filters as $f): ?>
+                        <div class="form-group">
+                            <label for="filter-<?= esc($f['name']) ?>"><?= esc($f['chip']) ?></label>
+                            <select name="<?= esc($f['name']) ?>" id="filter-<?= esc($f['name']) ?>" class="form-select">
+                                <?php foreach ($f['options'] as $val => $text): ?>
+                                    <option value="<?= esc((string) $val) ?>" <?= (string) $f['value'] === (string) $val ? 'selected' : '' ?>><?= esc($text) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    <?php endforeach; ?>
+                    <div class="filterbar__panel-actions">
+                        <button type="submit" class="btn btn-primary">Apply filters</button>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($chips): ?>
+                <div class="filterbar__chips">
+                    <span class="filterbar__chips-label">Showing</span>
+                    <?php foreach ($chips as $chip): ?>
+                        <span class="chip"><?= esc($chip['label']) ?><a class="chip__x" href="<?= esc($chip['url']) ?>" aria-label="Remove this filter">&times;</a></span>
+                    <?php endforeach; ?>
+                    <a class="filterbar__clear" href="<?= esc($base) ?>">Clear all</a>
+                </div>
+            <?php endif; ?>
+        </form>
+    </div>
+    <?php
+}
+
+/**
  * Shared handler for a list page's "Archive" toolbar button (the bulk
  * counterpart of each module's handle_archive()).
  *

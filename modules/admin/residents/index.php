@@ -127,23 +127,28 @@ $message = get_message();
                     </div>
                 <?php endif; ?>
 
-                <!-- TOOLBAR: SEARCH -->
-                <div class="toolbar">
-                    <form method="get" action="index.php" class="toolbar-search">
-                        <input type="text" name="q" placeholder="Search by name..." value="<?= esc($search) ?>">
-                        <select name="status" class="form-select" style="width:auto;">
-                            <?php foreach ($status_options as $opt): ?>
-                                <option value="<?= esc($opt) ?>" <?= $status_filter === $opt ? 'selected' : '' ?>>
-                                    <?= $opt === 'All' ? 'All statuses' : esc($opt) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <button type="submit" class="btn btn-secondary">Search</button>
-                        <?php if ($search !== '' || $status_filter !== 'Active'): ?>
-                            <a href="index.php" class="btn btn-secondary">Clear</a>
-                        <?php endif; ?>
-                    </form>
-                </div>
+                <!-- TOOLBAR: SEARCH + FILTER -->
+                <?php render_filter_bar([
+                    'search'  => [
+                        'value'       => $search,
+                        'placeholder' => 'Search residents by name…',
+                        'label'       => 'Search residents by name',
+                    ],
+                    'filters' => [
+                        [
+                            'name'    => 'status',
+                            'chip'    => 'Status',
+                            'value'   => $status_filter,
+                            'default' => 'Active',
+                            'options' => [
+                                'Active'    => 'Active',
+                                'Deceased'  => 'Deceased',
+                                'Moved Out' => 'Moved Out',
+                                'All'       => 'All statuses',
+                            ],
+                        ],
+                    ],
+                ]); ?>
 
                 <!-- SELECTION TOOLBAR: Add / Edit (1 row) / Archive (1+ rows) -->
                 <?php render_list_toolbar([
