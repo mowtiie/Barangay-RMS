@@ -27,6 +27,11 @@ if (!in_array($status_filter, $status_options, true)) {
     $status_filter = 'Active';
 }
 
+// The Status column only earns its place when the list can hold more than
+// one status. In the default "Active" view every row would read "Active",
+// so drop the column there (the filter chip already says as much).
+$show_status_col = $status_filter !== 'Active';
+
 $page = max(1, (int)($_GET['page'] ?? 1));
 $per_page = ITEMS_PER_PAGE;
 $offset = ($page - 1) * $per_page;
@@ -178,12 +183,12 @@ $message = get_message();
                                 <th>DOB</th>
                                 <th>Gender</th>
                                 <th>Contact</th>
-                                <th>Status</th>
+                                <?php if ($show_status_col): ?><th>Status</th><?php endif; ?>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($residents)): ?>
-                                <tr><td colspan="7" class="text-center">No residents found.</td></tr>
+                                <tr><td colspan="<?= $show_status_col ? 7 : 6 ?>" class="text-center">No residents found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($residents as $r): ?>
                                 <?php $rstatus = $r['residency_status'] ?: 'Active'; ?>
@@ -194,11 +199,13 @@ $message = get_message();
                                     <td><?= esc(format_date($r['dob'])) ?></td>
                                     <td><?= esc($r['gender'] ?? '') ?></td>
                                     <td><?= esc($r['contact_no'] ?? '') ?></td>
-                                    <td>
-                                        <span class="badge" style="background-color:<?= residency_status_badge_color($rstatus) ?>;">
-                                            <?= esc($rstatus) ?>
-                                        </span>
-                                    </td>
+                                    <?php if ($show_status_col): ?>
+                                        <td>
+                                            <span class="badge" style="background-color:<?= residency_status_badge_color($rstatus) ?>;">
+                                                <?= esc($rstatus) ?>
+                                            </span>
+                                        </td>
+                                    <?php endif; ?>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

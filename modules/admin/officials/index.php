@@ -23,6 +23,11 @@ if (!in_array($status_filter, $status_options, true)) {
     $status_filter = 'Active';
 }
 
+// The Status column only earns its place when the list can hold more than
+// one status. In the default "Active" view every row would read "Active",
+// so drop the column there (the filter chip already says as much).
+$show_status_col = $status_filter !== 'Active';
+
 $page = max(1, (int)($_GET['page'] ?? 1));
 $per_page = ITEMS_PER_PAGE;
 $offset = ($page - 1) * $per_page;
@@ -156,14 +161,14 @@ $message = get_message();
                                 <th>ID</th>
                                 <th>Name</th>
                                 <th>Position</th>
-                                <th>Status</th>
+                                <?php if ($show_status_col): ?><th>Status</th><?php endif; ?>
                                 <th>Start Term</th>
                                 <th>End Term</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($officials)): ?>
-                                <tr><td colspan="7" class="text-center">No officials found.</td></tr>
+                                <tr><td colspan="<?= $show_status_col ? 7 : 6 ?>" class="text-center">No officials found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($officials as $o): ?>
                                 <tr>
@@ -171,10 +176,12 @@ $message = get_message();
                                     <td><?= (int)$o['id'] ?></td>
                                     <td><?= esc(trim($o['firstname'] . ' ' . $o['midname'] . ' ' . $o['lastname'])) ?></td>
                                     <td><?= esc($o['position'] ?? '') ?></td>
-                                    <td>
-                                        <?php $is_active = ($o['status'] === 1 || $o['status'] === '1'); ?>
-                                        <span class="badge" style="background-color:<?= get_official_status_badge_color($is_active ? 1 : 0) ?>;"><?= $is_active ? 'Active' : 'Inactive' ?></span>
-                                    </td>
+                                    <?php if ($show_status_col): ?>
+                                        <td>
+                                            <?php $is_active = ($o['status'] === 1 || $o['status'] === '1'); ?>
+                                            <span class="badge" style="background-color:<?= get_official_status_badge_color($is_active ? 1 : 0) ?>;"><?= $is_active ? 'Active' : 'Inactive' ?></span>
+                                        </td>
+                                    <?php endif; ?>
                                     <td><?= (int)$o['start_term'] ?? '' ?></td>
                                     <td><?= (int)$o['end_term'] ?? '' ?></td>
                                 </tr>

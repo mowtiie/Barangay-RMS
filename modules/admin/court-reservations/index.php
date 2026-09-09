@@ -31,6 +31,10 @@ if (!in_array($status_filter, $status_options, true)) {
     $status_filter = 'Pending';
 }
 
+// The Status column only matters once the list mixes statuses. In the
+// default "Pending" queue every row is Pending, so drop the column there.
+$show_status_col = $status_filter !== 'Pending';
+
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $per_page = ITEMS_PER_PAGE;
 $offset = ($page - 1) * $per_page;
@@ -202,13 +206,13 @@ $errors = $flash['errors'];
                                 <th>Date</th>
                                 <th>Time</th>
                                 <th>Purpose</th>
-                                <th>Status</th>
+                                <?php if ($show_status_col): ?><th>Status</th><?php endif; ?>
                                 <th>Requested</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($reservations)): ?>
-                                <tr><td colspan="7" class="text-center">No <?= $status_filter === 'All' ? '' : strtolower($status_filter) . ' ' ?>reservations found.</td></tr>
+                                <tr><td colspan="<?= $show_status_col ? 7 : 6 ?>" class="text-center">No <?= $status_filter === 'All' ? '' : strtolower($status_filter) . ' ' ?>reservations found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($reservations as $r): ?>
                                 <tr>
@@ -217,7 +221,9 @@ $errors = $flash['errors'];
                                     <td><?= esc(format_date($r['reservation_date'], 'M d, Y')) ?><br><span class="text-muted"><?= esc(format_date($r['reservation_date'], 'l')) ?></span></td>
                                     <td><?= esc(date('g:i A', strtotime($r['time_start']))) ?> &ndash; <?= esc(date('g:i A', strtotime($r['time_end']))) ?></td>
                                     <td><?= nl2br(esc(mb_strimwidth((string) $r['purpose'], 0, 140, '…'))) ?></td>
-                                    <td><span class="badge" style="background-color:<?= court_status_badge_color($r['status']) ?>;"><?= esc($r['status']) ?></span></td>
+                                    <?php if ($show_status_col): ?>
+                                        <td><span class="badge" style="background-color:<?= court_status_badge_color($r['status']) ?>;"><?= esc($r['status']) ?></span></td>
+                                    <?php endif; ?>
                                     <td><?= esc(format_date($r['date_created'], 'M d, Y')) ?></td>
                                 </tr>
                             <?php endforeach; ?>
