@@ -201,7 +201,7 @@ p:has(> .back-link) {
 }
 
 .section {
-    background-color: var(--color-white);
+    background-color: var(--color-surface);
     padding: var(--spacing-24);
     margin-bottom: var(--spacing-24);
     border-radius: var(--border-radius-lg);
@@ -349,7 +349,7 @@ p:has(> .back-link) {
     align-items: flex-end;
     gap: var(--spacing-16);
     padding: var(--spacing-16);
-    background: var(--color-white);
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
     box-shadow: var(--shadow-sm);
@@ -395,7 +395,7 @@ p:has(> .back-link) {
     align-items: center;
     gap: var(--spacing-4);
     padding: var(--spacing-2) var(--spacing-4) var(--spacing-2) var(--spacing-8);
-    background: var(--color-secondary);
+    background: var(--color-surface-2);
     border: 1px solid var(--color-border);
     border-radius: 999px;
     font-size: var(--font-size-small);

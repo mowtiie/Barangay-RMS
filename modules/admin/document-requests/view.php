@@ -92,7 +92,7 @@ $message = get_message();
         .detail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:var(--spacing-16) var(--spacing-24); }
         .detail-grid dt { font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase; margin-bottom:2px; }
         .detail-grid dd { margin:0 0 var(--spacing-16) 0; font-weight:var(--font-weight-medium); }
-        .panel { background:var(--color-white); padding:var(--spacing-24); border-radius:var(--border-radius-lg); box-shadow:var(--shadow-sm); margin-bottom:var(--spacing-24); }
+        .panel { background:var(--color-surface); padding:var(--spacing-24); border-radius:var(--border-radius-lg); box-shadow:var(--shadow-sm); margin-bottom:var(--spacing-24); }
         .panel h2 { margin-top:0; }
         .badge { color:#fff; padding:4px 10px; border-radius:4px; font-size:12px; font-weight:bold; display:inline-block; }
         .progress { display:flex; gap:var(--spacing-8); margin:var(--spacing-16) 0; }

@@ -58,7 +58,7 @@ require __DIR__ . '/../partials/header.php';
 ?>
 
 <style>
-    .panel { background: var(--color-white); padding: var(--spacing-24); border-radius: var(--border-radius-lg); box-shadow: var(--shadow-sm); margin-bottom: var(--spacing-24); }
+    .panel { background: var(--color-surface); padding: var(--spacing-24); border-radius: var(--border-radius-lg); box-shadow: var(--shadow-sm); margin-bottom: var(--spacing-24); }
     .panel h2 { margin-top: 0; }
     .detail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:var(--spacing-16) var(--spacing-24); }
     .detail-grid dt { font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase; margin-bottom:2px; }

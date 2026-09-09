@@ -106,6 +106,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('theme');
+                if (t === 'light' || t === 'dark') {
+                    document.documentElement.setAttribute('data-theme', t);
+                }
+            } catch (e) {}
+        })();
+    </script>
     <style>
         body {
             display: flex;
@@ -115,17 +125,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
         }
         .login-card {
-            background: white;
+            background: var(--color-surface);
             padding: 32px;
             border-radius: 8px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
             width: 100%;
             max-width: 400px;
         }
         .login-card h1 {
             text-align: center;
             margin-bottom: 24px;
-            color: #1e3a8a;
+            color: var(--color-accent-strong);
         }
         .login-card .form-group {
             margin-bottom: 20px;

@@ -193,7 +193,7 @@ require __DIR__ . '/../partials/header.php';
                     <h3>Request the court for <?= esc($selDT->format('l, F j, Y')) ?></h3>
 
                     <?php if (!empty($selInfo['approved'])): ?>
-                        <div class="alert alert-error" style="background:#fdECEC;">
+                        <div class="alert alert-error">
                             This date already has an approved reservation:
                             <ul style="margin:6px 0 0;">
                                 <?php foreach ($selInfo['approved'] as $ap): ?>

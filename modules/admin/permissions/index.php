@@ -77,10 +77,10 @@ function granted(array $grants, string $roleName, string $key): bool
     <style>
         .perm-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-small); }
         .perm-table th, .perm-table td { padding: 8px 12px; border-bottom: 1px solid var(--color-border); text-align: left; }
-        .perm-table thead th { position: sticky; top: 0; z-index: 1; background: var(--color-white); color: var(--color-text); text-transform: none; letter-spacing: 0; border-bottom: 2px solid var(--color-border); }
+        .perm-table thead th { position: sticky; top: 0; z-index: 1; background: var(--color-surface); color: var(--color-text); text-transform: none; letter-spacing: 0; border-bottom: 2px solid var(--color-border); }
         .perm-table th.role-col, .perm-table td.role-col { text-align: center; width: 130px; }
         .perm-table tr.group-row td { background: var(--color-secondary); font-weight: var(--font-weight-bold); text-transform: uppercase; letter-spacing: .04em; font-size: 11px; color: var(--color-text-light); }
-        .perm-table tr.module-row td { background: #f7f9fc; font-weight: var(--font-weight-bold); }
+        .perm-table tr.module-row td { background: var(--color-surface-2); font-weight: var(--font-weight-bold); }
         .perm-table td.action-label { padding-left: 28px; color: var(--color-text); }
         .perm-table input[type=checkbox] { width: 17px; height: 17px; cursor: pointer; }
         .perm-actions { display: flex; gap: var(--spacing-16); align-items: center; margin: var(--spacing-24) 0; flex-wrap: wrap; }
