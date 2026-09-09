@@ -8,9 +8,12 @@
  * this file's structure: role check -> read filters from GET -> single
  * SELECT with archive IS NULL -> build $columns + $rows (flat, formatted)
  * -> report_meta() -> handle_report_export() (CSV / print-to-PDF, no-op
- * unless ?export=) -> render_report_meta_panel() + the on-screen table
- * (driven by the same $columns/$rows). Export lives in
- * includes/report-export.php.
+ * unless ?export=) -> the on-screen table (driven by the same
+ * $columns/$rows). Export lives in includes/report-export.php.
+ *
+ * The on-screen letterhead/metadata panel was removed 2026-09-10; the
+ * letterhead + who/when/filters/totals block is now export-only.
+ * $meta is still built on every report page for those exports.
  *
  * READ-ONLY. No add/edit/archive. Filters are GET parameters so a
  * filtered view is a shareable, bookmarkable, printable URL — and the
@@ -217,8 +220,6 @@ handle_report_export('population-report', $meta, $columns, $rows);
                         <a href="population.php" class="btn btn-secondary">Clear</a>
                     <?php endif; ?>
                 </form>
-
-                <?php render_report_meta_panel($meta); ?>
 
                 <!-- REPORT TABLE -->
                 <div class="table-container">

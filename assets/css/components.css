@@ -421,67 +421,6 @@ input[type="file"]:focus-visible {
     margin-bottom: var(--spacing-16);
 }
 
-/* Metadata block at the top of every report (includes/report-export.php
-   render_report_meta_panel()) — barangay letterhead, report title, and
-   the who / when / filters / totals grid. Prints as-is with "Print
-   Report" (not marked .no-print); the CSV and PDF exports repeat the
-   same fields from the same $meta array. */
-.report-meta {
-    background-color: var(--color-white);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-    box-shadow: var(--shadow-sm);
-    padding: var(--spacing-24);
-    margin-bottom: var(--spacing-24);
-}
-
-.report-meta-org {
-    text-align: center;
-    font-size: var(--font-size-small);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--color-text-light);
-    border-bottom: 2px solid var(--color-border);
-    padding-bottom: var(--spacing-8);
-}
-
-.report-meta-org .report-meta-brgy {
-    font-size: var(--font-size-large);
-    font-weight: var(--font-weight-bold);
-    letter-spacing: 1px;
-    color: var(--color-text);
-}
-
-.report-meta-title {
-    text-align: center;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-size: var(--font-size-large);
-    margin: var(--spacing-16) 0;
-}
-
-.report-meta-fields {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: var(--spacing-4) var(--spacing-24);
-    margin: 0;
-}
-
-.report-meta-fields div {
-    display: flex;
-    gap: var(--spacing-8);
-}
-
-.report-meta-fields dt {
-    color: var(--color-text-light);
-    min-width: 110px;
-}
-
-.report-meta-fields dd {
-    margin: 0;
-    font-weight: var(--font-weight-bold);
-}
-
 /* =====================================================================
  * TABLES
  * ===================================================================== */

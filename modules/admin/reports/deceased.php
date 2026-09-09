@@ -149,8 +149,6 @@ handle_report_export('deceased-residents-report', $meta, $columns, $rows);
                     <?php endif; ?>
                 </form>
 
-                <?php render_report_meta_panel($meta); ?>
-
                 <div class="table-container">
                     <table class="table-striped">
                         <thead>
