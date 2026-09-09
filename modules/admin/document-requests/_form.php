@@ -3,7 +3,7 @@
  * =====================================================================
  * DOCUMENT REQUEST FORM PARTIAL — modules/admin/document-requests/_form.php
  * =====================================================================
- * Shared by create.php (walk-in intake) and edit.php (fix applicant
+ * Shared by form.php: add-mode = walk-in intake, edit-mode = fix applicant
  * details before the document is released). Rendered inside .main-content.
  *
  * Expects, set by the including page:

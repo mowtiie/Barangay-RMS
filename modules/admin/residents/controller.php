@@ -5,24 +5,24 @@
  * =====================================================================
  * THIS IS THE REFERENCE PATTERN. Officials & Staff, Household Records,
  * and Blotter Records (built next) copy this exact file structure and
- * logic: index.php / create.php / edit.php / controller.php, with
- * controller.php as the ONLY file that ever writes to the database for
- * that module. Read this whole comment block before replicating it.
+ * logic: index.php / form.php / controller.php, with controller.php as
+ * the ONLY file that ever writes to the database for that module. Read
+ * this whole comment block before replicating it.
  *
  * -----------------------------------------------------------------
  * WHY A SEPARATE CONTROLLER FILE, INSTEAD OF EACH FORM HANDLING ITS
  * OWN POST?
  * -----------------------------------------------------------------
- * create.php and edit.php only ever RENDER a form (GET) or bounce
- * straight back here (their forms' <form action="controller.php?...">
- * point here, not at themselves). Every actual database write for this
- * module goes through this one file, dispatched by a `?action=` query
- * param (add / edit / archive). That means:
+ * form.php only ever RENDERS a form (GET) or bounces straight back here
+ * (its <form action="controller.php?..."> points here, not at itself).
+ * Every actual database write for this module goes through this one
+ * file, dispatched by a `?action=` query param (add / edit / archive).
+ * That means:
  *   - There's exactly ONE place to check "is this method POST", "is
  *     the CSRF token valid", and "is this role allowed" for every
  *     write this module can make — not one copy per form.
- *   - create.php and edit.php stay pure display logic, easy to read
- *     top to bottom without hunting for where the INSERT happens.
+ *   - form.php stays pure display logic, easy to read top to bottom
+ *     without hunting for where the INSERT happens.
  *   - When something goes wrong, "check controller.php" is always the
  *     right first move, for any module built this way.
  *
@@ -234,7 +234,7 @@ function handle_add(): void {
 
     if (!empty($errors)) {
         flash_form_errors($errors, $_POST);
-        redirect(BASE_URL . '/modules/admin/residents/create.php');
+        redirect(BASE_URL . '/modules/admin/residents/form.php');
     }
 
     // Note for Phase 10 (PayMongo): resident_records has no payment
@@ -273,7 +273,7 @@ function handle_add(): void {
         // whoever's debugging, show the user a generic message instead.
         error_log('Add resident failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
-        redirect(BASE_URL . '/modules/admin/residents/create.php');
+        redirect(BASE_URL . '/modules/admin/residents/form.php');
     }
 }
 
@@ -313,7 +313,7 @@ function handle_edit(): void {
 
     if (!empty($errors)) {
         flash_form_errors($errors, $_POST);
-        redirect(BASE_URL . '/modules/admin/residents/edit.php?id=' . $id);
+        redirect(BASE_URL . '/modules/admin/residents/form.php?id=' . $id);
     }
 
     try {
@@ -343,7 +343,7 @@ function handle_edit(): void {
     } catch (PDOException $e) {
         error_log('Edit resident failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
-        redirect(BASE_URL . '/modules/admin/residents/edit.php?id=' . $id);
+        redirect(BASE_URL . '/modules/admin/residents/form.php?id=' . $id);
     }
 }
 

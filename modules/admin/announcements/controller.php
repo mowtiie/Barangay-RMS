@@ -107,7 +107,7 @@ function handle_add(): void
 
     if (!empty($errors)) {
         flash_form_errors($errors, $_POST);
-        redirect(BASE_URL . '/modules/admin/announcements/create.php');
+        redirect(BASE_URL . '/modules/admin/announcements/form.php');
     }
 
     try {
@@ -143,7 +143,7 @@ function handle_add(): void
     } catch (PDOException $e) {
         error_log('Add announcement failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
-        redirect(BASE_URL . '/modules/admin/announcements/create.php');
+        redirect(BASE_URL . '/modules/admin/announcements/form.php');
     }
 }
 
@@ -183,7 +183,7 @@ function handle_edit(): void
 
     if (!empty($errors)) {
         flash_form_errors($errors, $_POST);
-        redirect(BASE_URL . '/modules/admin/announcements/edit.php?id=' . $id);
+        redirect(BASE_URL . '/modules/admin/announcements/form.php?id=' . $id);
     }
 
     try {
@@ -208,7 +208,7 @@ function handle_edit(): void
     } catch (PDOException $e) {
         error_log('Edit announcement failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
-        redirect(BASE_URL . '/modules/admin/announcements/edit.php?id=' . $id);
+        redirect(BASE_URL . '/modules/admin/announcements/form.php?id=' . $id);
     }
 }
 

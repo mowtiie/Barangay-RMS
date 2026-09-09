@@ -3,7 +3,7 @@
  * =====================================================================
  * BLOTTER FORM PARTIAL — modules/admin/blotters/_form.php
  * =====================================================================
- * Shared form for create and edit. Rendered by create.php and edit.php.
+ * Shared form for add + edit. Rendered by form.php.
  * Fields: blotter_owner, blotter_to, blotter_title, blotter_desc,
  * status, date_filed
  * =====================================================================
@@ -23,7 +23,7 @@ $blotter = $blotter ?? [];
     </div>
 <?php endif; ?>
 
-<form method="post" action="<?= esc($form_action) ?>" id="blotter-form">
+<form method="post" action="<?= esc($form_action) ?>" id="blotter-form" class="form-grid">
     <?= csrf_input() ?>
 
     <div class="form-group">

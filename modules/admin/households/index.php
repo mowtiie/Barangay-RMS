@@ -94,9 +94,9 @@ $message = get_message();
                 </div>
 
                 <?php render_list_toolbar([
-                    'add'    => ['label' => '+ Add Household', 'href' => 'create.php'],
+                    'add'    => ['label' => '+ Add Household', 'href' => 'form.php'],
                     'single' => [
-                        ['label' => 'Edit', 'href' => 'edit.php?id={id}'],
+                        ['label' => 'Edit', 'href' => 'form.php?id={id}'],
                         ['label' => 'Members', 'href' => 'view-members.php?id={id}'],
                     ],
                     'bulk'   => [

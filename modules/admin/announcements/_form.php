@@ -3,7 +3,7 @@
  * =====================================================================
  * ANNOUNCEMENT FORM PARTIAL — modules/admin/announcements/_form.php
  * =====================================================================
- * Shared by create.php and edit.php. Fields: announcement_title,
+ * Shared by form.php (add + edit modes). Fields: announcement_title,
  * announcement_desc, file_name (optional JPG/PNG/WebP image — typically
  * an infographic). initImagePreview() in assets/js/ui.js renders a
  * thumbnail of the picked file before the form is saved.

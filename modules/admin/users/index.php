@@ -112,9 +112,9 @@ function get_role_badge_color(string $role): string {
                 </div>
 
                 <?php render_list_toolbar([
-                    'add'    => ['label' => '+ Add User', 'href' => 'create.php'],
+                    'add'    => ['label' => '+ Add User', 'href' => 'form.php'],
                     'single' => [
-                        ['label' => 'Edit', 'href' => 'edit.php?id={id}'],
+                        ['label' => 'Edit', 'href' => 'form.php?id={id}'],
                     ],
                     'bulk'   => [
                         [

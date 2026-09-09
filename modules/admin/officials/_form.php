@@ -3,10 +3,10 @@
  * =====================================================================
  * SHARED OFFICIAL/STAFF FORM — modules/admin/officials/_form.php
  * =====================================================================
- * Shared by create.php and edit.php. Same pattern as Resident Records.
+ * Shared by form.php (add + edit modes). Same pattern as Resident Records.
  *
  * Expects these variables to already be set by the including page:
- *   $official   assoc array of current DB values (empty [] for create.php)
+ *   $official   assoc array of current DB values (empty [] when adding)
  *   $old        assoc array of resubmitted $_POST values after a failed
  *                validation attempt (empty [] on a normal, first page load)
  *   $errors     string[] of validation error messages to display
@@ -35,7 +35,7 @@ function field_value(string $name, array $old, array $official, string $default 
     </div>
 <?php endif; ?>
 
-<form method="post" action="<?= esc($form_action) ?>" enctype="multipart/form-data" id="official-form">
+<form method="post" action="<?= esc($form_action) ?>" enctype="multipart/form-data" id="official-form" class="form-grid">
     <?= csrf_input() ?>
 
     <div class="form-group">

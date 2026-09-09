@@ -74,9 +74,9 @@ $message = get_message();
                 <?php endif; ?>
 
                 <?php render_list_toolbar([
-                    'add'    => ['label' => '+ New Announcement', 'href' => 'create.php'],
+                    'add'    => ['label' => '+ New Announcement', 'href' => 'form.php'],
                     'single' => [
-                        ['label' => 'Edit', 'href' => 'edit.php?id={id}'],
+                        ['label' => 'Edit', 'href' => 'form.php?id={id}'],
                     ],
                     'bulk'   => [
                         [

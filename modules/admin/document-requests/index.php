@@ -240,7 +240,7 @@ function dr_query(array $overrides = []): string
                 ]); ?>
 
                 <?php render_list_toolbar([
-                    'add'    => ['label' => '+ Add Walk-in Request', 'href' => 'create.php'],
+                    'add'    => ['label' => '+ Add Walk-in Request', 'href' => 'form.php'],
                     'single' => [
                         ['label' => 'View', 'href' => 'view.php?id={id}', 'class' => 'btn-primary'],
                     ],

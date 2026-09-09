@@ -143,7 +143,7 @@ function handle_add(): void
 
     if (!empty($errors)) {
         flash_form_errors($errors, $_POST);
-        redirect(BASE_URL . '/modules/admin/document-requests/create.php');
+        redirect(BASE_URL . '/modules/admin/document-requests/form.php');
     }
 
     try {
@@ -192,7 +192,7 @@ function handle_add(): void
     } catch (PDOException $e) {
         error_log('Add document request failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
-        redirect(BASE_URL . '/modules/admin/document-requests/create.php');
+        redirect(BASE_URL . '/modules/admin/document-requests/form.php');
     }
 }
 
@@ -229,7 +229,7 @@ function handle_edit(): void
 
     if (!empty($errors)) {
         flash_form_errors($errors, $_POST);
-        redirect(BASE_URL . '/modules/admin/document-requests/edit.php?id=' . $id);
+        redirect(BASE_URL . '/modules/admin/document-requests/form.php?id=' . $id);
     }
 
     try {
@@ -257,7 +257,7 @@ function handle_edit(): void
     } catch (PDOException $e) {
         error_log('Edit document request failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
-        redirect(BASE_URL . '/modules/admin/document-requests/edit.php?id=' . $id);
+        redirect(BASE_URL . '/modules/admin/document-requests/form.php?id=' . $id);
     }
 }
 

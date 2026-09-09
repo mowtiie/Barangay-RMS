@@ -34,9 +34,9 @@ function get_message() {
 /**
  * Stashes validation errors + the user's submitted values in the
  * session, then the caller redirects back to the form page. This is
- * how controller.php sends a failed add/edit back to create.php/
- * edit.php WITHOUT losing what the user already typed. Pairs with
- * get_form_errors() below, which reads this back and clears it.
+ * how controller.php sends a failed add/edit back to form.php WITHOUT
+ * losing what the user already typed. Pairs with get_form_errors()
+ * below, which reads this back and clears it.
  *
  * Used by every CRUD module built on this pattern (Resident Records is
  * the reference implementation) — not resident-specific.

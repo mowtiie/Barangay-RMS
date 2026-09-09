@@ -139,9 +139,9 @@ $message = get_message();
                 ]); ?>
 
                 <?php render_list_toolbar([
-                    'add'    => ['label' => '+ Add Official/Staff', 'href' => 'create.php'],
+                    'add'    => ['label' => '+ Add Official/Staff', 'href' => 'form.php'],
                     'single' => [
-                        ['label' => 'Edit', 'href' => 'edit.php?id={id}'],
+                        ['label' => 'Edit', 'href' => 'form.php?id={id}'],
                     ],
                     'bulk'   => [
                         [

@@ -5,10 +5,10 @@
  * =====================================================================
  * Records a real-world life event on a resident: Deceased or Moved Out
  * (or a restore back to Active). Renders the form only — the write goes
- * through controller.php?action=set_status, same split as create.php /
- * edit.php. See controller.php's handle_set_status() for the logic and
- * why this is a separate audited action instead of a field on the edit
- * form.
+ * through controller.php?action=set_status, same render/controller split
+ * as form.php. See controller.php's handle_set_status() for the logic
+ * and why this is a separate audited action instead of a field on the
+ * edit form.
  * =====================================================================
  */
 

@@ -137,9 +137,9 @@ function get_status_badge_color(string $status): string {
                 ]); ?>
 
                 <?php render_list_toolbar([
-                    'add'    => ['label' => '+ Add Blotter', 'href' => 'create.php'],
+                    'add'    => ['label' => '+ Add Blotter', 'href' => 'form.php'],
                     'single' => [
-                        ['label' => 'Edit', 'href' => 'edit.php?id={id}'],
+                        ['label' => 'Edit', 'href' => 'form.php?id={id}'],
                     ],
                     'bulk'   => [
                         [

@@ -157,7 +157,7 @@ function handle_add(): void {
 
     if (!empty($errors)) {
         flash_form_errors($errors, $_POST);
-        redirect(BASE_URL . '/modules/admin/users/create.php');
+        redirect(BASE_URL . '/modules/admin/users/form.php');
     }
 
     try {
@@ -188,7 +188,7 @@ function handle_add(): void {
     } catch (PDOException $e) {
         error_log('Add user failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
-        redirect(BASE_URL . '/modules/admin/users/create.php');
+        redirect(BASE_URL . '/modules/admin/users/form.php');
     }
 }
 
@@ -230,7 +230,7 @@ function handle_edit(): void {
 
     if (!empty($errors)) {
         flash_form_errors($errors, $_POST);
-        redirect(BASE_URL . '/modules/admin/users/edit.php?id=' . $id);
+        redirect(BASE_URL . '/modules/admin/users/form.php?id=' . $id);
     }
 
     $password_to_store = $new_hash ?? $existing['password'];
@@ -274,7 +274,7 @@ function handle_edit(): void {
     } catch (PDOException $e) {
         error_log('Edit user failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
-        redirect(BASE_URL . '/modules/admin/users/edit.php?id=' . $id);
+        redirect(BASE_URL . '/modules/admin/users/form.php?id=' . $id);
     }
 }
 
