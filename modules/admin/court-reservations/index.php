@@ -22,17 +22,62 @@ require_once __DIR__ . '/../../../includes/court-reservations.php';
 
 require_permission('court_reservations.view');
 
-// --- pending queue -----------------------------------------------------
-$pending = $pdo->query(
-    "SELECT cr.id, cr.resident_id, cr.purpose, cr.reservation_date, cr.time_start, cr.time_end, cr.date_created,
+// --- reservation list -------------------------------------------------
+// Status filter. Defaults to Pending (the queue that needs a decision);
+// Approved / Rejected / All are the decision history, one dropdown away.
+$status_options = ['Pending', 'Approved', 'Rejected', 'All'];
+$status_filter = $_GET['status'] ?? 'Pending';
+if (!in_array($status_filter, $status_options, true)) {
+    $status_filter = 'Pending';
+}
+
+$page = max(1, (int) ($_GET['page'] ?? 1));
+$per_page = ITEMS_PER_PAGE;
+$offset = ($page - 1) * $per_page;
+
+$res_where = '1=1';
+$res_params = [];
+if ($status_filter !== 'All') {
+    $res_where = 'cr.status = ?';
+    $res_params[] = $status_filter;
+}
+
+$count_stmt = $pdo->prepare("SELECT COUNT(*) FROM court_reservations cr WHERE $res_where");
+$count_stmt->execute($res_params);
+$total = (int) $count_stmt->fetchColumn();
+$total_pages = max(1, (int) ceil($total / $per_page));
+$page = min($page, $total_pages);
+$offset = ($page - 1) * $per_page;
+
+// Pending: soonest booking first (act on it before the date passes).
+// History views: most recent booking first.
+$order = $status_filter === 'Pending'
+    ? 'cr.reservation_date ASC, cr.time_start ASC'
+    : 'cr.reservation_date DESC, cr.time_start DESC';
+
+$list_stmt = $pdo->prepare(
+    "SELECT cr.id, cr.resident_id, cr.purpose, cr.reservation_date, cr.time_start, cr.time_end,
+            cr.date_created, cr.status, cr.rejection_reason,
             rr.firstname, rr.midname, rr.lastname
      FROM court_reservations cr
      JOIN resident_records rr ON cr.resident_id = rr.id
-     WHERE cr.status = 'Pending'
-     ORDER BY cr.reservation_date ASC, cr.time_start ASC"
-)->fetchAll();
+     WHERE $res_where
+     ORDER BY $order
+     LIMIT ? OFFSET ?"
+);
+$bind = 1;
+foreach ($res_params as $v) {
+    $list_stmt->bindValue($bind++, $v, PDO::PARAM_STR);
+}
+$list_stmt->bindValue($bind++, $per_page, PDO::PARAM_INT);
+$list_stmt->bindValue($bind++, $offset, PDO::PARAM_INT);
+$list_stmt->execute();
+$reservations = $list_stmt->fetchAll();
 
 $today = new DateTimeImmutable('today');
+$pending_count = (int) $pdo->query(
+    "SELECT COUNT(*) FROM court_reservations WHERE status = 'Pending'"
+)->fetchColumn();
 $upcoming_approved = (int) $pdo->query(
     "SELECT COUNT(*) FROM court_reservations WHERE status = 'Approved' AND reservation_date >= CURDATE()"
 )->fetchColumn();
@@ -117,13 +162,26 @@ $errors = $flash['errors'];
                 <?php endif; ?>
 
                 <div class="summary-grid">
-                    <div class="summary-card"><h3>Pending requests</h3><div class="value"><?= count($pending) ?></div></div>
+                    <div class="summary-card"><h3>Pending requests</h3><div class="value"><?= $pending_count ?></div></div>
                     <div class="summary-card"><h3>Upcoming approved</h3><div class="value"><?= $upcoming_approved ?></div></div>
                     <div class="summary-card"><h3>Blocked dates ahead</h3><div class="value"><?= $blocked_upcoming ?></div></div>
                 </div>
 
                 <div class="toolbar">
-                    <h2 style="margin:0;">Pending requests</h2>
+                    <form method="get" action="index.php" class="list-toolbar">
+                        <span class="list-toolbar__label">Show</span>
+                        <select name="status" class="form-select" data-autosubmit aria-label="Reservation status">
+                            <?php foreach ($status_options as $opt): ?>
+                                <option value="<?= esc($opt) ?>" <?= $status_filter === $opt ? 'selected' : '' ?>>
+                                    <?= $opt === 'All' ? 'All statuses' : esc($opt) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <noscript><button type="submit" class="btn btn-secondary">Apply</button></noscript>
+                        <?php if ($status_filter !== 'Pending'): ?>
+                            <a href="index.php" class="btn btn-secondary">Clear</a>
+                        <?php endif; ?>
+                    </form>
                     <div class="toolbar-actions">
                         <a href="blocked-dates.php" class="btn btn-secondary">Manage Blocked Dates</a>
                     </div>
@@ -144,26 +202,46 @@ $errors = $flash['errors'];
                                 <th>Date</th>
                                 <th>Time</th>
                                 <th>Purpose</th>
+                                <th>Status</th>
                                 <th>Requested</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($pending)): ?>
-                                <tr><td colspan="6" class="text-center">No pending reservation requests.</td></tr>
+                            <?php if (empty($reservations)): ?>
+                                <tr><td colspan="7" class="text-center">No <?= $status_filter === 'All' ? '' : strtolower($status_filter) . ' ' ?>reservations found.</td></tr>
                             <?php endif; ?>
-                            <?php foreach ($pending as $r): ?>
+                            <?php foreach ($reservations as $r): ?>
                                 <tr>
                                     <?= render_select_td((int) $r['id']) ?>
                                     <td><?= esc(trim($r['firstname'] . ' ' . ($r['midname'] ? $r['midname'] . ' ' : '') . $r['lastname'])) ?></td>
                                     <td><?= esc(format_date($r['reservation_date'], 'M d, Y')) ?><br><span class="text-muted"><?= esc(format_date($r['reservation_date'], 'l')) ?></span></td>
                                     <td><?= esc(date('g:i A', strtotime($r['time_start']))) ?> &ndash; <?= esc(date('g:i A', strtotime($r['time_end']))) ?></td>
                                     <td><?= nl2br(esc(mb_strimwidth((string) $r['purpose'], 0, 140, '…'))) ?></td>
+                                    <td><span class="badge" style="background-color:<?= court_status_badge_color($r['status']) ?>;"><?= esc($r['status']) ?></span></td>
                                     <td><?= esc(format_date($r['date_created'], 'M d, Y')) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
+
+                <?php if ($total_pages > 1): ?>
+                    <div class="text-center mt-24">
+                        <?php for ($p = 1; $p <= $total_pages; $p++): ?>
+                            <?php
+                            $query = ['page' => $p];
+                            if ($status_filter !== 'Pending') {
+                                $query['status'] = $status_filter;
+                            }
+                            ?>
+                            <?php if ($p === $page): ?>
+                                <strong class="btn btn-secondary" style="cursor:default;"><?= $p ?></strong>
+                            <?php else: ?>
+                                <a href="index.php?<?= esc(http_build_query($query)) ?>" class="btn btn-secondary"><?= $p ?></a>
+                            <?php endif; ?>
+                        <?php endfor; ?>
+                    </div>
+                <?php endif; ?>
 
                 <div class="cal-wrap" style="margin-top:var(--spacing-32);">
                     <div class="cal-head">

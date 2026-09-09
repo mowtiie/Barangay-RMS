@@ -14,7 +14,16 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_permission('blotters.view');
 
 $search = trim($_GET['q'] ?? '');
-$status_filter = trim($_GET['status'] ?? '');
+
+// Status filter. Defaults to "Open" (Scheduled + Active) so the list is
+// the cases still needing attention — settled cases are history, reached
+// on purpose via the dropdown. Same defaulting shape as Resident Records.
+$status_options = ['Open', 'Scheduled', 'Active', 'Settled', 'All'];
+$status_filter = $_GET['status'] ?? 'Open';
+if (!in_array($status_filter, $status_options, true)) {
+    $status_filter = 'Open';
+}
+
 $page = max(1, (int)($_GET['page'] ?? 1));
 $per_page = ITEMS_PER_PAGE;
 $offset = ($page - 1) * $per_page;
@@ -30,7 +39,9 @@ if ($search !== '') {
     $params[] = $like;
 }
 
-if ($status_filter !== '') {
+if ($status_filter === 'Open') {
+    $where .= " AND status IN ('Scheduled', 'Active')";
+} elseif ($status_filter !== 'All') {
     $where .= ' AND status = ?';
     $params[] = $status_filter;
 }
@@ -102,21 +113,28 @@ function get_status_badge_color(string $status): string {
                     </div>
                 <?php endif; ?>
 
-                <div class="toolbar">
-                    <form method="get" action="index.php" class="toolbar-search">
-                        <input type="text" name="q" placeholder="Search by complainant, complainee, or title..." value="<?= esc($search) ?>">
-                        <select name="status" class="form-select" style="width:auto;">
-                            <option value="">All Statuses</option>
-                            <option value="Scheduled" <?= $status_filter === 'Scheduled' ? 'selected' : '' ?>>Scheduled</option>
-                            <option value="Active" <?= $status_filter === 'Active' ? 'selected' : '' ?>>Active</option>
-                            <option value="Settled" <?= $status_filter === 'Settled' ? 'selected' : '' ?>>Settled</option>
-                        </select>
-                        <button type="submit" class="btn btn-secondary">Search</button>
-                        <?php if ($search !== '' || $status_filter !== ''): ?>
-                            <a href="index.php" class="btn btn-secondary">Clear</a>
-                        <?php endif; ?>
-                    </form>
-                </div>
+                <?php render_filter_bar([
+                    'search'  => [
+                        'value'       => $search,
+                        'placeholder' => 'Search by complainant, complainee, or title…',
+                        'label'       => 'Search blotters',
+                    ],
+                    'filters' => [
+                        [
+                            'name'    => 'status',
+                            'chip'    => 'Status',
+                            'value'   => $status_filter,
+                            'default' => 'Open',
+                            'options' => [
+                                'Open'      => 'Open (Scheduled + Active)',
+                                'Scheduled' => 'Scheduled',
+                                'Active'    => 'Active',
+                                'Settled'   => 'Settled',
+                                'All'       => 'All statuses',
+                            ],
+                        ],
+                    ],
+                ]); ?>
 
                 <?php render_list_toolbar([
                     'add'    => ['label' => '+ Add Blotter', 'href' => 'create.php'],
@@ -177,7 +195,7 @@ function get_status_badge_color(string $status): string {
                             if ($search !== '') {
                                 $query['q'] = $search;
                             }
-                            if ($status_filter !== '') {
+                            if ($status_filter !== 'Open') {
                                 $query['status'] = $status_filter;
                             }
                             ?>

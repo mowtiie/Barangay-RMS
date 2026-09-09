@@ -23,7 +23,17 @@ require_once __DIR__ . '/../../../includes/document-requests.php';
 require_permission('document_requests.view');
 
 $search = trim($_GET['q'] ?? '');
-$status_filter = trim($_GET['status'] ?? '');
+
+// Status filter. Defaults to "Open" — the requests still needing staff
+// action (Submitted + In Evaluation). Completed requests are done work;
+// they stay one click away via the dropdown or the Completed card.
+// (Rejected requests are archived on rejection, so they never appear here.)
+$status_options = array_merge(['Open'], DOCREQ_STATUSES, ['All']);
+$status_filter = $_GET['status'] ?? 'Open';
+if (!in_array($status_filter, $status_options, true)) {
+    $status_filter = 'Open';
+}
+
 $channel_filter = trim($_GET['channel'] ?? '');
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $per_page = ITEMS_PER_PAGE;
@@ -43,7 +53,11 @@ if ($search !== '') {
     $params[] = $like;
 }
 
-if (in_array($status_filter, DOCREQ_STATUSES, true)) {
+if ($status_filter === 'Open') {
+    $where .= ' AND dr.docreq_status IN (?, ?)';
+    $params[] = docreq_status_id($pdo, 'Submitted');
+    $params[] = docreq_status_id($pdo, 'Evaluation');
+} elseif (in_array($status_filter, DOCREQ_STATUSES, true)) {
     $where .= ' AND dr.docreq_status = ?';
     $params[] = docreq_status_id($pdo, $status_filter);
 }
@@ -120,6 +134,9 @@ function dr_query(array $overrides = []): string
         'status' => $_GET['status'] ?? '',
         'channel' => $_GET['channel'] ?? '',
     ], $overrides);
+    if (($merged['status'] ?? '') === 'Open') {
+        $merged['status'] = '';   // "Open" is the default — keep it out of the URL
+    }
     return http_build_query(array_filter($merged, fn ($v) => $v !== '' && $v !== null));
 }
 ?>
@@ -190,26 +207,37 @@ function dr_query(array $overrides = []): string
                     </a>
                 </div>
 
-                <div class="toolbar">
-                    <form method="get" action="index.php" class="toolbar-search">
-                        <input type="text" name="q" placeholder="Search ref code, name, or email..." value="<?= esc($search) ?>">
-                        <select name="status" class="form-select" style="width:auto;">
-                            <option value="">All statuses</option>
-                            <?php foreach (DOCREQ_STATUSES as $s): ?>
-                                <option value="<?= esc($s) ?>" <?= $status_filter === $s ? 'selected' : '' ?>><?= esc($s) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <select name="channel" class="form-select" style="width:auto;">
-                            <option value="">All channels</option>
-                            <option value="online" <?= $channel_filter === 'online' ? 'selected' : '' ?>>Online</option>
-                            <option value="walkin" <?= $channel_filter === 'walkin' ? 'selected' : '' ?>>Walk-in</option>
-                        </select>
-                        <button type="submit" class="btn btn-secondary">Search</button>
-                        <?php if ($search !== '' || $status_filter !== '' || $channel_filter !== ''): ?>
-                            <a href="index.php" class="btn btn-secondary">Clear</a>
-                        <?php endif; ?>
-                    </form>
-                </div>
+                <?php render_filter_bar([
+                    'search'  => [
+                        'value'       => $search,
+                        'placeholder' => 'Search ref code, name, or email…',
+                        'label'       => 'Search document requests',
+                    ],
+                    'filters' => [
+                        [
+                            'name'    => 'status',
+                            'chip'    => 'Status',
+                            'value'   => $status_filter,
+                            'default' => 'Open',
+                            'options' => array_merge(
+                                ['Open' => 'Open (Submitted + In Evaluation)'],
+                                array_combine(DOCREQ_STATUSES, DOCREQ_STATUSES),
+                                ['All' => 'All statuses']
+                            ),
+                        ],
+                        [
+                            'name'    => 'channel',
+                            'chip'    => 'Channel',
+                            'value'   => $channel_filter,
+                            'default' => '',
+                            'options' => [
+                                ''       => 'All channels',
+                                'online' => 'Online',
+                                'walkin' => 'Walk-in',
+                            ],
+                        ],
+                    ],
+                ]); ?>
 
                 <?php render_list_toolbar([
                     'add'    => ['label' => '+ Add Walk-in Request', 'href' => 'create.php'],

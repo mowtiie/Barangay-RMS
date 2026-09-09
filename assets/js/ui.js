@@ -717,6 +717,88 @@ function initTableSelection() {
 }
 
 /**
+ * LIST-PAGE FILTER AUTO-SUBMIT
+ * On the admin list pages the toolbar is one GET <form>: a text search
+ * (applied with the Search button or Enter) and one or more filter
+ * <select>s. A filter dropdown should apply the moment it changes —
+ * without making the user also click Search. Any <select data-autosubmit>
+ * submits its form on change.
+ *
+ * Progressive enhancement only: with JS off, the select's value still
+ * rides along the next time the form is submitted by the button/Enter,
+ * so nothing breaks. No-ops on pages without such a select.
+ */
+function initListFilters() {
+    const selects = document.querySelectorAll('select[data-autosubmit]');
+
+    selects.forEach(select => {
+        select.addEventListener('change', function () {
+            const form = select.form;
+            if (!form) {
+                return;
+            }
+            // Drop back to page 1 whenever the filter changes — staying on
+            // (say) page 4 of the old result set is rarely what's wanted.
+            form.querySelectorAll('input[name="page"]').forEach(el => el.remove());
+            if (typeof form.requestSubmit === 'function') {
+                form.requestSubmit();
+            } else {
+                form.submit();
+            }
+        });
+    });
+}
+
+/**
+ * LIST-PAGE FILTER PANEL ("Approach B")
+ * The search + filter toolbar rendered by render_filter_bar()
+ * (includes/list-controls.php) ships with its dropdown panel EXPANDED so
+ * it works with JavaScript off. Once JS runs we collapse it and let the
+ * "Filters" button toggle it; a click outside or Escape closes it, but a
+ * click inside (picking an option, hitting Apply) leaves it open.
+ * No-ops on any page without a [data-filterbar].
+ */
+function initFilterPanel() {
+    const bars = document.querySelectorAll('[data-filterbar]');
+
+    bars.forEach(bar => {
+        const toggle = bar.querySelector('[data-filter-toggle]');
+        const panel = bar.querySelector('[data-filter-panel]');
+        if (!toggle || !panel) {
+            return;
+        }
+
+        function setOpen(open) {
+            panel.hidden = !open;
+            toggle.setAttribute('aria-expanded', String(open));
+        }
+
+        // Ships expanded (no-JS fallback) — collapse it now.
+        setOpen(false);
+
+        toggle.addEventListener('click', function () {
+            setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+        });
+
+        document.addEventListener('click', function (e) {
+            if (toggle.getAttribute('aria-expanded') !== 'true') {
+                return;
+            }
+            if (!bar.contains(e.target)) {
+                setOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+                setOpen(false);
+                toggle.focus();
+            }
+        });
+    });
+}
+
+/**
  * INITIALIZE ALL UI COMPONENTS
  * Call this once on page load to wire up all interactions. This is the
  * only function that gets called directly; all others are just defined.
@@ -731,6 +813,8 @@ function initUI() {
     initSubmitProtection();
     initDestructiveActions();
     initTableSelection();
+    initListFilters();
+    initFilterPanel();
     initPasswordToggle();
     initAlertAutoDismiss();
     initLightbox();

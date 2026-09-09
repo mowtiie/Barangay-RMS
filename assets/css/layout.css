@@ -222,6 +222,197 @@
     flex-wrap: wrap;
 }
 
+/*
+ * LIST-PAGE INLINE FILTER (Court Reservations)
+ * A filter-only page: one label + <select data-autosubmit> that applies on
+ * change (assets/js/ui.js → initListFilters), sitting next to the page's
+ * own action button. Not used where there is a text search — those pages
+ * use .filterbar below.
+ */
+.list-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+    flex: 1;
+}
+
+.list-toolbar__label {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-light);
+}
+
+.list-toolbar select,
+.list-toolbar .form-select {
+    width: auto;
+    flex: 0 0 auto;
+}
+
+/*
+ * LIST-PAGE SEARCH + FILTER BAR ("Approach B")
+ * Full-width search box + a "Filters" button that toggles a dropdown
+ * panel, with removable chips for the active constraints. Markup:
+ * render_filter_bar() in includes/list-controls.php. Collapse behaviour:
+ * initFilterPanel() in assets/js/ui.js — the panel ships expanded so it
+ * works with JS off, and JS collapses it. One GET <form>; a <select>
+ * applies only on submit (Search / Apply filters), never mid-choice.
+ */
+.filterbar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    flex: 1;
+}
+
+.filterbar__main {
+    display: flex;
+    gap: var(--spacing-8);
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.filterbar__search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 260px;
+}
+
+.filterbar__search svg {
+    position: absolute;
+    left: 12px;
+    width: 16px;
+    height: 16px;
+    color: var(--color-text-light);
+    pointer-events: none;
+}
+
+.filterbar__search input {
+    width: 100%;
+    padding-left: 38px;
+}
+
+.filterbar__toggle {
+    flex: 0 0 auto;
+}
+
+.filterbar__toggle .chev {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.18s ease;
+}
+
+.filterbar__toggle[aria-expanded="true"] .chev {
+    transform: rotate(180deg);
+}
+
+.filterbar__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 var(--spacing-4);
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: var(--color-white);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+}
+
+.filterbar__count[hidden] {
+    display: none;
+}
+
+.filterbar__panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-16);
+    padding: var(--spacing-16);
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.filterbar__panel[hidden] {
+    display: none;
+}
+
+.filterbar__panel .form-group {
+    margin-bottom: 0;
+    min-width: 160px;
+}
+
+.filterbar__panel-actions {
+    display: flex;
+    gap: var(--spacing-8);
+    align-items: center;
+}
+
+.filterbar__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+    align-items: center;
+}
+
+.filterbar__chips-label {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-light);
+}
+
+.filterbar__clear {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    padding: var(--spacing-2) var(--spacing-4) var(--spacing-2) var(--spacing-8);
+    background: var(--color-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+}
+
+.chip__x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    color: var(--color-text-light);
+    font-size: 15px;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.chip__x:hover {
+    background: var(--color-border);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .filterbar__toggle .chev {
+        transition: none;
+    }
+}
+
 /* =====================================================================
  * GRID SYSTEM
  * Simple flexbox-based grid for flexible layouts
