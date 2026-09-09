@@ -56,6 +56,19 @@ Header set X-Frame-Options "SAMEORIGIN"
 Header set X-XSS-Protection "1; mode=block"
 Header set Referrer-Policy "strict-origin-when-cross-origin"
 
+# ---------------------------------------------------------------------
+# Static assets (CSS/JS): revalidate on every request.
+# The <link>/<script> tags in the 40-odd page templates carry no
+# ?v= cache-buster, so without this a browser keeps serving a stale
+# base.css/ui.js after an edit until a manual hard-refresh — which is
+# how the dark-mode CSS first appeared "broken" locally. "no-cache"
+# still lets the browser STORE the file; it just has to check with the
+# server first (a fast 304 when nothing changed). For production you
+# can switch this to a long max-age once the asset URLs are versioned.
+<FilesMatch "\.(css|js)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+</FilesMatch>
+
 # ErrorDocument needs a server-root-relative path (Apache can't read
 # .env / BASE_URL here), so it's hardcoded to this local XAMPP path —
 # /Barangay-RMS/ under htdocs. On deployment to its own domain root,

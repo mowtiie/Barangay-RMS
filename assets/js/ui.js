@@ -13,6 +13,101 @@
  */
 
 /**
+ * =====================================================================
+ * DARK MODE
+ * =====================================================================
+ * Storage: localStorage['theme'] holds 'light' or 'dark' when the user
+ * has made an explicit choice; when it's absent the app follows the OS
+ * (`prefers-color-scheme`), which the CSS handles on its own.
+ *
+ * The <html data-theme="..."> attribute is only set for an explicit
+ * choice — never for "follow system" — so all three states stay
+ * distinct for the CSS in base.css.
+ * =====================================================================
+ */
+
+/**
+ * THEME BOOTSTRAP — runs immediately (not on DOMContentLoaded) so the
+ * stored choice is applied as early as this script is reached. ui.js
+ * loads at the end of <body>, so on the admin side there can be a brief
+ * flash on a slow load if the stored choice differs from the OS setting;
+ * the resident partials/header.php runs the same one-liner in <head> to
+ * avoid it there. A dark-OS visitor with no stored choice never flashes
+ * (the CSS @media rule covers first paint).
+ */
+(function bootstrapTheme() {
+    try {
+        var stored = localStorage.getItem('theme');
+        if (stored === 'light' || stored === 'dark') {
+            document.documentElement.setAttribute('data-theme', stored);
+        }
+    } catch (e) { /* storage blocked — fall back to the CSS @media rule */ }
+})();
+
+/** 'dark' or 'light' — the theme actually showing right now. */
+function currentTheme() {
+    var explicit = document.documentElement.getAttribute('data-theme');
+    if (explicit === 'dark' || explicit === 'light') {
+        return explicit;
+    }
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light';
+}
+
+var THEME_ICON_LIGHT = '<svg class="theme-toggle__icon theme-toggle__icon--light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>';
+var THEME_ICON_DARK = '<svg class="theme-toggle__icon theme-toggle__icon--dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+
+/**
+ * DARK-MODE TOGGLE BUTTON
+ * Adds one button to the page's navbar (.navbar-menu on admin,
+ * .resident-nav-auth on the portal). Pages with neither — login, 404,
+ * the document-verify page — get a small fixed pill instead so the
+ * control is always reachable. Clicking flips the theme and stores the
+ * choice; the icon (sun in dark mode, moon in light mode) shows what the
+ * click will do. Styling: .theme-toggle in components.css.
+ */
+function initThemeToggle() {
+    if (document.querySelector('.theme-toggle')) {
+        return; // already added (defensive — initUI runs once)
+    }
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-toggle';
+    btn.innerHTML = THEME_ICON_LIGHT + THEME_ICON_DARK;
+
+    function syncLabel() {
+        var goingDark = currentTheme() === 'light';
+        var label = goingDark ? 'Switch to dark mode' : 'Switch to light mode';
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+    }
+    syncLabel();
+
+    btn.addEventListener('click', function () {
+        var next = currentTheme() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+            localStorage.setItem('theme', next);
+        } catch (e) { /* choice won't persist, but the page still switches */ }
+        syncLabel();
+    });
+
+    var navMenu = document.querySelector('.navbar-menu');
+    var residentAuth = document.querySelector('.resident-nav-auth');
+
+    if (navMenu) {
+        navMenu.insertBefore(btn, navMenu.firstChild);
+    } else if (residentAuth) {
+        residentAuth.insertBefore(btn, residentAuth.firstChild);
+    } else {
+        btn.classList.add('theme-toggle--floating');
+        document.body.appendChild(btn);
+    }
+}
+
+/**
  * MOBILE HAMBURGER MENU
  * On small screens (phone/tablet), the sidebar is hidden by default
  * and toggled open/closed by a hamburger menu button. This function
@@ -804,6 +899,7 @@ function initFilterPanel() {
  * only function that gets called directly; all others are just defined.
  */
 function initUI() {
+    initThemeToggle();
     initMobileMenu();
     initNavGroups();
     initResidentNav();

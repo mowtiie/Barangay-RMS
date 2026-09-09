@@ -42,7 +42,52 @@
     --color-border: #e5e7eb;         /* light gray: borders, dividers */
     --color-text: #1f2937;           /* dark gray: body text */
     --color-text-light: #6b7280;     /* medium gray: secondary text */
-    --color-white: #ffffff;
+    --color-white: #ffffff;          /* literal white: ink on the blue chrome — NOT a surface */
+
+    /*
+     * SEMANTIC SURFACE / ACCENT TOKENS (added for dark mode)
+     * Components must reference these, never a raw hex or --color-white,
+     * for anything that needs to flip between light and dark. The dark
+     * palette below only has to re-point these — component files don't
+     * change. See the [data-theme="dark"] block further down.
+     *
+     *   --color-surface      panels that sit ON the page: cards, tables,
+     *                        the sidebar, dropdowns, form fields, modals
+     *   --color-surface-2    quiet fill: striped rows, hovers, inset areas
+     *   --color-surface-3    row hover / stronger tint
+     *   --color-surface-selected   a ticked list row
+     *   --color-nav-active-bg      the active sidebar link's pill
+     *   --color-accent       "primary blue" used as TEXT/icon/link accent
+     *                        (kept dark on light, brightened on dark so it
+     *                        stays legible on a dark surface)
+     *   --color-accent-strong     accent used for headings
+     *   --color-backlink-hover-bg the .back-link hover wash
+     *   --color-overlay      modal / scrim backdrop
+     */
+    --color-surface: #ffffff;
+    /* Alias kept for a few older inline <style> blocks that already
+       reference var(--color-bg) (document-request view "progress"
+       steps, verify-url) — it was never defined, so those fills were
+       silently transparent. Pointing it at the page background makes
+       them render as intended in both themes. */
+    --color-bg: var(--color-secondary);
+    --color-surface-2: #f8f9fb;
+    --color-surface-3: #eef2fb;
+    --color-surface-selected: #dbe7fb;
+    --color-nav-active-bg: #e8f0fe;
+    --color-accent: var(--color-primary);
+    --color-accent-strong: var(--color-primary);
+    --color-backlink-hover-bg: #f5f8ff;
+    --color-overlay: rgba(17, 24, 39, 0.5);
+
+    /* Alert fills — light by default, softened dark equivalents below. */
+    --alert-success-bg: #d1fae5;  --alert-success-text: #047857;
+    --alert-error-bg:   #fee2e2;  --alert-error-text:   #991b1b;
+    --alert-warning-bg: #fef3c7;  --alert-warning-text: #92400e;
+    --alert-info-bg:    #dbeafe;  --alert-info-text:    #1e40af;
+
+    /* Which native widgets (scrollbars, form controls) to render dark. */
+    color-scheme: light;
 
     /* Typography — named by size, not role */
     --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
@@ -81,6 +126,116 @@
 }
 
 /**
+ * =====================================================================
+ * DARK MODE
+ * =====================================================================
+ * Two triggers, same palette:
+ *   1. :root[data-theme="dark"]  — the user picked Dark explicitly
+ *      (assets/js/ui.js writes data-theme onto <html>, persisted in
+ *      localStorage). This also wins when the OS is light.
+ *   2. @media (prefers-color-scheme: dark), when the user has NOT made
+ *      an explicit choice (no data-theme, or data-theme="light" is
+ *      absent) — so a dark-OS visitor gets dark on first paint, before
+ *      the script runs (no flash).
+ *
+ * The brand blue (--color-primary) is deliberately kept for the top
+ * chrome — navbar, table headers, hero, chatbot — so the app still
+ * looks like itself. Only the surfaces behind content and the accent
+ * used as text/link colour change.
+ *
+ * The declarations are duplicated across the two selectors on purpose:
+ * a plain rule and an @media rule can't share one selector list, and a
+ * ~25-line palette is cheaper to repeat than to indirect.
+ * =====================================================================
+ */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-primary-light: #60a5fa;
+    --color-secondary: #0f172a;   /* page background */
+    --color-border: #2b3a52;
+    --color-text: #e5e7eb;
+    --color-text-light: #94a3b8;
+
+    --color-surface: #1e293b;
+    --color-surface-2: #24324a;
+    --color-surface-3: #2c3a54;
+    --color-surface-selected: #33507a;
+    --color-nav-active-bg: #1d2b45;
+    --color-accent: #93b4ff;
+    --color-accent-strong: #cbd9ff;
+    --color-backlink-hover-bg: #22304a;
+    --color-overlay: rgba(2, 6, 23, 0.65);
+
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.55);
+
+    --alert-success-bg: #0c3b2e;  --alert-success-text: #6ee7b7;
+    --alert-error-bg:   #3f1d1d;  --alert-error-text:   #fca5a5;
+    --alert-warning-bg: #3d2f10;  --alert-warning-text: #fcd34d;
+    --alert-info-bg:    #16294d;  --alert-info-text:    #93c5fd;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]):not([data-theme="dark"]) {
+        color-scheme: dark;
+
+        --color-primary-light: #60a5fa;
+        --color-secondary: #0f172a;
+        --color-border: #2b3a52;
+        --color-text: #e5e7eb;
+        --color-text-light: #94a3b8;
+
+        --color-surface: #1e293b;
+        --color-surface-2: #24324a;
+        --color-surface-3: #2c3a54;
+        --color-surface-selected: #33507a;
+        --color-nav-active-bg: #1d2b45;
+        --color-accent: #93b4ff;
+        --color-accent-strong: #cbd9ff;
+        --color-backlink-hover-bg: #22304a;
+        --color-overlay: rgba(2, 6, 23, 0.65);
+
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.55);
+
+        --alert-success-bg: #0c3b2e;  --alert-success-text: #6ee7b7;
+        --alert-error-bg:   #3f1d1d;  --alert-error-text:   #fca5a5;
+        --alert-warning-bg: #3d2f10;  --alert-warning-text: #fcd34d;
+        --alert-info-bg:    #16294d;  --alert-info-text:    #93c5fd;
+    }
+}
+
+/**
+ * PRINT — always on white paper.
+ * The reports (2.7) are printed from the browser; a dark-themed page
+ * would waste ink and print light text on white. Force the light
+ * palette for print regardless of the active theme. !important on the
+ * custom properties so this beats both the [data-theme="dark"] and the
+ * @media (prefers-color-scheme: dark) blocks above whatever their
+ * selector specificity. Individual report pages keep their own
+ * <style media="print"> tweaks (hiding the nav, borders, @page).
+ */
+@media print {
+    :root {
+        color-scheme: light !important;
+        --color-secondary: #ffffff !important;
+        --color-surface: #ffffff !important;
+        --color-surface-2: #ffffff !important;
+        --color-surface-3: #ffffff !important;
+        --color-surface-selected: #ffffff !important;
+        --color-bg: #ffffff !important;
+        --color-text: #000000 !important;
+        --color-text-light: #333333 !important;
+        --color-border: #999999 !important;
+        --color-accent: #1e3a8a !important;
+        --color-accent-strong: #1e3a8a !important;
+    }
+}
+
+/**
  * CSS RESET
  * Start from a known, minimal baseline: remove default browser
  * margins/padding so our own spacing rules work predictably.
@@ -97,6 +252,14 @@ body {
     line-height: var(--line-height-base);
     color: var(--color-text);
     background-color: var(--color-secondary);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Don't animate the light/dark swap for users who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+    body {
+        transition: none;
+    }
 }
 
 /* Headings */

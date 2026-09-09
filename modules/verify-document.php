@@ -73,7 +73,7 @@ $released_on = $record ? ($record['date_modified'] ?: $record['date_added']) : n
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
     <style>
         .verify-wrap { max-width: 520px; margin: 48px auto; padding: 0 16px; }
-        .verify-card { background: var(--color-white); border-radius: var(--border-radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+        .verify-card { background: var(--color-surface); border-radius: var(--border-radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
         .verify-head { padding: 24px; text-align: center; color: #fff; }
         .verify-head.ok { background: var(--color-success); }
         .verify-head.bad { background: var(--color-danger); }
@@ -137,5 +137,6 @@ $released_on = $record ? ($record['date_modified'] ?: $record['date_added']) : n
             <a href="<?= esc(BASE_URL) ?>/modules/resident/index.php">Barangay Balibago portal</a>
         </p>
     </div>
+    <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
 </body>
 </html>

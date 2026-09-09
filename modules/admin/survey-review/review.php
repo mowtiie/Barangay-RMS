@@ -67,7 +67,7 @@ $message = get_message();
         .compare-table { width:100%; border-collapse:collapse; }
         .compare-table th, .compare-table td { padding:var(--spacing-8) var(--spacing-12); border-bottom:1px solid var(--color-border); text-align:left; vertical-align:top; }
         .compare-table th { color:var(--color-text-light); font-size:var(--font-size-small); text-transform:uppercase; }
-        .compare-table tr.diff td.submitted, .compare-table tr.diff td.existing { background:#fff8e1; }
+        .compare-table tr.diff td.submitted, .compare-table tr.diff td.existing { background:var(--alert-warning-bg); }
         .merge-option { border:1px solid var(--color-border); border-radius:var(--border-radius-md); padding:var(--spacing-12); margin-bottom:var(--spacing-8); display:block; cursor:pointer; }
         .merge-option.disabled { opacity:0.5; cursor:not-allowed; }
         .merge-option input { margin-right:var(--spacing-8); }

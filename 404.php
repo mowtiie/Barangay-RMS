@@ -84,5 +84,6 @@ $is_staff = IS_LOGGED_IN && !$is_resident;
             <?php endif; ?>
         </div>
     </div>
+    <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
 </body>
 </html>
