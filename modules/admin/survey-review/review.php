@@ -205,7 +205,7 @@ $message = get_message();
                             on <?= esc(format_date($submission['verified_date'], 'M d, Y h:i A')) ?>
                         <?php endif; ?>
                         <?php if ($submission['resident_id']): ?>
-                            — merged into <a href="<?= esc(BASE_URL) ?>/modules/admin/residents/edit.php?id=<?= (int) $submission['resident_id'] ?>">resident #<?= (int) $submission['resident_id'] ?></a>.
+                            — merged into <a href="<?= esc(BASE_URL) ?>/modules/admin/residents/form.php?id=<?= (int) $submission['resident_id'] ?>">resident #<?= (int) $submission['resident_id'] ?></a>.
                         <?php else: ?>
                             .
                         <?php endif; ?>

@@ -1,39 +1,47 @@
 <?php
 /**
  * =====================================================================
- * ADD WALK-IN DOCUMENT REQUEST — modules/admin/document-requests/create.php
+ * ADD / EDIT BLOTTER — modules/admin/blotters/form.php
  * =====================================================================
- * Staff-entered request for a resident who came to the barangay hall in
- * person and has no portal account (MODULE_SPEC.md 2.3). Renders the
- * form; the actual INSERT happens in controller.php?action=add.
+ * One page for both: no ?id → add; ?id=N → edit blotter N. Only
+ * displays the form; every write goes through controller.php. Same
+ * pattern as Resident Records (see residents/controller.php).
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
-require_once __DIR__ . '/../../../includes/document-requests.php';
 
-require_permission('document_requests.add');
+$id = (int) ($_GET['id'] ?? 0);
+$editing = $id > 0;
+
+require_permission($editing ? 'blotters.edit' : 'blotters.add');
+
+if ($editing) {
+    $stmt = $pdo->prepare('SELECT * FROM blotters WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$id]);
+    $blotter = $stmt->fetch();
+    if (!$blotter) {
+        http_response_code(404);
+        die('Blotter not found or already archived.');
+    }
+    $form_action = 'controller.php?action=edit&id=' . $id;
+    $heading = 'Edit Blotter: ' . $blotter['blotter_title'];
+} else {
+    $blotter = [];
+    $form_action = 'controller.php?action=add';
+    $heading = 'Add Blotter Record';
+}
 
 $flash = get_form_errors();
 $errors = $flash['errors'];
 $old = $flash['old'];
-$form_action = 'controller.php?action=add';
-
-$doc_types = [];
-foreach ($pdo->query('SELECT id, doctype_name FROM document_type ORDER BY id') as $row) {
-    $doc_types[(int) $row['id']] = $row['doctype_name'];
-}
-$payment_types = [];
-foreach ($pdo->query('SELECT id, type_name FROM payment_type ORDER BY id') as $row) {
-    $payment_types[(int) $row['id']] = $row['type_name'];
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Walk-in Request — Barangay Balibago RMS</title>
+    <title><?= esc($heading) ?> — Barangay Balibago RMS</title>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
@@ -54,13 +62,13 @@ foreach ($pdo->query('SELECT id, type_name FROM payment_type ORDER BY id') as $r
         </header>
 
         <div class="admin-layout">
-            <?php render_admin_sidebar('document_requests'); ?>
+            <?php render_admin_sidebar('blotters'); ?>
 
             <div class="main-content">
                 <div class="page-header">
-                    <h1>Add Walk-in Request</h1>
+                    <h1><?= esc($heading) ?></h1>
                 </div>
-                <p><a href="index.php">&larr; Back to queue</a></p>
+                <p><a href="index.php">&larr; Back to list</a></p>
 
                 <?php require __DIR__ . '/_form.php'; ?>
             </div>

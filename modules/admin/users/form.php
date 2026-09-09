@@ -1,30 +1,49 @@
 <?php
 /**
  * =====================================================================
- * ADD OFFICIAL/STAFF — modules/admin/officials/create.php
+ * ADD / EDIT SYSTEM USER — modules/admin/users/form.php
  * =====================================================================
- * Same pattern as Resident Records: only displays the form, submits to
- * controller.php?action=add.
+ * One page for both: no ?id → add a staff account; ?id=N → edit user N.
+ * Only displays the form; every write goes through controller.php.
+ * System Administrator only (CLAUDE.md role table, module 2.8.1).
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-// Only System Administrator and Barangay Chairman can manage officials
-require_permission('officials.add');
+require_role([ROLE_ADMIN]);
+
+$id = (int) ($_GET['id'] ?? 0);
+$is_edit = $id > 0;
+
+if ($is_edit) {
+    $stmt = $pdo->prepare('SELECT * FROM users WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$id]);
+    $user = $stmt->fetch();
+    if (!$user) {
+        http_response_code(404);
+        die('User not found or already archived.');
+    }
+    $form_action = 'controller.php?action=edit&id=' . $id;
+    $heading = 'Edit User: ' . $user['fname'] . ' ' . $user['lname'];
+} else {
+    $user = [];
+    $form_action = 'controller.php?action=add';
+    $heading = 'Add System User';
+}
+
+$roles = $pdo->query('SELECT id, access_name FROM user_access ORDER BY id')->fetchAll(PDO::FETCH_KEY_PAIR);
 
 $flash = get_form_errors();
 $errors = $flash['errors'];
 $old = $flash['old'];
-$official = [];
-$form_action = 'controller.php?action=add';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Official/Staff — Barangay Balibago RMS</title>
+    <title><?= esc($heading) ?> — Barangay Balibago RMS</title>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
@@ -45,11 +64,11 @@ $form_action = 'controller.php?action=add';
         </header>
 
         <div class="admin-layout">
-            <?php render_admin_sidebar('officials'); ?>
+            <?php render_admin_sidebar('system_users'); ?>
 
             <div class="main-content">
                 <div class="page-header">
-                    <h1>Add Official/Staff</h1>
+                    <h1><?= esc($heading) ?></h1>
                 </div>
                 <p><a href="index.php">&larr; Back to list</a></p>
 

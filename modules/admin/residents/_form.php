@@ -3,14 +3,14 @@
  * =====================================================================
  * SHARED RESIDENT FORM — modules/admin/residents/_form.php
  * =====================================================================
- * create.php and edit.php render an IDENTICAL set of fields (per the
+ * form.php (add + edit modes) renders an IDENTICAL set of fields (per the
  * spec), so instead of maintaining two copies that could drift apart
  * every time a field is added/removed, both pages `require` this one
  * partial. It's not a standalone page (leading underscore signals
  * that — don't route to it directly).
  *
  * Expects these variables to already be set by the including page:
- *   $resident    assoc array of current DB values (empty [] for create.php)
+ *   $resident    assoc array of current DB values (empty [] when adding)
  *   $old         assoc array of resubmitted $_POST values after a failed
  *                validation attempt (empty [] on a normal, first page load)
  *   $errors      string[] of validation error messages to display
@@ -46,7 +46,7 @@ function field_value(string $name, array $old, array $resident, string $default 
     </div>
 <?php endif; ?>
 
-<form method="post" action="<?= esc($form_action) ?>" enctype="multipart/form-data" id="resident-form">
+<form method="post" action="<?= esc($form_action) ?>" enctype="multipart/form-data" id="resident-form" class="form-grid">
     <?= csrf_input() ?>
 
     <div class="form-group">

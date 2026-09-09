@@ -1,37 +1,47 @@
 <?php
+/**
+ * =====================================================================
+ * ADD / EDIT HOUSEHOLD — modules/admin/households/form.php
+ * =====================================================================
+ * One page for both: no ?id → add; ?id=N → edit household N. Only
+ * displays the form; every write goes through controller.php. Same
+ * pattern as Resident Records (see residents/controller.php).
+ * =====================================================================
+ */
+
 require_once __DIR__ . '/../../../includes/init.php';
-require_role([ROLE_ADMIN]);
 
-$id = (int)($_GET['id'] ?? 0);
-if ($id <= 0) {
-    http_response_code(400);
-    die('Missing user id.');
+$id = (int) ($_GET['id'] ?? 0);
+$editing = $id > 0;
+
+require_permission($editing ? 'households.edit' : 'households.add');
+
+if ($editing) {
+    $stmt = $pdo->prepare('SELECT * FROM households WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$id]);
+    $household = $stmt->fetch();
+    if (!$household) {
+        http_response_code(404);
+        die('Household not found or already archived.');
+    }
+    $form_action = 'controller.php?action=edit&id=' . $id;
+    $heading = 'Edit Household: ' . $household['household_number'];
+} else {
+    $household = [];
+    $form_action = 'controller.php?action=add';
+    $heading = 'Add Household';
 }
-
-$stmt = $pdo->prepare('SELECT * FROM users WHERE id = ? AND archive IS NULL');
-$stmt->execute([$id]);
-$user = $stmt->fetch();
-
-if (!$user) {
-    http_response_code(404);
-    die('User not found or already archived.');
-}
-
-$stmt = $pdo->query('SELECT id, access_name FROM user_access ORDER BY id');
-$roles = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
 
 $flash = get_form_errors();
 $errors = $flash['errors'];
 $old = $flash['old'];
-$is_edit = true;
-$form_action = 'controller.php?action=edit&id=' . $id;
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit System User — Barangay Balibago RMS</title>
+    <title><?= esc($heading) ?> — Barangay Balibago RMS</title>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
@@ -52,11 +62,11 @@ $form_action = 'controller.php?action=edit&id=' . $id;
         </header>
 
         <div class="admin-layout">
-            <?php render_admin_sidebar('system_users'); ?>
+            <?php render_admin_sidebar('households'); ?>
 
             <div class="main-content">
                 <div class="page-header">
-                    <h1>Edit User: <?= esc($user['fname'] . ' ' . $user['lname']) ?></h1>
+                    <h1><?= esc($heading) ?></h1>
                 </div>
                 <p><a href="index.php">&larr; Back to list</a></p>
 

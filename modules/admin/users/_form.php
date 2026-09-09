@@ -3,7 +3,7 @@
  * =====================================================================
  * SYSTEM USER FORM PARTIAL — modules/admin/users/_form.php
  * =====================================================================
- * Shared by create.php and edit.php. $roles (id => access_name, from
+ * Shared by form.php (add + edit modes). $roles (id => access_name, from
  * the user_access lookup table) and $is_edit must be set by the caller.
  * =====================================================================
  */

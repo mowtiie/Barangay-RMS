@@ -138,15 +138,34 @@ label {
     color: var(--color-text);
 }
 
-/* CRUD add/edit forms (every _form.php has id="<name>-form" and no
-   class) get a white card and a sensible reading width, instead of
-   sprawling full-bleed on the gray page background. */
+/* CRUD add/edit forms (every _form.php has id="<name>-form") get a white
+   card instead of sprawling full-bleed on the gray page background. */
 .main-content > form[id$="-form"] {
     background-color: var(--color-white);
     padding: var(--spacing-24) 28px;
     border-radius: var(--border-radius-lg);
     box-shadow: var(--shadow-sm);
     max-width: 760px;
+}
+
+/* The many-field forms (Residents, Officials, Blotters) add
+   class="form-grid" so their fields flow into columns and use the width
+   instead of one long single-column scroll. Wide controls — a textarea,
+   a file upload, the button row, an error summary — span every column. */
+.main-content > form.form-grid {
+    max-width: 1060px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    column-gap: var(--spacing-24);
+    align-content: start;
+    align-items: start;
+}
+
+.form-grid > .form-actions,
+.form-grid > .alert,
+.form-grid > .form-group:has(textarea),
+.form-grid > .form-group:has(input[type="file"]) {
+    grid-column: 1 / -1;
 }
 
 /* All input types should have the same baseline appearance */

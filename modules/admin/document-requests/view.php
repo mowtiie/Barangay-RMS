@@ -163,7 +163,7 @@ $message = get_message();
                                     <button type="submit" class="btn btn-primary"><?= esc($advance_label) ?></button>
                                 </form>
                             <?php endif; ?>
-                            <a href="edit.php?id=<?= $id ?>" class="btn btn-secondary">Edit details</a>
+                            <a href="form.php?id=<?= $id ?>" class="btn btn-secondary">Edit details</a>
                         <?php else: ?>
                             <a href="print.php?id=<?= $id ?>" target="_blank" class="btn btn-primary">Print Document</a>
                         <?php endif; ?>
@@ -202,7 +202,7 @@ $message = get_message();
                             <dd>
                                 <?php if ($linked_resident): ?>
                                     Online —
-                                    <a href="<?= esc(BASE_URL) ?>/modules/admin/residents/edit.php?id=<?= (int) $linked_resident['id'] ?>">
+                                    <a href="<?= esc(BASE_URL) ?>/modules/admin/residents/form.php?id=<?= (int) $linked_resident['id'] ?>">
                                         resident #<?= (int) $linked_resident['id'] ?>
                                     </a>
                                     (<?= esc($linked_resident['verification_status'] ?? 'Unknown') ?>)

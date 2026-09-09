@@ -157,9 +157,9 @@ $message = get_message();
 
                 <!-- SELECTION TOOLBAR: Add / Edit (1 row) / Archive (1+ rows) -->
                 <?php render_list_toolbar([
-                    'add'    => ['label' => '+ Add Resident', 'href' => 'create.php'],
+                    'add'    => ['label' => '+ Add Resident', 'href' => 'form.php'],
                     'single' => [
-                        ['label' => 'Edit', 'href' => 'edit.php?id={id}'],
+                        ['label' => 'Edit', 'href' => 'form.php?id={id}'],
                         ['label' => 'Weed / change status', 'href' => 'status.php?id={id}'],
                     ],
                     'bulk'   => [

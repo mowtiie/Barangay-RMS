@@ -124,7 +124,7 @@ function handle_add(): void {
 
     if (!empty($errors)) {
         flash_form_errors($errors, $_POST);
-        redirect(BASE_URL . '/modules/admin/officials/create.php');
+        redirect(BASE_URL . '/modules/admin/officials/form.php');
     }
 
     try {
@@ -155,7 +155,7 @@ function handle_add(): void {
     } catch (PDOException $e) {
         error_log('Add official failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
-        redirect(BASE_URL . '/modules/admin/officials/create.php');
+        redirect(BASE_URL . '/modules/admin/officials/form.php');
     }
 }
 
@@ -191,7 +191,7 @@ function handle_edit(): void {
 
     if (!empty($errors)) {
         flash_form_errors($errors, $_POST);
-        redirect(BASE_URL . '/modules/admin/officials/edit.php?id=' . $id);
+        redirect(BASE_URL . '/modules/admin/officials/form.php?id=' . $id);
     }
 
     try {
@@ -222,7 +222,7 @@ function handle_edit(): void {
     } catch (PDOException $e) {
         error_log('Edit official failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
-        redirect(BASE_URL . '/modules/admin/officials/edit.php?id=' . $id);
+        redirect(BASE_URL . '/modules/admin/officials/form.php?id=' . $id);
     }
 }
 

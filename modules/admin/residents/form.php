@@ -1,24 +1,46 @@
 <?php
 /**
  * =====================================================================
- * ADD RESIDENT — modules/admin/residents/create.php
+ * ADD / EDIT RESIDENT — modules/admin/residents/form.php
  * =====================================================================
- * Renders the "add a resident" form. This page never writes to the
- * database itself — it only displays the form and hands the submitted
- * data to controller.php (action=add), which does the actual insert.
- * See controller.php's top comment for why the form and the handler
- * are split into separate files like this.
+ * One page for both modes:
+ *   - no ?id      → add a resident (blank form, POSTs action=add)
+ *   - ?id=N       → edit resident N (pre-filled, POSTs action=edit&id=N)
+ *
+ * This page only RENDERS the form — every write goes through
+ * controller.php (see its top comment for why the two are split). The
+ * fields themselves live in the shared _form.php partial.
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-// Only System Administrator, Barangay Chairman, and Barangay Secretary
-// reach Resident Records — see the role table in CLAUDE.md and the
-// longer explanation in role-guard.php. Barangay Health Worker has its
-// own, separate data-collection path (Phase 7's survey_submissions
-// workflow) rather than direct access to this CRUD module.
-require_permission('residents.add');
+$id = (int) ($_GET['id'] ?? 0);
+$editing = $id > 0;
+
+// Add and edit are gated separately (CLAUDE.md role table; the longer
+// explanation is in role-guard.php). Barangay Health Worker has its own
+// data-collection path (the survey_submissions workflow), not this CRUD.
+require_permission($editing ? 'residents.edit' : 'residents.add');
+
+if ($editing) {
+    // Deliberately archive IS NULL — you can't open the edit form for an
+    // already-archived resident. Un-archiving (if ever needed) is a
+    // separate, explicit action, not a side effect of editing.
+    $stmt = $pdo->prepare('SELECT * FROM resident_records WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$id]);
+    $resident = $stmt->fetch();
+    if (!$resident) {
+        http_response_code(404);
+        die('Resident not found or already archived.');
+    }
+    $form_action = 'controller.php?action=edit&id=' . $id;
+    $heading = 'Edit Resident: ' . $resident['firstname'] . ' ' . $resident['lastname'];
+} else {
+    $resident = []; // no DB row yet — _form.php falls back to $old, then blank
+    $form_action = 'controller.php?action=add';
+    $heading = 'Add Resident';
+}
 
 $households = $pdo->query(
     'SELECT id, household_number, address FROM households WHERE archive IS NULL ORDER BY household_number'
@@ -30,15 +52,13 @@ $households = $pdo->query(
 $flash = get_form_errors();
 $errors = $flash['errors'];
 $old = $flash['old'];
-$resident = []; // no existing DB row yet — _form.php falls back to $old, then blank
-$form_action = 'controller.php?action=add';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Resident — Barangay Balibago RMS</title>
+    <title><?= esc($heading) ?> — Barangay Balibago RMS</title>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
@@ -63,7 +83,7 @@ $form_action = 'controller.php?action=add';
 
             <div class="main-content">
                 <div class="page-header">
-                    <h1>Add Resident</h1>
+                    <h1><?= esc($heading) ?></h1>
                 </div>
                 <p><a href="index.php">&larr; Back to list</a></p>
 

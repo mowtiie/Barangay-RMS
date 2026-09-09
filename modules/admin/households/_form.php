@@ -3,11 +3,11 @@
  * =====================================================================
  * SHARED HOUSEHOLD FORM — modules/admin/households/_form.php
  * =====================================================================
- * Shared by create.php and edit.php. Same pattern as Resident/Officials.
+ * Shared by form.php (add + edit modes). Same pattern as Resident/Officials.
  * Simpler form: just three fields (household_number, address, sitio).
  *
  * Expects these variables to already be set by the including page:
- *   $household   assoc array of current DB values (empty [] for create.php)
+ *   $household   assoc array of current DB values (empty [] when adding)
  *   $old         assoc array of resubmitted $_POST values after failed validation
  *   $errors      string[] of validation error messages to display
  *   $form_action where the form POSTs to, e.g. 'controller.php?action=add'
