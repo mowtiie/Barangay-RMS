@@ -33,12 +33,22 @@ $count_stmt->execute($params);
 $total = (int)$count_stmt->fetch()['c'];
 $total_pages = max(1, (int)ceil($total / $per_page));
 
+// Column sort. Expressions are qualified (this query JOINs user_access,
+// which also has an `id`). See resolve_sort() / sort_th().
+$sort = resolve_sort([
+    'id'       => 'u.id',
+    'name'     => ['u.lname', 'u.fname'],
+    'email'    => 'u.email',
+    'username' => 'u.username',
+    'role'     => 'ua.access_name',
+], 'name', 'asc', 'u.id');
+
 $stmt = $pdo->prepare(
     "SELECT u.id, u.fname, u.lname, u.mname, u.email, u.username, ua.access_name
      FROM users u
      JOIN user_access ua ON u.user_access = ua.id
      WHERE $where
-     ORDER BY u.lname, u.fname
+     {$sort['sql']}
      LIMIT ? OFFSET ?"
 );
 $param_index = 1;
@@ -132,17 +142,16 @@ function get_role_badge_color(string $role): string {
                         <thead>
                             <tr>
                                 <?= render_select_th() ?>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Username</th>
-                                <th>Role</th>
-                                <th>Status</th>
+                                <?= sort_th('id', 'ID', $sort) ?>
+                                <?= sort_th('name', 'Name', $sort) ?>
+                                <?= sort_th('email', 'Email', $sort) ?>
+                                <?= sort_th('username', 'Username', $sort) ?>
+                                <?= sort_th('role', 'Role', $sort) ?>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($users)): ?>
-                                <tr><td colspan="7" class="text-center">No users found.</td></tr>
+                                <tr><td colspan="6" class="text-center">No users found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($users as $u): ?>
                                 <?php $is_self = (int)$u['id'] === (int)$_SESSION['user_id']; ?>
@@ -157,9 +166,6 @@ function get_role_badge_color(string $role): string {
                                             <?= esc($u['access_name']) ?>
                                         </span>
                                     </td>
-                                    <td>
-                                        <span class="badge" style="background-color:var(--color-success);">Active</span>
-                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -173,6 +179,10 @@ function get_role_badge_color(string $role): string {
                             $query = ['page' => $p];
                             if ($search !== '') {
                                 $query['q'] = $search;
+                            }
+                            if (isset($_GET['sort'])) {
+                                $query['sort'] = $sort['key'];
+                                $query['dir'] = $sort['dir'];
                             }
                             ?>
                             <?php if ($p === $page): ?>

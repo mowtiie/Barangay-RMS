@@ -460,6 +460,37 @@ td {
     vertical-align: middle;
 }
 
+/* Sortable column header — a full-cell link (see sort_th() in
+   includes/list-controls.php). The ▲/▼ sits in a fixed-width slot so the
+   heading text doesn't shift when the arrow appears. */
+th.th-sort {
+    padding: 0;
+}
+
+th.th-sort a {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 10px var(--spacing-16);
+    color: inherit;
+    text-decoration: none;
+}
+
+th.th-sort a:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+th.th-sort.is-sorted a {
+    text-decoration: underline;
+}
+
+th.th-sort__arrow,
+.th-sort__arrow {
+    display: inline-block;
+    min-width: 0.9em;
+    font-size: 0.85em;
+}
+
 tbody tr:last-child td {
     border-bottom: none;
 }

@@ -34,11 +34,20 @@ $total = (int)$pdo->query(
 )->fetchColumn();
 $total_pages = max(1, (int)ceil($total / $per_page));
 
+// Column sort. Defaults to oldest-first so nothing sits ignored at the
+// bottom of the queue. See resolve_sort() / sort_th().
+$sort = resolve_sort([
+    'name'       => ['lastname', 'firstname'],
+    'email'      => 'email',
+    'id_type'    => 'id_document_type',
+    'registered' => 'date_added',
+], 'registered', 'asc');
+
 $stmt = $pdo->prepare(
     "SELECT id, firstname, midname, lastname, email, id_document_type, date_added
      FROM resident_records
      WHERE verification_status = 'Pending' AND username IS NOT NULL AND archive IS NULL
-     ORDER BY date_added ASC
+     {$sort['sql']}
      LIMIT :limit OFFSET :offset"
 );
 $stmt->bindValue(':limit', $per_page, PDO::PARAM_INT);
@@ -100,10 +109,10 @@ $message = get_message();
                         <thead>
                             <tr>
                                 <?= render_select_th() ?>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>ID Type</th>
-                                <th>Date Registered</th>
+                                <?= sort_th('name', 'Name', $sort) ?>
+                                <?= sort_th('email', 'Email', $sort) ?>
+                                <?= sort_th('id_type', 'ID Type', $sort) ?>
+                                <?= sort_th('registered', 'Date Registered', $sort, 'desc') ?>
                             </tr>
                         </thead>
                         <tbody>
@@ -126,10 +135,17 @@ $message = get_message();
                 <?php if ($total_pages > 1): ?>
                     <div class="text-center mt-24">
                         <?php for ($p = 1; $p <= $total_pages; $p++): ?>
+                            <?php
+                            $query = ['page' => $p];
+                            if (isset($_GET['sort'])) {
+                                $query['sort'] = $sort['key'];
+                                $query['dir'] = $sort['dir'];
+                            }
+                            ?>
                             <?php if ($p === $page): ?>
                                 <strong class="btn btn-secondary" style="cursor:default;"><?= $p ?></strong>
                             <?php else: ?>
-                                <a href="index.php?page=<?= $p ?>" class="btn btn-secondary"><?= $p ?></a>
+                                <a href="index.php?<?= esc(http_build_query($query)) ?>" class="btn btn-secondary"><?= $p ?></a>
                             <?php endif; ?>
                         <?php endfor; ?>
                     </div>

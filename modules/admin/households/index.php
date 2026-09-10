@@ -30,8 +30,17 @@ $count_stmt->execute($params);
 $total = (int)$count_stmt->fetch()['c'];
 $total_pages = max(1, (int)ceil($total / $per_page));
 
+// Column sort (see resolve_sort() / sort_th() in includes/list-controls.php).
+// "Members" is a per-row COUNT subquery, not a column here — not sortable.
+$sort = resolve_sort([
+    'id'      => 'id',
+    'number'  => 'household_number',
+    'address' => 'address',
+    'sitio'   => 'sitio',
+], 'number');
+
 $stmt = $pdo->prepare(
-    "SELECT id, household_number, address, sitio FROM households WHERE $where ORDER BY household_number LIMIT ? OFFSET ?"
+    "SELECT id, household_number, address, sitio FROM households WHERE $where {$sort['sql']} LIMIT ? OFFSET ?"
 );
 $param_index = 1;
 foreach ($params as $value) {
@@ -115,10 +124,10 @@ $message = get_message();
                         <thead>
                             <tr>
                                 <?= render_select_th() ?>
-                                <th>ID</th>
-                                <th>Household Number</th>
-                                <th>Address</th>
-                                <th>Sitio</th>
+                                <?= sort_th('id', 'ID', $sort) ?>
+                                <?= sort_th('number', 'Household Number', $sort) ?>
+                                <?= sort_th('address', 'Address', $sort) ?>
+                                <?= sort_th('sitio', 'Sitio', $sort) ?>
                                 <th>Members</th>
                             </tr>
                         </thead>
@@ -155,6 +164,10 @@ $message = get_message();
                             $query = ['page' => $p];
                             if ($search !== '') {
                                 $query['q'] = $search;
+                            }
+                            if (isset($_GET['sort'])) {
+                                $query['sort'] = $sort['key'];
+                                $query['dir'] = $sort['dir'];
                             }
                             ?>
                             <?php if ($p === $page): ?>

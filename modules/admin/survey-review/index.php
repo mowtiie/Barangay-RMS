@@ -36,11 +36,21 @@ $total = (int) $pdo->query(
 )->fetchColumn();
 $total_pages = max(1, (int) ceil($total / $per_page));
 
+// Column sort. Name and Date of Birth live inside the submitted_data
+// JSON blob, so they can't be sorted in SQL — only the three real
+// columns are sortable. Defaults to oldest-first (queue order).
+// See resolve_sort() / sort_th().
+$sort = resolve_sort([
+    'via'  => 'submitted_via',
+    'flag' => 'duplicate_flag',
+    'date' => 'date_added',
+], 'date', 'asc');
+
 $stmt = $pdo->prepare(
     "SELECT id, submitted_data, submitted_via, duplicate_flag, date_added
      FROM survey_submissions
      WHERE verification_status = 'Pending'
-     ORDER BY date_added ASC
+     {$sort['sql']}
      LIMIT :limit OFFSET :offset"
 );
 $stmt->bindValue(':limit', $per_page, PDO::PARAM_INT);
@@ -128,9 +138,9 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                                 <?= render_select_th() ?>
                                 <th>Name</th>
                                 <th>Date of Birth</th>
-                                <th>Submitted Via</th>
-                                <th>Flag</th>
-                                <th>Date Submitted</th>
+                                <?= sort_th('via', 'Submitted Via', $sort) ?>
+                                <?= sort_th('flag', 'Flag', $sort, 'desc') ?>
+                                <?= sort_th('date', 'Date Submitted', $sort, 'desc') ?>
                             </tr>
                         </thead>
                         <tbody>
@@ -161,10 +171,17 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                 <?php if ($total_pages > 1): ?>
                     <div class="text-center mt-24">
                         <?php for ($p = 1; $p <= $total_pages; $p++): ?>
+                            <?php
+                            $query = ['page' => $p];
+                            if (isset($_GET['sort'])) {
+                                $query['sort'] = $sort['key'];
+                                $query['dir'] = $sort['dir'];
+                            }
+                            ?>
                             <?php if ($p === $page): ?>
                                 <strong class="btn btn-secondary" style="cursor:default;"><?= $p ?></strong>
                             <?php else: ?>
-                                <a href="index.php?page=<?= $p ?>" class="btn btn-secondary"><?= $p ?></a>
+                                <a href="index.php?<?= esc(http_build_query($query)) ?>" class="btn btn-secondary"><?= $p ?></a>
                             <?php endif; ?>
                         <?php endfor; ?>
                     </div>

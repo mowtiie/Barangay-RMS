@@ -20,13 +20,23 @@ $total_pages = max(1, (int) ceil($total / $per_page));
 $page = min($page, $total_pages);
 $offset = ($page - 1) * $per_page;
 
+// Column sort. Expressions qualified (this query LEFT JOINs users, which
+// also has an `id`). See resolve_sort() / sort_th().
+$sort = resolve_sort([
+    'title'     => 'a.announcement_title',
+    'image'     => 'a.file_name',
+    'posted_by' => ['u.lname', 'u.fname'],
+    'posted'    => 'a.date_added',
+    'edited'    => 'a.date_modified',
+], 'posted', 'desc', 'a.id');
+
 $stmt = $pdo->prepare(
     "SELECT a.id, a.announcement_title, a.file_name, a.date_added, a.date_modified,
             u.fname, u.lname
      FROM announcements a
      LEFT JOIN users u ON a.posted_by = u.id
      WHERE a.archive IS NULL
-     ORDER BY a.date_added DESC
+     {$sort['sql']}
      LIMIT :limit OFFSET :offset"
 );
 $stmt->bindValue(':limit', $per_page, PDO::PARAM_INT);
@@ -94,11 +104,11 @@ $message = get_message();
                         <thead>
                             <tr>
                                 <?= render_select_th() ?>
-                                <th>Title</th>
-                                <th>Image</th>
-                                <th>Posted by</th>
-                                <th>Posted</th>
-                                <th>Last edited</th>
+                                <?= sort_th('title', 'Title', $sort) ?>
+                                <?= sort_th('image', 'Image', $sort) ?>
+                                <?= sort_th('posted_by', 'Posted by', $sort) ?>
+                                <?= sort_th('posted', 'Posted', $sort, 'desc') ?>
+                                <?= sort_th('edited', 'Last edited', $sort, 'desc') ?>
                             </tr>
                         </thead>
                         <tbody>
@@ -122,10 +132,17 @@ $message = get_message();
                 <?php if ($total_pages > 1): ?>
                     <div class="text-center mt-24">
                         <?php for ($p = 1; $p <= $total_pages; $p++): ?>
+                            <?php
+                            $query = ['page' => $p];
+                            if (isset($_GET['sort'])) {
+                                $query['sort'] = $sort['key'];
+                                $query['dir'] = $sort['dir'];
+                            }
+                            ?>
                             <?php if ($p === $page): ?>
                                 <strong class="btn btn-secondary" style="cursor:default;"><?= $p ?></strong>
                             <?php else: ?>
-                                <a href="index.php?page=<?= $p ?>" class="btn btn-secondary"><?= $p ?></a>
+                                <a href="index.php?<?= esc(http_build_query($query)) ?>" class="btn btn-secondary"><?= $p ?></a>
                             <?php endif; ?>
                         <?php endfor; ?>
                     </div>

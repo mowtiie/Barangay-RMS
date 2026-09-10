@@ -67,6 +67,17 @@ $count_stmt->execute($params);
 $total = (int)$count_stmt->fetch()['c'];
 $total_pages = max(1, (int)ceil($total / $per_page));
 
+// Column sort. Whitelist of sort key => real column(s); anything else in
+// ?sort falls back to name A–Z. See resolve_sort() / sort_th().
+$sort = resolve_sort([
+    'id'      => 'id',
+    'name'    => ['lastname', 'firstname'],
+    'dob'     => 'dob',
+    'gender'  => 'gender',
+    'contact' => 'contact_no',
+    'status'  => 'residency_status',
+], 'name');
+
 // LIMIT/OFFSET are bound explicitly as PDO::PARAM_INT via bindValue()
 // rather than passed through execute($params) like the search terms
 // above. execute() binds every value as a string by default, and MySQL
@@ -77,7 +88,7 @@ $stmt = $pdo->prepare(
     "SELECT id, firstname, midname, lastname, dob, gender, contact_no, residency_status
      FROM resident_records
      WHERE $where
-     ORDER BY lastname, firstname
+     {$sort['sql']}
      LIMIT ? OFFSET ?"
 );
 $param_index = 1;
@@ -179,12 +190,12 @@ $message = get_message();
                         <thead>
                             <tr>
                                 <?= render_select_th() ?>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>DOB</th>
-                                <th>Gender</th>
-                                <th>Contact</th>
-                                <?php if ($show_status_col): ?><th>Status</th><?php endif; ?>
+                                <?= sort_th('id', 'ID', $sort) ?>
+                                <?= sort_th('name', 'Name', $sort) ?>
+                                <?= sort_th('dob', 'DOB', $sort, 'desc') ?>
+                                <?= sort_th('gender', 'Gender', $sort) ?>
+                                <?= sort_th('contact', 'Contact', $sort) ?>
+                                <?php if ($show_status_col): ?><?= sort_th('status', 'Status', $sort) ?><?php endif; ?>
                             </tr>
                         </thead>
                         <tbody>
@@ -224,6 +235,10 @@ $message = get_message();
                             }
                             if ($status_filter !== 'Active') {
                                 $query['status'] = $status_filter;
+                            }
+                            if (isset($_GET['sort'])) {
+                                $query['sort'] = $sort['key'];
+                                $query['dir'] = $sort['dir'];
                             }
                             ?>
                             <?php if ($p === $page): ?>
