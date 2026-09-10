@@ -96,34 +96,6 @@ $stmt->bindValue($i++, $offset, PDO::PARAM_INT);
 $stmt->execute();
 $requests = $stmt->fetchAll();
 
-// Small status tally for the cards at the top — respects the current
-// search/channel filter but not the status filter (so the cards still
-// show every bucket while you're filtered into one).
-$card_where = 'dr.archive IS NULL';
-$card_params = [];
-if ($search !== '') {
-    $card_where .= ' AND (dr.ref_code LIKE ? OR dr.firstname LIKE ? OR dr.lastname LIKE ? OR dr.email LIKE ?)';
-    $like = '%' . $search . '%';
-    array_push($card_params, $like, $like, $like, $like);
-}
-if ($channel_filter === 'online') {
-    $card_where .= ' AND dr.resident_id IS NOT NULL';
-} elseif ($channel_filter === 'walkin') {
-    $card_where .= ' AND dr.resident_id IS NULL';
-}
-$tally_stmt = $pdo->prepare(
-    "SELECT drs.status_name, COUNT(*) AS c
-     FROM document_request dr
-     JOIN document_request_status drs ON dr.docreq_status = drs.id
-     WHERE $card_where
-     GROUP BY drs.status_name"
-);
-$tally_stmt->execute($card_params);
-$tally = ['Submitted' => 0, 'Evaluation' => 0, 'Completed' => 0];
-foreach ($tally_stmt->fetchAll() as $row) {
-    $tally[$row['status_name']] = (int) $row['c'];
-}
-
 $message = get_message();
 
 /** Preserve the current filters when building pagination / card links. */
@@ -151,14 +123,6 @@ function dr_query(array $overrides = []): string
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
     <style>
-        .dr-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:var(--spacing-16); margin-bottom:var(--spacing-24); }
-        .dr-card { background:var(--color-surface); padding:var(--spacing-16) var(--spacing-24); border-radius:var(--border-radius-lg); box-shadow:var(--shadow-sm); border-left:4px solid var(--color-text-light); }
-        .dr-card.is-active { outline:2px solid var(--color-primary); }
-        .dr-card h3 { font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase; margin-bottom:var(--spacing-8); }
-        .dr-card .value { font-size:var(--font-size-2xl); font-weight:var(--font-weight-bold); }
-        .dr-card--submitted { border-left-color:var(--color-warning); }
-        .dr-card--evaluation { border-left-color:var(--color-primary-light); }
-        .dr-card--completed { border-left-color:var(--color-success); }
         .badge { color:#fff; padding:4px 8px; border-radius:4px; font-size:12px; font-weight:bold; display:inline-block; }
         .channel-tag { font-size:12px; padding:2px 8px; border-radius:10px; background:var(--color-surface-2); border:1px solid var(--color-border); }
     </style>
@@ -192,21 +156,6 @@ function dr_query(array $overrides = []): string
                         <?= esc($message['text']) ?>
                     </div>
                 <?php endif; ?>
-
-                <div class="dr-cards">
-                    <a class="dr-card dr-card--submitted <?= $status_filter === 'Submitted' ? 'is-active' : '' ?>" href="index.php?<?= esc(dr_query(['status' => 'Submitted', 'page' => ''])) ?>">
-                        <h3>Submitted</h3>
-                        <div class="value"><?= $tally['Submitted'] ?></div>
-                    </a>
-                    <a class="dr-card dr-card--evaluation <?= $status_filter === 'Evaluation' ? 'is-active' : '' ?>" href="index.php?<?= esc(dr_query(['status' => 'Evaluation', 'page' => ''])) ?>">
-                        <h3>In Evaluation</h3>
-                        <div class="value"><?= $tally['Evaluation'] ?></div>
-                    </a>
-                    <a class="dr-card dr-card--completed <?= $status_filter === 'Completed' ? 'is-active' : '' ?>" href="index.php?<?= esc(dr_query(['status' => 'Completed', 'page' => ''])) ?>">
-                        <h3>Completed</h3>
-                        <div class="value"><?= $tally['Completed'] ?></div>
-                    </a>
-                </div>
 
                 <?php render_filter_bar([
                     'search'  => [
