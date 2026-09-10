@@ -1039,13 +1039,29 @@ table[data-selectable] tbody tr td.text-center {
  * ===================================================================== */
 
 @media (max-width: 768px) {
-    /* Stack elements vertically on small screens */
+    /* Brand + menu button share the top row; the identity chip / theme
+       toggle / Log out wrap to their own right-aligned row below. */
     .navbar {
         flex-wrap: wrap;
+        row-gap: var(--spacing-8);
+        padding-left: var(--spacing-16);
+        padding-right: var(--spacing-16);
+    }
+
+    .navbar-brand {
+        flex: 1 1 auto;
+        min-width: 0;
     }
 
     .hamburger {
         display: flex;
+        order: 1;
+    }
+
+    .navbar-menu {
+        order: 2;
+        width: 100%;
+        justify-content: flex-end;
     }
 
     .sidebar {
@@ -1068,9 +1084,18 @@ table[data-selectable] tbody tr td.text-center {
         padding: var(--spacing-8);
     }
 
-    .btn {
+    /* Full-width buttons only where stacking genuinely helps — the form
+       button row and the list-page selection toolbar. Pagination, the
+       filter bar and inline toolbars keep buttons at their natural width
+       so they sit in a row instead of a tall stack of bars. */
+    .form-actions .btn,
+    .selection-toolbar__actions .btn {
         width: 100%;
-        margin-bottom: var(--spacing-8);
+    }
+
+    .selection-toolbar__actions {
+        width: 100%;
+        margin-left: 0;
     }
 }
 
@@ -1081,6 +1106,13 @@ table[data-selectable] tbody tr td.text-center {
 
     h2 {
         font-size: var(--font-size-large);
+    }
+
+    /* Hide the username chip on the narrowest phones so the theme toggle
+       + Log out fit one row; the signed-in role still shows in the
+       sidebar. */
+    .navbar-menu > span {
+        display: none;
     }
 
     .form-input,
