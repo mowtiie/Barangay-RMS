@@ -22,7 +22,7 @@ $user = $user ?? [];
     </div>
 <?php endif; ?>
 
-<form method="post" action="<?= esc($form_action) ?>" id="user-form">
+<form method="post" action="<?= esc($form_action) ?>" id="user-form" class="form-grid">
     <?= csrf_input() ?>
 
     <div class="form-group">
