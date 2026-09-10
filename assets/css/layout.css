@@ -37,11 +37,20 @@
 
 .admin-layout {
     display: flex;
+    /* Mobile: stack the (collapsible) sidebar above the content. The
+       >=768px query below switches this back to a row with a fixed-width
+       sidebar. Without this the opened mobile sidebar and the content
+       fight for space side by side in a flex row. */
+    flex-direction: column;
     flex: 1;
 }
 
 .main-content {
     flex: 1;
+    /* min-width:0 lets this flex child shrink below its content width so a
+       wide table scrolls inside its own .table-container instead of
+       stretching the whole page (horizontal scroll on mobile). */
+    min-width: 0;
     padding: var(--spacing-24);
     background-color: var(--color-secondary);
     overflow-y: auto;
@@ -511,14 +520,8 @@ p:has(> .back-link) {
         grid-template-columns: repeat(3, 1fr);
     }
 
-    /* Allow buttons to be inline on desktop */
     .toolbar-actions {
         justify-content: flex-start;
-    }
-
-    .btn {
-        width: auto;
-        margin-bottom: 0;
     }
 }
 
