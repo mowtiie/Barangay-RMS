@@ -460,6 +460,16 @@ td {
     vertical-align: middle;
 }
 
+/* Keep CRUD list-table cells on one line: on a narrow screen a data table
+   reads far better scrolling sideways inside .table-container than with
+   every name and date wrapping to three lines. Scoped to the selectable
+   list tables so the Reports tables (which have long free-text columns
+   and are printed) are untouched. Opt a column back in with
+   `white-space: normal` on that cell where wrapping is actually wanted. */
+table[data-selectable] td {
+    white-space: nowrap;
+}
+
 /* Sortable column header — a full-cell link (see sort_th() in
    includes/list-controls.php). The ▲/▼ sits in a fixed-width slot so the
    heading text doesn't shift when the arrow appears. */
@@ -1038,7 +1048,10 @@ table[data-selectable] tbody tr td.text-center {
  * RESPONSIVE ADJUSTMENTS
  * ===================================================================== */
 
-@media (max-width: 768px) {
+/* 767.98, not 768: the sidebar's own breakpoint is `min-width: 768px`, so
+   an exact `max-width: 768px` here would double-fire at 768 — permanent
+   sidebar AND a wrapped navbar with a useless hamburger. */
+@media (max-width: 767.98px) {
     /* Brand + menu button share the top row; the identity chip / theme
        toggle / Log out wrap to their own right-aligned row below. */
     .navbar {
