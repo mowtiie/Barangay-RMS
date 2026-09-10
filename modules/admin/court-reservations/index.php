@@ -53,11 +53,18 @@ $total_pages = max(1, (int) ceil($total / $per_page));
 $page = min($page, $total_pages);
 $offset = ($page - 1) * $per_page;
 
-// Pending: soonest booking first (act on it before the date passes).
-// History views: most recent booking first.
-$order = $status_filter === 'Pending'
-    ? 'cr.reservation_date ASC, cr.time_start ASC'
-    : 'cr.reservation_date DESC, cr.time_start DESC';
+// Column sort. Default: the Pending queue shows the soonest booking
+// first (act before the date passes); the history views show the most
+// recent first — so the default direction follows the status filter.
+// See resolve_sort() / sort_th() in includes/list-controls.php.
+$sort = resolve_sort([
+    'requester' => ['rr.lastname', 'rr.firstname'],
+    'date'      => ['cr.reservation_date', 'cr.time_start'],
+    'time'      => 'cr.time_start',
+    'purpose'   => 'cr.purpose',
+    'status'    => 'cr.status',
+    'requested' => 'cr.date_created',
+], 'date', $status_filter === 'Pending' ? 'asc' : 'desc', 'cr.id');
 
 $list_stmt = $pdo->prepare(
     "SELECT cr.id, cr.resident_id, cr.purpose, cr.reservation_date, cr.time_start, cr.time_end,
@@ -66,7 +73,7 @@ $list_stmt = $pdo->prepare(
      FROM court_reservations cr
      JOIN resident_records rr ON cr.resident_id = rr.id
      WHERE $res_where
-     ORDER BY $order
+     {$sort['sql']}
      LIMIT ? OFFSET ?"
 );
 $bind = 1;
@@ -203,12 +210,12 @@ $errors = $flash['errors'];
                         <thead>
                             <tr>
                                 <?= render_select_th() ?>
-                                <th>Requester</th>
-                                <th>Date</th>
-                                <th>Time</th>
-                                <th>Purpose</th>
-                                <?php if ($show_status_col): ?><th>Status</th><?php endif; ?>
-                                <th>Requested</th>
+                                <?= sort_th('requester', 'Requester', $sort) ?>
+                                <?= sort_th('date', 'Date', $sort) ?>
+                                <?= sort_th('time', 'Time', $sort) ?>
+                                <?= sort_th('purpose', 'Purpose', $sort) ?>
+                                <?php if ($show_status_col): ?><?= sort_th('status', 'Status', $sort) ?><?php endif; ?>
+                                <?= sort_th('requested', 'Requested', $sort, 'desc') ?>
                             </tr>
                         </thead>
                         <tbody>
@@ -239,6 +246,10 @@ $errors = $flash['errors'];
                             $query = ['page' => $p];
                             if ($status_filter !== 'Pending') {
                                 $query['status'] = $status_filter;
+                            }
+                            if (isset($_GET['sort'])) {
+                                $query['sort'] = $sort['key'];
+                                $query['dir'] = $sort['dir'];
                             }
                             ?>
                             <?php if ($p === $page): ?>

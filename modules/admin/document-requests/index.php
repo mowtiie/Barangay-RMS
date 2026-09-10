@@ -73,6 +73,18 @@ $count_stmt->execute($params);
 $total = (int) $count_stmt->fetch()['c'];
 $total_pages = max(1, (int) ceil($total / $per_page));
 
+// Column sort. Expressions are qualified (this query LEFT JOINs three
+// lookup tables). "Channel" is a resident_id IS NULL test, not a column,
+// so it isn't sortable. See resolve_sort() / sort_th().
+$sort = resolve_sort([
+    'ref'       => 'dr.ref_code',
+    'applicant' => ['dr.lastname', 'dr.firstname'],
+    'document'  => 'dt.doctype_name',
+    'payment'   => 'pt.type_name',
+    'status'    => 'drs.status_name',
+    'requested' => 'dr.date_added',
+], 'requested', 'desc', 'dr.id');
+
 $stmt = $pdo->prepare(
     "SELECT dr.id, dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.resident_id,
             dr.transac_status, dr.date_added,
@@ -84,7 +96,7 @@ $stmt = $pdo->prepare(
      LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
      LEFT JOIN payment_type pt ON dr.payment_type = pt.id
      WHERE $where
-     ORDER BY dr.date_added DESC
+     {$sort['sql']}
      LIMIT ? OFFSET ?"
 );
 $i = 1;
@@ -105,6 +117,8 @@ function dr_query(array $overrides = []): string
         'q' => $_GET['q'] ?? '',
         'status' => $_GET['status'] ?? '',
         'channel' => $_GET['channel'] ?? '',
+        'sort' => $_GET['sort'] ?? '',
+        'dir' => $_GET['dir'] ?? '',
     ], $overrides);
     if (($merged['status'] ?? '') === 'Open') {
         $merged['status'] = '';   // "Open" is the default — keep it out of the URL
@@ -201,13 +215,13 @@ function dr_query(array $overrides = []): string
                         <thead>
                             <tr>
                                 <?= render_select_th() ?>
-                                <th>Ref Code</th>
-                                <th>Applicant</th>
-                                <th>Document</th>
+                                <?= sort_th('ref', 'Ref Code', $sort) ?>
+                                <?= sort_th('applicant', 'Applicant', $sort) ?>
+                                <?= sort_th('document', 'Document', $sort) ?>
                                 <th>Channel</th>
-                                <th>Payment</th>
-                                <th>Status</th>
-                                <th>Requested</th>
+                                <?= sort_th('payment', 'Payment', $sort) ?>
+                                <?= sort_th('status', 'Status', $sort) ?>
+                                <?= sort_th('requested', 'Requested', $sort, 'desc') ?>
                             </tr>
                         </thead>
                         <tbody>

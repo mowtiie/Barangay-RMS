@@ -51,8 +51,18 @@ $count_stmt->execute($params);
 $total = (int)$count_stmt->fetch()['c'];
 $total_pages = max(1, (int)ceil($total / $per_page));
 
+// Column sort (see resolve_sort() / sort_th() in includes/list-controls.php).
+$sort = resolve_sort([
+    'id'         => 'id',
+    'complainant'=> 'blotter_owner',
+    'complainee' => 'blotter_to',
+    'title'      => 'blotter_title',
+    'status'     => 'status',
+    'filed'      => 'date_filed',
+], 'filed', 'desc');
+
 $stmt = $pdo->prepare(
-    "SELECT id, blotter_owner, blotter_to, blotter_title, status, date_filed FROM blotters WHERE $where ORDER BY date_filed DESC LIMIT ? OFFSET ?"
+    "SELECT id, blotter_owner, blotter_to, blotter_title, status, date_filed FROM blotters WHERE $where {$sort['sql']} LIMIT ? OFFSET ?"
 );
 $param_index = 1;
 foreach ($params as $value) {
@@ -157,12 +167,12 @@ function get_status_badge_color(string $status): string {
                         <thead>
                             <tr>
                                 <?= render_select_th() ?>
-                                <th>ID</th>
-                                <th>Complainant</th>
-                                <th>Complainee</th>
-                                <th>Title</th>
-                                <th>Status</th>
-                                <th>Date Filed</th>
+                                <?= sort_th('id', 'ID', $sort) ?>
+                                <?= sort_th('complainant', 'Complainant', $sort) ?>
+                                <?= sort_th('complainee', 'Complainee', $sort) ?>
+                                <?= sort_th('title', 'Title', $sort) ?>
+                                <?= sort_th('status', 'Status', $sort) ?>
+                                <?= sort_th('filed', 'Date Filed', $sort, 'desc') ?>
                             </tr>
                         </thead>
                         <tbody>
@@ -198,6 +208,10 @@ function get_status_badge_color(string $status): string {
                             }
                             if ($status_filter !== 'Open') {
                                 $query['status'] = $status_filter;
+                            }
+                            if (isset($_GET['sort'])) {
+                                $query['sort'] = $sort['key'];
+                                $query['dir'] = $sort['dir'];
                             }
                             ?>
                             <?php if ($p === $page): ?>

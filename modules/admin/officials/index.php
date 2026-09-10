@@ -51,11 +51,21 @@ $count_stmt->execute($params);
 $total = (int)$count_stmt->fetch()['c'];
 $total_pages = max(1, (int)ceil($total / $per_page));
 
+// Column sort (see resolve_sort() / sort_th() in includes/list-controls.php).
+$sort = resolve_sort([
+    'id'       => 'id',
+    'name'     => ['lastname', 'firstname'],
+    'position' => 'position',
+    'status'   => 'status',
+    'start'    => 'start_term',
+    'end'      => 'end_term',
+], 'name');
+
 $stmt = $pdo->prepare(
     "SELECT id, firstname, midname, lastname, position, status, start_term, end_term
      FROM officials_staffs
      WHERE $where
-     ORDER BY lastname, firstname
+     {$sort['sql']}
      LIMIT ? OFFSET ?"
 );
 $param_index = 1;
@@ -159,12 +169,12 @@ $message = get_message();
                         <thead>
                             <tr>
                                 <?= render_select_th() ?>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Position</th>
-                                <?php if ($show_status_col): ?><th>Status</th><?php endif; ?>
-                                <th>Start Term</th>
-                                <th>End Term</th>
+                                <?= sort_th('id', 'ID', $sort) ?>
+                                <?= sort_th('name', 'Name', $sort) ?>
+                                <?= sort_th('position', 'Position', $sort) ?>
+                                <?php if ($show_status_col): ?><?= sort_th('status', 'Status', $sort) ?><?php endif; ?>
+                                <?= sort_th('start', 'Start Term', $sort, 'desc') ?>
+                                <?= sort_th('end', 'End Term', $sort, 'desc') ?>
                             </tr>
                         </thead>
                         <tbody>
@@ -201,6 +211,10 @@ $message = get_message();
                             }
                             if ($status_filter !== 'Active') {
                                 $query['status'] = $status_filter;
+                            }
+                            if (isset($_GET['sort'])) {
+                                $query['sort'] = $sort['key'];
+                                $query['dir'] = $sort['dir'];
                             }
                             ?>
                             <?php if ($p === $page): ?>

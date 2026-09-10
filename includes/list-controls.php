@@ -205,6 +205,11 @@ function render_filter_bar(array $cfg): void
     ?>
     <div class="toolbar">
         <form method="get" action="<?= esc($base) ?>" class="filterbar" data-filterbar>
+            <?php /* Keep the active column sort when a search / filter is applied. */ ?>
+            <?php if (isset($_GET['sort'], $_GET['dir']) && is_scalar($_GET['sort']) && is_scalar($_GET['dir'])): ?>
+                <input type="hidden" name="sort" value="<?= esc((string) $_GET['sort']) ?>">
+                <input type="hidden" name="dir" value="<?= esc((string) $_GET['dir']) ?>">
+            <?php endif; ?>
             <div class="filterbar__main">
                 <?php if ($search !== null): ?>
                     <div class="filterbar__search">
@@ -261,6 +266,101 @@ function render_filter_bar(array $cfg): void
         </form>
     </div>
     <?php
+}
+
+/**
+ * =====================================================================
+ * COLUMN SORTING
+ * =====================================================================
+ * The admin list pages are server-paginated (LIMIT/OFFSET), so sorting
+ * has to happen in SQL — a client-side JS sort would only reorder the
+ * rows on the page you're looking at. These two helpers do it with plain
+ * links (no JS): resolve_sort() turns ?sort/?dir into a safe ORDER BY
+ * against a per-page whitelist, and sort_th() renders a clickable header
+ * that re-requests the page with the toggled direction.
+ */
+
+/**
+ * Resolve ?sort / ?dir against a whitelist and return a ready ORDER BY.
+ *
+ * @param array<string,string|string[]> $columns  sort key => column
+ *        expression(s). 'name' => ['lastname', 'firstname'] applies the
+ *        chosen direction to each in turn; a bare string is one column.
+ *        Every expression is our own text (never user input) but is
+ *        still identifier-checked belt-and-braces.
+ * @param string      $default_key  key used when ?sort is absent/unknown
+ * @param string      $default_dir  'asc' | 'desc' (used when ?dir is junk)
+ * @param string|null $tiebreak     column appended so equal values keep a
+ *        stable order across pages; pass the qualified name ('u.id',
+ *        'cr.id', …) when the query JOINs another table that also has
+ *        `id`, or null to skip.
+ * @return array{key:string, dir:string, sql:string}
+ */
+function resolve_sort(array $columns, string $default_key, string $default_dir = 'asc', ?string $tiebreak = 'id'): array
+{
+    $ident = '/^[a-z_][a-z0-9_.]*$/i';
+
+    $key = (string) ($_GET['sort'] ?? '');
+    if (!array_key_exists($key, $columns)) {
+        $key = $default_key;
+    }
+
+    $dir = strtolower((string) ($_GET['dir'] ?? ''));
+    if ($dir !== 'asc' && $dir !== 'desc') {
+        $dir = $default_dir;
+    }
+    $DIR = strtoupper($dir);
+
+    $exprs = (array) $columns[$key];
+    foreach ($exprs as $e) {
+        if (!preg_match($ident, $e)) {
+            throw new InvalidArgumentException("resolve_sort: bad column expression '$e'");
+        }
+    }
+
+    $parts = array_map(static fn ($e) => "$e $DIR", $exprs);
+    if ($tiebreak !== null) {
+        if (!preg_match($ident, $tiebreak)) {
+            throw new InvalidArgumentException("resolve_sort: bad tiebreak '$tiebreak'");
+        }
+        if (!in_array($tiebreak, $exprs, true)) {
+            $parts[] = "$tiebreak $DIR";
+        }
+    }
+
+    return ['key' => $key, 'dir' => $dir, 'sql' => 'ORDER BY ' . implode(', ', $parts)];
+}
+
+/**
+ * Render one sortable <th>.
+ *
+ * The header is a link that re-requests the current page with this
+ * column's ?sort and a toggled ?dir, carrying every other query param
+ * along and dropping ?page (a new sort order starts at page 1). The
+ * active column shows a ▲/▼ and gets aria-sort for screen readers.
+ *
+ * @param string $key         must match a key given to resolve_sort()
+ * @param string $label       heading text
+ * @param array  $sort        the array resolve_sort() returned
+ * @param string $default_dir direction the first click applies ('asc'
+ *                            for names/text, 'desc' reads better for
+ *                            dates and counts)
+ */
+function sort_th(string $key, string $label, array $sort, string $default_dir = 'asc'): string
+{
+    $active = $sort['key'] === $key;
+    $next   = $active ? ($sort['dir'] === 'asc' ? 'desc' : 'asc') : $default_dir;
+
+    $params = ['sort' => $key, 'dir' => $next] + $_GET;
+    unset($params['page']);
+    $qs = esc(http_build_query($params));
+
+    $arrow = $active ? ($sort['dir'] === 'asc' ? '▲' : '▼') : '';
+    $aria  = $active ? ' aria-sort="' . ($sort['dir'] === 'asc' ? 'ascending' : 'descending') . '"' : '';
+
+    return '<th class="th-sort' . ($active ? ' is-sorted' : '') . '"' . $aria . '>'
+        . '<a href="?' . $qs . '">' . esc($label)
+        . '<span class="th-sort__arrow" aria-hidden="true">' . $arrow . '</span></a></th>';
 }
 
 /**
