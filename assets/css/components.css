@@ -416,6 +416,35 @@ input[type="file"]:focus-visible {
     min-width: 150px;
 }
 
+/* A min/max or from/to pair inside one .report-toolbar field. */
+.report-filter-range {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+}
+
+.report-filter-range input[type="number"] {
+    width: 5.5rem;
+}
+
+.report-filter-range input[type="date"] {
+    width: 9.5rem;
+}
+
+/* A checkbox filter ("Eligible & not yet registered", "Incomplete data"). */
+.report-toolbar .report-filter-flag {
+    align-self: center;
+}
+
+.report-toolbar .report-filter-flag label {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    margin: 0;
+    font-weight: var(--font-weight-normal);
+    white-space: nowrap;
+}
+
 .report-summary {
     font-size: var(--font-size-large);
     margin-bottom: var(--spacing-16);

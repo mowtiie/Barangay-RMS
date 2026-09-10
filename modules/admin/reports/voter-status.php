@@ -12,21 +12,48 @@ require_once __DIR__ . '/../../../includes/init.php';
 
 require_permission('report_voter.view');
 
-$voter_filter = trim($_GET['voter_status'] ?? '');
+// Base scope: the current population (weeded residents excluded — see
+// population.php). Every filter below narrows within this.
+$active_scope = "archive IS NULL AND residency_status = 'Active'";
+$age_expr = 'TIMESTAMPDIFF(YEAR, dob, CURDATE())';
 
-$voter_options = ['Voter', 'Non-Voter'];
+$sitio_options    = report_distinct_options($pdo, 'resident_records', 'sitio', $active_scope);
+$precinct_options = report_distinct_options($pdo, 'resident_records', 'precinct_no', $active_scope);
 
-// Exclude weeded residents (deceased / moved out) — see population.php.
-$where = "archive IS NULL AND residency_status = 'Active'";
-$params = [];
+$filters = report_filters([
+    'voter_status' => [
+        'type'    => 'select',
+        'label'   => 'Voter Status',
+        'options' => ['Voter', 'Non-Voter'],
+    ],
+    'precinct_no' => [
+        'type'    => 'select',
+        'label'   => 'Precinct No.',
+        'options' => $precinct_options,
+    ],
+    'sitio' => [
+        'type'    => 'select',
+        'label'   => 'Sitio / Purok',
+        'options' => $sitio_options,
+    ],
+    'age' => [
+        'type'   => 'range',
+        'label'  => 'Age',
+        'column' => $age_expr,
+    ],
+    'eligible_unregistered' => [
+        'type'  => 'flag',
+        'label' => 'Eligible & not yet registered',
+        'sql'   => "$age_expr >= 18 AND (voter_status IS NULL OR voter_status <> 'Voter')",
+    ],
+]);
 
-if ($voter_filter !== '') {
-    $where .= ' AND voter_status = ?';
-    $params[] = $voter_filter;
-}
+$where  = $active_scope . $filters['sql'];
+$params = $filters['params'];
 
 $stmt = $pdo->prepare(
-    "SELECT firstname, midname, lastname, dob, gender, civil_status, email, contact_no, precinct_no, voter_status
+    "SELECT firstname, midname, lastname, dob, $age_expr AS age, gender, civil_status,
+            email, contact_no, precinct_no, voter_status
      FROM resident_records
      WHERE $where
      ORDER BY voter_status DESC, lastname, firstname"
@@ -36,21 +63,44 @@ $residents = $stmt->fetchAll();
 
 $voter_count = 0;
 $non_voter_count = 0;
+$unencoded_count = 0;
+$voters_by_precinct = [];
 foreach ($residents as $r) {
     if ($r['voter_status'] === 'Voter') {
         $voter_count++;
+        $p = trim((string) $r['precinct_no']) !== '' ? $r['precinct_no'] : '(no precinct)';
+        $voters_by_precinct[$p] = ($voters_by_precinct[$p] ?? 0) + 1;
     } elseif ($r['voter_status'] === 'Non-Voter') {
         $non_voter_count++;
+    } else {
+        $unencoded_count++;
     }
+}
+ksort($voters_by_precinct);
+
+$summary = 'Voters: ' . $voter_count . ' · Non-Voters: ' . $non_voter_count;
+if ($unencoded_count > 0) {
+    $summary .= ' · Not encoded: ' . $unencoded_count;
+}
+// Per-precinct registered-voter subtotals, when the list spans a few
+// precincts (skip when one is filtered in, or when there are so many the
+// line would be unreadable).
+if (empty($filters['values']['precinct_no']) && count($voters_by_precinct) > 1 && count($voters_by_precinct) <= 12) {
+    $bits = [];
+    foreach ($voters_by_precinct as $p => $n) {
+        $bits[] = $p . ': ' . $n;
+    }
+    $summary .= '  |  Voters by precinct — ' . implode(', ', $bits);
 }
 
 // Export rows — shared by the on-screen table, CSV and print-to-PDF.
-$columns = ['Full Name', 'DOB', 'Gender', 'Civil Status', 'Email', 'Contact Number', 'Precinct No.', 'Voter Status'];
+$columns = ['Full Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Email', 'Contact Number', 'Precinct No.', 'Voter Status'];
 $rows = [];
 foreach ($residents as $r) {
     $rows[] = [
         trim($r['firstname'] . ' ' . ($r['midname'] ?? '') . ' ' . $r['lastname']),
         format_date($r['dob']),
+        $r['age'] === null ? '' : (string) $r['age'],
         $r['gender'] ?? '',
         $r['civil_status'] ?? '',
         $r['email'] ?? '',
@@ -62,9 +112,9 @@ foreach ($residents as $r) {
 
 $meta = report_meta(
     'Voter Status Report',
-    ['Voter Status' => $voter_filter],
+    $filters['meta'],
     count($rows),
-    'Voters: ' . $voter_count . ' · Non-Voters: ' . $non_voter_count
+    $summary
 );
 
 handle_report_export('voter-status-report', $meta, $columns, $rows);
@@ -113,23 +163,7 @@ handle_report_export('voter-status-report', $meta, $columns, $rows);
                     <?php render_report_export_buttons(); ?>
                 </div>
 
-                <form method="get" action="voter-status.php" class="report-toolbar no-print">
-                    <div class="form-group">
-                        <label for="voter_status">Voter Status</label>
-                        <select id="voter_status" name="voter_status" class="form-select">
-                            <option value="">All</option>
-                            <?php foreach ($voter_options as $vo): ?>
-                                <option value="<?= esc($vo) ?>" <?= $voter_filter === $vo ? 'selected' : '' ?>>
-                                    <?= esc($vo) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Apply Filter</button>
-                    <?php if ($voter_filter !== ''): ?>
-                        <a href="voter-status.php" class="btn btn-secondary">Clear</a>
-                    <?php endif; ?>
-                </form>
+                <?php render_report_filters('voter-status.php', $filters); ?>
 
                 <div class="table-container">
                     <table class="table-striped">

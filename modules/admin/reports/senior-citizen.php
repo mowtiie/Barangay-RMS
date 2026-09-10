@@ -14,31 +14,55 @@ require_permission('report_senior.view');
 
 // residency_status = 'Active' excludes weeded residents (deceased / moved
 // out) — a deceased senior belongs on the Deceased Residents Report.
-$where = "archive IS NULL AND residency_status = 'Active' AND dob IS NOT NULL";
-$params = [];
+// The "aged 60+" rule is now a SQL predicate (was a PHP loop) so age can
+// also drive the filters below; TIMESTAMPDIFF(YEAR, ...) truncates the
+// same way DateTime::diff()->y did, so the roster is unchanged.
+$age_expr = 'TIMESTAMPDIFF(YEAR, dob, CURDATE())';
+$active_scope = "archive IS NULL AND residency_status = 'Active' AND dob IS NOT NULL AND $age_expr >= 60";
 
-// Query all records, filter by age in PHP (age >= 60 means born on or before 60 years ago)
+$sitio_options = report_distinct_options($pdo, 'resident_records', 'sitio', $active_scope);
+
+$filters = report_filters([
+    'sitio' => [
+        'type'    => 'select',
+        'label'   => 'Sitio / Purok',
+        'options' => $sitio_options,
+    ],
+    'gender' => [
+        'type'    => 'select',
+        'label'   => 'Gender',
+        'options' => ['Male', 'Female'],
+    ],
+    'age_band' => [
+        'type'   => 'choice',
+        'label'  => 'Age band',
+        'map'    => [
+            '60-64' => "$age_expr BETWEEN 60 AND 64",
+            '65-69' => "$age_expr BETWEEN 65 AND 69",
+            '70-79' => "$age_expr BETWEEN 70 AND 79",
+            '80+'   => "$age_expr >= 80",
+        ],
+        'labels' => [
+            '60-64' => '60 to 64',
+            '65-69' => '65 to 69',
+            '70-79' => '70 to 79',
+            '80+'   => '80 and above',
+        ],
+    ],
+]);
+
+$where  = $active_scope . $filters['sql'];
+$params = $filters['params'];
+
 $stmt = $pdo->prepare(
-    "SELECT firstname, midname, lastname, dob, gender, civil_status, contact_no, house_no, voter_status
+    "SELECT firstname, midname, lastname, dob, $age_expr AS age, gender, civil_status,
+            contact_no, house_no, voter_status
      FROM resident_records
      WHERE $where
      ORDER BY dob, lastname, firstname"
 );
 $stmt->execute($params);
-$all_residents = $stmt->fetchAll();
-
-$residents = [];
-$today = new DateTime();
-foreach ($all_residents as $r) {
-    if ($r['dob']) {
-        $birthdate = new DateTime($r['dob']);
-        $age = $today->diff($birthdate)->y;
-        if ($age >= 60) {
-            $r['age'] = $age;
-            $residents[] = $r;
-        }
-    }
-}
+$residents = $stmt->fetchAll();
 
 $total_seniors = count($residents);
 
@@ -49,7 +73,7 @@ foreach ($residents as $r) {
     $rows[] = [
         trim($r['firstname'] . ' ' . ($r['midname'] ?? '') . ' ' . $r['lastname']),
         format_date($r['dob']),
-        (string) $r['age'],
+        $r['age'] === null ? '' : (string) $r['age'],
         $r['gender'] ?? '',
         $r['civil_status'] ?? '',
         $r['contact_no'] ?? '',
@@ -60,7 +84,7 @@ foreach ($residents as $r) {
 
 $meta = report_meta(
     'Senior Citizen Report',
-    [],
+    $filters['meta'],
     $total_seniors,
     'Criteria: residents aged 60 and above'
 );
@@ -111,6 +135,8 @@ handle_report_export('senior-citizen-report', $meta, $columns, $rows);
                     <?php render_report_export_buttons(); ?>
                 </div>
 
+                <?php render_report_filters('senior-citizen.php', $filters); ?>
+
                 <div class="table-container">
                     <table class="table-striped">
                         <thead>
@@ -118,7 +144,7 @@ handle_report_export('senior-citizen-report', $meta, $columns, $rows);
                         </thead>
                         <tbody>
                             <?php if (empty($rows)): ?>
-                                <tr><td colspan="<?= count($columns) ?>" class="text-center">No senior citizens on record.</td></tr>
+                                <tr><td colspan="<?= count($columns) ?>" class="text-center">No senior citizens match the current filters.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($rows as $row): ?>
                                 <tr><?php foreach ($row as $cell): ?><td><?= esc((string) $cell) ?></td><?php endforeach; ?></tr>

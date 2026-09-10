@@ -12,16 +12,35 @@ require_once __DIR__ . '/../../../includes/init.php';
 
 require_permission('report_blotter.view');
 
-$status_filter = trim($_GET['status'] ?? '');
+// Filters — see includes/report-filters.php.
+$filters = report_filters([
+    'status' => [
+        'type'    => 'select',
+        'label'   => 'Status',
+        'options' => ['Scheduled', 'Active', 'Settled'],
+    ],
+    'filed' => [
+        'type'   => 'daterange',
+        'label'  => 'Date filed',
+        'column' => 'date_filed',
+    ],
+    'party' => [
+        'type'        => 'search',
+        'label'       => 'Party / title',
+        'columns'     => ['blotter_owner', 'blotter_to', 'blotter_title'],
+        'placeholder' => 'complainant, complainee, or title',
+    ],
+]);
 
-$where = 'archive IS NULL';
-$params = [];
-if ($status_filter !== '') {
-    $where .= ' AND status = ?';
-    $params[] = $status_filter;
-}
+$where  = 'archive IS NULL' . $filters['sql'];
+$params = $filters['params'];
 
-$stmt = $pdo->prepare("SELECT id, blotter_owner, blotter_to, blotter_title, blotter_desc, status, date_filed FROM blotters WHERE $where ORDER BY date_filed DESC");
+$stmt = $pdo->prepare(
+    "SELECT id, blotter_owner, blotter_to, blotter_title, blotter_desc, status, date_filed
+     FROM blotters
+     WHERE $where
+     ORDER BY date_filed DESC"
+);
 $stmt->execute($params);
 $blotters = $stmt->fetchAll();
 
@@ -53,7 +72,7 @@ foreach ($blotters as $b) {
 
 $meta = report_meta(
     'Blotter Report',
-    ['Status' => $status_filter],
+    $filters['meta'],
     $total_count,
     'Active: ' . $active_count . ' · Settled: ' . $settled_count . ' · Scheduled: ' . $scheduled_count
 );
@@ -102,21 +121,7 @@ handle_report_export('blotter-report', $meta, $columns, $rows);
                     <?php render_report_export_buttons(); ?>
                 </div>
 
-                <form method="get" action="blotter.php" class="report-toolbar no-print">
-                    <div class="form-group">
-                        <label for="status">Status</label>
-                        <select id="status" name="status" class="form-select">
-                            <option value="">All</option>
-                            <option value="Scheduled" <?= $status_filter === 'Scheduled' ? 'selected' : '' ?>>Scheduled</option>
-                            <option value="Active" <?= $status_filter === 'Active' ? 'selected' : '' ?>>Active</option>
-                            <option value="Settled" <?= $status_filter === 'Settled' ? 'selected' : '' ?>>Settled</option>
-                        </select>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Apply Filter</button>
-                    <?php if ($status_filter !== ''): ?>
-                        <a href="blotter.php" class="btn btn-secondary">Clear</a>
-                    <?php endif; ?>
-                </form>
+                <?php render_report_filters('blotter.php', $filters); ?>
 
                 <div class="table-container">
                     <table class="table-striped">
