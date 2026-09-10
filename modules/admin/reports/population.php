@@ -29,44 +29,49 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_permission('report_population.view');
 
 // ---------------------------------------------------------------------
-// Filters (GET) — both optional
+// Filters — see includes/report-filters.php. residency_status = 'Active'
+// excludes weeded residents (deceased / moved out): a population report
+// is the CURRENT population.
 // ---------------------------------------------------------------------
-$sitio_filter = trim($_GET['sitio'] ?? '');
-$civil_filter = trim($_GET['civil_status'] ?? '');
+$active_scope = "archive IS NULL AND residency_status = 'Active'";
+$age_expr = 'TIMESTAMPDIFF(YEAR, dob, CURDATE())';
 
-// Fixed civil-status list — same set the resident form uses, so the
-// filter can't offer a value that was never a valid entry.
-$civil_options = ['Single', 'Married', 'Widowed', 'Separated', 'Divorced'];
+$sitio_options = report_distinct_options($pdo, 'resident_records', 'sitio', $active_scope);
 
-// Sitio list is data-driven: whatever distinct sitios actually exist on
-// active resident records.
-$sitio_options = $pdo->query(
-    "SELECT DISTINCT sitio
-     FROM resident_records
-     WHERE archive IS NULL AND residency_status = 'Active' AND sitio IS NOT NULL AND sitio <> ''
-     ORDER BY sitio"
-)->fetchAll(PDO::FETCH_COLUMN);
+$filters = report_filters([
+    'sitio' => [
+        'type'    => 'select',
+        'label'   => 'Sitio / Purok',
+        'options' => $sitio_options,
+    ],
+    'gender' => [
+        'type'    => 'select',
+        'label'   => 'Gender',
+        'options' => ['Male', 'Female'],
+    ],
+    'civil_status' => [
+        'type'    => 'select',
+        'label'   => 'Civil Status',
+        // Fixed list — the same set the resident form uses.
+        'options' => ['Single', 'Married', 'Widowed', 'Separated', 'Divorced'],
+    ],
+    'age' => [
+        'type'   => 'range',
+        'label'  => 'Age',
+        'column' => $age_expr,
+    ],
+    'voter_status' => [
+        'type'    => 'select',
+        'label'   => 'Voter Status',
+        'options' => ['Voter', 'Non-Voter'],
+    ],
+]);
 
-// ---------------------------------------------------------------------
-// Report query — the WHERE clause text is built here from fixed
-// strings; only the filter VALUES go through `?` placeholders.
-// ---------------------------------------------------------------------
-// residency_status = 'Active' excludes weeded residents (deceased / moved
-// out) — a population report is the CURRENT population.
-$where = "archive IS NULL AND residency_status = 'Active'";
-$params = [];
-
-if ($sitio_filter !== '') {
-    $where .= ' AND sitio = ?';
-    $params[] = $sitio_filter;
-}
-if ($civil_filter !== '') {
-    $where .= ' AND civil_status = ?';
-    $params[] = $civil_filter;
-}
+$where  = $active_scope . $filters['sql'];
+$params = $filters['params'];
 
 $stmt = $pdo->prepare(
-    "SELECT firstname, midname, lastname, dob, gender, civil_status,
+    "SELECT firstname, midname, lastname, dob, $age_expr AS age, gender, civil_status,
             email, contact_no, house_no, voter_status
      FROM resident_records
      WHERE $where
@@ -79,12 +84,13 @@ $residents = $stmt->fetchAll();
 // Export rows — one flat, already-formatted array per row, shared by the
 // on-screen table, the CSV download and the print-to-PDF page.
 // ---------------------------------------------------------------------
-$columns = ['Full Name', 'DOB', 'Gender', 'Civil Status', 'Email', 'Contact Number', 'House No.', 'Voter Status'];
+$columns = ['Full Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Email', 'Contact Number', 'House No.', 'Voter Status'];
 $rows = [];
 foreach ($residents as $r) {
     $rows[] = [
         trim($r['firstname'] . ' ' . ($r['midname'] ?? '') . ' ' . $r['lastname']),
         format_date($r['dob']),
+        $r['age'] === null ? '' : (string) $r['age'],
         $r['gender'] ?? '',
         $r['civil_status'] ?? '',
         $r['email'] ?? '',
@@ -97,7 +103,7 @@ $total_residents = count($rows);
 
 $meta = report_meta(
     'Population Report',
-    ['Sitio / Purok' => $sitio_filter, 'Civil Status' => $civil_filter],
+    $filters['meta'],
     $total_residents
 );
 
@@ -193,34 +199,7 @@ handle_report_export('population-report', $meta, $columns, $rows);
                 </div>
 
                 <!-- FILTERS (hidden in print) -->
-                <form method="get" action="population.php" class="report-toolbar no-print">
-                    <div class="form-group">
-                        <label for="sitio">Sitio / Purok</label>
-                        <select id="sitio" name="sitio" class="form-select">
-                            <option value="">All</option>
-                            <?php foreach ($sitio_options as $sitio): ?>
-                                <option value="<?= esc($sitio) ?>" <?= $sitio_filter === $sitio ? 'selected' : '' ?>>
-                                    <?= esc($sitio) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="civil_status">Civil Status</label>
-                        <select id="civil_status" name="civil_status" class="form-select">
-                            <option value="">All</option>
-                            <?php foreach ($civil_options as $cs): ?>
-                                <option value="<?= esc($cs) ?>" <?= $civil_filter === $cs ? 'selected' : '' ?>>
-                                    <?= esc($cs) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Apply Filters</button>
-                    <?php if ($sitio_filter !== '' || $civil_filter !== ''): ?>
-                        <a href="population.php" class="btn btn-secondary">Clear</a>
-                    <?php endif; ?>
-                </form>
+                <?php render_report_filters('population.php', $filters); ?>
 
                 <!-- REPORT TABLE -->
                 <div class="table-container">

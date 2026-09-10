@@ -12,21 +12,42 @@ require_once __DIR__ . '/../../../includes/init.php';
 
 require_permission('report_gender.view');
 
-$gender_filter = trim($_GET['gender'] ?? '');
+// Filters — see includes/report-filters.php. Weeded residents excluded
+// (see population.php).
+$active_scope = "archive IS NULL AND residency_status = 'Active'";
+$age_expr = 'TIMESTAMPDIFF(YEAR, dob, CURDATE())';
 
-$gender_options = ['Male', 'Female'];
+$sitio_options = report_distinct_options($pdo, 'resident_records', 'sitio', $active_scope);
 
-// Exclude weeded residents (deceased / moved out) — see population.php.
-$where = "archive IS NULL AND residency_status = 'Active'";
-$params = [];
+$filters = report_filters([
+    'gender' => [
+        'type'    => 'select',
+        'label'   => 'Gender',
+        'options' => ['Male', 'Female'],
+    ],
+    'sitio' => [
+        'type'    => 'select',
+        'label'   => 'Sitio / Purok',
+        'options' => $sitio_options,
+    ],
+    'civil_status' => [
+        'type'    => 'select',
+        'label'   => 'Civil Status',
+        'options' => ['Single', 'Married', 'Widowed', 'Separated', 'Divorced'],
+    ],
+    'age' => [
+        'type'   => 'range',
+        'label'  => 'Age',
+        'column' => $age_expr,
+    ],
+]);
 
-if ($gender_filter !== '') {
-    $where .= ' AND gender = ?';
-    $params[] = $gender_filter;
-}
+$where  = $active_scope . $filters['sql'];
+$params = $filters['params'];
 
 $stmt = $pdo->prepare(
-    "SELECT firstname, midname, lastname, dob, gender, civil_status, email, contact_no, house_no, voter_status
+    "SELECT firstname, midname, lastname, dob, $age_expr AS age, gender, civil_status,
+            email, contact_no, house_no, voter_status
      FROM resident_records
      WHERE $where
      ORDER BY gender, lastname, firstname"
@@ -45,12 +66,13 @@ foreach ($residents as $r) {
 }
 
 // Export rows — shared by the on-screen table, CSV and print-to-PDF.
-$columns = ['Full Name', 'DOB', 'Gender', 'Civil Status', 'Email', 'Contact Number', 'House No.', 'Voter Status'];
+$columns = ['Full Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Email', 'Contact Number', 'House No.', 'Voter Status'];
 $rows = [];
 foreach ($residents as $r) {
     $rows[] = [
         trim($r['firstname'] . ' ' . ($r['midname'] ?? '') . ' ' . $r['lastname']),
         format_date($r['dob']),
+        $r['age'] === null ? '' : (string) $r['age'],
         $r['gender'] ?? '',
         $r['civil_status'] ?? '',
         $r['email'] ?? '',
@@ -62,7 +84,7 @@ foreach ($residents as $r) {
 
 $meta = report_meta(
     'Gender List Report',
-    ['Gender' => $gender_filter],
+    $filters['meta'],
     count($rows),
     'Male: ' . $male_count . ' · Female: ' . $female_count
 );
@@ -113,23 +135,7 @@ handle_report_export('gender-list-report', $meta, $columns, $rows);
                     <?php render_report_export_buttons(); ?>
                 </div>
 
-                <form method="get" action="gender.php" class="report-toolbar no-print">
-                    <div class="form-group">
-                        <label for="gender">Gender</label>
-                        <select id="gender" name="gender" class="form-select">
-                            <option value="">All</option>
-                            <?php foreach ($gender_options as $g): ?>
-                                <option value="<?= esc($g) ?>" <?= $gender_filter === $g ? 'selected' : '' ?>>
-                                    <?= esc($g) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Apply Filter</button>
-                    <?php if ($gender_filter !== ''): ?>
-                        <a href="gender.php" class="btn btn-secondary">Clear</a>
-                    <?php endif; ?>
-                </form>
+                <?php render_report_filters('gender.php', $filters); ?>
 
                 <div class="table-container">
                     <table class="table-striped">

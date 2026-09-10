@@ -18,34 +18,53 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_permission('report_deceased.view');
 
 // ---------------------------------------------------------------------
-// Filters (GET) — date-of-death range, both optional
+// Filters — see includes/report-filters.php.
 // ---------------------------------------------------------------------
-$from = trim($_GET['from'] ?? '');
-$to   = trim($_GET['to'] ?? '');
+$deceased_scope = "archive IS NULL AND residency_status = 'Deceased'";
+$age_at_death_expr = 'TIMESTAMPDIFF(YEAR, dob, date_of_death)';
 
-$valid_date = static function (string $v): bool {
-    $d = DateTime::createFromFormat('Y-m-d', $v);
-    return $d && $d->format('Y-m-d') === $v;
-};
+$sitio_options = report_distinct_options($pdo, 'resident_records', 'sitio', $deceased_scope);
 
-$where = "archive IS NULL AND residency_status = 'Deceased'";
-$params = [];
+$filters = report_filters([
+    'dod' => [
+        'type'   => 'daterange',
+        'label'  => 'Date of death',
+        'column' => 'date_of_death',
+    ],
+    'period' => [
+        'type'   => 'choice',
+        'label'  => 'Period',
+        'map'    => [
+            'this_year' => 'YEAR(date_of_death) = YEAR(CURDATE())',
+            'last_year' => 'YEAR(date_of_death) = YEAR(CURDATE()) - 1',
+        ],
+        'labels' => [
+            'this_year' => 'This year',
+            'last_year' => 'Last year',
+        ],
+    ],
+    'sitio' => [
+        'type'    => 'select',
+        'label'   => 'Sitio / Purok',
+        'options' => $sitio_options,
+    ],
+    'gender' => [
+        'type'    => 'select',
+        'label'   => 'Gender',
+        'options' => ['Male', 'Female'],
+    ],
+    'age_at_death' => [
+        'type'   => 'range',
+        'label'  => 'Age at death',
+        'column' => $age_at_death_expr,
+    ],
+]);
 
-if ($from !== '' && $valid_date($from)) {
-    $where .= ' AND date_of_death >= ?';
-    $params[] = $from;
-} else {
-    $from = '';
-}
-if ($to !== '' && $valid_date($to)) {
-    $where .= ' AND date_of_death <= ?';
-    $params[] = $to;
-} else {
-    $to = '';
-}
+$where  = $deceased_scope . $filters['sql'];
+$params = $filters['params'];
 
 $stmt = $pdo->prepare(
-    "SELECT firstname, midname, lastname, dob, gender, sitio,
+    "SELECT firstname, midname, lastname, dob, $age_at_death_expr AS age_at_death, gender, sitio,
             date_of_death, place_of_death, cause_of_death, status_remarks
      FROM resident_records
      WHERE $where
@@ -60,18 +79,10 @@ $residents = $stmt->fetchAll();
 $columns = ['Full Name', 'DOB', 'Age at Death', 'Date of Death', 'Place of Death', 'Cause of Death', 'Gender', 'Sitio', 'Remarks'];
 $rows = [];
 foreach ($residents as $r) {
-    $age = '';
-    if ($r['dob'] && $r['date_of_death']) {
-        try {
-            $age = (string) (new DateTime($r['dob']))->diff(new DateTime($r['date_of_death']))->y;
-        } catch (Exception $e) {
-            $age = '';
-        }
-    }
     $rows[] = [
         trim($r['firstname'] . ' ' . ($r['midname'] ?? '') . ' ' . $r['lastname']),
         format_date($r['dob']),
-        $age,
+        $r['age_at_death'] === null ? '' : (string) $r['age_at_death'],
         format_date($r['date_of_death']),
         $r['place_of_death'] ?? '',
         $r['cause_of_death'] ?? '',
@@ -85,7 +96,7 @@ $total_deceased = count($rows);
 
 $meta = report_meta(
     'Deceased Residents Report',
-    ['Date of death from' => $from, 'Date of death to' => $to],
+    $filters['meta'],
     $total_deceased
 );
 
@@ -135,20 +146,7 @@ handle_report_export('deceased-residents-report', $meta, $columns, $rows);
                     <?php render_report_export_buttons(); ?>
                 </div>
 
-                <form method="get" action="deceased.php" class="report-toolbar no-print">
-                    <div class="form-group">
-                        <label for="from">Date of death from</label>
-                        <input type="date" id="from" name="from" class="form-input" value="<?= esc($from) ?>" max="<?= date('Y-m-d') ?>">
-                    </div>
-                    <div class="form-group">
-                        <label for="to">Date of death to</label>
-                        <input type="date" id="to" name="to" class="form-input" value="<?= esc($to) ?>" max="<?= date('Y-m-d') ?>">
-                    </div>
-                    <button type="submit" class="btn btn-primary">Apply Filters</button>
-                    <?php if ($from !== '' || $to !== ''): ?>
-                        <a href="deceased.php" class="btn btn-secondary">Clear</a>
-                    <?php endif; ?>
-                </form>
+                <?php render_report_filters('deceased.php', $filters); ?>
 
                 <div class="table-container">
                     <table class="table-striped">
@@ -157,7 +155,7 @@ handle_report_export('deceased-residents-report', $meta, $columns, $rows);
                         </thead>
                         <tbody>
                             <?php if (empty($rows)): ?>
-                                <tr><td colspan="<?= count($columns) ?>" class="text-center">No deceased residents on record for this range.</td></tr>
+                                <tr><td colspan="<?= count($columns) ?>" class="text-center">No deceased residents match the current filters.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($rows as $row): ?>
                                 <tr><?php foreach ($row as $cell): ?><td><?= esc((string) $cell) ?></td><?php endforeach; ?></tr>
