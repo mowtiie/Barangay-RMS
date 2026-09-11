@@ -20,21 +20,21 @@
  *                        already-archived account, so RBAC and the
  *                        "archived user loses access" behaviour can both
  *                        be demoed. Credentials are printed at the end.
- *   ~8   resident portal logins — Verified (can log in), Pending
+ *   ~30  resident portal logins — Verified (can log in), Pending
  *                        (blocked with the pending message) and Rejected
  *                        (blocked, shows the rejection reason), so all
- *                        three registration-gate states are demoable.
+ *                        three registration-gate states are demoable, and
+ *                        there's a decent pool of Verified accounts to log
+ *                        in as while testing Document Request / Court
+ *                        Reservation without reusing the same one or two.
  *   ~25  households in fictional sitios
  *   ~15  officials & staff
  *   ~150 residents (seniors / minors / adults in report-friendly ratios)
  *   ~18  blotter entries (mundane, non-defamatory)
- *   ~45  document requests across all 4 doc types and every status,
- *        with matching `transactions` rows for the completed ones
  *   ~8   announcements (attributed to a seeded staff account)
  *   ~18  survey submissions (Pending / Verified / Rejected, online + BHW)
- *   ~24  court reservations (Pending / Approved / Rejected, past+future)
  *   ~6   blocked court dates
- *   ~12  sms_log rows  (announcement blasts + court decisions)
+ *   ~7   sms_log rows  (announcement blasts)
  *   ~5   backup_logs rows (mostly Backup, one Restore)
  *   ~140 user_logs rows — a realistic Activity Trail: staff logins plus
  *        add/edit/archive/verify/release/approve entries wired to the
@@ -79,11 +79,9 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require_once __DIR__ . '/../config/db.php';                  // $pdo, $env
-require_once __DIR__ . '/../includes/constants.php';         // DOC_TYPES, ROLE_*, VERIFICATION_*
+require_once __DIR__ . '/../includes/constants.php';         // ROLE_*, VERIFICATION_*
 require_once __DIR__ . '/../includes/auth-helpers.php';      // hash_password()
-require_once __DIR__ . '/../includes/document-requests.php'; // ref codes, status/payment lookups, fees
 require_once __DIR__ . '/../includes/survey.php';            // survey_field_labels()
-require_once __DIR__ . '/../includes/qr.php';                // qr_code_token()
 
 $confirmed = in_array('--yes', $argv, true);
 
@@ -138,7 +136,6 @@ $fictional_sitios = ['Sitio Halimbawa', 'Sitio Ehemplo', 'Purok Sampol', 'Sitio 
 $occupations = ['Student', 'Farmer', 'Fisherman', 'Vendor', 'Tricycle Driver', 'OFW', 'Housewife', 'Government Employee', 'Private Employee', 'Unemployed', 'Retired', 'Self-employed', 'Carpenter', 'Sari-sari Store Owner', 'Teacher', 'Barangay Tanod', 'Construction Worker', 'Seamstress'];
 $religions = ['Roman Catholic', 'Roman Catholic', 'Roman Catholic', 'Iglesia ni Cristo', 'Baptist', 'Islam', 'Seventh-day Adventist', 'Born Again Christian', ''];
 $civil_statuses = ['Single', 'Married', 'Widowed', 'Separated', 'Divorced'];
-$doc_purposes = ['Employment requirement', 'School requirement', 'Loan application', 'Local employment', 'Scholarship application', 'Business permit requirement', 'Bank requirement', 'Postal ID application', 'SSS/GSIS requirement', 'Financial assistance application'];
 
 function rand_item(array $pool) { return $pool[array_rand($pool)]; }
 
@@ -475,11 +472,14 @@ try {
         }
     }
 
-    // --- A few more generated portal accounts, across all 3 states ---
+    // --- More generated portal accounts, across all 3 states — a big
+    // enough pool that testing Document Request / Court Reservation
+    // (double-booking, per-resident ownership checks, etc.) doesn't have
+    // to keep reusing the same one or two Verified logins ---
     $extra_portal = [
-        [VERIFICATION_VERIFIED, 6],
-        [VERIFICATION_PENDING, 2],
-        [VERIFICATION_REJECTED, 1],
+        [VERIFICATION_VERIFIED, 20],
+        [VERIFICATION_PENDING, 4],
+        [VERIFICATION_REJECTED, 2],
     ];
     $portal_seq = 1;
     foreach ($extra_portal as [$state, $n]) {
@@ -656,87 +656,6 @@ try {
     echo "Seeded " . count($blotter_templates) . " blotter records.\n";
 
     // -------------------------------------------------------------
-    // Document requests — every type, every status, mixed
-    // resident-linked / walk-in, mixed payment type
-    // -------------------------------------------------------------
-    $payment_types = ['E-Wallet', 'Bank Transfer'];
-    $doc_request_plan = [];
-    // 3 of each type Submitted, 2 of each Evaluation, ~6 of each Completed
-    foreach ([1, 2, 3, 4] as $dt) {
-        for ($i = 0; $i < 3; $i++) $doc_request_plan[] = ['doc_type' => $dt, 'status' => DOCREQ_STATUS_SUBMITTED];
-        for ($i = 0; $i < 2; $i++) $doc_request_plan[] = ['doc_type' => $dt, 'status' => DOCREQ_STATUS_EVALUATION];
-        for ($i = 0; $i < 6; $i++) $doc_request_plan[] = ['doc_type' => $dt, 'status' => DOCREQ_STATUS_COMPLETED];
-    }
-    shuffle($doc_request_plan);
-
-    $ins_docreq = $pdo->prepare(
-        'INSERT INTO document_request
-            (ref_code, resident_id, doc_type, payment_type, firstname, midname, lastname, dob, pob,
-             email, contactno, docreq_status, docreq_purpose, transac_status, qr_code_value, date_added)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-    );
-    $ins_transaction = $pdo->prepare(
-        'INSERT INTO transactions (docreq_id, payment_type, resident_name, amount, transac_date)
-         VALUES (?, ?, ?, ?, ?)'
-    );
-    $completed_count = 0;
-    foreach ($doc_request_plan as $plan) {
-        // Roughly half resident-linked, half walk-in.
-        $resident_id = null;
-        if (random_int(0, 1) === 1) {
-            $resident_id = rand_item($resident_ids);
-            $stmt = $pdo->prepare('SELECT firstname, midname, lastname, dob, pob, email, contact_no FROM resident_records WHERE id = ?');
-            $stmt->execute([$resident_id]);
-            $person = $stmt->fetch();
-        } else {
-            $p = random_person($first_names_m, $first_names_f, $last_names, 18, 70);
-            $person = [
-                'firstname' => $p['firstname'], 'midname' => $p['midname'], 'lastname' => $p['lastname'],
-                'dob' => $p['dob'], 'pob' => 'Batangas, Philippines',
-                'email' => email_slug($p['firstname'], '.', $p['lastname']) . '@demo-resident.invalid',
-                'contact_no' => fake_contact_no(),
-            ];
-        }
-
-        $status = $plan['status'];
-        $is_completed = $status === DOCREQ_STATUS_COMPLETED;
-        $ref_code = generate_ref_code($pdo);
-        $payment_type_id = payment_type_id($pdo, rand_item($payment_types));
-        $qr_token = $is_completed ? qr_code_token() : null;
-        $filed_days = random_int(1, 75);
-        $filed_at = days_ago($filed_days);
-
-        $ins_docreq->execute([
-            $ref_code, $resident_id, $plan['doc_type'], $payment_type_id,
-            $person['firstname'], $person['midname'], $person['lastname'], $person['dob'], $person['pob'],
-            $person['email'], $person['contact_no'],
-            docreq_status_id($pdo, $status),
-            rand_item($doc_purposes),
-            $is_completed ? DOCREQ_TRANSAC_PAID : DOCREQ_TRANSAC_PENDING,
-            $qr_token, $filed_at,
-        ]);
-        $docreq_id = (int) $pdo->lastInsertId();
-        $doc_name = DOC_TYPES[$plan['doc_type']];
-        $who = trim($person['firstname'] . ' ' . $person['lastname']);
-
-        if ($status !== DOCREQ_STATUS_SUBMITTED) {
-            $actor = $rand_secretary();
-            queue_log($actor['id'], "Moved document request {$ref_code} ({$doc_name}) to Evaluation", days_ago(max(1, $filed_days - random_int(1, 5))));
-        }
-        if ($is_completed) {
-            $releaser = $rand_secretary();
-            $released_days = max(1, $filed_days - random_int(1, 8));
-            $ins_transaction->execute([
-                $docreq_id, $payment_type_id, substr($who, 0, 50),
-                docreq_fee($plan['doc_type']), days_ago($released_days),
-            ]);
-            queue_log($releaser['id'], "Released {$doc_name} ({$ref_code}) to {$who}", days_ago($released_days));
-            $completed_count++;
-        }
-    }
-    echo "Seeded " . count($doc_request_plan) . " document requests ({$completed_count} Completed, with matching transactions rows).\n";
-
-    // -------------------------------------------------------------
     // Announcements — attributed to a seeded staff account
     // -------------------------------------------------------------
     $announcements = [
@@ -860,82 +779,8 @@ try {
     echo "Seeded " . count($blocked_plan) . " blocked court dates.\n";
 
     // -------------------------------------------------------------
-    // Court reservations — Pending / Approved / Rejected, past + future.
-    // slot_lock (generated column) is UNIQUE for non-Rejected rows, so
-    // every Pending/Approved row gets a distinct date+time block.
-    // -------------------------------------------------------------
-    $court_purposes = ['Basketball tournament', 'Barangay assembly', 'Birthday celebration', 'Wedding reception', 'Zumba fitness session', 'Youth organization meeting', 'Livelihood seminar', 'Volleyball practice', 'Christmas party', 'Community meeting', 'Senior citizens gathering', 'Dance practice'];
-    $court_reject_reasons = [
-        'The requested slot conflicts with a scheduled barangay event.',
-        'That slot is already reserved and approved for another resident.',
-        'Incomplete requirements — please submit a letter of intent to the barangay office.',
-        'The court is closed for maintenance on the requested date.',
-    ];
-    $ins_court = $pdo->prepare(
-        'INSERT INTO court_reservations
-            (resident_id, purpose, reservation_date, time_start, time_end, status, rejection_reason, date_created)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-    );
-    $used_slots = [];
-    $court_target = 24;
-    $court_made = 0;
-    $guard = 0;
-    while ($court_made < $court_target && $guard++ < 400) {
-        // Weighted: a chunk in the past (history), the rest upcoming.
-        $offset = random_int(0, 3) === 0 ? -random_int(1, 60) : random_int(1, 90);
-        $date = date('Y-m-d', strtotime(($offset >= 0 ? "+{$offset}" : $offset) . ' days'));
-        $start_h = random_int(6, 19);
-        $dur = rand_item([1, 2, 2, 3]);
-        $end_h = min(22, $start_h + $dur);
-        if ($end_h <= $start_h) {
-            continue;
-        }
-        $start_dt = sprintf('%s %02d:00:00', $date, $start_h);
-        $end_dt = sprintf('%s %02d:00:00', $date, $end_h);
-        $slot_key = "{$date}|{$start_dt}|{$end_dt}";
-
-        // Decide status. Past dates are Approved or Rejected (resolved);
-        // future dates are a mix of all three.
-        if ($offset < 0) {
-            $status = random_int(0, 3) === 0 ? COURT_STATUS_REJECTED : COURT_STATUS_APPROVED;
-        } else {
-            $status = rand_item([COURT_STATUS_PENDING, COURT_STATUS_PENDING, COURT_STATUS_APPROVED, COURT_STATUS_REJECTED]);
-        }
-
-        // slot_lock is NULL for Rejected, so those may share a slot;
-        // Pending/Approved must be unique.
-        if ($status !== COURT_STATUS_REJECTED) {
-            if (isset($used_slots[$slot_key])) {
-                continue;
-            }
-            $used_slots[$slot_key] = true;
-        }
-
-        $created_days = $offset < 0 ? (abs($offset) + random_int(3, 20)) : random_int(1, 40);
-        $reason = null;
-        if ($status === COURT_STATUS_REJECTED) {
-            $reason = rand_item($court_reject_reasons);
-        }
-        $ins_court->execute([
-            rand_item($resident_ids), rand_item($court_purposes),
-            $date, $start_dt, $end_dt, $status, $reason, days_ago($created_days),
-        ]);
-        $cid = (int) $pdo->lastInsertId();
-
-        if ($status === COURT_STATUS_APPROVED) {
-            $actor = $rand_secretary();
-            queue_log($actor['id'], "Approved court reservation #{$cid} for {$date} {$start_h}:00", days_ago(max(1, $created_days - random_int(1, 5))));
-        } elseif ($status === COURT_STATUS_REJECTED) {
-            $actor = $rand_secretary();
-            queue_log($actor['id'], "Rejected court reservation #{$cid} for {$date}", days_ago(max(1, $created_days - random_int(1, 5))));
-        }
-        $court_made++;
-    }
-    echo "Seeded {$court_made} court reservations.\n";
-
-    // -------------------------------------------------------------
     // sms_log — one row per message the system WOULD have sent
-    // (announcement blasts + court reservation decisions)
+    // (announcement blasts)
     // -------------------------------------------------------------
     $ins_sms = $pdo->prepare('INSERT INTO sms_log (contact_no, message, date_sent) VALUES (?, ?, ?)');
     $sms_count = 0;
@@ -948,14 +793,6 @@ try {
             ]);
             $sms_count++;
         }
-    }
-    foreach (range(1, 5) as $x) {
-        $ins_sms->execute([
-            fake_contact_no(),
-            'Barangay Balibago: Your court reservation request has been ' . rand_item(['APPROVED', 'declined']) . '. Log in to the Residents Portal for details.',
-            days_ago(random_int(1, 40)),
-        ]);
-        $sms_count++;
     }
     echo "Seeded {$sms_count} sms_log rows.\n";
 
