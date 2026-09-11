@@ -38,10 +38,10 @@
  * demo fees for Clearance / Residency / Barangay ID to ₱100 or more.
  */
 const DOCREQ_FEES = [
-    1 => 50.00, // Barangay Clearance
-    2 => 0.00,  // Certificate of Indigency (free)
-    3 => 50.00, // Certificate of Residency
-    4 => 30.00, // Barangay ID
+    1 => 150.00, // Barangay Clearance
+    2 => 100.00, // Certificate of Indigency (normally free — bumped for PayMongo end-to-end testing, see docs/TESTING_GUIDE.md)
+    3 => 150.00, // Certificate of Residency
+    4 => 100.00, // Barangay ID
 ];
 
 /**
