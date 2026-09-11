@@ -7,13 +7,23 @@
  * offline / not logged in — for new announcements, and for court
  * reservation approve/reject (MODULE_SPEC.md 1.1.4).
  *
- * NOT a real SMS integration. For the capstone demo, send_sms_notification()
- * just records one row in `sms_log` per message it WOULD have sent, so
- * the notification hooks are wired for real and testable end to end
- * (post an announcement -> rows appear; approve a reservation -> a row
- * appears). A production SMS provider (Semaphore and Twilio are the
- * usual picks for PH numbers) would be dropped in INSIDE this one
- * function — every call site stays exactly as it is.
+ * Real integration: Semaphore (semaphore.co), the usual pick for PH
+ * mobile numbers — peso-priced, a single REST call, no SDK/Composer
+ * needed, same shape as includes/paymongo-helper.php (env-driven
+ * configured/not-configured switch, one low-level request function).
+ *
+ * send_sms_notification() ALWAYS records one row in `sms_log` per
+ * message (contact_no, message, date_sent) — that row is the app's own
+ * notification-attempt record, independent of whether Semaphore is
+ * configured or the API call actually succeeded. If SEMAPHORE_API_KEY
+ * is blank, or the API call fails, the row still gets written (so the
+ * notification hooks stay testable end to end) but no SMS goes out;
+ * failures are written to the PHP error log, never thrown — a
+ * notification failure must not break the action that triggered it
+ * (approving a reservation, posting an announcement). sms_log has no
+ * delivery-status column (see docs/DATABASE_SCHEMA.sql) so a failed
+ * send and a successful one look the same in the table — only the
+ * error log tells them apart.
  *
  * NOT auto-loaded by includes/init.php — require_once this only on the
  * controllers that actually send notifications.
@@ -22,12 +32,108 @@
 
 require_once __DIR__ . '/../config/db.php';
 
+const SEMAPHORE_API_BASE = 'https://api.semaphore.co/api/v4';
+
 /**
- * "Send" one SMS: for now, log what would have gone out.
+ * Read the Semaphore settings out of .env once and cache them.
+ * Parsed independently of config/db.php's $env the same way
+ * paymongo_config() does — this file can be require_once'd from a
+ * controller function where that variable isn't reliably in scope.
+ *
+ * @return array{api_key: string, sender_name: string}
+ */
+function sms_config(): array
+{
+    static $cfg = null;
+    if ($cfg !== null) {
+        return $cfg;
+    }
+
+    $env_file = dirname(__DIR__) . '/.env';
+    $env = is_readable($env_file) ? parse_ini_file($env_file) : [];
+    if ($env === false) {
+        $env = [];
+    }
+
+    $cfg = [
+        'api_key'     => trim($env['SEMAPHORE_API_KEY'] ?? ''),
+        'sender_name' => trim($env['SEMAPHORE_SENDER_NAME'] ?? ''),
+    ];
+    return $cfg;
+}
+
+/**
+ * True when an API key is present. False means "not configured" —
+ * send_sms_notification() still logs the attempt but skips the real
+ * API call, same fallback shape as paymongo_is_configured().
+ */
+function sms_is_configured(): bool
+{
+    return sms_config()['api_key'] !== '';
+}
+
+/**
+ * Low-level call to Semaphore's Send Message endpoint.
+ *
+ * @param string $contact_no PH mobile number, e.g. "09171234567"
+ * @param string $message    SMS body
+ * @return array{ok: bool, error: ?string}
+ */
+function semaphore_send_sms(string $contact_no, string $message): array
+{
+    $cfg = sms_config();
+    if ($cfg['api_key'] === '') {
+        return ['ok' => false, 'error' => 'Semaphore API key is not configured (.env SEMAPHORE_API_KEY).'];
+    }
+
+    $fields = [
+        'apikey'  => $cfg['api_key'],
+        'number'  => $contact_no,
+        'message' => $message,
+    ];
+    if ($cfg['sender_name'] !== '') {
+        $fields['sendername'] = $cfg['sender_name'];
+    }
+
+    $ch = curl_init(SEMAPHORE_API_BASE . '/messages');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($fields));
+    curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+
+    $raw = curl_exec($ch);
+    $curl_errno = curl_errno($ch);
+    $curl_error = curl_error($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($curl_errno !== 0) {
+        return ['ok' => false, 'error' => 'Network error talking to Semaphore: ' . $curl_error];
+    }
+
+    $decoded = json_decode((string) $raw, true);
+
+    if ($status < 200 || $status >= 300) {
+        // Semaphore returns errors as a JSON object with a "message" key,
+        // or sometimes a bare array of field errors.
+        $detail = is_array($decoded) ? ($decoded['message'] ?? json_encode($decoded)) : ('HTTP ' . $status);
+        return ['ok' => false, 'error' => (string) $detail];
+    }
+
+    // Success responses are a JSON array of one message-status object
+    // per recipient; a malformed-but-2xx body still counts as sent.
+    return ['ok' => true, 'error' => null];
+}
+
+/**
+ * "Send" one SMS: calls Semaphore if configured, then always logs the
+ * attempt to `sms_log`.
  *
  * Never throws — a notification failure must not break the action that
- * triggered it (approving a reservation, posting an announcement). On a
- * DB error it writes to the PHP error log and returns false.
+ * triggered it. On a DB error it writes to the PHP error log and
+ * returns false; a failed/skipped Semaphore call is also logged but
+ * does NOT stop the sms_log row from being written (see file header).
  *
  * @param string|null $contact_no recipient's mobile number (may be null/
  *                    blank — a resident without one on file; we still log
@@ -45,12 +151,14 @@ function send_sms_notification(?string $contact_no, string $message): bool
         return false;
     }
 
+    if ($contact_no !== '' && sms_is_configured()) {
+        $res = semaphore_send_sms($contact_no, $message);
+        if (!$res['ok']) {
+            error_log('semaphore_send_sms failed for ' . $contact_no . ': ' . $res['error']);
+        }
+    }
+
     try {
-        // --- swap point for a real provider ---------------------------
-        // A live integration would call the gateway API here and only
-        // log the outcome. e.g.:
-        //   $ok = Semaphore::send($contact_no, $message);
-        // -------------------------------------------------------------
         $stmt = $pdo->prepare(
             'INSERT INTO sms_log (contact_no, message, date_sent) VALUES (?, ?, NOW())'
         );
@@ -67,8 +175,10 @@ function send_sms_notification(?string $contact_no, string $message): bool
  * number on file. Used by the announcement controller's "add" action.
  * Returns the number of recipients logged.
  *
- * A real provider would batch these / respect rate limits; the stub
- * just loops.
+ * Semaphore bulk-sends are still one API call per recipient here (no
+ * batching) — fine at capstone-demo volume; a real deployment sending
+ * to hundreds of residents per announcement would want Semaphore's
+ * bulk endpoint instead.
  *
  * @param PDO $pdo
  * @param string $message
