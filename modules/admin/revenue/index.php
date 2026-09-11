@@ -13,9 +13,12 @@
  * Features:
  *   - Search by resident_name or ref_code
  *   - Date range filter (from/to date pickers)
- *   - Summary cards: Total Revenue, Transaction Count, Breakdown by Doc Type
+ *   - Breakdown by Doc Type
  *   - Table: Transaction ID, Ref Code, Resident Name, Document Type,
- *     Payment Type, Amount, Transaction Date
+ *     Payment Type, Amount, Transaction Date — with a totals row
+ *     (transaction count + total revenue) integrated as the table's
+ *     <tfoot>, computed over the full filtered set, not just the
+ *     current page
  * =====================================================================
  */
 
@@ -134,28 +137,15 @@ $message = get_message();
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
     <style>
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: var(--spacing-16);
-            margin-bottom: var(--spacing-24);
-        }
-        .summary-card {
-            background-color: var(--color-surface);
-            padding: var(--spacing-24);
-            border-radius: var(--border-radius-lg);
-            box-shadow: var(--shadow-sm);
-        }
-        .summary-card h3 {
-            font-size: var(--font-size-small);
-            color: var(--color-text-light);
-            text-transform: uppercase;
-            margin-bottom: var(--spacing-8);
-        }
-        .summary-card .value {
-            font-size: var(--font-size-2xl);
+        tfoot .revenue-total-row td {
+            background-color: var(--color-surface-2);
+            border-top: 2px solid var(--color-border);
+            border-bottom: none;
             font-weight: var(--font-weight-bold);
+        }
+        tfoot .revenue-total-row .revenue-total-amount {
             color: var(--color-accent-strong);
+            font-size: var(--font-size-large);
         }
         .breakdown-table {
             width: 100%;
@@ -203,18 +193,6 @@ $message = get_message();
                         <?= esc($message['text']) ?>
                     </div>
                 <?php endif; ?>
-
-                <!-- SUMMARY CARDS -->
-                <div class="summary-grid">
-                    <div class="summary-card">
-                        <h3>Total Revenue</h3>
-                        <div class="value">₱<?= number_format($total_revenue, 2) ?></div>
-                    </div>
-                    <div class="summary-card">
-                        <h3>Total Transactions</h3>
-                        <div class="value"><?= (int)$total ?></div>
-                    </div>
-                </div>
 
                 <!-- FILTERS -->
                 <div class="toolbar">
@@ -303,6 +281,17 @@ $message = get_message();
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
+                        <?php if (!empty($transactions)): ?>
+                            <tfoot>
+                                <tr class="revenue-total-row">
+                                    <td colspan="5" style="text-align: right;">
+                                        Total (<?= (int)$total ?> transaction<?= $total === 1 ? '' : 's' ?><?= ($search !== '' || $from_date !== '' || $to_date !== '') ? ', filtered' : '' ?>)
+                                    </td>
+                                    <td class="revenue-total-amount" style="text-align: right;">₱<?= number_format($total_revenue, 2) ?></td>
+                                    <td colspan="2"></td>
+                                </tr>
+                            </tfoot>
+                        <?php endif; ?>
                     </table>
                 </div>
 
