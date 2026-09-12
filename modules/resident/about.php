@@ -76,4 +76,11 @@ require __DIR__ . '/partials/header.php';
     </p>
 </div>
 
+<div class="section">
+    <h2>Contact Us</h2>
+    <p>Barangay Hall, Barangay Balibago, Lian, Batangas</p>
+    <p>Phone: (043) 000-0000</p>
+    <p>Email: barangaybalibago.lian@gmail.com</p>
+</div>
+
 <?php require __DIR__ . '/partials/footer.php'; ?>

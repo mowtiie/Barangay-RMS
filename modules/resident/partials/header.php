@@ -88,8 +88,7 @@ if ($is_resident) {
         <header class="resident-header">
             <div class="resident-navbar">
                 <a href="<?= esc($portal) ?>/index.php" class="resident-navbar-brand">
-                    <span class="resident-logo-placeholder">LOGO</span>
-                    Barangay Balibago
+                    Barangay RMS
                 </a>
                 <button class="hamburger" aria-label="Toggle menu">
                     <span></span>
@@ -97,10 +96,12 @@ if ($is_resident) {
                     <span></span>
                 </button>
                 <nav class="resident-nav-menu">
-                    <a href="<?= esc($portal) ?>/index.php">Home</a>
-                    <a href="<?= esc($portal) ?>/services.php">Services</a>
-                    <a href="<?= esc($portal) ?>/announcements.php">Announcements</a>
-                    <a href="<?= esc($portal) ?>/about.php">About</a>
+                    <div class="resident-nav-links">
+                        <a href="<?= esc($portal) ?>/index.php">Home</a>
+                        <a href="<?= esc($portal) ?>/services.php">Services</a>
+                        <a href="<?= esc($portal) ?>/announcements.php">Announcements</a>
+                        <a href="<?= esc($portal) ?>/about.php">About</a>
+                    </div>
 
                     <div class="resident-nav-auth">
                         <?php if ($is_resident): ?>
