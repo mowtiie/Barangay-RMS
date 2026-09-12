@@ -70,27 +70,11 @@ require __DIR__ . '/../partials/header.php';
 <div class="page-header">
     <h1>Document Request</h1>
     <p class="text-muted">Apply online for a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID.</p>
+    <p class="text-muted mt-8">Already submitted one? <a href="tracker.php">Track your requests</a> instead.</p>
 </div>
 
 <?php if (!$is_verified): ?>
-    <div class="section text-center" style="max-width:560px;margin:0 auto;">
-        <div class="feature-card-icon">&#9203;</div>
-        <?php if (!$resident): ?>
-            <h2>We couldn't load your resident profile</h2>
-            <p class="text-muted">Please visit the barangay hall for assistance.</p>
-        <?php elseif ($resident['verification_status'] === VERIFICATION_REJECTED): ?>
-            <h2>Your registration was not approved</h2>
-            <p class="text-muted">Document requests need a verified resident profile. Please visit the barangay hall to resolve this before applying.</p>
-        <?php else: ?>
-            <h2>Your account is pending verification</h2>
-            <p class="text-muted">
-                Document requests open up once barangay staff verify your registration
-                (government ID + address check). You'll be able to apply here as soon as
-                that's done — no need to submit anything again in the meantime.
-            </p>
-        <?php endif; ?>
-        <a href="<?= esc(BASE_URL) ?>/modules/resident/services.php" class="btn btn-secondary">Back to Services</a>
-    </div>
+    <?php $notice_service = 'Document requests'; $notice_verb = 'apply'; require __DIR__ . '/../partials/verification-notice.php'; ?>
 <?php else: ?>
 
     <div class="section" style="max-width:640px;margin:0 auto;">

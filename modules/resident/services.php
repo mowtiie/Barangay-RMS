@@ -11,6 +11,16 @@
  * and Court Reservation (Phase 8A) are all built and linked below.
  * Nothing here still points at coming-soon.php — the chatbot (1.2) is
  * separate from this card set.
+ *
+ * Request Tracker is NOT one of the four cards below — it isn't a
+ * service you request, it's a status check on the Document Request you
+ * already filed, so giving it equal visual weight as a fourth
+ * co-parallel tile was redundant information architecture (UX review,
+ * 2026-09). It's now a secondary link under the Document Request card
+ * instead — always shown regardless of that card's feature flag, since
+ * a resident can check an existing request even while new ones are
+ * temporarily disabled (see the same "no flag" behavior tracker.php has
+ * always had).
  * =====================================================================
  */
 
@@ -20,8 +30,7 @@ require_once __DIR__ . '/../../includes/init.php';
 // switch off (module 2.8.4). When it's off, the card shows
 // "temporarily unavailable" instead of a Get Started button, and the
 // page itself redirects back here (includes/role-guard.php
-// require_feature()). Request Tracker has no flag — residents can always
-// check a request they already filed.
+// require_feature()).
 $services = [
     [
         'icon'  => '&#128196;',
@@ -29,12 +38,7 @@ $services = [
         'desc'  => 'Apply online for a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID.',
         'href'  => 'document-request/index.php',
         'flag'  => 'eservice.document_request',
-    ],
-    [
-        'icon'  => '&#128269;',
-        'title' => 'Request Tracker',
-        'desc'  => 'Check the status of a document request you already submitted — Submission, Evaluation, or Completed.',
-        'href'  => 'document-request/tracker.php',
+        'secondary' => ['label' => 'Track your requests', 'href' => 'document-request/tracker.php'],
     ],
     [
         'icon'  => '&#128203;',
@@ -73,6 +77,11 @@ require __DIR__ . '/partials/header.php';
                     <a href="<?= esc($service['href']) ?>" class="btn btn-primary">Get Started</a>
                 <?php else: ?>
                     <button class="btn btn-secondary" disabled>Temporarily unavailable</button>
+                <?php endif; ?>
+                <?php if (!empty($service['secondary'])): ?>
+                    <a href="<?= esc($service['secondary']['href']) ?>" class="text-muted mt-8" style="font-size:var(--font-size-small);">
+                        <?= esc($service['secondary']['label']) ?> &rarr;
+                    </a>
                 <?php endif; ?>
             </div>
         </div>
