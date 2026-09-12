@@ -129,20 +129,7 @@ require __DIR__ . '/../partials/header.php';
 <?php endif; ?>
 
 <?php if (!$is_verified): ?>
-    <div class="section text-center" style="max-width:560px;margin:0 auto;">
-        <div class="feature-card-icon">&#9203;</div>
-        <?php if (!$resident): ?>
-            <h2>We couldn't load your resident profile</h2>
-            <p class="text-muted">Please visit the barangay hall for assistance.</p>
-        <?php elseif ($resident['verification_status'] === VERIFICATION_REJECTED): ?>
-            <h2>Your registration was not approved</h2>
-            <p class="text-muted">Court reservations need a verified resident profile. Please visit the barangay hall to sort this out first.</p>
-        <?php else: ?>
-            <h2>Your account is pending verification</h2>
-            <p class="text-muted">Court reservations open up once barangay staff verify your registration. You'll be able to book here as soon as that's done.</p>
-        <?php endif; ?>
-        <a href="<?= esc(BASE_URL) ?>/modules/resident/services.php" class="btn btn-secondary">Back to Services</a>
-    </div>
+    <?php $notice_service = 'Court reservations'; $notice_verb = 'book'; require __DIR__ . '/../partials/verification-notice.php'; ?>
 <?php else: ?>
 
     <?php if (!empty($errors)): ?>

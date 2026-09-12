@@ -62,7 +62,12 @@ require __DIR__ . '/partials/header.php';
             <div class="feature-card-icon">&#128276;</div>
             <h3>Announcements</h3>
             <p>
-                <?php if (empty($latest_announcements)): ?>
+                <?php if ($is_resident): ?>
+                    <?php // Logged-in residents already see the latest posts via the
+                    // notification bell above — repeating the same title here
+                    // would just be an echo of it, not new information. ?>
+                    Catch up on news and updates from the barangay — check the bell above for anything new.
+                <?php elseif (empty($latest_announcements)): ?>
                     Stay updated with the latest news from the barangay.
                 <?php else: ?>
                     Latest: <em><?= esc($latest_announcements[0]['announcement_title']) ?></em>

@@ -56,8 +56,7 @@ function chatbot_rules(): array
             ],
             'response' =>
                 "Hi! I'm the Barangay Balibago assistant. I can help you with:<br>"
-                . "&bull; Requesting a document (clearance, certificates, Barangay ID)<br>"
-                . "&bull; Tracking a request you already submitted<br>"
+                . "&bull; Requesting a document (clearance, certificates, Barangay ID) or tracking one you already submitted<br>"
                 . "&bull; Reserving the barangay court<br>"
                 . "&bull; The resident survey<br>"
                 . "&bull; Registering and verifying your account<br>"
