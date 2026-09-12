@@ -16,7 +16,13 @@ reference docs if something here goes sideways.
 
 ## 0. Before you start
 
-**Demo fees were bumped for this test pass** (`includes/document-fees.php`):
+**Demo fees were bumped for this test pass.** Originally done by editing
+a hardcoded `DOCREQ_FEES` constant in `includes/document-fees.php` — that
+constant no longer exists. Fees moved into the database (2.6.1 Document
+Fee Settings, added after this guide was first written): `docreq_fee()`
+now reads `document_type.fee_amount` live, editable by Chairman/Secretary
+at **Document Fee Settings** in the admin sidebar, logged to the Audit
+Trail on every change.
 
 | Document | Old (approved fee schedule) | Now (testing only) |
 |---|---|---|
@@ -28,10 +34,9 @@ reference docs if something here goes sideways.
 This is required because PayMongo's Links API has a **₱100 minimum** and
 can't process ₱0 at all — below that, `create_payment_link()` errors and
 the request silently falls back to counter payment, so you'd never
-actually see a checkout page. **Revert this file to the original values
-before the defense/demo** (Indigency is free by design per barangay
-ordinance — don't leave it at ₱100). A comment in the file points back
-here.
+actually see a checkout page. **Revert these via the Document Fee
+Settings page before the defense/demo** (Indigency is free by design per
+barangay ordinance — don't leave it at ₱100).
 
 **Checklist:**
 - [ ] XAMPP Apache + MySQL running (XAMPP Control Panel)
@@ -462,9 +467,9 @@ functional pass.
 
 ## 7. After testing — cleanup
 
-- [ ] Revert `includes/document-fees.php` to the original fee schedule
-      (Clearance ₱50 / Indigency ₱0 / Residency ₱50 / Barangay ID ₱30) —
-      **don't defend with the bumped test values.**
+- [ ] Revert fees via **Document Fee Settings** (admin sidebar) to the
+      original schedule (Clearance ₱50 / Indigency ₱0 / Residency ₱50 /
+      Barangay ID ₱30) — **don't defend with the bumped test values.**
 - [ ] Stop ngrok; set `APP_BASE_URL` back to
       `http://localhost/Barangay-RMS` in `.env`.
 - [ ] Optional: delete the test webhook endpoint in the PayMongo dashboard,
