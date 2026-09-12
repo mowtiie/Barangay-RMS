@@ -126,6 +126,12 @@ function permission_modules(): array
             'route'   => '/modules/admin/revenue/index.php',
             'actions' => ['view' => 'View transactions'],
         ],
+        'document_settings' => [
+            'label'   => 'Document Fee Settings',
+            'group'   => 'Revenue',
+            'route'   => '/modules/admin/document-settings/index.php',
+            'actions' => ['edit' => 'Edit document fees'],
+        ],
 
         // ---- Reports (each individually toggleable) ---------------
         'report_population' => [
@@ -208,7 +214,7 @@ function permission_default_grants(): array
             $crud('households'), $crud('blotters'),
             $crud('officials'), $crud('announcements'),
             $docreq,
-            ['revenue.view'],
+            ['revenue.view', 'document_settings.edit'],
             $reports
         ),
         ROLE_SECRETARY => array_merge(
@@ -216,7 +222,7 @@ function permission_default_grants(): array
             $crud('households'), $crud('blotters'),
             $crud('announcements'),
             $docreq,
-            ['revenue.view'],
+            ['revenue.view', 'document_settings.edit'],
             ['resident_verification.view', 'resident_verification.decide'],
             ['survey_review.view', 'survey_review.decide'],
             ['court_reservations.view', 'court_reservations.decide', 'court_reservations.blocked_dates'],

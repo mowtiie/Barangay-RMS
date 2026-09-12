@@ -52,18 +52,28 @@ INSERT INTO payment_type (type_name) VALUES
 -- ---------------------------------------------------------------------
 -- Table 6: document_type -- FROM THESIS
 -- Seeded with the CANONICAL 4-document list (revision #10).
+--
+-- fee_amount (2026-09, proposed addition — not in the original data
+-- dictionary): the peso fee residents pay for this document, editable
+-- by the Chairman/Secretary through 2.6.1 Document Fee Settings
+-- (docs/MODULE_SPEC.md) instead of the old includes/document-fees.php
+-- hardcoded constant. Same demo values as that constant carried
+-- (Certificate of Indigency bumped to 100 for a working PayMongo demo —
+-- see docs/TESTING_GUIDE.md; it's normally free) so migrating an
+-- existing database changes no behavior until staff actually edit a fee.
 -- ---------------------------------------------------------------------
 CREATE TABLE document_type (
   id INT AUTO_INCREMENT PRIMARY KEY,
   doctype_name VARCHAR(50) NOT NULL,
-  doc_filename LONGTEXT
+  doc_filename LONGTEXT,
+  fee_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00
 ) ENGINE=InnoDB;
 
-INSERT INTO document_type (doctype_name) VALUES
-  ('Barangay Clearance'),
-  ('Certificate of Indigency'),
-  ('Certificate of Residency'),
-  ('Barangay ID');
+INSERT INTO document_type (doctype_name, fee_amount) VALUES
+  ('Barangay Clearance', 150.00),
+  ('Certificate of Indigency', 100.00),
+  ('Certificate of Residency', 150.00),
+  ('Barangay ID', 100.00);
 
 -- ---------------------------------------------------------------------
 -- Table 1: users -- FROM THESIS

@@ -22,10 +22,9 @@
  */
 
 require_once __DIR__ . '/constants.php';
-// The fee schedule (DOCREQ_FEES / docreq_fee()) lives in its own file
-// so the PayMongo layer can pull an amount without this whole helper.
-// Re-required here so every existing caller of document-requests.php
-// still gets DOCREQ_FEES and docreq_fee() exactly as before.
+// docreq_fee() lives in its own file so the PayMongo layer can pull an
+// amount without this whole helper. Re-required here so every existing
+// caller of document-requests.php still gets docreq_fee() as before.
 require_once __DIR__ . '/document-fees.php';
 
 /**
@@ -195,7 +194,7 @@ function docreq_advance_label(string $current): ?string
     };
 }
 
-// docreq_fee() and DOCREQ_FEES moved to includes/document-fees.php
+// docreq_fee() lives in includes/document-fees.php
 // (still available here — this file require_once's that one at the top).
 
 /**

@@ -91,7 +91,7 @@ $val = function (string $key) use ($old, $request) {
             <option value="">-- Select a document --</option>
             <?php foreach ($doc_types as $id => $name): ?>
                 <option value="<?= (int) $id ?>" <?= (string) $val('doc_type') === (string) $id ? 'selected' : '' ?>>
-                    <?= esc($name) ?> — ₱<?= number_format(DOCREQ_FEES[$id] ?? 0, 2) ?>
+                    <?= esc($name) ?> — ₱<?= number_format(docreq_fee((int) $id), 2) ?>
                 </option>
             <?php endforeach; ?>
         </select>

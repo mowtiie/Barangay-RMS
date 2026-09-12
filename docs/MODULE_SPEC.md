@@ -115,6 +115,35 @@ resident name, amount paid — giving the barangay an organized
 collections record. Reads from `transactions`, linked to
 `document_request`.
 
+### 2.6.1 Document Fee Settings *(new, 2026-09 — confirm with adviser)*
+Chairman/Secretary edit the peso fee for each of the four canonical
+documents (2.3/1.1.1). Previously a hardcoded constant
+(`includes/document-fees.php`'s `DOCREQ_FEES`) that nobody could change
+without a code deploy; now `document_type.fee_amount` (a proposed
+schema addition, not in the original data dictionary — flagged in
+`docs/DATABASE_SCHEMA.sql`), edited through this one small page instead
+of a full CRUD module — the four document types themselves stay fixed
+(CLAUDE.md: "do not add a 5th"), only the fee is editable.
+
+A fee of ₱0 is allowed (free document, still logged in Revenue
+Records); a nonzero fee below PayMongo's ₱100 Links-API minimum can't
+be paid online and falls back to "pay at the counter" (same behavior
+`includes/paymongo-helper.php` already had for an under-minimum fee —
+this just makes that threshold something staff can hit on purpose
+instead of by accident). Every change is written to the Audit Trail
+(`log_activity()`), same as a Role Permissions edit.
+
+Permission key `document_settings.edit`, default: **Chairman +
+Secretary** — deliberately **not** the System Administrator. Document
+pricing is a barangay revenue/policy decision, the same category of
+thing the 2026-09 "not a super-user" revision already excludes the
+Administrator from (see the role table at the top of this file); giving
+Admin control here would reopen exactly the access the revision closed.
+Catalog entry lives in `includes/permissions-catalog.php` alongside the
+other operational modules — this is a `require_permission()` module,
+not a `require_role()` one, so it's part of the ordinary matrix (2.8.4),
+unlike System Users/Backup/Audit Trail which stay hardcoded.
+
 ### 2.7 Reports
 Generated from stored data, filterable, printable, and exportable to
 **CSV** and **PDF**. Reached from the **Reports** group in the sidebar
