@@ -345,12 +345,32 @@ function initNotificationBell() {
             .catch(function () { /* non-critical — the count also clears on the announcements page */ });
     }
 
+    // Below 768px (components.css switches the dropdown to position:fixed
+    // at that breakpoint) the bell can end up anywhere near the left edge
+    // of the stacked mobile nav, so a CSS-only `right: 0` anchor would run
+    // the panel off the edge of the screen. Anchor it under the bell's
+    // actual position instead, clamped so it never runs off either side.
+    function positionDropdownForMobile() {
+        if (window.innerWidth >= 768) {
+            dropdown.style.left = '';
+            dropdown.style.top = '';
+            return;
+        }
+        const r = toggle.getBoundingClientRect();
+        const maxLeft = window.innerWidth - dropdown.offsetWidth - 16;
+        dropdown.style.left = Math.max(16, Math.min(r.left, maxLeft)) + 'px';
+        dropdown.style.top = (r.bottom + 8) + 'px';
+    }
+
     toggle.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopPropagation();
         const opening = !dropdown.classList.contains('open');
         dropdown.classList.toggle('open');
-        if (opening) markSeen();
+        if (opening) {
+            markSeen();
+            positionDropdownForMobile();
+        }
     });
 
     document.addEventListener('click', function (e) {
@@ -383,6 +403,7 @@ function initChatbot() {
     const messages = root.querySelector('.chatbot-messages');
     const form = root.querySelector('.chatbot-form');
     const input = root.querySelector('#chatbot-text');
+    const suggestions = root.querySelector('.chatbot-suggestions');
     const endpoint = root.dataset.endpoint;
     const csrf = root.dataset.csrf;
 
@@ -419,11 +440,17 @@ function initChatbot() {
     }
 
     let busy = false;
-    form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const text = input.value.trim();
+
+    function sendMessage(text) {
         if (!text || busy) {
             return;
+        }
+
+        // The suggestion chips are a first-message affordance only — once
+        // the visitor has asked anything (chip or typed), they'd just be
+        // clutter sitting above the rest of the conversation.
+        if (suggestions) {
+            suggestions.remove();
         }
 
         addMessage(text, 'user', false);
@@ -460,7 +487,20 @@ function initChatbot() {
                 busy = false;
                 input.focus();
             });
+    }
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        sendMessage(input.value.trim());
     });
+
+    if (suggestions) {
+        suggestions.querySelectorAll('.chatbot-suggestion').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                sendMessage(btn.dataset.q);
+            });
+        });
+    }
 }
 
 /**

@@ -106,6 +106,14 @@
     --spacing-2: 2px;
     --spacing-4: 4px;
     --spacing-8: 8px;
+    /* Was already referenced by several components (chatbot bubbles,
+       chatbot input, nav-link pills, admin survey-review tables) as
+       var(--spacing-12) without ever being defined here — an undefined
+       custom property makes the WHOLE declaration invalid, so every one
+       of those `padding: var(--spacing-8) var(--spacing-12)` rules was
+       silently computing as `padding: 0`. Defining it (the one break
+       from the 8px rhythm) fixes all of them at once. */
+    --spacing-12: 12px;
     --spacing-16: 16px;
     --spacing-24: 24px;
     --spacing-32: 32px;

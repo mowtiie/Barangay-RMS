@@ -106,59 +106,25 @@
     margin: 0 auto;
 }
 
+/* Just a copyright bar — the description/contact/quick-links content
+   this used to carry lives on about.php instead (see partials/footer.php). */
 .resident-footer {
     background-color: var(--color-primary);
-    color: var(--color-white);
-    padding: var(--spacing-32) var(--spacing-24);
     border-top: 1px solid #1e2d4d;
-}
-
-.resident-footer-inner {
-    max-width: 1100px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-24);
-}
-
-.resident-footer h3 {
-    color: var(--color-white);
-    font-size: var(--font-size-base);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: var(--spacing-8);
-}
-
-.resident-footer p,
-.resident-footer a {
-    color: rgba(255, 255, 255, 0.8);
-    font-size: var(--font-size-small);
-}
-
-.resident-footer a:hover {
-    color: var(--color-white);
+    padding: var(--spacing-16) var(--spacing-24);
 }
 
 .resident-footer-bottom {
+    max-width: 1100px;
+    margin: 0 auto;
     text-align: center;
     font-size: var(--font-size-small);
     color: rgba(255, 255, 255, 0.6);
-    padding-top: var(--spacing-16);
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 @media (min-width: 768px) {
     .resident-content {
         padding: var(--spacing-32);
-    }
-
-    .resident-footer-inner {
-        flex-direction: row;
-        justify-content: space-between;
-    }
-
-    .resident-footer-inner > div {
-        flex: 1;
     }
 }
 

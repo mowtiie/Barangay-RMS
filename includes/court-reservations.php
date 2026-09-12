@@ -184,11 +184,16 @@ function court_calendar_styles(): string
     return <<<'CSS'
 <style>
     .cal-wrap { max-width: 820px; margin: 0 auto; }
-    .cal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom: var(--spacing-16); }
-    .cal-head h2 { margin: 0; }
-    .cal-grid { display:grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-head { display:flex; align-items:center; justify-content:space-between; gap: var(--spacing-8); margin-bottom: var(--spacing-16); }
+    .cal-head h2 { margin: 0; font-size: var(--font-size-large); text-align:center; }
+    /* minmax(0, 1fr), not plain 1fr — a long tag ("Reserved", "3 pending")
+       in one cell would otherwise set that column's min-content floor and
+       blow it out wider than the rest (visible on narrow phones, where
+       there's no slack to absorb it). minmax(0,*) lets every column stay
+       an equal 1/7th and wrap its own text instead. */
+    .cal-grid { display:grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
     .cal-dow { text-align:center; font-size: var(--font-size-small); color: var(--color-text-light); font-weight: var(--font-weight-bold); padding: 4px 0; }
-    .cal-cell { border:1px solid var(--color-border); border-radius: var(--border-radius-md); min-height: 74px; padding: 6px; font-size: var(--font-size-small); background: var(--color-white); }
+    .cal-cell { border:1px solid var(--color-border); border-radius: var(--border-radius-md); min-height: 74px; padding: 6px; font-size: var(--font-size-small); background: var(--color-white); overflow: hidden; }
     .cal-cell .num { font-weight: var(--font-weight-bold); }
     .cal-cell.is-empty { border:none; background:transparent; }
     a.cal-cell { display:block; color: inherit; text-decoration: none; }
@@ -199,10 +204,23 @@ function court_calendar_styles(): string
     .cal-cell.day--reserved { background: #fdECEC; border-color: #f2b8b8; }
     .cal-cell.day--blocked { background: #fdECEC; border-color: #f2b8b8; color: var(--color-text-light); }
     .cal-cell.day--selected { outline: 2px solid var(--color-primary); outline-offset: 1px; }
-    .cal-tag { display:block; margin-top: 4px; font-size: 11px; line-height: 1.3; }
+    .cal-tag { display:block; margin-top: 4px; font-size: 11px; line-height: 1.3; overflow-wrap: break-word; }
     .cal-tag.t-reserved { color: var(--color-danger); }
     .cal-tag.t-pending { color: #3355cc; }
     .cal-tag.t-blocked { color: var(--color-danger); }
+
+    /* Phone-width calendar: cells only get ~40-50px each across 7 columns,
+       so shrink padding/min-height and drop the text tag — "3 pending"
+       wrapping across two lines was blowing out row heights unevenly.
+       The cell background colour (see the legend below the grid) still
+       carries the same open/pending/reserved/blocked meaning on its own. */
+    @media (max-width: 480px) {
+        .cal-head h2 { font-size: var(--font-size-base); }
+        .cal-head .btn { padding: var(--spacing-4) var(--spacing-8); font-size: var(--font-size-small); }
+        .cal-grid { gap: 3px; }
+        .cal-cell { min-height: 40px; padding: 3px; font-size: 11px; }
+        .cal-tag { display: none; }
+    }
     .cal-legend { display:flex; gap: var(--spacing-16); flex-wrap:wrap; margin: var(--spacing-16) 0; font-size: var(--font-size-small); }
     .cal-legend span { display:inline-flex; align-items:center; gap:6px; }
     .swatch { width:14px; height:14px; border-radius:3px; border:1px solid var(--color-border); display:inline-block; }

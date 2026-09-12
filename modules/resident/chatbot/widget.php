@@ -37,6 +37,10 @@ $chatbot_portal = $portal ?? (BASE_URL . '/modules/resident');
                 Hi! I'm the Barangay Balibago assistant. Ask me about requesting a document,
                 tracking a request, reserving the court, the survey, or registering your account.
             </div>
+            <div class="chatbot-suggestions" id="chatbot-suggestions">
+                <button type="button" class="chatbot-suggestion" data-q="I want to request a document">Request a document</button>
+                <button type="button" class="chatbot-suggestion" data-q="Track my document request">Track my request</button>
+            </div>
         </div>
 
         <form class="chatbot-form" id="chatbot-form" autocomplete="off">
