@@ -204,17 +204,17 @@ require __DIR__ . '/../partials/header.php';
                             <div class="form-group" style="flex:1; min-width:150px;">
                                 <label for="time_start">Start time *</label>
                                 <input type="time" id="time_start" name="time_start" class="form-input" required
-                                       min="<?= esc(COURT_HOUR_OPEN) ?>" max="<?= esc(COURT_HOUR_CLOSE) ?>"
+                                       min="<?= esc(court_hour_open()) ?>" max="<?= esc(court_hour_close()) ?>"
                                        value="<?= esc($old['time_start'] ?? '') ?>">
                             </div>
                             <div class="form-group" style="flex:1; min-width:150px;">
                                 <label for="time_end">End time *</label>
                                 <input type="time" id="time_end" name="time_end" class="form-input" required
-                                       min="<?= esc(COURT_HOUR_OPEN) ?>" max="<?= esc(COURT_HOUR_CLOSE) ?>"
+                                       min="<?= esc(court_hour_open()) ?>" max="<?= esc(court_hour_close()) ?>"
                                        value="<?= esc($old['time_end'] ?? '') ?>">
                             </div>
                         </div>
-                        <p class="text-muted" style="margin-top:-6px;">Court hours: <?= esc(date('g:i A', strtotime(COURT_HOUR_OPEN))) ?> &ndash; <?= esc(date('g:i A', strtotime(COURT_HOUR_CLOSE))) ?>.</p>
+                        <p class="text-muted" style="margin-top:-6px;">Court hours: <?= esc(date('g:i A', strtotime(court_hour_open()))) ?> &ndash; <?= esc(date('g:i A', strtotime(court_hour_close()))) ?>.</p>
 
                         <div class="form-group">
                             <label for="purpose">Purpose *</label>

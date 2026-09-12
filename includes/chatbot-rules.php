@@ -28,6 +28,8 @@
  * =====================================================================
  */
 
+require_once __DIR__ . '/barangay-settings.php';
+
 require_once __DIR__ . '/helpers.php';
 
 /**
@@ -152,8 +154,8 @@ function chatbot_rules(): array
             ],
             'response' =>
                 "Barangay Balibago Hall is in Lian, Batangas.<br>"
-                . "Phone: (043) 000-0000<br>"
-                . "Email: barangaybalibago.lian@gmail.com<br>"
+                . "Phone: " . esc(barangay_setting('contact_phone')) . "<br>"
+                . "Email: " . esc(barangay_setting('contact_email')) . "<br>"
                 . "For anything I can't answer, please visit the hall during office hours or "
                 . "contact staff directly.",
         ],

@@ -19,15 +19,24 @@
  */
 
 require_once __DIR__ . '/constants.php';
+require_once __DIR__ . '/barangay-settings.php';
 
 /**
- * Bookable window, local time. PLACEHOLDER values — the real operating
- * hours of the barangay court/hall are set by the barangay and should
- * be confirmed before defense. Enforced server-side in the booking
- * controller and surfaced as the <input type="time"> min/max hints.
+ * Bookable window, local time — editable by the Chairman/Secretary
+ * through 2.8.5 Barangay Settings (docs/MODULE_SPEC.md) instead of the
+ * hardcoded COURT_HOUR_OPEN/COURT_HOUR_CLOSE constants this replaced.
+ * Enforced server-side in the booking controller and surfaced as the
+ * <input type="time"> min/max hints.
  */
-const COURT_HOUR_OPEN  = '05:00';
-const COURT_HOUR_CLOSE = '23:00';
+function court_hour_open(): string
+{
+    return barangay_setting('court_hour_open');
+}
+
+function court_hour_close(): string
+{
+    return barangay_setting('court_hour_close');
+}
 
 /** How far ahead a resident may book (days from today). */
 const COURT_BOOKING_HORIZON_DAYS = 365;
