@@ -51,6 +51,7 @@ base schema (flagged there as such). Check in phpMyAdmin (`census_db` →
 
 ```sql
 SHOW COLUMNS FROM document_request LIKE 'paymongo%';
+SHOW COLUMNS FROM document_type LIKE 'fee_amount';
 SHOW TABLES LIKE 'login_attempts';
 SHOW TABLES LIKE 'role_permissions';
 ```
@@ -63,6 +64,17 @@ ALTER TABLE document_request
   ADD COLUMN paymongo_checkout_url VARCHAR(512) NULL AFTER paymongo_link_id;
 ```
 
+If `fee_amount` is missing from `document_type` (2.6.1 Document Fee
+Settings), run:
+
+```sql
+ALTER TABLE document_type ADD COLUMN fee_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00;
+UPDATE document_type SET fee_amount = 150.00 WHERE id = 1; -- Barangay Clearance
+UPDATE document_type SET fee_amount = 100.00 WHERE id = 2; -- Certificate of Indigency (demo value; normally free)
+UPDATE document_type SET fee_amount = 150.00 WHERE id = 3; -- Certificate of Residency
+UPDATE document_type SET fee_amount = 100.00 WHERE id = 4; -- Barangay ID
+```
+
 If `login_attempts` is missing, see `docs/PROTOTYPE_STATUS.md` §4 for the
 `CREATE TABLE`. If `role_permissions` / `feature_flags` are missing, run:
 
@@ -70,7 +82,9 @@ If `login_attempts` is missing, see `docs/PROTOTYPE_STATUS.md` §4 for the
 php scripts/migrate-permissions.php --apply
 ```
 
-(idempotent — safe to re-run).
+(idempotent — safe to re-run; also seeds any newly-added permission key,
+such as `document_settings.edit`, without touching grants you've
+already customized).
 
 ---
 
