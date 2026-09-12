@@ -133,6 +133,14 @@ function permission_modules(): array
             'actions' => ['edit' => 'Edit document fees'],
         ],
 
+        // ---- Settings -----------------------------------------------
+        'barangay_settings' => [
+            'label'   => 'Barangay Settings',
+            'group'   => 'Settings',
+            'route'   => '/modules/admin/barangay-settings/index.php',
+            'actions' => ['edit' => 'Edit contact info & court hours'],
+        ],
+
         // ---- Reports (each individually toggleable) ---------------
         'report_population' => [
             'label'   => 'Population Report',
@@ -215,6 +223,7 @@ function permission_default_grants(): array
             $crud('officials'), $crud('announcements'),
             $docreq,
             ['revenue.view', 'document_settings.edit'],
+            ['barangay_settings.edit'],
             $reports
         ),
         ROLE_SECRETARY => array_merge(
@@ -223,6 +232,7 @@ function permission_default_grants(): array
             $crud('announcements'),
             $docreq,
             ['revenue.view', 'document_settings.edit'],
+            ['barangay_settings.edit'],
             ['resident_verification.view', 'resident_verification.decide'],
             ['survey_review.view', 'survey_review.decide'],
             ['court_reservations.view', 'court_reservations.decide', 'court_reservations.blocked_dates'],

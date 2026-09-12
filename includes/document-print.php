@@ -71,11 +71,12 @@ function render_document_printout(array $r, string $back_url): void
         <a href="<?= esc($back_url) ?>">Back</a>
     </div>
 
+    <?php $org = report_org_lines(); // shared with includes/report-export.php so the letterhead text exists in one place ?>
     <div class="sheet">
         <div class="letterhead">
-            <div class="rep">Republic of the Philippines</div>
-            <div class="rep">Province of Batangas &bull; Municipality of Lian</div>
-            <h1>Barangay Balibago</h1>
+            <div class="rep"><?= esc($org[0]) ?></div>
+            <div class="rep"><?= esc($org[1]) ?></div>
+            <h1><?= esc($org[2]) ?></h1>
             <p>Office of the Punong Barangay</p>
         </div>
 

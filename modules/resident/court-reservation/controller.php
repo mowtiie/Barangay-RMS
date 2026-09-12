@@ -122,10 +122,10 @@ if (preg_match($timeRe, $time_start) && preg_match($timeRe, $time_end)) {
     if ($time_start >= $time_end) {
         $errors[] = 'The end time must be later than the start time.';
     }
-    if ($time_start < COURT_HOUR_OPEN || $time_end > COURT_HOUR_CLOSE) {
+    if ($time_start < court_hour_open() || $time_end > court_hour_close()) {
         $errors[] = 'Bookings must be within court hours ('
-            . date('g:i A', strtotime(COURT_HOUR_OPEN)) . ' – '
-            . date('g:i A', strtotime(COURT_HOUR_CLOSE)) . ').';
+            . date('g:i A', strtotime(court_hour_open())) . ' – '
+            . date('g:i A', strtotime(court_hour_close())) . ').';
     }
 }
 

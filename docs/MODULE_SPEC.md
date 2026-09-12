@@ -214,6 +214,35 @@ leaving the system is logged).
   > "My Reservations" pages stay open so a resident can still check
   > something they already filed.
 
+- **2.8.5 Barangay Settings** *(new, 2026-09 — confirm with adviser)* —
+  Chairman/Secretary edit a small, fixed list of barangay-wide values
+  that were previously hardcoded PHP constants: the public contact
+  block (phone/email/address shown on About, Privacy Policy, Terms of
+  Service, and the chatbot's "contact" answer) and the court
+  reservation booking window (opening/closing time, replacing
+  `COURT_HOUR_OPEN`/`COURT_HOUR_CLOSE`). Backed by the `barangay_settings`
+  key/value table (a proposed addition, like `role_permissions` and
+  `feature_flags`); the catalog of keys/defaults lives in
+  `includes/barangay-settings.php`. Every change is written to
+  `user_logs`.
+
+  This is deliberately **not** a general-purpose settings framework —
+  the catalog is the whole list of editable keys, the same discipline
+  as the permission catalog. The barangay's official document
+  letterhead ("Republic of the Philippines / Province of Batangas ·
+  Municipality of Lian / Barangay Balibago") was *not* added here: it's
+  fixed government document formatting, not something staff should
+  casually edit through a form, so it stayed a code-level constant —
+  just de-duplicated (`report_org_lines()` in `includes/report-
+  export.php`, now reused by `includes/document-print.php` too, instead
+  of two hardcoded copies).
+
+  Permission key `barangay_settings.edit`, default: **Chairman +
+  Secretary** — deliberately **not** the System Administrator, same
+  reasoning as 2.6.1: this is resident-facing service content/rules,
+  not IT infrastructure. A `require_permission()` module in the 2.8.4
+  matrix, not a `require_role()` one.
+
 ---
 
 ## Deployment notes (from revisions)

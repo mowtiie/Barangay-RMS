@@ -54,6 +54,7 @@ SHOW COLUMNS FROM document_request LIKE 'paymongo%';
 SHOW COLUMNS FROM document_type LIKE 'fee_amount';
 SHOW TABLES LIKE 'login_attempts';
 SHOW TABLES LIKE 'role_permissions';
+SHOW TABLES LIKE 'barangay_settings';
 ```
 
 If `paymongo_link_id` / `paymongo_checkout_url` are missing, run:
@@ -83,8 +84,27 @@ php scripts/migrate-permissions.php --apply
 ```
 
 (idempotent — safe to re-run; also seeds any newly-added permission key,
-such as `document_settings.edit`, without touching grants you've
-already customized).
+such as `document_settings.edit` / `barangay_settings.edit`, without
+touching grants you've already customized).
+
+If `barangay_settings` is missing (2.8.5 Barangay Settings), run:
+
+```sql
+CREATE TABLE barangay_settings (
+  setting_key VARCHAR(50) PRIMARY KEY,
+  setting_value VARCHAR(255) NOT NULL,
+  date_modified DATETIME NULL,
+  modified_by INT NULL,
+  CONSTRAINT fk_bs_modby FOREIGN KEY (modified_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO barangay_settings (setting_key, setting_value) VALUES
+  ('contact_phone', '(043) 000-0000'),
+  ('contact_email', 'barangaybalibago.lian@gmail.com'),
+  ('contact_address', 'Barangay Hall, Barangay Balibago, Lian, Batangas'),
+  ('court_hour_open', '05:00'),
+  ('court_hour_close', '23:00');
+```
 
 ---
 

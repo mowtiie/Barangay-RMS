@@ -25,6 +25,7 @@
  */
 
 require_once __DIR__ . '/../../includes/init.php';
+require_once __DIR__ . '/../../includes/barangay-settings.php';
 
 $page_title = 'Privacy Policy — Barangay Balibago Portal';
 require __DIR__ . '/partials/header.php';
@@ -145,9 +146,9 @@ require __DIR__ . '/partials/header.php';
 
 <div class="section">
     <h2>Contact Us</h2>
-    <p>Barangay Hall, Barangay Balibago, Lian, Batangas</p>
-    <p>Phone: (043) 000-0000</p>
-    <p>Email: barangaybalibago.lian@gmail.com</p>
+    <p><?= esc(barangay_setting('contact_address')) ?></p>
+    <p>Phone: <?= esc(barangay_setting('contact_phone')) ?></p>
+    <p>Email: <?= esc(barangay_setting('contact_email')) ?></p>
     <p class="form-help">
         <em>(Placeholder — no Data Protection Officer has been formally
         designated yet; requests are routed through the barangay hall in
