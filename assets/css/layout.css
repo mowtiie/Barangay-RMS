@@ -122,6 +122,24 @@
     color: rgba(255, 255, 255, 0.6);
 }
 
+.resident-footer-links {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-24);
+    margin-bottom: var(--spacing-8);
+}
+
+.resident-footer-links a {
+    font-size: var(--font-size-small);
+    color: rgba(255, 255, 255, 0.75);
+    text-decoration: none;
+}
+
+.resident-footer-links a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
 @media (min-width: 768px) {
     .resident-content {
         padding: var(--spacing-32);

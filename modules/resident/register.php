@@ -117,6 +117,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'The location captured looks invalid. Please try "Verify My Location" again.';
     }
 
+    // --- Terms/Privacy consent (required) -----------------------------
+    // Not persisted anywhere yet — resident_records has no column for
+    // "accepted terms on <date>". Adding one is a schema change (see
+    // CLAUDE.md: flag new columns for adviser confirmation), so for now
+    // this is enforced at submission time only, same as the CSRF check
+    // above. Revisit if the panel wants a stored audit trail of consent.
+    if (empty($_POST['accept_terms'])) {
+        $errors[] = 'You must agree to the Terms of Service and Privacy Policy to register.';
+    }
+
     // Check the username isn't already taken. This is a courtesy check
     // for a friendly error message — the UNIQUE constraint on
     // resident_records.username (see docs/DATABASE_SCHEMA.sql) is the
@@ -278,6 +288,19 @@ require __DIR__ . '/partials/header.php';
             <input type="hidden" id="gps_lng" name="gps_lng" value="">
         </div>
 
+        <div class="form-group">
+            <label style="display:flex;align-items:flex-start;gap:var(--spacing-8);font-weight:normal;">
+                <input type="checkbox" id="accept_terms" name="accept_terms" value="1" style="margin-top:4px;" required>
+                <span>
+                    I have read and agree to the
+                    <a href="terms-of-service.php" target="_blank" rel="noopener">Terms of Service</a>
+                    and
+                    <a href="privacy-policy.php" target="_blank" rel="noopener">Privacy Policy</a>,
+                    including the collection of my ID and location for residency verification.
+                </span>
+            </label>
+        </div>
+
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Register</button>
         </div>
@@ -346,6 +369,11 @@ require __DIR__ . '/partials/header.php';
                 e.preventDefault();
                 setStatus(REQUIRED_MESSAGE, false);
                 alert(REQUIRED_MESSAGE + ' Click "Verify My Location" before submitting.');
+                return;
+            }
+            if (!document.getElementById('accept_terms').checked) {
+                e.preventDefault();
+                alert('You must agree to the Terms of Service and Privacy Policy to register.');
             }
         });
     })();
