@@ -1,0 +1,271 @@
+# Full Regression Checklist
+
+Click-through checklist for a full manual pass across the system. Written
+2026-09-13, verified against the current codebase (post the Privacy
+Policy/Barangay Settings/Document Fee Settings additions — see the note
+at the very bottom about what changed since `docs/PROTOTYPE_STATUS.md`
+was last written).
+
+**Order matters.** Part A and Part B share one continuous set of test
+data (one resident, one document request, one survey, one court
+reservation) — do them in order, not in isolation. Parts C–F are
+independent and can run any time after A+B. **Backup/Restore (Part F)
+must run LAST** — see its warning below.
+
+**Setup** (once, before starting):
+- [ ] XAMPP Apache + MySQL running, `census_db` reachable
+- [ ] For real PayMongo checkout + real SMS: follow `docs/TESTING_GUIDE.md`
+      §1–5 (ngrok, PayMongo keys, Semaphore key). Skippable — document
+      requests just fall back to counter payment and SMS just logs to
+      `sms_log` without sending, both still functionally testable.
+- [ ] Note current document fees via **Document Fee Settings** (any
+      Chairman/Secretary login → sidebar → Document Fee Settings) —
+      confirms which are ≥₱100 (payable via PayMongo) at test time.
+
+---
+
+## Part A — Resident journey (continuous walkthrough)
+
+Use a **brand-new** resident account for this whole part — pick any
+unused username, e.g. `qatest1` — so the Pending→Verified transition in
+steps 2–4 actually happens live.
+
+### A1. Register
+- [ ] `modules/resident/register.php` → fill all fields, select a
+      Government ID Type, upload any JPG/PNG as the ID photo, click
+      **Verify My Location** and allow the browser's location prompt →
+      "Location not yet verified" changes to a verified state.
+- [ ] Leave the **I have read and agree to the Terms of Service and
+      Privacy Policy...** checkbox unticked, click **Register** → blocked
+      with "You must agree to the Terms of Service and Privacy Policy to
+      register." (client-side alert, and it's re-checked server-side too).
+- [ ] Tick the checkbox, submit for real → redirected with a
+      success/pending message, no session created.
+
+### A2. Blocked login while pending
+- [ ] `modules/resident/login.php` → log in with the new account →
+      "Your account is pending verification. You'll be notified once
+      approved." — no session, stays on the login page.
+
+### A3. Admin approves
+- [ ] Staff login (`/staff` or `modules/admin/login.php`) as `secretary`
+      / `Secretary@123` → sidebar → **Resident Verification** → find
+      `qatest1` in the Pending queue → open it (**Review Registration**)
+      → confirm the uploaded ID photo actually displays → click
+      **Approve** → back on the queue, the account is no longer listed
+      as Pending.
+
+### A4. Login succeeds
+- [ ] Log out of staff, go to resident login, log in as `qatest1` again
+      → succeeds this time, lands on Home, "Welcome back, **qatest1**!"
+      shown.
+
+### A5. Document request via PayMongo
+- [ ] Services → **Document Request** → fill the form, pick any document
+      with a fee ≥₱100, payment method **PayMongo (Test Mode)** → Submit
+      → redirected to a real PayMongo-branded checkout page for that
+      exact amount (skip this sub-step if ngrok isn't set up — pick
+      E-Wallet instead and continue).
+- [ ] Pay with the success test card `4343 4343 4343 4345` → redirected
+      back → the request's `view.php` shows payment confirmed (not
+      "Awaiting payment confirmation").
+
+### A6. Staff processes it (bridges into Part B — do this now, not later)
+- [ ] As `secretary`: **Document Requests** → find `qatest1`'s request
+      (filter Submitted) → **Move to Evaluation** → **Approve & Release**
+      → status **Completed**, QR code now shown, **Print Document** opens
+      the letterhead+QR page.
+
+### A7. Tracker + download + QR
+- [ ] Back on the resident side as `qatest1`: **My Document Requests**
+      (tracker) → status shows **Completed** → open it → QR shown +
+      **Download Document** button → clicking it opens the browser print
+      dialog on the same letterhead sheet.
+- [ ] Copy the QR's target URL (or scan it) and open it in a new
+      **incognito/no-login** tab → `modules/verify-document.php?code=...`
+      shows the document type, ref code, resident name, purpose, release
+      date — no login required.
+
+### A8. Submit a survey
+- [ ] Services → **Survey** → form is pre-filled from `qatest1`'s
+      profile → submit → confirmation shown. (Not verification-gated by
+      design — this would work even on a Pending account, but `qatest1`
+      is already Verified at this point.)
+
+### A9. Reserve the court
+- [ ] Services → **Court Reservation** → pick any open (green) future
+      date → fill a time range + purpose → Submit → **My Reservations**
+      shows it as **Pending**.
+
+### A10. Staff approves the reservation (bridges into Part B again)
+- [ ] As `secretary`: **Court Reservations** → find `qatest1`'s request
+      → **Approve** → the date now shows **red** on both the staff and
+      resident calendars.
+- [ ] Back as `qatest1`: **My Reservations** → status now **Approved**.
+
+### A11. Notifications bell
+- [ ] As `secretary` (or `chairman`): **Announcements** → post a new
+      announcement.
+- [ ] As `qatest1`: reload any portal page → bell shows an unread badge
+      → click it → the new announcement is listed → click **View all
+      announcements** → reload → badge is gone.
+
+### A12. Chatbot
+- [ ] Click the floating chat bubble (bottom-right, any resident page,
+      works while logged out too) → greeting appears with two suggestion
+      chips: **Request a document** / **Track my request** → click one →
+      a relevant reply with a working link appears, chips disappear.
+- [ ] Type "asdkjfh" (gibberish) → fallback response, not a crash/blank
+      reply.
+
+---
+
+## Part B — Staff journey (continuing Part A's data)
+
+Already partly done inline above (A6 doc request, A10 court reservation)
+to keep one continuous story. What's left:
+
+### B1. Verify the survey submission
+- [ ] As `secretary`: **Survey Review** → find `qatest1`'s submission →
+      open it → since it matches `qatest1`'s own existing record, confirm
+      the side-by-side comparison shows against that record → choose
+      **Verify & Merge** (update existing) → submission leaves the queue.
+
+### B2. Revenue Records reflects the payment
+- [ ] **Revenue Records** → the transaction from A6's released document
+      appears in the table → the **integrated total row** at the bottom
+      of the table (not separate cards) includes it in both the count and
+      the peso total.
+
+### B3. Generate each of the 6 reports
+- [ ] Reports → **Population Report** → loads with data, Export
+      CSV/print both work.
+- [ ] Reports → **Gender List Report** → loads with data.
+- [ ] Reports → **Voter Status Report** → loads with data.
+- [ ] Reports → **Senior Citizen Report** → loads with data.
+- [ ] Reports → **Deceased Residents Report** → loads (may be empty if
+      no seeded weeded residents — that's a valid pass, not a bug).
+- [ ] Reports → **Blotter Report** → loads with data.
+
+### B4. Audit Trail shows everything above
+- [ ] Reports → **Audit Trail** (as `secretary` or `chairman` — NOT
+      `admin`, see Part C) → filter by date = today → confirm entries
+      exist for: resident approval (A3), document Evaluation + Release
+      (A6), court reservation Approve (A10), survey Verify & Merge (B1),
+      and the announcement post (A11).
+
+---
+
+## Part C — BHW boundary check
+
+- [ ] Log in as `bhw` / `BHW@123` → sidebar shows **only Survey Review**
+      (no dashboard, no other items).
+- [ ] Direct-URL test — while logged in as `bhw`, manually navigate to
+      each of these; every one must **403**, not silently show data:
+  - [ ] `modules/admin/residents/index.php`
+  - [ ] `modules/admin/document-requests/index.php`
+  - [ ] `modules/admin/revenue/index.php`
+  - [ ] `modules/admin/reports/population.php`
+  - [ ] `modules/admin/reports/audit-trail.php`
+  - [ ] `modules/admin/users/index.php`
+  - [ ] `modules/admin/permissions/index.php`
+  - [ ] `modules/admin/utilities/backup-restore.php`
+  - [ ] `modules/admin/document-settings/index.php`
+  - [ ] `modules/admin/barangay-settings/index.php`
+- [ ] Open `qatest1`'s survey submission from B1 (now merged, so open any
+      *other* Pending one, or a fresh test submission) as `bhw` — the
+      page loads read-only, **no Verify & Merge / Reject buttons** (a BHW
+      collects, only Secretary/Admin finalize — this is the Phase 11 H1
+      fix, re-confirm it's still true).
+- [ ] Log in as `admin` → confirm 403 on the SAME record-module list
+      above (residents, document-requests, revenue, reports except Audit
+      Trail) — the "not a super-user" boundary, separate from BHW's but
+      worth re-checking in the same pass. `admin` SHOULD reach System
+      Users, Role Permissions, Backup & Restore, and Audit Trail.
+
+---
+
+## Part D — Cross-resident isolation
+
+Need a second resident account — use a seeded one, e.g. `michaelv` /
+`Resident@123` (Verified).
+
+- [ ] Note `qatest1`'s document request id from its tracker URL
+      (`view.php?id=N`).
+- [ ] Log in as `michaelv`, edit the URL to that same
+      `document-request/view.php?id=N` → blocked (404-style — must NOT
+      show `qatest1`'s request details).
+- [ ] Same test on `qatest1`'s survey submission's implicit id — as
+      `michaelv`, try `court-reservation/my-reservations.php` and confirm
+      it only ever lists `michaelv`'s own reservations, never `qatest1`'s
+      approved one from A10, regardless of any id guessing on that page.
+- [ ] Try downloading `qatest1`'s completed document as `michaelv` via
+      `document-request/download.php?id=N` → blocked, not downloadable.
+
+---
+
+## Part E — Newer modules (added after `docs/PROTOTYPE_STATUS.md` was written)
+
+- [ ] As `secretary`: **Document Fee Settings** → change one fee by ₱1 →
+      **Save changes** → success message → **Audit Trail** shows the
+      exact old→new values → change it back the same way (also logged).
+- [ ] As `admin`: try to reach `document-settings/index.php` directly →
+      403 (pricing is a Chairman/Secretary decision, not Admin's).
+- [ ] As `secretary`: **Barangay Settings** → change the contact phone
+      number → **Save changes** → open the public **About** page → new
+      number shows there.
+- [ ] Change the court opening/closing hours → set open time later than
+      close time → blocked with a validation error before saving.
+- [ ] Public **Privacy Policy** and **Terms of Service** pages (footer
+      links, every resident page) load with no login required.
+
+---
+
+## Part F — Backup & Restore
+
+**Run this LAST.** Restoring overwrites the entire database — if you
+back up before Parts A–E, restoring later erases all of that test data.
+Do it in this order so only the one throwaway change gets reverted:
+
+- [ ] As `admin`: **Backup & Restore** → **Backup Now** → a new backup
+      file appears in the list (note its name/timestamp).
+- [ ] Make one small, obviously-reversible change — e.g. archive a
+      random test blotter entry, or edit Barangay Settings' phone number
+      to a junk value.
+- [ ] **Restore from Backup** → pick the backup just created → confirm
+      the "this will overwrite the entire database" prompt → **Restore
+      Now**.
+- [ ] Confirm the throwaway change from the previous step is reverted
+      (blotter un-archived / phone number back to what it was).
+- [ ] Confirm everything from Parts A–E is still present (residents
+      table still has `qatest1`, the document request/survey/reservation
+      are all still there) — restoring the backup taken *after* those
+      steps should not have touched them.
+- [ ] Check `backup_logs` (via the page itself) shows both the manual
+      backup and the automatic pre-restore safety backup Restore always
+      takes first.
+
+---
+
+## What changed since `docs/PROTOTYPE_STATUS.md` (2026-09-04) — why this
+## checklist doesn't match that doc exactly
+
+Three commits landed since that doc was last updated, none reflected in
+it yet:
+- **2.6.1 Document Fee Settings** — fees moved from a hardcoded
+  `DOCREQ_FEES` constant into `document_type.fee_amount`, editable by
+  Chairman/Secretary. `includes/document-fees.php`'s `docreq_fee()` now
+  reads the DB.
+- **2.8.5 Barangay Settings** — contact info + court hours moved from
+  hardcoded constants into an editable `barangay_settings` table.
+- **Privacy Policy + Terms of Service** pages, plus a required consent
+  checkbox on registration (RA 10173).
+- The resident **Home page was simplified** — the hero banner and
+  Services/Announcements/About cards were dropped as redundant with the
+  top nav (Home is now just welcome text); the footer was trimmed to a
+  copyright bar + Terms/Privacy links only (contact info moved to
+  About). If you're comparing against old screenshots or
+  `PROTOTYPE_STATUS.md`'s walkthrough, this is why Home looks different.
+
+Worth a follow-up pass to update `docs/PROTOTYPE_STATUS.md` itself —
+out of scope for this checklist.
