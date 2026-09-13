@@ -188,6 +188,7 @@ function get_status_badge_color(string $status): string {
                             <tr>
                                 <?= render_select_th() ?>
                                 <?= sort_th('id', 'ID', $sort) ?>
+                                <?= sort_th('filed', 'Date Filed', $sort, 'desc') ?>
                                 <?= sort_th('owner_first', 'Complainant First', $sort) ?>
                                 <?= sort_th('owner_middle', 'Complainant Middle', $sort) ?>
                                 <?= sort_th('owner_last', 'Complainant Last', $sort) ?>
@@ -196,7 +197,6 @@ function get_status_badge_color(string $status): string {
                                 <?= sort_th('to_last', 'Complainee Last', $sort) ?>
                                 <?= sort_th('title', 'Title', $sort) ?>
                                 <?= sort_th('status', 'Status', $sort) ?>
-                                <?= sort_th('filed', 'Date Filed', $sort, 'desc') ?>
                             </tr>
                         </thead>
                         <tbody>
@@ -207,6 +207,7 @@ function get_status_badge_color(string $status): string {
                                 <tr>
                                     <?= render_select_td((int)$b['id']) ?>
                                     <td><?= (int)$b['id'] ?></td>
+                                    <td><?= esc(format_date($b['date_filed'])) ?></td>
                                     <td><?= esc($b['blotter_owner_firstname']) ?></td>
                                     <td><?= esc($b['blotter_owner_midname'] ?? '') ?></td>
                                     <td><?= esc($b['blotter_owner_lastname'] ?? '') ?></td>
@@ -219,7 +220,6 @@ function get_status_badge_color(string $status): string {
                                             <?= esc($b['status']) ?>
                                         </span>
                                     </td>
-                                    <td><?= esc(format_date($b['date_filed'])) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
