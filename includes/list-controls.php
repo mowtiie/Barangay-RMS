@@ -134,17 +134,6 @@ function render_list_toolbar(array $cfg): void
 }
 
 /**
- * Turn a filter option's value into a plain-ASCII id fragment (radio
- * button ids can't contain spaces/punctuation — "Moved Out" -> "moved-out",
- * "" -> "blank"). Only used to build DOM ids, never echoed as content.
- */
-function filter_pill_slug(string $value): string
-{
-    $slug = trim(strtolower(preg_replace('/[^a-z0-9]+/i', '-', $value) ?? ''), '-');
-    return $slug !== '' ? $slug : 'blank';
-}
-
-/**
  * Render a list-page search + filter toolbar ("Approach B").
  *
  * A full-width search box, a "Filters" button that toggles a dropdown
@@ -152,12 +141,11 @@ function filter_pill_slug(string $value): string
  * the list ("Showing  Search: "cruz"  ·  Status: Settled  ·  Clear all").
  *
  * It is ONE `<form method="get">`. The search box submits with its Search
- * button or Enter; the panel's "Apply filters" button submits too. Each
- * filter is a row of pill-style radio buttons (not a <select> — picking
- * one only takes effect on submit, same as before, it just doesn't hide
- * the options behind a click first). The panel ships EXPANDED so it works
- * with JavaScript off; initFilterPanel() in assets/js/ui.js collapses it
- * and wires the toggle once JS runs.
+ * button or Enter; the panel's "Apply filters" button submits too. A
+ * <select>'s value only takes effect on submit — nothing reloads while
+ * you are still choosing. The panel ships EXPANDED so it works with
+ * JavaScript off; initFilterPanel() in assets/js/ui.js collapses it and
+ * wires the toggle once JS runs.
  *
  * @param array $cfg {
  *   'base'    => string  page URL for chip "remove" links / Clear all
@@ -251,17 +239,13 @@ function render_filter_bar(array $cfg): void
             <?php if ($filters): ?>
                 <div class="filterbar__panel" id="filterPanel" data-filter-panel>
                     <?php foreach ($filters as $f): ?>
-                        <div class="form-group filter-pills-group">
-                            <span class="filter-pills-group__label" id="filter-<?= esc($f['name']) ?>-label"><?= esc($f['chip']) ?></span>
-                            <div class="filter-pills" role="radiogroup" aria-labelledby="filter-<?= esc($f['name']) ?>-label">
+                        <div class="form-group">
+                            <label for="filter-<?= esc($f['name']) ?>"><?= esc($f['chip']) ?></label>
+                            <select name="<?= esc($f['name']) ?>" id="filter-<?= esc($f['name']) ?>" class="form-select">
                                 <?php foreach ($f['options'] as $val => $text): ?>
-                                    <?php $optId = 'filter-' . esc($f['name']) . '-' . esc(filter_pill_slug((string) $val)); ?>
-                                    <input type="radio" class="filter-pill-input" id="<?= $optId ?>"
-                                           name="<?= esc($f['name']) ?>" value="<?= esc((string) $val) ?>"
-                                           <?= (string) $f['value'] === (string) $val ? 'checked' : '' ?>>
-                                    <label for="<?= $optId ?>" class="filter-pill"><?= esc($text) ?></label>
+                                    <option value="<?= esc((string) $val) ?>" <?= (string) $f['value'] === (string) $val ? 'selected' : '' ?>><?= esc($text) ?></option>
                                 <?php endforeach; ?>
-                            </div>
+                            </select>
                         </div>
                     <?php endforeach; ?>
                     <div class="filterbar__panel-actions">

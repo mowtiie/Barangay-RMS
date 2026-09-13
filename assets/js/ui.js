@@ -854,22 +854,21 @@ function initTableSelection() {
 /**
  * LIST-PAGE FILTER AUTO-SUBMIT
  * On the admin list pages the toolbar is one GET <form>: a text search
- * (applied with the Search button or Enter) and one or more filters — a
- * pill-style radio group, or (older pages) a plain <select>. A filter
- * should apply the moment it changes, without making the user also click
- * Search/Apply. Anything data-autosubmit submits its form on change.
+ * (applied with the Search button or Enter) and one or more filter
+ * <select>s. A filter dropdown should apply the moment it changes —
+ * without making the user also click Search. Any <select data-autosubmit>
+ * submits its form on change.
  *
- * Progressive enhancement only: with JS off, the picked value still rides
- * along the next time the form is submitted by the button/Enter (each
- * such control ships with a <noscript> submit button), so nothing breaks.
- * No-ops on pages without one of these.
+ * Progressive enhancement only: with JS off, the select's value still
+ * rides along the next time the form is submitted by the button/Enter,
+ * so nothing breaks. No-ops on pages without such a select.
  */
 function initListFilters() {
-    const controls = document.querySelectorAll('select[data-autosubmit], input[data-autosubmit]');
+    const selects = document.querySelectorAll('select[data-autosubmit]');
 
-    controls.forEach(control => {
-        control.addEventListener('change', function () {
-            const form = control.form;
+    selects.forEach(select => {
+        select.addEventListener('change', function () {
+            const form = select.form;
             if (!form) {
                 return;
             }
