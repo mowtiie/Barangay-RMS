@@ -198,14 +198,23 @@ try {
             $upd->execute([$link['link_id'], $link['checkout_url'], $new_id]);
 
             error_log(sprintf(
-                'Resident document request #%d (ref %s): PayMongo link %s created, sending resident to checkout',
+                'Resident document request #%d (ref %s): PayMongo link %s created, sending resident to their request page to pay',
                 $new_id, $ref_code, $link['link_id']
             ));
 
-            // Straight to PayMongo's hosted checkout — no flash message,
-            // this isn't a same-site redirect.
-            header('Location: ' . $link['checkout_url']);
-            exit;
+            // NOT a straight redirect to PayMongo's checkout_url — Links
+            // (unlike Checkout Sessions) has no success_url, so a resident
+            // sent there directly lands on PayMongo's own confirmation
+            // page after paying with no way back to this site. Send them
+            // to their own request page instead; its "Complete Payment"
+            // button (view.php) opens checkout in a NEW TAB, so this tab
+            // stays put and is what they land back on to see the updated
+            // status once the webhook records the payment.
+            redirect(
+                BASE_URL . '/modules/resident/document-request/view.php?id=' . $new_id,
+                "Request submitted (reference {$ref_code}). Complete the payment below to move it forward.",
+                'success'
+            );
         }
 
         // Link creation failed (misconfigured keys, amount below
