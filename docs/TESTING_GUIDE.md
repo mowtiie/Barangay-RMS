@@ -146,10 +146,13 @@ skip §4–5 below.
    the tunnel and invalidates the URL (free ngrok URLs also change on
    every restart, so if you stop/restart ngrok mid-session, redo this
    step and step 4 below).
-5. From now on, **browse the site through the ngrok URL**, not
-   `localhost` — `https://a1b2c3d4.ngrok-free.app/Barangay-RMS/modules/resident/login.php`
-   etc. (PayMongo's redirect back after checkout, and the webhook, both
-   need the request to have originated from a URL PayMongo can reach.)
+5. Browsing the site itself can stay on `localhost` — PayMongo's Links
+   product has no redirect-back to your app after checkout (see §4
+   below), so nothing about the resident's own session needs to go
+   through ngrok. The **only** thing that needs the public ngrok URL is
+   the webhook registration in §4 — that's PayMongo calling *you*,
+   server-to-server, independent of whatever URL the resident is
+   browsing from.
 
 ---
 
@@ -158,7 +161,10 @@ skip §4–5 below.
 1. PayMongo Dashboard (test mode) → **Developers → Webhooks → Add
    endpoint**.
 2. URL: `https://a1b2c3d4.ngrok-free.app/Barangay-RMS/modules/webhooks/paymongo-webhook.php`
-3. Events: subscribe to **`link.payment.paid`** and **`link.payment.failed`**.
+3. Events: subscribe to **`link.payment.paid`** — that's the only event
+   PayMongo Links emits (there is no `link.payment.failed`; the
+   dashboard won't offer it as an option, and that's expected, not a
+   missing setting on your end).
 4. Save, then open the new webhook and copy its **Signing secret**
    (`whsk_...`) into `.env`'s `PAYMONGO_WEBHOOK_SECRET`.
 5. Optional sanity check: PayMongo's dashboard has a "Send test event"
@@ -315,29 +321,37 @@ PayMongo test cards (test mode only, never real cards):
 ### A6. PayMongo end-to-end checkout (the main event)
 
 This is the one that needs ngrok live and the webhook registered (§3–4
-above). **Browse through the ngrok URL for this whole section.**
+above) — but only for the webhook itself; browsing the app can stay on
+`localhost` (see the §3 step 5 note).
 
 1. Log in as `michaelv` (keep `juandelacruz` free for a second scenario
-   below) via the ngrok URL.
+   below).
 2. Services → Document Request → pick **Certificate of Indigency** (₱100,
    the cheapest of the bumped fees), payment type **PayMongo (Test
    Mode)**, submit.
-3. **Expected:** redirected straight to a real PayMongo-hosted checkout
-   page (not your app) — you'll see the PayMongo branding/logo, amount
-   ₱100.00.
-4. Pay with the **success** test card (`4343 4343 4343 4345`).
-5. **Expected:** PayMongo shows a success screen, then redirects back to
-   your app.
+3. **Expected:** redirected to your own request page (`view.php`), NOT
+   straight to PayMongo — with a flash message and a **Complete
+   Payment — ₱100.00** button. PayMongo's Links product has no
+   success_url/redirect-back field, so the app deliberately doesn't
+   send your whole tab away; the button opens checkout in a **new tab**
+   instead (`target="_blank"`), same pattern as the "Retry Payment"
+   button already used.
+4. Click **Complete Payment**, pay in the new tab with the **success**
+   test card (`4343 4343 4343 4345`).
+5. **Expected:** PayMongo shows its own generic success screen in that
+   tab — it does **not** redirect anywhere, so there's nothing more to
+   do there. Close it (or leave it) and switch back to your original
+   RMS tab, which never left `view.php`.
 6. Check ngrok's inspector (`127.0.0.1:4040`) — **Expected:** a POST to
    `/modules/webhooks/paymongo-webhook.php` with a 200 response, event
    `link.payment.paid`.
-7. Check the request in the resident tracker / `view.php`.
+7. Refresh the RMS tab (`view.php`, or the resident tracker).
    **Expected:** `transac_status` = **Success** (not just "Paid" — that
    distinction matters, PayMongo-paid requests stay `Success` through
    completion, see A6-note below). A `transactions` row now exists with
    the real PayMongo amount and `payment_type` = PayMongo.
 8. As `secretary`: try to **Advance to Evaluation** on this request
-   *before* doing step 4–6 (i.e. test this on a second, fresh PayMongo
+   *before* doing step 4–7 (i.e. test this on a second, fresh PayMongo
    request you leave unpaid). **Expected:** blocked — "Awaiting payment
    confirmation" shown instead of the advance button, until the webhook
    marks it Success.
@@ -346,12 +360,15 @@ above). **Browse through the ngrok URL for this whole section.**
    (already exists from the webhook) — confirm only **one** `transactions`
    row exists for this request, not two.
 
-**Failure-path variant:** repeat steps 1–3 with the **decline** card
+**Failure-path variant:** repeat steps 1–4 with the **decline** card
 (`4111 1111 1111 1111`).
-**Expected:** PayMongo shows a decline screen; webhook receives
-`link.payment.failed`; `transac_status` → **Failed**; the resident's
-`view.php` shows a **Retry Payment** button that re-links to the same
-stored checkout URL.
+**Expected:** PayMongo shows a decline screen in the checkout tab —
+**no webhook fires at all** (PayMongo Links has no
+`link.payment.failed` event; see §4 step 3). Back on the RMS tab,
+`transac_status` stays **Pending** (never moves to Failed) and the
+button still reads **Complete Payment**, not "Retry Payment" — a
+Payment Link stays open and reusable rather than expiring after one
+failed attempt, so clicking it again reopens the exact same checkout.
 
 **If the webhook never fires:** check `127.0.0.1:4040` first — no request
 at all means ngrok/PayMongo dashboard URL mismatch (re-check §3–4); a
