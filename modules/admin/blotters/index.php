@@ -32,8 +32,20 @@ $where = 'archive IS NULL';
 $params = [];
 
 if ($search !== '') {
-    $where .= ' AND (blotter_owner LIKE ? OR blotter_to LIKE ? OR blotter_title LIKE ?)';
+    // Two concatenations per party (full, and first+last skipping the
+    // middle name) — same reasoning as Household Records: a plain "juan
+    // dela cruz" search shouldn't miss someone whose middle name sits in
+    // between ("Juan Gonzales Dela Cruz").
+    $where .= ' AND (
+        CONCAT_WS(\' \', blotter_owner_firstname, blotter_owner_midname, blotter_owner_lastname) LIKE ?
+        OR CONCAT_WS(\' \', blotter_owner_firstname, blotter_owner_lastname) LIKE ?
+        OR CONCAT_WS(\' \', blotter_to_firstname, blotter_to_midname, blotter_to_lastname) LIKE ?
+        OR CONCAT_WS(\' \', blotter_to_firstname, blotter_to_lastname) LIKE ?
+        OR blotter_title LIKE ?
+    )';
     $like = '%' . $search . '%';
+    $params[] = $like;
+    $params[] = $like;
     $params[] = $like;
     $params[] = $like;
     $params[] = $like;
@@ -54,15 +66,19 @@ $total_pages = max(1, (int)ceil($total / $per_page));
 // Column sort (see resolve_sort() / sort_th() in includes/list-controls.php).
 $sort = resolve_sort([
     'id'         => 'id',
-    'complainant'=> 'blotter_owner',
-    'complainee' => 'blotter_to',
+    'complainant'=> ['blotter_owner_lastname', 'blotter_owner_firstname'],
+    'complainee' => ['blotter_to_lastname', 'blotter_to_firstname'],
     'title'      => 'blotter_title',
     'status'     => 'status',
     'filed'      => 'date_filed',
 ], 'filed', 'desc');
 
 $stmt = $pdo->prepare(
-    "SELECT id, blotter_owner, blotter_to, blotter_title, status, date_filed FROM blotters WHERE $where {$sort['sql']} LIMIT ? OFFSET ?"
+    "SELECT id,
+            blotter_owner_firstname, blotter_owner_midname, blotter_owner_lastname,
+            blotter_to_firstname, blotter_to_midname, blotter_to_lastname,
+            blotter_title, status, date_filed
+     FROM blotters WHERE $where {$sort['sql']} LIMIT ? OFFSET ?"
 );
 $param_index = 1;
 foreach ($params as $value) {
@@ -183,8 +199,8 @@ function get_status_badge_color(string $status): string {
                                 <tr>
                                     <?= render_select_td((int)$b['id']) ?>
                                     <td><?= (int)$b['id'] ?></td>
-                                    <td><?= esc($b['blotter_owner']) ?></td>
-                                    <td><?= esc($b['blotter_to']) ?></td>
+                                    <td><?= esc(trim($b['blotter_owner_firstname'] . ' ' . ($b['blotter_owner_midname'] ? $b['blotter_owner_midname'] . ' ' : '') . $b['blotter_owner_lastname'])) ?></td>
+                                    <td><?= esc(trim($b['blotter_to_firstname'] . ' ' . ($b['blotter_to_midname'] ? $b['blotter_to_midname'] . ' ' : '') . $b['blotter_to_lastname'])) ?></td>
                                     <td><?= esc($b['blotter_title']) ?></td>
                                     <td>
                                         <span class="badge" style="background-color:<?= get_status_badge_color($b['status']) ?>; color:white; padding:4px 8px; border-radius:4px; font-size:12px; font-weight:bold;">

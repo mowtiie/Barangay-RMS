@@ -25,9 +25,19 @@ $filters = report_filters([
         'column' => 'date_filed',
     ],
     'party' => [
-        'type'        => 'search',
-        'label'       => 'Party / title',
-        'columns'     => ['blotter_owner', 'blotter_to', 'blotter_title'],
+        'type'    => 'search',
+        'label'   => 'Party / title',
+        // Two concatenations per party (full name, and first+last
+        // skipping the middle name) — same reasoning as Household
+        // Records: a plain "juan dela cruz" search shouldn't miss
+        // someone whose middle name sits in between.
+        'columns' => [
+            "CONCAT_WS(' ', blotter_owner_firstname, blotter_owner_midname, blotter_owner_lastname)",
+            "CONCAT_WS(' ', blotter_owner_firstname, blotter_owner_lastname)",
+            "CONCAT_WS(' ', blotter_to_firstname, blotter_to_midname, blotter_to_lastname)",
+            "CONCAT_WS(' ', blotter_to_firstname, blotter_to_lastname)",
+            'blotter_title',
+        ],
         'placeholder' => 'complainant, complainee, or title',
     ],
 ]);
@@ -36,7 +46,10 @@ $where  = 'archive IS NULL' . $filters['sql'];
 $params = $filters['params'];
 
 $stmt = $pdo->prepare(
-    "SELECT id, blotter_owner, blotter_to, blotter_title, blotter_desc, status, date_filed
+    "SELECT id,
+            blotter_owner_firstname, blotter_owner_midname, blotter_owner_lastname,
+            blotter_to_firstname, blotter_to_midname, blotter_to_lastname,
+            blotter_title, blotter_desc, status, date_filed
      FROM blotters
      WHERE $where
      ORDER BY date_filed DESC"
@@ -60,9 +73,11 @@ foreach ($blotters as $b) {
 $columns = ['Complainant', 'Complainee', 'Title', 'Description', 'Status', 'Date Filed'];
 $rows = [];
 foreach ($blotters as $b) {
+    $owner_name = trim($b['blotter_owner_firstname'] . ' ' . ($b['blotter_owner_midname'] ? $b['blotter_owner_midname'] . ' ' : '') . $b['blotter_owner_lastname']);
+    $to_name = trim($b['blotter_to_firstname'] . ' ' . ($b['blotter_to_midname'] ? $b['blotter_to_midname'] . ' ' : '') . $b['blotter_to_lastname']);
     $rows[] = [
-        $b['blotter_owner'] ?? '',
-        $b['blotter_to'] ?? '',
+        $owner_name,
+        $to_name,
         $b['blotter_title'] ?? '',
         $b['blotter_desc'] ?? '',
         $b['status'] ?? '',

@@ -195,12 +195,11 @@ try {
 
     if ($exists->fetchColumn() === false) {
         $paymongo_type_id = payment_type_id($pdo, PAYMENT_TYPE_PAYMONGO);
-        $name = trim($request['firstname'] . ' ' . $request['lastname']);
         $ins = $pdo->prepare(
-            'INSERT INTO transactions (docreq_id, payment_type, resident_name, amount, transac_date)
-             VALUES (?, ?, ?, ?, NOW())'
+            'INSERT INTO transactions (docreq_id, payment_type, firstname, midname, lastname, amount, transac_date)
+             VALUES (?, ?, ?, ?, ?, ?, NOW())'
         );
-        $ins->execute([$request_id, $paymongo_type_id, $name, $amount_pesos]);
+        $ins->execute([$request_id, $paymongo_type_id, $request['firstname'], $request['midname'], $request['lastname'], $amount_pesos]);
     }
 
     $pdo->commit();

@@ -239,11 +239,29 @@ CREATE TABLE announcements (
 
 -- ---------------------------------------------------------------------
 -- Table 4: blotters -- FROM THESIS
+--
+-- blotter_to / blotter_owner split into *_firstname/*_midname/*_lastname
+-- -- PROPOSED ADDITION (2026-09, confirm with adviser): the original
+-- data dictionary had each party as one free-text VARCHAR(255). Split to
+-- match the firstname/midname/lastname shape used everywhere else a
+-- person's name is stored (resident_records, document_request,
+-- officials_staffs). Neither party is a resident_records FK — a blotter
+-- can name someone outside the system (a visitor, a business, "unknown
+-- person") — so only *_firstname is required; *_midname/*_lastname stay
+-- nullable and a non-person entry (e.g. "Purok 5 Residents Association")
+-- just goes entirely in *_firstname. scripts/migrate-name-split.php
+-- migrates an existing database (best-effort word split on the old
+-- combined value — see that script's header for the exact heuristic and
+-- its limits on compound surnames).
 -- ---------------------------------------------------------------------
 CREATE TABLE blotters (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  blotter_to VARCHAR(255),        -- complainee
-  blotter_owner VARCHAR(255),     -- complainant
+  blotter_to_firstname VARCHAR(50),         -- complainee
+  blotter_to_midname VARCHAR(50),
+  blotter_to_lastname VARCHAR(50),
+  blotter_owner_firstname VARCHAR(50),      -- complainant
+  blotter_owner_midname VARCHAR(50),
+  blotter_owner_lastname VARCHAR(50),
   blotter_title VARCHAR(255),
   blotter_desc LONGTEXT,
   status VARCHAR(20) DEFAULT 'Scheduled',   -- Active / Settled / Scheduled
@@ -329,12 +347,23 @@ CREATE TABLE officials_staffs (
 
 -- ---------------------------------------------------------------------
 -- Table 8: transactions -- FROM THESIS (Revenue Records module, 2.6)
+--
+-- resident_name split into firstname/midname/lastname -- PROPOSED
+-- ADDITION (2026-09, confirm with adviser): the original data dictionary
+-- had one combined VARCHAR(50). Split to mirror resident_records, since
+-- this is always copied from an actual resident's document_request row
+-- at release/payment time (document-requests/controller.php,
+-- webhooks/paymongo-webhook.php), which already has the three fields
+-- separately. scripts/migrate-name-split.php migrates an existing
+-- database (best-effort word split on the old combined value).
 -- ---------------------------------------------------------------------
 CREATE TABLE transactions (
   id INT AUTO_INCREMENT PRIMARY KEY,
   docreq_id INT NOT NULL,
   payment_type INT,
-  resident_name VARCHAR(50),
+  firstname VARCHAR(50),
+  midname VARCHAR(50),
+  lastname VARCHAR(50),
   amount DECIMAL(10,2) NOT NULL,
   transac_date DATETIME DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_transac_docreq FOREIGN KEY (docreq_id) REFERENCES document_request(id),

@@ -4,8 +4,14 @@
  * BLOTTER FORM PARTIAL — modules/admin/blotters/_form.php
  * =====================================================================
  * Shared form for add + edit. Rendered by form.php.
- * Fields: blotter_owner, blotter_to, blotter_title, blotter_desc,
+ * Fields: blotter_owner_firstname/_midname/_lastname,
+ * blotter_to_firstname/_midname/_lastname, blotter_title, blotter_desc,
  * status, date_filed
+ *
+ * Only *_firstname is required — neither party is a resident_records FK
+ * (a blotter can name someone outside the system entirely), so a
+ * non-person entry (a business, "unknown person") just goes in
+ * *_firstname with middle/last left blank.
  * =====================================================================
  */
 
@@ -27,26 +33,70 @@ $blotter = $blotter ?? [];
     <?= csrf_input() ?>
 
     <div class="form-group">
-        <label for="blotter_owner">Complainant Name *</label>
+        <label for="blotter_owner_firstname">Complainant First Name *</label>
         <input
             type="text"
-            id="blotter_owner"
-            name="blotter_owner"
+            id="blotter_owner_firstname"
+            name="blotter_owner_firstname"
             class="form-input"
-            value="<?= esc($old['blotter_owner'] ?? $blotter['blotter_owner'] ?? '') ?>"
+            value="<?= esc($old['blotter_owner_firstname'] ?? $blotter['blotter_owner_firstname'] ?? '') ?>"
             required
         >
     </div>
 
     <div class="form-group">
-        <label for="blotter_to">Complainee Name *</label>
+        <label for="blotter_owner_midname">Complainant Middle Name</label>
         <input
             type="text"
-            id="blotter_to"
-            name="blotter_to"
+            id="blotter_owner_midname"
+            name="blotter_owner_midname"
             class="form-input"
-            value="<?= esc($old['blotter_to'] ?? $blotter['blotter_to'] ?? '') ?>"
+            value="<?= esc($old['blotter_owner_midname'] ?? $blotter['blotter_owner_midname'] ?? '') ?>"
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="blotter_owner_lastname">Complainant Last Name</label>
+        <input
+            type="text"
+            id="blotter_owner_lastname"
+            name="blotter_owner_lastname"
+            class="form-input"
+            value="<?= esc($old['blotter_owner_lastname'] ?? $blotter['blotter_owner_lastname'] ?? '') ?>"
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="blotter_to_firstname">Complainee First Name *</label>
+        <input
+            type="text"
+            id="blotter_to_firstname"
+            name="blotter_to_firstname"
+            class="form-input"
+            value="<?= esc($old['blotter_to_firstname'] ?? $blotter['blotter_to_firstname'] ?? '') ?>"
             required
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="blotter_to_midname">Complainee Middle Name</label>
+        <input
+            type="text"
+            id="blotter_to_midname"
+            name="blotter_to_midname"
+            class="form-input"
+            value="<?= esc($old['blotter_to_midname'] ?? $blotter['blotter_to_midname'] ?? '') ?>"
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="blotter_to_lastname">Complainee Last Name</label>
+        <input
+            type="text"
+            id="blotter_to_lastname"
+            name="blotter_to_lastname"
+            class="form-input"
+            value="<?= esc($old['blotter_to_lastname'] ?? $blotter['blotter_to_lastname'] ?? '') ?>"
         >
     </div>
 
