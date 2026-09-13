@@ -357,66 +357,6 @@ p:has(> .back-link) {
     min-width: 160px;
 }
 
-/* One filter's pill row — a radio group styled as buttons instead of a
-   <select>, so every option is visible at a glance. Each option is a
-   visually-hidden <input type="radio"> immediately followed by its
-   <label>; :checked + label carries the active style, so this works with
-   CSS alone (no JS needed to toggle the "selected" look). */
-.filter-pills-group__label {
-    display: block;
-    margin-bottom: var(--spacing-4);
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-text-light);
-}
-
-.filter-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-8);
-}
-
-.filter-pill-input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-}
-
-.filter-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: var(--spacing-4) var(--spacing-16);
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-text);
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.filter-pill:hover {
-    border-color: var(--color-text-light);
-}
-
-.filter-pill-input:checked + .filter-pill {
-    background-color: var(--color-primary);
-    border-color: var(--color-primary);
-    color: var(--color-white);
-}
-
-.filter-pill-input:focus-visible + .filter-pill {
-    outline: 2px solid var(--color-primary-light);
-    outline-offset: 2px;
-}
-
 .filterbar__panel-actions {
     display: flex;
     gap: var(--spacing-8);
