@@ -86,15 +86,6 @@ $list_stmt->execute();
 $reservations = $list_stmt->fetchAll();
 
 $today = new DateTimeImmutable('today');
-$pending_count = (int) $pdo->query(
-    "SELECT COUNT(*) FROM court_reservations WHERE status = 'Pending'"
-)->fetchColumn();
-$upcoming_approved = (int) $pdo->query(
-    "SELECT COUNT(*) FROM court_reservations WHERE status = 'Approved' AND reservation_date >= CURDATE()"
-)->fetchColumn();
-$blocked_upcoming = (int) $pdo->query(
-    "SELECT COUNT(*) FROM court_blocked_dates WHERE blocked_date >= CURDATE()"
-)->fetchColumn();
 
 // --- read-only calendar ---------------------------------------------------
 $currentMonth = $today->format('Y-m');
@@ -136,10 +127,6 @@ $errors = $flash['errors'];
     <?= court_calendar_styles() ?>
     <style>
         .badge { color:#fff; padding:4px 10px; border-radius:4px; font-size:12px; font-weight:bold; display:inline-block; }
-        .summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:var(--spacing-16); margin-bottom:var(--spacing-24); }
-        .summary-card { background:var(--color-surface); padding:var(--spacing-16) var(--spacing-24); border-radius:var(--border-radius-lg); box-shadow:var(--shadow-sm); }
-        .summary-card h3 { font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase; margin-bottom:var(--spacing-8); }
-        .summary-card .value { font-size:var(--font-size-2xl); font-weight:var(--font-weight-bold); }
     </style>
 </head>
 <body>
@@ -172,12 +159,6 @@ $errors = $flash['errors'];
                 <?php if (!empty($errors)): ?>
                     <div class="alert alert-error"><ul><?php foreach ($errors as $e): ?><li><?= esc($e) ?></li><?php endforeach; ?></ul></div>
                 <?php endif; ?>
-
-                <div class="summary-grid">
-                    <div class="summary-card"><h3>Pending requests</h3><div class="value"><?= $pending_count ?></div></div>
-                    <div class="summary-card"><h3>Upcoming approved</h3><div class="value"><?= $upcoming_approved ?></div></div>
-                    <div class="summary-card"><h3>Blocked dates ahead</h3><div class="value"><?= $blocked_upcoming ?></div></div>
-                </div>
 
                 <div class="toolbar">
                     <form method="get" action="index.php" class="list-toolbar">
