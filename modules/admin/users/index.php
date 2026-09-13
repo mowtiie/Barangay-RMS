@@ -37,11 +37,13 @@ $total_pages = max(1, (int)ceil($total / $per_page));
 // which also has an `id`). See resolve_sort() / sort_th().
 $sort = resolve_sort([
     'id'       => 'u.id',
-    'name'     => ['u.lname', 'u.fname'],
+    'first'    => 'u.fname',
+    'middle'   => 'u.mname',
+    'last'     => 'u.lname',
     'email'    => 'u.email',
     'username' => 'u.username',
     'role'     => 'ua.access_name',
-], 'name', 'asc', 'u.id');
+], 'last', 'asc', 'u.id');
 
 $stmt = $pdo->prepare(
     "SELECT u.id, u.fname, u.lname, u.mname, u.email, u.username, ua.access_name
@@ -143,7 +145,9 @@ function get_role_badge_color(string $role): string {
                             <tr>
                                 <?= render_select_th() ?>
                                 <?= sort_th('id', 'ID', $sort) ?>
-                                <?= sort_th('name', 'Name', $sort) ?>
+                                <?= sort_th('first', 'First Name', $sort) ?>
+                                <?= sort_th('middle', 'Middle Name', $sort) ?>
+                                <?= sort_th('last', 'Last Name', $sort) ?>
                                 <?= sort_th('email', 'Email', $sort) ?>
                                 <?= sort_th('username', 'Username', $sort) ?>
                                 <?= sort_th('role', 'Role', $sort) ?>
@@ -151,14 +155,16 @@ function get_role_badge_color(string $role): string {
                         </thead>
                         <tbody>
                             <?php if (empty($users)): ?>
-                                <tr><td colspan="6" class="text-center">No users found.</td></tr>
+                                <tr><td colspan="8" class="text-center">No users found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($users as $u): ?>
                                 <?php $is_self = (int)$u['id'] === (int)$_SESSION['user_id']; ?>
                                 <tr>
                                     <?= render_select_td((int)$u['id'], !$is_self) ?>
                                     <td><?= (int)$u['id'] ?><?= $is_self ? ' <span class="text-muted">(you)</span>' : '' ?></td>
-                                    <td><?= esc(trim($u['fname'] . ' ' . $u['mname'] . ' ' . $u['lname'])) ?></td>
+                                    <td><?= esc($u['fname']) ?></td>
+                                    <td><?= esc($u['mname'] ?? '') ?></td>
+                                    <td><?= esc($u['lname']) ?></td>
                                     <td><?= esc($u['email']) ?></td>
                                     <td><?= esc($u['username']) ?></td>
                                     <td>

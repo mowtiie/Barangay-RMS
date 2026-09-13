@@ -65,12 +65,16 @@ $total_pages = max(1, (int)ceil($total / $per_page));
 
 // Column sort (see resolve_sort() / sort_th() in includes/list-controls.php).
 $sort = resolve_sort([
-    'id'         => 'id',
-    'complainant'=> ['blotter_owner_lastname', 'blotter_owner_firstname'],
-    'complainee' => ['blotter_to_lastname', 'blotter_to_firstname'],
-    'title'      => 'blotter_title',
-    'status'     => 'status',
-    'filed'      => 'date_filed',
+    'id'               => 'id',
+    'owner_first'      => 'blotter_owner_firstname',
+    'owner_middle'     => 'blotter_owner_midname',
+    'owner_last'       => 'blotter_owner_lastname',
+    'to_first'         => 'blotter_to_firstname',
+    'to_middle'        => 'blotter_to_midname',
+    'to_last'          => 'blotter_to_lastname',
+    'title'            => 'blotter_title',
+    'status'           => 'status',
+    'filed'            => 'date_filed',
 ], 'filed', 'desc');
 
 $stmt = $pdo->prepare(
@@ -184,8 +188,12 @@ function get_status_badge_color(string $status): string {
                             <tr>
                                 <?= render_select_th() ?>
                                 <?= sort_th('id', 'ID', $sort) ?>
-                                <?= sort_th('complainant', 'Complainant', $sort) ?>
-                                <?= sort_th('complainee', 'Complainee', $sort) ?>
+                                <?= sort_th('owner_first', 'Complainant First', $sort) ?>
+                                <?= sort_th('owner_middle', 'Complainant Middle', $sort) ?>
+                                <?= sort_th('owner_last', 'Complainant Last', $sort) ?>
+                                <?= sort_th('to_first', 'Complainee First', $sort) ?>
+                                <?= sort_th('to_middle', 'Complainee Middle', $sort) ?>
+                                <?= sort_th('to_last', 'Complainee Last', $sort) ?>
                                 <?= sort_th('title', 'Title', $sort) ?>
                                 <?= sort_th('status', 'Status', $sort) ?>
                                 <?= sort_th('filed', 'Date Filed', $sort, 'desc') ?>
@@ -193,14 +201,18 @@ function get_status_badge_color(string $status): string {
                         </thead>
                         <tbody>
                             <?php if (empty($blotters)): ?>
-                                <tr><td colspan="7" class="text-center">No blotters found.</td></tr>
+                                <tr><td colspan="11" class="text-center">No blotters found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($blotters as $b): ?>
                                 <tr>
                                     <?= render_select_td((int)$b['id']) ?>
                                     <td><?= (int)$b['id'] ?></td>
-                                    <td><?= esc(trim($b['blotter_owner_firstname'] . ' ' . ($b['blotter_owner_midname'] ? $b['blotter_owner_midname'] . ' ' : '') . $b['blotter_owner_lastname'])) ?></td>
-                                    <td><?= esc(trim($b['blotter_to_firstname'] . ' ' . ($b['blotter_to_midname'] ? $b['blotter_to_midname'] . ' ' : '') . $b['blotter_to_lastname'])) ?></td>
+                                    <td><?= esc($b['blotter_owner_firstname']) ?></td>
+                                    <td><?= esc($b['blotter_owner_midname'] ?? '') ?></td>
+                                    <td><?= esc($b['blotter_owner_lastname'] ?? '') ?></td>
+                                    <td><?= esc($b['blotter_to_firstname']) ?></td>
+                                    <td><?= esc($b['blotter_to_midname'] ?? '') ?></td>
+                                    <td><?= esc($b['blotter_to_lastname'] ?? '') ?></td>
                                     <td><?= esc($b['blotter_title']) ?></td>
                                     <td>
                                         <span class="badge" style="background-color:<?= get_status_badge_color($b['status']) ?>; color:white; padding:4px 8px; border-radius:4px; font-size:12px; font-weight:bold;">

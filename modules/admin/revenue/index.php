@@ -16,8 +16,8 @@
  *     name, and first+last skipping the middle name), so "juan dela
  *     cruz" still finds someone whose middle name sits in between.
  *   - Date range filter (from/to date pickers)
- *   - One table: Transaction ID, Ref Code, Resident Name, Document Type,
- *     Payment Type, Amount, Transaction Date — with a totals row
+ *   - One table: Transaction ID, Ref Code, First/Middle/Last Name,
+ *     Document Type, Payment Type, Amount, Transaction Date — with a totals row
  *     (transaction count + total revenue) integrated as the table's
  *     <tfoot>, computed over the full filtered set, not just the
  *     current page
@@ -210,7 +210,9 @@ $message = get_message();
                             <tr>
                                 <th>Transaction ID</th>
                                 <th>Ref Code</th>
-                                <th>Resident Name</th>
+                                <th>First Name</th>
+                                <th>Middle Name</th>
+                                <th>Last Name</th>
                                 <th>Document Type</th>
                                 <th>Payment Type</th>
                                 <th>Amount</th>
@@ -220,13 +222,15 @@ $message = get_message();
                         </thead>
                         <tbody>
                             <?php if (empty($transactions)): ?>
-                                <tr><td colspan="8" class="text-center">No transactions found.</td></tr>
+                                <tr><td colspan="10" class="text-center">No transactions found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($transactions as $t): ?>
                                 <tr>
                                     <td><?= (int)$t['id'] ?></td>
                                     <td><strong><?= esc($t['ref_code']) ?></strong></td>
-                                    <td><?= esc(trim($t['firstname'] . ' ' . ($t['midname'] ? $t['midname'] . ' ' : '') . $t['lastname'])) ?></td>
+                                    <td><?= esc($t['firstname']) ?></td>
+                                    <td><?= esc($t['midname'] ?? '') ?></td>
+                                    <td><?= esc($t['lastname']) ?></td>
                                     <td><?= esc($t['doctype_name'] ?? 'Unknown') ?></td>
                                     <td><?= esc($t['type_name'] ?? '') ?></td>
                                     <td style="text-align: right;">₱<?= number_format($t['amount'] ?? 0, 2) ?></td>
@@ -238,7 +242,7 @@ $message = get_message();
                         <?php if (!empty($transactions)): ?>
                             <tfoot>
                                 <tr class="revenue-total-row">
-                                    <td colspan="5" style="text-align: left;">
+                                    <td colspan="7" style="text-align: left;">
                                         Total (<?= (int)$total ?> transaction<?= $total === 1 ? '' : 's' ?><?= ($search !== '' || $from_date !== '' || $to_date !== '') ? ', filtered' : '' ?>)
                                     </td>
                                     <td colspan="3" class="revenue-total-amount" style="text-align: right;">₱<?= number_format($total_revenue, 2) ?></td>

@@ -70,14 +70,20 @@ foreach ($blotters as $b) {
 // Export rows — shared by the on-screen table, CSV and print-to-PDF.
 // (The description is kept in full here; the old on-screen 100-char clamp
 // was cosmetic and is dropped so screen / CSV / PDF all match.)
-$columns = ['Complainant', 'Complainee', 'Title', 'Description', 'Status', 'Date Filed'];
+$columns = [
+    'Complainant First Name', 'Complainant Middle Name', 'Complainant Last Name',
+    'Complainee First Name', 'Complainee Middle Name', 'Complainee Last Name',
+    'Title', 'Description', 'Status', 'Date Filed',
+];
 $rows = [];
 foreach ($blotters as $b) {
-    $owner_name = trim($b['blotter_owner_firstname'] . ' ' . ($b['blotter_owner_midname'] ? $b['blotter_owner_midname'] . ' ' : '') . $b['blotter_owner_lastname']);
-    $to_name = trim($b['blotter_to_firstname'] . ' ' . ($b['blotter_to_midname'] ? $b['blotter_to_midname'] . ' ' : '') . $b['blotter_to_lastname']);
     $rows[] = [
-        $owner_name,
-        $to_name,
+        $b['blotter_owner_firstname'],
+        $b['blotter_owner_midname'] ?? '',
+        $b['blotter_owner_lastname'] ?? '',
+        $b['blotter_to_firstname'],
+        $b['blotter_to_midname'] ?? '',
+        $b['blotter_to_lastname'] ?? '',
         $b['blotter_title'] ?? '',
         $b['blotter_desc'] ?? '',
         $b['status'] ?? '',

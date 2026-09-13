@@ -37,7 +37,9 @@ $total_pages = max(1, (int)ceil($total / $per_page));
 // Column sort. Defaults to oldest-first so nothing sits ignored at the
 // bottom of the queue. See resolve_sort() / sort_th().
 $sort = resolve_sort([
-    'name'       => ['lastname', 'firstname'],
+    'first'      => 'firstname',
+    'middle'     => 'midname',
+    'last'       => 'lastname',
     'email'      => 'email',
     'id_type'    => 'id_document_type',
     'registered' => 'date_added',
@@ -109,7 +111,9 @@ $message = get_message();
                         <thead>
                             <tr>
                                 <?= render_select_th() ?>
-                                <?= sort_th('name', 'Name', $sort) ?>
+                                <?= sort_th('first', 'First Name', $sort) ?>
+                                <?= sort_th('middle', 'Middle Name', $sort) ?>
+                                <?= sort_th('last', 'Last Name', $sort) ?>
                                 <?= sort_th('email', 'Email', $sort) ?>
                                 <?= sort_th('id_type', 'ID Type', $sort) ?>
                                 <?= sort_th('registered', 'Date Registered', $sort, 'desc') ?>
@@ -117,12 +121,14 @@ $message = get_message();
                         </thead>
                         <tbody>
                             <?php if (empty($pending)): ?>
-                                <tr><td colspan="5" class="text-center">No pending registrations. All caught up.</td></tr>
+                                <tr><td colspan="7" class="text-center">No pending registrations. All caught up.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($pending as $r): ?>
                                 <tr>
                                     <?= render_select_td((int)$r['id']) ?>
-                                    <td><?= esc(trim($r['firstname'] . ' ' . ($r['midname'] ?? '') . ' ' . $r['lastname'])) ?></td>
+                                    <td><?= esc($r['firstname']) ?></td>
+                                    <td><?= esc($r['midname'] ?? '') ?></td>
+                                    <td><?= esc($r['lastname']) ?></td>
                                     <td><?= esc($r['email'] ?? '') ?></td>
                                     <td><?= esc($r['id_document_type'] ?? '') ?></td>
                                     <td><?= esc(format_date($r['date_added'], 'M d, Y h:i A')) ?></td>

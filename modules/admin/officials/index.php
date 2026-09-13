@@ -54,12 +54,14 @@ $total_pages = max(1, (int)ceil($total / $per_page));
 // Column sort (see resolve_sort() / sort_th() in includes/list-controls.php).
 $sort = resolve_sort([
     'id'       => 'id',
-    'name'     => ['lastname', 'firstname'],
+    'first'    => 'firstname',
+    'middle'   => 'midname',
+    'last'     => 'lastname',
     'position' => 'position',
     'status'   => 'status',
     'start'    => 'start_term',
     'end'      => 'end_term',
-], 'name');
+], 'last');
 
 $stmt = $pdo->prepare(
     "SELECT id, firstname, midname, lastname, position, status, start_term, end_term
@@ -170,7 +172,9 @@ $message = get_message();
                             <tr>
                                 <?= render_select_th() ?>
                                 <?= sort_th('id', 'ID', $sort) ?>
-                                <?= sort_th('name', 'Name', $sort) ?>
+                                <?= sort_th('first', 'First Name', $sort) ?>
+                                <?= sort_th('middle', 'Middle Name', $sort) ?>
+                                <?= sort_th('last', 'Last Name', $sort) ?>
                                 <?= sort_th('position', 'Position', $sort) ?>
                                 <?php if ($show_status_col): ?><?= sort_th('status', 'Status', $sort) ?><?php endif; ?>
                                 <?= sort_th('start', 'Start Term', $sort, 'desc') ?>
@@ -179,13 +183,15 @@ $message = get_message();
                         </thead>
                         <tbody>
                             <?php if (empty($officials)): ?>
-                                <tr><td colspan="<?= $show_status_col ? 7 : 6 ?>" class="text-center">No officials found.</td></tr>
+                                <tr><td colspan="<?= $show_status_col ? 9 : 8 ?>" class="text-center">No officials found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($officials as $o): ?>
                                 <tr>
                                     <?= render_select_td((int)$o['id']) ?>
                                     <td><?= (int)$o['id'] ?></td>
-                                    <td><?= esc(trim($o['firstname'] . ' ' . $o['midname'] . ' ' . $o['lastname'])) ?></td>
+                                    <td><?= esc($o['firstname']) ?></td>
+                                    <td><?= esc($o['midname'] ?? '') ?></td>
+                                    <td><?= esc($o['lastname']) ?></td>
                                     <td><?= esc($o['position'] ?? '') ?></td>
                                     <?php if ($show_status_col): ?>
                                         <td>

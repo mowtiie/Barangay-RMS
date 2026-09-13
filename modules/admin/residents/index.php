@@ -70,13 +70,15 @@ $total_pages = max(1, (int)ceil($total / $per_page));
 // Column sort. Whitelist of sort key => real column(s); anything else in
 // ?sort falls back to name A–Z. See resolve_sort() / sort_th().
 $sort = resolve_sort([
-    'id'      => 'id',
-    'name'    => ['lastname', 'firstname'],
-    'dob'     => 'dob',
-    'gender'  => 'gender',
-    'contact' => 'contact_no',
-    'status'  => 'residency_status',
-], 'name');
+    'id'       => 'id',
+    'first'    => 'firstname',
+    'middle'   => 'midname',
+    'last'     => 'lastname',
+    'dob'      => 'dob',
+    'gender'   => 'gender',
+    'contact'  => 'contact_no',
+    'status'   => 'residency_status',
+], 'last');
 
 // LIMIT/OFFSET are bound explicitly as PDO::PARAM_INT via bindValue()
 // rather than passed through execute($params) like the search terms
@@ -191,7 +193,9 @@ $message = get_message();
                             <tr>
                                 <?= render_select_th() ?>
                                 <?= sort_th('id', 'ID', $sort) ?>
-                                <?= sort_th('name', 'Name', $sort) ?>
+                                <?= sort_th('first', 'First Name', $sort) ?>
+                                <?= sort_th('middle', 'Middle Name', $sort) ?>
+                                <?= sort_th('last', 'Last Name', $sort) ?>
                                 <?= sort_th('dob', 'DOB', $sort, 'desc') ?>
                                 <?= sort_th('gender', 'Gender', $sort) ?>
                                 <?= sort_th('contact', 'Contact', $sort) ?>
@@ -200,14 +204,16 @@ $message = get_message();
                         </thead>
                         <tbody>
                             <?php if (empty($residents)): ?>
-                                <tr><td colspan="<?= $show_status_col ? 7 : 6 ?>" class="text-center">No residents found.</td></tr>
+                                <tr><td colspan="<?= $show_status_col ? 9 : 8 ?>" class="text-center">No residents found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($residents as $r): ?>
                                 <?php $rstatus = $r['residency_status'] ?: 'Active'; ?>
                                 <tr>
                                     <?= render_select_td((int)$r['id']) ?>
                                     <td><?= (int)$r['id'] ?></td>
-                                    <td><?= esc(trim($r['firstname'] . ' ' . $r['midname'] . ' ' . $r['lastname'])) ?></td>
+                                    <td><?= esc($r['firstname']) ?></td>
+                                    <td><?= esc($r['midname'] ?? '') ?></td>
+                                    <td><?= esc($r['lastname']) ?></td>
                                     <td><?= esc(format_date($r['dob'])) ?></td>
                                     <td><?= esc($r['gender'] ?? '') ?></td>
                                     <td><?= esc($r['contact_no'] ?? '') ?></td>

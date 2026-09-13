@@ -76,11 +76,13 @@ $residents = $stmt->fetchAll();
 // ---------------------------------------------------------------------
 // Export rows — shared by the on-screen table, CSV and print-to-PDF.
 // ---------------------------------------------------------------------
-$columns = ['Full Name', 'DOB', 'Age at Death', 'Date of Death', 'Place of Death', 'Cause of Death', 'Gender', 'Sitio', 'Remarks'];
+$columns = ['First Name', 'Middle Name', 'Last Name', 'DOB', 'Age at Death', 'Date of Death', 'Place of Death', 'Cause of Death', 'Gender', 'Sitio', 'Remarks'];
 $rows = [];
 foreach ($residents as $r) {
     $rows[] = [
-        trim($r['firstname'] . ' ' . ($r['midname'] ?? '') . ' ' . $r['lastname']),
+        $r['firstname'],
+        $r['midname'] ?? '',
+        $r['lastname'],
         format_date($r['dob']),
         $r['age_at_death'] === null ? '' : (string) $r['age_at_death'],
         format_date($r['date_of_death']),

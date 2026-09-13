@@ -78,7 +78,9 @@ $total_pages = max(1, (int) ceil($total / $per_page));
 // so it isn't sortable. See resolve_sort() / sort_th().
 $sort = resolve_sort([
     'ref'       => 'dr.ref_code',
-    'applicant' => ['dr.lastname', 'dr.firstname'],
+    'first'     => 'dr.firstname',
+    'middle'    => 'dr.midname',
+    'last'      => 'dr.lastname',
     'document'  => 'dt.doctype_name',
     'payment'   => 'pt.type_name',
     'status'    => 'drs.status_name',
@@ -216,7 +218,9 @@ function dr_query(array $overrides = []): string
                             <tr>
                                 <?= render_select_th() ?>
                                 <?= sort_th('ref', 'Ref Code', $sort) ?>
-                                <?= sort_th('applicant', 'Applicant', $sort) ?>
+                                <?= sort_th('first', 'First Name', $sort) ?>
+                                <?= sort_th('middle', 'Middle Name', $sort) ?>
+                                <?= sort_th('last', 'Last Name', $sort) ?>
                                 <?= sort_th('document', 'Document', $sort) ?>
                                 <th>Channel</th>
                                 <?= sort_th('payment', 'Payment', $sort) ?>
@@ -226,13 +230,15 @@ function dr_query(array $overrides = []): string
                         </thead>
                         <tbody>
                             <?php if (empty($requests)): ?>
-                                <tr><td colspan="8" class="text-center">No document requests found.</td></tr>
+                                <tr><td colspan="10" class="text-center">No document requests found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($requests as $r): ?>
                                 <tr>
                                     <?= render_select_td((int)$r['id']) ?>
                                     <td><strong><?= esc($r['ref_code']) ?></strong></td>
-                                    <td><?= esc(trim($r['firstname'] . ' ' . ($r['midname'] ? $r['midname'] . ' ' : '') . $r['lastname'])) ?></td>
+                                    <td><?= esc($r['firstname']) ?></td>
+                                    <td><?= esc($r['midname'] ?? '') ?></td>
+                                    <td><?= esc($r['lastname']) ?></td>
                                     <td><?= esc($r['doctype_name'] ?? 'Unknown') ?></td>
                                     <td><span class="channel-tag"><?= $r['resident_id'] ? 'Online' : 'Walk-in' ?></span></td>
                                     <td><?= esc($r['payment_name'] ?? '—') ?></td>

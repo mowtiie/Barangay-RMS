@@ -67,11 +67,13 @@ $residents = $stmt->fetchAll();
 $total_seniors = count($residents);
 
 // Export rows — shared by the on-screen table, CSV and print-to-PDF.
-$columns = ['Full Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Contact Number', 'House No.', 'Voter Status'];
+$columns = ['First Name', 'Middle Name', 'Last Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Contact Number', 'House No.', 'Voter Status'];
 $rows = [];
 foreach ($residents as $r) {
     $rows[] = [
-        trim($r['firstname'] . ' ' . ($r['midname'] ?? '') . ' ' . $r['lastname']),
+        $r['firstname'],
+        $r['midname'] ?? '',
+        $r['lastname'],
         format_date($r['dob']),
         $r['age'] === null ? '' : (string) $r['age'],
         $r['gender'] ?? '',

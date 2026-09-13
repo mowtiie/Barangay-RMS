@@ -58,7 +58,9 @@ $offset = ($page - 1) * $per_page;
 // recent first — so the default direction follows the status filter.
 // See resolve_sort() / sort_th() in includes/list-controls.php.
 $sort = resolve_sort([
-    'requester' => ['rr.lastname', 'rr.firstname'],
+    'first'     => 'rr.firstname',
+    'middle'    => 'rr.midname',
+    'last'      => 'rr.lastname',
     'date'      => ['cr.reservation_date', 'cr.time_start'],
     'time'      => 'cr.time_start',
     'purpose'   => 'cr.purpose',
@@ -191,7 +193,9 @@ $errors = $flash['errors'];
                         <thead>
                             <tr>
                                 <?= render_select_th() ?>
-                                <?= sort_th('requester', 'Requester', $sort) ?>
+                                <?= sort_th('first', 'First Name', $sort) ?>
+                                <?= sort_th('middle', 'Middle Name', $sort) ?>
+                                <?= sort_th('last', 'Last Name', $sort) ?>
                                 <?= sort_th('date', 'Date', $sort) ?>
                                 <?= sort_th('time', 'Time', $sort) ?>
                                 <?= sort_th('purpose', 'Purpose', $sort) ?>
@@ -201,12 +205,14 @@ $errors = $flash['errors'];
                         </thead>
                         <tbody>
                             <?php if (empty($reservations)): ?>
-                                <tr><td colspan="<?= $show_status_col ? 7 : 6 ?>" class="text-center">No <?= $status_filter === 'All' ? '' : strtolower($status_filter) . ' ' ?>reservations found.</td></tr>
+                                <tr><td colspan="<?= $show_status_col ? 9 : 8 ?>" class="text-center">No <?= $status_filter === 'All' ? '' : strtolower($status_filter) . ' ' ?>reservations found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($reservations as $r): ?>
                                 <tr>
                                     <?= render_select_td((int) $r['id']) ?>
-                                    <td><?= esc(trim($r['firstname'] . ' ' . ($r['midname'] ? $r['midname'] . ' ' : '') . $r['lastname'])) ?></td>
+                                    <td><?= esc($r['firstname']) ?></td>
+                                    <td><?= esc($r['midname'] ?? '') ?></td>
+                                    <td><?= esc($r['lastname']) ?></td>
                                     <td><?= esc(format_date($r['reservation_date'], 'M d, Y')) ?><br><span class="text-muted"><?= esc(format_date($r['reservation_date'], 'l')) ?></span></td>
                                     <td><?= esc(date('g:i A', strtotime($r['time_start']))) ?> &ndash; <?= esc(date('g:i A', strtotime($r['time_end']))) ?></td>
                                     <td><?= nl2br(esc(mb_strimwidth((string) $r['purpose'], 0, 140, '…'))) ?></td>
