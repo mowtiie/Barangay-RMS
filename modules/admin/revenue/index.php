@@ -13,8 +13,7 @@
  * Features:
  *   - Search by resident_name or ref_code
  *   - Date range filter (from/to date pickers)
- *   - Breakdown by Doc Type
- *   - Table: Transaction ID, Ref Code, Resident Name, Document Type,
+ *   - One table: Transaction ID, Ref Code, Resident Name, Document Type,
  *     Payment Type, Amount, Transaction Date — with a totals row
  *     (transaction count + total revenue) integrated as the table's
  *     <tfoot>, computed over the full filtered set, not just the
@@ -98,19 +97,6 @@ $total_revenue_stmt->execute($params);
 $total_revenue_row = $total_revenue_stmt->fetch();
 $total_revenue = $total_revenue_row['total'] ?? 0;
 
-$breakdown_params = $params;
-$breakdown_stmt = $pdo->prepare(
-    "SELECT dt.doctype_name, COUNT(*) AS transaction_count, SUM(t.amount) AS subtotal
-     FROM transactions t
-     JOIN document_request dr ON t.docreq_id = dr.id
-     LEFT JOIN document_type dt ON dr.doc_type = dt.id
-     $where
-     GROUP BY dt.id, dt.doctype_name
-     ORDER BY subtotal DESC"
-);
-$breakdown_stmt->execute($breakdown_params);
-$breakdown = $breakdown_stmt->fetchAll();
-
 /**
  * Same badge-color pattern as get_role_badge_color() in users/index.php
  * and get_status_badge_color() in blotters/index.php.
@@ -146,21 +132,6 @@ $message = get_message();
         tfoot .revenue-total-row .revenue-total-amount {
             color: var(--color-accent-strong);
             font-size: var(--font-size-large);
-        }
-        .breakdown-table {
-            width: 100%;
-            margin-top: var(--spacing-24);
-            background-color: var(--color-surface);
-            padding: var(--spacing-24);
-            border-radius: var(--border-radius-lg);
-            box-shadow: var(--shadow-sm);
-        }
-        .breakdown-table h3 {
-            margin-bottom: var(--spacing-16);
-        }
-        .breakdown-table table {
-            width: 100%;
-            box-shadow: none;
         }
     </style>
 </head>
@@ -223,31 +194,6 @@ $message = get_message();
                         <a href="index.php<?= $search !== '' ? '?q=' . esc(urlencode($search)) : '' ?>" class="btn btn-secondary">Reset Dates</a>
                     <?php endif; ?>
                 </form>
-
-                <!-- BREAKDOWN BY DOCUMENT TYPE -->
-                <?php if (!empty($breakdown)): ?>
-                    <div class="breakdown-table">
-                        <h3>Collections by Document Type</h3>
-                        <table class="table-striped">
-                            <thead>
-                                <tr>
-                                    <th>Document Type</th>
-                                    <th>Transactions</th>
-                                    <th>Total Amount</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($breakdown as $row): ?>
-                                    <tr>
-                                        <td><?= esc($row['doctype_name'] ?? 'Unknown') ?></td>
-                                        <td><?= (int)$row['transaction_count'] ?></td>
-                                        <td>₱<?= number_format($row['subtotal'] ?? 0, 2) ?></td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                <?php endif; ?>
 
                 <!-- TRANSACTIONS TABLE -->
                 <div class="table-container">
