@@ -4,11 +4,11 @@
  * PAYMONGO WEBHOOK ENDPOINT — modules/webhooks/paymongo-webhook.php
  * =====================================================================
  * Phase 10. PayMongo calls this URL directly (server-to-server) after a
- * payment on one of our links succeeds or fails. It is PUBLIC — no
- * login, no CSRF token (the caller is PayMongo, not a browser) — so its
- * ONLY defence against a spoofed "mark this request paid" request is
- * the signature check, which runs first and rejects anything that
- * doesn't verify against PAYMONGO_WEBHOOK_SECRET.
+ * payment on one of our links succeeds. It is PUBLIC — no login, no
+ * CSRF token (the caller is PayMongo, not a browser) — so its ONLY
+ * defence against a spoofed "mark this request paid" request is the
+ * signature check, which runs first and rejects anything that doesn't
+ * verify against PAYMONGO_WEBHOOK_SECRET.
  *
  * Register this URL in the PayMongo dashboard:
  *   {APP_BASE_URL from .env}/modules/webhooks/paymongo-webhook.php
@@ -18,7 +18,17 @@
  * PayMongo's Links API has no field to pass this per-link; it's wired
  * up out-of-band in the dashboard, once, and re-registered by hand
  * whenever APP_BASE_URL changes (ngrok restart, going live).
- * Subscribe it to at least  link.payment.paid  and  link.payment.failed .
+ *
+ * Subscribe it to  link.payment.paid  — that's the only event PayMongo
+ * Links actually emits (confirmed against PayMongo's docs 2026-09;
+ * there is no "link.payment.failed" — that name doesn't exist for the
+ * Links product, so the dashboard correctly won't offer it as an
+ * option). This isn't a gap: a Payment Link stays open/reusable until
+ * paid rather than expiring after one failed attempt, and a request
+ * that hasn't been paid just sits at transac_status = 'Pending', which
+ * the resident's "Complete Payment" button already treats as
+ * retryable — nothing needs to actively transition it to a "Failed"
+ * state for a retry to work.
  *
  * Flow:
  *   1. Read the raw body + Paymongo-Signature header.
@@ -29,9 +39,12 @@
  *                            REAL amount from PayMongo. Phase 5A's
  *                            release flow then sees a transaction already
  *                            exists and won't insert a duplicate.
- *   4. link.payment.failed -> set transac_status = 'Failed' and stop.
- *                            The request row is left as-is so the
- *                            resident can retry the same checkout link.
+ *   4. payment.failed / link.payment.failed -> handled below too, defensively,
+ *                            in case PayMongo ever sends one for a link-
+ *                            originated payment (it currently doesn't) or
+ *                            adds the event type later: sets
+ *                            transac_status = 'Failed'. Not required to be
+ *                            subscribed in the dashboard for the app to work.
  *   5. Respond HTTP 200 for anything handled (or safely ignored) so
  *      PayMongo marks the delivery successful and doesn't keep retrying.
  *
