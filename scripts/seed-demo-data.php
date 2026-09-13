@@ -139,6 +139,19 @@ $civil_statuses = ['Single', 'Married', 'Widowed', 'Separated', 'Divorced'];
 
 function rand_item(array $pool) { return $pool[array_rand($pool)]; }
 
+/**
+ * Random pick from $pool guaranteed not to equal $exclude — used so a
+ * generated midname (mother's maiden surname) never lands on the exact
+ * same value as the lastname it's paired with (e.g. "Ramon Navarro
+ * Navarro"), which the small 35-surname pool would otherwise produce
+ * roughly 1 time in 35.
+ */
+function rand_item_excluding(array $pool, string $exclude)
+{
+    $filtered = array_values(array_diff($pool, [$exclude]));
+    return rand_item($filtered ?: $pool);
+}
+
 /** Random DOB in years [$min_age, $max_age] old, as of today. */
 function random_dob(int $min_age, int $max_age): string
 {
@@ -183,10 +196,13 @@ function random_person(array $fm, array $ff, array $ln, int $min_age = 1, int $m
 {
     $gender = rand_item(['Male', 'Female']);
     $firstname = $gender === 'Male' ? rand_item($fm) : rand_item($ff);
+    $lastname = rand_item($ln);
     return [
         'firstname' => $firstname,
-        'midname'   => rand_item($ln), // Filipino middle name is conventionally the mother's maiden surname
-        'lastname'  => rand_item($ln),
+        // Filipino middle name is conventionally the mother's maiden
+        // surname — distinct from the father's surname (lastname).
+        'midname'   => rand_item_excluding($ln, $lastname),
+        'lastname'  => $lastname,
         'gender'    => $gender,
         'dob'       => random_dob($min_age, $max_age),
     ];
@@ -247,7 +263,7 @@ try {
         [$username, $password, $fname, $lname, $role, $archived] = $s;
         $added_on = days_ago(random_int(120, 200));
         $ins_user->execute([
-            $fname, $lname, rand_item($last_names),
+            $fname, $lname, rand_item_excluding($last_names, $lname),
             $username . '@demo-barangay.invalid',
             $username, fake_contact_no(), $hash($password), $role_id[$role],
             $added_on,
@@ -453,7 +469,7 @@ try {
         $rid = $insert_resident([
             'household_id' => rand_item($household_ids),
             'person' => [
-                'firstname' => $k['first'], 'midname' => rand_item($last_names),
+                'firstname' => $k['first'], 'midname' => rand_item_excluding($last_names, $k['last']),
                 'lastname' => $k['last'], 'gender' => $k['gender'],
                 'dob' => random_dob(21, 55),
             ],
