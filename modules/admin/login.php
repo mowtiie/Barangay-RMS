@@ -32,63 +32,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         die('Your session expired or this form was submitted incorrectly. Please go back and try again.');
     }
 
-    // trim() the username (people copy-paste with stray whitespace
+    // trim() the identifier (people copy-paste with stray whitespace
     // sometimes) but deliberately do NOT trim the password — a
     // password legitimately containing a leading/trailing space (rare,
     // but possible) should still work exactly as the user set it.
-    $username = trim($_POST['username'] ?? '');
+    // "identifier" because the login field now accepts either a
+    // username or an email (2026-09) — see get_user_from_db().
+    $identifier = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
 
-    if ($username === '' || $password === '') {
+    if ($identifier === '' || $password === '') {
         $error = 'Invalid username or password.';
-    } elseif (login_is_locked_out($username)) {
-        // H2 — too many recent failures for this username + IP. Refuse
+    } elseif (login_is_locked_out($identifier)) {
+        // H2 — too many recent failures for this identifier + IP. Refuse
         // before touching the DB or running Argon2id, so a brute-force
         // loop gets no useful signal and no compute out of us.
         $error = 'Too many failed login attempts. Please wait '
             . LOGIN_LOCKOUT_WINDOW_MINUTES . ' minutes and try again.';
-        error_log('Login lockout (staff): username=' . $username . ' ip=' . login_client_ip());
+        error_log('Login lockout (staff): identifier=' . $identifier . ' ip=' . login_client_ip());
     } else {
-        // get_user_from_db() uses a PDO prepared statement — the
-        // username the user typed is never concatenated into SQL, so
-        // there's no way for it to be interpreted as anything other
-        // than a literal string to match, however it's crafted.
-        $user = get_user_from_db($username);
+        // get_user_from_db() uses a PDO prepared statement — whatever
+        // the user typed is never concatenated into SQL, so there's no
+        // way for it to be interpreted as anything other than a literal
+        // string to match, however it's crafted.
+        $user = get_user_from_db($identifier);
 
         if ($user && verify_password($password, $user['password'])) {
-            clear_login_attempts($username);
+            clear_login_attempts($identifier);
             create_session((int)$user['id'], $user['username'], $user['access_name']);
             log_activity((int)$user['id'], 'Logged in');
             header('Location: ' . admin_landing_url());
             exit;
         }
 
-        // Wrong username or password — count it toward the lockout.
-        record_failed_login($username);
+        // Wrong username/email or password — count it toward the lockout.
+        record_failed_login($identifier);
 
         // -----------------------------------------------------------
         // SECURITY NOTE: same generic error either way.
         // We deliberately say "Invalid username or password" whether
-        // the USERNAME didn't exist or the PASSWORD was wrong for a
-        // real account. If we said "no such username" vs "wrong
+        // the IDENTIFIER didn't match any account or the PASSWORD was
+        // wrong for a real one. If we said "no such account" vs "wrong
         // password" separately, an attacker could use that difference
-        // to enumerate which usernames are real accounts before even
-        // attempting to guess a password — a much smaller, more
+        // to enumerate which usernames/emails are real accounts before
+        // even attempting to guess a password — a much smaller, more
         // targetted attack surface than starting from nothing.
         // -----------------------------------------------------------
         $error = 'Invalid username or password.';
 
         if ($user) {
-            // Username WAS a real account, so we have a valid users.id
+            // Identifier WAS a real account, so we have a valid users.id
             // to attach this to in user_logs.
             log_activity((int)$user['id'], 'Failed login attempt (wrong password)');
         } else {
-            // Username doesn't exist -> there's no users.id we could
-            // legally attach a user_logs row to (that column is
+            // Identifier doesn't match any account -> there's no users.id
+            // we could legally attach a user_logs row to (that column is
             // NOT NULL with a foreign key to users.id). Falling back
             // to PHP's own error log instead of silently dropping this
             // — see the GOTCHA note on log_activity() in helpers.php.
-            error_log('Failed login attempt for unknown username: ' . $username);
+            error_log('Failed login attempt for unknown identifier: ' . $identifier);
         }
     }
 }
@@ -148,8 +150,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?= csrf_input() ?>
 
             <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" class="form-input" required autofocus>
+                <label for="username">Username or Email</label>
+                <input type="text" id="username" name="username" class="form-input" autocomplete="username" required autofocus>
             </div>
 
             <div class="form-group">

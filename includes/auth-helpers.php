@@ -77,33 +77,40 @@ function verify_password(string $password, string $hash): bool {
 }
 
 /**
- * Looks up a staff account by username, joined with its role name from
- * user_access (e.g. 'System Administrator') so callers don't have to
- * make a second query just to find out what role this user has.
+ * Looks up a staff account by username OR email, joined with its role
+ * name from user_access (e.g. 'System Administrator') so callers don't
+ * have to make a second query just to find out what role this user has.
  *
- * Uses a PDO PREPARED STATEMENT: the `?` placeholder and the actual
- * $username value are sent to MySQL as two SEPARATE things, so
- * whatever the user typed into the username field — even something
+ * Uses a PDO PREPARED STATEMENT: the `?` placeholders and the actual
+ * $identifier value are sent to MySQL as two SEPARATE things, so
+ * whatever the user typed into the login field — even something
  * like `' OR '1'='1` — can never be interpreted as part of the SQL
  * command. This is what makes SQL injection against this query
  * impossible, no matter what a malicious user types.
  *
+ * The OR is safe from a "which account did I match" standpoint because
+ * users.username AND users.email both carry a UNIQUE constraint (see
+ * docs/DATABASE_SCHEMA.sql), so at most one row can ever satisfy either
+ * side — there's no ambiguity to resolve.
+ *
  * Only matches active accounts (archive IS NULL) — an archived staff
  * account should not be able to log in even if the password is right.
  *
+ * @param string $identifier whatever the user typed into the login
+ *        field — a username or an email, we don't ask them which
  * @return array|false the user row (with access_name) as an associative
  *         array, or false if no matching active user exists
  */
-function get_user_from_db(string $username) {
+function get_user_from_db(string $identifier) {
     global $pdo;
 
     $stmt = $pdo->prepare(
         'SELECT u.*, ua.access_name
          FROM users u
          JOIN user_access ua ON u.user_access = ua.id
-         WHERE u.username = ? AND u.archive IS NULL'
+         WHERE (u.username = ? OR u.email = ?) AND u.archive IS NULL'
     );
-    $stmt->execute([$username]);
+    $stmt->execute([$identifier, $identifier]);
 
     // config/db.php sets PDO::ATTR_DEFAULT_FETCH_MODE to FETCH_ASSOC,
     // so fetch() here returns a plain ['column' => value] array (or
@@ -113,9 +120,17 @@ function get_user_from_db(string $username) {
 
 /**
  * Resident-side counterpart to get_user_from_db() (Phase 6B) — looks up
- * a resident's PORTAL account by username. Residents aren't in `users`
- * (see the schema note on resident_records), so this is a separate
- * query against a separate table, not a parameter to the staff version.
+ * a resident's PORTAL account by username OR email. Residents aren't in
+ * `users` (see the schema note on resident_records), so this is a
+ * separate query against a separate table, not a parameter to the staff
+ * version.
+ *
+ * The OR only became safe to add once resident_records.email carried a
+ * UNIQUE constraint too (2026-09, scripts/migrate-resident-email-unique.php)
+ * — before that, two residents could share an email and this query could
+ * match either one of them depending on row order. Don't remove the
+ * `email` side of the OR without confirming that migration has actually
+ * run everywhere this code is deployed.
  *
  * Deliberately does NOT filter on verification_status here — the
  * caller (modules/resident/login.php) needs to see a Pending/Rejected
@@ -129,17 +144,19 @@ function get_user_from_db(string $username) {
  * longer use their portal account — and we don't disclose *why* on a
  * login page, so the generic failure message is the right behaviour.
  *
+ * @param string $identifier whatever the user typed into the login
+ *        field — a username or an email, we don't ask them which
  * @return array|false the resident row, or false if no matching account exists
  */
-function get_resident_from_db(string $username) {
+function get_resident_from_db(string $identifier) {
     global $pdo;
 
     $stmt = $pdo->prepare(
         "SELECT * FROM resident_records
-         WHERE username = ? AND username IS NOT NULL AND archive IS NULL
+         WHERE (username = ? OR email = ?) AND username IS NOT NULL AND archive IS NULL
            AND residency_status = 'Active'"
     );
-    $stmt->execute([$username]);
+    $stmt->execute([$identifier, $identifier]);
 
     return $stmt->fetch();
 }
@@ -236,14 +253,25 @@ function destroy_session(?string $redirect_url = null): void {
 // modules/resident/login.php with a shared throttle:
 //
 //   - every FAILED attempt writes a row to login_attempts, keyed by
-//     the submitted username + the client IP;
+//     whatever was typed into the login field (username or email, since
+//     2026-09 — see get_user_from_db()/get_resident_from_db()) + the
+//     client IP;
 //   - once LOGIN_LOCKOUT_THRESHOLD failures land within
-//     LOGIN_LOCKOUT_WINDOW_MINUTES for that username+IP pair, further
+//     LOGIN_LOCKOUT_WINDOW_MINUTES for that identifier+IP pair, further
 //     attempts are refused *before* verify_password() even runs;
 //   - a successful login clears that pair's rows.
 //
-// Keyed on username+IP (not username alone) so nobody can lock a real
-// user out just by knowing their username — the legitimate user comes
+// NOTE: someone who alternates typing their username and their email
+// across failed attempts gets up to 5 tries on EACH string rather than
+// 5 total — the login_attempts.username column stores the raw submitted
+// string either way, so it's a literal-string match, not "same account."
+// Not worth solving: the IP half of the key still bounds a real attack,
+// and resolving "these two strings are the same account" here would mean
+// running get_user_from_db()/get_resident_from_db() before the throttle
+// check, which defeats the point of checking the throttle first.
+//
+// Keyed on identifier+IP (not identifier alone) so nobody can lock a real
+// user out just by knowing their username or email — the legitimate user comes
 // from a different IP and is unaffected.
 
 const LOGIN_LOCKOUT_THRESHOLD = 5;

@@ -34,23 +34,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         die('Your session expired or this form was submitted incorrectly. Please go back and try again.');
     }
 
-    $username = trim($_POST['username'] ?? '');
+    // "identifier" because the login field accepts either a username or
+    // an email (2026-09) — see get_resident_from_db().
+    $identifier = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
 
-    if ($username === '' || $password === '') {
+    if ($identifier === '' || $password === '') {
         $error = 'Invalid username or password.';
-    } elseif (login_is_locked_out($username)) {
-        // H2 — same throttle the staff login uses, keyed on username + IP.
+    } elseif (login_is_locked_out($identifier)) {
+        // H2 — same throttle the staff login uses, keyed on identifier + IP.
         $error = 'Too many failed login attempts. Please wait '
             . LOGIN_LOCKOUT_WINDOW_MINUTES . ' minutes and try again.';
-        error_log('Login lockout (resident): username=' . $username . ' ip=' . login_client_ip());
+        error_log('Login lockout (resident): identifier=' . $identifier . ' ip=' . login_client_ip());
     } else {
-        $resident = get_resident_from_db($username);
+        $resident = get_resident_from_db($identifier);
 
         if ($resident && verify_password($password, (string)$resident['password'])) {
             // Correct password (whatever the verification_status) — this
             // isn't a brute-force attempt, so clear the failure counter.
-            clear_login_attempts($username);
+            clear_login_attempts($identifier);
             // Password is correct — now gate on verification, not just
             // "does an account exist." Deliberately distinct messages
             // here (unlike the login failure below) because the
@@ -63,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // NOT NULL foreign key to the STAFF `users` table, and a
                 // resident has no row there. See activity-logger.php's
                 // GOTCHA comment and register.php's matching note.
-                error_log('Resident login: username=' . $username . ', resident_records.id=' . $resident['id']);
+                error_log('Resident login: identifier=' . $identifier . ', resident_records.id=' . $resident['id']);
                 header('Location: ' . BASE_URL . '/modules/resident/index.php');
                 exit;
             } elseif ($resident['verification_status'] === VERIFICATION_REJECTED) {
@@ -77,12 +79,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'Your account is pending verification. You\'ll be notified once approved.';
             }
         } else {
-            // Same generic message whether the username doesn't exist
-            // or the password was wrong — see modules/admin/login.php's
-            // matching comment for why (avoids username enumeration).
+            // Same generic message whether the identifier doesn't match
+            // any account or the password was wrong — see
+            // modules/admin/login.php's matching comment for why (avoids
+            // username/email enumeration).
             $error = 'Invalid username or password.';
-            record_failed_login($username);
-            error_log('Failed resident login attempt for username: ' . $username);
+            record_failed_login($identifier);
+            error_log('Failed resident login attempt for identifier: ' . $identifier);
         }
     }
 }
@@ -104,8 +107,8 @@ require __DIR__ . '/partials/header.php';
         <?= csrf_input() ?>
 
         <div class="form-group">
-            <label for="username">Username</label>
-            <input type="text" id="username" name="username" class="form-input" required autofocus>
+            <label for="username">Username or Email</label>
+            <input type="text" id="username" name="username" class="form-input" autocomplete="username" required autofocus>
         </div>
 
         <div class="form-group">
