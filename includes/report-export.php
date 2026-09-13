@@ -165,6 +165,60 @@ function handle_report_export(string $slug, array $meta, array $columns, array $
 }
 
 /**
+ * Slice the full (already-filtered) $rows array to one page's worth for
+ * the on-screen table — same ITEMS_PER_PAGE the admin list pages use.
+ * Call AFTER handle_report_export(), which needs every row regardless
+ * of what's currently showing on screen.
+ *
+ * @return array{rows: array, page: int, total_pages: int}
+ */
+function report_paginate(array $rows): array
+{
+    $per_page = ITEMS_PER_PAGE;
+    $total_pages = max(1, (int) ceil(count($rows) / $per_page));
+    $page = max(1, min($total_pages, (int) ($_GET['page'] ?? 1)));
+    $offset = ($page - 1) * $per_page;
+
+    return [
+        'rows'        => array_slice($rows, $offset, $per_page),
+        'page'        => $page,
+        'total_pages' => $total_pages,
+    ];
+}
+
+/**
+ * Numbered on-screen pager for a report table — same look as the admin
+ * list pages' pagination (residents/index.php etc). Preserves every
+ * current filter param via $_GET. Hidden on print (.no-print): Export
+ * PDF already renders every filtered row on its own dedicated page
+ * (render_report_printout()) for a complete printout — the on-screen
+ * "Print Report" button prints only whichever page is showing, same as
+ * printing any other paginated web page.
+ */
+function render_report_pagination(int $page, int $total_pages): void
+{
+    if ($total_pages <= 1) {
+        return;
+    }
+    ?>
+    <div class="text-center mt-24 no-print">
+        <?php for ($p = 1; $p <= $total_pages; $p++): ?>
+            <?php
+            $query = $_GET;
+            unset($query['export']);
+            $query['page'] = $p;
+            ?>
+            <?php if ($p === $page): ?>
+                <strong class="btn btn-secondary" style="cursor:default;"><?= $p ?></strong>
+            <?php else: ?>
+                <a href="?<?= esc(http_build_query($query)) ?>" class="btn btn-secondary"><?= $p ?></a>
+            <?php endif; ?>
+        <?php endfor; ?>
+    </div>
+    <?php
+}
+
+/**
  * Stream the report as a CSV attachment. Metadata rows first, a blank
  * line, then the column header row, then the data. UTF-8 BOM so Excel
  * renders ñ / é correctly.
