@@ -136,16 +136,16 @@ function render_list_toolbar(array $cfg): void
 /**
  * Render a list-page search + filter toolbar ("Approach B").
  *
- * A full-width search box, a "Filters" button that toggles a dropdown
- * panel, and a row of removable chips naming whatever currently narrows
- * the list ("Showing  Search: "cruz"  ·  Status: Settled  ·  Clear all").
+ * A full-width search box, the filter dropdowns sitting in plain view
+ * (no "Filters" toggle to open first), and a row of removable chips
+ * naming whatever currently narrows the list ("Showing  Search: "cruz"
+ * · Status: Settled · Clear all").
  *
  * It is ONE `<form method="get">`. The search box submits with its Search
- * button or Enter; the panel's "Apply filters" button submits too. A
+ * button or Enter; the filter row's "Apply filters" button submits too. A
  * <select>'s value only takes effect on submit — nothing reloads while
- * you are still choosing. The panel ships EXPANDED so it works with
- * JavaScript off; initFilterPanel() in assets/js/ui.js collapses it and
- * wires the toggle once JS runs.
+ * you are still choosing. Stacks to one control per row on mobile — see
+ * the `.filterbar` rules in assets/css/layout.css.
  *
  * @param array $cfg {
  *   'base'    => string  page URL for chip "remove" links / Clear all
@@ -170,7 +170,7 @@ function render_filter_bar(array $cfg): void
     $filters = $cfg['filters'] ?? [];
     $q       = $search['value'] ?? '';
 
-    // Non-default filters drive the count badge and the chips.
+    // Non-default filters drive the chips.
     $active = array_values(array_filter(
         $filters,
         static fn ($f) => (string) $f['value'] !== (string) $f['default']
@@ -201,10 +201,9 @@ function render_filter_bar(array $cfg): void
         $shown = $f['options'][$f['value']] ?? $f['value'];
         $chips[] = ['label' => $f['chip'] . ': ' . $shown, 'url' => $url($rm)];
     }
-    $count = count($active);
     ?>
     <div class="toolbar">
-        <form method="get" action="<?= esc($base) ?>" class="filterbar" data-filterbar>
+        <form method="get" action="<?= esc($base) ?>" class="filterbar">
             <?php /* Keep the active column sort when a search / filter is applied. */ ?>
             <?php if (isset($_GET['sort'], $_GET['dir']) && is_scalar($_GET['sort']) && is_scalar($_GET['dir'])): ?>
                 <input type="hidden" name="sort" value="<?= esc((string) $_GET['sort']) ?>">
@@ -220,24 +219,12 @@ function render_filter_bar(array $cfg): void
                                placeholder="<?= esc($search['placeholder'] ?? 'Search…') ?>"
                                aria-label="<?= esc($search['label'] ?? ($search['placeholder'] ?? 'Search')) ?>">
                     </div>
-                <?php endif; ?>
-
-                <?php if ($filters): ?>
-                    <button type="button" class="btn btn-secondary filterbar__toggle"
-                            data-filter-toggle aria-expanded="true" aria-controls="filterPanel">
-                        Filters
-                        <span class="filterbar__count" data-filter-count <?= $count ? '' : 'hidden' ?>><?= (int) $count ?></span>
-                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
-                    </button>
-                <?php endif; ?>
-
-                <?php if ($search !== null): ?>
                     <button type="submit" class="btn btn-secondary">Search</button>
                 <?php endif; ?>
             </div>
 
             <?php if ($filters): ?>
-                <div class="filterbar__panel" id="filterPanel" data-filter-panel>
+                <div class="filterbar__panel">
                     <?php foreach ($filters as $f): ?>
                         <div class="form-group">
                             <label for="filter-<?= esc($f['name']) ?>"><?= esc($f['chip']) ?></label>
