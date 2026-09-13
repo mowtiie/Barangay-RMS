@@ -185,7 +185,9 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                         <thead>
                             <tr>
                                 <?= render_select_th() ?>
-                                <th>Name</th>
+                                <th>First Name</th>
+                                <th>Middle Name</th>
+                                <th>Last Name</th>
                                 <th>Date of Birth</th>
                                 <?= sort_th('via', 'Submitted Via', $sort) ?>
                                 <?= sort_th('flag', 'Flag', $sort, 'desc') ?>
@@ -195,13 +197,15 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                         </thead>
                         <tbody>
                             <?php if (empty($pending)): ?>
-                                <tr><td colspan="<?= $show_status_col ? 7 : 6 ?>" class="text-center">No <?= $status_filter === 'All' ? '' : strtolower($status_filter) . ' ' ?>survey submissions found.</td></tr>
+                                <tr><td colspan="<?= $show_status_col ? 9 : 8 ?>" class="text-center">No <?= $status_filter === 'All' ? '' : strtolower($status_filter) . ' ' ?>survey submissions found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($pending as $row): ?>
                                 <?php $data = json_decode($row['submitted_data'], true) ?: []; ?>
                                 <tr>
                                     <?= render_select_td((int)$row['id']) ?>
-                                    <td><?= esc(trim(($data['firstname'] ?? '') . ' ' . ($data['midname'] ?? '') . ' ' . ($data['lastname'] ?? ''))) ?></td>
+                                    <td><?= esc($data['firstname'] ?? '') ?></td>
+                                    <td><?= esc($data['midname'] ?? '') ?></td>
+                                    <td><?= esc($data['lastname'] ?? '') ?></td>
                                     <td><?= esc(!empty($data['dob']) ? format_date($data['dob']) : '—') ?></td>
                                     <td><?= esc($row['submitted_via']) ?></td>
                                     <td>

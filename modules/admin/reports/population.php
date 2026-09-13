@@ -84,11 +84,13 @@ $residents = $stmt->fetchAll();
 // Export rows — one flat, already-formatted array per row, shared by the
 // on-screen table, the CSV download and the print-to-PDF page.
 // ---------------------------------------------------------------------
-$columns = ['Full Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Email', 'Contact Number', 'House No.', 'Voter Status'];
+$columns = ['First Name', 'Middle Name', 'Last Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Email', 'Contact Number', 'House No.', 'Voter Status'];
 $rows = [];
 foreach ($residents as $r) {
     $rows[] = [
-        trim($r['firstname'] . ' ' . ($r['midname'] ?? '') . ' ' . $r['lastname']),
+        $r['firstname'],
+        $r['midname'] ?? '',
+        $r['lastname'],
         format_date($r['dob']),
         $r['age'] === null ? '' : (string) $r['age'],
         $r['gender'] ?? '',

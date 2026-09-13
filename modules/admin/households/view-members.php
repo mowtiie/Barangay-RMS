@@ -81,7 +81,9 @@ $members = $stmt->fetchAll();
                         <thead>
                             <tr>
                                 <th>ID</th>
-                                <th>Name</th>
+                                <th>First Name</th>
+                                <th>Middle Name</th>
+                                <th>Last Name</th>
                                 <th>DOB</th>
                                 <th>Gender</th>
                                 <th>Contact</th>
@@ -90,12 +92,14 @@ $members = $stmt->fetchAll();
                         </thead>
                         <tbody>
                             <?php if (empty($members)): ?>
-                                <tr><td colspan="6" class="text-center">No members in this household.</td></tr>
+                                <tr><td colspan="8" class="text-center">No members in this household.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($members as $m): ?>
                                 <tr>
                                     <td><?= (int)$m['id'] ?></td>
-                                    <td><?= esc(trim($m['firstname'] . ' ' . $m['midname'] . ' ' . $m['lastname'])) ?></td>
+                                    <td><?= esc($m['firstname']) ?></td>
+                                    <td><?= esc($m['midname'] ?? '') ?></td>
+                                    <td><?= esc($m['lastname']) ?></td>
                                     <td><?= esc(format_date($m['dob'])) ?></td>
                                     <td><?= esc($m['gender'] ?? '') ?></td>
                                     <td><?= esc($m['contact_no'] ?? '') ?></td>
