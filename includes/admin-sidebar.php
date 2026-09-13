@@ -12,11 +12,19 @@
  * files (Phase C of module 2.8.4).
  *
  * NAV SHAPE: a flat list, except an item with a `children` key is a
- * collapsible group (a <details>/<summary>) — Reports is one, holding
- * the five report pages plus Audit Trail. A group has no page of its
- * own; clicking its summary just expands/collapses it (state persists
- * via localStorage — see initNavGroups() in assets/js/ui.js). It auto-
- * expands when one of its children is the active page.
+ * collapsible group (a <details>/<summary>) — Records, E-Services,
+ * Finance, Reports, and (Admin-only) Administration (2026-09 sidebar
+ * reorganization; Reports was the original one of these). A group has
+ * no page of its own; clicking its summary just expands/collapses it
+ * (state persists via localStorage — see initNavGroups() in
+ * assets/js/ui.js). It auto-expands when one of its children is the
+ * active page.
+ *
+ * AUTO-FLATTEN: render_admin_sidebar() shows a group as a single plain
+ * link (no dropdown) when only one of its children is visible for the
+ * current role — e.g. a BHW, whose only permission is Survey Review,
+ * sees a flat "Survey Review" link rather than a one-item "E-Services"
+ * dropdown they'd have to open every time.
  *
  * There is no "Dashboard" (removed 2026-09) — after login, and anywhere
  * else that used to point at the dashboard, staff go to
@@ -45,18 +53,25 @@ function admin_nav_items(): array
     $role = $_SESSION['user_access'] ?? '';
 
     return [
-        ['key' => 'residents',             'label' => 'Resident Records',      'path' => '/modules/admin/residents/index.php',             'visible' => has_permission('residents.view')],
-        ['key' => 'resident_verification', 'label' => 'Resident Verification', 'path' => '/modules/admin/resident-verification/index.php', 'visible' => has_permission('resident_verification.view')],
-        ['key' => 'survey_review',         'label' => 'Survey Review',         'path' => '/modules/admin/survey-review/index.php',         'visible' => has_permission('survey_review.view')],
-        ['key' => 'officials',             'label' => 'Officials & Staff',     'path' => '/modules/admin/officials/index.php',             'visible' => has_permission('officials.view')],
-        ['key' => 'households',            'label' => 'Household Records',     'path' => '/modules/admin/households/index.php',            'visible' => has_permission('households.view')],
-        ['key' => 'blotters',              'label' => 'Blotter Records',       'path' => '/modules/admin/blotters/index.php',              'visible' => has_permission('blotters.view')],
-        ['key' => 'document_requests',     'label' => 'Document Requests',     'path' => '/modules/admin/document-requests/index.php',     'visible' => has_permission('document_requests.view')],
-        ['key' => 'court_reservations',    'label' => 'Court Reservations',    'path' => '/modules/admin/court-reservations/index.php',    'visible' => has_permission('court_reservations.view')],
-        ['key' => 'announcements',         'label' => 'Announcements',         'path' => '/modules/admin/announcements/index.php',         'visible' => has_permission('announcements.view')],
-        ['key' => 'revenue',               'label' => 'Revenue Records',       'path' => '/modules/admin/revenue/index.php',               'visible' => has_permission('revenue.view')],
-        ['key' => 'document_settings',     'label' => 'Document Fee Settings', 'path' => '/modules/admin/document-settings/index.php',     'visible' => has_permission('document_settings.edit')],
-        ['key' => 'barangay_settings',     'label' => 'Barangay Settings',     'path' => '/modules/admin/barangay-settings/index.php',     'visible' => has_permission('barangay_settings.edit')],
+        ['key' => 'records', 'label' => 'Records', 'children' => [
+            ['key' => 'residents',             'label' => 'Resident Records',      'path' => '/modules/admin/residents/index.php',             'visible' => has_permission('residents.view')],
+            ['key' => 'resident_verification', 'label' => 'Resident Verification', 'path' => '/modules/admin/resident-verification/index.php', 'visible' => has_permission('resident_verification.view')],
+            ['key' => 'households',            'label' => 'Household Records',     'path' => '/modules/admin/households/index.php',            'visible' => has_permission('households.view')],
+            ['key' => 'officials',             'label' => 'Officials & Staff',     'path' => '/modules/admin/officials/index.php',             'visible' => has_permission('officials.view')],
+            ['key' => 'blotters',              'label' => 'Blotter Records',       'path' => '/modules/admin/blotters/index.php',              'visible' => has_permission('blotters.view')],
+        ]],
+
+        ['key' => 'eservices', 'label' => 'E-Services', 'children' => [
+            ['key' => 'document_requests',  'label' => 'Document Requests',  'path' => '/modules/admin/document-requests/index.php',  'visible' => has_permission('document_requests.view')],
+            ['key' => 'court_reservations', 'label' => 'Court Reservations', 'path' => '/modules/admin/court-reservations/index.php', 'visible' => has_permission('court_reservations.view')],
+            ['key' => 'survey_review',      'label' => 'Survey Review',      'path' => '/modules/admin/survey-review/index.php',      'visible' => has_permission('survey_review.view')],
+            ['key' => 'announcements',      'label' => 'Announcements',      'path' => '/modules/admin/announcements/index.php',      'visible' => has_permission('announcements.view')],
+        ]],
+
+        ['key' => 'finance', 'label' => 'Finance', 'children' => [
+            ['key' => 'revenue',           'label' => 'Revenue Records',       'path' => '/modules/admin/revenue/index.php',           'visible' => has_permission('revenue.view')],
+            ['key' => 'document_settings', 'label' => 'Document Fee Settings', 'path' => '/modules/admin/document-settings/index.php', 'visible' => has_permission('document_settings.edit')],
+        ]],
 
         ['key' => 'reports', 'label' => 'Reports', 'children' => [
             ['key' => 'report_population', 'label' => 'Population Report',      'path' => '/modules/admin/reports/population.php',     'visible' => has_permission('report_population.view')],
@@ -68,12 +83,19 @@ function admin_nav_items(): array
             ['key' => 'audit_trail',       'label' => 'Audit Trail',           'path' => '/modules/admin/reports/audit-trail.php',    'visible' => in_array($role, [ROLE_ADMIN, ROLE_CHAIRMAN], true)],
         ]],
 
+        ['key' => 'barangay_settings', 'label' => 'Barangay Settings', 'path' => '/modules/admin/barangay-settings/index.php', 'visible' => has_permission('barangay_settings.edit')],
+
         // Divider before the Administrator-only cluster.
         ['divider' => true, 'visible' => $role === ROLE_ADMIN],
 
-        ['key' => 'system_users',     'label' => 'System Users',      'path' => '/modules/admin/users/index.php',                  'visible' => $role === ROLE_ADMIN],
-        ['key' => 'role_permissions', 'label' => 'Role Permissions',  'path' => '/modules/admin/permissions/index.php',            'visible' => $role === ROLE_ADMIN],
-        ['key' => 'backup_restore',   'label' => 'Backup & Restore',  'path' => '/modules/admin/utilities/backup-restore.php',     'visible' => $role === ROLE_ADMIN],
+        // Always all-or-nothing (every child gates on ROLE_ADMIN alone),
+        // so this never hits the auto-flatten single-child case above —
+        // it's either the full 3-item group or invisible entirely.
+        ['key' => 'administration', 'label' => 'Administration', 'children' => [
+            ['key' => 'system_users',     'label' => 'System Users',      'path' => '/modules/admin/users/index.php',              'visible' => $role === ROLE_ADMIN],
+            ['key' => 'role_permissions', 'label' => 'Role Permissions',  'path' => '/modules/admin/permissions/index.php',        'visible' => $role === ROLE_ADMIN],
+            ['key' => 'backup_restore',   'label' => 'Backup & Restore',  'path' => '/modules/admin/utilities/backup-restore.php', 'visible' => $role === ROLE_ADMIN],
+        ]],
     ];
 }
 
@@ -96,7 +118,11 @@ function nav_icon(string $key): string
         'revenue'              => '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
         'document_settings'    => '<path d="M20.59 13.41L13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
         'barangay_settings'    => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+        'records'             => '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+        'eservices'           => '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+        'finance'             => '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
         'reports'             => '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+        'administration'     => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
         'system_users'       => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
         'role_permissions'   => '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
         'backup_restore'     => '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
@@ -142,6 +168,13 @@ function admin_landing_url(): string
  * Emit the admin sidebar. $active is the menu key of the current page
  * (a leaf key, e.g. 'residents' or 'report_population'); the group that
  * owns an active child is rendered expanded.
+ *
+ * Also renders the desktop collapse toggle (a slim icon-only rail —
+ * assets/css/layout.css's .sidebar-collapsed, wired up by
+ * initSidebarCollapse() in assets/js/ui.js). The inline <script> right
+ * after <nav> applies the saved collapsed state synchronously, before
+ * the rest of the sidebar paints, the same way theme_boot() avoids a
+ * flash of the wrong theme.
  */
 function render_admin_sidebar(string $active = ''): void
 {
@@ -150,11 +183,15 @@ function render_admin_sidebar(string $active = ''): void
     $leaf = function (array $it, bool $withIcon = true) use ($base, $active): string {
         $cls = ($it['key'] === $active) ? ' class="active"' : '';
         $icon = $withIcon ? nav_icon($it['key']) : '';
-        return '<li><a href="' . esc($base) . $it['path'] . '"' . $cls . '>'
+        return '<li><a href="' . esc($base) . $it['path'] . '"' . $cls . ' title="' . esc($it['label']) . '">'
             . $icon . '<span>' . $it['label'] . '</span></a></li>';
     };
 
     echo '            <nav class="sidebar">' . "\n";
+    echo "                <script>(function(){try{if(localStorage.getItem('sidebar:collapsed')==='1'){document.currentScript.parentElement.classList.add('sidebar-collapsed');}}catch(e){}})();</script>\n";
+    echo '                <button type="button" class="sidebar-toggle" aria-label="Collapse sidebar" title="Collapse sidebar">'
+        . '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>'
+        . '</button>' . "\n";
     echo '                <ul class="sidebar-menu">' . "\n";
 
     foreach (admin_nav_items() as $item) {
@@ -170,6 +207,15 @@ function render_admin_sidebar(string $active = ''): void
             if (!$visibleChildren) {
                 continue;
             }
+
+            // Auto-flatten: a group with only one visible child isn't
+            // worth an extra click to open — show that child directly
+            // (see the AUTO-FLATTEN note on admin_nav_items()).
+            if (count($visibleChildren) === 1) {
+                echo '                    ' . $leaf($visibleChildren[0]) . "\n";
+                continue;
+            }
+
             $childActive = false;
             $childHtml = '';
             foreach ($visibleChildren as $child) {
@@ -181,7 +227,7 @@ function render_admin_sidebar(string $active = ''): void
             $open = $childActive ? ' open' : '';
             echo '                    <li class="nav-group">' . "\n";
             echo '                        <details class="nav-group__details" data-group="' . esc($item['key']) . '"' . $open . '>' . "\n";
-            echo '                            <summary class="nav-group__summary">' . nav_icon($item['key']) . '<span>' . $item['label'] . '</span></summary>' . "\n";
+            echo '                            <summary class="nav-group__summary" title="' . esc($item['label']) . '">' . nav_icon($item['key']) . '<span>' . $item['label'] . '</span></summary>' . "\n";
             echo '                            <ul class="nav-group__menu">' . "\n";
             echo $childHtml;
             echo '                            </ul>' . "\n";
