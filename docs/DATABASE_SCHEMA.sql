@@ -171,6 +171,16 @@ CREATE TABLE households (
 -- populated; a restore to 'Active' clears them all. status_updated_by /
 -- _at are the audit stamp for the last change (mirrors verified_by /
 -- verified_date above). Staff-facing label: "residency status".
+--
+-- email UNIQUE -- PROPOSED CHANGE (2026-09, confirm with adviser): the
+-- original data dictionary didn't mark this unique. Added so resident
+-- portal login can accept email as an alternative to username (see
+-- get_resident_from_db() in includes/auth-helpers.php) without a lookup
+-- ever matching more than one account. Applied via
+-- scripts/migrate-resident-email-unique.php --apply, NOT by re-importing
+-- this file -- that script also refuses to run (and lists the offending
+-- rows) if any existing residents already share a non-blank email,
+-- since only a human can decide which record should keep it.
 -- ---------------------------------------------------------------------
 CREATE TABLE resident_records (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -184,7 +194,7 @@ CREATE TABLE resident_records (
   religion VARCHAR(50),
   nationality VARCHAR(50),
   pob TEXT,
-  email VARCHAR(50),
+  email VARCHAR(50) UNIQUE,
   username VARCHAR(30) NULL UNIQUE,
   password VARCHAR(255) NULL,
   contact_no VARCHAR(20),
