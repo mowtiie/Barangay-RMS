@@ -1387,6 +1387,15 @@ table[data-selectable] tbody tr td.text-center {
     border-bottom: 1px solid var(--color-border);
 }
 
+/* Staff bell only: several sections (Document Requests, Court
+   Reservations, Resident Registrations) share one dropdown. Every
+   section header is a literal sibling in the same .notification-dropdown
+   (see render_staff_notification_bell()), so :first-child reliably
+   matches only the first one and this divider skips it. */
+.notification-dropdown-header:not(:first-child) {
+    border-top: 2px solid var(--color-border);
+}
+
 .notification-item {
     display: block;
     padding: var(--spacing-16);
