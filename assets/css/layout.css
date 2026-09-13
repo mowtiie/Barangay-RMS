@@ -457,6 +457,48 @@ p:has(> .back-link) {
         display: block !important;
         width: 250px;
         flex-shrink: 0;
+        transition: width 0.2s ease;
+    }
+
+    /* Desktop collapse toggle (components.css's .sidebar-toggle) — only
+       makes sense once the sidebar is a real side-by-side column, so it
+       stays hidden below this breakpoint; the mobile hamburger covers
+       show/hide there instead. */
+    .sidebar-toggle {
+        display: flex;
+    }
+
+    /* Icon-only collapsed rail. Labels, the group expand arrow, and
+       submenus all hide — a 64px rail has no room for a flyout, so
+       initSidebarCollapse() (assets/js/ui.js) expands the sidebar back
+       out and opens the group instead when its icon is clicked. */
+    .sidebar.sidebar-collapsed {
+        width: 64px;
+    }
+
+    .sidebar.sidebar-collapsed .sidebar-toggle {
+        margin: 0 auto var(--spacing-8);
+    }
+
+    .sidebar.sidebar-collapsed .sidebar-menu a span,
+    .sidebar.sidebar-collapsed .nav-group__summary span,
+    .sidebar.sidebar-collapsed .nav-group__summary::after {
+        display: none;
+    }
+
+    .sidebar.sidebar-collapsed .sidebar-menu a,
+    .sidebar.sidebar-collapsed .nav-group__summary {
+        justify-content: center;
+        padding: 9px;
+    }
+
+    .sidebar.sidebar-collapsed .nav-group__menu {
+        display: none !important;
+    }
+
+    .sidebar.sidebar-collapsed .nav-divider {
+        margin-left: var(--spacing-8);
+        margin-right: var(--spacing-8);
     }
 
     .main-content {

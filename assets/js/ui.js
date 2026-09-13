@@ -146,6 +146,61 @@ function initMobileMenu() {
 }
 
 /**
+ * DESKTOP SIDEBAR COLLAPSE
+ * A slim icon-only rail (assets/css/layout.css's .sidebar-collapsed,
+ * min-width:768px only) — separate from the mobile hamburger above,
+ * which fully shows/hides the sidebar and doesn't apply here since the
+ * sidebar is always visible at this width anyway. State persists per
+ * browser; admin-sidebar.php inlines a tiny synchronous script right
+ * after <nav> to apply it before the rest of the sidebar paints, so
+ * there's no flash of the full-width sidebar on load.
+ */
+function initSidebarCollapse() {
+    const sidebar = document.querySelector('.sidebar');
+    const toggle = document.querySelector('.sidebar-toggle');
+
+    if (!sidebar || !toggle) {
+        return;
+    }
+
+    function labelFor(collapsed) {
+        return collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+    }
+
+    function setCollapsed(collapsed) {
+        sidebar.classList.toggle('sidebar-collapsed', collapsed);
+        toggle.setAttribute('aria-label', labelFor(collapsed));
+        toggle.setAttribute('title', labelFor(collapsed));
+        try {
+            localStorage.setItem('sidebar:collapsed', collapsed ? '1' : '0');
+        } catch (e) { /* storage blocked — state just won't persist */ }
+    }
+
+    toggle.setAttribute('aria-label', labelFor(sidebar.classList.contains('sidebar-collapsed')));
+
+    toggle.addEventListener('click', function () {
+        setCollapsed(!sidebar.classList.contains('sidebar-collapsed'));
+    });
+
+    // A 64px rail has no room for a flyout submenu — clicking a group's
+    // icon while collapsed expands the sidebar and opens that group
+    // instead of fighting the <details> element's native toggle.
+    sidebar.querySelectorAll('.nav-group__summary').forEach(function (summary) {
+        summary.addEventListener('click', function (e) {
+            if (!sidebar.classList.contains('sidebar-collapsed')) {
+                return;
+            }
+            e.preventDefault();
+            setCollapsed(false);
+            const details = summary.closest('details');
+            if (details) {
+                details.open = true;
+            }
+        });
+    });
+}
+
+/**
  * COLLAPSIBLE SIDEBAR GROUPS
  * Each group in the admin sidebar is a <details data-group="reports">.
  * The server renders it open when one of its links is the current page;
@@ -892,6 +947,7 @@ function initListFilters() {
 function initUI() {
     initThemeToggle();
     initMobileMenu();
+    initSidebarCollapse();
     initNavGroups();
     initResidentNav();
     initNotificationBell();

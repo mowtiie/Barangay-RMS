@@ -1073,6 +1073,41 @@ table[data-selectable] tbody tr td.text-center {
     opacity: 1;
 }
 
+/* -------------------------------------------------------------------
+ * Desktop sidebar collapse toggle — shrinks the sidebar to a slim
+ * icon-only rail (layout.css's .sidebar-collapsed rules, min-width:768px
+ * only; initSidebarCollapse() in assets/js/ui.js). Hidden on mobile —
+ * the existing hamburger already shows/hides the whole sidebar there.
+ * ------------------------------------------------------------------- */
+.sidebar-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 0 0 var(--spacing-8) auto;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    color: var(--color-text-light);
+    cursor: pointer;
+}
+
+.sidebar-toggle:hover {
+    background-color: var(--color-surface-2);
+    color: var(--color-text);
+}
+
+.sidebar-toggle svg {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.2s ease;
+}
+
+.sidebar-collapsed .sidebar-toggle svg {
+    transform: rotate(180deg);
+}
+
 /* =====================================================================
  * RESPONSIVE ADJUSTMENTS
  * ===================================================================== */
