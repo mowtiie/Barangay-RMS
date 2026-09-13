@@ -77,6 +77,7 @@ foreach ($pdo->query('SELECT id, type_name FROM payment_type ORDER BY id') as $r
         <header class="navbar">
             <div class="navbar-brand">Barangay RMS</div>
             <nav class="navbar-menu">
+                <?php render_staff_notification_bell(); ?>
                 <span><?= esc($_SESSION['username']) ?></span>
                 <a href="<?= esc(BASE_URL) ?>/modules/admin/login.php?logout=1">Log out</a>
             </nav>
