@@ -261,12 +261,12 @@ p:has(> .back-link) {
 
 /*
  * LIST-PAGE SEARCH + FILTER BAR ("Approach B")
- * Full-width search box + a "Filters" button that toggles a dropdown
- * panel, with removable chips for the active constraints. Markup:
- * render_filter_bar() in includes/list-controls.php. Collapse behaviour:
- * initFilterPanel() in assets/js/ui.js — the panel ships expanded so it
- * works with JS off, and JS collapses it. One GET <form>; a <select>
- * applies only on submit (Search / Apply filters), never mid-choice.
+ * Full-width search box, the filter dropdowns always in view (no toggle
+ * to open first), and removable chips for the active constraints.
+ * Markup: render_filter_bar() in includes/list-controls.php. One GET
+ * <form>; a <select> applies only on submit (Search / Apply filters),
+ * never mid-choice. Below 768px each control stacks full-width — see
+ * the media query at the end of this section.
  */
 .filterbar {
     display: flex;
@@ -303,39 +303,6 @@ p:has(> .back-link) {
     padding-left: 38px;
 }
 
-.filterbar__toggle {
-    flex: 0 0 auto;
-}
-
-.filterbar__toggle .chev {
-    width: 14px;
-    height: 14px;
-    transition: transform 0.18s ease;
-}
-
-.filterbar__toggle[aria-expanded="true"] .chev {
-    transform: rotate(180deg);
-}
-
-.filterbar__count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 var(--spacing-4);
-    border-radius: 999px;
-    background: var(--color-primary);
-    color: var(--color-white);
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-bold);
-    line-height: 1;
-}
-
-.filterbar__count[hidden] {
-    display: none;
-}
-
 .filterbar__panel {
     display: flex;
     flex-wrap: wrap;
@@ -348,13 +315,10 @@ p:has(> .back-link) {
     box-shadow: var(--shadow-sm);
 }
 
-.filterbar__panel[hidden] {
-    display: none;
-}
-
 .filterbar__panel .form-group {
     margin-bottom: 0;
     min-width: 160px;
+    flex: 1 1 160px;
 }
 
 .filterbar__panel-actions {
@@ -415,9 +379,35 @@ p:has(> .back-link) {
     text-decoration: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .filterbar__toggle .chev {
-        transition: none;
+/* Mobile/tablet: one control per row instead of a cramped multi-column
+   wrap — the filter bar is always visible now (no toggle to collapse it
+   out of the way first), so it needs to read cleanly at every width. */
+@media (max-width: 767.98px) {
+    .filterbar__main {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filterbar__search {
+        flex-basis: auto;
+    }
+
+    .filterbar__panel {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filterbar__panel .form-group {
+        /* Reset the desktop row's flex-basis: 160px — in this column
+           layout flex-basis sizes height, not width, and left unset here
+           it was stretching every field to a 160px-tall box. */
+        flex: 0 1 auto;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .filterbar__panel-actions .btn {
+        width: 100%;
     }
 }
 

@@ -1137,9 +1137,11 @@ table[data-selectable] tbody tr td.text-center {
     }
 
     /* Full-width buttons only where stacking genuinely helps — the form
-       button row and the list-page selection toolbar. Pagination, the
-       filter bar and inline toolbars keep buttons at their natural width
-       so they sit in a row instead of a tall stack of bars. */
+       button row and the list-page selection toolbar. Pagination and
+       inline toolbars keep buttons at their natural width so they sit in
+       a row instead of a tall stack of bars. (The filter bar's own Apply
+       button goes full-width too, but that's set alongside its stacked
+       fields — see the .filterbar rules in layout.css.) */
     .form-actions .btn,
     .selection-toolbar__actions .btn {
         width: 100%;
