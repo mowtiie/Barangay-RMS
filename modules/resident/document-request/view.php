@@ -41,6 +41,7 @@ if (!$r) {
 
 $status = $r['status_name'];
 $fee = docreq_fee((int) $r['doc_type']);
+$message = get_message();
 
 // PayMongo (Phase 10): if this request is paid online and the payment
 // isn't through yet, offer the checkout link again — the resident may
@@ -76,6 +77,12 @@ require __DIR__ . '/../partials/header.php';
     <h1>Request <?= esc($r['ref_code']) ?></h1>
 </div>
 <p><a href="tracker.php">&larr; Back to my requests</a></p>
+
+<?php if ($message): ?>
+    <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>">
+        <?= esc($message['text']) ?>
+    </div>
+<?php endif; ?>
 
 <div class="panel">
     <h2>
