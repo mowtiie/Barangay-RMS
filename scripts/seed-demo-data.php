@@ -641,16 +641,19 @@ try {
         ['title' => 'Recovered Lost Wallet', 'desc' => 'A wallet found near the market was turned over to the barangay and claimed by its owner with valid ID.', 'status' => 'Settled'],
     ];
     $ins_blotter = $pdo->prepare(
-        'INSERT INTO blotters (blotter_to, blotter_owner, blotter_title, blotter_desc, status, date_filed, date_added)
-         VALUES (?, ?, ?, ?, ?, ?, ?)'
+        'INSERT INTO blotters (
+            blotter_to_firstname, blotter_to_midname, blotter_to_lastname,
+            blotter_owner_firstname, blotter_owner_midname, blotter_owner_lastname,
+            blotter_title, blotter_desc, status, date_filed, date_added
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
     foreach ($blotter_templates as $b) {
         $owner = random_person($first_names_m, $first_names_f, $last_names, 25, 60);
         $to = random_person($first_names_m, $first_names_f, $last_names, 25, 60);
         $filed_days = random_int(1, 120);
         $ins_blotter->execute([
-            $to['firstname'] . ' ' . $to['lastname'],
-            $owner['firstname'] . ' ' . $owner['lastname'],
+            $to['firstname'], $to['midname'], $to['lastname'],
+            $owner['firstname'], $owner['midname'], $owner['lastname'],
             $b['title'], $b['desc'], $b['status'],
             date('Y-m-d', strtotime("-{$filed_days} days")),
             days_ago($filed_days),

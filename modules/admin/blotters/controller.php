@@ -56,19 +56,23 @@ function validate_blotter_input(array $post): array {
     $errors = [];
     $data = [];
 
-    $data['blotter_owner'] = trim($post['blotter_owner'] ?? '');
-    $data['blotter_to'] = trim($post['blotter_to'] ?? '');
+    $data['blotter_owner_firstname'] = trim($post['blotter_owner_firstname'] ?? '');
+    $data['blotter_owner_midname'] = trim($post['blotter_owner_midname'] ?? '') ?: null;
+    $data['blotter_owner_lastname'] = trim($post['blotter_owner_lastname'] ?? '') ?: null;
+    $data['blotter_to_firstname'] = trim($post['blotter_to_firstname'] ?? '');
+    $data['blotter_to_midname'] = trim($post['blotter_to_midname'] ?? '') ?: null;
+    $data['blotter_to_lastname'] = trim($post['blotter_to_lastname'] ?? '') ?: null;
     $data['blotter_title'] = trim($post['blotter_title'] ?? '');
     $data['blotter_desc'] = trim($post['blotter_desc'] ?? '');
     $data['status'] = trim($post['status'] ?? '');
     $data['date_filed'] = trim($post['date_filed'] ?? '');
 
-    if ($data['blotter_owner'] === '') {
-        $errors[] = 'Complainant name is required.';
+    if ($data['blotter_owner_firstname'] === '') {
+        $errors[] = 'Complainant first name is required.';
     }
 
-    if ($data['blotter_to'] === '') {
-        $errors[] = 'Complainee name is required.';
+    if ($data['blotter_to_firstname'] === '') {
+        $errors[] = 'Complainee first name is required.';
     }
 
     if ($data['blotter_title'] === '') {
@@ -102,12 +106,19 @@ function handle_add(): void {
 
     try {
         $stmt = $pdo->prepare(
-            'INSERT INTO blotters (blotter_owner, blotter_to, blotter_title, blotter_desc, status, date_filed, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, NOW())'
+            'INSERT INTO blotters (
+                blotter_owner_firstname, blotter_owner_midname, blotter_owner_lastname,
+                blotter_to_firstname, blotter_to_midname, blotter_to_lastname,
+                blotter_title, blotter_desc, status, date_filed, date_added
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
-            $data['blotter_owner'],
-            $data['blotter_to'],
+            $data['blotter_owner_firstname'],
+            $data['blotter_owner_midname'],
+            $data['blotter_owner_lastname'],
+            $data['blotter_to_firstname'],
+            $data['blotter_to_midname'],
+            $data['blotter_to_lastname'],
             $data['blotter_title'],
             $data['blotter_desc'],
             $data['status'],
@@ -156,11 +167,19 @@ function handle_edit(): void {
 
     try {
         $stmt = $pdo->prepare(
-            'UPDATE blotters SET blotter_owner = ?, blotter_to = ?, blotter_title = ?, blotter_desc = ?, status = ?, date_filed = ?, date_modified = NOW() WHERE id = ?'
+            'UPDATE blotters SET
+                blotter_owner_firstname = ?, blotter_owner_midname = ?, blotter_owner_lastname = ?,
+                blotter_to_firstname = ?, blotter_to_midname = ?, blotter_to_lastname = ?,
+                blotter_title = ?, blotter_desc = ?, status = ?, date_filed = ?, date_modified = NOW()
+             WHERE id = ?'
         );
         $stmt->execute([
-            $data['blotter_owner'],
-            $data['blotter_to'],
+            $data['blotter_owner_firstname'],
+            $data['blotter_owner_midname'],
+            $data['blotter_owner_lastname'],
+            $data['blotter_to_firstname'],
+            $data['blotter_to_midname'],
+            $data['blotter_to_lastname'],
             $data['blotter_title'],
             $data['blotter_desc'],
             $data['status'],

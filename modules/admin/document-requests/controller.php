@@ -358,12 +358,11 @@ function handle_advance(): void
             $exists = $pdo->prepare('SELECT 1 FROM transactions WHERE docreq_id = ?');
             $exists->execute([$id]);
             if ($exists->fetchColumn() === false) {
-                $name = trim($req['firstname'] . ' ' . $req['lastname']);
                 $ins = $pdo->prepare(
-                    'INSERT INTO transactions (docreq_id, payment_type, resident_name, amount, transac_date)
-                     VALUES (?, ?, ?, ?, NOW())'
+                    'INSERT INTO transactions (docreq_id, payment_type, firstname, midname, lastname, amount, transac_date)
+                     VALUES (?, ?, ?, ?, ?, ?, NOW())'
                 );
-                $ins->execute([$id, $req['payment_type'], $name, $fee]);
+                $ins->execute([$id, $req['payment_type'], $req['firstname'], $req['midname'], $req['lastname'], $fee]);
             }
         } else {
             $upd = $pdo->prepare(

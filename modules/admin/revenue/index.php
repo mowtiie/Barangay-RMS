@@ -11,7 +11,10 @@
  * Secretary (Chairman gets everything Secretary can do, per CLAUDE.md's
  * role table).
  * Features:
- *   - Search by resident_name or ref_code
+ *   - Search by resident name or ref_code — matches firstname/midname/
+ *     lastname the same two-concatenation way as Household Records (full
+ *     name, and first+last skipping the middle name), so "juan dela
+ *     cruz" still finds someone whose middle name sits in between.
  *   - Date range filter (from/to date pickers)
  *   - One table: Transaction ID, Ref Code, Resident Name, Document Type,
  *     Payment Type, Amount, Transaction Date — with a totals row
@@ -36,8 +39,13 @@ $where = '';
 $params = [];
 
 if ($search !== '') {
-    $where .= ' AND (t.resident_name LIKE ? OR dr.ref_code LIKE ?)';
+    $where .= ' AND (
+        CONCAT_WS(\' \', t.firstname, t.midname, t.lastname) LIKE ?
+        OR CONCAT_WS(\' \', t.firstname, t.lastname) LIKE ?
+        OR dr.ref_code LIKE ?
+    )';
     $like = '%' . $search . '%';
+    $params[] = $like;
     $params[] = $like;
     $params[] = $like;
 }
@@ -68,7 +76,7 @@ $total = (int)$count_stmt->fetch()['c'];
 $total_pages = max(1, (int)ceil($total / $per_page));
 
 $stmt = $pdo->prepare(
-    "SELECT t.id, t.resident_name, t.amount, t.transac_date,
+    "SELECT t.id, t.firstname, t.midname, t.lastname, t.amount, t.transac_date,
             dr.ref_code, dt.doctype_name, pt.type_name, drs.status_name AS docreq_status_name
      FROM transactions t
      JOIN document_request dr ON t.docreq_id = dr.id
@@ -218,7 +226,7 @@ $message = get_message();
                                 <tr>
                                     <td><?= (int)$t['id'] ?></td>
                                     <td><strong><?= esc($t['ref_code']) ?></strong></td>
-                                    <td><?= esc($t['resident_name'] ?? '') ?></td>
+                                    <td><?= esc(trim($t['firstname'] . ' ' . ($t['midname'] ? $t['midname'] . ' ' : '') . $t['lastname'])) ?></td>
                                     <td><?= esc($t['doctype_name'] ?? 'Unknown') ?></td>
                                     <td><?= esc($t['type_name'] ?? '') ?></td>
                                     <td style="text-align: right;">₱<?= number_format($t['amount'] ?? 0, 2) ?></td>
