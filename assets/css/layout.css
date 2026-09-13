@@ -473,7 +473,12 @@ p:has(> .back-link) {
        initSidebarCollapse() (assets/js/ui.js) expands the sidebar back
        out and opens the group instead when its icon is clicked. */
     .sidebar.sidebar-collapsed {
+        /* components.css's base .sidebar has an unconditional
+           min-width:240px (sized for the full label+icon layout) — it
+           wins over this width unless overridden here too, which is
+           what kept the "collapsed" rail stuck at 240px. */
         width: 64px;
+        min-width: 64px;
     }
 
     .sidebar.sidebar-collapsed .sidebar-toggle {
