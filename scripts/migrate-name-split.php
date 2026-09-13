@@ -93,6 +93,19 @@ function split_name(?string $name): array
  */
 function migrate_name_column(PDO $pdo, bool $apply, string $table, string $old_column, string $prefix): void
 {
+    // $table/$old_column/$prefix are interpolated into ALTER/SELECT/UPDATE
+    // below — identifiers can't be bound as PDO params. Every call site at
+    // the bottom of this file passes a literal string (no argv-driven table
+    // or column), so this can never actually trip; it's belt-and-braces so
+    // the function can't be pointed at attacker input by a future caller.
+    $ident = '/^[a-z_][a-z0-9_]*$/i';
+    if (!preg_match($ident, $table) || !preg_match($ident, $old_column)) {
+        throw new InvalidArgumentException('migrate_name_column: bad table/column name');
+    }
+    if ($prefix !== '' && !preg_match($ident, $prefix)) {
+        throw new InvalidArgumentException("migrate_name_column: bad column prefix '{$prefix}'");
+    }
+
     if (!column_exists($pdo, $table, $old_column)) {
         echo "  {$table}.{$old_column}: already migrated (column not found) — skipping.\n";
         return;
