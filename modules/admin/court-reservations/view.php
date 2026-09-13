@@ -64,9 +64,9 @@ $errors = $flash['errors'];
         .detail-list dt { font-weight:var(--font-weight-bold); color:var(--color-text-light); }
         .detail-list dd { margin:0; }
         .badge { color:#fff; padding:4px 10px; border-radius:4px; font-size:12px; font-weight:bold; display:inline-block; }
-        .decide-row { display:flex; gap:var(--spacing-16); flex-wrap:wrap; align-items:flex-start; margin-top:var(--spacing-24); }
-        .decide-row form { flex:1; min-width:260px; }
-        .decide-row textarea { width:100%; margin-bottom:var(--spacing-8); }
+        .decide-row { margin-top:var(--spacing-24); max-width:560px; }
+        .decide-row textarea { width:100%; margin-bottom:var(--spacing-16); }
+        .decide-actions { display:flex; gap:var(--spacing-16); }
     </style>
 </head>
 <body>
@@ -141,21 +141,25 @@ $errors = $flash['errors'];
                             </div>
                         <?php endif; ?>
                         <div class="decide-row">
-                            <form method="post" action="controller.php?action=approve">
-                                <?= csrf_input() ?>
-                                <input type="hidden" name="id" value="<?= (int) $res['id'] ?>">
-                                <button type="submit" class="btn btn-primary"
-                                        data-confirm="Approve <?= esc($requester) ?>'s reservation for <?= esc(format_date($res['reservation_date'], 'M j, Y')) ?>?">
-                                    Approve
-                                </button>
-                            </form>
-                            <form method="post" action="controller.php?action=reject">
-                                <?= csrf_input() ?>
-                                <input type="hidden" name="id" value="<?= (int) $res['id'] ?>">
-                                <label for="reason">Reject with a reason — the resident sees this:</label>
-                                <textarea id="reason" name="reason" rows="3" class="form-input" required></textarea>
-                                <button type="submit" class="btn btn-danger">Reject reservation</button>
-                            </form>
+                            <div class="form-group">
+                                <label for="reason">Rejection reason <span class="text-muted">(only needed if rejecting — the resident sees this)</span></label>
+                                <textarea id="reason" name="reason" form="reject-form" rows="3" class="form-input" required></textarea>
+                            </div>
+                            <div class="decide-actions">
+                                <form method="post" action="controller.php?action=approve">
+                                    <?= csrf_input() ?>
+                                    <input type="hidden" name="id" value="<?= (int) $res['id'] ?>">
+                                    <button type="submit" class="btn btn-primary"
+                                            data-confirm="Approve <?= esc($requester) ?>'s reservation for <?= esc(format_date($res['reservation_date'], 'M j, Y')) ?>?">
+                                        Approve
+                                    </button>
+                                </form>
+                                <form id="reject-form" method="post" action="controller.php?action=reject">
+                                    <?= csrf_input() ?>
+                                    <input type="hidden" name="id" value="<?= (int) $res['id'] ?>">
+                                    <button type="submit" class="btn btn-danger">Reject reservation</button>
+                                </form>
+                            </div>
                         </div>
                     <?php endif; ?>
                 </div>
