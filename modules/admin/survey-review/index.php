@@ -3,11 +3,13 @@
  * =====================================================================
  * SURVEY REVIEW QUEUE — modules/admin/survey-review/index.php
  * =====================================================================
- * Every survey_submissions row still verification_status='Pending'
- * (MODULE_SPEC.md 1.1.3), newest-first isn't right here — oldest first,
+ * Defaults to the Pending queue (MODULE_SPEC.md 1.1.3), oldest first —
  * same as Resident Verification, so nothing sits ignored at the bottom.
- * duplicate_flag=1 rows get a visible warning badge so reviewers know
- * to look closer at review.php's side-by-side comparison before deciding.
+ * A Status filter (Pending/Verified/Rejected/All) and a Flag filter
+ * uncover the decision history one dropdown away, same pattern as Court
+ * Reservations / Document Requests. duplicate_flag=1 rows get a visible
+ * warning badge so reviewers know to look closer at review.php's
+ * side-by-side comparison before deciding.
  *
  * Role check: System Administrator, Barangay Secretary, Barangay
  * Health Worker. Deliberately NOT Chairman, even though CLAUDE.md's
@@ -27,40 +29,74 @@ require_once __DIR__ . '/../../../includes/survey.php';
 
 require_permission('survey_review.view');
 
+// Status filter. Defaults to Pending (the queue that needs a decision);
+// Verified / Rejected / All are the decision history, one dropdown away
+// — same pattern as Court Reservations / Document Requests.
+$status_options = ['Pending', VERIFICATION_VERIFIED, VERIFICATION_REJECTED, 'All'];
+$status_filter = $_GET['status'] ?? 'Pending';
+if (!in_array($status_filter, $status_options, true)) {
+    $status_filter = 'Pending';
+}
+
+// Flag filter — narrow to (or exclude) submissions the duplicate check
+// flagged, independent of status.
+$flag_filter = $_GET['flag'] ?? '';
+if (!in_array($flag_filter, ['1', '0'], true)) {
+    $flag_filter = '';
+}
+
+// The Status column only matters once the list mixes statuses. In the
+// default "Pending" queue every row is Pending, so drop the column there.
+$show_status_col = $status_filter !== 'Pending';
+
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $per_page = ITEMS_PER_PAGE;
 $offset = ($page - 1) * $per_page;
 
-$total = (int) $pdo->query(
-    "SELECT COUNT(*) FROM survey_submissions WHERE verification_status = 'Pending'"
-)->fetchColumn();
+$where = '1=1';
+$params = [];
+if ($status_filter !== 'All') {
+    $where .= ' AND verification_status = ?';
+    $params[] = $status_filter;
+}
+if ($flag_filter !== '') {
+    $where .= ' AND duplicate_flag = ?';
+    $params[] = $flag_filter;
+}
+
+$count_stmt = $pdo->prepare("SELECT COUNT(*) FROM survey_submissions WHERE $where");
+$count_stmt->execute($params);
+$total = (int) $count_stmt->fetchColumn();
 $total_pages = max(1, (int) ceil($total / $per_page));
 
 // Column sort. Name and Date of Birth live inside the submitted_data
-// JSON blob, so they can't be sorted in SQL — only the three real
-// columns are sortable. Defaults to oldest-first (queue order).
+// JSON blob, so they can't be sorted in SQL — only the real columns are
+// sortable. Default direction follows the status filter, same as Court
+// Reservations: the Pending queue shows the oldest submission first (act
+// before it goes stale); the history views show the most recent first.
 // See resolve_sort() / sort_th().
 $sort = resolve_sort([
-    'via'  => 'submitted_via',
-    'flag' => 'duplicate_flag',
-    'date' => 'date_added',
-], 'date', 'asc');
+    'via'    => 'submitted_via',
+    'flag'   => 'duplicate_flag',
+    'status' => 'verification_status',
+    'date'   => 'date_added',
+], 'date', $status_filter === 'Pending' ? 'asc' : 'desc');
 
 $stmt = $pdo->prepare(
-    "SELECT id, submitted_data, submitted_via, duplicate_flag, date_added
+    "SELECT id, submitted_data, submitted_via, duplicate_flag, verification_status, date_added
      FROM survey_submissions
-     WHERE verification_status = 'Pending'
+     WHERE $where
      {$sort['sql']}
-     LIMIT :limit OFFSET :offset"
+     LIMIT ? OFFSET ?"
 );
-$stmt->bindValue(':limit', $per_page, PDO::PARAM_INT);
-$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+$bind = 1;
+foreach ($params as $value) {
+    $stmt->bindValue($bind++, $value, PDO::PARAM_STR);
+}
+$stmt->bindValue($bind++, $per_page, PDO::PARAM_INT);
+$stmt->bindValue($bind++, $offset, PDO::PARAM_INT);
 $stmt->execute();
 $pending = $stmt->fetchAll();
-
-$duplicate_count = (int) $pdo->query(
-    "SELECT COUNT(*) FROM survey_submissions WHERE verification_status = 'Pending' AND duplicate_flag = 1"
-)->fetchColumn();
 
 $message = get_message();
 $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
@@ -77,10 +113,6 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
     <style>
         .badge { color:#fff; padding:4px 10px; border-radius:4px; font-size:12px; font-weight:bold; display:inline-block; }
-        .summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:var(--spacing-16); margin-bottom:var(--spacing-24); }
-        .summary-card { background:var(--color-surface); padding:var(--spacing-16) var(--spacing-24); border-radius:var(--border-radius-lg); box-shadow:var(--shadow-sm); }
-        .summary-card h3 { font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase; margin-bottom:var(--spacing-8); }
-        .summary-card .value { font-size:var(--font-size-2xl); font-weight:var(--font-weight-bold); }
     </style>
 </head>
 <body>
@@ -113,16 +145,33 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                     </div>
                 <?php endif; ?>
 
-                <div class="summary-grid">
-                    <div class="summary-card">
-                        <h3>Pending</h3>
-                        <div class="value"><?= (int) $total ?></div>
-                    </div>
-                    <div class="summary-card" style="border-left:4px solid var(--color-danger);">
-                        <h3>Flagged as possible duplicate</h3>
-                        <div class="value"><?= $duplicate_count ?></div>
-                    </div>
-                </div>
+                <?php render_filter_bar([
+                    'filters' => [
+                        [
+                            'name'    => 'status',
+                            'chip'    => 'Status',
+                            'value'   => $status_filter,
+                            'default' => 'Pending',
+                            'options' => [
+                                'Pending'              => 'Pending',
+                                VERIFICATION_VERIFIED  => 'Verified',
+                                VERIFICATION_REJECTED  => 'Rejected',
+                                'All'                  => 'All statuses',
+                            ],
+                        ],
+                        [
+                            'name'    => 'flag',
+                            'chip'    => 'Flag',
+                            'value'   => $flag_filter,
+                            'default' => '',
+                            'options' => [
+                                ''  => 'All',
+                                '1' => 'Possible duplicate',
+                                '0' => 'No match found',
+                            ],
+                        ],
+                    ],
+                ]); ?>
 
                 <?php render_list_toolbar([
                     'add'    => $is_bhw ? ['label' => '+ BHW Intake', 'href' => 'bhw-intake.php'] : null,
@@ -140,12 +189,13 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                                 <th>Date of Birth</th>
                                 <?= sort_th('via', 'Submitted Via', $sort) ?>
                                 <?= sort_th('flag', 'Flag', $sort, 'desc') ?>
+                                <?php if ($show_status_col): ?><?= sort_th('status', 'Status', $sort) ?><?php endif; ?>
                                 <?= sort_th('date', 'Date Submitted', $sort, 'desc') ?>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($pending)): ?>
-                                <tr><td colspan="6" class="text-center">No pending survey submissions. All caught up.</td></tr>
+                                <tr><td colspan="<?= $show_status_col ? 7 : 6 ?>" class="text-center">No <?= $status_filter === 'All' ? '' : strtolower($status_filter) . ' ' ?>survey submissions found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($pending as $row): ?>
                                 <?php $data = json_decode($row['submitted_data'], true) ?: []; ?>
@@ -161,6 +211,9 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                                             <span class="badge" style="background-color:var(--color-success);">No Match Found</span>
                                         <?php endif; ?>
                                     </td>
+                                    <?php if ($show_status_col): ?>
+                                        <td><span class="badge" style="background-color:<?= survey_status_badge_color($row['verification_status']) ?>;"><?= esc($row['verification_status']) ?></span></td>
+                                    <?php endif; ?>
                                     <td><?= esc(format_date($row['date_added'], 'M d, Y h:i A')) ?></td>
                                 </tr>
                             <?php endforeach; ?>
@@ -173,6 +226,12 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                         <?php for ($p = 1; $p <= $total_pages; $p++): ?>
                             <?php
                             $query = ['page' => $p];
+                            if ($status_filter !== 'Pending') {
+                                $query['status'] = $status_filter;
+                            }
+                            if ($flag_filter !== '') {
+                                $query['flag'] = $flag_filter;
+                            }
                             if (isset($_GET['sort'])) {
                                 $query['sort'] = $sort['key'];
                                 $query['dir'] = $sort['dir'];
