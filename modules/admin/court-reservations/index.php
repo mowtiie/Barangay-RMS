@@ -163,13 +163,15 @@ $errors = $flash['errors'];
                 <div class="toolbar">
                     <form method="get" action="index.php" class="list-toolbar">
                         <span class="list-toolbar__label">Show</span>
-                        <select name="status" class="form-select" data-autosubmit aria-label="Reservation status">
+                        <div class="filter-pills" role="radiogroup" aria-label="Reservation status">
                             <?php foreach ($status_options as $opt): ?>
-                                <option value="<?= esc($opt) ?>" <?= $status_filter === $opt ? 'selected' : '' ?>>
-                                    <?= $opt === 'All' ? 'All statuses' : esc($opt) ?>
-                                </option>
+                                <?php $optId = 'status-' . esc(filter_pill_slug($opt)); ?>
+                                <input type="radio" class="filter-pill-input" data-autosubmit
+                                       id="<?= $optId ?>" name="status" value="<?= esc($opt) ?>"
+                                       <?= $status_filter === $opt ? 'checked' : '' ?>>
+                                <label for="<?= $optId ?>" class="filter-pill"><?= $opt === 'All' ? 'All statuses' : esc($opt) ?></label>
                             <?php endforeach; ?>
-                        </select>
+                        </div>
                         <noscript><button type="submit" class="btn btn-secondary">Apply</button></noscript>
                         <?php if ($status_filter !== 'Pending'): ?>
                             <a href="index.php" class="btn btn-secondary">Clear</a>
