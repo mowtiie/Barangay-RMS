@@ -403,7 +403,7 @@ try {
             $a['household_id'],
             $p['firstname'], $p['midname'], $p['lastname'], $p['dob'], $p['gender'],
             $a['civil_status'], $a['religion'], 'Filipino', 'Batangas, Philippines',
-            $a['email'], fake_contact_no(), fake_national_id(), $a['sitio'], random_int(0, 3),
+            $a['email'], $a['contact_no'] ?? fake_contact_no(), fake_national_id(), $a['sitio'], random_int(0, 3),
             $a['occupation'], (string) random_int(1, 200), $a['voter_status'], $a['precinct_no'],
             $a['username'] ?? null,
             $has_login ? $resident_pw : null,
@@ -429,6 +429,13 @@ try {
         ['username' => 'michaelv',     'first' => 'Michael',  'last' => 'Villanueva',  'gender' => 'Male',   'state' => VERIFICATION_VERIFIED],
         ['username' => 'ricodp',       'first' => 'Rico',     'last' => 'Dela Peña',   'gender' => 'Male',   'state' => VERIFICATION_PENDING],
         ['username' => 'mariasantos',  'first' => 'Maria',    'last' => 'Santos',      'gender' => 'Female', 'state' => VERIFICATION_REJECTED],
+        // Real capstone-group demo logins (requested 2026-09-13) — fixed
+        // usernames + real contact numbers so the group can log in as
+        // themselves during the defense, not generated placeholders.
+        ['username' => 'vrixzandroeliponga', 'first' => 'Vrixzandro',   'last' => 'Eliponga', 'gender' => 'Male', 'state' => VERIFICATION_VERIFIED, 'contact_no' => '09270725460'],
+        ['username' => 'daveandrewferrer',   'first' => 'Dave Andrew', 'last' => 'Ferrer',   'gender' => 'Male', 'state' => VERIFICATION_VERIFIED, 'contact_no' => '09458041231'],
+        ['username' => 'johncarloperez',     'first' => 'John Carlo', 'last' => 'Perez',    'gender' => 'Male', 'state' => VERIFICATION_VERIFIED, 'contact_no' => '09567727326'],
+        ['username' => 'tristanjudecabasis', 'first' => 'Tristan Jude', 'last' => 'Cabasis', 'gender' => 'Male', 'state' => VERIFICATION_VERIFIED, 'contact_no' => '09816603665'],
     ];
     foreach ($known as $k) {
         $verified_by = $verified_date = $rejection = $last_seen = null;
@@ -457,6 +464,7 @@ try {
             'voter_status' => 'Voter',
             'precinct_no' => (string) random_int(1000, 9999),
             'email' => $k['username'] . '@demo-resident.invalid',
+            'contact_no' => $k['contact_no'] ?? null,
             'username' => $k['username'],
             'verification_status' => $k['state'],
             'verified_by' => $verified_by,
