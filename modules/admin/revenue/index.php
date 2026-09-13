@@ -233,8 +233,7 @@ $message = get_message();
                                     <td colspan="5" style="text-align: right;">
                                         Total (<?= (int)$total ?> transaction<?= $total === 1 ? '' : 's' ?><?= ($search !== '' || $from_date !== '' || $to_date !== '') ? ', filtered' : '' ?>)
                                     </td>
-                                    <td class="revenue-total-amount" style="text-align: right;">₱<?= number_format($total_revenue, 2) ?></td>
-                                    <td colspan="2"></td>
+                                    <td colspan="3" class="revenue-total-amount" style="text-align: right;">₱<?= number_format($total_revenue, 2) ?></td>
                                 </tr>
                             </tfoot>
                         <?php endif; ?>
