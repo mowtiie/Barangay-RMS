@@ -202,21 +202,27 @@ function court_calendar_styles(): string
        an equal 1/7th and wrap its own text instead. */
     .cal-grid { display:grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
     .cal-dow { text-align:center; font-size: var(--font-size-small); color: var(--color-text-light); font-weight: var(--font-weight-bold); padding: 4px 0; }
-    .cal-cell { border:1px solid var(--color-border); border-radius: var(--border-radius-md); min-height: 74px; padding: 6px; font-size: var(--font-size-small); background: var(--color-white); overflow: hidden; }
+    .cal-cell { border:1px solid var(--color-border); border-radius: var(--border-radius-md); min-height: 74px; padding: 6px; font-size: var(--font-size-small); background: var(--color-surface); color: var(--color-text); overflow: hidden; }
     .cal-cell .num { font-weight: var(--font-weight-bold); }
     .cal-cell.is-empty { border:none; background:transparent; }
     a.cal-cell { display:block; color: inherit; text-decoration: none; }
     a.cal-cell:hover { border-color: var(--color-primary); box-shadow: var(--shadow-sm); }
     .cal-cell.day--past { background: var(--color-bg); color: var(--color-text-light); }
-    .cal-cell.day--open { background: #f2fbf4; }
-    .cal-cell.day--pending { background: #eef3ff; border-color: #adc3ff; }
-    .cal-cell.day--reserved { background: #fdECEC; border-color: #f2b8b8; }
-    .cal-cell.day--blocked { background: #fdECEC; border-color: #f2b8b8; color: var(--color-text-light); }
+    /* Day-state colors reuse the app's alert tokens (base.css) rather than
+       their own hardcoded hex — those already have real light/dark pairs
+       with readable text-on-background contrast in both themes, which
+       fixed hex values sitting flat between themes did not (dark mode's
+       light body text landed on these same pale backgrounds unchanged,
+       making the day number nearly invisible). */
+    .cal-cell.day--open { background: var(--alert-success-bg); border-color: var(--alert-success-text); }
+    .cal-cell.day--pending { background: var(--alert-info-bg); border-color: var(--alert-info-text); }
+    .cal-cell.day--reserved { background: var(--alert-error-bg); border-color: var(--alert-error-text); }
+    .cal-cell.day--blocked { background: var(--alert-error-bg); border-color: var(--alert-error-text); color: var(--color-text-light); }
     .cal-cell.day--selected { outline: 2px solid var(--color-primary); outline-offset: 1px; }
     .cal-tag { display:block; margin-top: 4px; font-size: 11px; line-height: 1.3; overflow-wrap: break-word; }
-    .cal-tag.t-reserved { color: var(--color-danger); }
-    .cal-tag.t-pending { color: #3355cc; }
-    .cal-tag.t-blocked { color: var(--color-danger); }
+    .cal-tag.t-reserved { color: var(--alert-error-text); }
+    .cal-tag.t-pending { color: var(--alert-info-text); }
+    .cal-tag.t-blocked { color: var(--alert-error-text); }
 
     /* Phone-width calendar: cells only get ~40-50px each across 7 columns,
        so shrink padding/min-height and drop the text tag — "3 pending"
@@ -242,9 +248,9 @@ CSS;
 function court_calendar_legend(): string
 {
     return '<div class="cal-legend">'
-        . '<span><span class="swatch" style="background:#f2fbf4;"></span> Open</span>'
-        . '<span><span class="swatch" style="background:#eef3ff;border-color:#adc3ff;"></span> Pending request(s)</span>'
-        . '<span><span class="swatch" style="background:#fdECEC;border-color:#f2b8b8;"></span> Reserved / closed</span>'
+        . '<span><span class="swatch" style="background:var(--alert-success-bg);border-color:var(--alert-success-text);"></span> Open</span>'
+        . '<span><span class="swatch" style="background:var(--alert-info-bg);border-color:var(--alert-info-text);"></span> Pending request(s)</span>'
+        . '<span><span class="swatch" style="background:var(--alert-error-bg);border-color:var(--alert-error-text);"></span> Reserved / closed</span>'
         . '<span><span class="swatch" style="background:var(--color-bg);"></span> Past</span>'
         . '</div>';
 }
