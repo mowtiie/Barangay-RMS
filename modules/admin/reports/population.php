@@ -111,6 +111,10 @@ $meta = report_meta(
 
 // No-op unless ?export=csv|pdf — must run before any output.
 handle_report_export('population-report', $meta, $columns, $rows);
+
+// On-screen pagination — CSV/PDF export above already got every row.
+$pagination = report_paginate($rows);
+$display_rows = $pagination['rows'];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -210,15 +214,17 @@ handle_report_export('population-report', $meta, $columns, $rows);
                             <tr><?php foreach ($columns as $c): ?><th><?= esc($c) ?></th><?php endforeach; ?></tr>
                         </thead>
                         <tbody>
-                            <?php if (empty($rows)): ?>
+                            <?php if (empty($display_rows)): ?>
                                 <tr><td colspan="<?= count($columns) ?>" class="text-center">No residents match the current filters.</td></tr>
                             <?php endif; ?>
-                            <?php foreach ($rows as $row): ?>
+                            <?php foreach ($display_rows as $row): ?>
                                 <tr><?php foreach ($row as $cell): ?><td><?= esc((string) $cell) ?></td><?php endforeach; ?></tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
+
+                <?php render_report_pagination($pagination['page'], $pagination['total_pages']); ?>
             </div>
         </div>
     </div>
