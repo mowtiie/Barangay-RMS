@@ -14,6 +14,13 @@
  * below), so the badge and the page it links to can never disagree. No
  * new tables, no per-user "seen" tracking, no schema changes.
  *
+ * COUNTS ONLY, no individual entries: the dropdown used to list up to 5
+ * residents by name per section, which put PII (names) in a UI surface
+ * that didn't need it — the same reasoning that took names out of the
+ * Audit Trail's log text. "View all" takes staff straight to the real
+ * queue page, which already shows full detail with its own permission
+ * gate.
+ *
  * Reuses the resident portal's notification-bell markup/CSS/JS
  * (assets/css/components.css, initNotificationBell() in assets/js/ui.js)
  * completely unchanged — same .notification-bell / .bell-toggle /
@@ -78,51 +85,23 @@ function render_staff_notification_bell(): void
         );
         $count_stmt->execute([$submitted, $evaluation]);
 
-        $items_stmt = $pdo->prepare(
-            'SELECT dr.firstname, dr.lastname, dt.doctype_name, dr.date_added
-             FROM document_request dr
-             JOIN document_type dt ON dr.doc_type = dt.id
-             WHERE dr.archive IS NULL AND dr.docreq_status IN (?, ?)
-             ORDER BY dr.date_added ASC
-             LIMIT 5'
-        );
-        $items_stmt->execute([$submitted, $evaluation]);
-
         $sections[] = [
             'label' => 'Document Requests',
             'href'  => '/modules/admin/document-requests/index.php',
             'count' => (int) $count_stmt->fetchColumn(),
-            'items' => array_map(static fn (array $r): array => [
-                'title' => $r['firstname'] . ' ' . $r['lastname'] . ' — ' . $r['doctype_name'],
-                'date'  => $r['date_added'],
-            ], $items_stmt->fetchAll()),
         ];
     }
 
     // --- Court Reservations (Secretary/Chairman; "Pending" — same
     // default status filter as modules/admin/court-reservations/
-    // index.php). Reservation date shown, not the submission date —
-    // that's the date staff actually need to weigh. ------------------
+    // index.php). --------------------------------------------------
     if (has_permission('court_reservations.view')) {
         $count_stmt = $pdo->query("SELECT COUNT(*) FROM court_reservations WHERE status = 'Pending'");
-
-        $items_stmt = $pdo->query(
-            "SELECT r.firstname, r.lastname, cr.reservation_date
-             FROM court_reservations cr
-             JOIN resident_records r ON cr.resident_id = r.id
-             WHERE cr.status = 'Pending'
-             ORDER BY cr.date_created ASC
-             LIMIT 5"
-        );
 
         $sections[] = [
             'label' => 'Court Reservations',
             'href'  => '/modules/admin/court-reservations/index.php',
             'count' => (int) $count_stmt->fetchColumn(),
-            'items' => array_map(static fn (array $r): array => [
-                'title' => $r['firstname'] . ' ' . $r['lastname'],
-                'date'  => $r['reservation_date'],
-            ], $items_stmt->fetchAll()),
         ];
     }
 
@@ -134,21 +113,10 @@ function render_staff_notification_bell(): void
              WHERE verification_status = 'Pending' AND username IS NOT NULL AND archive IS NULL"
         );
 
-        $items_stmt = $pdo->query(
-            "SELECT firstname, lastname, date_added FROM resident_records
-             WHERE verification_status = 'Pending' AND username IS NOT NULL AND archive IS NULL
-             ORDER BY date_added ASC
-             LIMIT 5"
-        );
-
         $sections[] = [
             'label' => 'Resident Registrations',
             'href'  => '/modules/admin/resident-verification/index.php',
             'count' => (int) $count_stmt->fetchColumn(),
-            'items' => array_map(static fn (array $r): array => [
-                'title' => $r['firstname'] . ' ' . $r['lastname'],
-                'date'  => $r['date_added'],
-            ], $items_stmt->fetchAll()),
         ];
     }
 
@@ -182,15 +150,8 @@ function render_staff_notification_bell(): void
         echo '        <div class="notification-dropdown-header">'
             . esc($section['label']) . ' (' . $section['count'] . ')</div>' . "\n";
 
-        if (empty($section['items'])) {
+        if ($section['count'] === 0) {
             echo '        <p class="notification-empty">All caught up.</p>' . "\n";
-        } else {
-            foreach ($section['items'] as $item) {
-                echo '        <a href="' . $href . '" class="notification-item">' . "\n";
-                echo '            <div class="notification-item-title">' . esc($item['title']) . '</div>' . "\n";
-                echo '            <div class="notification-item-date">' . esc(format_date($item['date'], 'M d, Y')) . '</div>' . "\n";
-                echo '        </a>' . "\n";
-            }
         }
 
         echo '        <a href="' . $href . '" class="notification-dropdown-footer">View all</a>' . "\n";
