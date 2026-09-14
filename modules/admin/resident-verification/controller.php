@@ -67,7 +67,7 @@ if ($decision === 'approve') {
     $update->execute([VERIFICATION_VERIFIED, $staff_id, $id]);
 
     if ($update->rowCount() > 0) {
-        log_activity($staff_id, "Approved resident registration: $full_name (#$id)");
+        log_activity($staff_id, "Approved resident registration #$id");
         redirect('index.php', "$full_name has been verified and can now log in.", 'success');
     }
 
@@ -88,7 +88,7 @@ $update = $pdo->prepare(
 $update->execute([VERIFICATION_REJECTED, $staff_id, $reason, $id]);
 
 if ($update->rowCount() > 0) {
-    log_activity($staff_id, "Rejected resident registration: $full_name (#$id) — reason: $reason");
+    log_activity($staff_id, "Rejected resident registration #$id — reason: $reason");
     redirect('index.php', "$full_name's registration has been rejected.", 'success');
 }
 

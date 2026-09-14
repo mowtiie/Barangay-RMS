@@ -224,7 +224,7 @@ function handle_approve(): void
 
     log_activity(
         $staff_id,
-        "Approved court reservation #$id — $requester, $date "
+        "Approved court reservation #$id (resident #{$res['resident_id']}), $date "
             . date('g:i A', strtotime($startDT)) . '–' . date('g:i A', strtotime($endDT))
     );
     notify_resident_of_reservation($res, 'Approved');
@@ -273,7 +273,7 @@ function handle_reject(): void
     }
 
     $requester = trim($res['firstname'] . ' ' . $res['lastname']);
-    log_activity($staff_id, "Rejected court reservation #$id — $requester — reason: $reason");
+    log_activity($staff_id, "Rejected court reservation #$id (resident #{$res['resident_id']}) — reason: $reason");
     notify_resident_of_reservation($res, 'Rejected', $reason);
 
     redirect('index.php', "Reservation rejected for $requester.", 'success');

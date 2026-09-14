@@ -142,8 +142,8 @@ switch ($action) {
         require_permission('residents.archive');
         bulk_archive_records(
             'resident_records',
-            ['firstname', 'lastname'],
-            static fn (array $r) => 'Archived resident: ' . $r['firstname'] . ' ' . $r['lastname'] . ' (#' . $r['id'] . ')',
+            [],
+            static fn (array $r) => 'Archived resident #' . $r['id'],
             'resident',
             BASE_URL . '/modules/admin/residents/index.php'
         );
@@ -263,7 +263,7 @@ function handle_add(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            'Added resident: ' . $data['firstname'] . ' ' . $data['lastname'] . " (#$new_id)"
+            "Added resident #$new_id"
         );
 
         redirect(BASE_URL . '/modules/admin/residents/index.php', 'Resident added successfully.', 'success');
@@ -336,7 +336,7 @@ function handle_edit(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            'Edited resident: ' . $data['firstname'] . ' ' . $data['lastname'] . " (#$id)"
+            "Edited resident #$id"
         );
 
         redirect(BASE_URL . '/modules/admin/residents/index.php', 'Resident updated successfully.', 'success');
@@ -372,7 +372,7 @@ function handle_archive(): void {
 
     log_activity(
         (int)$_SESSION['user_id'],
-        'Archived resident: ' . $resident['firstname'] . ' ' . $resident['lastname'] . " (#$id)"
+        "Archived resident #$id"
     );
 
     redirect(BASE_URL . '/modules/admin/residents/index.php', 'Resident archived.', 'success');
@@ -465,13 +465,12 @@ function handle_set_status(): void {
             (int)$_SESSION['user_id'], $id,
         ]);
 
-        $name = $resident['firstname'] . ' ' . $resident['lastname'];
         if ($new_status === 'Active') {
-            $log = "Restored resident to Active: $name (#$id)";
+            $log = "Restored resident #$id to Active";
         } elseif ($new_status === 'Deceased') {
-            $log = "Marked resident as Deceased: $name (#$id) — date of death " . $date_of_death;
+            $log = "Marked resident #$id as Deceased — date of death " . $date_of_death;
         } else {
-            $log = "Marked resident as Moved Out: $name (#$id) — date " . $moved_out_date;
+            $log = "Marked resident #$id as Moved Out — date " . $moved_out_date;
         }
         log_activity((int)$_SESSION['user_id'], $log);
 
