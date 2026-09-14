@@ -21,12 +21,24 @@
  *   reject   — the request won't be issued: soft-archive it, with the
  *              reason recorded in the activity log.
  *   archive  — plain soft-delete from the detail page.
+ *
+ * -----------------------------------------------------------------
+ * NOTIFICATION: every status change a resident would care about
+ * (Submitted -> Evaluation, Evaluation -> Completed, or Rejected) calls
+ * notify_resident_of_docreq(), same SMS-fallback pattern as
+ * notify_resident_of_reservation() in the Court Reservations controller
+ * — send_sms_notification() in includes/sms-helper.php logs to `sms_log`
+ * and fires a real text only if Semaphore is configured. The in-app half
+ * is the resident's Request Tracker, which already reflects the current
+ * status.
+ * -----------------------------------------------------------------
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/document-requests.php';
 require_once __DIR__ . '/../../../includes/qr.php';
+require_once __DIR__ . '/../../../includes/sms-helper.php';
 
 require_login();  // per-action gate is in the switch below (module 2.8.4)
 
@@ -133,6 +145,35 @@ function validate_docreq_input(array $post): array
     }
 
     return [$errors, $d];
+}
+
+/**
+ * Notify the resident that their document request's status changed.
+ * SMS goes out via send_sms_notification() (sms_log, real send only if
+ * Semaphore is configured); the in-app side is the Request Tracker,
+ * which already shows the current status.
+ *
+ * @param array  $req      document_request row, needs ref_code/contactno
+ * @param string $doc_name document_type.doctype_name
+ * @param string $status   'Evaluation' | 'Completed' | 'Rejected'
+ * @param string $reason   rejection reason, or '' otherwise
+ */
+function notify_resident_of_docreq(array $req, string $doc_name, string $status, string $reason = ''): void
+{
+    $msg = match ($status) {
+        DOCREQ_STATUS_EVALUATION => "Your {$doc_name} request ({$req['ref_code']}) is now under evaluation.",
+        DOCREQ_STATUS_COMPLETED  => "Your {$doc_name} request ({$req['ref_code']}) has been released. "
+            . "You may download it from the Request Tracker.",
+        'Rejected' => "Your {$doc_name} request ({$req['ref_code']}) was not approved."
+            . ($reason !== '' ? ' Reason: ' . $reason : ''),
+        default => null,
+    };
+
+    if ($msg === null) {
+        return;
+    }
+
+    send_sms_notification($req['contactno'] ?? null, $msg);
 }
 
 function handle_add(): void
@@ -272,9 +313,10 @@ function handle_advance(): void
     }
 
     $stmt = $pdo->prepare(
-        'SELECT dr.*, drs.status_name
+        'SELECT dr.*, drs.status_name, dt.doctype_name
          FROM document_request dr
          JOIN document_request_status drs ON dr.docreq_status = drs.id
+         JOIN document_type dt ON dr.doc_type = dt.id
          WHERE dr.id = ? AND dr.archive IS NULL'
     );
     $stmt->execute([$id]);
@@ -390,6 +432,8 @@ function handle_advance(): void
             . ($completing ? ' (document released, QR issued)' : '')
     );
 
+    notify_resident_of_docreq($req, $req['doctype_name'], $next);
+
     redirect(
         BASE_URL . '/modules/admin/document-requests/view.php?id=' . $id,
         $completing
@@ -410,9 +454,10 @@ function handle_reject(): void
     }
 
     $stmt = $pdo->prepare(
-        'SELECT dr.ref_code, dr.firstname, dr.lastname, drs.status_name
+        'SELECT dr.ref_code, dr.firstname, dr.lastname, dr.contactno, drs.status_name, dt.doctype_name
          FROM document_request dr
          JOIN document_request_status drs ON dr.docreq_status = drs.id
+         JOIN document_type dt ON dr.doc_type = dt.id
          WHERE dr.id = ? AND dr.archive IS NULL'
     );
     $stmt->execute([$id]);
@@ -441,6 +486,8 @@ function handle_reject(): void
         "Rejected document request {$req['ref_code']} (#{$id})"
             . ($reason !== '' ? ' — reason: ' . $reason : '')
     );
+
+    notify_resident_of_docreq($req, $req['doctype_name'], 'Rejected', $reason);
 
     redirect(
         BASE_URL . '/modules/admin/document-requests/index.php',
