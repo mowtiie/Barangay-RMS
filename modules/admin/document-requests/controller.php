@@ -221,8 +221,7 @@ function handle_add(): void
 
         log_activity(
             (int) $_SESSION['user_id'],
-            "Added walk-in document request {$ref_code}: "
-                . $d['firstname'] . ' ' . $d['lastname'] . " (#{$new_id})"
+            "Added walk-in document request {$ref_code} (#{$new_id})"
         );
 
         redirect(

@@ -83,7 +83,6 @@ function handle_decide(): void
     }
 
     $data = json_decode($submission['submitted_data'], true) ?: [];
-    $full_name = trim(($data['firstname'] ?? '') . ' ' . ($data['lastname'] ?? ''));
     $staff_id = (int) $_SESSION['user_id'];
 
     if ($decision === 'reject') {
@@ -100,7 +99,7 @@ function handle_decide(): void
         $update->execute([$staff_id, $id]);
 
         if ($update->rowCount() > 0) {
-            log_activity($staff_id, "Rejected survey submission #$id ($full_name) — reason: $reason");
+            log_activity($staff_id, "Rejected survey submission #$id — reason: $reason");
             redirect('index.php', 'Submission rejected.', 'success');
         }
         redirect('index.php', 'This submission was already decided by someone else.', 'error');
@@ -170,7 +169,7 @@ function handle_decide(): void
     }
 
     $verb = $merge_mode === 'existing' ? "updated resident #$target_id" : "added as new resident #$target_id";
-    log_activity($staff_id, "Verified survey submission #$id ($full_name) — $verb");
+    log_activity($staff_id, "Verified survey submission #$id — $verb");
     redirect('index.php', "Submission verified and $verb.", 'success');
 }
 
@@ -220,7 +219,7 @@ function handle_intake(): void
         // normally.
         log_activity(
             (int) $_SESSION['user_id'],
-            "BHW intake: submitted survey for $full_name (#$new_id)" . ($match ? ' — possible duplicate flagged' : '')
+            "BHW intake: submitted survey #$new_id" . ($match ? ' — possible duplicate flagged' : '')
         );
 
         redirect('index.php', "Survey recorded for $full_name. It will still go through the same review as an online submission.", 'success');

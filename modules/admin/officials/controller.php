@@ -43,9 +43,8 @@ switch ($action) {
         require_permission('officials.archive');
         bulk_archive_records(
             'officials_staffs',
-            ['firstname', 'lastname', 'position'],
-            static fn (array $r) => 'Archived official: ' . $r['firstname'] . ' ' . $r['lastname']
-                . ', Position: ' . $r['position'] . ' (#' . $r['id'] . ')',
+            ['position'],
+            static fn (array $r) => 'Archived official #' . $r['id'] . ', Position: ' . $r['position'],
             'official',
             BASE_URL . '/modules/admin/officials/index.php'
         );
@@ -148,7 +147,7 @@ function handle_add(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            'Added official: ' . $data['firstname'] . ' ' . $data['lastname'] . ', Position: ' . $data['position'] . " (#$new_id)"
+            "Added official #$new_id, Position: " . $data['position']
         );
 
         redirect(BASE_URL . '/modules/admin/officials/index.php', 'Official/Staff added successfully.', 'success');
@@ -215,7 +214,7 @@ function handle_edit(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            'Edited official: ' . $data['firstname'] . ' ' . $data['lastname'] . ', Position: ' . $data['position'] . " (#$id)"
+            "Edited official #$id, Position: " . $data['position']
         );
 
         redirect(BASE_URL . '/modules/admin/officials/index.php', 'Official/Staff updated successfully.', 'success');
@@ -249,7 +248,7 @@ function handle_archive(): void {
 
     log_activity(
         (int)$_SESSION['user_id'],
-        'Archived official: ' . $official['firstname'] . ' ' . $official['lastname'] . ', Position: ' . $official['position'] . " (#$id)"
+        "Archived official #$id, Position: " . $official['position']
     );
 
     redirect(BASE_URL . '/modules/admin/officials/index.php', 'Official/Staff archived.', 'success');

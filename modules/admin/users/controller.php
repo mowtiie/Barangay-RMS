@@ -43,8 +43,8 @@ switch ($action) {
         // handle_archive(), applied by skipping the id before the write.
         bulk_archive_records(
             'users',
-            ['fname', 'lname'],
-            static fn (array $r) => 'Archived user: ' . $r['fname'] . ' ' . $r['lname'] . ' (#' . $r['id'] . ')',
+            [],
+            static fn (array $r) => 'Archived user #' . $r['id'],
             'user',
             BASE_URL . '/modules/admin/users/index.php',
             static fn (int $id) => $id === (int)$_SESSION['user_id']
@@ -181,7 +181,7 @@ function handle_add(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            'Added user: ' . $data['fname'] . ' ' . $data['lname'] . " (#$new_id)"
+            "Added user #$new_id"
         );
 
         redirect(BASE_URL . '/modules/admin/users/index.php', 'User added successfully.', 'success');
@@ -257,7 +257,7 @@ function handle_edit(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            'Edited user: ' . $data['fname'] . ' ' . $data['lname'] . " (#$id)"
+            "Edited user #$id"
         );
 
         if ($role_changed) {
@@ -266,7 +266,7 @@ function handle_edit(): void {
             $new_role_name = $stmt->fetchColumn();
             log_activity(
                 (int)$_SESSION['user_id'],
-                'Changed role to ' . $new_role_name . ' for user: ' . $data['fname'] . ' ' . $data['lname'] . " (#$id)"
+                "Changed role to $new_role_name for user #$id"
             );
         }
 
@@ -310,7 +310,7 @@ function handle_archive(): void {
 
     log_activity(
         (int)$_SESSION['user_id'],
-        'Archived user: ' . $user['fname'] . ' ' . $user['lname'] . " (#$id)"
+        "Archived user #$id"
     );
 
     redirect(BASE_URL . '/modules/admin/users/index.php', 'User archived.', 'success');
