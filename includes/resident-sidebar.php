@@ -39,11 +39,10 @@ require_once __DIR__ . '/helpers.php';
  */
 function resident_nav_items(): array
 {
-    // Alphabetical by label (2026-09 revision) — not menu-importance
-    // order, so resident_landing_url() (first VISIBLE item — Announcements,
-    // always on) now lands a freshly-logged-in resident on Announcements
-    // rather than a service page. That's an accepted side effect of
-    // alphabetizing, not a separate decision.
+    // Alphabetical by label (2026-09 revision) — display/menu order
+    // only. resident_landing_url() below deliberately does NOT just
+    // take the first visible item here (that would land everyone on
+    // Announcements); it has its own fixed priority instead.
     return [
         ['key' => 'announcements',    'label' => 'Announcements',     'path' => '/modules/resident/announcements.php',                 'visible' => true],
         ['key' => 'court_reservation','label' => 'Court Reservation', 'path' => '/modules/resident/court-reservation/index.php',       'visible' => feature_enabled('eservice.court_reservation')],
@@ -82,18 +81,33 @@ function resident_nav_icon(string $key): string
 }
 
 /**
- * Absolute URL of the first visible portal link — the resident-side
- * counterpart to admin_landing_url(). No separate portal hub/dashboard
- * page (same "no dashboard" convention as the staff side, CLAUDE.md):
- * login.php, the public header's profile icon, require_feature()'s
- * bounce, and services.php's legacy redirect all land here directly.
+ * Absolute URL of the best "take me into the portal" landing page — the
+ * resident-side counterpart to admin_landing_url(). No separate portal
+ * hub/dashboard page (same "no dashboard" convention as the staff side,
+ * CLAUDE.md): login.php, the public header's profile icon, the public
+ * Home page's "Go to your Portal" card, require_feature()'s bounce, and
+ * services.php's legacy redirect all land here directly.
+ *
+ * Deliberately NOT "the first visible item in resident_nav_items()" —
+ * that list is sorted alphabetically for the sidebar's display order
+ * (2026-09 revision), which would otherwise make this function land
+ * everyone on Announcements (alphabetically first, and always visible)
+ * instead of an actual e-service. This keeps its own fixed priority,
+ * skipping Announcements/My Profile unless every real service happens
+ * to be switched off — matching the pre-alphabetization behavior.
  */
 function resident_landing_url(): string
 {
     $base = defined('BASE_URL') ? BASE_URL : '';
-    foreach (resident_nav_items() as $item) {
-        if (!empty($item['visible'])) {
-            return $base . $item['path'];
+    $items = array_column(resident_nav_items(), null, 'key');
+
+    $landing_priority = [
+        'document_request', 'survey', 'court_reservation', 'track_request',
+        'announcements', 'profile',
+    ];
+    foreach ($landing_priority as $key) {
+        if (!empty($items[$key]['visible'])) {
+            return $base . $items[$key]['path'];
         }
     }
     return $base . '/modules/resident/index.php';
