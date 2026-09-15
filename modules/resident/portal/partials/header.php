@@ -69,7 +69,8 @@ $bell_announcements = $bell_stmt->fetchAll();
 // "unread" or not), these two sections only render when there's
 // actually something unseen — a personal alert list, not a feed — and
 // each item is cleared the moment the resident opens the page it links
-// to (tracker.php / court-reservation/index.php's #my-reservations).
+// to (document-request/index.php's #my-requests / court-reservation/
+// index.php's #my-reservations).
 $docreq_bell_stmt = $pdo->prepare(
     "SELECT dr.id, dr.ref_code, dt.doctype_name, drs.status_name
      FROM document_request dr

@@ -89,7 +89,7 @@ function chatbot_rules(): array
             ],
             'response' =>
                 "To check something you already submitted, open "
-                . chatbot_link('/modules/resident/document-request/tracker.php', 'My Document Requests')
+                . chatbot_link('/modules/resident/document-request/index.php#my-requests', 'My Requests')
                 . ". Each request moves Submitted &rarr; Under Evaluation &rarr; Completed, and once it's "
                 . "ready you can download it there with its QR verification code.",
         ],

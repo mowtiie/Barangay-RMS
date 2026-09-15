@@ -226,7 +226,7 @@ try {
             $new_id, $ref_code, $link['error']
         ));
         redirect(
-            BASE_URL . '/modules/resident/document-request/tracker.php',
+            BASE_URL . '/modules/resident/document-request/index.php#my-requests',
             "Request submitted (reference {$ref_code}), but online payment couldn't be started right now. "
                 . 'Please settle the fee at the barangay hall when you claim your document.',
             'success'
@@ -234,7 +234,7 @@ try {
     }
 
     redirect(
-        BASE_URL . '/modules/resident/document-request/tracker.php',
+        BASE_URL . '/modules/resident/document-request/index.php#my-requests',
         "Request submitted. Your reference code is {$ref_code} — keep it for your records.",
         'success'
     );

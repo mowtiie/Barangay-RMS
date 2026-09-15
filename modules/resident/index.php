@@ -21,30 +21,28 @@ require_once __DIR__ . '/../../includes/barangay-settings.php'; // barangay_sett
 
 $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT);
 
-// PHASE 16: the four login-gated services now live behind a login-gated
+// PHASE 16: the three login-gated services now live behind a login-gated
 // portal (no hub/dashboard page of its own — same convention as the
 // staff side, see includes/resident-sidebar.php's resident_landing_url())
 // — this array only feeds a READ-ONLY preview here. 'requires_login'
-// (all but Verify a Document — the only one of these five that's
+// (all but Verify a Document — the only one of these four that's
 // actually public, see modules/verify-document.php) decides whether a
 // guest gets a live link or a "Login to access" button that opens the
 // login modal instead. A logged-in resident doesn't see this grid at
 // all — see the $is_resident branch below, which shows a single
 // "Go to your Portal" card plus Verify a Document instead.
+//
+// PHASE 19: Document Request's own tile now covers tracking too — the
+// former "Track Your Request" tile pointed at what's now just a
+// redirect stub (document-request/tracker.php), folded into that page's
+// own #my-requests section, same merge as Court Reservation/My
+// Reservations.
 $services = [
     [
         'icon'  => '&#128196;',
         'title' => 'Document Request',
-        'desc'  => 'Apply online for a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID.',
+        'desc'  => 'Apply online for a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID — and track every request you\'ve filed, all on the same page.',
         'href'  => 'document-request/index.php',
-        'requires_login' => true,
-    ],
-    [
-        'icon'  => '&#128269;',
-        'title' => 'Track Your Request',
-        'desc'  => 'Check the status of a document request you\'ve already filed using its reference code.',
-        'href'  => 'document-request/tracker.php',
-        'button' => 'Track Request',
         'requires_login' => true,
     ],
     [
