@@ -272,7 +272,7 @@ if (!empty($link['ok'])) {
     $upd->execute([$link['link_id'], $link['checkout_url'], $new_id]);
 
     redirect(
-        BASE_URL . '/modules/resident/court-reservation/my-reservations.php',
+        BASE_URL . '/modules/resident/court-reservation/index.php#my-reservations',
         "Reservation request created (reference {$ref_code}). Complete the payment below to submit it for staff review.",
         'success'
     );

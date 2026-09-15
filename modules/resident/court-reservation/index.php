@@ -55,6 +55,21 @@ $errors = $flash['errors'];
 $old = $flash['old'];
 $message = get_message();
 
+// My Reservations (formerly its own my-reservations.php page — folded
+// into the bottom of this one so booking and status-checking are the
+// same page, not a click-through; see that file, now just a redirect
+// stub to #my-reservations for old links/bookmarks, and controller.php's
+// post-submit redirect target). Same query/columns that page used.
+$my_res_stmt = $pdo->prepare(
+    'SELECT id, purpose, reservation_date, time_start, time_end, status, rejection_reason,
+            ref_code, paymongo_checkout_url, payment_expires_at, date_created
+     FROM court_reservations
+     WHERE resident_id = ?
+     ORDER BY date_created DESC'
+);
+$my_res_stmt->execute([(int) $_SESSION['user_id']]);
+$my_reservations = $my_res_stmt->fetchAll();
+
 // ---------------------------------------------------------------------
 // Which month, and is a date selected?
 // ---------------------------------------------------------------------
@@ -159,7 +174,7 @@ require __DIR__ . '/../portal/partials/header.php';
             Flat fee: <strong>₱<?= esc(number_format($court_fee, 2)) ?></strong> via PayMongo
         </p>
         <div class="toolbar-actions">
-            <a href="my-reservations.php" class="btn btn-secondary">My Reservations</a>
+            <a href="#my-reservations" class="btn btn-secondary">My Reservations &darr;</a>
         </div>
     </div>
 
@@ -300,6 +315,89 @@ require __DIR__ . '/../portal/partials/header.php';
         </div>
     </div>
 
+<?php endif; ?>
+
+<style>
+    .reservation-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--border-radius-lg); padding: var(--spacing-16); margin-bottom: var(--spacing-12); transition: all 0.2s ease; }
+    .reservation-card:hover { box-shadow: var(--shadow-sm); }
+    .reservation-card.status--approved { border-left: 4px solid var(--color-success); }
+    .reservation-card.status--rejected { border-left: 4px solid var(--color-danger); }
+    .reservation-card.status--pending { border-left: 4px solid var(--color-text-light); }
+    .reservation-card.status--pending-payment { border-left: 4px solid var(--color-warning); }
+    .reservation-card.status--expired { border-left: 4px solid var(--color-text-light); }
+
+    .reservation-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--spacing-12); }
+    .reservation-date { font-size: var(--font-size-large); font-weight: var(--font-weight-bold); color: var(--color-text); }
+    .reservation-time { font-size: var(--font-size-small); color: var(--color-text-light); margin-top: 2px; }
+    .reservation-purpose { margin: var(--spacing-12) 0; line-height: 1.5; }
+    .reservation-purpose-label { font-size: var(--font-size-small); color: var(--color-text-light); text-transform: uppercase; letter-spacing: 0.5px; font-weight: var(--font-weight-bold); }
+    .reservation-purpose-text { margin-top: 4px; font-size: var(--font-size-small); }
+    .reservation-meta { display: flex; justify-content: space-between; font-size: var(--font-size-small); color: var(--color-text-light); margin-top: var(--spacing-12); padding-top: var(--spacing-12); border-top: 1px solid var(--color-border); }
+    .reservation-actions { margin-top: var(--spacing-12); }
+    .reservation-actions .btn { font-size: var(--font-size-small); padding: var(--spacing-8) var(--spacing-12); }
+</style>
+
+<div class="page-header" id="my-reservations" style="margin-top:var(--spacing-32); padding-top:var(--spacing-32); border-top:1px solid var(--color-border);">
+    <h2>My Reservations</h2>
+    <p class="text-muted">Every request you've made and where it stands.</p>
+</div>
+
+<?php if (empty($my_reservations)): ?>
+    <div style="text-align:center; padding:var(--spacing-48) var(--spacing-16); background:var(--color-surface); border-radius:var(--border-radius-lg); box-shadow:var(--shadow-sm);">
+        <div style="font-size:48px; margin-bottom:var(--spacing-16);">📋</div>
+        <h3>No reservations yet</h3>
+        <p class="text-muted">Pick a date from the calendar above to make your first one.</p>
+    </div>
+<?php else: ?>
+    <div>
+        <?php foreach ($my_reservations as $r): ?>
+            <div class="reservation-card status--<?= str_replace(' ', '-', strtolower($r['status'] ?? 'pending')) ?>">
+                <div class="reservation-header">
+                    <div>
+                        <div class="reservation-date"><?= esc(format_date($r['reservation_date'], 'M d, Y')) ?></div>
+                        <div class="reservation-time"><?= esc(date('g:i A', strtotime($r['time_start']))) ?> – <?= esc(date('g:i A', strtotime($r['time_end']))) ?></div>
+                    </div>
+                    <span class="badge" style="background-color:<?= court_status_badge_color($r['status']) ?>;">
+                        <?= esc($r['status'] ?? 'Pending') ?>
+                    </span>
+                </div>
+
+                <div class="reservation-purpose">
+                    <div class="reservation-purpose-label">Purpose</div>
+                    <div class="reservation-purpose-text"><?= esc(mb_strimwidth((string) $r['purpose'], 0, 150, '…')) ?></div>
+                </div>
+
+                <div class="reservation-meta">
+                    <span>Requested <?= esc(format_date($r['date_created'], 'M d, Y')) ?></span>
+                    <span>Ref: <?= esc($r['ref_code'] ?? '—') ?></span>
+                </div>
+
+                <?php if ($r['status'] === COURT_STATUS_REJECTED && !empty($r['rejection_reason'])): ?>
+                    <div class="alert alert-error" style="margin-top:var(--spacing-12);">
+                        <strong>Rejection reason:</strong> <?= esc($r['rejection_reason']) ?>
+                    </div>
+                <?php elseif ($r['status'] === COURT_STATUS_PENDING_PAYMENT && !empty($r['paymongo_checkout_url'])): ?>
+                    <div class="reservation-actions">
+                        <p class="text-muted" style="font-size:var(--font-size-small); margin:0 0 var(--spacing-8);">
+                            Complete payment to submit this request to barangay staff.
+                        </p>
+                        <a href="<?= esc($r['paymongo_checkout_url']) ?>" target="_blank" rel="noopener" class="btn btn-primary">
+                            Pay Now — ₱<?= esc(number_format($court_fee, 2)) ?>
+                        </a>
+                        <?php if (!empty($r['payment_expires_at'])): ?>
+                            <p class="text-muted" style="font-size:var(--font-size-small); margin-top:var(--spacing-8);">
+                                Payment expires <?= esc(date('g:i A M j', strtotime($r['payment_expires_at']))) ?>
+                            </p>
+                        <?php endif; ?>
+                    </div>
+                <?php elseif ($r['status'] === COURT_STATUS_EXPIRED): ?>
+                    <div class="alert alert-error" style="margin-top:var(--spacing-12);">
+                        Payment window closed. Submit a new request from the calendar above.
+                    </div>
+                <?php endif; ?>
+            </div>
+        <?php endforeach; ?>
+    </div>
 <?php endif; ?>
 
 <?php require __DIR__ . '/../portal/partials/footer.php'; ?>

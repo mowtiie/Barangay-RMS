@@ -196,9 +196,10 @@ Need a second resident account — use a seeded one, e.g. `michaelv` /
       `document-request/view.php?id=N` → blocked (404-style — must NOT
       show `qatest1`'s request details).
 - [ ] Same test on `qatest1`'s survey submission's implicit id — as
-      `michaelv`, try `court-reservation/my-reservations.php` and confirm
-      it only ever lists `michaelv`'s own reservations, never `qatest1`'s
-      approved one from A10, regardless of any id guessing on that page.
+      `michaelv`, check the "My Reservations" section at the bottom of
+      `court-reservation/index.php` and confirm it only ever lists
+      `michaelv`'s own reservations, never `qatest1`'s approved one from
+      A10, regardless of any id guessing on that page.
 - [ ] Try downloading `qatest1`'s completed document as `michaelv` via
       `document-request/download.php?id=N` → blocked, not downloadable.
 
