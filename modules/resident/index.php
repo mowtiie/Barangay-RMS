@@ -136,10 +136,26 @@ require __DIR__ . '/partials/header.php';
         padding-top: var(--spacing-48);
         margin-top: var(--spacing-24);
         border-top: 1px solid var(--color-border);
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
     }
 
     .home-section:first-of-type {
         margin-top: 0;
+    }
+
+    .home-section.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .home-section {
+            opacity: 1;
+            transform: none;
+            transition: none;
+        }
     }
 
     .hero::before {
@@ -175,67 +191,37 @@ require __DIR__ . '/partials/header.php';
     .hero-content {
         position: relative;
         z-index: 1;
-        max-width: 700px;
+        max-width: 760px;
     }
 
     .hero h1 {
         font-size: var(--font-size-2xl);
-        font-weight: var(--font-weight-bold);
-        margin: 0 0 var(--spacing-8) 0;
-        line-height: var(--line-height-heading);
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        margin: 0 0 var(--spacing-12) 0;
+        line-height: 1.15;
     }
 
     .hero-subtitle {
         font-size: var(--font-size-large);
+        font-weight: var(--font-weight-bold);
+        letter-spacing: 0.3px;
         margin: 0 0 var(--spacing-24) 0;
         opacity: 0.95;
     }
 
     .hero-description {
-        font-size: var(--font-size-base);
-        margin: 0 0 var(--spacing-32) 0;
-        line-height: var(--line-height-base);
-        opacity: 0.9;
+        font-size: var(--font-size-large);
+        max-width: 600px;
+        margin: 0 auto var(--spacing-32) auto;
+        line-height: 1.6;
+        opacity: 0.92;
     }
 
     .hero-welcome {
         font-size: var(--font-size-base);
         margin: 0 0 var(--spacing-32) 0;
         opacity: 0.9;
-    }
-
-    .hero-actions {
-        display: flex;
-        flex-direction: column;
-        gap: var(--spacing-12);
-        align-items: center;
-    }
-
-    .hero-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: var(--spacing-12) var(--spacing-24);
-        border-radius: var(--border-radius-md);
-        font-weight: var(--font-weight-bold);
-        text-decoration: none;
-        transition: all 0.2s ease;
-        cursor: pointer;
-        border: none;
-        font-family: var(--font-family);
-        font-size: var(--font-size-base);
-    }
-
-    .hero-btn-secondary {
-        background-color: var(--color-white);
-        color: var(--color-primary);
-        border: 2px solid var(--color-white);
-    }
-
-    .hero-btn-secondary:hover {
-        background-color: rgba(255, 255, 255, 0.9);
-        transform: translateY(-2px);
-        box-shadow: var(--shadow-md);
     }
 
     /* Dark mode: a touch darker overlay, same two-selector convention
@@ -268,33 +254,24 @@ require __DIR__ . '/partials/header.php';
         .hero-description {
             font-size: var(--font-size-base);
         }
-
-        .hero-actions {
-            flex-direction: column;
-        }
-
-        .hero-btn {
-            width: 100%;
-        }
     }
 
     @media (min-width: 768px) {
         .hero {
             min-height: 450px;
             padding: var(--spacing-48);
+            /* .resident-content's own padding-top grows from
+               --spacing-24 to --spacing-32 at this same breakpoint
+               (assets/css/layout.css) — this negative margin has to
+               grow to match, or the cancellation is short by the
+               8px difference, leaving a visible gap between the navbar
+               and the hero photo. */
+            margin-top: calc(-1 * var(--spacing-32));
         }
 
         .hero h1 {
-            font-size: 42px;
-        }
-
-        .hero-actions {
-            flex-direction: row;
-            justify-content: center;
-        }
-
-        .hero-btn {
-            width: auto;
+            font-size: 48px;
+            letter-spacing: -1px;
         }
     }
 </style>
@@ -315,13 +292,6 @@ require __DIR__ . '/partials/header.php';
             </p>
         <?php endif; ?>
 
-        <?php if (!$is_resident): ?>
-            <div class="hero-actions">
-                <a href="<?= esc(BASE_URL) ?>/modules/resident/register.php" class="hero-btn hero-btn-secondary">
-                    Create an Account
-                </a>
-            </div>
-        <?php endif; ?>
     </div>
 </div>
 
