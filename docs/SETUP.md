@@ -32,6 +32,24 @@ Open the **XAMPP Control Panel** and click **Start** on both:
 
 ## 4. Create the database and import the schema
 
+**Faster alternative:** `scripts/setup-database.php` does this whole
+section (create the database, import the schema, seed the
+role-permissions matrix) in one command — but it reads its target from
+`.env`, so do step 5 first (just the `.env` part; a database doesn't
+need to exist yet for that), then come back here and run:
+
+```
+php scripts/setup-database.php --apply
+```
+
+Run it with no flags first for a dry run. It refuses to touch a
+database that already has tables in it unless you also pass `--drop`
+(which destroys everything in that database first). See the script's
+own header comment for details. If you use this, skip the phpMyAdmin
+steps below and go straight to step 6.
+
+Otherwise, the manual phpMyAdmin steps:
+
 1. Open **phpMyAdmin** — http://localhost/phpmyadmin
 2. Click **New** (left sidebar) → database name **`census_db`** → collation
    `utf8mb4_general_ci` (or leave default) → **Create**.
