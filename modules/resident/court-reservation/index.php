@@ -4,8 +4,10 @@
  * COURT RESERVATION (resident side) — modules/resident/court-reservation/index.php
  * =====================================================================
  * MODULE_SPEC.md 1.1.4 — a month calendar of court availability plus a
- * booking form. Feeds `court_reservations` as status='Pending'; staff
- * approve/reject in Phase 8B.
+ * booking form. Feeds `court_reservations` as status='Pending Payment'
+ * (Phase 13 — mandatory PayMongo payment before a request reaches staff;
+ * see controller.php's header); staff approve/reject in Phase 8B once
+ * it's paid and shows as 'Pending'.
  *
  * ACCESS: 'Resident' role AND verification_status = 'Verified' — the
  * same gate as Document Request (a reservation ties up a shared public
@@ -27,9 +29,12 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/court-reservations.php';
+require_once __DIR__ . '/../../../includes/paymongo-helper.php';
 
 require_resident_login();
 require_feature('eservice.court_reservation');  // System Administrator can switch this e-service off (module 2.8.4)
+
+court_expire_stale_pending_payments($pdo); // no cron — release any lapsed provisional hold before we read availability
 
 $stmt = $pdo->prepare(
     'SELECT firstname, lastname, verification_status
@@ -38,6 +43,12 @@ $stmt = $pdo->prepare(
 $stmt->execute([(int) $_SESSION['user_id']]);
 $resident = $stmt->fetch();
 $is_verified = $resident && $resident['verification_status'] === VERIFICATION_VERIFIED;
+
+// Phase 13: court reservations are PayMongo-only, no offline fallback —
+// if the fee can't actually be charged right now, don't show a booking
+// form that would just fail at submit time.
+$court_fee = court_reservation_fee();
+$booking_available = paymongo_is_configured() && $court_fee >= (PAYMONGO_MIN_AMOUNT_CENTAVOS / 100);
 
 $flash = get_form_errors();
 $errors = $flash['errors'];
@@ -121,7 +132,11 @@ require __DIR__ . '/../partials/header.php';
 
 <div class="page-header">
     <h1>Reserve the Barangay Court</h1>
-    <p class="text-muted">Check the calendar for open dates, then submit a request. Barangay staff review every request before it's confirmed.</p>
+    <p class="text-muted">
+        Check the calendar for open dates, then submit a request and pay
+        the flat reservation fee online to send it to barangay staff for
+        review.
+    </p>
 </div>
 
 <?php if ($message): ?>
@@ -130,7 +145,18 @@ require __DIR__ . '/../partials/header.php';
 
 <?php if (!$is_verified): ?>
     <?php $notice_service = 'Court reservations'; $notice_verb = 'book'; require __DIR__ . '/../partials/verification-notice.php'; ?>
+<?php elseif (!$booking_available): ?>
+    <div class="alert alert-error">
+        Court reservations are temporarily unavailable — online payment
+        isn't set up right now. Please check back later or visit the
+        barangay hall.
+    </div>
 <?php else: ?>
+
+    <p class="text-muted">
+        Flat fee: <strong>₱<?= esc(number_format($court_fee, 2)) ?></strong>
+        via PayMongo, required to submit a request.
+    </p>
 
     <?php if (!empty($errors)): ?>
         <div class="alert alert-error">
@@ -223,9 +249,14 @@ require __DIR__ . '/../partials/header.php';
                         </div>
 
                         <div class="form-actions">
-                            <button type="submit" class="btn btn-primary">Submit Request</button>
+                            <button type="submit" class="btn btn-primary">Continue to Payment — ₱<?= esc(number_format($court_fee, 2)) ?></button>
                             <a href="?ym=<?= esc($ym) ?>" class="btn btn-secondary">Cancel</a>
                         </div>
+                        <p class="text-muted" style="margin-top:8px;">
+                            You'll be taken to PayMongo to pay the reservation
+                            fee. Staff only see this request once payment is
+                            complete.
+                        </p>
                     </form>
                 </div>
             <?php endif; ?>
