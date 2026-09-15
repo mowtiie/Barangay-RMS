@@ -420,6 +420,18 @@ CREATE TABLE user_logs (
 --    and re-checked with SELECT ... FOR UPDATE when staff approve, in
 --    modules/admin/court-reservations/controller.php -- a UNIQUE index
 --    can't express a range overlap.
+--
+-- + ref_code / paymongo_link_id / paymongo_checkout_url / payment_expires_at
+--    -- PROPOSED ADDITION, Phase 13 (mandatory payment, confirm with
+--    adviser). Mirrors document_request's PayMongo columns. A reservation
+--    is created as status='Pending Payment' (still holds the slot via
+--    slot_lock below) with payment_expires_at = NOW() + a fixed window;
+--    if unpaid by then it's lazily flipped to 'Expired' (see
+--    court_expire_stale_pending_payments() in includes/court-reservations.php
+--    -- there's no cron, so this is checked on page load). Only once
+--    PayMongo's webhook confirms payment does it become 'Pending' (now
+--    meaning "paid, awaiting staff decision" -- see includes/constants.php).
+--    ref_code is NULL for any row that predates this feature.
 -- ---------------------------------------------------------------------
 CREATE TABLE court_reservations (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -428,16 +440,43 @@ CREATE TABLE court_reservations (
   reservation_date DATE NOT NULL,
   time_start DATETIME NOT NULL,
   time_end DATETIME NOT NULL,
-  status VARCHAR(20) DEFAULT 'Pending',   -- Pending / Approved / Rejected
+  status VARCHAR(20) DEFAULT 'Pending',   -- Pending Payment / Pending / Approved / Rejected / Expired
   rejection_reason TEXT NULL,             -- set by staff when status -> Rejected (Phase 8B)
+  ref_code VARCHAR(6) NULL,
+  paymongo_link_id VARCHAR(64) NULL,
+  paymongo_checkout_url VARCHAR(512) NULL,
+  payment_expires_at DATETIME NULL,
   date_created DATETIME DEFAULT CURRENT_TIMESTAMP,
   slot_lock VARCHAR(80)
     GENERATED ALWAYS AS (
-      IF(status = 'Rejected', NULL,
+      IF(status IN ('Rejected', 'Expired'), NULL,
          CONCAT(reservation_date, '|', time_start, '|', time_end))
     ) STORED,
   CONSTRAINT fk_court_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id),
-  UNIQUE KEY uq_court_active_slot (slot_lock)
+  UNIQUE KEY uq_court_active_slot (slot_lock),
+  UNIQUE KEY uq_court_ref_code (ref_code)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- court_reservation_transactions -- PROPOSED ADDITION, Phase 13 (confirm
+-- with adviser). Same shape as `transactions` (Table 8, FROM THESIS), but
+-- a separate table rather than an extension of it: transactions.docreq_id
+-- is NOT NULL and FK'd to document_request, so pointing a row at a court
+-- reservation instead would mean loosening that NOT NULL/FK on a
+-- FROM-THESIS table. A parallel table keeps it untouched. Revenue Records
+-- (modules/admin/revenue/index.php) reads both via a UNION.
+-- ---------------------------------------------------------------------
+CREATE TABLE court_reservation_transactions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  reservation_id INT NOT NULL,
+  payment_type INT,
+  firstname VARCHAR(50),
+  midname VARCHAR(50),
+  lastname VARCHAR(50),
+  amount DECIMAL(10,2) NOT NULL,
+  transac_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_crt_reservation FOREIGN KEY (reservation_id) REFERENCES court_reservations(id),
+  CONSTRAINT fk_crt_paytype FOREIGN KEY (payment_type) REFERENCES payment_type(id)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -628,6 +667,11 @@ INSERT INTO barangay_settings (setting_key, setting_value) VALUES
   ('contact_email', 'barangaybalibago.lian@gmail.com'),
   ('contact_address', 'Barangay Hall, Barangay Balibago, Lian, Batangas'),
   ('court_hour_open', '05:00'),
-  ('court_hour_close', '23:00');
+  ('court_hour_close', '23:00'),
+  -- PROPOSED ADDITION, Phase 13: placeholder flat fee for a court
+  -- reservation -- confirm the real amount with the barangay/adviser.
+  -- Must be >= PAYMONGO_MIN_AMOUNT_CENTAVOS/100 (PHP 100) to be payable
+  -- at all (see includes/paymongo-helper.php).
+  ('court_reservation_fee', '300.00');
 
 SET FOREIGN_KEY_CHECKS = 1;
