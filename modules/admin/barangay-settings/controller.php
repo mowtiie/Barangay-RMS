@@ -30,7 +30,15 @@ if (($_GET['action'] ?? '') !== 'save') {
     die('Unknown action.');
 }
 
-$catalog = barangay_settings_catalog();
+// Same group filter as index.php (kept in sync with its twin there) — the
+// 'Fees' group (court reservation fee, Phase 13) is saved by the Fees
+// page's own controller, not this one, so it must never end up in this
+// loop's "every catalog key is required" validation below.
+const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Court Reservation'];
+$catalog = array_filter(
+    barangay_settings_catalog(),
+    fn (array $meta): bool => in_array($meta['group'], BARANGAY_SETTINGS_PAGE_GROUPS, true)
+);
 $posted = $_POST['setting'] ?? [];
 $staff_id = (int) $_SESSION['user_id'];
 

@@ -22,7 +22,16 @@ require_once __DIR__ . '/../../../includes/barangay-settings.php';
 
 require_permission('barangay_settings.edit');
 
-$catalog = barangay_settings_catalog();
+// This page owns everything EXCEPT the 'Fees' group — that group (the
+// court reservation fee, Phase 13) lives on the Fees page
+// (modules/admin/document-settings/), which shares this same
+// barangay_settings-backed catalog but saves it through its own
+// controller. Keep this constant in sync with its twin in controller.php.
+const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Court Reservation'];
+$catalog = array_filter(
+    barangay_settings_catalog(),
+    fn (array $meta): bool => in_array($meta['group'], BARANGAY_SETTINGS_PAGE_GROUPS, true)
+);
 
 $values = [];
 foreach ($catalog as $key => $meta) {
