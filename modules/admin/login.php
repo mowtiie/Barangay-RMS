@@ -115,8 +115,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             align-items: center;
             justify-content: center;
             min-height: 100vh;
-            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
         }
+
+        /* Same blurred-photo-backdrop treatment as the resident portal's
+           hero (modules/resident/index.php .hero), adapted for a
+           full-viewport page instead of a bounded section: position:fixed
+           + inset:0 pins each layer to the viewport directly, so unlike
+           .hero there's no need to oversize by 10px and clip via
+           overflow:hidden on the container — body's own overflow:hidden
+           doesn't reliably clip an absolutely-positioned overflowing
+           child anyway (a body/html "propagate overflow to the viewport"
+           quirk silently turns body's own used overflow back to visible,
+           independent of what getComputedStyle reports), which is what
+           happened here before this was switched to fixed positioning. */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.jpg');
+            background-size: cover;
+            background-position: center;
+            filter: blur(4px);
+            z-index: -1;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.75) 0%, rgba(59, 130, 246, 0.75) 100%);
+            z-index: -1;
+        }
+
         .login-card {
             background: var(--color-surface);
             padding: 32px;
