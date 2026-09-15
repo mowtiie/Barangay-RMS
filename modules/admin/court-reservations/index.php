@@ -22,10 +22,16 @@ require_once __DIR__ . '/../../../includes/court-reservations.php';
 
 require_permission('court_reservations.view');
 
+court_expire_stale_pending_payments($pdo); // no cron — keep the calendar/queue fresh on every load
+
 // --- reservation list -------------------------------------------------
-// Status filter. Defaults to Pending (the queue that needs a decision);
-// Approved / Rejected / All are the decision history, one dropdown away.
-$status_options = ['Pending', 'Approved', 'Rejected', 'All'];
+// Status filter. Defaults to Pending (the queue that needs a decision —
+// now meaning "paid, awaiting staff decision", Phase 13). Pending Payment
+// is its own filter so staff can audit in-flight checkouts if curious,
+// but it's never the default and never counted by the notification bell
+// (includes/staff-notifications.php) — an unpaid attempt shouldn't spam
+// staff. Approved / Rejected / Expired / All are the history views.
+$status_options = ['Pending', 'Pending Payment', 'Approved', 'Rejected', 'Expired', 'All'];
 $status_filter = $_GET['status'] ?? 'Pending';
 if (!in_array($status_filter, $status_options, true)) {
     $status_filter = 'Pending';
@@ -71,7 +77,8 @@ $sort = resolve_sort([
 $list_stmt = $pdo->prepare(
     "SELECT cr.id, cr.resident_id, cr.purpose, cr.reservation_date, cr.time_start, cr.time_end,
             cr.date_created, cr.status, cr.rejection_reason,
-            rr.firstname, rr.midname, rr.lastname
+            rr.firstname, rr.midname, rr.lastname,
+            EXISTS(SELECT 1 FROM court_reservation_transactions crt WHERE crt.reservation_id = cr.id) AS is_paid
      FROM court_reservations cr
      JOIN resident_records rr ON cr.resident_id = rr.id
      WHERE $res_where
@@ -86,6 +93,17 @@ $list_stmt->bindValue($bind++, $per_page, PDO::PARAM_INT);
 $list_stmt->bindValue($bind++, $offset, PDO::PARAM_INT);
 $list_stmt->execute();
 $reservations = $list_stmt->fetchAll();
+
+// Refund-due count (Phase 13) — a paid reservation that ended up
+// Rejected or Expired without ever being used. Independent of the
+// current status filter, so it's visible no matter which view staff
+// happen to be on. "Paid" = a court_reservation_transactions row exists
+// for it (no separate refund-tracking column needed).
+$refund_due_count = (int) $pdo->query(
+    "SELECT COUNT(*) FROM court_reservations cr
+     WHERE cr.status IN ('Rejected', 'Expired')
+       AND EXISTS(SELECT 1 FROM court_reservation_transactions crt WHERE crt.reservation_id = cr.id)"
+)->fetchColumn();
 
 $today = new DateTimeImmutable('today');
 
@@ -162,6 +180,12 @@ $errors = $flash['errors'];
                 <?php if (!empty($errors)): ?>
                     <div class="alert alert-error"><ul><?php foreach ($errors as $e): ?><li><?= esc($e) ?></li><?php endforeach; ?></ul></div>
                 <?php endif; ?>
+                <?php if ($refund_due_count > 0): ?>
+                    <div class="alert alert-error">
+                        <?= $refund_due_count ?> reservation<?= $refund_due_count === 1 ? '' : 's' ?> paid but rejected/expired
+                        — a manual refund is owed at the barangay hall.
+                    </div>
+                <?php endif; ?>
 
                 <div class="toolbar">
                     <form method="get" action="index.php" class="list-toolbar">
@@ -218,7 +242,12 @@ $errors = $flash['errors'];
                                     <td><?= esc(date('g:i A', strtotime($r['time_start']))) ?> &ndash; <?= esc(date('g:i A', strtotime($r['time_end']))) ?></td>
                                     <td><?= nl2br(esc(mb_strimwidth((string) $r['purpose'], 0, 140, '…'))) ?></td>
                                     <?php if ($show_status_col): ?>
-                                        <td><span class="badge" style="background-color:<?= court_status_badge_color($r['status']) ?>;"><?= esc($r['status']) ?></span></td>
+                                        <td>
+                                            <span class="badge" style="background-color:<?= court_status_badge_color($r['status']) ?>;"><?= esc($r['status']) ?></span>
+                                            <?php if ($r['is_paid'] && in_array($r['status'], [COURT_STATUS_REJECTED, COURT_STATUS_EXPIRED], true)): ?>
+                                                <span class="badge" style="background-color:var(--color-danger);">Refund due</span>
+                                            <?php endif; ?>
+                                        </td>
                                     <?php endif; ?>
                                     <td><?= esc(format_date($r['date_created'], 'M d, Y')) ?></td>
                                 </tr>
