@@ -24,14 +24,13 @@ $offset = ($page - 1) * $per_page;
 // also has an `id`). See resolve_sort() / sort_th().
 $sort = resolve_sort([
     'title'     => 'a.announcement_title',
-    'image'     => 'a.file_name',
     'posted_by' => ['u.lname', 'u.fname'],
     'posted'    => 'a.date_added',
     'edited'    => 'a.date_modified',
 ], 'posted', 'desc', 'a.id');
 
 $stmt = $pdo->prepare(
-    "SELECT a.id, a.announcement_title, a.file_name, a.date_added, a.date_modified,
+    "SELECT a.id, a.announcement_title, a.date_added, a.date_modified,
             u.fname, u.lname
      FROM announcements a
      LEFT JOIN users u ON a.posted_by = u.id
@@ -106,7 +105,6 @@ $message = get_message();
                             <tr>
                                 <?= render_select_th() ?>
                                 <?= sort_th('title', 'Title', $sort) ?>
-                                <?= sort_th('image', 'Image', $sort) ?>
                                 <?= sort_th('posted_by', 'Posted by', $sort) ?>
                                 <?= sort_th('posted', 'Posted', $sort, 'desc') ?>
                                 <?= sort_th('edited', 'Last edited', $sort, 'desc') ?>
@@ -114,16 +112,15 @@ $message = get_message();
                         </thead>
                         <tbody>
                             <?php if (empty($announcements)): ?>
-                                <tr><td colspan="6" class="text-center">No announcements yet.</td></tr>
+                                <tr><td colspan="5" class="text-center">No announcements yet.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($announcements as $a): ?>
                                 <tr>
                                     <?= render_select_td((int)$a['id']) ?>
                                     <td><?= esc($a['announcement_title']) ?></td>
-                                    <td><?= !empty($a['file_name']) ? 'Yes' : '&mdash;' ?></td>
                                     <td><?= esc(trim(($a['fname'] ?? '') . ' ' . ($a['lname'] ?? '')) ?: 'Unknown') ?></td>
-                                    <td><?= esc(format_date($a['date_added'], 'M d, Y')) ?></td>
-                                    <td><?= $a['date_modified'] ? esc(format_date($a['date_modified'], 'M d, Y')) : '&mdash;' ?></td>
+                                    <td><?= esc(format_date($a['date_added'], 'M d, Y h:i A')) ?></td>
+                                    <td><?= $a['date_modified'] ? esc(format_date($a['date_modified'], 'M d, Y h:i A')) : '&mdash;' ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
