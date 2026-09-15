@@ -662,13 +662,19 @@ function initImagePreview() {
         preview.className = 'image-preview';
         preview.hidden = true;
         preview.alt = 'Selected image preview';
-        preview.style.cssText = 'max-width:280px;display:block;margin-top:8px;border-radius:6px;';
+        // No `display` here — an inline display value beats the [hidden]
+        // attribute's UA display:none no matter which comes first, so
+        // preview.hidden = true would otherwise still show a broken-image
+        // icon before any file is picked. Set display:block only once we
+        // actually unhide it, below.
+        preview.style.cssText = 'max-width:280px;margin-top:8px;border-radius:6px;';
         input.parentNode.insertBefore(preview, input.nextSibling);
 
         input.addEventListener('change', function () {
             const file = input.files && input.files[0];
             if (!file || !file.type.startsWith('image/')) {
                 preview.hidden = true;
+                preview.style.display = '';
                 preview.removeAttribute('src');
                 return;
             }
@@ -676,6 +682,7 @@ function initImagePreview() {
             reader.onload = function (e) {
                 preview.src = e.target.result;
                 preview.hidden = false;
+                preview.style.display = 'block';
             };
             reader.readAsDataURL(file);
         });
