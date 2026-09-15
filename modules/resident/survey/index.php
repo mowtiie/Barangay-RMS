@@ -54,7 +54,8 @@ $val = function (string $key) use ($old, $resident) {
 };
 
 $page_title = 'Resident Survey — Barangay Balibago Portal';
-require __DIR__ . '/../partials/header.php';
+$active = 'survey';
+require __DIR__ . '/../portal/partials/header.php';
 ?>
 
 <div class="page-header">
@@ -175,9 +176,9 @@ require __DIR__ . '/../partials/header.php';
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Submit Survey</button>
-            <a href="<?= esc(BASE_URL) ?>/modules/resident/services.php" class="btn btn-secondary">Cancel</a>
+            <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-secondary">Cancel</a>
         </div>
     </form>
 </div>
 
-<?php require __DIR__ . '/../partials/footer.php'; ?>
+<?php require __DIR__ . '/../portal/partials/footer.php'; ?>

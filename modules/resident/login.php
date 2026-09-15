@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // resident has no row there. See activity-logger.php's
                 // GOTCHA comment and register.php's matching note.
                 error_log('Resident login: identifier=' . $identifier . ', resident_records.id=' . $resident['id']);
-                header('Location: ' . BASE_URL . '/modules/resident/index.php');
+                header('Location: ' . resident_landing_url());
                 exit;
             } elseif ($resident['verification_status'] === VERIFICATION_REJECTED) {
                 $error = 'Your registration was not approved'

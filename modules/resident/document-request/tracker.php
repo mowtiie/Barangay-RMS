@@ -47,7 +47,8 @@ function tracker_status_badge_color(?string $status): string
 }
 
 $page_title = 'My Document Requests — Barangay Balibago Portal';
-require __DIR__ . '/../partials/header.php';
+$active = 'track_request';
+require __DIR__ . '/../portal/partials/header.php';
 ?>
 
 <style>
@@ -111,4 +112,4 @@ require __DIR__ . '/../partials/header.php';
     });
 </script>
 
-<?php require __DIR__ . '/../partials/footer.php'; ?>
+<?php require __DIR__ . '/../portal/partials/footer.php'; ?>

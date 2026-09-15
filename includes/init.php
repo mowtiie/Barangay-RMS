@@ -23,6 +23,7 @@ require_once __DIR__ . '/role-guard.php';
 require_once __DIR__ . '/csrf-token.php';
 require_once __DIR__ . '/admin-sidebar.php';  // render_admin_sidebar() — the one admin nav (module 2.8.4 Phase C)
 require_once __DIR__ . '/staff-notifications.php'; // render_staff_notification_bell() — navbar queue-depth bell
+require_once __DIR__ . '/resident-sidebar.php'; // render_resident_sidebar() — the resident portal nav (Phase 16)
 require_once __DIR__ . '/list-controls.php';   // render_list_toolbar() — checkbox-select + above-table actions on list pages
 require_once __DIR__ . '/report-export.php';   // report_meta() / handle_report_export() — CSV + print-to-PDF for modules/admin/reports/
 require_once __DIR__ . '/report-filters.php';  // report_filters() / render_report_filters() — shared filter engine for modules/admin/reports/

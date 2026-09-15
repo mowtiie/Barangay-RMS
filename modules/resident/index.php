@@ -21,16 +21,23 @@ require_once __DIR__ . '/../../includes/barangay-settings.php'; // barangay_sett
 
 $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT);
 
-// Same $services list services.php used to render on its own page — see
-// that file's former header comment (now just a redirect stub) for the
-// 'flag'/'button' key meanings.
+// PHASE 16: the four login-gated services now live behind a login-gated
+// portal (no hub/dashboard page of its own — same convention as the
+// staff side, see includes/resident-sidebar.php's resident_landing_url())
+// — this array only feeds a READ-ONLY preview here. 'requires_login'
+// (all but Verify a Document — the only one of these five that's
+// actually public, see modules/verify-document.php) decides whether a
+// guest gets a live link or a "Login to access" button that opens the
+// login modal instead. A logged-in resident doesn't see this grid at
+// all — see the $is_resident branch below, which shows a single
+// "Go to your Portal" card plus Verify a Document instead.
 $services = [
     [
         'icon'  => '&#128196;',
         'title' => 'Document Request',
         'desc'  => 'Apply online for a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID.',
         'href'  => 'document-request/index.php',
-        'flag'  => 'eservice.document_request',
+        'requires_login' => true,
     ],
     [
         'icon'  => '&#128269;',
@@ -38,20 +45,21 @@ $services = [
         'desc'  => 'Check the status of a document request you\'ve already filed using its reference code.',
         'href'  => 'document-request/tracker.php',
         'button' => 'Track Request',
+        'requires_login' => true,
     ],
     [
         'icon'  => '&#128203;',
         'title' => 'Survey',
         'desc'  => 'Help us keep barangay records accurate and up to date by answering the resident survey.',
         'href'  => 'survey/index.php',
-        'flag'  => 'eservice.survey',
+        'requires_login' => true,
     ],
     [
         'icon'  => '&#127967;',
         'title' => 'Court Reservation',
         'desc'  => 'Reserve the barangay court/hall for your event — see open dates and submit a request.',
         'href'  => 'court-reservation/index.php',
-        'flag'  => 'eservice.court_reservation',
+        'requires_login' => true,
     ],
     [
         'icon'  => '&#9989;',
@@ -59,6 +67,7 @@ $services = [
         'desc'  => 'Confirm a released barangay document is genuine using its QR code or reference code.',
         'href'  => '../verify-document.php',
         'button' => 'Verify Document',
+        'requires_login' => false,
     ],
 ];
 
@@ -296,28 +305,53 @@ require __DIR__ . '/partials/header.php';
 </div>
 
 <section id="services" class="home-section">
-    <div class="page-header">
-        <h2>Our E-Services</h2>
-        <p class="text-muted">Everything you need from the barangay, available online.</p>
-    </div>
+    <?php if ($is_resident): ?>
+        <div class="page-header">
+            <h2>Our E-Services</h2>
+            <p class="text-muted">Everything you need from the barangay, in your Portal.</p>
+        </div>
 
-    <div class="grid grid-cols-2">
-        <?php foreach ($services as $service): ?>
-            <?php $available = empty($service['flag']) || feature_enabled($service['flag']); ?>
+        <div class="grid grid-cols-2">
             <div class="card feature-card">
                 <div class="card-body">
-                    <div class="feature-card-icon"><?= $service['icon'] ?></div>
-                    <h3><?= esc($service['title']) ?></h3>
-                    <p><?= esc($service['desc']) ?></p>
-                    <?php if ($available): ?>
-                        <a href="<?= esc($service['href']) ?>" class="btn btn-primary"><?= esc($service['button'] ?? 'Get Started') ?></a>
-                    <?php else: ?>
-                        <button class="btn btn-secondary" disabled>Temporarily unavailable</button>
-                    <?php endif; ?>
+                    <div class="feature-card-icon">&#128203;</div>
+                    <h3>Your Portal</h3>
+                    <p>Document requests, tracking, the survey, and court reservations — all in one place.</p>
+                    <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-primary">Go to your Portal</a>
                 </div>
             </div>
-        <?php endforeach; ?>
-    </div>
+            <div class="card feature-card">
+                <div class="card-body">
+                    <div class="feature-card-icon">&#9989;</div>
+                    <h3>Verify a Document</h3>
+                    <p>Confirm a released barangay document is genuine using its QR code or reference code.</p>
+                    <a href="../verify-document.php" class="btn btn-primary">Verify Document</a>
+                </div>
+            </div>
+        </div>
+    <?php else: ?>
+        <div class="page-header">
+            <h2>Our E-Services</h2>
+            <p class="text-muted">Everything you need from the barangay, available online — log in or register to get started.</p>
+        </div>
+
+        <div class="grid grid-cols-2">
+            <?php foreach ($services as $service): ?>
+                <div class="card feature-card">
+                    <div class="card-body">
+                        <div class="feature-card-icon"><?= $service['icon'] ?></div>
+                        <h3><?= esc($service['title']) ?></h3>
+                        <p><?= esc($service['desc']) ?></p>
+                        <?php if ($service['requires_login']): ?>
+                            <button type="button" class="btn btn-primary" data-login-modal-trigger>Login to Access</button>
+                        <?php else: ?>
+                            <a href="<?= esc($service['href']) ?>" class="btn btn-primary"><?= esc($service['button'] ?? 'Get Started') ?></a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
 </section>
 
 <section id="about" class="home-section">

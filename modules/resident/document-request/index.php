@@ -64,7 +64,8 @@ $val = function (string $key, string $residentKey = null) use ($old, $resident) 
 };
 
 $page_title = 'Document Request — Barangay Balibago Portal';
-require __DIR__ . '/../partials/header.php';
+$active = 'document_request';
+require __DIR__ . '/../portal/partials/header.php';
 ?>
 
 <div class="page-header">
@@ -165,11 +166,11 @@ require __DIR__ . '/../partials/header.php';
 
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">Submit Request</button>
-                <a href="<?= esc(BASE_URL) ?>/modules/resident/services.php" class="btn btn-secondary">Cancel</a>
+                <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-secondary">Cancel</a>
             </div>
         </form>
     </div>
 
 <?php endif; ?>
 
-<?php require __DIR__ . '/../partials/footer.php'; ?>
+<?php require __DIR__ . '/../portal/partials/footer.php'; ?>

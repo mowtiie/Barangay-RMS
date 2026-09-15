@@ -55,7 +55,8 @@ $stages = [DOCREQ_STATUS_SUBMITTED, DOCREQ_STATUS_EVALUATION, DOCREQ_STATUS_COMP
 $current_stage_index = array_search($status, $stages, true);
 
 $page_title = 'Request ' . $r['ref_code'] . ' — Barangay Balibago Portal';
-require __DIR__ . '/../partials/header.php';
+$active = 'track_request';
+require __DIR__ . '/../portal/partials/header.php';
 ?>
 
 <style>
@@ -158,4 +159,4 @@ require __DIR__ . '/../partials/header.php';
     </div>
 <?php endif; ?>
 
-<?php require __DIR__ . '/../partials/footer.php'; ?>
+<?php require __DIR__ . '/../portal/partials/footer.php'; ?>

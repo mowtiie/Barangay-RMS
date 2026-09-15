@@ -30,7 +30,8 @@ $message = get_message();
 $court_fee = court_reservation_fee();
 
 $page_title = 'My Court Reservations — Barangay Balibago Portal';
-require __DIR__ . '/../partials/header.php';
+$active = 'my_reservations';
+require __DIR__ . '/../portal/partials/header.php';
 ?>
 
 <style>
@@ -108,4 +109,4 @@ require __DIR__ . '/../partials/header.php';
     </table>
 </div>
 
-<?php require __DIR__ . '/../partials/footer.php'; ?>
+<?php require __DIR__ . '/../portal/partials/footer.php'; ?>

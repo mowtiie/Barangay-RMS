@@ -1310,6 +1310,38 @@ table[data-selectable] tbody tr td.text-center {
     font-size: var(--font-size-small);
 }
 
+/* Name + profile icon linking into the login-gated portal (Phase 16) —
+   same pill-with-avatar affordance as the admin navbar's identity chip
+   (.navbar-menu > span in this file), just a real link here since it
+   navigates instead of only labelling. */
+.resident-profile-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: var(--spacing-4) var(--spacing-16) var(--spacing-4) var(--spacing-4);
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    color: var(--color-white);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    text-transform: capitalize;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
+
+.resident-profile-link:hover {
+    background: rgba(255, 255, 255, 0.2);
+    text-decoration: none;
+}
+
+.resident-profile-link__icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231e3a8a'%3E%3Ccircle cx='12' cy='8.5' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+
 /* --- Notification bell ---------------------------------------------- */
 
 .notification-bell {

@@ -212,7 +212,7 @@ function require_feature(string $flag): void
         'text' => 'That service is temporarily unavailable. Please try again later or visit the barangay hall.',
         'type' => 'info',
     ];
-    header('Location: ' . BASE_URL . '/modules/resident/services.php');
+    header('Location: ' . resident_landing_url());
     exit;
 }
 
