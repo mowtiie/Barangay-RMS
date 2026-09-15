@@ -1437,6 +1437,102 @@ table[data-selectable] tbody tr td.text-center {
     background-color: var(--color-surface-2);
 }
 
+/* Staff notification bell redesign (2026-09-15) —
+   clean, scannable list of pending-item queues, each row is a link. */
+
+.staff-notif-header {
+    padding: var(--spacing-12) var(--spacing-16);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-light);
+    background-color: var(--color-surface-2);
+    border-bottom: 1px solid var(--color-border);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Specificity note: .staff-notif-item is an <a> nested inside
+   .navbar-menu (the admin topbar), which has a generic ".navbar-menu a"
+   rule (border + border-radius + padding, for the topbar's own pill
+   buttons like Log out) that otherwise wins over a bare ".staff-notif-item"
+   selector and made every row look like its own boxed button. Scoping
+   under .notification-dropdown raises the specificity above ".navbar-menu
+   a" and the border/border-radius resets below strip that button skin,
+   leaving a plain divider list. */
+.notification-dropdown .staff-notif-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-12) var(--spacing-16);
+    border: none;
+    border-bottom: 1px solid var(--color-border);
+    border-radius: 0;
+    color: var(--color-text);
+    font-weight: var(--font-weight-normal);
+    text-decoration: none;
+    transition: color 150ms ease;
+}
+
+.notification-dropdown .staff-notif-item:last-child {
+    border-bottom: none;
+}
+
+.notification-dropdown .staff-notif-item:hover {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.notification-dropdown .staff-notif-item:hover .staff-notif-item__title {
+    color: var(--color-accent);
+}
+
+.staff-notif-item__icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+}
+
+.staff-notif-item__icon .nav-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--color-text);
+}
+
+.staff-notif-item__content {
+    flex: 1;
+    min-width: 0;
+}
+
+.staff-notif-item__title {
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-base);
+    margin-bottom: var(--spacing-2);
+    color: var(--color-text);
+}
+
+.staff-notif-item__status {
+    font-size: var(--font-size-small);
+    color: var(--color-text-light);
+}
+
+.staff-notif-item__count {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    border-radius: 999px;
+}
+
 /* --- Feature / service cards ----------------------------------------- */
 
 .feature-card {

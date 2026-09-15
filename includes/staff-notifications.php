@@ -144,17 +144,39 @@ function render_staff_notification_bell(): void
     }
     echo '    </button>' . "\n";
     echo '    <div class="notification-dropdown' . ($auto_open ? ' open' : '') . '">' . "\n";
+    echo '        <div class="staff-notif-header">Pending Items</div>' . "\n";
 
     foreach ($sections as $section) {
         $href = esc(BASE_URL . $section['href']);
-        echo '        <div class="notification-dropdown-header">'
-            . esc($section['label']) . ' (' . $section['count'] . ')</div>' . "\n";
+        $status_text = ($section['count'] === 0)
+            ? 'All caught up'
+            : ($section['count'] === 1 ? '1 awaiting action' : $section['count'] . ' awaiting action');
 
-        if ($section['count'] === 0) {
-            echo '        <p class="notification-empty">All caught up.</p>' . "\n";
+        echo '        <a href="' . $href . '" class="staff-notif-item">' . "\n";
+        echo '            <div class="staff-notif-item__icon">' . "\n";
+
+        // Map section label to nav_icon() key
+        $icon_key = match ($section['label']) {
+            'Document Requests'     => 'document_requests',
+            'Court Reservations'    => 'court_reservations',
+            'Resident Registrations' => 'resident_verification',
+            default                 => '',
+        };
+        if ($icon_key) {
+            echo '                ' . nav_icon($icon_key) . "\n";
         }
 
-        echo '        <a href="' . $href . '" class="notification-dropdown-footer">View all</a>' . "\n";
+        echo '            </div>' . "\n";
+        echo '            <div class="staff-notif-item__content">' . "\n";
+        echo '                <div class="staff-notif-item__title">' . esc($section['label']) . '</div>' . "\n";
+        echo '                <div class="staff-notif-item__status">' . esc($status_text) . '</div>' . "\n";
+        echo '            </div>' . "\n";
+
+        if ($section['count'] > 0) {
+            echo '            <div class="staff-notif-item__count">' . $section['count'] . '</div>' . "\n";
+        }
+
+        echo '        </a>' . "\n";
     }
 
     echo '    </div>' . "\n";
