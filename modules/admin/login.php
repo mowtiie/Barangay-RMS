@@ -155,7 +155,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             width: 100%;
             max-width: 400px;
         }
+        .login-card-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px auto;
+            border-radius: 50%;
+            background-color: var(--color-primary);
+            color: var(--color-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
         .login-card h1 {
+            font-size: 36px;
             text-align: center;
             margin-bottom: 24px;
             color: var(--color-accent-strong);
@@ -170,7 +182,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
     <div class="login-card">
-        <h1>Staff Login</h1>
+        <div class="login-card-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"></path>
+            </svg>
+        </div>
+        <h1>Login</h1>
 
         <?php if ($error): ?>
             <div class="alert alert-error"><?= esc($error) ?></div>
