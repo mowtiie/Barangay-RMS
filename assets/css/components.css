@@ -796,8 +796,28 @@ table[data-selectable] tbody tr td.text-center {
 
 .navbar-menu {
     display: flex;
-    gap: var(--spacing-8);
+    gap: var(--spacing-12);
     align-items: center;
+}
+
+/* Groups the bell + identity chip as "your stuff" and sets Log out
+   apart as the one exit action, instead of three items floating in an
+   undifferentiated row (shared by every admin page and the resident
+   portal — see modules/*/partials/header.php). */
+.navbar-menu > a:last-child {
+    margin-left: var(--spacing-4);
+    padding-left: var(--spacing-16);
+    border-left: 1px solid rgba(255, 255, 255, 0.22);
+    border-top: none;
+    border-right: none;
+    border-bottom: none;
+    border-radius: 0;
+    background: none !important;
+}
+
+.navbar-menu > a:last-child:hover {
+    background: none !important;
+    color: rgba(255, 255, 255, 0.75);
 }
 
 /* the logged-in username reads as an identity chip with a small avatar —
