@@ -1002,6 +1002,37 @@ function initLoginModal() {
 }
 
 /**
+ * RESIDENT HOMEPAGE — SCROLL FADE-IN (Phase 15.1)
+ * Fades/slides each .home-section (#services, #about on
+ * modules/resident/index.php) in the first time it scrolls into view.
+ * One-time per section (unobserves after revealing). No-ops if there
+ * are no .home-section elements on the page (every other page).
+ */
+function initScrollFadeIn() {
+    const sections = document.querySelectorAll('.home-section');
+
+    if (!sections.length || typeof IntersectionObserver === 'undefined') {
+        sections.forEach(function (section) {
+            section.classList.add('is-visible');
+        });
+        return;
+    }
+
+    const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.15 });
+
+    sections.forEach(function (section) {
+        observer.observe(section);
+    });
+}
+
+/**
  * INITIALIZE ALL UI COMPONENTS
  * Call this once on page load to wire up all interactions. This is the
  * only function that gets called directly; all others are just defined.
@@ -1014,6 +1045,7 @@ function initUI() {
     initResidentNav();
     initNotificationBell();
     initLoginModal();
+    initScrollFadeIn();
     initChatbot();
     initFormValidation();
     initSubmitProtection();

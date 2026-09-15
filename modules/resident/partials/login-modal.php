@@ -27,9 +27,10 @@ $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
 ?>
 <div class="modal-overlay" id="login-modal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--spacing-16);">
-            <h2 id="login-modal-title" class="modal-title">Resident Login</h2>
+        <div class="login-modal-header">
             <button type="button" class="login-modal-close" aria-label="Close login" data-login-modal-close>&times;</button>
+            <div class="login-modal-icon" aria-hidden="true">&#128272;</div>
+            <h2 id="login-modal-title" class="modal-title">Login</h2>
         </div>
 
         <form method="post" action="<?= esc($modal_portal) ?>/login.php">
@@ -61,7 +62,26 @@ $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
 </div>
 
 <style>
+    .login-modal-header {
+        position: relative;
+        text-align: center;
+        margin-bottom: var(--spacing-16);
+    }
+
+    .login-modal-icon {
+        font-size: 40px;
+        line-height: 1;
+        margin-bottom: var(--spacing-8);
+    }
+
+    .login-modal-header .modal-title {
+        margin-bottom: 0;
+    }
+
     .login-modal-close {
+        position: absolute;
+        top: 0;
+        right: 0;
         background: none;
         border: none;
         font-size: 28px;
