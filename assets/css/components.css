@@ -1768,7 +1768,7 @@ table[data-selectable] tbody tr td.text-center {
     height: 56px;
     border-radius: 50%;
     border: none;
-    background-color: var(--color-primary);
+    background-color: var(--color-success);
     color: var(--color-white);
     font-size: var(--font-size-xl);
     line-height: 1;
@@ -1781,7 +1781,7 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 .chatbot-toggle:hover {
-    background-color: var(--color-primary-light);
+    background-color: #059669;
     transform: translateY(-2px);
 }
 
@@ -1807,7 +1807,7 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 .chatbot--open .chatbot-toggle {
-    background-color: var(--color-primary-light);
+    background-color: #059669;
 }
 
 .chatbot-header {
@@ -1815,7 +1815,7 @@ table[data-selectable] tbody tr td.text-center {
     align-items: center;
     justify-content: space-between;
     padding: var(--spacing-16);
-    background-color: var(--color-primary);
+    background-color: var(--color-success);
     color: var(--color-white);
     font-weight: var(--font-weight-bold);
 }
@@ -1890,7 +1890,7 @@ table[data-selectable] tbody tr td.text-center {
 
 .chatbot-msg--user {
     align-self: flex-end;
-    background-color: var(--color-primary);
+    background-color: var(--color-success);
     color: var(--color-white);
 }
 
@@ -1918,7 +1918,7 @@ table[data-selectable] tbody tr td.text-center {
 
 .chatbot-send {
     border: none;
-    background-color: var(--color-primary);
+    background-color: var(--color-success);
     color: var(--color-white);
     padding: 0 var(--spacing-16);
     border-radius: var(--border-radius-md);
@@ -1928,7 +1928,7 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 .chatbot-send:hover {
-    background-color: var(--color-primary-light);
+    background-color: #059669;
 }
 
 @media (max-width: 480px) {
