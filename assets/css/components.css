@@ -1399,6 +1399,21 @@ table[data-selectable] tbody tr td.text-center {
     position: relative;
 }
 
+/* Resident portal only: the bell sits directly in .navbar (a sibling of
+   .navbar-menu, not inside it — see modules/resident/portal/partials/
+   header.php) so it stays visible and clickable even while the mobile
+   hamburger menu is collapsed, since it opens its own popup rather than
+   navigating away. This selector can't match the admin topbar — there
+   render_staff_notification_bell() renders the same markup nested
+   inside .navbar-menu instead. margin-left: auto pulls it (and
+   .navbar-menu after it) flush to the right edge, same grouping as
+   before the bell moved out of the menu; on mobile .navbar-brand's own
+   flex-grow already does this job, so the auto margin is a no-op there. */
+.navbar > .notification-bell {
+    margin-left: auto;
+    margin-right: var(--spacing-12);
+}
+
 .bell-toggle {
     position: relative;
     background: none;

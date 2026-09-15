@@ -108,52 +108,56 @@ $unread_count += count($unseen_docreqs) + count($unseen_reservations);
     <div class="admin-container">
         <header class="navbar">
             <a href="<?= esc($portal) ?>/index.php" class="navbar-brand">Barangay RMS</a>
-            <nav class="navbar-menu resident-portal-menu">
-                <div class="notification-bell"
-                     data-seen-url="<?= esc($portal) ?>/announcements-seen.php"
-                     data-csrf="<?= esc(generate_csrf_token()) ?>">
-                    <button type="button" class="bell-toggle" aria-label="Notifications">
-                        &#128276;
-                        <?php if ($unread_count > 0): ?>
-                            <span class="badge-count"><?= $unread_count > 9 ? '9+' : (int) $unread_count ?></span>
-                        <?php endif; ?>
-                    </button>
-                    <div class="notification-dropdown">
-                        <div class="notification-dropdown-header">Announcements</div>
-                        <?php if (empty($bell_announcements)): ?>
-                            <p class="notification-empty">No announcements yet.</p>
-                        <?php else: ?>
-                            <?php foreach ($bell_announcements as $ann): ?>
-                                <a href="<?= esc($portal) ?>/announcements.php" class="notification-item">
-                                    <div class="notification-item-title"><?= esc($ann['announcement_title']) ?></div>
-                                    <div class="notification-item-date"><?= esc(format_date($ann['date_added'], 'M d, Y')) ?></div>
-                                </a>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
+            <?php /* Kept OUTSIDE .resident-portal-menu on purpose: it opens its
+                     own popup and should stay reachable even while the mobile
+                     hamburger menu is collapsed, instead of being hidden away
+                     with the theme/profile/logout controls. */ ?>
+            <div class="notification-bell"
+                 data-seen-url="<?= esc($portal) ?>/announcements-seen.php"
+                 data-csrf="<?= esc(generate_csrf_token()) ?>">
+                <button type="button" class="bell-toggle" aria-label="Notifications">
+                    &#128276;
+                    <?php if ($unread_count > 0): ?>
+                        <span class="badge-count"><?= $unread_count > 9 ? '9+' : (int) $unread_count ?></span>
+                    <?php endif; ?>
+                </button>
+                <div class="notification-dropdown">
+                    <div class="notification-dropdown-header">Announcements</div>
+                    <?php if (empty($bell_announcements)): ?>
+                        <p class="notification-empty">No announcements yet.</p>
+                    <?php else: ?>
+                        <?php foreach ($bell_announcements as $ann): ?>
+                            <a href="<?= esc($portal) ?>/announcements.php" class="notification-item">
+                                <div class="notification-item-title"><?= esc($ann['announcement_title']) ?></div>
+                                <div class="notification-item-date"><?= esc(format_date($ann['date_added'], 'M d, Y')) ?></div>
+                            </a>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
 
-                        <?php if (!empty($unseen_docreqs)): ?>
-                            <div class="notification-dropdown-header">Document Requests</div>
-                            <?php foreach ($unseen_docreqs as $dr): ?>
-                                <a href="<?= esc($portal) ?>/document-request/view.php?id=<?= (int) $dr['id'] ?>" class="notification-item">
-                                    <div class="notification-item-title"><?= esc($dr['doctype_name'] ?? 'Document Request') ?> — <?= esc($dr['status_name'] ?? 'Unknown') ?></div>
-                                    <div class="notification-item-date">Ref: <?= esc($dr['ref_code']) ?></div>
-                                </a>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
+                    <?php if (!empty($unseen_docreqs)): ?>
+                        <div class="notification-dropdown-header">Document Requests</div>
+                        <?php foreach ($unseen_docreqs as $dr): ?>
+                            <a href="<?= esc($portal) ?>/document-request/view.php?id=<?= (int) $dr['id'] ?>" class="notification-item">
+                                <div class="notification-item-title"><?= esc($dr['doctype_name'] ?? 'Document Request') ?> — <?= esc($dr['status_name'] ?? 'Unknown') ?></div>
+                                <div class="notification-item-date">Ref: <?= esc($dr['ref_code']) ?></div>
+                            </a>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
 
-                        <?php if (!empty($unseen_reservations)): ?>
-                            <div class="notification-dropdown-header">Court Reservations</div>
-                            <?php foreach ($unseen_reservations as $cr): ?>
-                                <a href="<?= esc($portal) ?>/court-reservation/index.php#my-reservations" class="notification-item">
-                                    <div class="notification-item-title">Court Reservation — <?= esc($cr['status']) ?></div>
-                                    <div class="notification-item-date"><?= esc(format_date($cr['reservation_date'], 'M d, Y')) ?>, <?= esc(date('g:i A', strtotime($cr['time_start']))) ?>–<?= esc(date('g:i A', strtotime($cr['time_end']))) ?></div>
-                                </a>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
+                    <?php if (!empty($unseen_reservations)): ?>
+                        <div class="notification-dropdown-header">Court Reservations</div>
+                        <?php foreach ($unseen_reservations as $cr): ?>
+                            <a href="<?= esc($portal) ?>/court-reservation/index.php#my-reservations" class="notification-item">
+                                <div class="notification-item-title">Court Reservation — <?= esc($cr['status']) ?></div>
+                                <div class="notification-item-date"><?= esc(format_date($cr['reservation_date'], 'M d, Y')) ?>, <?= esc(date('g:i A', strtotime($cr['time_start']))) ?>–<?= esc(date('g:i A', strtotime($cr['time_end']))) ?></div>
+                            </a>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
 
-                        <a href="<?= esc($portal) ?>/announcements.php" class="notification-dropdown-footer">View all announcements</a>
-                    </div>
+                    <a href="<?= esc($portal) ?>/announcements.php" class="notification-dropdown-footer">View all announcements</a>
                 </div>
+            </div>
+            <nav class="navbar-menu resident-portal-menu">
                 <a href="<?= esc($portal) ?>/profile/index.php" class="navbar-identity"><?= esc($_SESSION['username'] ?? 'Resident') ?></a>
                 <a href="<?= esc($portal) ?>/login.php?logout=1">Log out</a>
             </nav>
