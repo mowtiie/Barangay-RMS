@@ -29,12 +29,6 @@ $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
         <div class="login-modal-header">
             <button type="button" class="login-modal-close" aria-label="Close login" data-login-modal-close>&times;</button>
-            <div class="login-modal-icon" aria-hidden="true">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="8" r="4"></circle>
-                    <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"></path>
-                </svg>
-            </div>
             <h2 id="login-modal-title" class="modal-title">Login</h2>
         </div>
 
@@ -71,18 +65,6 @@ $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
         position: relative;
         text-align: center;
         margin-bottom: var(--spacing-16);
-    }
-
-    .login-modal-icon {
-        width: 64px;
-        height: 64px;
-        margin: 0 auto var(--spacing-12) auto;
-        border-radius: 50%;
-        background-color: var(--color-primary);
-        color: var(--color-white);
-        display: flex;
-        align-items: center;
-        justify-content: center;
     }
 
     .login-modal-header .modal-title {
