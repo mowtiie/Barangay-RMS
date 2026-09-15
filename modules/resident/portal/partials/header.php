@@ -60,6 +60,37 @@ $bell_stmt = $pdo->prepare(
 );
 $bell_stmt->execute();
 $bell_announcements = $bell_stmt->fetchAll();
+
+// Phase 18: the resident's own document requests / court reservations
+// with a status change they haven't seen yet (resident_seen = 0 — see
+// scripts/migrate-request-notifications.php and the two staff-side
+// notify_resident_of_*() functions that flip it). Unlike the
+// Announcements feed above (always shows the 5 most recent, whether
+// "unread" or not), these two sections only render when there's
+// actually something unseen — a personal alert list, not a feed — and
+// each item is cleared the moment the resident opens the page it links
+// to (tracker.php / court-reservation/index.php's #my-reservations).
+$docreq_bell_stmt = $pdo->prepare(
+    "SELECT dr.id, dr.ref_code, dt.doctype_name, drs.status_name
+     FROM document_request dr
+     LEFT JOIN document_type dt ON dr.doc_type = dt.id
+     LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
+     WHERE dr.resident_id = ? AND dr.archive IS NULL AND dr.resident_seen = 0
+     ORDER BY dr.date_modified DESC"
+);
+$docreq_bell_stmt->execute([(int) $_SESSION['user_id']]);
+$unseen_docreqs = $docreq_bell_stmt->fetchAll();
+
+$court_bell_stmt = $pdo->prepare(
+    'SELECT id, reservation_date, time_start, time_end, status
+     FROM court_reservations
+     WHERE resident_id = ? AND resident_seen = 0
+     ORDER BY date_created DESC'
+);
+$court_bell_stmt->execute([(int) $_SESSION['user_id']]);
+$unseen_reservations = $court_bell_stmt->fetchAll();
+
+$unread_count += count($unseen_docreqs) + count($unseen_reservations);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -98,6 +129,27 @@ $bell_announcements = $bell_stmt->fetchAll();
                                 </a>
                             <?php endforeach; ?>
                         <?php endif; ?>
+
+                        <?php if (!empty($unseen_docreqs)): ?>
+                            <div class="notification-dropdown-header">Document Requests</div>
+                            <?php foreach ($unseen_docreqs as $dr): ?>
+                                <a href="<?= esc($portal) ?>/document-request/view.php?id=<?= (int) $dr['id'] ?>" class="notification-item">
+                                    <div class="notification-item-title"><?= esc($dr['doctype_name'] ?? 'Document Request') ?> — <?= esc($dr['status_name'] ?? 'Unknown') ?></div>
+                                    <div class="notification-item-date">Ref: <?= esc($dr['ref_code']) ?></div>
+                                </a>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+
+                        <?php if (!empty($unseen_reservations)): ?>
+                            <div class="notification-dropdown-header">Court Reservations</div>
+                            <?php foreach ($unseen_reservations as $cr): ?>
+                                <a href="<?= esc($portal) ?>/court-reservation/index.php#my-reservations" class="notification-item">
+                                    <div class="notification-item-title">Court Reservation — <?= esc($cr['status']) ?></div>
+                                    <div class="notification-item-date"><?= esc(format_date($cr['reservation_date'], 'M d, Y')) ?>, <?= esc(date('g:i A', strtotime($cr['time_start']))) ?>–<?= esc(date('g:i A', strtotime($cr['time_end']))) ?></div>
+                                </a>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+
                         <a href="<?= esc($portal) ?>/announcements.php" class="notification-dropdown-footer">View all announcements</a>
                     </div>
                 </div>

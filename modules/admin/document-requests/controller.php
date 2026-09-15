@@ -173,10 +173,21 @@ function notify_resident_of_docreq(array $req, string $doc_name, string $status,
         return;
     }
 
+    global $pdo;
+
+    // Phase 18: flip the in-app "unseen" flag regardless of the SMS
+    // preference below — that toggle only controls texting, not the
+    // resident portal's own bell (see modules/resident/portal/partials/
+    // header.php). Cleared again the next time the resident opens the
+    // Request Tracker or this request's own detail page.
+    if (!empty($req['resident_id'])) {
+        $pdo->prepare('UPDATE document_request SET resident_seen = 0 WHERE id = ?')
+            ->execute([(int) $req['id']]);
+    }
+
     // Phase 17: only a portal resident (resident_id set) has a
     // notification preference to check — a walk-in request has no
     // account to opt out from, so it's always notified.
-    global $pdo;
     if (!empty($req['resident_id']) && !resident_wants_sms($pdo, (int) $req['resident_id'], 'document_request')) {
         return;
     }

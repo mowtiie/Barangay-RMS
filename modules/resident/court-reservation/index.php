@@ -60,6 +60,13 @@ $message = get_message();
 // same page, not a click-through; see that file, now just a redirect
 // stub to #my-reservations for old links/bookmarks, and controller.php's
 // post-submit redirect target). Same query/columns that page used.
+
+// Phase 18: this section is also where the notification bell's
+// "unseen" flag for court reservations gets cleared — same "viewing
+// the list marks it read" convention as the Request Tracker.
+$pdo->prepare('UPDATE court_reservations SET resident_seen = 1 WHERE resident_id = ? AND resident_seen = 0')
+    ->execute([(int) $_SESSION['user_id']]);
+
 $my_res_stmt = $pdo->prepare(
     'SELECT id, purpose, reservation_date, time_start, time_end, status, rejection_reason,
             ref_code, paymongo_checkout_url, payment_expires_at, date_created
