@@ -94,36 +94,111 @@ $page_title = 'Login — Barangay Balibago Portal';
 require __DIR__ . '/partials/header.php';
 ?>
 
-<div class="page-header text-center">
-    <h1>Resident Login</h1>
-</div>
+<style>
+    .auth-card-wrap {
+        max-width: 420px;
+        margin: 48px auto 0;
+        padding: 0 var(--spacing-16);
+    }
 
-<div class="section" style="max-width:420px;margin:0 auto;">
+    .auth-card {
+        background-color: var(--color-surface);
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-md);
+        padding: var(--spacing-32);
+        margin-bottom: var(--spacing-24);
+    }
+
+    .auth-card-icon {
+        text-align: center;
+        margin-bottom: var(--spacing-24);
+        font-size: 32px;
+    }
+
+    .auth-card h1 {
+        margin: 0 0 var(--spacing-4) 0;
+        font-size: var(--font-size-2xl);
+        text-align: center;
+        color: var(--color-text);
+    }
+
+    .auth-card-subtitle {
+        text-align: center;
+        color: var(--color-text-light);
+        font-size: var(--font-size-base);
+        margin: 0;
+    }
+
+    .auth-form-actions {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-8);
+    }
+
+    .auth-submit-btn {
+        width: 100%;
+    }
+
+    .auth-divider {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-12);
+        margin: var(--spacing-24) 0;
+        color: var(--color-text-light);
+        font-size: var(--font-size-small);
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background-color: var(--color-border);
+    }
+
+    @media (max-width: 480px) {
+        .auth-card {
+            padding: var(--spacing-24) var(--spacing-16);
+        }
+
+        .auth-card h1 {
+            font-size: 24px;
+        }
+    }
+</style>
+
+<div class="auth-card-wrap">
     <?php if ($error): ?>
         <div class="alert alert-error"><?= esc($error) ?></div>
     <?php endif; ?>
 
-    <form method="post" action="login.php">
-        <?= csrf_input() ?>
+    <div class="auth-card">
+        <div class="auth-card-icon">🔐</div>
+        <h1>Resident Login</h1>
+        <p class="auth-card-subtitle">Access your barangay e-services account</p>
 
-        <div class="form-group">
-            <label for="username">Username or Email</label>
-            <input type="text" id="username" name="username" class="form-input" autocomplete="username" required autofocus>
-        </div>
+        <form method="post" action="login.php" style="margin-top: var(--spacing-24);">
+            <?= csrf_input() ?>
 
-        <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" class="form-input" required>
-        </div>
+            <div class="form-group">
+                <label for="username">Username or Email</label>
+                <input type="text" id="username" name="username" class="form-input" autocomplete="username" required autofocus>
+            </div>
 
-        <div class="form-actions">
-            <button type="submit" class="btn btn-primary" style="width:100%;">Log In</button>
-        </div>
-    </form>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-input" autocomplete="current-password" required>
+            </div>
 
-    <p class="text-center mt-16">
-        Don't have an account yet? <a href="register.php">Register here</a>.
-    </p>
+            <div class="auth-form-actions">
+                <button type="submit" class="btn btn-primary auth-submit-btn">Log In</button>
+            </div>
+        </form>
+
+        <div class="auth-divider">or</div>
+
+        <a href="register.php" class="btn btn-secondary auth-submit-btn">Create an Account</a>
+    </div>
 </div>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>

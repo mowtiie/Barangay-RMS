@@ -225,99 +225,260 @@ require __DIR__ . '/partials/header.php';
     </div>
 <?php endif; ?>
 
+<style>
+    .register-form-wrap {
+        max-width: 620px;
+        margin: 0 auto;
+    }
+
+    .register-card {
+        background-color: var(--color-surface);
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-sm);
+        padding: var(--spacing-24);
+        margin-bottom: var(--spacing-24);
+    }
+
+    .register-card-header {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-12);
+        margin-bottom: var(--spacing-24);
+    }
+
+    .register-card-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background-color: var(--color-primary);
+        color: var(--color-white);
+        font-weight: var(--font-weight-bold);
+        font-size: var(--font-size-base);
+        flex-shrink: 0;
+    }
+
+    .register-card-header h2 {
+        margin: 0;
+        font-size: var(--font-size-large);
+        color: var(--color-text);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--spacing-16);
+    }
+
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .register-card {
+            padding: var(--spacing-16);
+        }
+
+        .register-card-number {
+            width: 28px;
+            height: 28px;
+            font-size: 13px;
+        }
+    }
+
+    .location-callout {
+        border: 1px solid var(--color-border);
+        border-radius: var(--border-radius-md);
+        background-color: var(--color-surface-2);
+        padding: var(--spacing-16);
+        margin-bottom: var(--spacing-16);
+    }
+
+    .location-callout-header {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-8);
+        margin-bottom: var(--spacing-12);
+    }
+
+    .location-callout-icon {
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .location-callout-title {
+        margin: 0;
+        font-weight: var(--font-weight-bold);
+        color: var(--color-text);
+        font-size: var(--font-size-base);
+    }
+
+    .location-callout-help {
+        margin: 0 0 var(--spacing-12) 0;
+        font-size: var(--font-size-small);
+        color: var(--color-text-light);
+    }
+
+    .location-button-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-8);
+    }
+
+    .location-status-text {
+        font-size: var(--font-size-small);
+        margin: 0;
+    }
+
+    .terms-consent {
+        border-top: 1px solid var(--color-border);
+        padding-top: var(--spacing-16);
+        margin-top: var(--spacing-24);
+    }
+
+    .terms-consent label {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--spacing-8);
+        font-weight: normal;
+    }
+
+    .terms-consent input[type="checkbox"] {
+        margin-top: 4px;
+        flex-shrink: 0;
+    }
+
+    @media (max-width: 480px) {
+        .register-card-header {
+            gap: var(--spacing-8);
+        }
+
+        .register-card-header h2 {
+            font-size: 16px;
+        }
+    }
+</style>
+
 <div class="section">
-    <form method="post" action="register.php" enctype="multipart/form-data" id="register-form">
-        <?= csrf_input() ?>
+    <div class="register-form-wrap">
+        <form method="post" action="register.php" enctype="multipart/form-data" id="register-form">
+            <?= csrf_input() ?>
 
-        <div class="form-group">
-            <label for="firstname">First Name</label>
-            <input type="text" id="firstname" name="firstname" class="form-input" value="<?= esc($old['firstname']) ?>" required>
-        </div>
+            <!-- Account Details Card -->
+            <div class="register-card">
+                <div class="register-card-header">
+                    <div class="register-card-number">1</div>
+                    <h2>Account Details</h2>
+                </div>
 
-        <div class="form-group">
-            <label for="lastname">Last Name</label>
-            <input type="text" id="lastname" name="lastname" class="form-input" value="<?= esc($old['lastname']) ?>" required>
-        </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstname">First Name</label>
+                        <input type="text" id="firstname" name="firstname" class="form-input" value="<?= esc($old['firstname']) ?>" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastname">Last Name</label>
+                        <input type="text" id="lastname" name="lastname" class="form-input" value="<?= esc($old['lastname']) ?>" required>
+                    </div>
+                </div>
 
-        <div class="form-group">
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" class="form-input" value="<?= esc($old['email']) ?>" required>
-        </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" class="form-input" value="<?= esc($old['email']) ?>" required>
+                </div>
 
-        <div class="form-group">
-            <label for="contact_no">Contact Number</label>
-            <input type="text" id="contact_no" name="contact_no" class="form-input" value="<?= esc($old['contact_no']) ?>" required>
-        </div>
+                <div class="form-group">
+                    <label for="contact_no">Contact Number</label>
+                    <input type="text" id="contact_no" name="contact_no" class="form-input" value="<?= esc($old['contact_no']) ?>" required>
+                </div>
 
-        <div class="form-group">
-            <label for="username">Username</label>
-            <input type="text" id="username" name="username" class="form-input" value="<?= esc($old['username']) ?>" minlength="4" required>
-        </div>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" class="form-input" value="<?= esc($old['username']) ?>" minlength="4" required>
+                </div>
 
-        <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" class="form-input" minlength="8" required>
-        </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" class="form-input" minlength="8" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password_confirm">Confirm Password</label>
+                        <input type="password" id="password_confirm" name="password_confirm" class="form-input" minlength="8" required>
+                    </div>
+                </div>
+            </div>
 
-        <div class="form-group">
-            <label for="password_confirm">Confirm Password</label>
-            <input type="password" id="password_confirm" name="password_confirm" class="form-input" minlength="8" required>
-        </div>
+            <!-- Identity Verification Card -->
+            <div class="register-card">
+                <div class="register-card-header">
+                    <div class="register-card-number">2</div>
+                    <h2>Identity Verification</h2>
+                </div>
 
-        <hr style="border:none;border-top:1px solid var(--color-border);margin:var(--spacing-24) 0;">
-        <h3>Identity Verification</h3>
-        <p class="form-help">
-            Required so we can confirm you're a resident of Barangay Balibago
-            before granting access to e-services.
-        </p>
+                <p class="form-help" style="margin-bottom: var(--spacing-16);">
+                    Required so we can confirm you're a resident of Barangay Balibago
+                    before granting access to e-services.
+                </p>
 
-        <div class="form-group">
-            <label for="id_document_type">Government ID Type</label>
-            <select id="id_document_type" name="id_document_type" class="form-select" required>
-                <option value="">Select an ID type...</option>
-                <?php foreach (GOV_ID_TYPES as $type): ?>
-                    <option value="<?= esc($type) ?>" <?= $old['id_document_type'] === $type ? 'selected' : '' ?>>
-                        <?= esc($type) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
+                <div class="form-group">
+                    <label for="id_document_type">Government ID Type</label>
+                    <select id="id_document_type" name="id_document_type" class="form-select" required>
+                        <option value="">Select an ID type...</option>
+                        <?php foreach (GOV_ID_TYPES as $type): ?>
+                            <option value="<?= esc($type) ?>" <?= $old['id_document_type'] === $type ? 'selected' : '' ?>>
+                                <?= esc($type) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
 
-        <div class="form-group">
-            <label for="id_document">Upload a Photo/Scan of Your ID</label>
-            <input type="file" id="id_document" name="id_document" accept="image/jpeg,image/png,application/pdf" required>
-            <span class="form-help">JPG, PNG, or PDF. Max 5MB.</span>
-        </div>
+                <div class="form-group">
+                    <label for="id_document">Upload a Photo/Scan of Your ID</label>
+                    <input type="file" id="id_document" name="id_document" accept="image/jpeg,image/png,application/pdf" required data-image-preview>
+                    <span class="form-help">JPG, PNG, or PDF. Max 5MB.</span>
+                </div>
 
-        <div class="form-group">
-            <label>Location Verification</label>
-            <p class="form-help">
-                We use your device's location only to confirm you're within
-                Barangay Balibago — this is a one-time check, not continuous tracking.
-            </p>
-            <button type="button" id="verify-location-btn" class="btn btn-secondary">Verify My Location</button>
-            <p id="location-status" class="form-help mt-8">Location not yet verified.</p>
-            <input type="hidden" id="gps_lat" name="gps_lat" value="">
-            <input type="hidden" id="gps_lng" name="gps_lng" value="">
-        </div>
+                <!-- Location Verification Callout -->
+                <div class="location-callout">
+                    <div class="location-callout-header">
+                        <div class="location-callout-icon">📍</div>
+                        <h3 class="location-callout-title">Location Verification</h3>
+                    </div>
+                    <p class="location-callout-help">
+                        We use your device's location only to confirm you're within
+                        Barangay Balibago — this is a one-time check, not continuous tracking.
+                    </p>
+                    <div class="location-button-group">
+                        <button type="button" id="verify-location-btn" class="btn btn-secondary">Verify My Location</button>
+                        <p id="location-status" class="location-status-text">Location not yet verified.</p>
+                    </div>
+                    <input type="hidden" id="gps_lat" name="gps_lat" value="">
+                    <input type="hidden" id="gps_lng" name="gps_lng" value="">
+                </div>
 
-        <div class="form-group">
-            <label style="display:flex;align-items:flex-start;gap:var(--spacing-8);font-weight:normal;">
-                <input type="checkbox" id="accept_terms" name="accept_terms" value="1" style="margin-top:4px;" required>
-                <span>
-                    I have read and agree to the
-                    <a href="terms-of-service.php" target="_blank" rel="noopener">Terms of Service</a>
-                    and
-                    <a href="privacy-policy.php" target="_blank" rel="noopener">Privacy Policy</a>,
-                    including the collection of my ID and location for residency verification.
-                </span>
-            </label>
-        </div>
+                <!-- Terms & Consent -->
+                <div class="terms-consent">
+                    <label>
+                        <input type="checkbox" id="accept_terms" name="accept_terms" value="1" required>
+                        <span>
+                            I have read and agree to the
+                            <a href="terms-of-service.php" target="_blank" rel="noopener">Terms of Service</a>
+                            and
+                            <a href="privacy-policy.php" target="_blank" rel="noopener">Privacy Policy</a>,
+                            including the collection of my ID and location for residency verification.
+                        </span>
+                    </label>
+                </div>
 
-        <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Register</button>
-        </div>
-    </form>
+                <div class="form-actions" style="margin-top: var(--spacing-24);">
+                    <button type="submit" class="btn btn-primary">Register</button>
+                </div>
+            </div>
+        </form>
+    </div>
 </div>
 
 <script>
