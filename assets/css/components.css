@@ -1459,19 +1459,34 @@ table[data-selectable] tbody tr td.text-center {
     border-top: 2px solid var(--color-border);
 }
 
-.notification-item {
+/* Specificity note (same bug/fix as .staff-notif-item below): this bell
+   sits inside .navbar-menu on every page that has one (the resident
+   portal's top bar, includes/staff-notifications.php's admin-side
+   caller), whose generic ".navbar-menu a" rule (white text, bordered
+   pill button, for Log out) is a class+type selector that otherwise
+   beats a bare ".notification-item" class selector — the title used to
+   render as invisible white-on-white text and the row looked like a
+   button rather than a plain list row. Scoping under .notification-
+   dropdown raises the specificity above ".navbar-menu a" and the
+   border/border-radius/background resets below strip that button skin,
+   leaving a plain divider list. */
+.notification-dropdown .notification-item {
     display: block;
     padding: var(--spacing-16);
+    border: none;
     border-bottom: 1px solid var(--color-border);
+    border-radius: 0;
+    background: none;
     color: var(--color-text);
 }
 
-.notification-item:last-child {
+.notification-dropdown .notification-item:last-child {
     border-bottom: none;
 }
 
-.notification-item:hover {
+.notification-dropdown .notification-item:hover {
     background-color: var(--color-surface-2);
+    border-color: var(--color-border);
     text-decoration: none;
 }
 
@@ -1492,12 +1507,25 @@ table[data-selectable] tbody tr td.text-center {
     text-align: center;
 }
 
-.notification-dropdown-footer {
+/* Same ".navbar-menu a" specificity bleed as .notification-item above
+   (a bare class selector still loses to that rule's class+type one) —
+   this had no color of its own, so it silently inherited white text,
+   nearly invisible on the light --color-surface-2 background. Nesting
+   under .notification-dropdown, same fix as .notification-item. */
+.notification-dropdown .notification-dropdown-footer {
     display: block;
     padding: var(--spacing-8) var(--spacing-16);
     text-align: center;
     font-size: var(--font-size-small);
     background-color: var(--color-surface-2);
+    color: var(--color-primary);
+    border: none;
+    border-radius: 0;
+}
+
+.notification-dropdown .notification-dropdown-footer:hover {
+    background-color: var(--color-surface-3);
+    color: var(--color-primary);
 }
 
 /* Staff notification bell redesign (2026-09-15) —
