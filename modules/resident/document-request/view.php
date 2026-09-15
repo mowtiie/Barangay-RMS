@@ -41,7 +41,8 @@ if (!$r) {
 
 // Phase 18: clear this one request's own notification-bell flag too —
 // a resident can reach this page straight from the bell dropdown
-// without passing through tracker.php's own bulk mark-as-seen first.
+// without passing through index.php's #my-requests bulk mark-as-seen
+// first.
 if (!$r['resident_seen']) {
     $pdo->prepare('UPDATE document_request SET resident_seen = 1 WHERE id = ?')->execute([$id]);
 }
@@ -62,7 +63,7 @@ $stages = [DOCREQ_STATUS_SUBMITTED, DOCREQ_STATUS_EVALUATION, DOCREQ_STATUS_COMP
 $current_stage_index = array_search($status, $stages, true);
 
 $page_title = 'Request ' . $r['ref_code'] . ' — Barangay Balibago Portal';
-$active = 'track_request';
+$active = 'document_request';
 require __DIR__ . '/../portal/partials/header.php';
 ?>
 
@@ -84,7 +85,7 @@ require __DIR__ . '/../portal/partials/header.php';
 <div class="page-header">
     <h1>Request <?= esc($r['ref_code']) ?></h1>
 </div>
-<p><a href="tracker.php">&larr; Back to my requests</a></p>
+<p><a href="index.php#my-requests">&larr; Back to my requests</a></p>
 
 <?php if ($message): ?>
     <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>">
