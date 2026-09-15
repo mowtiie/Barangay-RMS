@@ -1,34 +1,48 @@
 <?php
 /**
  * =====================================================================
- * DOCUMENT FEE SETTINGS — modules/admin/document-settings/index.php
+ * FEES — modules/admin/document-settings/index.php
  * =====================================================================
- * Module 2.6.1 (docs/MODULE_SPEC.md). Lets the Chairman/Secretary edit
- * the peso fee for each of the 4 canonical documents — previously a
- * hardcoded constant (includes/document-fees.php) nobody could change
- * without a code deploy.
+ * Module 2.6.1 (docs/MODULE_SPEC.md), now also covering Phase 13's court
+ * reservation fee. Displayed to staff as "Fees" — the one place they set
+ * what residents pay for anything — but the folder path and the
+ * `document_settings.edit` permission key are left unchanged to avoid an
+ * unnecessary rename cascade through permissions-catalog.php, the
+ * sidebar, and Audit Trail text; only the user-facing label changed.
  *
- * Not a CRUD module: the four document TYPES themselves are fixed by
- * the approved revisions (CLAUDE.md: "do not add a 5th"), so this page
- * only edits the one column that's meant to change, `fee_amount` — no
- * add/archive.
+ * Two independent things on one form/one save:
+ *   - the peso fee for each of the 4 canonical documents — previously a
+ *     hardcoded constant (includes/document-fees.php) nobody could
+ *     change without a code deploy. Not a CRUD module: the four document
+ *     TYPES themselves are fixed by the approved revisions (CLAUDE.md:
+ *     "do not add a 5th"), so this only edits `fee_amount` — no
+ *     add/archive.
+ *   - the flat court reservation fee (Phase 13), stored in
+ *     `barangay_settings` under the 'Fees' catalog group (see
+ *     includes/barangay-settings.php) — a different group than the
+ *     'Court Reservation' one on the Barangay Settings page, which is
+ *     how the two pages split a shared catalog without either
+ *     duplicating or erroring on the other's field.
  *
  * require_permission(), not require_role() — this is an ordinary
  * operational module gated through role_permissions like any other
  * (default: Chairman + Secretary, see includes/permissions-catalog.php).
- * Deliberately NOT System Administrator: document pricing is a
- * barangay revenue/policy decision, the same category of thing the
- * 2026-09 "not a super-user" revision already excluded the
- * Administrator from (CLAUDE.md role table).
+ * Deliberately NOT System Administrator: fee-setting is a barangay
+ * revenue/policy decision, the same category of thing the 2026-09
+ * "not a super-user" revision already excluded the Administrator from
+ * (CLAUDE.md role table).
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/paymongo-helper.php'; // PAYMONGO_MIN_AMOUNT_CENTAVOS
+require_once __DIR__ . '/../../../includes/barangay-settings.php'; // barangay_setting()
+require_once __DIR__ . '/../../../includes/court-reservations.php'; // court_reservation_fee()
 
 require_permission('document_settings.edit');
 
 $doc_types = $pdo->query('SELECT id, doctype_name, fee_amount FROM document_type ORDER BY id')->fetchAll();
+$court_fee = court_reservation_fee();
 
 $paymongo_min = PAYMONGO_MIN_AMOUNT_CENTAVOS / 100;
 $message = get_message();
@@ -38,7 +52,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document Fee Settings — Barangay Balibago RMS</title>
+    <title>Fees — Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -69,11 +83,11 @@ $message = get_message();
 
             <div class="main-content">
                 <div class="page-header">
-                    <h1>Document Fee Settings</h1>
+                    <h1>Fees</h1>
                     <p class="text-muted">
-                        Set the peso fee residents pay for each document. Changes
-                        apply to new requests immediately and are written to the
-                        Audit Trail.
+                        Set the peso fee residents pay for each document and for
+                        reserving the court. Changes apply immediately and are
+                        written to the Audit Trail.
                     </p>
                 </div>
 
@@ -117,6 +131,37 @@ $message = get_message();
                         can't be paid through PayMongo (its minimum is
                         ₱<?= esc(number_format($paymongo_min, 2)) ?>) — residents
                         requesting it will be told to pay at the barangay hall instead.
+                    </p>
+
+                    <div class="table-container" style="margin-top:var(--spacing-24);">
+                        <table class="fee-table">
+                            <thead>
+                                <tr>
+                                    <th>Service</th>
+                                    <th>Fee (₱)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Court Reservation</td>
+                                    <td>
+                                        <input type="number" step="0.01" min="0"
+                                               name="court_fee"
+                                               value="<?= esc(number_format($court_fee, 2, '.', '')) ?>"
+                                               required>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="fee-note">
+                        Court reservations require online payment only — there is
+                        no "pay at the counter" option, since that's exactly the
+                        loophole this fee closes. A fee below
+                        ₱<?= esc(number_format($paymongo_min, 2)) ?> would make
+                        court reservation booking unavailable to residents until
+                        raised back above that minimum.
                     </p>
 
                     <div class="form-actions" style="margin-top:var(--spacing-24);">
