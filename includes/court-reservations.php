@@ -42,6 +42,67 @@ function court_hour_close(): string
 const COURT_BOOKING_HORIZON_DAYS = 365;
 
 /**
+ * How long a Pending-Payment reservation holds its slot before it
+ * auto-expires and releases it (Phase 13). PayMongo Links never expire
+ * on their own (see modules/webhooks/paymongo-webhook.php's header), so
+ * this is enforced entirely by court_expire_stale_pending_payments()'s
+ * lazy sweep. Plain code constant, same convention as
+ * COURT_BOOKING_HORIZON_DAYS — not admin-configurable.
+ */
+const COURT_PAYMENT_WINDOW_MINUTES = 30;
+
+/** Flat fee for one court reservation, in pesos. Editable on the admin Fees page. */
+function court_reservation_fee(): float
+{
+    return (float) barangay_setting('court_reservation_fee');
+}
+
+/**
+ * Flip any 'Pending Payment' reservation whose payment window has lapsed
+ * to 'Expired' — slot_lock goes NULL, freeing the slot. No cron exists in
+ * this app, so call this at the top of any page that reads court
+ * availability or a resident's own reservations (booking index, my-
+ * reservations, the booking controller before its conflict checks, and
+ * the admin queue) so staleness never survives more than one page load.
+ *
+ * @return int how many rows were expired (usually 0)
+ */
+function court_expire_stale_pending_payments(PDO $pdo): int
+{
+    $stmt = $pdo->prepare(
+        'UPDATE court_reservations
+         SET status = ?
+         WHERE status = ? AND payment_expires_at IS NOT NULL AND payment_expires_at < NOW()'
+    );
+    $stmt->execute([COURT_STATUS_EXPIRED, COURT_STATUS_PENDING_PAYMENT]);
+    return $stmt->rowCount();
+}
+
+/**
+ * A unique 6-char reference code for a court reservation — same alphabet
+ * and pre-check-loop shape as generate_ref_code() in
+ * includes/document-requests.php, just scoped to court_reservations.
+ */
+function generate_court_ref_code(PDO $pdo): string
+{
+    $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // A-Z + 2-9, minus I and O
+    $check = $pdo->prepare('SELECT 1 FROM court_reservations WHERE ref_code = ?');
+
+    for ($attempt = 0; $attempt < 20; $attempt++) {
+        $code = '';
+        for ($i = 0; $i < 6; $i++) {
+            $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+        }
+        $check->execute([$code]);
+        if ($check->fetchColumn() === false) {
+            return $code;
+        }
+    }
+
+    throw new RuntimeException('Could not generate a unique court reservation reference code after 20 attempts.');
+}
+
+/**
  * Badge colour for a reservation status, resident-facing palette:
  * Pending = neutral (waiting on staff), Approved = green, Rejected =
  * red. Matches the "gray while nothing has happened yet" convention the
@@ -50,10 +111,12 @@ const COURT_BOOKING_HORIZON_DAYS = 365;
 function court_status_badge_color(?string $status): string
 {
     return match ($status) {
-        COURT_STATUS_PENDING  => 'var(--color-text-light)',
-        COURT_STATUS_APPROVED => 'var(--color-success)',
-        COURT_STATUS_REJECTED => 'var(--color-danger)',
-        default               => 'var(--color-text-light)',
+        COURT_STATUS_PENDING_PAYMENT => 'var(--color-warning)',
+        COURT_STATUS_PENDING         => 'var(--color-text-light)',
+        COURT_STATUS_APPROVED        => 'var(--color-success)',
+        COURT_STATUS_REJECTED        => 'var(--color-danger)',
+        COURT_STATUS_EXPIRED         => 'var(--color-text-light)',
+        default                      => 'var(--color-text-light)',
     };
 }
 
@@ -166,13 +229,15 @@ function court_month_availability(PDO $pdo, int $year, int $month): array
         ];
     }
 
+    // Includes Pending Payment (Phase 13) — a slot mid-checkout should
+    // still show as unavailable-ish on the calendar, not silently "Open".
     $p = $pdo->prepare(
         "SELECT reservation_date, COUNT(*) AS c
          FROM court_reservations
-         WHERE status = 'Pending' AND reservation_date BETWEEN ? AND ?
+         WHERE status IN (?, ?) AND reservation_date BETWEEN ? AND ?
          GROUP BY reservation_date"
     );
-    $p->execute([$first, $last]);
+    $p->execute([COURT_STATUS_PENDING, COURT_STATUS_PENDING_PAYMENT, $first, $last]);
     foreach ($p as $row) {
         $d = $row['reservation_date'];
         $ensure($d);
