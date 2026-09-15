@@ -108,7 +108,7 @@ $unread_count += count($unseen_docreqs) + count($unseen_reservations);
     <div class="admin-container">
         <header class="navbar">
             <a href="<?= esc($portal) ?>/index.php" class="navbar-brand">Barangay RMS</a>
-            <nav class="navbar-menu">
+            <nav class="navbar-menu resident-portal-menu">
                 <div class="notification-bell"
                      data-seen-url="<?= esc($portal) ?>/announcements-seen.php"
                      data-csrf="<?= esc(generate_csrf_token()) ?>">
