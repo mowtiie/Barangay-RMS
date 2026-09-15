@@ -49,6 +49,17 @@ function barangay_settings_catalog(): array
             'label' => 'Court Closing Time', 'group' => 'Court Reservation',
             'default' => '23:00', 'type' => 'time',
         ],
+        // Phase 13 (mandatory court reservation payment). Deliberately a
+        // DIFFERENT group ('Fees') than the two settings above — group
+        // name is how modules/admin/barangay-settings/ and
+        // modules/admin/document-settings/ ("Fees") each filter the
+        // shared catalog down to the keys they own; this one is rendered
+        // and saved on the Fees page, not here. See
+        // BARANGAY_SETTINGS_PAGE_GROUPS in modules/admin/barangay-settings/.
+        'court_reservation_fee' => [
+            'label' => 'Court Reservation Fee', 'group' => 'Fees',
+            'default' => '300.00', 'type' => 'number',
+        ],
     ];
 }
 
