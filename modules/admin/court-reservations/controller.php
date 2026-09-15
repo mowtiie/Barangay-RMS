@@ -101,6 +101,13 @@ function notify_resident_of_reservation(array $reservation, string $outcome, str
             . ($reason !== '' ? ' Reason: ' . $reason : '');
     }
 
+    // Phase 17: skip if this resident opted out (every reservation has
+    // a resident_id — no walk-in equivalent for court bookings).
+    global $pdo;
+    if (!empty($reservation['resident_id']) && !resident_wants_sms($pdo, (int) $reservation['resident_id'], 'court_reservation')) {
+        return;
+    }
+
     send_sms_notification($reservation['contact_no'] ?? null, $msg);
 }
 
