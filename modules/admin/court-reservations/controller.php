@@ -12,6 +12,14 @@
  *   block    — close a date for a barangay event/holiday
  *   unblock  — reopen a previously blocked date
  *
+ * Phase 13 (mandatory payment): both handle_approve() and handle_reject()
+ * still gate on status = COURT_STATUS_PENDING ('Pending') unchanged — no
+ * logic change was needed here, only what that status MEANS shifted. It
+ * used to mean "just submitted"; now a row only reaches 'Pending' once
+ * PayMongo has confirmed payment (see modules/webhooks/paymongo-webhook.php
+ * and includes/court-reservations.php's court_expire_stale_pending_payments()).
+ * An unpaid attempt sits in 'Pending Payment' and never reaches this queue.
+ *
  * Role: System Administrator + Barangay Secretary.
  *
  * -----------------------------------------------------------------
