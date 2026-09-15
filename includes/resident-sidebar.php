@@ -20,12 +20,13 @@
  * (same reasoning as require_feature()'s doc comment in
  * includes/role-guard.php).
  *
- * "My Reservations" has no sidebar entry of its own — it's reached from
- * the 'court_reservation' link's own page (court-reservation/index.php
- * has a "My Reservations" toolbar button, my-reservations.php has a
- * "+ New Reservation" link back), and my-reservations.php sets $active
- * = 'court_reservation' so the sidebar still highlights that link while
- * viewing it. Unlike Track Request, which stays its own top-level item.
+ * "My Reservations" has no sidebar entry of its own, and no separate
+ * page either — court-reservation/index.php shows the resident's own
+ * reservation list in a section (#my-reservations) below the booking
+ * calendar on the same page; the toolbar's "My Reservations" button is
+ * a same-page anchor scroll, not a navigation. my-reservations.php is
+ * now just a redirect there, kept for old links/bookmarks. Unlike Track
+ * Request, which stays its own top-level item and its own page.
  * =====================================================================
  */
 
