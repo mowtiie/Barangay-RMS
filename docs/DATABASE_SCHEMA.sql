@@ -307,6 +307,15 @@ CREATE TABLE blotters (
 --   for walk-in / E-Wallet / Bank Transfer requests. transac_status
 --   moves Pending -> Success (webhook: link.payment.paid) or
 --   Pending -> Failed (webhook: link.payment.failed).
+--
+-- + resident_seen -- PROPOSED ADDITION (Phase 18, confirm with adviser):
+--   the resident portal's notification bell "have I seen this status
+--   change" flag, reset to 0 by notify_resident_of_docreq() (modules/
+--   admin/document-requests/controller.php) on every real status
+--   transition and back to 1 once the resident opens the Request
+--   Tracker or this request's own detail page. Deliberately a plain
+--   per-row flag, not a separate notifications table — see
+--   scripts/migrate-request-notifications.php.
 -- ---------------------------------------------------------------------
 CREATE TABLE document_request (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -327,6 +336,7 @@ CREATE TABLE document_request (
   qr_code_value VARCHAR(64) NULL,
   paymongo_link_id VARCHAR(64) NULL,              -- PROPOSED ADDITION, Phase 10
   paymongo_checkout_url VARCHAR(512) NULL,        -- PROPOSED ADDITION, Phase 10
+  resident_seen TINYINT(1) NOT NULL DEFAULT 1,    -- PROPOSED ADDITION, Phase 18: notification bell
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
   archive DATETIME NULL,
@@ -446,6 +456,13 @@ CREATE TABLE user_logs (
 --    PayMongo's webhook confirms payment does it become 'Pending' (now
 --    meaning "paid, awaiting staff decision" -- see includes/constants.php).
 --    ref_code is NULL for any row that predates this feature.
+--
+-- + resident_seen -- PROPOSED ADDITION (Phase 18, confirm with adviser):
+--    same resident-portal-bell flag as document_request.resident_seen
+--    above, reset to 0 by notify_resident_of_reservation() (modules/
+--    admin/court-reservations/controller.php) on approve/reject, back
+--    to 1 once the resident opens the Court Reservation page's My
+--    Reservations section. See scripts/migrate-request-notifications.php.
 -- ---------------------------------------------------------------------
 CREATE TABLE court_reservations (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -457,6 +474,7 @@ CREATE TABLE court_reservations (
   status VARCHAR(20) DEFAULT 'Pending',   -- Pending Payment / Pending / Approved / Rejected / Expired
   rejection_reason TEXT NULL,             -- set by staff when status -> Rejected (Phase 8B)
   ref_code VARCHAR(6) NULL,
+  resident_seen TINYINT(1) NOT NULL DEFAULT 1,  -- PROPOSED ADDITION, Phase 18: notification bell
   paymongo_link_id VARCHAR(64) NULL,
   paymongo_checkout_url VARCHAR(512) NULL,
   payment_expires_at DATETIME NULL,

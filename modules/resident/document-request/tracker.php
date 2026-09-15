@@ -14,6 +14,15 @@ require_once __DIR__ . '/../../../includes/document-requests.php';
 
 require_resident_login();
 
+// Phase 18: opening the tracker clears the notification bell's
+// "unseen" flag for every one of this resident's own requests — same
+// "viewing the list marks it read" convention the Announcements bell
+// already uses (last_seen_announcements). Before the SELECT below, so
+// the freshly-cleared value doesn't itself need special-casing in the
+// page's own status-badge rendering.
+$pdo->prepare('UPDATE document_request SET resident_seen = 1 WHERE resident_id = ? AND resident_seen = 0')
+    ->execute([(int) $_SESSION['user_id']]);
+
 $stmt = $pdo->prepare(
     "SELECT dr.id, dr.ref_code, dr.date_added, dt.doctype_name, drs.status_name
      FROM document_request dr

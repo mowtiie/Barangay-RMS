@@ -101,9 +101,16 @@ function notify_resident_of_reservation(array $reservation, string $outcome, str
             . ($reason !== '' ? ' Reason: ' . $reason : '');
     }
 
+    global $pdo;
+
+    // Phase 18: flip the in-app "unseen" flag regardless of the SMS
+    // preference below — cleared again the next time the resident opens
+    // the Court Reservation page's My Reservations section.
+    $pdo->prepare('UPDATE court_reservations SET resident_seen = 0 WHERE id = ?')
+        ->execute([(int) $reservation['id']]);
+
     // Phase 17: skip if this resident opted out (every reservation has
     // a resident_id — no walk-in equivalent for court bookings).
-    global $pdo;
     if (!empty($reservation['resident_id']) && !resident_wants_sms($pdo, (int) $reservation['resident_id'], 'court_reservation')) {
         return;
     }

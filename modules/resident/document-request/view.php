@@ -39,6 +39,13 @@ if (!$r) {
     die('Request not found.');
 }
 
+// Phase 18: clear this one request's own notification-bell flag too —
+// a resident can reach this page straight from the bell dropdown
+// without passing through tracker.php's own bulk mark-as-seen first.
+if (!$r['resident_seen']) {
+    $pdo->prepare('UPDATE document_request SET resident_seen = 1 WHERE id = ?')->execute([$id]);
+}
+
 $status = $r['status_name'];
 $fee = docreq_fee((int) $r['doc_type']);
 $message = get_message();
