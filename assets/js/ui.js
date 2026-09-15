@@ -947,6 +947,61 @@ function initListFilters() {
 }
 
 /**
+ * RESIDENT PORTAL — LOGIN MODAL (Phase 15)
+ * Floating login dialog overlay on every resident-facing page (rendered by
+ * partials/login-modal.php via partials/footer.php). Triggered by the
+ * data-login-modal-trigger button in the navbar; form posts directly to
+ * login.php. Opens on trigger click, closes on close button / backdrop click /
+ * Escape key. Manages focus: moves to username field on open, returns to
+ * trigger on close. No-ops on pages without the modal (already logged in, or
+ * pages where the partial isn't rendered).
+ */
+function initLoginModal() {
+    const modal = document.getElementById('login-modal');
+    const trigger = document.querySelector('[data-login-modal-trigger]');
+    const closeBtn = document.querySelector('[data-login-modal-close]');
+    const usernameField = document.getElementById('login-modal-username');
+
+    if (!modal || !trigger) {
+        return; // modal not on this page (already logged in, etc.)
+    }
+
+    function openModal() {
+        modal.hidden = false;
+        if (usernameField) {
+            usernameField.focus();
+        }
+    }
+
+    function closeModal() {
+        modal.hidden = true;
+        trigger.focus();
+    }
+
+    // Open on trigger click
+    trigger.addEventListener('click', openModal);
+
+    // Close on close button click
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeModal);
+    }
+
+    // Close on backdrop click (clicking the overlay itself, not the modal)
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) {
+            closeModal();
+        }
+    });
+
+    // Close on Escape key
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !modal.hidden) {
+            closeModal();
+        }
+    });
+}
+
+/**
  * INITIALIZE ALL UI COMPONENTS
  * Call this once on page load to wire up all interactions. This is the
  * only function that gets called directly; all others are just defined.
@@ -958,6 +1013,7 @@ function initUI() {
     initNavGroups();
     initResidentNav();
     initNotificationBell();
+    initLoginModal();
     initChatbot();
     initFormValidation();
     initSubmitProtection();
