@@ -41,5 +41,5 @@
             that's done — no need to submit anything again in the meantime.
         </p>
     <?php endif; ?>
-    <a href="<?= esc(BASE_URL) ?>/modules/resident/services.php" class="btn btn-secondary">Back to Services</a>
+    <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-secondary">Back to Portal</a>
 </div>

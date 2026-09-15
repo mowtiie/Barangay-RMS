@@ -958,11 +958,15 @@ function initListFilters() {
  */
 function initLoginModal() {
     const modal = document.getElementById('login-modal');
-    const trigger = document.querySelector('[data-login-modal-trigger]');
+    // Phase 16: the Home page's guest Services preview can show several
+    // "Login to access" buttons (one per e-service tile) alongside the
+    // navbar's own Login button — every [data-login-modal-trigger] opens
+    // the same modal, not just the first one found.
+    const triggers = document.querySelectorAll('[data-login-modal-trigger]');
     const closeBtn = document.querySelector('[data-login-modal-close]');
     const usernameField = document.getElementById('login-modal-username');
 
-    if (!modal || !trigger) {
+    if (!modal || !triggers.length) {
         return; // modal not on this page (already logged in, etc.)
     }
 
@@ -975,11 +979,13 @@ function initLoginModal() {
 
     function closeModal() {
         modal.hidden = true;
-        trigger.focus();
+        triggers[0].focus();
     }
 
     // Open on trigger click
-    trigger.addEventListener('click', openModal);
+    triggers.forEach(function (trigger) {
+        trigger.addEventListener('click', openModal);
+    });
 
     // Close on close button click
     if (closeBtn) {
