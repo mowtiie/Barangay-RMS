@@ -181,6 +181,17 @@ CREATE TABLE households (
 -- this file -- that script also refuses to run (and lists the offending
 -- rows) if any existing residents already share a non-blank email,
 -- since only a human can decide which record should keep it.
+--
+-- notify_document_requests / notify_court_reservations /
+-- notify_announcements -- PROPOSED ADDITION (Phase 17, confirm with
+-- adviser): per-resident SMS opt-out flags, edited from the resident
+-- Profile page ("Notification Preferences") and read by
+-- includes/sms-helper.php's resident_wants_sms() before each of the
+-- app's three SMS triggers (document request status change, court
+-- reservation approve/reject, announcement broadcast). All default to 1
+-- (opted in) -- this only ever adds an opt-OUT, never silently mutes an
+-- existing resident. Applied via
+-- scripts/migrate-notification-preferences.php --apply.
 -- ---------------------------------------------------------------------
 CREATE TABLE resident_records (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -224,6 +235,9 @@ CREATE TABLE resident_records (
   status_remarks TEXT NULL,
   status_updated_by INT NULL,
   status_updated_at DATETIME NULL,
+  notify_document_requests TINYINT(1) NOT NULL DEFAULT 1,   -- Phase 17: SMS opt-in, Profile page
+  notify_court_reservations TINYINT(1) NOT NULL DEFAULT 1,  -- Phase 17: SMS opt-in, Profile page
+  notify_announcements TINYINT(1) NOT NULL DEFAULT 1,       -- Phase 17: SMS opt-in, Profile page
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
   archive DATETIME NULL,

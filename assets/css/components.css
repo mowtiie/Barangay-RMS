@@ -800,8 +800,13 @@ table[data-selectable] tbody tr td.text-center {
     align-items: center;
 }
 
-/* the logged-in username reads as an identity chip with a small avatar */
-.navbar-menu > span {
+/* the logged-in username reads as an identity chip with a small avatar —
+   .navbar-identity (Phase 17: the username is now a real link to
+   modules/admin/profile/index.php on every admin page) gets the exact
+   same look; higher specificity than the plain ".navbar-menu a" ghost-
+   button rule below, so it doesn't pick up that border/hover style. */
+.navbar-menu > span,
+.navbar-menu > .navbar-identity {
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-8);
@@ -811,15 +816,21 @@ table[data-selectable] tbody tr td.text-center {
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-bold);
     text-transform: capitalize;
+    text-decoration: none;
 }
 
-.navbar-menu > span::before {
+.navbar-menu > span::before,
+.navbar-menu > .navbar-identity::before {
     content: "";
     width: 24px;
     height: 24px;
     flex-shrink: 0;
     border-radius: 999px;
     background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231e3a8a'%3E%3Ccircle cx='12' cy='8.5' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+
+.navbar-menu > .navbar-identity:hover {
+    background: rgba(255, 255, 255, 0.2);
 }
 
 /* "Log out" is a real action — give it a ghost-button affordance */

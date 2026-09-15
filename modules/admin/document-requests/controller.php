@@ -173,6 +173,14 @@ function notify_resident_of_docreq(array $req, string $doc_name, string $status,
         return;
     }
 
+    // Phase 17: only a portal resident (resident_id set) has a
+    // notification preference to check — a walk-in request has no
+    // account to opt out from, so it's always notified.
+    global $pdo;
+    if (!empty($req['resident_id']) && !resident_wants_sms($pdo, (int) $req['resident_id'], 'document_request')) {
+        return;
+    }
+
     send_sms_notification($req['contactno'] ?? null, $msg);
 }
 

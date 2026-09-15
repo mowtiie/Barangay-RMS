@@ -96,7 +96,7 @@ function granted(array $grants, string $roleName, string $key): bool
             <div class="navbar-brand">Barangay RMS</div>
             <nav class="navbar-menu">
                 <?php render_staff_notification_bell(); ?>
-                <span><?= esc($_SESSION['username']) ?></span>
+                <a href="<?= esc(BASE_URL) ?>/modules/admin/profile/index.php" class="navbar-identity"><?= esc($_SESSION['username']) ?></a>
                 <a href="<?= esc(BASE_URL) ?>/modules/admin/login.php?logout=1">Log out</a>
             </nav>
             <button class="hamburger" aria-label="Toggle menu">

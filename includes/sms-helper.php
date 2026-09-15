@@ -190,7 +190,8 @@ function send_sms_broadcast_to_residents(PDO $pdo, string $message): int
         "SELECT contact_no FROM resident_records
          WHERE archive IS NULL
            AND verification_status = 'Verified'
-           AND contact_no IS NOT NULL AND contact_no <> ''"
+           AND contact_no IS NOT NULL AND contact_no <> ''
+           AND notify_announcements = 1"
     )->fetchAll(PDO::FETCH_COLUMN);
 
     $sent = 0;
@@ -200,4 +201,37 @@ function send_sms_broadcast_to_residents(PDO $pdo, string $message): int
         }
     }
     return $sent;
+}
+
+/**
+ * Phase 17 — does this resident want an SMS for $category? Checked
+ * before the document-request and court-reservation SMS triggers (the
+ * announcement broadcast filters notify_announcements in its own query
+ * above instead, since it's one query for everyone rather than a
+ * per-resident lookup). Defaults to true (notify) for a resident who
+ * somehow has no row here, or an unrecognized category — this can only
+ * ever suppress a notification for someone who explicitly opted out,
+ * never silently mute one by accident.
+ *
+ * Categories map to resident_records.notify_* (includes/init.php,
+ * modules/resident/profile/index.php's toggle form) — 'document_request'
+ * / 'court_reservation'. There's no 'announcement' case since that path
+ * never calls this function.
+ */
+function resident_wants_sms(PDO $pdo, int $resident_id, string $category): bool
+{
+    $column = match ($category) {
+        'document_request'  => 'notify_document_requests',
+        'court_reservation'  => 'notify_court_reservations',
+        default              => null,
+    };
+    if ($column === null) {
+        return true;
+    }
+
+    $stmt = $pdo->prepare("SELECT $column FROM resident_records WHERE id = ?");
+    $stmt->execute([$resident_id]);
+    $value = $stmt->fetchColumn();
+
+    return $value === false ? true : (bool) (int) $value;
 }
