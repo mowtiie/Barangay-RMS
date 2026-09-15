@@ -589,6 +589,23 @@ CREATE TABLE login_attempts (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------
+-- document_verify_attempts -- PROPOSED ADDITION
+-- Rate-limits modules/verify-document.php's manual reference-code
+-- lookup (a 6-char code is far more guessable than the QR's 128-bit
+-- token) the same way login_attempts rate-limits both logins: one row
+-- per failed lookup, keyed by IP, checked before the DB is queried.
+-- Transient security log, not a business record -- no date_added/
+-- date_modified/archive columns, same as login_attempts.
+-- Not in the original data dictionary -- confirm with the adviser.
+-- ---------------------------------------------------------------------
+CREATE TABLE document_verify_attempts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ip_address VARCHAR(45) NOT NULL,
+  attempt_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_document_verify_attempts_lookup (ip_address, attempt_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
 -- role_permissions -- PROPOSED ADDITION
 -- Module 2.8.4 (Role Permissions), 2026-09. Data-driven RBAC: instead
 -- of a hardcoded require_role([...]) list per page, each staff role's
