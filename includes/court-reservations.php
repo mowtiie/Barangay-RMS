@@ -257,22 +257,31 @@ function court_calendar_styles(): string
 {
     return <<<'CSS'
 <style>
-    .cal-wrap { max-width: 820px; margin: 0 auto; }
+    /* Two-column layout: calendar on left, booking panel on right (sticky on desktop) */
+    .cal-layout { display: flex; gap: var(--spacing-24); align-items: flex-start; }
+    .cal-main { flex: 1; min-width: 0; }
+    .booking-sidebar { flex: 0 0 340px; }
+
+    .cal-wrap { background: var(--color-surface); padding: var(--spacing-16); border-radius: var(--border-radius-lg); box-shadow: var(--shadow-sm); }
     .cal-head { display:flex; align-items:center; justify-content:space-between; gap: var(--spacing-8); margin-bottom: var(--spacing-16); }
-    .cal-head h2 { margin: 0; font-size: var(--font-size-large); text-align:center; }
+    .cal-head h2 { margin: 0; font-size: var(--font-size-large); flex:1; text-align:center; }
+    .cal-head .btn { padding: var(--spacing-8) var(--spacing-12); }
+
     /* minmax(0, 1fr), not plain 1fr — a long tag ("Reserved", "3 pending")
        in one cell would otherwise set that column's min-content floor and
        blow it out wider than the rest (visible on narrow phones, where
        there's no slack to absorb it). minmax(0,*) lets every column stay
        an equal 1/7th and wrap its own text instead. */
-    .cal-grid { display:grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-    .cal-dow { text-align:center; font-size: var(--font-size-small); color: var(--color-text-light); font-weight: var(--font-weight-bold); padding: 4px 0; }
-    .cal-cell { border:1px solid var(--color-border); border-radius: var(--border-radius-md); min-height: 74px; padding: 6px; font-size: var(--font-size-small); background: var(--color-surface); color: var(--color-text); overflow: hidden; }
-    .cal-cell .num { font-weight: var(--font-weight-bold); }
+    .cal-grid { display:grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: var(--spacing-16); }
+    .cal-dow { text-align:center; font-size: var(--font-size-small); color: var(--color-text-light); font-weight: var(--font-weight-bold); padding: var(--spacing-8) 0; }
+    .cal-cell { border:2px solid var(--color-border); border-radius: var(--border-radius-md); min-height: 68px; padding: 6px; font-size: var(--font-size-small); background: var(--color-surface-2); color: var(--color-text); overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; transition: all 0.2s ease; }
+    .cal-cell .num { font-weight: var(--font-weight-bold); display: block; }
     .cal-cell.is-empty { border:none; background:transparent; }
-    a.cal-cell { display:block; color: inherit; text-decoration: none; }
-    a.cal-cell:hover { border-color: var(--color-primary); box-shadow: var(--shadow-sm); }
-    .cal-cell.day--past { background: var(--color-bg); color: var(--color-text-light); }
+    a.cal-cell { text-decoration: none; cursor: pointer; }
+    a.cal-cell:hover { border-color: var(--color-primary); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    a.cal-cell:focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 2px; }
+
+    .cal-cell.day--past { background: var(--color-surface-2); color: var(--color-text-light); border-color: var(--color-border); }
     /* Day-state colors reuse the app's alert tokens (base.css) rather than
        their own hardcoded hex — those already have real light/dark pairs
        with readable text-on-background contrast in both themes, which
@@ -282,29 +291,70 @@ function court_calendar_styles(): string
     .cal-cell.day--open { background: var(--alert-success-bg); border-color: var(--alert-success-text); }
     .cal-cell.day--pending { background: var(--alert-info-bg); border-color: var(--alert-info-text); }
     .cal-cell.day--reserved { background: var(--alert-error-bg); border-color: var(--alert-error-text); }
-    .cal-cell.day--blocked { background: var(--alert-error-bg); border-color: var(--alert-error-text); color: var(--color-text-light); }
-    .cal-cell.day--selected { outline: 2px solid var(--color-primary); outline-offset: 1px; }
-    .cal-tag { display:block; margin-top: 4px; font-size: 11px; line-height: 1.3; overflow-wrap: break-word; }
+    .cal-cell.day--blocked { background: var(--alert-error-bg); border-color: var(--alert-error-text); color: var(--color-text-light); cursor: not-allowed; }
+    .cal-cell.day--selected { outline: 3px solid var(--color-primary); outline-offset: 1px; box-shadow: inset 0 0 0 1px var(--color-surface); }
+
+    /* Highlight today */
+    .cal-cell.day--today { box-shadow: inset 0 0 0 3px var(--color-primary); }
+    .cal-cell.day--today .num { color: var(--color-primary); }
+
+    .cal-tag { display:block; margin-top: 3px; font-size: 10px; line-height: 1.2; font-weight: var(--font-weight-bold); overflow-wrap: break-word; }
     .cal-tag.t-reserved { color: var(--alert-error-text); }
     .cal-tag.t-pending { color: var(--alert-info-text); }
     .cal-tag.t-blocked { color: var(--alert-error-text); }
 
-    /* Phone-width calendar: cells only get ~40-50px each across 7 columns,
-       so shrink padding/min-height and drop the text tag — "3 pending"
-       wrapping across two lines was blowing out row heights unevenly.
-       The cell background colour (see the legend below the grid) still
-       carries the same open/pending/reserved/blocked meaning on its own. */
-    @media (max-width: 480px) {
+    /* Phone-width calendar: cells shrink, drop the text tag for cleaner look */
+    @media (max-width: 768px) {
+        .cal-layout { flex-direction: column; }
+        .booking-sidebar { flex: 1; width: 100%; }
         .cal-head h2 { font-size: var(--font-size-base); }
-        .cal-head .btn { padding: var(--spacing-4) var(--spacing-8); font-size: var(--font-size-small); }
-        .cal-grid { gap: 3px; }
-        .cal-cell { min-height: 40px; padding: 3px; font-size: 11px; }
+        .cal-head .btn { padding: var(--spacing-4) var(--spacing-12); font-size: var(--font-size-small); }
+        .cal-grid { gap: 4px; }
+        .cal-cell { min-height: 48px; padding: 4px; font-size: 11px; }
+        .cal-cell .num { font-size: var(--font-size-base); }
         .cal-tag { display: none; }
+        .cal-dow { padding: var(--spacing-4) 0; font-size: 11px; }
     }
-    .cal-legend { display:flex; gap: var(--spacing-16); flex-wrap:wrap; margin: var(--spacing-16) 0; font-size: var(--font-size-small); }
-    .cal-legend span { display:inline-flex; align-items:center; gap:6px; }
-    .swatch { width:14px; height:14px; border-radius:3px; border:1px solid var(--color-border); display:inline-block; }
-    .booking-panel { max-width: 560px; margin: var(--spacing-24) auto 0; }
+
+    @media (max-width: 480px) {
+        .cal-wrap { padding: var(--spacing-12); }
+        .cal-head h2 { font-size: 14px; }
+        .cal-head .btn { padding: var(--spacing-4) var(--spacing-8); font-size: 11px; }
+        .cal-grid { gap: 3px; }
+        .cal-cell { min-height: 44px; padding: 2px; font-size: 10px; border-width: 1px; }
+    }
+
+    .cal-legend { display:flex; gap: var(--spacing-12); flex-wrap:wrap; margin: var(--spacing-12) 0 0; padding: var(--spacing-12) 0; border-top: 1px solid var(--color-border); font-size: var(--font-size-small); }
+    .cal-legend span { display:inline-flex; align-items:center; gap: 6px; }
+    .swatch { width: 16px; height: 16px; border-radius: 3px; border: 1px solid var(--color-border); display: inline-block; flex-shrink: 0; }
+
+    /* Booking panel styles */
+    .booking-panel { background: var(--color-surface); padding: var(--spacing-16); border-radius: var(--border-radius-lg); box-shadow: var(--shadow-sm); }
+    .booking-panel h3 { margin-top: 0; margin-bottom: var(--spacing-12); font-size: var(--font-size-large); }
+    .booking-panel h4 { margin: var(--spacing-12) 0 var(--spacing-8); font-size: var(--font-size-base); }
+
+    .booking-empty-state { text-align: center; padding: var(--spacing-12) 0; }
+    .booking-empty-state h3 { margin: var(--spacing-8) 0; font-size: var(--font-size-large); }
+    .booking-empty-state p { margin: 0; line-height: 1.5; }
+    .booking-empty-state ol { font-size: var(--font-size-small); margin-bottom: 0; }
+
+    .booking-form-wrapper { }
+    .booking-form-wrapper .form-group { margin-bottom: var(--spacing-12); }
+    .booking-form-wrapper .form-actions { margin-top: var(--spacing-16); }
+
+    /* Step indicator */
+    .booking-step-indicator { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--spacing-16); padding-bottom: var(--spacing-16); border-bottom: 1px solid var(--color-border); }
+    .step { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+    .step-number { width: 28px; height: 28px; border-radius: 50%; background: var(--color-surface-2); border: 2px solid var(--color-border); color: var(--color-text-light); display: flex; align-items: center; justify-content: center; font-weight: var(--font-weight-bold); font-size: var(--font-size-small); transition: all 0.2s ease; }
+    .step.active .step-number { background: var(--color-success); color: var(--color-white); border-color: var(--color-success); }
+    .step-label { font-size: 11px; color: var(--color-text-light); text-align: center; }
+    .step-divider { width: 100%; height: 2px; background: var(--color-border); flex: 1; margin: 0 var(--spacing-4); margin-top: 14px; }
+
+    @media (max-width: 768px) {
+        .booking-panel { padding: var(--spacing-16); }
+        .booking-step-indicator { font-size: 12px; }
+        .step-number { width: 24px; height: 24px; font-size: 11px; }
+    }
 </style>
 CSS;
 }
@@ -314,9 +364,10 @@ function court_calendar_legend(): string
 {
     return '<div class="cal-legend">'
         . '<span><span class="swatch" style="background:var(--alert-success-bg);border-color:var(--alert-success-text);"></span> Open</span>'
-        . '<span><span class="swatch" style="background:var(--alert-info-bg);border-color:var(--alert-info-text);"></span> Pending request(s)</span>'
-        . '<span><span class="swatch" style="background:var(--alert-error-bg);border-color:var(--alert-error-text);"></span> Reserved / closed</span>'
-        . '<span><span class="swatch" style="background:var(--color-bg);"></span> Past</span>'
+        . '<span><span class="swatch" style="background:var(--alert-info-bg);border-color:var(--alert-info-text);"></span> Pending</span>'
+        . '<span><span class="swatch" style="background:var(--alert-error-bg);border-color:var(--alert-error-text);"></span> Reserved / Closed</span>'
+        . '<span><span class="swatch" style="background:var(--color-surface-2);border-color:var(--color-border);"></span> Past</span>'
+        . '<span><span style="font-size:12px; font-weight:var(--font-weight-bold); color:var(--color-primary);">⊙</span> Today</span>'
         . '</div>';
 }
 
@@ -363,6 +414,7 @@ function court_render_calendar(
             $info = $avail[$cellDate] ?? null;
 
             $isPast = $cellDT < $today;
+            $isToday = $cellDT->format('Y-m-d') === $today->format('Y-m-d');
             $isBlocked = $info !== null && $info['blocked_reason'] !== null;
             $hasApproved = $info !== null && !empty($info['approved']);
             $hasPending = $info !== null && ($info['pending_count'] ?? 0) > 0;
@@ -371,6 +423,7 @@ function court_render_calendar(
                 : ($isBlocked ? 'day--blocked'
                 : ($hasApproved ? 'day--reserved'
                 : ($hasPending ? 'day--pending' : 'day--open')));
+            $todayClass = $isToday && !$isPast ? ' day--today' : '';
             $selectedClass = ($selectedDate !== null && $cellDate === $selectedDate) ? ' day--selected' : '';
 
             [$tag, $tagClass] = $isBlocked ? ['Closed', 't-blocked']
@@ -393,12 +446,12 @@ function court_render_calendar(
             $titleAttr = $title !== '' ? ' title="' . esc($title) . '"' : '';
             ?>
             <?php if ($href !== null): ?>
-                <a class="cal-cell <?= $stateClass . $selectedClass ?>" href="<?= esc($href) ?>"<?= $titleAttr ?>>
+                <a class="cal-cell <?= $stateClass . $todayClass . $selectedClass ?>" href="<?= esc($href) ?>"<?= $titleAttr ?>>
                     <span class="num"><?= $dayNum ?></span>
                     <?php if ($tag !== null): ?><span class="cal-tag <?= $tagClass ?>"><?= esc($tag) ?></span><?php endif; ?>
                 </a>
             <?php else: ?>
-                <div class="cal-cell <?= $stateClass . $selectedClass ?>"<?= $titleAttr ?>>
+                <div class="cal-cell <?= $stateClass . $todayClass . $selectedClass ?>"<?= $titleAttr ?>>
                     <span class="num"><?= $dayNum ?></span>
                     <?php if ($tag !== null): ?><span class="cal-tag <?= $tagClass ?>"><?= esc($tag) ?></span><?php endif; ?>
                 </div>

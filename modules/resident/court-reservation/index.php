@@ -154,10 +154,14 @@ require __DIR__ . '/../portal/partials/header.php';
     </div>
 <?php else: ?>
 
-    <p class="text-muted">
-        Flat fee: <strong>₱<?= esc(number_format($court_fee, 2)) ?></strong>
-        via PayMongo, required to submit a request.
-    </p>
+    <div class="toolbar" style="justify-content:space-between;">
+        <p class="text-muted" style="margin:0;">
+            Flat fee: <strong>₱<?= esc(number_format($court_fee, 2)) ?></strong> via PayMongo
+        </p>
+        <div class="toolbar-actions">
+            <a href="my-reservations.php" class="btn btn-secondary">My Reservations</a>
+        </div>
+    </div>
 
     <?php if (!empty($errors)): ?>
         <div class="alert alert-error">
@@ -165,102 +169,134 @@ require __DIR__ . '/../portal/partials/header.php';
         </div>
     <?php endif; ?>
 
-    <div class="cal-wrap">
-        <div class="toolbar" style="justify-content:flex-end;">
-            <div class="toolbar-actions">
-                <a href="my-reservations.php" class="btn btn-secondary">My Reservations</a>
+    <div class="cal-layout">
+        <div class="cal-main">
+            <div class="cal-wrap">
+                <div class="cal-head">
+                    <?php if ($showPrev): ?>
+                        <a class="btn btn-secondary" href="?ym=<?= esc($prevYm) ?>">&larr;</a>
+                    <?php else: ?>
+                        <span class="btn btn-secondary" style="opacity:.4;cursor:default;">&larr;</span>
+                    <?php endif; ?>
+                    <h2><?= esc($viewDate->format('F Y')) ?></h2>
+                    <?php if ($showNext): ?>
+                        <a class="btn btn-secondary" href="?ym=<?= esc($nextYm) ?>">→</a>
+                    <?php else: ?>
+                        <span class="btn btn-secondary" style="opacity:.4;cursor:default;">→</span>
+                    <?php endif; ?>
+                </div>
+
+                <?= court_render_calendar(
+                    $year,
+                    $month,
+                    $avail,
+                    $today,
+                    $selectedDate !== '' ? $selectedDate : null,
+                    fn (string $d): string => '?ym=' . urlencode($ym) . '&date=' . urlencode($d)
+                ) ?>
+
+                <?= court_calendar_legend() ?>
             </div>
         </div>
 
-        <div class="cal-head">
-            <?php if ($showPrev): ?>
-                <a class="btn btn-secondary" href="?ym=<?= esc($prevYm) ?>">&larr; Prev</a>
-            <?php else: ?>
-                <span class="btn btn-secondary" style="opacity:.4;cursor:default;">&larr; Prev</span>
-            <?php endif; ?>
-            <h2><?= esc($viewDate->format('F Y')) ?></h2>
-            <?php if ($showNext): ?>
-                <a class="btn btn-secondary" href="?ym=<?= esc($nextYm) ?>">Next &rarr;</a>
-            <?php else: ?>
-                <span class="btn btn-secondary" style="opacity:.4;cursor:default;">Next &rarr;</span>
-            <?php endif; ?>
-        </div>
-
-        <?= court_render_calendar(
-            $year,
-            $month,
-            $avail,
-            $today,
-            $selectedDate !== '' ? $selectedDate : null,
-            fn (string $d): string => '?ym=' . urlencode($ym) . '&date=' . urlencode($d) . '#book'
-        ) ?>
-
-        <?= court_calendar_legend() ?>
-
-        <div id="book" class="booking-panel">
-            <?php if ($selectedDate === ''): ?>
-                <p class="text-muted text-center">Pick an open or pending date above to request a booking.</p>
-            <?php elseif ($selUnavailableMsg !== null): ?>
-                <div class="alert alert-error"><?= esc($selUnavailableMsg) ?></div>
-            <?php elseif ($selBookable): ?>
-                <div class="section">
-                    <h3>Request the court for <?= esc($selDT->format('l, F j, Y')) ?></h3>
-
-                    <?php if (!empty($selInfo['approved'])): ?>
-                        <div class="alert alert-error">
-                            This date already has an approved reservation:
-                            <ul style="margin:6px 0 0;">
-                                <?php foreach ($selInfo['approved'] as $ap): ?>
-                                    <li><?= esc($ap['start']) ?> &ndash; <?= esc($ap['end']) ?></li>
-                                <?php endforeach; ?>
-                            </ul>
-                            You can still request a <em>different</em> time that day &mdash; staff will check it doesn't clash.
-                        </div>
-                    <?php elseif (($selInfo['pending_count'] ?? 0) > 0): ?>
+        <div class="booking-sidebar">
+            <div class="booking-panel">
+                <?php if ($selectedDate === ''): ?>
+                    <div class="booking-empty-state">
+                        <div style="font-size:32px; margin-bottom:var(--spacing-16);">📅</div>
+                        <h3>Select a date</h3>
                         <p class="text-muted">
-                            <?= (int) $selInfo['pending_count'] ?> other resident<?= $selInfo['pending_count'] > 1 ? 's have' : ' has' ?>
-                            a pending request for this date. You can still submit yours; staff decide between competing requests.
+                            Pick an open or pending date from the calendar to start your booking request.
                         </p>
-                    <?php endif; ?>
+                        <div style="margin-top:var(--spacing-16); padding-top:var(--spacing-16); border-top:1px solid var(--color-border);">
+                            <h4 style="font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:var(--spacing-8);">How it works</h4>
+                            <ol style="margin:0; padding-left:var(--spacing-16); color:var(--color-text-light); font-size:var(--font-size-small); line-height:1.6;">
+                                <li>Pick a date with no conflicts</li>
+                                <li>Choose your time slot</li>
+                                <li>Pay online via PayMongo</li>
+                            </ol>
+                        </div>
+                    </div>
+                <?php elseif ($selUnavailableMsg !== null): ?>
+                    <div class="booking-empty-state">
+                        <div style="font-size:32px; margin-bottom:var(--spacing-16);">❌</div>
+                        <h3>Unavailable</h3>
+                        <div class="alert alert-error"><?= esc($selUnavailableMsg) ?></div>
+                        <a href="?ym=<?= esc($ym) ?>" class="btn btn-secondary" style="margin-top:var(--spacing-12);">Pick another date</a>
+                    </div>
+                <?php elseif ($selBookable): ?>
+                    <div class="booking-form-wrapper">
+                        <div class="booking-step-indicator">
+                            <div class="step active">
+                                <div class="step-number">1</div>
+                                <div class="step-label">Date</div>
+                            </div>
+                            <div class="step-divider"></div>
+                            <div class="step active">
+                                <div class="step-number">2</div>
+                                <div class="step-label">Time</div>
+                            </div>
+                            <div class="step-divider"></div>
+                            <div class="step">
+                                <div class="step-number">3</div>
+                                <div class="step-label">Payment</div>
+                            </div>
+                        </div>
 
-                    <form method="post" action="controller.php" id="booking-form">
-                        <?= csrf_input() ?>
-                        <input type="hidden" name="reservation_date" value="<?= esc($selectedDate) ?>">
+                        <h3>Book for <?= esc($selDT->format('M j, Y')) ?></h3>
 
-                        <div class="form-row" style="display:flex; gap:var(--spacing-16); flex-wrap:wrap;">
-                            <div class="form-group" style="flex:1; min-width:150px;">
+                        <?php if (!empty($selInfo['approved'])): ?>
+                            <div class="alert alert-error">
+                                <strong>Note:</strong> This date has approved bookings:
+                                <ul style="margin:6px 0 0;">
+                                    <?php foreach ($selInfo['approved'] as $ap): ?>
+                                        <li><?= esc($ap['start']) ?> &ndash; <?= esc($ap['end']) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                                You can request a different time; staff will verify no conflict.
+                            </div>
+                        <?php elseif (($selInfo['pending_count'] ?? 0) > 0): ?>
+                            <div class="alert alert-error" style="background:var(--alert-info-bg); border-color:var(--alert-info-text); color:var(--alert-info-text);">
+                                <strong><?= (int) $selInfo['pending_count'] ?> pending request<?= $selInfo['pending_count'] > 1 ? 's' : '' ?></strong> for this date. You can still apply; staff will decide.
+                            </div>
+                        <?php endif; ?>
+
+                        <form method="post" action="controller.php" id="booking-form">
+                            <?= csrf_input() ?>
+                            <input type="hidden" name="reservation_date" value="<?= esc($selectedDate) ?>">
+
+                            <div class="form-group">
                                 <label for="time_start">Start time *</label>
                                 <input type="time" id="time_start" name="time_start" class="form-input" required
                                        min="<?= esc(court_hour_open()) ?>" max="<?= esc(court_hour_close()) ?>"
                                        value="<?= esc($old['time_start'] ?? '') ?>">
+                                <div class="form-help">Court hours: <?= esc(date('g:i A', strtotime(court_hour_open()))) ?> – <?= esc(date('g:i A', strtotime(court_hour_close()))) ?></div>
                             </div>
-                            <div class="form-group" style="flex:1; min-width:150px;">
+
+                            <div class="form-group">
                                 <label for="time_end">End time *</label>
                                 <input type="time" id="time_end" name="time_end" class="form-input" required
                                        min="<?= esc(court_hour_open()) ?>" max="<?= esc(court_hour_close()) ?>"
                                        value="<?= esc($old['time_end'] ?? '') ?>">
                             </div>
-                        </div>
-                        <p class="text-muted" style="margin-top:-6px;">Court hours: <?= esc(date('g:i A', strtotime(court_hour_open()))) ?> &ndash; <?= esc(date('g:i A', strtotime(court_hour_close()))) ?>.</p>
 
-                        <div class="form-group">
-                            <label for="purpose">Purpose *</label>
-                            <textarea id="purpose" name="purpose" class="form-input" rows="4" required
-                                      placeholder="e.g. Barangay basketball league, birthday celebration, community meeting"><?= esc($old['purpose'] ?? '') ?></textarea>
-                        </div>
+                            <div class="form-group">
+                                <label for="purpose">Purpose *</label>
+                                <textarea id="purpose" name="purpose" class="form-input" rows="3" required
+                                          placeholder="e.g. Basketball league, birthday celebration, community meeting"><?= esc($old['purpose'] ?? '') ?></textarea>
+                            </div>
 
-                        <div class="form-actions">
-                            <button type="submit" class="btn btn-primary">Continue to Payment — ₱<?= esc(number_format($court_fee, 2)) ?></button>
-                            <a href="?ym=<?= esc($ym) ?>" class="btn btn-secondary">Cancel</a>
-                        </div>
-                        <p class="text-muted" style="margin-top:8px;">
-                            You'll be taken to PayMongo to pay the reservation
-                            fee. Staff only see this request once payment is
-                            complete.
-                        </p>
-                    </form>
-                </div>
-            <?php endif; ?>
+                            <div class="form-actions" style="gap:var(--spacing-8);">
+                                <button type="submit" class="btn btn-primary">Proceed to Payment</button>
+                                <a href="?ym=<?= esc($ym) ?>" class="btn btn-secondary">Cancel</a>
+                            </div>
+                            <p class="text-muted" style="margin-top:var(--spacing-8); font-size:var(--font-size-small);">
+                                Amount: <strong>₱<?= esc(number_format($court_fee, 2)) ?></strong> · You'll confirm payment on the next page.
+                            </p>
+                        </form>
+                    </div>
+                <?php endif; ?>
+            </div>
         </div>
     </div>
 
