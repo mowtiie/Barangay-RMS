@@ -3,10 +3,21 @@
  * =====================================================================
  * RESIDENT PORTAL HEADER — modules/resident/partials/header.php
  * =====================================================================
- * Shared <head> + top navbar for every public-facing page (Home,
- * Services, About, Announcements, ...). Include this right after
- * includes/init.php, set $page_title first, and close the page with
- * partials/footer.php.
+ * Shared <head> + top navbar for every public-facing page. Include this
+ * right after includes/init.php, set $page_title first, and close the
+ * page with partials/footer.php.
+ *
+ * Phase 15: Services and About are no longer their own pages — their
+ * content now lives as <section id="services">/<section id="about">
+ * on index.php (one scrolling Home page), so the nav links below point
+ * at index.php#services / index.php#about instead. services.php and
+ * about.php still exist as thin redirects to those anchors (in case
+ * anything still links to the old URLs directly) — see those two files.
+ * Announcements and Register stay separate pages as before. Login is a
+ * modal (partials/login-modal.php, included by footer.php) triggered by
+ * the button below instead of a link to login.php — that page still
+ * exists and works standalone (it's the actual POST target for the
+ * modal's form, and the fallback require_resident_login() redirects to).
  *
  * Deliberately a real PHP include (unlike the admin side, where every
  * page currently inlines its own copy of the sidebar — see the
@@ -98,9 +109,9 @@ if ($is_resident) {
                 <nav class="resident-nav-menu">
                     <div class="resident-nav-links">
                         <a href="<?= esc($portal) ?>/index.php">Home</a>
-                        <a href="<?= esc($portal) ?>/services.php">Services</a>
+                        <a href="<?= esc($portal) ?>/index.php#services">Services</a>
                         <a href="<?= esc($portal) ?>/announcements.php">Announcements</a>
-                        <a href="<?= esc($portal) ?>/about.php">About</a>
+                        <a href="<?= esc($portal) ?>/index.php#about">About</a>
                     </div>
 
                     <div class="resident-nav-auth">
@@ -133,7 +144,7 @@ if ($is_resident) {
                             <a href="<?= esc($portal) ?>/login.php?logout=1" class="btn btn-secondary btn-sm">Log out</a>
                         <?php else: ?>
                             <a href="<?= esc($portal) ?>/register.php" class="btn btn-primary btn-sm">Register</a>
-                            <a href="<?= esc($portal) ?>/login.php" class="btn btn-secondary btn-sm">Login</a>
+                            <button type="button" class="btn btn-secondary btn-sm" data-login-modal-trigger>Login</button>
                         <?php endif; ?>
                     </div>
                 </nav>
