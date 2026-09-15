@@ -3,9 +3,22 @@
  * =====================================================================
  * REVENUE RECORDS — modules/admin/revenue/index.php
  * =====================================================================
- * READ-ONLY view of transactions (from document request fees). No add/
- * edit/archive — transactions are created automatically by Phase 5A's
- * document release flow.
+ * READ-ONLY view of collected fees. No add/edit/archive — rows are
+ * created automatically by Phase 5A's document release flow, and (Phase
+ * 13) by the PayMongo webhook on a paid court reservation.
+ *
+ * Two sources, UNIONed into one normalized shape (REVENUE_UNION_SQL
+ * below) so search/date-range/pagination/totals stay one set of logic
+ * instead of two:
+ *   - `transactions` (document fees, FROM THESIS) joined to
+ *     document_request/document_type/payment_type/document_request_status
+ *   - `court_reservation_transactions` (Phase 13, PROPOSED ADDITION —
+ *     see docs/DATABASE_SCHEMA.sql) joined to court_reservations/payment_type
+ * Each side already produces the same columns (source_type, txn_id,
+ * ref_code, name parts, a "detail" column, payment_type_name, amount,
+ * transac_date, status_label), so the UNION needs no reshaping outside
+ * itself — the existing search/filter/pagination logic below just reads
+ * from the derived table `u` instead of `transactions t` directly.
  *
  * Role check: System Administrator, Barangay Chairman, and Barangay
  * Secretary (Chairman gets everything Secretary can do, per CLAUDE.md's
@@ -16,17 +29,57 @@
  *     name, and first+last skipping the middle name), so "juan dela
  *     cruz" still finds someone whose middle name sits in between.
  *   - Date range filter (from/to date pickers)
- *   - One table: Transaction ID, Ref Code, First/Middle/Last Name,
- *     Document Type, Payment Type, Amount, Transaction Date — with a totals row
- *     (transaction count + total revenue) integrated as the table's
- *     <tfoot>, computed over the full filtered set, not just the
- *     current page
+ *   - One table: Source, Transaction ID, Ref Code, First/Middle/Last
+ *     Name, Detail, Payment Type, Amount, Transaction Date — with a
+ *     totals row (transaction count + total revenue) integrated as the
+ *     table's <tfoot>, computed over the full filtered set (both
+ *     sources), not just the current page
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/court-reservations.php'; // court_status_badge_color()
 
 require_permission('revenue.view');
+
+// The UNION itself takes no bound parameters (no user input inside it) —
+// every ? below belongs to $where, applied once to the derived table.
+const REVENUE_UNION_SQL = "
+    SELECT
+        'Document' AS source_type,
+        t.id AS txn_id,
+        dr.ref_code AS ref_code,
+        t.firstname, t.midname, t.lastname,
+        dt.doctype_name AS detail,
+        pt.type_name AS payment_type_name,
+        t.amount, t.transac_date,
+        drs.status_name AS status_label
+    FROM transactions t
+    JOIN document_request dr ON t.docreq_id = dr.id
+    LEFT JOIN document_type dt ON dr.doc_type = dt.id
+    LEFT JOIN payment_type pt ON t.payment_type = pt.id
+    LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
+
+    UNION ALL
+
+    SELECT
+        'Court Reservation' AS source_type,
+        crt.id AS txn_id,
+        cr.ref_code AS ref_code,
+        crt.firstname, crt.midname, crt.lastname,
+        CONCAT(DATE_FORMAT(cr.reservation_date, '%b %e, %Y'), ' ',
+               TIME_FORMAT(cr.time_start, '%h:%i %p'), '–', TIME_FORMAT(cr.time_end, '%h:%i %p')) AS detail,
+        pt.type_name AS payment_type_name,
+        crt.amount, crt.transac_date,
+        cr.status AS status_label
+    FROM court_reservation_transactions crt
+    JOIN court_reservations cr ON crt.reservation_id = cr.id
+    LEFT JOIN payment_type pt ON crt.payment_type = pt.id
+";
+// A plain variable, not the constant name, inside the double-quoted SQL
+// strings below — PHP string interpolation only expands $variables, not
+// const identifiers (there is no "$REVENUE_UNION_SQL" to interpolate).
+$union_sql = REVENUE_UNION_SQL;
 
 $search = trim($_GET['q'] ?? '');
 $from_date = $_GET['from'] ?? '';
@@ -40,9 +93,9 @@ $params = [];
 
 if ($search !== '') {
     $where .= ' AND (
-        CONCAT_WS(\' \', t.firstname, t.midname, t.lastname) LIKE ?
-        OR CONCAT_WS(\' \', t.firstname, t.lastname) LIKE ?
-        OR dr.ref_code LIKE ?
+        CONCAT_WS(\' \', u.firstname, u.midname, u.lastname) LIKE ?
+        OR CONCAT_WS(\' \', u.firstname, u.lastname) LIKE ?
+        OR u.ref_code LIKE ?
     )';
     $like = '%' . $search . '%';
     $params[] = $like;
@@ -51,12 +104,12 @@ if ($search !== '') {
 }
 
 if ($from_date !== '') {
-    $where .= ' AND DATE(t.transac_date) >= ?';
+    $where .= ' AND DATE(u.transac_date) >= ?';
     $params[] = $from_date;
 }
 
 if ($to_date !== '') {
-    $where .= ' AND DATE(t.transac_date) <= ?';
+    $where .= ' AND DATE(u.transac_date) <= ?';
     $params[] = $to_date;
 }
 
@@ -67,8 +120,7 @@ if ($where !== '') {
 }
 
 $count_stmt = $pdo->prepare(
-    "SELECT COUNT(*) AS c FROM transactions t
-     JOIN document_request dr ON t.docreq_id = dr.id
+    "SELECT COUNT(*) AS c FROM ($union_sql) u
      $where"
 );
 $count_stmt->execute($params);
@@ -76,15 +128,9 @@ $total = (int)$count_stmt->fetch()['c'];
 $total_pages = max(1, (int)ceil($total / $per_page));
 
 $stmt = $pdo->prepare(
-    "SELECT t.id, t.firstname, t.midname, t.lastname, t.amount, t.transac_date,
-            dr.ref_code, dt.doctype_name, pt.type_name, drs.status_name AS docreq_status_name
-     FROM transactions t
-     JOIN document_request dr ON t.docreq_id = dr.id
-     LEFT JOIN document_type dt ON dr.doc_type = dt.id
-     LEFT JOIN payment_type pt ON t.payment_type = pt.id
-     LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
+    "SELECT u.* FROM ($union_sql) u
      $where
-     ORDER BY t.transac_date DESC
+     ORDER BY u.transac_date DESC
      LIMIT ? OFFSET ?"
 );
 $param_index = 1;
@@ -97,8 +143,7 @@ $stmt->execute();
 $transactions = $stmt->fetchAll();
 
 $total_revenue_stmt = $pdo->prepare(
-    "SELECT SUM(t.amount) AS total FROM transactions t
-     JOIN document_request dr ON t.docreq_id = dr.id
+    "SELECT SUM(u.amount) AS total FROM ($union_sql) u
      $where"
 );
 $total_revenue_stmt->execute($params);
@@ -116,6 +161,13 @@ function get_docreq_status_badge_color(?string $status): string {
         'Completed' => 'var(--color-success)',
         default => 'var(--color-text-light)',
     };
+}
+
+/** Dispatches to the right badge-color function for a UNIONed row's source. */
+function get_revenue_status_badge_color(string $sourceType, ?string $status): string {
+    return $sourceType === 'Court Reservation'
+        ? court_status_badge_color($status)
+        : get_docreq_status_badge_color($status);
 }
 
 $message = get_message();
@@ -165,7 +217,7 @@ $message = get_message();
             <div class="main-content">
                 <div class="page-header">
                     <h1>Revenue Records</h1>
-                    <p class="text-muted">Document request fees collected</p>
+                    <p class="text-muted">Document request and court reservation fees collected</p>
                 </div>
 
                 <?php if ($message): ?>
@@ -209,41 +261,43 @@ $message = get_message();
                     <table class="table-striped">
                         <thead>
                             <tr>
+                                <th>Source</th>
                                 <th>Transaction ID</th>
                                 <th>Ref Code</th>
                                 <th>First Name</th>
                                 <th>Middle Name</th>
                                 <th>Last Name</th>
-                                <th>Document Type</th>
+                                <th>Detail</th>
                                 <th>Payment Type</th>
                                 <th>Amount</th>
                                 <th>Transaction Date</th>
-                                <th>Request Status</th>
+                                <th>Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($transactions)): ?>
-                                <tr><td colspan="10" class="text-center">No transactions found.</td></tr>
+                                <tr><td colspan="11" class="text-center">No transactions found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($transactions as $t): ?>
                                 <tr>
-                                    <td><?= (int)$t['id'] ?></td>
+                                    <td><?= esc($t['source_type']) ?></td>
+                                    <td><?= (int)$t['txn_id'] ?></td>
                                     <td><strong><?= esc($t['ref_code']) ?></strong></td>
                                     <td><?= esc($t['firstname']) ?></td>
                                     <td><?= esc($t['midname'] ?? '') ?></td>
                                     <td><?= esc($t['lastname']) ?></td>
-                                    <td><?= esc($t['doctype_name'] ?? 'Unknown') ?></td>
-                                    <td><?= esc($t['type_name'] ?? '') ?></td>
+                                    <td><?= esc($t['detail'] ?? 'Unknown') ?></td>
+                                    <td><?= esc($t['payment_type_name'] ?? '') ?></td>
                                     <td style="text-align: right;">₱<?= number_format($t['amount'] ?? 0, 2) ?></td>
                                     <td><?= esc(format_date($t['transac_date'])) ?></td>
-                                    <td><span class="badge" style="background-color:<?= get_docreq_status_badge_color($t['docreq_status_name']) ?>;"><?= esc($t['docreq_status_name'] ?? 'Unknown') ?></span></td>
+                                    <td><span class="badge" style="background-color:<?= get_revenue_status_badge_color($t['source_type'], $t['status_label']) ?>;"><?= esc($t['status_label'] ?? 'Unknown') ?></span></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
                         <?php if (!empty($transactions)): ?>
                             <tfoot>
                                 <tr class="revenue-total-row">
-                                    <td colspan="7" style="text-align: left;">
+                                    <td colspan="8" style="text-align: left;">
                                         Total (<?= (int)$total ?> transaction<?= $total === 1 ? '' : 's' ?><?= ($search !== '' || $from_date !== '' || $to_date !== '') ? ', filtered' : '' ?>)
                                     </td>
                                     <td colspan="3" class="revenue-total-amount" style="text-align: right;">₱<?= number_format($total_revenue, 2) ?></td>
