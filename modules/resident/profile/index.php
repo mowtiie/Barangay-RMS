@@ -30,7 +30,9 @@ require_resident_login();
 
 $stmt = $pdo->prepare(
     'SELECT firstname, midname, lastname, email, username, contact_no, dob, gender,
-            civil_status, sitio, house_no, verification_status, date_added,
+            civil_status, religion, nationality, pob, national_id_no, sitio, house_no,
+            occupation, voter_status, precinct_no, vaccination_status,
+            verification_status, residency_status, date_added,
             notify_document_requests, notify_court_reservations, notify_announcements
      FROM resident_records WHERE id = ? AND archive IS NULL'
 );
@@ -44,6 +46,13 @@ if (!$resident) {
     http_response_code(404);
     die('We could not load your profile. Please log in again.');
 }
+
+// vaccination_status is a plain INT with no lookup table in the schema
+// (see modules/admin/residents/_form.php's comment — same placeholder
+// mapping reused here for display, confirm the real category set with
+// the adviser before defense).
+$vaccination_labels = ['0' => 'Not Vaccinated', '1' => 'Partially Vaccinated', '2' => 'Fully Vaccinated', '3' => 'Fully Vaccinated + Booster'];
+$resident['vaccination_status_label'] = $vaccination_labels[(string) $resident['vaccination_status']] ?? null;
 
 $message = get_message();
 
@@ -64,22 +73,54 @@ require __DIR__ . '/../portal/partials/header.php';
 <!-- ===================================================================
      PLACEHOLDER MARKUP — frontend-ui redesigns everything below this
      line. Every PHP variable it needs is already defined above:
-       $resident  assoc array: firstname, midname, lastname, email,
-                  username, contact_no, dob, gender, civil_status,
-                  sitio, house_no, verification_status, date_added,
-                  notify_document_requests, notify_court_reservations,
-                  notify_announcements (each 0 or 1)
+       $resident  assoc array — ALL of these should be shown somewhere
+                  in the Account Info section (2026-09 revision: show
+                  every available field, not a curated subset):
+                    firstname, midname, lastname (name)
+                    username, email, contact_no
+                    dob, gender, civil_status, religion, nationality, pob
+                    national_id_no, sitio, house_no
+                    occupation, voter_status, precinct_no
+                    vaccination_status_label (pre-decoded display string,
+                      or null if never set — use vaccination_status_label,
+                      NOT the raw vaccination_status int)
+                    verification_status, residency_status
+                    date_added ("Member since")
+                    notify_document_requests, notify_court_reservations,
+                    notify_announcements (each 0 or 1 — Notification
+                    Preferences section, not Account Info)
+                  Several of these are commonly blank for a given
+                  resident (religion, nationality, national_id_no,
+                  occupation, voter_status, precinct_no, house_no) —
+                  render a sensible placeholder (e.g. "—" or "Not
+                  provided") rather than an empty value or omitting the
+                  field, so the layout doesn't jump around per-resident.
      Notification form: POST to controller.php, csrf_input(), checkbox
      names notify_document_requests / notify_court_reservations /
      notify_announcements (checked = matches $resident's current value).
      =================================================================== -->
 
 <style>
+    .profile-info-section {
+        margin-bottom: var(--spacing-32);
+    }
+
+    .profile-info-section-title {
+        font-size: var(--font-size-small);
+        font-weight: var(--font-weight-bold);
+        color: var(--color-text-light);
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        margin-bottom: var(--spacing-16);
+        padding-bottom: var(--spacing-8);
+        border-bottom: 1px solid var(--color-border);
+    }
+
     .profile-info-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
         gap: var(--spacing-24) var(--spacing-32);
-        margin-bottom: var(--spacing-32);
+        margin-bottom: var(--spacing-24);
     }
 
     .profile-info-item {
@@ -101,6 +142,13 @@ require __DIR__ . '/../portal/partials/header.php';
         color: var(--color-text);
         font-weight: var(--font-weight-normal);
         word-break: break-word;
+    }
+
+    .profile-info-placeholder {
+        font-size: var(--font-size-base);
+        color: var(--color-text-light);
+        font-weight: var(--font-weight-normal);
+        font-style: italic;
     }
 
     .prefs-group {
@@ -213,28 +261,129 @@ require __DIR__ . '/../portal/partials/header.php';
 
 <div class="section">
     <h2>Account Info</h2>
-    <div class="profile-info-grid">
-        <div class="profile-info-item">
-            <div class="profile-info-label">Name</div>
-            <div class="profile-info-value"><?= esc(trim($resident['firstname'] . ' ' . $resident['midname'] . ' ' . $resident['lastname'])) ?></div>
-        </div>
-        <div class="profile-info-item">
-            <div class="profile-info-label">Username</div>
-            <div class="profile-info-value"><?= esc($resident['username'] ?? '—') ?></div>
-        </div>
-        <div class="profile-info-item">
-            <div class="profile-info-label">Email</div>
-            <div class="profile-info-value"><?= esc($resident['email'] ?? '—') ?></div>
-        </div>
-        <div class="profile-info-item">
-            <div class="profile-info-label">Contact Number</div>
-            <div class="profile-info-value"><?= esc($resident['contact_no'] ?? '—') ?></div>
-        </div>
-        <div class="profile-info-item">
-            <div class="profile-info-label">Verification Status</div>
-            <div class="profile-info-value"><?= esc($resident['verification_status'] ?? '—') ?></div>
+
+    <!-- Identity & Account -->
+    <div class="profile-info-section">
+        <div class="profile-info-section-title">Identity & Account</div>
+        <div class="profile-info-grid">
+            <div class="profile-info-item">
+                <div class="profile-info-label">Full Name</div>
+                <div class="profile-info-value"><?= esc(trim($resident['firstname'] . ' ' . $resident['midname'] . ' ' . $resident['lastname'])) ?></div>
+            </div>
+            <div class="profile-info-item">
+                <div class="profile-info-label">Username</div>
+                <div class="profile-info-value"><?= esc($resident['username'] ?? '—') ?></div>
+            </div>
+            <div class="profile-info-item">
+                <div class="profile-info-label">Email</div>
+                <div class="profile-info-value"><?= esc($resident['email'] ?? '—') ?></div>
+            </div>
         </div>
     </div>
+
+    <!-- Contact Information -->
+    <div class="profile-info-section">
+        <div class="profile-info-section-title">Contact Information</div>
+        <div class="profile-info-grid">
+            <div class="profile-info-item">
+                <div class="profile-info-label">Phone Number</div>
+                <div class="profile-info-value"><?= esc($resident['contact_no'] ?? '—') ?></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Personal Information -->
+    <div class="profile-info-section">
+        <div class="profile-info-section-title">Personal Information</div>
+        <div class="profile-info-grid">
+            <div class="profile-info-item">
+                <div class="profile-info-label">Date of Birth</div>
+                <div class="profile-info-value"><?= $resident['dob'] ? esc(format_date($resident['dob'], 'M d, Y')) : '—' ?></div>
+            </div>
+            <div class="profile-info-item">
+                <div class="profile-info-label">Gender</div>
+                <div class="profile-info-value"><?= esc($resident['gender'] ?? '—') ?></div>
+            </div>
+            <div class="profile-info-item">
+                <div class="profile-info-label">Civil Status</div>
+                <div class="profile-info-value"><?= esc($resident['civil_status'] ?? '—') ?></div>
+            </div>
+            <div class="profile-info-item">
+                <div class="profile-info-label">Religion</div>
+                <div class="profile-info-value"><?= esc($resident['religion'] ?? '—') ?></div>
+            </div>
+            <div class="profile-info-item">
+                <div class="profile-info-label">Nationality</div>
+                <div class="profile-info-value"><?= esc($resident['nationality'] ?? '—') ?></div>
+            </div>
+            <div class="profile-info-item">
+                <div class="profile-info-label">Place of Birth</div>
+                <div class="profile-info-value"><?= esc($resident['pob'] ?? '—') ?></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Identification & Health -->
+    <div class="profile-info-section">
+        <div class="profile-info-section-title">Identification & Health</div>
+        <div class="profile-info-grid">
+            <div class="profile-info-item">
+                <div class="profile-info-label">National ID Number</div>
+                <div class="profile-info-value"><?= esc($resident['national_id_no'] ?? '—') ?></div>
+            </div>
+            <div class="profile-info-item">
+                <div class="profile-info-label">Vaccination Status</div>
+                <div class="profile-info-value"><?= esc($resident['vaccination_status_label'] ?? '—') ?></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Residency & Civic -->
+    <div class="profile-info-section">
+        <div class="profile-info-section-title">Residency & Civic Information</div>
+        <div class="profile-info-grid">
+            <div class="profile-info-item">
+                <div class="profile-info-label">Sitio</div>
+                <div class="profile-info-value"><?= esc($resident['sitio'] ?? '—') ?></div>
+            </div>
+            <div class="profile-info-item">
+                <div class="profile-info-label">House Number</div>
+                <div class="profile-info-value"><?= esc($resident['house_no'] ?? '—') ?></div>
+            </div>
+            <div class="profile-info-item">
+                <div class="profile-info-label">Residency Status</div>
+                <div class="profile-info-value"><?= esc($resident['residency_status'] ?? '—') ?></div>
+            </div>
+            <div class="profile-info-item">
+                <div class="profile-info-label">Occupation</div>
+                <div class="profile-info-value"><?= esc($resident['occupation'] ?? '—') ?></div>
+            </div>
+            <div class="profile-info-item">
+                <div class="profile-info-label">Voter Status</div>
+                <div class="profile-info-value"><?= esc($resident['voter_status'] ?? '—') ?></div>
+            </div>
+            <div class="profile-info-item">
+                <div class="profile-info-label">Precinct Number</div>
+                <div class="profile-info-value"><?= esc($resident['precinct_no'] ?? '—') ?></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Status & History -->
+    <div class="profile-info-section">
+        <div class="profile-info-section-title">Account Status & History</div>
+        <div class="profile-info-grid">
+            <div class="profile-info-item">
+                <div class="profile-info-label">Verification Status</div>
+                <div class="profile-info-value"><?= esc($resident['verification_status'] ?? '—') ?></div>
+            </div>
+            <div class="profile-info-item">
+                <div class="profile-info-label">Member Since</div>
+                <div class="profile-info-value"><?= $resident['date_added'] ? esc(format_date($resident['date_added'], 'M d, Y')) : '—' ?></div>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <div class="section">

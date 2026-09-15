@@ -39,13 +39,18 @@ require_once __DIR__ . '/helpers.php';
  */
 function resident_nav_items(): array
 {
+    // Alphabetical by label (2026-09 revision) — not menu-importance
+    // order, so resident_landing_url() (first VISIBLE item — Announcements,
+    // always on) now lands a freshly-logged-in resident on Announcements
+    // rather than a service page. That's an accepted side effect of
+    // alphabetizing, not a separate decision.
     return [
-        ['key' => 'document_request', 'label' => 'Document Request',  'path' => '/modules/resident/document-request/index.php',        'visible' => feature_enabled('eservice.document_request')],
-        ['key' => 'track_request',    'label' => 'Track Request',     'path' => '/modules/resident/document-request/tracker.php',      'visible' => true],
-        ['key' => 'survey',           'label' => 'Survey',            'path' => '/modules/resident/survey/index.php',                  'visible' => feature_enabled('eservice.survey')],
-        ['key' => 'court_reservation','label' => 'Court Reservation', 'path' => '/modules/resident/court-reservation/index.php',       'visible' => feature_enabled('eservice.court_reservation')],
         ['key' => 'announcements',    'label' => 'Announcements',     'path' => '/modules/resident/announcements.php',                 'visible' => true],
+        ['key' => 'court_reservation','label' => 'Court Reservation', 'path' => '/modules/resident/court-reservation/index.php',       'visible' => feature_enabled('eservice.court_reservation')],
+        ['key' => 'document_request', 'label' => 'Document Request',  'path' => '/modules/resident/document-request/index.php',        'visible' => feature_enabled('eservice.document_request')],
         ['key' => 'profile',          'label' => 'My Profile',        'path' => '/modules/resident/profile/index.php',                 'visible' => true],
+        ['key' => 'survey',           'label' => 'Survey',            'path' => '/modules/resident/survey/index.php',                  'visible' => feature_enabled('eservice.survey')],
+        ['key' => 'track_request',    'label' => 'Track Request',     'path' => '/modules/resident/document-request/tracker.php',      'visible' => true],
     ];
 }
 

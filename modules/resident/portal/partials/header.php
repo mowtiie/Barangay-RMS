@@ -101,7 +101,7 @@ $bell_announcements = $bell_stmt->fetchAll();
                         <a href="<?= esc($portal) ?>/announcements.php" class="notification-dropdown-footer">View all announcements</a>
                     </div>
                 </div>
-                <span><?= esc($_SESSION['username'] ?? 'Resident') ?></span>
+                <a href="<?= esc($portal) ?>/profile/index.php" class="navbar-identity"><?= esc($_SESSION['username'] ?? 'Resident') ?></a>
                 <a href="<?= esc($portal) ?>/login.php?logout=1">Log out</a>
             </nav>
             <button class="hamburger" aria-label="Toggle menu">

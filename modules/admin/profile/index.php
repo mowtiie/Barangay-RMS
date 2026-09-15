@@ -33,7 +33,8 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_login();
 
 $stmt = $pdo->prepare(
-    'SELECT fname, lname, mname, email, username, contact_no, date_added
+    'SELECT fname, lname, mname, email, username, contact_no,
+            date_added, date_modified
      FROM users WHERE id = ? AND archive IS NULL'
 );
 $stmt->execute([(int) $_SESSION['user_id']]);
@@ -92,9 +93,17 @@ $page_title = 'My Profile — Barangay Balibago RMS';
      PLACEHOLDER MARKUP — frontend-ui redesigns everything below this
      line (down to </div></div></div> before the closing script). Every
      PHP variable it needs is already defined above:
-       $staff  assoc array: fname, lname, mname, email, username,
-               contact_no, date_added, role_label (e.g. "Barangay
-               Secretary" — already a display string)
+       $staff  assoc array — ALL of these should be shown (2026-09
+               revision: every available field, not a curated subset):
+                 fname, mname, lname (name)
+                 username, email, contact_no
+                 role_label (e.g. "Barangay Secretary" — already a
+                   display string, not the raw user_access id)
+                 date_added ("Staff since")
+                 date_modified ("Last updated" — nullable; this account
+                   may never have been edited since creation, so render
+                   a sensible placeholder like "—" when it's null rather
+                   than omitting the field or printing an empty value)
      No form on this page — read-only display only.
      =================================================================== -->
 
@@ -175,6 +184,14 @@ $page_title = 'My Profile — Barangay Balibago RMS';
                         <div class="profile-detail-item">
                             <div class="profile-detail-label">Role</div>
                             <div class="profile-detail-value role-badge"><?= esc($staff['role_label']) ?></div>
+                        </div>
+                        <div class="profile-detail-item">
+                            <div class="profile-detail-label">Staff Since</div>
+                            <div class="profile-detail-value"><?= $staff['date_added'] ? esc(format_date($staff['date_added'], 'M d, Y')) : '—' ?></div>
+                        </div>
+                        <div class="profile-detail-item">
+                            <div class="profile-detail-label">Last Updated</div>
+                            <div class="profile-detail-value"><?= $staff['date_modified'] ? esc(format_date($staff['date_modified'], 'M d, Y')) : '—' ?></div>
                         </div>
                     </div>
                 </div>
