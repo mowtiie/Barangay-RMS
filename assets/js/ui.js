@@ -113,19 +113,28 @@ function initThemeToggle() {
  * and toggled open/closed by a hamburger menu button. This function
  * wires up that toggle, and auto-closes the sidebar when a link is
  * clicked (so navigating away doesn't leave the nav open).
+ *
+ * RESIDENT PORTAL: also toggles .navbar-menu.resident-portal-menu on the
+ * same hamburger (shows/hides bell + profile + logout together with sidebar).
+ * Defensive checks so the function works on both admin and resident pages.
  */
 function initMobileMenu() {
     const hamburger = document.querySelector('.hamburger');
     const sidebar = document.querySelector('.sidebar');
+    const residentPortalMenu = document.querySelector('.navbar-menu.resident-portal-menu');
 
     if (!hamburger || !sidebar) {
         return; // this page doesn't have a mobile menu, that's fine
     }
 
-    // Toggle sidebar visibility when hamburger is clicked
+    // Toggle sidebar visibility when hamburger is clicked.
+    // Also toggle resident portal menu if present (both together on same tap).
     hamburger.addEventListener('click', function (e) {
         e.preventDefault();
         sidebar.classList.toggle('mobile-open');
+        if (residentPortalMenu) {
+            residentPortalMenu.classList.toggle('mobile-open');
+        }
     });
 
     // Auto-close sidebar when any link inside it is clicked
@@ -134,13 +143,34 @@ function initMobileMenu() {
     sidebarLinks.forEach(link => {
         link.addEventListener('click', function () {
             sidebar.classList.remove('mobile-open');
+            if (residentPortalMenu) {
+                residentPortalMenu.classList.remove('mobile-open');
+            }
         });
     });
 
-    // Close sidebar if user clicks outside of it
+    // Auto-close resident portal menu when any link inside it is clicked
+    if (residentPortalMenu) {
+        const menuLinks = residentPortalMenu.querySelectorAll('a');
+        menuLinks.forEach(link => {
+            link.addEventListener('click', function () {
+                sidebar.classList.remove('mobile-open');
+                residentPortalMenu.classList.remove('mobile-open');
+            });
+        });
+    }
+
+    // Close sidebar + menu if user clicks outside of both
     document.addEventListener('click', function (e) {
-        if (!sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        const isOutsideSidebar = !sidebar.contains(e.target);
+        const isOutsideMenu = !residentPortalMenu || !residentPortalMenu.contains(e.target);
+        const isOutsideHamburger = !hamburger.contains(e.target);
+
+        if (isOutsideSidebar && isOutsideMenu && isOutsideHamburger) {
             sidebar.classList.remove('mobile-open');
+            if (residentPortalMenu) {
+                residentPortalMenu.classList.remove('mobile-open');
+            }
         }
     });
 }
