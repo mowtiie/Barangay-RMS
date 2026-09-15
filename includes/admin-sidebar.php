@@ -12,13 +12,14 @@
  * files (Phase C of module 2.8.4).
  *
  * NAV SHAPE: a flat list, except an item with a `children` key is a
- * collapsible group (a <details>/<summary>) — Records, E-Services,
- * Finance, Reports, and (Admin-only) Administration (2026-09 sidebar
- * reorganization; Reports was the original one of these). A group has
- * no page of its own; clicking its summary just expands/collapses it
- * (state persists via localStorage — see initNavGroups() in
- * assets/js/ui.js). It auto-expands when one of its children is the
- * active page.
+ * collapsible group (a <details>/<summary>) — E-Services, Records,
+ * Reports, Settings, and (Admin-only) Administration (2026-09 sidebar
+ * reorganization; Reports was the original one of these). Groups (other
+ * than the fixed Admin-only cluster) and their children are ordered
+ * alphabetically by label. A group has no page of its own; clicking its
+ * summary just expands/collapses it (state persists via localStorage —
+ * see initNavGroups() in assets/js/ui.js). It auto-expands when one of
+ * its children is the active page.
  *
  * AUTO-FLATTEN: render_admin_sidebar() shows a group as a single plain
  * link (no dropdown) when only one of its children is visible for the
@@ -53,35 +54,35 @@ function admin_nav_items(): array
     $role = $_SESSION['user_access'] ?? '';
 
     return [
-        ['key' => 'records', 'label' => 'Records', 'children' => [
-            ['key' => 'residents',             'label' => 'Resident Records',      'path' => '/modules/admin/residents/index.php',             'visible' => has_permission('residents.view')],
-            ['key' => 'resident_verification', 'label' => 'Resident Verification', 'path' => '/modules/admin/resident-verification/index.php', 'visible' => has_permission('resident_verification.view')],
-            ['key' => 'households',            'label' => 'Household Records',     'path' => '/modules/admin/households/index.php',            'visible' => has_permission('households.view')],
-            ['key' => 'officials',             'label' => 'Officials & Staff',     'path' => '/modules/admin/officials/index.php',             'visible' => has_permission('officials.view')],
-            ['key' => 'blotters',              'label' => 'Blotter Records',       'path' => '/modules/admin/blotters/index.php',              'visible' => has_permission('blotters.view')],
-            ['key' => 'revenue',               'label' => 'Revenue Records',       'path' => '/modules/admin/revenue/index.php',               'visible' => has_permission('revenue.view')],
+        ['key' => 'eservices', 'label' => 'E-Services', 'children' => [
+            ['key' => 'announcements',      'label' => 'Announcements',      'path' => '/modules/admin/announcements/index.php',      'visible' => has_permission('announcements.view')],
+            ['key' => 'court_reservations', 'label' => 'Court Reservations', 'path' => '/modules/admin/court-reservations/index.php', 'visible' => has_permission('court_reservations.view')],
+            ['key' => 'document_requests',  'label' => 'Document Requests',  'path' => '/modules/admin/document-requests/index.php',  'visible' => has_permission('document_requests.view')],
+            ['key' => 'survey_review',      'label' => 'Survey Review',      'path' => '/modules/admin/survey-review/index.php',      'visible' => has_permission('survey_review.view')],
         ]],
 
-        ['key' => 'eservices', 'label' => 'E-Services', 'children' => [
-            ['key' => 'document_requests',  'label' => 'Document Requests',  'path' => '/modules/admin/document-requests/index.php',  'visible' => has_permission('document_requests.view')],
-            ['key' => 'court_reservations', 'label' => 'Court Reservations', 'path' => '/modules/admin/court-reservations/index.php', 'visible' => has_permission('court_reservations.view')],
-            ['key' => 'survey_review',      'label' => 'Survey Review',      'path' => '/modules/admin/survey-review/index.php',      'visible' => has_permission('survey_review.view')],
-            ['key' => 'announcements',      'label' => 'Announcements',      'path' => '/modules/admin/announcements/index.php',      'visible' => has_permission('announcements.view')],
+        ['key' => 'records', 'label' => 'Records', 'children' => [
+            ['key' => 'blotters',              'label' => 'Blotter',               'path' => '/modules/admin/blotters/index.php',              'visible' => has_permission('blotters.view')],
+            ['key' => 'households',            'label' => 'Household',             'path' => '/modules/admin/households/index.php',            'visible' => has_permission('households.view')],
+            ['key' => 'officials',             'label' => 'Officials & Staff',     'path' => '/modules/admin/officials/index.php',             'visible' => has_permission('officials.view')],
+            ['key' => 'residents',             'label' => 'Resident',              'path' => '/modules/admin/residents/index.php',             'visible' => has_permission('residents.view')],
+            ['key' => 'resident_verification', 'label' => 'Resident Verification', 'path' => '/modules/admin/resident-verification/index.php', 'visible' => has_permission('resident_verification.view')],
+            ['key' => 'revenue',               'label' => 'Revenue',               'path' => '/modules/admin/revenue/index.php',               'visible' => has_permission('revenue.view')],
         ]],
 
         ['key' => 'reports', 'label' => 'Reports', 'children' => [
-            ['key' => 'report_population', 'label' => 'Population Report',      'path' => '/modules/admin/reports/population.php',     'visible' => has_permission('report_population.view')],
-            ['key' => 'report_gender',     'label' => 'Gender List Report',    'path' => '/modules/admin/reports/gender.php',         'visible' => has_permission('report_gender.view')],
-            ['key' => 'report_voter',      'label' => 'Voter Status Report',   'path' => '/modules/admin/reports/voter-status.php',   'visible' => has_permission('report_voter.view')],
-            ['key' => 'report_senior',     'label' => 'Senior Citizen Report', 'path' => '/modules/admin/reports/senior-citizen.php', 'visible' => has_permission('report_senior.view')],
-            ['key' => 'report_blotter',    'label' => 'Blotter Report',        'path' => '/modules/admin/reports/blotter.php',        'visible' => has_permission('report_blotter.view')],
-            ['key' => 'report_deceased',   'label' => 'Deceased Residents Report', 'path' => '/modules/admin/reports/deceased.php',   'visible' => has_permission('report_deceased.view')],
-            ['key' => 'audit_trail',       'label' => 'Audit Trail',           'path' => '/modules/admin/reports/audit-trail.php',    'visible' => in_array($role, [ROLE_ADMIN, ROLE_CHAIRMAN], true)],
+            ['key' => 'audit_trail',       'label' => 'Audit Trail',        'path' => '/modules/admin/reports/audit-trail.php',    'visible' => in_array($role, [ROLE_ADMIN, ROLE_CHAIRMAN], true)],
+            ['key' => 'report_blotter',    'label' => 'Blotter',            'path' => '/modules/admin/reports/blotter.php',        'visible' => has_permission('report_blotter.view')],
+            ['key' => 'report_deceased',   'label' => 'Deceased Residents', 'path' => '/modules/admin/reports/deceased.php',       'visible' => has_permission('report_deceased.view')],
+            ['key' => 'report_gender',     'label' => 'Gender List',        'path' => '/modules/admin/reports/gender.php',         'visible' => has_permission('report_gender.view')],
+            ['key' => 'report_population', 'label' => 'Population',         'path' => '/modules/admin/reports/population.php',     'visible' => has_permission('report_population.view')],
+            ['key' => 'report_senior',     'label' => 'Senior Citizen',     'path' => '/modules/admin/reports/senior-citizen.php', 'visible' => has_permission('report_senior.view')],
+            ['key' => 'report_voter',      'label' => 'Voter Status',       'path' => '/modules/admin/reports/voter-status.php',   'visible' => has_permission('report_voter.view')],
         ]],
 
         ['key' => 'settings', 'label' => 'Settings', 'children' => [
-            ['key' => 'barangay_settings', 'label' => 'Barangay Settings',     'path' => '/modules/admin/barangay-settings/index.php',  'visible' => has_permission('barangay_settings.edit')],
-            ['key' => 'document_settings', 'label' => 'Document Fee Settings', 'path' => '/modules/admin/document-settings/index.php',  'visible' => has_permission('document_settings.edit')],
+            ['key' => 'barangay_settings', 'label' => 'Barangay',      'path' => '/modules/admin/barangay-settings/index.php', 'visible' => has_permission('barangay_settings.edit')],
+            ['key' => 'document_settings', 'label' => 'Document Fee', 'path' => '/modules/admin/document-settings/index.php', 'visible' => has_permission('document_settings.edit')],
         ]],
 
         // Divider before the Administrator-only cluster.
@@ -89,11 +90,13 @@ function admin_nav_items(): array
 
         // Always all-or-nothing (every child gates on ROLE_ADMIN alone),
         // so this never hits the auto-flatten single-child case above —
-        // it's either the full 3-item group or invisible entirely.
+        // it's either the full 3-item group or invisible entirely. Kept
+        // as its own fixed cluster after the divider rather than sorted
+        // in with the rest — see the NAV SHAPE note above.
         ['key' => 'administration', 'label' => 'Administration', 'children' => [
-            ['key' => 'system_users',     'label' => 'System Users',      'path' => '/modules/admin/users/index.php',              'visible' => $role === ROLE_ADMIN],
-            ['key' => 'role_permissions', 'label' => 'Role Permissions',  'path' => '/modules/admin/permissions/index.php',        'visible' => $role === ROLE_ADMIN],
-            ['key' => 'backup_restore',   'label' => 'Backup & Restore',  'path' => '/modules/admin/utilities/backup-restore.php', 'visible' => $role === ROLE_ADMIN],
+            ['key' => 'backup_restore',   'label' => 'Backup & Restore', 'path' => '/modules/admin/utilities/backup-restore.php', 'visible' => $role === ROLE_ADMIN],
+            ['key' => 'role_permissions', 'label' => 'Role Permissions', 'path' => '/modules/admin/permissions/index.php',        'visible' => $role === ROLE_ADMIN],
+            ['key' => 'system_users',     'label' => 'System Users',     'path' => '/modules/admin/users/index.php',              'visible' => $role === ROLE_ADMIN],
         ]],
     ];
 }
