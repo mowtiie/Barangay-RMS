@@ -14,8 +14,11 @@ require_once __DIR__ . '/../../../includes/court-reservations.php';
 
 require_resident_login();
 
+court_expire_stale_pending_payments($pdo); // no cron — a lapsed hold should read as Expired the moment the resident checks back
+
 $stmt = $pdo->prepare(
-    'SELECT id, purpose, reservation_date, time_start, time_end, status, rejection_reason, date_created
+    'SELECT id, purpose, reservation_date, time_start, time_end, status, rejection_reason,
+            ref_code, paymongo_checkout_url, payment_expires_at, date_created
      FROM court_reservations
      WHERE resident_id = ?
      ORDER BY date_created DESC'
@@ -24,6 +27,7 @@ $stmt->execute([(int) $_SESSION['user_id']]);
 $reservations = $stmt->fetchAll();
 
 $message = get_message();
+$court_fee = court_reservation_fee();
 
 $page_title = 'My Court Reservations — Barangay Balibago Portal';
 require __DIR__ . '/../partials/header.php';
@@ -76,6 +80,24 @@ require __DIR__ . '/../partials/header.php';
                         <?php if ($r['status'] === COURT_STATUS_REJECTED && !empty($r['rejection_reason'])): ?>
                             <div class="text-muted" style="font-size:12px; margin-top:4px;">
                                 Reason: <?= esc($r['rejection_reason']) ?>
+                            </div>
+                        <?php elseif ($r['status'] === COURT_STATUS_PENDING_PAYMENT && !empty($r['paymongo_checkout_url'])): ?>
+                            <div style="margin-top:8px;">
+                                <p class="text-muted" style="font-size:12px; margin:0 0 6px;">
+                                    Not submitted yet — complete payment to send this to barangay staff.
+                                </p>
+                                <a href="<?= esc($r['paymongo_checkout_url']) ?>" target="_blank" rel="noopener" class="btn btn-primary" style="font-size:12px; padding:6px 10px;">
+                                    Complete Payment — ₱<?= esc(number_format($court_fee, 2)) ?>
+                                </a>
+                                <?php if (!empty($r['payment_expires_at'])): ?>
+                                    <div class="text-muted" style="font-size:12px; margin-top:4px;">
+                                        Pay by <?= esc(date('g:i A M j', strtotime($r['payment_expires_at']))) ?>, or this slot is released automatically.
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        <?php elseif ($r['status'] === COURT_STATUS_EXPIRED): ?>
+                            <div class="text-muted" style="font-size:12px; margin-top:4px;">
+                                Expired — payment wasn't completed in time. Submit a new request from the calendar.
                             </div>
                         <?php endif; ?>
                     </td>
