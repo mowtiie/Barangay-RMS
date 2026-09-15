@@ -15,10 +15,17 @@
  * permission matrix, so no groups/divider/collapse-by-role logic — just
  * a fixed list of links, each optionally hidden when the Administrator
  * has switched that e-service off (module 2.8.4, feature_enabled()).
- * "Track Request" / "My Reservations" / "Announcements" stay visible
- * even when the matching e-service is off — a resident can always see
- * what they already filed (same reasoning as require_feature()'s doc
- * comment in includes/role-guard.php).
+ * "Track Request" / "Announcements" stay visible even when the matching
+ * e-service is off — a resident can always see what they already filed
+ * (same reasoning as require_feature()'s doc comment in
+ * includes/role-guard.php).
+ *
+ * "My Reservations" has no sidebar entry of its own — it's reached from
+ * the 'court_reservation' link's own page (court-reservation/index.php
+ * has a "My Reservations" toolbar button, my-reservations.php has a
+ * "+ New Reservation" link back), and my-reservations.php sets $active
+ * = 'court_reservation' so the sidebar still highlights that link while
+ * viewing it. Unlike Track Request, which stays its own top-level item.
  * =====================================================================
  */
 
@@ -36,7 +43,6 @@ function resident_nav_items(): array
         ['key' => 'track_request',    'label' => 'Track Request',     'path' => '/modules/resident/document-request/tracker.php',      'visible' => true],
         ['key' => 'survey',           'label' => 'Survey',            'path' => '/modules/resident/survey/index.php',                  'visible' => feature_enabled('eservice.survey')],
         ['key' => 'court_reservation','label' => 'Court Reservation', 'path' => '/modules/resident/court-reservation/index.php',       'visible' => feature_enabled('eservice.court_reservation')],
-        ['key' => 'my_reservations',  'label' => 'My Reservations',   'path' => '/modules/resident/court-reservation/my-reservations.php', 'visible' => true],
         ['key' => 'announcements',    'label' => 'Announcements',     'path' => '/modules/resident/announcements.php',                 'visible' => true],
     ];
 }
@@ -55,7 +61,6 @@ function resident_nav_icon(string $key): string
         'track_request'      => '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
         'survey'             => '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
         'court_reservation'  => '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
-        'my_reservations'    => '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
         'announcements'      => '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
         default              => '',
     };

@@ -30,7 +30,7 @@ $message = get_message();
 $court_fee = court_reservation_fee();
 
 $page_title = 'My Court Reservations — Barangay Balibago Portal';
-$active = 'my_reservations';
+$active = 'court_reservation';
 require __DIR__ . '/../portal/partials/header.php';
 ?>
 
