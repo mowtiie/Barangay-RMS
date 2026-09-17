@@ -89,9 +89,9 @@ $errors = $flash['errors'];
             <?php render_admin_sidebar('court_reservations'); ?>
 
             <div class="main-content">
+                <p><a href="index.php" class="back-link">&larr; Back to queue</a></p>
                 <div class="page-header">
                     <h1>Reservation #<?= (int) $res['id'] ?></h1>
-                    <a href="index.php" class="btn btn-secondary">&larr; Back to queue</a>
                 </div>
 
                 <?php if ($message): ?>

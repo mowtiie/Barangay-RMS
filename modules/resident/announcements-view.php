@@ -44,7 +44,7 @@ $page_title = $ann['announcement_title'] . ' — Barangay Balibago Portal';
 require __DIR__ . '/partials/header.php';
 ?>
 
-<p><a href="<?= esc($portal) ?>/announcements.php">&laquo; Back to announcements</a></p>
+<p><a href="<?= esc($portal) ?>/announcements.php" class="back-link">&larr; Back to announcements</a></p>
 
 <article class="announcement-detail">
     <?php if (!empty($ann['file_name'])): ?>

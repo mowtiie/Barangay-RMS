@@ -82,10 +82,10 @@ require __DIR__ . '/../portal/partials/header.php';
     .qr-box .qr-svg { border:1px solid var(--color-border); padding:8px; background:#fff; border-radius:var(--border-radius-md); }
 </style>
 
+<p><a href="index.php#my-requests" class="back-link">&larr; Back to my requests</a></p>
 <div class="page-header">
     <h1>Request <?= esc($r['ref_code']) ?></h1>
 </div>
-<p><a href="index.php#my-requests">&larr; Back to my requests</a></p>
 
 <?php if ($message): ?>
     <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>">
