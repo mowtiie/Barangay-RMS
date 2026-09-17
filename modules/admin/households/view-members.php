@@ -67,11 +67,11 @@ $members = $stmt->fetchAll();
             <?php render_admin_sidebar('households'); ?>
 
             <div class="main-content">
+                <p><a href="index.php" class="back-link">&larr; Back to households</a></p>
                 <div class="page-header">
                     <h1>Members of <?= esc($household['household_number']) ?></h1>
                     <p class="text-muted"><?= esc($household['address'] ?? '') ?></p>
                 </div>
-                <p><a href="index.php">&larr; Back to households</a></p>
 
                 <div class="alert alert-info">
                     This is a read-only view. To add/remove residents, edit the resident record and assign/unassign them to this household.

@@ -62,11 +62,11 @@ $val = fn (string $key) => $old[$key] ?? '';
             <?php render_admin_sidebar('survey_review'); ?>
 
             <div class="main-content">
+                <p><a href="index.php" class="back-link">&larr; Back to survey review</a></p>
                 <div class="page-header">
                     <h1>BHW Survey Intake</h1>
                     <p class="text-muted">Encode a survey for a resident you visited in person who can't submit it online themselves.</p>
                 </div>
-                <p><a href="index.php">&larr; Back to Survey Review</a></p>
 
                 <?php if (!empty($errors)): ?>
                     <div class="alert alert-error">

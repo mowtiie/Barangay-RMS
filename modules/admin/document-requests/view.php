@@ -128,10 +128,10 @@ $message = get_message();
             <?php render_admin_sidebar('document_requests'); ?>
 
             <div class="main-content">
+                <p><a href="index.php" class="back-link">&larr; Back to queue</a></p>
                 <div class="page-header">
                     <h1>Request <?= esc($r['ref_code']) ?></h1>
                 </div>
-                <p><a href="index.php">&larr; Back to queue</a></p>
 
                 <?php if ($message): ?>
                     <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>">

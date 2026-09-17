@@ -81,10 +81,10 @@ $full_name = trim($resident['firstname'] . ' ' . $resident['midname'] . ' ' . $r
             <?php render_admin_sidebar('residents'); ?>
 
             <div class="main-content">
+                <p><a href="index.php" class="back-link">&larr; Back to list</a></p>
                 <div class="page-header">
                     <h1>Residency Status: <?= esc(trim($resident['firstname'] . ' ' . $resident['lastname'])) ?></h1>
                 </div>
-                <p><a href="index.php">&larr; Back to list</a></p>
 
                 <?php if (!empty($errors)): ?>
                     <div class="alert alert-error">

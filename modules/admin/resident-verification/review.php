@@ -105,9 +105,9 @@ $message = get_message();
             <?php render_admin_sidebar('resident_verification'); ?>
 
             <div class="main-content">
+                <p><a href="index.php" class="back-link">&larr; Back to queue</a></p>
                 <div class="page-header">
                     <h1>Review Registration</h1>
-                    <a href="index.php" class="btn btn-secondary">&larr; Back to Queue</a>
                 </div>
 
                 <?php if ($message): ?>

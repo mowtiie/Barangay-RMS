@@ -69,9 +69,9 @@ $old = $flash['old'];
             <?php render_admin_sidebar('court_reservations'); ?>
 
             <div class="main-content">
+                <p><a href="index.php" class="back-link">&larr; Back to reservations</a></p>
                 <div class="page-header">
                     <h1>Blocked Court Dates</h1>
-                    <a href="index.php" class="btn btn-secondary">&larr; Back to Reservations</a>
                 </div>
                 <p class="text-muted">Close the court for a barangay event or holiday. Residents can't request a booking on a blocked date, and it shows red on the calendar.</p>
 
