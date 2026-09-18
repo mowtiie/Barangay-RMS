@@ -1,0 +1,11 @@
+# /docs holds planning/reference material only (module spec, DB schema,
+# roadmap, deployment guide, etc.) — never meant to be requested over
+# HTTP by residents or staff. Deny all direct access, same pattern as
+# /includes.
+Order allow,deny
+Deny from all
+
+# Apache 2.4 syntax (harmless on 2.2 alongside the lines above).
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
