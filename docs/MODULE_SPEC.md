@@ -133,6 +133,16 @@ this just makes that threshold something staff can hit on purpose
 instead of by accident). Every change is written to the Audit Trail
 (`log_activity()`), same as a Role Permissions edit.
 
+> REVISION (2026-09, confirmed with barangay officials — further
+> deviation from the written proposal, on top of the one already
+> pending adviser sign-off above): **a document requested in person at
+> the barangay hall is free.** The fee set on this page only ever
+> applies to an **online** (resident-portal) request; a staff-encoded
+> walk-in (2.3) is always ₱0 regardless of what's set here. Channel is
+> read from `document_request.resident_id` (`NULL` = walk-in), not a
+> new column — see `docs/WALKIN_DOCUMENT_FEE_PLAN.md`. Confirm with the
+> adviser before defense, same as the fee-editing feature itself.
+
 Permission key `document_settings.edit`, default: **Chairman +
 Secretary** — deliberately **not** the System Administrator. Document
 pricing is a barangay revenue/policy decision, the same category of

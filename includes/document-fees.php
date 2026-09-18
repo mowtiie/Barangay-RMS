@@ -49,3 +49,20 @@ function docreq_fee(int $docTypeId): float
 
     return $fees[$docTypeId] ?? 0.00;
 }
+
+/**
+ * docs/WALKIN_DOCUMENT_FEE_PLAN.md — confirmed with barangay officials:
+ * a document requested IN PERSON at the barangay hall is free; only an
+ * online (resident-portal) request owes document_type.fee_amount.
+ *
+ * document_request.resident_id is NULL specifically for a staff-encoded
+ * walk-in (docs/DATABASE_SCHEMA.sql) and is never touched by
+ * handle_edit() once a request exists, so it's a stable, permanent
+ * channel signal for the whole life of the request — pass it straight
+ * through from whatever query already fetched the row, don't re-derive
+ * it another way.
+ */
+function docreq_effective_fee(?int $residentId, int $docTypeId): float
+{
+    return $residentId === null ? 0.00 : docreq_fee($docTypeId);
+}

@@ -85,9 +85,11 @@ $message = get_message();
                 <div class="page-header">
                     <h1>Fees</h1>
                     <p class="text-muted">
-                        Set the peso fee residents pay for each document and for
-                        reserving the court. Changes apply immediately and are
-                        written to the Audit Trail.
+                        Set the peso fee residents pay when requesting a document
+                        <strong>online</strong>, and for reserving the court. A
+                        request made in person at the barangay hall is always
+                        free — these fees don't apply to walk-ins. Changes apply
+                        immediately and are written to the Audit Trail.
                     </p>
                 </div>
 

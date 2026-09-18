@@ -63,7 +63,9 @@ $txn = $tx->fetch() ?: null;
 $status = $r['status_name'];
 $next = docreq_next_status($status);
 $advance_label = docreq_advance_label($status);
-$fee = docreq_fee((int) $r['doc_type']);
+// docs/WALKIN_DOCUMENT_FEE_PLAN.md — walk-in (resident_id NULL) is free.
+$is_walkin = $r['resident_id'] === null;
+$fee = docreq_effective_fee($is_walkin ? null : (int) $r['resident_id'], (int) $r['doc_type']);
 
 // PayMongo gate (Phase 10): an online-paid request can't be advanced
 // until PayMongo confirms the payment via webhook (transac_status =
@@ -223,7 +225,7 @@ $message = get_message();
                     <dl class="detail-grid">
                         <div><dt>Reference code</dt><dd><?= esc($r['ref_code']) ?></dd></div>
                         <div><dt>Document</dt><dd><?= esc($r['doctype_name'] ?? 'Unknown') ?></dd></div>
-                        <div><dt>Fee</dt><dd>₱<?= number_format($fee, 2) ?><?= $fee == 0.0 ? ' (free)' : '' ?></dd></div>
+                        <div><dt>Fee</dt><dd>₱<?= number_format($fee, 2) ?><?= $is_walkin ? ' (free — walk-in)' : ($fee == 0.0 ? ' (free)' : '') ?></dd></div>
                         <div><dt>Payment method</dt><dd><?= esc($r['payment_name'] ?: 'Not specified / cash at counter') ?></dd></div>
                         <div><dt>Payment status</dt><dd><?= esc($r['transac_status'] ?: '—') ?></dd></div>
                         <div><dt>Requested</dt><dd><?= esc(format_date($r['date_added'], 'M d, Y g:i A')) ?></dd></div>

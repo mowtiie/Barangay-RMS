@@ -13,6 +13,10 @@
  *   $request      array    (optional) existing row when editing
  *   $doc_types    array    id => name  (the canonical 4)
  *   $payment_types array   id => name
+ *   $is_walkin    bool     docs/WALKIN_DOCUMENT_FEE_PLAN.md — true unless
+ *                          editing an existing ONLINE (resident_id NOT
+ *                          NULL) request; drives the fee shown per
+ *                          document option below
  *
  * Walk-in requests are entered for people who don't have a portal
  * account, so this is plain data entry — there's no resident_id link
@@ -91,7 +95,7 @@ $val = function (string $key) use ($old, $request) {
             <option value="">-- Select a document --</option>
             <?php foreach ($doc_types as $id => $name): ?>
                 <option value="<?= (int) $id ?>" <?= (string) $val('doc_type') === (string) $id ? 'selected' : '' ?>>
-                    <?= esc($name) ?> — ₱<?= number_format(docreq_fee((int) $id), 2) ?>
+                    <?= esc($name) ?> — <?= $is_walkin ? 'Free (walk-in)' : '₱' . number_format(docreq_fee((int) $id), 2) ?>
                 </option>
             <?php endforeach; ?>
         </select>
@@ -112,7 +116,9 @@ $val = function (string $key) use ($old, $request) {
                 </option>
             <?php endforeach; ?>
         </select>
-        <small class="text-muted">Actual online payment collection is added in a later phase (PayMongo). For now this just records the intended method.</small>
+        <small class="text-muted"><?= $is_walkin
+            ? 'Walk-in requests are free — no payment is collected, so this field has no effect.'
+            : 'This is the method the resident chose when they submitted online (PayMongo, E-Wallet, or Bank Transfer/cash at the counter).' ?></small>
     </div>
 
     <div class="form-actions">
