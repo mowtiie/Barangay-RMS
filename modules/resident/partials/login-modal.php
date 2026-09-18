@@ -6,16 +6,21 @@
  * Floating login dialog for the resident portal, triggered by the
  * data-login-modal-trigger button in the navbar (partials/header.php).
  * Included once by partials/footer.php so it appears on every resident-
- * facing page. The form posts directly to login.php (the actual auth
- * endpoint, which continues to exist as a full working page). On wrong
- * credentials, login.php doesn't redirect — it re-renders itself with
- * an $error, which means the browser navigates away from wherever the
- * modal was opened to the standalone login.php page. That's the accepted,
- * intentional trade-off (no AJAX, no backend changes) — the happy path
- * (correct password) navigates straight to the portal home instead.
+ * facing page.
  *
- * Behaviour (open/close/Escape) wired by assets/js/ui.js -> initLoginModal()
- * which also handles focus management and backdrop clicks.
+ * Login is modal-ONLY (2026-09 revision) — there is no standalone login
+ * page to fall back to. The form submits via fetch() to login.php, which
+ * always responds with JSON now instead of re-rendering a page:
+ * {ok:true, redirect:<url>} on success (initLoginModal() navigates
+ * there), or {ok:false, error:<message>} on failure (shown in
+ * #login-modal-error, right here in the modal — the browser never
+ * navigates away). See assets/js/ui.js's initLoginModal().
+ *
+ * Behaviour (open/close/Escape/submit) all wired by initLoginModal(),
+ * which also handles focus management, backdrop clicks, and auto-opening
+ * this modal when the page loads with ?login=1 (require_resident_login()
+ * and destroy_session() redirect here when a resident-only page needs a
+ * session that isn't there).
  *
  * $portal and BASE_URL are already defined by init.php / header.php by
  * the time footer.php pulls this in; the ?? fallback keeps it safe if
@@ -32,7 +37,9 @@ $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
             <h2 id="login-modal-title" class="modal-title">Login</h2>
         </div>
 
-        <form method="post" action="<?= esc($modal_portal) ?>/login.php">
+        <div class="alert alert-error" id="login-modal-error" hidden></div>
+
+        <form method="post" action="<?= esc($modal_portal) ?>/login.php" id="login-modal-form">
             <?= csrf_input() ?>
 
             <div class="form-group">
