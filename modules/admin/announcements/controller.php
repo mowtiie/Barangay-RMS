@@ -21,6 +21,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/sms-helper.php';
+require_once __DIR__ . '/../../../includes/html-sanitizer.php';
 
 require_login();  // per-action gate is in the switch below (module 2.8.4)
 
@@ -70,7 +71,12 @@ function validate_announcement_input(array $post): array
     $data = [];
 
     $data['announcement_title'] = trim($post['announcement_title'] ?? '');
-    $data['announcement_desc'] = trim($post['announcement_desc'] ?? '');
+    // The editor posts HTML (docs/ANNOUNCEMENTS_FORMATTING_PLAN.md) — this
+    // is the security boundary: whatever the browser sent is re-parsed and
+    // whitelisted here BEFORE it's treated as trusted, storable markup. Never
+    // move this sanitize call, and never skip it for any caller of this
+    // function.
+    $data['announcement_desc'] = sanitize_announcement_html(trim($post['announcement_desc'] ?? ''));
 
     if ($data['announcement_title'] === '') {
         $errors[] = 'Title is required.';
@@ -78,8 +84,12 @@ function validate_announcement_input(array $post): array
         $errors[] = 'Title must be 100 characters or fewer.';
     }
 
-    if ($data['announcement_desc'] === '') {
+    // An empty editor still posts markup like "<p><br></p>" — check the
+    // plain-text content, not the raw (sanitized) HTML string.
+    if (trim(strip_tags($data['announcement_desc'])) === '') {
         $errors[] = 'Details are required.';
+    } elseif (mb_strlen(strip_tags($data['announcement_desc'])) > 5000) {
+        $errors[] = 'Details must be 5000 characters or fewer.';
     }
 
     return [$errors, $data];

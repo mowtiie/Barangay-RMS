@@ -10,6 +10,8 @@
  * =====================================================================
  */
 
+require_once __DIR__ . '/../../../includes/html-sanitizer.php';
+
 $old = $old ?? [];
 $errors = $errors ?? [];
 $announcement = $announcement ?? [];
@@ -41,14 +43,32 @@ $announcement = $announcement ?? [];
     </div>
 
     <div class="form-group">
-        <label for="announcement_desc">Details *</label>
-        <textarea
-            id="announcement_desc"
-            name="announcement_desc"
-            class="form-input"
-            rows="8"
-            required
-        ><?= esc($old['announcement_desc'] ?? $announcement['announcement_desc'] ?? '') ?></textarea>
+        <label for="announcement-editor">Details *</label>
+        <?php
+        // The editor's actual content is HTML (bold/italic/underline/
+        // lists/link/heading via the toolbar). $old, on a failed-
+        // validation resubmit, is the RAW $_POST (flash_form_errors()
+        // in controller.php flashes $_POST, not the sanitized $data) —
+        // re-running it through sanitize_announcement_html() here is NOT
+        // optional: without it, an unsanitized resubmit would be printed
+        // straight into the <template> below and then into the live
+        // editor's innerHTML by initAnnouncementEditor(), which DOES
+        // execute injected event-handler attributes (an onerror= on an
+        // <img>, for instance) even though it can't execute <script>
+        // tags. Sanitizing an already-sanitized DB value here too is a
+        // safe no-op, so this one call covers both sources correctly.
+        $desc_html = sanitize_announcement_html($old['announcement_desc'] ?? $announcement['announcement_desc'] ?? '');
+        ?>
+        <div id="announcement-editor-root" data-rich-editor>
+            <div id="announcement-editor" data-rich-editor-canvas></div>
+        </div>
+        <!-- Starting HTML lives in an inert <template>, not a JS string
+             literal (which would need its own escaping/injection
+             handling) — initAnnouncementEditor() reads it once via
+             .innerHTML. -->
+        <template id="announcement-editor-initial"><?= $desc_html ?></template>
+        <input type="hidden" id="announcement_desc" name="announcement_desc" value="<?= esc($desc_html) ?>">
+        <p class="text-muted" id="announcement-editor-error" hidden><small class="alert alert-error">Details are required.</small></p>
     </div>
 
     <div class="form-group">

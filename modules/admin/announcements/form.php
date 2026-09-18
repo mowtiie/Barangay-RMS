@@ -44,6 +44,8 @@ $old = $flash['old'];
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
+    <!-- Rich-text editor for announcement_desc (docs/ANNOUNCEMENTS_FORMATTING_PLAN.md) — self-hosted, no CDN, so it still works if the venue's internet drops. -->
+    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/vendor/quill.snow.min.css">
 </head>
 <body>
     <div class="admin-container">
@@ -76,6 +78,8 @@ $old = $flash['old'];
         </div>
     </div>
 
+    <!-- Loaded before ui.js so window.Quill exists when initAnnouncementEditor() (called from initUI()) runs. -->
+    <script src="<?= esc(BASE_URL) ?>/assets/js/vendor/quill.min.js"></script>
     <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
 </body>
 </html>

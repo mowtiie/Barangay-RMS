@@ -220,6 +220,25 @@ Need a second resident account — use a seeded one, e.g. `michaelv` /
 - [ ] Public **Privacy Policy** and **Terms of Service** pages (footer
       links, every resident page) load with no login required.
 
+### Announcement rich-text formatting (`docs/ANNOUNCEMENTS_FORMATTING_PLAN.md`)
+- [ ] As `secretary`: **Announcements** → **New Announcement** → use every
+      toolbar button (bold, italic, underline, H3, blockquote, ordered
+      list, bullet list, link) → **Save** → confirm each renders correctly
+      on the resident detail page (`announcements-view.php`), and the
+      grid excerpt shows plain text with no literal tags.
+- [ ] Open that same announcement in **Edit** → confirm the list/heading/
+      link all still show correctly in the editor (not flattened to plain
+      paragraphs) → save without changes → confirm the resident view is
+      unchanged.
+- [ ] Open an announcement posted *before* this feature shipped → confirm
+      its line breaks still render correctly (legacy plain-text fallback,
+      not raw HTML).
+- [ ] Attempt an XSS payload — either paste `<script>alert(1)</script>`
+      into the editor, or (more thorough) POST it directly to
+      `controller.php?action=add` bypassing the toolbar — confirm the
+      saved `announcement_desc` has no `<script>`, no `on*=` attributes,
+      and no `javascript:`/`data:` link hrefs.
+
 ---
 
 ## Part F — Backup & Restore

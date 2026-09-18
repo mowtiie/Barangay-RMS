@@ -69,7 +69,12 @@ require __DIR__ . '/partials/header.php';
         <?php foreach ($announcements as $ann): ?>
             <?php
             $view_url = $portal . '/announcements-view.php?id=' . (int) $ann['id'];
-            $plain = trim(preg_replace('/\s+/', ' ', (string) ($ann['announcement_desc'] ?? '')));
+            // strip_tags() first: announcement_desc is now rich-text HTML
+            // (includes/html-sanitizer.php) for any post made after this
+            // feature shipped — without this, a <strong>/<li> etc. would
+            // show up as literal tag text in the card excerpt. A no-op
+            // for a legacy plain-text row (there's nothing to strip).
+            $plain = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($ann['announcement_desc'] ?? ''))));
             $excerpt = mb_strlen($plain) > 160 ? mb_substr($plain, 0, 160) . '…' : $plain;
             ?>
             <a href="<?= esc($view_url) ?>" class="announcement-card">
