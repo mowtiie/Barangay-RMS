@@ -1010,14 +1010,24 @@ function initListFilters() {
 }
 
 /**
- * RESIDENT PORTAL — LOGIN MODAL (Phase 15)
+ * RESIDENT PORTAL — LOGIN MODAL (Phase 15, modal-only Phase 20)
  * Floating login dialog overlay on every resident-facing page (rendered by
  * partials/login-modal.php via partials/footer.php). Triggered by the
- * data-login-modal-trigger button in the navbar; form posts directly to
- * login.php. Opens on trigger click, closes on close button / backdrop click /
- * Escape key. Manages focus: moves to username field on open, returns to
- * trigger on close. No-ops on pages without the modal (already logged in, or
- * pages where the partial isn't rendered).
+ * data-login-modal-trigger button in the navbar, or auto-opened when the
+ * page loads with ?login=1 in the URL — that's what login.php redirects
+ * to (a GET hit, or require_resident_login()/destroy_session() sending a
+ * resident here) now that login has no standalone page of its own.
+ *
+ * The form submits via fetch(), not a normal POST navigation: login.php
+ * always answers with JSON ({ok:true, redirect:<url>} or {ok:false,
+ * error:<message>}), so a wrong password shows inline right here in the
+ * modal instead of taking the browser to a full page. Only a SUCCESSFUL
+ * login ever navigates away (to `redirect`).
+ *
+ * Also closes on close button / backdrop click / Escape key, and manages
+ * focus (username field on open, trigger on close). No-ops on pages
+ * without the modal (already logged in, or pages where the partial isn't
+ * rendered).
  */
 function initLoginModal() {
     const modal = document.getElementById('login-modal');
@@ -1028,6 +1038,8 @@ function initLoginModal() {
     const triggers = document.querySelectorAll('[data-login-modal-trigger]');
     const closeBtn = document.querySelector('[data-login-modal-close]');
     const usernameField = document.getElementById('login-modal-username');
+    const form = document.getElementById('login-modal-form');
+    const errorBox = document.getElementById('login-modal-error');
 
     if (!modal || !triggers.length) {
         return; // modal not on this page (already logged in, etc.)
@@ -1067,6 +1079,70 @@ function initLoginModal() {
         if (e.key === 'Escape' && !modal.hidden) {
             closeModal();
         }
+    });
+
+    // A resident-only page (or a just-expired session) sent us here —
+    // open the modal straight away so "you need to log in" is obvious,
+    // then drop the param so refreshing the page doesn't reopen it.
+    if (/[?&]login=1(&|$)/.test(window.location.search)) {
+        openModal();
+        const url = new URL(window.location.href);
+        url.searchParams.delete('login');
+        window.history.replaceState({}, '', url);
+    }
+
+    if (!form) {
+        return;
+    }
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        if (errorBox) {
+            errorBox.hidden = true;
+        }
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        // initSubmitProtection() (assets/js/ui.js) also listens for this
+        // form's submit and disables the button — normally fine, since a
+        // real POST navigates away right after. This form never does
+        // (success and failure both stay on the page), so this handler
+        // owns re-enabling it itself in every path below.
+        const resetButton = function () {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('is-submitting');
+            }
+        };
+
+        fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            credentials: 'same-origin',
+        })
+            .then(function (response) {
+                return response.json();
+            })
+            .then(function (data) {
+                if (data.ok) {
+                    window.location.href = data.redirect;
+                    return; // leaving the page — no need to reset the button
+                }
+                resetButton();
+                if (errorBox) {
+                    errorBox.textContent = data.error || 'Invalid username or password.';
+                    errorBox.hidden = false;
+                } else {
+                    alert(data.error || 'Invalid username or password.');
+                }
+            })
+            .catch(function () {
+                resetButton();
+                if (errorBox) {
+                    errorBox.textContent = 'Something went wrong. Please check your connection and try again.';
+                    errorBox.hidden = false;
+                }
+            });
     });
 }
 

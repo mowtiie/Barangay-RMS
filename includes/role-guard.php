@@ -223,8 +223,9 @@ function require_feature(string $flag): void
  *
  * Why not just require_role([ROLE_RESIDENT])? Two reasons:
  *   1. require_login() redirects a logged-out visitor to the STAFF
- *      login page — wrong door for a resident. This sends them to
- *      modules/resident/login.php instead.
+ *      login page — wrong door for a resident. This sends them to Home
+ *      with the resident login MODAL auto-opened instead (login has no
+ *      standalone page of its own — see modules/resident/login.php).
  *   2. A logged-in STAFF user hitting a resident page is a wrong-context
  *      mistake, not an attack — bounce them to the admin side (their
  *      first accessible page) rather than showing a bare 403.
@@ -238,7 +239,7 @@ function require_feature(string $flag): void
 function require_resident_login(): void
 {
     if (empty($_SESSION['user_id'])) {
-        header('Location: ' . BASE_URL . '/modules/resident/login.php');
+        header('Location: ' . BASE_URL . '/modules/resident/index.php?login=1');
         exit;
     }
 
@@ -278,7 +279,7 @@ function revalidate_resident_session(): void
     $status = $stmt->fetchColumn();
 
     if ($status === false || $status !== VERIFICATION_VERIFIED) {
-        destroy_session(BASE_URL . '/modules/resident/login.php');
+        destroy_session(BASE_URL . '/modules/resident/index.php?login=1');
     }
 
     $_SESSION['role_checked_at'] = time();
