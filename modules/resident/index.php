@@ -19,18 +19,18 @@
 require_once __DIR__ . '/../../includes/init.php';
 require_once __DIR__ . '/../../includes/barangay-settings.php'; // barangay_setting() — About section's Contact Us
 
+// Still used for the hero's "Welcome back" line below — just no longer
+// branches the services grid (see $services' own comment).
 $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT);
 
-// PHASE 16: the three login-gated services now live behind a login-gated
-// portal (no hub/dashboard page of its own — same convention as the
-// staff side, see includes/resident-sidebar.php's resident_landing_url())
-// — this array only feeds a READ-ONLY preview here. 'requires_login'
-// (all but Verify a Document — the only one of these four that's
-// actually public, see modules/verify-document.php) decides whether a
-// guest gets a live link or a "Login to access" button that opens the
-// login modal instead. A logged-in resident doesn't see this grid at
-// all — see the $is_resident branch below, which shows a single
-// "Go to your Portal" card plus Verify a Document instead.
+// Same four cards regardless of login state (2026-09 revision — this used
+// to branch on $is_resident: guests saw these four with "Login to Access"
+// buttons on the three gated ones, a logged-in resident saw a different
+// two-card layout instead ("Go to your Portal" + Verify a Document). Now
+// everyone sees the same grid, every card a plain link straight to its
+// page. A guest clicking a gated one just hits that page's own
+// require_resident_login() and gets bounced to login.php — the same
+// guard that already protects it directly, no modal needed here.
 //
 // PHASE 19: Document Request's own tile now covers tracking too — the
 // former "Track Your Request" tile pointed at what's now just a
@@ -43,21 +43,18 @@ $services = [
         'title' => 'Document Request',
         'desc'  => 'Apply online for a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID — and track every request you\'ve filed, all on the same page.',
         'href'  => 'document-request/index.php',
-        'requires_login' => true,
     ],
     [
         'icon'  => '&#128203;',
         'title' => 'Survey',
         'desc'  => 'Help us keep barangay records accurate and up to date by answering the resident survey.',
         'href'  => 'survey/index.php',
-        'requires_login' => true,
     ],
     [
         'icon'  => '&#127967;',
         'title' => 'Court Reservation',
         'desc'  => 'Reserve the barangay court/hall for your event — see open dates and submit a request.',
         'href'  => 'court-reservation/index.php',
-        'requires_login' => true,
     ],
     [
         'icon'  => '&#9989;',
@@ -65,7 +62,6 @@ $services = [
         'desc'  => 'Confirm a released barangay document is genuine using its QR code or reference code.',
         'href'  => '../verify-document.php',
         'button' => 'Verify Document',
-        'requires_login' => false,
     ],
 ];
 
@@ -139,30 +135,17 @@ require __DIR__ . '/partials/header.php';
        against the hero photo/layout still settling, and reliably
        overshot past the target section. Plain instant jump (the
        browser default) doesn't have that race — reliability over polish. */
+    /* The fade/slide-in itself is the shared .reveal-on-scroll utility
+       (assets/css/base.css) now — this class only carries this page's own
+       layout (the divider + spacing between sections). */
     .home-section {
         padding-top: var(--spacing-48);
         margin-top: var(--spacing-24);
         border-top: 1px solid var(--color-border);
-        opacity: 0;
-        transform: translateY(24px);
-        transition: opacity 0.6s ease, transform 0.6s ease;
     }
 
     .home-section:first-of-type {
         margin-top: 0;
-    }
-
-    .home-section.is-visible {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .home-section {
-            opacity: 1;
-            transform: none;
-            transition: none;
-        }
     }
 
     .hero::before {
@@ -302,57 +285,31 @@ require __DIR__ . '/partials/header.php';
     </div>
 </div>
 
-<section id="services" class="home-section">
-    <?php if ($is_resident): ?>
-        <div class="page-header">
-            <h2>Our E-Services</h2>
-            <p class="text-muted">Everything you need from the barangay, in your Portal.</p>
-        </div>
+<section id="services" class="home-section reveal-on-scroll">
+    <div class="page-header">
+        <h2>Our E-Services</h2>
+        <p class="text-muted">
+            <?= $is_resident
+                ? 'Everything you need from the barangay, in one place.'
+                : 'Everything you need from the barangay, available online — log in or register to get started.' ?>
+        </p>
+    </div>
 
-        <div class="grid grid-cols-2">
+    <div class="grid grid-cols-2">
+        <?php foreach ($services as $service): ?>
             <div class="card feature-card">
                 <div class="card-body">
-                    <div class="feature-card-icon">&#128203;</div>
-                    <h3>Your Portal</h3>
-                    <p>Document requests, tracking, the survey, and court reservations — all in one place.</p>
-                    <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-primary">Go to your Portal</a>
+                    <div class="feature-card-icon"><?= $service['icon'] ?></div>
+                    <h3><?= esc($service['title']) ?></h3>
+                    <p><?= esc($service['desc']) ?></p>
+                    <a href="<?= esc($service['href']) ?>" class="btn btn-primary"><?= esc($service['button'] ?? 'Get Started') ?></a>
                 </div>
             </div>
-            <div class="card feature-card">
-                <div class="card-body">
-                    <div class="feature-card-icon">&#9989;</div>
-                    <h3>Verify a Document</h3>
-                    <p>Confirm a released barangay document is genuine using its QR code or reference code.</p>
-                    <a href="../verify-document.php" class="btn btn-primary">Verify Document</a>
-                </div>
-            </div>
-        </div>
-    <?php else: ?>
-        <div class="page-header">
-            <h2>Our E-Services</h2>
-            <p class="text-muted">Everything you need from the barangay, available online — log in or register to get started.</p>
-        </div>
-
-        <div class="grid grid-cols-2">
-            <?php foreach ($services as $service): ?>
-                <div class="card feature-card">
-                    <div class="card-body">
-                        <div class="feature-card-icon"><?= $service['icon'] ?></div>
-                        <h3><?= esc($service['title']) ?></h3>
-                        <p><?= esc($service['desc']) ?></p>
-                        <?php if ($service['requires_login']): ?>
-                            <button type="button" class="btn btn-primary" data-login-modal-trigger>Login to Access</button>
-                        <?php else: ?>
-                            <a href="<?= esc($service['href']) ?>" class="btn btn-primary"><?= esc($service['button'] ?? 'Get Started') ?></a>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
+        <?php endforeach; ?>
+    </div>
 </section>
 
-<section id="about" class="home-section">
+<section id="about" class="home-section reveal-on-scroll">
     <div class="page-header">
         <h2>About Barangay Balibago</h2>
         <p class="text-muted">Lian, Batangas</p>
