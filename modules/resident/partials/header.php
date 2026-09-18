@@ -92,10 +92,16 @@ $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESI
 
                     <div class="resident-nav-auth">
                         <?php if ($is_resident): ?>
-                            <a href="<?= esc(resident_landing_url()) ?>" class="resident-profile-link" title="Go to your Portal">
-                                <span class="resident-profile-link__icon" aria-hidden="true"></span>
-                                <?= esc($_SESSION['username'] ?? 'Resident') ?>
-                            </a>
+                            <div class="profile-menu">
+                                <button type="button" class="resident-profile-link profile-menu-toggle" aria-haspopup="true" aria-expanded="false">
+                                    <span class="resident-profile-link__icon" aria-hidden="true"></span>
+                                    <?= esc($_SESSION['username'] ?? 'Resident') ?>
+                                </button>
+                                <div class="profile-dropdown">
+                                    <a href="<?= esc($portal) ?>/profile/index.php">Profile</a>
+                                    <a href="<?= esc($portal) ?>/login.php?logout=1">Log out</a>
+                                </div>
+                            </div>
                         <?php else: ?>
                             <a href="<?= esc($portal) ?>/register.php" class="btn btn-primary btn-sm">Register</a>
                             <button type="button" class="btn btn-secondary btn-sm" data-login-modal-trigger>Login</button>

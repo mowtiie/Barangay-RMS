@@ -395,6 +395,39 @@ function initResidentNav() {
 }
 
 /**
+ * PUBLIC HEADER — PROFILE DROPDOWN (Profile / Log out)
+ * modules/resident/partials/header.php's logged-in nav item: a small
+ * menu instead of a link straight into the portal, so a resident can log
+ * out from any public page (Home, Announcements, ...) without having to
+ * go into the portal first. Same click-to-toggle / click-outside-closes
+ * pattern as initNotificationBell() below, just simpler — two static
+ * links, no unread state to track.
+ */
+function initProfileMenu() {
+    const toggle = document.querySelector('.profile-menu-toggle');
+    const dropdown = document.querySelector('.profile-dropdown');
+
+    if (!toggle || !dropdown) {
+        return; // guest, or a page without the public header
+    }
+
+    toggle.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const opening = !dropdown.classList.contains('open');
+        dropdown.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!dropdown.contains(e.target) && !toggle.contains(e.target)) {
+            dropdown.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+}
+
+/**
  * RESIDENT PORTAL — NOTIFICATION BELL DROPDOWN
  * Toggles the unread-announcements panel open/closed. The unread COUNT
  * and the list come from a server-side query (see partials/header.php).
@@ -1082,6 +1115,7 @@ function initUI() {
     initSidebarCollapse();
     initNavGroups();
     initResidentNav();
+    initProfileMenu();
     initNotificationBell();
     initLoginModal();
     initScrollFadeIn();

@@ -1410,6 +1410,75 @@ table[data-selectable] tbody tr td.text-center {
     background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231e3a8a'%3E%3Ccircle cx='12' cy='8.5' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z'/%3E%3C/svg%3E") center / 16px no-repeat;
 }
 
+/* .resident-profile-link is a <button> here (opens the dropdown below,
+   doesn't navigate directly) instead of an <a> — reset the button
+   defaults it would otherwise pick up (border/font/cursor), everything
+   else about its look stays the same as before this menu existed. */
+.profile-menu-toggle.resident-profile-link {
+    border: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* --- Public header profile dropdown (Profile / Log out) ------------- */
+/* Same click-to-toggle / click-outside-closes pattern as the
+   notification bell below, just simpler (two static links, no unread
+   state) — see initProfileMenu() in assets/js/ui.js. */
+
+.profile-menu {
+    position: relative;
+}
+
+.profile-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + var(--spacing-8));
+    right: 0;
+    min-width: 160px;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    z-index: 20;
+}
+
+.profile-dropdown.open {
+    display: block;
+}
+
+.profile-dropdown a {
+    display: block;
+    padding: var(--spacing-12) var(--spacing-16);
+    color: var(--color-text);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.profile-dropdown a:last-child {
+    border-bottom: none;
+}
+
+.profile-dropdown a:hover {
+    background-color: var(--color-surface-2);
+    text-decoration: none;
+}
+
+@media (max-width: 767.98px) {
+    /* Below 768px the floating-popover treatment fights the mobile nav's
+       own overflow:hidden (needed for its open/close slide animation —
+       see .resident-nav-menu above): an absolutely-positioned dropdown
+       that hangs below the toggle gets clipped by that ancestor the same
+       way anything else overflowing it would. Simplest fix, and arguably
+       better mobile UX anyway: don't float it — let Profile/Log out flow
+       inline as part of the already-stacked, full-width mobile menu. */
+    .profile-dropdown {
+        position: static;
+        box-shadow: none;
+        border: 1px solid var(--color-border);
+        margin-top: var(--spacing-8);
+    }
+}
+
 /* --- Notification bell ---------------------------------------------- */
 
 .notification-bell {
@@ -1891,12 +1960,16 @@ table[data-selectable] tbody tr td.text-center {
         gap: var(--spacing-24);
         margin-top: 0;
         /* The mobile collapse animation below (max-height/opacity/
-           visibility, gated on .mobile-open) is mobile-only — reset all
-           three here so desktop doesn't need the JS-toggled class just
-           to be visible. */
+           visibility/overflow, gated on .mobile-open) is mobile-only —
+           reset all four here so desktop doesn't need the JS-toggled
+           class just to be visible. overflow specifically must go back
+           to visible, not just the collapse height/opacity/visibility —
+           otherwise it clips anything that intentionally hangs outside
+           this nav's own box, like the profile dropdown below it. */
         max-height: none;
         opacity: 1;
         visibility: visible;
+        overflow: visible;
     }
 
     .resident-nav-links {
