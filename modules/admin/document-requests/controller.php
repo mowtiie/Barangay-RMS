@@ -392,7 +392,16 @@ function handle_advance(): void
 
         if ($completing) {
             $qr_token = qr_code_token();
-            $fee = docreq_fee((int) $req['doc_type']);
+            // docs/WALKIN_DOCUMENT_FEE_PLAN.md — a staff-encoded walk-in
+            // (resident_id NULL) is free; only an online request owes the
+            // document's fee. This is the one call site that actually
+            // controls the money — Revenue Records and every report read
+            // from the transactions row this produces, not from
+            // docreq_fee() directly.
+            $fee = docreq_effective_fee(
+                $req['resident_id'] !== null ? (int) $req['resident_id'] : null,
+                (int) $req['doc_type']
+            );
 
             // Don't downgrade a PayMongo request that the webhook already
             // marked 'Success' — for manual-payment requests, releasing

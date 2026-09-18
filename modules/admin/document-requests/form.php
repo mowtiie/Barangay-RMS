@@ -52,6 +52,13 @@ $flash = get_form_errors();
 $errors = $flash['errors'];
 $old = $flash['old'];
 
+// docs/WALKIN_DOCUMENT_FEE_PLAN.md — true for a brand-new walk-in (this
+// form's own add mode never creates an online request) and for editing
+// an EXISTING walk-in; false only when editing a request a resident
+// submitted through the portal (resident_id is permanent once set,
+// handle_edit() in controller.php never touches it).
+$is_walkin = !$editing || $request['resident_id'] === null;
+
 $doc_types = [];
 foreach ($pdo->query('SELECT id, doctype_name FROM document_type ORDER BY id') as $row) {
     $doc_types[(int) $row['id']] = $row['doctype_name'];
