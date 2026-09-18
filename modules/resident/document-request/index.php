@@ -396,7 +396,7 @@ require __DIR__ . '/../portal/partials/header.php';
     }
 </style>
 
-<div class="page-header" id="my-requests" style="margin-top:var(--spacing-32); padding-top:var(--spacing-32); border-top:1px solid var(--color-border);">
+<div class="page-header reveal-on-scroll" id="my-requests" style="margin-top:var(--spacing-32); padding-top:var(--spacing-32); border-top:1px solid var(--color-border);">
     <h2>My Requests</h2>
     <p class="text-muted">Every request you've submitted, from Submitted through Completed.</p>
 </div>

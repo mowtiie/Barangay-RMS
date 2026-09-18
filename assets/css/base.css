@@ -268,6 +268,30 @@ body {
     body {
         transition: none;
     }
+
+    /* Disable mobile nav and other smooth transitions */
+    .resident-nav-menu {
+        transition: none;
+    }
+
+    /* Disable hover/focus animations for users preferring reduced motion */
+    .btn,
+    .feature-card,
+    .announcement-card,
+    .chatbot-toggle {
+        transition: none;
+        transform: none !important;
+    }
+
+    .btn:hover,
+    .btn:active,
+    .feature-card:hover,
+    .feature-card:focus-within,
+    .announcement-card:hover,
+    .announcement-card:focus-visible,
+    .chatbot-toggle:hover {
+        transform: none !important;
+    }
 }
 
 /* Headings */
@@ -313,6 +337,33 @@ ul, ol {
 
 li {
     margin-bottom: var(--spacing-8);
+}
+
+/**
+ * REVEAL-ON-SCROLL — Fade and slide in when visible
+ * Generic utility for progressive disclosure: any section with this class
+ * fades in + slides up once it scrolls into view. Driven by
+ * initScrollFadeIn() in assets/js/ui.js, which uses an IntersectionObserver
+ * to add .is-visible once per element. Works with CSS-only fallback if
+ * IntersectionObserver isn't available.
+ */
+.reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal-on-scroll.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal-on-scroll {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
 }
 
 /**
