@@ -41,10 +41,11 @@
 
 .btn:hover {
     box-shadow: var(--shadow-sm);
+    transform: translateY(-1px);
 }
 
 .btn:active {
-    transform: translateY(1px);
+    transform: translateY(0px);
 }
 
 .btn-primary {
@@ -1317,15 +1318,31 @@ table[data-selectable] tbody tr td.text-center {
    groups — .resident-nav-links (page nav) and .resident-nav-auth
    (theme toggle + login state) — stacked on mobile, one row on desktop. */
 .resident-nav-menu {
-    display: none;
+    /* display stays 'flex' always (not none/flex-toggled) — a transition
+       can't play across a display:none boundary, it just jumps instantly
+       either way. Collapsed state is done entirely with max-height +
+       opacity + visibility instead, which DO animate. visibility's own
+       transition is delayed on close (and instant on open) so the menu
+       stays out of the tab order while collapsed without popping away
+       mid-fade. */
+    display: flex;
     width: 100%;
     flex-direction: column;
     gap: var(--spacing-16);
-    margin-top: var(--spacing-16);
+    margin-top: 0;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition: max-height 0.3s ease, opacity 0.3s ease, margin-top 0.3s ease, visibility 0s linear 0.3s;
 }
 
 .resident-nav-menu.mobile-open {
-    display: flex;
+    margin-top: var(--spacing-16);
+    max-height: 1000px;
+    opacity: 1;
+    visibility: visible;
+    transition: max-height 0.3s ease, opacity 0.3s ease, margin-top 0.3s ease, visibility 0s linear 0s;
 }
 
 .resident-nav-links {
@@ -1663,6 +1680,13 @@ table[data-selectable] tbody tr td.text-center {
 
 .feature-card {
     text-align: center;
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.feature-card:hover,
+.feature-card:focus-within {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
 }
 
 .feature-card .card-body {
@@ -1866,6 +1890,13 @@ table[data-selectable] tbody tr td.text-center {
         justify-content: flex-end;
         gap: var(--spacing-24);
         margin-top: 0;
+        /* The mobile collapse animation below (max-height/opacity/
+           visibility, gated on .mobile-open) is mobile-only — reset all
+           three here so desktop doesn't need the JS-toggled class just
+           to be visible. */
+        max-height: none;
+        opacity: 1;
+        visibility: visible;
     }
 
     .resident-nav-links {

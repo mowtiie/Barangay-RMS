@@ -344,7 +344,7 @@ require __DIR__ . '/../portal/partials/header.php';
     .reservation-actions .btn { font-size: var(--font-size-small); padding: var(--spacing-8) var(--spacing-12); }
 </style>
 
-<div class="page-header" id="my-reservations" style="margin-top:var(--spacing-32); padding-top:var(--spacing-32); border-top:1px solid var(--color-border);">
+<div class="page-header reveal-on-scroll" id="my-reservations" style="margin-top:var(--spacing-32); padding-top:var(--spacing-32); border-top:1px solid var(--color-border);">
     <h2>My Reservations</h2>
     <p class="text-muted">Every request you've made and where it stands.</p>
 </div>

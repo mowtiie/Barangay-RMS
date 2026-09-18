@@ -1038,14 +1038,17 @@ function initLoginModal() {
 }
 
 /**
- * RESIDENT HOMEPAGE — SCROLL FADE-IN (Phase 15.1)
- * Fades/slides each .home-section (#services, #about on
- * modules/resident/index.php) in the first time it scrolls into view.
- * One-time per section (unobserves after revealing). No-ops if there
- * are no .home-section elements on the page (every other page).
+ * SCROLL FADE-IN UTILITY (Phase 15.1, generalized Phase 19.1)
+ * Fades/slides any .reveal-on-scroll element (assets/css/base.css) in the
+ * first time it scrolls into view. Used across the resident portal for
+ * progressive disclosure of major content sections — index.php's
+ * #services/#about, and one grid/section on a few other portal pages
+ * (see base.css's comment on the class for the current list). One-time
+ * per element (unobserves after revealing). No-ops if there are no
+ * matching elements on the page.
  */
 function initScrollFadeIn() {
-    const sections = document.querySelectorAll('.home-section');
+    const sections = document.querySelectorAll('.reveal-on-scroll');
 
     if (!sections.length || typeof IntersectionObserver === 'undefined') {
         sections.forEach(function (section) {
