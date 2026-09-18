@@ -753,6 +753,101 @@ function initImagePreview() {
 }
 
 /**
+ * ANNOUNCEMENT RICH-TEXT EDITOR (docs/ANNOUNCEMENTS_FORMATTING_PLAN.md)
+ * Wraps the Quill editor (assets/js/vendor/quill.min.js, loaded before
+ * this file on modules/admin/announcements/form.php only) over the
+ * hidden #announcement_desc field that actually gets posted. The
+ * toolbar is deliberately configured to produce EXACTLY the tags
+ * includes/html-sanitizer.php's ANNOUNCEMENT_HTML_ALLOWED_TAGS allows —
+ * no color/font/image/table buttons — so there's no gap between what a
+ * staff member can format and what survives the server-side sanitizer.
+ *
+ * That sanitizer, not this editor, is the actual security boundary: the
+ * starting content passed to quill.clipboard.dangerouslyPasteHTML()
+ * below always comes from PHP's sanitize_announcement_html() (see the
+ * comment in _form.php next to $desc_html), never from an unsanitized
+ * source — its name is Quill's own warning that this is exactly the
+ * kind of call that must only ever receive already-sanitized HTML.
+ */
+function initAnnouncementEditor() {
+    const root = document.querySelector('[data-rich-editor-canvas]');
+    if (!root || typeof Quill === 'undefined') {
+        return;
+    }
+
+    const hidden = document.getElementById('announcement_desc');
+    const errorEl = document.getElementById('announcement-editor-error');
+    const wrapper = root.closest('[data-rich-editor]'); // the bordered outer box — Quill re-purposes `root` itself into .ql-container
+    const form = root.closest('form');
+    const initialTemplate = document.getElementById('announcement-editor-initial');
+
+    const quill = new Quill(root, {
+        theme: 'snow',
+        placeholder: 'Write the announcement…',
+        modules: {
+            toolbar: [
+                ['bold', 'italic', 'underline'],
+                [{ header: 3 }, 'blockquote'],
+                [{ list: 'ordered' }, { list: 'bullet' }],
+                ['link'],
+            ],
+        },
+        formats: ['bold', 'italic', 'underline', 'header', 'blockquote', 'list', 'link'],
+    });
+
+    if (initialTemplate && initialTemplate.innerHTML.trim() !== '') {
+        // dangerouslyPasteHTML(), not root.innerHTML = ..., because only
+        // this routes the HTML through Quill's own HTML-to-Delta
+        // conversion — assigning innerHTML directly leaves Quill unaware
+        // the content is a real list/heading/etc. (no numbering shown,
+        // wrong toolbar active-state), and re-saving without ever
+        // touching that content would then serialize it back out
+        // WITHOUT the list markup that was actually stored.
+        quill.clipboard.dangerouslyPasteHTML(initialTemplate.innerHTML);
+    }
+
+    const MAX_LENGTH = 5000; // mirrors validate_announcement_input() in controller.php
+
+    function clearError() {
+        if (errorEl) {
+            errorEl.hidden = true;
+        }
+        if (wrapper) {
+            wrapper.classList.remove('is-invalid');
+        }
+    }
+
+    function showError(message) {
+        if (errorEl) {
+            errorEl.querySelector('small').textContent = message;
+            errorEl.hidden = false;
+        }
+        if (wrapper) {
+            wrapper.classList.add('is-invalid');
+        }
+    }
+
+    quill.on('text-change', clearError);
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            hidden.value = quill.root.innerHTML;
+
+            const plainText = quill.getText().trim(); // getText() always ends in "\n", trim() drops it
+            if (plainText === '') {
+                e.preventDefault();
+                showError('Details are required.');
+                quill.focus();
+            } else if (plainText.length > MAX_LENGTH) {
+                e.preventDefault();
+                showError(`Details must be ${MAX_LENGTH} characters or fewer (currently ${plainText.length}).`);
+                quill.focus();
+            }
+        });
+    }
+}
+
+/**
  * DESTRUCTIVE ACTION CONFIRMATION
  * Before letting an archive/delete button send its POST, ask the user
  * "Are you sure? This cannot be undone." This is the ONLY warning they
@@ -1205,6 +1300,7 @@ function initUI() {
     initAlertAutoDismiss();
     initLightbox();
     initImagePreview();
+    initAnnouncementEditor();
 }
 
 /**

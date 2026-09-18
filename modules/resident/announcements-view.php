@@ -15,6 +15,7 @@
  */
 
 require_once __DIR__ . '/../../includes/init.php';
+require_once __DIR__ . '/../../includes/html-sanitizer.php'; // render_announcement_body()
 
 $id = (int) ($_GET['id'] ?? 0);
 if ($id <= 0) {
@@ -63,7 +64,16 @@ require __DIR__ . '/partials/header.php';
                 &middot; Updated <?= esc(format_date($ann['date_modified'], 'F d, Y')) ?>
             <?php endif; ?>
         </p>
-        <div class="announcement-text"><?= nl2br(esc($ann['announcement_desc'] ?? '')) ?></div>
+        <?php
+        // render_announcement_body() is the ONE place a DB column is
+        // deliberately printed without esc() — it already guarantees a
+        // safe result (sanitizer-produced HTML, or freshly-escaped plain
+        // text for a legacy row). See its doc comment in
+        // includes/html-sanitizer.php before "fixing" this by adding
+        // esc() back — that would print literal <strong> tags to
+        // residents instead of bold text.
+        ?>
+        <div class="announcement-text"><?= render_announcement_body($ann['announcement_desc'] ?? '') ?></div>
     </div>
 </article>
 

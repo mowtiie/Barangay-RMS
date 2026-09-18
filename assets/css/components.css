@@ -249,6 +249,47 @@ textarea.is-invalid {
 }
 
 /*
+ * ANNOUNCEMENT RICH-TEXT EDITOR (Quill, assets/js/vendor/) —
+ * modules/admin/announcements/_form.php + initAnnouncementEditor() in
+ * ui.js. Quill's own "snow" theme (assets/css/vendor/quill.snow.min.css)
+ * handles the toolbar/editor internals; this just makes the outer
+ * border/radius/invalid-state match every other .form-input on the page
+ * instead of Quill's default look.
+ */
+[data-rich-editor] {
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    overflow: hidden; /* clips the toolbar's own top corners to match */
+}
+
+[data-rich-editor] .ql-toolbar.ql-snow {
+    border: none;
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-surface-2);
+    font-family: var(--font-family);
+}
+
+[data-rich-editor] .ql-container.ql-snow {
+    border: none;
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+}
+
+[data-rich-editor] .ql-editor {
+    min-height: 160px;
+    color: var(--color-text);
+}
+
+[data-rich-editor] .ql-editor.ql-blank::before {
+    color: var(--color-text-light);
+    font-style: normal;
+}
+
+[data-rich-editor].is-invalid {
+    border-color: var(--color-danger);
+}
+
+/*
  * FILE INPUTS
  * The native control (grey "Choose File" + "no file chosen") looks
  * nothing like the rest of the form. Strip the wrapper back — some
@@ -1885,6 +1926,45 @@ table[data-selectable] tbody tr td.text-center {
 .announcement-detail-body .announcement-text {
     margin-top: var(--spacing-16);
     line-height: 1.7;
+}
+
+/* Typography for the sanitized rich-text markup includes/html-sanitizer.php
+   allows through (p, h3, ul/ol/li, blockquote, a, strong/em/u, br) — a
+   legacy plain-text post (rendered via nl2br(esc()) instead, see
+   render_announcement_body() in modules/resident/announcements-view.php)
+   is just text + <br>, so these rules simply don't match anything on it. */
+.announcement-text p {
+    margin: 0 0 var(--spacing-16);
+}
+
+.announcement-text p:last-child {
+    margin-bottom: 0;
+}
+
+.announcement-text h3 {
+    margin: var(--spacing-24) 0 var(--spacing-8);
+    font-size: var(--font-size-large);
+}
+
+.announcement-text ul,
+.announcement-text ol {
+    margin: 0 0 var(--spacing-16);
+    padding-left: var(--spacing-24);
+}
+
+.announcement-text li {
+    margin-bottom: var(--spacing-4);
+}
+
+.announcement-text blockquote {
+    margin: 0 0 var(--spacing-16);
+    padding-left: var(--spacing-16);
+    border-left: 3px solid var(--color-border);
+    color: var(--color-text-light);
+}
+
+.announcement-text a {
+    color: var(--color-accent);
 }
 
 /* --- Image lightbox (shared: infographic zoom) ----------------------- */
