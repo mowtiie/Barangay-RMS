@@ -14,10 +14,11 @@
 #     read path is modules/admin/resident-verification/serve-id.php
 #     after its own Admin/Secretary role check. See that folder's
 #     .htaccess for the full explanation.
-#   - uploads/resident-ids/, uploads/official-pics/  — admin-uploaded
-#     resident/official photos. These ARE meant to be served directly:
-#     the admin edit forms render them with a plain <img src="/uploads/...">
-#     (modules/admin/residents/_form.php, modules/admin/officials/_form.php).
+#   - uploads/resident-ids/, uploads/official-pics/, uploads/user-pics/
+#     — admin-uploaded resident/official/staff photos. These ARE meant to
+#     be served directly: the admin edit forms render them with a plain
+#     <img src="/uploads/..."> (modules/admin/residents/_form.php,
+#     modules/admin/officials/_form.php, modules/admin/users/_form.php).
 #     Filenames are unguessable (bin2hex(random_bytes(16)) in
 #     includes/helpers.php's handle_image_upload()), so this folder-level
 #     protection (no PHP execution, no directory listing) is the right

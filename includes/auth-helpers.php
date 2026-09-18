@@ -173,8 +173,17 @@ function get_resident_from_db(string $identifier) {
  *        role names listed in CLAUDE.md, so we resolve the id to a name
  *        once here (get_user_from_db() already joins it in) instead of
  *        every page having to look it up again.
+ * @param string|null $profile_pic users.profile_pic (a relative
+ *        /uploads/... path, or null) — cached here for the navbar avatar
+ *        (staff_navbar_avatar_html() in includes/helpers.php) so every
+ *        admin page can render it without a query of its own. Like
+ *        $username above, this is a snapshot from login time: if an
+ *        Admin uploads a new photo for an already-logged-in account (in
+ *        System Users, or their own), the navbar won't pick it up until
+ *        that session's next login — same staleness the username itself
+ *        already has, not something new this introduces.
  */
-function create_session(int $user_id, string $username, string $user_access): void {
+function create_session(int $user_id, string $username, string $user_access, ?string $profile_pic = null): void {
     // WHY REGENERATE THE SESSION ID HERE:
     // Session fixation is an attack where someone tricks a victim into
     // using a session ID the attacker already knows (e.g. via a crafted
@@ -188,6 +197,7 @@ function create_session(int $user_id, string $username, string $user_access): vo
     $_SESSION['user_id'] = $user_id;
     $_SESSION['username'] = $username;
     $_SESSION['user_access'] = $user_access;
+    $_SESSION['profile_pic'] = $profile_pic;
     $_SESSION['last_activity'] = time();
     // Fresh login = account was just read from the DB; no need for
     // role-guard.php's revalidation to re-query it on the very next page.

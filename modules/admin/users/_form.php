@@ -22,7 +22,7 @@ $user = $user ?? [];
     </div>
 <?php endif; ?>
 
-<form method="post" action="<?= esc($form_action) ?>" id="user-form" class="form-grid">
+<form method="post" action="<?= esc($form_action) ?>" enctype="multipart/form-data" id="user-form" class="form-grid">
     <?= csrf_input() ?>
 
     <div class="form-group">
@@ -94,6 +94,16 @@ $user = $user ?? [];
             class="form-input"
             value="<?= esc($old['contact_no'] ?? $user['contact_no'] ?? '') ?>"
         >
+    </div>
+
+    <div class="form-group">
+        <label for="profile_pic">Photo</label>
+        <?php if (!empty($user['profile_pic'])): ?>
+            <div><img src="<?= esc(BASE_URL . '/uploads/' . $user['profile_pic']) ?>" alt="Current photo" style="max-width:150px;display:block;border-radius:6px;margin-bottom:6px;"></div>
+            <p><small>Uploading a new file will replace this.</small></p>
+        <?php endif; ?>
+        <input type="file" id="profile_pic" name="profile_pic" class="form-input" accept="image/jpeg,image/png,image/webp" data-image-preview>
+        <small class="text-muted">JPG, PNG or WebP, up to <?= (int) (MAX_UPLOAD_SIZE / 1024 / 1024) ?>MB. Shown on this account's navbar chip and profile page.</small>
     </div>
 
     <div class="form-group">

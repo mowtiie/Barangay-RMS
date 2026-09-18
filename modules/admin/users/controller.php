@@ -155,6 +155,19 @@ function handle_add(): void {
         $errors[] = 'Password and confirmation do not match.';
     }
 
+    // Optional, same pattern as the officials/announcements image fields:
+    // handle_image_upload() already treats "no file chosen" as ok=true,
+    // path=null, so this is a no-op when the field is left blank.
+    $profile_pic = null;
+    if (!empty($_FILES['profile_pic']['name'])) {
+        $upload = handle_image_upload($_FILES['profile_pic'], 'user-pics', ['image/jpeg', 'image/png', 'image/webp']);
+        if (!$upload['ok']) {
+            $errors[] = $upload['error'];
+        } else {
+            $profile_pic = $upload['path'];
+        }
+    }
+
     if (!empty($errors)) {
         flash_form_errors($errors, $_POST);
         redirect(BASE_URL . '/modules/admin/users/form.php');
@@ -162,8 +175,8 @@ function handle_add(): void {
 
     try {
         $stmt = $pdo->prepare(
-            'INSERT INTO users (fname, lname, mname, email, username, contact_no, password, user_access, added_by, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+            'INSERT INTO users (fname, lname, mname, email, username, contact_no, password, user_access, profile_pic, added_by, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
             $data['fname'],
@@ -174,6 +187,7 @@ function handle_add(): void {
             $data['contact_no'],
             hash_password($password),
             $data['user_access'],
+            $profile_pic,
             (int)$_SESSION['user_id'],
         ]);
 
@@ -228,6 +242,17 @@ function handle_edit(): void {
         }
     }
 
+    // Same "blank keeps the current file" rule as the password above.
+    $profile_pic = $existing['profile_pic'];
+    if (!empty($_FILES['profile_pic']['name'])) {
+        $upload = handle_image_upload($_FILES['profile_pic'], 'user-pics', ['image/jpeg', 'image/png', 'image/webp']);
+        if (!$upload['ok']) {
+            $errors[] = $upload['error'];
+        } else {
+            $profile_pic = $upload['path'];
+        }
+    }
+
     if (!empty($errors)) {
         flash_form_errors($errors, $_POST);
         redirect(BASE_URL . '/modules/admin/users/form.php?id=' . $id);
@@ -239,7 +264,7 @@ function handle_edit(): void {
     try {
         $stmt = $pdo->prepare(
             'UPDATE users SET fname = ?, lname = ?, mname = ?, email = ?, username = ?, contact_no = ?,
-                password = ?, user_access = ?, modified_by = ?, date_modified = NOW()
+                password = ?, user_access = ?, profile_pic = ?, modified_by = ?, date_modified = NOW()
              WHERE id = ?'
         );
         $stmt->execute([
@@ -251,6 +276,7 @@ function handle_edit(): void {
             $data['contact_no'],
             $password_to_store,
             $data['user_access'],
+            $profile_pic,
             (int)$_SESSION['user_id'],
             $id,
         ]);
