@@ -34,7 +34,7 @@ require_login();
 
 $stmt = $pdo->prepare(
     'SELECT fname, lname, mname, email, username, contact_no,
-            date_added, date_modified
+            profile_pic, date_added, date_modified
      FROM users WHERE id = ? AND archive IS NULL'
 );
 $stmt->execute([(int) $_SESSION['user_id']]);
@@ -70,7 +70,7 @@ $page_title = 'My Profile — Barangay Balibago RMS';
             <div class="navbar-brand">Barangay RMS</div>
             <nav class="navbar-menu">
                 <?php render_staff_notification_bell(); ?>
-                <a href="<?= esc(BASE_URL) ?>/modules/admin/profile/index.php" class="navbar-identity"><?= esc($_SESSION['username']) ?></a>
+                <a href="<?= esc(BASE_URL) ?>/modules/admin/profile/index.php" class="navbar-identity<?= empty($_SESSION['profile_pic']) ? '' : ' navbar-identity--has-photo' ?>"><?= staff_navbar_avatar_html() . esc($_SESSION['username']) ?></a>
                 <a href="<?= esc(BASE_URL) ?>/modules/admin/login.php?logout=1">Log out</a>
             </nav>
             <button class="hamburger" aria-label="Toggle menu">
@@ -160,10 +160,28 @@ $page_title = 'My Profile — Barangay Balibago RMS';
                         font-weight: var(--font-weight-bold);
                         width: fit-content;
                     }
+
+                    /* Set via System Users (modules/admin/users/) — this
+                       page is read-only, same reason there's no edit
+                       form for the fields below (see this file's header
+                       comment). */
+                    .profile-photo {
+                        width: 96px;
+                        height: 96px;
+                        border-radius: 999px;
+                        object-fit: cover;
+                        margin-bottom: var(--spacing-24);
+                        background: var(--color-surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Ccircle cx='12' cy='8.5' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z'/%3E%3C/svg%3E") center / 48px no-repeat;
+                    }
                 </style>
 
                 <div class="profile-card">
                     <h2>Account Info</h2>
+                    <?php if (!empty($staff['profile_pic'])): ?>
+                        <img class="profile-photo" src="<?= esc(BASE_URL . '/uploads/' . $staff['profile_pic']) ?>" alt="">
+                    <?php else: ?>
+                        <div class="profile-photo" aria-hidden="true"></div>
+                    <?php endif; ?>
                     <div class="profile-detail-grid">
                         <div class="profile-detail-item">
                             <div class="profile-detail-label">Name</div>

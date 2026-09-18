@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($user && verify_password($password, $user['password'])) {
             clear_login_attempts($identifier);
-            create_session((int)$user['id'], $user['username'], $user['access_name']);
+            create_session((int)$user['id'], $user['username'], $user['access_name'], $user['profile_pic']);
             log_activity((int)$user['id'], 'Logged in');
             header('Location: ' . admin_landing_url());
             exit;

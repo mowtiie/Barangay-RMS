@@ -7,6 +7,26 @@ function esc($text) {
 }
 
 /**
+ * The staff navbar identity chip's photo, if the logged-in account has
+ * one (users.profile_pic, cached in $_SESSION by create_session() —
+ * see its doc comment in includes/auth-helpers.php). Returns '' when
+ * there's none, so callers can echo this directly and fall back to the
+ * chip's default CSS icon (.navbar-identity::before in components.css,
+ * suppressed by the navbar-identity--has-photo class this markup adds).
+ *
+ * One shared function instead of repeating this markup inline, since
+ * ~38 admin pages each render their own copy of the navbar (no shared
+ * admin header partial exists yet — see modules/admin/*\/form.php /
+ * index.php / view.php).
+ */
+function staff_navbar_avatar_html(): string {
+    if (empty($_SESSION['profile_pic'])) {
+        return '';
+    }
+    return '<img src="' . esc(BASE_URL . '/uploads/' . $_SESSION['profile_pic']) . '" alt="" class="navbar-identity-photo">';
+}
+
+/**
  * Inline <head> script that applies the saved dark/light choice BEFORE
  * the stylesheets paint, so moving between pages doesn't flash the light
  * theme for a frame first. Mirrors bootstrapTheme() in assets/js/ui.js

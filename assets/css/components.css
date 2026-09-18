@@ -895,6 +895,22 @@ table[data-selectable] tbody tr td.text-center {
     background: rgba(255, 255, 255, 0.2);
 }
 
+/* staff_navbar_avatar_html() (includes/helpers.php) adds this modifier
+   + an <img> when the account has a real photo — suppress the generic
+   silhouette ::before so the two don't stack, and give the photo the
+   same 24px circular treatment. */
+.navbar-menu > .navbar-identity--has-photo::before {
+    content: none;
+}
+
+.navbar-identity-photo {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    object-fit: cover;
+}
+
 /* "Log out" is a real action — give it a ghost-button affordance */
 .navbar-menu a {
     display: inline-flex;

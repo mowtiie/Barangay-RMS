@@ -85,7 +85,7 @@ foreach ($pdo->query('SELECT id, type_name FROM payment_type ORDER BY id') as $r
             <div class="navbar-brand">Barangay RMS</div>
             <nav class="navbar-menu">
                 <?php render_staff_notification_bell(); ?>
-                <a href="<?= esc(BASE_URL) ?>/modules/admin/profile/index.php" class="navbar-identity"><?= esc($_SESSION['username']) ?></a>
+                <a href="<?= esc(BASE_URL) ?>/modules/admin/profile/index.php" class="navbar-identity<?= empty($_SESSION['profile_pic']) ? '' : ' navbar-identity--has-photo' ?>"><?= staff_navbar_avatar_html() . esc($_SESSION['username']) ?></a>
                 <a href="<?= esc(BASE_URL) ?>/modules/admin/login.php?logout=1">Log out</a>
             </nav>
             <button class="hamburger" aria-label="Toggle menu">
