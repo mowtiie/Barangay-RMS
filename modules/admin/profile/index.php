@@ -160,19 +160,6 @@ $page_title = 'My Profile — Barangay Balibago RMS';
                         font-weight: var(--font-weight-bold);
                         width: fit-content;
                     }
-
-                    /* Set via System Users (modules/admin/users/) — this
-                       page is read-only, same reason there's no edit
-                       form for the fields below (see this file's header
-                       comment). */
-                    .profile-photo {
-                        width: 96px;
-                        height: 96px;
-                        border-radius: 999px;
-                        object-fit: cover;
-                        margin-bottom: var(--spacing-24);
-                        background: var(--color-surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Ccircle cx='12' cy='8.5' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z'/%3E%3C/svg%3E") center / 48px no-repeat;
-                    }
                 </style>
 
                 <div class="profile-card">

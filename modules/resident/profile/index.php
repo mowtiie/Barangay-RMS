@@ -31,7 +31,7 @@ require_resident_login();
 $stmt = $pdo->prepare(
     'SELECT firstname, midname, lastname, email, username, contact_no, dob, gender,
             civil_status, religion, nationality, pob, national_id_no, sitio, house_no,
-            occupation, voter_status, precinct_no, vaccination_status,
+            occupation, voter_status, precinct_no, vaccination_status, image,
             verification_status, residency_status, date_added,
             notify_document_requests, notify_court_reservations, notify_announcements
      FROM resident_records WHERE id = ? AND archive IS NULL'
@@ -261,6 +261,20 @@ require __DIR__ . '/../portal/partials/header.php';
 
 <div class="section">
     <h2>Account Info</h2>
+
+    <?php
+    // Set through Resident Records by staff (modules/admin/residents/),
+    // same as an official's photo — read-only here for the same reason
+    // every other field on this page is: a resident self-editing their
+    // own record would bypass staff verification. Reuses .profile-photo
+    // from components.css (introduced for the staff profile page,
+    // modules/admin/profile/index.php) so both profile pages match.
+    ?>
+    <?php if (!empty($resident['image'])): ?>
+        <img class="profile-photo" src="<?= esc(BASE_URL . '/uploads/' . $resident['image']) ?>" alt="">
+    <?php else: ?>
+        <div class="profile-photo" aria-hidden="true"></div>
+    <?php endif; ?>
 
     <!-- Identity & Account -->
     <div class="profile-info-section">
