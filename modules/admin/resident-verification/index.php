@@ -22,6 +22,7 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/barangay-settings.php';
 
 require_permission('resident_verification.view');
 
@@ -34,24 +35,65 @@ $total = (int)$pdo->query(
 )->fetchColumn();
 $total_pages = max(1, (int)ceil($total / $per_page));
 
+// Distance-from-center flagging (a screening AID, not proof — same
+// caveat as the GPS map link on review.php): only active once the
+// Chairman/Secretary has set a center point in Barangay Settings. Purely
+// advisory — it changes sort/badge, never what a Secretary is allowed to
+// approve.
+$center_lat = barangay_setting('verification_center_lat');
+$center_lng = barangay_setting('verification_center_lng');
+$radius_km = (float) barangay_setting('verification_radius_km');
+$has_center = $center_lat !== '' && $center_lng !== '';
+
 // Column sort. Defaults to oldest-first so nothing sits ignored at the
 // bottom of the queue. See resolve_sort() / sort_th().
-$sort = resolve_sort([
+$sort_columns = [
     'first'      => 'firstname',
     'middle'     => 'midname',
     'last'       => 'lastname',
     'email'      => 'email',
     'id_type'    => 'id_document_type',
     'registered' => 'date_added',
-], 'registered', 'asc');
+];
+if ($has_center) {
+    // 'distance_km' is a SELECT-list alias (added below), not a table
+    // column, but it still passes resolve_sort()'s identifier check and
+    // MySQL accepts an alias in ORDER BY.
+    $sort_columns['distance'] = 'distance_km';
+}
+$sort = resolve_sort($sort_columns, 'registered', 'asc');
+
+$distance_select = '';
+$params = [];
+if ($has_center) {
+    // Haversine distance in km. gps_lat/gps_lng are always present for a
+    // self-registered account (register.php requires both), so no NULL
+    // handling needed here.
+    // Each occurrence gets its own placeholder name — PDO_MYSQL with
+    // EMULATE_PREPARES off (config/db.php) rejects a named placeholder
+    // reused more than once in the same query ("Invalid parameter number").
+    $distance_select = ',
+         (6371 * ACOS(
+             LEAST(1, GREATEST(-1,
+                 COS(RADIANS(:center_lat_a)) * COS(RADIANS(gps_lat)) * COS(RADIANS(gps_lng) - RADIANS(:center_lng))
+                 + SIN(RADIANS(:center_lat_b)) * SIN(RADIANS(gps_lat))
+             ))
+         )) AS distance_km';
+    $params[':center_lat_a'] = (float) $center_lat;
+    $params[':center_lat_b'] = (float) $center_lat;
+    $params[':center_lng'] = (float) $center_lng;
+}
 
 $stmt = $pdo->prepare(
-    "SELECT id, firstname, midname, lastname, email, id_document_type, date_added
+    "SELECT id, firstname, midname, lastname, email, id_document_type, date_added{$distance_select}
      FROM resident_records
      WHERE verification_status = 'Pending' AND username IS NOT NULL AND archive IS NULL
      {$sort['sql']}
      LIMIT :limit OFFSET :offset"
 );
+foreach ($params as $name => $value) {
+    $stmt->bindValue($name, $value);
+}
 $stmt->bindValue(':limit', $per_page, PDO::PARAM_INT);
 $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
@@ -101,6 +143,16 @@ $message = get_message();
                     </div>
                 <?php endif; ?>
 
+                <?php if (!$has_center): ?>
+                    <div class="alert alert-info">
+                        No verification center is set, so registrations aren't flagged by distance.
+                        <?php if (has_permission('barangay_settings.edit')): ?>
+                            <a href="<?= esc(BASE_URL) ?>/modules/admin/barangay-settings/index.php">Set one in Barangay Settings</a>
+                            to sort/flag this queue by how far each registration's reported location is from the barangay.
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
+
                 <?php render_list_toolbar([
                     'single' => [
                         ['label' => 'Review', 'href' => 'review.php?id={id}', 'class' => 'btn-primary'],
@@ -118,11 +170,14 @@ $message = get_message();
                                 <?= sort_th('email', 'Email', $sort) ?>
                                 <?= sort_th('id_type', 'ID Type', $sort) ?>
                                 <?= sort_th('registered', 'Date Registered', $sort, 'desc') ?>
+                                <?php if ($has_center): ?>
+                                    <?= sort_th('distance', 'Distance', $sort) ?>
+                                <?php endif; ?>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($pending)): ?>
-                                <tr><td colspan="7" class="text-center">No pending registrations. All caught up.</td></tr>
+                                <tr><td colspan="<?= $has_center ? 8 : 7 ?>" class="text-center">No pending registrations. All caught up.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($pending as $r): ?>
                                 <tr>
@@ -133,6 +188,15 @@ $message = get_message();
                                     <td><?= esc($r['email'] ?? '') ?></td>
                                     <td><?= esc($r['id_document_type'] ?? '') ?></td>
                                     <td><?= esc(format_date($r['date_added'], 'M d, Y h:i A')) ?></td>
+                                    <?php if ($has_center): ?>
+                                        <?php $dist = (float) $r['distance_km']; $in_area = $dist <= $radius_km; ?>
+                                        <td>
+                                            <?= number_format($dist, 1) ?> km
+                                            <span class="badge" style="background-color: var(<?= $in_area ? '--color-success' : '--color-warning' ?>);">
+                                                <?= $in_area ? 'In area' : 'Review closely' ?>
+                                            </span>
+                                        </td>
+                                    <?php endif; ?>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

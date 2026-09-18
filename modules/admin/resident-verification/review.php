@@ -22,6 +22,7 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/barangay-settings.php';
 
 require_permission('resident_verification.view');
 
@@ -46,6 +47,22 @@ $is_pdf = $ext === 'pdf';
 $maps_url = null;
 if ($resident['gps_lat'] !== null && $resident['gps_lng'] !== null) {
     $maps_url = 'https://maps.google.com/?q=' . urlencode($resident['gps_lat']) . ',' . urlencode($resident['gps_lng']);
+}
+
+// Same distance-from-center flag as the queue list — a screening aid
+// shown alongside the raw GPS pin, not a substitute for the human look
+// at it. See includes/barangay-settings.php.
+$center_lat = barangay_setting('verification_center_lat');
+$center_lng = barangay_setting('verification_center_lng');
+$radius_km = (float) barangay_setting('verification_radius_km');
+$distance_km = null;
+if ($center_lat !== '' && $center_lng !== '' && $resident['gps_lat'] !== null && $resident['gps_lng'] !== null) {
+    $distance_km = haversine_km(
+        (float) $center_lat,
+        (float) $center_lng,
+        (float) $resident['gps_lat'],
+        (float) $resident['gps_lng']
+    );
 }
 
 $message = get_message();
@@ -165,6 +182,14 @@ $message = get_message();
                                             <a href="<?= esc($maps_url) ?>" target="_blank" rel="noopener noreferrer">
                                                 <?= esc($resident['gps_lat']) ?>, <?= esc($resident['gps_lng']) ?> (open in Google Maps)
                                             </a>
+                                            <?php if ($distance_km !== null): ?>
+                                                <?php $in_area = $distance_km <= $radius_km; ?>
+                                                <p>
+                                                    <span class="badge" style="background-color: var(<?= $in_area ? '--color-success' : '--color-warning' ?>);">
+                                                        <?= number_format($distance_km, 1) ?> km from center &mdash; <?= $in_area ? 'in area' : 'review closely' ?>
+                                                    </span>
+                                                </p>
+                                            <?php endif; ?>
                                             <p class="form-help">
                                                 Confirm this falls within Barangay Balibago. This is a
                                                 self-reported device location — a screening aid, not proof.

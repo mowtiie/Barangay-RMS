@@ -24,7 +24,7 @@
  * Every editable setting, in display order. 'group' is just for the
  * settings-page UI (mirrors permission_modules()'s grouping).
  *
- * @return array<string, array{label: string, group: string, default: string, type: string}>
+ * @return array<string, array{label: string, group: string, default: string, type: string, required?: bool}>
  */
 function barangay_settings_catalog(): array
 {
@@ -60,6 +60,27 @@ function barangay_settings_catalog(): array
             'label' => 'Court Reservation Fee', 'group' => 'Fees',
             'default' => '300.00', 'type' => 'number',
         ],
+        // Registration-verification distance flag (see the Secretary
+        // workload discussion this came out of): purely advisory — the
+        // Resident Verification queue uses this to badge a pending
+        // registration as "in area" / "review closely" and to sort by
+        // distance, but Approve/Reject stays a manual per-record decision
+        // either way. 'required' => false on the two coordinates lets the
+        // feature stay OFF (no center configured) without blocking saves
+        // of the unrelated Contact Info / Court Reservation groups on
+        // this same form.
+        'verification_center_lat' => [
+            'label' => 'Verification Center Latitude', 'group' => 'Registration Verification',
+            'default' => '', 'type' => 'text', 'required' => false,
+        ],
+        'verification_center_lng' => [
+            'label' => 'Verification Center Longitude', 'group' => 'Registration Verification',
+            'default' => '', 'type' => 'text', 'required' => false,
+        ],
+        'verification_radius_km' => [
+            'label' => 'Expected Radius (km)', 'group' => 'Registration Verification',
+            'default' => '5', 'type' => 'number',
+        ],
     ];
 }
 
@@ -92,4 +113,27 @@ function barangay_setting(string $key): string
 
     $catalog = barangay_settings_catalog();
     return $catalog[$key]['default'] ?? '';
+}
+
+/**
+ * Great-circle distance between two lat/lng points, in kilometers
+ * (Haversine formula). Used by the Resident Verification queue/review
+ * page to flag how far a registration's reported GPS point is from the
+ * configured 'verification_center_lat/lng' — a screening aid, not proof.
+ *
+ * The list page (modules/admin/resident-verification/index.php) computes
+ * the same formula in SQL instead, because it needs to ORDER BY it before
+ * LIMIT/OFFSET; this PHP version is for the single-record review page,
+ * where there's nothing to sort.
+ */
+function haversine_km(float $lat1, float $lng1, float $lat2, float $lng2): float
+{
+    $earth_radius_km = 6371.0;
+    $lat_delta = deg2rad($lat2 - $lat1);
+    $lng_delta = deg2rad($lng2 - $lng1);
+
+    $a = sin($lat_delta / 2) ** 2
+        + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($lng_delta / 2) ** 2;
+
+    return $earth_radius_km * 2 * atan2(sqrt($a), sqrt(1 - $a));
 }
