@@ -11,12 +11,12 @@
  * copy-pasted `<nav class="sidebar">` block that used to live in ~40
  * files (Phase C of module 2.8.4).
  *
- * NAV SHAPE: a flat list, except an item with a `children` key is a
- * collapsible group (a <details>/<summary>) — E-Services, Records,
- * Reports, Settings, and (Admin-only) Administration (2026-09 sidebar
- * reorganization; Reports was the original one of these). Groups (other
- * than the fixed Admin-only cluster) and their children are ordered
- * alphabetically by label. A group has no page of its own; clicking its
+ * NAV SHAPE: a flat list mixing groups and flat leaf items, ordered
+ * alphabetically by label (case-insensitive). Groups are collapsible
+ * <details>/<summary> blocks (E-Services, Records, Reports, Settings);
+ * flat leaves include three Admin-only items (Backup & Restore, Role
+ * Permissions, System Users) interspersed in alphabetical order (2026-09
+ * sidebar reorganization). A group has no page of its own; clicking its
  * summary just expands/collapses it (state persists via localStorage —
  * see initNavGroups() in assets/js/ui.js). It auto-expands when one of
  * its children is the active page.
@@ -54,6 +54,8 @@ function admin_nav_items(): array
     $role = $_SESSION['user_access'] ?? '';
 
     return [
+        ['key' => 'backup_restore',   'label' => 'Backup & Restore', 'path' => '/modules/admin/utilities/backup-restore.php', 'visible' => $role === ROLE_ADMIN],
+
         ['key' => 'eservices', 'label' => 'E-Services', 'children' => [
             ['key' => 'announcements',      'label' => 'Announcements',      'path' => '/modules/admin/announcements/index.php',      'visible' => has_permission('announcements.view')],
             ['key' => 'court_reservations', 'label' => 'Court Reservations', 'path' => '/modules/admin/court-reservations/index.php', 'visible' => has_permission('court_reservations.view')],
@@ -80,24 +82,14 @@ function admin_nav_items(): array
             ['key' => 'report_voter',      'label' => 'Voter Status',       'path' => '/modules/admin/reports/voter-status.php',   'visible' => has_permission('report_voter.view')],
         ]],
 
+        ['key' => 'role_permissions', 'label' => 'Role Permissions', 'path' => '/modules/admin/permissions/index.php', 'visible' => $role === ROLE_ADMIN],
+
         ['key' => 'settings', 'label' => 'Settings', 'children' => [
             ['key' => 'barangay_settings', 'label' => 'Barangay',      'path' => '/modules/admin/barangay-settings/index.php', 'visible' => has_permission('barangay_settings.edit')],
             ['key' => 'document_settings', 'label' => 'Fees',        'path' => '/modules/admin/document-settings/index.php', 'visible' => has_permission('document_settings.edit')],
         ]],
 
-        // Divider before the Administrator-only cluster.
-        ['divider' => true, 'visible' => $role === ROLE_ADMIN],
-
-        // Always all-or-nothing (every child gates on ROLE_ADMIN alone),
-        // so this never hits the auto-flatten single-child case above —
-        // it's either the full 3-item group or invisible entirely. Kept
-        // as its own fixed cluster after the divider rather than sorted
-        // in with the rest — see the NAV SHAPE note above.
-        ['key' => 'administration', 'label' => 'Administration', 'children' => [
-            ['key' => 'backup_restore',   'label' => 'Backup & Restore', 'path' => '/modules/admin/utilities/backup-restore.php', 'visible' => $role === ROLE_ADMIN],
-            ['key' => 'role_permissions', 'label' => 'Role Permissions', 'path' => '/modules/admin/permissions/index.php',        'visible' => $role === ROLE_ADMIN],
-            ['key' => 'system_users',     'label' => 'System Users',     'path' => '/modules/admin/users/index.php',              'visible' => $role === ROLE_ADMIN],
-        ]],
+        ['key' => 'system_users', 'label' => 'System Users', 'path' => '/modules/admin/users/index.php', 'visible' => $role === ROLE_ADMIN],
     ];
 }
 
@@ -124,7 +116,6 @@ function nav_icon(string $key): string
         'eservices'           => '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
         'reports'             => '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
         'settings'            => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
-        'administration'     => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
         'system_users'       => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
         'role_permissions'   => '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
         'backup_restore'     => '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
