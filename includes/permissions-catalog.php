@@ -216,28 +216,26 @@ function permission_default_grants(): array
     $reports = ['report_population.view', 'report_gender.view', 'report_voter.view', 'report_senior.view', 'report_blotter.view', 'report_deceased.view'];
     $docreq = ['document_requests.view', 'document_requests.add', 'document_requests.edit', 'document_requests.process'];
 
+    // Per CLAUDE.md's role table, the Chairman gets "everything the
+    // Secretary can do, plus Officials & Staff records" — so build
+    // Chairman's grant FROM Secretary's instead of maintaining two lists
+    // that can drift apart (see 2026-09-19 RBAC review).
+    $secretary_grants = array_merge(
+        $crud('residents'), ['residents.weed'],
+        $crud('households'), $crud('blotters'),
+        $crud('announcements'),
+        $docreq,
+        ['revenue.view', 'document_settings.edit'],
+        ['barangay_settings.edit'],
+        ['resident_verification.view', 'resident_verification.decide'],
+        ['survey_review.view', 'survey_review.decide'],
+        ['court_reservations.view', 'court_reservations.decide', 'court_reservations.blocked_dates'],
+        $reports
+    );
+
     return [
-        ROLE_CHAIRMAN => array_merge(
-            $crud('residents'), ['residents.weed'],
-            $crud('households'), $crud('blotters'),
-            $crud('officials'), $crud('announcements'),
-            $docreq,
-            ['revenue.view', 'document_settings.edit'],
-            ['barangay_settings.edit'],
-            $reports
-        ),
-        ROLE_SECRETARY => array_merge(
-            $crud('residents'), ['residents.weed'],
-            $crud('households'), $crud('blotters'),
-            $crud('announcements'),
-            $docreq,
-            ['revenue.view', 'document_settings.edit'],
-            ['barangay_settings.edit'],
-            ['resident_verification.view', 'resident_verification.decide'],
-            ['survey_review.view', 'survey_review.decide'],
-            ['court_reservations.view', 'court_reservations.decide', 'court_reservations.blocked_dates'],
-            $reports
-        ),
+        ROLE_CHAIRMAN => array_merge($secretary_grants, $crud('officials')),
+        ROLE_SECRETARY => $secretary_grants,
         ROLE_BHW => [
             'survey_review.view',
             'survey_review.intake',
