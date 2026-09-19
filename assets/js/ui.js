@@ -854,30 +854,90 @@ function initAnnouncementEditor() {
  * get, so make it clear and specific.
  *
  * Usage: add data-confirm="Custom message" to any button/form, and this
- * function wires up the dialog.
+ * function wires up the dialog. Uses the same .modal-overlay/.modal
+ * markup as the list-page bulk-action confirm (includes/list-controls.php)
+ * for a consistent look, but builds its own copy on demand — most pages
+ * with a data-confirm button (permissions, backup/restore, court
+ * reservation approval) never call render_list_toolbar() and so never
+ * get that markup from PHP.
  */
 function initDestructiveActions() {
     const buttons = document.querySelectorAll('[data-confirm]');
+    const archiveForms = document.querySelectorAll('form[action*="action=archive"]');
+    if (!buttons.length && !archiveForms.length) {
+        return;
+    }
+
+    let modal = null;
+    let pendingConfirm = null;
+
+    function buildModal() {
+        const overlay = document.createElement('div');
+        overlay.className = 'modal-overlay';
+        overlay.hidden = true;
+        overlay.innerHTML =
+            '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">' +
+                '<h2 class="modal-title" id="confirm-modal-title">Confirm</h2>' +
+                '<p class="modal-body"></p>' +
+                '<div class="modal-actions">' +
+                    '<button type="button" class="btn btn-secondary" data-confirm-modal-cancel>Cancel</button>' +
+                    '<button type="button" class="btn btn-primary" data-confirm-modal-confirm>Confirm</button>' +
+                '</div>' +
+            '</div>';
+        document.body.appendChild(overlay);
+
+        overlay.querySelector('[data-confirm-modal-cancel]').addEventListener('click', closeModal);
+        overlay.addEventListener('click', function (e) {
+            if (e.target === overlay) { closeModal(); }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !overlay.hidden) { closeModal(); }
+        });
+        overlay.querySelector('[data-confirm-modal-confirm]').addEventListener('click', function () {
+            const fn = pendingConfirm;
+            closeModal();
+            if (fn) { fn(); }
+        });
+        return overlay;
+    }
+
+    function closeModal() {
+        if (modal) { modal.hidden = true; }
+        pendingConfirm = null;
+    }
+
+    // Echo the triggering button's own weight (danger/secondary/primary)
+    // onto the modal's Confirm button instead of a one-size-fits-all color.
+    function openModal(message, confirmClass, onConfirm) {
+        if (!modal) { modal = buildModal(); }
+        modal.querySelector('.modal-body').textContent = message;
+        modal.querySelector('[data-confirm-modal-confirm]').className = 'btn ' + confirmClass;
+        pendingConfirm = onConfirm;
+        modal.hidden = false;
+    }
 
     buttons.forEach(button => {
         button.addEventListener('click', function (e) {
+            e.preventDefault();
             const message = this.getAttribute('data-confirm');
-            if (!confirm(message)) {
-                e.preventDefault();
-            }
+            const confirmClass = this.classList.contains('btn-danger') ? 'btn-danger'
+                : this.classList.contains('btn-secondary') ? 'btn-secondary'
+                : 'btn-primary';
+            openModal(message, confirmClass, () => {
+                if (this.form) {
+                    this.form.requestSubmit(this);
+                } else if (this.tagName === 'A' && this.href) {
+                    window.location.href = this.href;
+                }
+            });
         });
     });
 
     // Also handle archive forms (look for action=archive in the form's action)
-    const archiveForms = document.querySelectorAll(
-        'form[action*="action=archive"]'
-    );
     archiveForms.forEach(form => {
         form.addEventListener('submit', function (e) {
-            const message = 'Archive this record? It will no longer appear in the active list.';
-            if (!confirm(message)) {
-                e.preventDefault();
-            }
+            e.preventDefault();
+            openModal('Archive this record? It will no longer appear in the active list.', 'btn-danger', () => form.submit());
         });
     });
 }
