@@ -50,6 +50,7 @@ try {
 
 $modules = permission_modules();
 $flag_catalog = feature_flag_catalog();
+$defaults = permission_default_grants();
 
 // Group modules for display: Records / Services / Revenue / Reports
 $groups = [];
@@ -75,20 +76,6 @@ function granted(array $grants, string $roleName, string $key): bool
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
-    <style>
-        .perm-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-small); }
-        .perm-table th, .perm-table td { padding: 8px 12px; border-bottom: 1px solid var(--color-border); text-align: left; }
-        .perm-table thead th { position: sticky; top: 0; z-index: 1; background: var(--color-surface); color: var(--color-text); text-transform: none; letter-spacing: 0; border-bottom: 2px solid var(--color-border); }
-        .perm-table th.role-col, .perm-table td.role-col { text-align: center; width: 130px; }
-        .perm-table tr.group-row td { background: var(--color-surface-3); font-weight: var(--font-weight-bold); text-transform: uppercase; letter-spacing: .04em; font-size: 11px; color: var(--color-text-light); }
-        .perm-table tr.module-row td { background: var(--color-surface-2); font-weight: var(--font-weight-bold); }
-        .perm-table td.action-label { padding-left: 28px; color: var(--color-text); }
-        .perm-table input[type=checkbox] { width: 17px; height: 17px; cursor: pointer; }
-        .perm-actions { display: flex; gap: var(--spacing-16); align-items: center; margin: var(--spacing-24) 0; flex-wrap: wrap; }
-        .perm-note { color: var(--color-text-light); font-size: var(--font-size-small); }
-        .flag-list { display: grid; gap: 10px; margin-top: var(--spacing-8); }
-        .flag-list label { display: flex; align-items: center; gap: 10px; }
-    </style>
 </head>
 <body>
     <div class="admin-container">
@@ -136,69 +123,118 @@ function granted(array $grants, string $roleName, string $key): bool
                     changed here. The Audit Trail stays Administrator + Chairman.
                 </p>
 
+                <div class="perm-toolbar">
+                    <div class="perm-search">
+                        <svg class="perm-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                        <input type="text" id="permFilter" class="perm-search-input" placeholder="Filter modules…" aria-label="Filter modules by name">
+                    </div>
+                    <form method="post" action="controller.php?action=reset" class="perm-reset-form">
+                        <?= csrf_input() ?>
+                        <button type="submit" class="btn btn-secondary"
+                                data-confirm="Reset every role back to the default permissions and switch all e-services on? This overwrites all the choices above.">
+                            Reset to defaults
+                        </button>
+                    </form>
+                </div>
+
                 <form method="post" action="controller.php?action=save">
                     <?= csrf_input() ?>
 
-                    <div class="table-container">
-                        <table class="perm-table">
-                            <thead>
-                                <tr>
-                                    <th>Module / action</th>
-                                    <?php foreach ($editable_roles as $role): ?>
-                                        <th class="role-col"><?= esc($role) ?></th>
-                                    <?php endforeach; ?>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($groups as $groupName => $groupModules): ?>
-                                    <tr class="group-row"><td colspan="<?= 1 + count($editable_roles) ?>"><?= esc($groupName) ?></td></tr>
-                                    <?php foreach ($groupModules as $mod => $meta): ?>
-                                        <tr class="module-row"><td colspan="<?= 1 + count($editable_roles) ?>"><?= esc($meta['label']) ?></td></tr>
-                                        <?php foreach ($meta['actions'] as $action => $actionLabel): ?>
-                                            <?php $key = $mod . '.' . $action; ?>
-                                            <tr>
-                                                <td class="action-label"><?= esc($actionLabel) ?></td>
-                                                <?php foreach ($editable_roles as $role): ?>
-                                                    <td class="role-col">
-                                                        <input type="checkbox" name="perm[<?= $role_id[$role] ?>][<?= esc($key) ?>]" value="1"<?= granted($grants, $role, $key) ? ' checked' : '' ?> aria-label="<?= esc($role . ' — ' . $key) ?>">
-                                                    </td>
-                                                <?php endforeach; ?>
+                    <div class="perm-matrix-wrap">
+                        <div class="table-container">
+                            <table class="perm-table">
+                                <thead>
+                                    <tr>
+                                        <th class="perm-col-label">Module / action</th>
+                                        <?php foreach ($editable_roles as $role): ?>
+                                            <th class="role-col">
+                                                <div class="perm-role-head">
+                                                    <span><?= esc($role) ?></span>
+                                                </div>
+                                            </th>
+                                        <?php endforeach; ?>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($groups as $groupName => $groupModules): ?>
+                                        <?php $groupSlug = strtolower(str_replace(' ', '_', $groupName)); ?>
+                                        <tr class="group-row" data-group-row>
+                                            <td colspan="<?= 1 + count($editable_roles) ?>">
+                                                <button type="button" class="perm-group-toggle" aria-expanded="true" data-group="<?= esc($groupSlug) ?>">
+                                                    <svg class="perm-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                                                    <span><?= esc($groupName) ?></span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <?php foreach ($groupModules as $mod => $meta): ?>
+                                            <tr class="module-row" data-module-row data-group="<?= esc($groupSlug) ?>" data-module="<?= esc($mod) ?>">
+                                                <td colspan="<?= 1 + count($editable_roles) ?>">
+                                                    <div class="perm-module-head">
+                                                        <?= nav_icon($mod) ?>
+                                                        <span><?= esc($meta['label']) ?></span>
+                                                    </div>
+                                                </td>
                                             </tr>
+                                            <?php foreach ($meta['actions'] as $action => $actionLabel): ?>
+                                                <?php $key = $mod . '.' . $action; ?>
+                                                <tr class="perm-action-row" data-module-row data-group="<?= esc($groupSlug) ?>" data-module="<?= esc($mod) ?>" data-search="<?= esc(strtolower($meta['label'] . ' ' . $actionLabel)) ?>">
+                                                    <td class="action-label perm-col-label">
+                                                        <?= esc($actionLabel) ?>
+                                                    </td>
+                                                    <?php foreach ($editable_roles as $role): ?>
+                                                        <td class="role-col">
+                                                            <label class="switch perm-switch">
+                                                                <input type="checkbox" name="perm[<?= $role_id[$role] ?>][<?= esc($key) ?>]" value="1"<?= granted($grants, $role, $key) ? ' checked' : '' ?> data-initial="<?= granted($grants, $role, $key) ? '1' : '0' ?>" data-default="<?= in_array($key, $defaults[$role] ?? [], true) ? '1' : '0' ?>" aria-label="<?= esc($role . ' — ' . $key) ?>">
+                                                                <span class="switch__track"><span class="switch__thumb"></span></span>
+                                                            </label>
+                                                        </td>
+                                                    <?php endforeach; ?>
+                                                </tr>
+                                            <?php endforeach; ?>
                                         <?php endforeach; ?>
                                     <?php endforeach; ?>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
+                                    <tr class="perm-empty" hidden>
+                                        <td colspan="<?= 1 + count($editable_roles) ?>">No modules match your filter.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
                     <div class="card" style="margin-top:var(--spacing-24);">
                         <div class="card-header"><h2>Resident e-services</h2></div>
                         <div class="card-body">
                             <p class="perm-note">Turn a public service off and residents see "temporarily unavailable" instead of the form.</p>
-                            <div class="flag-list">
+                            <div class="perm-flag-grid">
                                 <?php foreach ($flag_catalog as $flagKey => $flagLabel): ?>
-                                    <label>
-                                        <input type="checkbox" name="flag[<?= esc($flagKey) ?>]" value="1"
-                                               <?= ($flags[$flagKey] ?? true) ? 'checked' : '' ?>>
-                                        <?= esc($flagLabel) ?>
-                                    </label>
+                                    <?php
+                                    $flagIcons = [
+                                        'eservice.document_request' => 'document_requests',
+                                        'eservice.court_reservation' => 'court_reservations',
+                                        'eservice.survey' => 'survey_review',
+                                    ];
+                                    $isEnabled = ($flags[$flagKey] ?? true);
+                                    ?>
+                                    <div class="perm-flag-card<?= $isEnabled ? ' is-on' : '' ?>">
+                                        <?= nav_icon($flagIcons[$flagKey] ?? '') ?>
+                                        <span class="perm-flag-card__label"><?= esc($flagLabel) ?></span>
+                                        <label class="switch">
+                                            <input type="checkbox" name="flag[<?= esc($flagKey) ?>]" value="1"<?= $isEnabled ? ' checked' : '' ?> data-initial="<?= $isEnabled ? '1' : '0' ?>">
+                                            <span class="switch__track"><span class="switch__thumb"></span></span>
+                                        </label>
+                                    </div>
                                 <?php endforeach; ?>
                             </div>
                         </div>
                     </div>
 
-                    <div class="perm-actions">
-                        <button type="submit" class="btn btn-primary">Save changes</button>
-                        <span class="perm-note">or</span>
+                    <div class="perm-savebar" data-perm-savebar hidden>
+                        <span class="perm-savebar__count" data-perm-savebar-count>0 unsaved changes</span>
+                        <div class="perm-savebar__actions">
+                            <button type="button" class="btn btn-secondary" data-perm-discard>Discard changes</button>
+                            <button type="submit" class="btn btn-primary">Save changes</button>
+                        </div>
                     </div>
-                </form>
-
-                <form method="post" action="controller.php?action=reset">
-                    <?= csrf_input() ?>
-                    <button type="submit" class="btn btn-secondary"
-                            data-confirm="Reset every role back to the default permissions and switch all e-services on? This overwrites all the choices above.">
-                        Reset to defaults
-                    </button>
                 </form>
 
                 <?php endif; ?>
@@ -207,5 +243,6 @@ function granted(array $grants, string $roleName, string $key): bool
     </div>
 
     <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
+    <script src="<?= esc(BASE_URL) ?>/assets/js/permissions.js"></script>
 </body>
 </html>

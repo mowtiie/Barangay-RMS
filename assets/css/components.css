@@ -793,6 +793,371 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 /* =====================================================================
+ * SWITCHES & ROLE PERMISSIONS (2.8.4)
+ * =====================================================================
+ * A reusable toggle switch component, first used by Role Permissions
+ * (2.8.4 matrix). Appears as a small on/off control and responds to
+ * focus-visible with the existing global checkbox outline rule.
+ * ===================================================================== */
+
+.switch {
+    --switch-w: 36px;
+    --switch-h: 20px;
+    --switch-thumb: 16px;
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: var(--switch-w);
+    height: var(--switch-h);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.switch input[type="checkbox"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+}
+
+.switch__track {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-border);
+    transition: background-color 0.15s ease;
+}
+
+.switch__thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: var(--switch-thumb);
+    height: var(--switch-thumb);
+    border-radius: 50%;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s ease;
+}
+
+.switch input[type="checkbox"]:checked ~ .switch__track {
+    background: var(--color-success);
+}
+
+.switch input[type="checkbox"]:checked ~ .switch__track .switch__thumb {
+    transform: translateX(calc(var(--switch-w) - var(--switch-h)));
+}
+
+.switch--sm {
+    --switch-w: 30px;
+    --switch-h: 17px;
+    --switch-thumb: 13px;
+}
+
+.switch--xs {
+    --switch-w: 26px;
+    --switch-h: 15px;
+    --switch-thumb: 11px;
+}
+
+.switch--custom::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-warning);
+}
+
+.switch--dirty .switch__track {
+    box-shadow: 0 0 0 2px var(--color-accent) inset;
+}
+
+/* =====================================================================
+ * ROLE PERMISSIONS PAGE (2.8.4)
+ * =====================================================================
+ * The admin matrix for toggling staff role permissions and e-service
+ * flags. Includes search, collapsible groups, select-all toggles, and
+ * a sticky save bar at the bottom.
+ * ===================================================================== */
+
+.perm-reset-form {
+    flex-shrink: 0;
+}
+
+.perm-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-16);
+    margin-bottom: var(--spacing-16);
+    flex-wrap: wrap;
+}
+
+.perm-search {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    flex: 1 1 auto;
+}
+
+.perm-search-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: var(--color-text-light);
+}
+
+.perm-search-input {
+    flex: 1 1 auto;
+    padding: var(--spacing-8) var(--spacing-12);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    font-size: var(--font-size-base);
+    background: var(--color-surface);
+    color: var(--color-text);
+    transition: border-color 0.15s ease;
+}
+
+.perm-search-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+.perm-matrix-wrap {
+    position: relative;
+}
+
+/* .table-container only declares overflow-x, but per spec a non-visible
+   overflow-x forces overflow-y to compute as auto too (it can't be
+   overridden back to visible, even with !important — the two axes'
+   computed values are resolved together). That silently makes this box
+   a vertical scroll container as well, and since it never actually grew
+   taller than its content, that scroll container never scrolled — which
+   left the thead's sticky top permanently inert. Giving it a real
+   max-height makes that already-forced overflow-y actually engage, so
+   the matrix scrolls (and the header sticks) within its own bounded
+   panel instead of relying on the whole page to scroll. */
+.perm-matrix-wrap .table-container {
+    max-height: 65vh;
+}
+
+.perm-table {
+    width: 100%;
+    /* separate, not collapse: Chromium/WebKit don't honor position:sticky
+       on table cells when the table's borders are collapsed, which would
+       silently break both the sticky header and the sticky label column. */
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--font-size-small);
+    /* The generic `table { overflow: hidden }` rule above (for rounded-
+       corner tables elsewhere) turns the table itself into a clipping
+       box, which becomes the sticky containing context instead of
+       .table-container — silently breaking every sticky cell. */
+    overflow: visible;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.perm-table th,
+.perm-table td {
+    padding: var(--spacing-8) var(--spacing-12);
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+}
+
+.perm-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-transform: none;
+    letter-spacing: 0;
+    border-bottom: 2px solid var(--color-border);
+}
+
+.perm-col-label {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--color-surface);
+}
+
+.perm-table thead th.perm-col-label {
+    z-index: 3;
+}
+
+.perm-table th.role-col,
+.perm-table td.role-col {
+    text-align: center;
+}
+
+.perm-role-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--spacing-8);
+}
+
+.perm-table tr.group-row td {
+    background: var(--color-surface-3);
+    padding: 0;
+    border: none;
+}
+
+.perm-group-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    width: 100%;
+    padding: var(--spacing-8) var(--spacing-12);
+    border: none;
+    background: inherit;
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 11px;
+    color: var(--color-text-light);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.perm-group-toggle:hover {
+    background-color: var(--color-surface-2);
+}
+
+.perm-chevron {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+
+.perm-group-toggle[aria-expanded="false"] .perm-chevron {
+    transform: rotate(-90deg);
+}
+
+.perm-table tr.module-row td {
+    background: var(--color-surface-2);
+    font-weight: var(--font-weight-bold);
+    padding: var(--spacing-8) var(--spacing-12);
+}
+
+.perm-module-head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+}
+
+.perm-module-head svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: var(--color-text);
+}
+
+.perm-switch {
+    display: flex;
+}
+
+.perm-empty {
+    background: var(--color-surface-2);
+}
+
+.perm-empty td {
+    text-align: center;
+    color: var(--color-text-light);
+    font-style: italic;
+    padding: var(--spacing-24);
+}
+
+.perm-flag-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--spacing-16);
+    margin-top: var(--spacing-12);
+}
+
+.perm-flag-card {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-16);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    background: var(--color-surface);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.perm-flag-card svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    color: var(--color-text);
+}
+
+.perm-flag-card.is-on {
+    background: var(--color-surface-selected);
+    border-color: var(--color-accent);
+}
+
+.perm-flag-card__label {
+    flex: 1 1 auto;
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+}
+
+.perm-flag-card .switch {
+    margin-left: auto;
+}
+
+.perm-savebar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    padding: var(--spacing-16);
+    margin-top: var(--spacing-16);
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-sm);
+    flex-wrap: wrap;
+}
+
+.perm-savebar[hidden] {
+    display: none;
+}
+
+.perm-savebar__count {
+    font-size: var(--font-size-small);
+    color: var(--color-text-light);
+    font-weight: var(--font-weight-bold);
+}
+
+.perm-savebar__actions {
+    display: flex;
+    gap: var(--spacing-12);
+}
+
+.perm-note {
+    color: var(--color-text-light);
+    font-size: var(--font-size-small);
+}
+
+/* =====================================================================
  * NAVIGATION
  * ===================================================================== */
 
@@ -1310,13 +1675,29 @@ table[data-selectable] tbody tr td.text-center {
        button goes full-width too, but that's set alongside its stacked
        fields — see the .filterbar rules in layout.css.) */
     .form-actions .btn,
-    .selection-toolbar__actions .btn {
+    .selection-toolbar__actions .btn,
+    .perm-savebar__actions .btn,
+    .perm-reset-form .btn {
         width: 100%;
     }
 
     .selection-toolbar__actions {
         width: 100%;
         margin-left: 0;
+    }
+
+    .perm-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .perm-search {
+        width: 100%;
+    }
+
+    .perm-table th.role-col,
+    .perm-table td.role-col {
+        min-width: 84px;
     }
 }
 
