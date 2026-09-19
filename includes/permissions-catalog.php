@@ -253,8 +253,8 @@ function permission_default_grants(): array
 function feature_flag_catalog(): array
 {
     return [
-        'eservice.document_request' => 'Document Request (resident portal)',
-        'eservice.court_reservation' => 'Court Reservation (resident portal)',
-        'eservice.survey'            => 'Census Survey (resident portal)',
+        'eservice.document_request' => 'Document Request',
+        'eservice.court_reservation' => 'Court Reservation',
+        'eservice.survey'            => 'Census Survey',
     ];
 }
