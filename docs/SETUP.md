@@ -175,74 +175,209 @@ setup — re-check step 5.
 
 ## 7. Deploying to production (live domain)
 
-Everything above is for local XAMPP. On real shared PHP/MySQL hosting
-with a registered domain and SSL, the shape is the same but a few things
-change. **Do not run `seed-demo-data.php` on a production database** — it
-inserts ~150 fake residents and staff accounts with published passwords.
+Everything above is for local XAMPP. This section was written after
+actually doing it for real (2026-09, Namecheap Stellar Plus / cPanel) —
+the steps below are the tested version, not a guess. Shared cPanel
+hosting elsewhere (HostGator, Hostinger, etc.) follows the same shape;
+menu labels will differ slightly. **Do not run `seed-demo-data.php` on a
+production database** — it inserts ~150 fake residents and staff
+accounts with published passwords.
 
-1. **Upload the code** to the host (Git deploy, or upload the folder).
-   Typically it sits at the domain's web root rather than in a
-   `Barangay-RMS/` subfolder.
+### 7.0 Before you pay for anything
 
-2. **Create the database** in the host's control panel (cPanel / phpMyAdmin)
-   and import `docs/DATABASE_SCHEMA.sql` into it. This creates the tables
-   and the four staff *roles* — but **no user accounts**, and the
-   `role_permissions` / `feature_flags` tables come up **empty**.
+Two things decide how smoothly this goes, and both need an actual
+account to check — no way to verify them in advance:
 
-3. **Write the production `.env`** (never commit it):
+- **Shell access.** Look for a **Terminal** app in cPanel → *Advanced*.
+  If it's not there, check cPanel → *Security* → **SSH Access** anyway —
+  some budget tiers hide the browser Terminal but still allow a real SSH
+  client. Namecheap's shared servers run SSH on **port 21098**, not the
+  standard port 22:
+  ```
+  ssh -p 21098 <cpanel-username>@<server-hostname>
+  ```
+  (hostname and username are on cPanel's *General Information* widget).
+  If genuinely neither exists, see the **no-shell fallback** below —
+  everything else in this guide still works, just from your own machine
+  instead of the server's.
+- **Argon2id support.** Once you have *any* shell (Terminal, SSH, or your
+  own machine per the fallback):
+  ```
+  php -r "var_dump(password_hash('x', PASSWORD_ARGON2ID));"
+  ```
+  A string starting `$argon2id$...` means you're fine. An error means the
+  host's PHP was built without Argon2 support — swap `PASSWORD_ARGON2ID`
+  for `PASSWORD_DEFAULT` in `includes/auth-helpers.php` and re-run.
+
+> **No shell at all?** In cPanel → *Databases* → **Remote MySQL**, add
+> your current public IP to the allow-list. Point a local copy of `.env`
+> at the live `DB_HOST` (the server's hostname, not `localhost`) /
+> `DB_USER` / `DB_PASS` / `DB_NAME`, and run the two CLI-only steps
+> below (§7.5, §7.6) from your own machine's PHP instead of the server's.
+> Nothing else in normal operation needs shell access once those two
+> have run.
+
+### 7.1 Get the code onto the server
+
+In your shell:
+
+1. **Clear the host's placeholder content first** — cPanel drops a
+   default "coming soon" page (`cgi-bin/`, an assets folder, a
+   `parking-page.shtml`) into `public_html`, and `git clone` needs an
+   empty target. Move it aside rather than deleting it (`.well-known` in
+   particular is used by AutoSSL for domain-validation — safe to move,
+   just don't casually `rm` it):
    ```
-   DB_HOST=localhost            ; or whatever the host specifies
-   DB_NAME=<the DB you created>
-   DB_USER=<DB user>
-   DB_PASS=<DB password>
-
-   BASE_URL=                     ; empty — the app is at the domain root
-   APP_BASE_URL=https://yourdomain.com
+   mkdir -p ~/preclone-backup
+   mv public_html/cgi-bin public_html/nc_assets public_html/parking-page.shtml public_html/.well-known ~/preclone-backup/ 2>/dev/null
+   ls -la public_html          # should now show only . and ..
    ```
-   Fill in `PAYMONGO_*` only when you switch payments on (keep test-mode
-   keys during the defense).
-
-4. **Seed the role-permissions matrix** (same as §4, now against the live
-   DB — **required**, or every Chairman/Secretary/BHW is locked out of
-   every module because `has_permission()` fails closed on an empty
-   table):
+2. **Clone the repo directly into `public_html`** — the trailing `.`
+   matters, it clones into the current directory instead of creating a
+   subfolder named after the repo:
    ```
-   php scripts/migrate-permissions.php --apply
+   cd public_html
+   git clone https://github.com/<you>/Barangay-RMS.git .
    ```
-   CLI-only and idempotent; touches only `role_permissions` /
-   `feature_flags`. No shell? It's the one step that has no web
-   fallback — run it from any machine that can reach the live DB by
-   pointing that box's `.env` at the live credentials, or ask the host
-   to run one command.
-
-5. **Fix the two hardcoded local paths** (they assume `/Barangay-RMS/`):
-   - `.htaccess` → `ErrorDocument 404 /404.php`
-   - `.htaccess` → the HTTPS-redirect block already exempts `localhost`
-     only, so it will correctly force HTTPS on the live domain — leave it.
-   - If the site 500s on every page right after upload, the host is
-     missing `mod_headers` / `mod_rewrite` — wrap the `Header set` and
-     `RewriteEngine` blocks in `<IfModule …>` or have them enabled.
-
-6. **Create the first admin** over SSH (or the host's web terminal):
+   Public repo → no prompt. Private repo → GitHub will prompt for a
+   **username** and **password**; for the password, paste a **fine-grained
+   personal access token** (GitHub → Settings → Developer settings →
+   Personal access tokens → scope it to just this repo, Contents:
+   Read-only) — GitHub doesn't accept your real account password here.
+3. **Forgot the trailing `.`?** You'll end up with `public_html/Barangay-RMS/`
+   holding everything instead. Fix it without losing the hidden files
+   (`.git`, `.htaccess`, `.gitignore`) that a plain `mv *` would skip:
    ```
-   php scripts/create-admin.php
+   cd ~/public_html
+   shopt -s dotglob nullglob
+   mv Barangay-RMS/* .
+   shopt -u dotglob nullglob
+   rmdir Barangay-RMS   # fails loudly if anything got left behind
    ```
-   It prompts for name / email / username / password, stores an Argon2id
-   hash, and touches nothing else — safe on a live DB. (If it errors on
-   `PASSWORD_ARGON2ID`, the host's PHP was built without Argon2 support —
-   change `PASSWORD_ARGON2ID` to `PASSWORD_DEFAULT` in
-   `includes/auth-helpers.php` and re-run.) If you have no
-   shell at all, generate a hash locally with
-   `php -r "require 'includes/auth-helpers.php'; echo hash_password('…'), PHP_EOL;"`
-   and `INSERT` one `users` row by hand (role = System Administrator).
 
-7. **Log in** at `https://yourdomain.com/staff` as that admin, then create
-   the Barangay Chairman / Secretary / Health Worker accounts under
-   **Utilities → System Users**. That form offers every role, so this is
-   the only account that ever needs a script.
+As of this deployment, two gaps that used to require manual patching
+here are now just part of the codebase, so a fresh clone gets them for
+free:
+- `.git` is blocked from direct HTTP access (`.htaccess`'s `RewriteRule
+  (^|/)\.git(/|$) - [F,L]` — the older `FilesMatch "\.git"` rule only
+  matched the request's *filename*, so `/.git/config` sailed straight
+  through it; a repo cloned into the web root used to be fully
+  downloadable over plain HTTP).
+- The bare domain root serves the Residents Portal home page (root
+  `index.php`) instead of 403ing — nothing used to map `/` to
+  `modules/resident/index.php`, and `Options -Indexes` blocks a
+  directory listing instead of showing one.
 
-8. **Real residents** register themselves through the public portal and
-   are verified by staff — you don't pre-load them.
+### 7.2 Create the database
+
+Shared-hosting database users generally **can't `CREATE DATABASE`**
+themselves (that needs account-level privileges cPanel doesn't hand a
+normal DB user), so `scripts/setup-database.php`'s auto-create step
+won't work here — do this part through the control panel instead:
+
+1. cPanel → **MySQL® Databases** (or **MySQL Database Wizard** — some
+   Namecheap accounts instead show this under the account's own
+   dashboard as **"Manage my Databases"**, outside cPanel proper; same
+   underlying MySQL either way). Create a database — cPanel prefixes it
+   with your account name, e.g. `youraccount_census_db`.
+2. Create a database **user** (also gets prefixed) with a real password.
+3. **Attach that user to that database** with **ALL PRIVILEGES** — a
+   separate step from creating each; a user isn't linked to a database
+   just because both exist.
+4. cPanel → **phpMyAdmin** → select the new database → **Import** →
+   upload `docs/DATABASE_SCHEMA.sql` from your local machine → **Go**.
+   You should end up with 24 tables and no errors.
+
+### 7.3 Write the production `.env`
+
+Never commit this file.
+```
+DB_HOST=localhost            ; almost always localhost even on shared hosting
+DB_NAME=youraccount_census_db
+DB_USER=youraccount_dbuser
+DB_PASS=<the db user's password>
+
+BASE_URL=                     ; empty — the app is at the domain root
+APP_BASE_URL=http://yourdomain.com    ; switch to https:// once SSL is live (§7.8)
+```
+Fill in `PAYMONGO_*` only when you switch payments on (keep test-mode
+keys during the defense). Sanity-check the connection before going
+further:
+```
+cd ~/public_html
+php -r "require 'config/db.php'; echo test_db_connection(\$pdo)['message'], PHP_EOL;"
+```
+Want `Database connection OK.` — anything else means a typo in `.env`.
+
+### 7.4 Fix the one remaining environment-specific path
+
+Unlike the two gaps folded into the codebase above, this one genuinely
+can't be — it depends on which subfolder (if any) the code lives under,
+which differs per environment. Edit it directly on the server; **don't**
+commit this change (local dev still needs the `/Barangay-RMS/` version):
+```
+sed -i 's#/Barangay-RMS/404.php#/404.php#' ~/public_html/.htaccess
+grep -n "ErrorDocument" ~/public_html/.htaccess   # confirm: ErrorDocument 404 /404.php
+```
+If the site 500s on every page right after cloning, the host is missing
+`mod_headers` / `mod_rewrite` — wrap the `Header set` / `RewriteEngine`
+blocks in `<IfModule …>`, or ask the host to enable them.
+
+### 7.5 Seed the role-permissions matrix (required)
+
+Same as §4, now against the live DB — without this, every
+Chairman/Secretary/BHW is locked out of every module, because
+`has_permission()` fails closed on an empty table:
+```
+php scripts/migrate-permissions.php            # dry run — reports only
+php scripts/migrate-permissions.php --apply
+```
+CLI-only and idempotent; touches only `role_permissions` /
+`feature_flags`.
+
+### 7.6 Create the first admin
+
+```
+php scripts/create-admin.php
+```
+Prompts for name / email / username / password (hidden as you type),
+stores an Argon2id hash, and touches nothing else — safe on a live DB.
+If you have no shell at all (see the fallback in §7.0), generate a hash
+locally instead and `INSERT` one `users` row by hand (role = System
+Administrator):
+```
+php -r "require 'includes/auth-helpers.php'; echo hash_password('…'), PHP_EOL;"
+```
+
+### 7.7 Verify
+
+- `http://yourdomain.com/` → the Residents Portal home page.
+- `http://yourdomain.com/staff` → the Record Management System login;
+  log in as the admin you just created.
+
+### 7.8 SSL
+
+Check cPanel → *Security* → **SSL/TLS Status** (not the "SSL/TLS
+Certificates" page, which is for manually purchased certs — AutoSSL's
+own status is a separate icon). A newly-pointed domain can take a while
+for DNS to settle before AutoSSL can even run; that's normal, not a
+failure. Once it shows an active certificate, switch `.env`'s
+`APP_BASE_URL` to `https://` — the `.htaccess` HTTPS-redirect block
+already exempts only `localhost`, so it'll correctly force HTTPS on the
+live domain without any other change.
+
+### 7.9 Create the rest of the staff, and go live
+
+Log in as the admin and create the Barangay Chairman / Secretary /
+Health Worker accounts under **Utilities → System Users** — that form
+offers every role, so `create-admin.php` is the only account that ever
+needs a script. **Real residents register themselves** through the
+public portal and are verified by staff — you don't pre-load them.
+
+Given this project ships with a couple of security-review items still
+open (see the audit doc), keep the URL off anything public-facing —
+consider an `.htpasswd` gate — until those are closed out, even though
+the site itself is fully functional at this point.
 
 ### If a demo deployment becomes the real one
 
@@ -259,8 +394,11 @@ a fresh schema import + `create-admin.php`.
 |---|---|
 | "Database config error: .env file not found" | You skipped step 5 — copy `.env.example` to `.env`. |
 | "could not parse .env file" | A line uses `#` for comments instead of `;`, or has stray characters. Compare against `.env.example`. |
-| Blank page / 500 error | Check Apache's error log (`xampp/apache/logs/error.log`) — usually a PHP version mismatch or missing extension. On a live host, also `mod_headers`/`mod_rewrite` missing (see §7 step 5). |
-| Logged in as chairman/secretary/bhw but every menu item 403s | `role_permissions` is empty — run `php scripts/migrate-permissions.php --apply` (§4 locally, §7 step 4 on the live DB). |
+| Blank page / 500 error | Check Apache's error log (`xampp/apache/logs/error.log`) — usually a PHP version mismatch or missing extension. On a live host, also `mod_headers`/`mod_rewrite` missing (see §7.4). |
+| Logged in as chairman/secretary/bhw but every menu item 403s | `role_permissions` is empty — run `php scripts/migrate-permissions.php --apply` (§4 locally, §7.5 on the live DB). |
 | Can't log in to admin side | No staff account exists yet — for a demo DB run `php scripts/seed-demo-data.php --yes` (it prints the logins); for a real deployment run `php scripts/create-admin.php`. |
 | MySQL won't start in XAMPP | Port 3306 conflict (another MySQL/MariaDB instance running) — stop the other service or change the port in XAMPP's `my.ini`. |
 | `/staff` gives a 404 | `mod_rewrite` isn't enabled, or `AllowOverride` is `None` for this folder. Use the full path `…/modules/admin/login.php`, or enable `mod_rewrite`. The `staff.php` URL works without rewrite. |
+| `git clone` on the live server asks for a password and rejects it | GitHub doesn't accept account passwords for git operations — use a personal access token as the password instead (§7.1). |
+| Domain root works but is at `…/Barangay-RMS/Barangay-RMS/` or similar | The clone ran without the trailing `.` and created a subfolder — see the fix in §7.1. |
+| `curl -I` errors out on Windows | PowerShell aliases `curl` to `Invoke-WebRequest`, which doesn't take the same flags. Use `curl.exe -I ...` (the real curl, bundled with Windows 10/11) or rewrite it as `Invoke-WebRequest` with a `try/catch` (5.1 throws on non-2xx status codes). |
