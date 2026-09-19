@@ -18,6 +18,17 @@
 
 RewriteEngine On
 
+# The FilesMatch "\.git" block above only matches the requested FILENAME
+# (the last path segment) — it does NOT stop a request for /.git/config
+# or /.git/HEAD, since "config"/"HEAD" don't themselves match "\.git".
+# A deploy that clones straight into the web root (git clone <url> .)
+# leaves the whole .git directory — full commit history, on a repo
+# that's private specifically to keep the source code non-public —
+# directly downloadable over plain HTTP unless something path-aware
+# blocks it. mod_rewrite operates on the full request path, so this
+# catches it: any URL with .git as a path segment, anywhere.
+RewriteRule (^|/)\.git(/|$) - [F,L]
+
 # ---------------------------------------------------------------------
 # Phase 12A — force HTTPS on the deployed/tunnelled site, WITHOUT
 # breaking plain http://localhost local dev (XAMPP has no SSL cert
