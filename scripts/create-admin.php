@@ -136,6 +136,8 @@ $mname    = ask('Middle name (opt.): ', $opts['mname'] ?? null);
 $mname    = $mname === '' ? null : $mname;
 $email    = ask('Email             : ', $opts['email'] ?? null);
 $username = ask('Username          : ', $opts['username'] ?? null);
+$contact_no = ask('Contact # (opt.)  : ', $opts['contact_no'] ?? null);
+$contact_no = $contact_no === '' ? null : $contact_no;
 
 $errors = [];
 if ($fname === '')                                   $errors[] = 'First name is required.';
@@ -191,6 +193,7 @@ echo "\nAbout to create this account:\n";
 echo "  Name     : {$fname}" . ($mname !== null ? " {$mname}" : '') . " {$lname}\n";
 echo "  Username : {$username}\n";
 echo "  Email    : {$email}\n";
+echo "  Contact  : " . ($contact_no ?? '—') . "\n";
 echo "  Role     : " . ROLE_ADMIN . "\n";
 if ($existing_admins > 0) {
     echo "  NOTE     : {$existing_admins} active System Administrator account(s) already exist in this database.\n";
@@ -206,10 +209,10 @@ if (!$assume_yes) {
 
 try {
     $stmt = $pdo->prepare(
-        'INSERT INTO users (fname, lname, mname, email, username, password, user_access, date_added)
-         VALUES (?, ?, ?, ?, ?, ?, ?, NOW())'
+        'INSERT INTO users (fname, lname, mname, email, username, contact_no, password, user_access, date_added)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())'
     );
-    $stmt->execute([$fname, $lname, $mname, $email, $username, hash_password($password), $role_id]);
+    $stmt->execute([$fname, $lname, $mname, $email, $username, $contact_no, hash_password($password), $role_id]);
     $new_id = (int) $pdo->lastInsertId();
 
     // Audit trail: the account's first log entry is its own creation.
