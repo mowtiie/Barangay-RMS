@@ -7,11 +7,15 @@
  * portal ... rule-based/keyword matching is sufficient; no external LLM
  * API is assumed by the thesis."
  *
- * This is the whole "brain": an ordered list of rules, each a set of
+ * The keyword-matching "brain": an ordered list of rules, each a set of
  * trigger keywords plus a canned response. chatbot_answer() lowercases
  * the visitor's message, strips punctuation, and returns the response
  * of the FIRST rule with a trigger that appears in it. No match -> the
- * fallback.
+ * fallback. (The controller — modules/resident/chatbot/controller.php —
+ * checks for a document-request reference code FIRST and answers that
+ * with a live DB lookup instead, bypassing this file entirely; this
+ * file's own chatbot_answer() stays exactly what its doc comment below
+ * says: a pure function, no DB, no side effects.)
  *
  * Matching detail: triggers of 3 characters or fewer ("hi", "gps") are
  * matched as WHOLE WORDS so they don't fire inside unrelated words
@@ -88,10 +92,11 @@ function chatbot_rules(): array
                 'where is my', 'is it ready', 'is my request',
             ],
             'response' =>
-                "To check something you already submitted, open "
+                "Just type your 6-character reference code (e.g. A1B2C3) and I'll look up its status "
+                . "right here &mdash; no login needed. Or open "
                 . chatbot_link('/modules/resident/document-request/index.php#my-requests', 'My Requests')
-                . ". Each request moves Submitted &rarr; Under Evaluation &rarr; Completed, and once it's "
-                . "ready you can download it there with its QR verification code.",
+                . " if you're signed in. Each request moves Submitted &rarr; Under Evaluation &rarr; Completed, "
+                . "and once it's ready you can download it there with its QR verification code.",
         ],
 
         // --- Court reservation --------------------------------------

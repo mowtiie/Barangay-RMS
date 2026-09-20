@@ -19,8 +19,8 @@
  * PUBLIC: no login. The QR path's token is unguessable, so it carries no
  * meaningful enumeration risk on its own — but ref_code is only 6 chars
  * from a 32-symbol alphabet, guessable at scale, which is what
- * document_verify_is_locked_out() below exists to bound. We still keep
- * the response minimal either way (RA 10173, data minimisation):
+ * document_verify_is_locked_out() (includes/document-requests.php) exists
+ * to bound. We still keep the response minimal either way (RA 10173, data minimisation):
  * document type, reference code, the name it was issued to, and the
  * release date. No contact details, no address, no DOB.
  *
@@ -34,55 +34,11 @@
 require_once __DIR__ . '/../includes/init.php';
 require_once __DIR__ . '/../includes/document-requests.php';
 
-// ---------------------------------------------------------------------
-// Rate limiting for the guessable (ref_code) path — same shape as the
-// login throttle in includes/auth-helpers.php (login_is_locked_out() /
-// record_failed_login() / clear_login_attempts()), just keyed on IP
-// alone: there's no "account" to protect per code the way login protects
-// one username from being probed while leaving other users on the same
-// IP unaffected — here the whole point is bounding one IP's total
-// guesses. Kept local to this file rather than a shared include, since
-// this is the only page that will ever need it (unlike the login
-// throttle, which backs two separate login pages).
-// ---------------------------------------------------------------------
-const DOCUMENT_VERIFY_LOCKOUT_THRESHOLD = 10;
-const DOCUMENT_VERIFY_LOCKOUT_WINDOW_MINUTES = 15;
-
-function document_verify_is_locked_out(): bool
-{
-    global $pdo;
-
-    $cutoff = date('Y-m-d H:i:s', time() - DOCUMENT_VERIFY_LOCKOUT_WINDOW_MINUTES * 60);
-    $stmt = $pdo->prepare(
-        'SELECT COUNT(*) FROM document_verify_attempts WHERE ip_address = ? AND attempt_time > ?'
-    );
-    // login_client_ip() (includes/auth-helpers.php) is generic despite
-    // its name — REMOTE_ADDR only, never a client-settable header —
-    // already loaded unconditionally by includes/init.php.
-    $stmt->execute([login_client_ip(), $cutoff]);
-
-    return (int) $stmt->fetchColumn() >= DOCUMENT_VERIFY_LOCKOUT_THRESHOLD;
-}
-
-function record_failed_document_verify(): void
-{
-    global $pdo;
-
-    $pdo->prepare('INSERT INTO document_verify_attempts (ip_address, attempt_time) VALUES (?, NOW())')
-        ->execute([login_client_ip()]);
-
-    // Opportunistic prune, same convention as record_failed_login().
-    $pdo->prepare('DELETE FROM document_verify_attempts WHERE attempt_time < ?')
-        ->execute([date('Y-m-d H:i:s', time() - 86400)]);
-}
-
-function clear_document_verify_attempts(): void
-{
-    global $pdo;
-
-    $pdo->prepare('DELETE FROM document_verify_attempts WHERE ip_address = ?')
-        ->execute([login_client_ip()]);
-}
+// Rate limiting (document_verify_is_locked_out() / record_failed_document_verify() /
+// clear_document_verify_attempts(), DOCUMENT_VERIFY_LOCKOUT_*) now lives in
+// includes/document-requests.php, shared with the chatbot's code lookup
+// (modules/resident/chatbot/controller.php) — see that file's own doc
+// comment for why.
 
 $code = trim($_GET['code'] ?? '');
 $record = null;

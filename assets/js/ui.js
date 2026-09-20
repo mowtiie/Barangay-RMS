@@ -533,8 +533,10 @@ function initNotificationBell() {
  * and appends the JSON reply. No-ops on pages without the widget.
  *
  * Bot replies are inserted as innerHTML — safe because the controller
- * only ever returns canned strings from includes/chatbot-rules.php and
- * never echoes any part of the user's message. The user's own message
+ * only ever returns canned strings from includes/chatbot-rules.php, or
+ * (for a document-request ref-code lookup, added 2026-09) PHP-escaped
+ * DB values plus a validated/escaped copy of the code the visitor typed
+ * — never raw, unescaped user input either way. The user's own message
  * is inserted as textContent.
  */
 function initChatbot() {
