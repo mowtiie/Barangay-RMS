@@ -1,11 +1,11 @@
 .env
 
-# Ignore uploaded content, but NOT the .htaccess files that protect it —
+# Ignore uploaded content, but NOT the .htaccess files that protect it 
 # a blanket "/uploads/*" would silently drop those too, which means a
 # fresh clone/deploy would have NEITHER the general script-execution
 # block NOR resident-verification/id-verification's harder "deny all"
 # lockdown until someone manually recreated them. (Found while adding
-# the id-verification one in Phase 6B — the original /uploads/.htaccess
+# the id-verification one in Phase 6B  the original /uploads/.htaccess
 # had the exact same gap already.)
 /uploads/*
 !/uploads/.htaccess

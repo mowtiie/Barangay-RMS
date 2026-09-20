@@ -1,19 +1,19 @@
 <?php
 /**
  * =====================================================================
- * LOGIN MODAL — modules/resident/partials/login-modal.php
+ * LOGIN MODAL  modules/resident/partials/login-modal.php
  * =====================================================================
  * Floating login dialog for the resident portal, triggered by the
  * data-login-modal-trigger button in the navbar (partials/header.php).
  * Included once by partials/footer.php so it appears on every resident-
  * facing page.
  *
- * Login is modal-ONLY (2026-09 revision) — there is no standalone login
+ * Login is modal-ONLY (2026-09 revision)  there is no standalone login
  * page to fall back to. The form submits via fetch() to login.php, which
  * always responds with JSON now instead of re-rendering a page:
  * {ok:true, redirect:<url>} on success (initLoginModal() navigates
  * there), or {ok:false, error:<message>} on failure (shown in
- * #login-modal-error, right here in the modal — the browser never
+ * #login-modal-error, right here in the modal  the browser never
  * navigates away). See assets/js/ui.js's initLoginModal().
  *
  * Behaviour (open/close/Escape/submit) all wired by initLoginModal(),

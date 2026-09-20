@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * SENIOR CITIZEN REPORT — modules/admin/reports/senior-citizen.php
+ * SENIOR CITIZEN REPORT  modules/admin/reports/senior-citizen.php
  * =====================================================================
  * Residents aged 60 and above (calculated from dob).
  * Follows the Population Report pattern (print-friendly, filters, sidebar).
@@ -13,7 +13,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_permission('report_senior.view');
 
 // residency_status = 'Active' excludes weeded residents (deceased / moved
-// out) — a deceased senior belongs on the Deceased Residents Report.
+// out)  a deceased senior belongs on the Deceased Residents Report.
 // The "aged 60+" rule is now a SQL predicate (was a PHP loop) so age can
 // also drive the filters below; TIMESTAMPDIFF(YEAR, ...) truncates the
 // same way DateTime::diff()->y did, so the roster is unchanged.
@@ -66,7 +66,7 @@ $residents = $stmt->fetchAll();
 
 $total_seniors = count($residents);
 
-// Export rows — shared by the on-screen table, CSV and print-to-PDF.
+// Export rows  shared by the on-screen table, CSV and print-to-PDF.
 $columns = ['First Name', 'Middle Name', 'Last Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Contact Number', 'House No.', 'Voter Status'];
 $rows = [];
 foreach ($residents as $r) {
@@ -93,7 +93,7 @@ $meta = report_meta(
 
 handle_report_export('senior-citizen-report', $meta, $columns, $rows);
 
-// On-screen pagination — CSV/PDF export above already got every row.
+// On-screen pagination  CSV/PDF export above already got every row.
 $pagination = report_paginate($rows);
 $display_rows = $pagination['rows'];
 ?>
@@ -102,7 +102,7 @@ $display_rows = $pagination['rows'];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Senior Citizen Report — Barangay Balibago RMS</title>
+    <title>Senior Citizen Report  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

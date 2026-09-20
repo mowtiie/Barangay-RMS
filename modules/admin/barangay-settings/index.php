@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * BARANGAY SETTINGS — modules/admin/barangay-settings/index.php
+ * BARANGAY SETTINGS  modules/admin/barangay-settings/index.php
  * =====================================================================
  * Module 2.8.5 (docs/MODULE_SPEC.md). Lets the Chairman/Secretary edit
  * the small, fixed list of barangay-wide values in
@@ -9,7 +9,7 @@
  * (shown on About/Privacy Policy/Terms/the chatbot) and the court
  * reservation booking window (previously hardcoded constants).
  *
- * require_permission(), not require_role() — an ordinary operational
+ * require_permission(), not require_role()  an ordinary operational
  * module in the matrix (2.8.4), default: Chairman + Secretary. NOT the
  * System Administrator, same reasoning as 2.6.1 Document Fee Settings:
  * this governs resident-facing service content/rules, not IT
@@ -22,7 +22,7 @@ require_once __DIR__ . '/../../../includes/barangay-settings.php';
 
 require_permission('barangay_settings.edit');
 
-// This page owns everything EXCEPT the 'Fees' group — that group (the
+// This page owns everything EXCEPT the 'Fees' group  that group (the
 // court reservation fee, Phase 13) lives on the Fees page
 // (modules/admin/document-settings/), which shares this same
 // barangay_settings-backed catalog but saves it through its own
@@ -30,7 +30,7 @@ require_permission('barangay_settings.edit');
 //
 // 'Registration Verification' (the center point + radius the Resident
 // Verification queue uses to badge a pending registration's distance)
-// lives here too — it's barangay-wide config, same as the contact block.
+// lives here too  it's barangay-wide config, same as the contact block.
 const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Court Reservation', 'Registration Verification'];
 $catalog = array_filter(
     barangay_settings_catalog(),
@@ -54,7 +54,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Barangay Settings — Barangay Balibago RMS</title>
+    <title>Barangay Settings  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -108,7 +108,7 @@ $message = get_message();
                                 <p class="form-help">
                                     Used by the Resident Verification queue to flag a pending
                                     registration whose reported location falls outside the
-                                    expected radius — a screening aid, not proof; Approve/Reject
+                                    expected radius  a screening aid, not proof; Approve/Reject
                                     stays a manual decision either way. Leave the coordinates
                                     blank to turn this off.
                                 </p>

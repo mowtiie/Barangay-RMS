@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * ADMIN LIST CONTROLS — includes/list-controls.php
+ * ADMIN LIST CONTROLS  includes/list-controls.php
  * =====================================================================
  * Every admin list page (Resident Records, Households, Blotters, the
  * e-service queues, …) used to drop an Edit / Archive / View button into
@@ -16,12 +16,12 @@
  *         2+ selected → only bulk actions (Archive / Remove) active
  *   - a bulk action opens a confirmation modal before it posts
  *
- * The behaviour is initTableSelection() in assets/js/ui.js — this file
+ * The behaviour is initTableSelection() in assets/js/ui.js  this file
  * only renders the markup it keys off (the data-* attributes).
  *
  * render_list_toolbar() emits: the toolbar, one hidden <form> per bulk
  * action (JS injects an <input name="ids[]"> per selected row and
- * submits it), and — once — the confirm modal.
+ * submits it), and  once  the confirm modal.
  * =====================================================================
  */
 
@@ -37,11 +37,11 @@ function render_select_th(): string
 /**
  * A row's checkbox cell. Goes first in each <tbody> <tr>. $id is what a
  * single-action href's {id} token is filled with, and what a bulk
- * endpoint receives in ids[] — usually the numeric primary key, but any
+ * endpoint receives in ids[]  usually the numeric primary key, but any
  * string works (Backup & Restore keys its rows by file name).
  *
  * Pass $selectable = false to render an empty cell instead of a checkbox
- * (e.g. System Users renders no checkbox on your own account — you can't
+ * (e.g. System Users renders no checkbox on your own account  you can't
  * archive yourself; Backup & Restore renders none for a missing file).
  */
 function render_select_td(int|string $id, bool $selectable = true): string
@@ -143,8 +143,8 @@ function render_list_toolbar(array $cfg): void
  *
  * It is ONE `<form method="get">`. The search box submits with its Search
  * button or Enter; the filter row's "Apply filters" button submits too. A
- * <select>'s value only takes effect on submit — nothing reloads while
- * you are still choosing. Stacks to one control per row on mobile — see
+ * <select>'s value only takes effect on submit  nothing reloads while
+ * you are still choosing. Stacks to one control per row on mobile  see
  * the `.filterbar` rules in assets/css/layout.css.
  *
  * @param array $cfg {
@@ -153,7 +153,7 @@ function render_list_toolbar(array $cfg): void
  *   'search'  => ['value' => string, 'placeholder' => string,
  *                 'label'? => string]
  *                Omit entirely for a filter-only page (no search box, and
- *                the standalone Search button is dropped — Apply submits).
+ *                the standalone Search button is dropped  Apply submits).
  *   'filters' => list<array{
  *                   name: string,                 // the ?query param
  *                   chip: string,                 // chip + <label> prefix, e.g. "Status"
@@ -260,7 +260,7 @@ function render_filter_bar(array $cfg): void
  * COLUMN SORTING
  * =====================================================================
  * The admin list pages are server-paginated (LIMIT/OFFSET), so sorting
- * has to happen in SQL — a client-side JS sort would only reorder the
+ * has to happen in SQL  a client-side JS sort would only reorder the
  * rows on the page you're looking at. These two helpers do it with plain
  * links (no JS): resolve_sort() turns ?sort/?dir into a safe ORDER BY
  * against a per-page whitelist, and sort_th() renders a clickable header
@@ -355,8 +355,8 @@ function sort_th(string $key, string $label, array $sort, string $default_dir = 
  * counterpart of each module's handle_archive()).
  *
  * Reads ids[] from $_POST, soft-deletes every id that's still active in
- * $table, writes ONE audit-trail line per record — so the Chairman's
- * review sees each record, never a vague "bulk archive" — and redirects
+ * $table, writes ONE audit-trail line per record  so the Chairman's
+ * review sees each record, never a vague "bulk archive"  and redirects
  * back to $return_url with a count. The whole set runs in a transaction:
  * a mid-loop failure archives none of them.
  *
@@ -366,10 +366,10 @@ function sort_th(string $key, string $label, array $sort, string $default_dir = 
  *
  * @param string        $table       hardcoded table name (our code, never user input)
  * @param string[]      $label_cols  columns to SELECT for the log text
- * @param callable      $log_text    fn(array $row): string — the audit line for one row
+ * @param callable      $log_text    fn(array $row): string  the audit line for one row
  * @param string        $noun        singular noun for the flash ("3 residents archived")
  * @param string        $return_url  absolute URL to redirect back to
- * @param callable|null $skip_id     fn(int $id): bool — true to leave that id alone
+ * @param callable|null $skip_id     fn(int $id): bool  true to leave that id alone
  *                                   (System Users passes this to skip your own account)
  */
 function bulk_archive_records(
@@ -384,7 +384,7 @@ function bulk_archive_records(
 
     // $table / $label_cols can't be bound as SQL parameters (identifiers
     // never can), so make doubly sure a caller only ever passes a plain
-    // identifier — no caller passes user input, this is belt-and-braces.
+    // identifier  no caller passes user input, this is belt-and-braces.
     $ident = '/^[a-z_][a-z0-9_]*$/i';
     if (!preg_match($ident, $table)) {
         throw new InvalidArgumentException('bulk_archive_records: bad table name');

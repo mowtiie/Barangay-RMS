@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * BLOTTER REPORT — modules/admin/reports/blotter.php
+ * BLOTTER REPORT  modules/admin/reports/blotter.php
  * =====================================================================
  * Cases (blotters) with status breakdown and date filed.
  * Filter: status dropdown (Scheduled / Active / Settled / All)
@@ -12,7 +12,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 
 require_permission('report_blotter.view');
 
-// Filters — see includes/report-filters.php.
+// Filters  see includes/report-filters.php.
 $filters = report_filters([
     'status' => [
         'type'    => 'select',
@@ -28,7 +28,7 @@ $filters = report_filters([
         'type'    => 'search',
         'label'   => 'Party / title',
         // Two concatenations per party (full name, and first+last
-        // skipping the middle name) — same reasoning as Household
+        // skipping the middle name)  same reasoning as Household
         // Records: a plain "juan dela cruz" search shouldn't miss
         // someone whose middle name sits in between.
         'columns' => [
@@ -67,7 +67,7 @@ foreach ($blotters as $b) {
     elseif ($b['status'] === 'Scheduled') $scheduled_count++;
 }
 
-// Export rows — shared by the on-screen table, CSV and print-to-PDF.
+// Export rows  shared by the on-screen table, CSV and print-to-PDF.
 // (The description is kept in full here; the old on-screen 100-char clamp
 // was cosmetic and is dropped so screen / CSV / PDF all match.)
 $columns = [
@@ -100,7 +100,7 @@ $meta = report_meta(
 
 handle_report_export('blotter-report', $meta, $columns, $rows);
 
-// On-screen pagination — CSV/PDF export above already got every row.
+// On-screen pagination  CSV/PDF export above already got every row.
 $pagination = report_paginate($rows);
 $display_rows = $pagination['rows'];
 ?>
@@ -109,7 +109,7 @@ $display_rows = $pagination['rows'];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blotter Report — Barangay Balibago RMS</title>
+    <title>Blotter Report  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

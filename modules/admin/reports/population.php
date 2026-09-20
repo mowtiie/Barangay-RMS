@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * POPULATION REPORT — modules/admin/reports/population.php
+ * POPULATION REPORT  modules/admin/reports/population.php
  * =====================================================================
  * REFERENCE PATTERN for every report in module 2.7. Later reports
  * (Gender List, Voter Status, Senior Citizen, Blotter, Audit Trail) copy
@@ -16,11 +16,11 @@
  * $meta is still built on every report page for those exports.
  *
  * READ-ONLY. No add/edit/archive. Filters are GET parameters so a
- * filtered view is a shareable, bookmarkable, printable URL — and the
+ * filtered view is a shareable, bookmarkable, printable URL  and the
  * CSV / PDF export links just carry those same GET params.
  *
  * Role check: System Administrator, Barangay Secretary, Barangay
- * Chairman (MODULE_SPEC.md 2.7 — all reports except Audit Trail).
+ * Chairman (MODULE_SPEC.md 2.7  all reports except Audit Trail).
  * =====================================================================
  */
 
@@ -29,7 +29,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_permission('report_population.view');
 
 // ---------------------------------------------------------------------
-// Filters — see includes/report-filters.php. residency_status = 'Active'
+// Filters  see includes/report-filters.php. residency_status = 'Active'
 // excludes weeded residents (deceased / moved out): a population report
 // is the CURRENT population.
 // ---------------------------------------------------------------------
@@ -52,7 +52,7 @@ $filters = report_filters([
     'civil_status' => [
         'type'    => 'select',
         'label'   => 'Civil Status',
-        // Fixed list — the same set the resident form uses.
+        // Fixed list  the same set the resident form uses.
         'options' => ['Single', 'Married', 'Widowed', 'Separated', 'Divorced'],
     ],
     'age' => [
@@ -81,7 +81,7 @@ $stmt->execute($params);
 $residents = $stmt->fetchAll();
 
 // ---------------------------------------------------------------------
-// Export rows — one flat, already-formatted array per row, shared by the
+// Export rows  one flat, already-formatted array per row, shared by the
 // on-screen table, the CSV download and the print-to-PDF page.
 // ---------------------------------------------------------------------
 $columns = ['First Name', 'Middle Name', 'Last Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Email', 'Contact Number', 'House No.', 'Voter Status'];
@@ -109,10 +109,10 @@ $meta = report_meta(
     $total_residents
 );
 
-// No-op unless ?export=csv|pdf — must run before any output.
+// No-op unless ?export=csv|pdf  must run before any output.
 handle_report_export('population-report', $meta, $columns, $rows);
 
-// On-screen pagination — CSV/PDF export above already got every row.
+// On-screen pagination  CSV/PDF export above already got every row.
 $pagination = report_paginate($rows);
 $display_rows = $pagination['rows'];
 ?>
@@ -121,7 +121,7 @@ $display_rows = $pagination['rows'];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Population Report — Barangay Balibago RMS</title>
+    <title>Population Report  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

@@ -1,10 +1,10 @@
 <?php
 /**
  * =====================================================================
- * AUTHENTICATION HELPERS — includes/auth-helpers.php
+ * AUTHENTICATION HELPERS  includes/auth-helpers.php
  * =====================================================================
  * Password hashing/verification and session-creation/destruction for
- * STAFF logins (the `users` table — System Administrator, Barangay
+ * STAFF logins (the `users` table  System Administrator, Barangay
  * Secretary, Barangay Chairman, Barangay Health Worker). Resident
  * accounts live in resident_records instead (see the schema comment on
  * that table) and will get their own login flow later, but the same
@@ -12,7 +12,7 @@
  * password hashing has nothing to do with which table a user lives in.
  *
  * Assumes includes/session.php and config/db.php have already been
- * required (init.php does this in the right order) — get_user_from_db()
+ * required (init.php does this in the right order)  get_user_from_db()
  * needs the global $pdo, and create_session()/destroy_session() need an
  * active session.
  * =====================================================================
@@ -22,8 +22,8 @@
 // WHY WE NEVER STORE PLAINTEXT PASSWORDS
 // ---------------------------------------------------------------------
 // If the `users` table is ever read by someone who shouldn't have
-// access — a SQL injection bug elsewhere, a leaked database backup, a
-// misconfigured server — a plaintext password column hands that
+// access  a SQL injection bug elsewhere, a leaked database backup, a
+// misconfigured server  a plaintext password column hands that
 // attacker every single user's real password immediately. Because
 // people reuse passwords across sites, that's not just "this app is
 // compromised," it's "this user's email/bank/social accounts are now
@@ -33,7 +33,7 @@
 //
 // WHY NOT MD5 OR SHA1?
 // MD5 and SHA1 are general-purpose hashing algorithms designed to be
-// FAST — which is exactly the wrong property for password storage.
+// FAST  which is exactly the wrong property for password storage.
 // Modern hardware (especially GPUs) can compute billions of MD5/SHA1
 // hashes per second, so an attacker who steals the password column can
 // brute-force or "rainbow table" their way through most passwords in
@@ -44,7 +44,7 @@
 // WHY PASSWORD_ARGON2ID?
 // Argon2id is a modern, DELIBERATELY SLOW hashing algorithm built
 // specifically for passwords. It's tunable to use a meaningful amount
-// of memory and CPU time per hash — slow enough that checking one
+// of memory and CPU time per hash  slow enough that checking one
 // login attempt is imperceptible to a real user (a few milliseconds),
 // but expensive enough that trying billions of guesses against a
 // stolen hash becomes impractical. It also automatically generates and
@@ -57,7 +57,7 @@
 /**
  * Turns a plaintext password into a secure, salted Argon2id hash that's
  * safe to store in the database. Never store the return value of this
- * anywhere except a password column — never log it, never echo it.
+ * anywhere except a password column  never log it, never echo it.
  */
 function hash_password(string $password): string {
     return password_hash($password, PASSWORD_ARGON2ID);
@@ -67,7 +67,7 @@ function hash_password(string $password): string {
  * Checks a plaintext password (what the user just typed into the login
  * form) against a stored hash (what's in the database). Returns true
  * only if they match. This is the ONLY correct way to check a password
- * — never compare $password === $storedPassword, and never re-hash the
+ *  never compare $password === $storedPassword, and never re-hash the
  * input and compare hash strings by hand (password_verify() correctly
  * re-derives the salt and algorithm parameters that are embedded inside
  * the hash itself, so a plain string comparison would always fail).
@@ -83,21 +83,21 @@ function verify_password(string $password, string $hash): bool {
  *
  * Uses a PDO PREPARED STATEMENT: the `?` placeholders and the actual
  * $identifier value are sent to MySQL as two SEPARATE things, so
- * whatever the user typed into the login field — even something
- * like `' OR '1'='1` — can never be interpreted as part of the SQL
+ * whatever the user typed into the login field  even something
+ * like `' OR '1'='1`  can never be interpreted as part of the SQL
  * command. This is what makes SQL injection against this query
  * impossible, no matter what a malicious user types.
  *
  * The OR is safe from a "which account did I match" standpoint because
  * users.username AND users.email both carry a UNIQUE constraint (see
  * docs/DATABASE_SCHEMA.sql), so at most one row can ever satisfy either
- * side — there's no ambiguity to resolve.
+ * side  there's no ambiguity to resolve.
  *
- * Only matches active accounts (archive IS NULL) — an archived staff
+ * Only matches active accounts (archive IS NULL)  an archived staff
  * account should not be able to log in even if the password is right.
  *
  * @param string $identifier whatever the user typed into the login
- *        field — a username or an email, we don't ask them which
+ *        field  a username or an email, we don't ask them which
  * @return array|false the user row (with access_name) as an associative
  *         array, or false if no matching active user exists
  */
@@ -119,7 +119,7 @@ function get_user_from_db(string $identifier) {
 }
 
 /**
- * Resident-side counterpart to get_user_from_db() (Phase 6B) — looks up
+ * Resident-side counterpart to get_user_from_db() (Phase 6B)  looks up
  * a resident's PORTAL account by username OR email. Residents aren't in
  * `users` (see the schema note on resident_records), so this is a
  * separate query against a separate table, not a parameter to the staff
@@ -127,12 +127,12 @@ function get_user_from_db(string $identifier) {
  *
  * The OR only became safe to add once resident_records.email carried a
  * UNIQUE constraint too (2026-09, scripts/migrate-resident-email-unique.php)
- * — before that, two residents could share an email and this query could
+ *  before that, two residents could share an email and this query could
  * match either one of them depending on row order. Don't remove the
  * `email` side of the OR without confirming that migration has actually
  * run everywhere this code is deployed.
  *
- * Deliberately does NOT filter on verification_status here — the
+ * Deliberately does NOT filter on verification_status here  the
  * caller (modules/resident/login.php) needs to see a Pending/Rejected
  * row too, so it can show the resident a specific reason instead of the
  * generic "invalid username or password" a missing row would imply.
@@ -141,11 +141,11 @@ function get_user_from_db(string $identifier) {
  *
  * DOES filter residency_status = 'Active': a resident who has been
  * "weeded" (marked Deceased or Moved Out in Resident Records) can no
- * longer use their portal account — and we don't disclose *why* on a
+ * longer use their portal account  and we don't disclose *why* on a
  * login page, so the generic failure message is the right behaviour.
  *
  * @param string $identifier whatever the user typed into the login
- *        field — a username or an email, we don't ask them which
+ *        field  a username or an email, we don't ask them which
  * @return array|false the resident row, or false if no matching account exists
  */
 function get_resident_from_db(string $identifier) {
@@ -168,19 +168,19 @@ function get_resident_from_db(string $identifier) {
  * @param int $user_id users.id
  * @param string $username the staff account's username, for display
  * @param string $user_access the ROLE NAME string (e.g. 'System
- *        Administrator'), not the numeric user_access.id — role-guard.php
+ *        Administrator'), not the numeric user_access.id  role-guard.php
  *        compares $_SESSION['user_access'] against the human-readable
  *        role names listed in CLAUDE.md, so we resolve the id to a name
  *        once here (get_user_from_db() already joins it in) instead of
  *        every page having to look it up again.
  * @param string|null $profile_pic users.profile_pic (a relative
- *        /uploads/... path, or null) — cached here for the navbar avatar
+ *        /uploads/... path, or null)  cached here for the navbar avatar
  *        (staff_navbar_avatar_html() in includes/helpers.php) so every
  *        admin page can render it without a query of its own. Like
  *        $username above, this is a snapshot from login time: if an
  *        Admin uploads a new photo for an already-logged-in account (in
  *        System Users, or their own), the navbar won't pick it up until
- *        that session's next login — same staleness the username itself
+ *        that session's next login  same staleness the username itself
  *        already has, not something new this introduces.
  */
 function create_session(int $user_id, string $username, string $user_access, ?string $profile_pic = null): void {
@@ -189,8 +189,8 @@ function create_session(int $user_id, string $username, string $user_access, ?st
     // using a session ID the attacker already knows (e.g. via a crafted
     // link), waits for the victim to log in, then uses that same ID to
     // ride along as the now-authenticated user. Issuing a brand-new
-    // session ID at the exact moment a login succeeds — while keeping
-    // the session DATA — closes that hole: whatever ID existed before
+    // session ID at the exact moment a login succeeds  while keeping
+    // the session DATA  closes that hole: whatever ID existed before
     // login is worthless afterward.
     session_regenerate_id(true); // true = delete the old session file too
 
@@ -215,13 +215,13 @@ function create_session(int $user_id, string $username, string $user_access, ?st
  * Logs the current user out: wipes all session data, expires the
  * session cookie in the browser, destroys the session server-side, and
  * redirects to a login page. Always call this instead of just doing
- * unset($_SESSION['user_id']) — that alone would leave other session
+ * unset($_SESSION['user_id'])  that alone would leave other session
  * data (and the session file on disk) behind.
  *
  * @param string|null $redirect_url where to send the browser after
  *        logout. Defaults to the STAFF login page for backward
  *        compatibility with existing callers (modules/admin/login.php's
- *        bare destroy_session() call) — pass an explicit URL for any
+ *        bare destroy_session() call)  pass an explicit URL for any
  *        other kind of session, e.g. modules/resident/login.php passes
  *        its own path so a resident logging out doesn't land on the
  *        staff login screen.
@@ -254,17 +254,17 @@ function destroy_session(?string $redirect_url = null): void {
 }
 
 // =====================================================================
-// LOGIN RATE LIMITING (Phase 11 — H2 from the security audit)
+// LOGIN RATE LIMITING (Phase 11  H2 from the security audit)
 // =====================================================================
 // Neither login page counted failed attempts, so an attacker could
 // guess passwords against `admin` / `chairman` / a known resident
-// username at full speed — Argon2id slows each try but is not a
+// username at full speed  Argon2id slows each try but is not a
 // control. These helpers back both modules/admin/login.php and
 // modules/resident/login.php with a shared throttle:
 //
 //   - every FAILED attempt writes a row to login_attempts, keyed by
 //     whatever was typed into the login field (username or email, since
-//     2026-09 — see get_user_from_db()/get_resident_from_db()) + the
+//     2026-09  see get_user_from_db()/get_resident_from_db()) + the
 //     client IP;
 //   - once LOGIN_LOCKOUT_THRESHOLD failures land within
 //     LOGIN_LOCKOUT_WINDOW_MINUTES for that identifier+IP pair, further
@@ -273,7 +273,7 @@ function destroy_session(?string $redirect_url = null): void {
 //
 // NOTE: someone who alternates typing their username and their email
 // across failed attempts gets up to 5 tries on EACH string rather than
-// 5 total — the login_attempts.username column stores the raw submitted
+// 5 total  the login_attempts.username column stores the raw submitted
 // string either way, so it's a literal-string match, not "same account."
 // Not worth solving: the IP half of the key still bounds a real attack,
 // and resolving "these two strings are the same account" here would mean
@@ -281,7 +281,7 @@ function destroy_session(?string $redirect_url = null): void {
 // check, which defeats the point of checking the throttle first.
 //
 // Keyed on identifier+IP (not identifier alone) so nobody can lock a real
-// user out just by knowing their username or email — the legitimate user comes
+// user out just by knowing their username or email  the legitimate user comes
 // from a different IP and is unaffected.
 
 const LOGIN_LOCKOUT_THRESHOLD = 5;
@@ -289,7 +289,7 @@ const LOGIN_LOCKOUT_WINDOW_MINUTES = 15;
 
 /**
  * The client's IP, clamped to the column width. We deliberately use
- * REMOTE_ADDR only and never trust X-Forwarded-For / X-Real-IP here —
+ * REMOTE_ADDR only and never trust X-Forwarded-For / X-Real-IP here 
  * those are client-settable, so honouring them would let an attacker
  * dodge the throttle by sending a new fake IP on every request. If this
  * app is ever put behind a real reverse proxy, set the trusted proxy
@@ -310,7 +310,7 @@ function login_is_locked_out(string $username): bool
 {
     global $pdo;
 
-    // Cutoff computed in PHP and bound as a normal parameter — no INTERVAL
+    // Cutoff computed in PHP and bound as a normal parameter  no INTERVAL
     // expression, nothing interpolated into the SQL.
     $cutoff = date('Y-m-d H:i:s', time() - LOGIN_LOCKOUT_WINDOW_MINUTES * 60);
 

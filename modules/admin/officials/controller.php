@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * OFFICIALS/STAFF CONTROLLER — modules/admin/officials/controller.php
+ * OFFICIALS/STAFF CONTROLLER  modules/admin/officials/controller.php
  * =====================================================================
  * Same pattern as Resident Records controller: all database writes for
  * this module go through this one file, dispatched by ?action=add/edit/

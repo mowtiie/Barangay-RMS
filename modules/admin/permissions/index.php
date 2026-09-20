@@ -1,10 +1,10 @@
 <?php
 /**
  * =====================================================================
- * ROLE PERMISSIONS — modules/admin/permissions/index.php
+ * ROLE PERMISSIONS  modules/admin/permissions/index.php
  * =====================================================================
  * Module 2.8.4. The System Administrator toggles, per staff role, which
- * module/action each may perform — plus on/off switches for the three
+ * module/action each may perform  plus on/off switches for the three
  * resident e-services.
  *
  * System Administrator ONLY, and deliberately on require_role() (NOT
@@ -19,7 +19,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 
 require_role([ROLE_ADMIN]);
 
-// Columns of the matrix — the editable staff roles.
+// Columns of the matrix  the editable staff roles.
 $editable_roles = [ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW];
 
 // role name -> user_access.id
@@ -71,7 +71,7 @@ function granted(array $grants, string $roleName, string $key): bool
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Role Permissions — Barangay Balibago RMS</title>
+    <title>Role Permissions  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -118,7 +118,7 @@ function granted(array $grants, string $roleName, string $key): bool
                 <?php else: ?>
 
                 <p class="perm-note">
-                    The <strong>System Administrator</strong> is not shown — that role is limited in code
+                    The <strong>System Administrator</strong> is not shown  that role is limited in code
                     to System Users, Backup &amp; Restore, this page, and the Audit Trail, and cannot be
                     changed here. The Audit Trail stays Administrator + Chairman.
                 </p>
@@ -184,7 +184,7 @@ function granted(array $grants, string $roleName, string $key): bool
                                                     <?php foreach ($editable_roles as $role): ?>
                                                         <td class="role-col" data-label="<?= esc($role) ?>">
                                                             <label class="switch perm-switch">
-                                                                <input type="checkbox" name="perm[<?= $role_id[$role] ?>][<?= esc($key) ?>]" value="1"<?= granted($grants, $role, $key) ? ' checked' : '' ?> data-initial="<?= granted($grants, $role, $key) ? '1' : '0' ?>" data-default="<?= in_array($key, $defaults[$role] ?? [], true) ? '1' : '0' ?>" aria-label="<?= esc($role . ' — ' . $key) ?>">
+                                                                <input type="checkbox" name="perm[<?= $role_id[$role] ?>][<?= esc($key) ?>]" value="1"<?= granted($grants, $role, $key) ? ' checked' : '' ?> data-initial="<?= granted($grants, $role, $key) ? '1' : '0' ?>" data-default="<?= in_array($key, $defaults[$role] ?? [], true) ? '1' : '0' ?>" aria-label="<?= esc($role . '  ' . $key) ?>">
                                                                 <span class="switch__track"><span class="switch__thumb"></span></span>
                                                             </label>
                                                         </td>

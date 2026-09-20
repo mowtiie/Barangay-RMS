@@ -1,16 +1,16 @@
 <?php
 /**
  * =====================================================================
- * RESIDENTS PORTAL — ANNOUNCEMENTS — modules/resident/announcements.php
+ * RESIDENTS PORTAL  ANNOUNCEMENTS  modules/resident/announcements.php
  * =====================================================================
  * Public grid of posted announcements (MODULE_SPEC.md 1.3). No login
  * required to view. Posting/editing is staff-side (modules/admin/
- * announcements/) — this page only reads. Each card links through to
+ * announcements/)  this page only reads. Each card links through to
  * announcements-view.php for the full text + full-size infographic.
  *
  * Image note: announcements.file_name stores a path relative to
  * /uploads/ (the same convention handle_image_upload() in
- * includes/helpers.php returns, e.g. 'announcements/ab12cd.jpg') —
+ * includes/helpers.php returns, e.g. 'announcements/ab12cd.jpg') 
  * rendered below as BASE_URL . '/uploads/' . file_name. The grid card
  * crops it to a 16:9 thumbnail; announcements-view.php shows it whole.
  * =====================================================================
@@ -45,7 +45,7 @@ $stmt->execute();
 $announcements = $stmt->fetchAll();
 
 // Viewing the full list marks everything posted so far as "seen" for
-// the notification bell — same UPDATE announcements-seen.php runs when
+// the notification bell  same UPDATE announcements-seen.php runs when
 // the bell is opened (see partials/header.php for the unread-count
 // query resident_records.last_seen_announcements feeds).
 if (IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT)) {
@@ -53,7 +53,7 @@ if (IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT)) {
     $seen->execute([(int) $_SESSION['user_id']]);
 }
 
-$page_title = 'Announcements — Barangay Balibago Portal';
+$page_title = 'Announcements  Barangay Balibago Portal';
 require __DIR__ . '/partials/header.php';
 ?>
 
@@ -71,7 +71,7 @@ require __DIR__ . '/partials/header.php';
             $view_url = $portal . '/announcements-view.php?id=' . (int) $ann['id'];
             // strip_tags() first: announcement_desc is now rich-text HTML
             // (includes/html-sanitizer.php) for any post made after this
-            // feature shipped — without this, a <strong>/<li> etc. would
+            // feature shipped  without this, a <strong>/<li> etc. would
             // show up as literal tag text in the card excerpt. A no-op
             // for a legacy plain-text row (there's nothing to strip).
             $plain = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($ann['announcement_desc'] ?? ''))));

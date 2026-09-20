@@ -27,14 +27,14 @@ DEALINGS IN THE SOFTWARE.
 \****************************************************************************/
 
 /* ---------------------------------------------------------------------
- * LOCAL MODIFICATIONS (Barangay RMS) — keep this list short and honest:
+ * LOCAL MODIFICATIONS (Barangay RMS)  keep this list short and honest:
  *   1. Removed the original "if called directly, emit a PNG" bootstrap
  *      block that used to sit here. This file is a LIBRARY we require()
- *      from includes/qr.php — it is never meant to be hit as a URL, and
+ *      from includes/qr.php  it is never meant to be hit as a URL, and
  *      /includes has its own .htaccess denying direct access anyway.
  *   2. Added the public matrix() method at the end of the class so
  *      includes/qr.php can render the QR as inline SVG. The GD image
- *      path (render_image()/output_image()) is left intact but unused —
+ *      path (render_image()/output_image()) is left intact but unused 
  *      this XAMPP build ships with ext/gd disabled, and SVG needs no
  *      extension, scales cleanly, and prints sharply.
  * Upstream: https://github.com/psyon/php-qrcode  (MIT). Vendored, not
@@ -1295,7 +1295,7 @@ class QRCode {
 
 	/* ---- LOCAL ADDITION (Barangay RMS) ---------------------------------
 	 * Returns just the black/white module grid as a 2D array of 0|1
-	 * ($grid[row][col]), 1 = dark module. No quiet zone is included — the
+	 * ($grid[row][col]), 1 = dark module. No quiet zone is included  the
 	 * caller (includes/qr.php) adds its own margin when rendering SVG.
 	 * This reuses the library's full encoder (mode detection, version
 	 * selection, Reed-Solomon EC, masking) and only skips the GD raster

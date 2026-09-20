@@ -1,18 +1,18 @@
 <?php
 /**
  * =====================================================================
- * RESIDENT LOGIN — modules/resident/login.php
+ * RESIDENT LOGIN  modules/resident/login.php
  * =====================================================================
- * Auth endpoint for resident portal accounts (resident_records) — no
+ * Auth endpoint for resident portal accounts (resident_records)  no
  * page of its own anymore (2026-09 revision: login is modal-only, see
  * partials/login-modal.php). This file now only does two things:
  *
  *   - GET  ?logout=1  : destroy the session, same as before.
  *   - GET  (anything else) : a bookmark/old link/require_resident_login()
- *     redirect landed here directly — bounce to Home with ?login=1,
+ *     redirect landed here directly  bounce to Home with ?login=1,
  *     which assets/js/ui.js's initLoginModal() auto-opens the modal for.
- *   - POST : the modal's form target. Always responds with JSON —
- *     {ok:true, redirect:<url>} or {ok:false, error:<message>} — so the
+ *   - POST : the modal's form target. Always responds with JSON 
+ *     {ok:true, redirect:<url>} or {ok:false, error:<message>}  so the
  *     modal can show a failure inline without ever navigating the
  *     browser to a full page.
  *
@@ -39,12 +39,12 @@ header('Content-Type: application/json');
 
 if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
     http_response_code(403);
-    echo json_encode(['ok' => false, 'error' => 'Your session expired — please refresh the page and try again.']);
+    echo json_encode(['ok' => false, 'error' => 'Your session expired  please refresh the page and try again.']);
     exit;
 }
 
 // "identifier" because the login field accepts either a username or an
-// email (2026-09) — see get_resident_from_db().
+// email (2026-09)  see get_resident_from_db().
 $identifier = trim($_POST['username'] ?? '');
 $password = $_POST['password'] ?? '';
 
@@ -54,7 +54,7 @@ if ($identifier === '' || $password === '') {
 }
 
 if (login_is_locked_out($identifier)) {
-    // H2 — same throttle the staff login uses, keyed on identifier + IP.
+    // H2  same throttle the staff login uses, keyed on identifier + IP.
     error_log('Login lockout (resident): identifier=' . $identifier . ' ip=' . login_client_ip());
     echo json_encode(['ok' => false, 'error' => 'Too many failed login attempts. Please wait '
         . LOGIN_LOCKOUT_WINDOW_MINUTES . ' minutes and try again.']);
@@ -64,18 +64,18 @@ if (login_is_locked_out($identifier)) {
 $resident = get_resident_from_db($identifier);
 
 if ($resident && verify_password($password, (string) $resident['password'])) {
-    // Correct password (whatever the verification_status) — this isn't a
+    // Correct password (whatever the verification_status)  this isn't a
     // brute-force attempt, so clear the failure counter.
     clear_login_attempts($identifier);
 
-    // Password is correct — now gate on verification, not just "does an
+    // Password is correct  now gate on verification, not just "does an
     // account exist." Deliberately distinct messages here (unlike the
     // login failure below) because the resident already proved who they
     // are; telling them WHY they can't in yet isn't an enumeration risk
     // the way "wrong username vs wrong password" would be.
     if ($resident['verification_status'] === VERIFICATION_VERIFIED) {
         create_session((int) $resident['id'], $resident['username'], ROLE_RESIDENT);
-        // NOTE: no log_activity() call — user_logs.user_id has a NOT NULL
+        // NOTE: no log_activity() call  user_logs.user_id has a NOT NULL
         // foreign key to the STAFF `users` table, and a resident has no
         // row there. See activity-logger.php's GOTCHA comment and
         // register.php's matching note.
@@ -100,7 +100,7 @@ if ($resident && verify_password($password, (string) $resident['password'])) {
 }
 
 // Same generic message whether the identifier doesn't match any account
-// or the password was wrong — see modules/admin/login.php's matching
+// or the password was wrong  see modules/admin/login.php's matching
 // comment for why (avoids username/email enumeration).
 record_failed_login($identifier);
 error_log('Failed resident login attempt for identifier: ' . $identifier);

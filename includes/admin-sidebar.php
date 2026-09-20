@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * ADMIN SIDEBAR — includes/admin-sidebar.php
+ * ADMIN SIDEBAR  includes/admin-sidebar.php
  * =====================================================================
  * The ONE source of the Record Management System's left-hand nav, and
  * the "where does a staff member land after login" logic.
@@ -17,27 +17,27 @@
  * flat leaves include three Admin-only items (Backup & Restore, Role
  * Permissions, System Users) interspersed in alphabetical order (2026-09
  * sidebar reorganization). A group has no page of its own; clicking its
- * summary just expands/collapses it (state persists via localStorage —
+ * summary just expands/collapses it (state persists via localStorage 
  * see initNavGroups() in assets/js/ui.js). It auto-expands when one of
  * its children is the active page.
  *
  * AUTO-FLATTEN: render_admin_sidebar() shows a group as a single plain
  * link (no dropdown) when only one of its children is visible for the
- * current role — e.g. a BHW, whose only permission is Survey Review,
+ * current role  e.g. a BHW, whose only permission is Survey Review,
  * sees a flat "Survey Review" link rather than a one-item "E-Services"
  * dropdown they'd have to open every time.
  *
- * There is no "Dashboard" (removed 2026-09) — after login, and anywhere
+ * There is no "Dashboard" (removed 2026-09)  after login, and anywhere
  * else that used to point at the dashboard, staff go to
  * admin_landing_url(): the FIRST leaf their role can open, EXCEPT the
  * System Administrator, who always lands on My Profile (see that
- * function's own comment — Admin has no operational nav item that reads
+ * function's own comment  Admin has no operational nav item that reads
  * as a "home").
  *
  * Visibility mirrors the require_role()/require_permission() guards on
- * the pages themselves — the sidebar only ever HIDES a link, it is
+ * the pages themselves  the sidebar only ever HIDES a link, it is
  * never the access control. If a link shows but the page 403s, the two
- * lists have drifted — fix them here and on the page.
+ * lists have drifted  fix them here and on the page.
  * =====================================================================
  */
 
@@ -135,7 +135,7 @@ function nav_icon(string $key): string
 }
 
 /**
- * Absolute URL of the first LEAF the current session can open — the
+ * Absolute URL of the first LEAF the current session can open  the
  * post-login landing page, and the fallback for anything that used to
  * send staff to the dashboard. Groups are walked into. Every valid
  * staff role has at least one visible leaf; the logout fallback is
@@ -146,8 +146,8 @@ function admin_landing_url(): string
     $base = defined('BASE_URL') ? BASE_URL : '';
 
     // The System Administrator has no operational "home" under the
-    // 2026-09 least-privilege revision (RBAC: Admin is IT-only — see
-    // CLAUDE.md's role table) — their only nav items are System Users,
+    // 2026-09 least-privilege revision (RBAC: Admin is IT-only  see
+    // CLAUDE.md's role table)  their only nav items are System Users,
     // Backup & Restore, and the shared Audit Trail, none of which reads
     // as a natural landing page. Walking the nav below would otherwise
     // land them on Backup & Restore (alphabetically first); send them to
@@ -178,7 +178,7 @@ function admin_landing_url(): string
  * (a leaf key, e.g. 'residents' or 'report_population'); the group that
  * owns an active child is rendered expanded.
  *
- * Also renders the desktop collapse toggle (a slim icon-only rail —
+ * Also renders the desktop collapse toggle (a slim icon-only rail 
  * assets/css/layout.css's .sidebar-collapsed, wired up by
  * initSidebarCollapse() in assets/js/ui.js). The inline <script> right
  * after <nav> applies the saved collapsed state synchronously, before
@@ -218,7 +218,7 @@ function render_admin_sidebar(string $active = ''): void
             }
 
             // Auto-flatten: a group with only one visible child isn't
-            // worth an extra click to open — show that child directly
+            // worth an extra click to open  show that child directly
             // (see the AUTO-FLATTEN note on admin_nav_items()).
             if (count($visibleChildren) === 1) {
                 echo '                    ' . $leaf($visibleChildren[0]) . "\n";

@@ -1,12 +1,12 @@
 <?php
 /**
  * =====================================================================
- * SESSION BOOTSTRAP — includes/session.php
+ * SESSION BOOTSTRAP  includes/session.php
  * =====================================================================
  * This file runs on EVERY protected page (it's required first thing in
  * includes/init.php). Its only job is to start the PHP session with
  * secure cookie settings and enforce an inactivity timeout. It does NOT
- * decide who is allowed where — that's includes/role-guard.php's job.
+ * decide who is allowed where  that's includes/role-guard.php's job.
  * Keeping "start the session safely" separate from "check permissions"
  * makes each file easier to reason about on its own.
  * =====================================================================
@@ -27,7 +27,7 @@ $is_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (($_SERVER['SERVER_PORT'] ?? null) == 443);
 
 // ---------------------------------------------------------------------
-// Cookie settings — MUST be set before session_start()
+// Cookie settings  MUST be set before session_start()
 // ---------------------------------------------------------------------
 session_set_cookie_params([
     // 0 = the cookie is a "session cookie": it disappears when the
@@ -46,7 +46,7 @@ session_set_cookie_params([
     // Blocks ANY JavaScript (document.cookie) from reading this cookie,
     // including malicious JS injected via an XSS bug elsewhere on the
     // site. If an attacker can't read the cookie, they can't steal the
-    // session even if they find an XSS hole — this is why httponly
+    // session even if they find an XSS hole  this is why httponly
     // matters as a *second* layer of defense, not a replacement for
     // escaping output properly.
     'httponly' => true,
@@ -64,7 +64,7 @@ session_start();
 // Inactivity timeout
 // ---------------------------------------------------------------------
 // If the user has been idle for more than 30 minutes, treat the session
-// as expired and wipe it — even though the cookie itself is still
+// as expired and wipe it  even though the cookie itself is still
 // technically valid. This limits how long a session stays usable if
 // someone walks away from a shared/public computer without logging out.
 //
@@ -94,12 +94,12 @@ $_SESSION['last_activity'] = time();
 define('IS_LOGGED_IN', isset($_SESSION['user_id']));
 
 // ---------------------------------------------------------------------
-// NOTE — "Regenerate session ID on login to prevent session fixation"
+// NOTE  "Regenerate session ID on login to prevent session fixation"
 // ---------------------------------------------------------------------
 // That regeneration deliberately does NOT happen here. This file runs
 // on every single request, but a session-fixation defense only needs to
-// regenerate the ID at the moment of privilege change — i.e. the instant
+// regenerate the ID at the moment of privilege change  i.e. the instant
 // a login succeeds. Regenerating here on every page load wouldn't add
 // any real protection and would just add overhead. The actual
 // session_regenerate_id(true) call lives in create_session(), in
-// includes/auth-helpers.php — see that file for the explanation.
+// includes/auth-helpers.php  see that file for the explanation.

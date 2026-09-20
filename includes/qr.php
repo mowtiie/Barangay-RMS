@@ -1,16 +1,16 @@
 <?php
 /**
  * =====================================================================
- * QR CODE HELPERS — includes/qr.php
+ * QR CODE HELPERS  includes/qr.php
  * =====================================================================
  * Two things:
- *   1. qr_code_token()  — a random value to store in
+ *   1. qr_code_token()   a random value to store in
  *      document_request.qr_code_value. This is what the printed
  *      document's QR encodes (as part of a verify URL); the public
  *      verification page (modules/verify-document.php) looks a request
  *      up by it. Opaque and unguessable so the QR can't be forged by
  *      incrementing an ID.
- *   2. qr_svg()  — render any string as an inline <svg> QR code.
+ *   2. qr_svg()   render any string as an inline <svg> QR code.
  *
  * WHY SVG (not a PNG): this XAMPP build ships with ext/gd disabled
  * (php.ini has ';extension=gd'), and the vendored library's only image
@@ -20,7 +20,7 @@
  * part (mode/version selection, Reed-Solomon EC, data masking) via its
  * matrix() method and just draw the squares ourselves.
  *
- * Not auto-loaded by includes/init.php — require_once this only on the
+ * Not auto-loaded by includes/init.php  require_once this only on the
  * pages that actually show a QR (document release, print, verify).
  * =====================================================================
  */
@@ -29,7 +29,7 @@ require_once __DIR__ . '/lib/qrcode.php';
 
 /**
  * A fresh opaque token for document_request.qr_code_value. 32 hex
- * chars (128 bits) — fits the VARCHAR(64) column with room to spare
+ * chars (128 bits)  fits the VARCHAR(64) column with room to spare
  * and is far too large to brute-force.
  */
 function qr_code_token(): string
@@ -63,7 +63,7 @@ function qr_svg(string $data, int $modulePx = 4, int $quiet = 4, string $ecl = '
     $total = $count + $quiet * 2;         // including quiet zone
     $dim = $total * $modulePx;            // pixel dimensions
 
-    // Build one <path> for all dark modules — far smaller than one
+    // Build one <path> for all dark modules  far smaller than one
     // <rect> per module, and renders identically.
     $d = '';
     foreach ($matrix as $r => $row) {

@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * REPORT FILTERS — includes/report-filters.php
+ * REPORT FILTERS  includes/report-filters.php
  * =====================================================================
  * Shared filter engine for the operational reports (modules/admin/
  * reports/). Before this, every report hand-rolled the same four things:
@@ -39,7 +39,7 @@
  *   flag       checkbox that appends a canned SQL predicate when ticked.
  *              ['sql' => 'expr']                 GET: <key>=1
  *
- * SAFETY — the same rule as includes/list-controls.php's ORDER BY builder:
+ * SAFETY  the same rule as includes/list-controls.php's ORDER BY builder:
  * `column`, `columns`, and the `map` / `sql` predicates are COMPILE-TIME
  * strings written in a report's own spec array, never user input, so they
  * are interpolated directly. Only the VALUES a user types or picks go
@@ -209,11 +209,11 @@ function render_report_filters(string $action, array $filters): void
                     <div class="report-filter-range">
                         <input type="number" name="<?= esc($key) ?>_min" min="0" max="150" inputmode="numeric"
                                placeholder="min" value="<?= esc($values[$key . '_min'] ?? '') ?>"
-                               aria-label="<?= esc($label) ?> — minimum">
+                               aria-label="<?= esc($label) ?>  minimum">
                         <span aria-hidden="true">&ndash;</span>
                         <input type="number" name="<?= esc($key) ?>_max" min="0" max="150" inputmode="numeric"
                                placeholder="max" value="<?= esc($values[$key . '_max'] ?? '') ?>"
-                               aria-label="<?= esc($label) ?> — maximum">
+                               aria-label="<?= esc($label) ?>  maximum">
                     </div>
                 </div>
             <?php elseif ($type === 'daterange'): ?>
@@ -221,10 +221,10 @@ function render_report_filters(string $action, array $filters): void
                     <label><?= esc($label) ?></label>
                     <div class="report-filter-range">
                         <input type="date" name="<?= esc($key) ?>_from" value="<?= esc($values[$key . '_from'] ?? '') ?>"
-                               aria-label="<?= esc($label) ?> — from">
+                               aria-label="<?= esc($label) ?>  from">
                         <span aria-hidden="true">&ndash;</span>
                         <input type="date" name="<?= esc($key) ?>_to" value="<?= esc($values[$key . '_to'] ?? '') ?>"
-                               aria-label="<?= esc($label) ?> — to">
+                               aria-label="<?= esc($label) ?>  to">
                     </div>
                 </div>
             <?php elseif ($type === 'search'): ?>
@@ -254,7 +254,7 @@ function render_report_filters(string $action, array $filters): void
 /**
  * Distinct non-empty values of $column (for a data-driven `select`, e.g.
  * the Sitio and Precinct dropdowns). $table / $column / $where are code
- * constants — never user input.
+ * constants  never user input.
  *
  * @return string[]
  */
@@ -337,7 +337,7 @@ function report_filter_like_escape(string $v): string
 }
 
 /* These strings land in report_meta()'s plain-text "Filters applied"
-   line (CSV cell + esc()'d HTML), so keep them ASCII — no entities. */
+   line (CSV cell + esc()'d HTML), so keep them ASCII  no entities. */
 function report_filter_range_label(?int $min, ?int $max): string
 {
     if ($min !== null && $max !== null) {

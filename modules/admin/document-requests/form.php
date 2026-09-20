@@ -1,15 +1,15 @@
 <?php
 /**
  * =====================================================================
- * ADD WALK-IN / EDIT DOCUMENT REQUEST — modules/admin/document-requests/form.php
+ * ADD WALK-IN / EDIT DOCUMENT REQUEST  modules/admin/document-requests/form.php
  * =====================================================================
  * One page for both:
  *   - no ?id → add a walk-in request (staff-entered, for a resident with
- *     no portal account — MODULE_SPEC.md 2.3)
+ *     no portal account  MODULE_SPEC.md 2.3)
  *   - ?id=N  → fix applicant details / purpose / payment on request N,
  *     as long as it hasn't been released yet (a Completed request has a
  *     QR-verified document issued against its data, so editing is
- *     blocked — the controller re-checks; this page just hides the form).
+ *     blocked  the controller re-checks; this page just hides the form).
  *
  * Renders only; the INSERT/UPDATE happens in controller.php.
  * =====================================================================
@@ -52,7 +52,7 @@ $flash = get_form_errors();
 $errors = $flash['errors'];
 $old = $flash['old'];
 
-// docs/WALKIN_DOCUMENT_FEE_PLAN.md — true for a brand-new walk-in (this
+// docs/WALKIN_DOCUMENT_FEE_PLAN.md  true for a brand-new walk-in (this
 // form's own add mode never creates an online request) and for editing
 // an EXISTING walk-in; false only when editing a request a resident
 // submitted through the portal (resident_id is permanent once set,
@@ -73,7 +73,7 @@ foreach ($pdo->query('SELECT id, type_name FROM payment_type ORDER BY id') as $r
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= esc($heading) ?> — Barangay Balibago RMS</title>
+    <title><?= esc($heading) ?>  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -107,7 +107,7 @@ foreach ($pdo->query('SELECT id, type_name FROM payment_type ORDER BY id') as $r
 
                 <?php if ($is_completed): ?>
                     <div class="alert alert-error">
-                        This request is already <strong>Completed</strong> — a verified document has been
+                        This request is already <strong>Completed</strong>  a verified document has been
                         issued against these details, so they can no longer be edited. Archive it and create
                         a corrected request if something is wrong.
                     </div>

@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * ADD / EDIT BLOTTER — modules/admin/blotters/form.php
+ * ADD / EDIT BLOTTER  modules/admin/blotters/form.php
  * =====================================================================
  * One page for both: no ?id → add; ?id=N → edit blotter N. Only
  * displays the form; every write goes through controller.php. Same
@@ -41,7 +41,7 @@ $old = $flash['old'];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= esc($heading) ?> — Barangay Balibago RMS</title>
+    <title><?= esc($heading) ?>  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

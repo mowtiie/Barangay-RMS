@@ -1,5 +1,5 @@
 # /scripts holds CLI-only maintenance scripts (currently just
-# seed-demo-data.php — Phase 12A). NEVER meant to be reachable over
+# seed-demo-data.php  Phase 12A). NEVER meant to be reachable over
 # HTTP: seed-demo-data.php already refuses to run outside php_sapi_name()
 # === 'cli' as its own PHP-level guard, and this .htaccess is the
 # belt-and-suspenders Apache-level one, same pattern as /includes.

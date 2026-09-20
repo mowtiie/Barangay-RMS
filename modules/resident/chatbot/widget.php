@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * FAQ CHATBOT WIDGET — modules/resident/chatbot/widget.php
+ * FAQ CHATBOT WIDGET  modules/resident/chatbot/widget.php
  * =====================================================================
  * The floating chat bubble + expandable window. Included once by
  * modules/resident/partials/footer.php, so it appears on every

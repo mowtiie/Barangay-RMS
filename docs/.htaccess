@@ -1,5 +1,5 @@
 # /docs holds planning/reference material only (module spec, DB schema,
-# roadmap, deployment guide, etc.) — never meant to be requested over
+# roadmap, deployment guide, etc.)  never meant to be requested over
 # HTTP by residents or staff. Deny all direct access, same pattern as
 # /includes.
 Order allow,deny

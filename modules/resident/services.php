@@ -1,11 +1,11 @@
 <?php
 /**
  * =====================================================================
- * RESIDENTS PORTAL — SERVICES — modules/resident/services.php
+ * RESIDENTS PORTAL  SERVICES  modules/resident/services.php
  * =====================================================================
  * Phase 15 moved this content to <section id="services"> on index.php;
  * Phase 16 moved the actual (login-gated) services again, into a
- * login-gated portal with no hub page of its own — a resident lands
+ * login-gated portal with no hub page of its own  a resident lands
  * straight on resident_landing_url() (includes/resident-sidebar.php),
  * same "no dashboard" convention as the staff side. Nothing in this
  * codebase links here anymore (require_feature()'s bounce, the

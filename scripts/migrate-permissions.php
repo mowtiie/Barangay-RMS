@@ -1,12 +1,12 @@
 <?php
 /**
  * =====================================================================
- * PERMISSIONS MIGRATION — scripts/migrate-permissions.php
+ * PERMISSIONS MIGRATION  scripts/migrate-permissions.php
  * =====================================================================
  * Phase A of module 2.8.4 (Role Permissions). Run this once per database
  * (local and, later, the deployed one):
  *
- *     php scripts/migrate-permissions.php            # dry run — reports only
+ *     php scripts/migrate-permissions.php            # dry run  reports only
  *     php scripts/migrate-permissions.php --apply    # create + seed
  *     php scripts/migrate-permissions.php --apply --reset
  *                                                    # also reset existing
@@ -15,7 +15,7 @@
  * It:
  *   1. creates the `role_permissions` and `feature_flags` tables if they
  *      don't exist (same DDL as docs/DATABASE_SCHEMA.sql), and
- *   2. seeds `role_permissions` from permission_default_grants() — one
+ *   2. seeds `role_permissions` from permission_default_grants()  one
  *      row per (staff role x permission key), can_access reflecting the
  *      hardcoded require_role() matrix as of the 2026-09 RBAC revision,
  *      and `feature_flags` with every e-service enabled.
@@ -23,7 +23,7 @@
  * WITHOUT --reset, existing rows are left ALONE (so an Admin's later
  * matrix edits survive a re-run); only missing (role, key) pairs and
  * missing flags are added. WITH --reset, every seeded row is forced
- * back to its default — this is what the 2.8.4 UI's "Reset to defaults"
+ * back to its default  this is what the 2.8.4 UI's "Reset to defaults"
  * button will call.
  *
  * Safe to run against a live database: it only touches these two tables.
@@ -79,11 +79,11 @@ $DDL = [
 ];
 
 echo "=====================================================================\n";
-echo " Barangay RMS — module 2.8.4 permissions migration\n";
+echo " Barangay RMS  module 2.8.4 permissions migration\n";
 echo "=====================================================================\n";
 echo " Target database : " . ($env['DB_NAME'] ?? '?') . " @ " . ($env['DB_HOST'] ?? '?') . "\n";
 foreach ($DDL as $t => $_) {
-    echo sprintf("   %-18s %s\n", $t, table_exists($pdo, $t) ? 'exists' : 'MISSING — will create');
+    echo sprintf("   %-18s %s\n", $t, table_exists($pdo, $t) ? 'exists' : 'MISSING  will create');
 }
 echo " Mode            : " . ($apply ? ($reset ? 'APPLY + RESET defaults' : 'APPLY (keep existing grants)') : 'dry run') . "\n";
 echo "=====================================================================\n\n";
@@ -107,7 +107,7 @@ echo "         " . count($flag_keys) . " feature flags\n\n";
 
 foreach ($seed_roles as $role) {
     if (!isset($role_id[$role])) {
-        fwrite(STDERR, "user_access is missing '{$role}' — import docs/DATABASE_SCHEMA.sql first.\n");
+        fwrite(STDERR, "user_access is missing '{$role}'  import docs/DATABASE_SCHEMA.sql first.\n");
         exit(1);
     }
     $granted = array_flip($defaults[$role] ?? []);
@@ -116,12 +116,12 @@ foreach ($seed_roles as $role) {
 }
 
 if (!$apply) {
-    echo "\nDry run — no changes. Re-run with --apply to create + seed.\n";
+    echo "\nDry run  no changes. Re-run with --apply to create + seed.\n";
     exit(0);
 }
 
 try {
-    // DDL first, OUTSIDE any transaction — CREATE TABLE implicitly
+    // DDL first, OUTSIDE any transaction  CREATE TABLE implicitly
     // commits in MySQL/MariaDB, so it can't live inside one.
     foreach ($DDL as $t => $sql) {
         if (!table_exists($pdo, $t)) {
@@ -178,7 +178,7 @@ try {
 
     echo "\n=====================================================================\n";
     echo " Done. Phase A infrastructure is in place.\n";
-    echo " Every require_role() is still in effect — has_permission() now\n";
+    echo " Every require_role() is still in effect  has_permission() now\n";
     echo " returns matching answers, ready for the Phase B guard swap.\n";
     echo "=====================================================================\n";
 } catch (Throwable $e) {

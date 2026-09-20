@@ -1,18 +1,18 @@
 <?php
 /**
  * =====================================================================
- * REVIEW ONE REGISTRATION — modules/admin/resident-verification/review.php
+ * REVIEW ONE REGISTRATION  modules/admin/resident-verification/review.php
  * =====================================================================
  * Shows a single resident's uploaded government ID (rendered inline via
- * serve-id.php, never a direct /uploads/ link — see that file's own
+ * serve-id.php, never a direct /uploads/ link  see that file's own
  * comment for why) and reported GPS coordinates as a Google Maps link,
  * so staff can visually confirm the account before Approve/Reject.
  *
  * Role check: System Administrator + Barangay Secretary ONLY (same as
- * index.php — this page renders a resident's government ID).
+ * index.php  this page renders a resident's government ID).
  *
  * SECURITY REMINDER (CLAUDE.md): the GPS coordinates below are exactly
- * what the resident's browser reported at registration — a screening
+ * what the resident's browser reported at registration  a screening
  * AID, not proof. A determined person can spoof geolocation. This page
  * hands staff a map link so a human can sanity-check "is this roughly
  * in Barangay Balibago," it does not (and cannot) verify authenticity
@@ -49,7 +49,7 @@ if ($resident['gps_lat'] !== null && $resident['gps_lng'] !== null) {
     $maps_url = 'https://maps.google.com/?q=' . urlencode($resident['gps_lat']) . ',' . urlencode($resident['gps_lng']);
 }
 
-// Same distance-from-center flag as the queue list — a screening aid
+// Same distance-from-center flag as the queue list  a screening aid
 // shown alongside the raw GPS pin, not a substitute for the human look
 // at it. See includes/barangay-settings.php.
 $center_lat = barangay_setting('verification_center_lat');
@@ -72,7 +72,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Review Registration — Barangay Balibago RMS</title>
+    <title>Review Registration  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -192,7 +192,7 @@ $message = get_message();
                                             <?php endif; ?>
                                             <p class="form-help">
                                                 Confirm this falls within Barangay Balibago. This is a
-                                                self-reported device location — a screening aid, not proof.
+                                                self-reported device location  a screening aid, not proof.
                                             </p>
                                         <?php else: ?>
                                             <span class="text-muted">No location was captured.</span>
@@ -246,7 +246,7 @@ $message = get_message();
                     </div>
                 <?php else: ?>
                     <div class="alert alert-info">
-                        This registration was already <?= esc(strtolower($resident['verification_status'])) ?> — no further action needed.
+                        This registration was already <?= esc(strtolower($resident['verification_status'])) ?>  no further action needed.
                     </div>
                 <?php endif; ?>
             </div>
@@ -254,7 +254,7 @@ $message = get_message();
     </div>
 
     <script>
-        // Client-side nudge only — controller.php enforces this
+        // Client-side nudge only  controller.php enforces this
         // server-side regardless, since a request can always skip JS.
         var form = document.getElementById('decision-form');
         if (form) {

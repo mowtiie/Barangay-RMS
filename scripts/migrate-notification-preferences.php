@@ -1,17 +1,17 @@
 <?php
 /**
  * =====================================================================
- * NOTIFICATION PREFERENCES MIGRATION — scripts/migrate-notification-preferences.php
+ * NOTIFICATION PREFERENCES MIGRATION  scripts/migrate-notification-preferences.php
  * =====================================================================
  * Adds three per-resident SMS opt-out flags to resident_records (Phase
- * 17 — the new resident Profile page's "Notification Preferences"
+ * 17  the new resident Profile page's "Notification Preferences"
  * section, includes/sms-helper.php's resident_wants_sms()). Not in the
- * original data dictionary — flagging this per CLAUDE.md's "confirm
+ * original data dictionary  flagging this per CLAUDE.md's "confirm
  * schema deviations with the adviser" convention, same as
  * households/survey_submissions/the email UNIQUE migration.
  *
  * All three default to 1 (opted in) so every EXISTING resident keeps
- * getting notified exactly as before this migration ran — this only
+ * getting notified exactly as before this migration ran  this only
  * adds an opt-OUT, it never silently opts anyone out.
  *
  * Run:
@@ -53,7 +53,7 @@ echo $apply ? "Applying notification preferences migration...\n\n" : "Dry run (p
 $missing = [];
 foreach (COLUMNS as $column => $def) {
     if (column_exists($pdo, 'resident_records', $column)) {
-        echo "  resident_records.$column: already migrated — skipping.\n";
+        echo "  resident_records.$column: already migrated  skipping.\n";
         continue;
     }
     $missing[$column] = $def;

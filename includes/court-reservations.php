@@ -1,18 +1,18 @@
 <?php
 /**
  * =====================================================================
- * COURT RESERVATION DOMAIN HELPERS — includes/court-reservations.php
+ * COURT RESERVATION DOMAIN HELPERS  includes/court-reservations.php
  * =====================================================================
  * Shared logic for MODULE_SPEC.md 1.1.4 (Court Reservation). Used by:
- *   - modules/resident/court-reservation/  (Phase 8A — calendar + booking)
- *   - modules/admin/court-reservations/    (Phase 8B — approve/reject queue,
+ *   - modules/resident/court-reservation/  (Phase 8A  calendar + booking)
+ *   - modules/admin/court-reservations/    (Phase 8B  approve/reject queue,
  *     read-only calendar overview, court_blocked_dates CRUD)
  *
- * NOT auto-loaded by includes/init.php — require_once this only on the
+ * NOT auto-loaded by includes/init.php  require_once this only on the
  * pages that deal with court reservations.
  *
  * STATUS VALUES: court_reservations.status is 'Pending' | 'Approved' |
- * 'Rejected' (schema comment) — the COURT_STATUS_* constants for these
+ * 'Rejected' (schema comment)  the COURT_STATUS_* constants for these
  * already exist in includes/constants.php; this file just adds the
  * behaviour around them.
  * =====================================================================
@@ -22,7 +22,7 @@ require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/barangay-settings.php';
 
 /**
- * Bookable window, local time — editable by the Chairman/Secretary
+ * Bookable window, local time  editable by the Chairman/Secretary
  * through 2.8.5 Barangay Settings (docs/MODULE_SPEC.md) instead of the
  * hardcoded COURT_HOUR_OPEN/COURT_HOUR_CLOSE constants this replaced.
  * Enforced server-side in the booking controller and surfaced as the
@@ -47,7 +47,7 @@ const COURT_BOOKING_HORIZON_DAYS = 365;
  * on their own (see modules/webhooks/paymongo-webhook.php's header), so
  * this is enforced entirely by court_expire_stale_pending_payments()'s
  * lazy sweep. Plain code constant, same convention as
- * COURT_BOOKING_HORIZON_DAYS — not admin-configurable.
+ * COURT_BOOKING_HORIZON_DAYS  not admin-configurable.
  */
 const COURT_PAYMENT_WINDOW_MINUTES = 30;
 
@@ -59,7 +59,7 @@ function court_reservation_fee(): float
 
 /**
  * Flip any 'Pending Payment' reservation whose payment window has lapsed
- * to 'Expired' — slot_lock goes NULL, freeing the slot. No cron exists in
+ * to 'Expired'  slot_lock goes NULL, freeing the slot. No cron exists in
  * this app, so call this at the top of any page that reads court
  * availability or a resident's own reservations (booking index, my-
  * reservations, the booking controller before its conflict checks, and
@@ -79,7 +79,7 @@ function court_expire_stale_pending_payments(PDO $pdo): int
 }
 
 /**
- * A unique 6-char reference code for a court reservation — same alphabet
+ * A unique 6-char reference code for a court reservation  same alphabet
  * and pre-check-loop shape as generate_ref_code() in
  * includes/document-requests.php, just scoped to court_reservations.
  */
@@ -229,7 +229,7 @@ function court_month_availability(PDO $pdo, int $year, int $month): array
         ];
     }
 
-    // Includes Pending Payment (Phase 13) — a slot mid-checkout should
+    // Includes Pending Payment (Phase 13)  a slot mid-checkout should
     // still show as unavailable-ish on the calendar, not silently "Open".
     $p = $pdo->prepare(
         "SELECT reservation_date, COUNT(*) AS c
@@ -267,7 +267,7 @@ function court_calendar_styles(): string
     .cal-head h2 { margin: 0; font-size: var(--font-size-large); flex:1; text-align:center; }
     .cal-head .btn { padding: var(--spacing-8) var(--spacing-12); }
 
-    /* minmax(0, 1fr), not plain 1fr — a long tag ("Reserved", "3 pending")
+    /* minmax(0, 1fr), not plain 1fr  a long tag ("Reserved", "3 pending")
        in one cell would otherwise set that column's min-content floor and
        blow it out wider than the rest (visible on narrow phones, where
        there's no slack to absorb it). minmax(0,*) lets every column stay
@@ -283,7 +283,7 @@ function court_calendar_styles(): string
 
     .cal-cell.day--past { background: var(--color-surface-2); color: var(--color-text-light); border-color: var(--color-border); }
     /* Day-state colors reuse the app's alert tokens (base.css) rather than
-       their own hardcoded hex — those already have real light/dark pairs
+       their own hardcoded hex  those already have real light/dark pairs
        with readable text-on-background contrast in both themes, which
        fixed hex values sitting flat between themes did not (dark mode's
        light body text landed on these same pale backgrounds unchanged,
@@ -380,7 +380,7 @@ function court_calendar_legend(): string
  * @param array         $avail        court_month_availability() output
  * @param DateTimeImmutable $today      "today" at 00:00, for the past/future split
  * @param string|null    $selectedDate 'Y-m-d' to outline, or null
- * @param callable|null  $linkFor      fn(string $date): ?string — return a
+ * @param callable|null  $linkFor      fn(string $date): ?string  return a
  *      URL to make that day a clickable <a>, or null to keep it a plain
  *      read-only <div>. Called only for non-past, non-blocked days. Pass
  *      null for a fully read-only calendar (the staff overview).

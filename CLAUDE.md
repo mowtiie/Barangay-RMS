@@ -1,5 +1,5 @@
 # Web-Based Census Record Management System with E-Services Portal
-Barangay Balibago, Lian, Batangas — BSIT Capstone (STI College Balayan)
+Barangay Balibago, Lian, Batangas  BSIT Capstone (STI College Balayan)
 
 ## What this is
 A two-subsystem web app: a public **Residents Portal** and a staff-facing
@@ -7,12 +7,12 @@ A two-subsystem web app: a public **Residents Portal** and a staff-facing
 offering e-services (document requests, court reservations, online survey,
 announcements, chatbot). Full functional spec lives in
 `docs/MODULE_SPEC.md`; the database lives in `docs/DATABASE_SCHEMA.sql`.
-**Read both before building or changing any module** — don't re-derive
+**Read both before building or changing any module**  don't re-derive
 scope from memory or ask to have the thesis re-pasted.
 
-## Tech stack — fixed, do not swap without asking first
-- Frontend: HTML, CSS, JavaScript — vanilla, no framework/bundler.
-- Backend: PHP — procedural or light OOP, **no framework** (no Laravel/Symfony/Composer-heavy stack). This matches the approved proposal.
+## Tech stack  fixed, do not swap without asking first
+- Frontend: HTML, CSS, JavaScript  vanilla, no framework/bundler.
+- Backend: PHP  procedural or light OOP, **no framework** (no Laravel/Symfony/Composer-heavy stack). This matches the approved proposal.
 - Database: MySQL/MariaDB via phpMyAdmin.
 - Local dev: XAMPP (Apache + MariaDB + PHP).
 - Payments: PayMongo API, **test mode** during demo/defense.
@@ -20,12 +20,12 @@ scope from memory or ask to have the thesis re-pasted.
 - Version control: Git.
 
 > If a task seems to need a framework or a JS build step, stop and flag it
-> instead of introducing one — the panel/adviser expects the stack above.
+> instead of introducing one  the panel/adviser expects the stack above.
 
-## Roles & access (this gates almost every feature — check it first)
+## Roles & access (this gates almost every feature  check it first)
 | Role | Can access |
 |---|---|
-| **System Administrator** | **IT role only, NOT a super-user** (adviser revision 2026-09): staff user accounts (2.8.1), Backup & Restore (2.8.3), and the Audit Trail report (read — for troubleshooting). **No** access to any resident / household / blotter / document / revenue / officials record, resident verification, survey review, announcements, or the operational reports. |
+| **System Administrator** | **IT role only, NOT a super-user** (adviser revision 2026-09): staff user accounts (2.8.1), Backup & Restore (2.8.3), and the Audit Trail report (read  for troubleshooting). **No** access to any resident / household / blotter / document / revenue / officials record, resident verification, survey review, announcements, or the operational reports. |
 | **Barangay Chairman** | Everything the Secretary can do, **plus** Officials & Staff records and the Audit Trail report. **No** user accounts, **no** backup/restore. |
 | **Barangay Secretary** | Resident/household/blotter/document/revenue records, resident verification, survey review, the five operational reports, announcements, court reservations. **No** Officials records, **no** Audit Trail, **no** system config. Verifies and finalizes resident data that BHWs collect. |
 | **Barangay Health Worker (BHW)** | Data-collection modules only: Survey intake + review. **No** document processing, reports, system config, or audit trail. |
@@ -37,59 +37,59 @@ link. For an **operational module** (records, services, reports), add a
 gate with `require_permission('module.action')` (page top, and the top
 of each controller `case`). Only the Administrator-fixed things
 (System Users, Role Permissions, Backup & Restore, Audit Trail) use
-`require_role([...])`. There is no dashboard — after login (and anywhere
+`require_role([...])`. There is no dashboard  after login (and anywhere
 that used to point at one) staff go to `admin_landing_url()`, the first
 nav item their role can open (`includes/admin-sidebar.php`).
 
 > REVISION (2026-09, per adviser): the System Administrator was previously
 > "everything, all modules." The adviser required that the Administrator
 > NOT have full system access (least privilege / separation of duties /
-> RA 10173 data minimisation — an IT administrator has no reason to see a
+> RA 10173 data minimisation  an IT administrator has no reason to see a
 > resident's PII, a blotter, or a financial record). Every operational
 > module's `require_role([...])` and sidebar had `ROLE_ADMIN` removed;
 > only System Users, Backup & Restore, and the Audit Trail keep it. The
 > Chairman independently reviews the Audit Trail, including the
-> Administrator's own actions. Confirm with the adviser before defense —
+> Administrator's own actions. Confirm with the adviser before defense 
 > the written proposal still says Admin = full access.
 
-## Canonical document list — exactly these four, this order
+## Canonical document list  exactly these four, this order
 1. Barangay Clearance
 2. Certificate of Indigency
 3. Certificate of Residency
 4. Barangay ID
 
-Do **not** add "Certificate to File Action" back in — it was removed in the
+Do **not** add "Certificate to File Action" back in  it was removed in the
 approved revisions. If any old draft text or comment still lists three
-documents, that's stale — the four above are canonical.
+documents, that's stale  the four above are canonical.
 
-## Module map (post-revision — see docs/MODULE_SPEC.md for full detail)
+## Module map (post-revision  see docs/MODULE_SPEC.md for full detail)
 **1.0 Residents Portal**
 - 1.1 Services → Document Request · Request Tracker · Survey · Court Reservation
 - 1.2 Chatbot
 - 1.3 Announcements
 - 1.4 About
 
-**2.0 Record Management System** — Chairman + Secretary do the records
+**2.0 Record Management System**  Chairman + Secretary do the records
 work here; the System Administrator does NOT (see the role table above).
-- 2.1 Officials & Staff Records — Chairman only
-- 2.2 Resident Records — Chairman + Secretary
-- 2.3 Document Request (staff review/release + QR generation) — Chairman + Secretary
-- 2.4 Blotter Records — Chairman + Secretary
-- 2.5 Household Records — **separate module**, do not re-merge with Revenue — Chairman + Secretary
-- 2.6 Revenue Records — **separate module**, transactions tied to document fees — Chairman + Secretary
-- 2.6.1 Document Fee Settings *(new, 2026-09)* — Chairman/Secretary set the
+- 2.1 Officials & Staff Records  Chairman only
+- 2.2 Resident Records  Chairman + Secretary
+- 2.3 Document Request (staff review/release + QR generation)  Chairman + Secretary
+- 2.4 Blotter Records  Chairman + Secretary
+- 2.5 Household Records  **separate module**, do not re-merge with Revenue  Chairman + Secretary
+- 2.6 Revenue Records  **separate module**, transactions tied to document fees  Chairman + Secretary
+- 2.6.1 Document Fee Settings *(new, 2026-09)*  Chairman/Secretary set the
   peso fee for each of the four documents and the court reservation fee,
   previously hardcoded constants. Shown to staff as "Fees". Not the
-  System Administrator — resident-facing service content, not IT config.
-- 2.7 Reports — Population, Gender List, Voter Status, Senior Citizen, Deceased Residents, Blotter (Chairman + Secretary);
-  **Audit Trail** report (the audit-log viewer — filterable + printable) is **Admin + Chairman only**
+  System Administrator  resident-facing service content, not IT config.
+- 2.7 Reports  Population, Gender List, Voter Status, Senior Citizen, Deceased Residents, Blotter (Chairman + Secretary);
+  **Audit Trail** report (the audit-log viewer  filterable + printable) is **Admin + Chairman only**
 - 2.8 Utilities → 2.8.1 System Users · ~~2.8.2 Activity Logs~~ (withdrawn) · 2.8.3 Backup and Restore
   > REVISION (2026-09): the standalone **2.8.2 Activity Logs** viewer was
-  > withdrawn — it duplicated the Audit Trail report, which reads the same
+  > withdrawn  it duplicated the Audit Trail report, which reads the same
   > `user_logs` table. Logging (`log_activity()` / `user_logs`) is unchanged.
   > Numbering is kept (2.8.3 stays 2.8.3) so it still lines up with the
   > written spec. Confirm the withdrawal with the adviser.
-- 2.8.4 Role Permissions — the System Administrator toggles each staff
+- 2.8.4 Role Permissions  the System Administrator toggles each staff
   role's access to each module/action in a matrix, plus on/off flags for
   the resident e-services.
   Catalog + per-role defaults: `includes/permissions-catalog.php`; lookup +
@@ -99,13 +99,13 @@ work here; the System Administrator does NOT (see the role table above).
   **Complete (Phases A–E).** Operational guards are
   `require_permission('module.action')` reading `role_permissions`; the
   admin sidebar is one permission-driven function (`render_admin_sidebar()`
-  in `includes/admin-sidebar.php`, driven by `admin_nav_items()` — a flat
+  in `includes/admin-sidebar.php`, driven by `admin_nav_items()`  a flat
   list where an item with `children` is a collapsible `<details>` group;
   **Reports** is one, holding the six report pages + Audit Trail, and
   there is no longer a `reports/index.php` menu page);
   the matrix UI is `modules/admin/permissions/` (Admin-only via
   `require_role`, logs every toggle); and the three resident e-service
-  pages (document-request / court-reservation / survey — the `index.php`
+  pages (document-request / court-reservation / survey  the `index.php`
   form and `controller.php` submit of each) call
   `require_feature('eservice.*')`, with `services.php` showing a disabled
   "Temporarily unavailable" card when a flag is off. Tracker / view /
@@ -113,7 +113,7 @@ work here; the System Administrator does NOT (see the role table above).
   check what they already filed). Still `require_role`: System Users,
   Backup & Restore, the 2.8.4 page itself, and the Audit Trail
   (`[ROLE_ADMIN, ROLE_CHAIRMAN]`).
-- 2.8.5 Barangay Settings *(new, 2026-09)* — Chairman/Secretary edit a
+- 2.8.5 Barangay Settings *(new, 2026-09)*  Chairman/Secretary edit a
   small, fixed list of barangay-wide values that were previously
   hardcoded constants: the public contact block (shown on About/Privacy
   Policy/Terms/the chatbot) and the court reservation booking window.
@@ -123,9 +123,9 @@ work here; the System Administrator does NOT (see the role table above).
 ## Database conventions
 - One database, InnoDB engine, `utf8mb4`.
 - Every record table has `date_added`, `date_modified`, `archive`
-  (soft delete — `archive IS NULL` means active).
+  (soft delete  `archive IS NULL` means active).
 - Real foreign keys, not just int columns with an implied relationship.
-- Passwords via `password_hash()` / `password_verify()` only — never
+- Passwords via `password_hash()` / `password_verify()` only  never
   plaintext, never MD5/SHA1 (the thesis data dictionary lists
   `password VARCHAR(50)`; treat that as wrong and store a proper hash
   in a wider column instead).
@@ -133,7 +133,7 @@ work here; the System Administrator does NOT (see the role table above).
   queries anywhere, no exceptions.
 - Every state-changing action (add/update/archive/login/document
   release/reservation approval/etc.) writes a row to `user_logs` via the
-  shared `log_activity()` helper (`includes/activity-logger.php`) — never
+  shared `log_activity()` helper (`includes/activity-logger.php`)  never
   per-module copy-paste. This log surfaces to staff through the **Audit
   Trail report** (2.7, Admin/Chairman only).
 - Two tables in the schema are **proposed additions**, not in the
@@ -144,17 +144,17 @@ work here; the System Administrator does NOT (see the role table above).
   Confirm with the adviser before defense if the panel expects the ERD
   to match 1:1; the SQL comments flag each one.
 
-## Security & compliance — non-negotiable
+## Security & compliance  non-negotiable
 - RA 10173 (Data Privacy Act of 2012): collect only what's needed,
   restrict resident PII to authorized roles, log access to sensitive
   records.
 - CSRF token on every state-changing form.
-- Escape all output (`htmlspecialchars`) — never echo raw user input.
+- Escape all output (`htmlspecialchars`)  never echo raw user input.
 - Server-side re-validation of uploads (gov-ID photos, profile pics):
   extension + MIME + size, store outside the web root or block
   execution via `.htaccess`.
 - PayMongo: test-mode keys only during development/demo; real keys
-  never committed — use a `.env` file and add it to `.gitignore`.
+  never committed  use a `.env` file and add it to `.gitignore`.
 
 ## Target folder structure
 ```
@@ -173,24 +173,24 @@ work here; the System Administrator does NOT (see the role table above).
   scoping a new module.
 - Once a CRUD module's pattern is set (Resident Records is the
   reference implementation), reuse it exactly for the next similar
-  module (Household, Officials, Blotters) rather than redesigning —
+  module (Household, Officials, Blotters) rather than redesigning 
   flag it if something forces a deviation.
 - If a request conflicts with the approved revisions in this file,
   say so instead of quietly changing scope.
 - Don't add tables beyond what's in `docs/DATABASE_SCHEMA.sql` without
-  flagging it as "not in the approved data dictionary — confirm with
+  flagging it as "not in the approved data dictionary  confirm with
   adviser."
 - See `docs/ROADMAP.md` for build order and which model/subagent fits
   each phase.
 - Commit messages: no `Co-Authored-By: Claude` (or any AI) trailer, on
   this or any other repo (2026-09 instruction). This project's history
   had that trailer stripped from all 150 commits that carried it via a
-  full rewrite + force-push — don't reintroduce it going forward,
+  full rewrite + force-push  don't reintroduce it going forward,
   including in this repo's own default attribution template.
 - Keep `README.md`'s module tables in sync whenever a module is added,
-  renumbered, completed, or withdrawn (2026-09 instruction) — it drifts
+  renumbered, completed, or withdrawn (2026-09 instruction)  it drifts
   easily since it's a separate file from `docs/MODULE_SPEC.md`. When
   touching a module, check `README.md` against the actual code (module
   directories, `docs/MODULE_SPEC.md`'s numbering) rather than trusting
-  either doc blindly — this file's own module map has gone stale before
+  either doc blindly  this file's own module map has gone stale before
   too (missing 2.6.1 and 2.8.5 until this same pass caught it).

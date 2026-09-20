@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * NEW / EDIT ANNOUNCEMENT — modules/admin/announcements/form.php
+ * NEW / EDIT ANNOUNCEMENT  modules/admin/announcements/form.php
  * =====================================================================
  * One page for both: no ?id → new announcement; ?id=N → edit N. Only
  * displays the form; every write goes through controller.php.
@@ -39,12 +39,12 @@ $old = $flash['old'];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= esc($heading) ?> — Barangay Balibago RMS</title>
+    <title><?= esc($heading) ?>  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
-    <!-- Rich-text editor for announcement_desc (docs/ANNOUNCEMENTS_FORMATTING_PLAN.md) — self-hosted, no CDN, so it still works if the venue's internet drops. -->
+    <!-- Rich-text editor for announcement_desc (docs/ANNOUNCEMENTS_FORMATTING_PLAN.md)  self-hosted, no CDN, so it still works if the venue's internet drops. -->
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/vendor/quill.snow.min.css">
 </head>
 <body>

@@ -1,12 +1,12 @@
 <?php
 /**
  * =====================================================================
- * MY PROFILE (resident side) — modules/resident/profile/index.php
+ * MY PROFILE (resident side)  modules/resident/profile/index.php
  * =====================================================================
  * Phase 17. Two sections: read-only account info, and the Notification
  * Preferences form (POSTs to controller.php).
  *
- * Info is READ-ONLY deliberately — these are the same fields verified
+ * Info is READ-ONLY deliberately  these are the same fields verified
  * against the resident's uploaded government ID during registration
  * (see MODULE_SPEC.md's Registration section); letting a resident
  * silently edit their own name/DOB/etc. here would undermine that
@@ -17,7 +17,7 @@
  *
  * $notify_* below are resident_records.notify_document_requests /
  * notify_court_reservations / notify_announcements (Phase 17 migration
- * — scripts/migrate-notification-preferences.php) — each gates one of
+ *  scripts/migrate-notification-preferences.php)  each gates one of
  * the app's three SMS triggers via includes/sms-helper.php's
  * resident_wants_sms() / the notify_announcements filter in
  * send_sms_broadcast_to_residents(). All default to 1 (opted in).
@@ -40,7 +40,7 @@ $stmt->execute([(int) $_SESSION['user_id']]);
 $resident = $stmt->fetch();
 
 if (!$resident) {
-    // Session pointed at a row that's gone (archived mid-session) —
+    // Session pointed at a row that's gone (archived mid-session) 
     // require_resident_login()'s own revalidation will catch this on
     // the next page load; a blunt message here is a safe fallback.
     http_response_code(404);
@@ -48,7 +48,7 @@ if (!$resident) {
 }
 
 // vaccination_status is a plain INT with no lookup table in the schema
-// (see modules/admin/residents/_form.php's comment — same placeholder
+// (see modules/admin/residents/_form.php's comment  same placeholder
 // mapping reused here for display, confirm the real category set with
 // the adviser before defense).
 $vaccination_labels = ['0' => 'Not Vaccinated', '1' => 'Partially Vaccinated', '2' => 'Fully Vaccinated', '3' => 'Fully Vaccinated + Booster'];
@@ -56,7 +56,7 @@ $resident['vaccination_status_label'] = $vaccination_labels[(string) $resident['
 
 $message = get_message();
 
-$page_title = 'My Profile — Barangay Balibago Portal';
+$page_title = 'My Profile  Barangay Balibago Portal';
 $active = 'profile';
 require __DIR__ . '/../portal/partials/header.php';
 ?>
@@ -71,9 +71,9 @@ require __DIR__ . '/../portal/partials/header.php';
 <?php endif; ?>
 
 <!-- ===================================================================
-     PLACEHOLDER MARKUP — frontend-ui redesigns everything below this
+     PLACEHOLDER MARKUP  frontend-ui redesigns everything below this
      line. Every PHP variable it needs is already defined above:
-       $resident  assoc array — ALL of these should be shown somewhere
+       $resident  assoc array  ALL of these should be shown somewhere
                   in the Account Info section (2026-09 revision: show
                   every available field, not a curated subset):
                     firstname, midname, lastname (name)
@@ -82,17 +82,17 @@ require __DIR__ . '/../portal/partials/header.php';
                     national_id_no, sitio, house_no
                     occupation, voter_status, precinct_no
                     vaccination_status_label (pre-decoded display string,
-                      or null if never set — use vaccination_status_label,
+                      or null if never set  use vaccination_status_label,
                       NOT the raw vaccination_status int)
                     verification_status, residency_status
                     date_added ("Member since")
                     notify_document_requests, notify_court_reservations,
-                    notify_announcements (each 0 or 1 — Notification
+                    notify_announcements (each 0 or 1  Notification
                     Preferences section, not Account Info)
                   Several of these are commonly blank for a given
                   resident (religion, nationality, national_id_no,
-                  occupation, voter_status, precinct_no, house_no) —
-                  render a sensible placeholder (e.g. "—" or "Not
+                  occupation, voter_status, precinct_no, house_no) 
+                  render a sensible placeholder (e.g. "" or "Not
                   provided") rather than an empty value or omitting the
                   field, so the layout doesn't jump around per-resident.
      Notification form: POST to controller.php, csrf_input(), checkbox
@@ -194,7 +194,7 @@ require __DIR__ . '/../portal/partials/header.php';
         background: none;
     }
 
-    /* pointer-events: none on both — without it these paint ON TOP of
+    /* pointer-events: none on both  without it these paint ON TOP of
        the checkbox (pseudo-elements stack above a same-position real
        child with no explicit z-index) and silently swallow clicks
        aimed at the knob/track, since a mouse click there never reaches
@@ -224,7 +224,7 @@ require __DIR__ . '/../portal/partials/header.php';
     }
 
     /* The checkbox is a CHILD of .toggle-switch, not a preceding sibling
-       — "input:checked + .toggle-switch" can never match (a parent isn't
+        "input:checked + .toggle-switch" can never match (a parent isn't
        a sibling of its own child). :has() targets the same element these
        ::before/::after pseudo-elements actually belong to. */
     .toggle-switch:has(input[type="checkbox"]:checked)::before {
@@ -264,7 +264,7 @@ require __DIR__ . '/../portal/partials/header.php';
 
     <?php
     // Set through Resident Records by staff (modules/admin/residents/),
-    // same as an official's photo — read-only here for the same reason
+    // same as an official's photo  read-only here for the same reason
     // every other field on this page is: a resident self-editing their
     // own record would bypass staff verification. Reuses .profile-photo
     // from components.css (introduced for the staff profile page,
@@ -286,11 +286,11 @@ require __DIR__ . '/../portal/partials/header.php';
             </div>
             <div class="profile-info-item">
                 <div class="profile-info-label">Username</div>
-                <div class="profile-info-value"><?= esc($resident['username'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['username'] ?? '') ?></div>
             </div>
             <div class="profile-info-item">
                 <div class="profile-info-label">Email</div>
-                <div class="profile-info-value"><?= esc($resident['email'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['email'] ?? '') ?></div>
             </div>
         </div>
     </div>
@@ -301,7 +301,7 @@ require __DIR__ . '/../portal/partials/header.php';
         <div class="profile-info-grid">
             <div class="profile-info-item">
                 <div class="profile-info-label">Phone Number</div>
-                <div class="profile-info-value"><?= esc($resident['contact_no'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['contact_no'] ?? '') ?></div>
             </div>
         </div>
     </div>
@@ -312,27 +312,27 @@ require __DIR__ . '/../portal/partials/header.php';
         <div class="profile-info-grid">
             <div class="profile-info-item">
                 <div class="profile-info-label">Date of Birth</div>
-                <div class="profile-info-value"><?= $resident['dob'] ? esc(format_date($resident['dob'], 'M d, Y')) : '—' ?></div>
+                <div class="profile-info-value"><?= $resident['dob'] ? esc(format_date($resident['dob'], 'M d, Y')) : '' ?></div>
             </div>
             <div class="profile-info-item">
                 <div class="profile-info-label">Gender</div>
-                <div class="profile-info-value"><?= esc($resident['gender'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['gender'] ?? '') ?></div>
             </div>
             <div class="profile-info-item">
                 <div class="profile-info-label">Civil Status</div>
-                <div class="profile-info-value"><?= esc($resident['civil_status'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['civil_status'] ?? '') ?></div>
             </div>
             <div class="profile-info-item">
                 <div class="profile-info-label">Religion</div>
-                <div class="profile-info-value"><?= esc($resident['religion'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['religion'] ?? '') ?></div>
             </div>
             <div class="profile-info-item">
                 <div class="profile-info-label">Nationality</div>
-                <div class="profile-info-value"><?= esc($resident['nationality'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['nationality'] ?? '') ?></div>
             </div>
             <div class="profile-info-item">
                 <div class="profile-info-label">Place of Birth</div>
-                <div class="profile-info-value"><?= esc($resident['pob'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['pob'] ?? '') ?></div>
             </div>
         </div>
     </div>
@@ -343,11 +343,11 @@ require __DIR__ . '/../portal/partials/header.php';
         <div class="profile-info-grid">
             <div class="profile-info-item">
                 <div class="profile-info-label">National ID Number</div>
-                <div class="profile-info-value"><?= esc($resident['national_id_no'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['national_id_no'] ?? '') ?></div>
             </div>
             <div class="profile-info-item">
                 <div class="profile-info-label">Vaccination Status</div>
-                <div class="profile-info-value"><?= esc($resident['vaccination_status_label'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['vaccination_status_label'] ?? '') ?></div>
             </div>
         </div>
     </div>
@@ -358,27 +358,27 @@ require __DIR__ . '/../portal/partials/header.php';
         <div class="profile-info-grid">
             <div class="profile-info-item">
                 <div class="profile-info-label">Sitio</div>
-                <div class="profile-info-value"><?= esc($resident['sitio'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['sitio'] ?? '') ?></div>
             </div>
             <div class="profile-info-item">
                 <div class="profile-info-label">House Number</div>
-                <div class="profile-info-value"><?= esc($resident['house_no'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['house_no'] ?? '') ?></div>
             </div>
             <div class="profile-info-item">
                 <div class="profile-info-label">Residency Status</div>
-                <div class="profile-info-value"><?= esc($resident['residency_status'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['residency_status'] ?? '') ?></div>
             </div>
             <div class="profile-info-item">
                 <div class="profile-info-label">Occupation</div>
-                <div class="profile-info-value"><?= esc($resident['occupation'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['occupation'] ?? '') ?></div>
             </div>
             <div class="profile-info-item">
                 <div class="profile-info-label">Voter Status</div>
-                <div class="profile-info-value"><?= esc($resident['voter_status'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['voter_status'] ?? '') ?></div>
             </div>
             <div class="profile-info-item">
                 <div class="profile-info-label">Precinct Number</div>
-                <div class="profile-info-value"><?= esc($resident['precinct_no'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['precinct_no'] ?? '') ?></div>
             </div>
         </div>
     </div>
@@ -389,11 +389,11 @@ require __DIR__ . '/../portal/partials/header.php';
         <div class="profile-info-grid">
             <div class="profile-info-item">
                 <div class="profile-info-label">Verification Status</div>
-                <div class="profile-info-value"><?= esc($resident['verification_status'] ?? '—') ?></div>
+                <div class="profile-info-value"><?= esc($resident['verification_status'] ?? '') ?></div>
             </div>
             <div class="profile-info-item">
                 <div class="profile-info-label">Member Since</div>
-                <div class="profile-info-value"><?= $resident['date_added'] ? esc(format_date($resident['date_added'], 'M d, Y')) : '—' ?></div>
+                <div class="profile-info-value"><?= $resident['date_added'] ? esc(format_date($resident['date_added'], 'M d, Y')) : '' ?></div>
             </div>
         </div>
     </div>

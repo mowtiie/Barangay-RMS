@@ -2,25 +2,25 @@
 /**
  * =====================================================================
  * ⚠️  DO NOT run this against a database that already contains real
- *     resident data — this is for the public evaluation/demo deployment
+ *     resident data  this is for the public evaluation/demo deployment
  *     and local dev ONLY, per the approved revisions (RA 10173 / Data
- *     Privacy Act compliance — see docs/MODULE_SPEC.md "Deployment
+ *     Privacy Act compliance  see docs/MODULE_SPEC.md "Deployment
  *     notes" and CLAUDE.md's "Security & compliance" section).
  * =====================================================================
  *
- * DEMO DATA SEEDER — scripts/seed-demo-data.php
+ * DEMO DATA SEEDER  scripts/seed-demo-data.php
  * =====================================================================
  * Fills a fresh database (import docs/DATABASE_SCHEMA.sql first, point
  * .env at it) with realistic-but-OBVIOUSLY-fake sample data so neither
  * the admin side nor the public portal is a blank shell:
  *
- *   ~10  staff logins  — one+ per role (System Administrator, Barangay
+ *   ~10  staff logins   one+ per role (System Administrator, Barangay
  *                        Chairman, Barangay Secretary, Barangay Health
  *                        Worker), plus a second Secretary/BHW and one
  *                        already-archived account, so RBAC and the
  *                        "archived user loses access" behaviour can both
  *                        be demoed. Credentials are printed at the end.
- *   ~30  resident portal logins — Verified (can log in), Pending
+ *   ~30  resident portal logins  Verified (can log in), Pending
  *                        (blocked with the pending message) and Rejected
  *                        (blocked, shows the rejection reason), so all
  *                        three registration-gate states are demoable, and
@@ -36,7 +36,7 @@
  *   ~6   blocked court dates
  *   ~7   sms_log rows  (announcement blasts)
  *   ~5   backup_logs rows (mostly Backup, one Restore)
- *   ~140 user_logs rows — a realistic Activity Trail: staff logins plus
+ *   ~140 user_logs rows  a realistic Activity Trail: staff logins plus
  *        add/edit/archive/verify/release/approve entries wired to the
  *        seeded users and the rows they "touched". This IS the Activity
  *        Logs / Audit Trail module's data (2.8.2).
@@ -46,19 +46,19 @@
  * example" (Halimbawa, Ehemplo, Modelo, Huwaran, Patikim, Pigura) so
  * nobody skimming a report or the admin UI could mistake this for an
  * actual sitio in Barangay Balibago. Emails use the .invalid TLD
- * (RFC 2606 — reserved, guaranteed non-deliverable) for the same reason.
+ * (RFC 2606  reserved, guaranteed non-deliverable) for the same reason.
  *
- * NOT wired into the app anywhere — no page, cron, or install step calls
+ * NOT wired into the app anywhere  no page, cron, or install step calls
  * this. Run it yourself, once, from the command line:
  *
  *     php scripts/seed-demo-data.php --yes
  *
  * Omit --yes and it just reports what it WOULD do (target DB name + how
- * many rows already exist in the key tables) and makes no changes — so
+ * many rows already exist in the key tables) and makes no changes  so
  * you can eyeball that .env is pointed at the right (throwaway) database
  * before committing to it.
  *
- * This is a one-shot script, not idempotent — running it twice adds a
+ * This is a one-shot script, not idempotent  running it twice adds a
  * second batch of fake rows. The staff accounts have FIXED usernames
  * (admin, chairman, secretary, ...), so if the `users` table already
  * has rows the script REFUSES to run rather than half-seed and then
@@ -69,7 +69,7 @@
  */
 
 // Web-server execution would let anyone who finds this URL dump fake
-// data into the live database on demand — this script only makes sense
+// data into the live database on demand  this script only makes sense
 // run by a human at a terminal. scripts/.htaccess also denies direct
 // HTTP access to this whole folder; this is the belt-and-suspenders
 // PHP-level check in case that .htaccess is ever missing/ignored.
@@ -89,30 +89,30 @@ $existing_residents = (int) $pdo->query('SELECT COUNT(*) FROM resident_records')
 $existing_users     = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
 
 echo "=====================================================================\n";
-echo " Barangay RMS — demo data seeder\n";
+echo " Barangay RMS  demo data seeder\n";
 echo "=====================================================================\n";
 echo " Target database : " . ($env['DB_NAME'] ?? '?') . " @ " . ($env['DB_HOST'] ?? '?') . "\n";
 echo " resident_records already has {$existing_residents} row(s).\n";
 echo " users           already has {$existing_users} row(s).\n";
 if ($existing_residents > 0) {
-    echo " ** If those residents are REAL records, STOP — do not proceed. **\n";
+    echo " ** If those residents are REAL records, STOP  do not proceed. **\n";
 }
 echo "=====================================================================\n\n";
 
 if (!$confirmed) {
-    echo "Dry run only — no changes made. Re-run with --yes to actually seed:\n";
+    echo "Dry run only  no changes made. Re-run with --yes to actually seed:\n";
     echo "    php scripts/seed-demo-data.php --yes\n";
     if ($existing_users > 0) {
         echo "\nNOTE: `users` is not empty. This seeder creates staff accounts\n";
         echo "with fixed usernames (admin, chairman, ...) and will refuse to run\n";
-        echo "against a database that already has user rows — seed a fresh one.\n";
+        echo "against a database that already has user rows  seed a fresh one.\n";
     }
     exit(0);
 }
 
 // The staff accounts below use fixed usernames. If `users` is non-empty
 // those INSERTs would hit the UNIQUE(username) constraint and roll the
-// whole transaction back — so bail out now with a clear message instead
+// whole transaction back  so bail out now with a clear message instead
 // of letting someone discover that the hard way.
 if ($existing_users > 0) {
     echo "ABORT: the `users` table already has {$existing_users} row(s).\n\n";
@@ -130,7 +130,7 @@ if ($existing_users > 0) {
 $first_names_m = ['Juan', 'Jose', 'Antonio', 'Pedro', 'Ramon', 'Ricardo', 'Eduardo', 'Manuel', 'Francisco', 'Roberto', 'Miguel', 'Carlos', 'Ernesto', 'Alfredo', 'Danilo', 'Rodel', 'Marlon', 'Jerome', 'Kevin', 'Christian', 'Arnel', 'Benjie', 'Dennis', 'Elmer', 'Ferdinand', 'Gilbert', 'Herminio', 'Ismael', 'Joel', 'Larry', 'Noel', 'Oscar', 'Renato', 'Salvador', 'Teodoro', 'Virgilio', 'Wilfredo', 'Allan', 'Bryan', 'Cesar'];
 $first_names_f = ['Maria', 'Ana', 'Rosa', 'Carmen', 'Elena', 'Teresa', 'Cristina', 'Josefina', 'Luz', 'Corazon', 'Angelica', 'Grace', 'Jasmine', 'Kristine', 'Michelle', 'Rowena', 'Divina', 'Precious', 'Angel', 'Nicole', 'Beatriz', 'Dolores', 'Emilia', 'Felisa', 'Gloria', 'Herminia', 'Imelda', 'Juanita', 'Leticia', 'Marilou', 'Norma', 'Perla', 'Remedios', 'Soledad', 'Trinidad', 'Victoria', 'Yolanda', 'Bernadette', 'Charmaine', 'Daisy'];
 $last_names = ['Santos', 'Reyes', 'Cruz', 'Bautista', 'Gonzales', 'Ramos', 'Aquino', 'Torres', 'Flores', 'Mendoza', 'Villanueva', 'Castillo', 'Garcia', 'Rivera', 'Domingo', 'Marquez', 'Salazar', 'Navarro', 'Pascual', 'Ortiz', 'Delos Reyes', 'Fernandez', 'Aguilar', 'Del Rosario', 'Mercado', 'Padilla', 'Rosales', 'Tolentino', 'Velasco', 'Ignacio', 'Lim', 'Ocampo', 'Ramirez', 'Soriano', 'Valdez'];
-// Fictional "sitios" — every one is a Filipino word for sample / model /
+// Fictional "sitios"  every one is a Filipino word for sample / model /
 // example / figure, so it can't be read as a real place name.
 $fictional_sitios = ['Sitio Halimbawa', 'Sitio Ehemplo', 'Purok Sampol', 'Sitio Modelo', 'Sitio Huwaran', 'Purok Patikim', 'Sitio Pigura'];
 $occupations = ['Student', 'Farmer', 'Fisherman', 'Vendor', 'Tricycle Driver', 'OFW', 'Housewife', 'Government Employee', 'Private Employee', 'Unemployed', 'Retired', 'Self-employed', 'Carpenter', 'Sari-sari Store Owner', 'Teacher', 'Barangay Tanod', 'Construction Worker', 'Seamstress'];
@@ -140,7 +140,7 @@ $civil_statuses = ['Single', 'Married', 'Widowed', 'Separated', 'Divorced'];
 function rand_item(array $pool) { return $pool[array_rand($pool)]; }
 
 /**
- * Random pick from $pool guaranteed not to equal $exclude — used so a
+ * Random pick from $pool guaranteed not to equal $exclude  used so a
  * generated midname (mother's maiden surname) never lands on the exact
  * same value as the lastname it's paired with (e.g. "Ramon Navarro
  * Navarro"), which the small 35-surname pool would otherwise produce
@@ -172,7 +172,7 @@ function fake_contact_no(): string
     return '09' . str_pad((string) random_int(0, 999999999), 9, '0', STR_PAD_LEFT);
 }
 
-/** Lowercase, letters only — safe for the local part of a demo email. */
+/** Lowercase, letters only  safe for the local part of a demo email. */
 function email_slug(string ...$parts): string
 {
     return strtolower(preg_replace('/[^a-z]/i', '', implode('', $parts)));
@@ -200,7 +200,7 @@ function random_person(array $fm, array $ff, array $ln, int $min_age = 1, int $m
     return [
         'firstname' => $firstname,
         // Filipino middle name is conventionally the mother's maiden
-        // surname — distinct from the father's surname (lastname).
+        // surname  distinct from the father's surname (lastname).
         'midname'   => rand_item_excluding($ln, $lastname),
         'lastname'  => $lastname,
         'gender'    => $gender,
@@ -222,7 +222,7 @@ try {
     $pdo->beginTransaction();
 
     // -------------------------------------------------------------
-    // Staff logins (users)  — one+ per role. Fixed usernames so the
+    // Staff logins (users)   one+ per role. Fixed usernames so the
     // credentials are memorable for a demo; shared simple passwords,
     // printed at the end with a "change these before real use" warning.
     // -------------------------------------------------------------
@@ -232,11 +232,11 @@ try {
     }
     foreach ([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW] as $needed) {
         if (!isset($role_id[$needed])) {
-            throw new RuntimeException("user_access is missing the '{$needed}' role — is the schema seed complete?");
+            throw new RuntimeException("user_access is missing the '{$needed}' role  is the schema seed complete?");
         }
     }
 
-    // Cache Argon2id hashes by plaintext — hashing is deliberately slow.
+    // Cache Argon2id hashes by plaintext  hashing is deliberately slow.
     $hash_cache = [];
     $hash = function (string $plain) use (&$hash_cache): string {
         return $hash_cache[$plain] ??= hash_password($plain);
@@ -276,7 +276,7 @@ try {
         ];
     }
     // Backfill added_by: the admin created everyone (including, notionally,
-    // themselves — self-reference is fine, added_by is a nullable self-FK).
+    // themselves  self-reference is fine, added_by is a nullable self-FK).
     $admin_id = $users['admin']['id'];
     $pdo->prepare('UPDATE users SET added_by = ? WHERE added_by IS NULL')->execute([$admin_id]);
     foreach ($users as $u) {
@@ -297,7 +297,7 @@ try {
     $rand_verifier = fn() => $verifiers[array_rand($verifiers)];
 
     // Login/logout trail for every active staff account, spread over the
-    // last ~45 days — this is the bulk of the Audit Trail report volume.
+    // last ~45 days  this is the bulk of the Audit Trail report volume.
     foreach ($users as $u) {
         if ($u['archived']) {
             continue;
@@ -382,13 +382,13 @@ try {
         ]);
         if ($i % 3 === 0) {
             $actor = $rand_staff();
-            queue_log($actor['id'], "Added official: {$p['firstname']} {$p['lastname']} — {$position}", days_ago(random_int(40, 170)));
+            queue_log($actor['id'], "Added official: {$p['firstname']} {$p['lastname']}  {$position}", days_ago(random_int(40, 170)));
         }
     }
     echo "Seeded " . count($positions) . " officials.\n";
 
     // -------------------------------------------------------------
-    // Residents  — a handful of KNOWN portal accounts first (so the
+    // Residents   a handful of KNOWN portal accounts first (so the
     // demo script's juandelacruz / michaelv / ricodp / mariasantos
     // logins keep working), then the bulk of the population.
     // -------------------------------------------------------------
@@ -445,7 +445,7 @@ try {
         ['username' => 'michaelv',     'first' => 'Michael',  'last' => 'Villanueva',  'gender' => 'Male',   'state' => VERIFICATION_VERIFIED],
         ['username' => 'ricodp',       'first' => 'Rico',     'last' => 'Dela Peña',   'gender' => 'Male',   'state' => VERIFICATION_PENDING],
         ['username' => 'mariasantos',  'first' => 'Maria',    'last' => 'Santos',      'gender' => 'Female', 'state' => VERIFICATION_REJECTED],
-        // Real capstone-group demo logins (requested 2026-09-13) — fixed
+        // Real capstone-group demo logins (requested 2026-09-13)  fixed
         // usernames + real contact numbers so the group can log in as
         // themselves during the defense, not generated placeholders.
         ['username' => 'vrixzandroeliponga', 'first' => 'Vrixzandro',   'last' => 'Eliponga', 'gender' => 'Male', 'state' => VERIFICATION_VERIFIED, 'contact_no' => '09270725460'],
@@ -496,7 +496,7 @@ try {
         }
     }
 
-    // --- More generated portal accounts, across all 3 states — a big
+    // --- More generated portal accounts, across all 3 states  a big
     // enough pool that testing Document Request / Court Reservation
     // (double-booking, per-resident ownership checks, etc.) doesn't have
     // to keep reusing the same one or two Verified logins ---
@@ -580,7 +580,7 @@ try {
             'verification_status' => null,
         ]);
         // A sample of the bulk residents look like they were encoded by a
-        // BHW/Secretary during house-to-house — log a slice of them.
+        // BHW/Secretary during house-to-house  log a slice of them.
         if ($i % 9 === 0) {
             $actor = random_int(0, 1) ? $rand_bhw() : $rand_secretary();
             queue_log($actor['id'], "Added resident: {$p['firstname']} {$p['lastname']} (#{$rid})", days_ago(random_int(3, 150)));
@@ -589,7 +589,7 @@ try {
     echo "Seeded " . count($resident_ids) . " residents ({$portal_count} with portal logins, {$senior_target} seniors 60+, {$minor_target} minors).\n";
 
     // -------------------------------------------------------------
-    // "Weeding" — a few Deceased + Moved Out residents so the
+    // "Weeding"  a few Deceased + Moved Out residents so the
     // residency-status filter, the row badges, the Deceased Residents
     // Report, and the "excluded from Population/Senior" behaviour all
     // demo with real rows. Back-dated historical state, so (like the
@@ -634,7 +634,7 @@ try {
     echo "Weeded " . count($deceased_ids) . " deceased + " . count($moved_ids) . " moved-out residents.\n";
 
     // -------------------------------------------------------------
-    // Blotter records — fictional, mundane, non-defamatory
+    // Blotter records  fictional, mundane, non-defamatory
     // -------------------------------------------------------------
     $blotter_templates = [
         ['title' => 'Noise Complaint', 'desc' => 'Complainant reports loud videoke singing from a neighboring residence past 10 PM. Both parties agreed to a quiet-hours reminder.', 'status' => 'Settled'],
@@ -677,13 +677,13 @@ try {
         $actor = $rand_secretary();
         queue_log($actor['id'], "Filed blotter: {$b['title']}", days_ago($filed_days));
         if ($b['status'] === 'Settled') {
-            queue_log($actor['id'], "Updated blotter: {$b['title']} — status set to Settled", days_ago(max(1, $filed_days - random_int(1, 10))));
+            queue_log($actor['id'], "Updated blotter: {$b['title']}  status set to Settled", days_ago(max(1, $filed_days - random_int(1, 10))));
         }
     }
     echo "Seeded " . count($blotter_templates) . " blotter records.\n";
 
     // -------------------------------------------------------------
-    // Announcements — attributed to a seeded staff account
+    // Announcements  attributed to a seeded staff account
     // -------------------------------------------------------------
     $announcements = [
         ['title' => 'Free Medical and Dental Mission', 'desc' => 'The barangay health center will hold a free medical and dental mission next month. All residents are welcome; please bring a valid ID.'],
@@ -708,7 +708,7 @@ try {
     echo "Seeded " . count($announcements) . " announcements.\n";
 
     // -------------------------------------------------------------
-    // Survey submissions — Pending / Verified / Rejected, online + BHW
+    // Survey submissions  Pending / Verified / Rejected, online + BHW
     // -------------------------------------------------------------
     $survey_field_keys = array_keys(survey_field_labels());
     $ins_survey = $pdo->prepare(
@@ -765,7 +765,7 @@ try {
                 $verified_by = $v['id'];
                 $verified_date = days_ago(max(1, $added_days - random_int(1, 10)));
                 $resident_id = rand_item($resident_ids); // merged into an existing record
-                queue_log($verified_by, "Verified survey submission — merged into resident #{$resident_id}", $verified_date);
+                queue_log($verified_by, "Verified survey submission  merged into resident #{$resident_id}", $verified_date);
             } elseif ($state === VERIFICATION_REJECTED) {
                 $v = $rand_verifier();
                 $verified_by = $v['id'];
@@ -806,7 +806,7 @@ try {
     echo "Seeded " . count($blocked_plan) . " blocked court dates.\n";
 
     // -------------------------------------------------------------
-    // sms_log — one row per message the system WOULD have sent
+    // sms_log  one row per message the system WOULD have sent
     // (announcement blasts)
     // -------------------------------------------------------------
     $ins_sms = $pdo->prepare('INSERT INTO sms_log (contact_no, message, date_sent) VALUES (?, ?, ?)');
@@ -824,7 +824,7 @@ try {
     echo "Seeded {$sms_count} sms_log rows.\n";
 
     // -------------------------------------------------------------
-    // backup_logs — mostly Backup, one Restore
+    // backup_logs  mostly Backup, one Restore
     // -------------------------------------------------------------
     $ins_backup = $pdo->prepare(
         'INSERT INTO backup_logs (file_name, action, method, created_by, date_created) VALUES (?, ?, ?, ?, ?)'
@@ -846,7 +846,7 @@ try {
     echo "Seeded " . count($backup_plan) . " backup_logs rows.\n";
 
     // -------------------------------------------------------------
-    // user_logs — flush the Activity Trail collected above
+    // user_logs  flush the Activity Trail collected above
     // -------------------------------------------------------------
     $ins_log = $pdo->prepare('INSERT INTO user_logs (user_id, description, log_date) VALUES (?, ?, ?)');
     usort($log_rows, fn($a, $b) => strcmp($a[2], $b[2])); // chronological
@@ -861,11 +861,11 @@ try {
     // Credentials summary
     // -------------------------------------------------------------
     echo "\n=====================================================================\n";
-    echo " STAFF LOGINS  (admin side — modules/admin/login.php)\n";
+    echo " STAFF LOGINS  (admin side  modules/admin/login.php)\n";
     echo "=====================================================================\n";
     printf(" %-14s %-16s %-26s %s\n", 'USERNAME', 'PASSWORD', 'ROLE', 'NOTE');
     foreach ($users as $uname => $u) {
-        printf(" %-14s %-16s %-26s %s\n", $uname, $u['password'], $u['role'], $u['archived'] ? '(archived — cannot log in)' : '');
+        printf(" %-14s %-16s %-26s %s\n", $uname, $u['password'], $u['role'], $u['archived'] ? '(archived  cannot log in)' : '');
     }
     echo "\n";
     echo "=====================================================================\n";
@@ -874,9 +874,9 @@ try {
     printf(" %-16s %-16s %s\n", 'USERNAME', 'PASSWORD', 'STATE');
     foreach ($portal_accounts as $pa) {
         $note = match ($pa['state']) {
-            VERIFICATION_VERIFIED => 'Verified — can log in',
-            VERIFICATION_PENDING  => 'Pending — blocked, shows the pending message',
-            VERIFICATION_REJECTED => 'Rejected — blocked, shows the rejection reason',
+            VERIFICATION_VERIFIED => 'Verified  can log in',
+            VERIFICATION_PENDING  => 'Pending  blocked, shows the pending message',
+            VERIFICATION_REJECTED => 'Rejected  blocked, shows the rejection reason',
             default               => $pa['state'],
         };
         printf(" %-16s %-16s %s\n", $pa['username'], $pa['password'], $note);
@@ -886,9 +886,9 @@ try {
     echo " Done. All inserts committed in one transaction.\n\n";
     echo " ** These are demo passwords. If this database is going on a public\n";
     echo "    or shared deployment, change or remove every account above\n";
-    echo "    before it goes live (CLAUDE.md — Security & compliance). **\n\n";
+    echo "    before it goes live (CLAUDE.md  Security & compliance). **\n\n";
     echo " Reminder: this data is fake and clearly marked as such (fictional\n";
-    echo " sitios, .invalid emails, DEMO-prefixed ID numbers) — do not present\n";
+    echo " sitios, .invalid emails, DEMO-prefixed ID numbers)  do not present\n";
     echo " it as real, and do not run this again against a database that has\n";
     echo " since accumulated real records.\n";
     echo "=====================================================================\n";

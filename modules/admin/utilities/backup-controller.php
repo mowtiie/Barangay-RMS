@@ -1,16 +1,16 @@
 <?php
 /**
  * =====================================================================
- * BACKUP & RESTORE CONTROLLER — modules/admin/utilities/backup-controller.php
+ * BACKUP & RESTORE CONTROLLER  modules/admin/utilities/backup-controller.php
  * =====================================================================
- * Module 2.8.3 (Phase 12B). POST-only, CSRF-checked, Admin-only — same
+ * Module 2.8.3 (Phase 12B). POST-only, CSRF-checked, Admin-only  same
  * shape as every other admin controller (dispatch on ?action=, one
  * handler function per action).
  *
  * Two actions:
- *   backup  — create a fresh dump using whichever backend
+ *   backup   create a fresh dump using whichever backend
  *             includes/backup-helper.php's backup_method() picked.
- *   restore — take an uploaded .sql file, first back up the CURRENT
+ *   restore  take an uploaded .sql file, first back up the CURRENT
  *             database as a safety net (so a bad restore is always
  *             recoverable), then overwrite the live database with it.
  *             This is by far the most destructive action anywhere in
@@ -19,7 +19,7 @@
  *             refuses to proceed at all if the safety backup fails.
  *
  * Every run of either action gets a row in backup_logs (file_name,
- * action, method) AND the usual log_activity() row in user_logs —
+ * action, method) AND the usual log_activity() row in user_logs 
  * backup_logs is the purpose-built "backup/restore history" view,
  * user_logs is the general audit trail (surfaced through the Audit
  * Trail report) that every state-changing action already writes to.
@@ -28,11 +28,11 @@
  * itself a table IN the database being backed up/restored. A backup can
  * never contain the log row describing itself (that row is written
  * AFTER the dump file is already closed), and a restore replaces
- * backup_logs' own contents with whatever the restored snapshot had —
+ * backup_logs' own contents with whatever the restored snapshot had 
  * so after a restore, the visible history can jump backward to match
  * that snapshot. The restore action's own log row is always inserted
  * fresh immediately after, and every backup FILE stays on disk exactly
- * where it was regardless of what backup_logs currently shows — see the
+ * where it was regardless of what backup_logs currently shows  see the
  * note rendered on backup-restore.php above the history table.
  * =====================================================================
  */
@@ -118,10 +118,10 @@ function handle_restore(): void
         backup_redirect('Only .sql files can be restored.', 'error');
     }
     if (!backup_looks_like_sql($file['tmp_name'])) {
-        backup_redirect("That file doesn't look like a SQL backup — restore cancelled.", 'error');
+        backup_redirect("That file doesn't look like a SQL backup  restore cancelled.", 'error');
     }
 
-    // Retain the upload under a name WE generate — never trust/reuse
+    // Retain the upload under a name WE generate  never trust/reuse
     // the uploader-supplied filename, same rule handle_image_upload()
     // and handle_id_document_upload() already follow in includes/helpers.php.
     $stored_name = backup_new_filename('restore-upload');
@@ -131,12 +131,12 @@ function handle_restore(): void
     }
 
     // Safety net: ALWAYS back up the current (about-to-be-overwritten)
-    // database first. If this fails, refuse to proceed at all — a
+    // database first. If this fails, refuse to proceed at all  a
     // restore with no way back is exactly the kind of action worth
     // stopping for rather than pushing through.
     $pre = backup_run($pdo);
     if (!$pre['ok']) {
-        log_activity((int) $_SESSION['user_id'], 'Pre-restore safety backup FAILED (method: ' . $pre['method'] . '): ' . $pre['error'] . ' — restore NOT attempted.');
+        log_activity((int) $_SESSION['user_id'], 'Pre-restore safety backup FAILED (method: ' . $pre['method'] . '): ' . $pre['error'] . '  restore NOT attempted.');
         backup_redirect('Restore cancelled: could not take a safety backup first (' . $pre['error'] . '). Nothing was changed.', 'error');
     }
     record_backup_log($pdo, 'Backup', $pre['method'], $pre['file_name']);
@@ -148,7 +148,7 @@ function handle_restore(): void
     if (!$result['ok']) {
         log_activity((int) $_SESSION['user_id'], "Restore from {$stored_name} FAILED (method: {$result['method']}): {$result['error']}");
         backup_redirect(
-            "Restore failed: {$result['error']} A safety backup of the pre-restore database was saved as {$pre['file_name']} — restore from that to recover.",
+            "Restore failed: {$result['error']} A safety backup of the pre-restore database was saved as {$pre['file_name']}  restore from that to recover.",
             'error'
         );
     }

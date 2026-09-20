@@ -1,27 +1,27 @@
 <?php
 /**
  * =====================================================================
- * DATABASE SETUP — scripts/setup-database.php
+ * DATABASE SETUP  scripts/setup-database.php
  * =====================================================================
  * One-command version of docs/SETUP.md §4 ("Create the database and
  * import the schema" + "Seed the role-permissions matrix"), for anyone
  * who'd rather run one CLI command than click through phpMyAdmin:
  *
- *     php scripts/setup-database.php            # dry run — reports only
+ *     php scripts/setup-database.php            # dry run  reports only
  *     php scripts/setup-database.php --apply    # create + import + seed
  *     php scripts/setup-database.php --apply --drop
  *                                                # DROP the existing
  *                                                # database first, then
- *                                                # recreate it — DESTROYS
+ *                                                # recreate it  DESTROYS
  *                                                # everything currently
  *                                                # in it
  *
  * It:
  *   1. connects to the MySQL/MariaDB SERVER named by .env (DB_HOST/
- *      DB_USER/DB_PASS) — deliberately WITHOUT selecting DB_NAME yet,
+ *      DB_USER/DB_PASS)  deliberately WITHOUT selecting DB_NAME yet,
  *      since the whole point is that database might not exist,
  *   2. creates DB_NAME (utf8mb4) if it doesn't already exist,
- *   3. imports docs/DATABASE_SCHEMA.sql into it — reusing the same
+ *   3. imports docs/DATABASE_SCHEMA.sql into it  reusing the same
  *      quote/comment-aware statement splitter and PDO-exec loop the
  *      Backup & Restore module (2.8.3) already uses for restoring a
  *      .sql dump (includes/backup-helper.php's
@@ -29,18 +29,18 @@
  *      parsing, and
  *   4. seeds the role-permissions matrix by running
  *      `php scripts/migrate-permissions.php --apply` as a subprocess
- *      (module 2.8.4 Phase A) — required, or every Chairman/Secretary/
+ *      (module 2.8.4 Phase A)  required, or every Chairman/Secretary/
  *      BHW is locked out of every module (has_permission() fails closed
  *      on an empty role_permissions table).
  *
- * Deliberately does NOT run scripts/seed-demo-data.php — that's a
+ * Deliberately does NOT run scripts/seed-demo-data.php  that's a
  * separate, opt-in step (docs/SETUP.md "Optional: demo/sample data"),
  * and this script's job stops at "an empty, usable database".
  *
  * SAFETY: without --apply this only reports what it would do. With
  * --apply but no --drop, it REFUSES to touch a database that already
  * has tables in it (same "don't half-run into existing data" posture
- * as seed-demo-data.php's users-table check) — pass --drop as well to
+ * as seed-demo-data.php's users-table check)  pass --drop as well to
  * explicitly wipe and recreate it. There is no in-between "keep some
  * tables" mode; --drop nukes the whole database.
  * =====================================================================
@@ -57,7 +57,7 @@ $apply = in_array('--apply', $argv, true);
 $drop  = in_array('--drop', $argv, true);
 
 // ---------------------------------------------------------------------
-// Load .env by hand — config/db.php can't be used here, because it
+// Load .env by hand  config/db.php can't be used here, because it
 // connects straight to DB_NAME and dies if that database doesn't exist
 // yet, which is exactly the situation this script is meant to handle.
 // ---------------------------------------------------------------------
@@ -68,7 +68,7 @@ if (!file_exists($env_file)) {
 }
 $env = parse_ini_file($env_file);
 if ($env === false) {
-    fwrite(STDERR, "Database config error: could not parse .env file (check for syntax errors — should be plain KEY=VALUE lines, ';' for comments).\n");
+    fwrite(STDERR, "Database config error: could not parse .env file (check for syntax errors  should be plain KEY=VALUE lines, ';' for comments).\n");
     exit(1);
 }
 
@@ -78,13 +78,13 @@ $db_user = $env['DB_USER'] ?? '';
 $db_pass = $env['DB_PASS'] ?? '';
 
 if ($db_host === '' || $db_name === '') {
-    fwrite(STDERR, "DB_HOST / DB_NAME missing from .env — check it against .env.example.\n");
+    fwrite(STDERR, "DB_HOST / DB_NAME missing from .env  check it against .env.example.\n");
     exit(1);
 }
 
 $schema_path = dirname(__DIR__) . '/docs/DATABASE_SCHEMA.sql';
 if (!is_file($schema_path)) {
-    fwrite(STDERR, "Can't find docs/DATABASE_SCHEMA.sql — is this being run from the project root?\n");
+    fwrite(STDERR, "Can't find docs/DATABASE_SCHEMA.sql  is this being run from the project root?\n");
     exit(1);
 }
 
@@ -124,16 +124,16 @@ if ($db_exists) {
 }
 
 echo "=====================================================================\n";
-echo " Barangay RMS — database setup\n";
+echo " Barangay RMS  database setup\n";
 echo "=====================================================================\n";
 echo " Target server   : {$db_host}\n";
-echo " Target database : {$db_name} — " . ($db_exists ? "exists, {$table_count} table(s)" : 'does not exist') . "\n";
+echo " Target database : {$db_name}  " . ($db_exists ? "exists, {$table_count} table(s)" : 'does not exist') . "\n";
 echo " Mode            : " . ($apply ? ($drop ? 'APPLY + DROP existing first' : 'APPLY') : 'dry run') . "\n";
 echo "=====================================================================\n\n";
 
 if ($db_exists && $table_count > 0 && !$drop) {
     echo "'{$db_name}' already has {$table_count} table(s) in it.\n\n";
-    echo "This script only sets up a FRESH database — it won't import on top\n";
+    echo "This script only sets up a FRESH database  it won't import on top\n";
     echo "of an existing one. Either point .env at an empty database name, or\n";
     echo "re-run with --apply --drop to DROP '{$db_name}' and recreate it from\n";
     echo "scratch (this destroys everything currently in it).\n";
@@ -141,19 +141,19 @@ if ($db_exists && $table_count > 0 && !$drop) {
 }
 
 if (!$apply) {
-    echo "Dry run — no changes made. This would:\n";
+    echo "Dry run  no changes made. This would:\n";
     if ($drop && $db_exists) {
         echo "  1. DROP DATABASE {$db_name} (destroying its {$table_count} table(s))\n";
         echo "  2. CREATE DATABASE {$db_name}\n";
     } elseif (!$db_exists) {
         echo "  1. CREATE DATABASE {$db_name}\n";
     } else {
-        echo "  1. (database already exists and is empty — reuse it)\n";
+        echo "  1. (database already exists and is empty  reuse it)\n";
     }
     echo "  " . ($drop && $db_exists ? '3' : '2') . ". Import docs/DATABASE_SCHEMA.sql\n";
     echo "  " . ($drop && $db_exists ? '4' : '3') . ". Seed the role-permissions matrix (scripts/migrate-permissions.php --apply)\n";
     echo "\nRe-run with --apply to actually do this";
-    echo $db_exists && $table_count > 0 ? " (add --drop too — see above).\n" : ".\n";
+    echo $db_exists && $table_count > 0 ? " (add --drop too  see above).\n" : ".\n";
     exit(0);
 }
 
@@ -209,7 +209,7 @@ passthru(
 echo "---------------------------------------------------------------------\n\n";
 
 if ($exit_code !== 0) {
-    fwrite(STDERR, "migrate-permissions.php exited with an error (code {$exit_code}) — the database\n");
+    fwrite(STDERR, "migrate-permissions.php exited with an error (code {$exit_code})  the database\n");
     fwrite(STDERR, "was created and the schema imported, but the permissions matrix is not\n");
     fwrite(STDERR, "seeded. Re-run: php scripts/migrate-permissions.php --apply\n");
     exit(1);

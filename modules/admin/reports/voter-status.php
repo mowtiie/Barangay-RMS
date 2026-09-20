@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * VOTER STATUS REPORT — modules/admin/reports/voter-status.php
+ * VOTER STATUS REPORT  modules/admin/reports/voter-status.php
  * =====================================================================
  * Residents filtered by voter registration status (Registered / Not Registered),
  * with subtotals for each. Follows the Population Report pattern.
@@ -12,7 +12,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 
 require_permission('report_voter.view');
 
-// Base scope: the current population (weeded residents excluded — see
+// Base scope: the current population (weeded residents excluded  see
 // population.php). Every filter below narrows within this.
 $active_scope = "archive IS NULL AND residency_status = 'Active'";
 $age_expr = 'TIMESTAMPDIFF(YEAR, dob, CURDATE())';
@@ -90,10 +90,10 @@ if (empty($filters['values']['precinct_no']) && count($voters_by_precinct) > 1 &
     foreach ($voters_by_precinct as $p => $n) {
         $bits[] = $p . ': ' . $n;
     }
-    $summary .= '  |  Voters by precinct — ' . implode(', ', $bits);
+    $summary .= '  |  Voters by precinct  ' . implode(', ', $bits);
 }
 
-// Export rows — shared by the on-screen table, CSV and print-to-PDF.
+// Export rows  shared by the on-screen table, CSV and print-to-PDF.
 $columns = ['First Name', 'Middle Name', 'Last Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Email', 'Contact Number', 'Precinct No.', 'Voter Status'];
 $rows = [];
 foreach ($residents as $r) {
@@ -121,7 +121,7 @@ $meta = report_meta(
 
 handle_report_export('voter-status-report', $meta, $columns, $rows);
 
-// On-screen pagination — CSV/PDF export above already got every row.
+// On-screen pagination  CSV/PDF export above already got every row.
 $pagination = report_paginate($rows);
 $display_rows = $pagination['rows'];
 ?>
@@ -130,7 +130,7 @@ $display_rows = $pagination['rows'];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Voter Status Report — Barangay Balibago RMS</title>
+    <title>Voter Status Report  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

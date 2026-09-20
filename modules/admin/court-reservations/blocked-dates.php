@@ -1,9 +1,9 @@
 <?php
 /**
  * =====================================================================
- * BLOCKED COURT DATES — modules/admin/court-reservations/blocked-dates.php
+ * BLOCKED COURT DATES  modules/admin/court-reservations/blocked-dates.php
  * =====================================================================
- * MODULE_SPEC.md 1.1.4 — the "dates blocked for barangay events/
+ * MODULE_SPEC.md 1.1.4  the "dates blocked for barangay events/
  * holidays" the calendar shows as unavailable, separate from dates that
  * simply have a booking. Small add/remove CRUD over court_blocked_dates
  * (added in Phase 8A). Add + remove both POST to
@@ -40,7 +40,7 @@ $old = $flash['old'];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blocked Court Dates — Barangay Balibago RMS</title>
+    <title>Blocked Court Dates  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -139,9 +139,9 @@ $old = $flash['old'];
                                     <td>
                                         <?= esc(format_date($b['blocked_date'], 'M d, Y')) ?>
                                         <span class="text-muted">(<?= esc(format_date($b['blocked_date'], 'l')) ?>)</span>
-                                        <?php if ($isPast): ?><span class="text-muted"> — past</span><?php endif; ?>
+                                        <?php if ($isPast): ?><span class="text-muted">  past</span><?php endif; ?>
                                     </td>
-                                    <td><?= esc($b['reason'] ?? '—') ?></td>
+                                    <td><?= esc($b['reason'] ?? '') ?></td>
                                     <td><?= (int) $b['reservation_count'] > 0
                                             ? '<strong>' . (int) $b['reservation_count'] . '</strong>'
                                             : '0' ?></td>

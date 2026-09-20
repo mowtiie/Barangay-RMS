@@ -1,49 +1,49 @@
 <?php
 /**
  * =====================================================================
- * ROLE-BASED ACCESS CONTROL (RBAC) — includes/role-guard.php
+ * ROLE-BASED ACCESS CONTROL (RBAC)  includes/role-guard.php
  * =====================================================================
  * Every protected page should call require_login() or require_role([...])
  * as the FIRST thing it does, before any other logic runs. Never rely on
- * just hiding a menu link — if the URL is reachable, it must be guarded
+ * just hiding a menu link  if the URL is reachable, it must be guarded
  * here too, since a user can always type/bookmark the URL directly.
  *
  * -----------------------------------------------------------------
  * THE 5 ROLES (per CLAUDE.md) AND WHAT EACH ONE CAN ACCESS
  * -----------------------------------------------------------------
- * 1. System Administrator — IT role, NOT a super-user (adviser revision
+ * 1. System Administrator  IT role, NOT a super-user (adviser revision
  *    2026-09). ONLY: staff user accounts (2.8.1), Backup & Restore
  *    (2.8.3), and reading the Audit Trail report. NO access to any
  *    resident/household/blotter/document/revenue/officials record,
  *    resident verification, survey review, announcements, or the
- *    operational reports — an IT admin has no reason to see resident PII
+ *    operational reports  an IT admin has no reason to see resident PII
  *    or financial records (least privilege / RA 10173).
- * 2. Barangay Chairman — Everything the Secretary can do, PLUS Officials
+ * 2. Barangay Chairman  Everything the Secretary can do, PLUS Officials
  *    & Staff records and the Audit Trail report. NO user accounts, NO
  *    backup/restore.
- * 3. Barangay Secretary — Resident/household/blotter/document/revenue
+ * 3. Barangay Secretary  Resident/household/blotter/document/revenue
  *    records, resident verification, survey review, the five operational
  *    reports, announcements, court reservations. NO Officials records,
  *    NO Audit Trail, NO system config. Verifies and finalizes resident
  *    data that BHWs collect.
- * 4. Barangay Health Worker (BHW) — Data-collection modules only:
+ * 4. Barangay Health Worker (BHW)  Data-collection modules only:
  *    Survey intake + review. NO document processing, reports, system
  *    config, or audit trail.
- * 5. Resident — Public portal only: register, request documents, track
+ * 5. Resident  Public portal only: register, request documents, track
  *    requests, reserve the court, take the survey, view announcements,
  *    use the chatbot. (Resident accounts live in resident_records, not
- *    `users` — see the schema note there. This file's require_role()
+ *    `users`  see the schema note there. This file's require_role()
  *    still works for a Resident session, as long as whatever sets up
  *    that session also sets $_SESSION['user_access'] = 'Resident'.)
  *
  * When you add a new page, ask "which of these 5 roles should reach
- * this?" and call require_role([...]) with exactly that list — don't
+ * this?" and call require_role([...]) with exactly that list  don't
  * default to "any logged-in user."
  * =====================================================================
  */
 
 // require_role() calls log_activity() on a denied attempt, which lives
-// in helpers.php — require it here directly so this file works
+// in helpers.php  require it here directly so this file works
 // correctly no matter what order the including page loaded things in.
 require_once __DIR__ . '/helpers.php';
 // require_permission() (below) and revalidate_staff_session() (which
@@ -63,7 +63,7 @@ const SESSION_REVALIDATE_SECONDS = 60;
 
 /**
  * The most basic gate: is ANYONE logged in? Use this directly only for
- * pages every logged-in role can see (rare) — most pages should use
+ * pages every logged-in role can see (rare)  most pages should use
  * require_role() instead, since "logged in" alone says nothing about
  * which of the 5 roles is allowed.
  */
@@ -73,7 +73,7 @@ function require_login(): void {
         exit;
     }
 
-    // H3 — re-validate a STAFF session against its live account, so an
+    // H3  re-validate a STAFF session against its live account, so an
     // archived or demoted staff member loses access within the minute
     // instead of riding their cached role until the idle timeout.
     // Residents live in resident_records and are handled by
@@ -111,7 +111,7 @@ function revalidate_staff_session(): void {
     $live_role = $stmt->fetchColumn();
 
     if ($live_role === false) {
-        // Account archived or deleted since login — cut the session off
+        // Account archived or deleted since login  cut the session off
         // now. destroy_session() redirects to the staff login and exits.
         destroy_session(BASE_URL . '/modules/admin/login.php');
     }
@@ -119,7 +119,7 @@ function revalidate_staff_session(): void {
     $_SESSION['user_access'] = $live_role;
     // Re-snapshot the role's permission list at the same cadence, so an
     // Admin's change in the 2.8.4 matrix reaches a logged-in staff
-    // member within SESSION_REVALIDATE_SECONDS — exactly like a role
+    // member within SESSION_REVALIDATE_SECONDS  exactly like a role
     // change already does. has_permission() reads this cached array.
     $_SESSION['permissions'] = session_permission_snapshot($live_role);
     $_SESSION['role_checked_at'] = time();
@@ -129,10 +129,10 @@ function revalidate_staff_session(): void {
  * Restricts a page to a specific set of roles. Always call this at the
  * very top of a protected page, before any output or DB queries run.
  *
- * Example — a page only the Secretary and above should reach:
+ * Example  a page only the Secretary and above should reach:
  *   require_role([ROLE_ADMIN, ROLE_CHAIRMAN, ROLE_SECRETARY]);
  * (ROLE_ADMIN / ROLE_CHAIRMAN / etc. are the role-name constants defined
- * in includes/constants.php — using them instead of typing the string
+ * in includes/constants.php  using them instead of typing the string
  * 'System Administrator' by hand avoids typos that would silently lock
  * out (or worse, silently let in) the wrong role.)
  *
@@ -147,7 +147,7 @@ function require_role(array $allowed_roles): void {
     if ($current_role === null || !in_array($current_role, $allowed_roles, true)) {
         // Log the denied attempt BEFORE cutting the request off, so
         // repeated attempts to reach pages a role isn't allowed to see
-        // show up in the Audit Trail report — a real signal someone is
+        // show up in the Audit Trail report  a real signal someone is
         // probing for access they shouldn't have, or that a menu is
         // linking somewhere it shouldn't.
         log_activity(
@@ -157,7 +157,7 @@ function require_role(array $allowed_roles): void {
         );
 
         http_response_code(403);
-        die('403 Forbidden — you do not have permission to view this page.');
+        die('403 Forbidden  you do not have permission to view this page.');
     }
 }
 
@@ -176,7 +176,7 @@ function require_role(array $allowed_roles): void {
  * then 403s.
  *
  * Reads the permission list cached in $_SESSION by create_session() /
- * revalidate_staff_session() — no per-call query on the hot path.
+ * revalidate_staff_session()  no per-call query on the hot path.
  */
 function require_permission(string $key): void
 {
@@ -194,7 +194,7 @@ function require_permission(string $key): void
     );
 
     http_response_code(403);
-    die('403 Forbidden — you do not have permission to view this page.');
+    die('403 Forbidden  you do not have permission to view this page.');
 }
 
 /**
@@ -223,16 +223,16 @@ function require_feature(string $flag): void
  *
  * Why not just require_role([ROLE_RESIDENT])? Two reasons:
  *   1. require_login() redirects a logged-out visitor to the STAFF
- *      login page — wrong door for a resident. This sends them to Home
+ *      login page  wrong door for a resident. This sends them to Home
  *      with the resident login MODAL auto-opened instead (login has no
- *      standalone page of its own — see modules/resident/login.php).
+ *      standalone page of its own  see modules/resident/login.php).
  *   2. A logged-in STAFF user hitting a resident page is a wrong-context
- *      mistake, not an attack — bounce them to the admin side (their
+ *      mistake, not an attack  bounce them to the admin side (their
  *      first accessible page) rather than showing a bare 403.
  *
  * Individual pages that care (e.g. the document-request form) also
  * re-check verification_status themselves; the periodic revalidation
- * here (H3) is a centralized backstop — a resident archived or
+ * here (H3) is a centralized backstop  a resident archived or
  * un-verified mid-session loses portal access within the minute on ANY
  * resident page, not only the ones that thought to check.
  */
@@ -256,7 +256,7 @@ function require_resident_login(): void
  * Resident-side counterpart to revalidate_staff_session(): at most once
  * every SESSION_REVALIDATE_SECONDS, confirm the resident's portal
  * account still exists, isn't archived, is still Verified, and hasn't
- * been "weeded" (residency_status still 'Active' — a resident marked
+ * been "weeded" (residency_status still 'Active'  a resident marked
  * Deceased / Moved Out loses portal access). Any of those failing
  * destroys the session and bounces to the resident login.
  */

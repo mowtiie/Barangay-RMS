@@ -1,9 +1,9 @@
 <?php
 /**
  * =====================================================================
- * FEES CONTROLLER — modules/admin/document-settings/controller.php
+ * FEES CONTROLLER  modules/admin/document-settings/controller.php
  * =====================================================================
- * One POST action: ?action=save — updates document_type.fee_amount for
+ * One POST action: ?action=save  updates document_type.fee_amount for
  * each canonical document AND (Phase 13) the court_reservation_fee
  * barangay_settings row, in one transaction. Chairman/Secretary only
  * (document_settings.edit). Every changed fee is written to the Audit
@@ -60,7 +60,7 @@ foreach ($current as $id => $row) {
     $updates[$id] = ['name' => $row['doctype_name'], 'old' => $old_fee, 'new' => $new_fee];
 }
 
-// Court reservation fee (Phase 13) — a barangay_settings row, not a
+// Court reservation fee (Phase 13)  a barangay_settings row, not a
 // document_type row, but saved through this same form/transaction. See
 // includes/barangay-settings.php's 'Fees' catalog group.
 $court_fee_change = null;
@@ -86,7 +86,7 @@ try {
         log_activity(
             $staff_id,
             sprintf(
-                'Document fee changed: %s — ₱%.2f -> ₱%.2f',
+                'Document fee changed: %s  ₱%.2f -> ₱%.2f',
                 $change['name'],
                 $change['old'],
                 $change['new']
@@ -117,12 +117,12 @@ try {
         $pdo->rollBack();
     }
     error_log('document-settings (Fees) save failed: ' . $e->getMessage());
-    redirect(BASE_URL . '/modules/admin/document-settings/index.php', 'Something went wrong — no changes were saved.', 'error');
+    redirect(BASE_URL . '/modules/admin/document-settings/index.php', 'Something went wrong  no changes were saved.', 'error');
 }
 
 $n = count($updates) + ($court_fee_change !== null ? 1 : 0);
 redirect(
     BASE_URL . '/modules/admin/document-settings/index.php',
-    "Saved — {$n} fee" . ($n === 1 ? '' : 's') . ' updated.',
+    "Saved  {$n} fee" . ($n === 1 ? '' : 's') . ' updated.',
     'success'
 );

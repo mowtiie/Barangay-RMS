@@ -1,51 +1,51 @@
 <?php
 /**
  * =====================================================================
- * BACKUP & RESTORE HELPERS — includes/backup-helper.php
+ * BACKUP & RESTORE HELPERS  includes/backup-helper.php
  * =====================================================================
  * Module 2.8.3 (MODULE_SPEC.md: "Administrator triggers a database
  * export ... and can restore from a backup file if needed"). Phase
  * 12B adds a second backend because shell_exec() is routinely disabled
  * on shared PHP hosting (exactly the deployment target in CLAUDE.md's
- * "Deployment target: shared PHP/MySQL hosting") — a module that only
+ * "Deployment target: shared PHP/MySQL hosting")  a module that only
  * works when shell_exec() is available would silently be unusable on
  * the very hosting this app is meant to ship to.
  *
  * TWO BACKENDS, chosen automatically by backup_method():
- *   'mysqldump'  — shells out to the mysqldump/mysql client binaries.
+ *   'mysqldump'   shells out to the mysqldump/mysql client binaries.
  *                  Preferred wherever it works: faster, and its output
  *                  is the standard tool everyone already trusts.
- *   'PHP-native' — pure PDO. Backup: walks every table with
+ *   'PHP-native'  pure PDO. Backup: walks every table with
  *                  SHOW CREATE TABLE + SELECT *, writes a plain .sql
  *                  file by hand. Restore: splits that file back into
  *                  individual statements (a small quote/comment-aware
- *                  parser, NOT a full SQL lexer — see
+ *                  parser, NOT a full SQL lexer  see
  *                  backup_split_sql_statements()) and runs each one
  *                  through PDO. No stored routines/triggers/views in
  *                  this schema, so that's the only real gap versus a
  *                  real mysqldump, and it doesn't apply here.
  *
  * backup_method() is the ONE place that decides which backend is
- * active — the UI badge, backup_logs.method, and backup_run()/
+ * active  the UI badge, backup_logs.method, and backup_run()/
  * backup_restore()'s own dispatch all call it, so there is never a
  * chance of the UI claiming one backend while another actually ran.
  *
  * Detection is real, not just "does the function exist": some hosts
  * leave shell_exec() defined but neutered (disable_functions, or a
- * sandboxed/jailed shell that returns nothing) — see
+ * sandboxed/jailed shell that returns nothing)  see
  * backup_shell_exec_available(). Even when shell_exec() genuinely
  * works, the mysqldump/mysql BINARIES might not be on PATH (true of a
  * bare XAMPP install on Windows unless MYSQLDUMP_PATH/MYSQL_CLI_PATH
- * are set in .env) — see backup_binary_runs(). Either failure falls
+ * are set in .env)  see backup_binary_runs(). Either failure falls
  * back to PHP-native automatically.
  *
- * Not auto-loaded by includes/init.php — require_once this only on the
+ * Not auto-loaded by includes/init.php  require_once this only on the
  * 3 files that need it (backup-restore.php, backup-controller.php,
  * backup-download.php).
  * =====================================================================
  */
 
-const BACKUP_MAX_UPLOAD_SIZE = 20 * 1024 * 1024; // 20MB — a census DB dump is small; raise if you outgrow it.
+const BACKUP_MAX_UPLOAD_SIZE = 20 * 1024 * 1024; // 20MB  a census DB dump is small; raise if you outgrow it.
 
 /**
  * Read one .env key via the same $env array config/db.php already
@@ -61,12 +61,12 @@ function backup_env(string $key, string $default = ''): string
 }
 
 /**
- * Real availability check for shell_exec() — NOT just function_exists().
- *   1. function_exists('shell_exec')                         — the
+ * Real availability check for shell_exec()  NOT just function_exists().
+ *   1. function_exists('shell_exec')                          the
  *      function was compiled in at all.
- *   2. not listed in php.ini's disable_functions               — the
+ *   2. not listed in php.ini's disable_functions                the
  *      most common way hosts turn it off while leaving it "existing".
- *   3. an actual probe call returns what we asked for            —
+ *   3. an actual probe call returns what we asked for            
  *      catches the rarer case of a jailed/sandboxed shell that lets
  *      the call through but silently returns nothing (open_basedir-
  *      style restrictions, some managed hosts).
@@ -94,7 +94,7 @@ function backup_shell_exec_available(): bool
 /**
  * Does running "$bin --version" actually produce sane output? Confirms
  * the configured mysqldump/mysql binary is real and reachable, not just
- * that shell_exec() itself works — a bare XAMPP install on Windows
+ * that shell_exec() itself works  a bare XAMPP install on Windows
  * doesn't put mysql\bin on PATH, so the bare command name alone would
  * otherwise fail silently and this module would think it's using
  * mysqldump while every backup actually comes back empty.
@@ -114,12 +114,12 @@ function backup_binary_runs(string $bin): bool
 
 /**
  * Which backend is active RIGHT NOW. Cached per-request. This is the
- * single source of truth — everything else (UI badge, backup_logs.method,
+ * single source of truth  everything else (UI badge, backup_logs.method,
  * which functions backup_run()/backup_restore() call) reads THIS, never
  * re-derives its own answer.
  *
  * .env's BACKUP_FORCE_METHOD ('mysqldump' | 'PHP-native') overrides
- * auto-detection when set to exactly one of those two values — useful
+ * auto-detection when set to exactly one of those two values  useful
  * to force PHP-native on a host where mysqldump technically works but
  * you'd rather not depend on it, and it's how this phase's fallback
  * path gets tested locally (see the Phase 12B test notes) without
@@ -158,7 +158,7 @@ function backup_method_label(): string
 
 /**
  * DB connection details pulled from the same .env config/db.php already
- * parsed — PDO doesn't expose host/user/password back out once
+ * parsed  PDO doesn't expose host/user/password back out once
  * connected, so this is the only way to hand mysqldump/mysql the same
  * credentials $pdo is using.
  */
@@ -179,9 +179,9 @@ function backup_db_config(): array
  * Full filesystem path to /uploads/backups/, creating it on first use
  * (same on-demand mkdir() pattern as handle_image_upload() in
  * includes/helpers.php). Protected by its own .htaccess (deny ALL
- * direct access, same treatment as uploads/id-verification/ — a
+ * direct access, same treatment as uploads/id-verification/  a
  * database dump is far more sensitive than a single resident's ID scan)
- * — the only legitimate read path is backup-download.php, after its own
+ *  the only legitimate read path is backup-download.php, after its own
  * Admin role check.
  */
 function backup_storage_dir(): string
@@ -202,11 +202,11 @@ function backup_new_filename(string $prefix = 'backup'): string
 /**
  * Escape a value for a my.cnf-style [client] options file (used to hand
  * mysqldump/mysql the DB password WITHOUT it appearing on the command
- * line / in `ps` output — command-line args are visible to every other
+ * line / in `ps` output  command-line args are visible to every other
  * process on a shared host for as long as the command runs, which a
  * plain --password=xxx would expose). Wraps in double quotes and
  * escapes backslash/quote, which is what MySQL's option-file parser
- * expects for a quoted value — mirrors the exact class of bug already
+ * expects for a quoted value  mirrors the exact class of bug already
  * fixed in .env.example (an unescaped special character breaking a
  * simple config-file parser), just for my.cnf syntax instead of INI.
  */
@@ -218,7 +218,7 @@ function backup_cnf_quote(string $value): string
 /**
  * Write a throwaway [client] options file for mysqldump/mysql to read
  * their connection details from. Caller MUST unlink() the returned path
- * when done — these live in the system temp dir only for the duration
+ * when done  these live in the system temp dir only for the duration
  * of one shell_exec() call.
  */
 function backup_write_options_file(array $db): string
@@ -240,7 +240,7 @@ function backup_write_options_file(array $db): string
 /**
  * Create a backup using whichever method is active. Returns
  * ['ok' => bool, 'file_name' => ?string, 'method' => string, 'error' => ?string].
- * $file_name is relative to backup_storage_dir() — store THAT (not a
+ * $file_name is relative to backup_storage_dir()  store THAT (not a
  * full filesystem path) anywhere it needs to be persisted.
  */
 function backup_run(PDO $pdo): array
@@ -288,7 +288,7 @@ function backup_run_mysqldump(array $db, string $out_path): array
  * Pure-PDO backup: DROP TABLE IF EXISTS + the real CREATE TABLE (from
  * SHOW CREATE TABLE, so it carries the exact engine/charset/keys) for
  * every table, then one INSERT per row via PDO::quote() (safe escaping
- * — same guarantee prepared statements give, just building static SQL
+ *  same guarantee prepared statements give, just building static SQL
  * text instead of executing it directly). FOREIGN_KEY_CHECKS is toggled
  * off/on around the whole file, same convention docs/DATABASE_SCHEMA.sql
  * itself uses, so table order (which table's FK points at which) never
@@ -356,7 +356,7 @@ function backup_quote_ident(string $ident): string
 /**
  * Restore from a .sql file already sitting in backup_storage_dir()
  * (the caller is responsible for having validated/moved the upload
- * there first — see backup-controller.php). Uses whichever method is
+ * there first  see backup-controller.php). Uses whichever method is
  * active, same as backup_run().
  *
  * Returns ['ok' => bool, 'method' => string, 'statements_run' => int, 'error' => ?string].
@@ -389,7 +389,7 @@ function backup_restore_mysql_cli(array $db, string $sql_path): array
     $output = shell_exec($cmd . ' 2>&1');
     @unlink($opt_file);
 
-    // shell_exec() gives us no exit code — the best signal available is
+    // shell_exec() gives us no exit code  the best signal available is
     // whether the client printed anything that looks like an error.
     $ok = !(is_string($output) && preg_match('/\bERROR\b/i', $output) === 1);
 
@@ -422,7 +422,7 @@ function backup_restore_php_native(PDO $pdo, string $sql_path): array
         $pdo->exec('SET FOREIGN_KEY_CHECKS=1');
     } catch (PDOException $e) {
         // MySQL DDL (DROP/CREATE TABLE) auto-commits as it goes, so a
-        // failure partway through can't be rolled back — surfacing
+        // failure partway through can't be rolled back  surfacing
         // exactly how many statements DID run before the failure is
         // the honest thing to show the admin, not a generic "it failed".
         return [
@@ -438,15 +438,15 @@ function backup_restore_php_native(PDO $pdo, string $sql_path): array
 /**
  * Split a .sql file's text into individual executable statements.
  *
- * NOT a full SQL lexer — deliberately just enough to correctly handle
+ * NOT a full SQL lexer  deliberately just enough to correctly handle
  * what THIS app's own PHP-native backup produces (and, in practice,
  * plain mysqldump/phpMyAdmin output too): quoted string literals
  * (single or double quotes, backslash-escaped, so a semicolon or quote
- * character INSIDE a resident's free-text data — e.g. a blotter
- * description — never gets mistaken for a statement boundary), `--`
+ * character INSIDE a resident's free-text data  e.g. a blotter
+ * description  never gets mistaken for a statement boundary), `--`
  * line comments, and `;` as the statement terminator otherwise. Does
  * NOT understand C-style slash-star block comments containing a literal
- * `;`, or DELIMITER-based stored routines/triggers — this schema has none
+ * `;`, or DELIMITER-based stored routines/triggers  this schema has none
  * of those, and mysqldump was run with --skip-triggers/--skip-routines/
  * --skip-events specifically so its own output never needs that either.
  */
@@ -486,7 +486,7 @@ function backup_split_sql_statements(string $sql): array
                 $i++;
             }
             // $i now points AT the newline (the while stopped without
-            // consuming it) — keep it. Dropping it here would glue this
+            // consuming it)  keep it. Dropping it here would glue this
             // comment line directly onto whatever comes next with no
             // separator, silently merging e.g. a `-- comment` line into
             // the following `DROP TABLE ...;` statement's text.
@@ -518,7 +518,7 @@ function backup_split_sql_statements(string $sql): array
 
 /**
  * Cheap sanity check on an uploaded "restore" file before we act on it
- * — not a security boundary (only an Admin, already role-gated and
+ *  not a security boundary (only an Admin, already role-gated and
  * CSRF-checked, can reach this at all), just a fast, friendly rejection
  * of an obviously-wrong file instead of a confusing mid-restore failure.
  */

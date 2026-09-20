@@ -1,6 +1,6 @@
 /**
  * =====================================================================
- * ROLE PERMISSIONS MATRIX — assets/js/permissions.js
+ * ROLE PERMISSIONS MATRIX  assets/js/permissions.js
  * =====================================================================
  * Module 2.8.4. Client-side interactivity for the permissions matrix:
  * collapsible groups, live search filter, and the sticky save bar that
@@ -89,7 +89,7 @@ function initPermissionsMatrix() {
         });
     });
 
-    // Only the click handler and the initial/filter-cleared restore call this —
+    // Only the click handler and the initial/filter-cleared restore call this 
     // while a filter query is active, row visibility is driven entirely by the
     // filter's own per-row matches (see below), not by expand/collapse state.
     function setGroupExpanded(btn, expanded) {
@@ -120,7 +120,7 @@ function initPermissionsMatrix() {
                 return;
             }
 
-            // While filtering, a matching group is forced open (chevron only —
+            // While filtering, a matching group is forced open (chevron only 
             // row visibility below is driven per-row by the search match, not
             // by setGroupExpanded, so a partial match doesn't reveal siblings
             // that don't match).

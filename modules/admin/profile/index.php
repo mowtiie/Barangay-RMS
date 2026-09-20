@@ -1,28 +1,28 @@
 <?php
 /**
  * =====================================================================
- * MY PROFILE (staff side) — modules/admin/profile/index.php
+ * MY PROFILE (staff side)  modules/admin/profile/index.php
  * =====================================================================
- * Phase 17. Read-only account info for the logged-in staff member —
+ * Phase 17. Read-only account info for the logged-in staff member 
  * name, email, username, contact number, role. No edit form: this
  * mirrors modules/resident/profile/index.php's choice to keep identity
  * fields read-only (staff account edits already have a dedicated,
- * audited flow — modules/admin/users/, Admin-only, logged via
- * log_activity() — a self-service edit here would bypass that).
+ * audited flow  modules/admin/users/, Admin-only, logged via
+ * log_activity()  a self-service edit here would bypass that).
  *
- * No Notification Preferences section here — unlike the resident
+ * No Notification Preferences section here  unlike the resident
  * profile page, staff have no SMS notification channel today (only
  * residents do; see includes/sms-helper.php). Staff notifications are
  * the in-app queue-depth bell (includes/staff-notifications.php),
  * which isn't a per-user opt-in/out setting.
  *
  * ACCESS: require_login() only, not require_role()/require_permission()
- * — every staff role (Admin/Chairman/Secretary/BHW) can see their own
+ *  every staff role (Admin/Chairman/Secretary/BHW) can see their own
  * profile; this is the "rare page every logged-in role can see" case
  * that function's own doc comment calls out (includes/role-guard.php).
  *
  * Reached from the navbar's username link (now a real link on every
- * admin page — see components.css's .navbar-identity), not the
+ * admin page  see components.css's .navbar-identity), not the
  * sidebar: this isn't an operational module, so it doesn't belong in
  * admin_nav_items().
  * =====================================================================
@@ -47,12 +47,12 @@ if (!$staff) {
 
 // The session's own user_access is already the display label (e.g.
 // "Barangay Secretary"), set as a string by create_session() at login
-// (includes/auth-helpers.php) — simpler and just as correct as joining
+// (includes/auth-helpers.php)  simpler and just as correct as joining
 // user_access for a role that can only ever be "my own, right now".
-$staff['role_label'] = $_SESSION['user_access'] ?? '—';
+$staff['role_label'] = $_SESSION['user_access'] ?? '';
 $staff['role_badge_color'] = role_badge_color($staff['role_label']);
 
-$page_title = 'My Profile — Barangay Balibago RMS';
+$page_title = 'My Profile  Barangay Balibago RMS';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -111,7 +111,7 @@ $page_title = 'My Profile — Barangay Balibago RMS';
                             </div>
                             <div class="profile-info-item">
                                 <div class="profile-info-label">Email</div>
-                                <div class="profile-info-value"><?= esc($staff['email'] ?? '—') ?></div>
+                                <div class="profile-info-value"><?= esc($staff['email'] ?? '') ?></div>
                             </div>
                         </div>
                     </div>
@@ -121,7 +121,7 @@ $page_title = 'My Profile — Barangay Balibago RMS';
                         <div class="profile-info-grid">
                             <div class="profile-info-item">
                                 <div class="profile-info-label">Contact Number</div>
-                                <div class="profile-info-value"><?= esc($staff['contact_no'] ?? '—') ?></div>
+                                <div class="profile-info-value"><?= esc($staff['contact_no'] ?? '') ?></div>
                             </div>
                         </div>
                     </div>
@@ -135,11 +135,11 @@ $page_title = 'My Profile — Barangay Balibago RMS';
                             </div>
                             <div class="profile-info-item">
                                 <div class="profile-info-label">Staff Since</div>
-                                <div class="profile-info-value"><?= $staff['date_added'] ? esc(format_date($staff['date_added'], 'M d, Y')) : '—' ?></div>
+                                <div class="profile-info-value"><?= $staff['date_added'] ? esc(format_date($staff['date_added'], 'M d, Y')) : '' ?></div>
                             </div>
                             <div class="profile-info-item">
                                 <div class="profile-info-label">Last Updated</div>
-                                <div class="profile-info-value"><?= $staff['date_modified'] ? esc(format_date($staff['date_modified'], 'M d, Y')) : '—' ?></div>
+                                <div class="profile-info-value"><?= $staff['date_modified'] ? esc(format_date($staff['date_modified'], 'M d, Y')) : '' ?></div>
                             </div>
                         </div>
                     </div>

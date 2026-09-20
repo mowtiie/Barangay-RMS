@@ -1,45 +1,45 @@
 <?php
 /**
  * =====================================================================
- * RESIDENT PORTAL HEADER — modules/resident/portal/partials/header.php
+ * RESIDENT PORTAL HEADER  modules/resident/portal/partials/header.php
  * =====================================================================
  * The login-gated counterpart to modules/resident/partials/header.php.
- * Reuses the STAFF layout wholesale — same .admin-container / .navbar /
+ * Reuses the STAFF layout wholesale  same .admin-container / .navbar /
  * .admin-layout / .sidebar / .main-content classes and the same
  * assets/js/ui.js behaviour (initMobileMenu/initSidebarCollapse/
- * initNavGroups all target those classes generically, not admin-only —
- * see includes/resident-sidebar.php's header comment) — instead of
+ * initNavGroups all target those classes generically, not admin-only 
+ * see includes/resident-sidebar.php's header comment)  instead of
  * building a second dashboard layout from scratch.
  *
  * Every page requiring this MUST have already called
  * require_resident_login() (and require_feature() where relevant)
- * before requiring this file — this header does not gate access itself,
+ * before requiring this file  this header does not gate access itself,
  * same convention as the admin side.
  *
  * The announcements notification bell lives here now (moved out of the
- * public modules/resident/partials/header.php — Phase 16): a resident
+ * public modules/resident/partials/header.php  Phase 16): a resident
  * is logged in on every page that includes this file, so the "is this
  * resident logged in" branch that used to wrap the bell there is gone.
  *
- * No hub/dashboard page requires this with a blank $active — every
+ * No hub/dashboard page requires this with a blank $active  every
  * caller is one of the six service pages, each setting its own key (see
  * includes/resident-sidebar.php's resident_nav_items()). modules/resident/
  * portal/index.php itself is just a redirect to resident_landing_url()
  * now, not a page that renders this header.
  *
  * Expects (all optional):
- *   $page_title  string  — shown in <title>; defaults below
- *   $active      string  — resident_nav_items() key to highlight in the
+ *   $page_title  string   shown in <title>; defaults below
+ *   $active      string   resident_nav_items() key to highlight in the
  *                          sidebar; '' (default) highlights nothing.
  * =====================================================================
  */
 
-$page_title = $page_title ?? 'My Portal — Barangay Balibago';
+$page_title = $page_title ?? 'My Portal  Barangay Balibago';
 $active = $active ?? '';
 
 $portal = BASE_URL . '/modules/resident'; // also read by chatbot/widget.php (footer.php)
 
-// Unread-announcements bell — see modules/resident/partials/header.php's
+// Unread-announcements bell  see modules/resident/partials/header.php's
 // original comment on last_seen_announcements for the "unread" logic;
 // unchanged, just relocated.
 $seen_stmt = $pdo->prepare(
@@ -62,12 +62,12 @@ $bell_stmt->execute();
 $bell_announcements = $bell_stmt->fetchAll();
 
 // Phase 18: the resident's own document requests / court reservations
-// with a status change they haven't seen yet (resident_seen = 0 — see
+// with a status change they haven't seen yet (resident_seen = 0  see
 // scripts/migrate-request-notifications.php and the two staff-side
 // notify_resident_of_*() functions that flip it). Unlike the
 // Announcements feed above (always shows the 5 most recent, whether
 // "unread" or not), these two sections only render when there's
-// actually something unseen — a personal alert list, not a feed — and
+// actually something unseen  a personal alert list, not a feed  and
 // each item is cleared the moment the resident opens the page it links
 // to (document-request/index.php's #my-requests / court-reservation/
 // index.php's #my-reservations).
@@ -138,7 +138,7 @@ $unread_count += count($unseen_docreqs) + count($unseen_reservations);
                         <div class="notification-dropdown-header">Document Requests</div>
                         <?php foreach ($unseen_docreqs as $dr): ?>
                             <a href="<?= esc($portal) ?>/document-request/view.php?id=<?= (int) $dr['id'] ?>" class="notification-item">
-                                <div class="notification-item-title"><?= esc($dr['doctype_name'] ?? 'Document Request') ?> — <?= esc($dr['status_name'] ?? 'Unknown') ?></div>
+                                <div class="notification-item-title"><?= esc($dr['doctype_name'] ?? 'Document Request') ?>  <?= esc($dr['status_name'] ?? 'Unknown') ?></div>
                                 <div class="notification-item-date">Ref: <?= esc($dr['ref_code']) ?></div>
                             </a>
                         <?php endforeach; ?>
@@ -148,7 +148,7 @@ $unread_count += count($unseen_docreqs) + count($unseen_reservations);
                         <div class="notification-dropdown-header">Court Reservations</div>
                         <?php foreach ($unseen_reservations as $cr): ?>
                             <a href="<?= esc($portal) ?>/court-reservation/index.php#my-reservations" class="notification-item">
-                                <div class="notification-item-title">Court Reservation — <?= esc($cr['status']) ?></div>
+                                <div class="notification-item-title">Court Reservation  <?= esc($cr['status']) ?></div>
                                 <div class="notification-item-date"><?= esc(format_date($cr['reservation_date'], 'M d, Y')) ?>, <?= esc(date('g:i A', strtotime($cr['time_start']))) ?>–<?= esc(date('g:i A', strtotime($cr['time_end']))) ?></div>
                             </a>
                         <?php endforeach; ?>

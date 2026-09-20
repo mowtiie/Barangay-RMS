@@ -1,9 +1,9 @@
 <?php
 /**
  * =====================================================================
- * ANNOUNCEMENTS CONTROLLER — modules/admin/announcements/controller.php
+ * ANNOUNCEMENTS CONTROLLER  modules/admin/announcements/controller.php
  * =====================================================================
- * MODULE_SPEC.md 1.3 — "Barangay Chairman/Secretary post announcements,
+ * MODULE_SPEC.md 1.3  "Barangay Chairman/Secretary post announcements,
  * shown on the resident page." Same CRUD shape as Residents / Officials
  * / Households / Blotters: this is the ONLY file that writes to the
  * `announcements` table, dispatched by ?action= (add / edit / archive),
@@ -15,7 +15,7 @@
  * SMS FALLBACK (MODULE_SPEC.md 1.3): posting a new announcement fires an
  * SMS to every verified resident with a number on file, via
  * send_sms_broadcast_to_residents() in includes/sms-helper.php. That's
- * a stub that logs to `sms_log` — see that file's header.
+ * a stub that logs to `sms_log`  see that file's header.
  * =====================================================================
  */
 
@@ -71,7 +71,7 @@ function validate_announcement_input(array $post): array
     $data = [];
 
     $data['announcement_title'] = trim($post['announcement_title'] ?? '');
-    // The editor posts HTML (docs/ANNOUNCEMENTS_FORMATTING_PLAN.md) — this
+    // The editor posts HTML (docs/ANNOUNCEMENTS_FORMATTING_PLAN.md)  this
     // is the security boundary: whatever the browser sent is re-parsed and
     // whitelisted here BEFORE it's treated as trusted, storable markup. Never
     // move this sanitize call, and never skip it for any caller of this
@@ -84,7 +84,7 @@ function validate_announcement_input(array $post): array
         $errors[] = 'Title must be 100 characters or fewer.';
     }
 
-    // An empty editor still posts markup like "<p><br></p>" — check the
+    // An empty editor still posts markup like "<p><br></p>"  check the
     // plain-text content, not the raw (sanitized) HTML string.
     if (trim(strip_tags($data['announcement_desc'])) === '') {
         $errors[] = 'Details are required.';
@@ -101,7 +101,7 @@ function handle_add(): void
 
     [$errors, $data] = validate_announcement_input($_POST);
 
-    // Optional image — same validation every other upload in this
+    // Optional image  same validation every other upload in this
     // project uses: extension is derived from the real MIME finfo reads
     // out of the bytes, the browser filename is thrown away, /uploads
     // blocks script execution as a second layer.
@@ -184,7 +184,7 @@ function handle_edit(): void
         if (!$upload['ok']) {
             $errors[] = $upload['error'];
         } else {
-            // The old file is left on disk on purpose — same call made
+            // The old file is left on disk on purpose  same call made
             // by residents/officials edit; a later cleanup pass can
             // sweep orphans if it matters.
             $image_path = $upload['path'];

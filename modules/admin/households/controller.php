@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * HOUSEHOLDS CONTROLLER — modules/admin/households/controller.php
+ * HOUSEHOLDS CONTROLLER  modules/admin/households/controller.php
  * =====================================================================
  * Same pattern as Residents/Officials: all writes dispatch via ?action=
  * add/edit/archive. Much simpler form (just 3 fields).

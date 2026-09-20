@@ -1,4 +1,4 @@
-# modules/webhooks/ — server-to-server callback endpoints (PayMongo).
+# modules/webhooks/  server-to-server callback endpoints (PayMongo).
 #
 # These are INTENTIONALLY public: the caller is a payment provider's
 # server, not a logged-in browser, so there is no session or CSRF token

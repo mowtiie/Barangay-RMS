@@ -1,25 +1,25 @@
 <?php
 /**
  * =====================================================================
- * RESIDENTS PORTAL — PRIVACY POLICY — modules/resident/privacy-policy.php
+ * RESIDENTS PORTAL  PRIVACY POLICY  modules/resident/privacy-policy.php
  * =====================================================================
  * Public, no login required. Added so registration (and every other
  * PII-collecting form: document requests, blotter, survey, court
  * reservation) can point to a real disclosure instead of none, per
- * RA 10173 (Data Privacy Act of 2012) — see CLAUDE.md "Security &
+ * RA 10173 (Data Privacy Act of 2012)  see CLAUDE.md "Security &
  * compliance". This is a legal/compliance document, not a UI mock:
  * the specifics below (what's collected, who can see it, retention)
  * are drawn from docs/DATABASE_SCHEMA.sql and the role table in
- * CLAUDE.md, not invented copy — keep it in sync if either changes.
+ * CLAUDE.md, not invented copy  keep it in sync if either changes.
  *
- * PLACEHOLDERS — flagged for the adviser/panel, same convention as
+ * PLACEHOLDERS  flagged for the adviser/panel, same convention as
  * about.php's history section:
  *   - No Data Protection Officer has been designated yet (RA 10173
  *     Sec. 21 requires one for entities processing personal data at
  *     this scale). Contact routes to the barangay hall in the
  *     meantime.
  *   - Retention periods are stated in general terms (LGU records
- *     retention practice) — confirm exact schedules with the adviser
+ *     retention practice)  confirm exact schedules with the adviser
  *     / barangay records officer before defense.
  * =====================================================================
  */
@@ -27,7 +27,7 @@
 require_once __DIR__ . '/../../includes/init.php';
 require_once __DIR__ . '/../../includes/barangay-settings.php';
 
-$page_title = 'Privacy Policy — Barangay Balibago Portal';
+$page_title = 'Privacy Policy  Barangay Balibago Portal';
 require __DIR__ . '/partials/header.php';
 ?>
 
@@ -48,7 +48,7 @@ require __DIR__ . '/partials/header.php';
     <p>
         By registering an account or using any service on this portal,
         you acknowledge this policy. If you do not agree, please do not
-        submit personal data through the portal — you can still transact
+        submit personal data through the portal  you can still transact
         in person at the Barangay Hall.
     </p>
 </div>
@@ -58,12 +58,12 @@ require __DIR__ . '/partials/header.php';
     <ul>
         <li><strong>Account &amp; identity:</strong> name, date of birth, gender, civil status, religion, nationality, place of birth, email, contact number, username/password.</li>
         <li><strong>Residency verification:</strong> a photo/scan of one government-issued ID and a one-time GPS location capture at registration, reviewed by an Admin or Secretary before your account is activated.</li>
-        <li><strong>Household &amp; census details:</strong> address (house no., sitio), household membership, occupation, voter status and precinct, national ID number, vaccination status — where you provide these (e.g. through the survey or in-person census).</li>
+        <li><strong>Household &amp; census details:</strong> address (house no., sitio), household membership, occupation, voter status and precinct, national ID number, vaccination status  where you provide these (e.g. through the survey or in-person census).</li>
         <li><strong>Service records:</strong> document requests and released documents, court reservations, blotter entries you file or are named in, survey responses, and any payment reference for document fees.</li>
         <li><strong>Usage &amp; security data:</strong> login timestamps and IP-level login attempts (fraud/abuse prevention), and a system-wide audit trail of actions taken on your record by staff.</li>
     </ul>
     <p class="form-help">
-        We only ask for what a given service needs — for example, the
+        We only ask for what a given service needs  for example, the
         chatbot and public announcements pages require no personal data
         at all.
     </p>
@@ -83,14 +83,14 @@ require __DIR__ . '/partials/header.php';
 <div class="section">
     <h2>Who Can See Your Data</h2>
     <p>
-        Access inside the Record Management System is role-gated — staff
+        Access inside the Record Management System is role-gated  staff
         only see what their role needs, not the whole database:
     </p>
     <ul>
-        <li><strong>Barangay Secretary</strong> — resident, household, blotter, document, and revenue records; resident verification; survey review.</li>
-        <li><strong>Barangay Chairman</strong> — everything the Secretary can see, plus officials/staff records and the audit trail.</li>
-        <li><strong>Barangay Health Worker (BHW)</strong> — survey intake and review only.</li>
-        <li><strong>System Administrator</strong> — <em>cannot</em> view resident, household, blotter, document, or revenue records. This role is IT-support only (staff accounts, backups, and the audit trail for troubleshooting) — see the role table in this project's module specification.</li>
+        <li><strong>Barangay Secretary</strong>  resident, household, blotter, document, and revenue records; resident verification; survey review.</li>
+        <li><strong>Barangay Chairman</strong>  everything the Secretary can see, plus officials/staff records and the audit trail.</li>
+        <li><strong>Barangay Health Worker (BHW)</strong>  survey intake and review only.</li>
+        <li><strong>System Administrator</strong>  <em>cannot</em> view resident, household, blotter, document, or revenue records. This role is IT-support only (staff accounts, backups, and the audit trail for troubleshooting)  see the role table in this project's module specification.</li>
     </ul>
     <p>
         We do not sell your data or share it with unrelated third
@@ -98,15 +98,15 @@ require __DIR__ . '/partials/header.php';
         on our behalf, strictly to deliver the feature you used:
     </p>
     <ul>
-        <li><strong>PayMongo</strong> — processes document-fee payments. The Barangay does not receive or store your card/e-wallet details, only a payment reference and status.</li>
-        <li><strong>Our SMS gateway (Semaphore)</strong> — delivers SMS notifications about your document requests and court reservations to the mobile number you provided.</li>
+        <li><strong>PayMongo</strong>  processes document-fee payments. The Barangay does not receive or store your card/e-wallet details, only a payment reference and status.</li>
+        <li><strong>Our SMS gateway (Semaphore)</strong>  delivers SMS notifications about your document requests and court reservations to the mobile number you provided.</li>
     </ul>
 </div>
 
 <div class="section">
     <h2>How We Protect It</h2>
     <ul>
-        <li>Passwords are one-way hashed — never stored in plain text and never visible to staff.</li>
+        <li>Passwords are one-way hashed  never stored in plain text and never visible to staff.</li>
         <li>ID photos and other uploads are stored outside the public web folder and cannot be executed as code.</li>
         <li>Every add/update/archive/verification/document-release/reservation decision is written to an audit trail, viewable only by the Chairman and, for troubleshooting, the System Administrator.</li>
         <li>All database queries use parameterized statements to prevent SQL injection, and every state-changing form is protected against cross-site request forgery (CSRF).</li>
@@ -122,7 +122,7 @@ require __DIR__ . '/partials/header.php';
         active use (e.g. a resident who moved out or passed away, or an
         archived request) marks it inactive rather than deleting it
         immediately, so official records stay auditable.
-        <em>(Placeholder — exact retention schedules to be confirmed with
+        <em>(Placeholder  exact retention schedules to be confirmed with
         the barangay records officer / adviser before defense.)</em>
     </p>
 </div>
@@ -150,7 +150,7 @@ require __DIR__ . '/partials/header.php';
     <p>Phone: <?= esc(barangay_setting('contact_phone')) ?></p>
     <p>Email: <?= esc(barangay_setting('contact_email')) ?></p>
     <p class="form-help">
-        <em>(Placeholder — no Data Protection Officer has been formally
+        <em>(Placeholder  no Data Protection Officer has been formally
         designated yet; requests are routed through the barangay hall in
         the meantime.)</em>
     </p>

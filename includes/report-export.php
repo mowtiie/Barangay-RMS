@@ -1,15 +1,15 @@
 <?php
 /**
  * =====================================================================
- * REPORT METADATA + CSV / PDF EXPORT — includes/report-export.php
+ * REPORT METADATA + CSV / PDF EXPORT  includes/report-export.php
  * =====================================================================
  * Shared by the report pages in modules/admin/reports/ (Population,
  * Gender List, Voter Status, Senior Citizen, Deceased Residents, Blotter,
  * Audit Trail).
  *
  * Each report page, after it has run its query, builds two plain arrays:
- *   $columns  — string[] of column headings
- *   $rows     — array of rows, each row a flat array of already-formatted
+ *   $columns   string[] of column headings
+ *   $rows      array of rows, each row a flat array of already-formatted
  *               string cells in the same order as $columns
  * then calls, in this order:
  *
@@ -17,7 +17,7 @@
  *   handle_report_export('population-report', $meta, $columns, $rows);
  *   ... render the on-screen page (the table only) ...
  *
- * The on-screen letterhead/metadata panel was removed 2026-09-10 — the
+ * The on-screen letterhead/metadata panel was removed 2026-09-10  the
  * barangay letterhead + who/when/filters/totals block now lives only in
  * the CSV and PDF exports (still built from $meta). $meta is therefore
  * still required on every report page even though nothing prints it
@@ -26,11 +26,11 @@
  * handle_report_export() is a no-op unless ?export=csv|pdf is on the URL,
  * in which case it logs the export to the Audit Trail and then streams a
  * CSV download or a print-optimised HTML page (choose "Save as PDF" in
- * the browser dialog — same approach as includes/document-print.php) and
+ * the browser dialog  same approach as includes/document-print.php) and
  * exit()s. So it MUST be called before any output is sent.
  *
  * PDF METHOD (confirmed with the team 2026-09-07): browser "Save as PDF"
- * from an auto-opened print dialog — no PDF library is bundled, matching
+ * from an auto-opened print dialog  no PDF library is bundled, matching
  * the project's "no third-party stack" rule and the existing document
  * printout.
  * =====================================================================
@@ -83,7 +83,7 @@ function report_meta(string $title, array $filters, int $total, string $summary 
 
     $by = $full_name !== '' ? $full_name . ' (' . $username . ')' : $username;
     if ($role !== '') {
-        $by .= ' — ' . $role;
+        $by .= '  ' . $role;
     }
 
     $parts = [];
@@ -107,7 +107,7 @@ function report_meta(string $title, array $filters, int $total, string $summary 
 }
 
 /**
- * URL for one of the export buttons — the current page + current filters,
+ * URL for one of the export buttons  the current page + current filters,
  * with export= swapped/added. Report pages read filters straight from
  * $_GET, so preserving $_GET preserves the filtered view.
  */
@@ -152,7 +152,7 @@ function handle_report_export(string $slug, array $meta, array $columns, array $
     if (!empty($_SESSION['user_id'])) {
         log_activity(
             (int) $_SESSION['user_id'],
-            'Exported ' . $meta['title'] . ' (' . strtoupper($format) . ') — ' . count($rows) . ' row(s)'
+            'Exported ' . $meta['title'] . ' (' . strtoupper($format) . ')  ' . count($rows) . ' row(s)'
         );
     }
 
@@ -166,7 +166,7 @@ function handle_report_export(string $slug, array $meta, array $columns, array $
 
 /**
  * Slice the full (already-filtered) $rows array to one page's worth for
- * the on-screen table — same ITEMS_PER_PAGE the admin list pages use.
+ * the on-screen table  same ITEMS_PER_PAGE the admin list pages use.
  * Call AFTER handle_report_export(), which needs every row regardless
  * of what's currently showing on screen.
  *
@@ -187,11 +187,11 @@ function report_paginate(array $rows): array
 }
 
 /**
- * Numbered on-screen pager for a report table — same look as the admin
+ * Numbered on-screen pager for a report table  same look as the admin
  * list pages' pagination (residents/index.php etc). Preserves every
  * current filter param via $_GET. Hidden on print (.no-print): Export
  * PDF already renders every filtered row on its own dedicated page
- * (render_report_printout()) for a complete printout — the on-screen
+ * (render_report_printout()) for a complete printout  the on-screen
  * "Print Report" button prints only whichever page is showing, same as
  * printing any other paginated web page.
  */
@@ -258,7 +258,7 @@ function stream_report_csv(string $slug, array $meta, array $columns, array $row
 /**
  * Echo a standalone, print-optimised HTML page for the report and open
  * the browser print dialog (choose "Save as PDF"). Deliberately its own
- * minimal page — no app chrome — like includes/document-print.php.
+ * minimal page  no app chrome  like includes/document-print.php.
  */
 function render_report_printout(array $meta, array $columns, array $rows): void
 {
@@ -268,7 +268,7 @@ function render_report_printout(array $meta, array $columns, array $rows): void
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= esc($meta['title']) ?> — Barangay Balibago</title>
+    <title><?= esc($meta['title']) ?>  Barangay Balibago</title>
     <style>
         * { box-sizing: border-box; }
         body { font-family: 'Times New Roman', Georgia, serif; color: #111; margin: 0; padding: 32px; }

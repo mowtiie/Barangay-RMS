@@ -1,15 +1,15 @@
 <?php
 /**
  * =====================================================================
- * RESIDENT VERIFICATION CONTROLLER — modules/admin/resident-verification/controller.php
+ * RESIDENT VERIFICATION CONTROLLER  modules/admin/resident-verification/controller.php
  * =====================================================================
- * Handles Approve/Reject from review.php. No page renders here — every
+ * Handles Approve/Reject from review.php. No page renders here  every
  * path ends in a redirect (back to review.php on a validation problem,
  * back to index.php once the decision is recorded).
  *
  * "Notify resident" (per the phase spec): no email/SMS infrastructure
  * exists yet, so for now this is just the flash message shown to the
- * STAFF member confirming the decision was recorded — the resident
+ * STAFF member confirming the decision was recorded  the resident
  * finds out by trying to log in (modules/resident/login.php reads
  * verification_status directly and gives a specific message either way).
  * =====================================================================
@@ -17,7 +17,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-// Single action (approve/reject a registration) — module 2.8.4 key.
+// Single action (approve/reject a registration)  module 2.8.4 key.
 require_permission('resident_verification.decide');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -37,7 +37,7 @@ if ($id <= 0 || !in_array($decision, ['approve', 'reject'], true)) {
 }
 
 // Re-fetch and re-check status here (not just trust the hidden id field)
-// — protects against two staff members opening the same review.php tab
+//  protects against two staff members opening the same review.php tab
 // and both submitting a decision: only the first UPDATE actually matches
 // a Pending row; the second's WHERE clause matches nothing.
 $stmt = $pdo->prepare(
@@ -88,7 +88,7 @@ $update = $pdo->prepare(
 $update->execute([VERIFICATION_REJECTED, $staff_id, $reason, $id]);
 
 if ($update->rowCount() > 0) {
-    log_activity($staff_id, "Rejected resident registration #$id — reason: $reason");
+    log_activity($staff_id, "Rejected resident registration #$id  reason: $reason");
     redirect('index.php', "$full_name's registration has been rejected.", 'success');
 }
 

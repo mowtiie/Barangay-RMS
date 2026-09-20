@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * DOCUMENT REQUEST DOMAIN HELPERS — includes/document-requests.php
+ * DOCUMENT REQUEST DOMAIN HELPERS  includes/document-requests.php
  * =====================================================================
  * Shared logic for the Document Request workflow (Module 2.3 staff side,
  * and the resident-facing side in a later phase). This file is the ONE
@@ -13,7 +13,7 @@
  *   - the badge colour for each status (matches the palette already used
  *     by Blotter Records / Revenue Records / System Users)
  *
- * NOT auto-loaded by includes/init.php — pull it in with require_once
+ * NOT auto-loaded by includes/init.php  pull it in with require_once
  * only on the pages that deal with document requests, so the rest of
  * the app doesn't carry it. QR rendering lives separately in
  * includes/qr.php (it drags in a ~1300-line vendored library and is
@@ -30,7 +30,7 @@ require_once __DIR__ . '/document-fees.php';
 /**
  * document_request_status lookup, seeded in docs/DATABASE_SCHEMA.sql as
  * exactly these three rows. The IDs are fixed by that seed (1/2/3) but
- * we never hard-code the number — always resolve through
+ * we never hard-code the number  always resolve through
  * docreq_status_id() / docreq_status_name() so a re-imported DB with
  * different AUTO_INCREMENT values still works.
  */
@@ -47,15 +47,15 @@ const DOCREQ_STATUSES = [
 /**
  * transac_status values written to document_request.transac_status.
  *
- *   'Pending' — no payment collected yet (freshly submitted, or a
+ *   'Pending'  no payment collected yet (freshly submitted, or a
  *               PayMongo checkout that hasn't been completed).
- *   'Paid'    — staff confirmed a manual payment (walk-in / E-Wallet /
+ *   'Paid'     staff confirmed a manual payment (walk-in / E-Wallet /
  *               Bank Transfer) at release time. Matches the demo seed.
- *   'Success' — PayMongo test checkout confirmed the payment via
+ *   'Success'  PayMongo test checkout confirmed the payment via
  *               webhook (Phase 10). Set BEFORE the document is released;
  *               the release flow leaves an already-'Success' request
  *               alone rather than downgrading it to 'Paid'.
- *   'Failed'  — PayMongo reported the payment attempt failed (Phase 10).
+ *   'Failed'   PayMongo reported the payment attempt failed (Phase 10).
  *               The request itself is untouched so the resident can
  *               retry the checkout link.
  */
@@ -100,7 +100,7 @@ function payment_type_id(PDO $pdo, string $name): ?int
  * Uniqueness is enforced two ways, belt-and-braces:
  *   1. We re-roll here if the code already exists in document_request.
  *   2. document_request.ref_code has a UNIQUE constraint, so even a
- *      race between two concurrent inserts can't produce a duplicate —
+ *      race between two concurrent inserts can't produce a duplicate 
  *      the loser gets a PDOException and the caller retries.
  *
  * @throws RuntimeException if it somehow can't find a free code in a
@@ -148,7 +148,7 @@ function docreq_status_id(PDO $pdo, string $name): int
 }
 
 /**
- * Reverse of docreq_status_id() — id back to its name. Returns null for
+ * Reverse of docreq_status_id()  id back to its name. Returns null for
  * an id that isn't in the lookup table.
  */
 function docreq_status_name(PDO $pdo, int $id): ?string
@@ -169,7 +169,7 @@ function docreq_status_name(PDO $pdo, int $id): ?string
  *
  * Submitted -> Evaluation -> Completed. There is no path back; a
  * request that shouldn't proceed is Rejected instead (which archives
- * it — see the controller), not walked backwards.
+ * it  see the controller), not walked backwards.
  */
 function docreq_next_status(string $current): ?string
 {
@@ -195,7 +195,7 @@ function docreq_advance_label(string $current): ?string
 }
 
 // docreq_fee() lives in includes/document-fees.php
-// (still available here — this file require_once's that one at the top).
+// (still available here  this file require_once's that one at the top).
 
 /**
  * Badge colour CSS value for a status, matching
@@ -215,9 +215,9 @@ function docreq_status_badge_color(?string $status): string
 
 /**
  * The public URL a released document's QR code points at. $absolute
- * (the default) builds off APP_BASE_URL — scheme+host baked in from
+ * (the default) builds off APP_BASE_URL  scheme+host baked in from
  * .env, not guessed from whichever request happens to be releasing the
- * document — which the QR needs (a phone camera can't resolve a
+ * document  which the QR needs (a phone camera can't resolve a
  * site-relative path) and which matters in practice: staff often
  * release documents from an internal/localhost session while the
  * public reaches the app through a different host (an ngrok tunnel,
@@ -236,12 +236,12 @@ function docreq_verify_url(string $qrToken, bool $absolute = true): string
  * REF-CODE GUESS RATE LIMITING
  * =====================================================================
  * ref_code is only 6 chars from a 32-symbol alphabet (generate_ref_code()
- * above) — guessable at scale — so every public entry point that accepts
+ * above)  guessable at scale  so every public entry point that accepts
  * one (modules/verify-document.php's form, and the chatbot's "check my
  * request" code lookup in modules/resident/chatbot/controller.php) has
  * to bound how many an IP can try. Originally kept local to
  * verify-document.php ("the only page that will ever need it"), moved
- * here once the chatbot needed the exact same protection — both features
+ * here once the chatbot needed the exact same protection  both features
  * now share one `document_verify_attempts` bucket per IP, so an attacker
  * can't reset the clock by switching entry points.
  *
@@ -249,7 +249,7 @@ function docreq_verify_url(string $qrToken, bool $absolute = true): string
  * (login_is_locked_out() / record_failed_login() / clear_login_attempts()),
  * just keyed on IP alone: there's no "account" to protect per code the
  * way login protects one username while leaving others on the same IP
- * unaffected — here the whole point is bounding one IP's total guesses.
+ * unaffected  here the whole point is bounding one IP's total guesses.
  * =====================================================================
  */
 const DOCUMENT_VERIFY_LOCKOUT_THRESHOLD = 10;
@@ -264,7 +264,7 @@ function document_verify_is_locked_out(): bool
         'SELECT COUNT(*) FROM document_verify_attempts WHERE ip_address = ? AND attempt_time > ?'
     );
     // login_client_ip() (includes/auth-helpers.php) is generic despite
-    // its name — REMOTE_ADDR only, never a client-settable header —
+    // its name  REMOTE_ADDR only, never a client-settable header 
     // already loaded unconditionally by includes/init.php.
     $stmt->execute([login_client_ip(), $cutoff]);
 

@@ -1,19 +1,19 @@
 <?php
 /**
  * =====================================================================
- * REVIEW ONE SURVEY SUBMISSION — modules/admin/survey-review/review.php
+ * REVIEW ONE SURVEY SUBMISSION  modules/admin/survey-review/review.php
  * =====================================================================
  * Side-by-side: what was submitted vs. the existing resident_records
  * row the duplicate check matched (if any), so a reviewer can tell
  * "same person updating their info" from "genuine duplicate/fraud
  * attempt" (MODULE_SPEC.md 1.1.3). The candidate match is RE-DERIVED
  * here via find_matching_resident() rather than trusted from the
- * stored duplicate_flag — same inputs, same function, so it can't drift
+ * stored duplicate_flag  same inputs, same function, so it can't drift
  * from what index.php's badge showed, and it's what "Verify & Merge as
  * existing resident" actually targets (never a client-supplied id).
  *
  * Role check: Admin / Secretary / BHW can VIEW a submission here, but
- * only Admin / Secretary see the Decision form — a BHW collects survey
+ * only Admin / Secretary see the Decision form  a BHW collects survey
  * data, the Secretary finalizes it (CLAUDE.md role table). The
  * controller enforces the same split on ?action=decide.
  * =====================================================================
@@ -45,7 +45,7 @@ if (!$submission) {
 $data = json_decode($submission['submitted_data'], true) ?: [];
 $match = find_matching_resident($pdo, $data);
 $is_pending = $submission['verification_status'] === VERIFICATION_PENDING;
-// BHW can review the comparison but not act on it — see the header note.
+// BHW can review the comparison but not act on it  see the header note.
 // Permission-driven now (module 2.8.4): the form shows only for a role
 // the Admin has granted survey_review.decide (default: Secretary).
 $can_decide = has_permission('survey_review.decide');
@@ -58,7 +58,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Review Survey Submission — Barangay Balibago RMS</title>
+    <title>Review Survey Submission  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -144,8 +144,8 @@ $message = get_message();
                                         <?php
                                         $submitted_val = $data[$key] ?? null;
                                         $existing_val = $match[$key] ?? null;
-                                        $submitted_display = $key === 'dob' && $submitted_val ? format_date($submitted_val) : ($submitted_val ?? '—');
-                                        $existing_display = $match ? (($key === 'dob' && $existing_val) ? format_date($existing_val) : ($existing_val ?? '—')) : '—';
+                                        $submitted_display = $key === 'dob' && $submitted_val ? format_date($submitted_val) : ($submitted_val ?? '');
+                                        $existing_display = $match ? (($key === 'dob' && $existing_val) ? format_date($existing_val) : ($existing_val ?? '')) : '';
                                         $differs = $match && (string) $submitted_val !== (string) $existing_val;
                                         ?>
                                         <tr class="<?= $differs ? 'diff' : '' ?>">
@@ -163,7 +163,7 @@ $message = get_message();
                 <?php if ($is_pending && !$can_decide): ?>
                     <div class="alert alert-info">
                         This submission is still pending. A Barangay Secretary or the
-                        System Administrator reviews and finalizes survey submissions —
+                        System Administrator reviews and finalizes survey submissions 
                         your role collects survey data but does not merge it into
                         Resident Records.
                     </div>
@@ -177,12 +177,12 @@ $message = get_message();
 
                                 <label class="merge-option">
                                     <input type="radio" name="merge_mode" value="new" checked>
-                                    <strong>Genuinely new resident</strong> — insert a brand-new Resident Records row from the submitted answers.
+                                    <strong>Genuinely new resident</strong>  insert a brand-new Resident Records row from the submitted answers.
                                 </label>
                                 <label class="merge-option <?= $match ? '' : 'disabled' ?>">
                                     <input type="radio" name="merge_mode" value="existing" <?= $match ? '' : 'disabled' ?>>
-                                    <strong>Update to an existing resident</strong> — apply the submitted answers on top of resident #<?= $match ? (int) $match['id'] : '—' ?>.
-                                    <?php if (!$match): ?><em>(no match found — unavailable)</em><?php endif; ?>
+                                    <strong>Update to an existing resident</strong>  apply the submitted answers on top of resident #<?= $match ? (int) $match['id'] : '' ?>.
+                                    <?php if (!$match): ?><em>(no match found  unavailable)</em><?php endif; ?>
                                 </label>
 
                                 <div class="form-group" style="margin-top:var(--spacing-16);">
@@ -207,7 +207,7 @@ $message = get_message();
                             on <?= esc(format_date($submission['verified_date'], 'M d, Y h:i A')) ?>
                         <?php endif; ?>
                         <?php if ($submission['resident_id']): ?>
-                            — merged into <a href="<?= esc(BASE_URL) ?>/modules/admin/residents/form.php?id=<?= (int) $submission['resident_id'] ?>">resident #<?= (int) $submission['resident_id'] ?></a>.
+                             merged into <a href="<?= esc(BASE_URL) ?>/modules/admin/residents/form.php?id=<?= (int) $submission['resident_id'] ?>">resident #<?= (int) $submission['resident_id'] ?></a>.
                         <?php else: ?>
                             .
                         <?php endif; ?>

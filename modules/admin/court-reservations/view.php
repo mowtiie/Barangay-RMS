@@ -1,18 +1,18 @@
 <?php
 /**
  * =====================================================================
- * COURT RESERVATION — ONE REQUEST — modules/admin/court-reservations/view.php
+ * COURT RESERVATION  ONE REQUEST  modules/admin/court-reservations/view.php
  * =====================================================================
  * The detail page for a single reservation, opened from the queue's
- * "Open" toolbar button (the queue is now a checkbox-select list — the
+ * "Open" toolbar button (the queue is now a checkbox-select list  the
  * per-row Approve / Reject buttons moved HERE).
  *
  * Approve / Reject still POST to controller.php?action=approve|reject
- * exactly as before — the transaction-safe overlap re-check, the SMS
+ * exactly as before  the transaction-safe overlap re-check, the SMS
  * notification, and the audit line are all unchanged; this page only
  * moves where the two buttons live.
  *
- * Role: same as the queue — court_reservations.view to open it,
+ * Role: same as the queue  court_reservations.view to open it,
  * court_reservations.decide (checked again in the controller) to act.
  * =====================================================================
  */
@@ -54,7 +54,7 @@ $errors = $flash['errors'];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reservation #<?= (int) $res['id'] ?> — Barangay Balibago RMS</title>
+    <title>Reservation #<?= (int) $res['id'] ?>  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -107,7 +107,7 @@ $errors = $flash['errors'];
                         <dd><?= esc($requester) ?></dd>
 
                         <dt>Contact</dt>
-                        <dd><?= esc($res['contact_no'] ?: '—') ?><?= $res['email'] ? ' · ' . esc($res['email']) : '' ?></dd>
+                        <dd><?= esc($res['contact_no'] ?: '') ?><?= $res['email'] ? ' · ' . esc($res['email']) : '' ?></dd>
 
                         <dt>Date</dt>
                         <dd><?= esc(format_date($res['reservation_date'], 'l, M j, Y')) ?></dd>
@@ -131,7 +131,7 @@ $errors = $flash['errors'];
                     </dl>
 
                     <?php if (!$is_pending): ?>
-                        <p class="text-muted mt-24">This request has already been decided — nothing more to do here.</p>
+                        <p class="text-muted mt-24">This request has already been decided  nothing more to do here.</p>
                     <?php elseif (!$can_decide): ?>
                         <p class="text-muted mt-24">You don't have permission to approve or reject reservations.</p>
                     <?php else: ?>
@@ -143,7 +143,7 @@ $errors = $flash['errors'];
                         <?php endif; ?>
                         <div class="decide-row">
                             <div class="form-group">
-                                <label for="reason">Rejection reason <span class="text-muted">(only needed if rejecting — the resident sees this)</span></label>
+                                <label for="reason">Rejection reason <span class="text-muted">(only needed if rejecting  the resident sees this)</span></label>
                                 <textarea id="reason" name="reason" form="reject-form" rows="3" class="form-input" required></textarea>
                             </div>
                             <div class="decide-actions">

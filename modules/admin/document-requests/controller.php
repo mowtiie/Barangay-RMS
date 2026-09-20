@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * DOCUMENT REQUESTS CONTROLLER — modules/admin/document-requests/controller.php
+ * DOCUMENT REQUESTS CONTROLLER  modules/admin/document-requests/controller.php
  * =====================================================================
  * The ONLY file in this module that writes to the database. Same shape
  * as the Resident Records reference controller: POST-only, CSRF-checked,
@@ -9,25 +9,25 @@
  * calls log_activity() after a successful write (Audit Trail, 2.8.2).
  *
  * Actions:
- *   add      — create a walk-in request (resident_id NULL, status
+ *   add       create a walk-in request (resident_id NULL, status
  *              Submitted, generated ref_code)
- *   edit     — fix applicant/purpose/payment before release (blocked
+ *   edit      fix applicant/purpose/payment before release (blocked
  *              once Completed)
- *   advance  — forward-only status step: Submitted -> Evaluation, or
+ *   advance   forward-only status step: Submitted -> Evaluation, or
  *              Evaluation -> Completed. Completing a request also
  *              generates its QR verification token, marks the fee Paid,
- *              and writes the transactions (Revenue Records) row — all
+ *              and writes the transactions (Revenue Records) row  all
  *              three in one DB transaction so they can't half-happen.
- *   reject   — the request won't be issued: soft-archive it, with the
+ *   reject    the request won't be issued: soft-archive it, with the
  *              reason recorded in the activity log.
- *   archive  — plain soft-delete from the detail page.
+ *   archive   plain soft-delete from the detail page.
  *
  * -----------------------------------------------------------------
  * NOTIFICATION: every status change a resident would care about
  * (Submitted -> Evaluation, Evaluation -> Completed, or Rejected) calls
  * notify_resident_of_docreq(), same SMS-fallback pattern as
  * notify_resident_of_reservation() in the Court Reservations controller
- * — send_sms_notification() in includes/sms-helper.php logs to `sms_log`
+ *  send_sms_notification() in includes/sms-helper.php logs to `sms_log`
  * and fires a real text only if Semaphore is configured. The in-app half
  * is the resident's Request Tracker, which already reflects the current
  * status.
@@ -176,7 +176,7 @@ function notify_resident_of_docreq(array $req, string $doc_name, string $status,
     global $pdo;
 
     // Phase 18: flip the in-app "unseen" flag regardless of the SMS
-    // preference below — that toggle only controls texting, not the
+    // preference below  that toggle only controls texting, not the
     // resident portal's own bell (see modules/resident/portal/partials/
     // header.php). Cleared again the next time the resident opens the
     // Request Tracker or this request's own detail page.
@@ -186,7 +186,7 @@ function notify_resident_of_docreq(array $req, string $doc_name, string $status,
     }
 
     // Phase 17: only a portal resident (resident_id set) has a
-    // notification preference to check — a walk-in request has no
+    // notification preference to check  a walk-in request has no
     // account to opt out from, so it's always notified.
     if (!empty($req['resident_id']) && !resident_wants_sms($pdo, (int) $req['resident_id'], 'document_request')) {
         return;
@@ -348,7 +348,7 @@ function handle_advance(): void
     // PayMongo gate (Phase 10): a request paid online can't be worked on
     // until PayMongo has actually confirmed the payment via webhook
     // (transac_status = 'Success'). Walk-in / E-Wallet / Bank Transfer
-    // requests are manual-payment and unaffected — staff confirm those
+    // requests are manual-payment and unaffected  staff confirm those
     // at release time as before.
     $paymongo_type_id = payment_type_id($pdo, PAYMENT_TYPE_PAYMONGO);
     $is_paymongo = ($paymongo_type_id !== null && (int) $req['payment_type'] === $paymongo_type_id);
@@ -368,7 +368,7 @@ function handle_advance(): void
     if ($next === null) {
         redirect(
             BASE_URL . '/modules/admin/document-requests/view.php?id=' . $id,
-            'This request is already Completed — nothing to advance.',
+            'This request is already Completed  nothing to advance.',
             'error'
         );
     }
@@ -392,10 +392,10 @@ function handle_advance(): void
 
         if ($completing) {
             $qr_token = qr_code_token();
-            // docs/WALKIN_DOCUMENT_FEE_PLAN.md — a staff-encoded walk-in
+            // docs/WALKIN_DOCUMENT_FEE_PLAN.md  a staff-encoded walk-in
             // (resident_id NULL) is free; only an online request owes the
             // document's fee. This is the one call site that actually
-            // controls the money — Revenue Records and every report read
+            // controls the money  Revenue Records and every report read
             // from the transactions row this produces, not from
             // docreq_fee() directly.
             $fee = docreq_effective_fee(
@@ -404,7 +404,7 @@ function handle_advance(): void
             );
 
             // Don't downgrade a PayMongo request that the webhook already
-            // marked 'Success' — for manual-payment requests, releasing
+            // marked 'Success'  for manual-payment requests, releasing
             // the document is the point the fee is considered collected
             // ('Paid').
             $transac_status = $req['transac_status'] === DOCREQ_TRANSAC_SUCCESS
@@ -421,7 +421,7 @@ function handle_advance(): void
             // One transactions row per released document. A PayMongo
             // request already has one, written by the webhook the moment
             // payment was confirmed (real amount, payment_type
-            // 'PayMongo (Test Mode)') — this check makes sure we don't
+            // 'PayMongo (Test Mode)')  this check makes sure we don't
             // insert a second, competing row here. Manual-payment
             // requests get their row created here for the first time.
             $exists = $pdo->prepare('SELECT 1 FROM transactions WHERE docreq_id = ?');
@@ -498,7 +498,7 @@ function handle_reject(): void
     if ($req['status_name'] === DOCREQ_STATUS_COMPLETED) {
         redirect(
             BASE_URL . '/modules/admin/document-requests/view.php?id=' . $id,
-            'A Completed request cannot be rejected — a document was already issued.',
+            'A Completed request cannot be rejected  a document was already issued.',
             'error'
         );
     }
@@ -511,7 +511,7 @@ function handle_reject(): void
     log_activity(
         (int) $_SESSION['user_id'],
         "Rejected document request {$req['ref_code']} (#{$id})"
-            . ($reason !== '' ? ' — reason: ' . $reason : '')
+            . ($reason !== '' ? '  reason: ' . $reason : '')
     );
 
     notify_resident_of_docreq($req, $req['doctype_name'], 'Rejected', $reason);

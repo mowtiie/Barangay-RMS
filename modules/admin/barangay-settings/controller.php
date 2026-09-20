@@ -1,11 +1,11 @@
 <?php
 /**
  * =====================================================================
- * BARANGAY SETTINGS CONTROLLER — modules/admin/barangay-settings/controller.php
+ * BARANGAY SETTINGS CONTROLLER  modules/admin/barangay-settings/controller.php
  * =====================================================================
  * One POST action: ?action=save. Validates each posted value against
  * its catalog type (barangay_settings_catalog()), upserts changed keys,
- * and writes one Audit Trail row per change — same convention as the
+ * and writes one Audit Trail row per change  same convention as the
  * Role Permissions and Document Fee Settings controllers.
  * =====================================================================
  */
@@ -30,7 +30,7 @@ if (($_GET['action'] ?? '') !== 'save') {
     die('Unknown action.');
 }
 
-// Same group filter as index.php (kept in sync with its twin there) — the
+// Same group filter as index.php (kept in sync with its twin there)  the
 // 'Fees' group (court reservation fee, Phase 13) is saved by the Fees
 // page's own controller, not this one, so it must never end up in this
 // loop's "every catalog key is required" validation below.
@@ -80,7 +80,7 @@ foreach ($catalog as $key => $meta) {
     $new_values[$key] = $value;
 }
 
-// The center is either both coordinates or neither — half a center can't
+// The center is either both coordinates or neither  half a center can't
 // compute a distance.
 $latGiven = ($new_values['verification_center_lat'] ?? '') !== '';
 $lngGiven = ($new_values['verification_center_lng'] ?? '') !== '';
@@ -131,12 +131,12 @@ try {
         $pdo->rollBack();
     }
     error_log('barangay-settings save failed: ' . $e->getMessage());
-    redirect(BASE_URL . '/modules/admin/barangay-settings/index.php', 'Something went wrong — no changes were saved.', 'error');
+    redirect(BASE_URL . '/modules/admin/barangay-settings/index.php', 'Something went wrong  no changes were saved.', 'error');
 }
 
 $n = count($changes);
 redirect(
     BASE_URL . '/modules/admin/barangay-settings/index.php',
-    $n === 0 ? 'No changes to save.' : "Saved — {$n} setting" . ($n === 1 ? '' : 's') . ' updated.',
+    $n === 0 ? 'No changes to save.' : "Saved  {$n} setting" . ($n === 1 ? '' : 's') . ' updated.',
     $n === 0 ? 'info' : 'success'
 );

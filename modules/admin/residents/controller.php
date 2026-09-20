@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * RESIDENT RECORDS CONTROLLER — modules/admin/residents/controller.php
+ * RESIDENT RECORDS CONTROLLER  modules/admin/residents/controller.php
  * =====================================================================
  * THIS IS THE REFERENCE PATTERN. Officials & Staff, Household Records,
  * and Blotter Records (built next) copy this exact file structure and
@@ -20,7 +20,7 @@
  * That means:
  *   - There's exactly ONE place to check "is this method POST", "is
  *     the CSRF token valid", and "is this role allowed" for every
- *     write this module can make — not one copy per form.
+ *     write this module can make  not one copy per form.
  *   - form.php stays pure display logic, easy to read top to bottom
  *     without hunting for where the INSERT happens.
  *   - When something goes wrong, "check controller.php" is always the
@@ -32,12 +32,12 @@
  * Every SQL statement here uses $pdo->prepare(...) with `?`
  * placeholders, then passes actual values separately via ->execute([...]).
  * The placeholder and the value are sent to MySQL as two independent
- * things — MySQL is told "here is the query SHAPE" first, then
+ * things  MySQL is told "here is the query SHAPE" first, then
  * separately "here are the values to plug in," so a value can never be
  * reinterpreted as SQL syntax no matter what a user types into a form
  * field (e.g. a lastname of `'; DROP TABLE resident_records; --`
  * is just treated as a literal, harmless string). Building a query by
- * concatenating strings together — "...WHERE id = " . $_GET['id'] — is
+ * concatenating strings together  "...WHERE id = " . $_GET['id']  is
  * exactly what makes SQL injection possible, and CLAUDE.md requires
  * prepared statements everywhere in this project with no exceptions.
  *
@@ -49,12 +49,12 @@
  * considered active when `archive IS NULL`; every SELECT elsewhere in
  * this module filters on that. We never hard-delete a record table row
  * because:
- *   - Census/resident data has real legal and record-keeping weight —
+ *   - Census/resident data has real legal and record-keeping weight 
  *     a resident record referenced by past document requests, blotter
  *     entries, or transactions shouldn't just vanish, or those other
  *     records would point at nothing.
  *   - Mistakes happen. Soft-delete means an accidental archive can be
- *     undone (by setting archive back to NULL) — a real DELETE cannot.
+ *     undone (by setting archive back to NULL)  a real DELETE cannot.
  *   - The archive TIMESTAMP itself is useful data: it tells you WHEN a
  *     record was retired, not just that it was.
  *
@@ -68,17 +68,17 @@
  * the System Administrator can turn those on/off per role in the Role
  * Permissions matrix. The seeded default is Chairman + Secretary for
  * every residents.* action; the Administrator is never granted any of
- * them (an IT role has no reason to touch resident PII — 2026-09
+ * them (an IT role has no reason to touch resident PII  2026-09
  * adviser revision); a BHW encodes residents through the survey path,
  * not here. A failed check 403s (and logs to the audit trail) before
- * any query runs. "Hide the menu link" is never enough — a disallowed
+ * any query runs. "Hide the menu link" is never enough  a disallowed
  * request can still POST straight to this URL.
  *
  * -----------------------------------------------------------------
  * WHY WE LOG EVERY ACTION
  * -----------------------------------------------------------------
  * Every branch below calls log_activity() after a successful write.
- * That feeds the Audit Trail report (2.7) — CLAUDE.md requires every
+ * That feeds the Audit Trail report (2.7)  CLAUDE.md requires every
  * state-changing action to leave a trail, and the Barangay Chairman's
  * role exists partly to review that trail. Logging
  * happens AFTER the write succeeds (not before), so a failed save
@@ -91,7 +91,7 @@
  * _form.php's <script> checks required fields/email format/date
  * validity in the browser, for instant feedback without a round trip.
  * validate_resident_input() below checks the EXACT SAME rules again,
- * because client-side JS can always be bypassed — disabled JS, a
+ * because client-side JS can always be bypassed  disabled JS, a
  * hand-crafted POST via curl, or the browser's dev tools editing the
  * DOM before submit. The server is the only copy of this logic we
  * actually control, so it's the only copy that can be trusted; the
@@ -103,7 +103,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 
 // Any logged-in staff member gets past this line; the actual gate is
-// per-action, below (require_permission in each case) — module 2.8.4.
+// per-action, below (require_permission in each case)  module 2.8.4.
 require_login();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -112,7 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // CSRF check happens before ANYTHING else touches $_POST or the
-// database — a request without a valid, session-matched token is
+// database  a request without a valid, session-matched token is
 // rejected outright, no matter which action it claims to be.
 if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
     http_response_code(403);
@@ -238,7 +238,7 @@ function handle_add(): void {
     }
 
     // Note for Phase 10 (PayMongo): resident_records has no payment
-    // fields of its own — nothing to hash here. If a future module
+    // fields of its own  nothing to hash here. If a future module
     // ever stores a resident-facing secret (it doesn't today; the
     // resident portal password added in Phase 2 already goes through
     // hash_password()), route it through hash_password() the same way,
@@ -269,7 +269,7 @@ function handle_add(): void {
         redirect(BASE_URL . '/modules/admin/residents/index.php', 'Resident added successfully.', 'success');
     } catch (PDOException $e) {
         // Never show the user a raw database error (it can leak schema
-        // details, e.g. column/table names) — log it server-side for
+        // details, e.g. column/table names)  log it server-side for
         // whoever's debugging, show the user a generic message instead.
         error_log('Add resident failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
@@ -306,7 +306,7 @@ function handle_edit(): void {
             $image_path = $upload['path'];
             // NOTE: the previous image file (if there was one) is left
             // on disk, orphaned. Cleaning up old uploads on replace is
-            // a reasonable future improvement but out of scope here —
+            // a reasonable future improvement but out of scope here 
             // flag it if disk usage ever becomes a real concern.
         }
     }
@@ -379,11 +379,11 @@ function handle_archive(): void {
 }
 
 /**
- * "Weeding" — records a real-world life event on a resident WITHOUT
+ * "Weeding"  records a real-world life event on a resident WITHOUT
  * archiving them: Deceased or Moved Out (or a restore back to Active).
  *
  * This is deliberately its own audited action rather than a field on the
- * normal edit form (same reasoning as handle_archive() — see the
+ * normal edit form (same reasoning as handle_archive()  see the
  * soft-delete note at the top of this file). `residency_status` is
  * orthogonal to `archive`: a weeded resident stays a first-class record
  * (searchable, still linked to their household and past documents) but
@@ -421,7 +421,7 @@ function handle_set_status(): void {
 
     $remarks = trim($_POST['status_remarks'] ?? '') ?: null;
 
-    // Detail columns — default everything to NULL, then fill the branch
+    // Detail columns  default everything to NULL, then fill the branch
     // that applies. A restore to Active leaves them all NULL.
     $date_of_death  = null;
     $place_of_death = null;
@@ -468,9 +468,9 @@ function handle_set_status(): void {
         if ($new_status === 'Active') {
             $log = "Restored resident #$id to Active";
         } elseif ($new_status === 'Deceased') {
-            $log = "Marked resident #$id as Deceased — date of death " . $date_of_death;
+            $log = "Marked resident #$id as Deceased  date of death " . $date_of_death;
         } else {
-            $log = "Marked resident #$id as Moved Out — date " . $moved_out_date;
+            $log = "Marked resident #$id as Moved Out  date " . $moved_out_date;
         }
         log_activity((int)$_SESSION['user_id'], $log);
 

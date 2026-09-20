@@ -1,11 +1,11 @@
 <?php
 /**
  * =====================================================================
- * STAFF LOGIN — modules/admin/login.php
+ * STAFF LOGIN  modules/admin/login.php
  * =====================================================================
  * Login page for the Record Management System side (System
  * Administrator, Barangay Chairman, Barangay Secretary, Barangay
- * Health Worker). Residents don't use this page — see
+ * Health Worker). Residents don't use this page  see
  * modules/resident/register.php for the public portal side.
  * =====================================================================
  */
@@ -33,25 +33,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // trim() the identifier (people copy-paste with stray whitespace
-    // sometimes) but deliberately do NOT trim the password — a
+    // sometimes) but deliberately do NOT trim the password  a
     // password legitimately containing a leading/trailing space (rare,
     // but possible) should still work exactly as the user set it.
     // "identifier" because the login field now accepts either a
-    // username or an email (2026-09) — see get_user_from_db().
+    // username or an email (2026-09)  see get_user_from_db().
     $identifier = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
 
     if ($identifier === '' || $password === '') {
         $error = 'Invalid username or password.';
     } elseif (login_is_locked_out($identifier)) {
-        // H2 — too many recent failures for this identifier + IP. Refuse
+        // H2  too many recent failures for this identifier + IP. Refuse
         // before touching the DB or running Argon2id, so a brute-force
         // loop gets no useful signal and no compute out of us.
         $error = 'Too many failed login attempts. Please wait '
             . LOGIN_LOCKOUT_WINDOW_MINUTES . ' minutes and try again.';
         error_log('Login lockout (staff): identifier=' . $identifier . ' ip=' . login_client_ip());
     } else {
-        // get_user_from_db() uses a PDO prepared statement — whatever
+        // get_user_from_db() uses a PDO prepared statement  whatever
         // the user typed is never concatenated into SQL, so there's no
         // way for it to be interpreted as anything other than a literal
         // string to match, however it's crafted.
@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
-        // Wrong username/email or password — count it toward the lockout.
+        // Wrong username/email or password  count it toward the lockout.
         record_failed_login($identifier);
 
         // -----------------------------------------------------------
@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // wrong for a real one. If we said "no such account" vs "wrong
         // password" separately, an attacker could use that difference
         // to enumerate which usernames/emails are real accounts before
-        // even attempting to guess a password — a much smaller, more
+        // even attempting to guess a password  a much smaller, more
         // targetted attack surface than starting from nothing.
         // -----------------------------------------------------------
         $error = 'Invalid username or password.';
@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // we could legally attach a user_logs row to (that column is
             // NOT NULL with a foreign key to users.id). Falling back
             // to PHP's own error log instead of silently dropping this
-            // — see the GOTCHA note on log_activity() in helpers.php.
+            //  see the GOTCHA note on log_activity() in helpers.php.
             error_log('Failed login attempt for unknown identifier: ' . $identifier);
         }
     }
@@ -101,10 +101,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Keep the staff login out of search-engine results. Not a security
-         control (the path is guessable) — just keeps the administrative
+         control (the path is guessable)  just keeps the administrative
          subsystem off the public web's index. -->
     <meta name="robots" content="noindex, nofollow">
-    <title>Staff Login — Barangay Balibago RMS</title>
+    <title>Staff Login  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -122,7 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
            full-viewport page instead of a bounded section: position:fixed
            + inset:0 pins each layer to the viewport directly, so unlike
            .hero there's no need to oversize by 10px and clip via
-           overflow:hidden on the container — body's own overflow:hidden
+           overflow:hidden on the container  body's own overflow:hidden
            doesn't reliably clip an absolutely-positioned overflowing
            child anyway (a body/html "propagate overflow to the viewport"
            quirk silently turns body's own used overflow back to visible,

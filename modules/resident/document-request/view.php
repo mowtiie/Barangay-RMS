@@ -1,10 +1,10 @@
 <?php
 /**
  * =====================================================================
- * REQUEST DETAIL (resident side) — modules/resident/document-request/view.php
+ * REQUEST DETAIL (resident side)  modules/resident/document-request/view.php
  * =====================================================================
  * One of the logged-in resident's OWN requests, in full. Ownership is
- * enforced in the query itself (resident_id = session user) — a
+ * enforced in the query itself (resident_id = session user)  a
  * mismatched id behaves exactly like a nonexistent one (404), so
  * guessing another resident's request id can't distinguish "not yours"
  * from "doesn't exist."
@@ -39,7 +39,7 @@ if (!$r) {
     die('Request not found.');
 }
 
-// Phase 18: clear this one request's own notification-bell flag too —
+// Phase 18: clear this one request's own notification-bell flag too 
 // a resident can reach this page straight from the bell dropdown
 // without passing through index.php's #my-requests bulk mark-as-seen
 // first.
@@ -52,7 +52,7 @@ $fee = docreq_fee((int) $r['doc_type']);
 $message = get_message();
 
 // PayMongo (Phase 10): if this request is paid online and the payment
-// isn't through yet, offer the checkout link again — the resident may
+// isn't through yet, offer the checkout link again  the resident may
 // have closed the tab before paying, or a previous attempt failed.
 $is_paymongo = ($r['payment_name'] === PAYMENT_TYPE_PAYMONGO);
 $show_pay_button = $is_paymongo
@@ -62,7 +62,7 @@ $show_pay_button = $is_paymongo
 $stages = [DOCREQ_STATUS_SUBMITTED, DOCREQ_STATUS_EVALUATION, DOCREQ_STATUS_COMPLETED];
 $current_stage_index = array_search($status, $stages, true);
 
-$page_title = 'Request ' . $r['ref_code'] . ' — Barangay Balibago Portal';
+$page_title = 'Request ' . $r['ref_code'] . '  Barangay Balibago Portal';
 $active = 'document_request';
 require __DIR__ . '/../portal/partials/header.php';
 ?>
@@ -114,7 +114,7 @@ require __DIR__ . '/../portal/partials/header.php';
         </div>
         <p class="text-muted">
             <?php if ($status === DOCREQ_STATUS_SUBMITTED): ?>
-                We've received your request — barangay staff haven't started reviewing it yet.
+                We've received your request  barangay staff haven't started reviewing it yet.
             <?php elseif ($status === DOCREQ_STATUS_EVALUATION): ?>
                 Barangay staff are currently reviewing your request.
             <?php else: ?>
@@ -125,12 +125,12 @@ require __DIR__ . '/../portal/partials/header.php';
         <?php if ($show_pay_button): ?>
             <div class="alert <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'alert-error' : 'alert-info' ?>" style="margin-top:var(--spacing-16);">
                 <?php if ($r['transac_status'] === DOCREQ_TRANSAC_FAILED): ?>
-                    <p style="margin-top:0;">Your last payment attempt didn't go through. You can try again — your request is still active.</p>
+                    <p style="margin-top:0;">Your last payment attempt didn't go through. You can try again  your request is still active.</p>
                 <?php else: ?>
                     <p style="margin-top:0;">This request is waiting for your online payment. Staff won't start processing it until the fee is paid.</p>
                 <?php endif; ?>
                 <a href="<?= esc($r['paymongo_checkout_url']) ?>" target="_blank" rel="noopener" class="btn btn-primary">
-                    <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Retry Payment' : 'Complete Payment' ?> — ₱<?= number_format($fee, 2) ?>
+                    <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Retry Payment' : 'Complete Payment' ?>  ₱<?= number_format($fee, 2) ?>
                 </a>
             </div>
         <?php elseif ($is_paymongo && $r['transac_status'] === DOCREQ_TRANSAC_SUCCESS): ?>
@@ -145,18 +145,18 @@ require __DIR__ . '/../portal/partials/header.php';
         <div><dt>Reference code</dt><dd><?= esc($r['ref_code']) ?></dd></div>
         <div><dt>Document</dt><dd><?= esc($r['doctype_name'] ?? 'Unknown') ?></dd></div>
         <div><dt>Fee</dt><dd>₱<?= number_format($fee, 2) ?><?= $fee == 0.0 ? ' (free)' : '' ?></dd></div>
-        <div><dt>Payment method</dt><dd><?= esc($r['payment_name'] ?: '—') ?></dd></div>
-        <div><dt>Payment status</dt><dd><?= esc($r['transac_status'] ?: '—') ?></dd></div>
+        <div><dt>Payment method</dt><dd><?= esc($r['payment_name'] ?: '') ?></dd></div>
+        <div><dt>Payment status</dt><dd><?= esc($r['transac_status'] ?: '') ?></dd></div>
         <div><dt>Date requested</dt><dd><?= esc(format_date($r['date_added'], 'M d, Y g:i A')) ?></dd></div>
     </dl>
     <dt style="font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase;">Purpose</dt>
-    <p><?= nl2br(esc($r['docreq_purpose'] ?: '—')) ?></p>
+    <p><?= nl2br(esc($r['docreq_purpose'] ?: '')) ?></p>
 </div>
 
 <?php if ($status === DOCREQ_STATUS_COMPLETED && !empty($r['qr_code_value'])): ?>
     <div class="panel">
         <h2>Verification QR</h2>
-        <p class="text-muted">This is the same code printed on your released document — for your own reference, or to show anyone who needs to confirm it's genuine.</p>
+        <p class="text-muted">This is the same code printed on your released document  for your own reference, or to show anyone who needs to confirm it's genuine.</p>
         <div class="qr-box">
             <div class="qr-svg"><?= qr_svg(docreq_verify_url($r['qr_code_value']), 5) ?></div>
             <div style="flex:1; min-width:220px;">

@@ -1,17 +1,17 @@
 <?php
 /**
  * =====================================================================
- * DOCUMENT REQUESTS (staff side) — modules/admin/document-requests/index.php
+ * DOCUMENT REQUESTS (staff side)  modules/admin/document-requests/index.php
  * =====================================================================
  * Module 2.3. The Secretary's work queue: every document request that
- * has come in — from the resident portal (Online) or entered at the
- * counter (Walk-in) — with search, a status filter, and a channel
+ * has come in  from the resident portal (Online) or entered at the
+ * counter (Walk-in)  with search, a status filter, and a channel
  * filter. This page only READS; every write goes through controller.php
  * (add walk-in / edit applicant details / advance status / reject /
  * archive), same pattern as Resident Records.
  *
  * Role: System Administrator, Barangay Chairman, Barangay Secretary
- * (CLAUDE.md role table — "document records" is Secretary's, and
+ * (CLAUDE.md role table  "document records" is Secretary's, and
  * Chairman does everything the Secretary can). NOT the BHW (data
  * collection only) and obviously not a Resident.
  * =====================================================================
@@ -24,7 +24,7 @@ require_permission('document_requests.view');
 
 $search = trim($_GET['q'] ?? '');
 
-// Status filter. Defaults to "Open" — the requests still needing staff
+// Status filter. Defaults to "Open"  the requests still needing staff
 // action (Submitted + In Evaluation). Completed requests are done work;
 // they stay one click away via the dropdown or the Completed card.
 // (Rejected requests are archived on rejection, so they never appear here.)
@@ -123,7 +123,7 @@ function dr_query(array $overrides = []): string
         'dir' => $_GET['dir'] ?? '',
     ], $overrides);
     if (($merged['status'] ?? '') === 'Open') {
-        $merged['status'] = '';   // "Open" is the default — keep it out of the URL
+        $merged['status'] = '';   // "Open" is the default  keep it out of the URL
     }
     return http_build_query(array_filter($merged, fn ($v) => $v !== '' && $v !== null));
 }
@@ -133,7 +133,7 @@ function dr_query(array $overrides = []): string
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document Requests — Barangay Balibago RMS</title>
+    <title>Document Requests  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -242,7 +242,7 @@ function dr_query(array $overrides = []): string
                                     <td><?= esc($r['lastname']) ?></td>
                                     <td><?= esc($r['doctype_name'] ?? 'Unknown') ?></td>
                                     <td><span class="channel-tag"><?= $r['resident_id'] ? 'Online' : 'Walk-in' ?></span></td>
-                                    <td><?= esc($r['payment_name'] ?? '—') ?></td>
+                                    <td><?= esc($r['payment_name'] ?? '') ?></td>
                                     <td>
                                         <span class="badge" style="background-color:<?= docreq_status_badge_color($r['status_name']) ?>;">
                                             <?= esc($r['status_name'] ?? 'Unknown') ?>

@@ -1,5 +1,5 @@
 # Module Spec (post-revision)
-This is the working spec — the thesis text plus every change from
+This is the working spec  the thesis text plus every change from
 `Proposal_Revisions_PasteReady.md` already merged in. Treat this file,
 not the original PDF, as the source of truth while building.
 
@@ -39,7 +39,7 @@ slot, states a purpose, submits. Staff approve or reject
 in-app notification.
 
 ### 1.2 Chatbot
-Automated FAQ assistant embedded in the resident portal — answers
+Automated FAQ assistant embedded in the resident portal  answers
 common questions, guides users through the document-request flow,
 reduces direct staff contact for basic inquiries. (Scope-appropriate
 implementation: rule-based/keyword matching is sufficient; no external
@@ -66,7 +66,7 @@ Only after verification does the resident get full e-services access.
 
 > REVISION (2026-09, per adviser): the **System Administrator does NOT
 > have access to the record modules below** (2.1–2.7 operational
-> reports). The Administrator is an IT role — staff user accounts
+> reports). The Administrator is an IT role  staff user accounts
 > (2.8.1), Backup & Restore (2.8.3), and reading the Audit Trail only.
 > The records work is done by the Barangay Chairman and Secretary. The
 > earlier written spec treats the Administrator as a full super-user;
@@ -104,109 +104,109 @@ issuance details.
 Secretary manages blotter/complaint records: active, settled, and
 scheduled cases.
 
-### 2.5 Household Records — *separate module (post-revision)*
+### 2.5 Household Records  *separate module (post-revision)*
 Lists households and their members. Each household has a household
 number; selecting one shows its resident list. Includes a search
 function. **Does not** absorb revenue/transaction data (see 2.6).
 
-### 2.6 Revenue Records — *separate module (post-revision)*
+### 2.6 Revenue Records  *separate module (post-revision)*
 Tracks transactions tied to document-request fees: transaction number,
-resident name, amount paid — giving the barangay an organized
+resident name, amount paid  giving the barangay an organized
 collections record. Reads from `transactions`, linked to
 `document_request`.
 
-### 2.6.1 Document Fee Settings *(new, 2026-09 — confirm with adviser)*
+### 2.6.1 Document Fee Settings *(new, 2026-09  confirm with adviser)*
 Chairman/Secretary edit the peso fee for each of the four canonical
 documents (2.3/1.1.1). Previously a hardcoded constant
 (`includes/document-fees.php`'s `DOCREQ_FEES`) that nobody could change
 without a code deploy; now `document_type.fee_amount` (a proposed
-schema addition, not in the original data dictionary — flagged in
+schema addition, not in the original data dictionary  flagged in
 `docs/DATABASE_SCHEMA.sql`), edited through this one small page instead
-of a full CRUD module — the four document types themselves stay fixed
+of a full CRUD module  the four document types themselves stay fixed
 (CLAUDE.md: "do not add a 5th"), only the fee is editable.
 
 A fee of ₱0 is allowed (free document, still logged in Revenue
 Records); a nonzero fee below PayMongo's ₱100 Links-API minimum can't
 be paid online and falls back to "pay at the counter" (same behavior
-`includes/paymongo-helper.php` already had for an under-minimum fee —
+`includes/paymongo-helper.php` already had for an under-minimum fee 
 this just makes that threshold something staff can hit on purpose
 instead of by accident). Every change is written to the Audit Trail
 (`log_activity()`), same as a Role Permissions edit.
 
-> REVISION (2026-09, confirmed with barangay officials — further
+> REVISION (2026-09, confirmed with barangay officials  further
 > deviation from the written proposal, on top of the one already
 > pending adviser sign-off above): **a document requested in person at
 > the barangay hall is free.** The fee set on this page only ever
 > applies to an **online** (resident-portal) request; a staff-encoded
 > walk-in (2.3) is always ₱0 regardless of what's set here. Channel is
 > read from `document_request.resident_id` (`NULL` = walk-in), not a
-> new column — see `docs/WALKIN_DOCUMENT_FEE_PLAN.md`. Confirm with the
+> new column  see `docs/WALKIN_DOCUMENT_FEE_PLAN.md`. Confirm with the
 > adviser before defense, same as the fee-editing feature itself.
 
 Permission key `document_settings.edit`, default: **Chairman +
-Secretary** — deliberately **not** the System Administrator. Document
+Secretary**  deliberately **not** the System Administrator. Document
 pricing is a barangay revenue/policy decision, the same category of
 thing the 2026-09 "not a super-user" revision already excludes the
 Administrator from (see the role table at the top of this file); giving
 Admin control here would reopen exactly the access the revision closed.
 Catalog entry lives in `includes/permissions-catalog.php` alongside the
-other operational modules — this is a `require_permission()` module,
+other operational modules  this is a `require_permission()` module,
 not a `require_role()` one, so it's part of the ordinary matrix (2.8.4),
 unlike System Users/Backup/Audit Trail which stay hardcoded.
 
 ### 2.7 Reports
 Generated from stored data, filterable, printable, and exportable to
 **CSV** and **PDF**. Reached from the **Reports** group in the sidebar
-(a collapsible list — there is no separate Reports landing page); each
+(a collapsible list  there is no separate Reports landing page); each
 report is a page of its own and is individually permissioned (2.8.4).
 
-Every report's CSV and PDF export carries a metadata header — barangay
+Every report's CSV and PDF export carries a metadata header  barangay
 letterhead, report title, who generated it (name + role), when, the
 filters applied, and the record count. (This block used to also show on
-the report page itself; that on-screen panel was removed 2026-09-10 —
+the report page itself; that on-screen panel was removed 2026-09-10 
 the screen now shows just the filter bar + table, and the metadata is
 export-only.) Export is handled by the shared
 `includes/report-export.php` (`report_meta()` + `handle_report_export()`);
 PDF is the browser "Save as PDF" route off an auto-opened print dialog
 (no PDF library bundled, same as the document printout). Each export writes a `user_logs` row (RA 10173: resident PII
 leaving the system is logged).
-- **Population Report** — full resident list + demographics.
-- **Gender List Report** — filtered by Male/Female.
-- **Voter Status Report** — filtered by Voter/Non-Voter.
-- **Senior Citizen Report** — senior residents + demographics.
-- **Deceased Residents Report** — residents marked Deceased (2.2 weeding):
+- **Population Report**  full resident list + demographics.
+- **Gender List Report**  filtered by Male/Female.
+- **Voter Status Report**  filtered by Voter/Non-Voter.
+- **Senior Citizen Report**  senior residents + demographics.
+- **Deceased Residents Report**  residents marked Deceased (2.2 weeding):
   name, DOB, age at death, date / place / cause of death, filterable by
   date-of-death range. A barangay mortality list.
-- **Blotter Report** — complainant, complainee, description, status, date filed.
-- **Audit Trail Report** — the audit log itself: login activity, data
-  updates, document processing — every mutating action across every
+- **Blotter Report**  complainant, complainee, description, status, date filed.
+- **Audit Trail Report**  the audit log itself: login activity, data
+  updates, document processing  every mutating action across every
   module. Filterable by user and date range, printable. System
   Administrator + Barangay Chairman only. Implementation: each mutating
   action writes to `user_logs` through **one shared helper function**
   (`log_activity()`), never per-module logging.
 
   > REVISION (2026-09): the revision's separate **2.8.2 Activity Logs**
-  > Utilities viewer has been withdrawn — it read the same `user_logs`
+  > Utilities viewer has been withdrawn  it read the same `user_logs`
   > table as this report and duplicated it. The logging helper and
   > `user_logs` are unchanged; this report is the single viewer.
   > Confirm with the adviser (the earlier written spec lists a
   > standalone Activity Logs module under Utilities).
 
 ### 2.8 Utilities
-- **2.8.1 System Users** — Administrator adds/edits/archives staff
+- **2.8.1 System Users**  Administrator adds/edits/archives staff
   accounts and access rights.
-- **2.8.2 Activity Logs** — *withdrawn (2026-09), see the Audit Trail
+- **2.8.2 Activity Logs**  *withdrawn (2026-09), see the Audit Trail
   Report note above.* Numbering left as-is so the rest still matches
   the written spec.
-- **2.8.3 Backup and Restore** — Administrator triggers a database
+- **2.8.3 Backup and Restore**  Administrator triggers a database
   export (`mysqldump` or a phpMyAdmin export) and can restore from a
   backup file if needed. Record each backup event in `backup_logs`.
-- **2.8.4 Role Permissions** *(new, 2026-09 — confirm with adviser)* —
+- **2.8.4 Role Permissions** *(new, 2026-09  confirm with adviser)* 
   the Administrator manages, in a matrix, which staff role (Chairman /
   Secretary / BHW) may perform which action (view / add / edit / archive
   / process / decide / …) on which module, plus global on/off flags for
   the three resident e-services (Document Request, Court Reservation,
-  Survey). The System Administrator row is NOT in the matrix — its
+  Survey). The System Administrator row is NOT in the matrix  its
   access is fixed in code (System Users, Backup & Restore, this module,
   and reading the Audit Trail), which is what keeps the "Administrator
   is not a super-user" rule from being editable away. Every change is
@@ -217,14 +217,14 @@ leaving the system is logged).
   > STATUS: **built and working** (Phases A–E). Infrastructure, the
   > `require_permission()` swap on every operational page/action, the
   > permission-driven sidebar, the matrix UI
-  > (`modules/admin/permissions/`), and the resident e-service flags —
+  > (`modules/admin/permissions/`), and the resident e-service flags 
   > `require_feature('eservice.*')` gates the document-request /
   > court-reservation / survey forms + submits, `services.php` shows a
   > disabled card when a service is off, and the "Request Tracker" and
   > "My Reservations" pages stay open so a resident can still check
   > something they already filed.
 
-- **2.8.5 Barangay Settings** *(new, 2026-09 — confirm with adviser)* —
+- **2.8.5 Barangay Settings** *(new, 2026-09  confirm with adviser)* 
   Chairman/Secretary edit a small, fixed list of barangay-wide values
   that were previously hardcoded PHP constants: the public contact
   block (phone/email/address shown on About, Privacy Policy, Terms of
@@ -236,19 +236,19 @@ leaving the system is logged).
   `includes/barangay-settings.php`. Every change is written to
   `user_logs`.
 
-  This is deliberately **not** a general-purpose settings framework —
+  This is deliberately **not** a general-purpose settings framework 
   the catalog is the whole list of editable keys, the same discipline
   as the permission catalog. The barangay's official document
   letterhead ("Republic of the Philippines / Province of Batangas ·
   Municipality of Lian / Barangay Balibago") was *not* added here: it's
   fixed government document formatting, not something staff should
-  casually edit through a form, so it stayed a code-level constant —
+  casually edit through a form, so it stayed a code-level constant 
   just de-duplicated (`report_org_lines()` in `includes/report-
   export.php`, now reused by `includes/document-print.php` too, instead
   of two hardcoded copies).
 
   Permission key `barangay_settings.edit`, default: **Chairman +
-  Secretary** — deliberately **not** the System Administrator, same
+  Secretary**  deliberately **not** the System Administrator, same
   reasoning as 2.6.1: this is resident-facing service content/rules,
   not IT infrastructure. A `require_permission()` module in the 2.8.4
   matrix, not a `require_role()` one.
@@ -258,11 +258,11 @@ leaving the system is logged).
 ## Deployment notes (from revisions)
 - Shared PHP/MySQL hosting, registered domain, **SSL/HTTPS required**.
 - For the proposal/evaluation demo: deploy publicly using
-  **anonymized sample data** — do not expose real resident PII during
+  **anonymized sample data**  do not expose real resident PII during
   defense (RA 10173 compliance).
 - **PayMongo runs in test mode** during the demo so the full payment
   flow can be shown without moving real money.
 - A true production rollout (real resident data) needs a dedicated,
-  access-controlled hosting environment — call this out explicitly in
+  access-controlled hosting environment  call this out explicitly in
   the Scope and Limitations section of the paper, and don't let the
   demo deployment quietly become "the" deployment.

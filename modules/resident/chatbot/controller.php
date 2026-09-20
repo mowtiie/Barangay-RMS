@@ -1,35 +1,35 @@
 <?php
 /**
  * =====================================================================
- * FAQ CHATBOT CONTROLLER — modules/resident/chatbot/controller.php
+ * FAQ CHATBOT CONTROLLER  modules/resident/chatbot/controller.php
  * =====================================================================
  * AJAX endpoint for the floating chat widget (partials/footer.php ->
  * chatbot/widget.php). Takes the visitor's message, runs it through
  * includes/chatbot-rules.php, returns the matched reply as JSON.
  *
- * MODULE_SPEC.md 1.2 — NO LOGIN REQUIRED: a resident should be able to
+ * MODULE_SPEC.md 1.2  NO LOGIN REQUIRED: a resident should be able to
  * ask questions before registering. So there's no require_login() here.
  *
  * CSRF is still checked: the widget is server-rendered on every resident
  * page and every visitor (anonymous included) has a session, so the
- * token is always available — this just keeps the endpoint consistent
+ * token is always available  this just keeps the endpoint consistent
  * with every other POST in the app.
  *
  * REF-CODE STATUS LOOKUP (2026-09): before falling through to the
  * keyword matcher, this checks whether the message contains something
  * shaped like a document_request.ref_code (6 chars from
  * generate_ref_code()'s alphabet, includes/document-requests.php, with
- * at least one digit — real codes are drawn from a mixed letter+digit
+ * at least one digit  real codes are drawn from a mixed letter+digit
  * alphabet, so requiring a digit is what keeps an ordinary 6-letter
  * English word like "STREET" or "GADGET" from being misread as a code;
  * it costs some genuinely all-letter codes, an acceptable trade for
  * never confidently misfiring on plain English). If so, this becomes a
- * real DB lookup + reply — public/no-login/rate-limited, sharing
+ * real DB lookup + reply  public/no-login/rate-limited, sharing
  * modules/verify-document.php's lockout table and functions (now in
  * includes/document-requests.php since two features need them).
  * UNLIKE that page, status is reported for a request in ANY state
  * (Submitted/Evaluation/Completed), not just Completed, since "where's
- * my request" is the whole point here — verify-document.php exists to
+ * my request" is the whole point here  verify-document.php exists to
  * prove a *released* document is genuine, a different job. Otherwise
  * this is still the original pure keyword lookup: no DB writes, no
  * session changes, nothing reflected back from the message except a
@@ -44,7 +44,7 @@ require_once __DIR__ . '/../../../includes/document-requests.php';
 /**
  * Pull a standalone 6-character token matching generate_ref_code()'s
  * alphabet (A-Z minus I/O, digits 2-9) out of $message, requiring at
- * least one digit — see this file's header comment for why. Returns
+ * least one digit  see this file's header comment for why. Returns
  * the uppercased code, or null if nothing code-shaped is present.
  */
 function extract_ref_code_guess(string $message): ?string
@@ -67,7 +67,7 @@ function extract_ref_code_guess(string $message): ?string
 
 /**
  * Look up $ref_code (already validated code-shaped by
- * extract_ref_code_guess()) and build the chat reply — rate-limited and
+ * extract_ref_code_guess()) and build the chat reply  rate-limited and
  * logged the same way modules/verify-document.php protects its own
  * ref_code path, since this is just as guessable.
  */
@@ -126,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
     http_response_code(403);
-    echo json_encode(['ok' => false, 'error' => 'Your session expired — please refresh the page and try again.']);
+    echo json_encode(['ok' => false, 'error' => 'Your session expired  please refresh the page and try again.']);
     exit;
 }
 
@@ -137,7 +137,7 @@ if ($message === '') {
     exit;
 }
 
-// Cap the input — the matcher only needs a keyword, and there's no
+// Cap the input  the matcher only needs a keyword, and there's no
 // reason to process an essay.
 if (mb_strlen($message) > 500) {
     $message = mb_substr($message, 0, 500);

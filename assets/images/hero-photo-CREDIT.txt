@@ -8,9 +8,9 @@ License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0
 Downloaded via Wikimedia's thumbnail service at 1280px wide (the
 original is 4296x2864) and used here as a PLACEHOLDER hero background
 (blurred via CSS, not baked into the file) for the resident portal
-Home page — not a real photo of Barangay Balibago, Lian, Batangas.
+Home page  not a real photo of Barangay Balibago, Lian, Batangas.
 
 CC BY-SA requires attribution + share-alike if this ships to
-production/a public site — either credit the photo visibly somewhere
+production/a public site  either credit the photo visibly somewhere
 on the site (e.g. the About page) or swap in real, appropriately
 licensed photography of the actual barangay before launch.

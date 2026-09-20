@@ -1,10 +1,10 @@
 <?php
 /**
  * =====================================================================
- * VIEW HOUSEHOLD MEMBERS — modules/admin/households/view-members.php
+ * VIEW HOUSEHOLD MEMBERS  modules/admin/households/view-members.php
  * =====================================================================
  * READ-ONLY page: shows all residents assigned to a household.
- * No adding/removing from here — that's done in Resident Records.
+ * No adding/removing from here  that's done in Resident Records.
  * =====================================================================
  */
 
@@ -41,7 +41,7 @@ $members = $stmt->fetchAll();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Household Members — Barangay Balibago RMS</title>
+    <title>Household Members  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

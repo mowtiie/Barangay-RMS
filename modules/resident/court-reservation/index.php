@@ -1,29 +1,29 @@
 <?php
 /**
  * =====================================================================
- * COURT RESERVATION (resident side) — modules/resident/court-reservation/index.php
+ * COURT RESERVATION (resident side)  modules/resident/court-reservation/index.php
  * =====================================================================
- * MODULE_SPEC.md 1.1.4 — a month calendar of court availability plus a
+ * MODULE_SPEC.md 1.1.4  a month calendar of court availability plus a
  * booking form. Feeds `court_reservations` as status='Pending Payment'
- * (Phase 13 — mandatory PayMongo payment before a request reaches staff;
+ * (Phase 13  mandatory PayMongo payment before a request reaches staff;
  * see controller.php's header); staff approve/reject in Phase 8B once
  * it's paid and shows as 'Pending'.
  *
- * ACCESS: 'Resident' role AND verification_status = 'Verified' — the
+ * ACCESS: 'Resident' role AND verification_status = 'Verified'  the
  * same gate as Document Request (a reservation ties up a shared public
  * facility, so it needs a confirmed identity behind it). A resident
  * only ever gets a session once Verified; this re-checks the live row
  * anyway, and controller.php re-checks again before writing.
  *
  * Calendar colour coding (MODULE_SPEC.md 1.1.4):
- *   red  — barangay-blocked date (event/holiday) OR has an Approved
+ *   red   barangay-blocked date (event/holiday) OR has an Approved
  *          reservation. Blocked days aren't clickable; days that merely
  *          have an Approved booking still are, because the court can be
- *          free at a DIFFERENT time that day — the controller does the
+ *          free at a DIFFERENT time that day  the controller does the
  *          precise time-overlap check.
- *   blue — has a Pending reservation (still bookable; the resident just
+ *   blue  has a Pending reservation (still bookable; the resident just
  *          sees that someone else is already asking for that day).
- *   open — nothing on the books.
+ *   open  nothing on the books.
  * =====================================================================
  */
 
@@ -34,7 +34,7 @@ require_once __DIR__ . '/../../../includes/paymongo-helper.php';
 require_resident_login();
 require_feature('eservice.court_reservation');  // System Administrator can switch this e-service off (module 2.8.4)
 
-court_expire_stale_pending_payments($pdo); // no cron — release any lapsed provisional hold before we read availability
+court_expire_stale_pending_payments($pdo); // no cron  release any lapsed provisional hold before we read availability
 
 $stmt = $pdo->prepare(
     'SELECT firstname, lastname, verification_status
@@ -44,7 +44,7 @@ $stmt->execute([(int) $_SESSION['user_id']]);
 $resident = $stmt->fetch();
 $is_verified = $resident && $resident['verification_status'] === VERIFICATION_VERIFIED;
 
-// Phase 13: court reservations are PayMongo-only, no offline fallback —
+// Phase 13: court reservations are PayMongo-only, no offline fallback 
 // if the fee can't actually be charged right now, don't show a booking
 // form that would just fail at submit time.
 $court_fee = court_reservation_fee();
@@ -55,14 +55,14 @@ $errors = $flash['errors'];
 $old = $flash['old'];
 $message = get_message();
 
-// My Reservations (formerly its own my-reservations.php page — folded
+// My Reservations (formerly its own my-reservations.php page  folded
 // into the bottom of this one so booking and status-checking are the
 // same page, not a click-through; see that file, now just a redirect
 // stub to #my-reservations for old links/bookmarks, and controller.php's
 // post-submit redirect target). Same query/columns that page used.
 
 // Phase 18: this section is also where the notification bell's
-// "unseen" flag for court reservations gets cleared — same "viewing
+// "unseen" flag for court reservations gets cleared  same "viewing
 // the list marks it read" convention as the Request Tracker.
 $pdo->prepare('UPDATE court_reservations SET resident_seen = 1 WHERE resident_id = ? AND resident_seen = 0')
     ->execute([(int) $_SESSION['user_id']]);
@@ -146,7 +146,7 @@ if ($is_verified && $selDT !== null) {
 }
 $selInfo = $selectedDate !== '' ? ($avail[$selectedDate] ?? ['approved' => [], 'pending_count' => 0]) : null;
 
-$page_title = 'Reserve the Court — Barangay Balibago Portal';
+$page_title = 'Reserve the Court  Barangay Balibago Portal';
 $active = 'court_reservation';
 require __DIR__ . '/../portal/partials/header.php';
 ?>
@@ -170,7 +170,7 @@ require __DIR__ . '/../portal/partials/header.php';
     <?php $notice_service = 'Court reservations'; $notice_verb = 'book'; require __DIR__ . '/../partials/verification-notice.php'; ?>
 <?php elseif (!$booking_available): ?>
     <div class="alert alert-error">
-        Court reservations are temporarily unavailable — online payment
+        Court reservations are temporarily unavailable  online payment
         isn't set up right now. Please check back later or visit the
         barangay hall.
     </div>
@@ -376,7 +376,7 @@ require __DIR__ . '/../portal/partials/header.php';
 
                 <div class="reservation-meta">
                     <span>Requested <?= esc(format_date($r['date_created'], 'M d, Y')) ?></span>
-                    <span>Ref: <?= esc($r['ref_code'] ?? '—') ?></span>
+                    <span>Ref: <?= esc($r['ref_code'] ?? '') ?></span>
                 </div>
 
                 <?php if ($r['status'] === COURT_STATUS_REJECTED && !empty($r['rejection_reason'])): ?>
@@ -389,7 +389,7 @@ require __DIR__ . '/../portal/partials/header.php';
                             Complete payment to submit this request to barangay staff.
                         </p>
                         <a href="<?= esc($r['paymongo_checkout_url']) ?>" target="_blank" rel="noopener" class="btn btn-primary">
-                            Pay Now — ₱<?= esc(number_format($court_fee, 2)) ?>
+                            Pay Now  ₱<?= esc(number_format($court_fee, 2)) ?>
                         </a>
                         <?php if (!empty($r['payment_expires_at'])): ?>
                             <p class="text-muted" style="font-size:var(--font-size-small); margin-top:var(--spacing-8);">

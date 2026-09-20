@@ -1,9 +1,9 @@
 <?php
 /**
  * =====================================================================
- * SURVEY REVIEW QUEUE — modules/admin/survey-review/index.php
+ * SURVEY REVIEW QUEUE  modules/admin/survey-review/index.php
  * =====================================================================
- * Defaults to the Pending queue (MODULE_SPEC.md 1.1.3), oldest first —
+ * Defaults to the Pending queue (MODULE_SPEC.md 1.1.3), oldest first 
  * same as Resident Verification, so nothing sits ignored at the bottom.
  * A Status filter (Pending/Verified/Rejected/All) and a Flag filter
  * uncover the decision history one dropdown away, same pattern as Court
@@ -13,13 +13,13 @@
  *
  * Role check: System Administrator, Barangay Secretary, Barangay
  * Health Worker. Deliberately NOT Chairman, even though CLAUDE.md's
- * role table normally gives Chairman everything Secretary can do —
+ * role table normally gives Chairman everything Secretary can do 
  * this queue exists to compare a submission against another resident's
  * PII to decide if it's a duplicate, the same category of sensitive
  * lookup Resident Verification narrows to Admin+Secretary only (see
  * that module's index.php comment). BHW is admitted specifically
  * because MODULE_SPEC.md 1.1.3 names BHW as one of the two roles who
- * can verify survey data — this is BHW's one and only admin-side module
+ * can verify survey data  this is BHW's one and only admin-side module
  * (CLAUDE.md: BHW gets "data-collection modules only").
  * =====================================================================
  */
@@ -31,14 +31,14 @@ require_permission('survey_review.view');
 
 // Status filter. Defaults to Pending (the queue that needs a decision);
 // Verified / Rejected / All are the decision history, one dropdown away
-// — same pattern as Court Reservations / Document Requests.
+//  same pattern as Court Reservations / Document Requests.
 $status_options = ['Pending', VERIFICATION_VERIFIED, VERIFICATION_REJECTED, 'All'];
 $status_filter = $_GET['status'] ?? 'Pending';
 if (!in_array($status_filter, $status_options, true)) {
     $status_filter = 'Pending';
 }
 
-// Flag filter — narrow to (or exclude) submissions the duplicate check
+// Flag filter  narrow to (or exclude) submissions the duplicate check
 // flagged, independent of status.
 $flag_filter = $_GET['flag'] ?? '';
 if (!in_array($flag_filter, ['1', '0'], true)) {
@@ -70,7 +70,7 @@ $total = (int) $count_stmt->fetchColumn();
 $total_pages = max(1, (int) ceil($total / $per_page));
 
 // Column sort. Name and Date of Birth live inside the submitted_data
-// JSON blob, so they can't be sorted in SQL — only the real columns are
+// JSON blob, so they can't be sorted in SQL  only the real columns are
 // sortable. Default direction follows the status filter, same as Court
 // Reservations: the Pending queue shows the oldest submission first (act
 // before it goes stale); the history views show the most recent first.
@@ -106,7 +106,7 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Survey Review — Barangay Balibago RMS</title>
+    <title>Survey Review  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -207,7 +207,7 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                                     <td><?= esc($data['firstname'] ?? '') ?></td>
                                     <td><?= esc($data['midname'] ?? '') ?></td>
                                     <td><?= esc($data['lastname'] ?? '') ?></td>
-                                    <td><?= esc(!empty($data['dob']) ? format_date($data['dob']) : '—') ?></td>
+                                    <td><?= esc(!empty($data['dob']) ? format_date($data['dob']) : '') ?></td>
                                     <td><?= esc($row['submitted_via']) ?></td>
                                     <td>
                                         <?php if ((int) $row['duplicate_flag'] === 1): ?>

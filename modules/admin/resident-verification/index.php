@@ -1,15 +1,15 @@
 <?php
 /**
  * =====================================================================
- * RESIDENT VERIFICATION QUEUE — modules/admin/resident-verification/index.php
+ * RESIDENT VERIFICATION QUEUE  modules/admin/resident-verification/index.php
  * =====================================================================
  * Lists resident self-registrations awaiting review (Phase 6B,
- * MODULE_SPEC.md Registration section). This page only READS — Approve/
+ * MODULE_SPEC.md Registration section). This page only READS  Approve/
  * Reject go through controller.php, viewing one registration's ID/GPS
  * goes through review.php.
  *
  * Role check: System Administrator + Barangay Secretary ONLY (narrower
- * than most of the RMS — this handles a resident's government ID scan,
+ * than most of the RMS  this handles a resident's government ID scan,
  * sensitive PII under RA 10173, so Chairman/BHW don't get a pass here
  * the way they might elsewhere).
  *
@@ -17,7 +17,7 @@
  * meaningful for a self-registered portal account. A BHW/Secretary-
  * encoded offline resident has no username and never went through
  * register.php, but got the same schema-level default when the Phase
- * 6B ALTER TABLE ran — this filter keeps those out of the queue.
+ * 6B ALTER TABLE ran  this filter keeps those out of the queue.
  * =====================================================================
  */
 
@@ -35,10 +35,10 @@ $total = (int)$pdo->query(
 )->fetchColumn();
 $total_pages = max(1, (int)ceil($total / $per_page));
 
-// Distance-from-center flagging (a screening AID, not proof — same
+// Distance-from-center flagging (a screening AID, not proof  same
 // caveat as the GPS map link on review.php): only active once the
 // Chairman/Secretary has set a center point in Barangay Settings. Purely
-// advisory — it changes sort/badge, never what a Secretary is allowed to
+// advisory  it changes sort/badge, never what a Secretary is allowed to
 // approve.
 $center_lat = barangay_setting('verification_center_lat');
 $center_lng = barangay_setting('verification_center_lng');
@@ -69,7 +69,7 @@ if ($has_center) {
     // Haversine distance in km. gps_lat/gps_lng are always present for a
     // self-registered account (register.php requires both), so no NULL
     // handling needed here.
-    // Each occurrence gets its own placeholder name — PDO_MYSQL with
+    // Each occurrence gets its own placeholder name  PDO_MYSQL with
     // EMULATE_PREPARES off (config/db.php) rejects a named placeholder
     // reused more than once in the same query ("Invalid parameter number").
     $distance_select = ',
@@ -106,7 +106,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resident Verification — Barangay Balibago RMS</title>
+    <title>Resident Verification  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

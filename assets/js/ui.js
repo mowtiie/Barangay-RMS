@@ -1,6 +1,6 @@
 /**
  * =====================================================================
- * UI INTERACTIVITY — assets/js/ui.js
+ * UI INTERACTIVITY  assets/js/ui.js
  * =====================================================================
  * Basic client-side interactions: mobile navigation toggle, form
  * validation feedback, and destructive-action confirmations. This file
@@ -21,13 +21,13 @@
  * (`prefers-color-scheme`), which the CSS handles on its own.
  *
  * The <html data-theme="..."> attribute is only set for an explicit
- * choice — never for "follow system" — so all three states stay
+ * choice  never for "follow system"  so all three states stay
  * distinct for the CSS in base.css.
  * =====================================================================
  */
 
 /**
- * THEME BOOTSTRAP — runs immediately (not on DOMContentLoaded) so the
+ * THEME BOOTSTRAP  runs immediately (not on DOMContentLoaded) so the
  * stored choice is applied as early as this script is reached. ui.js
  * loads at the end of <body>, so on the admin side there can be a brief
  * flash on a slow load if the stored choice differs from the OS setting;
@@ -41,10 +41,10 @@
         if (stored === 'light' || stored === 'dark') {
             document.documentElement.setAttribute('data-theme', stored);
         }
-    } catch (e) { /* storage blocked — fall back to the CSS @media rule */ }
+    } catch (e) { /* storage blocked  fall back to the CSS @media rule */ }
 })();
 
-/** 'dark' or 'light' — the theme actually showing right now. */
+/** 'dark' or 'light'  the theme actually showing right now. */
 function currentTheme() {
     var explicit = document.documentElement.getAttribute('data-theme');
     if (explicit === 'dark' || explicit === 'light') {
@@ -61,15 +61,15 @@ var THEME_ICON_DARK = '<svg class="theme-toggle__icon theme-toggle__icon--dark" 
 /**
  * DARK-MODE TOGGLE BUTTON
  * Adds one button to the page's navbar (.navbar-menu on admin,
- * .resident-nav-auth on the portal). Pages with neither — login, 404,
- * the document-verify page — get a small fixed pill instead so the
+ * .resident-nav-auth on the portal). Pages with neither  login, 404,
+ * the document-verify page  get a small fixed pill instead so the
  * control is always reachable. Clicking flips the theme and stores the
  * choice; the icon (sun in dark mode, moon in light mode) shows what the
  * click will do. Styling: .theme-toggle in components.css.
  */
 function initThemeToggle() {
     if (document.querySelector('.theme-toggle')) {
-        return; // already added (defensive — initUI runs once)
+        return; // already added (defensive  initUI runs once)
     }
 
     var btn = document.createElement('button');
@@ -117,7 +117,7 @@ function initThemeToggle() {
  * RESIDENT PORTAL: also toggles .navbar-menu.resident-portal-menu on the
  * same hamburger (shows/hides bell + profile + logout together with sidebar).
  * ADMIN: also toggles the plain .navbar-menu (theme toggle, notification
- * bell, profile identity, Log out) the same way — the CSS keeps the
+ * bell, profile identity, Log out) the same way  the CSS keeps the
  * bell itself visible regardless (see its own mobile media query rule),
  * only the other three actually hide/reveal.
  * Defensive checks so the function works on both admin and resident pages.
@@ -205,7 +205,7 @@ function initMobileMenu() {
 /**
  * DESKTOP SIDEBAR COLLAPSE
  * A slim icon-only rail (assets/css/layout.css's .sidebar-collapsed,
- * min-width:768px only) — separate from the mobile hamburger above,
+ * min-width:768px only)  separate from the mobile hamburger above,
  * which fully shows/hides the sidebar and doesn't apply here since the
  * sidebar is always visible at this width anyway. State persists per
  * browser; admin-sidebar.php inlines a tiny synchronous script right
@@ -230,7 +230,7 @@ function initSidebarCollapse() {
         toggle.setAttribute('title', labelFor(collapsed));
         try {
             localStorage.setItem('sidebar:collapsed', collapsed ? '1' : '0');
-        } catch (e) { /* storage blocked — state just won't persist */ }
+        } catch (e) { /* storage blocked  state just won't persist */ }
     }
 
     toggle.setAttribute('aria-label', labelFor(sidebar.classList.contains('sidebar-collapsed')));
@@ -239,7 +239,7 @@ function initSidebarCollapse() {
         setCollapsed(!sidebar.classList.contains('sidebar-collapsed'));
     });
 
-    // A 64px rail has no room for a flyout submenu — clicking a group's
+    // A 64px rail has no room for a flyout submenu  clicking a group's
     // icon while collapsed expands the sidebar and opens that group
     // instead of fighting the <details> element's native toggle.
     sidebar.querySelectorAll('.nav-group__summary').forEach(function (summary) {
@@ -280,7 +280,7 @@ function initNavGroups() {
                 } else if (saved === 'closed') {
                     details.open = false;
                 }
-            } catch (e) { /* storage blocked — leave server default */ }
+            } catch (e) { /* storage blocked  leave server default */ }
         }
 
         details.addEventListener('toggle', function () {
@@ -331,10 +331,10 @@ function initFormValidation() {
  * SUBMIT-BUTTON PROTECTION (prevents double-submit)
  * Nothing currently stops a double-click (or an impatient second click
  * while the first request is still in flight) from firing the same
- * add/edit/archive form twice — e.g. two identical resident records.
+ * add/edit/archive form twice  e.g. two identical resident records.
  * Disables the submit button once a POST form is actually about to
  * submit, and shows a small spinner in its place via the .is-submitting
- * class (see components.css). Only targets method="post" forms — GET
+ * class (see components.css). Only targets method="post" forms  GET
  * forms (search/filter bars, report date-range filters) aren't
  * state-changing, so there's nothing to protect there.
  */
@@ -345,7 +345,7 @@ function initSubmitProtection() {
         form.addEventListener('submit', function () {
             // If HTML5 validation is about to block this submit,
             // initFormValidation()'s own listener calls
-            // preventDefault() — checking checkValidity() again here
+            // preventDefault()  checking checkValidity() again here
             // (it's a live DOM check, not tied to that other listener)
             // keeps this one from disabling a button whose form isn't
             // actually going anywhere.
@@ -372,7 +372,7 @@ function initSubmitProtection() {
 /**
  * AUTO-DISMISSING SUCCESS ALERTS
  * .alert-success messages (from get_message() flash messages) used to
- * just sit there until the user navigated away. Success is transient —
+ * just sit there until the user navigated away. Success is transient 
  * fade it out after a few seconds so old confirmations don't linger.
  * Errors (.alert-error) are deliberately left alone: those need to stay
  * visible until the user has read and acted on them.
@@ -395,9 +395,9 @@ function initAlertAutoDismiss() {
 }
 
 /**
- * RESIDENT PORTAL — MOBILE NAV TOGGLE
+ * RESIDENT PORTAL  MOBILE NAV TOGGLE
  * Mirrors initMobileMenu() above, but for the public-facing top navbar
- * (.resident-nav-menu) instead of the admin .sidebar — the two layouts
+ * (.resident-nav-menu) instead of the admin .sidebar  the two layouts
  * never appear on the same page, but they use different class names so
  * this needs its own small toggle rather than reusing the admin one.
  */
@@ -422,12 +422,12 @@ function initResidentNav() {
 }
 
 /**
- * PUBLIC HEADER — PROFILE DROPDOWN (Profile / Log out)
+ * PUBLIC HEADER  PROFILE DROPDOWN (Profile / Log out)
  * modules/resident/partials/header.php's logged-in nav item: a small
  * menu instead of a link straight into the portal, so a resident can log
  * out from any public page (Home, Announcements, ...) without having to
  * go into the portal first. Same click-to-toggle / click-outside-closes
- * pattern as initNotificationBell() below, just simpler — two static
+ * pattern as initNotificationBell() below, just simpler  two static
  * links, no unread state to track.
  */
 function initProfileMenu() {
@@ -455,12 +455,12 @@ function initProfileMenu() {
 }
 
 /**
- * RESIDENT PORTAL — NOTIFICATION BELL DROPDOWN
+ * RESIDENT PORTAL  NOTIFICATION BELL DROPDOWN
  * Toggles the unread-announcements panel open/closed. The unread COUNT
  * and the list come from a server-side query (see partials/header.php).
  * Opening the panel the first time POSTs to announcements-seen.php,
- * which sets resident_records.last_seen_announcements = NOW() — so the
- * count is 0 on the next page load — and the badge is removed right
+ * which sets resident_records.last_seen_announcements = NOW()  so the
+ * count is 0 on the next page load  and the badge is removed right
  * away for immediate feedback (Phase 9A).
  */
 function initNotificationBell() {
@@ -487,7 +487,7 @@ function initNotificationBell() {
         const body = new FormData();
         body.append('csrf_token', csrf);
         fetch(url, { method: 'POST', body: body, credentials: 'same-origin' })
-            .catch(function () { /* non-critical — the count also clears on the announcements page */ });
+            .catch(function () { /* non-critical  the count also clears on the announcements page */ });
     }
 
     // Below 768px (components.css switches the dropdown to position:fixed
@@ -532,11 +532,11 @@ function initNotificationBell() {
  * the chat window, POSTs the typed message to chatbot/controller.php,
  * and appends the JSON reply. No-ops on pages without the widget.
  *
- * Bot replies are inserted as innerHTML — safe because the controller
+ * Bot replies are inserted as innerHTML  safe because the controller
  * only ever returns canned strings from includes/chatbot-rules.php, or
  * (for a document-request ref-code lookup, added 2026-09) PHP-escaped
  * DB values plus a validated/escaped copy of the code the visitor typed
- * — never raw, unescaped user input either way. The user's own message
+ *  never raw, unescaped user input either way. The user's own message
  * is inserted as textContent.
  */
 function initChatbot() {
@@ -593,7 +593,7 @@ function initChatbot() {
             return;
         }
 
-        // The suggestion chips are a first-message affordance only — once
+        // The suggestion chips are a first-message affordance only  once
         // the visitor has asked anything (chip or typed), they'd just be
         // clutter sitting above the rest of the conversation.
         if (suggestions) {
@@ -656,7 +656,7 @@ function initChatbot() {
  * toggles the input between type="password" and type="text", so users
  * can check what they typed before submitting (login, registration,
  * "add staff user" forms, etc.). Applied automatically to every
- * input[type="password"] found — no per-page markup needed, see the
+ * input[type="password"] found  no per-page markup needed, see the
  * .password-field / .password-toggle rules in components.css.
  */
 const PASSWORD_EYE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
@@ -666,7 +666,7 @@ function initPasswordToggle() {
     const passwordInputs = document.querySelectorAll('input[type="password"]');
 
     passwordInputs.forEach(input => {
-        // Skip inputs already wrapped (defensive — shouldn't normally re-run)
+        // Skip inputs already wrapped (defensive  shouldn't normally re-run)
         if (input.parentElement.classList.contains('password-field')) {
             return;
         }
@@ -743,7 +743,7 @@ function initLightbox() {
 /**
  * IMAGE UPLOAD PREVIEW
  * Show a thumbnail of the chosen file next to a file input marked
- * [data-image-preview] before the form is submitted — used on the admin
+ * [data-image-preview] before the form is submitted  used on the admin
  * announcement form so staff can confirm the infographic they picked.
  */
 function initImagePreview() {
@@ -754,7 +754,7 @@ function initImagePreview() {
         preview.className = 'image-preview';
         preview.hidden = true;
         preview.alt = 'Selected image preview';
-        // No `display` here — an inline display value beats the [hidden]
+        // No `display` here  an inline display value beats the [hidden]
         // attribute's UA display:none no matter which comes first, so
         // preview.hidden = true would otherwise still show a broken-image
         // icon before any file is picked. Set display:block only once we
@@ -787,15 +787,15 @@ function initImagePreview() {
  * this file on modules/admin/announcements/form.php only) over the
  * hidden #announcement_desc field that actually gets posted. The
  * toolbar is deliberately configured to produce EXACTLY the tags
- * includes/html-sanitizer.php's ANNOUNCEMENT_HTML_ALLOWED_TAGS allows —
- * no color/font/image/table buttons — so there's no gap between what a
+ * includes/html-sanitizer.php's ANNOUNCEMENT_HTML_ALLOWED_TAGS allows 
+ * no color/font/image/table buttons  so there's no gap between what a
  * staff member can format and what survives the server-side sanitizer.
  *
  * That sanitizer, not this editor, is the actual security boundary: the
  * starting content passed to quill.clipboard.dangerouslyPasteHTML()
  * below always comes from PHP's sanitize_announcement_html() (see the
  * comment in _form.php next to $desc_html), never from an unsanitized
- * source — its name is Quill's own warning that this is exactly the
+ * source  its name is Quill's own warning that this is exactly the
  * kind of call that must only ever receive already-sanitized HTML.
  */
 function initAnnouncementEditor() {
@@ -806,7 +806,7 @@ function initAnnouncementEditor() {
 
     const hidden = document.getElementById('announcement_desc');
     const errorEl = document.getElementById('announcement-editor-error');
-    const wrapper = root.closest('[data-rich-editor]'); // the bordered outer box — Quill re-purposes `root` itself into .ql-container
+    const wrapper = root.closest('[data-rich-editor]'); // the bordered outer box  Quill re-purposes `root` itself into .ql-container
     const form = root.closest('form');
     const initialTemplate = document.getElementById('announcement-editor-initial');
 
@@ -827,7 +827,7 @@ function initAnnouncementEditor() {
     if (initialTemplate && initialTemplate.innerHTML.trim() !== '') {
         // dangerouslyPasteHTML(), not root.innerHTML = ..., because only
         // this routes the HTML through Quill's own HTML-to-Delta
-        // conversion — assigning innerHTML directly leaves Quill unaware
+        // conversion  assigning innerHTML directly leaves Quill unaware
         // the content is a real list/heading/etc. (no numbering shown,
         // wrong toolbar active-state), and re-saving without ever
         // touching that content would then serialize it back out
@@ -885,7 +885,7 @@ function initAnnouncementEditor() {
  * Usage: add data-confirm="Custom message" to any button/form, and this
  * function wires up the dialog. Uses the same .modal-overlay/.modal
  * markup as the list-page bulk-action confirm (includes/list-controls.php)
- * for a consistent look, but builds its own copy on demand — most pages
+ * for a consistent look, but builds its own copy on demand  most pages
  * with a data-confirm button (permissions, backup/restore, court
  * reservation approval) never call render_list_toolbar() and so never
  * get that markup from PHP.
@@ -1124,7 +1124,7 @@ function initTableSelection() {
     function openModal(title, body, onConfirm) {
         if (!modal) {
             // No modal on the page (shouldn't happen when a bulk action
-            // exists) — fall back to the native confirm so the action
+            // exists)  fall back to the native confirm so the action
             // still can't fire silently.
             if (window.confirm(body)) { onConfirm(); }
             return;
@@ -1164,7 +1164,7 @@ function initTableSelection() {
  * LIST-PAGE FILTER AUTO-SUBMIT
  * On the admin list pages the toolbar is one GET <form>: a text search
  * (applied with the Search button or Enter) and one or more filter
- * <select>s. A filter dropdown should apply the moment it changes —
+ * <select>s. A filter dropdown should apply the moment it changes 
  * without making the user also click Search. Any <select data-autosubmit>
  * submits its form on change.
  *
@@ -1181,7 +1181,7 @@ function initListFilters() {
             if (!form) {
                 return;
             }
-            // Drop back to page 1 whenever the filter changes — staying on
+            // Drop back to page 1 whenever the filter changes  staying on
             // (say) page 4 of the old result set is rarely what's wanted.
             form.querySelectorAll('input[name="page"]').forEach(el => el.remove());
             if (typeof form.requestSubmit === 'function') {
@@ -1194,11 +1194,11 @@ function initListFilters() {
 }
 
 /**
- * RESIDENT PORTAL — LOGIN MODAL (Phase 15, modal-only Phase 20)
+ * RESIDENT PORTAL  LOGIN MODAL (Phase 15, modal-only Phase 20)
  * Floating login dialog overlay on every resident-facing page (rendered by
  * partials/login-modal.php via partials/footer.php). Triggered by the
  * data-login-modal-trigger button in the navbar, or auto-opened when the
- * page loads with ?login=1 in the URL — that's what login.php redirects
+ * page loads with ?login=1 in the URL  that's what login.php redirects
  * to (a GET hit, or require_resident_login()/destroy_session() sending a
  * resident here) now that login has no standalone page of its own.
  *
@@ -1217,7 +1217,7 @@ function initLoginModal() {
     const modal = document.getElementById('login-modal');
     // Phase 16: the Home page's guest Services preview can show several
     // "Login to access" buttons (one per e-service tile) alongside the
-    // navbar's own Login button — every [data-login-modal-trigger] opens
+    // navbar's own Login button  every [data-login-modal-trigger] opens
     // the same modal, not just the first one found.
     const triggers = document.querySelectorAll('[data-login-modal-trigger]');
     const closeBtn = document.querySelector('[data-login-modal-close]');
@@ -1265,7 +1265,7 @@ function initLoginModal() {
         }
     });
 
-    // A resident-only page (or a just-expired session) sent us here —
+    // A resident-only page (or a just-expired session) sent us here 
     // open the modal straight away so "you need to log in" is obvious,
     // then drop the param so refreshing the page doesn't reopen it.
     if (/[?&]login=1(&|$)/.test(window.location.search)) {
@@ -1288,7 +1288,7 @@ function initLoginModal() {
 
         const submitBtn = form.querySelector('button[type="submit"]');
         // initSubmitProtection() (assets/js/ui.js) also listens for this
-        // form's submit and disables the button — normally fine, since a
+        // form's submit and disables the button  normally fine, since a
         // real POST navigates away right after. This form never does
         // (success and failure both stay on the page), so this handler
         // owns re-enabling it itself in every path below.
@@ -1310,7 +1310,7 @@ function initLoginModal() {
             .then(function (data) {
                 if (data.ok) {
                     window.location.href = data.redirect;
-                    return; // leaving the page — no need to reset the button
+                    return; // leaving the page  no need to reset the button
                 }
                 resetButton();
                 if (errorBox) {
@@ -1334,7 +1334,7 @@ function initLoginModal() {
  * SCROLL FADE-IN UTILITY (Phase 15.1, generalized Phase 19.1)
  * Fades/slides any .reveal-on-scroll element (assets/css/base.css) in the
  * first time it scrolls into view. Used across the resident portal for
- * progressive disclosure of major content sections — index.php's
+ * progressive disclosure of major content sections  index.php's
  * #services/#about, and one grid/section on a few other portal pages
  * (see base.css's comment on the class for the current list). One-time
  * per element (unobserves after revealing). No-ops if there are no
