@@ -188,10 +188,21 @@ CREATE TABLE households (
 -- Profile page ("Notification Preferences") and read by
 -- includes/sms-helper.php's resident_wants_sms() before each of the
 -- app's three SMS triggers (document request status change, court
--- reservation approve/reject, announcement broadcast). All default to 1
--- (opted in) -- this only ever adds an opt-OUT, never silently mutes an
--- existing resident. Applied via
+-- reservation approve/reject, announcement broadcast). Applied via
 -- scripts/migrate-notification-preferences.php --apply.
+--
+-- notify_document_requests / notify_court_reservations default to 1
+-- (opted in) -- these are one-resident-at-a-time sends, and staff
+-- flagged them as the notifications worth the SMS cost.
+--
+-- notify_announcements defaults to 0 (2026-09, SMS-credit instruction)
+-- -- an announcement broadcasts to every opted-in resident at once
+-- (includes/sms-helper.php's send_sms_broadcast_to_residents()), by far
+-- the biggest driver of SMS spend, so new residents start opted OUT of
+-- it and can turn it on themselves in Profile if they want it. Existing
+-- residents were back-filled to opted out the same way, one time, by
+-- scripts/migrate-announcements-optout-default.php --apply -- see that
+-- script's header for why it's careful to never do this more than once.
 -- ---------------------------------------------------------------------
 CREATE TABLE resident_records (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -237,7 +248,7 @@ CREATE TABLE resident_records (
   status_updated_at DATETIME NULL,
   notify_document_requests TINYINT(1) NOT NULL DEFAULT 1,   -- Phase 17: SMS opt-in, Profile page
   notify_court_reservations TINYINT(1) NOT NULL DEFAULT 1,  -- Phase 17: SMS opt-in, Profile page
-  notify_announcements TINYINT(1) NOT NULL DEFAULT 1,       -- Phase 17: SMS opt-in, Profile page
+  notify_announcements TINYINT(1) NOT NULL DEFAULT 0,       -- Phase 17: SMS opt-OUT by default (2026-09), Profile page
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
   archive DATETIME NULL,

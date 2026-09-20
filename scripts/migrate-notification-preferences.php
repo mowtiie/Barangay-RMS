@@ -10,9 +10,22 @@
  * schema deviations with the adviser" convention, same as
  * households/survey_submissions/the email UNIQUE migration.
  *
- * All three default to 1 (opted in) so every EXISTING resident keeps
- * getting notified exactly as before this migration ran  this only
- * adds an opt-OUT, it never silently opts anyone out.
+ * notify_document_requests / notify_court_reservations default to 1
+ * (opted in) so every EXISTING resident keeps getting notified exactly
+ * as before this migration ran -- this only adds an opt-OUT, it never
+ * silently opts anyone out.
+ *
+ * notify_announcements defaults to 0 (2026-09, SMS-credit instruction)
+ * -- unlike the other two, this one only ever fires as a broadcast to
+ * every opted-in resident at once, by far the biggest driver of SMS
+ * spend, so it's opt-IN instead. This only matters if this script is
+ * ever run against a database from before Phase 17 that's missing the
+ * column entirely (a fresh install already gets DEFAULT 0 straight from
+ * docs/DATABASE_SCHEMA.sql) -- an already-migrated database that still
+ * has the old DEFAULT 1 needs
+ * scripts/migrate-announcements-optout-default.php --apply instead,
+ * which also back-fills existing residents (a plain ADD COLUMN default
+ * only affects future rows).
  *
  * Run:
  *     php scripts/migrate-notification-preferences.php            # dry run
@@ -45,7 +58,7 @@ function column_exists(PDO $pdo, string $table, string $column): bool
 const COLUMNS = [
     'notify_document_requests'  => "TINYINT(1) NOT NULL DEFAULT 1 COMMENT 'SMS opt-in: document request status changes'",
     'notify_court_reservations' => "TINYINT(1) NOT NULL DEFAULT 1 COMMENT 'SMS opt-in: court reservation approve/reject'",
-    'notify_announcements'      => "TINYINT(1) NOT NULL DEFAULT 1 COMMENT 'SMS opt-in: new announcement broadcasts'",
+    'notify_announcements'      => "TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'SMS opt-in: new announcement broadcasts'",
 ];
 
 echo $apply ? "Applying notification preferences migration...\n\n" : "Dry run (pass --apply to make changes)...\n\n";
