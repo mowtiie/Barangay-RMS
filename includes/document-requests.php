@@ -230,3 +230,63 @@ function docreq_verify_url(string $qrToken, bool $absolute = true): string
     $route = '/modules/verify-document.php?code=' . urlencode($qrToken);
     return $absolute ? (APP_BASE_URL . $route) : (BASE_URL . $route);
 }
+
+/**
+ * =====================================================================
+ * REF-CODE GUESS RATE LIMITING
+ * =====================================================================
+ * ref_code is only 6 chars from a 32-symbol alphabet (generate_ref_code()
+ * above) — guessable at scale — so every public entry point that accepts
+ * one (modules/verify-document.php's form, and the chatbot's "check my
+ * request" code lookup in modules/resident/chatbot/controller.php) has
+ * to bound how many an IP can try. Originally kept local to
+ * verify-document.php ("the only page that will ever need it"), moved
+ * here once the chatbot needed the exact same protection — both features
+ * now share one `document_verify_attempts` bucket per IP, so an attacker
+ * can't reset the clock by switching entry points.
+ *
+ * Same shape as the login throttle in includes/auth-helpers.php
+ * (login_is_locked_out() / record_failed_login() / clear_login_attempts()),
+ * just keyed on IP alone: there's no "account" to protect per code the
+ * way login protects one username while leaving others on the same IP
+ * unaffected — here the whole point is bounding one IP's total guesses.
+ * =====================================================================
+ */
+const DOCUMENT_VERIFY_LOCKOUT_THRESHOLD = 10;
+const DOCUMENT_VERIFY_LOCKOUT_WINDOW_MINUTES = 15;
+
+function document_verify_is_locked_out(): bool
+{
+    global $pdo;
+
+    $cutoff = date('Y-m-d H:i:s', time() - DOCUMENT_VERIFY_LOCKOUT_WINDOW_MINUTES * 60);
+    $stmt = $pdo->prepare(
+        'SELECT COUNT(*) FROM document_verify_attempts WHERE ip_address = ? AND attempt_time > ?'
+    );
+    // login_client_ip() (includes/auth-helpers.php) is generic despite
+    // its name — REMOTE_ADDR only, never a client-settable header —
+    // already loaded unconditionally by includes/init.php.
+    $stmt->execute([login_client_ip(), $cutoff]);
+
+    return (int) $stmt->fetchColumn() >= DOCUMENT_VERIFY_LOCKOUT_THRESHOLD;
+}
+
+function record_failed_document_verify(): void
+{
+    global $pdo;
+
+    $pdo->prepare('INSERT INTO document_verify_attempts (ip_address, attempt_time) VALUES (?, NOW())')
+        ->execute([login_client_ip()]);
+
+    // Opportunistic prune, same convention as record_failed_login().
+    $pdo->prepare('DELETE FROM document_verify_attempts WHERE attempt_time < ?')
+        ->execute([date('Y-m-d H:i:s', time() - 86400)]);
+}
+
+function clear_document_verify_attempts(): void
+{
+    global $pdo;
+
+    $pdo->prepare('DELETE FROM document_verify_attempts WHERE ip_address = ?')
+        ->execute([login_client_ip()]);
+}
