@@ -77,6 +77,10 @@ work here; the System Administrator does NOT (see the role table above).
 - 2.4 Blotter Records — Chairman + Secretary
 - 2.5 Household Records — **separate module**, do not re-merge with Revenue — Chairman + Secretary
 - 2.6 Revenue Records — **separate module**, transactions tied to document fees — Chairman + Secretary
+- 2.6.1 Document Fee Settings *(new, 2026-09)* — Chairman/Secretary set the
+  peso fee for each of the four documents and the court reservation fee,
+  previously hardcoded constants. Shown to staff as "Fees". Not the
+  System Administrator — resident-facing service content, not IT config.
 - 2.7 Reports — Population, Gender List, Voter Status, Senior Citizen, Deceased Residents, Blotter (Chairman + Secretary);
   **Audit Trail** report (the audit-log viewer — filterable + printable) is **Admin + Chairman only**
 - 2.8 Utilities → 2.8.1 System Users · ~~2.8.2 Activity Logs~~ (withdrawn) · 2.8.3 Backup and Restore
@@ -85,9 +89,9 @@ work here; the System Administrator does NOT (see the role table above).
   > `user_logs` table. Logging (`log_activity()` / `user_logs`) is unchanged.
   > Numbering is kept (2.8.3 stays 2.8.3) so it still lines up with the
   > written spec. Confirm the withdrawal with the adviser.
-- 2.8.4 Role Permissions *(new, in progress — confirm with adviser)* — the
-  System Administrator toggles each staff role's access to each module/action
-  in a matrix, plus on/off flags for the resident e-services.
+- 2.8.4 Role Permissions — the System Administrator toggles each staff
+  role's access to each module/action in a matrix, plus on/off flags for
+  the resident e-services.
   Catalog + per-role defaults: `includes/permissions-catalog.php`; lookup +
   `has_permission()`: `includes/permissions.php`; `require_permission()` /
   `require_feature()`: `includes/role-guard.php`; seed:
@@ -97,7 +101,7 @@ work here; the System Administrator does NOT (see the role table above).
   admin sidebar is one permission-driven function (`render_admin_sidebar()`
   in `includes/admin-sidebar.php`, driven by `admin_nav_items()` — a flat
   list where an item with `children` is a collapsible `<details>` group;
-  **Reports** is one, holding the five report pages + Audit Trail, and
+  **Reports** is one, holding the six report pages + Audit Trail, and
   there is no longer a `reports/index.php` menu page);
   the matrix UI is `modules/admin/permissions/` (Admin-only via
   `require_role`, logs every toggle); and the three resident e-service
@@ -109,6 +113,12 @@ work here; the System Administrator does NOT (see the role table above).
   check what they already filed). Still `require_role`: System Users,
   Backup & Restore, the 2.8.4 page itself, and the Audit Trail
   (`[ROLE_ADMIN, ROLE_CHAIRMAN]`).
+- 2.8.5 Barangay Settings *(new, 2026-09)* — Chairman/Secretary edit a
+  small, fixed list of barangay-wide values that were previously
+  hardcoded constants: the public contact block (shown on About/Privacy
+  Policy/Terms/the chatbot) and the court reservation booking window.
+  Catalog: `includes/barangay-settings.php`; not the System
+  Administrator, same reasoning as 2.6.1.
 
 ## Database conventions
 - One database, InnoDB engine, `utf8mb4`.
@@ -177,3 +187,10 @@ work here; the System Administrator does NOT (see the role table above).
   had that trailer stripped from all 150 commits that carried it via a
   full rewrite + force-push — don't reintroduce it going forward,
   including in this repo's own default attribution template.
+- Keep `README.md`'s module tables in sync whenever a module is added,
+  renumbered, completed, or withdrawn (2026-09 instruction) — it drifts
+  easily since it's a separate file from `docs/MODULE_SPEC.md`. When
+  touching a module, check `README.md` against the actual code (module
+  directories, `docs/MODULE_SPEC.md`'s numbering) rather than trusting
+  either doc blindly — this file's own module map has gone stale before
+  too (missing 2.6.1 and 2.8.5 until this same pass caught it).
