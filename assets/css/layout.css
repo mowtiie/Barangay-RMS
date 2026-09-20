@@ -231,35 +231,6 @@ p:has(> .back-link) {
 }
 
 /*
- * LIST-PAGE INLINE FILTER (Court Reservations)
- * A filter-only page: one label + <select data-autosubmit> that applies on
- * change (assets/js/ui.js → initListFilters), sitting next to the page's
- * own action button. Not used where there is a text search  those pages
- * use .filterbar below.
- */
-.list-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-8);
-    flex: 1;
-}
-
-.list-toolbar__label {
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-bold);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--color-text-light);
-}
-
-.list-toolbar select,
-.list-toolbar .form-select {
-    width: auto;
-    flex: 0 0 auto;
-}
-
-/*
  * LIST-PAGE SEARCH + FILTER BAR ("Approach B")
  * Full-width search box, the filter dropdowns always in view (no toggle
  * to open first), and removable chips for the active constraints.
