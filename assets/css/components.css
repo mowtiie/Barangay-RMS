@@ -792,6 +792,54 @@ table[data-selectable] tbody tr td.text-center {
     padding: var(--spacing-24);
 }
 
+/* A row of cards side by side, e.g. Backup & Restore's Create/Restore
+   pair — a small reusable wrapper so a page needing this doesn't
+   hand-roll its own flex styles inline. */
+.card-row {
+    display: flex;
+    gap: var(--spacing-24);
+    flex-wrap: wrap;
+    margin-bottom: var(--spacing-24);
+}
+
+.card-row > .card {
+    flex: 1;
+    min-width: 280px;
+    margin-bottom: 0;
+}
+
+/* A .card-header's title, optionally preceded by a nav_icon() svg
+   (includes/admin-sidebar.php) so a card can echo the same icon as its
+   sidebar entry. Safe to apply globally — a plain text-only h2 lays out
+   identically under flex. */
+.card-header h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    margin: 0;
+}
+
+.card-header .nav-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+/* The "Using: mysqldump / PHP fallback" note inside Backup & Restore's
+   Create Backup card (modules/admin/utilities/backup-restore.php) — a
+   small tinted callout, same surface-2 treatment as the notification
+   toggle rows on modules/resident/profile/index.php. */
+.backup-method-status {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-16);
+    flex-wrap: wrap;
+    padding: var(--spacing-12) var(--spacing-16);
+    background-color: var(--color-surface-2);
+    border-radius: var(--border-radius-md);
+    margin: var(--spacing-16) 0;
+}
+
 /* =====================================================================
  * SWITCHES & ROLE PERMISSIONS (2.8.4)
  * =====================================================================

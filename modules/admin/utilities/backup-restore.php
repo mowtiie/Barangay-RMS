@@ -86,26 +86,25 @@ $message = get_message();
                     <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>"><?= esc($message['text']) ?></div>
                 <?php endif; ?>
 
-                <div class="card" style="margin-bottom:var(--spacing-24);">
-                    <div class="card-body" style="display:flex; align-items:center; gap:var(--spacing-16); flex-wrap:wrap;">
-                        <span class="badge" style="background-color:<?= $method === 'mysqldump' ? 'var(--color-success)' : 'var(--color-warning)' ?>; color:white; padding:6px 12px; border-radius:4px; font-size:13px; font-weight:bold;">
-                            Using: <?= esc(backup_method_label()) ?>
-                        </span>
-                        <span class="text-muted">
-                            <?php if ($method === 'mysqldump'): ?>
-                                <code>shell_exec()</code> and the <code>mysqldump</code>/<code>mysql</code> binaries are available — backups use the standard mysqldump-based flow.
-                            <?php else: ?>
-                                <code>shell_exec()</code> is unavailable (or the mysqldump/mysql binaries couldn't be found), a common restriction on shared PHP hosting — backups fall back to a pure-PHP export/import via PDO. Everything below works the same either way.
-                            <?php endif; ?>
-                        </span>
-                    </div>
-                </div>
-
-                <div style="display:flex; gap:var(--spacing-24); flex-wrap:wrap; margin-bottom:var(--spacing-24);">
-                    <div class="card" style="flex:1; min-width:280px;">
-                        <div class="card-header"><h2>Create Backup</h2></div>
+                <div class="card-row">
+                    <div class="card">
+                        <div class="card-header"><h2><?= nav_icon('backup_restore') ?>Create Backup</h2></div>
                         <div class="card-body">
                             <p class="text-muted">Exports the full database to a .sql file stored on the server and listed below.</p>
+
+                            <div class="backup-method-status">
+                                <span class="badge" style="background-color:<?= $method === 'mysqldump' ? 'var(--color-success)' : 'var(--color-warning)' ?>;">
+                                    Using: <?= esc(backup_method_label()) ?>
+                                </span>
+                                <span class="text-muted">
+                                    <?php if ($method === 'mysqldump'): ?>
+                                        <code>shell_exec()</code> and the <code>mysqldump</code>/<code>mysql</code> binaries are available — backups use the standard mysqldump-based flow.
+                                    <?php else: ?>
+                                        <code>shell_exec()</code> is unavailable (or the mysqldump/mysql binaries couldn't be found), a common restriction on shared PHP hosting — backups fall back to a pure-PHP export/import via PDO. Restore uses the same method automatically.
+                                    <?php endif; ?>
+                                </span>
+                            </div>
+
                             <form method="post" action="backup-controller.php?action=backup">
                                 <?= csrf_input() ?>
                                 <button type="submit" class="btn btn-primary">Backup Now</button>
@@ -113,8 +112,8 @@ $message = get_message();
                         </div>
                     </div>
 
-                    <div class="card" style="flex:1; min-width:280px;">
-                        <div class="card-header"><h2>Restore from Backup</h2></div>
+                    <div class="card">
+                        <div class="card-header"><h2><?= nav_icon('backup_restore') ?>Restore from Backup</h2></div>
                         <div class="card-body">
                             <p class="alert alert-warning">
                                 This OVERWRITES all current data with the contents of the uploaded file.
@@ -150,7 +149,7 @@ $message = get_message();
 
                 <?php render_list_toolbar([
                     'single' => [
-                        ['label' => 'Download', 'href' => 'backup-download.php?file={id}'],
+                        ['label' => 'Download', 'href' => 'backup-download.php?file={id}', 'class' => 'btn-primary'],
                     ],
                 ]); ?>
 
@@ -176,7 +175,7 @@ $message = get_message();
                                     <?= render_select_td($h['file_name'], $file_on_disk) ?>
                                     <td><?= esc(format_date($h['date_created'], 'M d, Y g:i A')) ?></td>
                                     <td>
-                                        <span class="badge" style="background-color:<?= $h['action'] === 'Restore' ? 'var(--color-danger)' : 'var(--color-primary)' ?>; color:white; padding:4px 8px; border-radius:4px; font-size:12px; font-weight:bold;">
+                                        <span class="badge" style="background-color:<?= $h['action'] === 'Restore' ? 'var(--color-danger)' : 'var(--color-primary)' ?>;">
                                             <?= esc($h['action']) ?>
                                         </span>
                                     </td>
