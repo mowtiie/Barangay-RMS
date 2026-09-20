@@ -182,7 +182,7 @@ function granted(array $grants, string $roleName, string $key): bool
                                                         <?= esc($actionLabel) ?>
                                                     </td>
                                                     <?php foreach ($editable_roles as $role): ?>
-                                                        <td class="role-col">
+                                                        <td class="role-col" data-label="<?= esc($role) ?>">
                                                             <label class="switch perm-switch">
                                                                 <input type="checkbox" name="perm[<?= $role_id[$role] ?>][<?= esc($key) ?>]" value="1"<?= granted($grants, $role, $key) ? ' checked' : '' ?> data-initial="<?= granted($grants, $role, $key) ? '1' : '0' ?>" data-default="<?= in_array($key, $defaults[$role] ?? [], true) ? '1' : '0' ?>" aria-label="<?= esc($role . ' — ' . $key) ?>">
                                                                 <span class="switch__track"><span class="switch__thumb"></span></span>
