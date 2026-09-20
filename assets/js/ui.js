@@ -116,24 +116,33 @@ function initThemeToggle() {
  *
  * RESIDENT PORTAL: also toggles .navbar-menu.resident-portal-menu on the
  * same hamburger (shows/hides bell + profile + logout together with sidebar).
+ * ADMIN: also toggles the plain .navbar-menu (theme toggle, notification
+ * bell, profile identity, Log out) the same way — the CSS keeps the
+ * bell itself visible regardless (see its own mobile media query rule),
+ * only the other three actually hide/reveal.
  * Defensive checks so the function works on both admin and resident pages.
  */
 function initMobileMenu() {
     const hamburger = document.querySelector('.hamburger');
     const sidebar = document.querySelector('.sidebar');
     const residentPortalMenu = document.querySelector('.navbar-menu.resident-portal-menu');
+    const adminNavMenu = document.querySelector('.navbar-menu:not(.resident-portal-menu)');
 
     if (!hamburger || !sidebar) {
         return; // this page doesn't have a mobile menu, that's fine
     }
 
     // Toggle sidebar visibility when hamburger is clicked.
-    // Also toggle resident portal menu if present (both together on same tap).
+    // Also toggle the resident portal menu / admin navbar-menu if present
+    // (whichever one this page has, together with the sidebar on the same tap).
     hamburger.addEventListener('click', function (e) {
         e.preventDefault();
         sidebar.classList.toggle('mobile-open');
         if (residentPortalMenu) {
             residentPortalMenu.classList.toggle('mobile-open');
+        }
+        if (adminNavMenu) {
+            adminNavMenu.classList.toggle('mobile-open');
         }
     });
 
@@ -145,6 +154,9 @@ function initMobileMenu() {
             sidebar.classList.remove('mobile-open');
             if (residentPortalMenu) {
                 residentPortalMenu.classList.remove('mobile-open');
+            }
+            if (adminNavMenu) {
+                adminNavMenu.classList.remove('mobile-open');
             }
         });
     });
@@ -160,16 +172,31 @@ function initMobileMenu() {
         });
     }
 
+    // Auto-close admin navbar-menu when its profile/logout links are clicked
+    if (adminNavMenu) {
+        const adminMenuLinks = adminNavMenu.querySelectorAll('a');
+        adminMenuLinks.forEach(link => {
+            link.addEventListener('click', function () {
+                sidebar.classList.remove('mobile-open');
+                adminNavMenu.classList.remove('mobile-open');
+            });
+        });
+    }
+
     // Close sidebar + menu if user clicks outside of both
     document.addEventListener('click', function (e) {
         const isOutsideSidebar = !sidebar.contains(e.target);
-        const isOutsideMenu = !residentPortalMenu || !residentPortalMenu.contains(e.target);
+        const isOutsideResidentMenu = !residentPortalMenu || !residentPortalMenu.contains(e.target);
+        const isOutsideAdminMenu = !adminNavMenu || !adminNavMenu.contains(e.target);
         const isOutsideHamburger = !hamburger.contains(e.target);
 
-        if (isOutsideSidebar && isOutsideMenu && isOutsideHamburger) {
+        if (isOutsideSidebar && isOutsideResidentMenu && isOutsideAdminMenu && isOutsideHamburger) {
             sidebar.classList.remove('mobile-open');
             if (residentPortalMenu) {
                 residentPortalMenu.classList.remove('mobile-open');
+            }
+            if (adminNavMenu) {
+                adminNavMenu.classList.remove('mobile-open');
             }
         }
     });
