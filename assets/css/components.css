@@ -1292,6 +1292,64 @@ table[data-selectable] tbody tr td.text-center {
     background: var(--color-surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Ccircle cx='12' cy='8.5' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z'/%3E%3C/svg%3E") center / 48px no-repeat;
 }
 
+/* Read-only key/value sections on a profile page (staff's own —
+   modules/admin/profile/index.php — and a resident's — modules/resident/
+   profile/index.php). Groups fields under a section title inside a
+   .section card; shared here so both profile pages match instead of
+   each styling its own copy. */
+.profile-info-section {
+    margin-bottom: var(--spacing-32);
+}
+
+.profile-info-section:last-child {
+    margin-bottom: 0;
+}
+
+.profile-info-section-title {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: var(--spacing-16);
+    padding-bottom: var(--spacing-8);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.profile-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--spacing-24) var(--spacing-32);
+}
+
+.profile-info-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-info-label {
+    font-size: var(--font-size-small);
+    text-transform: uppercase;
+    color: var(--color-text-light);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--spacing-8);
+    letter-spacing: 0.3px;
+}
+
+.profile-info-value {
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+    font-weight: var(--font-weight-normal);
+    word-break: break-word;
+}
+
+.profile-info-placeholder {
+    font-size: var(--font-size-base);
+    color: var(--color-text-light);
+    font-weight: var(--font-weight-normal);
+    font-style: italic;
+}
+
 /* "Log out" is a real action — give it a ghost-button affordance */
 .navbar-menu a {
     display: inline-flex;

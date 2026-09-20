@@ -50,6 +50,7 @@ if (!$staff) {
 // (includes/auth-helpers.php) — simpler and just as correct as joining
 // user_access for a role that can only ever be "my own, right now".
 $staff['role_label'] = $_SESSION['user_access'] ?? '—';
+$staff['role_badge_color'] = role_badge_color($staff['role_label']);
 
 $page_title = 'My Profile — Barangay Balibago RMS';
 ?>
@@ -89,114 +90,57 @@ $page_title = 'My Profile — Barangay Balibago RMS';
                     <p class="text-muted">Your account info.</p>
                 </div>
 
-<!-- ===================================================================
-     PLACEHOLDER MARKUP — frontend-ui redesigns everything below this
-     line (down to </div></div></div> before the closing script). Every
-     PHP variable it needs is already defined above:
-       $staff  assoc array — ALL of these should be shown (2026-09
-               revision: every available field, not a curated subset):
-                 fname, mname, lname (name)
-                 username, email, contact_no
-                 role_label (e.g. "Barangay Secretary" — already a
-                   display string, not the raw user_access id)
-                 date_added ("Staff since")
-                 date_modified ("Last updated" — nullable; this account
-                   may never have been edited since creation, so render
-                   a sensible placeholder like "—" when it's null rather
-                   than omitting the field or printing an empty value)
-     No form on this page — read-only display only.
-     =================================================================== -->
-
-                <style>
-                    .profile-card {
-                        background-color: var(--color-surface);
-                        border-radius: var(--border-radius-lg);
-                        box-shadow: var(--shadow-sm);
-                        padding: var(--spacing-32);
-                        margin-bottom: var(--spacing-24);
-                    }
-
-                    .profile-card h2 {
-                        margin-top: 0;
-                        margin-bottom: var(--spacing-24);
-                        color: var(--color-text);
-                    }
-
-                    .profile-detail-grid {
-                        display: grid;
-                        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-                        gap: var(--spacing-32) var(--spacing-48);
-                    }
-
-                    .profile-detail-item {
-                        display: flex;
-                        flex-direction: column;
-                    }
-
-                    .profile-detail-label {
-                        font-size: var(--font-size-small);
-                        text-transform: uppercase;
-                        color: var(--color-text-light);
-                        font-weight: var(--font-weight-bold);
-                        margin-bottom: var(--spacing-8);
-                        letter-spacing: 0.3px;
-                    }
-
-                    .profile-detail-value {
-                        font-size: var(--font-size-base);
-                        color: var(--color-text);
-                        font-weight: var(--font-weight-normal);
-                        word-break: break-word;
-                        line-height: 1.5;
-                    }
-
-                    .profile-detail-value.role-badge {
-                        display: inline-block;
-                        background-color: var(--color-primary);
-                        color: var(--color-white);
-                        padding: var(--spacing-4) var(--spacing-12);
-                        border-radius: var(--border-radius-md);
-                        font-size: var(--font-size-small);
-                        font-weight: var(--font-weight-bold);
-                        width: fit-content;
-                    }
-                </style>
-
-                <div class="profile-card">
+                <div class="section">
                     <h2>Account Info</h2>
                     <?php if (!empty($staff['profile_pic'])): ?>
                         <img class="profile-photo" src="<?= esc(BASE_URL . '/uploads/' . $staff['profile_pic']) ?>" alt="">
                     <?php else: ?>
                         <div class="profile-photo" aria-hidden="true"></div>
                     <?php endif; ?>
-                    <div class="profile-detail-grid">
-                        <div class="profile-detail-item">
-                            <div class="profile-detail-label">Name</div>
-                            <div class="profile-detail-value"><?= esc(trim($staff['fname'] . ' ' . $staff['mname'] . ' ' . $staff['lname'])) ?></div>
+
+                    <div class="profile-info-section">
+                        <div class="profile-info-section-title">Identity &amp; Account</div>
+                        <div class="profile-info-grid">
+                            <div class="profile-info-item">
+                                <div class="profile-info-label">Full Name</div>
+                                <div class="profile-info-value"><?= esc(trim($staff['fname'] . ' ' . $staff['mname'] . ' ' . $staff['lname'])) ?></div>
+                            </div>
+                            <div class="profile-info-item">
+                                <div class="profile-info-label">Username</div>
+                                <div class="profile-info-value"><?= esc($staff['username']) ?></div>
+                            </div>
+                            <div class="profile-info-item">
+                                <div class="profile-info-label">Email</div>
+                                <div class="profile-info-value"><?= esc($staff['email'] ?? '—') ?></div>
+                            </div>
                         </div>
-                        <div class="profile-detail-item">
-                            <div class="profile-detail-label">Username</div>
-                            <div class="profile-detail-value"><?= esc($staff['username']) ?></div>
+                    </div>
+
+                    <div class="profile-info-section">
+                        <div class="profile-info-section-title">Contact Information</div>
+                        <div class="profile-info-grid">
+                            <div class="profile-info-item">
+                                <div class="profile-info-label">Contact Number</div>
+                                <div class="profile-info-value"><?= esc($staff['contact_no'] ?? '—') ?></div>
+                            </div>
                         </div>
-                        <div class="profile-detail-item">
-                            <div class="profile-detail-label">Email</div>
-                            <div class="profile-detail-value"><?= esc($staff['email'] ?? '—') ?></div>
-                        </div>
-                        <div class="profile-detail-item">
-                            <div class="profile-detail-label">Contact Number</div>
-                            <div class="profile-detail-value"><?= esc($staff['contact_no'] ?? '—') ?></div>
-                        </div>
-                        <div class="profile-detail-item">
-                            <div class="profile-detail-label">Role</div>
-                            <div class="profile-detail-value role-badge"><?= esc($staff['role_label']) ?></div>
-                        </div>
-                        <div class="profile-detail-item">
-                            <div class="profile-detail-label">Staff Since</div>
-                            <div class="profile-detail-value"><?= $staff['date_added'] ? esc(format_date($staff['date_added'], 'M d, Y')) : '—' ?></div>
-                        </div>
-                        <div class="profile-detail-item">
-                            <div class="profile-detail-label">Last Updated</div>
-                            <div class="profile-detail-value"><?= $staff['date_modified'] ? esc(format_date($staff['date_modified'], 'M d, Y')) : '—' ?></div>
+                    </div>
+
+                    <div class="profile-info-section">
+                        <div class="profile-info-section-title">Role &amp; Account Status</div>
+                        <div class="profile-info-grid">
+                            <div class="profile-info-item">
+                                <div class="profile-info-label">Role</div>
+                                <div class="profile-info-value"><span class="badge" style="background-color:<?= esc($staff['role_badge_color']) ?>;"><?= esc($staff['role_label']) ?></span></div>
+                            </div>
+                            <div class="profile-info-item">
+                                <div class="profile-info-label">Staff Since</div>
+                                <div class="profile-info-value"><?= $staff['date_added'] ? esc(format_date($staff['date_added'], 'M d, Y')) : '—' ?></div>
+                            </div>
+                            <div class="profile-info-item">
+                                <div class="profile-info-label">Last Updated</div>
+                                <div class="profile-info-value"><?= $staff['date_modified'] ? esc(format_date($staff['date_modified'], 'M d, Y')) : '—' ?></div>
+                            </div>
                         </div>
                     </div>
                 </div>
