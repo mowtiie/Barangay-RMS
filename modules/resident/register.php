@@ -38,7 +38,7 @@ require_once __DIR__ . '/../../includes/init.php';
 
 $errors = [];
 $old = [
-    'firstname' => '', 'lastname' => '', 'email' => '', 'contact_no' => '',
+    'firstname' => '', 'midname' => '', 'lastname' => '', 'email' => '', 'contact_no' => '',
     'username' => '', 'id_document_type' => '',
 ];
 
@@ -58,6 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // server is the only copy of this code we actually control.
     // ---------------------------------------------------------------
     $firstname = trim($_POST['firstname'] ?? '');
+    $midname = trim($_POST['midname'] ?? '') ?: null;
     $lastname = trim($_POST['lastname'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $contact_no = trim($_POST['contact_no'] ?? '');
@@ -68,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $gps_lat = trim($_POST['gps_lat'] ?? '');
     $gps_lng = trim($_POST['gps_lng'] ?? '');
 
-    $old = compact('firstname', 'lastname', 'email', 'contact_no', 'username', 'id_document_type');
+    $old = compact('firstname', 'midname', 'lastname', 'email', 'contact_no', 'username', 'id_document_type');
 
     if ($firstname === '' || $lastname === '') {
         $errors[] = 'First and last name are required.';
@@ -158,13 +159,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $stmt = $pdo->prepare(
                 'INSERT INTO resident_records
-                    (firstname, lastname, email, contact_no, username, password,
+                    (firstname, midname, lastname, email, contact_no, username, password,
                      id_document_type, id_document_path, gps_lat, gps_lng,
                      verification_status, date_added)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
             );
             $stmt->execute([
                 $firstname,
+                $midname,
                 $lastname,
                 $email,
                 $contact_no,
@@ -272,8 +274,15 @@ require __DIR__ . '/partials/header.php';
         gap: var(--spacing-16);
     }
 
+    .form-row-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: var(--spacing-16);
+    }
+
     @media (max-width: 600px) {
-        .form-row {
+        .form-row,
+        .form-row-3 {
             grid-template-columns: 1fr;
         }
 
@@ -361,8 +370,7 @@ require __DIR__ . '/partials/header.php';
     }
 </style>
 
-<div class="section">
-    <div class="register-form-wrap">
+<div class="register-form-wrap">
         <form method="post" action="register.php" enctype="multipart/form-data" id="register-form">
             <?= csrf_input() ?>
 
@@ -373,40 +381,48 @@ require __DIR__ . '/partials/header.php';
                     <h2>Account Details</h2>
                 </div>
 
-                <div class="form-row">
+                <div class="form-row-3">
                     <div class="form-group">
-                        <label for="firstname">First Name</label>
+                        <label for="firstname">First Name *</label>
                         <input type="text" id="firstname" name="firstname" class="form-input" value="<?= esc($old['firstname']) ?>" required>
                     </div>
                     <div class="form-group">
-                        <label for="lastname">Last Name</label>
+                        <label for="midname">Middle Name</label>
+                        <input type="text" id="midname" name="midname" class="form-input" value="<?= esc($old['midname'] ?? '') ?>">
+                    </div>
+                    <div class="form-group">
+                        <label for="lastname">Last Name *</label>
                         <input type="text" id="lastname" name="lastname" class="form-input" value="<?= esc($old['lastname']) ?>" required>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="email">Email</label>
+                    <label for="email">Email *</label>
                     <input type="email" id="email" name="email" class="form-input" value="<?= esc($old['email']) ?>" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="contact_no">Contact Number</label>
+                    <label for="contact_no">Contact Number *</label>
                     <input type="text" id="contact_no" name="contact_no" class="form-input" value="<?= esc($old['contact_no']) ?>" required>
+                    <span class="form-help">e.g. 09171234567 — used to text you updates on your requests and reservations.</span>
                 </div>
 
                 <div class="form-group">
-                    <label for="username">Username</label>
+                    <label for="username">Username *</label>
                     <input type="text" id="username" name="username" class="form-input" value="<?= esc($old['username']) ?>" minlength="4" required>
+                    <span class="form-help">At least 4 characters. You can log in with either your username or email.</span>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="password">Password</label>
+                        <label for="password">Password *</label>
                         <input type="password" id="password" name="password" class="form-input" minlength="8" required>
+                        <span class="form-help">At least 8 characters.</span>
                     </div>
                     <div class="form-group">
-                        <label for="password_confirm">Confirm Password</label>
+                        <label for="password_confirm">Confirm Password *</label>
                         <input type="password" id="password_confirm" name="password_confirm" class="form-input" minlength="8" required>
+                        <span class="form-help">Must match the password above.</span>
                     </div>
                 </div>
             </div>
@@ -424,7 +440,7 @@ require __DIR__ . '/partials/header.php';
                 </p>
 
                 <div class="form-group">
-                    <label for="id_document_type">Government ID Type</label>
+                    <label for="id_document_type">Government ID Type *</label>
                     <select id="id_document_type" name="id_document_type" class="form-select" required>
                         <option value="">Select an ID type...</option>
                         <?php foreach (GOV_ID_TYPES as $type): ?>
@@ -436,7 +452,7 @@ require __DIR__ . '/partials/header.php';
                 </div>
 
                 <div class="form-group">
-                    <label for="id_document">Upload a Photo/Scan of Your ID</label>
+                    <label for="id_document">Upload a Photo/Scan of Your ID *</label>
                     <input type="file" id="id_document" name="id_document" accept="image/jpeg,image/png,application/pdf" required data-image-preview>
                     <span class="form-help">JPG, PNG, or PDF. Max 5MB.</span>
                 </div>
@@ -478,7 +494,6 @@ require __DIR__ . '/partials/header.php';
                 </div>
             </div>
         </form>
-    </div>
 </div>
 
 <script>
