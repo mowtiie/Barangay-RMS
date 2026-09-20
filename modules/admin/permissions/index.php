@@ -130,7 +130,7 @@ function granted(array $grants, string $roleName, string $key): bool
                     </div>
                     <form method="post" action="controller.php?action=reset" class="perm-reset-form">
                         <?= csrf_input() ?>
-                        <button type="submit" class="btn btn-secondary"
+                        <button type="submit" class="btn btn-danger"
                                 data-confirm="Reset every role back to the default permissions and switch all e-services on? This overwrites all the choices above.">
                             Reset to defaults
                         </button>
