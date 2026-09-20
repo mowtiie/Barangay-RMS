@@ -27,6 +27,21 @@ function staff_navbar_avatar_html(): string {
 }
 
 /**
+ * Background color for a staff role badge (the `.badge` class — see
+ * components.css). One shared mapping so System Users' list and the
+ * staff profile page's role display can't drift apart.
+ */
+function role_badge_color(string $role): string {
+    return match ($role) {
+        ROLE_ADMIN => '#7c3aed',     // purple
+        ROLE_CHAIRMAN => '#2563eb',  // blue
+        ROLE_SECRETARY => 'var(--color-success)', // green
+        ROLE_BHW => '#f59e0b',       // orange
+        default => '#6b7280',        // gray (e.g. Resident, though not managed here)
+    };
+}
+
+/**
  * Inline <head> script that applies the saved dark/light choice BEFORE
  * the stylesheets paint, so moving between pages doesn't flash the light
  * theme for a frame first. Mirrors bootstrapTheme() in assets/js/ui.js

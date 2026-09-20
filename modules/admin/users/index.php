@@ -64,15 +64,6 @@ $users = $stmt->fetchAll();
 
 $message = get_message();
 
-function get_role_badge_color(string $role): string {
-    return match ($role) {
-        ROLE_ADMIN => '#7c3aed',     // purple
-        ROLE_CHAIRMAN => '#2563eb',  // blue
-        ROLE_SECRETARY => 'var(--color-success)', // green
-        ROLE_BHW => '#f59e0b',       // orange
-        default => '#6b7280',        // gray (e.g. Resident, though not managed here)
-    };
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -169,7 +160,7 @@ function get_role_badge_color(string $role): string {
                                     <td><?= esc($u['email']) ?></td>
                                     <td><?= esc($u['username']) ?></td>
                                     <td>
-                                        <span class="badge" style="background-color:<?= get_role_badge_color($u['access_name']) ?>;">
+                                        <span class="badge" style="background-color:<?= role_badge_color($u['access_name']) ?>;">
                                             <?= esc($u['access_name']) ?>
                                         </span>
                                     </td>

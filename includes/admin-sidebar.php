@@ -29,7 +29,10 @@
  *
  * There is no "Dashboard" (removed 2026-09) — after login, and anywhere
  * else that used to point at the dashboard, staff go to
- * admin_landing_url(): the FIRST leaf their role can open.
+ * admin_landing_url(): the FIRST leaf their role can open, EXCEPT the
+ * System Administrator, who always lands on My Profile (see that
+ * function's own comment — Admin has no operational nav item that reads
+ * as a "home").
  *
  * Visibility mirrors the require_role()/require_permission() guards on
  * the pages themselves — the sidebar only ever HIDES a link, it is
@@ -141,6 +144,19 @@ function nav_icon(string $key): string
 function admin_landing_url(): string
 {
     $base = defined('BASE_URL') ? BASE_URL : '';
+
+    // The System Administrator has no operational "home" under the
+    // 2026-09 least-privilege revision (RBAC: Admin is IT-only — see
+    // CLAUDE.md's role table) — their only nav items are System Users,
+    // Backup & Restore, and the shared Audit Trail, none of which reads
+    // as a natural landing page. Walking the nav below would otherwise
+    // land them on Backup & Restore (alphabetically first); send them to
+    // their own profile instead, same as every other role can reach via
+    // the navbar identity link (modules/admin/profile/index.php).
+    if (($_SESSION['user_access'] ?? '') === ROLE_ADMIN) {
+        return $base . '/modules/admin/profile/index.php';
+    }
+
     foreach (admin_nav_items() as $item) {
         if (isset($item['children'])) {
             foreach ($item['children'] as $child) {
