@@ -1731,13 +1731,85 @@ table[data-selectable] tbody tr td.text-center {
     .navbar-menu {
         order: 2;
         width: 100%;
+        flex-wrap: wrap;
         justify-content: flex-end;
+    }
+
+    /* Admin's plain .navbar-menu (theme toggle, notification bell,
+       profile identity, Log out): the hamburger now also reveals the
+       other three, which used to sit permanently visible as a second
+       full-width row regardless of its state. The bell stays visible
+       either way — same reasoning as the resident portal's identical
+       bell component just below: it opens its own popup and can
+       auto-open once per login (includes/staff-notifications.php), so
+       hiding its container would silently break that. Gating the
+       display:none behind :not(.mobile-open), rather than an explicit
+       "reveal" rule re-declaring display for each child, lets each one
+       just fall back to its own already-correct value (.theme-toggle,
+       .navbar-menu > .navbar-identity and .navbar-menu a are each
+       already inline-flex) once this stops matching. */
+    .navbar-menu:not(.resident-portal-menu):not(.mobile-open) > :not(.notification-bell) {
+        display: none;
+    }
+
+    /* Once revealed, the theme toggle / profile identity / Log out read
+       as a plain stacked list (one full-width row each, divided by a
+       hairline) instead of their desktop pill/ghost-button chrome
+       squeezed into a right-aligned row — the same "account menu" shape
+       as a typical mobile nav drawer. flex-basis:100% forces each onto
+       its own line while the container stays flex-wrap (not
+       flex-direction:column), so the bell above — deliberately left
+       untouched, own size/position/dropdown — doesn't get dragged into
+       the same full-width treatment; `order` only moves it ahead of the
+       list visually, since it sits between the theme toggle and the
+       profile link in the DOM. */
+    .navbar-menu:not(.resident-portal-menu).mobile-open {
+        padding-top: var(--spacing-8);
+        padding-bottom: var(--spacing-4);
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .navbar-menu:not(.resident-portal-menu).mobile-open > .notification-bell {
+        order: -1;
+    }
+
+    .navbar-menu:not(.resident-portal-menu).mobile-open > :not(.notification-bell) {
+        flex: 1 0 100%;
+        justify-content: flex-start;
+        margin: 0;
+        padding: var(--spacing-12) 0;
+        border: none;
+        border-radius: 0;
+        background: none !important;
+    }
+
+    .navbar-menu:not(.resident-portal-menu).mobile-open > :not(.notification-bell):not(:last-child) {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* .theme-toggle is normally an icon-only 34x34 square (its
+       aria-label is enough on desktop, where a tooltip/screen reader is
+       the only audience) — as a full list row it needs a visible label
+       too, shown via the same dynamic "Switch to light/dark mode" text
+       ui.js already keeps aria-label/title in sync with, so no JS
+       change is needed to surface it here. */
+    .navbar-menu:not(.resident-portal-menu).mobile-open > .theme-toggle {
+        width: 100%;
+        height: auto;
+        gap: var(--spacing-12);
+    }
+
+    .navbar-menu:not(.resident-portal-menu).mobile-open > .theme-toggle::after {
+        content: attr(aria-label);
+        font-size: var(--font-size-base);
+        font-weight: var(--font-weight-bold);
+        color: var(--color-white);
     }
 
     /* Resident portal mobile menu — hide by default, reveal when toggled.
        Only affects the resident portal's login-gated header; admin pages'
-       .navbar-menu (without .resident-portal-menu) stays at order:2/width:100%
-       to preserve their current wrapped layout.
+       .navbar-menu (without .resident-portal-menu) now has its own
+       reveal rules above instead.
 
        Row + wrap instead of a strict one-per-line column: the theme
        toggle and bell are small icon buttons, so they naturally flow
