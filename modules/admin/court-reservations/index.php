@@ -41,6 +41,12 @@ if (!in_array($status_filter, $status_options, true)) {
 // default "Pending" queue every row is Pending, so drop the column there.
 $show_status_col = $status_filter !== 'Pending';
 
+// Search by ref_code or resident name  the "someone's at the counter,
+// find their booking" lookup this page previously had no way to do
+// (status filter + pagination only). Same LIKE-on-a-few-columns shape as
+// document-requests/index.php's search.
+$search = trim($_GET['q'] ?? '');
+
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $per_page = ITEMS_PER_PAGE;
 $offset = ($page - 1) * $per_page;
@@ -48,11 +54,23 @@ $offset = ($page - 1) * $per_page;
 $res_where = '1=1';
 $res_params = [];
 if ($status_filter !== 'All') {
-    $res_where = 'cr.status = ?';
+    $res_where .= ' AND cr.status = ?';
     $res_params[] = $status_filter;
 }
+if ($search !== '') {
+    $res_where .= ' AND (cr.ref_code LIKE ? OR rr.firstname LIKE ? OR rr.midname LIKE ? OR rr.lastname LIKE ?)';
+    $like = '%' . $search . '%';
+    $res_params[] = $like;
+    $res_params[] = $like;
+    $res_params[] = $like;
+    $res_params[] = $like;
+}
 
-$count_stmt = $pdo->prepare("SELECT COUNT(*) FROM court_reservations cr WHERE $res_where");
+$count_stmt = $pdo->prepare(
+    "SELECT COUNT(*) FROM court_reservations cr
+     JOIN resident_records rr ON cr.resident_id = rr.id
+     WHERE $res_where"
+);
 $count_stmt->execute($res_params);
 $total = (int) $count_stmt->fetchColumn();
 $total_pages = max(1, (int) ceil($total / $per_page));
@@ -187,25 +205,29 @@ $errors = $flash['errors'];
                     </div>
                 <?php endif; ?>
 
-                <div class="toolbar">
-                    <form method="get" action="index.php" class="list-toolbar">
-                        <span class="list-toolbar__label">Show</span>
-                        <select name="status" class="form-select" data-autosubmit aria-label="Reservation status">
-                            <?php foreach ($status_options as $opt): ?>
-                                <option value="<?= esc($opt) ?>" <?= $status_filter === $opt ? 'selected' : '' ?>>
-                                    <?= $opt === 'All' ? 'All statuses' : esc($opt) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <noscript><button type="submit" class="btn btn-secondary">Apply</button></noscript>
-                        <?php if ($status_filter !== 'Pending'): ?>
-                            <a href="index.php" class="btn btn-secondary">Clear</a>
-                        <?php endif; ?>
-                    </form>
-                    <div class="toolbar-actions">
-                        <a href="blocked-dates.php" class="btn btn-secondary">Manage Blocked Dates</a>
-                    </div>
+                <div class="toolbar-actions" style="justify-content:flex-end; margin-bottom:var(--spacing-8);">
+                    <a href="blocked-dates.php" class="btn btn-secondary">Manage Blocked Dates</a>
                 </div>
+
+                <?php render_filter_bar([
+                    'search'  => [
+                        'value'       => $search,
+                        'placeholder' => 'Search reference code or resident name…',
+                        'label'       => 'Search court reservations',
+                    ],
+                    'filters' => [
+                        [
+                            'name'    => 'status',
+                            'chip'    => 'Status',
+                            'value'   => $status_filter,
+                            'default' => 'Pending',
+                            'options' => array_combine(
+                                $status_options,
+                                array_map(static fn ($o) => $o === 'All' ? 'All statuses' : $o, $status_options)
+                            ),
+                        ],
+                    ],
+                ]); ?>
 
                 <?php render_list_toolbar([
                     'single' => [
@@ -263,6 +285,9 @@ $errors = $flash['errors'];
                             $query = ['page' => $p];
                             if ($status_filter !== 'Pending') {
                                 $query['status'] = $status_filter;
+                            }
+                            if ($search !== '') {
+                                $query['q'] = $search;
                             }
                             if (isset($_GET['sort'])) {
                                 $query['sort'] = $sort['key'];
