@@ -1114,9 +1114,15 @@ table[data-selectable] tbody tr td.text-center {
     color: var(--color-text);
 }
 
-.perm-switch {
-    display: flex;
-}
+/* No display/width override here on purpose: .perm-switch is the SAME
+   element as .switch (<label class="switch perm-switch">), not a
+   separate wrapper around it — a width:100% here would stretch the
+   switch pill itself to fill the column (that was tried and looked
+   wrong), not center it. .switch's own default `inline-flex` is an
+   inline-level box, so the existing `text-align: center` on
+   .perm-table td.role-col centers it correctly with no extra rule
+   needed; the mobile media query's own `td.role-col { display: flex }`
+   positions it there instead once this becomes a flex item. */
 
 .perm-empty {
     background: var(--color-surface-2);
@@ -1129,10 +1135,15 @@ table[data-selectable] tbody tr td.text-center {
     padding: var(--spacing-24);
 }
 
+/* A plain settings-style list, not a card grid — there are only three
+   flags, so one row each (icon, label, switch) reads more simply than a
+   grid of bordered/highlighted boxes, and needs no separate mobile
+   treatment since a single column already works at any width. .is-on
+   is still toggled by assets/js/permissions.js on each change but no
+   longer styled — the switch's own on/off color is indicator enough. */
 .perm-flag-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: var(--spacing-16);
+    display: flex;
+    flex-direction: column;
     margin-top: var(--spacing-12);
 }
 
@@ -1140,23 +1151,19 @@ table[data-selectable] tbody tr td.text-center {
     display: flex;
     align-items: center;
     gap: var(--spacing-12);
-    padding: var(--spacing-16);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-    background: var(--color-surface);
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    padding: var(--spacing-12) 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.perm-flag-card:last-child {
+    border-bottom: none;
 }
 
 .perm-flag-card svg {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     flex-shrink: 0;
-    color: var(--color-text);
-}
-
-.perm-flag-card.is-on {
-    background: var(--color-surface-selected);
-    border-color: var(--color-accent);
+    color: var(--color-text-light);
 }
 
 .perm-flag-card__label {
@@ -1801,9 +1808,76 @@ table[data-selectable] tbody tr td.text-center {
         width: 100%;
     }
 
-    .perm-table th.role-col,
-    .perm-table td.role-col {
-        min-width: 84px;
+    /* Below 768px the matrix becomes a stacked list of cards, one per
+       action, instead of a horizontally-scrolling table — 3 role columns
+       plus a sticky label column don't fit a phone width without an
+       awkward scroll-within-a-scroll (the panel is already vertically
+       scrollable). This is a pure display:block restacking of the SAME
+       <table>/<tr>/<td> markup (the classic responsive-table technique)
+       — assets/js/permissions.js's selectors and behavior (filtering,
+       group collapsing, dirty-tracking) are completely untouched, since
+       they operate on these same elements regardless of their CSS
+       display value. Each checkbox already carries a full "Role —
+       permission" aria-label, so hiding <thead> outright here (rather
+       than just visually) loses nothing for assistive tech. */
+    .perm-matrix-wrap .table-container {
+        max-height: none;
+        overflow: visible;
+    }
+
+    .perm-table thead {
+        display: none;
+    }
+
+    .perm-table,
+    .perm-table tbody,
+    .perm-table tr,
+    .perm-table td {
+        display: block;
+        width: auto;
+    }
+
+    /* The generic [hidden] UA-stylesheet rule loses to the block-display
+       rules above (an author-origin rule always beats user-agent origin)
+       unless restated here — without this, every row the filter/group-
+       collapse JS hides via the `hidden` property would reappear. */
+    .perm-table tr[hidden] {
+        display: none;
+    }
+
+    .perm-table .perm-col-label {
+        position: static;
+    }
+
+    .perm-table tr.perm-action-row {
+        margin: var(--spacing-12) 0;
+        padding: var(--spacing-12);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--border-radius-md);
+    }
+
+    .perm-table tr.perm-action-row td.action-label {
+        padding: 0 0 var(--spacing-8);
+        border-bottom: none;
+        font-weight: var(--font-weight-bold);
+        color: var(--color-text);
+    }
+
+    .perm-table tr.perm-action-row td.role-col {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--spacing-8) 0;
+    }
+
+    .perm-table tr.perm-action-row td.role-col:last-child {
+        border-bottom: none;
+    }
+
+    .perm-table tr.perm-action-row td.role-col::before {
+        content: attr(data-label);
+        color: var(--color-text-light);
     }
 }
 
