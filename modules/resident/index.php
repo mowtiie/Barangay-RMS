@@ -37,30 +37,37 @@ $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESI
 // redirect stub (document-request/tracker.php), folded into that page's
 // own #my-requests section, same merge as Court Reservation/My
 // Reservations.
+// Absolute, BASE_URL-prefixed hrefs  not relative. This page is also
+// require()'d straight from the site root's index.php (see that file's
+// header comment) so the browser can be showing "/" while this file
+// physically lives at modules/resident/index.php; a relative href like
+// '../verify-document.php' would then resolve against "/" instead of
+// this file's real directory and 404 (e.g. "/verify-document.php"
+// instead of "/modules/verify-document.php").
 $services = [
     [
         'icon'  => '&#128196;',
         'title' => 'Document Request',
         'desc'  => 'Apply online for a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID  and track every request you\'ve filed, all on the same page.',
-        'href'  => 'document-request/index.php',
+        'href'  => BASE_URL . '/modules/resident/document-request/index.php',
     ],
     [
         'icon'  => '&#128203;',
         'title' => 'Survey',
         'desc'  => 'Help us keep barangay records accurate and up to date by answering the resident survey.',
-        'href'  => 'survey/index.php',
+        'href'  => BASE_URL . '/modules/resident/survey/index.php',
     ],
     [
         'icon'  => '&#127967;',
         'title' => 'Court Reservation',
         'desc'  => 'Reserve the barangay court/hall for your event  see open dates and submit a request.',
-        'href'  => 'court-reservation/index.php',
+        'href'  => BASE_URL . '/modules/resident/court-reservation/index.php',
     ],
     [
         'icon'  => '&#9989;',
         'title' => 'Verify a Document',
         'desc'  => 'Confirm a released barangay document is genuine using its QR code or reference code.',
-        'href'  => '../verify-document.php',
+        'href'  => BASE_URL . '/modules/verify-document.php',
         'button' => 'Verify Document',
     ],
 ];
