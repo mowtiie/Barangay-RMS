@@ -172,3 +172,8 @@ work here; the System Administrator does NOT (see the role table above).
   adviser."
 - See `docs/ROADMAP.md` for build order and which model/subagent fits
   each phase.
+- Commit messages: no `Co-Authored-By: Claude` (or any AI) trailer, on
+  this or any other repo (2026-09 instruction). This project's history
+  had that trailer stripped from all 150 commits that carried it via a
+  full rewrite + force-push — don't reintroduce it going forward,
+  including in this repo's own default attribution template.
