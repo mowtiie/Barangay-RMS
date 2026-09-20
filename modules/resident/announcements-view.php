@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * RESIDENTS PORTAL — ANNOUNCEMENT DETAIL — announcements-view.php
+ * RESIDENTS PORTAL  ANNOUNCEMENT DETAIL  announcements-view.php
  * =====================================================================
  * Full view of a single announcement, reached from the grid on
  * announcements.php (MODULE_SPEC.md 1.3). No login required to view.
@@ -10,7 +10,7 @@
  * image. The grid card crops it to a 16:9 thumbnail; this page shows it
  * at its real aspect ratio (never cropped) and lets the reader click it
  * to zoom (assets/js/ui.js initLightbox()). Image path convention is the
- * same as announcements.php — file_name is relative to /uploads/.
+ * same as announcements.php  file_name is relative to /uploads/.
  * =====================================================================
  */
 
@@ -34,14 +34,14 @@ if (!$ann) {
     redirect(BASE_URL . '/modules/resident/announcements.php', 'That announcement could not be found.', 'error');
 }
 
-// Opening an announcement counts as seeing it — same "seen" bump the
+// Opening an announcement counts as seeing it  same "seen" bump the
 // list page and the notification bell make (partials/header.php).
 if (IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT)) {
     $seen = $pdo->prepare('UPDATE resident_records SET last_seen_announcements = NOW() WHERE id = ?');
     $seen->execute([(int) $_SESSION['user_id']]);
 }
 
-$page_title = $ann['announcement_title'] . ' — Barangay Balibago Portal';
+$page_title = $ann['announcement_title'] . '  Barangay Balibago Portal';
 require __DIR__ . '/partials/header.php';
 ?>
 
@@ -66,11 +66,11 @@ require __DIR__ . '/partials/header.php';
         </p>
         <?php
         // render_announcement_body() is the ONE place a DB column is
-        // deliberately printed without esc() — it already guarantees a
+        // deliberately printed without esc()  it already guarantees a
         // safe result (sanitizer-produced HTML, or freshly-escaped plain
         // text for a legacy row). See its doc comment in
         // includes/html-sanitizer.php before "fixing" this by adding
-        // esc() back — that would print literal <strong> tags to
+        // esc() back  that would print literal <strong> tags to
         // residents instead of bold text.
         ?>
         <div class="announcement-text"><?= render_announcement_body($ann['announcement_desc'] ?? '') ?></div>

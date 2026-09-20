@@ -1,10 +1,10 @@
 <?php
 /**
  * =====================================================================
- * RESIDENT RECORDS — modules/admin/residents/index.php
+ * RESIDENT RECORDS  modules/admin/residents/index.php
  * =====================================================================
  * Lists active residents (archive IS NULL) with search + pagination.
- * This page only READS from the database — every write (add/edit/
+ * This page only READS from the database  every write (add/edit/
  * archive) goes through controller.php. See controller.php's top
  * comment block for the full explanation of this module's pattern.
  * =====================================================================
@@ -13,7 +13,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 
 // Only System Administrator, Barangay Chairman, and Barangay Secretary
-// reach Resident Records (CLAUDE.md's role table) — anyone else hitting
+// reach Resident Records (CLAUDE.md's role table)  anyone else hitting
 // this URL directly gets a 403, not just a hidden menu link.
 require_permission('residents.view');
 
@@ -45,7 +45,7 @@ function residency_status_badge_color(string $status): string {
     };
 }
 
-// The WHERE clause TEXT here is a fixed string we build ourselves —
+// The WHERE clause TEXT here is a fixed string we build ourselves 
 // never built from user input. Only the actual search VALUE goes
 // through a `?` placeholder below, so this is just as injection-safe
 // as a single static query would be.
@@ -84,7 +84,7 @@ $sort = resolve_sort([
 // rather than passed through execute($params) like the search terms
 // above. execute() binds every value as a string by default, and MySQL
 // can be picky about a LIMIT clause receiving something that isn't
-// unambiguously an integer — bindValue() lets us be explicit about the
+// unambiguously an integer  bindValue() lets us be explicit about the
 // type for just these two.
 $stmt = $pdo->prepare(
     "SELECT id, firstname, midname, lastname, dob, gender, contact_no, residency_status
@@ -109,7 +109,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resident Records — Barangay Balibago RMS</title>
+    <title>Resident Records  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

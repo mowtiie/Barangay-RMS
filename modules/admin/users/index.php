@@ -1,10 +1,10 @@
 <?php
 /**
  * =====================================================================
- * SYSTEM USERS — modules/admin/users/index.php
+ * SYSTEM USERS  modules/admin/users/index.php
  * =====================================================================
  * Lists staff accounts (the `users` table) with role and status badges.
- * System Administrator only — see docs/MODULE_SPEC.md 2.8.1.
+ * System Administrator only  see docs/MODULE_SPEC.md 2.8.1.
  * =====================================================================
  */
 
@@ -70,7 +70,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>System Users — Barangay Balibago RMS</title>
+    <title>System Users  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

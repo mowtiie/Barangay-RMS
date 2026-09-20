@@ -1,17 +1,17 @@
 <?php
 /**
  * =====================================================================
- * COURT RESERVATIONS — STAFF QUEUE — modules/admin/court-reservations/index.php
+ * COURT RESERVATIONS  STAFF QUEUE  modules/admin/court-reservations/index.php
  * =====================================================================
  * MODULE_SPEC.md 1.1.4, staff side (Phase 8B). Two things on one page:
  *   1. Every Pending reservation, oldest date first, with Approve /
  *      Reject actions.
  *   2. A READ-ONLY month calendar (same colour coding as the resident
- *      booking view — shared via court_render_calendar()) so staff see
+ *      booking view  shared via court_render_calendar()) so staff see
  *      the whole picture before approving.
  *
  * Role: System Administrator + Barangay Secretary (per the Phase 8B
- * spec). Not Chairman — matches how the other e-service staff queues
+ * spec). Not Chairman  matches how the other e-service staff queues
  * (Document Requests is Admin/Chairman/Secretary, but this one the spec
  * pins to Admin+Secretary; kept as written). Not BHW.
  * =====================================================================
@@ -22,14 +22,14 @@ require_once __DIR__ . '/../../../includes/court-reservations.php';
 
 require_permission('court_reservations.view');
 
-court_expire_stale_pending_payments($pdo); // no cron — keep the calendar/queue fresh on every load
+court_expire_stale_pending_payments($pdo); // no cron  keep the calendar/queue fresh on every load
 
 // --- reservation list -------------------------------------------------
-// Status filter. Defaults to Pending (the queue that needs a decision —
+// Status filter. Defaults to Pending (the queue that needs a decision 
 // now meaning "paid, awaiting staff decision", Phase 13). Pending Payment
 // is its own filter so staff can audit in-flight checkouts if curious,
 // but it's never the default and never counted by the notification bell
-// (includes/staff-notifications.php) — an unpaid attempt shouldn't spam
+// (includes/staff-notifications.php)  an unpaid attempt shouldn't spam
 // staff. Approved / Rejected / Expired / All are the history views.
 $status_options = ['Pending', 'Pending Payment', 'Approved', 'Rejected', 'Expired', 'All'];
 $status_filter = $_GET['status'] ?? 'Pending';
@@ -61,7 +61,7 @@ $offset = ($page - 1) * $per_page;
 
 // Column sort. Default: the Pending queue shows the soonest booking
 // first (act before the date passes); the history views show the most
-// recent first — so the default direction follows the status filter.
+// recent first  so the default direction follows the status filter.
 // See resolve_sort() / sort_th() in includes/list-controls.php.
 $sort = resolve_sort([
     'first'     => 'rr.firstname',
@@ -94,7 +94,7 @@ $list_stmt->bindValue($bind++, $offset, PDO::PARAM_INT);
 $list_stmt->execute();
 $reservations = $list_stmt->fetchAll();
 
-// Refund-due count (Phase 13) — a paid reservation that ended up
+// Refund-due count (Phase 13)  a paid reservation that ended up
 // Rejected or Expired without ever being used. Independent of the
 // current status filter, so it's visible no matter which view staff
 // happen to be on. "Paid" = a court_reservation_transactions row exists
@@ -139,7 +139,7 @@ $errors = $flash['errors'];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Court Reservations — Barangay Balibago RMS</title>
+    <title>Court Reservations  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -183,7 +183,7 @@ $errors = $flash['errors'];
                 <?php if ($refund_due_count > 0): ?>
                     <div class="alert alert-error">
                         <?= $refund_due_count ?> reservation<?= $refund_due_count === 1 ? '' : 's' ?> paid but rejected/expired
-                        — a manual refund is owed at the barangay hall.
+                         a manual refund is owed at the barangay hall.
                     </div>
                 <?php endif; ?>
 
@@ -295,7 +295,7 @@ $errors = $flash['errors'];
 
                     <?= court_render_calendar($year, $month, $avail, $today) ?>
                     <?= court_calendar_legend() ?>
-                    <p class="text-muted" style="text-align:center;">Read-only overview — hover a day for details. Approvals happen from the queue above.</p>
+                    <p class="text-muted" style="text-align:center;">Read-only overview  hover a day for details. Approvals happen from the queue above.</p>
                 </div>
             </div>
         </div>

@@ -1,13 +1,13 @@
 <?php
 /**
  * =====================================================================
- * RESIDENT EMAIL UNIQUENESS MIGRATION — scripts/migrate-resident-email-unique.php
+ * RESIDENT EMAIL UNIQUENESS MIGRATION  scripts/migrate-resident-email-unique.php
  * =====================================================================
  * Adds a UNIQUE constraint to resident_records.email (2026-09, prerequisite
  * for resident portal login accepting email as an alternative to username
- * — see includes/auth-helpers.php's get_resident_from_db()). The column
+ *  see includes/auth-helpers.php's get_resident_from_db()). The column
  * was never unique in docs/DATABASE_SCHEMA.sql/the original data
- * dictionary — flagging this per CLAUDE.md's "confirm schema deviations
+ * dictionary  flagging this per CLAUDE.md's "confirm schema deviations
  * with the adviser" convention, same as households/survey_submissions.
  *
  * Run:
@@ -17,7 +17,7 @@
  * WHY THIS CAN'T BE FULLY AUTOMATIC (unlike migrate-name-split.php):
  * A duplicate email is two DIFFERENT people's real contact information,
  * not a free-text field we can losslessly re-split. We can't guess which
- * of two residents should keep an email and which should lose it — that
+ * of two residents should keep an email and which should lose it  that
  * needs a human (Secretary/Chairman) to look at the two records and
  * decide. So if duplicates exist, this script lists them and REFUSES to
  * add the constraint, on both dry run and --apply, until they're
@@ -58,7 +58,7 @@ const INDEX_NAME = 'uq_resident_email';
 echo $apply ? "Applying resident email uniqueness migration...\n\n" : "Dry run (pass --apply to make changes)...\n\n";
 
 if (unique_index_exists($pdo, 'resident_records', INDEX_NAME)) {
-    echo "  resident_records.email: already migrated (unique index found) — skipping.\n";
+    echo "  resident_records.email: already migrated (unique index found)  skipping.\n";
     exit(0);
 }
 
@@ -70,7 +70,7 @@ if ($apply) {
 }
 
 // Duplicate check. NULL/blank emails never collide (residents added by
-// staff without a portal account often have no email at all) — only
+// staff without a portal account often have no email at all)  only
 // real, non-empty duplicates block the migration.
 $dupes = $pdo->query(
     "SELECT email, COUNT(*) AS n, GROUP_CONCAT(id ORDER BY id) AS ids
@@ -83,7 +83,7 @@ $dupes = $pdo->query(
 if ($dupes) {
     echo "  BLOCKED: " . count($dupes) . " email(s) are shared by more than one resident record.\n";
     echo "  Resolve these by hand (Resident Records edit, or directly in phpMyAdmin) before\n";
-    echo "  re-running this script — pick which record keeps the email and clear/replace it\n";
+    echo "  re-running this script  pick which record keeps the email and clear/replace it\n";
     echo "  on the other(s):\n\n";
     foreach ($dupes as $row) {
         echo "    {$row['email']}  ->  resident_records.id IN ({$row['ids']})\n";
@@ -101,4 +101,4 @@ if (!$apply) {
 }
 
 $pdo->exec('ALTER TABLE resident_records ADD UNIQUE KEY ' . INDEX_NAME . ' (email)');
-echo "  Done — UNIQUE KEY " . INDEX_NAME . " added on resident_records.email.\n";
+echo "  Done  UNIQUE KEY " . INDEX_NAME . " added on resident_records.email.\n";

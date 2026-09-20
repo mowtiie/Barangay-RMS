@@ -8,7 +8,7 @@
 //   4. activity-logger.php - log_activity() (needs $pdo)
 //   5. helpers.php    - esc(), redirect(), etc.
 //   6. auth-helpers.php - password hashing, get_user_from_db(), create/destroy_session() (needs $pdo, session)
-//   7. permissions.php  - has_permission() / permissions_for_role() (needs $pdo, constants) — data-driven RBAC (module 2.8.4)
+//   7. permissions.php  - has_permission() / permissions_for_role() (needs $pdo, constants)  data-driven RBAC (module 2.8.4)
 //   8. role-guard.php   - require_login()/require_role()/require_permission() (needs log_activity() + permissions.php)
 //   9. csrf-token.php   - no dependencies, order-independent
 
@@ -21,18 +21,18 @@ require_once __DIR__ . '/auth-helpers.php';
 require_once __DIR__ . '/permissions.php';
 require_once __DIR__ . '/role-guard.php';
 require_once __DIR__ . '/csrf-token.php';
-require_once __DIR__ . '/admin-sidebar.php';  // render_admin_sidebar() — the one admin nav (module 2.8.4 Phase C)
-require_once __DIR__ . '/staff-notifications.php'; // render_staff_notification_bell() — navbar queue-depth bell
-require_once __DIR__ . '/resident-sidebar.php'; // render_resident_sidebar() — the resident portal nav (Phase 16)
-require_once __DIR__ . '/list-controls.php';   // render_list_toolbar() — checkbox-select + above-table actions on list pages
-require_once __DIR__ . '/report-export.php';   // report_meta() / handle_report_export() — CSV + print-to-PDF for modules/admin/reports/
-require_once __DIR__ . '/report-filters.php';  // report_filters() / render_report_filters() — shared filter engine for modules/admin/reports/
+require_once __DIR__ . '/admin-sidebar.php';  // render_admin_sidebar()  the one admin nav (module 2.8.4 Phase C)
+require_once __DIR__ . '/staff-notifications.php'; // render_staff_notification_bell()  navbar queue-depth bell
+require_once __DIR__ . '/resident-sidebar.php'; // render_resident_sidebar()  the resident portal nav (Phase 16)
+require_once __DIR__ . '/list-controls.php';   // render_list_toolbar()  checkbox-select + above-table actions on list pages
+require_once __DIR__ . '/report-export.php';   // report_meta() / handle_report_export()  CSV + print-to-PDF for modules/admin/reports/
+require_once __DIR__ . '/report-filters.php';  // report_filters() / render_report_filters()  shared filter engine for modules/admin/reports/
 
 // Make PDO available globally
 // (already in $pdo from config/db.php, just ensure it's accessible)
 
 // ---------------------------------------------------------------------
-// BASE_URL — the app's path prefix, e.g. '/Barangay-RMS' locally under
+// BASE_URL  the app's path prefix, e.g. '/Barangay-RMS' locally under
 // XAMPP's htdocs, or '' once deployed to its own domain root in
 // production. Every header('Location: ...') redirect in the app should
 // be built as BASE_URL . '/some/path.php' instead of hardcoding a
@@ -43,19 +43,19 @@ require_once __DIR__ . '/report-filters.php';  // report_filters() / render_repo
 define('BASE_URL', rtrim($env['BASE_URL'] ?? '', '/'));
 
 // ---------------------------------------------------------------------
-// APP_BASE_URL — full origin + path prefix (scheme + host + BASE_URL),
+// APP_BASE_URL  full origin + path prefix (scheme + host + BASE_URL),
 // e.g. 'https://yourdomain.com' in production, or a tunnel URL like
 // 'https://xxxx.ngrok-free.app/Barangay-RMS' during local PayMongo
 // testing (Phase 12A). Needed anywhere the app builds an ABSOLUTE,
 // publicly-reachable URL that shouldn't depend on which host happened
-// to make the CURRENT request — e.g. a document's QR verification link
+// to make the CURRENT request  e.g. a document's QR verification link
 // (docreq_verify_url() in includes/document-requests.php) must resolve
 // the same way whether STAFF release the document from an internal
 // session or the public reaches the app through a tunnel/live domain.
 //
 // Comes from .env's APP_BASE_URL. Left blank, this falls back to
 // guessing scheme+host from the current request (the old behavior,
-// still fine for solo local dev with no tunnel) — set it explicitly for
+// still fine for solo local dev with no tunnel)  set it explicitly for
 // any real deployment so switching hosts is a one-line .env change.
 define('APP_BASE_URL', rtrim($env['APP_BASE_URL'] ?? '', '/') ?: (
     ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http')

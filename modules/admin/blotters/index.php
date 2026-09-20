@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * BLOTTER RECORDS — modules/admin/blotters/index.php
+ * BLOTTER RECORDS  modules/admin/blotters/index.php
  * =====================================================================
  * Lists blotters with search by complainant/complainee/title.
  * Status filter dropdown for quick filtering.
@@ -16,7 +16,7 @@ require_permission('blotters.view');
 $search = trim($_GET['q'] ?? '');
 
 // Status filter. Defaults to "Open" (Scheduled + Active) so the list is
-// the cases still needing attention — settled cases are history, reached
+// the cases still needing attention  settled cases are history, reached
 // on purpose via the dropdown. Same defaulting shape as Resident Records.
 $status_options = ['Open', 'Scheduled', 'Active', 'Settled', 'All'];
 $status_filter = $_GET['status'] ?? 'Open';
@@ -33,7 +33,7 @@ $params = [];
 
 if ($search !== '') {
     // Two concatenations per party (full, and first+last skipping the
-    // middle name) — same reasoning as Household Records: a plain "juan
+    // middle name)  same reasoning as Household Records: a plain "juan
     // dela cruz" search shouldn't miss someone whose middle name sits in
     // between ("Juan Gonzales Dela Cruz").
     $where .= ' AND (
@@ -109,7 +109,7 @@ function get_status_badge_color(string $status): string {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blotter Records — Barangay Balibago RMS</title>
+    <title>Blotter Records  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

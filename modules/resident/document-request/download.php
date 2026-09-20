@@ -1,13 +1,13 @@
 <?php
 /**
  * =====================================================================
- * DOWNLOAD DOCUMENT (resident side) — modules/resident/document-request/download.php
+ * DOWNLOAD DOCUMENT (resident side)  modules/resident/document-request/download.php
  * =====================================================================
- * The resident's own copy of a released document — same printable
+ * The resident's own copy of a released document  same printable
  * sheet the staff side prints from (includes/document-print.php), just
  * gated by ownership instead of a staff role. "Download" here means a
  * browser print-to-PDF of this page (window.print() fires automatically,
- * see the shared template) rather than a server-generated PDF file —
+ * see the shared template) rather than a server-generated PDF file 
  * no PDF library is part of this stack (CLAUDE.md: no framework/
  * Composer-heavy stack).
  * =====================================================================
@@ -43,7 +43,7 @@ if (!$r) {
 
 if ($r['status_name'] !== DOCREQ_STATUS_COMPLETED || empty($r['qr_code_value'])) {
     http_response_code(409);
-    die('This request has not been released yet — nothing to download.');
+    die('This request has not been released yet  nothing to download.');
 }
 
 render_document_printout($r, 'view.php?id=' . $id);

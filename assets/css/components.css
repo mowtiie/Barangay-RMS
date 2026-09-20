@@ -1,6 +1,6 @@
 /**
  * =====================================================================
- * COMPONENTS — assets/css/components.css
+ * COMPONENTS  assets/css/components.css
  * =====================================================================
  * Reusable UI building blocks: buttons, forms, tables, cards, alerts.
  * Every component here assumes base.css has already been loaded.
@@ -87,7 +87,7 @@
  * button the instant its form is actually submitting, so a double-click
  * can't fire the same add/edit/archive request twice. Hides the
  * button's own label (color: transparent) and centers a small spinner
- * over it instead — works on any .btn variant since the spinner border
+ * over it instead  works on any .btn variant since the spinner border
  * color is white regardless of the button's background.
  */
 .btn.is-submitting {
@@ -117,7 +117,7 @@
     }
 }
 
-/* Button in a form should not have extra padding — just the text */
+/* Button in a form should not have extra padding  just the text */
 button[type="submit"],
 button[type="button"],
 button[type="reset"] {
@@ -140,7 +140,7 @@ input[type="radio"]:focus-visible {
     outline-offset: 2px;
 }
 
-/* On the dark navbar a blue ring barely shows — use white there. */
+/* On the dark navbar a blue ring barely shows  use white there. */
 .navbar a:focus-visible,
 .navbar button:focus-visible {
     outline-color: var(--color-white);
@@ -173,8 +173,8 @@ label {
 
 /* The many-field forms (Residents, Officials, Blotters) add
    class="form-grid" so their fields flow into columns and use the width
-   instead of one long single-column scroll. Wide controls — a textarea,
-   a file upload, the button row, an error summary — span every column. */
+   instead of one long single-column scroll. Wide controls  a textarea,
+   a file upload, the button row, an error summary  span every column. */
 .main-content > form.form-grid {
     max-width: 1060px;
     display: grid;
@@ -249,7 +249,7 @@ textarea.is-invalid {
 }
 
 /*
- * ANNOUNCEMENT RICH-TEXT EDITOR (Quill, assets/js/vendor/) —
+ * ANNOUNCEMENT RICH-TEXT EDITOR (Quill, assets/js/vendor/) 
  * modules/admin/announcements/_form.php + initAnnouncementEditor() in
  * ui.js. Quill's own "snow" theme (assets/css/vendor/quill.snow.min.css)
  * handles the toolbar/editor internals; this just makes the outer
@@ -292,8 +292,8 @@ textarea.is-invalid {
 /*
  * FILE INPUTS
  * The native control (grey "Choose File" + "no file chosen") looks
- * nothing like the rest of the form. Strip the wrapper back — some
- * _form.php files put .form-input on it, some don't — and restyle just
+ * nothing like the rest of the form. Strip the wrapper back  some
+ * _form.php files put .form-input on it, some don't  and restyle just
  * the button half to match .btn-secondary, keeping the filename text
  * that follows it readable.
  */
@@ -336,7 +336,7 @@ input[type="file"]:focus-visible {
 }
 
 /*
- * BACK LINK — the "&larr; Back to list" affordance above CRUD forms
+ * BACK LINK  the "&larr; Back to list" affordance above CRUD forms
  * (form.php pages give the <a> class="back-link"). A quiet pill that
  * lifts on hover, instead of a bare 12px text link that's easy to miss.
  */
@@ -366,7 +366,7 @@ input[type="file"]:focus-visible {
  * PASSWORD SHOW/HIDE TOGGLE
  * assets/js/ui.js (initPasswordToggle) wraps every input[type="password"]
  * on the page in a .password-field div and appends a .password-toggle
- * button — no PHP template needs to add this markup itself, it's
+ * button  no PHP template needs to add this markup itself, it's
  * automatic on every page that loads ui.js.
  */
 .password-field {
@@ -381,7 +381,7 @@ input[type="file"]:focus-visible {
 /*
  * Scoped as ".password-field .password-toggle" (two classes) rather
  * than just ".password-toggle" (one class) so this reliably beats
- * page-local rules like ".login-card button { width: 100%; }" —
+ * page-local rules like ".login-card button { width: 100%; }" 
  * those match on one class + one element (button), which otherwise
  * ties or wins against a single-class selector and stretches this
  * button to cover the whole input, making it an invisible click trap.
@@ -439,7 +439,7 @@ input[type="file"]:focus-visible {
     margin-bottom: var(--spacing-24);
 }
 
-/* Filter bar — the row of selects/date inputs above a report or a
+/* Filter bar  the row of selects/date inputs above a report or a
    filtered list. Used by every reports/*.php and the Revenue view. */
 .report-toolbar {
     display: flex;
@@ -541,7 +541,7 @@ table[data-selectable] td {
     white-space: nowrap;
 }
 
-/* Sortable column header — a full-cell link (see sort_th() in
+/* Sortable column header  a full-cell link (see sort_th() in
    includes/list-controls.php). The ▲/▼ sits in a fixed-width slot so the
    heading text doesn't shift when the arrow appears. */
 th.th-sort {
@@ -576,7 +576,7 @@ tbody tr:last-child td {
     border-bottom: none;
 }
 
-/* Alternate row colors — a faint tint, clearly still "inside the card"
+/* Alternate row colors  a faint tint, clearly still "inside the card"
    (not var(--color-secondary), which is the page background). */
 .table-striped tbody tr:nth-child(odd) {
     background-color: var(--color-surface-2);
@@ -587,7 +587,7 @@ tbody tr:hover {
 }
 
 /* =====================================================================
- * LIST SELECTION — checkbox column + above-table action toolbar
+ * LIST SELECTION  checkbox column + above-table action toolbar
  * (see includes/list-controls.php + initTableSelection() in ui.js)
  * ===================================================================== */
 
@@ -614,7 +614,7 @@ table[data-selectable] tbody tr.is-selected:hover {
     background-color: var(--color-surface-selected) !important;
 }
 
-/* Rows are clickable to select — hint that. */
+/* Rows are clickable to select  hint that. */
 table[data-selectable] tbody tr {
     cursor: pointer;
 }
@@ -655,7 +655,7 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 /* =====================================================================
- * MODAL — small centered confirmation dialog (bulk-action confirm, etc.)
+ * MODAL  small centered confirmation dialog (bulk-action confirm, etc.)
  * ===================================================================== */
 
 .modal-overlay {
@@ -715,7 +715,7 @@ table[data-selectable] tbody tr td.text-center {
 /*
  * Applied by assets/js/ui.js (initAlertAutoDismiss) a few seconds after
  * a .alert-success renders, then the element is removed once this
- * transition finishes. Only success messages auto-dismiss — errors
+ * transition finishes. Only success messages auto-dismiss  errors
  * stay put until the user has read and acted on them.
  */
 .alert-dismissing {
@@ -793,7 +793,7 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 /* A row of cards side by side, e.g. Backup & Restore's Create/Restore
-   pair — a small reusable wrapper so a page needing this doesn't
+   pair  a small reusable wrapper so a page needing this doesn't
    hand-roll its own flex styles inline. */
 .card-row {
     display: flex;
@@ -810,7 +810,7 @@ table[data-selectable] tbody tr td.text-center {
 
 /* A .card-header's title, optionally preceded by a nav_icon() svg
    (includes/admin-sidebar.php) so a card can echo the same icon as its
-   sidebar entry. Safe to apply globally — a plain text-only h2 lays out
+   sidebar entry. Safe to apply globally  a plain text-only h2 lays out
    identically under flex. */
 .card-header h2 {
     display: flex;
@@ -826,7 +826,7 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 /* The "Using: mysqldump / PHP fallback" note inside Backup & Restore's
-   Create Backup card (modules/admin/utilities/backup-restore.php) — a
+   Create Backup card (modules/admin/utilities/backup-restore.php)  a
    small tinted callout, same surface-2 treatment as the notification
    toggle rows on modules/resident/profile/index.php. */
 .backup-method-status {
@@ -985,10 +985,10 @@ table[data-selectable] tbody tr td.text-center {
 
 /* .table-container only declares overflow-x, but per spec a non-visible
    overflow-x forces overflow-y to compute as auto too (it can't be
-   overridden back to visible, even with !important — the two axes'
+   overridden back to visible, even with !important  the two axes'
    computed values are resolved together). That silently makes this box
    a vertical scroll container as well, and since it never actually grew
-   taller than its content, that scroll container never scrolled — which
+   taller than its content, that scroll container never scrolled  which
    left the thead's sticky top permanently inert. Giving it a real
    max-height makes that already-forced overflow-y actually engage, so
    the matrix scrolls (and the header sticks) within its own bounded
@@ -1008,7 +1008,7 @@ table[data-selectable] tbody tr td.text-center {
     /* The generic `table { overflow: hidden }` rule above (for rounded-
        corner tables elsewhere) turns the table itself into a clipping
        box, which becomes the sticky containing context instead of
-       .table-container — silently breaking every sticky cell. */
+       .table-container  silently breaking every sticky cell. */
     overflow: visible;
     border-radius: 0;
     box-shadow: none;
@@ -1116,7 +1116,7 @@ table[data-selectable] tbody tr td.text-center {
 
 /* No display/width override here on purpose: .perm-switch is the SAME
    element as .switch (<label class="switch perm-switch">), not a
-   separate wrapper around it — a width:100% here would stretch the
+   separate wrapper around it  a width:100% here would stretch the
    switch pill itself to fill the column (that was tried and looked
    wrong), not center it. .switch's own default `inline-flex` is an
    inline-level box, so the existing `text-align: center` on
@@ -1135,12 +1135,12 @@ table[data-selectable] tbody tr td.text-center {
     padding: var(--spacing-24);
 }
 
-/* A plain settings-style list, not a card grid — there are only three
+/* A plain settings-style list, not a card grid  there are only three
    flags, so one row each (icon, label, switch) reads more simply than a
    grid of bordered/highlighted boxes, and needs no separate mobile
    treatment since a single column already works at any width. .is-on
    is still toggled by assets/js/permissions.js on each change but no
-   longer styled — the switch's own on/off color is indicator enough. */
+   longer styled  the switch's own on/off color is indicator enough. */
 .perm-flag-grid {
     display: flex;
     flex-direction: column;
@@ -1265,7 +1265,7 @@ table[data-selectable] tbody tr td.text-center {
 /* Groups the bell + identity chip as "your stuff" and sets Log out
    apart as the one exit action, instead of three items floating in an
    undifferentiated row (shared by every admin page and the resident
-   portal — see modules/*/partials/header.php). */
+   portal  see modules/*/partials/header.php). */
 .navbar-menu > a:last-child {
     margin-left: var(--spacing-4);
     padding-left: var(--spacing-16);
@@ -1282,7 +1282,7 @@ table[data-selectable] tbody tr td.text-center {
     color: rgba(255, 255, 255, 0.75);
 }
 
-/* the logged-in username reads as an identity chip with a small avatar —
+/* the logged-in username reads as an identity chip with a small avatar 
    .navbar-identity (Phase 17: the username is now a real link to
    modules/admin/profile/index.php on every admin page) gets the exact
    same look; higher specificity than the plain ".navbar-menu a" ghost-
@@ -1316,7 +1316,7 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 /* staff_navbar_avatar_html() (includes/helpers.php) adds this modifier
-   + an <img> when the account has a real photo — suppress the generic
+   + an <img> when the account has a real photo  suppress the generic
    silhouette ::before so the two don't stack, and give the photo the
    same 24px circular treatment. */
 .navbar-menu > .navbar-identity--has-photo::before {
@@ -1331,7 +1331,7 @@ table[data-selectable] tbody tr td.text-center {
     object-fit: cover;
 }
 
-/* The larger avatar on a profile page itself — staff's own
+/* The larger avatar on a profile page itself  staff's own
    (modules/admin/profile/index.php, users.profile_pic) and a
    resident's (modules/resident/profile/index.php, resident_records.
    image). Both are read-only displays of a staff-set photo, shared
@@ -1347,8 +1347,8 @@ table[data-selectable] tbody tr td.text-center {
     background: var(--color-surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Ccircle cx='12' cy='8.5' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z'/%3E%3C/svg%3E") center / 48px no-repeat;
 }
 
-/* Read-only key/value sections on a profile page (staff's own —
-   modules/admin/profile/index.php — and a resident's — modules/resident/
+/* Read-only key/value sections on a profile page (staff's own 
+   modules/admin/profile/index.php  and a resident's  modules/resident/
    profile/index.php). Groups fields under a section title inside a
    .section card; shared here so both profile pages match instead of
    each styling its own copy. */
@@ -1405,7 +1405,7 @@ table[data-selectable] tbody tr td.text-center {
     font-style: italic;
 }
 
-/* "Log out" is a real action — give it a ghost-button affordance */
+/* "Log out" is a real action  give it a ghost-button affordance */
 .navbar-menu a {
     display: inline-flex;
     align-items: center;
@@ -1453,7 +1453,7 @@ table[data-selectable] tbody tr td.text-center {
  * .resident-nav-auth on the portal). Those bars sit on the blue chrome,
  * so the default styling is the same white-outline "ghost" treatment as
  * the Log out link next to it. On a page with no navbar (login, 404)
- * the script adds .theme-toggle--floating instead — a fixed pill that
+ * the script adds .theme-toggle--floating instead  a fixed pill that
  * uses surface colours because it sits on the page background.
  * ===================================================================== */
 .theme-toggle {
@@ -1486,7 +1486,7 @@ table[data-selectable] tbody tr td.text-center {
      light mode  → moon  (--icon--dark)  "Switch to dark mode"
      dark  mode  → sun   (--icon--light) "Switch to light mode"
    Purely presentational, so it's driven by the same theme state the
-   rest of the palette is — no JS needed to swap it. */
+   rest of the palette is  no JS needed to swap it. */
 .theme-toggle__icon--light { display: none; }
 .theme-toggle__icon--dark { display: block; }
 
@@ -1541,7 +1541,7 @@ table[data-selectable] tbody tr td.text-center {
     margin-bottom: var(--spacing-2);
 }
 
-/* Every clickable row — top-level links and group summaries — shares
+/* Every clickable row  top-level links and group summaries  shares
  * this shape so the nav reads as one consistent list. */
 .sidebar-menu a,
 .sidebar-menu .nav-group__summary {
@@ -1657,9 +1657,9 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 /* -------------------------------------------------------------------
- * Desktop sidebar collapse toggle — shrinks the sidebar to a slim
+ * Desktop sidebar collapse toggle  shrinks the sidebar to a slim
  * icon-only rail (layout.css's .sidebar-collapsed rules, min-width:768px
- * only; initSidebarCollapse() in assets/js/ui.js). Hidden on mobile —
+ * only; initSidebarCollapse() in assets/js/ui.js). Hidden on mobile 
  * the existing hamburger already shows/hides the whole sidebar there.
  * ------------------------------------------------------------------- */
 .sidebar-toggle {
@@ -1696,7 +1696,7 @@ table[data-selectable] tbody tr td.text-center {
  * ===================================================================== */
 
 /* 767.98, not 768: the sidebar's own breakpoint is `min-width: 768px`, so
-   an exact `max-width: 768px` here would double-fire at 768 — permanent
+   an exact `max-width: 768px` here would double-fire at 768  permanent
    sidebar AND a wrapped navbar with a useless hamburger. */
 @media (max-width: 767.98px) {
     /* Brand + menu button share the top row; the identity chip / theme
@@ -1713,7 +1713,7 @@ table[data-selectable] tbody tr td.text-center {
         min-width: 0;
     }
 
-    /* Bare .hamburger on purpose — both the admin .navbar and the
+    /* Bare .hamburger on purpose  both the admin .navbar and the
        resident .resident-navbar reuse this same button class, and both
        want it visible at this width. Only `order` (below) is scoped to
        .navbar: it's meant to slot the button between the admin brand
@@ -1739,7 +1739,7 @@ table[data-selectable] tbody tr td.text-center {
        profile identity, Log out): the hamburger now also reveals the
        other three, which used to sit permanently visible as a second
        full-width row regardless of its state. The bell stays visible
-       either way — same reasoning as the resident portal's identical
+       either way  same reasoning as the resident portal's identical
        bell component just below: it opens its own popup and can
        auto-open once per login (includes/staff-notifications.php), so
        hiding its container would silently break that. Gating the
@@ -1755,11 +1755,11 @@ table[data-selectable] tbody tr td.text-center {
     /* Once revealed, the theme toggle / profile identity / Log out read
        as a plain stacked list (one full-width row each, divided by a
        hairline) instead of their desktop pill/ghost-button chrome
-       squeezed into a right-aligned row — the same "account menu" shape
+       squeezed into a right-aligned row  the same "account menu" shape
        as a typical mobile nav drawer. flex-basis:100% forces each onto
        its own line while the container stays flex-wrap (not
-       flex-direction:column), so the bell above — deliberately left
-       untouched, own size/position/dropdown — doesn't get dragged into
+       flex-direction:column), so the bell above  deliberately left
+       untouched, own size/position/dropdown  doesn't get dragged into
        the same full-width treatment; `order` only moves it ahead of the
        list visually, since it sits between the theme toggle and the
        profile link in the DOM. */
@@ -1789,7 +1789,7 @@ table[data-selectable] tbody tr td.text-center {
 
     /* .theme-toggle is normally an icon-only 34x34 square (its
        aria-label is enough on desktop, where a tooltip/screen reader is
-       the only audience) — as a full list row it needs a visible label
+       the only audience)  as a full list row it needs a visible label
        too, shown via the same dynamic "Switch to light/dark mode" text
        ui.js already keeps aria-label/title in sync with, so no JS
        change is needed to surface it here. */
@@ -1806,7 +1806,7 @@ table[data-selectable] tbody tr td.text-center {
         color: var(--color-white);
     }
 
-    /* Resident portal mobile menu — hide by default, reveal when toggled.
+    /* Resident portal mobile menu  hide by default, reveal when toggled.
        Only affects the resident portal's login-gated header; admin pages'
        .navbar-menu (without .resident-portal-menu) now has its own
        reveal rules above instead.
@@ -1814,7 +1814,7 @@ table[data-selectable] tbody tr td.text-center {
        Row + wrap instead of a strict one-per-line column: the theme
        toggle and bell are small icon buttons, so they naturally flow
        onto one line together, while the wider identity chip and Log
-       out button wrap to their own line below — two grouped rows
+       out button wrap to their own line below  two grouped rows
        instead of four stacked items. */
     .navbar-menu.resident-portal-menu {
         display: none;
@@ -1853,12 +1853,12 @@ table[data-selectable] tbody tr td.text-center {
         padding: var(--spacing-8);
     }
 
-    /* Full-width buttons only where stacking genuinely helps — the form
+    /* Full-width buttons only where stacking genuinely helps  the form
        button row and the list-page selection toolbar. Pagination and
        inline toolbars keep buttons at their natural width so they sit in
        a row instead of a tall stack of bars. (The filter bar's own Apply
        button goes full-width too, but that's set alongside its stacked
-       fields — see the .filterbar rules in layout.css.) */
+       fields  see the .filterbar rules in layout.css.) */
     .form-actions .btn,
     .selection-toolbar__actions .btn,
     .perm-savebar__actions .btn,
@@ -1881,15 +1881,15 @@ table[data-selectable] tbody tr td.text-center {
     }
 
     /* Below 768px the matrix becomes a stacked list of cards, one per
-       action, instead of a horizontally-scrolling table — 3 role columns
+       action, instead of a horizontally-scrolling table  3 role columns
        plus a sticky label column don't fit a phone width without an
        awkward scroll-within-a-scroll (the panel is already vertically
        scrollable). This is a pure display:block restacking of the SAME
        <table>/<tr>/<td> markup (the classic responsive-table technique)
-       — assets/js/permissions.js's selectors and behavior (filtering,
+        assets/js/permissions.js's selectors and behavior (filtering,
        group collapsing, dirty-tracking) are completely untouched, since
        they operate on these same elements regardless of their CSS
-       display value. Each checkbox already carries a full "Role —
+       display value. Each checkbox already carries a full "Role 
        permission" aria-label, so hiding <thead> outright here (rather
        than just visually) loses nothing for assistive tech. */
     .perm-matrix-wrap .table-container {
@@ -1911,7 +1911,7 @@ table[data-selectable] tbody tr td.text-center {
 
     /* The generic [hidden] UA-stylesheet rule loses to the block-display
        rules above (an author-origin rule always beats user-agent origin)
-       unless restated here — without this, every row the filter/group-
+       unless restated here  without this, every row the filter/group-
        collapse JS hides via the `hidden` property would reappear. */
     .perm-table tr[hidden] {
         display: none;
@@ -1978,12 +1978,12 @@ table[data-selectable] tbody tr td.text-center {
  * Public-facing building blocks used across every page under
  * /modules/resident/ (Home, Services, About, Announcements). These sit
  * inside the .resident-header/.resident-content/.resident-footer
- * layout classes (layout.css) — same design tokens as the admin side,
+ * layout classes (layout.css)  same design tokens as the admin side,
  * different chrome: a top navbar instead of a sidebar, no "utilitarian"
  * table density, more breathing room.
  * ===================================================================== */
 
-/* Small button variant — fits the compact navbar/hero action rows
+/* Small button variant  fits the compact navbar/hero action rows
    without the full-size .btn padding taking over on mobile. */
 .btn-sm {
     padding: var(--spacing-4) var(--spacing-16);
@@ -1996,7 +1996,7 @@ table[data-selectable] tbody tr td.text-center {
     display: flex;
     /* wrap matters even on mobile: .resident-nav-menu is display:none
        until .mobile-open, but once open it's a 3rd flex child (after
-       brand + hamburger) with width:100% — without wrap it has to
+       brand + hamburger) with width:100%  without wrap it has to
        squeeze into whatever's left of THAT row instead of dropping to
        its own full-width row below, which squashed the brand text into
        two lines and crammed the links into a narrow column. */
@@ -2020,11 +2020,11 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 /* Collapsible on mobile (same show/hide mechanics as .sidebar, toggled
-   by its own hamburger — see initResidentNav() in ui.js). Holds two
-   groups — .resident-nav-links (page nav) and .resident-nav-auth
-   (theme toggle + login state) — stacked on mobile, one row on desktop. */
+   by its own hamburger  see initResidentNav() in ui.js). Holds two
+   groups  .resident-nav-links (page nav) and .resident-nav-auth
+   (theme toggle + login state)  stacked on mobile, one row on desktop. */
 .resident-nav-menu {
-    /* display stays 'flex' always (not none/flex-toggled) — a transition
+    /* display stays 'flex' always (not none/flex-toggled)  a transition
        can't play across a display:none boundary, it just jumps instantly
        either way. Collapsed state is done entirely with max-height +
        opacity + visibility instead, which DO animate. visibility's own
@@ -2084,7 +2084,7 @@ table[data-selectable] tbody tr td.text-center {
     font-size: var(--font-size-small);
 }
 
-/* Name + profile icon linking into the login-gated portal (Phase 16) —
+/* Name + profile icon linking into the login-gated portal (Phase 16) 
    same pill-with-avatar affordance as the admin navbar's identity chip
    (.navbar-menu > span in this file), just a real link here since it
    navigates instead of only labelling. */
@@ -2117,7 +2117,7 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 /* .resident-profile-link is a <button> here (opens the dropdown below,
-   doesn't navigate directly) instead of an <a> — reset the button
+   doesn't navigate directly) instead of an <a>  reset the button
    defaults it would otherwise pick up (border/font/cursor), everything
    else about its look stays the same as before this menu existed. */
 .profile-menu-toggle.resident-profile-link {
@@ -2129,7 +2129,7 @@ table[data-selectable] tbody tr td.text-center {
 /* --- Public header profile dropdown (Profile / Log out) ------------- */
 /* Same click-to-toggle / click-outside-closes pattern as the
    notification bell below, just simpler (two static links, no unread
-   state) — see initProfileMenu() in assets/js/ui.js. */
+   state)  see initProfileMenu() in assets/js/ui.js. */
 
 .profile-menu {
     position: relative;
@@ -2171,11 +2171,11 @@ table[data-selectable] tbody tr td.text-center {
 
 @media (max-width: 767.98px) {
     /* Below 768px the floating-popover treatment fights the mobile nav's
-       own overflow:hidden (needed for its open/close slide animation —
+       own overflow:hidden (needed for its open/close slide animation 
        see .resident-nav-menu above): an absolutely-positioned dropdown
        that hangs below the toggle gets clipped by that ancestor the same
        way anything else overflowing it would. Simplest fix, and arguably
-       better mobile UX anyway: don't float it — let Profile/Log out flow
+       better mobile UX anyway: don't float it  let Profile/Log out flow
        inline as part of the already-stacked, full-width mobile menu. */
     .profile-dropdown {
         position: static;
@@ -2192,10 +2192,10 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 /* Resident portal only: the bell sits directly in .navbar (a sibling of
-   .navbar-menu, not inside it — see modules/resident/portal/partials/
+   .navbar-menu, not inside it  see modules/resident/portal/partials/
    header.php) so it stays visible and clickable even while the mobile
    hamburger menu is collapsed, since it opens its own popup rather than
-   navigating away. This selector can't match the admin topbar — there
+   navigating away. This selector can't match the admin topbar  there
    render_staff_notification_bell() renders the same markup nested
    inside .navbar-menu instead. margin-left: auto pulls it (and
    .navbar-menu after it) flush to the right edge, same grouping as
@@ -2251,7 +2251,7 @@ table[data-selectable] tbody tr td.text-center {
 
 @media (max-width: 767.98px) {
     /* On mobile the nav collapses into a stacked hamburger menu, so the
-       bell can end up anywhere near the left edge of the screen —
+       bell can end up anywhere near the left edge of the screen 
        `right: 0` (set above) would anchor the dropdown off that spot and
        run it off the edge. Switch to position:fixed and let
        initNotificationBell() (assets/js/ui.js) place + clamp it inside
@@ -2291,7 +2291,7 @@ table[data-selectable] tbody tr td.text-center {
    portal's top bar, includes/staff-notifications.php's admin-side
    caller), whose generic ".navbar-menu a" rule (white text, bordered
    pill button, for Log out) is a class+type selector that otherwise
-   beats a bare ".notification-item" class selector — the title used to
+   beats a bare ".notification-item" class selector  the title used to
    render as invisible white-on-white text and the row looked like a
    button rather than a plain list row. Scoping under .notification-
    dropdown raises the specificity above ".navbar-menu a" and the
@@ -2335,7 +2335,7 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 /* Same ".navbar-menu a" specificity bleed as .notification-item above
-   (a bare class selector still loses to that rule's class+type one) —
+   (a bare class selector still loses to that rule's class+type one) 
    this had no color of its own, so it silently inherited white text,
    nearly invisible on the light --color-surface-2 background. Nesting
    under .notification-dropdown, same fix as .notification-item. */
@@ -2355,7 +2355,7 @@ table[data-selectable] tbody tr td.text-center {
     color: var(--color-primary);
 }
 
-/* Staff notification bell redesign (2026-09-15) —
+/* Staff notification bell redesign (2026-09-15) 
    clean, scannable list of pending-item queues, each row is a link. */
 
 .staff-notif-header {
@@ -2571,7 +2571,7 @@ table[data-selectable] tbody tr td.text-center {
     margin-bottom: var(--spacing-24);
 }
 
-/* Full infographic — never cropped; readable at its own aspect ratio. */
+/* Full infographic  never cropped; readable at its own aspect ratio. */
 .announcement-detail-image {
     width: 100%;
     height: auto;
@@ -2594,7 +2594,7 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 /* Typography for the sanitized rich-text markup includes/html-sanitizer.php
-   allows through (p, h3, ul/ol/li, blockquote, a, strong/em/u, br) — a
+   allows through (p, h3, ul/ol/li, blockquote, a, strong/em/u, br)  a
    legacy plain-text post (rendered via nl2br(esc()) instead, see
    render_announcement_body() in modules/resident/announcements-view.php)
    is just text + <br>, so these rules simply don't match anything on it. */
@@ -2705,10 +2705,10 @@ table[data-selectable] tbody tr td.text-center {
         gap: var(--spacing-24);
         margin-top: 0;
         /* The mobile collapse animation below (max-height/opacity/
-           visibility/overflow, gated on .mobile-open) is mobile-only —
+           visibility/overflow, gated on .mobile-open) is mobile-only 
            reset all four here so desktop doesn't need the JS-toggled
            class just to be visible. overflow specifically must go back
-           to visible, not just the collapse height/opacity/visibility —
+           to visible, not just the collapse height/opacity/visibility 
            otherwise it clips anything that intentionally hangs outside
            this nav's own box, like the profile dropdown below it. */
         max-height: none;
@@ -2835,7 +2835,7 @@ table[data-selectable] tbody tr td.text-center {
     text-decoration: underline;
 }
 
-/* Quick-start chips shown under the opening greeting only — removed
+/* Quick-start chips shown under the opening greeting only  removed
    the moment the visitor sends anything (see sendMessage() in
    assets/js/ui.js), so they never clutter the actual conversation. */
 .chatbot-suggestions {

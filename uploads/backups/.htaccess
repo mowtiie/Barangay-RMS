@@ -1,13 +1,13 @@
 # =========================================================================
-# uploads/backups/.htaccess — Phase 12B
+# uploads/backups/.htaccess  Phase 12B
 # =========================================================================
 # Full database dumps (every resident's PII, in one file) land here.
-# Deny ALL direct access, no exceptions — same treatment as
+# Deny ALL direct access, no exceptions  same treatment as
 # uploads/id-verification/, and for the same reason (see that folder's
 # .htaccess for the full explanation). The only legitimate read path is
 # modules/admin/utilities/backup-download.php, which reads the file
 # straight off disk (a filesystem read, not an HTTP request) after its
-# own Admin-only role check — Apache's rule below never applies to that
+# own Admin-only role check  Apache's rule below never applies to that
 # code path, only to a browser hitting this URL directly.
 # =========================================================================
 <IfModule mod_authz_core.c>

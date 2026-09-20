@@ -10,7 +10,7 @@
 
 # NOTE: script-execution blocking for /uploads lives in its OWN
 # .htaccess file inside that folder (uploads/.htaccess), not here.
-# <Directory> blocks are only valid in the main Apache server config —
+# <Directory> blocks are only valid in the main Apache server config 
 # Apache rejects them entirely inside a per-directory .htaccess file
 # (this caused a 500 error the first time this was tried here). A
 # .htaccess placed directly inside /uploads applies to that folder
@@ -19,31 +19,31 @@
 RewriteEngine On
 
 # The FilesMatch "\.git" block above only matches the requested FILENAME
-# (the last path segment) — it does NOT stop a request for /.git/config
+# (the last path segment)  it does NOT stop a request for /.git/config
 # or /.git/HEAD, since "config"/"HEAD" don't themselves match "\.git".
 # A deploy that clones straight into the web root (git clone <url> .)
-# leaves the whole .git directory — full commit history, on a repo
-# that's private specifically to keep the source code non-public —
+# leaves the whole .git directory  full commit history, on a repo
+# that's private specifically to keep the source code non-public 
 # directly downloadable over plain HTTP unless something path-aware
 # blocks it. mod_rewrite operates on the full request path, so this
 # catches it: any URL with .git as a path segment, anywhere.
 RewriteRule (^|/)\.git(/|$) - [F,L]
 
 # ---------------------------------------------------------------------
-# Phase 12A — force HTTPS on the deployed/tunnelled site, WITHOUT
+# Phase 12A  force HTTPS on the deployed/tunnelled site, WITHOUT
 # breaking plain http://localhost local dev (XAMPP has no SSL cert
 # configured locally, so redirecting that to https would just break).
 #
 # Three conditions must ALL hold before we redirect:
-#   1. %{HTTPS} off                        — Apache didn't terminate TLS
+#   1. %{HTTPS} off                         Apache didn't terminate TLS
 #      itself for this request.
-#   2. %{HTTP:X-Forwarded-Proto} !https    — nor did a TLS-terminating
+#   2. %{HTTP:X-Forwarded-Proto} !https     nor did a TLS-terminating
 #      reverse proxy in front of Apache (ngrok, a shared host's load
 #      balancer). Without this check, a request that already arrived
-#      over HTTPS at the proxy — which forwards to Apache as plain HTTP
-#      — would loop: redirect to the same https URL forever, since
+#      over HTTPS at the proxy  which forwards to Apache as plain HTTP
+#       would loop: redirect to the same https URL forever, since
 #      Apache's own %{HTTPS} is always "off" behind such a proxy.
-#   3. Host isn't localhost/127.0.0.1      — exempts local XAMPP dev.
+#   3. Host isn't localhost/127.0.0.1       exempts local XAMPP dev.
 # On real production Apache with mod_ssl doing TLS directly, %{HTTPS}
 # is genuinely "on" for an HTTPS request, so condition 1 alone already
 # stops the redirect there; conditions 2-3 matter for ngrok/shared
@@ -71,7 +71,7 @@ Header set Referrer-Policy "strict-origin-when-cross-origin"
 # Static assets (CSS/JS): revalidate on every request.
 # The <link>/<script> tags in the 40-odd page templates carry no
 # ?v= cache-buster, so without this a browser keeps serving a stale
-# base.css/ui.js after an edit until a manual hard-refresh — which is
+# base.css/ui.js after an edit until a manual hard-refresh  which is
 # how the dark-mode CSS first appeared "broken" locally. "no-cache"
 # still lets the browser STORE the file; it just has to check with the
 # server first (a fast 304 when nothing changed). For production you
@@ -81,7 +81,7 @@ Header set Referrer-Policy "strict-origin-when-cross-origin"
 </FilesMatch>
 
 # ErrorDocument needs a server-root-relative path (Apache can't read
-# .env / BASE_URL here), so it's hardcoded to this local XAMPP path —
+# .env / BASE_URL here), so it's hardcoded to this local XAMPP path 
 # /Barangay-RMS/ under htdocs. On deployment to its own domain root,
 # change this to just "/404.php" (matching BASE_URL='' there).
 ErrorDocument 404 /Barangay-RMS/404.php

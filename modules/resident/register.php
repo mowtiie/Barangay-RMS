@@ -1,10 +1,10 @@
 <?php
 /**
  * =====================================================================
- * RESIDENT REGISTRATION — modules/resident/register.php
+ * RESIDENT REGISTRATION  modules/resident/register.php
  * =====================================================================
  * Creates a resident's portal account (name/contact/email/username/
- * password land in resident_records — see the schema comment on that
+ * password land in resident_records  see the schema comment on that
  * table for why residents aren't in the staff `users` table).
  *
  * PHASE 6B: extends the Phase 2 account-creation form with the
@@ -13,20 +13,20 @@
  *   1. A government ID upload (image or PDF).
  *   2. A browser geolocation capture (GPS lat/lng).
  * The account is created with verification_status = 'Pending' and is
- * NOT logged in — modules/admin/resident-verification/ is where an
+ * NOT logged in  modules/admin/resident-verification/ is where an
  * Admin/Secretary reviews the ID + GPS and approves or rejects it.
  * Only a 'Verified' account can log in (modules/resident/login.php).
  *
- * DESIGN CHOICE — GPS is required, no manual-address fallback: MODULE_SPEC.md
+ * DESIGN CHOICE  GPS is required, no manual-address fallback: MODULE_SPEC.md
  * treats the GPS check as one of the two required verification steps, and
  * a typed address is trivial to fake in a way a device's actual location
  * isn't. So if geolocation is denied/unavailable, submission is blocked
  * with the message the phase spec asked for, both client-side (JS, for
- * immediate feedback) and server-side (the real enforcement — see below).
+ * immediate feedback) and server-side (the real enforcement  see below).
  *
  * LOGGING NOTE: this does NOT call log_activity() for the registration
  * itself. user_logs.user_id is NOT NULL with a foreign key to the STAFF
- * `users` table (see includes/activity-logger.php's GOTCHA comment) —
+ * `users` table (see includes/activity-logger.php's GOTCHA comment) 
  * a brand-new resident_records row has no users.id to attach a log row
  * to, so calling log_activity() here would throw a foreign key
  * violation. Falls back to error_log(), same as the original Phase 2
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // SERVER-SIDE VALIDATION
     // The registration form also has client-side JS validation (see
     // the <script> below) so users get instant feedback without a
-    // round trip — but client-side checks are trivially bypassed
+    // round trip  but client-side checks are trivially bypassed
     // (disable JS, use curl, edit the DOM). Every rule enforced here
     // is enforced AGAIN, independently, on the server, because the
     // server is the only copy of this code we actually control.
@@ -104,10 +104,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id_document_path = $id_upload['path'];
     }
 
-    // --- GPS coordinates (required — see DESIGN CHOICE note above) ---
+    // --- GPS coordinates (required  see DESIGN CHOICE note above) ---
     // SECURITY NOTE: this is presence/range validation only. A client
     // can report ANY coordinates it wants (spoofed geolocation, a
-    // modified request) — this check catches "no location was sent" or
+    // modified request)  this check catches "no location was sent" or
     // "garbage was sent," not "the location is genuine." The real
     // screening happens in modules/admin/resident-verification/review.php,
     // where a staff member looks at the map link themselves before
@@ -119,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // --- Terms/Privacy consent (required) -----------------------------
-    // Not persisted anywhere yet — resident_records has no column for
+    // Not persisted anywhere yet  resident_records has no column for
     // "accepted terms on <date>". Adding one is a schema change (see
     // CLAUDE.md: flag new columns for adviser confirmation), so for now
     // this is enforced at submission time only, same as the CSRF check
@@ -129,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Check the username isn't already taken. This is a courtesy check
-    // for a friendly error message — the UNIQUE constraint on
+    // for a friendly error message  the UNIQUE constraint on
     // resident_records.username (see docs/DATABASE_SCHEMA.sql) is the
     // real backstop, since two people could theoretically submit the
     // same username in the split second between this check and the
@@ -142,7 +142,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Same courtesy check for email (2026-09) — resident_records.email is
+    // Same courtesy check for email (2026-09)  resident_records.email is
     // now UNIQUE too (scripts/migrate-resident-email-unique.php), since
     // the portal login accepts either username or email and needs each
     // to resolve to exactly one account. Same race-condition caveat as
@@ -197,7 +197,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $success = isset($_GET['success']);
-$page_title = 'Register — Barangay Balibago Portal';
+$page_title = 'Register  Barangay Balibago Portal';
 require __DIR__ . '/partials/header.php';
 ?>
 
@@ -213,7 +213,7 @@ require __DIR__ . '/partials/header.php';
 <?php if ($success): ?>
     <div class="alert alert-success">
         Your account has been created and is <strong>pending verification</strong>.
-        You'll be notified once approved — please check back and try logging in later.
+        You'll be notified once approved  please check back and try logging in later.
     </div>
 <?php endif; ?>
 
@@ -404,7 +404,7 @@ require __DIR__ . '/partials/header.php';
                 <div class="form-group">
                     <label for="contact_no">Contact Number *</label>
                     <input type="text" id="contact_no" name="contact_no" class="form-input" value="<?= esc($old['contact_no']) ?>" required>
-                    <span class="form-help">e.g. 09171234567 — used to text you updates on your requests and reservations.</span>
+                    <span class="form-help">e.g. 09171234567  used to text you updates on your requests and reservations.</span>
                 </div>
 
                 <div class="form-group">
@@ -465,7 +465,7 @@ require __DIR__ . '/partials/header.php';
                     </div>
                     <p class="location-callout-help">
                         We use your device's location only to confirm you're within
-                        Barangay Balibago — this is a one-time check, not continuous tracking.
+                        Barangay Balibago  this is a one-time check, not continuous tracking.
                     </p>
                     <div class="location-button-group">
                         <button type="button" id="verify-location-btn" class="btn btn-secondary">Verify My Location</button>
@@ -535,7 +535,7 @@ require __DIR__ . '/partials/header.php';
             );
         });
 
-        // Client-side checks ONLY for instant feedback — register.php
+        // Client-side checks ONLY for instant feedback  register.php
         // above re-checks everything independently (passwords AND the
         // GPS fields) and is the actual source of truth. Never trust
         // this alone; a request built without JS at all still has to

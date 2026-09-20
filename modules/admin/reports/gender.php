@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * GENDER LIST REPORT — modules/admin/reports/gender.php
+ * GENDER LIST REPORT  modules/admin/reports/gender.php
  * =====================================================================
  * Residents filtered by gender (Male / Female), with subtotals for each.
  * Follows the Population Report pattern exactly (same filters/layout/print).
@@ -12,7 +12,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 
 require_permission('report_gender.view');
 
-// Filters — see includes/report-filters.php. Weeded residents excluded
+// Filters  see includes/report-filters.php. Weeded residents excluded
 // (see population.php).
 $active_scope = "archive IS NULL AND residency_status = 'Active'";
 $age_expr = 'TIMESTAMPDIFF(YEAR, dob, CURDATE())';
@@ -65,7 +65,7 @@ foreach ($residents as $r) {
     }
 }
 
-// Export rows — shared by the on-screen table, CSV and print-to-PDF.
+// Export rows  shared by the on-screen table, CSV and print-to-PDF.
 $columns = ['First Name', 'Middle Name', 'Last Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Email', 'Contact Number', 'House No.', 'Voter Status'];
 $rows = [];
 foreach ($residents as $r) {
@@ -93,7 +93,7 @@ $meta = report_meta(
 
 handle_report_export('gender-list-report', $meta, $columns, $rows);
 
-// On-screen pagination — CSV/PDF export above already got every row.
+// On-screen pagination  CSV/PDF export above already got every row.
 $pagination = report_paginate($rows);
 $display_rows = $pagination['rows'];
 ?>
@@ -102,7 +102,7 @@ $display_rows = $pagination['rows'];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gender List Report — Barangay Balibago RMS</title>
+    <title>Gender List Report  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

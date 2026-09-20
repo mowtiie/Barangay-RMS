@@ -1,49 +1,49 @@
 <?php
 /**
  * =====================================================================
- * RESIDENT PORTAL HEADER — modules/resident/partials/header.php
+ * RESIDENT PORTAL HEADER  modules/resident/partials/header.php
  * =====================================================================
  * Shared <head> + top navbar for every public-facing page. Include this
  * right after includes/init.php, set $page_title first, and close the
  * page with partials/footer.php.
  *
- * Phase 15: Services and About are no longer their own pages — their
+ * Phase 15: Services and About are no longer their own pages  their
  * content now lives as <section id="services">/<section id="about">
  * on index.php (one scrolling Home page), so the nav links below point
  * at index.php#services / index.php#about instead. services.php and
  * about.php still exist as thin redirects to those anchors (in case
- * anything still links to the old URLs directly) — see those two files.
+ * anything still links to the old URLs directly)  see those two files.
  * Announcements and Register stay separate pages as before. Login is a
  * modal (partials/login-modal.php, included by footer.php) triggered by
- * the button below instead of a link to login.php — that page still
+ * the button below instead of a link to login.php  that page still
  * exists and works standalone (it's the actual POST target for the
  * modal's form, and the fallback require_resident_login() redirects to).
  *
  * Deliberately a real PHP include (unlike the admin side, where every
- * page currently inlines its own copy of the sidebar — see the
+ * page currently inlines its own copy of the sidebar  see the
  * "sidebar sync debt" note in CLAUDE.md / project memory). Five-plus
  * resident pages sharing one nav is exactly the case that debt warns
  * about, so this establishes the include pattern from the start here
  * instead of repeating the copy-paste.
  *
  * PUBLIC pages using this partial do NOT call require_login()/
- * require_role() — Home/Services/About/Announcements are open to
+ * require_role()  Home/Services/About/Announcements are open to
  * everyone per docs/MODULE_SPEC.md 1.1/1.3/1.4. The "logged in as
  * resident" branch below checks the session the way
  * includes/role-guard.php documents a resident session should be set
- * up (user_id + user_access = ROLE_RESIDENT) — see login.php (Phase 6B),
+ * up (user_id + user_access = ROLE_RESIDENT)  see login.php (Phase 6B),
  * which only grants that session to a 'Verified' account.
  *
  * PHASE 16: the logged-in-resident branch of the auth area is now just
  * a name + icon link into the login-gated portal
- * (modules/resident/portal/) — the four e-services, the notification
+ * (modules/resident/portal/)  the four e-services, the notification
  * bell, and Log out all moved there (see includes/resident-sidebar.php
  * and modules/resident/portal/partials/header.php). This public header
  * never shows Log out itself; a resident who wants to log out clicks
  * through to the portal first, same as reaching any other portal page.
  *
  * Expects (all optional):
- *   $page_title   string  — shown in <title>; defaults below
+ *   $page_title   string   shown in <title>; defaults below
  * =====================================================================
  */
 
@@ -53,7 +53,7 @@ $page_title = $page_title ?? 'Barangay Balibago Portal';
 // "services.php", ...) which only worked because every page including
 // this partial lived directly in modules/resident/. Pages in a
 // sub-folder (e.g. modules/resident/document-request/) need these to
-// resolve from the portal root, not the current directory — so build
+// resolve from the portal root, not the current directory  so build
 // them from BASE_URL instead.
 $portal = BASE_URL . '/modules/resident';
 
@@ -65,7 +65,7 @@ $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESI
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($page_title) ?></title>
-    <?php theme_boot(); // dark/light before the CSS paints — no flash on navigation ?>
+    <?php theme_boot(); // dark/light before the CSS paints  no flash on navigation ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">

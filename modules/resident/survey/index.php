@@ -1,20 +1,20 @@
 <?php
 /**
  * =====================================================================
- * SURVEY (resident side) — modules/resident/survey/index.php
+ * SURVEY (resident side)  modules/resident/survey/index.php
  * =====================================================================
- * MODULE_SPEC.md 1.1.3 — the same census survey a BHW would normally
+ * MODULE_SPEC.md 1.1.3  the same census survey a BHW would normally
  * collect house-to-house, available online. Feeds `survey_submissions`,
- * NOT `resident_records` directly — every submission sits as
+ * NOT `resident_records` directly  every submission sits as
  * verification_status='Pending' until a Secretary/BHW reviews it
  * (modules/admin/survey-review/), checks it against existing records
  * for duplicates/fraud, and merges it in.
  *
- * ACCESS: 'Resident' role only — deliberately NOT gated on
+ * ACCESS: 'Resident' role only  deliberately NOT gated on
  * verification_status = 'Verified' the way Document Request is
  * (modules/resident/document-request/). Document requests need a
  * trusted, already-confirmed identity because they release an official
- * document; the survey is the OPPOSITE direction — it's how a resident
+ * document; the survey is the OPPOSITE direction  it's how a resident
  * (including one still Pending, or even one the portal never finished
  * verifying) helps get their own census record accurate/complete in
  * the first place. Gating it behind verification would make it
@@ -23,7 +23,7 @@
  * resident_records is what keeps this safe to leave open.
  *
  * Pre-fills from the resident's own resident_records row (same lookup
- * as Document Request — see that module's header comment: a resident's
+ * as Document Request  see that module's header comment: a resident's
  * portal account IS their resident_records row, there's no separate
  * link to chase). Purely a convenience default; every field stays
  * editable, and the duplicate check re-derives its own match from
@@ -53,7 +53,7 @@ $val = function (string $key) use ($old, $resident) {
     return $resident[$key] ?? '';
 };
 
-$page_title = 'Resident Survey — Barangay Balibago Portal';
+$page_title = 'Resident Survey  Barangay Balibago Portal';
 $active = 'survey';
 require __DIR__ . '/../portal/partials/header.php';
 ?>

@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * PRINTABLE DOCUMENT TEMPLATE — includes/document-print.php
+ * PRINTABLE DOCUMENT TEMPLATE  includes/document-print.php
  * =====================================================================
  * The barangay's issued-copy sheet for a Completed document request,
  * with the verification QR (MODULE_SPEC.md 2.3). Shared by:
@@ -10,7 +10,7 @@
  *     owns the request)
  * so the letterhead / wording / layout lives in exactly one place.
  *
- * This is NOT the legal certificate itself — per-document-type wording
+ * This is NOT the legal certificate itself  per-document-type wording
  * is a later concern. It's the barangay's issued copy carrying the
  * reference code and the scannable authenticity check.
  *
@@ -40,7 +40,7 @@ function render_document_printout(array $r, string $back_url): void
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Print — <?= esc($r['doctype_name']) ?> (<?= esc($r['ref_code']) ?>)</title>
+    <title>Print  <?= esc($r['doctype_name']) ?> (<?= esc($r['ref_code']) ?>)</title>
     <style>
         * { box-sizing: border-box; }
         body { font-family: 'Times New Roman', Georgia, serif; color: #111; margin: 0; padding: 40px; }
@@ -97,7 +97,7 @@ function render_document_printout(array $r, string $back_url): void
             <?php if ($r['pob']): ?>
                 <div><span class="label">Place of birth:</span><?= esc($r['pob']) ?></div>
             <?php endif; ?>
-            <div><span class="label">Purpose:</span><?= esc($r['docreq_purpose'] ?: '—') ?></div>
+            <div><span class="label">Purpose:</span><?= esc($r['docreq_purpose'] ?: '') ?></div>
             <div><span class="label">Date released:</span><?= esc(format_date($released_on, 'F d, Y')) ?></div>
         </div>
 

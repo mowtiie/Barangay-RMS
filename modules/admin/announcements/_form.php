@@ -1,10 +1,10 @@
 <?php
 /**
  * =====================================================================
- * ANNOUNCEMENT FORM PARTIAL — modules/admin/announcements/_form.php
+ * ANNOUNCEMENT FORM PARTIAL  modules/admin/announcements/_form.php
  * =====================================================================
  * Shared by form.php (add + edit modes). Fields: announcement_title,
- * announcement_desc, file_name (optional JPG/PNG/WebP image — typically
+ * announcement_desc, file_name (optional JPG/PNG/WebP image  typically
  * an infographic). initImagePreview() in assets/js/ui.js renders a
  * thumbnail of the picked file before the form is saved.
  * =====================================================================
@@ -48,7 +48,7 @@ $announcement = $announcement ?? [];
         // The editor's actual content is HTML (bold/italic/underline/
         // lists/link/heading via the toolbar). $old, on a failed-
         // validation resubmit, is the RAW $_POST (flash_form_errors()
-        // in controller.php flashes $_POST, not the sanitized $data) —
+        // in controller.php flashes $_POST, not the sanitized $data) 
         // re-running it through sanitize_announcement_html() here is NOT
         // optional: without it, an unsanitized resubmit would be printed
         // straight into the <template> below and then into the live
@@ -64,7 +64,7 @@ $announcement = $announcement ?? [];
         </div>
         <!-- Starting HTML lives in an inert <template>, not a JS string
              literal (which would need its own escaping/injection
-             handling) — initAnnouncementEditor() reads it once via
+             handling)  initAnnouncementEditor() reads it once via
              .innerHTML. -->
         <template id="announcement-editor-initial"><?= $desc_html ?></template>
         <input type="hidden" id="announcement_desc" name="announcement_desc" value="<?= esc($desc_html) ?>">
@@ -73,7 +73,7 @@ $announcement = $announcement ?? [];
 
     <div class="form-group">
         <label for="file_name">Image / infographic (optional)</label>
-        <p class="text-muted"><small>JPG, PNG or WebP, up to <?= (int) (MAX_UPLOAD_SIZE / 1024 / 1024) ?>MB. Residents see it on the announcements grid and full-size when they open the post — a portrait infographic works well.</small></p>
+        <p class="text-muted"><small>JPG, PNG or WebP, up to <?= (int) (MAX_UPLOAD_SIZE / 1024 / 1024) ?>MB. Residents see it on the announcements grid and full-size when they open the post  a portrait infographic works well.</small></p>
         <?php if (!empty($announcement['file_name'])): ?>
             <div>
                 <img src="<?= esc(BASE_URL . '/uploads/' . $announcement['file_name']) ?>" alt="Current image" style="max-width:280px;display:block;margin-bottom:6px;border-radius:6px;">

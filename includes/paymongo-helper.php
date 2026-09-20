@@ -1,29 +1,29 @@
 <?php
 /**
  * =====================================================================
- * PAYMONGO HELPER (test mode) — includes/paymongo-helper.php
+ * PAYMONGO HELPER (test mode)  includes/paymongo-helper.php
  * =====================================================================
  * Phase 10. Everything that talks to the PayMongo REST API lives here,
  * so the rest of the app never sees an API key or a curl handle.
  *
  * Two public jobs:
- *   1. create_payment_link()      — POST /v1/links, hand the resident a
+ *   1. create_payment_link()       POST /v1/links, hand the resident a
  *                                   hosted checkout page for a document
  *                                   fee.
- *   2. verify_webhook_signature() — prove an incoming webhook really
+ *   2. verify_webhook_signature()  prove an incoming webhook really
  *                                   came from PayMongo before we act on
  *                                   it, so modules/webhooks/paymongo-webhook.php
  *                                   can't be spoofed into marking a
  *                                   request paid.
  *
  * MODE: test mode only for the capstone demo (docs/MODULE_SPEC.md
- * "Deployment notes"). The keys below come from .env — never hardcoded,
+ * "Deployment notes"). The keys below come from .env  never hardcoded,
  * never committed (CLAUDE.md "Security & compliance"). Test keys look
  * like  sk_test_xxx / pk_test_xxx ; the webhook signing secret looks
  * like  whsk_xxx  and is shown once when you create the webhook in the
  * PayMongo dashboard (or via their API).
  *
- * NOT auto-loaded by includes/init.php — require_once this only on the
+ * NOT auto-loaded by includes/init.php  require_once this only on the
  * two files that need it (the resident document-request controller and
  * the webhook endpoint).
  * =====================================================================
@@ -35,7 +35,7 @@ const PAYMONGO_API_BASE = 'https://api.paymongo.com/v1';
 
 /**
  * PayMongo's Links API minimum charge, in centavos (₱100.00). A fee
- * below this can't be collected through a payment link — the resident
+ * below this can't be collected through a payment link  the resident
  * controller checks this before even calling create_payment_link() and
  * falls back to manual "pay at the counter".
  */
@@ -45,7 +45,7 @@ const PAYMONGO_MIN_AMOUNT_CENTAVOS = 10000;
  * Read the PayMongo settings out of .env once and cache them.
  * config/db.php already parsed .env into $env at include time, but that
  * variable isn't reliably in scope here (this file can be required from
- * a controller function), so we parse the same file again — cheap, and
+ * a controller function), so we parse the same file again  cheap, and
  * it keeps this helper self-contained the way config/db.php is.
  *
  * @return array{secret_key: string, public_key: string, webhook_secret: string}
@@ -72,7 +72,7 @@ function paymongo_config(): array
 }
 
 /**
- * True when a secret key is present — the resident controller uses this
+ * True when a secret key is present  the resident controller uses this
  * to decide whether the PayMongo path is even available (a fresh
  * clone / a teammate who hasn't filled in .env yet should degrade to
  * manual payment, not throw).
@@ -147,12 +147,12 @@ function paymongo_request(string $method, string $path, ?array $body = null): ar
 /**
  * Create a PayMongo hosted payment link for one document-request fee.
  *
- * @param float  $amount            fee in PESOS (e.g. 100.00) — converted
+ * @param float  $amount            fee in PESOS (e.g. 100.00)  converted
  *                                  to centavos for the API
  * @param string $description       shown on the checkout page, e.g.
- *                                  "Barangay Clearance — Barangay Balibago"
+ *                                  "Barangay Clearance  Barangay Balibago"
  * @param string $reference_number  our own reference (the request's
- *                                  ref_code) — stored in the link's
+ *                                  ref_code)  stored in the link's
  *                                  "remarks" so it's visible in the
  *                                  PayMongo dashboard next to the payment
  *
@@ -177,7 +177,7 @@ function create_payment_link(float $amount, string $description, string $referen
         ];
     }
 
-    // POST /v1/links — creates the link and returns it with a
+    // POST /v1/links  creates the link and returns it with a
     // checkout_url the resident's browser can be sent straight to.
     $res = paymongo_request('POST', '/links', [
         'data' => [
@@ -205,7 +205,7 @@ function create_payment_link(float $amount, string $description, string $referen
 }
 
 /**
- * Fetch a link by id — used by the webhook as a fallback to read the
+ * Fetch a link by id  used by the webhook as a fallback to read the
  * real paid amount straight from PayMongo when the event payload
  * doesn't carry it. Returns the decoded "data" object or null.
  *
@@ -229,9 +229,9 @@ function paymongo_get_link(string $link_id): ?array
  *
  *     t=1650623000,te=<hex sig>,li=<hex sig>
  *
- *   t  — the unix timestamp when PayMongo generated the signature
- *   te — HMAC-SHA256 signature for TEST-mode webhooks
- *   li — HMAC-SHA256 signature for LIVE-mode webhooks
+ *   t   the unix timestamp when PayMongo generated the signature
+ *   te  HMAC-SHA256 signature for TEST-mode webhooks
+ *   li  HMAC-SHA256 signature for LIVE-mode webhooks
  *
  * The signed message is  "<t>.<raw request body>"  and the key is the
  * webhook's signing secret (whsk_xxx). We recompute the HMAC and
@@ -240,7 +240,7 @@ function paymongo_get_link(string $link_id): ?array
  * tampered with in transit) and must be rejected.
  *
  * @param string $payload           the RAW request body, exactly as
- *                                  received (php://input) — NOT a
+ *                                  received (php://input)  NOT a
  *                                  re-encoded array
  * @param string $signature_header  value of the Paymongo-Signature header
  * @param string $webhook_secret    the webhook signing secret from .env
@@ -275,7 +275,7 @@ function verify_webhook_signature(string $payload, string $signature_header, str
         return false;
     }
 
-    // Candidate signatures we'll accept (test first, then live — a demo
+    // Candidate signatures we'll accept (test first, then live  a demo
     // uses test keys, but accepting either means flipping to live keys
     // later doesn't silently break verification).
     $candidates = array_filter([$parts['te'] ?? null, $parts['li'] ?? null]);

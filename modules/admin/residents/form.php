@@ -1,13 +1,13 @@
 <?php
 /**
  * =====================================================================
- * ADD / EDIT RESIDENT — modules/admin/residents/form.php
+ * ADD / EDIT RESIDENT  modules/admin/residents/form.php
  * =====================================================================
  * One page for both modes:
  *   - no ?id      → add a resident (blank form, POSTs action=add)
  *   - ?id=N       → edit resident N (pre-filled, POSTs action=edit&id=N)
  *
- * This page only RENDERS the form — every write goes through
+ * This page only RENDERS the form  every write goes through
  * controller.php (see its top comment for why the two are split). The
  * fields themselves live in the shared _form.php partial.
  * =====================================================================
@@ -24,7 +24,7 @@ $editing = $id > 0;
 require_permission($editing ? 'residents.edit' : 'residents.add');
 
 if ($editing) {
-    // Deliberately archive IS NULL — you can't open the edit form for an
+    // Deliberately archive IS NULL  you can't open the edit form for an
     // already-archived resident. Un-archiving (if ever needed) is a
     // separate, explicit action, not a side effect of editing.
     $stmt = $pdo->prepare('SELECT * FROM resident_records WHERE id = ? AND archive IS NULL');
@@ -37,7 +37,7 @@ if ($editing) {
     $form_action = 'controller.php?action=edit&id=' . $id;
     $heading = 'Edit Resident: ' . $resident['firstname'] . ' ' . $resident['lastname'];
 } else {
-    $resident = []; // no DB row yet — _form.php falls back to $old, then blank
+    $resident = []; // no DB row yet  _form.php falls back to $old, then blank
     $form_action = 'controller.php?action=add';
     $heading = 'Add Resident';
 }
@@ -58,7 +58,7 @@ $old = $flash['old'];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= esc($heading) ?> — Barangay Balibago RMS</title>
+    <title><?= esc($heading) ?>  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

@@ -1,4 +1,4 @@
-# /includes is server-side only — PHP helpers, the role guard, the
+# /includes is server-side only  PHP helpers, the role guard, the
 # vendored QR library. Nothing in here is ever meant to be requested
 # directly over HTTP; pages pull these in with require_once. Deny all
 # direct access so e.g. /includes/lib/qrcode.php or /includes/db-style

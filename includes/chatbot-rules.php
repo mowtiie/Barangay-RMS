@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * FAQ CHATBOT RULES — includes/chatbot-rules.php
+ * FAQ CHATBOT RULES  includes/chatbot-rules.php
  * =====================================================================
  * MODULE_SPEC.md 1.2: "Automated FAQ assistant embedded in the resident
  * portal ... rule-based/keyword matching is sufficient; no external LLM
@@ -11,7 +11,7 @@
  * trigger keywords plus a canned response. chatbot_answer() lowercases
  * the visitor's message, strips punctuation, and returns the response
  * of the FIRST rule with a trigger that appears in it. No match -> the
- * fallback. (The controller — modules/resident/chatbot/controller.php —
+ * fallback. (The controller  modules/resident/chatbot/controller.php 
  * checks for a document-request reference code FIRST and answers that
  * with a live DB lookup instead, bypassing this file entirely; this
  * file's own chatbot_answer() stays exactly what its doc comment below
@@ -27,7 +27,7 @@
  * built by chatbot_link()). They never include any part of the
  * visitor's message, so the widget can render them as-is.
  *
- * NOT auto-loaded by includes/init.php — require_once this from the
+ * NOT auto-loaded by includes/init.php  require_once this from the
  * chatbot controller only.
  * =====================================================================
  */
@@ -46,7 +46,7 @@ function chatbot_link(string $path, string $label): string
 }
 
 /**
- * The rule table. Order matters — first trigger hit wins.
+ * The rule table. Order matters  first trigger hit wins.
  *
  * @return array<int, array{triggers: string[], response: string}>
  */
@@ -177,7 +177,7 @@ function chatbot_fallback(): string
 /**
  * Run a visitor message through the rules and return the matched
  * response (or the fallback). Pure function of its input + the rule
- * table — no DB, no session, no side effects.
+ * table  no DB, no session, no side effects.
  */
 function chatbot_answer(string $message): string
 {

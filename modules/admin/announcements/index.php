@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * ANNOUNCEMENTS — LIST — modules/admin/announcements/index.php
+ * ANNOUNCEMENTS  LIST  modules/admin/announcements/index.php
  * =====================================================================
  * MODULE_SPEC.md 1.3, staff side. Same list/CRUD shape as Blotters etc.
  * Role: System Administrator, Barangay Chairman, Barangay Secretary.
@@ -50,7 +50,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Announcements — Barangay Balibago RMS</title>
+    <title>Announcements  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

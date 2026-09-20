@@ -1,18 +1,18 @@
 <?php
 /**
  * =====================================================================
- * DOCUMENT REQUEST CONTROLLER (resident side) — modules/resident/document-request/controller.php
+ * DOCUMENT REQUEST CONTROLLER (resident side)  modules/resident/document-request/controller.php
  * =====================================================================
  * The only file here that writes to document_request. POST-only,
- * CSRF-checked, resident-gated, re-validated server-side — same
+ * CSRF-checked, resident-gated, re-validated server-side  same
  * conventions as every other controller in this codebase.
  *
  * Reuses generate_ref_code() and the status lookup from
- * includes/document-requests.php — the SAME helper the staff-side
+ * includes/document-requests.php  the SAME helper the staff-side
  * controller (modules/admin/document-requests/controller.php) already
  * uses, not a re-implementation.
  *
- * GOTCHA — no log_activity() here: user_logs.user_id is NOT NULL with a
+ * GOTCHA  no log_activity() here: user_logs.user_id is NOT NULL with a
  * foreign key to the STAFF `users` table (see
  * includes/activity-logger.php's top comment and
  * modules/resident/register.php / login.php, which hit the same wall).
@@ -45,7 +45,7 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
 $resident_id = (int) $_SESSION['user_id'];
 
 // Re-check verification status against the LIVE row, not just "this
-// session exists" — a resident only ever gets a session once Verified,
+// session exists"  a resident only ever gets a session once Verified,
 // but staff could have reversed that mid-session, and this is a
 // state-changing action worth the extra query.
 $stmt = $pdo->prepare(
@@ -63,7 +63,7 @@ if (!$resident || $resident['verification_status'] !== VERIFICATION_VERIFIED) {
 }
 
 // -----------------------------------------------------------------
-// Validation — same shape as the staff-side controller's
+// Validation  same shape as the staff-side controller's
 // validate_docreq_input(), plus a required payment_type (the staff
 // walk-in form allows "cash at counter" instead; an online submission
 // needs an actual method on file).
@@ -170,11 +170,11 @@ try {
     // PayMongo path (Phase 10)
     // -----------------------------------------------------------------
     // Only when the resident picked "PayMongo (Test Mode)". E-Wallet /
-    // Bank Transfer are unchanged — the request sits at Pending and
+    // Bank Transfer are unchanged  the request sits at Pending and
     // staff confirm the payment manually at release time.
     //
     // The request row already exists (status Submitted, transac_status
-    // Pending) regardless of what happens next — so a failed / abandoned
+    // Pending) regardless of what happens next  so a failed / abandoned
     // checkout just leaves a normal unpaid request the resident (or
     // staff) can deal with, rather than losing the submission.
     $paymongo_type_id = payment_type_id($pdo, PAYMENT_TYPE_PAYMONGO);
@@ -185,7 +185,7 @@ try {
         $doc_name = DOC_TYPES[$d['doc_type']] ?? 'Barangay document';
         $link = create_payment_link(
             $fee,
-            $doc_name . ' fee — Barangay Balibago (Ref ' . $ref_code . ')',
+            $doc_name . ' fee  Barangay Balibago (Ref ' . $ref_code . ')',
             $ref_code
         );
 
@@ -202,7 +202,7 @@ try {
                 $new_id, $ref_code, $link['link_id']
             ));
 
-            // NOT a straight redirect to PayMongo's checkout_url — Links
+            // NOT a straight redirect to PayMongo's checkout_url  Links
             // (unlike Checkout Sessions) has no success_url, so a resident
             // sent there directly lands on PayMongo's own confirmation
             // page after paying with no way back to this site. Send them
@@ -219,10 +219,10 @@ try {
 
         // Link creation failed (misconfigured keys, amount below
         // PayMongo's ₱100 minimum, PayMongo down...). Don't strand the
-        // resident — the request is already saved; tell them to pay at
+        // resident  the request is already saved; tell them to pay at
         // the counter and let staff take it from there.
         error_log(sprintf(
-            'Resident document request #%d (ref %s): PayMongo link creation failed — %s',
+            'Resident document request #%d (ref %s): PayMongo link creation failed  %s',
             $new_id, $ref_code, $link['error']
         ));
         redirect(
@@ -235,7 +235,7 @@ try {
 
     redirect(
         BASE_URL . '/modules/resident/document-request/index.php#my-requests',
-        "Request submitted. Your reference code is {$ref_code} — keep it for your records.",
+        "Request submitted. Your reference code is {$ref_code}  keep it for your records.",
         'success'
     );
 } catch (PDOException $e) {

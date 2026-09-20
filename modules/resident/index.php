@@ -1,12 +1,12 @@
 <?php
 /**
  * =====================================================================
- * RESIDENTS PORTAL — HOME — modules/resident/index.php
+ * RESIDENTS PORTAL  HOME  modules/resident/index.php
  * =====================================================================
  * Public landing page (MODULE_SPEC.md 1.0/1.1/1.4). No login required to
  * view. One scrolling page (Phase 15): hero, then <section id="services">
  * (formerly its own services.php) and <section id="about"> (formerly
- * about.php) further down — the nav's Services/About links now point at
+ * about.php) further down  the nav's Services/About links now point at
  * index.php#services / index.php#about instead of separate pages (see
  * partials/header.php's header comment for the full rationale, and
  * services.php/about.php, now thin redirects to those anchors for
@@ -17,22 +17,22 @@
  */
 
 require_once __DIR__ . '/../../includes/init.php';
-require_once __DIR__ . '/../../includes/barangay-settings.php'; // barangay_setting() — About section's Contact Us
+require_once __DIR__ . '/../../includes/barangay-settings.php'; // barangay_setting()  About section's Contact Us
 
-// Still used for the hero's "Welcome back" line below — just no longer
+// Still used for the hero's "Welcome back" line below  just no longer
 // branches the services grid (see $services' own comment).
 $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT);
 
-// Same four cards regardless of login state (2026-09 revision — this used
+// Same four cards regardless of login state (2026-09 revision  this used
 // to branch on $is_resident: guests saw these four with "Login to Access"
 // buttons on the three gated ones, a logged-in resident saw a different
 // two-card layout instead ("Go to your Portal" + Verify a Document). Now
 // everyone sees the same grid, every card a plain link straight to its
 // page. A guest clicking a gated one just hits that page's own
-// require_resident_login() and gets bounced to login.php — the same
+// require_resident_login() and gets bounced to login.php  the same
 // guard that already protects it directly, no modal needed here.
 //
-// PHASE 19: Document Request's own tile now covers tracking too — the
+// PHASE 19: Document Request's own tile now covers tracking too  the
 // former "Track Your Request" tile pointed at what's now just a
 // redirect stub (document-request/tracker.php), folded into that page's
 // own #my-requests section, same merge as Court Reservation/My
@@ -41,7 +41,7 @@ $services = [
     [
         'icon'  => '&#128196;',
         'title' => 'Document Request',
-        'desc'  => 'Apply online for a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID — and track every request you\'ve filed, all on the same page.',
+        'desc'  => 'Apply online for a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID  and track every request you\'ve filed, all on the same page.',
         'href'  => 'document-request/index.php',
     ],
     [
@@ -53,7 +53,7 @@ $services = [
     [
         'icon'  => '&#127967;',
         'title' => 'Court Reservation',
-        'desc'  => 'Reserve the barangay court/hall for your event — see open dates and submit a request.',
+        'desc'  => 'Reserve the barangay court/hall for your event  see open dates and submit a request.',
         'href'  => 'court-reservation/index.php',
     ],
     [
@@ -65,7 +65,7 @@ $services = [
     ],
 ];
 
-$page_title = 'Barangay Balibago — Home';
+$page_title = 'Barangay Balibago  Home';
 require __DIR__ . '/partials/header.php';
 ?>
 
@@ -73,7 +73,7 @@ require __DIR__ . '/partials/header.php';
     .hero {
         position: relative;
         /* z-index:0, not just position:relative, is what actually makes
-           this establish its OWN stacking context — without an explicit
+           this establish its OWN stacking context  without an explicit
            z-index here (auto doesn't count), the ::before/::after below
            (z-index:-1) escape .hero entirely and paint behind
            .resident-content's own opaque background instead of just
@@ -90,14 +90,14 @@ require __DIR__ . '/partials/header.php';
         overflow: hidden;
         margin-top: calc(-1 * var(--spacing-24));
         /* Full-bleed to the actual browser viewport, not just out of
-           .resident-content's own padding — .resident-content-inner
+           .resident-content's own padding  .resident-content-inner
            (assets/css/layout.css) caps at max-width:1100px and centers
            itself, so a plain negative-margin-vs-padding trick only
            reached that 1100px column's edge, leaving a visible gray
            gutter on wide screens. The standard break-out-of-a-centered-
            container idiom: shift right by 50% of the (centered, narrow)
            containing block, then pull back left by 50% of the actual
-           viewport width — the two don't cancel evenly unless the
+           viewport width  the two don't cancel evenly unless the
            container really does span the full viewport, which is
            exactly the point: the mismatch is what pushes this out to
            the true edges regardless of how the ancestor is constrained. */
@@ -111,16 +111,16 @@ require __DIR__ . '/partials/header.php';
     /* width:100vw can be slightly wider than the visible viewport when a
        vertical scrollbar is present (vw includes the scrollbar's own
        width in most browsers), which would otherwise add an unwanted
-       horizontal scrollbar to the whole page. Scoped to this page only —
+       horizontal scrollbar to the whole page. Scoped to this page only 
        it's the only one using the full-bleed technique above.
-       overflow-x: clip (not hidden) deliberately — setting overflow-x to
+       overflow-x: clip (not hidden) deliberately  setting overflow-x to
        anything but 'visible' while overflow-y is still its default
        'visible' forces the COMPUTED overflow-y to 'auto' too (CSS
        Overflow spec), silently turning body into its own independent
        scroll container. 'clip' is exempt from that coercion (it doesn't
        establish a scrollport the way hidden/auto/scroll do), so
        overflow-y stays genuinely 'visible' and the page keeps one
-       single scroll context — which matters here more than most pages,
+       single scroll context  which matters here more than most pages,
        since this is now a long scrolling page with in-page #services/
        #about anchor jumps that need a normal, single scroll position. */
     body {
@@ -128,15 +128,15 @@ require __DIR__ . '/partials/header.php';
         overflow-y: visible;
     }
 
-    /* Deliberately NOT `scroll-behavior: smooth` here — tried it for the
+    /* Deliberately NOT `scroll-behavior: smooth` here  tried it for the
        #services/#about nav jumps, but a FRESH page load with a URL
        fragment (index.php#about clicked from a different page, the
        common case, not just same-page clicks) races the animated scroll
        against the hero photo/layout still settling, and reliably
        overshot past the target section. Plain instant jump (the
-       browser default) doesn't have that race — reliability over polish. */
+       browser default) doesn't have that race  reliability over polish. */
     /* The fade/slide-in itself is the shared .reveal-on-scroll utility
-       (assets/css/base.css) now — this class only carries this page's own
+       (assets/css/base.css) now  this class only carries this page's own
        layout (the divider + spacing between sections). */
     .home-section {
         padding-top: var(--spacing-48);
@@ -153,7 +153,7 @@ require __DIR__ . '/partials/header.php';
         position: absolute;
         /* Slightly oversized + centered so the blur below (which softens
            this layer's own edges) never reveals a sliver of .hero's own
-           transparent background at the box boundary — .hero's own
+           transparent background at the box boundary  .hero's own
            overflow:hidden then clips it back down to the hero's exact
            size, leaving a clean edge. */
         top: -10px;
@@ -252,7 +252,7 @@ require __DIR__ . '/partials/header.php';
             padding: var(--spacing-48);
             /* .resident-content's own padding-top grows from
                --spacing-24 to --spacing-32 at this same breakpoint
-               (assets/css/layout.css) — this negative margin has to
+               (assets/css/layout.css)  this negative margin has to
                grow to match, or the cancellation is short by the
                8px difference, leaving a visible gap between the navbar
                and the hero photo. */
@@ -271,7 +271,7 @@ require __DIR__ . '/partials/header.php';
         <h1>Barangay Balibago</h1>
         <p class="hero-subtitle">Lian, Batangas</p>
         <p class="hero-description">
-            Welcome to the Barangay Balibago E-Services Portal — request
+            Welcome to the Barangay Balibago E-Services Portal  request
             documents, track your applications, reserve the barangay court,
             and stay updated on community announcements, all in one place.
         </p>
@@ -291,7 +291,7 @@ require __DIR__ . '/partials/header.php';
         <p class="text-muted">
             <?= $is_resident
                 ? 'Everything you need from the barangay, in one place.'
-                : 'Everything you need from the barangay, available online — log in or register to get started.' ?>
+                : 'Everything you need from the barangay, available online  log in or register to get started.' ?>
         </p>
     </div>
 
@@ -326,7 +326,7 @@ require __DIR__ . '/partials/header.php';
             always defined it.
         </p>
         <p>
-            <em>(Placeholder — replace with Barangay Balibago's actual
+            <em>(Placeholder  replace with Barangay Balibago's actual
             founding history and milestones.)</em>
         </p>
     </div>
@@ -335,7 +335,7 @@ require __DIR__ . '/partials/header.php';
         <h3>Mission</h3>
         <p>
             To deliver responsive, transparent, and accessible public
-            service to every resident of Barangay Balibago — safeguarding
+            service to every resident of Barangay Balibago  safeguarding
             the welfare of our constituents and promoting the sustainable
             development of our community.
         </p>
@@ -354,7 +354,7 @@ require __DIR__ . '/partials/header.php';
         <h3>About This Portal</h3>
         <p>
             This E-Services Portal was built to bring Barangay Balibago's
-            census records and everyday transactions online — so residents
+            census records and everyday transactions online  so residents
             can request documents, track applications, take part in the
             community survey, reserve the barangay court, and stay informed
             through announcements, without needing to make a trip to the

@@ -1,17 +1,17 @@
 <?php
 /**
  * =====================================================================
- * HOUSEHOLD RECORDS — modules/admin/households/index.php
+ * HOUSEHOLD RECORDS  modules/admin/households/index.php
  * =====================================================================
  * Lists households with member count. Includes "View Members" action.
  *
  * Search matches household_number, address, OR a member's full name
- * (firstname+midname+lastname) — added because two residents can share
+ * (firstname+midname+lastname)  added because two residents can share
  * a first name but not a last name, so searching "juan" alone isn't
  * precise but "juan cruz" should still find the right household.
  *
  * Filters: Sitio (built from DISTINCT values actually on file, not a
- * fixed list), Household Size (bucketed member count — Empty/Small/
+ * fixed list), Household Size (bucketed member count  Empty/Small/
  * Medium/Large), and Status (Active/Archived/All, same convention as
  * every other module). Member count is computed in the main query (a
  * LEFT JOIN + GROUP BY) instead of the old per-row COUNT(*) query in a
@@ -42,7 +42,7 @@ $page = max(1, (int)($_GET['page'] ?? 1));
 $per_page = ITEMS_PER_PAGE;
 $offset = ($page - 1) * $per_page;
 
-// Sitio options come from what's actually on file (not a fixed list —
+// Sitio options come from what's actually on file (not a fixed list 
 // staff can type any sitio name on the household form), built regardless
 // of the current Status filter so the dropdown doesn't shift options out
 // from under you when you switch Active/Archived/All.
@@ -68,7 +68,7 @@ if ($sitio_filter !== '' && isset($sitio_options[$sitio_filter])) {
 if ($search !== '') {
     // Two concatenations, not one: "firstname midname lastname" alone
     // would miss a plain "juan dela cruz" search against someone whose
-    // middle name sits in between ("Juan Gonzales Dela Cruz") — nobody
+    // middle name sits in between ("Juan Gonzales Dela Cruz")  nobody
     // searches including a middle name they'd have to already know. The
     // first+last (no middle) form catches that common case.
     $where .= ' AND (h.household_number LIKE ? OR h.address LIKE ? OR EXISTS (
@@ -113,7 +113,7 @@ $total = (int) $count_stmt->fetchColumn();
 $total_pages = max(1, (int) ceil($total / $per_page));
 
 // Column sort (see resolve_sort() / sort_th() in includes/list-controls.php).
-// 'members' sorts by the member_count alias from the SELECT below — GROUP
+// 'members' sorts by the member_count alias from the SELECT below  GROUP
 // BY makes plain "id" ambiguous (both h.id and r.id are in scope), so the
 // tiebreak is qualified.
 $sort = resolve_sort([
@@ -153,7 +153,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Household Records — Barangay Balibago RMS</title>
+    <title>Household Records  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

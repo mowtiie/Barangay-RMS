@@ -1,18 +1,18 @@
 <?php
 /**
  * =====================================================================
- * SURVEY CONTROLLER (resident side) — modules/resident/survey/controller.php
+ * SURVEY CONTROLLER (resident side)  modules/resident/survey/controller.php
  * =====================================================================
  * The only file here that writes to survey_submissions. Validates,
  * runs the duplicate/fraud check (includes/survey.php), stores the raw
- * answers as JSON, and stops — resident_records is NOT touched here.
+ * answers as JSON, and stops  resident_records is NOT touched here.
  * See modules/admin/survey-review/ for the human-review step that
  * actually merges a submission in.
  *
- * GOTCHA — no log_activity() here: same wall Document Request's
+ * GOTCHA  no log_activity() here: same wall Document Request's
  * resident-side controller hit (see that file's comment). user_logs.
  * user_id is NOT NULL, FK'd to the STAFF `users` table; a resident has
- * no row there. error_log() instead — the submission still gets logged
+ * no row there. error_log() instead  the submission still gets logged
  * for real once a Secretary/BHW verifies or rejects it, since that side
  * IS staff-initiated.
  * =====================================================================
@@ -49,7 +49,7 @@ try {
             (resident_id, submitted_via, submitted_data, duplicate_flag, verification_status, date_added)
          VALUES (NULL, ?, ?, ?, ?, NOW())'
     );
-    // resident_id stays NULL here on purpose — it's "filled once
+    // resident_id stays NULL here on purpose  it's "filled once
     // matched/merged" per the schema comment, i.e. by the reviewer's
     // Verify & Merge decision, not by this duplicate-check hint. The
     // hint itself (which record, if any, looked like a match) lives in

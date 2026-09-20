@@ -1,11 +1,11 @@
 <?php
 /**
  * =====================================================================
- * NAME-SPLIT MIGRATION — scripts/migrate-name-split.php
+ * NAME-SPLIT MIGRATION  scripts/migrate-name-split.php
  * =====================================================================
  * Splits the two remaining single-field person names in the schema into
  * firstname/midname/lastname, matching resident_records/document_request/
- * officials_staffs (2026-09, confirm with adviser — see the comments on
+ * officials_staffs (2026-09, confirm with adviser  see the comments on
  * both tables in docs/DATABASE_SCHEMA.sql):
  *
  *   - transactions.resident_name          -> firstname/midname/lastname
@@ -15,11 +15,11 @@
  *                                              _midname/_lastname
  *
  * Run:
- *     php scripts/migrate-name-split.php            # dry run — reports only
+ *     php scripts/migrate-name-split.php            # dry run  reports only
  *     php scripts/migrate-name-split.php --apply     # add columns, backfill,
  *                                                     # drop the old columns
  *
- * BACKFILL HEURISTIC (best-effort — these were free-text fields, there's
+ * BACKFILL HEURISTIC (best-effort  these were free-text fields, there's
  * no reliable delimiter between a middle name and a compound surname):
  *   1 word  -> firstname = that word, midname/lastname = NULL
  *              (a non-person entry like a business/group name)
@@ -27,7 +27,7 @@
  *   3+ words -> firstname = first word, lastname = LAST word, midname =
  *              everything in between. For a compound surname like
  *              "Angel Del Rosario" this puts "Del" in midname and
- *              "Rosario" in lastname — WRONG as a semantic split, but it
+ *              "Rosario" in lastname  WRONG as a semantic split, but it
  *              round-trips back to the same displayed full name, and the
  *              existing rows are demo data (18 blotters, 1 transaction
  *              locally), not real records. Re-encode by hand afterward if
@@ -86,7 +86,7 @@ function split_name(?string $name): array
 /**
  * Add three new name columns to $table, backfill them from $old_column
  * via split_name(), then drop $old_column. No-op (reports only) if
- * $old_column is already gone — either never existed here or a prior
+ * $old_column is already gone  either never existed here or a prior
  * --apply run already did this table.
  *
  * @param string $prefix column name prefix, e.g. '' or 'blotter_owner_'
@@ -94,7 +94,7 @@ function split_name(?string $name): array
 function migrate_name_column(PDO $pdo, bool $apply, string $table, string $old_column, string $prefix): void
 {
     // $table/$old_column/$prefix are interpolated into ALTER/SELECT/UPDATE
-    // below — identifiers can't be bound as PDO params. Every call site at
+    // below  identifiers can't be bound as PDO params. Every call site at
     // the bottom of this file passes a literal string (no argv-driven table
     // or column), so this can never actually trip; it's belt-and-braces so
     // the function can't be pointed at attacker input by a future caller.
@@ -107,7 +107,7 @@ function migrate_name_column(PDO $pdo, bool $apply, string $table, string $old_c
     }
 
     if (!column_exists($pdo, $table, $old_column)) {
-        echo "  {$table}.{$old_column}: already migrated (column not found) — skipping.\n";
+        echo "  {$table}.{$old_column}: already migrated (column not found)  skipping.\n";
         return;
     }
 
@@ -136,7 +136,7 @@ function migrate_name_column(PDO $pdo, bool $apply, string $table, string $old_c
     }
 
     $pdo->exec("ALTER TABLE {$table} DROP COLUMN {$old_column}");
-    echo "  {$table}.{$old_column}: done — column dropped, {$count} row(s) backfilled.\n";
+    echo "  {$table}.{$old_column}: done  column dropped, {$count} row(s) backfilled.\n";
 }
 
 echo $apply ? "Applying name-split migration...\n\n" : "Dry run (pass --apply to make changes)...\n\n";

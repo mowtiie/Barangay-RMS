@@ -1,6 +1,6 @@
 /**
  * =====================================================================
- * PAGE LAYOUTS — assets/css/layout.css
+ * PAGE LAYOUTS  assets/css/layout.css
  * =====================================================================
  * High-level page structure for admin and resident-facing areas.
  * These classes define HOW major sections are arranged, not their
@@ -12,8 +12,8 @@
  * the layout for tablets and desktops (wider screens).
  *
  * Two main layouts are available:
- *   .admin-container  — for staff/Record Management System pages
- *   .resident-container — for public portal pages (future)
+ *   .admin-container   for staff/Record Management System pages
+ *   .resident-container  for public portal pages (future)
  * =====================================================================
  */
 
@@ -78,7 +78,7 @@
  *     <footer class="resident-footer">...</footer>
  *   </div>
  * Distinct from .admin-container on purpose: a top navbar for
- * everyone, no sidebar — this is the warmer, public-facing side of the
+ * everyone, no sidebar  this is the warmer, public-facing side of the
  * app, not the staff utility panel.
  * ===================================================================== */
 
@@ -106,7 +106,7 @@
     margin: 0 auto;
 }
 
-/* Just a copyright bar — the description/contact/quick-links content
+/* Just a copyright bar  the description/contact/quick-links content
    this used to carry lives on about.php instead (see partials/footer.php). */
 .resident-footer {
     background-color: var(--color-primary);
@@ -169,7 +169,7 @@
 }
 
 /* A stray <p> right after the header (older pages put the back-link
-   here — new form.php pages put .back-link above the header instead). */
+   here  new form.php pages put .back-link above the header instead). */
 .page-header + p {
     margin-top: 0;
     margin-bottom: var(--spacing-16);
@@ -234,7 +234,7 @@ p:has(> .back-link) {
  * LIST-PAGE INLINE FILTER (Court Reservations)
  * A filter-only page: one label + <select data-autosubmit> that applies on
  * change (assets/js/ui.js → initListFilters), sitting next to the page's
- * own action button. Not used where there is a text search — those pages
+ * own action button. Not used where there is a text search  those pages
  * use .filterbar below.
  */
 .list-toolbar {
@@ -265,7 +265,7 @@ p:has(> .back-link) {
  * to open first), and removable chips for the active constraints.
  * Markup: render_filter_bar() in includes/list-controls.php. One GET
  * <form>; a <select> applies only on submit (Search / Apply filters),
- * never mid-choice. Below 768px each control stacks full-width — see
+ * never mid-choice. Below 768px each control stacks full-width  see
  * the media query at the end of this section.
  */
 .filterbar {
@@ -380,7 +380,7 @@ p:has(> .back-link) {
 }
 
 /* Mobile/tablet: one control per row instead of a cramped multi-column
-   wrap — the filter bar is always visible now (no toggle to collapse it
+   wrap  the filter bar is always visible now (no toggle to collapse it
    out of the way first), so it needs to read cleanly at every width. */
 @media (max-width: 767.98px) {
     .filterbar__main {
@@ -398,7 +398,7 @@ p:has(> .back-link) {
     }
 
     .filterbar__panel .form-group {
-        /* Reset the desktop row's flex-basis: 160px — in this column
+        /* Reset the desktop row's flex-basis: 160px  in this column
            layout flex-basis sizes height, not width, and left unset here
            it was stretching every field to a 160px-tall box. */
         flex: 0 1 auto;
@@ -460,7 +460,7 @@ p:has(> .back-link) {
         transition: width 0.2s ease;
     }
 
-    /* Desktop collapse toggle (components.css's .sidebar-toggle) — only
+    /* Desktop collapse toggle (components.css's .sidebar-toggle)  only
        makes sense once the sidebar is a real side-by-side column, so it
        stays hidden below this breakpoint; the mobile hamburger covers
        show/hide there instead. */
@@ -469,12 +469,12 @@ p:has(> .back-link) {
     }
 
     /* Icon-only collapsed rail. Labels, the group expand arrow, and
-       submenus all hide — a 64px rail has no room for a flyout, so
+       submenus all hide  a 64px rail has no room for a flyout, so
        initSidebarCollapse() (assets/js/ui.js) expands the sidebar back
        out and opens the group instead when its icon is clicked. */
     .sidebar.sidebar-collapsed {
         /* components.css's base .sidebar has an unconditional
-           min-width:240px (sized for the full label+icon layout) — it
+           min-width:240px (sized for the full label+icon layout)  it
            wins over this width unless overridden here too, which is
            what kept the "collapsed" rail stuck at 240px. */
         width: 64px;

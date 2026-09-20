@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * MARK ANNOUNCEMENTS SEEN — modules/resident/announcements-seen.php
+ * MARK ANNOUNCEMENTS SEEN  modules/resident/announcements-seen.php
  * =====================================================================
  * Tiny JSON endpoint the notification bell POSTs to when a resident
  * opens it (see assets/js/ui.js). Sets resident_records
@@ -9,7 +9,7 @@
  * 9A). POST-only, CSRF-checked, resident session required.
  *
  * announcements.php calls the same UPDATE when a resident opens the full
- * list — either path marks everything posted so far as seen.
+ * list  either path marks everything posted so far as seen.
  * =====================================================================
  */
 

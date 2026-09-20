@@ -1,10 +1,10 @@
 <?php
 /**
  * =====================================================================
- * RESIDENT RESIDENCY STATUS ("weeding") — modules/admin/residents/status.php
+ * RESIDENT RESIDENCY STATUS ("weeding")  modules/admin/residents/status.php
  * =====================================================================
  * Records a real-world life event on a resident: Deceased or Moved Out
- * (or a restore back to Active). Renders the form only — the write goes
+ * (or a restore back to Active). Renders the form only  the write goes
  * through controller.php?action=set_status, same render/controller split
  * as form.php. See controller.php's handle_set_status() for the logic
  * and why this is a separate audited action instead of a field on the
@@ -55,7 +55,7 @@ $full_name = trim($resident['firstname'] . ' ' . $resident['midname'] . ' ' . $r
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Residency Status — Barangay Balibago RMS</title>
+    <title>Residency Status  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

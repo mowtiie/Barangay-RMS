@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * SHARED HOUSEHOLD FORM — modules/admin/households/_form.php
+ * SHARED HOUSEHOLD FORM  modules/admin/households/_form.php
  * =====================================================================
  * Shared by form.php (add + edit modes). Same pattern as Resident/Officials.
  * Simpler form: just three fields (household_number, address, sitio).

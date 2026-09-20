@@ -1,17 +1,17 @@
 <?php
 /**
  * =====================================================================
- * BHW SURVEY INTAKE — modules/admin/survey-review/bhw-intake.php
+ * BHW SURVEY INTAKE  modules/admin/survey-review/bhw-intake.php
  * =====================================================================
  * The SAME survey a resident could fill out online (MODULE_SPEC.md
  * 1.1.3, "seniors / non-tech residents can still be surveyed in person
  * by a BHW, who encodes on their behalf"), but filled in by a BHW who
  * just visited someone house-to-house. Submits into the exact same
- * survey_submissions table and review queue as an online submission —
+ * survey_submissions table and review queue as an online submission 
  * only submitted_via differs ('BHW-Assisted' vs 'Online').
  *
  * Role: Barangay Health Worker (per MODULE_SPEC.md) + System
- * Administrator (CLAUDE.md: Admin gets "everything ... all modules") —
+ * Administrator (CLAUDE.md: Admin gets "everything ... all modules") 
  * NOT Secretary or Chairman, who already have direct Resident Records
  * CRUD and don't need a second path to the same data. See
  * controller.php's handle_intake() for the matching enforcement (this
@@ -36,7 +36,7 @@ $val = fn (string $key) => $old[$key] ?? '';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BHW Survey Intake — Barangay Balibago RMS</title>
+    <title>BHW Survey Intake  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

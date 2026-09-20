@@ -1,14 +1,14 @@
 <?php
 /**
  * =====================================================================
- * STAFF NOTIFICATION BELL — includes/staff-notifications.php
+ * STAFF NOTIFICATION BELL  includes/staff-notifications.php
  * =====================================================================
  * A navbar bell for the Barangay Chairman / Secretary showing how many
  * items are currently awaiting staff action across three queues:
  * Document Requests, Court Reservations, Resident Verification.
  *
  * This is a QUEUE-DEPTH indicator, not a "new since you last looked"
- * feed — the count always reflects what's outstanding right now,
+ * feed  the count always reflects what's outstanding right now,
  * computed with the exact same WHERE clause each module's own list page
  * already uses as its default filter (see the comment on each query
  * below), so the badge and the page it links to can never disagree. No
@@ -16,24 +16,24 @@
  *
  * COUNTS ONLY, no individual entries: the dropdown used to list up to 5
  * residents by name per section, which put PII (names) in a UI surface
- * that didn't need it — the same reasoning that took names out of the
+ * that didn't need it  the same reasoning that took names out of the
  * Audit Trail's log text. "View all" takes staff straight to the real
  * queue page, which already shows full detail with its own permission
  * gate.
  *
  * Reuses the resident portal's notification-bell markup/CSS/JS
  * (assets/css/components.css, initNotificationBell() in assets/js/ui.js)
- * completely unchanged — same .notification-bell / .bell-toggle /
+ * completely unchanged  same .notification-bell / .bell-toggle /
  * .notification-dropdown / .badge-count classes, so the existing
  * open/close toggle just works with zero new JS. That JS also clears
  * the little badge number the moment the dropdown is opened (it was
- * written for the announcements "mark as seen" bell) — harmless here:
+ * written for the announcements "mark as seen" bell)  harmless here:
  * it only fades the red dot for the rest of THIS page view, not the
  * underlying count, and it comes back on the very next page load since
  * this is a live query, not a stored "seen" flag.
  *
  * AUTO-OPEN ONCE PER LOGIN: the first time this renders in a session
- * with something to show, the dropdown starts already `open` — the
+ * with something to show, the dropdown starts already `open`  the
  * closest thing to a pop-up without building a second component.
  * $_SESSION['staff_notif_popup_shown'] suppresses it for the rest of
  * the session; a fresh login clears the session, so it fires again next
@@ -41,7 +41,7 @@
  *
  * Visibility per section mirrors the SAME require_permission() keys
  * that already gate each module's own index.php (document_requests.view
- * / court_reservations.view / resident_verification.view) — an Admin or
+ * / court_reservations.view / resident_verification.view)  an Admin or
  * BHW, who can't open any of these three pages, gets no section for it,
  * and if that leaves nothing at all (true for both of those roles today)
  * the bell prints nothing. No role check is duplicated here; if the
@@ -49,7 +49,7 @@
  * automatically.
  *
  * Required centrally from includes/init.php (next to admin-sidebar.php),
- * so every page — admin or resident — can call
+ * so every page  admin or resident  can call
  * render_staff_notification_bell() with no extra require_once.
  * Blotters are deliberately NOT a section here: they're filed BY staff,
  * not submitted by residents, and there's no agreed notification need
@@ -64,7 +64,7 @@ require_once __DIR__ . '/document-requests.php'; // DOCREQ_STATUS_* + docreq_sta
 /**
  * Emit the bell + dropdown, or nothing at all if the current session
  * has permission to none of the three queues (Admin, BHW, or a resident
- * — resident pages never call this, but a role check would be cheap
+ *  resident pages never call this, but a role check would be cheap
  * insurance if one ever did).
  */
 function render_staff_notification_bell(): void
@@ -74,7 +74,7 @@ function render_staff_notification_bell(): void
     $sections = [];
 
     // --- Document Requests (Secretary/Chairman; "Open" = Submitted or
-    // Evaluation — same definition modules/admin/document-requests/
+    // Evaluation  same definition modules/admin/document-requests/
     // index.php uses for its default status filter). ---------------
     if (has_permission('document_requests.view')) {
         $submitted  = docreq_status_id($pdo, DOCREQ_STATUS_SUBMITTED);
@@ -92,7 +92,7 @@ function render_staff_notification_bell(): void
         ];
     }
 
-    // --- Court Reservations (Secretary/Chairman; "Pending" — same
+    // --- Court Reservations (Secretary/Chairman; "Pending"  same
     // default status filter as modules/admin/court-reservations/
     // index.php). --------------------------------------------------
     if (has_permission('court_reservations.view')) {
@@ -126,9 +126,9 @@ function render_staff_notification_bell(): void
 
     $total = array_sum(array_column($sections, 'count'));
 
-    // Auto-open once per login session — see the file header comment.
+    // Auto-open once per login session  see the file header comment.
     // Only "spends" the one-time reveal once there's actually something
-    // to show, so logging in to an empty queue doesn't burn it — the
+    // to show, so logging in to an empty queue doesn't burn it  the
     // popup still fires the first time a page load finds something
     // pending, even later in the same session.
     $auto_open = $total > 0 && empty($_SESSION['staff_notif_popup_shown']);

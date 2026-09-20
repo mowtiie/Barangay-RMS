@@ -17,7 +17,7 @@ manage those records and process the requests.
 - **Database:** MySQL / MariaDB, accessed through PDO prepared statements
 - **Frontend:** vanilla HTML, CSS, and JavaScript (no build step)
 - **Payments:** PayMongo API (test mode)
-- **SMS:** Semaphore API — offline fallback for announcements and court reservation decisions
+- **SMS:** Semaphore API  offline fallback for announcements and court reservation decisions
 - **Local dev:** XAMPP (Apache + MariaDB + PHP)
 
 ## Subsystems and modules
@@ -47,13 +47,13 @@ manage those records and process the requests.
 | 2.4 Blotter Records | Barangay blotter / incident reports. |
 | 2.5 Household Records | Households and their members. |
 | 2.6 Revenue Records | Transactions tied to document fees. |
-| 2.6.1 Document Fee Settings | Chairman/Secretary set the peso fee for each of the four documents and the court reservation fee — previously hardcoded constants. Shown to staff as "Fees". |
-| 2.7 Reports | Population, Gender List, Voter Status, Senior Citizen, Deceased Residents, Blotter, and Audit Trail reports — each filterable, printable, and exportable to CSV/PDF. The **Audit Trail** report is the audit log of every state-changing action (login, add/edit/archive, document release, …) — filterable by user and date, Admin/Chairman only. |
+| 2.6.1 Document Fee Settings | Chairman/Secretary set the peso fee for each of the four documents and the court reservation fee  previously hardcoded constants. Shown to staff as "Fees". |
+| 2.7 Reports | Population, Gender List, Voter Status, Senior Citizen, Deceased Residents, Blotter, and Audit Trail reports  each filterable, printable, and exportable to CSV/PDF. The **Audit Trail** report is the audit log of every state-changing action (login, add/edit/archive, document release, …)  filterable by user and date, Admin/Chairman only. |
 | 2.8.1 System Users | Manage staff accounts and roles. |
-| ~~2.8.2 Activity Logs~~ | Withdrawn (2026-09) — the Audit Trail report (2.7) is the audit-log viewer; a separate Utilities screen over the same `user_logs` table was redundant. Logging itself is unchanged. |
+| ~~2.8.2 Activity Logs~~ | Withdrawn (2026-09)  the Audit Trail report (2.7) is the audit-log viewer; a separate Utilities screen over the same `user_logs` table was redundant. Logging itself is unchanged. |
 | 2.8.3 Backup & Restore | Database backup and restore utilities. |
-| 2.8.4 Role Permissions | The Administrator sets, in a matrix, which module/action each staff role (Chairman/Secretary/BHW) may perform, plus on/off switches for the three resident e-services. Data-driven — access checks read the `role_permissions` table. Seed/reset with `scripts/migrate-permissions.php`. |
-| 2.8.5 Barangay Settings | Chairman/Secretary edit barangay-wide values that were previously hardcoded — the public contact block (shown on About/Privacy Policy/Terms/the chatbot) and the court reservation booking window. |
+| 2.8.4 Role Permissions | The Administrator sets, in a matrix, which module/action each staff role (Chairman/Secretary/BHW) may perform, plus on/off switches for the three resident e-services. Data-driven  access checks read the `role_permissions` table. Seed/reset with `scripts/migrate-permissions.php`. |
+| 2.8.5 Barangay Settings | Chairman/Secretary edit barangay-wide values that were previously hardcoded  the public contact block (shown on About/Privacy Policy/Terms/the chatbot) and the court reservation booking window. |
 | My Profile | Each signed-in staff member can view their own account details (name, role, contact info). |
 
 ### Roles
@@ -64,7 +64,7 @@ gated by role.
 
 The **System Administrator is an IT role, not a super-user** (adviser
 revision, 2026-09): it can manage staff accounts (2.8.1), run Backup &
-Restore (2.8.3), and read the Audit Trail — nothing else. The records
+Restore (2.8.3), and read the Audit Trail  nothing else. The records
 work is done by the Barangay Chairman and Secretary, and the Chairman
 independently reviews the Audit Trail. See `CLAUDE.md` for the full
 matrix.
@@ -72,15 +72,15 @@ matrix.
 ### Access
 
 The Residents Portal is the site root. Staff reach the Record Management
-System login at **`/staff`** (a redirect to `modules/admin/login.php`) —
+System login at **`/staff`** (a redirect to `modules/admin/login.php`) 
 a short address to hand staff, deliberately not linked from any public
 portal page. See `docs/SETUP.md` for details.
 
 ## Documentation
 
-- `docs/SETUP.md` — local XAMPP setup, and deploying to a live domain
-- `docs/DEPLOYMENT_GUIDE.md` — buying a domain/host and tunnelling PayMongo locally, before the steps in `SETUP.md` §7
-- `docs/MODULE_SPEC.md` — full functional spec for every module
-- `docs/DATABASE_SCHEMA.sql` — database schema
-- `docs/ROADMAP.md` — build order
-- `CLAUDE.md` — project conventions
+- `docs/SETUP.md`  local XAMPP setup, and deploying to a live domain
+- `docs/DEPLOYMENT_GUIDE.md`  buying a domain/host and tunnelling PayMongo locally, before the steps in `SETUP.md` §7
+- `docs/MODULE_SPEC.md`  full functional spec for every module
+- `docs/DATABASE_SCHEMA.sql`  database schema
+- `docs/ROADMAP.md`  build order
+- `CLAUDE.md`  project conventions

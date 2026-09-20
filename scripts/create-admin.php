@@ -1,20 +1,20 @@
 <?php
 /**
  * =====================================================================
- * CREATE ADMIN — scripts/create-admin.php
+ * CREATE ADMIN  scripts/create-admin.php
  * =====================================================================
  * Bootstraps the FIRST staff account on a fresh database: a single
  * System Administrator, with a proper Argon2id password hash.
  *
  * docs/DATABASE_SCHEMA.sql creates the tables and the four staff roles
  * but NO user rows, so a freshly-imported database has nobody who can
- * log in. This script fills exactly that gap and nothing else — it does
+ * log in. This script fills exactly that gap and nothing else  it does
  * not touch any other table, insert demo data, or delete anything, so
  * it is safe to run against a live production database.
  *
  * After this, log in at  <your site>/staff  and create the Barangay
  * Chairman / Secretary / Health Worker accounts through
- * Utilities -> System Users (2.8.1) in the admin panel — that form
+ * Utilities -> System Users (2.8.1) in the admin panel  that form
  * already offers every role, so this is the only account you ever need
  * a script for.
  *
@@ -26,12 +26,12 @@
  * ---------------------------------------------------------------------
  * USAGE
  *   php scripts/create-admin.php
- *       — interactive: prompts for each field (password entry is hidden
+ *        interactive: prompts for each field (password entry is hidden
  *         on Linux/macOS; shown on Windows, which has no way to hide it)
  *
  *   php scripts/create-admin.php --fname=Juan --lname="Dela Cruz" \
  *       --email=admin@barangay.example --username=jdelacruz --yes
- *       — scripted: any field can be passed as a flag; still prompts
+ *        scripted: any field can be passed as a flag; still prompts
  *         (hidden) for the password unless --password= is also given.
  *         --yes skips the final confirmation.
  *
@@ -84,7 +84,7 @@ function ask_secret(string $label): string
     static $warned = false;
     $posix = stripos(PHP_OS, 'WIN') === false;
     if (!$posix && !$warned) {
-        fwrite(STDOUT, "(note: the password will be visible as you type — this terminal can't hide it)\n");
+        fwrite(STDOUT, "(note: the password will be visible as you type  this terminal can't hide it)\n");
         $warned = true;
     }
     fwrite(STDOUT, $label);
@@ -106,13 +106,13 @@ function fail(string $msg): void
 }
 
 echo "=====================================================================\n";
-echo " Barangay RMS — create the first System Administrator\n";
+echo " Barangay RMS  create the first System Administrator\n";
 echo "=====================================================================\n";
 echo " Target database : " . ($env['DB_NAME'] ?? '?') . " @ " . ($env['DB_HOST'] ?? '?') . "\n";
 echo "=====================================================================\n\n";
 
 // ---------------------------------------------------------------------
-// Resolve the System Administrator role id (never hard-code it — a
+// Resolve the System Administrator role id (never hard-code it  a
 // re-imported DB can have different AUTO_INCREMENT values)
 // ---------------------------------------------------------------------
 $stmt = $pdo->prepare('SELECT id FROM user_access WHERE access_name = ?');
@@ -193,7 +193,7 @@ echo "\nAbout to create this account:\n";
 echo "  Name     : {$fname}" . ($mname !== null ? " {$mname}" : '') . " {$lname}\n";
 echo "  Username : {$username}\n";
 echo "  Email    : {$email}\n";
-echo "  Contact  : " . ($contact_no ?? '—') . "\n";
+echo "  Contact  : " . ($contact_no ?? '') . "\n";
 echo "  Role     : " . ROLE_ADMIN . "\n";
 if ($existing_admins > 0) {
     echo "  NOTE     : {$existing_admins} active System Administrator account(s) already exist in this database.\n";
@@ -202,7 +202,7 @@ if ($existing_admins > 0) {
 if (!$assume_yes) {
     $go = ask("\nProceed? [y/N]     : ", null);
     if (strtolower($go) !== 'y') {
-        echo "Cancelled — nothing was written.\n";
+        echo "Cancelled  nothing was written.\n";
         exit(0);
     }
 }
@@ -219,7 +219,7 @@ try {
     log_activity($new_id, 'System Administrator account created via scripts/create-admin.php (bootstrap)');
 } catch (Throwable $e) {
     error_log('create-admin.php failed: ' . $e->getMessage());
-    fail('Something went wrong while saving — the account was NOT created.');
+    fail('Something went wrong while saving  the account was NOT created.');
 }
 
 $app_base = rtrim($env['APP_BASE_URL'] ?? '', '/');

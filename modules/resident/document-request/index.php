@@ -1,21 +1,21 @@
 <?php
 /**
  * =====================================================================
- * DOCUMENT REQUEST (resident side) — modules/resident/document-request/index.php
+ * DOCUMENT REQUEST (resident side)  modules/resident/document-request/index.php
  * =====================================================================
  * MODULE_SPEC.md 1.1.1. Feeds the exact same `document_request` table
  * and status flow as the staff side (modules/admin/document-requests/,
- * Phase 5A) — this just sets resident_id instead of leaving it NULL.
+ * Phase 5A)  this just sets resident_id instead of leaving it NULL.
  *
  * ACCESS: only role 'Resident', and only once verification_status =
  * 'Verified' (Phase 6B). A resident account only gets a session at all
  * once Verified (see modules/resident/login.php), so an unverified
  * visitor here would have to be a Pending/Rejected account whose status
- * changed mid-session — re-checked against the live row below rather
+ * changed mid-session  re-checked against the live row below rather
  * than trusted from login time.
  *
  * A resident's portal account IS their resident_records row (there is
- * no separate accounts table for residents — see the schema comment on
+ * no separate accounts table for residents  see the schema comment on
  * resident_records.username/password, and modules/resident/login.php,
  * which sets $_SESSION['user_id'] = resident_records.id). So "pre-fill
  * from the resident's own resident_records row" and "the logged-in
@@ -36,7 +36,7 @@ $stmt = $pdo->prepare(
 $stmt->execute([(int) $_SESSION['user_id']]);
 $resident = $stmt->fetch();
 
-// My Requests (formerly its own tracker.php page — folded into the
+// My Requests (formerly its own tracker.php page  folded into the
 // bottom of this one, same reasoning as Court Reservation's My
 // Reservations section: booking and status-checking are the same page,
 // not a click-through. tracker.php is now just a redirect stub to
@@ -44,7 +44,7 @@ $resident = $stmt->fetch();
 // controller.php's post-submit redirects point straight here too.
 //
 // Phase 18: opening this section is also where the notification bell's
-// "unseen" flag gets cleared — same "viewing the list marks it read"
+// "unseen" flag gets cleared  same "viewing the list marks it read"
 // convention the Announcements bell uses. Before the SELECT below, so
 // the freshly-cleared value doesn't need special-casing in the badge
 // rendering.
@@ -63,7 +63,7 @@ $my_req_stmt->execute([(int) $_SESSION['user_id']]);
 $my_requests = $my_req_stmt->fetchAll();
 
 /**
- * Resident-facing badge colours — deliberately not the same palette as
+ * Resident-facing badge colours  deliberately not the same palette as
  * the staff queue (docreq_status_badge_color() in
  * includes/document-requests.php uses orange for Submitted). From a
  * resident's point of view "just submitted, nothing has happened yet"
@@ -82,7 +82,7 @@ function tracker_status_badge_color(?string $status): string
 }
 
 // Shouldn't happen (the session itself came from this row), but a
-// staff member could have archived the resident record after login —
+// staff member could have archived the resident record after login 
 // treat a missing/archived row the same as "not verified" below rather
 // than crashing on null array access.
 $is_verified = $resident && $resident['verification_status'] === VERIFICATION_VERIFIED;
@@ -108,7 +108,7 @@ $val = function (string $key, string $residentKey = null) use ($old, $resident) 
     return $resident[$residentKey ?? $key] ?? '';
 };
 
-$page_title = 'Document Request — Barangay Balibago Portal';
+$page_title = 'Document Request  Barangay Balibago Portal';
 $active = 'document_request';
 require __DIR__ . '/../portal/partials/header.php';
 ?>
@@ -200,7 +200,7 @@ require __DIR__ . '/../portal/partials/header.php';
 
             <div class="docreq-form-section">
                 <h3>Your details</h3>
-                <p class="text-muted">Pre-filled from your resident profile — fix anything that's out of date.</p>
+                <p class="text-muted">Pre-filled from your resident profile  fix anything that's out of date.</p>
 
                 <div class="form-row form-row-3col">
                     <div class="form-group">
@@ -249,7 +249,7 @@ require __DIR__ . '/../portal/partials/header.php';
                         <option value="">-- Select a document --</option>
                         <?php foreach ($doc_types as $id => $name): ?>
                             <option value="<?= (int) $id ?>" <?= (string) $val('doc_type') === (string) $id ? 'selected' : '' ?>>
-                                <?= esc($name) ?> — ₱<?= number_format(docreq_fee((int) $id), 2) ?>
+                                <?= esc($name) ?>  ₱<?= number_format(docreq_fee((int) $id), 2) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -270,7 +270,7 @@ require __DIR__ . '/../portal/partials/header.php';
                             </option>
                         <?php endforeach; ?>
                     </select>
-                    <small class="text-muted">Choose <strong>PayMongo (Test Mode)</strong> to pay online now — you'll be taken to a secure checkout page right after submitting, and staff start processing once payment clears. For E-Wallet or Bank Transfer, staff confirm your payment when the document is released.</small>
+                    <small class="text-muted">Choose <strong>PayMongo (Test Mode)</strong> to pay online now  you'll be taken to a secure checkout page right after submitting, and staff start processing once payment clears. For E-Wallet or Bank Transfer, staff confirm your payment when the document is released.</small>
                 </div>
             </div>
 

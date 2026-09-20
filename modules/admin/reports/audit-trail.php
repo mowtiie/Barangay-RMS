@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * AUDIT TRAIL REPORT — modules/admin/reports/audit-trail.php
+ * AUDIT TRAIL REPORT  modules/admin/reports/audit-trail.php
  * =====================================================================
  * Activity logs: login activity, data changes, document processing.
  * STRICT role check: System Administrator and Barangay Chairman ONLY.
@@ -11,7 +11,7 @@
  * still reach after the 2026-09 revision (adviser: the Administrator is
  * an IT role and must not have full system access). The Administrator
  * keeps it for troubleshooting; the Chairman keeps it for independent
- * oversight — including of the Administrator's own actions.
+ * oversight  including of the Administrator's own actions.
  * =====================================================================
  */
 
@@ -57,7 +57,7 @@ $stmt->execute($params);
 $logs = $stmt->fetchAll();
 $total_logs = count($logs);
 
-// Export rows — shared by the on-screen table, CSV and print-to-PDF.
+// Export rows  shared by the on-screen table, CSV and print-to-PDF.
 $columns = ['Date/Time', 'User', 'Action Description'];
 $rows = [];
 foreach ($logs as $log) {
@@ -81,7 +81,7 @@ handle_report_export('audit-trail-report', $meta, $columns, $rows);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Audit Trail Report — Barangay Balibago RMS</title>
+    <title>Audit Trail Report  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

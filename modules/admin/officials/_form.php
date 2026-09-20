@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * SHARED OFFICIAL/STAFF FORM — modules/admin/officials/_form.php
+ * SHARED OFFICIAL/STAFF FORM  modules/admin/officials/_form.php
  * =====================================================================
  * Shared by form.php (add + edit modes). Same pattern as Resident Records.
  *

@@ -1,11 +1,11 @@
 <?php
 /**
  * =====================================================================
- * PRINT RELEASED DOCUMENT — modules/admin/document-requests/print.php
+ * PRINT RELEASED DOCUMENT  modules/admin/document-requests/print.php
  * =====================================================================
  * A print-ready sheet for a Completed request, carrying the QR code
  * that links to the public verification page (MODULE_SPEC.md 2.3).
- * The actual sheet markup lives in includes/document-print.php — shared
+ * The actual sheet markup lives in includes/document-print.php  shared
  * with the resident's own download.php (Phase 7A) so the letterhead
  * only exists in one place.
  *
@@ -43,7 +43,7 @@ if (!$r) {
 
 if ($r['status_name'] !== DOCREQ_STATUS_COMPLETED || empty($r['qr_code_value'])) {
     http_response_code(409);
-    die('This request has not been released yet — nothing to print.');
+    die('This request has not been released yet  nothing to print.');
 }
 
 render_document_printout($r, 'view.php?id=' . $id);

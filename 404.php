@@ -1,10 +1,10 @@
 <?php
 /**
  * =====================================================================
- * 404 — PAGE NOT FOUND — 404.php
+ * 404  PAGE NOT FOUND  404.php
  * =====================================================================
  * Site-wide "not found" page, wired in via .htaccess's ErrorDocument 404
- * directive so it covers EVERY missing URL — mistyped links and any
+ * directive so it covers EVERY missing URL  mistyped links and any
  * sidebar link that points at a page not built yet.
  *
  * Deliberately public: reachable whether or not anyone is logged in
@@ -26,7 +26,7 @@ $is_staff = IS_LOGGED_IN && !$is_resident;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Page Not Found — Barangay Balibago RMS</title>
+    <title>Page Not Found  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

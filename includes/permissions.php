@@ -1,14 +1,14 @@
 <?php
 /**
  * =====================================================================
- * PERMISSIONS — includes/permissions.php
+ * PERMISSIONS  includes/permissions.php
  * =====================================================================
  * The read side of the data-driven RBAC (module 2.8.4). Answers "may
  * this role do X?" against the `role_permissions` table, with a fixed
  * hardcoded answer for the System Administrator.
  *
- * The GATE functions — require_permission(), and the session cache
- * refresh — live in includes/role-guard.php next to require_role()
+ * The GATE functions  require_permission(), and the session cache
+ * refresh  live in includes/role-guard.php next to require_role()
  * (that file already owns require_login() and the H3 session
  * revalidation this hooks into). This file is pure lookup + caching and
  * has no dependency on role-guard, so the load order stays clean:
@@ -23,7 +23,7 @@ require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/permissions-catalog.php';
 
 /**
- * The System Administrator's access is FIXED here in code — it has no
+ * The System Administrator's access is FIXED here in code  it has no
  * row in `role_permissions` and no column in the 2.8.4 matrix. This is
  * the mechanism that enforces the 2026-09 adviser rule ("the
  * Administrator is an IT role, not a super-user"): the Admin literally
@@ -31,7 +31,7 @@ require_once __DIR__ . '/permissions-catalog.php';
  * to write that grant.
  *
  * These four are also the permission keys that stay on require_role()
- * (not require_permission()) at their call sites — see
+ * (not require_permission()) at their call sites  see
  * permissions-catalog.php's header note.
  */
 const ADMIN_FIXED_PERMISSIONS = [
@@ -62,7 +62,7 @@ function permission_exists(string $key): bool
  *   - Chairman/Secretary/BHW -> role_permissions WHERE can_access = 1
  *
  * Returns [] (fail-closed) if the role_permissions table doesn't exist
- * yet — i.e. scripts/migrate-permissions.php hasn't been run. Phase A
+ * yet  i.e. scripts/migrate-permissions.php hasn't been run. Phase A
  * ships this file but leaves every require_role() in place, so a missing
  * table changes nothing until Phase B.
  *
@@ -99,7 +99,7 @@ function permissions_for_role(?string $role, bool $fresh = false): array
         $stmt->execute([$role]);
         $keys = $stmt->fetchAll(PDO::FETCH_COLUMN);
     } catch (PDOException $e) {
-        // Table not created yet (pre-migration) — fail closed.
+        // Table not created yet (pre-migration)  fail closed.
         error_log('permissions_for_role(): ' . $e->getMessage());
         $keys = [];
     }
@@ -112,7 +112,7 @@ function permissions_for_role(?string $role, bool $fresh = false): array
  *
  * With no $role, reads $_SESSION['permissions'] (populated at login by
  * create_session() and refreshed by revalidate_staff_session()), so the
- * hot path is a single in_array on an array already in memory — no
+ * hot path is a single in_array on an array already in memory  no
  * query per guard call. Falls back to a live lookup when the cache is
  * absent (a hand-built session in a script or test).
  */
@@ -136,7 +136,7 @@ function has_permission(string $key, ?string $role = null): bool
 /**
  * True if the current session (or $role) holds ANY of $keys. Handy for a
  * menu page that should open when the user can reach at least one of the
- * things it links to — e.g. Reports is visible if any report_*.view is
+ * things it links to  e.g. Reports is visible if any report_*.view is
  * granted.
  */
 function has_any_permission(array $keys, ?string $role = null): bool
@@ -175,7 +175,7 @@ function session_permission_snapshot(?string $role): array
 }
 
 // ---------------------------------------------------------------------
-// Feature flags — resident-facing e-services the Admin can switch off
+// Feature flags  resident-facing e-services the Admin can switch off
 // ---------------------------------------------------------------------
 
 /**

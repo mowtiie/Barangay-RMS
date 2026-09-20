@@ -1,19 +1,19 @@
 <?php
 /**
  * =====================================================================
- * COURT RESERVATIONS CONTROLLER — modules/admin/court-reservations/controller.php
+ * COURT RESERVATIONS CONTROLLER  modules/admin/court-reservations/controller.php
  * =====================================================================
  * Every write for the staff side of Court Reservation. POST-only,
  * CSRF-checked, role-guarded, dispatched by ?action= like every other
  * controller in this codebase:
- *   approve  — confirm a Pending request (with a fresh, transaction-safe
- *              overlap re-check — see handle_approve())
- *   reject   — decline it, with a reason the resident will see
- *   block    — close a date for a barangay event/holiday
- *   unblock  — reopen a previously blocked date
+ *   approve   confirm a Pending request (with a fresh, transaction-safe
+ *              overlap re-check  see handle_approve())
+ *   reject    decline it, with a reason the resident will see
+ *   block     close a date for a barangay event/holiday
+ *   unblock   reopen a previously blocked date
  *
  * Phase 13 (mandatory payment): both handle_approve() and handle_reject()
- * still gate on status = COURT_STATUS_PENDING ('Pending') unchanged — no
+ * still gate on status = COURT_STATUS_PENDING ('Pending') unchanged  no
  * logic change was needed here, only what that status MEANS shifted. It
  * used to mean "just submitted"; now a row only reaches 'Pending' once
  * PayMongo has confirmed payment (see modules/webhooks/paymongo-webhook.php
@@ -26,7 +26,7 @@
  * NOTIFICATION (MODULE_SPEC.md 1.1.4: "Resident is notified by SMS and
  * an in-app notification"): every approve/reject calls
  * notify_resident_of_reservation(), which (Phase 9A) fires an SMS via
- * send_sms_notification() in includes/sms-helper.php — a stub that logs
+ * send_sms_notification() in includes/sms-helper.php  a stub that logs
  * to `sms_log` until a real gateway is wired in. The in-app half is the
  * resident's My Reservations page, which already reflects the new
  * status + rejection reason.
@@ -104,13 +104,13 @@ function notify_resident_of_reservation(array $reservation, string $outcome, str
     global $pdo;
 
     // Phase 18: flip the in-app "unseen" flag regardless of the SMS
-    // preference below — cleared again the next time the resident opens
+    // preference below  cleared again the next time the resident opens
     // the Court Reservation page's My Reservations section.
     $pdo->prepare('UPDATE court_reservations SET resident_seen = 0 WHERE id = ?')
         ->execute([(int) $reservation['id']]);
 
     // Phase 17: skip if this resident opted out (every reservation has
-    // a resident_id — no walk-in equivalent for court bookings).
+    // a resident_id  no walk-in equivalent for court bookings).
     if (!empty($reservation['resident_id']) && !resident_wants_sms($pdo, (int) $reservation['resident_id'], 'court_reservation')) {
         return;
     }
@@ -154,7 +154,7 @@ function handle_approve(): void
     // TRANSACTION-SAFE OVERLAP RE-CHECK (the part that needs real care).
     //
     // Two staff members could approve two *different* Pending requests
-    // whose times overlap, on the same day, at the same moment — a plain
+    // whose times overlap, on the same day, at the same moment  a plain
     // "SELECT for overlap, then UPDATE" lets both through and you end up
     // with two overlapping Approved reservations.
     //
@@ -162,7 +162,7 @@ function handle_approve(): void
     // row for that date. That takes an exclusive row lock on all of
     // them. A second staff member approving another request for the
     // same date now BLOCKS on those locks until this transaction
-    // commits, then re-reads and sees this approval — so their overlap
+    // commits, then re-reads and sees this approval  so their overlap
     // check correctly finds the conflict. Reservations on other dates
     // are untouched and stay fully parallel.
     //
@@ -219,7 +219,7 @@ function handle_approve(): void
                 $clashTo = date('g:i A', strtotime($row['time_end']));
                 redirect(
                     'index.php',
-                    "Can't approve {$requester}'s request — the court is already booked from "
+                    "Can't approve {$requester}'s request  the court is already booked from "
                         . "{$clashFrom} to {$clashTo} that day. Reject it instead.",
                     'error'
                 );
@@ -264,7 +264,7 @@ function handle_reject(): void
         redirect('index.php', 'Invalid request.', 'error');
     }
     if ($reason === '') {
-        redirect('index.php', 'Please give a reason when rejecting a reservation — the resident sees it.', 'error');
+        redirect('index.php', 'Please give a reason when rejecting a reservation  the resident sees it.', 'error');
     }
     $staff_id = (int) $_SESSION['user_id'];
 
@@ -283,7 +283,7 @@ function handle_reject(): void
         redirect('index.php', 'That request was already decided.', 'error');
     }
 
-    // Single-statement update, guarded by status='Pending' — no
+    // Single-statement update, guarded by status='Pending'  no
     // transaction needed. Rejecting can't create a conflict (it only
     // frees the slot; slot_lock goes NULL for a Rejected row).
     $upd = $pdo->prepare(
@@ -295,7 +295,7 @@ function handle_reject(): void
     }
 
     $requester = trim($res['firstname'] . ' ' . $res['lastname']);
-    log_activity($staff_id, "Rejected court reservation #$id (resident #{$res['resident_id']}) — reason: $reason");
+    log_activity($staff_id, "Rejected court reservation #$id (resident #{$res['resident_id']})  reason: $reason");
     notify_resident_of_reservation($res, 'Rejected', $reason);
 
     redirect('index.php', "Reservation rejected for $requester.", 'success');
@@ -341,11 +341,11 @@ function handle_block(): void
     $existing->execute([$date]);
     $count = (int) $existing->fetchColumn();
 
-    log_activity($staff_id, "Blocked court date $date" . ($reason !== '' ? " — $reason" : ''));
+    log_activity($staff_id, "Blocked court date $date" . ($reason !== '' ? "  $reason" : ''));
 
     $msg = 'Date blocked. Residents can no longer request the court on ' . $dateObj->format('M j, Y') . '.';
     if ($count > 0) {
-        $msg .= " Note: $count existing reservation(s) for that day are still on the books — review them in the queue.";
+        $msg .= " Note: $count existing reservation(s) for that day are still on the books  review them in the queue.";
     }
     redirect('blocked-dates.php', $msg, 'success');
 }
@@ -375,7 +375,7 @@ function handle_unblock(): void
 }
 
 /**
- * Remove several blocked dates at once — the "Remove" button on the
+ * Remove several blocked dates at once  the "Remove" button on the
  * Blocked Dates page's selection toolbar. Same hard DELETE as
  * handle_unblock() (a blocked date carries no history worth keeping),
  * one audit line per date, all-or-nothing in a transaction.

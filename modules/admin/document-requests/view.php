@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * DOCUMENT REQUEST DETAIL — modules/admin/document-requests/view.php
+ * DOCUMENT REQUEST DETAIL  modules/admin/document-requests/view.php
  * =====================================================================
  * One request in full, with the workflow controls for its current
  * stage. All state changes POST to controller.php; this page only
@@ -63,7 +63,7 @@ $txn = $tx->fetch() ?: null;
 $status = $r['status_name'];
 $next = docreq_next_status($status);
 $advance_label = docreq_advance_label($status);
-// docs/WALKIN_DOCUMENT_FEE_PLAN.md — walk-in (resident_id NULL) is free.
+// docs/WALKIN_DOCUMENT_FEE_PLAN.md  walk-in (resident_id NULL) is free.
 $is_walkin = $r['resident_id'] === null;
 $fee = docreq_effective_fee($is_walkin ? null : (int) $r['resident_id'], (int) $r['doc_type']);
 
@@ -86,7 +86,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Request <?= esc($r['ref_code']) ?> — Barangay Balibago RMS</title>
+    <title>Request <?= esc($r['ref_code']) ?>  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -159,7 +159,7 @@ $message = get_message();
                         <?php if ($next !== null): ?>
                             <?php if ($awaiting_payment): ?>
                                 <span class="badge" style="background-color:var(--color-warning);">Awaiting payment confirmation</span>
-                                <span class="text-muted">This request was paid online via PayMongo — it can't be evaluated until the payment is confirmed<?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? ' (the last attempt failed; the resident can retry from their tracker)' : '' ?>.</span>
+                                <span class="text-muted">This request was paid online via PayMongo  it can't be evaluated until the payment is confirmed<?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? ' (the last attempt failed; the resident can retry from their tracker)' : '' ?>.</span>
                             <?php else: ?>
                                 <form method="post" action="controller.php?action=advance&id=<?= $id ?>" style="display:inline">
                                     <?= csrf_input() ?>
@@ -197,21 +197,21 @@ $message = get_message();
                     <h2>Applicant</h2>
                     <dl class="detail-grid">
                         <div><dt>Name</dt><dd><?= esc($full_name) ?></dd></div>
-                        <div><dt>Date of birth</dt><dd><?= $r['dob'] ? esc(format_date($r['dob'])) : '—' ?></dd></div>
-                        <div><dt>Place of birth</dt><dd><?= esc($r['pob'] ?: '—') ?></dd></div>
-                        <div><dt>Email</dt><dd><?= esc($r['email'] ?: '—') ?></dd></div>
-                        <div><dt>Contact number</dt><dd><?= esc($r['contactno'] ?: '—') ?></dd></div>
+                        <div><dt>Date of birth</dt><dd><?= $r['dob'] ? esc(format_date($r['dob'])) : '' ?></dd></div>
+                        <div><dt>Place of birth</dt><dd><?= esc($r['pob'] ?: '') ?></dd></div>
+                        <div><dt>Email</dt><dd><?= esc($r['email'] ?: '') ?></dd></div>
+                        <div><dt>Contact number</dt><dd><?= esc($r['contactno'] ?: '') ?></dd></div>
                         <div>
                             <dt>Channel</dt>
                             <dd>
                                 <?php if ($linked_resident): ?>
-                                    Online —
+                                    Online 
                                     <a href="<?= esc(BASE_URL) ?>/modules/admin/residents/form.php?id=<?= (int) $linked_resident['id'] ?>">
                                         resident #<?= (int) $linked_resident['id'] ?>
                                     </a>
                                     (<?= esc($linked_resident['verification_status'] ?? 'Unknown') ?>)
                                 <?php elseif ($r['resident_id']): ?>
-                                    Online — linked resident #<?= (int) $r['resident_id'] ?> (record not found)
+                                    Online  linked resident #<?= (int) $r['resident_id'] ?> (record not found)
                                 <?php else: ?>
                                     Walk-in (entered by staff)
                                 <?php endif; ?>
@@ -225,20 +225,20 @@ $message = get_message();
                     <dl class="detail-grid">
                         <div><dt>Reference code</dt><dd><?= esc($r['ref_code']) ?></dd></div>
                         <div><dt>Document</dt><dd><?= esc($r['doctype_name'] ?? 'Unknown') ?></dd></div>
-                        <div><dt>Fee</dt><dd>₱<?= number_format($fee, 2) ?><?= $is_walkin ? ' (free — walk-in)' : ($fee == 0.0 ? ' (free)' : '') ?></dd></div>
+                        <div><dt>Fee</dt><dd>₱<?= number_format($fee, 2) ?><?= $is_walkin ? ' (free  walk-in)' : ($fee == 0.0 ? ' (free)' : '') ?></dd></div>
                         <div><dt>Payment method</dt><dd><?= esc($r['payment_name'] ?: 'Not specified / cash at counter') ?></dd></div>
-                        <div><dt>Payment status</dt><dd><?= esc($r['transac_status'] ?: '—') ?></dd></div>
+                        <div><dt>Payment status</dt><dd><?= esc($r['transac_status'] ?: '') ?></dd></div>
                         <div><dt>Requested</dt><dd><?= esc(format_date($r['date_added'], 'M d, Y g:i A')) ?></dd></div>
-                        <div><dt>Last updated</dt><dd><?= $r['date_modified'] ? esc(format_date($r['date_modified'], 'M d, Y g:i A')) : '—' ?></dd></div>
+                        <div><dt>Last updated</dt><dd><?= $r['date_modified'] ? esc(format_date($r['date_modified'], 'M d, Y g:i A')) : '' ?></dd></div>
                     </dl>
                     <dt style="font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase;">Purpose</dt>
-                    <p><?= nl2br(esc($r['docreq_purpose'] ?: '—')) ?></p>
+                    <p><?= nl2br(esc($r['docreq_purpose'] ?: '')) ?></p>
                 </div>
 
                 <?php if ($status === DOCREQ_STATUS_COMPLETED): ?>
                     <div class="panel">
                         <h2>Verification QR</h2>
-                        <p class="text-muted">This is the code printed on the released document. Anyone can scan it to confirm the document is genuine — it opens the public verification page below.</p>
+                        <p class="text-muted">This is the code printed on the released document. Anyone can scan it to confirm the document is genuine  it opens the public verification page below.</p>
                         <div class="qr-box">
                             <div class="qr-svg">
                                 <?php if (!empty($r['qr_code_value'])): ?>

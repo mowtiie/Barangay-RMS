@@ -23,7 +23,7 @@ define('DOC_STATUS_RELEASED', 'Released');
 define('DOC_STATUS_REJECTED', 'Rejected');
 
 // Court reservation statuses. 'Pending' no longer means "just submitted"
-// — since the payment gate (Phase 13), a reservation is created as
+//  since the payment gate (Phase 13), a reservation is created as
 // PENDING_PAYMENT and only becomes PENDING (paid, awaiting staff
 // decision) once PayMongo confirms payment via the webhook. EXPIRED is
 // an unpaid PENDING_PAYMENT row whose payment window lapsed.

@@ -1,16 +1,16 @@
 <?php
 /**
  * =====================================================================
- * COURT RESERVATION CONTROLLER (resident side) — modules/resident/court-reservation/controller.php
+ * COURT RESERVATION CONTROLLER (resident side)  modules/resident/court-reservation/controller.php
  * =====================================================================
  * Validates a booking request and inserts it as status='Pending Payment',
- * then starts a PayMongo checkout (Phase 13 — mandatory payment, see
+ * then starts a PayMongo checkout (Phase 13  mandatory payment, see
  * docs/DATABASE_SCHEMA.sql's court_reservations comment and
  * includes/court-reservations.php's court_expire_stale_pending_payments()).
  * POST-only, CSRF-checked, resident-gated, verification re-checked.
  *
  * UNLIKE modules/resident/document-request/controller.php, there is NO
- * offline fallback here — court reservations are PayMongo-only (the
+ * offline fallback here  court reservations are PayMongo-only (the
  * whole point is stopping free spam bookings; a "pay at the counter"
  * option would just reopen that hole). So if create_payment_link() fails,
  * this DELETEs the just-inserted row instead of leaving an unpaid request
@@ -18,25 +18,25 @@
  * tracker page with nothing on it.
  *
  * =====================================================================
- * CONCURRENCY — how a double-booking is prevented, and why
+ * CONCURRENCY  how a double-booking is prevented, and why
  * =====================================================================
  * A plain "SELECT to check the slot is free, then INSERT" has a race:
  * two residents can both run the SELECT (each sees the slot free)
  * before either INSERTs, and both end up booked. The fix here is a
  * DATABASE-LEVEL guarantee, not PHP logic:
  *
- *   court_reservations.slot_lock is a STORED generated column —
+ *   court_reservations.slot_lock is a STORED generated column 
  *   NULL when status IN ('Rejected','Expired'), otherwise
- *   CONCAT(date,'|',start,'|',end) — with a UNIQUE index
+ *   CONCAT(date,'|',start,'|',end)  with a UNIQUE index
  *   (uq_court_active_slot). Status='Pending Payment' (Phase 13, this
- *   row's initial status below) DOES hold the lock — that's what stops
+ *   row's initial status below) DOES hold the lock  that's what stops
  *   two residents from both mid-paying for the identical slot. So the
  *   database itself refuses a second active row for the identical
  *   date+start+end, no matter how two concurrent requests interleave:
  *   whichever INSERT commits second gets a duplicate-key error (SQLSTATE
  *   23000), which we catch below and turn into the "just booked" message.
  *   InnoDB even makes the loser's INSERT *block* on the winner's
- *   uncommitted row and only fail once the winner commits — exactly the
+ *   uncommitted row and only fail once the winner commits  exactly the
  *   serialization we want, for free.
  *
  * That UNIQUE index only covers an EXACT slot match. A partial
@@ -47,14 +47,14 @@
  * Approved rows are only ever created by staff (Phase 8B), never here,
  * so the set this SELECT reads can't change underneath a resident
  * booking. (If 8B approves something in the same instant, the worst
- * case is a Pending row that overlaps an Approved one — not a
+ * case is a Pending row that overlaps an Approved one  not a
  * data-integrity problem, staff just reject it. 8B's own approval flow
  * is where the Approved-vs-Approved invariant gets enforced.)
  *
  * The whole check+insert is wrapped in one transaction so a mid-way
  * failure commits nothing.
  *
- * GOTCHA — no log_activity(): resident-initiated, and user_logs.user_id
+ * GOTCHA  no log_activity(): resident-initiated, and user_logs.user_id
  * is NOT NULL FK'd to the staff `users` table (see
  * includes/activity-logger.php and the matching note in the
  * document-request / survey resident controllers). error_log() instead;
@@ -95,14 +95,14 @@ if (!$resident || $resident['verification_status'] !== VERIFICATION_VERIFIED) {
 
 // Phase 13: no offline fallback exists, so if online payment genuinely
 // can't be processed right now, refuse the whole booking up front rather
-// than letting a resident fill out the form only to fail at the end —
+// than letting a resident fill out the form only to fail at the end 
 // index.php shows the same check as an "unavailable" notice instead of
 // the booking form.
 $court_fee = court_reservation_fee();
 if (!paymongo_is_configured() || $court_fee < (PAYMONGO_MIN_AMOUNT_CENTAVOS / 100)) {
     redirect(
         BASE_URL . '/modules/resident/court-reservation/index.php',
-        'Court reservations are temporarily unavailable — online payment isn\'t set up right now.',
+        'Court reservations are temporarily unavailable  online payment isn\'t set up right now.',
         'error'
     );
 }
@@ -200,20 +200,20 @@ try {
     }
 
     // 2. Overlaps an already-Approved reservation? (range overlap, not
-    //    exact match — the UNIQUE index can't catch this one)
+    //    exact match  the UNIQUE index can't catch this one)
     if ($conflictMsg === null && court_overlap_exists($pdo, $date, $startDT, $endDT, COURT_STATUS_APPROVED)) {
-        $conflictMsg = 'This slot was just booked — please pick another.';
+        $conflictMsg = 'This slot was just booked  please pick another.';
     }
 
     if ($conflictMsg !== null) {
         $pdo->rollBack();
     } else {
-        // 3. Insert as Pending Payment — still holds the slot (see the
+        // 3. Insert as Pending Payment  still holds the slot (see the
         //    header comment), but isn't a real, staff-visible request
         //    until PayMongo confirms payment via the webhook. If another
         //    request has the IDENTICAL slot in flight (or already
         //    committed), the UNIQUE index on slot_lock makes this throw
-        //    SQLSTATE 23000 — that's the concurrent double-book being
+        //    SQLSTATE 23000  that's the concurrent double-book being
         //    stopped at the database.
         $ref_code = generate_court_ref_code($pdo);
         $ins = $pdo->prepare(
@@ -237,7 +237,7 @@ try {
     // already ruled out by generate_court_ref_code()'s own pre-check) →
     // the exact slot was taken by a concurrent/earlier request.
     if ($e->getCode() === '23000') {
-        $conflictMsg = 'Someone else just requested this exact date and time — please pick another slot.';
+        $conflictMsg = 'Someone else just requested this exact date and time  please pick another slot.';
     } else {
         error_log('Court reservation insert failed: ' . $e->getMessage());
         $conflictMsg = 'Something went wrong while submitting your request. Please try again.';
@@ -250,18 +250,18 @@ if ($new_id === null) {
 }
 
 error_log(sprintf(
-    'Court reservation: resident_records.id=%d requested #%d (ref %s) for %s %s-%s — awaiting payment',
+    'Court reservation: resident_records.id=%d requested #%d (ref %s) for %s %s-%s  awaiting payment',
     $resident_id, $new_id, $ref_code, $date, $time_start, $time_end
 ));
 
 // ---------------------------------------------------------------------
 // Start the PayMongo checkout. No offline fallback exists for court
-// reservations (see the file header) — a failure here means the whole
+// reservations (see the file header)  a failure here means the whole
 // booking attempt is abandoned, not silently left unpaid.
 // ---------------------------------------------------------------------
 $link = create_payment_link(
     $court_fee,
-    'Court Reservation fee — Barangay Balibago (Ref ' . $ref_code . ')',
+    'Court Reservation fee  Barangay Balibago (Ref ' . $ref_code . ')',
     $ref_code
 );
 
@@ -278,7 +278,7 @@ if (!empty($link['ok'])) {
     );
 }
 
-// Payment couldn't be started — remove the provisional hold rather than
+// Payment couldn't be started  remove the provisional hold rather than
 // leaving an unpaid row sitting on a slot nobody else can book. Best
 // effort: if the DELETE itself fails, the row still self-expires via
 // court_expire_stale_pending_payments() within COURT_PAYMENT_WINDOW_MINUTES.
@@ -289,10 +289,10 @@ try {
     error_log("Court reservation #{$new_id}: failed to clean up after a payment-link error: " . $e->getMessage());
 }
 
-error_log("Court reservation #{$new_id} (ref {$ref_code}): PayMongo link creation failed — " . ($link['error'] ?? 'unknown error') . '. Booking abandoned.');
+error_log("Court reservation #{$new_id} (ref {$ref_code}): PayMongo link creation failed  " . ($link['error'] ?? 'unknown error') . '. Booking abandoned.');
 
 redirect(
     BASE_URL . '/modules/resident/court-reservation/index.php',
-    "We couldn't start the payment for your reservation — please try again in a moment. If this keeps happening, contact the barangay hall.",
+    "We couldn't start the payment for your reservation  please try again in a moment. If this keeps happening, contact the barangay hall.",
     'error'
 );

@@ -1,9 +1,9 @@
 <?php
 /**
  * =====================================================================
- * RESIDENTS PORTAL — TERMS OF SERVICE — modules/resident/terms-of-service.php
+ * RESIDENTS PORTAL  TERMS OF SERVICE  modules/resident/terms-of-service.php
  * =====================================================================
- * Public, no login required. Companion to privacy-policy.php — see
+ * Public, no login required. Companion to privacy-policy.php  see
  * that file's header comment for why these exist and what's still a
  * placeholder pending adviser sign-off.
  * =====================================================================
@@ -12,7 +12,7 @@
 require_once __DIR__ . '/../../includes/init.php';
 require_once __DIR__ . '/../../includes/barangay-settings.php';
 
-$page_title = 'Terms of Service — Barangay Balibago Portal';
+$page_title = 'Terms of Service  Barangay Balibago Portal';
 require __DIR__ . '/partials/header.php';
 ?>
 
@@ -26,7 +26,7 @@ require __DIR__ . '/partials/header.php';
         These Terms of Service govern your use of Barangay Balibago's
         E-Services Portal ("the Portal"). By creating an account or using
         any service on the Portal, you agree to these terms. If you do
-        not agree, please do not use the Portal — you can still transact
+        not agree, please do not use the Portal  you can still transact
         in person at the Barangay Hall.
     </p>
 </div>
@@ -37,22 +37,22 @@ require __DIR__ . '/partials/header.php';
         <li>The Portal is for residents of Barangay Balibago, Lian, Batangas. Registration requires a valid government ID and a one-time device location check to confirm residency.</li>
         <li>A new account is <strong>pending verification</strong> until an Admin or Secretary reviews and approves it; access to services is granted only once verified. We may reject an account if the ID or location cannot be confirmed.</li>
         <li>One account per resident. You're responsible for keeping your username and password confidential and for all activity under your account.</li>
-        <li>Information you submit must be true, accurate, and your own — impersonating another resident or submitting a fraudulent ID is grounds for account rejection or termination, and may be reported to barangay officials or the police.</li>
+        <li>Information you submit must be true, accurate, and your own  impersonating another resident or submitting a fraudulent ID is grounds for account rejection or termination, and may be reported to barangay officials or the police.</li>
     </ul>
 </div>
 
 <div class="section">
     <h2>2. Services Offered</h2>
     <ul>
-        <li><strong>Document Request</strong> — Barangay Clearance, Certificate of Indigency, Certificate of Residency, and Barangay ID. Requests are reviewed by staff before release; some documents carry a fee.</li>
-        <li><strong>Court Reservation</strong> — booking the barangay court for a date/time, subject to availability and staff approval. The barangay may block dates for its own use.</li>
-        <li><strong>Survey</strong> — voluntary participation in the community survey; submissions are reviewed and may be merged with your existing resident record by a Barangay Health Worker or the Secretary.</li>
-        <li><strong>Announcements &amp; Chatbot</strong> — informational only; the chatbot answers common questions with pre-set rules and is not a substitute for official confirmation from barangay staff.</li>
+        <li><strong>Document Request</strong>  Barangay Clearance, Certificate of Indigency, Certificate of Residency, and Barangay ID. Requests are reviewed by staff before release; some documents carry a fee.</li>
+        <li><strong>Court Reservation</strong>  booking the barangay court for a date/time, subject to availability and staff approval. The barangay may block dates for its own use.</li>
+        <li><strong>Survey</strong>  voluntary participation in the community survey; submissions are reviewed and may be merged with your existing resident record by a Barangay Health Worker or the Secretary.</li>
+        <li><strong>Announcements &amp; Chatbot</strong>  informational only; the chatbot answers common questions with pre-set rules and is not a substitute for official confirmation from barangay staff.</li>
     </ul>
     <p class="form-help">
         Any of these services may be temporarily disabled by the Barangay
         (shown on the Services page as "Temporarily unavailable") without
-        affecting requests you already filed — you can still track,
+        affecting requests you already filed  you can still track,
         view, or download those, and still see your existing court
         reservations.
     </p>
@@ -63,7 +63,7 @@ require __DIR__ . '/partials/header.php';
     <p>
         Where a document carries a fee, payment is processed through
         <strong>PayMongo</strong>. During development and demonstration,
-        payments run in PayMongo's <strong>test mode</strong> — no real
+        payments run in PayMongo's <strong>test mode</strong>  no real
         money is charged. A document is not released until payment (when
         required) is confirmed. The Barangay does not store your card or
         e-wallet details; see our <a href="<?= esc($portal) ?>/privacy-policy.php">Privacy Policy</a>.
@@ -92,7 +92,7 @@ require __DIR__ . '/partials/header.php';
         "as is" without warranty of uninterrupted or error-free
         operation. Official, final copies of any document remain those
         released and stamped by the Barangay in person or via the
-        Portal's release process — not a self-printed draft.
+        Portal's release process  not a self-printed draft.
     </p>
 </div>
 

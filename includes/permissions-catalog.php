@@ -1,13 +1,13 @@
 <?php
 /**
  * =====================================================================
- * PERMISSION CATALOG — includes/permissions-catalog.php
+ * PERMISSION CATALOG  includes/permissions-catalog.php
  * =====================================================================
  * The canonical list of every access-controlled thing in the Record
  * Management System, and the DEFAULT grant for each staff role.
  *
  * This is CODE, not data. The list of modules/actions only changes when
- * a developer adds a module — at which point this file and the module's
+ * a developer adds a module  at which point this file and the module's
  * require_permission() calls change together. What the System
  * Administrator edits at runtime (module 2.8.4 Role Permissions) is the
  * `role_permissions` TABLE, which is seeded from permission_default_grants()
@@ -15,7 +15,7 @@
  *
  * PERMISSION KEY FORMAT:  "<module>.<action>"   e.g. "residents.edit"
  *
- * WHAT'S NOT IN HERE (deliberately — see includes/permissions.php):
+ * WHAT'S NOT IN HERE (deliberately  see includes/permissions.php):
  *   - System Users (2.8.1), Backup & Restore (2.8.3), Role Permissions
  *     (2.8.4 itself), and the Audit Trail report. Those stay guarded by
  *     require_role([ROLE_ADMIN]) / require_role([ROLE_ADMIN, ROLE_CHAIRMAN])
@@ -198,13 +198,13 @@ function permission_all_keys(): array
 }
 
 /**
- * The DEFAULT grant per staff role — this reproduces exactly the
+ * The DEFAULT grant per staff role  this reproduces exactly the
  * hardcoded require_role() matrix as it stood after the 2026-09 RBAC
  * revision, so seeding these makes the switch to data-driven checks a
  * no-op on day one. scripts/migrate-permissions.php writes these into
  * role_permissions; the 2.8.4 UI "Reset to defaults" re-applies them.
  *
- * ROLE_ADMIN is intentionally absent — see ADMIN_FIXED_PERMISSIONS in
+ * ROLE_ADMIN is intentionally absent  see ADMIN_FIXED_PERMISSIONS in
  * includes/permissions.php. ROLE_RESIDENT is not a staff role and has
  * no RMS permissions.
  *
@@ -217,7 +217,7 @@ function permission_default_grants(): array
     $docreq = ['document_requests.view', 'document_requests.add', 'document_requests.edit', 'document_requests.process'];
 
     // Per CLAUDE.md's role table, the Chairman gets "everything the
-    // Secretary can do, plus Officials & Staff records" — so build
+    // Secretary can do, plus Officials & Staff records"  so build
     // Chairman's grant FROM Secretary's instead of maintaining two lists
     // that can drift apart (see 2026-09-19 RBAC review).
     $secretary_grants = array_merge(

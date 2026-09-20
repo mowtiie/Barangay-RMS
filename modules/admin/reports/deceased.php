@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * DECEASED RESIDENTS REPORT — modules/admin/reports/deceased.php
+ * DECEASED RESIDENTS REPORT  modules/admin/reports/deceased.php
  * =====================================================================
  * Residents marked Deceased through Resident Records "weeding"
  * (residency_status = 'Deceased'). A barangay mortality list.
@@ -9,7 +9,7 @@
  * (filters -> single SELECT -> $columns/$rows -> report_meta ->
  * handle_report_export -> on-screen table). Filter: date-of-death range.
  * Role: Barangay Chairman + Barangay Secretary (2.7 operational reports;
- * NOT the Administrator — IT role, no resident PII).
+ * NOT the Administrator  IT role, no resident PII).
  * =====================================================================
  */
 
@@ -18,7 +18,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_permission('report_deceased.view');
 
 // ---------------------------------------------------------------------
-// Filters — see includes/report-filters.php.
+// Filters  see includes/report-filters.php.
 // ---------------------------------------------------------------------
 $deceased_scope = "archive IS NULL AND residency_status = 'Deceased'";
 $age_at_death_expr = 'TIMESTAMPDIFF(YEAR, dob, date_of_death)';
@@ -74,7 +74,7 @@ $stmt->execute($params);
 $residents = $stmt->fetchAll();
 
 // ---------------------------------------------------------------------
-// Export rows — shared by the on-screen table, CSV and print-to-PDF.
+// Export rows  shared by the on-screen table, CSV and print-to-PDF.
 // ---------------------------------------------------------------------
 $columns = ['First Name', 'Middle Name', 'Last Name', 'DOB', 'Age at Death', 'Date of Death', 'Place of Death', 'Cause of Death', 'Gender', 'Sitio', 'Remarks'];
 $rows = [];
@@ -104,7 +104,7 @@ $meta = report_meta(
 
 handle_report_export('deceased-residents-report', $meta, $columns, $rows);
 
-// On-screen pagination — CSV/PDF export above already got every row.
+// On-screen pagination  CSV/PDF export above already got every row.
 $pagination = report_paginate($rows);
 $display_rows = $pagination['rows'];
 ?>
@@ -113,7 +113,7 @@ $display_rows = $pagination['rows'];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Deceased Residents Report — Barangay Balibago RMS</title>
+    <title>Deceased Residents Report  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

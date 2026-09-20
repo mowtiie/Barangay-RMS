@@ -1,23 +1,23 @@
 <?php
 /**
  * =====================================================================
- * REQUEST NOTIFICATIONS MIGRATION — scripts/migrate-request-notifications.php
+ * REQUEST NOTIFICATIONS MIGRATION  scripts/migrate-request-notifications.php
  * =====================================================================
  * Adds a lightweight per-row "has the resident seen this status change"
- * flag to document_request and court_reservations (Phase 18 — the
+ * flag to document_request and court_reservations (Phase 18  the
  * resident portal's notification bell, previously Announcements-only,
  * now also flags the resident's own document requests/court
- * reservations). Deliberately NOT a separate notifications table — a
+ * reservations). Deliberately NOT a separate notifications table  a
  * plain resident_seen column reset by the two staff-side notify
  * functions (modules/admin/document-requests/controller.php's
  * notify_resident_of_docreq(), modules/admin/court-reservations/
  * controller.php's notify_resident_of_reservation()) and cleared again
  * when the resident opens the relevant page. Not in the original data
- * dictionary — flagging this per CLAUDE.md's "confirm schema deviations
+ * dictionary  flagging this per CLAUDE.md's "confirm schema deviations
  * with the adviser" convention, same as the notify_* columns added to
  * resident_records for Phase 17.
  *
- * Defaults to 1 (seen) on both tables — this only ever flags a row
+ * Defaults to 1 (seen) on both tables  this only ever flags a row
  * unseen going forward, from the exact moment a status actually
  * changes; it never retroactively surfaces old, already-resolved
  * requests as "new" the first time a resident opens the bell after
@@ -58,7 +58,7 @@ echo $apply ? "Applying request notifications migration...\n\n" : "Dry run (pass
 $missing = [];
 foreach (TABLES as $table) {
     if (column_exists($pdo, $table, 'resident_seen')) {
-        echo "  $table.resident_seen: already migrated — skipping.\n";
+        echo "  $table.resident_seen: already migrated  skipping.\n";
         continue;
     }
     $missing[] = $table;

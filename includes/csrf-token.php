@@ -1,11 +1,11 @@
 <?php
 /**
  * =====================================================================
- * CSRF PROTECTION — includes/csrf-token.php
+ * CSRF PROTECTION  includes/csrf-token.php
  * =====================================================================
  * CSRF (Cross-Site Request Forgery) is an attack where a page on some
  * OTHER website tricks a logged-in user's browser into submitting a
- * request to THIS app — e.g. a hidden auto-submitting form on evil.com
+ * request to THIS app  e.g. a hidden auto-submitting form on evil.com
  * that POSTs to our /modules/admin/archive-resident.php. The browser
  * happily attaches the user's real session cookie to that request,
  * because cookies are sent automatically to whatever domain they belong
@@ -14,7 +14,7 @@
  * -in user meant to do it.
  *
  * A CSRF token defeats this because it's a per-session secret value
- * that evil.com's page has no way to know or guess — it's not stored in
+ * that evil.com's page has no way to know or guess  it's not stored in
  * a cookie (which gets sent automatically), it has to be read out of
  * OUR page's HTML and included as a normal form field. A third-party
  * site can make the browser send a request, but it can't read the
@@ -25,7 +25,7 @@
  * archive a record, approve a request, etc.) must include csrf_input()
  * in the form, and the handler that processes the POST must call
  * verify_csrf_token() before doing anything else. Plain GET requests
- * that only read data don't need this — CSRF only matters for actions
+ * that only read data don't need this  CSRF only matters for actions
  * that change something.
  * =====================================================================
  */
@@ -34,12 +34,12 @@
  * Returns the current session's CSRF token, creating one if this is the
  * first form rendered this session. Reusing the same token for the
  * whole session (rather than generating a new one per form) keeps
- * things simple and works fine for this app — just don't reuse it
+ * things simple and works fine for this app  just don't reuse it
  * across different USERS, which we don't, since it lives in $_SESSION.
  */
 function generate_csrf_token(): string {
     if (empty($_SESSION['csrf_token'])) {
-        // random_bytes() is a cryptographically secure random source —
+        // random_bytes() is a cryptographically secure random source 
         // NOT the same thing as rand() or mt_rand(), which are
         // predictable enough that an attacker could potentially guess
         // or brute-force a token generated with them.
@@ -49,7 +49,7 @@ function generate_csrf_token(): string {
 }
 
 /**
- * Convenience function for templates: echoes (well, returns — echo it
+ * Convenience function for templates: echoes (well, returns  echo it
  * yourself) a ready-to-use hidden <input> carrying the CSRF token.
  * Drop this inside every <form> that submits via POST:
  *
@@ -72,7 +72,7 @@ function csrf_input(): string {
  * database or doing anything else. hash_equals() (rather than ===) is
  * used deliberately: a plain string comparison exits as soon as it
  * finds a mismatched character, which means comparing a correct token
- * takes microscopically longer than comparing a wrong one — in theory,
+ * takes microscopically longer than comparing a wrong one  in theory,
  * with enough repeated attempts, that timing difference could let an
  * attacker guess the token one character at a time (a "timing attack").
  * hash_equals() always takes the same amount of time no matter how much

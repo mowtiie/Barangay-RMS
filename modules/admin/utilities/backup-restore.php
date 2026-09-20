@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * BACKUP & RESTORE — modules/admin/utilities/backup-restore.php
+ * BACKUP & RESTORE  modules/admin/utilities/backup-restore.php
  * =====================================================================
  * Module 2.8.3 (Phase 12B). MODULE_SPEC.md: "Administrator triggers a
  * database export ... and can restore from a backup file if needed.
@@ -11,8 +11,8 @@
  *
  * The one thing this page has that no other admin page needs: a
  * visible "Using: X" badge (includes/backup-helper.php's
- * backup_method()) so it's obvious at a glance which backend — real
- * mysqldump, or the pure-PHP fallback — is actually going to run,
+ * backup_method()) so it's obvious at a glance which backend  real
+ * mysqldump, or the pure-PHP fallback  is actually going to run,
  * without digging into logs or .env.
  * =====================================================================
  */
@@ -51,7 +51,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Backup &amp; Restore — Barangay Balibago RMS</title>
+    <title>Backup &amp; Restore  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -98,9 +98,9 @@ $message = get_message();
                                 </span>
                                 <span class="text-muted">
                                     <?php if ($method === 'mysqldump'): ?>
-                                        <code>shell_exec()</code> and the <code>mysqldump</code>/<code>mysql</code> binaries are available — backups use the standard mysqldump-based flow.
+                                        <code>shell_exec()</code> and the <code>mysqldump</code>/<code>mysql</code> binaries are available  backups use the standard mysqldump-based flow.
                                     <?php else: ?>
-                                        <code>shell_exec()</code> is unavailable (or the mysqldump/mysql binaries couldn't be found), a common restriction on shared PHP hosting — backups fall back to a pure-PHP export/import via PDO. Restore uses the same method automatically.
+                                        <code>shell_exec()</code> is unavailable (or the mysqldump/mysql binaries couldn't be found), a common restriction on shared PHP hosting  backups fall back to a pure-PHP export/import via PDO. Restore uses the same method automatically.
                                     <?php endif; ?>
                                 </span>
                             </div>
@@ -118,7 +118,7 @@ $message = get_message();
                             <p class="alert alert-warning">
                                 This OVERWRITES all current data with the contents of the uploaded file.
                                 A safety backup of the current database is taken automatically first,
-                                but this cannot be undone from within the app once it starts — only from
+                                but this cannot be undone from within the app once it starts  only from
                                 that safety backup.
                             </p>
                             <form method="post" action="backup-controller.php?action=restore" enctype="multipart/form-data">
@@ -141,7 +141,7 @@ $message = get_message();
 
                 <p class="text-muted">
                     History below. Note: a restore replaces the ENTIRE database, including this
-                    history table itself — after restoring, older entries may reappear or disappear
+                    history table itself  after restoring, older entries may reappear or disappear
                     to match the restored snapshot. The restore action is always logged again
                     immediately afterward, and every backup file listed below stays on disk
                     regardless of what this table currently shows.
@@ -167,7 +167,7 @@ $message = get_message();
                         </thead>
                         <tbody>
                             <?php if (empty($history)): ?>
-                                <tr><td colspan="6" class="text-center">No backups yet — click "Backup Now" above to create the first one.</td></tr>
+                                <tr><td colspan="6" class="text-center">No backups yet  click "Backup Now" above to create the first one.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($history as $h): ?>
                                 <?php $file_on_disk = is_file($backup_dir . '/' . $h['file_name']); ?>
@@ -182,7 +182,7 @@ $message = get_message();
                                     <td><?= esc($h['method']) ?></td>
                                     <td>
                                         <code><?= esc($h['file_name']) ?></code>
-                                        <?php if (!$file_on_disk): ?><span class="text-muted"> — file removed</span><?php endif; ?>
+                                        <?php if (!$file_on_disk): ?><span class="text-muted">  file removed</span><?php endif; ?>
                                     </td>
                                     <td><?= esc(trim(($h['fname'] ?? '') . ' ' . ($h['lname'] ?? '')) ?: 'Unknown') ?></td>
                                 </tr>

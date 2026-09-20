@@ -1,7 +1,7 @@
 <?php
 /**
  * =====================================================================
- * DOCUMENT VERIFY RATE-LIMIT MIGRATION — scripts/migrate-document-verify.php
+ * DOCUMENT VERIFY RATE-LIMIT MIGRATION  scripts/migrate-document-verify.php
  * =====================================================================
  * Creates document_verify_attempts, which rate-limits the manual
  * reference-code lookup added to modules/verify-document.php (see that
@@ -39,20 +39,20 @@ function table_exists(PDO $pdo, string $name): bool
 }
 
 echo "=====================================================================\n";
-echo " Barangay RMS — document verify rate-limit migration\n";
+echo " Barangay RMS  document verify rate-limit migration\n";
 echo "=====================================================================\n";
 echo " Mode: " . ($apply ? 'APPLY' : 'dry run') . "\n";
 echo "=====================================================================\n\n";
 
 if (table_exists($pdo, 'document_verify_attempts')) {
-    echo "  document_verify_attempts: already exists — skipping.\n";
+    echo "  document_verify_attempts: already exists  skipping.\n";
     exit(0);
 }
 
-echo "  document_verify_attempts: MISSING" . ($apply ? ' — creating...' : ' — would create.') . "\n";
+echo "  document_verify_attempts: MISSING" . ($apply ? '  creating...' : '  would create.') . "\n";
 
 if (!$apply) {
-    echo "\nDry run — no changes made. Re-run with --apply to create it.\n";
+    echo "\nDry run  no changes made. Re-run with --apply to create it.\n";
     exit(0);
 }
 

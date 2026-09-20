@@ -1,14 +1,14 @@
 # Buying a Domain + Hosting (and tunnelling PayMongo locally)
 For someone who has never done web hosting before.
 
-**Scope of this file:** the stuff that happens *before* the server —
+**Scope of this file:** the stuff that happens *before* the server 
 picking and buying a **domain** and a **host** (two separate purchases,
 not the same thing), and exposing your local XAMPP over HTTPS so PayMongo
 webhooks can reach it while you're still developing.
 
-**The actual deployment procedure** — upload the code, create the live
+**The actual deployment procedure**  upload the code, create the live
 database, write the production `.env`, create the first admin account,
-seed the permissions matrix, turn on HTTPS — lives in
+seed the permissions matrix, turn on HTTPS  lives in
 **[`SETUP.md` §7 "Deploying to production"](SETUP.md#7-deploying-to-production-live-domain)**.
 Do those steps there. This file deliberately does **not** repeat them, so
 there's only one deploy checklist to keep correct.
@@ -16,23 +16,23 @@ there's only one deploy checklist to keep correct.
 ---
 
 ## 1. Minimum hosting specs for this project
-A barangay-scale capstone app, not a high-traffic commercial site — the
+A barangay-scale capstone app, not a high-traffic commercial site  the
 **cheapest legitimate entry-level shared plan** covers it, as long as it
 has the items below. Use this as a checklist when comparing plans.
 
 | Requirement | Why |
 |---|---|
-| **PHP 8.0+** (8.2 ideally) | 8.0 is the real floor (`str_contains` etc.); match whatever XAMPP runs locally (`php -v` — currently 8.2). Vanilla PHP, no framework. |
+| **PHP 8.0+** (8.2 ideally) | 8.0 is the real floor (`str_contains` etc.); match whatever XAMPP runs locally (`php -v`  currently 8.2). Vanilla PHP, no framework. |
 | **MySQL 5.7+ / MariaDB 10.3+** | Matches `docs/DATABASE_SCHEMA.sql`. |
 | PHP extensions: **`PDO_MySQL`**, **`fileinfo`**, **`curl`**, **`mbstring`** | PDO runs every query; `fileinfo` sniffs uploaded ID/image MIME types server-side; `curl` calls the PayMongo API; `mbstring` for name/text handling. Check the host's `phpinfo()` or ask support. |
-| **Argon2 password support** — PHP compiled `--with-password-argon2` | `includes/auth-helpers.php` hashes with `PASSWORD_ARGON2ID`. Standard on XAMPP and mainstream Linux PHP packages, but a few cPanel/CloudLinux builds omit it — then account creation and resident registration break. Presales question, or check `phpinfo()` for "Password Hashing → argon2id". If a host lacks it, one line in `hash_password()` switches to `PASSWORD_DEFAULT` (bcrypt). |
-| ~~GD / Imagick~~ **not needed** | QR codes (document verification) render as **inline SVG** on purpose — this project's build runs with GD disabled. Nothing built needs an image extension. |
-| **`.htaccess` honored** — `AllowOverride All`, plus **`mod_rewrite`** and **`mod_headers`** | The root `.htaccess` forces HTTPS, blocks `.env`/`.git`, sets security headers, and does the `/staff` shortcut; `/uploads/.htaccess` blocks script execution. On Apache shared hosting this is normally fine; on **nginx-only** hosting `.htaccess` is ignored — avoid those. A host missing `mod_headers`/`mod_rewrite` can 500 on every page (see §5). |
+| **Argon2 password support**  PHP compiled `--with-password-argon2` | `includes/auth-helpers.php` hashes with `PASSWORD_ARGON2ID`. Standard on XAMPP and mainstream Linux PHP packages, but a few cPanel/CloudLinux builds omit it  then account creation and resident registration break. Presales question, or check `phpinfo()` for "Password Hashing → argon2id". If a host lacks it, one line in `hash_password()` switches to `PASSWORD_DEFAULT` (bcrypt). |
+| ~~GD / Imagick~~ **not needed** | QR codes (document verification) render as **inline SVG** on purpose  this project's build runs with GD disabled. Nothing built needs an image extension. |
+| **`.htaccess` honored**  `AllowOverride All`, plus **`mod_rewrite`** and **`mod_headers`** | The root `.htaccess` forces HTTPS, blocks `.env`/`.git`, sets security headers, and does the `/staff` shortcut; `/uploads/.htaccess` blocks script execution. On Apache shared hosting this is normally fine; on **nginx-only** hosting `.htaccess` is ignored  avoid those. A host missing `mod_headers`/`mod_rewrite` can 500 on every page (see §5). |
 | Storage **1–5 GB** | DB + resident ID/profile/announcement uploads at capstone scale. Most plans give far more. |
-| Bandwidth | Unmetered or even a few GB/month is plenty — serves a barangay and a panel, not the public at scale. |
+| Bandwidth | Unmetered or even a few GB/month is plenty  serves a barangay and a panel, not the public at scale. |
 | `upload_max_filesize` ≥ 8 MB, `post_max_size` ≥ 10 MB | The app caps uploads at 5 MB (`MAX_UPLOAD_SIZE`); leave headroom. Usually editable in cPanel's "MultiPHP INI Editor". |
 | **Free SSL** (Let's Encrypt / AutoSSL) | HTTPS is required for the public demo. Standard on modern hosts. |
-| `shell_exec()` *(nice-to-have, not required)* | Backup & Restore uses `mysqldump` when `shell_exec` is available and **falls back to a pure-PHP export/import automatically** when it isn't (many shared hosts disable it). The feature works either way — this only changes which method runs. |
+| `shell_exec()` *(nice-to-have, not required)* | Backup & Restore uses `mysqldump` when `shell_exec` is available and **falls back to a pure-PHP export/import automatically** when it isn't (many shared hosts disable it). The feature works either way  this only changes which method runs. |
 | Cron jobs *(optional)* | Nothing needs them yet; handy later for scheduled backups. |
 
 **What you do NOT need:** a VPS, dedicated server, or "business/pro"
@@ -43,7 +43,7 @@ that's more than this needs.
 ---
 
 ## 2. Hosting providers that fit
-Treat any single "#1 best host" article with skepticism — most are
+Treat any single "#1 best host" article with skepticism  most are
 affiliate-driven rankings. That said, these show up consistently across
 independent sources and all satisfy §1 (PHP 8+, MySQL, cPanel, free SSL):
 **Namecheap's own hosting** (Stellar / Stellar Plus), **Hostinger**,
@@ -51,11 +51,11 @@ independent sources and all satisfy §1 (PHP 8+, MySQL, cPanel, free SSL):
 run this fine at capstone scale.
 
 **Simplest starting point:** buy hosting from **Namecheap itself**, since
-you're buying the domain there — DNS connects automatically, no
+you're buying the domain there  DNS connects automatically, no
 nameserver step, one whole category of beginner mistakes removed.
 
 **Optional presales question:** *"Does your shared plan allow PHP's
-`shell_exec()` — specifically for `mysqldump`?"* Not a dealbreaker (the
+`shell_exec()`  specifically for `mysqldump`?"* Not a dealbreaker (the
 app has a pure-PHP backup fallback), but the answer tells you which
 backup method you'll get, and it's rarely documented on marketing pages
 and sometimes varies by plan tier within one provider.
@@ -67,24 +67,24 @@ and sometimes varies by plan tier within one provider.
   (Angeles City, Santa Rosa in Laguna, besides yours in Lian). A bare
   `balibago.com` is almost certainly taken and would be ambiguous
   anyway. Anchor with **Lian** or **Batangas**.
-- **Say it out loud.** Residents and your panel have to type it — avoid
+- **Say it out loud.** Residents and your panel have to type it  avoid
   hyphens, numbers, anything you'd have to spell out.
 - **Signal what it is.** An "e-", "portal", or "services" in the name
   makes the purpose obvious (`ebarangay…`, `…eservices`).
 - **`.com` is the safe default.** `.ph` / `.com.ph` can feel more
   officially local, but availability, price, and registration rules for
-  `.ph` have shifted over the years — check current terms on Namecheap
+  `.ph` have shifted over the years  check current terms on Namecheap
   directly, and don't let a `.ph` search hold up your timeline if `.com`
   is available and simpler.
 
 **Shortlist to try on Namecheap, roughly in order of preference:**
-1. `ebarangaybalibagolian.com` — fully unambiguous, a bit long
-2. `balibagolian.com` — short, still disambiguated by "lian"
-3. `ebalibagoportal.com` — leads with "e-" and "portal"
-4. `barangaybalibago.online` (or `.site`) — cheaper alt TLDs if `.com` is taken
-5. `balibagoservices.com` — drops "barangay", still clear in context
+1. `ebarangaybalibagolian.com`  fully unambiguous, a bit long
+2. `balibagolian.com`  short, still disambiguated by "lian"
+3. `ebalibagoportal.com`  leads with "e-" and "portal"
+4. `barangaybalibago.online` (or `.site`)  cheaper alt TLDs if `.com` is taken
+5. `balibagoservices.com`  drops "barangay", still clear in context
 
-**Availability changes by the minute** — search these directly rather
+**Availability changes by the minute**  search these directly rather
 than trusting the list. If your top pick is gone, an "e-" prefix or a
 `.online`/`.site` swap usually frees one up without making it worse.
 
@@ -96,15 +96,15 @@ than trusting the list. If your top pick is gone, an "e-" prefix or a
 3. **If hosting is NOT Namecheap:** the host emails you two
    "nameservers" (e.g. `ns1.hostname.com`, `ns2.hostname.com`). In
    Namecheap: **Domain List → Manage → Nameservers → Custom DNS** →
-   paste both → Save. (If hosting *is* Namecheap, skip this — it's
+   paste both → Save. (If hosting *is* Namecheap, skip this  it's
    already linked.)
 4. **DNS propagation takes minutes to ~24–48 hours.** Do this **at least
-   2–3 weeks before your defense**, not the week of — this is the #1 way
+   2–3 weeks before your defense**, not the week of  this is the #1 way
    people get caught out.
 5. Once the domain resolves to your host, **follow
    [`SETUP.md` §7](SETUP.md#7-deploying-to-production-live-domain)** for
    the code upload, database, `.env`, first admin account, and HTTPS.
-   The `.htaccess` in the repo already forces HTTPS and blocks `.env` —
+   The `.htaccess` in the repo already forces HTTPS and blocks `.env` 
    §7 just has you flip two hardcoded local paths.
 
 ---
@@ -112,20 +112,20 @@ than trusting the list. If your top pick is gone, an "e-" prefix or a
 ## 5. If the site 500s immediately after upload
 Almost always a missing Apache module the root `.htaccess` depends on:
 
-- **`mod_headers`** — the `Header set X-Frame-Options …` lines.
-- **`mod_rewrite`** — the HTTPS redirect and the `/staff` shortcut.
+- **`mod_headers`**  the `Header set X-Frame-Options …` lines.
+- **`mod_rewrite`**  the HTTPS redirect and the `/staff` shortcut.
 
 Either ask the host to enable them, or wrap those blocks in
 `<IfModule mod_headers.c>` / `<IfModule mod_rewrite.c>` so Apache skips
 them instead of erroring. The rest of the site works without either
-(you'd just lose the security headers and the `/staff` convenience URL —
+(you'd just lose the security headers and the `/staff` convenience URL 
 `staff.php` still works as a full path).
 
 ---
 
 ## 6. Testing PayMongo Webhooks Locally (ngrok)
 PayMongo needs a **public HTTPS URL** to send webhook notifications to
-(`payment.paid`, `payment.failed`) — it cannot reach `localhost`, so
+(`payment.paid`, `payment.failed`)  it cannot reach `localhost`, so
 your XAMPP setup needs a temporary tunnel while you develop payments on
 your own machine.
 
@@ -151,17 +151,17 @@ your own machine.
    ```
    (`Barangay-RMS` = your project folder name under `htdocs`; drop it if
    you serve the project from the web root.)
-7. Run a test payment (PayMongo's success / decline test cards) — the
+7. Run a test payment (PayMongo's success / decline test cards)  the
    webhook hits your ngrok URL, which forwards to the local file.
 
 **Things that trip people up:**
 - **Free ngrok URLs change every restart.** Reopen the terminal later →
   new address → update `APP_BASE_URL` *and* the PayMongo dashboard
   endpoint before testing again.
-- **Keep the ngrok terminal open** the whole session — closing it kills
+- **Keep the ngrok terminal open** the whole session  closing it kills
   the tunnel.
 - ngrok's local inspector at `http://127.0.0.1:4040` shows every request
-  PayMongo sent (headers, payload, response code) — the fastest way to
+  PayMongo sent (headers, payload, response code)  the fastest way to
   debug a webhook that isn't firing.
 - **Local dev only.** Once deployed you register the webhook against your
   real domain and ngrok is no longer needed.
@@ -176,10 +176,10 @@ your own machine.
    [`SETUP.md` §7](SETUP.md#7-deploying-to-production-live-domain)
    once, end to end.
 4. Seed **anonymized** sample data on the live copy
-   (`scripts/seed-demo-data.php` — never real resident PII pre-defense).
-5. **Test every major flow on the live domain** — registration, document
+   (`scripts/seed-demo-data.php`  never real resident PII pre-defense).
+5. **Test every major flow on the live domain**  registration, document
    request, payment (test mode), court reservation. "Worked on
    localhost" ≠ "works live": file permissions, PHP version, and
    disabled functions are the usual surprises.
-6. Keep XAMPP as your real dev environment throughout — the live site is
+6. Keep XAMPP as your real dev environment throughout  the live site is
    for demoing, not for continuing to build on.

@@ -1,13 +1,13 @@
 <?php
 /**
  * =====================================================================
- * SHARED RESIDENT FORM — modules/admin/residents/_form.php
+ * SHARED RESIDENT FORM  modules/admin/residents/_form.php
  * =====================================================================
  * form.php (add + edit modes) renders an IDENTICAL set of fields (per the
  * spec), so instead of maintaining two copies that could drift apart
  * every time a field is added/removed, both pages `require` this one
  * partial. It's not a standalone page (leading underscore signals
- * that — don't route to it directly).
+ * that  don't route to it directly).
  *
  * Expects these variables to already be set by the including page:
  *   $resident    assoc array of current DB values (empty [] when adding)
@@ -129,7 +129,7 @@ function field_value(string $name, array $old, array $resident, string $default 
           vaccination_status is a plain INT column with no lookup table in
           the schema (docs/DATABASE_SCHEMA.sql doesn't define what the
           numbers mean). This option list is a reasonable placeholder, not
-          something the data dictionary specifies — confirm the real
+          something the data dictionary specifies  confirm the real
           category set with the adviser before defense.
         -->
         <label for="vaccination_status">Vaccination Status</label>
@@ -158,7 +158,7 @@ function field_value(string $name, array $old, array $resident, string $default 
             <option value="">-- None --</option>
             <?php foreach ($households as $h): ?>
                 <option value="<?= (int)$h['id'] ?>" <?= field_value('household_id', $old, $resident) === (string)$h['id'] ? 'selected' : '' ?>>
-                    <?= esc($h['household_number'] . ' — ' . $h['address']) ?>
+                    <?= esc($h['household_number'] . '  ' . $h['address']) ?>
                 </option>
             <?php endforeach; ?>
         </select>
@@ -197,7 +197,7 @@ function field_value(string $name, array $old, array $resident, string $default 
 <script>
     // Client-side check ONLY for instant feedback. controller.php's
     // validate_resident_input() re-checks every one of these rules
-    // independently on the server — client-side validation can always
+    // independently on the server  client-side validation can always
     // be bypassed (disabled JS, direct POST via curl, edited DOM), so
     // it exists purely for a faster feedback loop, never as the actual
     // enforcement.

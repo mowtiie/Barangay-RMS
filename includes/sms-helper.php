@@ -1,31 +1,31 @@
 <?php
 /**
  * =====================================================================
- * SMS NOTIFICATION HELPER — includes/sms-helper.php
+ * SMS NOTIFICATION HELPER  includes/sms-helper.php
  * =====================================================================
  * MODULE_SPEC.md 1.2 / 1.3: residents get an "SMS fallback" when they're
- * offline / not logged in — for new announcements, and for court
+ * offline / not logged in  for new announcements, and for court
  * reservation approve/reject (MODULE_SPEC.md 1.1.4).
  *
  * Real integration: Semaphore (semaphore.co), the usual pick for PH
- * mobile numbers — peso-priced, a single REST call, no SDK/Composer
+ * mobile numbers  peso-priced, a single REST call, no SDK/Composer
  * needed, same shape as includes/paymongo-helper.php (env-driven
  * configured/not-configured switch, one low-level request function).
  *
  * send_sms_notification() ALWAYS records one row in `sms_log` per
- * message (contact_no, message, date_sent) — that row is the app's own
+ * message (contact_no, message, date_sent)  that row is the app's own
  * notification-attempt record, independent of whether Semaphore is
  * configured or the API call actually succeeded. If SEMAPHORE_API_KEY
  * is blank, or the API call fails, the row still gets written (so the
  * notification hooks stay testable end to end) but no SMS goes out;
- * failures are written to the PHP error log, never thrown — a
+ * failures are written to the PHP error log, never thrown  a
  * notification failure must not break the action that triggered it
  * (approving a reservation, posting an announcement). sms_log has no
  * delivery-status column (see docs/DATABASE_SCHEMA.sql) so a failed
- * send and a successful one look the same in the table — only the
+ * send and a successful one look the same in the table  only the
  * error log tells them apart.
  *
- * NOT auto-loaded by includes/init.php — require_once this only on the
+ * NOT auto-loaded by includes/init.php  require_once this only on the
  * controllers that actually send notifications.
  * =====================================================================
  */
@@ -37,7 +37,7 @@ const SEMAPHORE_API_BASE = 'https://api.semaphore.co/api/v4';
 /**
  * Read the Semaphore settings out of .env once and cache them.
  * Parsed independently of config/db.php's $env the same way
- * paymongo_config() does — this file can be require_once'd from a
+ * paymongo_config() does  this file can be require_once'd from a
  * controller function where that variable isn't reliably in scope.
  *
  * @return array{api_key: string, sender_name: string}
@@ -63,7 +63,7 @@ function sms_config(): array
 }
 
 /**
- * True when an API key is present. False means "not configured" —
+ * True when an API key is present. False means "not configured" 
  * send_sms_notification() still logs the attempt but skips the real
  * API call, same fallback shape as paymongo_is_configured().
  */
@@ -130,13 +130,13 @@ function semaphore_send_sms(string $contact_no, string $message): array
  * "Send" one SMS: calls Semaphore if configured, then always logs the
  * attempt to `sms_log`.
  *
- * Never throws — a notification failure must not break the action that
+ * Never throws  a notification failure must not break the action that
  * triggered it. On a DB error it writes to the PHP error log and
  * returns false; a failed/skipped Semaphore call is also logged but
  * does NOT stop the sms_log row from being written (see file header).
  *
  * @param string|null $contact_no recipient's mobile number (may be null/
- *                    blank — a resident without one on file; we still log
+ *                    blank  a resident without one on file; we still log
  *                    the attempt so staff can see who was missed)
  * @param string      $message    the SMS body
  * @return bool  true if the row was written
@@ -176,7 +176,7 @@ function send_sms_notification(?string $contact_no, string $message): bool
  * Returns the number of recipients logged.
  *
  * Semaphore bulk-sends are still one API call per recipient here (no
- * batching) — fine at capstone-demo volume; a real deployment sending
+ * batching)  fine at capstone-demo volume; a real deployment sending
  * to hundreds of residents per announcement would want Semaphore's
  * bulk endpoint instead.
  *
@@ -204,17 +204,17 @@ function send_sms_broadcast_to_residents(PDO $pdo, string $message): int
 }
 
 /**
- * Phase 17 — does this resident want an SMS for $category? Checked
+ * Phase 17  does this resident want an SMS for $category? Checked
  * before the document-request and court-reservation SMS triggers (the
  * announcement broadcast filters notify_announcements in its own query
  * above instead, since it's one query for everyone rather than a
  * per-resident lookup). Defaults to true (notify) for a resident who
- * somehow has no row here, or an unrecognized category — this can only
+ * somehow has no row here, or an unrecognized category  this can only
  * ever suppress a notification for someone who explicitly opted out,
  * never silently mute one by accident.
  *
  * Categories map to resident_records.notify_* (includes/init.php,
- * modules/resident/profile/index.php's toggle form) — 'document_request'
+ * modules/resident/profile/index.php's toggle form)  'document_request'
  * / 'court_reservation'. There's no 'announcement' case since that path
  * never calls this function.
  */

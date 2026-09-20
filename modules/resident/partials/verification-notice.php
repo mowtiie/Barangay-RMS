@@ -1,18 +1,18 @@
 <?php
 /**
  * =====================================================================
- * VERIFICATION-REQUIRED NOTICE — modules/resident/partials/verification-notice.php
+ * VERIFICATION-REQUIRED NOTICE  modules/resident/partials/verification-notice.php
  * =====================================================================
  * Shared "you need a Verified account for this" block. Document Request
  * and Court Reservation each gate on verification_status = 'Verified'
- * and used to hand-copy this markup with near-identical wording — this
+ * and used to hand-copy this markup with near-identical wording  this
  * partial is the single source instead.
  *
  * In practice a Pending/Rejected resident can't reach this at all:
  * login.php only grants a session once Verified (see its header
  * comment). The only way to land here is a Verified resident whose
  * status gets revoked mid-session, before the next 60s
- * revalidate_resident_session() re-check logs them out — a real but
+ * revalidate_resident_session() re-check logs them out  a real but
  * rare edge case, not a routine "browsing while unverified" path.
  *
  * Expects, set by the including page before requiring this file:
@@ -38,7 +38,7 @@
         <p class="text-muted">
             <?= esc(ucfirst($notice_service)) ?> open up once barangay staff verify your registration
             (government ID + address check). You'll be able to <?= esc($notice_verb) ?> here as soon as
-            that's done — no need to submit anything again in the meantime.
+            that's done  no need to submit anything again in the meantime.
         </p>
     <?php endif; ?>
     <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-secondary">Back to Portal</a>

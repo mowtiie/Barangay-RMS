@@ -1,9 +1,9 @@
 <?php
 /**
  * =====================================================================
- * REVENUE RECORDS — modules/admin/revenue/index.php
+ * REVENUE RECORDS  modules/admin/revenue/index.php
  * =====================================================================
- * READ-ONLY view of collected fees. No add/edit/archive — rows are
+ * READ-ONLY view of collected fees. No add/edit/archive  rows are
  * created automatically by Phase 5A's document release flow, and (Phase
  * 13) by the PayMongo webhook on a paid court reservation.
  *
@@ -12,25 +12,25 @@
  * instead of two:
  *   - `transactions` (document fees, FROM THESIS) joined to
  *     document_request/document_type/payment_type/document_request_status
- *   - `court_reservation_transactions` (Phase 13, PROPOSED ADDITION —
+ *   - `court_reservation_transactions` (Phase 13, PROPOSED ADDITION 
  *     see docs/DATABASE_SCHEMA.sql) joined to court_reservations/payment_type
  * Each side already produces the same columns (source_type, txn_id,
  * ref_code, name parts, a "detail" column, payment_type_name, amount,
  * transac_date, status_label), so the UNION needs no reshaping outside
- * itself — the existing search/filter/pagination logic below just reads
+ * itself  the existing search/filter/pagination logic below just reads
  * from the derived table `u` instead of `transactions t` directly.
  *
  * Role check: System Administrator, Barangay Chairman, and Barangay
  * Secretary (Chairman gets everything Secretary can do, per CLAUDE.md's
  * role table).
  * Features:
- *   - Search by resident name or ref_code — matches firstname/midname/
+ *   - Search by resident name or ref_code  matches firstname/midname/
  *     lastname the same two-concatenation way as Household Records (full
  *     name, and first+last skipping the middle name), so "juan dela
  *     cruz" still finds someone whose middle name sits in between.
  *   - Date range filter (from/to date pickers)
  *   - One table: Source, Transaction ID, Ref Code, First/Middle/Last
- *     Name, Detail, Payment Type, Amount, Transaction Date — with a
+ *     Name, Detail, Payment Type, Amount, Transaction Date  with a
  *     totals row (transaction count + total revenue) integrated as the
  *     table's <tfoot>, computed over the full filtered set (both
  *     sources), not just the current page
@@ -42,7 +42,7 @@ require_once __DIR__ . '/../../../includes/court-reservations.php'; // court_sta
 
 require_permission('revenue.view');
 
-// The UNION itself takes no bound parameters (no user input inside it) —
+// The UNION itself takes no bound parameters (no user input inside it) 
 // every ? below belongs to $where, applied once to the derived table.
 const REVENUE_UNION_SQL = "
     SELECT
@@ -77,7 +77,7 @@ const REVENUE_UNION_SQL = "
     LEFT JOIN payment_type pt ON crt.payment_type = pt.id
 ";
 // A plain variable, not the constant name, inside the double-quoted SQL
-// strings below — PHP string interpolation only expands $variables, not
+// strings below  PHP string interpolation only expands $variables, not
 // const identifiers (there is no "$REVENUE_UNION_SQL" to interpolate).
 $union_sql = REVENUE_UNION_SQL;
 
@@ -177,7 +177,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Revenue Records — Barangay Balibago RMS</title>
+    <title>Revenue Records  Barangay Balibago RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
