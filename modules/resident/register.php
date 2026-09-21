@@ -527,11 +527,26 @@ require __DIR__ . '/partials/header.php';
                         true
                     );
                 },
-                function () {
+                function (error) {
                     latInput.value = '';
                     lngInput.value = '';
-                    setStatus(REQUIRED_MESSAGE, false);
-                }
+                    // Distinguish the actual failure instead of a blanket
+                    // "enable location services"  PERMISSION_DENIED (1) is
+                    // the only case that's actually about the permission;
+                    // POSITION_UNAVAILABLE (2, e.g. indoors/no GPS+Wi-Fi
+                    // fix) and TIMEOUT (3) look identical to a user as "it
+                    // doesn't work" even though location IS on and allowed.
+                    var message = REQUIRED_MESSAGE;
+                    if (error && error.code === error.POSITION_UNAVAILABLE) {
+                        message = 'Your device could not get a location fix. Move to an area with a clearer GPS/Wi-Fi signal and try "Verify My Location" again.';
+                    } else if (error && error.code === error.TIMEOUT) {
+                        message = 'Getting your location took too long. Please try "Verify My Location" again.';
+                    } else if (error && error.code === error.PERMISSION_DENIED) {
+                        message = REQUIRED_MESSAGE;
+                    }
+                    setStatus(message, false);
+                },
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
             );
         });
 
