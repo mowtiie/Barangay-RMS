@@ -168,6 +168,16 @@
     font-size: var(--font-size-small);
 }
 
+/* Modifier for a .page-header that also carries an action button
+   (e.g. Announcements' RSS feed link) alongside the title/subtitle. */
+.page-header--with-action {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    flex-wrap: wrap;
+}
+
 /* A stray <p> right after the header (older pages put the back-link
    here  new form.php pages put .back-link above the header instead). */
 .page-header + p {

@@ -81,6 +81,24 @@
     border-color: #dc2626;
 }
 
+/* Icon-only button (e.g. the Announcements page's RSS link)  square,
+   no label, just a centered icon. Pair with .btn-secondary/.btn-sm etc.
+   for color/size; the icon itself should be an inline <svg width="18"
+   height="18"> so it scales with the button instead of a background
+   image. */
+.btn-icon {
+    padding: var(--spacing-8);
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+}
+
+.btn-icon.btn-sm {
+    width: 30px;
+    height: 30px;
+    padding: var(--spacing-4);
+}
+
 /*
  * SUBMIT-IN-PROGRESS SPINNER
  * assets/js/ui.js (initSubmitProtection) adds this class to a submit
