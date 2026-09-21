@@ -167,6 +167,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .login-card button {
             width: 100%;
         }
+
+        /* Mobile: drop the boxed-card look  fields sit directly on the
+           page instead of a second box floating over the blurred photo
+           backdrop. That backdrop stays (same treatment as the resident
+           portal's hero, see the comment on body::before above), so the
+           heading/labels switch to white here for contrast against it
+           the .form-input fields themselves keep their own white
+           background regardless, so they're unaffected. */
+        @media (max-width: 767.98px) {
+            .login-card {
+                background: none;
+                box-shadow: none;
+                border-radius: 0;
+                max-width: none;
+                width: 100%;
+                padding: var(--spacing-24);
+            }
+
+            .login-card h1,
+            .login-card label {
+                color: var(--color-white);
+            }
+        }
     </style>
 </head>
 <body>

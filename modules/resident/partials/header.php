@@ -98,10 +98,19 @@ $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESI
                     <div class="resident-nav-auth">
                         <?php if ($is_resident): ?>
                             <div class="profile-menu">
-                                <button type="button" class="resident-profile-link profile-menu-toggle" aria-haspopup="true" aria-expanded="false">
+                                <?php /* A real link now (was a <button>): on mobile it just
+                                         navigates to Profile directly (see initProfileMenu()
+                                         in ui.js, which skips preventDefault below the mobile
+                                         breakpoint)  the dropdown's own "Profile" link below
+                                         is redundant there and hidden by CSS, same route,
+                                         one tap instead of two. Desktop is unchanged: the
+                                         click is still prevented there and toggles the
+                                         dropdown open/closed as before, which is why the
+                                         dropdown keeps its "Profile" link for that case. */ ?>
+                                <a href="<?= esc($portal) ?>/profile/index.php" class="resident-profile-link profile-menu-toggle" aria-haspopup="true" aria-expanded="false">
                                     <span class="resident-profile-link__icon" aria-hidden="true"></span>
                                     <?= esc($_SESSION['username'] ?? 'Resident') ?>
-                                </button>
+                                </a>
                                 <div class="profile-dropdown">
                                     <a href="<?= esc($portal) ?>/profile/index.php">Profile</a>
                                     <a href="<?= esc($portal) ?>/login.php?logout=1">Log out</a>
@@ -109,7 +118,7 @@ $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESI
                             </div>
                         <?php else: ?>
                             <a href="<?= esc($portal) ?>/register.php" class="btn btn-primary btn-sm">Register</a>
-                            <button type="button" class="btn btn-secondary btn-sm" data-login-modal-trigger>Login</button>
+                            <a href="<?= esc($portal) ?>/login-page.php" class="btn btn-secondary btn-sm" data-login-modal-trigger>Login</a>
                         <?php endif; ?>
                     </div>
                 </nav>

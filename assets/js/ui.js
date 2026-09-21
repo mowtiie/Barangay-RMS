@@ -439,6 +439,14 @@ function initProfileMenu() {
     }
 
     toggle.addEventListener('click', function (e) {
+        // Below the mobile breakpoint the toggle is a real link straight
+        // to Profile (see modules/resident/partials/header.php's own
+        // comment on this)  let it navigate normally instead of opening
+        // the dropdown, which only shows "Log out" there anyway (its own
+        // "Profile" link is CSS-hidden at that width, same destination).
+        if (window.innerWidth < MOBILE_NAV_BREAKPOINT) {
+            return;
+        }
         e.preventDefault();
         e.stopPropagation();
         const opening = !dropdown.classList.contains('open');
@@ -1213,68 +1221,14 @@ function initListFilters() {
  * without the modal (already logged in, or pages where the partial isn't
  * rendered).
  */
-function initLoginModal() {
-    const modal = document.getElementById('login-modal');
-    // Phase 16: the Home page's guest Services preview can show several
-    // "Login to access" buttons (one per e-service tile) alongside the
-    // navbar's own Login button  every [data-login-modal-trigger] opens
-    // the same modal, not just the first one found.
-    const triggers = document.querySelectorAll('[data-login-modal-trigger]');
-    const closeBtn = document.querySelector('[data-login-modal-close]');
-    const usernameField = document.getElementById('login-modal-username');
-    const form = document.getElementById('login-modal-form');
-    const errorBox = document.getElementById('login-modal-error');
-
-    if (!modal || !triggers.length) {
-        return; // modal not on this page (already logged in, etc.)
-    }
-
-    function openModal() {
-        modal.hidden = false;
-        if (usernameField) {
-            usernameField.focus();
-        }
-    }
-
-    function closeModal() {
-        modal.hidden = true;
-        triggers[0].focus();
-    }
-
-    // Open on trigger click
-    triggers.forEach(function (trigger) {
-        trigger.addEventListener('click', openModal);
-    });
-
-    // Close on close button click
-    if (closeBtn) {
-        closeBtn.addEventListener('click', closeModal);
-    }
-
-    // Close on backdrop click (clicking the overlay itself, not the modal)
-    modal.addEventListener('click', function (e) {
-        if (e.target === modal) {
-            closeModal();
-        }
-    });
-
-    // Close on Escape key
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !modal.hidden) {
-            closeModal();
-        }
-    });
-
-    // A resident-only page (or a just-expired session) sent us here 
-    // open the modal straight away so "you need to log in" is obvious,
-    // then drop the param so refreshing the page doesn't reopen it.
-    if (/[?&]login=1(&|$)/.test(window.location.search)) {
-        openModal();
-        const url = new URL(window.location.href);
-        url.searchParams.delete('login');
-        window.history.replaceState({}, '', url);
-    }
-
+/**
+ * Wires a login form (either the modal's or the full mobile login page's)
+ * to POST to login.php via fetch and handle its {ok,redirect}/{ok,error}
+ * JSON response  shared so both forms get identical behavior (including
+ * the lockout message login.php returns) instead of two copies of this
+ * fetch/error-handling logic drifting apart.
+ */
+function bindLoginForm(form, errorBox) {
     if (!form) {
         return;
     }
@@ -1328,6 +1282,101 @@ function initLoginModal() {
                 }
             });
     });
+}
+
+/**
+ * MOBILE_NAV_BREAKPOINT  below this width, Login goes to a real page
+ * (modules/resident/login-page.php) instead of opening the modal: no
+ * address bar for a dialog, and the back button doesn't close it
+ * predictably. Matches the 767.98px breakpoint assets/css/*.css already
+ * standardizes on everywhere else.
+ */
+const MOBILE_NAV_BREAKPOINT = 768;
+
+function initLoginModal() {
+    const modal = document.getElementById('login-modal');
+    // Every [data-login-modal-trigger] opens the same modal on desktop;
+    // on mobile they're left alone to navigate as plain links instead
+    // (see the click handler below).
+    const triggers = document.querySelectorAll('[data-login-modal-trigger]');
+    const closeBtn = document.querySelector('[data-login-modal-close]');
+    const usernameField = document.getElementById('login-modal-username');
+    const form = document.getElementById('login-modal-form');
+    const errorBox = document.getElementById('login-modal-error');
+
+    if (!modal || !triggers.length) {
+        return; // modal not on this page (already logged in, etc.)
+    }
+
+    function openModal() {
+        modal.hidden = false;
+        if (usernameField) {
+            usernameField.focus();
+        }
+    }
+
+    function closeModal() {
+        modal.hidden = true;
+        triggers[0].focus();
+    }
+
+    // Open on trigger click  desktop only. The trigger is a real <a
+    // href="login-page.php">, so on mobile this just returns and lets it
+    // navigate normally (also the no-JS fallback on desktop).
+    triggers.forEach(function (trigger) {
+        trigger.addEventListener('click', function (e) {
+            if (window.innerWidth < MOBILE_NAV_BREAKPOINT) {
+                return;
+            }
+            e.preventDefault();
+            openModal();
+        });
+    });
+
+    // Close on close button click
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeModal);
+    }
+
+    // Close on backdrop click (clicking the overlay itself, not the modal)
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) {
+            closeModal();
+        }
+    });
+
+    // Close on Escape key
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !modal.hidden) {
+            closeModal();
+        }
+    });
+
+    // A resident-only page (or a just-expired session) sent us here
+    // open the modal straight away so "you need to log in" is obvious
+    // (desktop), or go straight to the full login page (mobile), then
+    // drop the param so refreshing the page doesn't repeat it.
+    if (/[?&]login=1(&|$)/.test(window.location.search)) {
+        if (window.innerWidth < MOBILE_NAV_BREAKPOINT) {
+            window.location.replace(triggers[0].getAttribute('href'));
+        } else {
+            openModal();
+            const url = new URL(window.location.href);
+            url.searchParams.delete('login');
+            window.history.replaceState({}, '', url);
+        }
+    }
+
+    bindLoginForm(form, errorBox);
+}
+
+/**
+ * The full mobile login page (modules/resident/login-page.php)  same
+ * form submit behavior as the modal, via the shared bindLoginForm()
+ * above. No-op everywhere else (that page's ids don't exist elsewhere).
+ */
+function initLoginPage() {
+    bindLoginForm(document.getElementById('login-page-form'), document.getElementById('login-page-error'));
 }
 
 /**
@@ -1403,6 +1452,7 @@ function initUI() {
     initProfileMenu();
     initNotificationBell();
     initLoginModal();
+    initLoginPage();
     initScrollFadeIn();
     initChatbot();
     initFormValidation();

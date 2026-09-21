@@ -700,6 +700,90 @@ table[data-selectable] tbody tr td.text-center {
     padding: var(--spacing-24);
 }
 
+/* Centers the full-page mobile login's card (modules/resident/
+   login-page.php)  same max-width as .modal above so the two feel
+   like the same design, just one's a dialog and the other's a page. */
+.login-page-card {
+    max-width: 440px;
+    margin: 0 auto;
+}
+
+/* Centered heading/subtext, same convention as the login MODAL's own
+   title (.login-modal-header, text-align: center above). */
+.login-page-header {
+    text-align: center;
+}
+
+.login-page-consent {
+    font-size: var(--font-size-small);
+    text-align: center;
+    margin: var(--spacing-16) 0 0;
+}
+
+/* Mobile: the full login page drops the boxed-card look entirely  fields
+   sit directly on the page (same gutter every other resident page already
+   gets from .resident-content's own padding) instead of inside a second,
+   redundant white box. The card keeps its max-width/margin:auto centering
+   from the base rule above (so it doesn't stretch edge-to-edge on a wider
+   phone/small tablet still under this breakpoint) and gets its own
+   left/right padding since dropping .card-body's padding left it with
+   only .resident-content's outer gutter. Desktop keeps the boxed card as
+   a fallback in case this page is ever reached directly at a wide
+   viewport (normally desktop uses the modal instead  see
+   initLoginModal() in assets/js/ui.js). */
+@media (max-width: 767.98px) {
+    .login-page-card {
+        padding: 0 var(--spacing-16);
+    }
+
+    .login-page-card .card {
+        background: none;
+        box-shadow: none;
+        border-radius: 0;
+    }
+
+    .login-page-card .card-body {
+        padding: 0;
+    }
+
+    /* No divider under the heading/subtext on this page  .page-header's
+       base border-bottom (layout.css) reads as a stray line between the
+       subtext and the first field once there's no card separating them.
+       Compound selector (not just .login-page-header) needed to outrank
+       .page-header's own rule: layout.css loads after this file, and an
+       unconditional single-class rule there would otherwise win the
+       cascade over an equally-specific single-class rule in here, media
+       query or not. */
+    .page-header.login-page-header {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    /* Footer and the floating chatbot button (#chatbot, partials/
+       footer.php) are dropped on this page specifically  a focused
+       login screen, not the usual portal chrome. :has() scopes this to
+       pages containing .login-page-header (only login-page.php) without
+       touching the shared header/footer partials themselves; already
+       used elsewhere in this codebase (see layout.css's p:has(...) rule). */
+    body:has(.login-page-header) .resident-footer,
+    body:has(.login-page-header) #chatbot {
+        display: none;
+    }
+
+    /* With the footer gone, .resident-content (flex:1 inside
+       .resident-container's column flex  layout.css) now stretches to
+       fill all the remaining viewport height by itself instead of
+       sharing it with a footer below. Center its child
+       (.resident-content-inner, holding the heading + login card)
+       vertically in that space instead of leaving it pinned to the top
+       with empty gray space under it. */
+    body:has(.login-page-header) .resident-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+}
+
 .modal-title {
     font-size: var(--font-size-large);
     margin-bottom: var(--spacing-8);
@@ -1427,6 +1511,7 @@ table[data-selectable] tbody tr td.text-center {
 .navbar-menu a {
     display: inline-flex;
     align-items: center;
+    gap: var(--spacing-8);
     padding: var(--spacing-8) var(--spacing-16);
     border: 1px solid rgba(255, 255, 255, 0.4);
     border-radius: var(--border-radius-md);
@@ -1435,6 +1520,21 @@ table[data-selectable] tbody tr td.text-center {
     font-weight: var(--font-weight-bold);
     text-decoration: none;
     transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+/* Sat as bare text before  every other row in this menu (theme toggle,
+   profile identity) has a leading icon, so Log out looked inconsistent
+   without one, especially once it's a full list row on mobile. Same
+   inline-SVG-as-background-image approach as .navbar-brand::before /
+   .navbar-identity::before above, so no markup change is needed in any
+   of the ~38 admin pages (or the resident portal header) that render
+   this link. */
+.navbar-menu a::before {
+    content: "";
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpolyline points='16 17 21 12 16 7'/%3E%3Cline x1='21' y1='12' x2='9' y2='12'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .navbar-menu a:hover {
@@ -1495,8 +1595,8 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 .theme-toggle svg {
-    width: 18px;
-    height: 18px;
+    width: 24px;
+    height: 24px;
 }
 
 /* Both icons are in the DOM; CSS shows the one for the ACTION the click
@@ -1724,6 +1824,60 @@ table[data-selectable] tbody tr td.text-center {
         row-gap: var(--spacing-8);
         padding-left: var(--spacing-16);
         padding-right: var(--spacing-16);
+        /* Multi-line flex containers default to stretching/packing lines
+           from the cross-axis start (align-content: normal), which is
+           why the brand+hamburger row previously sat noticeably above
+           .navbar's own vertical center instead of in it. center
+           distributes any leftover cross-space evenly around the line(s)
+           instead. */
+        align-content: center;
+    }
+
+    /* .navbar-menu's identity/logout links (and, for the Administrator
+       role specifically  render_staff_notification_bell(), includes/
+       staff-notifications.php, returns nothing when every
+       has_permission() check fails  the theme toggle too) are all
+       display:none until the hamburger opens it, making it a genuinely
+       empty second flex line AT REST. row-gap still reserves space for
+       that line's gap regardless, which is the other half of the
+       brand/hamburger row not landing on the bar's true center: this
+       zeroes it specifically when .navbar-menu's own children don't
+       include a real notification-bell, same root cause
+       .resident-navbar's row-gap had (see that rule's own comment
+       above).
+
+       :not(:has(.navbar-menu .notification-bell)) rather than the
+       simpler :not(:has(.notification-bell))  the resident portal's
+       bell (modules/resident/portal/partials/header.php) is a SIBLING
+       of .navbar-menu, not a child of it (kept outside on purpose, see
+       that file's own comment, so it stays reachable while the rest is
+       collapsed), so a plain :has(.notification-bell) check on .navbar
+       is always true there even though .navbar-menu itself is just as
+       empty at rest as the admin Administrator case  which left the
+       resident portal's brand with the exact same off-center bug this
+       rule was meant to fix. ":has(.navbar-menu .notification-bell)"
+       only matches a bell that's a DESCENDANT of a navbar-menu (admin's
+       shape), so this correctly stays false for the resident portal's
+       sibling bell no matter what, covering both shapes correctly.
+
+       (An earlier version of this tried :has(.navbar-menu:not(:has(
+       .notification-bell))) to express the same idea  invalid CSS:
+       :has()'s own argument can't contain another :has(). It silently
+       drops the whole rule rather than erroring, which is why row-gap
+       stayed at 8px and this fix did nothing for the resident portal
+       until this rewrite. :not(:has(X Y)) sidesteps that by using a
+       plain descendant combinator inside the :has(), not a second
+       :has().)
+
+       The trailing :not(:has(.navbar-menu.mobile-open)) matters once
+       the hamburger IS opened  the second line stops being empty (it's
+       now the whole theme-toggle/identity/Log out panel), so this must
+       stop overriding row-gap back to 0 there, or the panel loses its
+       breathing room below the bar (regressed to ~0 visible margin
+       above "Switch to dark/light mode" when this was first added
+       without the check). */
+    .navbar:not(:has(.navbar-menu .notification-bell)):not(:has(.navbar-menu.mobile-open)) {
+        row-gap: 0;
     }
 
     .navbar-brand {
@@ -1753,12 +1907,16 @@ table[data-selectable] tbody tr td.text-center {
         justify-content: flex-end;
     }
 
-    /* Admin's plain .navbar-menu (theme toggle, notification bell,
-       profile identity, Log out): the hamburger now also reveals the
-       other three, which used to sit permanently visible as a second
-       full-width row regardless of its state. The bell stays visible
-       either way  same reasoning as the resident portal's identical
-       bell component just below: it opens its own popup and can
+    /* .navbar-menu (theme toggle, notification bell, profile identity,
+       Log out)  shared by admin pages AND the logged-in resident
+       portal (.resident-portal-menu modifier; same markup shape except
+       its notification-bell is a sibling of .navbar-menu, not a child
+       of it, since it's meant to stay reachable even while this is
+       collapsed  see modules/resident/portal/partials/header.php's own
+       comment on that). The hamburger reveals the other three, which
+       used to sit permanently visible as a second full-width row
+       regardless of state. The bell (where it's a child, i.e. admin)
+       stays visible either way: it opens its own popup and can
        auto-open once per login (includes/staff-notifications.php), so
        hiding its container would silently break that. Gating the
        display:none behind :not(.mobile-open), rather than an explicit
@@ -1766,7 +1924,7 @@ table[data-selectable] tbody tr td.text-center {
        just fall back to its own already-correct value (.theme-toggle,
        .navbar-menu > .navbar-identity and .navbar-menu a are each
        already inline-flex) once this stops matching. */
-    .navbar-menu:not(.resident-portal-menu):not(.mobile-open) > :not(.notification-bell) {
+    .navbar-menu:not(.mobile-open) > :not(.notification-bell) {
         display: none;
     }
 
@@ -1781,17 +1939,18 @@ table[data-selectable] tbody tr td.text-center {
        the same full-width treatment; `order` only moves it ahead of the
        list visually, since it sits between the theme toggle and the
        profile link in the DOM. */
-    .navbar-menu:not(.resident-portal-menu).mobile-open {
+    .navbar-menu.mobile-open {
         padding-top: var(--spacing-8);
         padding-bottom: var(--spacing-4);
         border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    .navbar-menu:not(.resident-portal-menu).mobile-open > .notification-bell {
+    .navbar-menu.mobile-open > .notification-bell {
         order: -1;
     }
 
-    .navbar-menu:not(.resident-portal-menu).mobile-open > :not(.notification-bell) {
+    .navbar-menu.mobile-open > :not(.notification-bell) {
+        display: flex;
         flex: 1 0 100%;
         justify-content: flex-start;
         margin: 0;
@@ -1801,7 +1960,7 @@ table[data-selectable] tbody tr td.text-center {
         background: none !important;
     }
 
-    .navbar-menu:not(.resident-portal-menu).mobile-open > :not(.notification-bell):not(:last-child) {
+    .navbar-menu.mobile-open > :not(.notification-bell):not(:last-child) {
         border-bottom: 1px solid rgba(255, 255, 255, 0.15);
     }
 
@@ -1810,45 +1969,24 @@ table[data-selectable] tbody tr td.text-center {
        the only audience)  as a full list row it needs a visible label
        too, shown via the same dynamic "Switch to light/dark mode" text
        ui.js already keeps aria-label/title in sync with, so no JS
-       change is needed to surface it here. */
-    .navbar-menu:not(.resident-portal-menu).mobile-open > .theme-toggle {
+       change is needed to surface it here. gap:8px (not 12) matches the
+       profile identity chip and Log out link below it, so all three
+       labels start at the same x position instead of the theme row's
+       sitting 4px further right. */
+    .navbar-menu.mobile-open > .theme-toggle {
         width: 100%;
         height: auto;
-        gap: var(--spacing-12);
+        gap: var(--spacing-8);
     }
 
-    .navbar-menu:not(.resident-portal-menu).mobile-open > .theme-toggle::after {
+    .navbar-menu.mobile-open > .theme-toggle::after {
         content: attr(aria-label);
-        font-size: var(--font-size-base);
+        /* --font-size-small (12px), not -base (14px)  matches the
+           profile identity chip and Log out link below it, which were
+           already on -small; this was the odd one out. */
+        font-size: var(--font-size-small);
         font-weight: var(--font-weight-bold);
         color: var(--color-white);
-    }
-
-    /* Resident portal mobile menu  hide by default, reveal when toggled.
-       Only affects the resident portal's login-gated header; admin pages'
-       .navbar-menu (without .resident-portal-menu) now has its own
-       reveal rules above instead.
-
-       Row + wrap instead of a strict one-per-line column: the theme
-       toggle and bell are small icon buttons, so they naturally flow
-       onto one line together, while the wider identity chip and Log
-       out button wrap to their own line below  two grouped rows
-       instead of four stacked items. */
-    .navbar-menu.resident-portal-menu {
-        display: none;
-        order: 2;
-        width: 100%;
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: flex-end;
-        gap: var(--spacing-12);
-        padding-top: var(--spacing-12);
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .navbar-menu.resident-portal-menu.mobile-open {
-        display: flex;
     }
 
     .sidebar {
@@ -2021,7 +2159,19 @@ table[data-selectable] tbody tr td.text-center {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--spacing-16);
+    /* row-gap: 0, not the shorthand  a plain `gap` also inserts spacing
+       BETWEEN WRAPPED LINES, and .resident-nav-menu becomes its own
+       wrapped line here (see the wrap note above). That 16px applied
+       even while the menu is collapsed to 0 height (its own margin-top
+       already goes 0 -> 16px on .mobile-open, see below), so the bar
+       was reserving an extra invisible 16px under the brand/hamburger
+       row at all times  which pushed that visible row above the bar's
+       true center instead of centering it. column-gap has no visible
+       effect either way (justify-content: space-between already pushes
+       brand/hamburger to the row's own edges) but is kept for any future
+       item added to this row. */
+    column-gap: var(--spacing-16);
+    row-gap: 0;
     max-width: 1100px;
     margin: 0 auto;
 }
@@ -2188,18 +2338,88 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 @media (max-width: 767.98px) {
+    /* .resident-nav-auth's default is a wrapping ROW (align-items:center),
+       fine when it only ever held small fixed-height items (the theme
+       toggle, a compact chip). Now that .profile-dropdown below renders
+       inline instead of floating, .profile-menu (chip + dropdown
+       stacked) is a much taller flex item  sharing a wrapped row with
+       the theme toggle made align-items:center vertically center the
+       toggle against that whole tall block, visually overlapping it.
+       Column stacks the theme toggle and the profile block onto their
+       own full rows instead, matching how .resident-nav-links above it
+       already stacks Home/Services/Announcements/About. */
+    .resident-nav-auth {
+        flex-direction: column;
+    }
+
     /* Below 768px the floating-popover treatment fights the mobile nav's
-       own overflow:hidden (needed for its open/close slide animation 
+       own overflow:hidden (needed for its open/close slide animation
        see .resident-nav-menu above): an absolutely-positioned dropdown
        that hangs below the toggle gets clipped by that ancestor the same
-       way anything else overflowing it would. Simplest fix, and arguably
-       better mobile UX anyway: don't float it  let Profile/Log out flow
-       inline as part of the already-stacked, full-width mobile menu. */
+       way anything else overflowing it would.
+
+       display: block (not gated behind .open) goes a step further: once
+       the hamburger reveals the auth area at all, Log out is just
+       there  no tap on the username chip first to reveal it (the chip
+       itself now navigates straight to Profile on mobile, see
+       modules/resident/partials/header.php and initProfileMenu() in
+       ui.js  .open no longer controls visibility here, so JS still
+       toggling that class on click is harmless).
+
+       Flat ghost-list styling (no box/background/shadow) instead of the
+       floating dropdown card's look, matching the plain style every
+       other item in this mobile menu already uses (nav links, theme
+       toggle)  the boxed card read as a disconnected, bolted-on widget
+       once it was no longer an actual floating popup. */
     .profile-dropdown {
+        display: block;
         position: static;
+        width: 100%;
+        background: none;
         box-shadow: none;
-        border: 1px solid var(--color-border);
+        border: none;
+        border-radius: 0;
         margin-top: var(--spacing-8);
+        padding-top: var(--spacing-8);
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* The chip is a real link to Profile on mobile now (see the comment
+       on .profile-dropdown above), so the dropdown's own "Profile" link
+       (always the first of the two) is the same destination one tap
+       later  hide it here. Desktop keeps both: the chip doesn't
+       navigate there (initProfileMenu() still preventDefaults + toggles
+       the dropdown at that width), so it's the only way to reach
+       Profile from this menu on desktop. */
+    .profile-dropdown a:first-child {
+        display: none;
+    }
+
+    /* Log out, the only link left visible here: same icon+label ghost
+       row as the admin/resident-portal mobile menu (.navbar-menu a),
+       not the dropdown's desktop-card treatment (light surface
+       background, border between items, dark text)  this sits directly
+       on the same blue chrome as the nav links above it. */
+    .profile-dropdown a {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-8);
+        padding: var(--spacing-12) 0;
+        color: var(--color-white);
+        border-bottom: none;
+    }
+
+    .profile-dropdown a::before {
+        content: "";
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpolyline points='16 17 21 12 16 7'/%3E%3Cline x1='21' y1='12' x2='9' y2='12'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+    .profile-dropdown a:hover {
+        background: none;
+        text-decoration: underline;
     }
 }
 
