@@ -1365,6 +1365,31 @@ function initScrollFadeIn() {
 }
 
 /**
+ * PWA service worker registration  resident portal only (modules/
+ * admin/ pages never match the path check below, so this is a no-op
+ * there even though ui.js is shared by both sides of the app).
+ *
+ * The registration URL is derived from the current path instead of a
+ * hardcoded '/modules/resident/sw.js'  BASE_URL is whatever precedes
+ * that segment (see includes/init.php's doc comment: '' in production,
+ * '/Barangay-RMS' under local XAMPP), and slicing location.pathname
+ * gets that prefix right in both without a server-injected value.
+ */
+function initServiceWorker() {
+    if (!('serviceWorker' in navigator)) {
+        return;
+    }
+
+    const marker = '/modules/resident/';
+    const idx = location.pathname.indexOf(marker);
+    if (idx === -1) {
+        return;
+    }
+
+    navigator.serviceWorker.register(location.pathname.slice(0, idx) + marker + 'sw.js');
+}
+
+/**
  * INITIALIZE ALL UI COMPONENTS
  * Call this once on page load to wire up all interactions. This is the
  * only function that gets called directly; all others are just defined.
@@ -1390,6 +1415,7 @@ function initUI() {
     initLightbox();
     initImagePreview();
     initAnnouncementEditor();
+    initServiceWorker();
 }
 
 /**

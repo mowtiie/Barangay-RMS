@@ -66,6 +66,10 @@ $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESI
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($page_title) ?></title>
     <link rel="alternate" type="application/rss+xml" title="Barangay Balibago Announcements" href="<?= esc(BASE_URL) ?>/modules/resident/announcements-feed.php">
+    <link rel="manifest" href="<?= esc(BASE_URL) ?>/manifest.php">
+    <meta name="theme-color" content="#1e3a8a">
+    <link rel="icon" type="image/png" href="<?= esc(BASE_URL) ?>/assets/images/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="<?= esc(BASE_URL) ?>/assets/images/icons/icon-192.png">
     <?php theme_boot(); // dark/light before the CSS paints  no flash on navigation ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
