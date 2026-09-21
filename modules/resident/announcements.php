@@ -57,9 +57,23 @@ $page_title = 'Announcements  Barangay Balibago Portal';
 require __DIR__ . '/partials/header.php';
 ?>
 
-<div class="page-header">
-    <h1>Announcements</h1>
-    <p class="text-muted">News and updates from Barangay Balibago.</p>
+<div class="page-header page-header--with-action">
+    <div>
+        <h1>Announcements</h1>
+        <p class="text-muted">News and updates from Barangay Balibago.</p>
+    </div>
+    <a
+        href="<?= esc(BASE_URL) ?>/modules/resident/announcements-feed.php"
+        class="btn btn-secondary btn-icon btn-sm"
+        aria-label="RSS feed"
+        title="RSS feed"
+    >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none"/>
+            <path d="M4 11a9 9 0 0 1 9 9"/>
+            <path d="M4 4a16 16 0 0 1 16 16"/>
+        </svg>
+    </a>
 </div>
 
 <?php if (empty($announcements)): ?>
