@@ -2352,27 +2352,57 @@ table[data-selectable] tbody tr td.text-center {
         flex-direction: column;
     }
 
+    /* Theme toggle here reads as another action in the same list as
+       Home/Services/Announcements/About above it, not a self-contained
+       widget  same ghost-pill treatment as those links
+       (.resident-nav-links a:not(.btn): padding/border-radius/hover),
+       plus a visible label (icon-only only makes sense in desktop's
+       compact bar). Scoped to .resident-nav-auth specifically so this
+       doesn't touch the admin/resident-portal .navbar-menu variant,
+       which already has its own full-width list-row treatment (see
+       .navbar-menu.mobile-open > .theme-toggle above)  intentionally
+       different chrome for a intentionally different-looking menu. */
+    .resident-nav-auth .theme-toggle {
+        width: auto;
+        height: auto;
+        padding: var(--spacing-8) var(--spacing-12);
+        border: none;
+        border-radius: var(--border-radius-md);
+        gap: var(--spacing-8);
+        background-color: transparent;
+    }
+
+    .resident-nav-auth .theme-toggle::after {
+        content: attr(aria-label);
+        color: var(--color-white);
+    }
+
+    .resident-nav-auth .theme-toggle:hover {
+        background-color: rgba(255, 255, 255, 0.12);
+    }
+
     /* Below 768px the floating-popover treatment fights the mobile nav's
        own overflow:hidden (needed for its open/close slide animation
        see .resident-nav-menu above): an absolutely-positioned dropdown
        that hangs below the toggle gets clipped by that ancestor the same
        way anything else overflowing it would.
 
-       display: block (not gated behind .open) goes a step further: once
-       the hamburger reveals the auth area at all, Log out is just
-       there  no tap on the username chip first to reveal it (the chip
-       itself now navigates straight to Profile on mobile, see
-       modules/resident/partials/header.php and initProfileMenu() in
-       ui.js  .open no longer controls visibility here, so JS still
-       toggling that class on click is harmless).
+       display: flex + column + align-items:center (not block) centers
+       the one link left in it (see :first-child below) the same way
+       .resident-nav-auth centers the theme toggle and the chip next to
+       it, instead of stretching it full width.
 
-       Flat ghost-list styling (no box/background/shadow) instead of the
-       floating dropdown card's look, matching the plain style every
-       other item in this mobile menu already uses (nav links, theme
-       toggle)  the boxed card read as a disconnected, bolted-on widget
-       once it was no longer an actual floating popup. */
+       Not gated behind .open goes a step further: once the hamburger
+       reveals the auth area at all, Log out is just there  no tap on
+       the username chip first to reveal it (the chip itself now
+       navigates straight to Profile on mobile, see modules/resident/
+       partials/header.php and initProfileMenu() in ui.js  .open no
+       longer controls visibility here, so JS still toggling that class
+       on click is harmless). */
     .profile-dropdown {
-        display: block;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
         position: static;
         width: 100%;
         background: none;
@@ -2380,8 +2410,6 @@ table[data-selectable] tbody tr td.text-center {
         border: none;
         border-radius: 0;
         margin-top: var(--spacing-8);
-        padding-top: var(--spacing-8);
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     /* The chip is a real link to Profile on mobile now (see the comment
@@ -2395,16 +2423,19 @@ table[data-selectable] tbody tr td.text-center {
         display: none;
     }
 
-    /* Log out, the only link left visible here: same icon+label ghost
-       row as the admin/resident-portal mobile menu (.navbar-menu a),
-       not the dropdown's desktop-card treatment (light surface
-       background, border between items, dark text)  this sits directly
-       on the same blue chrome as the nav links above it. */
+    /* Log out, the only link left visible here: same ghost-pill
+       treatment as the theme toggle above it and the nav links above
+       that  one consistent set of actions, not a flush-left full-width
+       list row (that's the admin/resident-portal .navbar-menu variant's
+       look, a deliberately different menu  see the theme toggle
+       comment above) or the dropdown's original desktop-card treatment
+       (light surface background, border between items, dark text). */
     .profile-dropdown a {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         gap: var(--spacing-8);
-        padding: var(--spacing-12) 0;
+        padding: var(--spacing-8) var(--spacing-12);
+        border-radius: var(--border-radius-md);
         color: var(--color-white);
         border-bottom: none;
     }
@@ -2418,8 +2449,8 @@ table[data-selectable] tbody tr td.text-center {
     }
 
     .profile-dropdown a:hover {
-        background: none;
-        text-decoration: underline;
+        background-color: rgba(255, 255, 255, 0.12);
+        text-decoration: none;
     }
 }
 
