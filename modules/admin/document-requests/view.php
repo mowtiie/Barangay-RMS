@@ -184,7 +184,8 @@ $message = get_message();
                             <form method="post" action="controller.php?action=reject&id=<?= $id ?>" style="margin-top:var(--spacing-8)">
                                 <?= csrf_input() ?>
                                 <div class="form-group">
-                                    <label for="reason">Reason (recorded in the activity log, shown to no one else)</label>
+                                    <label for="reason">Reason</label>
+                                    <p class="text-muted"><small>Recorded in the activity log, shown to no one else.</small></p>
                                     <textarea id="reason" name="reason" class="form-input" rows="2" placeholder="e.g. duplicate request, applicant asked to cancel, details could not be verified"></textarea>
                                 </div>
                                 <button type="submit" class="btn btn-danger">Confirm rejection</button>

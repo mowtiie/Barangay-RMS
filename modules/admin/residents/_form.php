@@ -165,7 +165,8 @@ function field_value(string $name, array $old, array $resident, string $default 
     </div>
 
     <div class="form-group">
-        <label for="image">ID / Photo (JPG or PNG)</label>
+        <label for="image">ID / Photo</label>
+        <p class="text-muted"><small>JPG or PNG.</small></p>
         <?php if (!empty($resident['image'])): ?>
             <div><img src="<?= esc(BASE_URL . '/uploads/' . $resident['image']) ?>" alt="Current photo" style="max-width:150px;display:block;margin-bottom:var(--spacing-8);"></div>
             <p class="text-muted" style="font-size:var(--font-size-small);">Uploading a new file will replace this.</p>

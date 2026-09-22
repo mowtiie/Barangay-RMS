@@ -257,7 +257,7 @@ require __DIR__ . '/../portal/partials/header.php';
 
                 <div class="form-group">
                     <label for="docreq_purpose">Purpose *</label>
-                    <textarea id="docreq_purpose" name="docreq_purpose" class="form-input" rows="4" required><?= esc($val('docreq_purpose')) ?></textarea>
+                    <textarea id="docreq_purpose" name="docreq_purpose" class="form-input" rows="4" required placeholder="e.g. employment requirement, school enrollment, ID application, proof of residency"><?= esc($val('docreq_purpose')) ?></textarea>
                 </div>
 
                 <div class="form-group">
