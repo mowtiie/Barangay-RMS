@@ -2747,17 +2747,18 @@ table[data-selectable] tbody tr td.text-center {
     border-top: 2px solid var(--color-border);
 }
 
-/* Specificity note (same bug/fix as .staff-notif-item below): this bell
-   sits inside .navbar-menu on every page that has one (the resident
-   portal's top bar, includes/staff-notifications.php's admin-side
-   caller), whose generic ".navbar-menu a" rule (white text, bordered
-   pill button, for Log out) is a class+type selector that otherwise
-   beats a bare ".notification-item" class selector  the title used to
-   render as invisible white-on-white text and the row looked like a
-   button rather than a plain list row. Scoping under .notification-
-   dropdown raises the specificity above ".navbar-menu a" and the
-   border/border-radius/background resets below strip that button skin,
-   leaving a plain divider list. */
+/* Correction (2026-09-22): this comment used to claim this bell sits
+   inside .navbar-menu and blame a ".navbar-menu a" bleed, same as
+   .staff-notif-item below  that's wrong for THIS bell. The resident
+   portal bell (.notification-item, modules/resident/portal/partials/
+   header.php) is a SIBLING of .navbar-menu, not a descendant (see the
+   ".navbar > .notification-bell" comment further up), so ".navbar-menu
+   a" can never match it at all. (.staff-notif-item's own note below is
+   still accurate  that one really is nested inside .navbar-menu via
+   render_staff_notification_bell().) The specificity scoping under
+   .notification-dropdown here is harmless to keep and still reads as a
+   plain divider list either way, but don't go looking for a
+   .navbar-menu bleed on this element  there isn't one. */
 .notification-dropdown .notification-item {
     display: block;
     padding: var(--spacing-16);
@@ -2795,11 +2796,13 @@ table[data-selectable] tbody tr td.text-center {
     text-align: center;
 }
 
-/* Same ".navbar-menu a" specificity bleed as .notification-item above
-   (a bare class selector still loses to that rule's class+type one) 
-   this had no color of its own, so it silently inherited white text,
-   nearly invisible on the light --color-surface-2 background. Nesting
-   under .notification-dropdown, same fix as .notification-item. */
+/* Same correction as .notification-item's comment above: this footer
+   link is also part of the resident bell, also a sibling of
+   .navbar-menu rather than a descendant, so it was never actually
+   fighting a ".navbar-menu a" bleed either. Whatever the original bug
+   was, this had no color of its own and silently inherited white text,
+   nearly invisible on the light --color-surface-2 background; nesting
+   under .notification-dropdown fixed it and is harmless to keep. */
 .notification-dropdown .notification-dropdown-footer {
     display: block;
     padding: var(--spacing-8) var(--spacing-16);
