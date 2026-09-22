@@ -108,25 +108,70 @@ function initThemeToggle() {
 }
 
 /**
+ * Wraps everything inside .navbar-menu EXCEPT a notification bell into a
+ * new .navbar-menu-panel child  built at runtime rather than in PHP
+ * markup, so none of the dozens of admin/resident-portal pages sharing
+ * this navbar shape needed editing. MUST run after initThemeToggle()
+ * (so its JS-inserted button gets swept in too) and before
+ * initMobileMenu() (which toggles .mobile-open on the panel now, not on
+ * .navbar-menu itself  see that function's own comment).
+ *
+ * Why this exists: on mobile, .navbar-menu's only PERMANENT child is
+ * the notification bell (admin)  the resident portal's own bell lives
+ * outside .navbar-menu entirely, see modules/resident/portal/partials/
+ * header.php. Everything else (theme toggle, profile identity, Log
+ * out) only exists to be revealed by the hamburger. Splitting that
+ * part into its own wrapper lets the CSS position THAT wrapper as an
+ * absolutely-positioned dropdown anchored to .navbar, completely
+ * independent of .navbar-menu's own box  opening it no longer resizes
+ * or repositions .navbar-menu at all, which is what stops the
+ * notification bell from visibly jumping around when the menu opens
+ * (it used to: .navbar-menu itself went width:100% on open, dragging
+ * the bell inside it down into a second row along with everything
+ * else).
+ */
+function initNavMenuPanel() {
+    document.querySelectorAll('.navbar-menu').forEach(function (navMenu) {
+        if (navMenu.querySelector('.navbar-menu-panel')) {
+            return; // already wrapped (defensive  initUI runs once)
+        }
+        const bell = navMenu.querySelector(':scope > .notification-bell');
+        const panel = document.createElement('div');
+        panel.className = 'navbar-menu-panel';
+
+        Array.from(navMenu.children).forEach(function (child) {
+            if (child !== bell) {
+                panel.appendChild(child);
+            }
+        });
+
+        navMenu.appendChild(panel);
+    });
+}
+
+/**
  * MOBILE HAMBURGER MENU
  * On small screens (phone/tablet), the sidebar is hidden by default
  * and toggled open/closed by a hamburger menu button. This function
  * wires up that toggle, and auto-closes the sidebar when a link is
  * clicked (so navigating away doesn't leave the nav open).
  *
- * RESIDENT PORTAL: also toggles .navbar-menu.resident-portal-menu on the
- * same hamburger (shows/hides bell + profile + logout together with sidebar).
- * ADMIN: also toggles the plain .navbar-menu (theme toggle, notification
- * bell, profile identity, Log out) the same way  the CSS keeps the
- * bell itself visible regardless (see its own mobile media query rule),
- * only the other three actually hide/reveal.
+ * RESIDENT PORTAL: also toggles the .navbar-menu-panel inside
+ * .navbar-menu.resident-portal-menu on the same hamburger (profile +
+ * logout, together with the sidebar; that portal's OWN bell lives
+ * outside .navbar-menu and is unaffected either way).
+ * ADMIN: also toggles the .navbar-menu-panel inside the plain
+ * .navbar-menu (theme toggle, profile identity, Log out) the same way
+ *  the notification bell is a separate, permanent sibling of that
+ * panel (built by initNavMenuPanel(), which MUST run before this
+ * function) and is never touched by any of this.
  * Defensive checks so the function works on both admin and resident pages.
  */
 function initMobileMenu() {
     const hamburger = document.querySelector('.hamburger');
     const sidebar = document.querySelector('.sidebar');
-    const residentPortalMenu = document.querySelector('.navbar-menu.resident-portal-menu');
-    const adminNavMenu = document.querySelector('.navbar-menu:not(.resident-portal-menu)');
+    const residentPortalMenu = document.querySelector('.navbar-menu.resident-portal-menu > .navbar-menu-panel');
+    const adminNavMenu = document.querySelector('.navbar-menu:not(.resident-portal-menu) > .navbar-menu-panel');
 
     if (!hamburger || !sidebar) {
         return; // this page doesn't have a mobile menu, that's fine
@@ -1593,6 +1638,7 @@ function initServiceWorker() {
  */
 function initUI() {
     initThemeToggle();
+    initNavMenuPanel();
     initMobileMenu();
     initSidebarCollapse();
     initNavGroups();

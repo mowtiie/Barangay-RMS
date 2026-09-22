@@ -1553,11 +1553,28 @@ table[data-selectable] tbody tr td.text-center {
     align-items: center;
 }
 
-/* Groups the bell + identity chip as "your stuff" and sets Log out
-   apart as the one exit action, instead of three items floating in an
-   undifferentiated row (shared by every admin page and the resident
-   portal  see modules/*/partials/header.php). */
-.navbar-menu > a:last-child {
+/* .navbar-menu's non-bell content (theme toggle, identity chip, Log
+   out) is moved at runtime into a .navbar-menu-panel wrapper by ui.js's
+   initNavMenuPanel()  see the mobile media query below for why. This
+   base rule (applying everywhere, not just mobile) mirrors
+   .navbar-menu's own flex/gap/align-items exactly, so the extra level
+   of DOM nesting is visually invisible on desktop: the panel is just
+   another flex row, and its children still line up with the same
+   spacing they had as .navbar-menu's own direct children before.
+   Every selector below that used to read ".navbar-menu > X" now reads
+   ".navbar-menu-panel > X" for the same reason  those children really
+   do live one level deeper now. */
+.navbar-menu-panel {
+    display: flex;
+    gap: var(--spacing-12);
+    align-items: center;
+}
+
+/* Groups the identity chip as "your stuff" and sets Log out apart as
+   the one exit action, instead of items floating in an undifferentiated
+   row (shared by every admin page and the resident portal  see
+   modules/*/partials/header.php). */
+.navbar-menu-panel > a:last-child {
     margin-left: var(--spacing-4);
     padding-left: var(--spacing-16);
     border-left: 1px solid rgba(255, 255, 255, 0.22);
@@ -1568,18 +1585,18 @@ table[data-selectable] tbody tr td.text-center {
     background: none !important;
 }
 
-.navbar-menu > a:last-child:hover {
+.navbar-menu-panel > a:last-child:hover {
     background: none !important;
     color: rgba(255, 255, 255, 0.75);
 }
 
-/* the logged-in username reads as an identity chip with a small avatar 
+/* the logged-in username reads as an identity chip with a small avatar
    .navbar-identity (Phase 17: the username is now a real link to
    modules/admin/profile/index.php on every admin page) gets the exact
    same look; higher specificity than the plain ".navbar-menu a" ghost-
    button rule below, so it doesn't pick up that border/hover style. */
-.navbar-menu > span,
-.navbar-menu > .navbar-identity {
+.navbar-menu-panel > span,
+.navbar-menu-panel > .navbar-identity {
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-8);
@@ -1592,8 +1609,8 @@ table[data-selectable] tbody tr td.text-center {
     text-decoration: none;
 }
 
-.navbar-menu > span::before,
-.navbar-menu > .navbar-identity::before {
+.navbar-menu-panel > span::before,
+.navbar-menu-panel > .navbar-identity::before {
     content: "";
     width: 24px;
     height: 24px;
@@ -1602,7 +1619,7 @@ table[data-selectable] tbody tr td.text-center {
     background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231e3a8a'%3E%3Ccircle cx='12' cy='8.5' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z'/%3E%3C/svg%3E") center / 16px no-repeat;
 }
 
-.navbar-menu > .navbar-identity:hover {
+.navbar-menu-panel > .navbar-identity:hover {
     background: rgba(255, 255, 255, 0.2);
 }
 
@@ -1610,7 +1627,7 @@ table[data-selectable] tbody tr td.text-center {
    + an <img> when the account has a real photo  suppress the generic
    silhouette ::before so the two don't stack, and give the photo the
    same 24px circular treatment. */
-.navbar-menu > .navbar-identity--has-photo::before {
+.navbar-menu-panel > .navbar-identity--has-photo::before {
     content: none;
 }
 
@@ -2006,8 +2023,12 @@ table[data-selectable] tbody tr td.text-center {
    an exact `max-width: 768px` here would double-fire at 768  permanent
    sidebar AND a wrapped navbar with a useless hamburger. */
 @media (max-width: 767.98px) {
-    /* Brand + menu button share the top row; the identity chip / theme
-       toggle / Log out wrap to their own right-aligned row below. */
+    /* Brand + hamburger (+ the bell, on a page that has one) share the
+       top row. .navbar-menu-panel (below) no longer lives in this flow
+       at all once expanded  it's an absolutely-positioned dropdown  so
+       this row never needs to make room for it; flex-wrap/row-gap here
+       are just a generic fallback for an unexpectedly long brand/title,
+       not load-bearing for the bell/menu the way they used to be. */
     .navbar {
         flex-wrap: wrap;
         row-gap: var(--spacing-8);
@@ -2022,53 +2043,6 @@ table[data-selectable] tbody tr td.text-center {
         align-content: center;
     }
 
-    /* .navbar-menu's identity/logout links (and, for the Administrator
-       role specifically  render_staff_notification_bell(), includes/
-       staff-notifications.php, returns nothing when every
-       has_permission() check fails  the theme toggle too) are all
-       display:none until the hamburger opens it, making it a genuinely
-       empty second flex line AT REST. row-gap still reserves space for
-       that line's gap regardless, which is the other half of the
-       brand/hamburger row not landing on the bar's true center: this
-       zeroes it specifically when .navbar-menu's own children don't
-       include a real notification-bell, same root cause
-       .resident-navbar's row-gap had (see that rule's own comment
-       above).
-
-       :not(:has(.navbar-menu .notification-bell)) rather than the
-       simpler :not(:has(.notification-bell))  the resident portal's
-       bell (modules/resident/portal/partials/header.php) is a SIBLING
-       of .navbar-menu, not a child of it (kept outside on purpose, see
-       that file's own comment, so it stays reachable while the rest is
-       collapsed), so a plain :has(.notification-bell) check on .navbar
-       is always true there even though .navbar-menu itself is just as
-       empty at rest as the admin Administrator case  which left the
-       resident portal's brand with the exact same off-center bug this
-       rule was meant to fix. ":has(.navbar-menu .notification-bell)"
-       only matches a bell that's a DESCENDANT of a navbar-menu (admin's
-       shape), so this correctly stays false for the resident portal's
-       sibling bell no matter what, covering both shapes correctly.
-
-       (An earlier version of this tried :has(.navbar-menu:not(:has(
-       .notification-bell))) to express the same idea  invalid CSS:
-       :has()'s own argument can't contain another :has(). It silently
-       drops the whole rule rather than erroring, which is why row-gap
-       stayed at 8px and this fix did nothing for the resident portal
-       until this rewrite. :not(:has(X Y)) sidesteps that by using a
-       plain descendant combinator inside the :has(), not a second
-       :has().)
-
-       The trailing :not(:has(.navbar-menu.mobile-open)) matters once
-       the hamburger IS opened  the second line stops being empty (it's
-       now the whole theme-toggle/identity/Log out panel), so this must
-       stop overriding row-gap back to 0 there, or the panel loses its
-       breathing room below the bar (regressed to ~0 visible margin
-       above "Switch to dark/light mode" when this was first added
-       without the check). */
-    .navbar:not(:has(.navbar-menu .notification-bell)):not(:has(.navbar-menu.mobile-open)) {
-        row-gap: 0;
-    }
-
     .navbar-brand {
         flex: 1 1 auto;
         min-width: 0;
@@ -2077,86 +2051,91 @@ table[data-selectable] tbody tr td.text-center {
     /* Bare .hamburger on purpose  both the admin .navbar and the
        resident .resident-navbar reuse this same button class, and both
        want it visible at this width. Only `order` (below) is scoped to
-       .navbar: it's meant to slot the button between the admin brand
-       and .navbar-menu, and was leaking onto the resident hamburger too,
-       sorting it after its nav menu instead of next to its brand once
-       .resident-navbar also wraps on mobile. */
+       .navbar: it's meant to slot the button after the bell, and was
+       leaking onto the resident hamburger too, sorting it after its nav
+       menu instead of next to its brand once .resident-navbar also
+       wraps on mobile. */
     .hamburger {
         display: flex;
     }
 
+    /* Brand, then the bell (.navbar-menu, order 1 below), then the
+       hamburger last  puts the notification bell to the LEFT of the
+       hamburger button, per design. */
     .navbar .hamburger {
-        order: 1;
-    }
-
-    /* order:2 ONLY here  no width/flex-wrap. At rest, .navbar-menu's
-       only visible child is the notification bell (everything else is
-       display:none below), so sizing this to its content lets the bell
-       sit inline in the SAME row as the brand/hamburger, right after
-       the hamburger button, instead of being forced onto its own
-       mostly-empty second line. (Bug: the bell rendered on its own row
-       with a large gap above it, disconnected from the rest of the bar
-        width:100% on a flex-wrap:wrap item always starts a new line
-       regardless of whether that item has anything in it yet.) Full
-       width is exactly what's wanted once the menu actually expands
-       (the stacked theme-toggle/identity/Log out list needs the whole
-       row), so that trio of properties moves to .navbar-menu.mobile-open
-       below instead of applying unconditionally. */
-    .navbar-menu {
         order: 2;
     }
 
-    .navbar-menu.mobile-open {
-        width: 100%;
-        flex-wrap: wrap;
-        justify-content: flex-end;
+    /* order:1 ONLY here  no width/flex-wrap/justify-content. On mobile,
+       .navbar-menu's only PERMANENT child is the notification bell
+       (admin); everything else that used to live directly inside it
+       (theme toggle, profile identity, Log out) is moved at runtime
+       into a separate .navbar-menu-panel wrapper by ui.js's
+       initNavMenuPanel()  see that function's docblock for the full
+       reasoning. Sizing .navbar-menu to just the bell keeps it a small,
+       normal inline flex item that sits in the SAME row as the
+       brand/hamburger PERMANENTLY, collapsed or expanded: opening the
+       hamburger no longer changes .navbar-menu's own size or position
+       at all (.navbar-menu-panel, which DOES expand, is
+       position:absolute and anchored to .navbar instead, below)  which
+       is what stops the bell from visibly jumping around when the menu
+       opens. (It used to: .navbar-menu itself went width:100% on open,
+       dragging the bell inside it down into a second row along with
+       everything else.) */
+    .navbar-menu {
+        order: 1;
     }
 
-    /* .navbar-menu (theme toggle, notification bell, profile identity,
-       Log out)  shared by admin pages AND the logged-in resident
-       portal (.resident-portal-menu modifier; same markup shape except
-       its notification-bell is a sibling of .navbar-menu, not a child
-       of it, since it's meant to stay reachable even while this is
-       collapsed  see modules/resident/portal/partials/header.php's own
-       comment on that). The hamburger reveals the other three, which
-       used to sit permanently visible as a second full-width row
-       regardless of state. The bell (where it's a child, i.e. admin)
-       stays visible either way: it opens its own popup and can
-       auto-open once per login (includes/staff-notifications.php), so
-       hiding its container would silently break that. Gating the
-       display:none behind :not(.mobile-open), rather than an explicit
-       "reveal" rule re-declaring display for each child, lets each one
-       just fall back to its own already-correct value (.theme-toggle,
-       .navbar-menu > .navbar-identity and .navbar-menu a are each
-       already inline-flex) once this stops matching. */
-    .navbar-menu:not(.mobile-open) > :not(.notification-bell) {
+    /* .navbar-menu-panel (built at runtime, see ui.js's
+       initNavMenuPanel()) holds the theme toggle / profile identity /
+       Log out (admin) or profile identity / Log out (resident portal).
+       ui.js's initMobileMenu() toggles .mobile-open on THIS element
+       directly now, not on .navbar-menu itself.
+       position:absolute anchored to .navbar (already position:sticky,
+       which is a valid containing block on its own  no extra
+       positioning context needed on .navbar-menu) is what lets this
+       expand into a full-width dropdown WITHOUT .navbar-menu (and the
+       bell inside it) having to grow or reflow to make room: an
+       absolutely positioned element has zero effect on its parent's own
+       box. left:0/right:0 relative to .navbar (not .navbar-menu, which
+       is only ever as wide as the bell) spans the full bar's width,
+       matching how the old width:100% .navbar-menu approach looked. */
+    .navbar-menu-panel {
         display: none;
     }
 
-    /* Once revealed, the theme toggle / profile identity / Log out read
-       as a plain stacked list (one full-width row each, divided by a
-       hairline) instead of their desktop pill/ghost-button chrome
-       squeezed into a right-aligned row  the same "account menu" shape
-       as a typical mobile nav drawer. flex-basis:100% forces each onto
-       its own line while the container stays flex-wrap (not
-       flex-direction:column), so the bell above  deliberately left
-       untouched, own size/position/dropdown  doesn't get dragged into
-       the same full-width treatment; `order` only moves it ahead of the
-       list visually, since it sits between the theme toggle and the
-       profile link in the DOM. */
-    .navbar-menu.mobile-open {
-        padding-top: var(--spacing-8);
-        padding-bottom: var(--spacing-4);
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .navbar-menu.mobile-open > .notification-bell {
-        order: -1;
-    }
-
-    .navbar-menu.mobile-open > :not(.notification-bell) {
+    .navbar-menu-panel.mobile-open {
         display: flex;
-        flex: 1 0 100%;
+        flex-direction: column;
+        /* Overrides the base (desktop) .navbar-menu-panel rule's
+           gap:12px/align-items:center  each row already gets its own
+           vertical spacing from padding:12px 0 below, and align-items
+           needs to go back to flex-start (stretch's default cross-axis
+           behavior) now that this is a column, not a row. */
+        gap: 0;
+        align-items: stretch;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        padding: var(--spacing-8) var(--spacing-16) var(--spacing-4);
+        background-color: var(--color-primary);
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: var(--shadow-lg);
+        z-index: 25;
+    }
+
+    /* Each row (theme toggle / profile identity / Log out) reads as a
+       plain stacked list item  one full-width row each, divided by a
+       hairline  instead of their desktop pill/ghost-button chrome
+       squeezed into a right-aligned row, the same "account menu" shape
+       as a typical mobile nav drawer. No :not(.notification-bell)
+       exclusion needed here (unlike the .navbar-menu.mobile-open rule
+       this replaces)  the bell was never moved into this wrapper to
+       begin with, so every child of .navbar-menu-panel gets the same
+       treatment. */
+    .navbar-menu-panel.mobile-open > * {
+        display: flex;
         justify-content: flex-start;
         margin: 0;
         padding: var(--spacing-12) 0;
@@ -2165,7 +2144,7 @@ table[data-selectable] tbody tr td.text-center {
         background: none !important;
     }
 
-    .navbar-menu.mobile-open > :not(.notification-bell):not(:last-child) {
+    .navbar-menu-panel.mobile-open > *:not(:last-child) {
         border-bottom: 1px solid rgba(255, 255, 255, 0.15);
     }
 
@@ -2178,13 +2157,13 @@ table[data-selectable] tbody tr td.text-center {
        profile identity chip and Log out link below it, so all three
        labels start at the same x position instead of the theme row's
        sitting 4px further right. */
-    .navbar-menu.mobile-open > .theme-toggle {
+    .navbar-menu-panel.mobile-open > .theme-toggle {
         width: 100%;
         height: auto;
         gap: var(--spacing-8);
     }
 
-    .navbar-menu.mobile-open > .theme-toggle::after {
+    .navbar-menu-panel.mobile-open > .theme-toggle::after {
         content: attr(aria-label);
         /* --font-size-small (12px), not -base (14px)  matches the
            profile identity chip and Log out link below it, which were
@@ -2565,7 +2544,7 @@ table[data-selectable] tbody tr td.text-center {
        compact bar). Scoped to .resident-nav-auth specifically so this
        doesn't touch the admin/resident-portal .navbar-menu variant,
        which already has its own full-width list-row treatment (see
-       .navbar-menu.mobile-open > .theme-toggle above)  intentionally
+       .navbar-menu-panel.mobile-open > .theme-toggle above)  intentionally
        different chrome for a intentionally different-looking menu. */
     .resident-nav-auth .theme-toggle {
         width: auto;
