@@ -13,6 +13,31 @@
  * - Use .alert-success after an action succeeds, .alert-error for failures
  * - Wrap form fields in .form-group for consistent spacing
  * =====================================================================
+ *
+ * TABLE OF CONTENTS  line numbers as of 2026-09-22, a navigation aid
+ * not a guarantee; if they've drifted, `grep -n "^/\* ====="` finds
+ * every section's real opening line again.
+ *   Buttons ................................................. L43
+ *   Keyboard focus .......................................... L170
+ *   Forms (+ file inputs, password toggle, Quill editor,
+ *     back-link, report toolbar/pagination) ................. L192
+ *   Tables .................................................. L678
+ *     List selection / bulk-action toolbar ................. L772
+ *     Modal .................................................. L840
+ *   Alerts / messages ....................................... L969
+ *   Badges ................................................... L1020
+ *   Cards .................................................... L1039
+ *     Switches & Role Permissions (2.8.4) .................. L1159
+ *     Role Permissions page matrix .......................... L1247
+ *   Navigation (navbar, sidebar) ............................ L1531
+ *     Dark-mode toggle ...................................... L1807
+ *   Responsive adjustments (mobile breakpoint) .............. L2053
+ *   Resident portal components (public navbar, profile
+ *     dropdown, notification bell  SHARED with the admin
+ *     bell despite living here, see that section's own note,
+ *     feature/announcement cards, lightbox, pagination,
+ *     chatbot widget) ....................................... L2358
+ * =====================================================================
  */
 
 /* =====================================================================
