@@ -2844,6 +2844,19 @@ table[data-selectable] tbody tr td.text-center {
     transition: color 150ms ease;
 }
 
+/* Same ".navbar-menu a" bleed as the border/padding reset above, but for
+   ::before specifically  that rule also draws a hardcoded-white Log-out
+   arrow icon on every <a> in the topbar, .staff-notif-item included.
+   Each row already renders its own correct, theme-aware icon via a real
+   element (.staff-notif-item__icon, from render_staff_notification_bell()
+   in includes/staff-notifications.php), so the inherited ::before was a
+   second, wrong icon layered in ahead of it, not a replacement for it.
+   The border/padding fix above never touched content, so this slipped
+   through until reported directly. */
+.notification-dropdown .staff-notif-item::before {
+    content: none;
+}
+
 .notification-dropdown .staff-notif-item:last-child {
     border-bottom: none;
 }
