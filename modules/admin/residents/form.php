@@ -43,7 +43,7 @@ if ($editing) {
 }
 
 $households = $pdo->query(
-    'SELECT id, household_number, address FROM households WHERE archive IS NULL ORDER BY household_number'
+    'SELECT id, household_number, address, sitio FROM households WHERE archive IS NULL ORDER BY household_number'
 )->fetchAll();
 
 // If we just bounced back here from controller.php after a failed
