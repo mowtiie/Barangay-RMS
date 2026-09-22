@@ -40,8 +40,10 @@
  * back to PHP-native automatically.
  *
  * Not auto-loaded by includes/init.php  require_once this only on the
- * 3 files that need it (backup-restore.php, backup-controller.php,
- * backup-download.php).
+ * files that need it: backup-restore.php, backup-controller.php,
+ * backup-download.php, role-guard.php (require_login()'s login-piggyback
+ * trigger, see AUTOMATIC BACKUPS below), and the standalone CLI entry
+ * point scripts/run-scheduled-backup.php (cron's trigger, same section).
  * =====================================================================
  */
 
@@ -747,11 +749,21 @@ function backup_split_sql_statements(string $sql): array
 // AUTOMATIC BACKUPS
 // =====================================================================
 // A manual backup only ever happens if someone remembers to click
-// "Backup Now"  automatic backups close that gap by piggybacking on
-// STAFF page loads (maybe_run_automatic_backup() is called from
-// require_login() in role-guard.php, never on resident-facing pages)
-// instead of depending on real OS-level cron, which CLAUDE.md's
-// deployment target (shared PHP hosting) doesn't guarantee is available.
+// "Backup Now"  automatic backups close that gap. Two triggers share
+// the same due-check/run/log/prune core (run_scheduled_backup_if_due()
+// below):
+//
+//   1. Real cron (PRIMARY)  scripts/run-scheduled-backup.php, run on a
+//      schedule via the host's cron (Namecheap Stellar/Stellar Plus and
+//      similar shared plans expose this through cPanel  see
+//      docs/DEPLOYMENT_GUIDE.md). Reliable: runs on schedule regardless
+//      of whether any staff member happens to log in.
+//   2. Login piggyback (FALLBACK)  maybe_run_automatic_backup(), called
+//      from require_login() in role-guard.php on every STAFF request
+//      (never resident-facing pages). Covers hosts where cron isn't
+//      available or hasn't been configured yet; a no-op most of the
+//      time once cron is doing the real work, since the due-check just
+//      finds it's already been done.
 //
 // Off entirely unless .env's BACKUP_AUTO_INTERVAL_HOURS is set  same
 // "blank = disabled" convention as SEMAPHORE_API_KEY/PAYMONGO_*. When
@@ -759,13 +771,15 @@ function backup_split_sql_statements(string $sql): array
 // human present during an unattended run to type a custom passphrase,
 // so this is one place the stronger passphrase mode simply can't apply.
 //
-// Throttled twice over so the common case (not due yet) costs almost
-// nothing: a session-level check first (skips the DB entirely most of
-// the time), and only past that a single indexed query comparing the
-// last backup's timestamp against the configured interval. Any failure
-// here is logged and swallowed, NEVER surfaced to the staff member
-// whose page load happened to trigger the check  an automatic backup
-// going wrong must never block or break someone's normal work.
+// Both triggers are throttled by the same due-check (a single indexed
+// query comparing the last backup's timestamp against the configured
+// interval), so running both concurrently is safe and never produces
+// duplicate backups. The login trigger adds a cheap session-level check
+// on top (skips the DB entirely most of the time) since it runs far
+// more often than a sane cron interval would. Any failure is logged and
+// swallowed, NEVER surfaced to whoever/whatever triggered the check
+// an automatic backup going wrong must never block a staff member's
+// normal work or make a cron run "fail" loudly.
 
 const BACKUP_AUTO_CHECK_THROTTLE_SECONDS = 600; // 10 min between even the cheap "is it due" checks, per session
 
@@ -787,16 +801,81 @@ function backup_auto_retain_count(): int
 }
 
 /**
- * Called from require_login() on every STAFF request. Does nothing
- * (fast) unless automatic backups are configured AND enough real time
- * has passed since the last one  see the section header above for the
- * two-layer throttling and why failures are swallowed rather than
- * shown to whoever's request triggered this.
+ * The shared core both triggers (cron and login-piggyback) call: checks
+ * whether a scheduled backup is due, and if so runs it, logs it (both
+ * backup_logs and user_logs), and prunes old automatic backups beyond
+ * the retention count. $trigger_label is folded into the user_logs
+ * description so the Audit Trail shows which path produced a given
+ * automatic backup (e.g. "scheduled cron job" vs. "this session's
+ * login"). Returns a small status array for the caller to report/log
+ * on its own terms; never throws  any failure is caught, logged via
+ * error_log(), and reflected in the return value instead.
+ *
+ * @return array{ran: bool, ok: bool, reason?: string, file_name?: string, method?: string}
  */
-function maybe_run_automatic_backup(PDO $pdo, int $current_user_id): void
+function run_scheduled_backup_if_due(PDO $pdo, int $actor_user_id, string $trigger_label): array
 {
     $interval_hours = backup_auto_interval_hours();
     if ($interval_hours === null) {
+        return ['ran' => false, 'ok' => true, 'reason' => 'Automatic backups are off (BACKUP_AUTO_INTERVAL_HOURS not set).'];
+    }
+
+    try {
+        $last = $pdo->query('SELECT MAX(date_created) FROM backup_logs')->fetchColumn();
+        $due = $last === null || $last === false
+            || strtotime((string) $last) <= (time() - (int) round($interval_hours * 3600));
+
+        if (!$due) {
+            return ['ran' => false, 'ok' => true, 'reason' => 'Not due yet.'];
+        }
+
+        $key = backup_encryption_key();
+        if ($key === null) {
+            $msg = 'Automatic backup skipped: BACKUP_ENCRYPTION_KEY is not configured.';
+            error_log($msg);
+            return ['ran' => false, 'ok' => false, 'reason' => $msg];
+        }
+
+        $result = backup_run($pdo, BACKUP_ENC_MODE_APP_KEY, $key, 'auto-backup');
+        if (!$result['ok']) {
+            error_log('Automatic backup failed (method: ' . $result['method'] . '): ' . $result['error']);
+            log_activity($actor_user_id, 'Automatic scheduled backup FAILED: ' . $result['error']);
+            return ['ran' => true, 'ok' => false, 'reason' => $result['error']];
+        }
+
+        $stmt = $pdo->prepare(
+            'INSERT INTO backup_logs (file_name, action, method, created_by, date_created) VALUES (?, ?, ?, ?, NOW())'
+        );
+        $stmt->execute([$result['file_name'], 'Backup', $result['method'], $actor_user_id]);
+
+        log_activity(
+            $actor_user_id,
+            "Automatic scheduled backup: {$result['file_name']} (method: {$result['method']}; app key; triggered by {$trigger_label})"
+        );
+
+        $pruned = backup_prune_automatic();
+        if ($pruned > 0) {
+            log_activity($actor_user_id, "Automatic backup retention: removed {$pruned} old automatic backup(s), keeping the most recent " . backup_auto_retain_count() . '.');
+        }
+
+        return ['ran' => true, 'ok' => true, 'file_name' => $result['file_name'], 'method' => $result['method']];
+    } catch (Throwable $e) {
+        // Never let an automatic backup break whatever triggered it.
+        error_log('Automatic backup crashed: ' . $e->getMessage());
+        return ['ran' => true, 'ok' => false, 'reason' => $e->getMessage()];
+    }
+}
+
+/**
+ * Called from require_login() on every STAFF request  the fallback
+ * trigger for hosts without cron configured (see the section header
+ * above). Does nothing (fast) unless automatic backups are configured
+ * AND the session-level throttle has elapsed; the real due-check
+ * happens in run_scheduled_backup_if_due().
+ */
+function maybe_run_automatic_backup(PDO $pdo, int $current_user_id): void
+{
+    if (backup_auto_interval_hours() === null) {
         return;
     }
 
@@ -806,46 +885,7 @@ function maybe_run_automatic_backup(PDO $pdo, int $current_user_id): void
     }
     $_SESSION['backup_auto_checked_at'] = time();
 
-    try {
-        $last = $pdo->query('SELECT MAX(date_created) FROM backup_logs')->fetchColumn();
-        $due = $last === null || $last === false
-            || strtotime((string) $last) <= (time() - (int) round($interval_hours * 3600));
-
-        if (!$due) {
-            return;
-        }
-
-        $key = backup_encryption_key();
-        if ($key === null) {
-            error_log('Automatic backup skipped: BACKUP_ENCRYPTION_KEY is not configured.');
-            return;
-        }
-
-        $result = backup_run($pdo, BACKUP_ENC_MODE_APP_KEY, $key, 'auto-backup');
-        if (!$result['ok']) {
-            error_log('Automatic backup failed (method: ' . $result['method'] . '): ' . $result['error']);
-            log_activity($current_user_id, 'Automatic scheduled backup FAILED: ' . $result['error']);
-            return;
-        }
-
-        $stmt = $pdo->prepare(
-            'INSERT INTO backup_logs (file_name, action, method, created_by, date_created) VALUES (?, ?, ?, ?, NOW())'
-        );
-        $stmt->execute([$result['file_name'], 'Backup', $result['method'], $current_user_id]);
-
-        log_activity(
-            $current_user_id,
-            "Automatic scheduled backup: {$result['file_name']} (method: {$result['method']}; app key; triggered by this session's login)"
-        );
-
-        $pruned = backup_prune_automatic();
-        if ($pruned > 0) {
-            log_activity($current_user_id, "Automatic backup retention: removed {$pruned} old automatic backup(s), keeping the most recent " . backup_auto_retain_count() . '.');
-        }
-    } catch (Throwable $e) {
-        // Never let an automatic backup break the page that triggered it.
-        error_log('Automatic backup crashed: ' . $e->getMessage());
-    }
+    run_scheduled_backup_if_due($pdo, $current_user_id, "this session's login");
 }
 
 /**

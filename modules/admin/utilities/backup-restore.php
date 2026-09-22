@@ -101,7 +101,7 @@ $message = get_message();
                                 </span>
                                 <span class="text-muted">
                                     <?php if ($auto_interval_hours !== null): ?>
-                                        Runs automatically (app's built-in key) when it's been at least <?= esc(rtrim(rtrim(number_format($auto_interval_hours, 1), '0'), '.')) ?> hour(s) since the last backup of any kind, checked during staff logins. Keeps the most recent <?= (int) backup_auto_retain_count() ?> scheduled backups; older ones are pruned automatically. Manual backups are never affected.
+                                        Runs automatically (app's built-in key) when it's been at least <?= esc(rtrim(rtrim(number_format($auto_interval_hours, 1), '0'), '.')) ?> hour(s) since the last backup of any kind &mdash; checked by the server's cron job if one is configured (see the deployment guide), and as a fallback, whenever a staff member logs in. Keeps the most recent <?= (int) backup_auto_retain_count() ?> scheduled backups; older ones are pruned automatically. Manual backups are never affected.
                                     <?php else: ?>
                                         Set .env's <code>BACKUP_AUTO_INTERVAL_HOURS</code> to turn this on &mdash; useful so a backup still happens even if nobody remembers to click "Backup Now."
                                     <?php endif; ?>
