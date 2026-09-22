@@ -942,6 +942,55 @@ table[data-selectable] tbody tr td.text-center {
     margin: var(--spacing-16) 0;
 }
 
+/* A clickable "pick one of these" card: a radio/checkbox plus its own
+   title and description in one bordered box, instead of a bare label
+   next to a shared paragraph of explanation below several options.
+   First used by Backup & Restore's key-mode picker
+   (modules/admin/utilities/backup-restore.php). Same shape as
+   modules/admin/survey-review/review.php's page-scoped .merge-option
+   that page hasn't been migrated onto this shared class yet, flagging
+   here for whoever next touches it to consolidate. */
+.option-card {
+    display: block;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-12) var(--spacing-16);
+    margin-bottom: var(--spacing-8);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.option-card:hover {
+    border-color: var(--color-primary-light);
+}
+
+.option-card:has(input:checked) {
+    border-color: var(--color-primary);
+    background-color: var(--color-surface-2);
+}
+
+.option-card:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.option-card input[type="radio"],
+.option-card input[type="checkbox"] {
+    margin-right: var(--spacing-8);
+}
+
+.option-card-title {
+    font-weight: var(--font-weight-bold);
+}
+
+.option-card-desc {
+    display: block;
+    margin: var(--spacing-4) 0 0 calc(1em + var(--spacing-8));
+    color: var(--color-text-light);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-normal);
+}
+
 /* =====================================================================
  * SWITCHES & ROLE PERMISSIONS (2.8.4)
  * =====================================================================

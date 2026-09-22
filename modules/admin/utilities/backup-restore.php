@@ -124,15 +124,16 @@ $message = get_message();
                                 <?= csrf_input() ?>
 
                                 <div class="form-group">
-                                    <label style="display:flex; align-items:center; gap:8px; font-weight:normal;">
+                                    <label class="option-card">
                                         <input type="radio" name="backup_key_mode" value="app_key" id="mode-app-key" <?= $app_key_configured ? 'checked' : 'disabled' ?>>
-                                        Use the app's built-in key<?= $app_key_configured ? '' : ' (not configured &mdash; see .env)' ?>
+                                        <span class="option-card-title">Use the app's built-in key<?= $app_key_configured ? '' : ' (not configured &mdash; see .env)' ?></span>
+                                        <span class="option-card-desc">No extra step, restorable automatically. Protects the file itself, not against someone with full access to this server.</span>
                                     </label>
-                                    <label style="display:flex; align-items:center; gap:8px; font-weight:normal;">
+                                    <label class="option-card">
                                         <input type="radio" name="backup_key_mode" value="passphrase" id="mode-passphrase" <?= $app_key_configured ? '' : 'checked' ?>>
-                                        Set a custom passphrase for this backup
+                                        <span class="option-card-title">Set a custom passphrase for this backup</span>
+                                        <span class="option-card-desc">Never stored anywhere in this app &mdash; safe even against a full server compromise, but there is no recovery if it's lost.</span>
                                     </label>
-                                    <p class="text-muted"><small><strong>Built-in key:</strong> no extra step, restorable automatically. Protects the file itself, not against someone with full access to this server. &mdash; <strong>Custom passphrase:</strong> never stored anywhere in this app, safe even against a full server compromise, but there is no recovery if it's lost.</small></p>
                                 </div>
 
                                 <fieldset id="fs-passphrase" style="border:1px solid var(--color-border);padding:var(--spacing-16);margin-bottom:var(--spacing-16);">
@@ -156,15 +157,17 @@ $message = get_message();
                     <div class="card">
                         <div class="card-header"><h2><?= nav_icon('backup_restore') ?>Restore from Backup</h2></div>
                         <div class="card-body">
+                            <?php if (!$app_key_configured): ?>
+                                <p class="alert alert-error">
+                                    <strong>Restore is unavailable.</strong> The app's built-in key isn't configured yet (.env's <code>BACKUP_ENCRYPTION_KEY</code>) &mdash; the automatic pre-restore safety backup needs it. Set that key first.
+                                </p>
+                            <?php endif; ?>
                             <p class="alert alert-warning">
                                 This OVERWRITES all current data with the contents of the uploaded file.
                                 A safety backup of the current database is taken automatically first
                                 (encrypted with the app's built-in key, so it needs no extra passphrase
                                 here), but this cannot be undone from within the app once it starts
                                 only from that safety backup.
-                                <?php if (!$app_key_configured): ?>
-                                    <strong>The app's built-in key isn't configured yet (.env's <code>BACKUP_ENCRYPTION_KEY</code>), so Restore is unavailable until it is &mdash; the safety backup needs it.</strong>
-                                <?php endif; ?>
                             </p>
                             <form method="post" action="backup-controller.php?action=restore" enctype="multipart/form-data">
                                 <?= csrf_input() ?>
