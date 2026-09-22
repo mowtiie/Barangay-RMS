@@ -233,7 +233,8 @@ $message = get_message();
                                 <input type="hidden" name="id" value="<?= (int)$resident['id'] ?>">
 
                                 <div class="form-group">
-                                    <label for="rejection_reason">Rejection Reason (required only if rejecting)</label>
+                                    <label for="rejection_reason">Rejection Reason</label>
+                                    <p class="text-muted"><small>Required only if rejecting.</small></p>
                                     <textarea id="rejection_reason" name="rejection_reason" class="form-textarea" rows="3" placeholder="e.g. ID photo unreadable, location too far from Barangay Balibago, name doesn't match ID..."></textarea>
                                 </div>
 

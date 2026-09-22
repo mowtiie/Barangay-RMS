@@ -83,6 +83,7 @@ $user = $user ?? [];
             minlength="4"
             required
         >
+        <small class="text-muted">At least 4 characters.</small>
     </div>
 
     <div class="form-group">
@@ -107,7 +108,7 @@ $user = $user ?? [];
     </div>
 
     <div class="form-group">
-        <label for="password">Password <?= $is_edit ? '(leave blank to keep current password)' : '*' ?></label>
+        <label for="password">Password<?= $is_edit ? '' : ' *' ?></label>
         <input
             type="password"
             id="password"
@@ -116,6 +117,7 @@ $user = $user ?? [];
             minlength="8"
             <?= $is_edit ? '' : 'required' ?>
         >
+        <small class="text-muted"><?= $is_edit ? 'Leave blank to keep the current password. At least 8 characters if you do change it.' : 'At least 8 characters.' ?></small>
     </div>
 
     <div class="form-group">

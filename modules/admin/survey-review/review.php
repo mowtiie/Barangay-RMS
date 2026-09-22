@@ -186,7 +186,8 @@ $message = get_message();
                                 </label>
 
                                 <div class="form-group" style="margin-top:var(--spacing-16);">
-                                    <label for="reason">Rejection reason (required only if rejecting)</label>
+                                    <label for="reason">Rejection reason</label>
+                                    <p class="text-muted"><small>Required only if rejecting.</small></p>
                                     <textarea id="reason" name="reason" class="form-textarea" rows="3" placeholder="e.g. clearly fabricated details, duplicate of an already-verified submission, ID number doesn't match the name given..."></textarea>
                                 </div>
 

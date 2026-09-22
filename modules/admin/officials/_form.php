@@ -55,7 +55,7 @@ function field_value(string $name, array $old, array $official, string $default 
 
     <div class="form-group">
         <label for="position">Position *</label>
-        <input type="text" id="position" name="position" class="form-input" value="<?= esc(field_value('position', $old, $official)) ?>" required>
+        <input type="text" id="position" name="position" class="form-input" value="<?= esc(field_value('position', $old, $official)) ?>" required placeholder="e.g. Barangay Captain, Kagawad, SK Chairperson">
     </div>
 
     <div class="form-group">
@@ -159,7 +159,8 @@ function field_value(string $name, array $old, array $official, string $default 
     </div>
 
     <div class="form-group">
-        <label for="image">Photo (JPG or PNG)</label>
+        <label for="image">Photo</label>
+        <p class="text-muted"><small>JPG or PNG.</small></p>
         <?php if (!empty($official['image'])): ?>
             <div><img src="<?= esc(BASE_URL . '/uploads/' . $official['image']) ?>" alt="Current photo" style="max-width:150px;display:block;"></div>
             <p><small>Uploading a new file will replace this.</small></p>

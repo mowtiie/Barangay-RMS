@@ -41,6 +41,7 @@ function field_value(string $name, array $old, array $household, string $default
     <div class="form-group">
         <label for="household_number">Household Number *</label>
         <input type="text" id="household_number" name="household_number" class="form-input" value="<?= esc(field_value('household_number', $old, $household)) ?>" required>
+        <small class="text-muted">The number or code you use to identify this household — residents get assigned to it below.</small>
     </div>
 
     <div class="form-group">

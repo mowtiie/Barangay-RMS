@@ -143,7 +143,8 @@ $errors = $flash['errors'];
                         <?php endif; ?>
                         <div class="decide-row">
                             <div class="form-group">
-                                <label for="reason">Rejection reason <span class="text-muted">(only needed if rejecting  the resident sees this)</span></label>
+                                <label for="reason">Rejection reason</label>
+                                <p class="text-muted"><small>Only needed if rejecting — the resident sees this.</small></p>
                                 <textarea id="reason" name="reason" form="reject-form" rows="3" class="form-input" required></textarea>
                             </div>
                             <div class="decide-actions">
