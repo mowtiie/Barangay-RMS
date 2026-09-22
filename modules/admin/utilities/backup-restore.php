@@ -44,6 +44,7 @@ $history = $stmt->fetchAll();
 
 $backup_dir = backup_storage_dir();
 $method = backup_method();
+$app_key_configured = backup_encryption_key() !== null;
 $message = get_message();
 ?>
 <!DOCTYPE html>
@@ -105,17 +106,34 @@ $message = get_message();
                                 </span>
                             </div>
 
-                            <form method="post" action="backup-controller.php?action=backup">
+                            <form method="post" action="backup-controller.php?action=backup" id="backup-form">
                                 <?= csrf_input() ?>
+
                                 <div class="form-group">
-                                    <label for="backup_passphrase">Passphrase *</label>
-                                    <p class="text-muted"><small>Encrypts this backup. It is never stored anywhere in this app &mdash; write it down somewhere safe. If it's lost, this backup cannot be recovered, by anyone, ever.</small></p>
-                                    <input type="password" id="backup_passphrase" name="backup_passphrase" class="form-input" minlength="8" required>
+                                    <label style="display:flex; align-items:center; gap:8px; font-weight:normal;">
+                                        <input type="radio" name="backup_key_mode" value="app_key" id="mode-app-key" <?= $app_key_configured ? 'checked' : 'disabled' ?>>
+                                        Use the app's built-in key<?= $app_key_configured ? '' : ' (not configured &mdash; see .env)' ?>
+                                    </label>
+                                    <label style="display:flex; align-items:center; gap:8px; font-weight:normal;">
+                                        <input type="radio" name="backup_key_mode" value="passphrase" id="mode-passphrase" <?= $app_key_configured ? '' : 'checked' ?>>
+                                        Set a custom passphrase for this backup
+                                    </label>
+                                    <p class="text-muted"><small><strong>Built-in key:</strong> no extra step, restorable automatically. Protects the file itself, not against someone with full access to this server. &mdash; <strong>Custom passphrase:</strong> never stored anywhere in this app, safe even against a full server compromise, but there is no recovery if it's lost.</small></p>
                                 </div>
-                                <div class="form-group">
-                                    <label for="backup_passphrase_confirm">Confirm Passphrase *</label>
-                                    <input type="password" id="backup_passphrase_confirm" name="backup_passphrase_confirm" class="form-input" minlength="8" required>
-                                </div>
+
+                                <fieldset id="fs-passphrase" style="border:1px solid var(--color-border);padding:var(--spacing-16);margin-bottom:var(--spacing-16);">
+                                    <legend>Custom passphrase</legend>
+                                    <div class="form-group">
+                                        <label for="backup_passphrase">Passphrase *</label>
+                                        <p class="text-muted"><small>Encrypts this backup. It is never stored anywhere in this app &mdash; write it down somewhere safe. If it's lost, this backup cannot be recovered, by anyone, ever.</small></p>
+                                        <input type="password" id="backup_passphrase" name="backup_passphrase" class="form-input" minlength="8">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="backup_passphrase_confirm">Confirm Passphrase *</label>
+                                        <input type="password" id="backup_passphrase_confirm" name="backup_passphrase_confirm" class="form-input" minlength="8">
+                                    </div>
+                                </fieldset>
+
                                 <button type="submit" class="btn btn-primary">Backup Now</button>
                             </form>
                         </div>
@@ -126,38 +144,32 @@ $message = get_message();
                         <div class="card-body">
                             <p class="alert alert-warning">
                                 This OVERWRITES all current data with the contents of the uploaded file.
-                                A safety backup of the current database is taken automatically first,
-                                but this cannot be undone from within the app once it starts  only from
-                                that safety backup, and only if you still have the passphrase you set
-                                for it below.
+                                A safety backup of the current database is taken automatically first
+                                (encrypted with the app's built-in key, so it needs no extra passphrase
+                                here), but this cannot be undone from within the app once it starts
+                                only from that safety backup.
+                                <?php if (!$app_key_configured): ?>
+                                    <strong>The app's built-in key isn't configured yet (.env's <code>BACKUP_ENCRYPTION_KEY</code>), so Restore is unavailable until it is &mdash; the safety backup needs it.</strong>
+                                <?php endif; ?>
                             </p>
                             <form method="post" action="backup-controller.php?action=restore" enctype="multipart/form-data">
                                 <?= csrf_input() ?>
                                 <div class="form-group">
                                     <label for="restore_file">.sql.enc backup file</label>
-                                    <input type="file" id="restore_file" name="restore_file" class="form-input" accept=".sql.enc" required>
+                                    <input type="file" id="restore_file" name="restore_file" class="form-input" accept=".sql.enc" required <?= $app_key_configured ? '' : 'disabled' ?>>
                                 </div>
                                 <div class="form-group">
-                                    <label for="restore_passphrase">Passphrase for this file *</label>
-                                    <p class="text-muted"><small>The passphrase this specific backup was encrypted with when it was created.</small></p>
-                                    <input type="password" id="restore_passphrase" name="restore_passphrase" class="form-input" required>
-                                </div>
-                                <div class="form-group">
-                                    <label for="safety_passphrase">Passphrase for the automatic safety backup *</label>
-                                    <p class="text-muted"><small>A fresh backup of the CURRENT database is taken right before restoring, in case something goes wrong. Set a passphrase for that new file &mdash; it's never stored anywhere, so write it down.</small></p>
-                                    <input type="password" id="safety_passphrase" name="safety_passphrase" class="form-input" minlength="8" required>
-                                </div>
-                                <div class="form-group">
-                                    <label for="safety_passphrase_confirm">Confirm safety backup passphrase *</label>
-                                    <input type="password" id="safety_passphrase_confirm" name="safety_passphrase_confirm" class="form-input" minlength="8" required>
+                                    <label for="restore_passphrase">Passphrase</label>
+                                    <p class="text-muted"><small>Only needed if this specific backup used a custom passphrase (check the "Key" column in the history table below). Leave blank if it used the app's built-in key.</small></p>
+                                    <input type="password" id="restore_passphrase" name="restore_passphrase" class="form-input" <?= $app_key_configured ? '' : 'disabled' ?>>
                                 </div>
                                 <div class="form-group">
                                     <label style="display:flex; align-items:center; gap:8px; font-weight:normal;">
-                                        <input type="checkbox" name="confirm_restore" value="1" required>
+                                        <input type="checkbox" name="confirm_restore" value="1" required <?= $app_key_configured ? '' : 'disabled' ?>>
                                         I understand this replaces all current data.
                                     </label>
                                 </div>
-                                <button type="submit" class="btn btn-danger" data-confirm="This will overwrite the entire database with the uploaded file. A safety backup is taken first, but continue?">Restore Now</button>
+                                <button type="submit" class="btn btn-danger" data-confirm="This will overwrite the entire database with the uploaded file. A safety backup is taken first, but continue?" <?= $app_key_configured ? '' : 'disabled' ?>>Restore Now</button>
                             </form>
                         </div>
                     </div>
@@ -185,16 +197,20 @@ $message = get_message();
                                 <th>Date</th>
                                 <th>Action</th>
                                 <th>Method</th>
+                                <th>Key</th>
                                 <th>File</th>
                                 <th>By</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($history)): ?>
-                                <tr><td colspan="6" class="text-center">No backups yet  click "Backup Now" above to create the first one.</td></tr>
+                                <tr><td colspan="7" class="text-center">No backups yet  click "Backup Now" above to create the first one.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($history as $h): ?>
-                                <?php $file_on_disk = is_file($backup_dir . '/' . $h['file_name']); ?>
+                                <?php
+                                $file_on_disk = is_file($backup_dir . '/' . $h['file_name']);
+                                $key_label = $file_on_disk ? backup_encryption_mode_label(backup_peek_encryption_mode($backup_dir . '/' . $h['file_name'])) : '';
+                                ?>
                                 <tr>
                                     <?= render_select_td($h['file_name'], $file_on_disk) ?>
                                     <td><?= esc(format_date($h['date_created'], 'M d, Y g:i A')) ?></td>
@@ -204,6 +220,7 @@ $message = get_message();
                                         </span>
                                     </td>
                                     <td><?= esc($h['method']) ?></td>
+                                    <td><?= esc($key_label) ?></td>
                                     <td>
                                         <code><?= esc($h['file_name']) ?></code>
                                         <?php if (!$file_on_disk): ?><span class="text-muted">  file removed</span><?php endif; ?>
@@ -231,5 +248,33 @@ $message = get_message();
     </div>
 
     <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
+    <script>
+        // Show the custom-passphrase fields only when that mode is chosen.
+        // The server (handle_backup) re-validates regardless of this.
+        (function () {
+            var modePassphrase = document.getElementById('mode-passphrase');
+            var modeAppKey = document.getElementById('mode-app-key');
+            var fsPassphrase = document.getElementById('fs-passphrase');
+            var passField = document.getElementById('backup_passphrase');
+            var confirmField = document.getElementById('backup_passphrase_confirm');
+
+            function sync() {
+                var usePassphrase = modePassphrase.checked;
+                fsPassphrase.hidden = !usePassphrase;
+                passField.required = usePassphrase;
+                confirmField.required = usePassphrase;
+            }
+            modePassphrase.addEventListener('change', sync);
+            modeAppKey.addEventListener('change', sync);
+            sync();
+
+            document.getElementById('backup-form').addEventListener('submit', function (e) {
+                if (modePassphrase.checked && passField.value !== confirmField.value) {
+                    e.preventDefault();
+                    alert('Passphrase and confirmation do not match.');
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
