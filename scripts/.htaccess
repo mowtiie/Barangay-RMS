@@ -1,7 +1,10 @@
-# /scripts holds CLI-only maintenance scripts (currently just
-# seed-demo-data.php  Phase 12A). NEVER meant to be reachable over
-# HTTP: seed-demo-data.php already refuses to run outside php_sapi_name()
-# === 'cli' as its own PHP-level guard, and this .htaccess is the
+# /scripts holds CLI-only maintenance scripts (seed-demo-data.php,
+# migrate-*.php, run-scheduled-backup.php, ...). NEVER meant to be
+# reachable over HTTP: every script already refuses to run outside
+# PHP_SAPI === 'cli' as its own PHP-level guard (including
+# run-scheduled-backup.php, the cron entry point for module 2.8.3
+# scheduled backups  it's invoked by the host's cron running the PHP
+# CLI directly, never over a URL), and this .htaccess is the
 # belt-and-suspenders Apache-level one, same pattern as /includes.
 <IfModule mod_authz_core.c>
     Require all denied

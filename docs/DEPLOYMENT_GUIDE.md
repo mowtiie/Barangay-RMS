@@ -33,7 +33,7 @@ has the items below. Use this as a checklist when comparing plans.
 | `upload_max_filesize` ≥ 8 MB, `post_max_size` ≥ 10 MB | The app caps uploads at 5 MB (`MAX_UPLOAD_SIZE`); leave headroom. Usually editable in cPanel's "MultiPHP INI Editor". |
 | **Free SSL** (Let's Encrypt / AutoSSL) | HTTPS is required for the public demo. Standard on modern hosts. |
 | `shell_exec()` *(nice-to-have, not required)* | Backup & Restore uses `mysqldump` when `shell_exec` is available and **falls back to a pure-PHP export/import automatically** when it isn't (many shared hosts disable it). The feature works either way  this only changes which method runs. |
-| Cron jobs *(optional)* | Nothing needs them yet; handy later for scheduled backups. |
+| Cron jobs *(recommended, not required)* | Drives the primary trigger for automatic backups (module 2.8.3)  see §5a. Namecheap Stellar/Stellar Plus and most cPanel-based shared plans include this. Without it, automatic backups still run as a fallback piggybacked on staff logins  see `includes/backup-helper.php`. |
 
 **What you do NOT need:** a VPS, dedicated server, or "business/pro"
 tier. Those solve traffic problems this project doesn't have. If a host
@@ -120,6 +120,41 @@ Either ask the host to enable them, or wrap those blocks in
 them instead of erroring. The rest of the site works without either
 (you'd just lose the security headers and the `/staff` convenience URL 
 `staff.php` still works as a full path).
+
+---
+
+## 5a. Setting up scheduled automatic backups (cron)
+Module 2.8.3 (Backup & Restore) can back up the database on a schedule
+with no one having to remember to click "Backup Now"  see the
+"Scheduled backups" status on that page. There are two ways it can run;
+set up cron if the host offers it, since it doesn't depend on a staff
+member happening to log in:
+
+1. **First, turn the feature on**: set `.env`'s `BACKUP_AUTO_INTERVAL_HOURS`
+   (e.g. `24` for daily) and optionally `BACKUP_AUTO_RETAIN` (how many
+   scheduled backups to keep; defaults to 14). Leave it blank/unset to
+   keep automatic backups off entirely.
+2. **cPanel Cron Jobs** (Namecheap Stellar/Stellar Plus and most shared
+   plans): *cPanel → Cron Jobs → Add New Cron Job*. Pick a schedule at
+   least as frequent as your interval above (e.g. "Once per day" for a
+   24-hour interval  running more often than the interval is harmless,
+   it just no-ops until a backup is actually due), and set the command
+   to:
+   ```
+   php /home/USERNAME/public_html/scripts/run-scheduled-backup.php
+   ```
+   (adjust the path to wherever the app is actually deployed on that
+   account). No URL/webhook version of this exists on purpose  cron
+   jobs like this run server-side via the PHP CLI, not over HTTP, and
+   `/scripts` is blocked from web access by its own `.htaccess` anyway.
+3. **No cron available?** Leave step 1 done and skip step 2  the app
+   falls back to checking whether a backup is due on staff page loads
+   (`maybe_run_automatic_backup()` in `includes/backup-helper.php`,
+   called from every logged-in staff request). Less reliable (depends on
+   staff actually visiting the admin side often enough), but it's
+   automatic with zero hosting-side setup, and running both at once is
+   safe  they share the same due-check and never produce duplicate
+   backups.
 
 ---
 
