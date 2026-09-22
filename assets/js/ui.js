@@ -170,11 +170,48 @@ function initNavMenuPanel() {
 function initMobileMenu() {
     const hamburger = document.querySelector('.hamburger');
     const sidebar = document.querySelector('.sidebar');
+    const adminLayout = document.querySelector('.admin-layout');
     const residentPortalMenu = document.querySelector('.navbar-menu.resident-portal-menu > .navbar-menu-panel');
     const adminNavMenu = document.querySelector('.navbar-menu:not(.resident-portal-menu) > .navbar-menu-panel');
+    // Only one of the two ever exists on a given page (admin vs. resident
+    // portal) -- whichever it is, this is "the account panel", if any.
+    const panel = residentPortalMenu || adminNavMenu;
 
     if (!hamburger || !sidebar) {
         return; // this page doesn't have a mobile menu, that's fine
+    }
+
+    /**
+     * .navbar-menu-panel is position:absolute, anchored to .navbar,
+     * deliberately so opening it never resizes .navbar-menu itself (see
+     * initNavMenuPanel()'s docblock)  but that also means it doesn't
+     * push .admin-layout (sidebar + main content) down the way an
+     * in-flow element would. Without this, the panel rendered ON TOP OF
+     * the sidebar's own nav links instead of above them, since both
+     * start at the same y-coordinate right below .navbar (bug reported
+     * after the panel/bell rework shipped). Measuring the panel's actual
+     * rendered height and pushing .admin-layout down by exactly that
+     * much  only while the panel is open, only below the 768px
+     * breakpoint where the panel is even position:absolute in the first
+     * place  reserves precisely the space it's covering, no more.
+     */
+    function syncLayoutOffset() {
+        if (!adminLayout) {
+            return;
+        }
+        const isOpen = panel && panel.classList.contains('mobile-open') && window.innerWidth < 768;
+        adminLayout.style.marginTop = isOpen ? panel.offsetHeight + 'px' : '';
+    }
+
+    function closeAll() {
+        sidebar.classList.remove('mobile-open');
+        if (residentPortalMenu) {
+            residentPortalMenu.classList.remove('mobile-open');
+        }
+        if (adminNavMenu) {
+            adminNavMenu.classList.remove('mobile-open');
+        }
+        syncLayoutOffset();
     }
 
     // Toggle sidebar visibility when hamburger is clicked.
@@ -189,31 +226,21 @@ function initMobileMenu() {
         if (adminNavMenu) {
             adminNavMenu.classList.toggle('mobile-open');
         }
+        syncLayoutOffset();
     });
 
     // Auto-close sidebar when any link inside it is clicked
     // (so navigating doesn't leave it open)
     const sidebarLinks = sidebar.querySelectorAll('a');
     sidebarLinks.forEach(link => {
-        link.addEventListener('click', function () {
-            sidebar.classList.remove('mobile-open');
-            if (residentPortalMenu) {
-                residentPortalMenu.classList.remove('mobile-open');
-            }
-            if (adminNavMenu) {
-                adminNavMenu.classList.remove('mobile-open');
-            }
-        });
+        link.addEventListener('click', closeAll);
     });
 
     // Auto-close resident portal menu when any link inside it is clicked
     if (residentPortalMenu) {
         const menuLinks = residentPortalMenu.querySelectorAll('a');
         menuLinks.forEach(link => {
-            link.addEventListener('click', function () {
-                sidebar.classList.remove('mobile-open');
-                residentPortalMenu.classList.remove('mobile-open');
-            });
+            link.addEventListener('click', closeAll);
         });
     }
 
@@ -221,10 +248,7 @@ function initMobileMenu() {
     if (adminNavMenu) {
         const adminMenuLinks = adminNavMenu.querySelectorAll('a');
         adminMenuLinks.forEach(link => {
-            link.addEventListener('click', function () {
-                sidebar.classList.remove('mobile-open');
-                adminNavMenu.classList.remove('mobile-open');
-            });
+            link.addEventListener('click', closeAll);
         });
     }
 
@@ -236,13 +260,7 @@ function initMobileMenu() {
         const isOutsideHamburger = !hamburger.contains(e.target);
 
         if (isOutsideSidebar && isOutsideResidentMenu && isOutsideAdminMenu && isOutsideHamburger) {
-            sidebar.classList.remove('mobile-open');
-            if (residentPortalMenu) {
-                residentPortalMenu.classList.remove('mobile-open');
-            }
-            if (adminNavMenu) {
-                adminNavMenu.classList.remove('mobile-open');
-            }
+            closeAll();
         }
     });
 }
