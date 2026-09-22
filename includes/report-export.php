@@ -175,7 +175,8 @@ function handle_report_export(string $slug, array $meta, array $columns, array $
 function report_paginate(array $rows): array
 {
     $per_page = ITEMS_PER_PAGE;
-    $total_pages = max(1, (int) ceil(count($rows) / $per_page));
+    $total = count($rows);
+    $total_pages = max(1, (int) ceil($total / $per_page));
     $page = max(1, min($total_pages, (int) ($_GET['page'] ?? 1)));
     $offset = ($page - 1) * $per_page;
 
@@ -183,38 +184,101 @@ function report_paginate(array $rows): array
         'rows'        => array_slice($rows, $offset, $per_page),
         'page'        => $page,
         'total_pages' => $total_pages,
+        'total'       => $total,
+        'per_page'    => $per_page,
     ];
 }
 
 /**
- * Numbered on-screen pager for a report table  same look as the admin
- * list pages' pagination (residents/index.php etc). Preserves every
- * current filter param via $_GET. Hidden on print (.no-print): Export
- * PDF already renders every filtered row on its own dedicated page
- * (render_report_printout()) for a complete printout  the on-screen
- * "Print Report" button prints only whichever page is showing, same as
- * printing any other paginated web page.
+ * Which page numbers render_report_pagination() shows as clickable
+ * buttons: always the first and last page, the current page, and 2
+ * pages either side of it  everything else collapses into a single
+ * null "..." marker so a report with many pages (Audit Trail: 26 pages
+ * for 388 rows) doesn't render one button per page. Small totals (<=7
+ * pages) just get every page number, no gaps.
+ *
+ * @return array<int, int|null> page numbers in order, null = an ellipsis
  */
-function render_report_pagination(int $page, int $total_pages): void
+function report_pagination_window(int $page, int $total_pages, int $spread = 2): array
 {
+    if ($total_pages <= 7) {
+        return range(1, $total_pages);
+    }
+
+    $window_start = max(2, $page - $spread);
+    $window_end = min($total_pages - 1, $page + $spread);
+
+    $pages = [1];
+    if ($window_start > 2) {
+        $pages[] = null;
+    }
+    for ($p = $window_start; $p <= $window_end; $p++) {
+        $pages[] = $p;
+    }
+    if ($window_end < $total_pages - 1) {
+        $pages[] = null;
+    }
+    $pages[] = $total_pages;
+
+    return $pages;
+}
+
+/**
+ * On-screen pager for a report table: a "Showing X-Y of Z" summary plus
+ * Previous/Next and a windowed page-number list (report_pagination_window()
+ * above). Takes the whole array report_paginate() returned. Preserves
+ * every current filter param via $_GET. Hidden on print (.no-print):
+ * Export PDF already renders every filtered row on its own dedicated
+ * page (render_report_printout()) for a complete printout  the
+ * on-screen "Print Report" button prints only whichever page is
+ * showing, same as printing any other paginated web page.
+ */
+function render_report_pagination(array $pagination): void
+{
+    $page = $pagination['page'];
+    $total_pages = $pagination['total_pages'];
     if ($total_pages <= 1) {
         return;
     }
+
+    $page_url = function (int $p): string {
+        $query = $_GET;
+        unset($query['export']);
+        $query['page'] = $p;
+        return '?' . esc(http_build_query($query));
+    };
     ?>
-    <div class="text-center mt-24 no-print">
-        <?php for ($p = 1; $p <= $total_pages; $p++): ?>
-            <?php
-            $query = $_GET;
-            unset($query['export']);
-            $query['page'] = $p;
-            ?>
-            <?php if ($p === $page): ?>
-                <strong class="btn btn-secondary" style="cursor:default;"><?= $p ?></strong>
+    <nav class="report-pagination no-print" aria-label="Report pages">
+        <?php if (isset($pagination['total'], $pagination['per_page'])): ?>
+            <p class="report-pagination-summary text-muted">
+                Showing <?= number_format(min(($page - 1) * $pagination['per_page'] + 1, $pagination['total'])) ?>&ndash;<?= number_format(min($page * $pagination['per_page'], $pagination['total'])) ?>
+                of <?= number_format($pagination['total']) ?>
+            </p>
+        <?php endif; ?>
+        <div class="report-pagination-controls">
+            <?php if ($page > 1): ?>
+                <a href="<?= $page_url($page - 1) ?>" class="btn btn-secondary">&lsaquo; Prev</a>
             <?php else: ?>
-                <a href="?<?= esc(http_build_query($query)) ?>" class="btn btn-secondary"><?= $p ?></a>
+                <span class="btn btn-secondary" aria-disabled="true">&lsaquo; Prev</span>
             <?php endif; ?>
-        <?php endfor; ?>
-    </div>
+
+            <?php foreach (report_pagination_window($page, $total_pages) as $p): ?>
+                <?php if ($p === null): ?>
+                    <span class="report-pagination-ellipsis">&hellip;</span>
+                <?php elseif ($p === $page): ?>
+                    <span class="btn report-pagination-current" aria-current="page"><?= $p ?></span>
+                <?php else: ?>
+                    <a href="<?= $page_url($p) ?>" class="btn btn-secondary"><?= $p ?></a>
+                <?php endif; ?>
+            <?php endforeach; ?>
+
+            <?php if ($page < $total_pages): ?>
+                <a href="<?= $page_url($page + 1) ?>" class="btn btn-secondary">Next &rsaquo;</a>
+            <?php else: ?>
+                <span class="btn btn-secondary" aria-disabled="true">Next &rsaquo;</span>
+            <?php endif; ?>
+        </div>
+    </nav>
     <?php
 }
 

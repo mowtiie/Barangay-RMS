@@ -165,7 +165,7 @@ $display_rows = $pagination['rows'];
                     </table>
                 </div>
 
-                <?php render_report_pagination($pagination['page'], $pagination['total_pages']); ?>
+                <?php render_report_pagination($pagination); ?>
             </div>
         </div>
     </div>
