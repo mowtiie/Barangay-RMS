@@ -790,6 +790,154 @@ function initImagePreview() {
 }
 
 /**
+ * GENERIC SEARCHABLE COMBOBOX
+ * A text input that filters a dropdown list of options and writes the
+ * chosen one's value into a hidden field  same submitted-value shape
+ * as a plain <select>, but usable when the option list is long enough
+ * that scrolling a flat dropdown becomes the bottleneck (first need:
+ * Resident Records' Household field, modules/admin/residents/_form.php).
+ * No-op on a page with no [data-combobox] element.
+ *
+ * Markup contract:
+ *   <div data-combobox data-options="<id of a JSON script tag>">
+ *     <input type="text" ...>                    the visible search box
+ *     <input type="hidden" data-combobox-value>   what actually submits
+ *     <ul data-combobox-list role="listbox" hidden></ul>
+ *   </div>
+ *   <script type="application/json" id="...">
+ *     [{"id": 1, "label": "shown in the list + filled into the input on pick", "search": "lowercased text matched against"}]
+ *   </script>
+ *
+ * The hidden input is the only source of truth for what's submitted:
+ * choosing an option is the only thing that ever sets it, and every
+ * keystroke in the search box clears it first  so it's never possible
+ * to submit a typed string that doesn't correspond to an actual option
+ * (matches what a native <select> already guarantees).
+ */
+function initCombobox() {
+    document.querySelectorAll('[data-combobox]').forEach(wrapper => {
+        const dataEl = document.getElementById(wrapper.dataset.options || '');
+        const input = wrapper.querySelector('input[type="text"]');
+        const hidden = wrapper.querySelector('[data-combobox-value]');
+        const list = wrapper.querySelector('[data-combobox-list]');
+        if (!dataEl || !input || !hidden || !list) {
+            return;
+        }
+
+        let options;
+        try {
+            options = JSON.parse(dataEl.textContent);
+        } catch (e) {
+            return;
+        }
+
+        let visible = [];
+        let activeIndex = -1;
+
+        function updateActive(items) {
+            items.forEach((li, i) => li.classList.toggle('is-active', i === activeIndex));
+            if (activeIndex >= 0 && items[activeIndex]) {
+                items[activeIndex].scrollIntoView({ block: 'nearest' });
+            }
+        }
+
+        function choose(option) {
+            hidden.value = String(option.id);
+            input.value = option.label;
+            list.hidden = true;
+            input.setAttribute('aria-expanded', 'false');
+        }
+
+        function render(query) {
+            const q = query.trim().toLowerCase();
+            visible = q === '' ? options : options.filter(o => o.search.indexOf(q) !== -1);
+            activeIndex = -1;
+            list.innerHTML = '';
+
+            if (visible.length === 0) {
+                const empty = document.createElement('li');
+                empty.className = 'combobox-empty';
+                empty.textContent = 'No matches.';
+                list.appendChild(empty);
+            } else {
+                // Cap the DOM work for a very large option list  the search
+                // box has already narrowed it, 50 rows is plenty to scroll.
+                visible.slice(0, 50).forEach((o, i) => {
+                    const li = document.createElement('li');
+                    li.textContent = o.label;
+                    li.setAttribute('role', 'option');
+                    if (String(o.id) === hidden.value) {
+                        li.setAttribute('aria-selected', 'true');
+                    }
+                    // mousedown, not click: fires before the input's blur
+                    // handler below hides the list, so the pick isn't lost.
+                    li.addEventListener('mousedown', function (e) {
+                        e.preventDefault();
+                        choose(o);
+                    });
+                    list.appendChild(li);
+                });
+            }
+
+            list.hidden = false;
+            input.setAttribute('aria-expanded', 'true');
+        }
+
+        input.addEventListener('input', function () {
+            hidden.value = '';
+            render(input.value);
+        });
+
+        input.addEventListener('focus', function () {
+            // Query on the CURRENT value, not '', would filter a pre-filled
+            // field (editing an existing pick) against its own formatted
+            // label  which the search index was never built to match
+            // verbatim  and show "No matches" the instant someone tabs
+            // in. Show every option instead, and select the text so the
+            // first keystroke naturally replaces the old pick.
+            input.select();
+            render('');
+        });
+
+        input.addEventListener('blur', function () {
+            list.hidden = true;
+            input.setAttribute('aria-expanded', 'false');
+        });
+
+        input.addEventListener('keydown', function (e) {
+            if (list.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+                render(input.value);
+                return;
+            }
+            const items = list.querySelectorAll('li[role="option"]');
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (items.length === 0) {
+                    return;
+                }
+                activeIndex = Math.min(activeIndex + 1, items.length - 1);
+                updateActive(items);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (items.length === 0) {
+                    return;
+                }
+                activeIndex = Math.max(activeIndex - 1, 0);
+                updateActive(items);
+            } else if (e.key === 'Enter') {
+                if (activeIndex >= 0 && visible[activeIndex]) {
+                    e.preventDefault();
+                    choose(visible[activeIndex]);
+                }
+            } else if (e.key === 'Escape') {
+                list.hidden = true;
+                input.setAttribute('aria-expanded', 'false');
+            }
+        });
+    });
+}
+
+/**
  * ANNOUNCEMENT RICH-TEXT EDITOR (docs/ANNOUNCEMENTS_FORMATTING_PLAN.md)
  * Wraps the Quill editor (assets/js/vendor/quill.min.js, loaded before
  * this file on modules/admin/announcements/form.php only) over the
@@ -1464,6 +1612,7 @@ function initUI() {
     initAlertAutoDismiss();
     initLightbox();
     initImagePreview();
+    initCombobox();
     initAnnouncementEditor();
     initServiceWorker();
 }

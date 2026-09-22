@@ -209,6 +209,102 @@ label {
     grid-column: 1 / -1;
 }
 
+/* A long CRUD form split into labeled fieldsets (first used by Resident
+   Records, modules/admin/residents/_form.php  a ~20-field form that
+   used to be one flat, unbroken .form-grid). Each fieldset is its own
+   card; .form-section-grid inside it is the SAME column layout as
+   .form-grid above, just usable on a plain <div> instead of requiring
+   a top-level <form>, since the <form> itself is no longer the grid
+   container once its fields are split across sections. Keep the two
+   grid rules in sync by hand if one ever changes  CSS has no "extend". */
+/* The <form> wrapping one or more .form-section fieldsets, capped and
+   centered at the same width .form-grid uses  so the button row
+   (.form-actions, a plain block child of this form, not part of any
+   section) lines up with the sections above it instead of stretching
+   to whatever .main-content's own width happens to be. */
+.main-content > form.form-sections {
+    max-width: 1060px;
+    margin: 0 auto;
+}
+
+.form-section {
+    margin-bottom: var(--spacing-24);
+    padding: var(--spacing-16) var(--spacing-24) var(--spacing-24);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    background-color: var(--color-surface);
+}
+
+.form-section legend {
+    padding: 0 var(--spacing-8);
+    font-size: var(--font-size-large);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+}
+
+.form-section-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    column-gap: var(--spacing-24);
+    align-content: start;
+    align-items: start;
+}
+
+.form-section-grid > .form-group:has(textarea),
+.form-section-grid > .form-group:has(input[type="file"]) {
+    grid-column: 1 / -1;
+}
+
+/* Generic searchable "pick one from many" combobox (assets/js/ui.js
+   initCombobox())  a text input that filters a dropdown list and
+   writes the chosen option's value into a hidden field, same submitted
+   shape as a plain <select>. First used by Resident Records' Household
+   field once a flat <select> of every household became hard to scan;
+   reusable anywhere else a form needs to pick one row out of a list
+   too long to comfortably scroll. See ui.js's initCombobox() docblock
+   for the markup contract. */
+.combobox {
+    position: relative;
+}
+
+.combobox-options {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + var(--spacing-4));
+    left: 0;
+    right: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    margin: 0;
+    padding: var(--spacing-4);
+    list-style: none;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-md);
+}
+
+.combobox-options li {
+    padding: var(--spacing-8) var(--spacing-12);
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+}
+
+.combobox-options li:hover,
+.combobox-options li.is-active {
+    background-color: var(--color-surface-2);
+}
+
+.combobox-options li[aria-selected="true"] {
+    font-weight: var(--font-weight-bold);
+}
+
+.combobox-empty {
+    padding: var(--spacing-8) var(--spacing-12);
+    color: var(--color-text-light);
+    font-size: var(--font-size-small);
+}
+
 /* All input types should have the same baseline appearance */
 .form-input,
 .form-select,
