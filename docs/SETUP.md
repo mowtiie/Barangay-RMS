@@ -116,6 +116,36 @@ every account before the database goes anywhere public.
 > Use `scripts/create-admin.php` to make the one real System
 > Administrator, then build the rest of the staff accounts in the app.
 
+### Starting over: fresh database + clean uploads
+
+To wipe everything and start clean (e.g. you seeded demo data and want a
+blank slate, or a test run left junk behind), run in this order:
+
+```
+php scripts/setup-database.php --apply --drop   # drop + recreate DB, re-import schema, reseed permissions
+php scripts/clear-uploads.php --apply --include-backups   # delete resident photos, ID scans, profile pics, announcement images, backup dumps
+php scripts/create-admin.php                     # the DB has no logins after a reset  create the first one
+```
+
+Optionally follow with `php scripts/seed-demo-data.php --yes` if you want
+it pre-filled with demo data again instead of blank.
+
+`setup-database.php` only touches the database  it never deletes files
+under `/uploads/`, which is why `clear-uploads.php` is a separate step.
+Both are dry-run by default (no flags = report only) and CLI-only, same
+as every other `scripts/*.php` maintenance script. `clear-uploads.php`
+never deletes a folder's own `.htaccess` (the deny-all/no-script-execution
+protection on `id-verification/` and `backups/`)  only the uploaded files
+inside; leave off `--include-backups` if you want to keep your backup
+history. See the script's own header comment for exactly which folders it
+touches.
+
+RA 10173 (Data Privacy Act) note: `resident-ids/` and `id-verification/`
+hold real gov-ID scans and photos once residents start registering 
+`--apply` is irreversible. Fine for local dev / a not-yet-live demo (see
+CLAUDE.md); confirm it's actually wanted before running it against
+anything holding real resident data.
+
 ## 5. Set up the `.env` file
 
 The app reads DB credentials and app config from a `.env` file at the
@@ -386,7 +416,10 @@ use it for real: under **Utilities → System Users**, change the password
 on every seeded staff account and archive the ones you don't need
 (`bhw2`, `bhw3`, `secretary2`, `former.sec`), and clear out the fake
 residents / requests / blotters before going live. Cleaner to start from
-a fresh schema import + `create-admin.php`.
+a fresh reset instead  see [§4's "Starting over"](#starting-over-fresh-database--clean-uploads):
+`setup-database.php --apply --drop`, then `clear-uploads.php --apply` (the
+demo seeder uploads fake resident photos/ID scans too, not just DB rows),
+then `create-admin.php`.
 
 ## Troubleshooting
 
