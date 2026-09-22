@@ -510,6 +510,50 @@ input[type="file"]:focus-visible {
     margin-bottom: var(--spacing-16);
 }
 
+/* Numbered report pager (includes/report-export.php's
+   render_report_pagination())  Prev/Next + a windowed page-number list
+   with "..." gaps for anything past 7 pages, used by every 2.7 report
+   (Population, Gender, Voter Status, Senior Citizen, Deceased, Blotter,
+   Audit Trail). */
+.report-pagination {
+    margin-top: var(--spacing-24);
+    text-align: center;
+}
+
+.report-pagination-summary {
+    margin: 0 0 var(--spacing-8) 0;
+    font-size: var(--font-size-small);
+}
+
+.report-pagination-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-4);
+}
+
+.report-pagination-controls .btn {
+    min-width: 40px;
+}
+
+.report-pagination-current {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    border-color: var(--color-primary);
+    cursor: default;
+}
+
+.report-pagination-controls [aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.report-pagination-ellipsis {
+    padding: 0 var(--spacing-4);
+    color: var(--color-text-light);
+}
+
 /* =====================================================================
  * TABLES
  * ===================================================================== */
