@@ -50,29 +50,57 @@ const BACKUP_MAX_UPLOAD_SIZE = 20 * 1024 * 1024; // 20MB  a census DB dump is sm
 // =====================================================================
 // ENCRYPTION (Phase: encrypted backups)
 // =====================================================================
-// Every backup this app writes is encrypted with AES-256-GCM under a
-// key derived (PBKDF2-HMAC-SHA256) from a passphrase the Admin types in
-// at backup time. THE PASSPHRASE IS NEVER STORED ANYWHERE  not in the
-// database, not in a file, not in a session past the one request that
-// used it. That's a deliberate choice (see the conversation that led
-// here): it means a backup is unreadable even to someone who fully
-// compromises this server and reads every file/table on it, but it also
-// means there is NO recovery path if the passphrase is lost  the Admin
-// is the only place it's ever held. Uses openssl_encrypt()/hash_pbkdf2()
-// (both PHP core, no extension dependency)  this host has openssl but
-// not sodium (checked: `php -m | grep sodium` returns nothing), so
-// sodium_crypto_* was not an option here.
-const BACKUP_ENC_MAGIC = 'BRE1';       // 4-byte header identifying this file format/version
-const BACKUP_ENC_SALT_LEN = 16;        // bytes, PBKDF2 salt
-const BACKUP_ENC_IV_LEN = 12;          // bytes, the recommended GCM nonce length
-const BACKUP_ENC_TAG_LEN = 16;         // bytes, GCM authentication tag
-const BACKUP_ENC_KEY_LEN = 32;         // bytes = 256 bits, for aes-256-gcm
+// Every backup this app writes is encrypted with AES-256-GCM under a key
+// derived (PBKDF2-HMAC-SHA256) from a passphrase. There are TWO sources
+// for that passphrase, chosen per-backup by the Admin on the Backup
+// form  the file itself records which one was used (BACKUP_ENC_MODE_*
+// below, right after the magic header) so Restore knows what to ask for:
+//
+//   APP_KEY     .env's BACKUP_ENCRYPTION_KEY (see .env.example). Zero
+//                extra steps at backup/restore time  Restore resolves
+//                it automatically. Protects a backup FILE on its own
+//                (stolen copy, misconfigured access), but NOT against
+//                someone who fully compromises this server, since the
+//                key sits right next to what it protects (same trade-
+//                off as DB_PASS already living in the same .env). Also
+//                what the automatic pre-restore safety backup always
+//                uses, so Restore never has to prompt for a third
+//                passphrase on top of the restore-file's own.
+//   PASSPHRASE  the Admin types one in at backup time; NEVER stored
+//                anywhere (not the database, not a file, not a session
+//                past the one request that used it). Safe even against
+//                a full server compromise, but with NO recovery path if
+//                it's lost  the Admin is the only place it's ever held.
+//
+// Uses openssl_encrypt()/hash_pbkdf2() (both PHP core, no extension
+// dependency)  this host has openssl but not sodium (checked: `php -m
+// | grep sodium` returns nothing), so sodium_crypto_* was not an option.
+const BACKUP_ENC_MAGIC = 'BRE1';             // 4-byte header identifying this file format/version
+const BACKUP_ENC_MODE_APP_KEY = "\x01";      // 1-byte mode flag: encrypted under BACKUP_ENCRYPTION_KEY
+const BACKUP_ENC_MODE_PASSPHRASE = "\x02";   // 1-byte mode flag: encrypted under an Admin-typed passphrase
+const BACKUP_ENC_SALT_LEN = 16;              // bytes, PBKDF2 salt
+const BACKUP_ENC_IV_LEN = 12;                // bytes, the recommended GCM nonce length
+const BACKUP_ENC_TAG_LEN = 16;               // bytes, GCM authentication tag
+const BACKUP_ENC_KEY_LEN = 32;               // bytes = 256 bits, for aes-256-gcm
 const BACKUP_ENC_PBKDF2_ITERATIONS = 100000;
 
 /**
- * Derive a 256-bit AES key from an Admin-supplied passphrase + a
- * per-backup random salt. Same passphrase + same salt always reproduces
- * the same key (needed for decrypt), but a rainbow-table/brute-force
+ * The app-wide backup key from .env's BACKUP_ENCRYPTION_KEY, or null if
+ * it isn't configured. Generate one with e.g.
+ * `php -r "echo bin2hex(random_bytes(32));"` and paste it into .env
+ * see .env.example's Backup & Restore section for the full explanation.
+ */
+function backup_encryption_key(): ?string
+{
+    $key = backup_env('BACKUP_ENCRYPTION_KEY', '');
+    return $key === '' ? null : $key;
+}
+
+/**
+ * Derive a 256-bit AES key from a passphrase (either an Admin-typed one,
+ * or the app-wide key resolved above  this function doesn't care which)
+ * + a per-backup random salt. Same passphrase + same salt always
+ * reproduces the same key (needed for decrypt), but a brute-force
  * attempt against the passphrase has to redo all 100,000 PBKDF2 rounds
  * per guess.
  */
@@ -83,12 +111,15 @@ function backup_derive_key(string $passphrase, string $salt): string
 
 /**
  * Encrypt $plain_path's contents under a key derived from $passphrase,
- * writing MAGIC . salt . iv . tag . ciphertext to $enc_path. Does NOT
- * touch $plain_path itself  the caller unlinks the plaintext scratch
- * file once this returns (success or failure), so a plaintext dump
- * never lingers on disk any longer than the encryption step takes.
+ * writing MAGIC . mode . salt . iv . tag . ciphertext to $enc_path.
+ * $mode is one of the BACKUP_ENC_MODE_* constants above, recorded so a
+ * later restore knows whether to expect .env's key or a typed
+ * passphrase without having to guess or ask twice. Does NOT touch
+ * $plain_path itself  the caller unlinks the plaintext scratch file
+ * once this returns (success or failure), so a plaintext dump never
+ * lingers on disk any longer than the encryption step takes.
  */
-function backup_encrypt_file(string $plain_path, string $enc_path, string $passphrase): array
+function backup_encrypt_file(string $plain_path, string $enc_path, string $mode, string $passphrase): array
 {
     $plaintext = @file_get_contents($plain_path);
     if ($plaintext === false) {
@@ -105,7 +136,7 @@ function backup_encrypt_file(string $plain_path, string $enc_path, string $passp
         return ['ok' => false, 'error' => 'Encryption failed.'];
     }
 
-    $written = @file_put_contents($enc_path, BACKUP_ENC_MAGIC . $salt . $iv . $tag . $ciphertext);
+    $written = @file_put_contents($enc_path, BACKUP_ENC_MAGIC . $mode . $salt . $iv . $tag . $ciphertext);
     if ($written === false) {
         return ['ok' => false, 'error' => 'Could not write the encrypted backup file.'];
     }
@@ -119,22 +150,26 @@ function backup_encrypt_file(string $plain_path, string $enc_path, string $passp
  * message  GCM's auth tag makes openssl_decrypt() fail outright on
  * either rather than handing back silently-wrong plaintext, so there's
  * no way to tell the two apart from here (which is the point: it never
- * leaks whether a guessed passphrase was "close").
+ * leaks whether a guessed passphrase was "close"). Includes 'mode' in
+ * every return so a caller that already has the plaintext can also see
+ * which key source produced it, without a second peek.
  */
 function backup_decrypt_file(string $enc_path, string $passphrase): array
 {
     $raw = @file_get_contents($enc_path);
     if ($raw === false) {
-        return ['ok' => false, 'plaintext' => null, 'error' => 'Could not read the backup file.'];
+        return ['ok' => false, 'plaintext' => null, 'mode' => null, 'error' => 'Could not read the backup file.'];
     }
 
     $magic_len = strlen(BACKUP_ENC_MAGIC);
-    $header_len = $magic_len + BACKUP_ENC_SALT_LEN + BACKUP_ENC_IV_LEN + BACKUP_ENC_TAG_LEN;
+    $header_len = $magic_len + 1 + BACKUP_ENC_SALT_LEN + BACKUP_ENC_IV_LEN + BACKUP_ENC_TAG_LEN;
     if (strlen($raw) <= $header_len || substr($raw, 0, $magic_len) !== BACKUP_ENC_MAGIC) {
-        return ['ok' => false, 'plaintext' => null, 'error' => "This doesn't look like one of this app's encrypted backup files."];
+        return ['ok' => false, 'plaintext' => null, 'mode' => null, 'error' => "This doesn't look like one of this app's encrypted backup files."];
     }
 
     $offset = $magic_len;
+    $mode = substr($raw, $offset, 1);
+    $offset += 1;
     $salt = substr($raw, $offset, BACKUP_ENC_SALT_LEN);
     $offset += BACKUP_ENC_SALT_LEN;
     $iv = substr($raw, $offset, BACKUP_ENC_IV_LEN);
@@ -147,10 +182,10 @@ function backup_decrypt_file(string $enc_path, string $passphrase): array
     $plaintext = openssl_decrypt($ciphertext, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
 
     if ($plaintext === false) {
-        return ['ok' => false, 'plaintext' => null, 'error' => 'Incorrect passphrase, or the backup file is corrupted/tampered.'];
+        return ['ok' => false, 'plaintext' => null, 'mode' => $mode, 'error' => 'Incorrect passphrase, or the backup file is corrupted/tampered.'];
     }
 
-    return ['ok' => true, 'plaintext' => $plaintext, 'error' => null];
+    return ['ok' => true, 'plaintext' => $plaintext, 'mode' => $mode, 'error' => null];
 }
 
 /**
@@ -164,6 +199,34 @@ function backup_looks_like_encrypted(string $path): bool
 {
     $head = @file_get_contents($path, false, null, 0, strlen(BACKUP_ENC_MAGIC));
     return $head === BACKUP_ENC_MAGIC;
+}
+
+/**
+ * Peek JUST the mode byte (APP_KEY vs PASSPHRASE)  no passphrase needed,
+ * no decrypt attempted. Used two places: the history table's "Key"
+ * column (so an Admin can tell at a glance which backups need a typed
+ * passphrase to restore), and handle_restore() deciding, before it has
+ * even asked for one, whether a passphrase field is required at all for
+ * the specific file that was uploaded.
+ */
+function backup_peek_encryption_mode(string $path): ?string
+{
+    $magic_len = strlen(BACKUP_ENC_MAGIC);
+    $head = @file_get_contents($path, false, null, 0, $magic_len + 1);
+    if ($head === false || strlen($head) < $magic_len + 1 || substr($head, 0, $magic_len) !== BACKUP_ENC_MAGIC) {
+        return null;
+    }
+    return substr($head, $magic_len, 1);
+}
+
+/** Human-facing label for the history table's "Key" column. */
+function backup_encryption_mode_label(?string $mode): string
+{
+    return match ($mode) {
+        BACKUP_ENC_MODE_APP_KEY => 'App key',
+        BACKUP_ENC_MODE_PASSPHRASE => 'Custom passphrase',
+        default => 'Not encrypted (legacy)',
+    };
 }
 
 /**
@@ -360,18 +423,25 @@ function backup_write_options_file(array $db): string
 
 /**
  * Create a backup using whichever method is active, then encrypt it
- * under $passphrase before it ever lands in backup_storage_dir(). The
- * plaintext dump only ever exists as a scratch file in the system temp
- * dir for the few moments between the export finishing and the
- * encrypted copy being written  it's unlinked in every code path below
- * (success or failure), same discipline backup_write_options_file()'s
- * caller already follows for the mysqldump credentials file.
+ * under $passphrase (the key source $mode says it came from) before it
+ * ever lands in backup_storage_dir(). The plaintext dump only ever
+ * exists as a scratch file in the system temp dir for the few moments
+ * between the export finishing and the encrypted copy being written
+ * it's unlinked in every code path below (success or failure), same
+ * discipline backup_write_options_file()'s caller already follows for
+ * the mysqldump credentials file.
+ *
+ * $mode/$passphrase: the caller has already resolved which key source
+ * to use (BACKUP_ENC_MODE_APP_KEY + backup_encryption_key(), or
+ * BACKUP_ENC_MODE_PASSPHRASE + whatever the Admin typed)  this function
+ * doesn't care which, it just encrypts under whatever string it's given
+ * and records $mode in the file so a later restore knows which was used.
  *
  * Returns ['ok' => bool, 'file_name' => ?string, 'method' => string, 'error' => ?string].
  * $file_name is relative to backup_storage_dir()  store THAT (not a
  * full filesystem path) anywhere it needs to be persisted.
  */
-function backup_run(PDO $pdo, string $passphrase): array
+function backup_run(PDO $pdo, string $mode, string $passphrase): array
 {
     $method = backup_method();
     $tmp_path = tempnam(sys_get_temp_dir(), 'brms_bak_');
@@ -387,7 +457,7 @@ function backup_run(PDO $pdo, string $passphrase): array
 
     $file_name = backup_new_filename('backup');
     $full_path = backup_storage_dir() . '/' . $file_name;
-    $enc = backup_encrypt_file($tmp_path, $full_path, $passphrase);
+    $enc = backup_encrypt_file($tmp_path, $full_path, $mode, $passphrase);
     @unlink($tmp_path);
 
     if (!$enc['ok']) {

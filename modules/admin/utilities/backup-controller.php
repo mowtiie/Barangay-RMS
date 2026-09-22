@@ -83,17 +83,28 @@ function handle_backup(): void
 {
     global $pdo;
 
-    $passphrase = (string) ($_POST['backup_passphrase'] ?? '');
-    $passphrase_confirm = (string) ($_POST['backup_passphrase_confirm'] ?? '');
+    $key_mode = ($_POST['backup_key_mode'] ?? '') === 'passphrase'
+        ? BACKUP_ENC_MODE_PASSPHRASE
+        : BACKUP_ENC_MODE_APP_KEY;
 
-    if (strlen($passphrase) < 8) {
-        backup_redirect('Passphrase must be at least 8 characters.', 'error');
-    }
-    if ($passphrase !== $passphrase_confirm) {
-        backup_redirect('Passphrase and confirmation do not match.', 'error');
+    if ($key_mode === BACKUP_ENC_MODE_PASSPHRASE) {
+        $passphrase = (string) ($_POST['backup_passphrase'] ?? '');
+        $passphrase_confirm = (string) ($_POST['backup_passphrase_confirm'] ?? '');
+
+        if (strlen($passphrase) < 8) {
+            backup_redirect('Passphrase must be at least 8 characters.', 'error');
+        }
+        if ($passphrase !== $passphrase_confirm) {
+            backup_redirect('Passphrase and confirmation do not match.', 'error');
+        }
+    } else {
+        $passphrase = backup_encryption_key();
+        if ($passphrase === null) {
+            backup_redirect('No app-wide backup key is configured yet (.env\'s BACKUP_ENCRYPTION_KEY). Set one, or choose "Set a custom passphrase" instead.', 'error');
+        }
     }
 
-    $result = backup_run($pdo, $passphrase);
+    $result = backup_run($pdo, $key_mode, $passphrase);
 
     if (!$result['ok']) {
         log_activity((int) $_SESSION['user_id'], 'Backup attempt FAILED (method: ' . $result['method'] . '): ' . $result['error']);
@@ -114,30 +125,6 @@ function handle_restore(): void
         backup_redirect('Please check the confirmation box to proceed with a restore.', 'error');
     }
 
-    // The passphrase that unlocks the FILE BEING RESTORED FROM  whatever
-    // was set when that backup was originally created. No confirm field:
-    // this is unlocking something that already exists, like a login
-    // password, not creating something new. A typo just fails cleanly
-    // (see the decrypt precheck below), it can't silently corrupt anything.
-    $restore_passphrase = (string) ($_POST['restore_passphrase'] ?? '');
-    if ($restore_passphrase === '') {
-        backup_redirect('Enter the passphrase this backup file was encrypted with.', 'error');
-    }
-
-    // The passphrase for the automatic SAFETY backup this function is
-    // about to take of the CURRENT database, before overwriting it  a
-    // separate, brand-new encrypted file, so it gets its own passphrase
-    // (confirmed, like the manual "Backup Now" flow) rather than reusing
-    // the unrelated restore-file's passphrase.
-    $safety_passphrase = (string) ($_POST['safety_passphrase'] ?? '');
-    $safety_passphrase_confirm = (string) ($_POST['safety_passphrase_confirm'] ?? '');
-    if (strlen($safety_passphrase) < 8) {
-        backup_redirect('Safety backup passphrase must be at least 8 characters.', 'error');
-    }
-    if ($safety_passphrase !== $safety_passphrase_confirm) {
-        backup_redirect('Safety backup passphrase and confirmation do not match.', 'error');
-    }
-
     $file = $_FILES['restore_file'] ?? null;
     if ($file === null || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
         backup_redirect('Choose an encrypted backup file to restore from.', 'error');
@@ -151,8 +138,40 @@ function handle_restore(): void
     if (!str_ends_with(strtolower($file['name']), '.sql.enc')) {
         backup_redirect('Only .sql.enc encrypted backup files can be restored.', 'error');
     }
-    if (!backup_looks_like_encrypted($file['tmp_name'])) {
+
+    // Which key this specific file needs is recorded IN the file (the
+    // mode byte backup_encrypt_file() wrote)  peek it before asking for
+    // anything, so we know whether a typed passphrase is even required
+    // for this particular upload, rather than making the Admin guess or
+    // always filling in a field that might not apply.
+    $file_mode = backup_peek_encryption_mode($file['tmp_name']);
+    if ($file_mode === null) {
         backup_redirect("That file doesn't look like one of this app's encrypted backups  restore cancelled.", 'error');
+    }
+
+    if ($file_mode === BACKUP_ENC_MODE_PASSPHRASE) {
+        // No confirm field: this is unlocking something that already
+        // exists, like a login password, not creating something new. A
+        // typo just fails cleanly (see the decrypt precheck below), it
+        // can't silently corrupt anything.
+        $restore_passphrase = (string) ($_POST['restore_passphrase'] ?? '');
+        if ($restore_passphrase === '') {
+            backup_redirect('This backup was encrypted with a custom passphrase  enter it to restore.', 'error');
+        }
+    } else {
+        $restore_passphrase = backup_encryption_key();
+        if ($restore_passphrase === null) {
+            backup_redirect('This backup used the app-wide key, but BACKUP_ENCRYPTION_KEY is not configured on this server. Cannot restore it.', 'error');
+        }
+    }
+
+    // The automatic pre-restore safety backup (below) always uses the
+    // app-wide key  no second passphrase prompt on top of the restore
+    // file's own. If that key isn't configured, refuse the whole restore
+    // up front rather than proceed with no safety net.
+    $safety_key = backup_encryption_key();
+    if ($safety_key === null) {
+        backup_redirect('Cannot proceed: no app-wide backup key is configured (.env\'s BACKUP_ENCRYPTION_KEY), so the automatic pre-restore safety backup cannot be encrypted. Set that key first.', 'error');
     }
 
     // Retain the upload under a name WE generate  never trust/reuse
@@ -177,7 +196,7 @@ function handle_restore(): void
     // database first. If this fails, refuse to proceed at all  a
     // restore with no way back is exactly the kind of action worth
     // stopping for rather than pushing through.
-    $pre = backup_run($pdo, $safety_passphrase);
+    $pre = backup_run($pdo, BACKUP_ENC_MODE_APP_KEY, $safety_key);
     if (!$pre['ok']) {
         log_activity((int) $_SESSION['user_id'], 'Pre-restore safety backup FAILED (method: ' . $pre['method'] . '): ' . $pre['error'] . '  restore NOT attempted.');
         backup_redirect('Restore cancelled: could not take a safety backup first (' . $pre['error'] . '). Nothing was changed.', 'error');
@@ -191,7 +210,7 @@ function handle_restore(): void
     if (!$result['ok']) {
         log_activity((int) $_SESSION['user_id'], "Restore from {$stored_name} FAILED (method: {$result['method']}): {$result['error']}");
         backup_redirect(
-            "Restore failed: {$result['error']} A safety backup of the pre-restore database was saved as {$pre['file_name']}  restore from that (using the safety backup passphrase you just entered) to recover.",
+            "Restore failed: {$result['error']} A safety backup of the pre-restore database was saved as {$pre['file_name']} (app key)  restore from that to recover.",
             'error'
         );
     }
