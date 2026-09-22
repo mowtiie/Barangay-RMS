@@ -196,7 +196,7 @@ function handle_restore(): void
     // database first. If this fails, refuse to proceed at all  a
     // restore with no way back is exactly the kind of action worth
     // stopping for rather than pushing through.
-    $pre = backup_run($pdo, BACKUP_ENC_MODE_APP_KEY, $safety_key);
+    $pre = backup_run($pdo, BACKUP_ENC_MODE_APP_KEY, $safety_key, 'safety-backup');
     if (!$pre['ok']) {
         log_activity((int) $_SESSION['user_id'], 'Pre-restore safety backup FAILED (method: ' . $pre['method'] . '): ' . $pre['error'] . '  restore NOT attempted.');
         backup_redirect('Restore cancelled: could not take a safety backup first (' . $pre['error'] . '). Nothing was changed.', 'error');

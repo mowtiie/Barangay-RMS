@@ -45,6 +45,7 @@ $history = $stmt->fetchAll();
 $backup_dir = backup_storage_dir();
 $method = backup_method();
 $app_key_configured = backup_encryption_key() !== null;
+$auto_interval_hours = backup_auto_interval_hours();
 $message = get_message();
 ?>
 <!DOCTYPE html>
@@ -102,6 +103,19 @@ $message = get_message();
                                         <code>shell_exec()</code> and the <code>mysqldump</code>/<code>mysql</code> binaries are available  backups use the standard mysqldump-based flow.
                                     <?php else: ?>
                                         <code>shell_exec()</code> is unavailable (or the mysqldump/mysql binaries couldn't be found), a common restriction on shared PHP hosting  backups fall back to a pure-PHP export/import via PDO. Restore uses the same method automatically.
+                                    <?php endif; ?>
+                                </span>
+                            </div>
+
+                            <div class="backup-method-status">
+                                <span class="badge" style="background-color:<?= $auto_interval_hours !== null ? 'var(--color-success)' : 'var(--color-text-light)' ?>;">
+                                    Scheduled backups: <?= $auto_interval_hours !== null ? 'On' : 'Off' ?>
+                                </span>
+                                <span class="text-muted">
+                                    <?php if ($auto_interval_hours !== null): ?>
+                                        Runs automatically (app's built-in key) when it's been at least <?= esc(rtrim(rtrim(number_format($auto_interval_hours, 1), '0'), '.')) ?> hour(s) since the last backup of any kind, checked during staff logins. Keeps the most recent <?= (int) backup_auto_retain_count() ?> scheduled backups; older ones are pruned automatically. Manual backups are never affected.
+                                    <?php else: ?>
+                                        Set .env's <code>BACKUP_AUTO_INTERVAL_HOURS</code> to turn this on &mdash; useful so a backup still happens even if nobody remembers to click "Backup Now."
                                     <?php endif; ?>
                                 </span>
                             </div>
@@ -210,6 +224,8 @@ $message = get_message();
                                 <?php
                                 $file_on_disk = is_file($backup_dir . '/' . $h['file_name']);
                                 $key_label = $file_on_disk ? backup_encryption_mode_label(backup_peek_encryption_mode($backup_dir . '/' . $h['file_name'])) : '';
+                                $is_automatic = str_starts_with($h['file_name'], 'auto-backup-');
+                                $is_safety = str_starts_with($h['file_name'], 'safety-backup-');
                                 ?>
                                 <tr>
                                     <?= render_select_td($h['file_name'], $file_on_disk) ?>
@@ -218,6 +234,8 @@ $message = get_message();
                                         <span class="badge" style="background-color:<?= $h['action'] === 'Restore' ? 'var(--color-danger)' : 'var(--color-primary)' ?>;">
                                             <?= esc($h['action']) ?>
                                         </span>
+                                        <?php if ($is_automatic): ?><span class="text-muted"><small>(scheduled)</small></span><?php endif; ?>
+                                        <?php if ($is_safety): ?><span class="text-muted"><small>(pre-restore safety copy)</small></span><?php endif; ?>
                                     </td>
                                     <td><?= esc($h['method']) ?></td>
                                     <td><?= esc($key_label) ?></td>
