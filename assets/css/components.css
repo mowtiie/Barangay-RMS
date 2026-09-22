@@ -1573,7 +1573,17 @@ table[data-selectable] tbody tr td.text-center {
 /* Groups the identity chip as "your stuff" and sets Log out apart as
    the one exit action, instead of items floating in an undifferentiated
    row (shared by every admin page and the resident portal  see
-   modules/*/partials/header.php). */
+   modules/admin/.../header.php and modules/resident/.../header.php).
+   NOTE (2026-09-22): this comment used to spell that last path with a
+   wildcard segment between two slashes, which  read as plain
+   characters rather than English  is the two-character sequence that
+   closes a CSS comment. That silently ended THIS comment early and
+   dropped the entire rule below (invalid selector prelude, whole
+   ruleset discarded by the parser) for however long it went
+   unnoticed. Lesson: never write a path shorthand, glob, or anything
+   else inside a CSS comment that could contain "asterisk immediately
+   followed by slash" as plain text  spell it out instead, the way the
+   line above this note now does. */
 .navbar-menu-panel > a:last-child {
     margin-left: var(--spacing-4);
     padding-left: var(--spacing-16);
