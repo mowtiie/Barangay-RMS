@@ -2084,6 +2084,14 @@ table[data-selectable] tbody tr td.text-center {
        everything else.) */
     .navbar-menu {
         order: 1;
+        /* .navbar's own flex `gap` (8px) sits between .navbar-menu and
+           .hamburger, but .badge-count (the unread-count pill on the
+           bell) is position:absolute with `right: -8px`  it overhangs
+           the bell button by exactly that gap, so the badge visually
+           touched/overlapped the hamburger button next to it. Extra
+           margin here widens the real gap without affecting the badge's
+           own offset. */
+        margin-right: var(--spacing-8);
     }
 
     /* .navbar-menu-panel (built at runtime, see ui.js's
