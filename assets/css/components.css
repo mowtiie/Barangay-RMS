@@ -2089,8 +2089,24 @@ table[data-selectable] tbody tr td.text-center {
         order: 1;
     }
 
+    /* order:2 ONLY here  no width/flex-wrap. At rest, .navbar-menu's
+       only visible child is the notification bell (everything else is
+       display:none below), so sizing this to its content lets the bell
+       sit inline in the SAME row as the brand/hamburger, right after
+       the hamburger button, instead of being forced onto its own
+       mostly-empty second line. (Bug: the bell rendered on its own row
+       with a large gap above it, disconnected from the rest of the bar
+        width:100% on a flex-wrap:wrap item always starts a new line
+       regardless of whether that item has anything in it yet.) Full
+       width is exactly what's wanted once the menu actually expands
+       (the stacked theme-toggle/identity/Log out list needs the whole
+       row), so that trio of properties moves to .navbar-menu.mobile-open
+       below instead of applying unconditionally. */
     .navbar-menu {
         order: 2;
+    }
+
+    .navbar-menu.mobile-open {
         width: 100%;
         flex-wrap: wrap;
         justify-content: flex-end;
