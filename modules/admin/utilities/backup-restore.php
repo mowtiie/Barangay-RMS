@@ -90,7 +90,7 @@ $message = get_message();
                     <div class="card">
                         <div class="card-header"><h2><?= nav_icon('backup_restore') ?>Create Backup</h2></div>
                         <div class="card-body">
-                            <p class="text-muted">Exports the full database to a .sql file stored on the server and listed below.</p>
+                            <p class="text-muted">Exports the full database to an encrypted backup file stored on the server and listed below.</p>
 
                             <div class="backup-method-status">
                                 <span class="badge" style="background-color:<?= $method === 'mysqldump' ? 'var(--color-success)' : 'var(--color-warning)' ?>;">
@@ -107,6 +107,15 @@ $message = get_message();
 
                             <form method="post" action="backup-controller.php?action=backup">
                                 <?= csrf_input() ?>
+                                <div class="form-group">
+                                    <label for="backup_passphrase">Passphrase *</label>
+                                    <p class="text-muted"><small>Encrypts this backup. It is never stored anywhere in this app &mdash; write it down somewhere safe. If it's lost, this backup cannot be recovered, by anyone, ever.</small></p>
+                                    <input type="password" id="backup_passphrase" name="backup_passphrase" class="form-input" minlength="8" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="backup_passphrase_confirm">Confirm Passphrase *</label>
+                                    <input type="password" id="backup_passphrase_confirm" name="backup_passphrase_confirm" class="form-input" minlength="8" required>
+                                </div>
                                 <button type="submit" class="btn btn-primary">Backup Now</button>
                             </form>
                         </div>
@@ -119,13 +128,28 @@ $message = get_message();
                                 This OVERWRITES all current data with the contents of the uploaded file.
                                 A safety backup of the current database is taken automatically first,
                                 but this cannot be undone from within the app once it starts  only from
-                                that safety backup.
+                                that safety backup, and only if you still have the passphrase you set
+                                for it below.
                             </p>
                             <form method="post" action="backup-controller.php?action=restore" enctype="multipart/form-data">
                                 <?= csrf_input() ?>
                                 <div class="form-group">
-                                    <label for="restore_file">.sql backup file</label>
-                                    <input type="file" id="restore_file" name="restore_file" class="form-input" accept=".sql" required>
+                                    <label for="restore_file">.sql.enc backup file</label>
+                                    <input type="file" id="restore_file" name="restore_file" class="form-input" accept=".sql.enc" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="restore_passphrase">Passphrase for this file *</label>
+                                    <p class="text-muted"><small>The passphrase this specific backup was encrypted with when it was created.</small></p>
+                                    <input type="password" id="restore_passphrase" name="restore_passphrase" class="form-input" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="safety_passphrase">Passphrase for the automatic safety backup *</label>
+                                    <p class="text-muted"><small>A fresh backup of the CURRENT database is taken right before restoring, in case something goes wrong. Set a passphrase for that new file &mdash; it's never stored anywhere, so write it down.</small></p>
+                                    <input type="password" id="safety_passphrase" name="safety_passphrase" class="form-input" minlength="8" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="safety_passphrase_confirm">Confirm safety backup passphrase *</label>
+                                    <input type="password" id="safety_passphrase_confirm" name="safety_passphrase_confirm" class="form-input" minlength="8" required>
                                 </div>
                                 <div class="form-group">
                                     <label style="display:flex; align-items:center; gap:8px; font-weight:normal;">
