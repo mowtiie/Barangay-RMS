@@ -83,7 +83,17 @@ function handle_backup(): void
 {
     global $pdo;
 
-    $result = backup_run($pdo);
+    $passphrase = (string) ($_POST['backup_passphrase'] ?? '');
+    $passphrase_confirm = (string) ($_POST['backup_passphrase_confirm'] ?? '');
+
+    if (strlen($passphrase) < 8) {
+        backup_redirect('Passphrase must be at least 8 characters.', 'error');
+    }
+    if ($passphrase !== $passphrase_confirm) {
+        backup_redirect('Passphrase and confirmation do not match.', 'error');
+    }
+
+    $result = backup_run($pdo, $passphrase);
 
     if (!$result['ok']) {
         log_activity((int) $_SESSION['user_id'], 'Backup attempt FAILED (method: ' . $result['method'] . '): ' . $result['error']);
@@ -104,9 +114,33 @@ function handle_restore(): void
         backup_redirect('Please check the confirmation box to proceed with a restore.', 'error');
     }
 
+    // The passphrase that unlocks the FILE BEING RESTORED FROM  whatever
+    // was set when that backup was originally created. No confirm field:
+    // this is unlocking something that already exists, like a login
+    // password, not creating something new. A typo just fails cleanly
+    // (see the decrypt precheck below), it can't silently corrupt anything.
+    $restore_passphrase = (string) ($_POST['restore_passphrase'] ?? '');
+    if ($restore_passphrase === '') {
+        backup_redirect('Enter the passphrase this backup file was encrypted with.', 'error');
+    }
+
+    // The passphrase for the automatic SAFETY backup this function is
+    // about to take of the CURRENT database, before overwriting it  a
+    // separate, brand-new encrypted file, so it gets its own passphrase
+    // (confirmed, like the manual "Backup Now" flow) rather than reusing
+    // the unrelated restore-file's passphrase.
+    $safety_passphrase = (string) ($_POST['safety_passphrase'] ?? '');
+    $safety_passphrase_confirm = (string) ($_POST['safety_passphrase_confirm'] ?? '');
+    if (strlen($safety_passphrase) < 8) {
+        backup_redirect('Safety backup passphrase must be at least 8 characters.', 'error');
+    }
+    if ($safety_passphrase !== $safety_passphrase_confirm) {
+        backup_redirect('Safety backup passphrase and confirmation do not match.', 'error');
+    }
+
     $file = $_FILES['restore_file'] ?? null;
     if ($file === null || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
-        backup_redirect('Choose a .sql backup file to restore from.', 'error');
+        backup_redirect('Choose an encrypted backup file to restore from.', 'error');
     }
     if ($file['error'] !== UPLOAD_ERR_OK) {
         backup_redirect('Upload failed (error code ' . $file['error'] . ').', 'error');
@@ -114,11 +148,11 @@ function handle_restore(): void
     if ($file['size'] > BACKUP_MAX_UPLOAD_SIZE) {
         backup_redirect('File is too large (max ' . (int) (BACKUP_MAX_UPLOAD_SIZE / 1024 / 1024) . 'MB).', 'error');
     }
-    if (strtolower(pathinfo($file['name'], PATHINFO_EXTENSION)) !== 'sql') {
-        backup_redirect('Only .sql files can be restored.', 'error');
+    if (!str_ends_with(strtolower($file['name']), '.sql.enc')) {
+        backup_redirect('Only .sql.enc encrypted backup files can be restored.', 'error');
     }
-    if (!backup_looks_like_sql($file['tmp_name'])) {
-        backup_redirect("That file doesn't look like a SQL backup  restore cancelled.", 'error');
+    if (!backup_looks_like_encrypted($file['tmp_name'])) {
+        backup_redirect("That file doesn't look like one of this app's encrypted backups  restore cancelled.", 'error');
     }
 
     // Retain the upload under a name WE generate  never trust/reuse
@@ -130,11 +164,20 @@ function handle_restore(): void
         backup_redirect('Could not save the uploaded file.', 'error');
     }
 
+    // Decrypt-check EARLY, before touching the live database at all. A
+    // wrong passphrase should fail loud and safe right here  not after
+    // we've already taken the safety backup and started overwriting data.
+    $precheck = backup_decrypt_file($stored_path, $restore_passphrase);
+    if (!$precheck['ok']) {
+        backup_redirect('Restore cancelled: ' . $precheck['error'], 'error');
+    }
+    unset($precheck);
+
     // Safety net: ALWAYS back up the current (about-to-be-overwritten)
     // database first. If this fails, refuse to proceed at all  a
     // restore with no way back is exactly the kind of action worth
     // stopping for rather than pushing through.
-    $pre = backup_run($pdo);
+    $pre = backup_run($pdo, $safety_passphrase);
     if (!$pre['ok']) {
         log_activity((int) $_SESSION['user_id'], 'Pre-restore safety backup FAILED (method: ' . $pre['method'] . '): ' . $pre['error'] . '  restore NOT attempted.');
         backup_redirect('Restore cancelled: could not take a safety backup first (' . $pre['error'] . '). Nothing was changed.', 'error');
@@ -142,13 +185,13 @@ function handle_restore(): void
     record_backup_log($pdo, 'Backup', $pre['method'], $pre['file_name']);
     log_activity((int) $_SESSION['user_id'], "Automatic pre-restore safety backup: {$pre['file_name']} (method: {$pre['method']})");
 
-    $result = backup_restore($pdo, $stored_path);
+    $result = backup_restore($pdo, $stored_path, $restore_passphrase);
     record_backup_log($pdo, 'Restore', $result['method'], $stored_name);
 
     if (!$result['ok']) {
         log_activity((int) $_SESSION['user_id'], "Restore from {$stored_name} FAILED (method: {$result['method']}): {$result['error']}");
         backup_redirect(
-            "Restore failed: {$result['error']} A safety backup of the pre-restore database was saved as {$pre['file_name']}  restore from that to recover.",
+            "Restore failed: {$result['error']} A safety backup of the pre-restore database was saved as {$pre['file_name']}  restore from that (using the safety backup passphrase you just entered) to recover.",
             'error'
         );
     }

@@ -23,9 +23,13 @@ require_role([ROLE_ADMIN]);
 
 $requested = (string) ($_GET['file'] ?? '');
 
-// The filename must be EXACTLY what backup_new_filename() generates 
+// The filename must be EXACTLY what backup_new_filename() generates
 // no path separators, no traversal, nothing an attacker could steer.
-if (!preg_match('/^[A-Za-z0-9._-]+\.sql$/', $requested) || str_contains($requested, '..')) {
+// Accepts both .sql.enc (every backup this app writes now) and the
+// plain .sql extension (backups made before encrypted backups shipped
+// still sit in backup_storage_dir()  they stay downloadable here, just
+// no longer restorable through the Restore form, which requires .sql.enc).
+if (!preg_match('/^[A-Za-z0-9._-]+\.sql(\.enc)?$/', $requested) || str_contains($requested, '..')) {
     http_response_code(400);
     die('Invalid file name.');
 }
@@ -38,7 +42,7 @@ if (!is_file($full_path)) {
 
 log_activity((int) $_SESSION['user_id'], "Downloaded backup file {$requested}");
 
-header('Content-Type: application/sql');
+header('Content-Type: ' . (str_ends_with($requested, '.enc') ? 'application/octet-stream' : 'application/sql'));
 header('Content-Length: ' . (string) filesize($full_path));
 header('Content-Disposition: attachment; filename="' . $requested . '"');
 header('X-Content-Type-Options: nosniff');

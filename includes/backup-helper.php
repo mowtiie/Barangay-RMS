@@ -47,6 +47,125 @@
 
 const BACKUP_MAX_UPLOAD_SIZE = 20 * 1024 * 1024; // 20MB  a census DB dump is small; raise if you outgrow it.
 
+// =====================================================================
+// ENCRYPTION (Phase: encrypted backups)
+// =====================================================================
+// Every backup this app writes is encrypted with AES-256-GCM under a
+// key derived (PBKDF2-HMAC-SHA256) from a passphrase the Admin types in
+// at backup time. THE PASSPHRASE IS NEVER STORED ANYWHERE  not in the
+// database, not in a file, not in a session past the one request that
+// used it. That's a deliberate choice (see the conversation that led
+// here): it means a backup is unreadable even to someone who fully
+// compromises this server and reads every file/table on it, but it also
+// means there is NO recovery path if the passphrase is lost  the Admin
+// is the only place it's ever held. Uses openssl_encrypt()/hash_pbkdf2()
+// (both PHP core, no extension dependency)  this host has openssl but
+// not sodium (checked: `php -m | grep sodium` returns nothing), so
+// sodium_crypto_* was not an option here.
+const BACKUP_ENC_MAGIC = 'BRE1';       // 4-byte header identifying this file format/version
+const BACKUP_ENC_SALT_LEN = 16;        // bytes, PBKDF2 salt
+const BACKUP_ENC_IV_LEN = 12;          // bytes, the recommended GCM nonce length
+const BACKUP_ENC_TAG_LEN = 16;         // bytes, GCM authentication tag
+const BACKUP_ENC_KEY_LEN = 32;         // bytes = 256 bits, for aes-256-gcm
+const BACKUP_ENC_PBKDF2_ITERATIONS = 100000;
+
+/**
+ * Derive a 256-bit AES key from an Admin-supplied passphrase + a
+ * per-backup random salt. Same passphrase + same salt always reproduces
+ * the same key (needed for decrypt), but a rainbow-table/brute-force
+ * attempt against the passphrase has to redo all 100,000 PBKDF2 rounds
+ * per guess.
+ */
+function backup_derive_key(string $passphrase, string $salt): string
+{
+    return hash_pbkdf2('sha256', $passphrase, $salt, BACKUP_ENC_PBKDF2_ITERATIONS, BACKUP_ENC_KEY_LEN, true);
+}
+
+/**
+ * Encrypt $plain_path's contents under a key derived from $passphrase,
+ * writing MAGIC . salt . iv . tag . ciphertext to $enc_path. Does NOT
+ * touch $plain_path itself  the caller unlinks the plaintext scratch
+ * file once this returns (success or failure), so a plaintext dump
+ * never lingers on disk any longer than the encryption step takes.
+ */
+function backup_encrypt_file(string $plain_path, string $enc_path, string $passphrase): array
+{
+    $plaintext = @file_get_contents($plain_path);
+    if ($plaintext === false) {
+        return ['ok' => false, 'error' => 'Could not read the backup before encrypting it.'];
+    }
+
+    $salt = random_bytes(BACKUP_ENC_SALT_LEN);
+    $iv = random_bytes(BACKUP_ENC_IV_LEN);
+    $key = backup_derive_key($passphrase, $salt);
+
+    $tag = '';
+    $ciphertext = openssl_encrypt($plaintext, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag, '', BACKUP_ENC_TAG_LEN);
+    if ($ciphertext === false) {
+        return ['ok' => false, 'error' => 'Encryption failed.'];
+    }
+
+    $written = @file_put_contents($enc_path, BACKUP_ENC_MAGIC . $salt . $iv . $tag . $ciphertext);
+    if ($written === false) {
+        return ['ok' => false, 'error' => 'Could not write the encrypted backup file.'];
+    }
+
+    return ['ok' => true, 'error' => null];
+}
+
+/**
+ * Reverse of backup_encrypt_file(). A wrong passphrase and a
+ * corrupted/tampered file both come back as ok=false with the same
+ * message  GCM's auth tag makes openssl_decrypt() fail outright on
+ * either rather than handing back silently-wrong plaintext, so there's
+ * no way to tell the two apart from here (which is the point: it never
+ * leaks whether a guessed passphrase was "close").
+ */
+function backup_decrypt_file(string $enc_path, string $passphrase): array
+{
+    $raw = @file_get_contents($enc_path);
+    if ($raw === false) {
+        return ['ok' => false, 'plaintext' => null, 'error' => 'Could not read the backup file.'];
+    }
+
+    $magic_len = strlen(BACKUP_ENC_MAGIC);
+    $header_len = $magic_len + BACKUP_ENC_SALT_LEN + BACKUP_ENC_IV_LEN + BACKUP_ENC_TAG_LEN;
+    if (strlen($raw) <= $header_len || substr($raw, 0, $magic_len) !== BACKUP_ENC_MAGIC) {
+        return ['ok' => false, 'plaintext' => null, 'error' => "This doesn't look like one of this app's encrypted backup files."];
+    }
+
+    $offset = $magic_len;
+    $salt = substr($raw, $offset, BACKUP_ENC_SALT_LEN);
+    $offset += BACKUP_ENC_SALT_LEN;
+    $iv = substr($raw, $offset, BACKUP_ENC_IV_LEN);
+    $offset += BACKUP_ENC_IV_LEN;
+    $tag = substr($raw, $offset, BACKUP_ENC_TAG_LEN);
+    $offset += BACKUP_ENC_TAG_LEN;
+    $ciphertext = substr($raw, $offset);
+
+    $key = backup_derive_key($passphrase, $salt);
+    $plaintext = openssl_decrypt($ciphertext, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
+
+    if ($plaintext === false) {
+        return ['ok' => false, 'plaintext' => null, 'error' => 'Incorrect passphrase, or the backup file is corrupted/tampered.'];
+    }
+
+    return ['ok' => true, 'plaintext' => $plaintext, 'error' => null];
+}
+
+/**
+ * Cheap precheck that an uploaded file is one of this app's own
+ * encrypted backups (correct magic header) before spending a PBKDF2
+ * derivation + decrypt attempt on it. Not a security boundary (same
+ * caveat as the old backup_looks_like_sql() this replaces)  just a
+ * fast, friendly rejection of an obviously-wrong file.
+ */
+function backup_looks_like_encrypted(string $path): bool
+{
+    $head = @file_get_contents($path, false, null, 0, strlen(BACKUP_ENC_MAGIC));
+    return $head === BACKUP_ENC_MAGIC;
+}
+
 /**
  * Read one .env key via the same $env array config/db.php already
  * parsed (available as a plain script-scope variable in any page that
@@ -193,10 +312,12 @@ function backup_storage_dir(): string
     return $dir;
 }
 
-/** A fresh backup filename, timestamped so history sorts naturally. */
+/** A fresh backup filename, timestamped so history sorts naturally. Every
+ * file this app writes to backup_storage_dir() is now an encrypted
+ * backup (see the ENCRYPTION section above), hence the .sql.enc extension. */
 function backup_new_filename(string $prefix = 'backup'): string
 {
-    return $prefix . '-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.sql';
+    return $prefix . '-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.sql.enc';
 }
 
 /**
@@ -238,27 +359,42 @@ function backup_write_options_file(array $db): string
 // =====================================================================
 
 /**
- * Create a backup using whichever method is active. Returns
- * ['ok' => bool, 'file_name' => ?string, 'method' => string, 'error' => ?string].
+ * Create a backup using whichever method is active, then encrypt it
+ * under $passphrase before it ever lands in backup_storage_dir(). The
+ * plaintext dump only ever exists as a scratch file in the system temp
+ * dir for the few moments between the export finishing and the
+ * encrypted copy being written  it's unlinked in every code path below
+ * (success or failure), same discipline backup_write_options_file()'s
+ * caller already follows for the mysqldump credentials file.
+ *
+ * Returns ['ok' => bool, 'file_name' => ?string, 'method' => string, 'error' => ?string].
  * $file_name is relative to backup_storage_dir()  store THAT (not a
  * full filesystem path) anywhere it needs to be persisted.
  */
-function backup_run(PDO $pdo): array
+function backup_run(PDO $pdo, string $passphrase): array
 {
     $method = backup_method();
-    $file_name = backup_new_filename('backup');
-    $full_path = backup_storage_dir() . '/' . $file_name;
+    $tmp_path = tempnam(sys_get_temp_dir(), 'brms_bak_');
 
     $result = $method === 'mysqldump'
-        ? backup_run_mysqldump(backup_db_config(), $full_path)
-        : backup_run_php_native($pdo, backup_db_config()['name'], $full_path);
+        ? backup_run_mysqldump(backup_db_config(), $tmp_path)
+        : backup_run_php_native($pdo, backup_db_config()['name'], $tmp_path);
 
-    return [
-        'ok'        => $result['ok'],
-        'file_name' => $result['ok'] ? $file_name : null,
-        'method'    => $method,
-        'error'     => $result['error'],
-    ];
+    if (!$result['ok']) {
+        @unlink($tmp_path);
+        return ['ok' => false, 'file_name' => null, 'method' => $method, 'error' => $result['error']];
+    }
+
+    $file_name = backup_new_filename('backup');
+    $full_path = backup_storage_dir() . '/' . $file_name;
+    $enc = backup_encrypt_file($tmp_path, $full_path, $passphrase);
+    @unlink($tmp_path);
+
+    if (!$enc['ok']) {
+        return ['ok' => false, 'file_name' => null, 'method' => $method, 'error' => $enc['error']];
+    }
+
+    return ['ok' => true, 'file_name' => $file_name, 'method' => $method, 'error' => null];
 }
 
 function backup_run_mysqldump(array $db, string $out_path): array
@@ -354,20 +490,33 @@ function backup_quote_ident(string $ident): string
 // =====================================================================
 
 /**
- * Restore from a .sql file already sitting in backup_storage_dir()
- * (the caller is responsible for having validated/moved the upload
- * there first  see backup-controller.php). Uses whichever method is
- * active, same as backup_run().
+ * Restore from an encrypted .sql.enc file already sitting in
+ * backup_storage_dir() (the caller is responsible for having
+ * validated/moved the upload there first  see backup-controller.php).
+ * Decrypts under $passphrase into a system-temp scratch file, runs it
+ * through whichever method is active (same as backup_run()), then
+ * unlinks the decrypted plaintext regardless of outcome.
  *
  * Returns ['ok' => bool, 'method' => string, 'statements_run' => int, 'error' => ?string].
  */
-function backup_restore(PDO $pdo, string $full_path): array
+function backup_restore(PDO $pdo, string $full_path, string $passphrase): array
 {
     $method = backup_method();
 
+    $dec = backup_decrypt_file($full_path, $passphrase);
+    if (!$dec['ok']) {
+        return ['ok' => false, 'method' => $method, 'statements_run' => null, 'error' => $dec['error']];
+    }
+
+    $tmp_path = tempnam(sys_get_temp_dir(), 'brms_restore_');
+    file_put_contents($tmp_path, $dec['plaintext']);
+    unset($dec);
+
     $result = $method === 'mysqldump'
-        ? backup_restore_mysql_cli(backup_db_config(), $full_path)
-        : backup_restore_php_native($pdo, $full_path);
+        ? backup_restore_mysql_cli(backup_db_config(), $tmp_path)
+        : backup_restore_php_native($pdo, $tmp_path);
+
+    @unlink($tmp_path);
 
     return [
         'ok'             => $result['ok'],
@@ -516,17 +665,3 @@ function backup_split_sql_statements(string $sql): array
     return $statements;
 }
 
-/**
- * Cheap sanity check on an uploaded "restore" file before we act on it
- *  not a security boundary (only an Admin, already role-gated and
- * CSRF-checked, can reach this at all), just a fast, friendly rejection
- * of an obviously-wrong file instead of a confusing mid-restore failure.
- */
-function backup_looks_like_sql(string $path): bool
-{
-    $head = @file_get_contents($path, false, null, 0, 4096);
-    if ($head === false || trim($head) === '') {
-        return false;
-    }
-    return (bool) preg_match('/\b(CREATE TABLE|INSERT INTO|DROP TABLE|SET NAMES|SET FOREIGN_KEY_CHECKS)\b/i', $head);
-}
