@@ -437,11 +437,19 @@ function backup_write_options_file(array $db): string
  * doesn't care which, it just encrypts under whatever string it's given
  * and records $mode in the file so a later restore knows which was used.
  *
+ * $prefix distinguishes WHO/WHAT asked for this backup in the filename
+ * itself (no schema change needed to track it): 'backup' for a manual
+ * Backup Now click, 'safety-backup' for the automatic pre-restore
+ * snapshot, 'auto-backup' for the unattended scheduled kind (see the
+ * AUTOMATIC BACKUPS section below)  which is also how
+ * backup_prune_automatic() knows to ONLY ever delete the last kind and
+ * never touch a backup a human deliberately made.
+ *
  * Returns ['ok' => bool, 'file_name' => ?string, 'method' => string, 'error' => ?string].
  * $file_name is relative to backup_storage_dir()  store THAT (not a
  * full filesystem path) anywhere it needs to be persisted.
  */
-function backup_run(PDO $pdo, string $mode, string $passphrase): array
+function backup_run(PDO $pdo, string $mode, string $passphrase, string $prefix = 'backup'): array
 {
     $method = backup_method();
     $tmp_path = tempnam(sys_get_temp_dir(), 'brms_bak_');
@@ -455,7 +463,7 @@ function backup_run(PDO $pdo, string $mode, string $passphrase): array
         return ['ok' => false, 'file_name' => null, 'method' => $method, 'error' => $result['error']];
     }
 
-    $file_name = backup_new_filename('backup');
+    $file_name = backup_new_filename($prefix);
     $full_path = backup_storage_dir() . '/' . $file_name;
     $enc = backup_encrypt_file($tmp_path, $full_path, $mode, $passphrase);
     @unlink($tmp_path);
@@ -733,5 +741,139 @@ function backup_split_sql_statements(string $sql): array
     }
 
     return $statements;
+}
+
+// =====================================================================
+// AUTOMATIC BACKUPS
+// =====================================================================
+// A manual backup only ever happens if someone remembers to click
+// "Backup Now"  automatic backups close that gap by piggybacking on
+// STAFF page loads (maybe_run_automatic_backup() is called from
+// require_login() in role-guard.php, never on resident-facing pages)
+// instead of depending on real OS-level cron, which CLAUDE.md's
+// deployment target (shared PHP hosting) doesn't guarantee is available.
+//
+// Off entirely unless .env's BACKUP_AUTO_INTERVAL_HOURS is set  same
+// "blank = disabled" convention as SEMAPHORE_API_KEY/PAYMONGO_*. When
+// on, ALWAYS uses the app-wide key (BACKUP_ENCRYPTION_KEY)  there's no
+// human present during an unattended run to type a custom passphrase,
+// so this is one place the stronger passphrase mode simply can't apply.
+//
+// Throttled twice over so the common case (not due yet) costs almost
+// nothing: a session-level check first (skips the DB entirely most of
+// the time), and only past that a single indexed query comparing the
+// last backup's timestamp against the configured interval. Any failure
+// here is logged and swallowed, NEVER surfaced to the staff member
+// whose page load happened to trigger the check  an automatic backup
+// going wrong must never block or break someone's normal work.
+
+const BACKUP_AUTO_CHECK_THROTTLE_SECONDS = 600; // 10 min between even the cheap "is it due" checks, per session
+
+/** .env's BACKUP_AUTO_INTERVAL_HOURS, or null if automatic backups are off. */
+function backup_auto_interval_hours(): ?float
+{
+    $val = backup_env('BACKUP_AUTO_INTERVAL_HOURS', '');
+    if ($val === '' || !is_numeric($val) || (float) $val <= 0) {
+        return null;
+    }
+    return (float) $val;
+}
+
+/** .env's BACKUP_AUTO_RETAIN, defaulting to 14 (e.g. ~2 weeks at a daily interval). */
+function backup_auto_retain_count(): int
+{
+    $val = backup_env('BACKUP_AUTO_RETAIN', '');
+    return (is_numeric($val) && (int) $val > 0) ? (int) $val : 14;
+}
+
+/**
+ * Called from require_login() on every STAFF request. Does nothing
+ * (fast) unless automatic backups are configured AND enough real time
+ * has passed since the last one  see the section header above for the
+ * two-layer throttling and why failures are swallowed rather than
+ * shown to whoever's request triggered this.
+ */
+function maybe_run_automatic_backup(PDO $pdo, int $current_user_id): void
+{
+    $interval_hours = backup_auto_interval_hours();
+    if ($interval_hours === null) {
+        return;
+    }
+
+    $checked_at = $_SESSION['backup_auto_checked_at'] ?? 0;
+    if ((time() - $checked_at) < BACKUP_AUTO_CHECK_THROTTLE_SECONDS) {
+        return;
+    }
+    $_SESSION['backup_auto_checked_at'] = time();
+
+    try {
+        $last = $pdo->query('SELECT MAX(date_created) FROM backup_logs')->fetchColumn();
+        $due = $last === null || $last === false
+            || strtotime((string) $last) <= (time() - (int) round($interval_hours * 3600));
+
+        if (!$due) {
+            return;
+        }
+
+        $key = backup_encryption_key();
+        if ($key === null) {
+            error_log('Automatic backup skipped: BACKUP_ENCRYPTION_KEY is not configured.');
+            return;
+        }
+
+        $result = backup_run($pdo, BACKUP_ENC_MODE_APP_KEY, $key, 'auto-backup');
+        if (!$result['ok']) {
+            error_log('Automatic backup failed (method: ' . $result['method'] . '): ' . $result['error']);
+            log_activity($current_user_id, 'Automatic scheduled backup FAILED: ' . $result['error']);
+            return;
+        }
+
+        $stmt = $pdo->prepare(
+            'INSERT INTO backup_logs (file_name, action, method, created_by, date_created) VALUES (?, ?, ?, ?, NOW())'
+        );
+        $stmt->execute([$result['file_name'], 'Backup', $result['method'], $current_user_id]);
+
+        log_activity(
+            $current_user_id,
+            "Automatic scheduled backup: {$result['file_name']} (method: {$result['method']}; app key; triggered by this session's login)"
+        );
+
+        $pruned = backup_prune_automatic();
+        if ($pruned > 0) {
+            log_activity($current_user_id, "Automatic backup retention: removed {$pruned} old automatic backup(s), keeping the most recent " . backup_auto_retain_count() . '.');
+        }
+    } catch (Throwable $e) {
+        // Never let an automatic backup break the page that triggered it.
+        error_log('Automatic backup crashed: ' . $e->getMessage());
+    }
+}
+
+/**
+ * Deletes the oldest automatic backups beyond backup_auto_retain_count(),
+ * so an unattended schedule doesn't quietly fill up disk on a shared
+ * host. Matches ONLY the 'auto-backup-' filename prefix backup_run()
+ * gives these  a manual backup or a pre-restore safety backup (however
+ * old) is never touched here, since either represents a deliberate
+ * action someone took on purpose. Returns how many files were removed.
+ */
+function backup_prune_automatic(): int
+{
+    $retain = backup_auto_retain_count();
+    $files = glob(backup_storage_dir() . '/auto-backup-*.sql.enc') ?: [];
+
+    if (count($files) <= $retain) {
+        return 0;
+    }
+
+    natsort($files); // timestamp-prefixed filenames, so this sorts oldest -> newest
+    $to_delete = array_slice($files, 0, count($files) - $retain);
+
+    $removed = 0;
+    foreach ($to_delete as $path) {
+        if (@unlink($path)) {
+            $removed++;
+        }
+    }
+    return $removed;
 }
 

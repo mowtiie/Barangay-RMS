@@ -50,6 +50,9 @@ require_once __DIR__ . '/helpers.php';
 // refreshes the cached permission list) need the lookup functions in
 // permissions.php. Same belt-and-suspenders require as helpers.php.
 require_once __DIR__ . '/permissions.php';
+// require_login() (below) calls maybe_run_automatic_backup() on every
+// staff request  same belt-and-suspenders require.
+require_once __DIR__ . '/backup-helper.php';
 
 /**
  * How often a logged-in STAFF session re-checks its account against the
@@ -80,6 +83,14 @@ function require_login(): void {
     // require_resident_login() below, so skip them here.
     if (($_SESSION['user_access'] ?? null) !== ROLE_RESIDENT) {
         revalidate_staff_session();
+
+        // Piggybacks the "is a scheduled backup overdue" check onto
+        // staff traffic only, never resident-facing pages  see
+        // includes/backup-helper.php's AUTOMATIC BACKUPS section. A
+        // no-op unless .env's BACKUP_AUTO_INTERVAL_HOURS is set, and
+        // throttled even then so this costs almost nothing per request.
+        global $pdo;
+        maybe_run_automatic_backup($pdo, (int) $_SESSION['user_id']);
     }
 }
 
