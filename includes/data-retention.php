@@ -460,7 +460,7 @@ function retention_rule_docreq_released(PDO $pdo, int $actor, string $uploads_di
          JOIN document_request_status s ON s.id = dr.docreq_status
          WHERE ((s.status_name = ? AND COALESCE(dr.date_modified, dr.date_added) < NOW() - INTERVAL ? DAY)
                 OR (dr.archive IS NOT NULL AND dr.archive < NOW() - INTERVAL ? DAY))
-           AND (dr.dob IS NOT NULL OR dr.pob IS NOT NULL OR dr.email IS NOT NULL OR dr.contactno IS NOT NULL
+           AND (dr.dob IS NOT NULL OR dr.pob_city IS NOT NULL OR dr.pob_province IS NOT NULL OR dr.email IS NOT NULL OR dr.contactno IS NOT NULL
                 OR dr.docreq_purpose IS NOT NULL OR dr.paymongo_checkout_url IS NOT NULL)',
         [DOCREQ_STATUS_COMPLETED, $days, $days], $dry_run,
         function (array $r) use ($pdo, $actor, $days): bool {
@@ -469,7 +469,7 @@ function retention_rule_docreq_released(PDO $pdo, int $actor, string $uploads_di
                     // date_modified deliberately untouched  it IS the release date.
                     $u = $pdo->prepare(
                         'UPDATE document_request
-                         SET dob = NULL, pob = NULL, email = NULL, contactno = NULL,
+                         SET dob = NULL, pob_city = NULL, pob_province = NULL, email = NULL, contactno = NULL,
                              docreq_purpose = NULL, paymongo_checkout_url = NULL
                          WHERE id = ?'
                     );

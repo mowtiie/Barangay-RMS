@@ -120,10 +120,7 @@ $val = fn (string $key) => $old[$key] ?? '';
                                     <label for="nationality">Nationality</label>
                                     <input type="text" id="nationality" name="nationality" class="form-input" value="<?= esc($val('nationality') ?: 'Filipino') ?>">
                                 </div>
-                                <div class="form-group" style="flex:1; min-width:160px;">
-                                    <label for="pob">Place of birth</label>
-                                    <input type="text" id="pob" name="pob" class="form-input" value="<?= esc($val('pob')) ?>">
-                                </div>
+                                <?php render_pob_fields($val('pob_city'), $val('pob_province'), 'style="flex:1; min-width:160px;"'); ?>
                             </div>
 
                             <div class="form-row" style="display:flex; gap:var(--spacing-16); flex-wrap:wrap;">

@@ -179,8 +179,7 @@ promises it. Set it up exactly like 5a:
 Every run is visible in the Audit Trail under the user `system`. The
 periods themselves are set in the app (Settings → Data Retention), not
 in `.env`. After deploying this change, run
-`php scripts/migrate-permissions.php --apply` once so the new
-`data_retention.edit` permission exists for Chairman/Secretary (existing
+`php scripts/migrate-permissions.php --apply` once so the new`data_retention.edit` permission exists for Chairman/Secretary (existing
 grants are kept).
 ---
 
@@ -244,3 +243,17 @@ your own machine.
    disabled functions are the usual surprises.
 6. Keep XAMPP as your real dev environment throughout  the live site is
    for demoing, not for continuing to build on.
+
+## Schema migration: place of birth split (2026-10)
+If the database predates the City/Province split, back it up (Backup &
+Restore), then run once:
+
+```
+php scripts/migrate-split-place-of-birth.php           # dry run: shows how each value will split
+php scripts/migrate-split-place-of-birth.php --apply
+```
+
+It adds `pob_city` / `pob_province`, backfills them from the old `pob`
+text ("Lian, Batangas" -> Lian / Batangas; a trailing "Philippines" is
+dropped), drops `pob`, and converts old survey answers. Safe to re-run.
+The app code requires the new columns, so deploy code and migration together.

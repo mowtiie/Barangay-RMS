@@ -96,7 +96,8 @@ function validate_docreq_input(array $post): array
     $d['midname'] = trim($post['midname'] ?? '') ?: null;
     $d['lastname'] = trim($post['lastname'] ?? '');
     $d['dob'] = trim($post['dob'] ?? '') ?: null;
-    $d['pob'] = trim($post['pob'] ?? '') ?: null;
+    [$pob_errors, $d['pob_city'], $d['pob_province']] = pob_validate($post);
+    $errors = array_merge($errors, $pob_errors);
     $d['email'] = trim($post['email'] ?? '') ?: null;
     $d['contactno'] = trim($post['contactno'] ?? '') ?: null;
     $d['doc_type'] = ($post['doc_type'] ?? '') !== '' ? (int) $post['doc_type'] : 0;
@@ -219,12 +220,12 @@ function handle_add(): void
                 $stmt = $pdo->prepare(
                     'INSERT INTO document_request
                         (ref_code, resident_id, doc_type, payment_type, firstname, midname, lastname,
-                         dob, pob, email, contactno, docreq_status, docreq_purpose, transac_status, date_added)
-                     VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+                         dob, pob_city, pob_province, email, contactno, docreq_status, docreq_purpose, transac_status, date_added)
+                     VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
                 );
                 $stmt->execute([
                     $ref_code, $d['doc_type'], $d['payment_type'], $d['firstname'], $d['midname'], $d['lastname'],
-                    $d['dob'], $d['pob'], $d['email'], $d['contactno'], $submitted_id, $d['docreq_purpose'],
+                    $d['dob'], $d['pob_city'], $d['pob_province'], $d['email'], $d['contactno'], $submitted_id, $d['docreq_purpose'],
                     DOCREQ_TRANSAC_PENDING,
                 ]);
                 break;
@@ -295,12 +296,12 @@ function handle_edit(): void
         $stmt = $pdo->prepare(
             'UPDATE document_request SET
                 doc_type = ?, payment_type = ?, firstname = ?, midname = ?, lastname = ?,
-                dob = ?, pob = ?, email = ?, contactno = ?, docreq_purpose = ?, date_modified = NOW()
+                dob = ?, pob_city = ?, pob_province = ?, email = ?, contactno = ?, docreq_purpose = ?, date_modified = NOW()
              WHERE id = ?'
         );
         $stmt->execute([
             $d['doc_type'], $d['payment_type'], $d['firstname'], $d['midname'], $d['lastname'],
-            $d['dob'], $d['pob'], $d['email'], $d['contactno'], $d['docreq_purpose'], $id,
+            $d['dob'], $d['pob_city'], $d['pob_province'], $d['email'], $d['contactno'], $d['docreq_purpose'], $id,
         ]);
 
         log_activity(

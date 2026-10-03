@@ -27,6 +27,7 @@
  */
 
 require_once __DIR__ . '/constants.php';
+require_once __DIR__ . '/place-of-birth.php'; // pob_validate()
 
 /** survey_submissions.submitted_via values (schema comment + CHECK-by-convention). */
 const SURVEY_VIA_ONLINE = 'Online';
@@ -59,7 +60,8 @@ function survey_field_labels(): array
         'civil_status'   => 'Civil status',
         'religion'       => 'Religion',
         'nationality'    => 'Nationality',
-        'pob'            => 'Place of birth',
+        'pob_city'       => 'City/municipality of birth',
+        'pob_province'   => 'Province of birth',
         'contact_no'     => 'Contact number',
         'national_id_no' => 'Government ID number',
         'sitio'          => 'Sitio',
@@ -97,7 +99,8 @@ function validate_survey_input(array $post): array
     $d['civil_status'] = trim($post['civil_status'] ?? '') ?: null;
     $d['religion'] = trim($post['religion'] ?? '') ?: null;
     $d['nationality'] = trim($post['nationality'] ?? '') ?: null;
-    $d['pob'] = trim($post['pob'] ?? '') ?: null;
+    [$pob_errors, $d['pob_city'], $d['pob_province']] = pob_validate($post);
+    $errors = array_merge($errors, $pob_errors);
     $d['contact_no'] = trim($post['contact_no'] ?? '') ?: null;
     $d['national_id_no'] = trim($post['national_id_no'] ?? '') ?: null;
     $d['sitio'] = trim($post['sitio'] ?? '') ?: null;

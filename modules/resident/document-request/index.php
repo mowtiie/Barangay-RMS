@@ -30,7 +30,7 @@ require_resident_login();
 require_feature('eservice.document_request');  // System Administrator can switch this e-service off (module 2.8.4)
 
 $stmt = $pdo->prepare(
-    'SELECT firstname, midname, lastname, dob, pob, email, contact_no, verification_status
+    'SELECT firstname, midname, lastname, dob, pob_city, pob_province, email, contact_no, verification_status
      FROM resident_records WHERE id = ? AND archive IS NULL'
 );
 $stmt->execute([(int) $_SESSION['user_id']]);
@@ -222,10 +222,7 @@ require __DIR__ . '/../portal/partials/header.php';
                         <label for="dob">Date of birth</label>
                         <input type="date" id="dob" name="dob" class="form-input" value="<?= esc(substr((string) $val('dob'), 0, 10)) ?>">
                     </div>
-                    <div class="form-group" style="flex:1.5; min-width:160px;">
-                        <label for="pob">Place of birth</label>
-                        <input type="text" id="pob" name="pob" class="form-input" value="<?= esc($val('pob')) ?>">
-                    </div>
+                    <?php render_pob_fields($val('pob_city'), $val('pob_province'), 'style="flex:1; min-width:160px;"'); ?>
                 </div>
 
                 <div class="form-row form-row-2col">

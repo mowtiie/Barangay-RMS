@@ -219,6 +219,14 @@ Need a second resident account  use a seeded one, e.g. `michaelv` /
 
 ## Part E  Newer modules (added after `docs/PROTOTYPE_STATUS.md` was written)
 
+- [ ] **Place of birth is two fields** (City/Municipality text + Province
+      dropdown) on: Resident Records add/edit, Officials add/edit (as
+      `chairman`), staff walk-in Document Request, the resident Document
+      Request form (pre-filled from the profile), the resident Survey,
+      and BHW intake. Save one with "Tuy" / "Cavite" → My Profile shows
+      "Tuy, Cavite"; a released document prints "Place of birth: Tuy,
+      Cavite"; choosing "Outside the Philippines" prints "City (outside
+      the Philippines)".
 - [ ] As `secretary`: **Document Fee Settings** → change one fee by ₱1 →
       **Save changes** → success message → **Audit Trail** shows the
       exact old→new values → change it back the same way (also logged).

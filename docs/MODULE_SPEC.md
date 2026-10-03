@@ -91,6 +91,16 @@ Secretary can add/update/archive resident profiles; includes full
 personal info, a search function, and printable individual profile
 sheets.
 
+**Place of birth (2026-10, per adviser).** Captured as two fields,
+**City/Municipality** (free text) and **Province** (a fixed list of the
+Philippine provinces plus Metro Manila and "Outside the Philippines"),
+instead of one free-text field, everywhere it appears: Resident Records,
+Officials & Staff, both Document Request forms, the online survey and
+BHW intake. Columns `pob_city` / `pob_province` replace `pob` on
+`resident_records`, `document_request` and `officials_staffs` (schema
+change, adviser-requested); shared helpers in
+`includes/place-of-birth.php`. Existing data is converted by
+`scripts/migrate-split-place-of-birth.php`.
 **Weeding (residency status).** Separate from archive (which is a
 soft-delete for encoding mistakes / duplicates), staff can mark a
 resident **Deceased** (with date / place / cause of death) or

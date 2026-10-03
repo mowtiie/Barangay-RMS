@@ -75,7 +75,7 @@ $d['firstname'] = trim($_POST['firstname'] ?? '');
 $d['midname'] = trim($_POST['midname'] ?? '') ?: null;
 $d['lastname'] = trim($_POST['lastname'] ?? '');
 $d['dob'] = trim($_POST['dob'] ?? '') ?: null;
-$d['pob'] = trim($_POST['pob'] ?? '') ?: null;
+[$pob_errors, $d['pob_city'], $d['pob_province']] = pob_validate($_POST);
 $d['email'] = trim($_POST['email'] ?? '') ?: null;
 $d['contactno'] = trim($_POST['contactno'] ?? '') ?: null;
 $d['doc_type'] = ($_POST['doc_type'] ?? '') !== '' ? (int) $_POST['doc_type'] : 0;
@@ -91,6 +91,7 @@ if ($d['lastname'] === '') {
 if ($d['docreq_purpose'] === '') {
     $errors[] = 'Purpose is required.';
 }
+$errors = array_merge($errors, $pob_errors);
 
 if ($d['doc_type'] <= 0) {
     $errors[] = 'Please choose a document.';
@@ -142,12 +143,12 @@ try {
             $stmt = $pdo->prepare(
                 'INSERT INTO document_request
                     (ref_code, resident_id, doc_type, payment_type, firstname, midname, lastname,
-                     dob, pob, email, contactno, docreq_status, docreq_purpose, transac_status, date_added)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+                     dob, pob_city, pob_province, email, contactno, docreq_status, docreq_purpose, transac_status, date_added)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
             );
             $stmt->execute([
                 $ref_code, $resident_id, $d['doc_type'], $d['payment_type'], $d['firstname'], $d['midname'],
-                $d['lastname'], $d['dob'], $d['pob'], $d['email'], $d['contactno'], $submitted_id,
+                $d['lastname'], $d['dob'], $d['pob_city'], $d['pob_province'], $d['email'], $d['contactno'], $submitted_id,
                 $d['docreq_purpose'], DOCREQ_TRANSAC_PENDING,
             ]);
             break;

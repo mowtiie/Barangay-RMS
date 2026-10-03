@@ -30,7 +30,7 @@ require_resident_login();
 
 $stmt = $pdo->prepare(
     'SELECT firstname, midname, lastname, email, username, contact_no, dob, gender,
-            civil_status, religion, nationality, pob, national_id_no, sitio, house_no,
+            civil_status, religion, nationality, pob_city, pob_province, national_id_no, sitio, house_no,
             occupation, voter_status, precinct_no, vaccination_status, image,
             verification_status, residency_status, date_added,
             notify_document_requests, notify_court_reservations, notify_announcements
@@ -78,7 +78,7 @@ require __DIR__ . '/../portal/partials/header.php';
                   every available field, not a curated subset):
                     firstname, midname, lastname (name)
                     username, email, contact_no
-                    dob, gender, civil_status, religion, nationality, pob
+                    dob, gender, civil_status, religion, nationality, pob_city, pob_province
                     national_id_no, sitio, house_no
                     occupation, voter_status, precinct_no
                     vaccination_status_label (pre-decoded display string,
@@ -332,7 +332,7 @@ require __DIR__ . '/../portal/partials/header.php';
             </div>
             <div class="profile-info-item">
                 <div class="profile-info-label">Place of Birth</div>
-                <div class="profile-info-value"><?= esc($resident['pob'] ?? '') ?></div>
+                <div class="profile-info-value"><?= esc(pob_format($resident['pob_city'] ?? null, $resident['pob_province'] ?? null)) ?></div>
             </div>
         </div>
     </div>
