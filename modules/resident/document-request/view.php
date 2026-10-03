@@ -14,6 +14,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/document-requests.php';
 require_once __DIR__ . '/../../../includes/qr.php';
+require_once __DIR__ . '/../../../includes/payment-acknowledgement.php';
 
 require_resident_login();
 
@@ -71,6 +72,9 @@ $show_pay_button = $is_paymongo
     && !empty($r['paymongo_checkout_url'])
     && in_array($r['transac_status'], [DOCREQ_TRANSAC_PENDING, DOCREQ_TRANSAC_FAILED], true)
     && $status !== DOCREQ_STATUS_COMPLETED;
+// Electronic Payment Acknowledgement (emailed after a PayMongo payment)
+//  null until the webhook has recorded the payment.
+$payment_ack = $is_paymongo ? payment_ack_load($pdo, 'docreq', $id) : null;
 $stages = [DOCREQ_STATUS_SUBMITTED, DOCREQ_STATUS_EVALUATION, DOCREQ_STATUS_COMPLETED];
 $current_stage_index = array_search($status, $stages, true);
 
@@ -171,7 +175,7 @@ require __DIR__ . '/../portal/partials/header.php';
                 </a>
             </div>
         <?php elseif ($is_paymongo && $r['transac_status'] === DOCREQ_TRANSAC_SUCCESS): ?>
-            <p class="text-muted" style="margin-top:var(--spacing-16);">&#10003; Payment received. Barangay staff will process your request shortly.</p>
+            <p class="text-muted" style="margin-top:var(--spacing-16);">&#10003; Payment received. Barangay staff will process your request shortly. A payment acknowledgement is emailed to your account email, and you can also view it under Request details below.</p>
         <?php endif; ?>
     <?php endif; ?>
 </div>
@@ -183,7 +187,15 @@ require __DIR__ . '/../portal/partials/header.php';
         <div><dt>Document</dt><dd><?= esc($r['doctype_name'] ?? 'Unknown') ?></dd></div>
         <div><dt>Fee</dt><dd>₱<?= number_format($fee, 2) ?><?= $fee == 0.0 ? ' (free)' : '' ?></dd></div>
         <div><dt>Payment method</dt><dd><?= esc($r['payment_name'] ?: '') ?></dd></div>
-        <div><dt>Payment status</dt><dd><?= esc($r['transac_status'] ?: '') ?></dd></div>
+        <div>
+            <dt>Payment status</dt>
+            <dd>
+                <?= esc($r['transac_status'] ?: '') ?>
+                <?php if ($payment_ack): ?>
+                    <br><a href="<?= esc(BASE_URL) ?>/modules/resident/payment-acknowledgement.php?type=docreq&id=<?= $id ?>" target="_blank">View payment acknowledgement</a>
+                <?php endif; ?>
+            </dd>
+        </div>
         <div><dt>Date requested</dt><dd><?= esc(format_date($r['date_added'], 'M d, Y g:i A')) ?></dd></div>
         <?php if ($status === DOCREQ_STATUS_COMPLETED): ?>
             <div>

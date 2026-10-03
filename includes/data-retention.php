@@ -22,9 +22,9 @@
  *   - Every erasure/deletion writes its own user_logs row (action +
  *     record #id only, no PII  same convention as every other log row),
  *     inside the same DB transaction as the change itself: if the log
- *     row can't be written, the change is rolled back. The two pure
- *     security/notification logs (login attempts, sms_log) get one
- *     count-only row instead  per-row entries there would be noise.
+ *     row can't be written, the change is rolled back. The pure
+ *     security/notification logs (login attempts, sms_log, email_log)
+ *     get one count-only row instead  per-row entries there would be noise.
  *   - Each run ends with a "Data retention run" summary row, so an
  *     auditor can see the job ran even on days nothing was due.
  *   - All of it is attributed to the System account
@@ -144,6 +144,16 @@ function retention_rule_catalog(): array
             'starts' => 'after they were sent',
             'action' => 'Deleted.',
             'kept'   => 'Nothing.',
+        ],
+        'email_log' => [
+            'label'  => 'Email log',
+            'from'   => 'the date queued', // staff-facing (settings page)
+            'default_days' => 90, 'min_days' => 30, 'max_days' => 365,
+            'short'  => 'email log entries deleted',
+            'data'   => 'The record of emails sent to your email address (payment acknowledgements): the address used, subject, and whether delivery succeeded',
+            'starts' => 'after the email was queued',
+            'action' => 'Deleted.',
+            'kept'   => 'The payment itself stays in the barangay\'s revenue records, and you can still view and print its acknowledgement in the portal.',
         ],
         'security_attempts' => [
             'label'  => 'Failed login / document-lookup attempts',
@@ -612,6 +622,15 @@ function retention_rule_sms_log(PDO $pdo, int $actor, string $uploads_dir, bool 
                 => 'DELETE FROM sms_log WHERE date_sent < NOW() - INTERVAL ? DAY',
         ],
         retention_days('sms_log', $pdo), 'SMS log entr(ies)');
+}
+
+function retention_rule_email_log(PDO $pdo, int $actor, string $uploads_dir, bool $dry_run): int
+{
+    return retention_bulk_delete($pdo, $actor, $dry_run, [
+            'SELECT COUNT(*) FROM email_log WHERE date_added < NOW() - INTERVAL ? DAY'
+                => 'DELETE FROM email_log WHERE date_added < NOW() - INTERVAL ? DAY',
+        ],
+        retention_days('email_log', $pdo), 'email log entr(ies)');
 }
 
 function retention_rule_security_attempts(PDO $pdo, int $actor, string $uploads_dir, bool $dry_run): int

@@ -641,6 +641,48 @@ CREATE TABLE sms_log (
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
+-- email_log -- PROPOSED ADDITION (2026-10, per adviser)
+-- Outbox + history for system emails. Today that is only the Electronic
+-- Payment Acknowledgement emailed after a PayMongo payment
+-- (includes/payment-acknowledgement.php). The PayMongo webhook only
+-- QUEUES a row here (status 'Pending'), inside the same DB transaction
+-- that records the payment; a separate sender does the slow SMTP work
+-- (scripts/send-queued-emails.php from cron, plus staff/resident page
+-- loads as a fallback), so PayMongo never waits on the mail server.
+-- Exactly one of transaction_id / court_transaction_id is set.
+-- dedupe_key ('docreq:<txn id>' / 'court:<txn id>') is set only on the
+-- automatic acknowledgement, so a retried webhook can't queue it twice;
+-- staff resends leave it NULL (requested_by = who resent it).
+-- status: Pending | Sending | Sent | Failed | Skipped (no email on file)
+--         | Logged (mail not configured -- written to a preview file).
+-- A log like sms_log, so no archive column; rows are deleted by the
+-- data retention schedule. The acknowledgement itself stays viewable in
+-- the portal because it is rebuilt from the payment record.
+-- Not in the original data dictionary -- confirm with the adviser.
+-- ---------------------------------------------------------------------
+CREATE TABLE email_log (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email_type VARCHAR(30) NOT NULL DEFAULT 'payment_ack',
+  transaction_id INT NULL,
+  court_transaction_id INT NULL,
+  recipient VARCHAR(100) NULL,
+  subject VARCHAR(255) NOT NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'Pending',
+  attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  last_error VARCHAR(255) NULL,
+  dedupe_key VARCHAR(50) NULL,
+  requested_by INT NULL,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  date_modified DATETIME NULL,
+  date_sent DATETIME NULL,
+  UNIQUE KEY uq_email_log_dedupe (dedupe_key),
+  INDEX idx_email_log_status (status, date_modified),
+  CONSTRAINT fk_email_txn FOREIGN KEY (transaction_id) REFERENCES transactions(id),
+  CONSTRAINT fk_email_court_txn FOREIGN KEY (court_transaction_id) REFERENCES court_reservation_transactions(id),
+  CONSTRAINT fk_email_requested_by FOREIGN KEY (requested_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
 -- login_attempts -- PROPOSED ADDITION
 -- Phase 11 (security hardening). Rate-limits both logins (staff
 -- modules/admin/login.php and resident modules/resident/login.php):

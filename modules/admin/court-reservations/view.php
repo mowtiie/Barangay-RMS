@@ -19,6 +19,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/court-reservations.php';
+require_once __DIR__ . '/../../../includes/payment-acknowledgement.php';
 
 require_permission('court_reservations.view');
 
@@ -153,6 +154,8 @@ $errors = $flash['errors'];
                         </div>
                     <?php endif; ?>
                 </div>
+
+                <?php render_payment_ack_panel($pdo, 'court', (int) $res['id'], has_permission(payment_ack_permission('court', 'resend'))); ?>
             </div>
         </div>
     </div>

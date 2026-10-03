@@ -181,6 +181,50 @@ periods themselves are set in the app (Settings → Data Retention), not
 in `.env`. After deploying this change, run
 `php scripts/migrate-permissions.php --apply` once so the new`data_retention.edit` permission exists for Chairman/Secretary (existing
 grants are kept).
+
+## 5c. Email: Electronic Payment Acknowledgements (2026-10)
+After a PayMongo payment, the resident is emailed an Electronic Payment
+Acknowledgement (`includes/payment-acknowledgement.php`). It goes
+through any SMTP mailbox via PHPMailer (vendored in
+`includes/lib/phpmailer/`, no Composer). Use a mailbox on the barangay's
+own domain, so no separate email company handles residents' data.
+
+1. **Create the mailbox:** cPanel → Email Accounts → Create, e.g.
+   `noreply@yourdomain.com`. Make it a sending-only account, and have
+   the barangay (Secretary/Chairman) hold its password and recovery
+   details. Replies go to the contact email in Barangay Settings
+   (Reply-To), so check that address is real and monitored.
+2. **Deliverability:** cPanel → Email Deliverability. Make sure SPF and
+   DKIM show as valid for the domain (use "Repair" if not). Without
+   them, Gmail tends to file the emails as spam.
+3. **`.env`:** fill in the `MAIL_*` block (see `.env.example`).
+   cPanel → Email Accounts → Connect Devices shows the exact server name
+   and ports (usually `mail.yourdomain.com`, port 465 / SSL):
+   ```
+   MAIL_HOST=mail.yourdomain.com
+   MAIL_PORT=465
+   MAIL_USER=noreply@yourdomain.com
+   MAIL_PASS=the mailbox password
+   ```
+   The same values work from local XAMPP, so you can test against the
+   real mailbox during development. Leave `MAIL_HOST` blank for
+   log-only mode: emails are saved to `uploads/mail-preview/` instead.
+4. **Test:** `php scripts/send-queued-emails.php --test you@example.com`,
+   then check the inbox and the spam folder.
+5. **cPanel Cron Jobs**, every 5 minutes (`*/5 * * * *`):
+   ```
+   php /home/USERNAME/public_html/scripts/send-queued-emails.php
+   ```
+   No cron? Queued emails also go out on staff page loads and when the
+   paying resident opens the portal, just less promptly.
+6. **Database:** if the database predates this feature, run
+   `php scripts/migrate-email-log.php --apply` once (creates `email_log`).
+
+Nothing changes on the PayMongo side: the acknowledgement is queued by
+the existing `link.payment.paid` webhook, so it only works while that
+webhook is registered and reachable (section 6 locally, the real domain
+once deployed). Check your host's hourly sending limit with Namecheap;
+one barangay's acknowledgements should be far below it.
 ---
 
 ## 6. Testing PayMongo Webhooks Locally (ngrok)
