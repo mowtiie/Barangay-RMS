@@ -133,7 +133,7 @@ $message = get_message();
             <div class="main-content">
                 <p><a href="index.php" class="back-link">&larr; Back to queue</a></p>
                 <div class="page-header">
-                    <h1>Request <?= esc($r['ref_code']) ?></h1>
+                    <h1>Reference Code: <?= esc($r['ref_code']) ?></h1>
                 </div>
 
                 <?php if ($message): ?>
