@@ -127,10 +127,10 @@ function permission_modules(): array
             'actions' => ['view' => 'View transactions'],
         ],
         'document_settings' => [
-            'label'   => 'Document Fee Settings',
+            'label'   => 'Document Fee & Validity Settings',
             'group'   => 'Revenue',
             'route'   => '/modules/admin/document-settings/index.php',
-            'actions' => ['edit' => 'Edit document fees'],
+            'actions' => ['edit' => 'Edit document fees & validity periods'],
         ],
 
         // ---- Settings -----------------------------------------------

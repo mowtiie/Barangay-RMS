@@ -68,6 +68,12 @@ $status = $r['status_name'];
 $expired = docreq_is_expired($r);
 $expires_at = docreq_download_expires_at($r);
 $erased_note = '<span class="text-muted">Erased (data retention)</span>';
+
+// Document validity (includes/document-validity.php)  how long the ISSUED
+// document stays valid for its purpose, NOT how long we keep its data
+// (the $expired/$expires_at pair above). Only meaningful once released.
+$valid_until = $status === DOCREQ_STATUS_COMPLETED ? docreq_valid_until($r) : null;
+$past_validity = docreq_is_past_validity($valid_until);
 $next = docreq_next_status($status);
 $advance_label = docreq_advance_label($status);
 // docs/WALKIN_DOCUMENT_FEE_PLAN.md  walk-in (resident_id NULL) is free.
@@ -231,6 +237,17 @@ $message = get_message();
                         <div><dt>Payment status</dt><dd><?= esc($r['transac_status'] ?: '') ?></dd></div>
                         <div><dt>Requested</dt><dd><?= esc(format_date($r['date_added'], 'M d, Y g:i A')) ?></dd></div>
                         <div><dt>Last updated</dt><dd><?= $r['date_modified'] ? esc(format_date($r['date_modified'], 'M d, Y g:i A')) : '' ?></dd></div>
+                        <?php if ($status === DOCREQ_STATUS_COMPLETED): ?>
+                            <div>
+                                <dt>Valid until</dt>
+                                <dd>
+                                    <?= $valid_until ? esc(format_date($valid_until)) : 'Does not expire' ?>
+                                    <?php if ($past_validity): ?>
+                                        <span class="badge" style="background-color:var(--color-warning);">Expired</span>
+                                    <?php endif; ?>
+                                </dd>
+                            </div>
+                        <?php endif; ?>
                     </dl>
                     <dt style="font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase;">Purpose</dt>
                     <p><?= $r['docreq_purpose'] ? nl2br(esc($r['docreq_purpose'])) : ($expired ? $erased_note : '') ?></p>

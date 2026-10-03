@@ -55,6 +55,12 @@ $status = $r['status_name'];
 $expires_at = docreq_download_expires_at($r);
 $expired = docreq_is_expired($r);
 $fee = docreq_fee((int) $r['doc_type']);
+
+// Document validity (includes/document-validity.php)  how long the
+// ISSUED document stays valid for its purpose. NOT the same thing as
+// $expired above (that's about erasing the request's data on our side).
+$valid_until = $status === DOCREQ_STATUS_COMPLETED ? docreq_valid_until($r) : null;
+$past_validity = docreq_is_past_validity($valid_until);
 $message = get_message();
 
 // PayMongo (Phase 10): if this request is paid online and the payment
@@ -112,8 +118,10 @@ require __DIR__ . '/../portal/partials/header.php';
                 <strong><?= esc(date('F j, Y', $expires_at)) ?></strong>. As stated in our
                 <a href="<?= esc(BASE_URL) ?>/modules/resident/privacy-policy.php#retention">data retention policy</a>,
                 the personal details on this request have been (or are about to be) permanently erased.
-                The printed document you already have remains valid, and its QR code can still be verified.
-                If you need another copy, please file a new request.
+                Its QR code can still be verified either way.
+                <?= $past_validity
+                    ? 'The document itself has also passed its validity period (see below) and is no longer valid for its purpose — please file a new request.'
+                    : 'The printed document you already have is still valid for its purpose (see below). If you need another copy, please file a new request.' ?>
             </p>
         <?php else: ?>
             <p>Your document has been released. You can download your copy below.</p>
@@ -126,6 +134,12 @@ require __DIR__ . '/../portal/partials/header.php';
                 (<a href="<?= esc(BASE_URL) ?>/modules/resident/privacy-policy.php#retention">data retention policy</a>),
                 so save or print your copy before then.
             </p>
+            <?php if ($past_validity): ?>
+                <p class="alert alert-warning" style="margin-bottom:0;">
+                    This document has passed its validity period and is no longer valid for its original purpose.
+                    You can still download your copy, but you'll likely need to file a new request for a fresh one.
+                </p>
+            <?php endif; ?>
         <?php endif; ?>
     <?php else: ?>
         <div class="progress">
@@ -171,6 +185,17 @@ require __DIR__ . '/../portal/partials/header.php';
         <div><dt>Payment method</dt><dd><?= esc($r['payment_name'] ?: '') ?></dd></div>
         <div><dt>Payment status</dt><dd><?= esc($r['transac_status'] ?: '') ?></dd></div>
         <div><dt>Date requested</dt><dd><?= esc(format_date($r['date_added'], 'M d, Y g:i A')) ?></dd></div>
+        <?php if ($status === DOCREQ_STATUS_COMPLETED): ?>
+            <div>
+                <dt>Valid until</dt>
+                <dd>
+                    <?= $valid_until ? esc(format_date($valid_until)) : 'Does not expire' ?>
+                    <?php if ($past_validity): ?>
+                        <span class="badge" style="background-color:var(--color-warning);">Expired</span>
+                    <?php endif; ?>
+                </dd>
+            </div>
+        <?php endif; ?>
     </dl>
     <dt style="font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase;">Purpose</dt>
     <?php if ($r['docreq_purpose'] === null && $expired): ?>

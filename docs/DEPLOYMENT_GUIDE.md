@@ -257,3 +257,20 @@ It adds `pob_city` / `pob_province`, backfills them from the old `pob`
 text ("Lian, Batangas" -> Lian / Batangas; a trailing "Philippines" is
 dropped), drops `pob`, and converts old survey answers. Safe to re-run.
 The app code requires the new columns, so deploy code and migration together.
+
+## Schema migration: document validity (2026-10)
+If the database predates document validity periods, back it up, then run once:
+
+```
+php scripts/migrate-document-validity.php           # dry run
+php scripts/migrate-document-validity.php --apply
+```
+
+Adds `document_type.validity_months` (seeded: Barangay Clearance /
+Certificate of Indigency / Certificate of Residency = 6 months, Barangay
+ID = 36) and `document_request.validity_months_at_release`, backfilled
+for every already-Completed request at TODAY's `document_type` setting
+(the exact setting at each one's own release date was never recorded
+before this feature existed). Safe to re-run. The app code requires
+both columns, so deploy code and migration together — same as the
+place-of-birth migration above.

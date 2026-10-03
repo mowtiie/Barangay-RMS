@@ -34,6 +34,8 @@ function render_document_printout(array $r, string $back_url): void
     $full_name = trim($r['firstname'] . ' ' . ($r['midname'] ? $r['midname'] . ' ' : '') . $r['lastname']);
     $verify_url = docreq_verify_url($r['qr_code_value']);
     $released_on = $r['date_modified'] ?: $r['date_added'];
+    $valid_until = docreq_valid_until($r); // includes/document-validity.php  null = never expires
+    $past_validity = docreq_is_past_validity($valid_until);
     ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -99,6 +101,7 @@ function render_document_printout(array $r, string $back_url): void
             <?php endif; ?>
             <div><span class="label">Purpose:</span><?= esc($r['docreq_purpose'] ?: '') ?></div>
             <div><span class="label">Date released:</span><?= esc(format_date($released_on, 'F d, Y')) ?></div>
+            <div><span class="label">Valid until:</span><?= $valid_until ? esc(format_date($valid_until, 'F d, Y')) : 'Does not expire' ?><?= $past_validity ? ' (EXPIRED)' : '' ?></div>
         </div>
 
         <div class="footer">

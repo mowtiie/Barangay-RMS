@@ -135,7 +135,7 @@ resident name, amount paid  giving the barangay an organized
 collections record. Reads from `transactions`, linked to
 `document_request`.
 
-### 2.6.1 Document Fee Settings *(new, 2026-09  confirm with adviser)*
+### 2.6.1 Document Fee & Validity Settings *(new, 2026-09/2026-10  confirm with adviser)*
 Chairman/Secretary edit the peso fee for each of the four canonical
 documents (2.3/1.1.1). Previously a hardcoded constant
 (`includes/document-fees.php`'s `DOCREQ_FEES`) that nobody could change
@@ -173,6 +173,30 @@ Catalog entry lives in `includes/permissions-catalog.php` alongside the
 other operational modules  this is a `require_permission()` module,
 not a `require_role()` one, so it's part of the ordinary matrix (2.8.4),
 unlike System Users/Backup/Audit Trail which stay hardcoded.
+
+**Document validity** *(new, 2026-10, per adviser)*  the same page also
+sets how many months an **issued** document stays valid for its purpose
+(0 = never expires), in `document_type.validity_months` (another
+proposed schema addition, flagged in `docs/DATABASE_SCHEMA.sql`). This
+is a different question from **data retention** (2.7/2.8.5-adjacent 
+how long we keep the request's own personal data, `includes/data-
+retention.php`): validity is about the paper document's legal/policy
+lifespan, retention is about our database. Seeded: Barangay Clearance /
+Certificate of Indigency / Certificate of Residency = 6 months,
+Barangay ID = 36 months.
+
+A document's validity is **frozen onto its own row** the moment it's
+released (`document_request.validity_months_at_release`, set in
+`handle_advance()` alongside `qr_code_value`)  changing the setting on
+this page only applies to documents released **after** the change, a
+document already in someone's hands keeps the period it was promised.
+Shown on the printed/downloaded document, the resident's and staff's
+request detail pages, and checked on the public QR verification page
+(`modules/verify-document.php`), which marks an otherwise-genuine
+document "Genuine, but expired" past its validity date  distinct from
+"not found" (not genuine) and unaffected by data retention having
+already scrubbed the request's other personal fields. See
+`includes/document-validity.php`.
 
 ### 2.7 Reports
 Generated from stored data, filterable, printable, and exportable to
