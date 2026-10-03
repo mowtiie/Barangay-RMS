@@ -412,12 +412,21 @@ function handle_advance(): void
                 ? DOCREQ_TRANSAC_SUCCESS
                 : DOCREQ_TRANSAC_PAID;
 
+            // Document validity (includes/document-validity.php): freeze
+            // TODAY's validity_months onto this request at the moment it's
+            // released, so a later change to the document type's policy
+            // never retroactively shortens/lengthens a document already
+            // issued  see validity_months_at_release's comment in
+            // docs/DATABASE_SCHEMA.sql.
+            $validity_months = docreq_validity_months((int) $req['doc_type']);
+
             $upd = $pdo->prepare(
                 'UPDATE document_request
-                 SET docreq_status = ?, qr_code_value = ?, transac_status = ?, date_modified = NOW()
+                 SET docreq_status = ?, qr_code_value = ?, transac_status = ?,
+                     validity_months_at_release = ?, date_modified = NOW()
                  WHERE id = ?'
             );
-            $upd->execute([$next_id, $qr_token, $transac_status, $id]);
+            $upd->execute([$next_id, $qr_token, $transac_status, $validity_months, $id]);
 
             // One transactions row per released document. A PayMongo
             // request already has one, written by the webhook the moment

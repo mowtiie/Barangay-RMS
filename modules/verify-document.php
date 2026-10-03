@@ -59,7 +59,7 @@ if ($code !== '') {
     } elseif (strlen($code) === 32 && ctype_xdigit($code)) {
         $stmt = $pdo->prepare(
             "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.docreq_purpose,
-                    dr.date_modified, dr.date_added, dt.doctype_name, drs.status_name
+                    dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name
              FROM document_request dr
              LEFT JOIN document_type dt ON dr.doc_type = dt.id
              LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
@@ -72,7 +72,7 @@ if ($code !== '') {
     } elseif (strlen($code) === 6) {
         $stmt = $pdo->prepare(
             "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.docreq_purpose,
-                    dr.date_modified, dr.date_added, dt.doctype_name, drs.status_name
+                    dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name
              FROM document_request dr
              LEFT JOIN document_type dt ON dr.doc_type = dt.id
              LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
@@ -110,6 +110,19 @@ $full_name = $record
     ? trim($record['firstname'] . ' ' . ($record['midname'] ? $record['midname'] . ' ' : '') . $record['lastname'])
     : '';
 $released_on = $record ? ($record['date_modified'] ?: $record['date_added']) : null;
+
+// Document validity (includes/document-validity.php): whether this
+// document is still valid for its purpose, as opposed to whether it's
+// GENUINE (a separate question, answered above by $record itself). A
+// record whose data was later scrubbed by data retention (purpose/dob/
+// etc. set NULL  includes/data-retention.php) is still looked up and
+// shown here exactly the same; only the minimal fields this page ever
+// displays (type, ref code, name, release date) are needed either way.
+// Uses validity_months_at_release (frozen at release), never a live
+// document_type lookup  a later policy change must not retroactively
+// flip an already-issued document to "expired" or back.
+$valid_until = $record ? docreq_valid_until_from_months($released_on, (int) ($record['validity_months_at_release'] ?? 0)) : null;
+$past_validity = docreq_is_past_validity($valid_until);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -127,6 +140,7 @@ $released_on = $record ? ($record['date_modified'] ?: $record['date_added']) : n
         .verify-head { padding: 24px; text-align: center; color: #fff; }
         .verify-head.ok { background: var(--color-success); }
         .verify-head.bad { background: var(--color-danger); }
+        .verify-head.warn { background: var(--color-warning); }
         .verify-head h1 { margin: 8px 0 0; font-size: 20px; }
         .verify-body { padding: 24px; }
         .verify-body dl { margin: 0; }
@@ -158,18 +172,37 @@ $released_on = $record ? ($record['date_modified'] ?: $record['date_added']) : n
                     again, or contact the barangay hall directly.</p>
                 </div>
             <?php elseif ($record): ?>
-                <div class="verify-head ok">
-                    &#10004;
-                    <h1>Genuine document</h1>
-                </div>
+                <?php if ($past_validity): ?>
+                    <div class="verify-head warn">
+                        &#9888;
+                        <h1>Genuine, but expired</h1>
+                    </div>
+                <?php else: ?>
+                    <div class="verify-head ok">
+                        &#10004;
+                        <h1>Genuine document</h1>
+                    </div>
+                <?php endif; ?>
                 <div class="verify-body">
-                    <p>This document was issued by Barangay Balibago and is recorded as released.</p>
+                    <p>
+                        This document was issued by Barangay Balibago and is recorded as released.
+                        <?php if ($past_validity): ?>
+                            However, it has <strong>passed its validity period</strong> and is no
+                            longer valid for its original purpose  the bearer should be asked to
+                            request a fresh one.
+                        <?php endif; ?>
+                    </p>
                     <dl>
                         <dt>Document</dt><dd><?= esc($record['doctype_name'] ?? 'Barangay document') ?></dd>
                         <dt>Reference code</dt><dd><?= esc($record['ref_code']) ?></dd>
                         <dt>Issued to</dt><dd><?= esc($full_name) ?></dd>
                         <dt>Purpose</dt><dd><?= esc($record['docreq_purpose'] ?: '') ?></dd>
                         <dt>Date released</dt><dd><?= esc(format_date($released_on, 'F d, Y')) ?></dd>
+                        <dt>Valid until</dt>
+                        <dd>
+                            <?= $valid_until ? esc(format_date($valid_until, 'F d, Y')) : 'Does not expire' ?>
+                            <?php if ($past_validity): ?> &mdash; <strong>EXPIRED</strong><?php endif; ?>
+                        </dd>
                     </dl>
                     <p class="muted">Details differ from the printout in front of you? Do not accept the document and contact the barangay hall.</p>
                 </div>

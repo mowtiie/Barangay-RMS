@@ -3,19 +3,27 @@
  * =====================================================================
  * FEES CONTROLLER  modules/admin/document-settings/controller.php
  * =====================================================================
- * One POST action: ?action=save  updates document_type.fee_amount for
- * each canonical document AND (Phase 13) the court_reservation_fee
- * barangay_settings row, in one transaction. Chairman/Secretary only
- * (document_settings.edit). Every changed fee is written to the Audit
- * Trail via log_activity(), same convention as the Role Permissions
- * controller; the court fee change is logged with the same phrasing
- * modules/admin/barangay-settings/controller.php uses for its own
- * settings, since it genuinely is a barangay_settings change.
+ * One POST action: ?action=save  updates document_type.fee_amount AND
+ * (2026-10) document_type.validity_months for each canonical document,
+ * AND (Phase 13) the court_reservation_fee barangay_settings row, all in
+ * one transaction. Chairman/Secretary only (document_settings.edit).
+ * Every change is written to the Audit Trail via log_activity(), same
+ * convention as the Role Permissions controller; the court fee change is
+ * logged with the same phrasing modules/admin/barangay-settings/
+ * controller.php uses for its own settings, since it genuinely is a
+ * barangay_settings change.
+ *
+ * validity_months here is the CURRENT policy, applied only to documents
+ * released from now on  an already-released document's validity is
+ * frozen onto its own row at release time (validity_months_at_release,
+ * set by handle_advance() in the Document Request controller) and is
+ * never affected by a later save here. See includes/document-validity.php.
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/barangay-settings.php'; // barangay_setting()
+require_once __DIR__ . '/../../../includes/document-validity.php'; // DOCREQ_VALIDITY_MIN/MAX_MONTHS
 
 require_permission('document_settings.edit');
 
@@ -37,10 +45,11 @@ if ($action !== 'save') {
 }
 
 $posted = $_POST['fee'] ?? [];
+$posted_validity = $_POST['validity'] ?? [];
 $staff_id = (int) $_SESSION['user_id'];
 
 $current = [];
-foreach ($pdo->query('SELECT id, doctype_name, fee_amount FROM document_type') as $row) {
+foreach ($pdo->query('SELECT id, doctype_name, fee_amount, validity_months FROM document_type') as $row) {
     $current[(int) $row['id']] = $row;
 }
 
@@ -60,6 +69,22 @@ foreach ($current as $id => $row) {
     $updates[$id] = ['name' => $row['doctype_name'], 'old' => $old_fee, 'new' => $new_fee];
 }
 
+$validity_updates = [];
+foreach ($current as $id => $row) {
+    if (!isset($posted_validity[$id]) || !ctype_digit((string) $posted_validity[$id])) {
+        continue;
+    }
+    $new_months = (int) $posted_validity[$id];
+    if ($new_months < DOCREQ_VALIDITY_MIN_MONTHS || $new_months > DOCREQ_VALIDITY_MAX_MONTHS) {
+        continue;
+    }
+    $old_months = (int) $row['validity_months'];
+    if ($new_months === $old_months) {
+        continue;
+    }
+    $validity_updates[$id] = ['name' => $row['doctype_name'], 'old' => $old_months, 'new' => $new_months];
+}
+
 // Court reservation fee (Phase 13)  a barangay_settings row, not a
 // document_type row, but saved through this same form/transaction. See
 // includes/barangay-settings.php's 'Fees' catalog group.
@@ -73,7 +98,7 @@ if ($court_fee_posted !== null && is_numeric($court_fee_posted)) {
     }
 }
 
-if (empty($updates) && $court_fee_change === null) {
+if (empty($updates) && empty($validity_updates) && $court_fee_change === null) {
     redirect(BASE_URL . '/modules/admin/document-settings/index.php', 'No changes to save.', 'info');
 }
 
@@ -87,6 +112,20 @@ try {
             $staff_id,
             sprintf(
                 'Document fee changed: %s  ₱%.2f -> ₱%.2f',
+                $change['name'],
+                $change['old'],
+                $change['new']
+            )
+        );
+    }
+
+    $stmt = $pdo->prepare('UPDATE document_type SET validity_months = ? WHERE id = ?');
+    foreach ($validity_updates as $id => $change) {
+        $stmt->execute([$change['new'], $id]);
+        log_activity(
+            $staff_id,
+            sprintf(
+                'Document validity changed: %s — %d -> %d month(s) (applies to documents released from now on only)',
                 $change['name'],
                 $change['old'],
                 $change['new']
@@ -120,9 +159,9 @@ try {
     redirect(BASE_URL . '/modules/admin/document-settings/index.php', 'Something went wrong  no changes were saved.', 'error');
 }
 
-$n = count($updates) + ($court_fee_change !== null ? 1 : 0);
+$n = count($updates) + count($validity_updates) + ($court_fee_change !== null ? 1 : 0);
 redirect(
     BASE_URL . '/modules/admin/document-settings/index.php',
-    "Saved  {$n} fee" . ($n === 1 ? '' : 's') . ' updated.',
+    "Saved  {$n} setting" . ($n === 1 ? '' : 's') . ' updated.',
     'success'
 );

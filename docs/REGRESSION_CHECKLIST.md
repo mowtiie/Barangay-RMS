@@ -96,7 +96,7 @@ steps 2–4 actually happens live.
 - [ ] Copy the QR's target URL (or scan it) and open it in a new
       **incognito/no-login** tab → `modules/verify-document.php?code=...`
       shows the document type, ref code, resident name, purpose, release
-      date  no login required.
+      date, and **Valid until**  no login required.
 
 ### A8. Submit a survey
 - [ ] Services → **Survey** → form is pre-filled from `qatest1`'s
@@ -330,6 +330,45 @@ when done.
 - [ ] After the change, Terms §6, the Privacy Policy, the resident's
       "Available to download until ..." date and the staff "Reprintable
       until ..." date all show the new period.
+
+---
+
+## Part H — Document validity (also safest on a throwaway copy)
+
+Distinct from Part G: this is how long an **issued** document stays
+valid for its purpose, not how long we keep its data.
+
+- [ ] **Fees & Validity** page shows a "Valid for (months)" column
+      alongside the fee for each of the 4 documents; `0` shows "Never
+      expires"; min/max are enforced (an out-of-range value is silently
+      not saved, same as an invalid fee).
+- [ ] Lengthen Barangay Clearance's validity (e.g. 6 → 12) → saved
+      immediately, Audit Trail row "Document validity changed: Barangay
+      Clearance: 6 -> 12 month(s)...".
+- [ ] Release a NEW Barangay Clearance request now → its detail view,
+      download, and printout all show "Valid until" = release date + 12
+      months (the period just set).
+- [ ] Now shorten Barangay Clearance back down (e.g. 12 → 3) → the
+      request released in the step above is **unaffected** (still valid
+      for 12 months, not retroactively cut to 3); only a request
+      released *after* this change gets 3 months.
+- [ ] On a copy of the DB, backdate that request's release date past
+      its validity (e.g. `UPDATE document_request SET date_modified =
+      NOW() - INTERVAL 13 MONTH WHERE id = ...`) → staff view and the
+      resident's own view both show an **Expired** badge next to "Valid
+      until"; the printed/downloaded sheet shows "(EXPIRED)"; the public
+      QR verification page (no login) shows **"Genuine, but expired"**
+      (amber, not red/green) with the same date and an EXPIRED mark, not
+      the plain "Genuine document" state and not "No matching document".
+- [ ] A document type set to `0` (e.g. Barangay ID) never shows Expired
+      no matter how old the request  "Does not expire" everywhere instead.
+- [ ] This is independent of Data Retention (Part G): a request whose
+      personal fields were already erased by retention still verifies
+      and still shows its correct release/valid-until dates (only the
+      Purpose line goes blank); a request past its validity but still
+      within the retention window still prints/downloads normally, just
+      marked expired.
+
 ---
 
 ## What changed since `docs/PROTOTYPE_STATUS.md` (2026-09-04)  why this

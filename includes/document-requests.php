@@ -26,6 +26,10 @@ require_once __DIR__ . '/constants.php';
 // amount without this whole helper. Re-required here so every existing
 // caller of document-requests.php still gets docreq_fee() as before.
 require_once __DIR__ . '/document-fees.php';
+// Same reasoning for docreq_validity_months() / docreq_valid_until()
+// (2026-10)  how long an ISSUED document stays valid, as opposed to
+// how long WE keep its data (includes/data-retention.php).
+require_once __DIR__ . '/document-validity.php';
 
 /**
  * document_request_status lookup, seeded in docs/DATABASE_SCHEMA.sql as

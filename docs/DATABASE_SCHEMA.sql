@@ -66,14 +66,25 @@ CREATE TABLE document_type (
   id INT AUTO_INCREMENT PRIMARY KEY,
   doctype_name VARCHAR(50) NOT NULL,
   doc_filename LONGTEXT,
-  fee_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00
+  fee_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  -- 2026-10 (adviser, not in the original data dictionary -- confirm):
+  -- how many months an ISSUED document stays valid for its purpose,
+  -- counted from its release date -- a policy/legal question, distinct
+  -- from data retention (how long WE keep the request's personal data;
+  -- see includes/data-retention.php). 0 = never expires. Editable by
+  -- Chairman/Secretary alongside fee_amount on the Fees & Validity page
+  -- (modules/admin/document-settings/); see includes/document-validity.php.
+  -- This is the CURRENT policy applied to newly-released documents --
+  -- see document_request.validity_months_at_release below for why a
+  -- released document does not simply re-read this column forever.
+  validity_months INT NOT NULL DEFAULT 6
 ) ENGINE=InnoDB;
 
-INSERT INTO document_type (doctype_name, fee_amount) VALUES
-  ('Barangay Clearance', 150.00),
-  ('Certificate of Indigency', 100.00),
-  ('Certificate of Residency', 150.00),
-  ('Barangay ID', 100.00);
+INSERT INTO document_type (doctype_name, fee_amount, validity_months) VALUES
+  ('Barangay Clearance', 150.00, 6),
+  ('Certificate of Indigency', 100.00, 6),
+  ('Certificate of Residency', 150.00, 6),
+  ('Barangay ID', 100.00, 36);
 
 -- ---------------------------------------------------------------------
 -- Table 1: users -- FROM THESIS
@@ -351,6 +362,17 @@ CREATE TABLE document_request (
   docreq_purpose LONGTEXT,
   transac_status VARCHAR(20) DEFAULT 'Pending',   -- Pending / Success / Failed / Paid
   qr_code_value VARCHAR(64) NULL,
+  -- 2026-10 (adviser, not in the original data dictionary -- confirm):
+  -- document_type.validity_months FROZEN at the moment this request was
+  -- released (set once, in the same UPDATE that sets docreq_status to
+  -- Completed -- see handle_advance() in modules/admin/document-requests/
+  -- controller.php). NULL until released. Deliberately NOT re-read live
+  -- from document_type at display/verify time: if the Chairman later
+  -- shortens the Barangay Clearance's validity from 6 to 3 months, a
+  -- Clearance already in someone's hands keeps the 6 months it was
+  -- promised when issued -- only documents released AFTER the change get
+  -- the new period. See includes/document-validity.php.
+  validity_months_at_release INT NULL,
   paymongo_link_id VARCHAR(64) NULL,              -- PROPOSED ADDITION, Phase 10
   paymongo_checkout_url VARCHAR(512) NULL,        -- PROPOSED ADDITION, Phase 10
   resident_seen TINYINT(1) NOT NULL DEFAULT 1,    -- PROPOSED ADDITION, Phase 18: notification bell
