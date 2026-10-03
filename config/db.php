@@ -228,6 +228,10 @@ function test_db_connection(PDO $pdo): array {
  *                          (Phase 9A)  announcement broadcasts, court
  *                          reservation approve/reject. No real gateway
  *                          yet; includes/sms-helper.php writes here.
+ *   email_log               Outbox + history for system emails (2026-10)
+ *                          the Electronic Payment Acknowledgement after
+ *                          a PayMongo payment. The webhook queues a row;
+ *                          includes/payment-acknowledgement.php sends it.
  *
  * -- SOFT DELETES (archive column) ------------------------------------
  * We NEVER hard-delete a record table row. Instead, "deleting" means

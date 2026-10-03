@@ -56,6 +56,9 @@ require_once __DIR__ . '/backup-helper.php';
 // ...and maybe_run_data_retention(), the same kind of fallback trigger
 // for the daily retention cleanup (includes/data-retention.php).
 require_once __DIR__ . '/data-retention.php';
+// ...and the queued-email sender (payment acknowledgements), piggybacked
+// on both staff and resident requests below.
+require_once __DIR__ . '/payment-acknowledgement.php';
 
 /**
  * How often a logged-in STAFF session re-checks its account against the
@@ -99,6 +102,11 @@ function require_login(): void {
         // hosts without cron, throttled per session, a no-op when it
         // already ran in the last 24h or DATA_RETENTION_ENABLED=0.
         maybe_run_data_retention($pdo);
+
+        // Sends any queued payment-acknowledgement emails: a fallback for
+        // hosts without the every-5-minutes cron. Throttled per session;
+        // a single cheap query when nothing is queued.
+        maybe_send_queued_emails($pdo);
     }
 }
 
@@ -269,6 +277,11 @@ function require_resident_login(): void
     }
 
     revalidate_resident_session();
+
+    // A resident back from PayMongo usually lands here before cron runs:
+    // send their own queued payment acknowledgement now (throttled).
+    global $pdo;
+    maybe_send_resident_emails($pdo, (int) $_SESSION['user_id']);
 }
 
 /**

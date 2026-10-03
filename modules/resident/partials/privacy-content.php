@@ -77,6 +77,13 @@
         <li><strong>PayMongo</strong>  processes document-fee payments. The Barangay does not receive or store your card/e-wallet details, only a payment reference and status.</li>
         <li><strong>Our SMS gateway (Semaphore)</strong>  delivers SMS notifications about your document requests and court reservations to the mobile number you provided.</li>
     </ul>
+    <p>
+        When you pay a fee online, we email an <strong>Electronic Payment
+        Acknowledgement</strong> to your account email. It contains only
+        your name, the reference code, what you paid for, the amount, and
+        the payment date and reference. It is sent from the Barangay's own
+        mailbox on our web hosting, not through a separate email company.
+    </p>
 </div>
 
 <div class="section">

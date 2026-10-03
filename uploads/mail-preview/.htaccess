@@ -1,0 +1,15 @@
+# =========================================================================
+# uploads/mail-preview/.htaccess  2026-10 (email acknowledgements)
+# =========================================================================
+# In log-only mode (MAIL_HOST blank in .env) includes/mail-helper.php
+# saves each email here as an .html file instead of sending it. They hold
+# residents' names, email addresses and payment details, so deny ALL
+# direct access, same as uploads/backups/. Open them from disk instead.
+# =========================================================================
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

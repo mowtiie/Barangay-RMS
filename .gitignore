@@ -20,4 +20,10 @@
 /uploads/backups/*
 !/uploads/backups/.htaccess
 
+# Log-only mode email previews (includes/mail-helper.php) -- contain
+# residents' names and payment details.
+!/uploads/mail-preview/
+/uploads/mail-preview/*
+!/uploads/mail-preview/.htaccess
+
 .claude/settings.local.json

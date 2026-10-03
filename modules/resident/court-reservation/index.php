@@ -68,13 +68,17 @@ $pdo->prepare('UPDATE court_reservations SET resident_seen = 1 WHERE resident_id
     ->execute([(int) $_SESSION['user_id']]);
 
 $my_res_stmt = $pdo->prepare(
-    'SELECT id, purpose, reservation_date, time_start, time_end, status, rejection_reason,
-            ref_code, paymongo_checkout_url, payment_expires_at, date_created
-     FROM court_reservations
-     WHERE resident_id = ?
-     ORDER BY date_created DESC'
+    'SELECT cr.id, cr.purpose, cr.reservation_date, cr.time_start, cr.time_end, cr.status, cr.rejection_reason,
+            cr.ref_code, cr.paymongo_checkout_url, cr.payment_expires_at, cr.date_created,
+            EXISTS (SELECT 1 FROM court_reservation_transactions t
+                    JOIN payment_type pt ON pt.id = t.payment_type
+                    WHERE t.reservation_id = cr.id AND pt.type_name = ?) AS paid_online
+     FROM court_reservations cr
+     WHERE cr.resident_id = ?
+     ORDER BY cr.date_created DESC'
 );
-$my_res_stmt->execute([(int) $_SESSION['user_id']]);
+// paid_online: has an Electronic Payment Acknowledgement to link to.
+$my_res_stmt->execute([PAYMENT_TYPE_PAYMONGO, (int) $_SESSION['user_id']]);
 $my_reservations = $my_res_stmt->fetchAll();
 
 // ---------------------------------------------------------------------
@@ -377,6 +381,9 @@ require __DIR__ . '/../portal/partials/header.php';
                 <div class="reservation-meta">
                     <span>Requested <?= esc(format_date($r['date_created'], 'M d, Y')) ?></span>
                     <span>Ref: <?= esc($r['ref_code'] ?? '') ?></span>
+                    <?php if ($r['paid_online']): ?>
+                        <a href="<?= esc(BASE_URL) ?>/modules/resident/payment-acknowledgement.php?type=court&id=<?= (int) $r['id'] ?>" target="_blank">Payment acknowledgement</a>
+                    <?php endif; ?>
                 </div>
 
                 <?php if ($r['status'] === COURT_STATUS_REJECTED && !empty($r['rejection_reason'])): ?>

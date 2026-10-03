@@ -39,6 +39,10 @@
  *                            REAL amount from PayMongo. Phase 5A's
  *                            release flow then sees a transaction already
  *                            exists and won't insert a duplicate.
+ *                            Also queues the resident's Electronic Payment
+ *                            Acknowledgement email (email_log row, same DB
+ *                            transaction). Sending happens elsewhere, see
+ *                            includes/payment-acknowledgement.php.
  *   4. payment.failed / link.payment.failed -> handled below too, defensively,
  *                            in case PayMongo ever sends one for a link-
  *                            originated payment (it currently doesn't) or
@@ -61,6 +65,7 @@ require_once __DIR__ . '/../../config/db.php';           // $pdo
 require_once __DIR__ . '/../../includes/document-requests.php'; // constants + payment_type_id()
 require_once __DIR__ . '/../../includes/paymongo-helper.php';
 require_once __DIR__ . '/../../includes/court-reservations.php'; // Phase 13  court_reservation_fee(), COURT_STATUS_*
+require_once __DIR__ . '/../../includes/payment-acknowledgement.php'; // payment_ack_queue()  queues the receipt email, never sends it here
 
 header('Content-Type: text/plain');
 
@@ -237,6 +242,11 @@ if ($request !== null) {
                  VALUES (?, ?, ?, ?, ?, ?, NOW())'
             );
             $ins->execute([$request_id, $paymongo_type_id, $request['firstname'], $request['midname'], $request['lastname'], $amount_pesos]);
+
+            // Queue (not send) the resident's Electronic Payment
+            // Acknowledgement, only when this delivery recorded the
+            // payment. Never throws, so it can't fail the payment.
+            payment_ack_queue($pdo, 'docreq', (int) $pdo->lastInsertId());
         }
 
         $pdo->commit();
@@ -316,6 +326,9 @@ try {
             $court_reservation['firstname'], $court_reservation['midname'], $court_reservation['lastname'],
             $amount_pesos,
         ]);
+
+        // Same as the document branch: queue the acknowledgement email.
+        payment_ack_queue($pdo, 'court', (int) $pdo->lastInsertId());
     }
 
     // Only move it into the staff queue if it's still the Pending-Payment

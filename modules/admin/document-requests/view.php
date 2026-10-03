@@ -16,6 +16,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/document-requests.php';
 require_once __DIR__ . '/../../../includes/qr.php';
+require_once __DIR__ . '/../../../includes/payment-acknowledgement.php';
 
 require_permission('document_requests.view');
 
@@ -252,6 +253,8 @@ $message = get_message();
                     <dt style="font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase;">Purpose</dt>
                     <p><?= $r['docreq_purpose'] ? nl2br(esc($r['docreq_purpose'])) : ($expired ? $erased_note : '') ?></p>
                 </div>
+
+                <?php render_payment_ack_panel($pdo, 'docreq', $id, has_permission(payment_ack_permission('docreq', 'resend'))); ?>
 
                 <?php if ($status === DOCREQ_STATUS_COMPLETED): ?>
                     <div class="panel">
