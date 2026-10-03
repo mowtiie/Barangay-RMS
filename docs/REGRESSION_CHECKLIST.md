@@ -279,6 +279,51 @@ Do it in this order so only the one throwaway change gets reverted:
 
 ---
 
+## Part G — Data retention (run on a THROWAWAY copy of the database)
+
+Real deletions can't be undone. Copy the DB first (phpMyAdmin → Export,
+then import into e.g. `census_retention_test`), point `.env`'s `DB_NAME`
+at the copy, and set `DATA_RETENTION_ENABLED=1` there. Point it back
+when done.
+
+- [ ] `php scripts/run-data-retention.php --dry-run` lists a count per
+      rule and changes nothing (re-run: same counts).
+- [ ] `php scripts/run-data-retention.php` → "run complete" with the
+      same counts; running it again says "Not due yet"; `--force`
+      again → all zeros.
+- [ ] Audit Trail (as `chairman`): one "Data retention: ..." row per
+      record by user `system`, no names/emails/phone numbers in them,
+      plus one "Data retention run" summary row.
+- [ ] A released request older than 30 days: staff view shows "Erased
+      (data retention)" for DOB/POB/email/contact/purpose and no Print
+      button (print.php → 410); the QR verification page still says
+      "recorded as released" with the original release date.
+- [ ] Same request as the resident: "download period ended on ...",
+      no Download button (download.php → 410). A request released under
+      30 days ago shows "Available to download until ...".
+- [ ] Resident Verification → a resident decided over 30 days ago: ID
+      photo and location both say "Erased under the data retention
+      policy"; ID type / decided-on date still shown.
+- [ ] Revenue Records totals unchanged; Approved court reservations and
+      anything with a payment still present.
+- [ ] Privacy Policy → "How Long We Keep It" lists the same periods;
+      Terms of Service section 6 links to it.
+- [ ] **Settings → Data Retention** as `secretary` and `chairman` opens;
+      as `bhw` and `admin` → 403, and the menu item isn't shown.
+- [ ] Enter a value outside the allowed range (e.g. 3 for released
+      documents) → rejected with the range in the message; nothing saved.
+- [ ] Lengthen a period (e.g. SMS log 90 → 120) → saved straight away,
+      Audit Trail row "Data retention period changed: ... 90 -> 120 days".
+- [ ] Shorten a period (e.g. released documents 30 → 10) → NOT saved
+      yet; a red "Confirm" panel shows "N existing records would be
+      permanently erased..."; that N matches
+      `php scripts/run-data-retention.php --dry-run` after confirming.
+      **Cancel** → nothing saved. Repeat and **Confirm & save** → saved.
+- [ ] After the change, Terms §6, the Privacy Policy, the resident's
+      "Available to download until ..." date and the staff "Reprintable
+      until ..." date all show the new period.
+---
+
 ## What changed since `docs/PROTOTYPE_STATUS.md` (2026-09-04)  why this
 ## checklist doesn't match that doc exactly
 

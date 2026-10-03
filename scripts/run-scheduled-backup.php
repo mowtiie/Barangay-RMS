@@ -45,6 +45,7 @@ require_once __DIR__ . '/../config/db.php';           // $pdo, $env
 require_once __DIR__ . '/../includes/constants.php';  // ROLE_*
 require_once __DIR__ . '/../includes/activity-logger.php'; // log_activity()
 require_once __DIR__ . '/../includes/backup-helper.php';   // run_scheduled_backup_if_due()
+require_once __DIR__ . '/../includes/system-actor.php';    // system_actor_user_id()
 
 /**
  * The lowest-id active System Administrator account, to attribute an
@@ -63,7 +64,10 @@ function find_backup_actor_user_id(PDO $pdo): ?int
     return $id === false ? null : (int) $id;
 }
 
-$actor_user_id = find_backup_actor_user_id($pdo);
+// Prefer the System account (includes/system-actor.php) so the Audit
+// Trail doesn't show a person doing an unattended backup; fall back to
+// the lowest-id active Administrator if it can't be found/created.
+$actor_user_id = system_actor_user_id($pdo) ?? find_backup_actor_user_id($pdo);
 if ($actor_user_id === null) {
     fwrite(STDERR, "No active System Administrator account found  cannot attribute a cron backup. Nothing was done.\n");
     exit(1);

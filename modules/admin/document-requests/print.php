@@ -46,4 +46,11 @@ if ($r['status_name'] !== DOCREQ_STATUS_COMPLETED || empty($r['qr_code_value']))
     die('This request has not been released yet  nothing to print.');
 }
 
+// Data retention: past docreq_retention_days() the request's personal details
+// are erased (includes/data-retention.php), so a reprint would be incomplete.
+if (docreq_is_expired($r)) {
+    http_response_code(410);
+    die('This document was released more than ' . docreq_retention_days() . ' days ago; its personal details were erased under the data retention policy, so it can no longer be reprinted. File a new request to issue another copy.');
+}
+
 render_document_printout($r, 'view.php?id=' . $id);

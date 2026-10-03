@@ -873,6 +873,8 @@ function run_scheduled_backup_if_due(PDO $pdo, int $actor_user_id, string $trigg
  * AND the session-level throttle has elapsed; the real due-check
  * happens in run_scheduled_backup_if_due().
  */
+require_once __DIR__ . '/system-actor.php';
+
 function maybe_run_automatic_backup(PDO $pdo, int $current_user_id): void
 {
     if (backup_auto_interval_hours() === null) {
@@ -885,7 +887,11 @@ function maybe_run_automatic_backup(PDO $pdo, int $current_user_id): void
     }
     $_SESSION['backup_auto_checked_at'] = time();
 
-    run_scheduled_backup_if_due($pdo, $current_user_id, "this session's login");
+    // Attributed to the System account (includes/system-actor.php), not to
+    // whoever's login happened to trigger it  falls back to that user only
+    // if the System account can't be found/created.
+    $actor = system_actor_user_id($pdo) ?? $current_user_id;
+    run_scheduled_backup_if_due($pdo, $actor, "a staff member's session");
 }
 
 /**

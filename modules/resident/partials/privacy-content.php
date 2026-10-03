@@ -89,18 +89,9 @@
     </ul>
 </div>
 
-<div class="section">
+<div class="section" id="retention">
     <h2>How Long We Keep It</h2>
-    <p>
-        Records are retained for as long as needed to fulfill the
-        purposes above and to comply with the Barangay's records-keeping
-        obligations as a local government unit. Removing a record from
-        active use (e.g. a resident who moved out or passed away, or an
-        archived request) marks it inactive rather than deleting it
-        immediately, so official records stay auditable.
-        <em>(Placeholder  exact retention schedules to be confirmed with
-        the barangay records officer / adviser before defense.)</em>
-    </p>
+    <?php require __DIR__ . '/retention-policy.php'; ?>
 </div>
 
 <div class="section">

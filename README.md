@@ -35,7 +35,8 @@ manage those records and process the requests.
 | 1.4 About | Barangay history, mission and vision, and the purpose of the portal. |
 | Registration & Verification | Residents sign up, then verify with a GPS location check and a government-ID upload before getting full access. |
 | My Profile | View account details; opt in or out of SMS notifications for document requests, court reservations, and announcements. |
-| Privacy Policy & Terms of Service | Legal/consent pages linked from the site footer; registration opens both in a read-then-accept modal (Terms, then Privacy) before the form unlocks. |
+| Privacy Policy & Terms of Service | Legal/consent pages linked from the site footer; registration opens both in a read-then-accept modal (Terms, then Privacy) before the form unlocks. Both publish the data retention schedule. |
+| Data retention | A daily job permanently deletes or erases personal data on a published schedule (e.g. a released document's personal details and download expire after 30 days; ID photos are erased 30 days after verification), while keeping a minimal, auditable record. Every deletion is logged in the Audit Trail under the `system` account. Periods are configurable (within fixed bounds) by the Chairman/Secretary under Settings → Data Retention; shortening one previews how many existing records it would erase before saving. See `includes/data-retention.php`. |
 
 ### 2.0 Record Management System (staff)
 

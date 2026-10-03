@@ -61,6 +61,13 @@ $tx->execute([$id]);
 $txn = $tx->fetch() ?: null;
 
 $status = $r['status_name'];
+
+// Data retention (includes/data-retention.php): docreq_retention_days() after
+// release the applicant's personal details are erased, so the document can no
+// longer be reprinted. The issuance record itself (and its QR) stays.
+$expired = docreq_is_expired($r);
+$expires_at = docreq_download_expires_at($r);
+$erased_note = '<span class="text-muted">Erased (data retention)</span>';
 $next = docreq_next_status($status);
 $advance_label = docreq_advance_label($status);
 // docs/WALKIN_DOCUMENT_FEE_PLAN.md  walk-in (resident_id NULL) is free.
@@ -157,7 +164,12 @@ $message = get_message();
                             <?php endif; ?>
                             <a href="form.php?id=<?= $id ?>" class="btn btn-secondary">Edit details</a>
                         <?php else: ?>
-                            <a href="print.php?id=<?= $id ?>" target="_blank" class="btn btn-primary">Print Document</a>
+                            <?php if ($expired): ?>
+                                <span class="text-muted">Released over <?= docreq_retention_days() ?> days ago — personal details erased under the data retention policy, so it can't be reprinted.</span>
+                            <?php else: ?>
+                                <a href="print.php?id=<?= $id ?>" target="_blank" class="btn btn-primary">Print Document</a>
+                                <span class="text-muted">Reprintable until <?= esc(date('M d, Y', $expires_at)) ?>.</span>
+                            <?php endif; ?>
                         <?php endif; ?>
 
                         <form method="post" action="controller.php?action=archive&id=<?= $id ?>" style="display:inline">
@@ -186,10 +198,10 @@ $message = get_message();
                     <h2>Applicant</h2>
                     <dl class="detail-grid">
                         <div><dt>Name</dt><dd><?= esc($full_name) ?></dd></div>
-                        <div><dt>Date of birth</dt><dd><?= $r['dob'] ? esc(format_date($r['dob'])) : '' ?></dd></div>
-                        <div><dt>Place of birth</dt><dd><?= esc($r['pob'] ?: '') ?></dd></div>
-                        <div><dt>Email</dt><dd><?= esc($r['email'] ?: '') ?></dd></div>
-                        <div><dt>Contact number</dt><dd><?= esc($r['contactno'] ?: '') ?></dd></div>
+                        <div><dt>Date of birth</dt><dd><?= $r['dob'] ? esc(format_date($r['dob'])) : ($expired ? $erased_note : '') ?></dd></div>
+                        <div><dt>Place of birth</dt><dd><?= $r['pob'] ? esc($r['pob']) : ($expired ? $erased_note : '') ?></dd></div>
+                        <div><dt>Email</dt><dd><?= $r['email'] ? esc($r['email']) : ($expired ? $erased_note : '') ?></dd></div>
+                        <div><dt>Contact number</dt><dd><?= $r['contactno'] ? esc($r['contactno']) : ($expired ? $erased_note : '') ?></dd></div>
                         <div>
                             <dt>Channel</dt>
                             <dd>
@@ -221,7 +233,7 @@ $message = get_message();
                         <div><dt>Last updated</dt><dd><?= $r['date_modified'] ? esc(format_date($r['date_modified'], 'M d, Y g:i A')) : '' ?></dd></div>
                     </dl>
                     <dt style="font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase;">Purpose</dt>
-                    <p><?= nl2br(esc($r['docreq_purpose'] ?: '')) ?></p>
+                    <p><?= $r['docreq_purpose'] ? nl2br(esc($r['docreq_purpose'])) : ($expired ? $erased_note : '') ?></p>
                 </div>
 
                 <?php if ($status === DOCREQ_STATUS_COMPLETED): ?>
@@ -242,7 +254,9 @@ $message = get_message();
                                     <p class="verify-url"><?= esc(docreq_verify_url($r['qr_code_value'])) ?></p>
                                     <p>
                                         <a href="<?= esc(docreq_verify_url($r['qr_code_value'], false)) ?>" target="_blank" class="btn btn-secondary">Open verification page</a>
-                                        <a href="print.php?id=<?= $id ?>" target="_blank" class="btn btn-primary">Print Document</a>
+                                        <?php if (!$expired): ?>
+                                            <a href="print.php?id=<?= $id ?>" target="_blank" class="btn btn-primary">Print Document</a>
+                                        <?php endif; ?>
                                     </p>
                                 <?php endif; ?>
                             </div>

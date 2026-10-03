@@ -265,6 +265,59 @@ leaving the system is logged).
 
 ---
 
+## Data retention & automatic deletion *(new, 2026-10, per adviser — cross-cutting)*
+Personal data that has served its purpose is permanently deleted or
+erased on a fixed schedule ("insuring security and less storage
+management"), and the schedule is published to residents in the Terms
+of Service (section 6) and the Privacy Policy ("How Long We Keep It").
+Not a menu module: a daily job (`scripts/run-data-retention.php` via
+cron, with a staff-login fallback) driven by `retention_rules()` in
+`includes/data-retention.php`, which the policy pages also render from.
+
+| Data | After | What happens / what stays |
+|---|---|---|
+| Rejected/withdrawn document requests (no payment) | 30 days | Deleted. |
+| Released document requests | 30 days after release | DOB/POB/email/contact/purpose/payment link erased; download + reprint expire. Ref code, type, name, release date, fee kept (QR verification + Revenue Records keep working). |
+| Rejected registrations | 30 days | Deleted (account + ID photo + location). |
+| ID photo + GPS of reviewed registrations | 30 days after the decision | Erased; ID type, verifier and date kept. |
+| Reviewed survey submissions | 30 days | Deleted (approved answers already merged into the resident record). |
+| Rejected / expired court reservations (no payment) | 30 days after the reserved date | Deleted. |
+| `sms_log` | 90 days | Deleted. |
+| `login_attempts`, `document_verify_attempts` | 7 days | Deleted. |
+
+Never on the schedule: census/household records, blotters, revenue
+transactions, officials, and `user_logs` itself.
+
+The periods in the table are the **defaults**. Staff with
+`data_retention.edit` (default **Chairman + Secretary**, adjustable in
+the 2.8.4 matrix; not the System Administrator) change them under
+**Settings → Data Retention** (`modules/admin/data-retention/`), within
+fixed per-rule bounds (7–365 days for most rules, 30–365 for the SMS
+log, 1–30 for failed attempts) so nothing can be set to "delete now" or
+"keep forever". Values are stored as `retention_days_<rule>` rows in
+`barangay_settings` (no schema change), and the Privacy Policy / Terms
+render from them, so the published schedule always matches. **Shortening
+a period applies to existing records** (decided 2026-10), so it goes
+through a preview first: a dry run showing how many existing records
+the next run would erase *because of* the change, then Confirm & save.
+Every change is logged to the Audit Trail (old → new).
+**Auditability** (the design rule: erase the personal details, keep the
+fact that something happened, who did it and when): every erasure /
+deletion writes its own `user_logs` row (record #id, no PII) in the same
+DB transaction as the change, so nothing is erased without a trace; each
+run ends with a "Data retention run" summary row; anything with a
+payment is never deleted. All of it is attributed to an archived
+`system` account (`includes/system-actor.php`), never to a person —
+scheduled backups now use it too. There is no staff "purge now" button.
+
+No schema change (a Completed request's release date is its
+`date_modified`, which can't change after completion and which the job
+never touches). Confirm with the adviser: the periods above, and the
+one non-person `system` row in `users`. `.env` `DATA_RETENTION_ENABLED=0`
+turns it off — for demo databases only.
+
+---
+
 ## Deployment notes (from revisions)
 - Shared PHP/MySQL hosting, registered domain, **SSL/HTTPS required**.
 - For the proposal/evaluation demo: deploy publicly using

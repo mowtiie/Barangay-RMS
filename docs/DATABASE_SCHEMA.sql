@@ -87,6 +87,10 @@ INSERT INTO document_type (doctype_name, fee_amount) VALUES
 -- fails an import on stock XAMPP (MariaDB) with "#1824 - Failed to open
 -- the referenced table 'users'".
 -- ---------------------------------------------------------------------
+-- Holds one non-person row as well: the archived `system` account
+-- (includes/system-actor.php) that the data-retention job and scheduled
+-- backups attribute their user_logs rows to. Created automatically on
+-- first use; archived, so it can never log in. Confirm with the adviser.
 CREATE TABLE users (
   id INT AUTO_INCREMENT PRIMARY KEY,
   fname VARCHAR(50) NOT NULL,

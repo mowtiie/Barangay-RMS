@@ -53,6 +53,9 @@ require_once __DIR__ . '/permissions.php';
 // require_login() (below) calls maybe_run_automatic_backup() on every
 // staff request  same belt-and-suspenders require.
 require_once __DIR__ . '/backup-helper.php';
+// ...and maybe_run_data_retention(), the same kind of fallback trigger
+// for the daily retention cleanup (includes/data-retention.php).
+require_once __DIR__ . '/data-retention.php';
 
 /**
  * How often a logged-in STAFF session re-checks its account against the
@@ -91,6 +94,11 @@ function require_login(): void {
         // throttled even then so this costs almost nothing per request.
         global $pdo;
         maybe_run_automatic_backup($pdo, (int) $_SESSION['user_id']);
+
+        // Same idea for the daily data-retention cleanup: a fallback for
+        // hosts without cron, throttled per session, a no-op when it
+        // already ran in the last 24h or DATA_RETENTION_ENABLED=0.
+        maybe_run_data_retention($pdo);
     }
 }
 

@@ -67,8 +67,9 @@ $distance_select = '';
 $params = [];
 if ($has_center) {
     // Haversine distance in km. gps_lat/gps_lng are always present for a
-    // self-registered account (register.php requires both), so no NULL
-    // handling needed here.
+    // PENDING self-registration (register.php requires both). Decided ones
+    // lose them to data retention after 30 days (includes/data-retention.php)
+    //  their distance is then NULL, which just sorts/displays as blank.
     // Each occurrence gets its own placeholder name  PDO_MYSQL with
     // EMULATE_PREPARES off (config/db.php) rejects a named placeholder
     // reused more than once in the same query ("Invalid parameter number").
@@ -177,6 +178,9 @@ $message = get_message();
                                     <td><?= esc($r['id_document_type'] ?? '') ?></td>
                                     <td><?= esc(format_date($r['date_added'], 'M d, Y h:i A')) ?></td>
                                     <?php if ($has_center): ?>
+                                        <?php if ($r['distance_km'] === null): ?>
+                                            <td class="text-muted" title="Location erased under the data retention policy">&mdash;</td>
+                                        <?php else: ?>
                                         <?php $dist = (float) $r['distance_km']; $in_area = $dist <= $radius_km; ?>
                                         <td>
                                             <?= number_format($dist, 1) ?> km
@@ -184,6 +188,7 @@ $message = get_message();
                                                 <?= $in_area ? 'In area' : 'Review closely' ?>
                                             </span>
                                         </td>
+                                        <?php endif; ?>
                                     <?php endif; ?>
                                 </tr>
                             <?php endforeach; ?>

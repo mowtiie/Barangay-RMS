@@ -3541,3 +3541,13 @@ table[data-selectable] tbody tr td.text-center {
         width: calc(100vw - var(--spacing-32));
     }
 }
+
+/* Data retention schedule (modules/resident/partials/retention-policy.php)
+   on the Privacy Policy page and in the registration consent modal. */
+.retention-list li {
+    margin-bottom: var(--spacing-12);
+}
+
+.retention-when {
+    font-weight: var(--font-weight-bold);
+}
