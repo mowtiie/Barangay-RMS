@@ -135,6 +135,8 @@ $first_names_f = ['Maria', 'Ana', 'Rosa', 'Carmen', 'Elena', 'Teresa', 'Cristina
 $last_names = ['Santos', 'Reyes', 'Cruz', 'Bautista', 'Gonzales', 'Ramos', 'Aquino', 'Torres', 'Flores', 'Mendoza', 'Villanueva', 'Castillo', 'Garcia', 'Rivera', 'Domingo', 'Marquez', 'Salazar', 'Navarro', 'Pascual', 'Ortiz', 'Delos Reyes', 'Fernandez', 'Aguilar', 'Del Rosario', 'Mercado', 'Padilla', 'Rosales', 'Tolentino', 'Velasco', 'Ignacio', 'Lim', 'Ocampo', 'Ramirez', 'Soriano', 'Valdez'];
 // Fictional "sitios"  every one is a Filipino word for sample / model /
 // example / figure, so it can't be read as a real place name.
+// Place of birth (City + Province, 2026-10): mostly Lian's neighbours in Batangas.
+$birth_towns = ['Lian', 'Lian', 'Lian', 'Nasugbu', 'Balayan', 'Calatagan', 'Tuy', 'Batangas City'];
 $fictional_sitios = ['Sitio Halimbawa', 'Sitio Ehemplo', 'Purok Sampol', 'Sitio Modelo', 'Sitio Huwaran', 'Purok Patikim', 'Sitio Pigura'];
 $occupations = ['Student', 'Farmer', 'Fisherman', 'Vendor', 'Tricycle Driver', 'OFW', 'Housewife', 'Government Employee', 'Private Employee', 'Unemployed', 'Retired', 'Self-employed', 'Carpenter', 'Sari-sari Store Owner', 'Teacher', 'Barangay Tanod', 'Construction Worker', 'Seamstress'];
 $religions = ['Roman Catholic', 'Roman Catholic', 'Roman Catholic', 'Iglesia ni Cristo', 'Baptist', 'Islam', 'Seventh-day Adventist', 'Born Again Christian', ''];
@@ -363,10 +365,10 @@ try {
     ];
     $ins_official = $pdo->prepare(
         'INSERT INTO officials_staffs
-            (firstname, midname, lastname, dob, gender, civil_status, religion, nationality, pob,
+            (firstname, midname, lastname, dob, gender, civil_status, religion, nationality, pob_city, pob_province,
              email, contact_no, national_id_no, sitio, vaccination_status, occupation, position,
              status, start_term, end_term, house_no, voter_status, precinct_no, date_added)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
     foreach ($positions as $i => $position) {
         $p = random_person($first_names_m, $first_names_f, $last_names, 25, 65);
@@ -375,7 +377,7 @@ try {
         $inactive = $i >= count($positions) - 2;
         $ins_official->execute([
             $p['firstname'], $p['midname'], $p['lastname'], $p['dob'], $p['gender'],
-            rand_item($civil_statuses), rand_item($religions), 'Filipino', 'Batangas, Philippines',
+            rand_item($civil_statuses), rand_item($religions), 'Filipino', rand_item($birth_towns), 'Batangas',
             email_slug($p['firstname'], '.', $p['lastname']) . '@demo-official.invalid',
             fake_contact_no(), fake_national_id(), $sitio, random_int(0, 3), 'Government Employee',
             $position, $inactive ? 0 : 1,
@@ -398,11 +400,11 @@ try {
     $ins_resident = $pdo->prepare(
         'INSERT INTO resident_records
             (household_id, firstname, midname, lastname, dob, gender, civil_status, religion,
-             nationality, pob, email, contact_no, national_id_no, sitio, vaccination_status,
+             nationality, pob_city, pob_province, email, contact_no, national_id_no, sitio, vaccination_status,
              occupation, house_no, voter_status, precinct_no,
              username, password, verification_status, verified_by, verified_date,
              rejection_reason, last_seen_announcements, id_document_type, gps_lat, gps_lng, date_added)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
 
     $resident_ids = [];        // all resident ids
@@ -421,7 +423,7 @@ try {
         $ins_resident->execute([
             $a['household_id'],
             $p['firstname'], $p['midname'], $p['lastname'], $p['dob'], $p['gender'],
-            $a['civil_status'], $a['religion'], 'Filipino', 'Batangas, Philippines',
+            $a['civil_status'], $a['religion'], 'Filipino', rand_item($GLOBALS['birth_towns']), 'Batangas',
             $a['email'], $a['contact_no'] ?? fake_contact_no(), fake_national_id(), $a['sitio'], random_int(0, 3),
             $a['occupation'], (string) random_int(1, 200), $a['voter_status'], $a['precinct_no'],
             $a['username'] ?? null,
@@ -720,7 +722,7 @@ try {
              verification_status, verified_by, verified_date, date_added)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
     );
-    $make_survey_payload = function (array $p) use ($survey_field_keys, $fictional_sitios, $occupations, $civil_statuses): string {
+    $make_survey_payload = function (array $p) use ($survey_field_keys, $fictional_sitios, $occupations, $civil_statuses, $birth_towns): string {
         $vals = [
             'firstname'      => $p['firstname'],
             'midname'        => $p['midname'],
@@ -730,7 +732,8 @@ try {
             'civil_status'   => rand_item($civil_statuses),
             'religion'       => 'Roman Catholic',
             'nationality'    => 'Filipino',
-            'pob'            => 'Batangas, Philippines',
+            'pob_city'       => rand_item($birth_towns),
+            'pob_province'   => 'Batangas',
             'contact_no'     => fake_contact_no(),
             'national_id_no' => fake_national_id(),
             'sitio'          => rand_item($fictional_sitios),

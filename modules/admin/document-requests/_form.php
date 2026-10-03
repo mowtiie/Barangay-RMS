@@ -70,10 +70,7 @@ $val = function (string $key) use ($old, $request) {
             <label for="dob">Date of birth</label>
             <input type="date" id="dob" name="dob" class="form-input" value="<?= esc(substr((string) $val('dob'), 0, 10)) ?>">
         </div>
-        <div class="form-group" style="flex:2; min-width:220px;">
-            <label for="pob">Place of birth</label>
-            <input type="text" id="pob" name="pob" class="form-input" value="<?= esc($val('pob')) ?>">
-        </div>
+        <?php render_pob_fields($val('pob_city'), $val('pob_province'), 'style="flex:1; min-width:180px;"'); ?>
     </div>
 
     <div class="form-row" style="display:flex; gap:var(--spacing-16); flex-wrap:wrap;">

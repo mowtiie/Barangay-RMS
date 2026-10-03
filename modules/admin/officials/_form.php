@@ -112,10 +112,7 @@ function field_value(string $name, array $old, array $official, string $default 
         <input type="text" id="nationality" name="nationality" class="form-input" value="<?= esc(field_value('nationality', $old, $official, 'Filipino')) ?>">
     </div>
 
-    <div class="form-group">
-        <label for="pob">Place of Birth</label>
-        <input type="text" id="pob" name="pob" class="form-input" value="<?= esc(field_value('pob', $old, $official)) ?>">
-    </div>
+    <?php render_pob_fields(field_value('pob_city', $old, $official), field_value('pob_province', $old, $official)); ?>
 
     <div class="form-group">
         <label for="email">Email</label>

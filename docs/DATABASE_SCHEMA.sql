@@ -219,7 +219,8 @@ CREATE TABLE resident_records (
   civil_status VARCHAR(20),
   religion VARCHAR(50),
   nationality VARCHAR(50),
-  pob TEXT,
+  pob_city VARCHAR(100) NULL,      -- 2026-10 (adviser): place of birth split into City/Municipality +
+  pob_province VARCHAR(100) NULL,  --   Province (one of PH_PROVINCES); replaces `pob TEXT` (scripts/migrate-split-place-of-birth.php)
   email VARCHAR(50) UNIQUE,
   username VARCHAR(30) NULL UNIQUE,
   password VARCHAR(255) NULL,
@@ -342,7 +343,8 @@ CREATE TABLE document_request (
   midname VARCHAR(50),
   lastname VARCHAR(50) NOT NULL,
   dob DATE,
-  pob TEXT,
+  pob_city VARCHAR(100) NULL,      -- 2026-10 (adviser): place of birth split into City/Municipality +
+  pob_province VARCHAR(100) NULL,  --   Province (one of PH_PROVINCES); replaces `pob TEXT` (scripts/migrate-split-place-of-birth.php)
   email VARCHAR(50),
   contactno VARCHAR(50),
   docreq_status INT NOT NULL,
@@ -374,7 +376,8 @@ CREATE TABLE officials_staffs (
   civil_status VARCHAR(20),
   religion VARCHAR(50),
   nationality VARCHAR(50),
-  pob TEXT,
+  pob_city VARCHAR(100) NULL,      -- 2026-10 (adviser): place of birth split into City/Municipality +
+  pob_province VARCHAR(100) NULL,  --   Province (one of PH_PROVINCES); replaces `pob TEXT` (scripts/migrate-split-place-of-birth.php)
   email VARCHAR(50),
   contact_no VARCHAR(20),
   national_id_no VARCHAR(50),

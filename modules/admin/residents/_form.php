@@ -133,10 +133,7 @@ foreach ($households as $h) {
                 <input type="text" class="form-input" id="nationality" name="nationality" value="<?= esc(field_value('nationality', $old, $resident, 'Filipino')) ?>">
             </div>
 
-            <div class="form-group">
-                <label for="pob">Place of Birth</label>
-                <input type="text" class="form-input" id="pob" name="pob" value="<?= esc(field_value('pob', $old, $resident)) ?>">
-            </div>
+            <?php render_pob_fields(field_value('pob_city', $old, $resident), field_value('pob_province', $old, $resident)); ?>
 
             <div class="form-group">
                 <label for="occupation">Occupation</label>

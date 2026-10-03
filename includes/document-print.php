@@ -94,8 +94,8 @@ function render_document_printout(array $r, string $back_url): void
             <?php if ($r['dob']): ?>
                 <div><span class="label">Date of birth:</span><?= esc(format_date($r['dob'])) ?></div>
             <?php endif; ?>
-            <?php if ($r['pob']): ?>
-                <div><span class="label">Place of birth:</span><?= esc($r['pob']) ?></div>
+            <?php if (($pob = pob_format($r['pob_city'] ?? null, $r['pob_province'] ?? null)) !== ''): ?>
+                <div><span class="label">Place of birth:</span><?= esc($pob) ?></div>
             <?php endif; ?>
             <div><span class="label">Purpose:</span><?= esc($r['docreq_purpose'] ?: '') ?></div>
             <div><span class="label">Date released:</span><?= esc(format_date($released_on, 'F d, Y')) ?></div>

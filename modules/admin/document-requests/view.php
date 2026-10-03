@@ -199,7 +199,7 @@ $message = get_message();
                     <dl class="detail-grid">
                         <div><dt>Name</dt><dd><?= esc($full_name) ?></dd></div>
                         <div><dt>Date of birth</dt><dd><?= $r['dob'] ? esc(format_date($r['dob'])) : ($expired ? $erased_note : '') ?></dd></div>
-                        <div><dt>Place of birth</dt><dd><?= $r['pob'] ? esc($r['pob']) : ($expired ? $erased_note : '') ?></dd></div>
+                        <div><dt>Place of birth</dt><dd><?= ($pob = pob_format($r['pob_city'], $r['pob_province'])) !== '' ? esc($pob) : ($expired ? $erased_note : '') ?></dd></div>
                         <div><dt>Email</dt><dd><?= $r['email'] ? esc($r['email']) : ($expired ? $erased_note : '') ?></dd></div>
                         <div><dt>Contact number</dt><dd><?= $r['contactno'] ? esc($r['contactno']) : ($expired ? $erased_note : '') ?></dd></div>
                         <div>

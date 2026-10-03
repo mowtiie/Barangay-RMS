@@ -71,7 +71,8 @@ function validate_official_input(array $post): array {
     $data['civil_status'] = trim($post['civil_status'] ?? '') ?: null;
     $data['religion'] = trim($post['religion'] ?? '') ?: null;
     $data['nationality'] = trim($post['nationality'] ?? '') ?: null;
-    $data['pob'] = trim($post['pob'] ?? '') ?: null;
+    [$pob_errors, $data['pob_city'], $data['pob_province']] = pob_validate($post);
+    $errors = array_merge($errors, $pob_errors);
     $data['email'] = trim($post['email'] ?? '') ?: null;
     $data['contact_no'] = trim($post['contact_no'] ?? '') ?: null;
     $data['national_id_no'] = trim($post['national_id_no'] ?? '') ?: null;
@@ -130,14 +131,14 @@ function handle_add(): void {
         $stmt = $pdo->prepare(
             'INSERT INTO officials_staffs
                 (firstname, midname, lastname, position, status, start_term, end_term, dob, gender,
-                 civil_status, religion, nationality, pob, email, contact_no, national_id_no, sitio,
+                 civil_status, religion, nationality, pob_city, pob_province, email, contact_no, national_id_no, sitio,
                  house_no, vaccination_status, occupation, image, voter_status, precinct_no, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
             $data['firstname'], $data['midname'], $data['lastname'], $data['position'], $data['status'],
             $data['start_term'], $data['end_term'], $data['dob'], $data['gender'],
-            $data['civil_status'], $data['religion'], $data['nationality'], $data['pob'],
+            $data['civil_status'], $data['religion'], $data['nationality'], $data['pob_city'], $data['pob_province'],
             $data['email'], $data['contact_no'], $data['national_id_no'], $data['sitio'],
             $data['house_no'], $data['vaccination_status'], $data['occupation'], $image_path,
             $data['voter_status'], $data['precinct_no'],
@@ -198,7 +199,7 @@ function handle_edit(): void {
             'UPDATE officials_staffs SET
                 firstname = ?, midname = ?, lastname = ?, position = ?, status = ?, start_term = ?,
                 end_term = ?, dob = ?, gender = ?, civil_status = ?, religion = ?, nationality = ?,
-                pob = ?, email = ?, contact_no = ?, national_id_no = ?, sitio = ?, house_no = ?,
+                pob_city = ?, pob_province = ?, email = ?, contact_no = ?, national_id_no = ?, sitio = ?, house_no = ?,
                 vaccination_status = ?, occupation = ?, image = ?, voter_status = ?, precinct_no = ?,
                 date_modified = NOW()
              WHERE id = ?'
@@ -206,7 +207,7 @@ function handle_edit(): void {
         $stmt->execute([
             $data['firstname'], $data['midname'], $data['lastname'], $data['position'], $data['status'],
             $data['start_term'], $data['end_term'], $data['dob'], $data['gender'],
-            $data['civil_status'], $data['religion'], $data['nationality'], $data['pob'],
+            $data['civil_status'], $data['religion'], $data['nationality'], $data['pob_city'], $data['pob_province'],
             $data['email'], $data['contact_no'], $data['national_id_no'], $data['sitio'],
             $data['house_no'], $data['vaccination_status'], $data['occupation'], $image_path,
             $data['voter_status'], $data['precinct_no'], $id,
