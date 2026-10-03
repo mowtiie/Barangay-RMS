@@ -86,7 +86,10 @@ require_once __DIR__ . '/../includes/survey.php';            // survey_field_lab
 $confirmed = in_array('--yes', $argv, true);
 
 $existing_residents = (int) $pdo->query('SELECT COUNT(*) FROM resident_records')->fetchColumn();
-$existing_users     = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
+// Excludes the archived `system` account (includes/system-actor.php) 
+// it's created automatically by the first retention/backup run, which
+// can happen on a fresh DB before seeding and must not block it.
+$existing_users     = (int) $pdo->query("SELECT COUNT(*) FROM users WHERE username <> 'system'")->fetchColumn();
 
 echo "=====================================================================\n";
 echo " Barangay RMS  demo data seeder\n";

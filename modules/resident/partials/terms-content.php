@@ -11,6 +11,8 @@
  * includes/barangay-settings.php to be loaded (contact block below).
  * =====================================================================
  */
+
+require_once __DIR__ . '/../../../includes/data-retention.php'; // section 6's periods
 ?>
 <div class="section">
     <p>
@@ -88,7 +90,46 @@
 </div>
 
 <div class="section">
-    <h2>6. Changes to These Terms</h2>
+    <h2>6. Data Retention &amp; Automatic Deletion</h2>
+    <p>
+        To keep your information secure and to store no more than the
+        Barangay needs, personal data on the Portal is <strong>kept only
+        for a limited time and then permanently deleted
+        automatically</strong>. In particular:
+    </p>
+    <ul>
+        <li>
+            A released document can be downloaded for
+            <strong><?= docreq_retention_days() ?> days</strong>. After that,
+            the personal details on the request (date and place of birth,
+            email, contact number, and purpose) are permanently erased and
+            the download expires — save or print your copy within that time.
+            A minimal record (reference code, document type, your name, the
+            release date, and the fee) is kept so the document's QR code can
+            still be verified and barangay transactions remain auditable.
+        </li>
+        <li>
+            Your government ID photo and registration location are deleted
+            <?= (int) retention_rules()['resident_id_evidence']['days'] ?> days
+            after your registration is reviewed.
+        </li>
+        <li>
+            Rejected or withdrawn requests, rejected registrations, reviewed
+            survey forms, and unapproved court reservations are also deleted
+            after a set period.
+        </li>
+    </ul>
+    <p>
+        Deleted data cannot be recovered. The full schedule — what is
+        deleted, when, what is kept, and how backups are handled — is in
+        the <a href="<?= esc(BASE_URL) ?>/modules/resident/privacy-policy.php#retention" target="_blank" rel="noopener">Privacy Policy</a>.
+        Official census, blotter, and financial records are kept as required
+        by law.
+    </p>
+</div>
+
+<div class="section">
+    <h2>7. Changes to These Terms</h2>
     <p>
         We may update these Terms and the Privacy Policy from time to
         time. Continued use of the Portal after an update means you
@@ -98,7 +139,7 @@
 </div>
 
 <div class="section">
-    <h2>7. Governing Law</h2>
+    <h2>8. Governing Law</h2>
     <p>
         These Terms are governed by the laws of the Republic of the
         Philippines, including the Data Privacy Act of 2012 (RA 10173)

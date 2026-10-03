@@ -156,6 +156,32 @@ member happening to log in:
    safe  they share the same due-check and never produce duplicate
    backups.
 
+## 5b. Scheduled data retention (cron)
+The daily cleanup that permanently deletes/erases personal data on the
+schedule published in the Privacy Policy (`includes/data-retention.php`).
+Unlike backups it is **on by default**, because the published policy
+promises it. Set it up exactly like 5a:
+
+1. **Preview first** (changes nothing):
+   `php scripts/run-data-retention.php --dry-run`
+2. **cPanel Cron Jobs**, once per day:
+   ```
+   php /home/USERNAME/public_html/scripts/run-data-retention.php
+   ```
+3. **No cron?** It also runs (at most once per 24h) piggybacked on staff
+   page loads, like the backup fallback.
+4. **After restoring an old backup**, run it once with `--force` — the
+   restore brings already-erased data back.
+5. **Demo/evaluation databases only:** set `.env`
+   `DATA_RETENTION_ENABLED=0`, or the first staff login will erase/delete
+   the seeded records old enough to fall under the schedule.
+
+Every run is visible in the Audit Trail under the user `system`. The
+periods themselves are set in the app (Settings → Data Retention), not
+in `.env`. After deploying this change, run
+`php scripts/migrate-permissions.php --apply` once so the new
+`data_retention.edit` permission exists for Chairman/Secretary (existing
+grants are kept).
 ---
 
 ## 6. Testing PayMongo Webhooks Locally (ngrok)

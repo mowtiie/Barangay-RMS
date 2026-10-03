@@ -46,4 +46,11 @@ if ($r['status_name'] !== DOCREQ_STATUS_COMPLETED || empty($r['qr_code_value']))
     die('This request has not been released yet  nothing to download.');
 }
 
+// Data retention: the downloadable copy expires docreq_retention_days() after
+// release, when its personal details are erased (includes/data-retention.php).
+if (docreq_is_expired($r)) {
+    http_response_code(410);
+    die('The download period for this document has ended and its details were erased under the data retention policy. Please file a new request if you need another copy.');
+}
+
 render_document_printout($r, 'view.php?id=' . $id);

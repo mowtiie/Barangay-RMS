@@ -153,7 +153,20 @@ work here; the System Administrator does NOT (see the role table above).
 - Server-side re-validation of uploads (gov-ID photos, profile pics):
   extension + MIME + size, store outside the web root or block
   execution via `.htaccess`.
-- PayMongo: test-mode keys only during development/demo; real keys
+- Data retention (2026-10, per adviser): personal data is permanently
+  deleted/erased on the schedule in `retention_rules()`
+  (`includes/data-retention.php`), the one list both the daily job and
+  the published Privacy Policy/Terms read. Rule: erase personal details,
+  keep the auditable fact (who/what/when); never delete anything with a
+  payment, census/blotter records, or `user_logs`. Every deletion logs
+  its own `user_logs` row in the same transaction, attributed to the
+  archived `system` account (`includes/system-actor.php`). This is the
+  one place hard deletes are allowed; everything else still soft-deletes
+  via `archive`. New kind of personal data → add a rule there.
+  Periods are configurable (Settings → Data Retention,
+  `modules/admin/data-retention/`, permission `data_retention.edit`,
+  default Chairman + Secretary) within each rule's min/max; shortening
+  applies to existing records, so it previews the effect before saving.- PayMongo: test-mode keys only during development/demo; real keys
   never committed  use a `.env` file and add it to `.gitignore`.
 
 ## Target folder structure

@@ -41,6 +41,14 @@ if (!$resident) {
 
 $is_pending = $resident['verification_status'] === VERIFICATION_PENDING;
 
+// Data retention (includes/data-retention.php): the ID photo and GPS
+// coordinates are erased N days after the approve/reject decision  the
+// ID type, verified_by and verified_date stay as the audit record.
+$evidence_days = retention_rules()['resident_id_evidence']['days'];
+$evidence_erased = !$is_pending && !empty($resident['verified_date'])
+    && strtotime($resident['verified_date']) < time() - $evidence_days * 86400;
+$evidence_erased_msg = 'Erased under the data retention policy, ' . $evidence_days . ' days after the verification decision. The decision itself (who, when, and the ID type) is kept above.';
+
 $ext = strtolower(pathinfo((string)$resident['id_document_path'], PATHINFO_EXTENSION));
 $is_pdf = $ext === 'pdf';
 
@@ -183,7 +191,7 @@ $message = get_message();
                                                 self-reported device location  a screening aid, not proof.
                                             </p>
                                         <?php else: ?>
-                                            <span class="text-muted">No location was captured.</span>
+                                            <span class="text-muted"><?= $evidence_erased ? esc($evidence_erased_msg) : 'No location was captured.' ?></span>
                                         <?php endif; ?>
                                     </dd>
                                 </div>
@@ -196,7 +204,7 @@ $message = get_message();
                         <div class="card-header"><h2>Government ID: <?= esc($resident['id_document_type'] ?? 'Not specified') ?></h2></div>
                         <div class="card-body">
                             <?php if (empty($resident['id_document_path'])): ?>
-                                <p class="text-muted">No ID document on file.</p>
+                                <p class="text-muted"><?= $evidence_erased ? esc($evidence_erased_msg) : 'No ID document on file.' ?></p>
                             <?php elseif ($is_pdf): ?>
                                 <object data="serve-id.php?id=<?= (int)$resident['id'] ?>" type="application/pdf" width="100%" height="480">
                                     <p>

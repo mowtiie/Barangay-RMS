@@ -48,6 +48,12 @@ if (!$r['resident_seen']) {
 }
 
 $status = $r['status_name'];
+
+// Data retention (includes/data-retention.php): a released document can be
+// downloaded for docreq_retention_days(), after which its personal details are
+// erased and the copy expires.
+$expires_at = docreq_download_expires_at($r);
+$expired = docreq_is_expired($r);
 $fee = docreq_fee((int) $r['doc_type']);
 $message = get_message();
 
@@ -100,10 +106,27 @@ require __DIR__ . '/../portal/partials/header.php';
     </h2>
 
     <?php if ($status === DOCREQ_STATUS_COMPLETED): ?>
-        <p>Your document has been released. You can download your copy below.</p>
-        <p>
-            <a href="download.php?id=<?= $id ?>" target="_blank" class="btn btn-primary">&#11015;&#65039; Download Document</a>
-        </p>
+        <?php if ($expired): ?>
+            <p>
+                Your document was released, and its download period ended on
+                <strong><?= esc(date('F j, Y', $expires_at)) ?></strong>. As stated in our
+                <a href="<?= esc(BASE_URL) ?>/modules/resident/privacy-policy.php#retention">data retention policy</a>,
+                the personal details on this request have been (or are about to be) permanently erased.
+                The printed document you already have remains valid, and its QR code can still be verified.
+                If you need another copy, please file a new request.
+            </p>
+        <?php else: ?>
+            <p>Your document has been released. You can download your copy below.</p>
+            <p>
+                <a href="download.php?id=<?= $id ?>" target="_blank" class="btn btn-primary">&#11015;&#65039; Download Document</a>
+            </p>
+            <p class="text-muted">
+                Available to download until <strong><?= esc(date('F j, Y', $expires_at)) ?></strong>.
+                After that, the personal details on this request are permanently erased
+                (<a href="<?= esc(BASE_URL) ?>/modules/resident/privacy-policy.php#retention">data retention policy</a>),
+                so save or print your copy before then.
+            </p>
+        <?php endif; ?>
     <?php else: ?>
         <div class="progress">
             <?php foreach ($stages as $i => $stage): ?>
@@ -150,7 +173,11 @@ require __DIR__ . '/../portal/partials/header.php';
         <div><dt>Date requested</dt><dd><?= esc(format_date($r['date_added'], 'M d, Y g:i A')) ?></dd></div>
     </dl>
     <dt style="font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase;">Purpose</dt>
-    <p><?= nl2br(esc($r['docreq_purpose'] ?: '')) ?></p>
+    <?php if ($r['docreq_purpose'] === null && $expired): ?>
+        <p class="text-muted">Erased under the data retention policy.</p>
+    <?php else: ?>
+        <p><?= nl2br(esc($r['docreq_purpose'] ?: '')) ?></p>
+    <?php endif; ?>
 </div>
 
 <?php if ($status === DOCREQ_STATUS_COMPLETED && !empty($r['qr_code_value'])): ?>
@@ -161,7 +188,9 @@ require __DIR__ . '/../portal/partials/header.php';
             <div class="qr-svg"><?= qr_svg(docreq_verify_url($r['qr_code_value']), 5) ?></div>
             <div style="flex:1; min-width:220px;">
                 <a href="<?= esc(docreq_verify_url($r['qr_code_value'], false)) ?>" target="_blank" class="btn btn-secondary">Open verification page</a>
-                <a href="download.php?id=<?= $id ?>" target="_blank" class="btn btn-primary">Download Document</a>
+                <?php if (!$expired): ?>
+                    <a href="download.php?id=<?= $id ?>" target="_blank" class="btn btn-primary">Download Document</a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
