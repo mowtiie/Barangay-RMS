@@ -90,6 +90,7 @@ function admin_nav_items(): array
         ['key' => 'settings', 'label' => 'Settings', 'children' => [
             ['key' => 'barangay_settings', 'label' => 'Barangay',      'path' => '/modules/admin/barangay-settings/index.php', 'visible' => has_permission('barangay_settings.edit')],
             ['key' => 'document_settings', 'label' => 'Fees',        'path' => '/modules/admin/document-settings/index.php', 'visible' => has_permission('document_settings.edit')],
+            ['key' => 'data_retention',    'label' => 'Data Retention', 'path' => '/modules/admin/data-retention/index.php',  'visible' => has_permission('data_retention.edit')],
         ]],
 
         ['key' => 'system_users', 'label' => 'System Users', 'path' => '/modules/admin/users/index.php', 'visible' => $role === ROLE_ADMIN],
@@ -114,6 +115,7 @@ function nav_icon(string $key): string
         'announcements'         => '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
         'revenue'              => '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
         'document_settings'    => '<path d="M20.59 13.41L13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
+        'data_retention'       => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
         'barangay_settings'    => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
         'records'             => '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
         'eservices'           => '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',

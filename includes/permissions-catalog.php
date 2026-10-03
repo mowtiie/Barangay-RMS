@@ -140,6 +140,16 @@ function permission_modules(): array
             'route'   => '/modules/admin/barangay-settings/index.php',
             'actions' => ['edit' => 'Edit contact info & court hours'],
         ],
+        // 2026-10: how long personal data is kept before the daily
+        // retention job deletes it (includes/data-retention.php). Its own
+        // key, not barangay_settings.edit, so the Administrator can narrow
+        // who may SHORTEN a deletion period without touching contact info.
+        'data_retention' => [
+            'label'   => 'Data Retention Periods',
+            'group'   => 'Settings',
+            'route'   => '/modules/admin/data-retention/index.php',
+            'actions' => ['edit' => 'Change data retention periods'],
+        ],
 
         // ---- Reports (each individually toggleable) ---------------
         'report_population' => [
@@ -226,7 +236,7 @@ function permission_default_grants(): array
         $crud('announcements'),
         $docreq,
         ['revenue.view', 'document_settings.edit'],
-        ['barangay_settings.edit'],
+        ['barangay_settings.edit', 'data_retention.edit'],
         ['resident_verification.view', 'resident_verification.decide'],
         ['survey_review.view', 'survey_review.decide'],
         ['court_reservations.view', 'court_reservations.decide', 'court_reservations.blocked_dates'],

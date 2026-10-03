@@ -10,7 +10,11 @@
  * key/value table.
  *
  * This is NOT a generic settings framework: barangay_settings_catalog()
- * below is the whole list of keys that exist. Adding a new one means
+ * below is the whole list of keys that exist  except the
+ * `retention_days_<rule>` keys, which share this table but are cataloged
+ * (with defaults and min/max bounds) by retention_rule_catalog() in
+ * includes/data-retention.php and edited on their own page,
+ * modules/admin/data-retention/. Adding a new one means
  * adding a catalog entry here (with a sane default)  same discipline
  * as includes/permissions-catalog.php's permission_modules().
  *
