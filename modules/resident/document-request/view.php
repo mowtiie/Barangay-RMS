@@ -96,7 +96,7 @@ require __DIR__ . '/../portal/partials/header.php';
 
 <p><a href="index.php#my-requests" class="back-link">&larr; Back to my requests</a></p>
 <div class="page-header">
-    <h1>Request <?= esc($r['ref_code']) ?></h1>
+    <h1>Reference Code: <?= esc($r['ref_code']) ?></h1>
 </div>
 
 <?php if ($message): ?>
