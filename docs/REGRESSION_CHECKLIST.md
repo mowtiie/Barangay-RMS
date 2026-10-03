@@ -35,12 +35,24 @@ steps 2–4 actually happens live.
       Government ID Type, upload any JPG/PNG as the ID photo, click
       **Verify My Location** and allow the browser's location prompt →
       "Location not yet verified" changes to a verified state.
-- [ ] Leave the **I have read and agree to the Terms of Service and
-      Privacy Policy...** checkbox unticked, click **Register** → blocked
-      with "You must agree to the Terms of Service and Privacy Policy to
-      register." (client-side alert, and it's re-checked server-side too).
-- [ ] Tick the checkbox, submit for real → redirected with a
-      success/pending message, no session created.
+- [ ] On opening the page, the **Terms of Service** modal (Step 1 of 2)
+      appears on its own and the form behind it is dimmed and can't be
+      clicked. **I Agree — Next** stays disabled until you scroll to the
+      end of the text; Esc and clicking the backdrop do NOT close it.
+- [ ] Scroll to the end → **I Agree — Next** → **Privacy Policy** (Step
+      2 of 2), its **I Agree** disabled again until scrolled; **← Back**
+      returns to the Terms with its button still enabled.
+- [ ] **I Do Not Agree** (either step) → back on Home with a warning
+      that registration needs agreement; nothing saved.
+- [ ] Accept both → modal closes, focus lands on First Name, the bar
+      above the form reads "✓ You agreed…"; **Review again** reopens the
+      modal (now closable with Esc).
+- [ ] Fill everything, submit with a taken username → the error page
+      comes back already accepted (no modal, form unlocked).
+- [ ] Submit for real → redirected with a success/pending message, no
+      session created, and the consent modal does not pop over it.
+- [ ] Phone width: the modal is a full-screen sheet and the buttons stay
+      pinned at the bottom.
 
 ### A2. Blocked login while pending
 - [ ] `modules/resident/login.php` → log in with the new account →
@@ -278,8 +290,10 @@ it yet:
   reads the DB.
 - **2.8.5 Barangay Settings**  contact info + court hours moved from
   hardcoded constants into an editable `barangay_settings` table.
-- **Privacy Policy + Terms of Service** pages, plus a required consent
-  checkbox on registration (RA 10173).
+- **Privacy Policy + Terms of Service** pages, plus required consent on
+  registration (RA 10173)  since 2026-10 a read-before-you-register
+  modal (Terms, then Privacy, each scrolled to the end) instead of a
+  checkbox, per the adviser.
 - The resident **Home page was simplified**  the hero banner and
   Services/Announcements/About cards were dropped as redundant with the
   top nav (Home is now just welcome text); the footer was trimmed to a

@@ -60,6 +60,16 @@ verify via **GPS location check** + **uploaded valid government ID**
 ID/Certification, Senior Citizen ID, or other recognized gov't ID).
 Only after verification does the resident get full e-services access.
 
+> REVISION (2026-10, per adviser): consent is no longer a single "I have
+> read and agree" checkbox. Opening the registration page first shows a
+> two-step modal  **Terms of Service**, then **Privacy Policy**  and each
+> step's "I Agree" only enables once that document has been scrolled to
+> its end. The form stays locked (inert) until both are accepted; "I Do
+> Not Agree" leaves the page. The server independently requires both
+> acceptances (`accepted_terms` + `accepted_privacy`) on submit. Consent
+> is still not stored per account  adding a `terms_accepted_at` column
+> to `resident_records` is a schema change pending adviser sign-off.
+
 ---
 
 ## 2.0 Record Management System (staff-facing, role-gated)

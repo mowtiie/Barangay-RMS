@@ -35,6 +35,17 @@
  */
 
 require_once __DIR__ . '/../../includes/init.php';
+require_once __DIR__ . '/../../includes/barangay-settings.php'; // the policy partials' contact block
+
+// "I Do Not Agree" in the consent modal links here. A plain GET that
+// only sets a flash message  nothing is saved  then leaves the page.
+if (isset($_GET['declined'])) {
+    redirect(
+        BASE_URL . '/modules/resident/index.php',
+        'Registration needs your agreement to the Terms of Service and Privacy Policy. You can still transact in person at the Barangay Hall.',
+        'warning'
+    );
+}
 
 $errors = [];
 $old = [
@@ -119,13 +130,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // --- Terms/Privacy consent (required) -----------------------------
+    // REVISION (2026-10, per adviser): the single "I have read and agree"
+    // checkbox was replaced by a read-before-you-register modal (see the
+    // markup + script below): Terms of Service, then Privacy Policy, each
+    // with its own "I Agree" that only enables once the resident has
+    // scrolled to the end of that document. Each "I Agree" sets one of
+    // these two hidden fields. The scroll-to-end rule is client-side UX
+    // (no server can prove a document was read); THIS check is what
+    // guarantees both explicit acceptances are present on every account.
+    //
     // Not persisted anywhere yet  resident_records has no column for
     // "accepted terms on <date>". Adding one is a schema change (see
     // CLAUDE.md: flag new columns for adviser confirmation), so for now
     // this is enforced at submission time only, same as the CSRF check
     // above. Revisit if the panel wants a stored audit trail of consent.
-    if (empty($_POST['accept_terms'])) {
-        $errors[] = 'You must agree to the Terms of Service and Privacy Policy to register.';
+    if (empty($_POST['accepted_terms']) || empty($_POST['accepted_privacy'])) {
+        $errors[] = 'You must read and accept both the Terms of Service and the Privacy Policy to register.';
     }
 
     // Check the username isn't already taken. This is a courtesy check
@@ -197,6 +217,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $success = isset($_GET['success']);
+
+// Already accepted both on this attempt (a POST that came back with a
+// validation error, e.g. username taken)  re-render as accepted instead
+// of making the resident read both documents again.
+$consent_given = !empty($_POST['accepted_terms']) && !empty($_POST['accepted_privacy']);
+
+// Open the consent modal automatically on arrival  but not over the
+// "account created" message, and not when it's already been given.
+// Otherwise the form stays locked until the resident clicks the
+// "Read & Accept" button in the consent bar.
+$consent_autoopen = !$consent_given && !$success;
+
 $page_title = 'Register  Barangay Balibago Portal';
 require __DIR__ . '/partials/header.php';
 ?>
@@ -341,22 +373,56 @@ require __DIR__ . '/partials/header.php';
         margin: 0;
     }
 
-    .terms-consent {
-        border-top: 1px solid var(--color-border);
-        padding-top: var(--spacing-16);
-        margin-top: var(--spacing-24);
-    }
-
-    .terms-consent label {
+    /* Consent bar  sits ABOVE the form (outside it) because the form is
+       `inert` until consent is given, and this bar's button is how the
+       resident reopens the modal. Two states, toggled by the script:
+       locked (.consent-bar) and accepted (.consent-bar.is-accepted). */
+    .consent-bar {
         display: flex;
-        align-items: flex-start;
-        gap: var(--spacing-8);
-        font-weight: normal;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--spacing-12);
+        flex-wrap: wrap;
+        border: 1px solid var(--color-border);
+        border-left: 4px solid var(--color-primary);
+        border-radius: var(--border-radius-md);
+        background-color: var(--color-surface);
+        padding: var(--spacing-12) var(--spacing-16);
+        margin-bottom: var(--spacing-24);
     }
 
-    .terms-consent input[type="checkbox"] {
-        margin-top: 4px;
-        flex-shrink: 0;
+    .consent-bar.is-accepted {
+        border-left-color: var(--color-success);
+    }
+
+    .consent-bar-text {
+        margin: 0;
+        flex: 1 1 240px;
+        font-size: var(--font-size-small);
+        color: var(--color-text);
+    }
+
+    .consent-bar [data-consent-state] {
+        display: none;
+    }
+
+    .consent-bar:not(.is-accepted) [data-consent-state="locked"],
+    .consent-bar.is-accepted [data-consent-state="accepted"] {
+        display: inline;
+    }
+
+    /* The floating chatbot button shares the overlay's z-index and comes
+       later in the DOM, so it would sit on top of the consent modal. */
+    body:has(#consent-modal:not([hidden])) #chatbot {
+        display: none;
+    }
+
+    /* While locked, the form is inert (not focusable/clickable)  dim it
+       so that reads visually too, not just as "nothing happens". */
+    #register-form[inert] {
+        opacity: 0.5;
+        filter: grayscale(0.3);
+        user-select: none;
     }
 
     @media (max-width: 480px) {
@@ -371,8 +437,36 @@ require __DIR__ . '/partials/header.php';
 </style>
 
 <div class="register-form-wrap">
-        <form method="post" action="register.php" enctype="multipart/form-data" id="register-form">
+        <div class="consent-bar<?= $consent_given ? ' is-accepted' : '' ?>" id="consent-bar">
+            <p class="consent-bar-text">
+                <span data-consent-state="locked">
+                    Before registering, please read and accept the
+                    <strong>Terms of Service</strong> and <strong>Privacy Policy</strong>.
+                </span>
+                <span data-consent-state="accepted">
+                    &#10003; You agreed to the <strong>Terms of Service</strong> and
+                    <strong>Privacy Policy</strong>, including the collection of your ID
+                    and location for residency verification.
+                </span>
+            </p>
+            <button type="button" class="btn btn-secondary" id="consent-open">
+                <span data-consent-state="locked">Read &amp; Accept</span>
+                <span data-consent-state="accepted">Review again</span>
+            </button>
+        </div>
+
+        <noscript>
+            <div class="alert alert-warning">
+                Registration needs JavaScript (for the location check and the
+                Terms/Privacy agreement). Please enable it, or register in person
+                at the Barangay Hall.
+            </div>
+        </noscript>
+
+        <form method="post" action="register.php" enctype="multipart/form-data" id="register-form"<?= $consent_given ? '' : ' inert' ?>>
             <?= csrf_input() ?>
+            <input type="hidden" id="accepted_terms" name="accepted_terms" value="<?= $consent_given ? '1' : '' ?>">
+            <input type="hidden" id="accepted_privacy" name="accepted_privacy" value="<?= $consent_given ? '1' : '' ?>">
 
             <!-- Account Details Card -->
             <div class="register-card">
@@ -475,25 +569,49 @@ require __DIR__ . '/partials/header.php';
                     <input type="hidden" id="gps_lng" name="gps_lng" value="">
                 </div>
 
-                <!-- Terms & Consent -->
-                <div class="terms-consent">
-                    <label>
-                        <input type="checkbox" id="accept_terms" name="accept_terms" value="1" required>
-                        <span>
-                            I have read and agree to the
-                            <a href="terms-of-service.php" target="_blank" rel="noopener">Terms of Service</a>
-                            and
-                            <a href="privacy-policy.php" target="_blank" rel="noopener">Privacy Policy</a>,
-                            including the collection of my ID and location for residency verification.
-                        </span>
-                    </label>
-                </div>
-
                 <div class="form-actions" style="margin-top: var(--spacing-24);">
                     <button type="submit" class="btn btn-primary">Register</button>
                 </div>
             </div>
         </form>
+</div>
+
+<!--
+    Consent modal  Terms of Service (step 1), then Privacy Policy (step 2).
+    Rendered `hidden`; the script below opens it on arrival (when
+    $consent_autoopen) or from the consent bar's button. Each step's
+    "I Agree" stays disabled until that document is scrolled to its end.
+    Esc / backdrop click do NOT close it on first read  the only ways out
+    are agreeing or "I Do Not Agree" (leaves the page). Once both are
+    accepted, reopening it via "Review again" can be closed freely.
+-->
+<div class="modal-overlay" id="consent-modal" hidden data-autoopen="<?= $consent_autoopen ? '1' : '0' ?>">
+    <div class="modal modal--document" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+        <div class="modal-document-header">
+            <p class="modal-document-step" id="consent-step">Step 1 of 2</p>
+            <h2 class="modal-title" id="consent-title">Terms of Service</h2>
+            <p class="form-help">
+                Please read the whole document. You'll be asked to accept the
+                Terms of Service, then the Privacy Policy, before you can register.
+            </p>
+        </div>
+
+        <div class="modal-document-body" data-consent-doc="terms" data-title="Terms of Service" tabindex="0" aria-label="Terms of Service text">
+            <?php require __DIR__ . '/partials/terms-content.php'; ?>
+        </div>
+        <div class="modal-document-body" data-consent-doc="privacy" data-title="Privacy Policy" tabindex="0" aria-label="Privacy Policy text" hidden>
+            <?php require __DIR__ . '/partials/privacy-content.php'; ?>
+        </div>
+
+        <div class="modal-document-footer">
+            <p class="modal-document-hint" id="consent-hint" aria-live="polite">Scroll to the end to continue.</p>
+            <div class="modal-actions">
+                <a href="register.php?declined=1" class="btn btn-secondary">I Do Not Agree</a>
+                <button type="button" class="btn btn-secondary" id="consent-back" hidden>&larr; Back</button>
+                <button type="button" class="btn btn-primary" id="consent-agree" disabled>I Agree</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -575,11 +693,153 @@ require __DIR__ . '/partials/header.php';
                 alert(REQUIRED_MESSAGE + ' Click "Verify My Location" before submitting.');
                 return;
             }
-            if (!document.getElementById('accept_terms').checked) {
+            // Normally unreachable (the form is inert until both are
+            // accepted), but cheap to keep as a belt-and-braces check.
+            if (document.getElementById('accepted_terms').value !== '1' ||
+                document.getElementById('accepted_privacy').value !== '1') {
                 e.preventDefault();
-                alert('You must agree to the Terms of Service and Privacy Policy to register.');
+                alert('You must read and accept both the Terms of Service and the Privacy Policy to register.');
             }
         });
+    })();
+
+    // Consent modal (see the markup comment above #consent-modal). Like
+    // everything else in this file's JS, this is UX only  register.php's
+    // POST handler independently requires both accepted_* fields.
+    (function () {
+        var modal = document.getElementById('consent-modal');
+        var form = document.getElementById('register-form');
+        var bar = document.getElementById('consent-bar');
+        var openBtn = document.getElementById('consent-open');
+        var stepEl = document.getElementById('consent-step');
+        var titleEl = document.getElementById('consent-title');
+        var hintEl = document.getElementById('consent-hint');
+        var agreeBtn = document.getElementById('consent-agree');
+        var backBtn = document.getElementById('consent-back');
+        var docs = [
+            { el: modal.querySelector('[data-consent-doc="terms"]'), input: document.getElementById('accepted_terms') },
+            { el: modal.querySelector('[data-consent-doc="privacy"]'), input: document.getElementById('accepted_privacy') }
+        ];
+        // Already-accepted documents count as read (re-render after a
+        // validation error, or "Review again")  no forced re-scroll.
+        docs.forEach(function (d) { d.read = d.input.value === '1'; });
+
+        var step = 0;
+        var returnFocus = null;
+
+        function allAccepted() {
+            return docs.every(function (d) { return d.input.value === '1'; });
+        }
+
+        // 24px of slack: sub-pixel rounding and zoom levels mean
+        // scrollTop rarely lands exactly on the last pixel. Also true
+        // straight away when the text fits without scrolling at all.
+        function reachedEnd(el) {
+            return el.scrollHeight - el.scrollTop - el.clientHeight <= 24;
+        }
+
+        function refresh() {
+            var d = docs[step];
+            if (!d.read && reachedEnd(d.el)) {
+                d.read = true;
+            }
+            agreeBtn.disabled = !d.read;
+            hintEl.textContent = !d.read
+                ? 'Scroll to the end of the document to continue.'
+                : (step === 0
+                    ? 'Click "I Agree" to continue to the Privacy Policy.'
+                    : 'Click "I Agree" to finish and fill in the registration form.');
+        }
+
+        function showStep(i) {
+            step = i;
+            docs.forEach(function (d, j) { d.el.hidden = j !== i; });
+            stepEl.textContent = 'Step ' + (i + 1) + ' of 2';
+            titleEl.textContent = docs[i].el.getAttribute('data-title');
+            backBtn.hidden = i === 0;
+            agreeBtn.textContent = i === 0 ? 'I Agree — Next' : 'I Agree';
+            docs[i].el.scrollTop = 0;
+            refresh();
+            docs[i].el.focus();
+        }
+
+        function openModal() {
+            returnFocus = document.activeElement;
+            modal.hidden = false;
+            document.body.style.overflow = 'hidden';
+            showStep(0);
+        }
+
+        function closeModal(focusTarget) {
+            modal.hidden = true;
+            document.body.style.overflow = '';
+            var target = focusTarget || returnFocus;
+            if (target && target.focus) { target.focus(); }
+        }
+
+        function unlockForm() {
+            form.inert = false;
+            form.removeAttribute('inert');
+            bar.classList.add('is-accepted');
+        }
+
+        docs.forEach(function (d, j) {
+            d.el.addEventListener('scroll', function () {
+                if (j === step) { refresh(); }
+            }, { passive: true });
+        });
+        window.addEventListener('resize', function () {
+            if (!modal.hidden) { refresh(); }
+        });
+
+        agreeBtn.addEventListener('click', function () {
+            docs[step].input.value = '1';
+            if (step === 0) {
+                showStep(1);
+                return;
+            }
+            unlockForm();
+            closeModal(document.getElementById('firstname'));
+        });
+
+        backBtn.addEventListener('click', function () { showStep(0); });
+        openBtn.addEventListener('click', openModal);
+
+        // First read: no Esc / backdrop escape hatch  agreeing or "I Do
+        // Not Agree" are the only ways out. Once both are accepted (i.e.
+        // "Review again"), both close it as usual.
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal && allAccepted()) { closeModal(); }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (modal.hidden) { return; }
+            if (e.key === 'Escape') {
+                if (allAccepted()) { closeModal(); }
+                return;
+            }
+            // Keep Tab focus inside the dialog.
+            if (e.key === 'Tab') {
+                var focusables = Array.prototype.filter.call(
+                    modal.querySelectorAll('a[href], button:not([disabled]), [tabindex="0"]'),
+                    function (el) { return !el.hidden && el.offsetParent !== null; }
+                );
+                if (!focusables.length) { return; }
+                var first = focusables[0];
+                var last = focusables[focusables.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+
+        if (modal.getAttribute('data-autoopen') === '1') {
+            openModal();
+        }
     })();
 </script>
 

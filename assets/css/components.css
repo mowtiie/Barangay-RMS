@@ -24,19 +24,19 @@
  *   Tables .................................................. L678
  *     List selection / bulk-action toolbar ................. L772
  *     Modal .................................................. L840
- *   Alerts / messages ....................................... L969
- *   Badges ................................................... L1020
- *   Cards .................................................... L1039
- *     Switches & Role Permissions (2.8.4) .................. L1159
- *     Role Permissions page matrix .......................... L1247
- *   Navigation (navbar, sidebar) ............................ L1531
- *     Dark-mode toggle ...................................... L1807
- *   Responsive adjustments (mobile breakpoint) .............. L2053
+ *   Alerts / messages ....................................... L1083
+ *   Badges ................................................... L1134
+ *   Cards .................................................... L1153
+ *     Switches & Role Permissions (2.8.4) .................. L1273
+ *     Role Permissions page matrix .......................... L1361
+ *   Navigation (navbar, sidebar) ............................ L1645
+ *     Dark-mode toggle ...................................... L1921
+ *   Responsive adjustments (mobile breakpoint) .............. L2167
  *   Resident portal components (public navbar, profile
  *     dropdown, notification bell  SHARED with the admin
  *     bell despite living here, see that section's own note,
  *     feature/announcement cards, lightbox, pagination,
- *     chatbot widget) ....................................... L2358
+ *     chatbot widget) ....................................... L2472
  * =====================================================================
  */
 
@@ -964,6 +964,119 @@ table[data-selectable] tbody tr td.text-center {
     display: flex;
     gap: var(--spacing-8);
     justify-content: flex-end;
+}
+
+/* Document modal  a long, scrollable read-then-accept dialog (the
+   Terms/Privacy consent step on modules/resident/register.php). Fixed
+   header + footer, only the document body scrolls, so the action
+   buttons never scroll out of view. Full-screen sheet on phones. */
+.modal--document {
+    max-width: 760px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+}
+
+.modal-document-header {
+    padding: var(--spacing-24) var(--spacing-24) var(--spacing-16);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.modal-document-header .form-help {
+    margin: 0;
+}
+
+.modal-document-step {
+    margin: 0 0 var(--spacing-4);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary-light); /* --color-primary is too dark on the dark-mode surface */
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.modal-document-body {
+    flex: 1 1 auto;
+    min-height: 0; /* lets the flex child shrink so overflow-y engages */
+    overflow-y: auto;
+    padding: var(--spacing-16) var(--spacing-24);
+    line-height: 1.6;
+}
+
+/* Focused programmatically on open (so keyboard users can scroll it
+   with arrows/PgDn straight away)  inset ring instead of the global
+   offset outline, which the header/footer borders would clip. */
+.modal-document-body:focus-visible {
+    outline-offset: -3px;
+}
+
+/* The policy partials are written as page .section cards; inside the
+   dialog they read as plain flowing text instead of boxes-in-a-box. */
+.modal-document-body .section {
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+    margin-bottom: var(--spacing-24);
+}
+
+.modal-document-body h2 {
+    font-size: var(--font-size-base);
+}
+
+.modal-document-footer {
+    padding: var(--spacing-16) var(--spacing-24);
+    border-top: 1px solid var(--color-border);
+    background-color: var(--color-surface-2);
+}
+
+.modal-document-hint {
+    margin: 0 0 var(--spacing-12);
+    font-size: var(--font-size-small);
+    color: var(--color-text-light);
+}
+
+/* No app-wide .btn:disabled look exists (only the list toolbar's), and
+   a not-yet-scrolled "I Agree" has to read as unavailable. */
+.modal--document .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.modal-document-body[hidden],
+.modal--document .btn[hidden] {
+    display: none; /* .btn's inline-flex would otherwise beat [hidden] */
+}
+
+@media (max-width: 600px) {
+    .modal-overlay:has(.modal--document) {
+        padding: 0;
+    }
+
+    .modal--document {
+        max-width: none;
+        max-height: none;
+        height: 100%;
+        border-radius: 0;
+    }
+
+    .modal-document-header,
+    .modal-document-body,
+    .modal-document-footer {
+        padding-left: var(--spacing-16);
+        padding-right: var(--spacing-16);
+    }
+
+    .modal--document .modal-actions {
+        flex-wrap: wrap;
+    }
+
+    .modal--document .modal-actions .btn {
+        flex: 1 1 auto;
+    }
 }
 
 /* =====================================================================

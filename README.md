@@ -35,7 +35,7 @@ manage those records and process the requests.
 | 1.4 About | Barangay history, mission and vision, and the purpose of the portal. |
 | Registration & Verification | Residents sign up, then verify with a GPS location check and a government-ID upload before getting full access. |
 | My Profile | View account details; opt in or out of SMS notifications for document requests, court reservations, and announcements. |
-| Privacy Policy & Terms of Service | Legal/consent pages linked from registration and the site footer. |
+| Privacy Policy & Terms of Service | Legal/consent pages linked from the site footer; registration opens both in a read-then-accept modal (Terms, then Privacy) before the form unlocks. |
 
 ### 2.0 Record Management System (staff)
 
