@@ -90,6 +90,7 @@
     <h2>How We Protect It</h2>
     <ul>
         <li>Passwords are one-way hashed  never stored in plain text and never visible to staff.</li>
+        <li>When you register, we email you a one-time code to confirm your email address. When you log in, we send a one-time code to your email (or, only if you ask, by SMS to your mobile number) unless you chose "Remember this device" on that browser. Codes expire after 10 minutes and are stored only in a form nobody can read back.</li>
         <li>ID photos and other uploads are stored outside the public web folder and cannot be executed as code.</li>
         <li>Every add/update/archive/verification/document-release/reservation decision is written to an audit trail, viewable only by the Chairman and, for troubleshooting, the System Administrator.</li>
         <li>All database queries use parameterized statements to prevent SQL injection, and every state-changing form is protected against cross-site request forgery (CSRF).</li>

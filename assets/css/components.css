@@ -37,6 +37,7 @@
  *     bell despite living here, see that section's own note,
  *     feature/announcement cards, lightbox, pagination,
  *     chatbot widget) ....................................... L2472
+ *   One-time login codes (OTP) .............................. L3555
  * =====================================================================
  */
 
@@ -3550,4 +3551,78 @@ table[data-selectable] tbody tr td.text-center {
 
 .retention-when {
     font-weight: var(--font-weight-bold);
+}
+
+/* =====================================================================
+ * One-time login codes (docs/OTP_PLAN.md, 2026-10): the code screen
+ * rendered by render_otp_step() (includes/otp.php) in the resident
+ * login modal, the mobile login page and modules/admin/verify-otp.php,
+ * plus the "Confirm your email" box on modules/resident/register.php.
+ * ===================================================================== */
+.btn-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: var(--color-accent-strong, var(--color-primary));
+    text-decoration: underline;
+    cursor: pointer;
+}
+.btn-link:disabled {
+    color: var(--color-text-light);
+    text-decoration: none;
+    cursor: default;
+}
+.otp-title {
+    font-size: 24px;
+    text-align: center;
+    margin-bottom: var(--spacing-8);
+}
+.otp-sent {
+    text-align: center;
+    color: var(--color-text-light);
+    margin-bottom: var(--spacing-16);
+}
+.otp-input {
+    font-size: 24px;
+    letter-spacing: 8px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.otp-remember {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    font-weight: var(--font-weight-medium);
+}
+.otp-links {
+    margin-top: var(--spacing-16);
+    text-align: center;
+    font-size: var(--font-size-small);
+}
+.otp-links p {
+    margin: 0 0 var(--spacing-8);
+}
+.email-confirm {
+    display: flex;
+    gap: var(--spacing-8);
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: var(--spacing-8);
+}
+.email-confirm .otp-input {
+    max-width: 200px;
+    font-size: 18px;
+    letter-spacing: 4px;
+}
+.email-confirm-status {
+    margin-top: var(--spacing-8);
+    font-size: var(--font-size-small);
+}
+.email-confirm-status.is-ok {
+    color: var(--color-success);
+    font-weight: var(--font-weight-bold);
+}
+.email-confirm-status.is-error {
+    color: var(--color-danger);
 }

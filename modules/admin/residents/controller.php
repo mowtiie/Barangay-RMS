@@ -134,6 +134,10 @@ switch ($action) {
         require_permission('residents.archive');
         handle_archive();
         break;
+    case 'revoke_devices':
+        require_permission('residents.edit');
+        handle_revoke_devices();
+        break;
     case 'set_status':
         require_permission('residents.weed');
         handle_set_status();
@@ -340,12 +344,49 @@ function handle_edit(): void {
             "Edited resident #$id"
         );
 
+        // Portal account's login details (docs/OTP_PLAN.md): an email or
+        // mobile number corrected by staff (e.g. the resident lost access
+        // to the old one) signs out their remembered devices, needs the
+        // new email confirmed by the next login code, and tells the old
+        // email address.
+        if ($existing['username'] !== null) {
+            $email_changed = strcasecmp((string) $existing['email'], (string) $data['email']) !== 0;
+            $changed = array_keys(array_filter([
+                'email address' => $email_changed,
+                'mobile number' => (string) $existing['contact_no'] !== (string) $data['contact_no'],
+            ]));
+            if ($changed) {
+                otp_login_details_changed($pdo, 'resident', $id, $existing['email'], $email_changed, $changed, 'barangay staff');
+                log_activity(
+                    (int)$_SESSION['user_id'],
+                    'Changed portal login details (' . implode(', ', $changed) . ") of resident #$id; remembered devices signed out"
+                );
+            }
+        }
+
         redirect(BASE_URL . '/modules/admin/residents/index.php', 'Resident updated successfully.', 'success');
     } catch (PDOException $e) {
         error_log('Edit resident failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
         redirect(BASE_URL . '/modules/admin/residents/form.php?id=' . $id);
     }
+}
+
+/** Sign out every remembered device of a resident's portal account (docs/OTP_PLAN.md). */
+function handle_revoke_devices(): void {
+    global $pdo;
+
+    $id = (int)($_GET['id'] ?? 0);
+    $stmt = $pdo->prepare('SELECT id FROM resident_records WHERE id = ? AND username IS NOT NULL AND archive IS NULL');
+    $stmt->execute([$id]);
+    if (!$stmt->fetch()) {
+        http_response_code(404);
+        die('Resident portal account not found.');
+    }
+
+    $n = trusted_devices_revoke_all($pdo, 'resident', $id);
+    log_activity((int)$_SESSION['user_id'], "Signed out {$n} remembered device(s) of resident #$id");
+    redirect(BASE_URL . '/modules/admin/residents/index.php', "Signed out {$n} remembered device" . ($n === 1 ? '' : 's') . '.', 'success');
 }
 
 function handle_archive(): void {

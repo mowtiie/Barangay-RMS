@@ -53,6 +53,7 @@ $staff['role_label'] = $_SESSION['user_access'] ?? '';
 $staff['role_badge_color'] = role_badge_color($staff['role_label']);
 
 $page_title = 'My Profile  Barangay Balibago RMS';
+$message = get_message();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -77,6 +78,10 @@ $page_title = 'My Profile  Barangay Balibago RMS';
                     <h1>My Profile</h1>
                     <p class="text-muted">Your account info.</p>
                 </div>
+
+                <?php if ($message): ?>
+                    <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>"><?= esc($message['text']) ?></div>
+                <?php endif; ?>
 
                 <div class="section">
                     <h2>Account Info</h2>
@@ -133,6 +138,7 @@ $page_title = 'My Profile  Barangay Balibago RMS';
                     </div>
                 </div>
 
+                <?php render_trusted_devices_section($pdo, 'staff', (int) $_SESSION['user_id'], 'controller.php'); ?>
             </div>
         </div>
     </div>

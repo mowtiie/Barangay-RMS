@@ -87,6 +87,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (!is_valid_email($email)) {
         $errors[] = 'Please enter a valid email address.';
+    } elseif (otp_enabled() && !otp_register_email_confirmed($email)) {
+        // 2026-10 (docs/OTP_PLAN.md): the "Confirm your email" code must
+        // have been entered for THIS address in this session. The
+        // disabled Register button is only UX; this is the real check.
+        $errors[] = 'Please confirm your email address with the code we send you before registering.';
     }
     if ($contact_no === '') {
         $errors[] = 'Contact number is required.';
@@ -181,8 +186,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'INSERT INTO resident_records
                     (firstname, midname, lastname, email, contact_no, username, password,
                      id_document_type, id_document_path, gps_lat, gps_lng,
-                     verification_status, date_added)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+                     verification_status, email_verified_at, date_added)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 1, NOW(), NULL), NOW())'
             );
             $stmt->execute([
                 $firstname,
@@ -197,7 +202,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 (float)$gps_lat,
                 (float)$gps_lng,
                 VERIFICATION_PENDING,
+                otp_enabled() ? 1 : 0, // email_verified_at: confirmed by code above (NULL when OTP is switched off)
             ]);
+            unset($_SESSION['otp_register_email']);
 
             // See the LOGGING NOTE in this file's top comment for why
             // this is error_log(), not log_activity().
@@ -217,6 +224,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $success = isset($_GET['success']);
+
+// "Confirm your email" box (docs/OTP_PLAN.md). Already confirmed in this
+// session (a submit that came back with another error) = keep it confirmed.
+$otp_on = otp_enabled();
+$email_confirmed = $otp_on && $old['email'] !== '' && otp_register_email_confirmed($old['email']);
 
 // Already accepted both on this attempt (a POST that came back with a
 // validation error, e.g. username taken)  re-render as accepted instead
@@ -493,6 +505,19 @@ require __DIR__ . '/partials/header.php';
                 <div class="form-group">
                     <label for="email">Email *</label>
                     <input type="email" id="email" name="email" class="form-input" value="<?= esc($old['email']) ?>" required>
+                    <?php if ($otp_on): ?>
+                        <!-- Confirm your email (docs/OTP_PLAN.md): a code is emailed, and
+                             Register stays disabled until it's entered. register.php
+                             re-checks on submit; this box is only the UX. -->
+                        <div class="email-confirm" id="email-confirm">
+                            <button type="button" class="btn btn-secondary" id="email-confirm-send">Send code</button>
+                            <input type="text" id="email-confirm-code" class="form-input otp-input" inputmode="numeric"
+                                   autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code" hidden>
+                        </div>
+                        <p class="email-confirm-status<?= $email_confirmed ? ' is-ok' : '' ?>" id="email-confirm-status" aria-live="polite">
+                            <?= $email_confirmed ? '&#10003; Email confirmed.' : 'Confirm your email to continue: we\'ll send you a 6-digit code.' ?>
+                        </p>
+                    <?php endif; ?>
                 </div>
 
                 <div class="form-group">
@@ -570,7 +595,10 @@ require __DIR__ . '/partials/header.php';
                 </div>
 
                 <div class="form-actions" style="margin-top: var(--spacing-24);">
-                    <button type="submit" class="btn btn-primary">Register</button>
+                    <button type="submit" class="btn btn-primary" id="register-submit"<?= ($otp_on && !$email_confirmed) ? ' disabled' : '' ?>>Register</button>
+                    <?php if ($otp_on): ?>
+                        <span class="form-help" id="register-submit-hint"<?= $email_confirmed ? ' hidden' : '' ?>>Confirm your email (step 1) to continue.</span>
+                    <?php endif; ?>
                 </div>
             </div>
         </form>
@@ -667,6 +695,131 @@ require __DIR__ . '/partials/header.php';
                 { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
             );
         });
+
+        // "Confirm your email" (docs/OTP_PLAN.md): Send code -> enter it
+        // (auto-checks at 6 digits) -> Register unlocks. Changing the
+        // email afterwards locks it again. modules/resident/otp.php does
+        // the work; register.php re-checks the confirmation on submit.
+        var confirmBox = document.getElementById('email-confirm');
+        if (confirmBox) {
+            var emailInput = document.getElementById('email');
+            var sendBtn = document.getElementById('email-confirm-send');
+            var codeInput = document.getElementById('email-confirm-code');
+            var confirmStatus = document.getElementById('email-confirm-status');
+            var submitBtn = document.getElementById('register-submit');
+            var submitHint = document.getElementById('register-submit-hint');
+            var csrf = form.querySelector('input[name="csrf_token"]').value;
+            var endpoint = '<?= esc(BASE_URL) ?>/modules/resident/otp.php';
+            var confirmedEmail = <?= $email_confirmed ? json_encode(mb_strtolower($old['email'])) : 'null' ?>;
+            var timer = null;
+
+            var setConfirmStatus = function (text, cls) {
+                confirmStatus.textContent = text;
+                confirmStatus.className = 'email-confirm-status' + (cls ? ' ' + cls : '');
+            };
+            var setConfirmed = function (yes) {
+                submitBtn.disabled = !yes;
+                submitHint.hidden = yes;
+                sendBtn.hidden = yes;
+                if (yes) {
+                    codeInput.hidden = true;
+                }
+            };
+            var post = function (fields) {
+                var body = new FormData();
+                body.append('csrf_token', csrf);
+                Object.keys(fields).forEach(function (k) { body.append(k, fields[k]); });
+                return fetch(endpoint, { method: 'POST', body: body, credentials: 'same-origin' })
+                    .then(function (r) { return r.json(); });
+            };
+            var countdown = function (seconds) {
+                clearInterval(timer);
+                var left = seconds || 0;
+                var tick = function () {
+                    if (left > 0) {
+                        sendBtn.disabled = true;
+                        sendBtn.textContent = 'Resend code (' + left + 's)';
+                        left -= 1;
+                    } else {
+                        clearInterval(timer);
+                        sendBtn.disabled = false;
+                        sendBtn.textContent = codeInput.hidden ? 'Send code' : 'Resend code';
+                    }
+                };
+                tick();
+                timer = setInterval(tick, 1000);
+            };
+
+            if (confirmedEmail) {
+                setConfirmed(true);
+            }
+
+            emailInput.addEventListener('input', function () {
+                if (confirmedEmail !== null && emailInput.value.trim().toLowerCase() !== confirmedEmail) {
+                    confirmedEmail = null;
+                    setConfirmed(false);
+                    codeInput.value = '';
+                    setConfirmStatus('You changed your email. Confirm the new address to continue.', '');
+                }
+            });
+
+            sendBtn.addEventListener('click', function () {
+                if (!emailInput.checkValidity() || emailInput.value.trim() === '') {
+                    setConfirmStatus('Enter a valid email address first.', 'is-error');
+                    emailInput.focus();
+                    return;
+                }
+                sendBtn.disabled = true;
+                post({ action: 'register_send', email: emailInput.value.trim() })
+                    .then(function (data) {
+                        if (data.ok) {
+                            codeInput.hidden = false;
+                            codeInput.value = '';
+                            codeInput.focus();
+                            setConfirmStatus(data.message, '');
+                        } else {
+                            setConfirmStatus(data.error, 'is-error');
+                        }
+                        countdown(data.resend_in || 0);
+                    })
+                    .catch(function () {
+                        setConfirmStatus('Something went wrong. Please check your connection and try again.', 'is-error');
+                        countdown(0);
+                    });
+            });
+
+            codeInput.addEventListener('input', function () {
+                var digits = codeInput.value.replace(/\D/g, '').slice(0, 6);
+                if (codeInput.value !== digits) {
+                    codeInput.value = digits;
+                }
+                if (digits.length !== 6) {
+                    return;
+                }
+                var email = emailInput.value.trim();
+                codeInput.disabled = true;
+                post({ action: 'register_verify', email: email, code: digits })
+                    .then(function (data) {
+                        codeInput.disabled = false;
+                        if (data.ok) {
+                            confirmedEmail = email.toLowerCase();
+                            clearInterval(timer);
+                            setConfirmed(true);
+                            setConfirmStatus('✓ Email confirmed.', 'is-ok');
+                        } else {
+                            setConfirmStatus(data.error, 'is-error');
+                            codeInput.select();
+                            if (data.expired) {
+                                countdown(0);
+                            }
+                        }
+                    })
+                    .catch(function () {
+                        codeInput.disabled = false;
+                        setConfirmStatus('Something went wrong. Please check your connection and try again.', 'is-error');
+                    });
+            });
+        }
 
         // Client-side checks ONLY for instant feedback  register.php
         // above re-checks everything independently (passwords AND the

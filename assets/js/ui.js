@@ -1473,6 +1473,30 @@ function bindLoginForm(form, errorBox) {
                 return response.json();
             })
             .then(function (data) {
+                if (data.ok && data.otp_required) {
+                    // Password was right; now the one-time code step
+                    // (docs/OTP_PLAN.md). Swap the password step for the
+                    // code step rendered next to this form.
+                    resetButton();
+                    const step = document.getElementById(form.dataset.otpStepId || '');
+                    const passwordStep = form.closest('[data-login-password-step]') || form;
+                    if (step) {
+                        passwordStep.hidden = true;
+                        if (errorBox) {
+                            errorBox.hidden = true;
+                        }
+                        showOtpStep(step, data.otp, function () {
+                            step.hidden = true;
+                            passwordStep.hidden = false;
+                            const pw = form.querySelector('input[type="password"]');
+                            if (pw) {
+                                pw.value = '';
+                                pw.focus();
+                            }
+                        });
+                    }
+                    return;
+                }
                 if (data.ok) {
                     window.location.href = data.redirect;
                     return; // leaving the page  no need to reset the button
@@ -1492,6 +1516,212 @@ function bindLoginForm(form, errorBox) {
                     errorBox.hidden = false;
                 }
             });
+    });
+}
+
+/**
+ * ONE-TIME LOGIN CODE STEP (docs/OTP_PLAN.md, 2026-10)
+ * Drives the code screen rendered by render_otp_step() (includes/otp.php):
+ * the resident login modal / mobile login page (shown by bindLoginForm()
+ * once login.php answers otp_required) and the staff verify-otp.php page
+ * (shown straight away from its data-state). Every request POSTs to the
+ * step's data-endpoint and gets JSON back:
+ *   action=verify (code, remember) -> {ok, redirect} | {ok:false, error, restart?, expired?}
+ *   action=resend (channel=email|sms) -> {ok, message, resend_in} | {ok:false, error, resend_in?}
+ * One input with inputmode=numeric + autocomplete=one-time-code (phones
+ * offer the code from the message), auto-submits at 6 digits.
+ *
+ * @param step   the [data-otp-step] element
+ * @param state  {destination, can_sms, sms_to, resend_in, error}
+ * @param onBack called by the step's "Back to login" button (resident side)
+ */
+function showOtpStep(step, state, onBack) {
+    state = state || {};
+    const q = function (sel) { return step.querySelector(sel); };
+    const form = q('[data-otp-form]');
+    const codeInput = form.querySelector('input[name="code"]');
+    const errorBox = q('[data-otp-error]');
+    const infoBox = q('[data-otp-info]');
+    const resendBtn = q('[data-otp-resend]');
+    const countdown = q('[data-otp-countdown]');
+    const smsRow = q('[data-otp-sms-row]');
+    const smsBtn = q('[data-otp-sms]');
+    const help = q('[data-otp-help]');
+    const backBtn = q('[data-otp-back]');
+    const backLink = step.querySelector('.otp-links a');
+
+    step._otpOnBack = onBack;
+    step._otpCanSms = !!state.can_sms;
+
+    if (state.destination) {
+        q('[data-otp-dest]').textContent = state.destination;
+        q('[data-otp-sent]').hidden = false;
+    } else {
+        q('[data-otp-sent]').hidden = true;
+    }
+    if (state.sms_to) {
+        q('[data-otp-sms-to]').textContent = state.sms_to;
+    }
+
+    function showMessage(box, text) {
+        errorBox.hidden = true;
+        infoBox.hidden = true;
+        if (text) {
+            box.textContent = text;
+            box.hidden = false;
+        }
+    }
+
+    function startCountdown(seconds) {
+        clearInterval(step._otpTimer);
+        let left = Math.max(0, parseInt(seconds, 10) || 0);
+        const tick = function () {
+            if (left > 0) {
+                resendBtn.disabled = true;
+                smsBtn.disabled = true;
+                countdown.textContent = '(available in ' + left + 's)';
+                left -= 1;
+                return;
+            }
+            clearInterval(step._otpTimer);
+            resendBtn.disabled = false;
+            smsBtn.disabled = false;
+            countdown.textContent = '';
+            // The SMS fallback (and the "visit the hall" note when there's
+            // no number) only appear once the email had time to arrive.
+            smsRow.hidden = !step._otpCanSms;
+            help.hidden = step._otpCanSms;
+        };
+        tick();
+        step._otpTimer = setInterval(tick, 1000);
+    }
+
+    function post(fields) {
+        const body = new FormData();
+        body.append('csrf_token', form.querySelector('input[name="csrf_token"]').value);
+        Object.keys(fields).forEach(function (k) { body.append(k, fields[k]); });
+        return fetch(step.dataset.endpoint, { method: 'POST', body: body, credentials: 'same-origin' })
+            .then(function (r) { return r.json(); });
+    }
+
+    function restart(message) {
+        showMessage(errorBox, message);
+        setTimeout(function () {
+            if (backLink) {
+                window.location.href = backLink.href;
+            } else if (step._otpOnBack) {
+                step._otpOnBack();
+            }
+        }, 2500);
+    }
+
+    function resend(channel) {
+        resendBtn.disabled = true;
+        smsBtn.disabled = true;
+        post({ action: 'resend', channel: channel })
+            .then(function (data) {
+                if (data.ok) {
+                    showMessage(infoBox, data.message);
+                    codeInput.value = '';
+                    codeInput.focus();
+                } else if (data.restart) {
+                    restart(data.error);
+                    return;
+                } else {
+                    showMessage(errorBox, data.error);
+                }
+                startCountdown(data.resend_in || 0);
+            })
+            .catch(function () {
+                showMessage(errorBox, 'Something went wrong. Please check your connection and try again.');
+                startCountdown(0);
+            });
+    }
+
+    // Bind once per element; later calls just re-apply the state.
+    if (!step._otpBound) {
+        step._otpBound = true;
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const code = codeInput.value.replace(/\D/g, '');
+            if (code.length !== 6) {
+                showMessage(errorBox, 'Enter the 6-digit code.');
+                codeInput.focus();
+                return;
+            }
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            const remember = form.querySelector('input[name="remember"]');
+            post({ action: 'verify', code: code, remember: remember && remember.checked ? '1' : '' })
+                .then(function (data) {
+                    if (data.ok) {
+                        window.location.href = data.redirect;
+                        return;
+                    }
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('is-submitting');
+                    if (data.restart) {
+                        restart(data.error);
+                        return;
+                    }
+                    showMessage(errorBox, data.error);
+                    codeInput.select();
+                    if (data.expired) {
+                        startCountdown(0); // let them request a new one now
+                    }
+                })
+                .catch(function () {
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('is-submitting');
+                    showMessage(errorBox, 'Something went wrong. Please check your connection and try again.');
+                });
+        });
+
+        // Digits only; submit as soon as all six are in (typed or pasted).
+        codeInput.addEventListener('input', function () {
+            const digits = codeInput.value.replace(/\D/g, '').slice(0, 6);
+            if (codeInput.value !== digits) {
+                codeInput.value = digits;
+            }
+            if (digits.length === 6) {
+                form.requestSubmit();
+            }
+        });
+
+        resendBtn.addEventListener('click', function () { resend('email'); });
+        smsBtn.addEventListener('click', function () { resend('sms'); });
+        if (backBtn) {
+            backBtn.addEventListener('click', function () {
+                clearInterval(step._otpTimer);
+                if (step._otpOnBack) {
+                    step._otpOnBack();
+                }
+            });
+        }
+    }
+
+    step.hidden = false;
+    smsRow.hidden = true;
+    help.hidden = true;
+    showMessage(errorBox, state.error || '');
+    codeInput.value = '';
+    startCountdown(state.resend_in === undefined ? 60 : state.resend_in);
+    codeInput.focus();
+}
+
+/** The staff verify-otp.php page: its code step is visible from the start. */
+function initOtpSteps() {
+    document.querySelectorAll('[data-otp-step]:not([hidden])').forEach(function (step) {
+        let state = null;
+        try {
+            state = JSON.parse(step.dataset.state || 'null');
+        } catch (e) {
+            state = null;
+        }
+        if (state) {
+            showOtpStep(step, state, null);
+        }
     });
 }
 
@@ -1665,6 +1895,7 @@ function initUI() {
     initNotificationBell();
     initLoginModal();
     initLoginPage();
+    initOtpSteps();
     initScrollFadeIn();
     initChatbot();
     initFormValidation();

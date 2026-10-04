@@ -155,6 +155,26 @@ function retention_rule_catalog(): array
             'action' => 'Deleted.',
             'kept'   => 'The payment itself stays in the barangay\'s revenue records, and you can still view and print its acknowledgement in the portal.',
         ],
+        'otp_codes' => [
+            'label'  => 'Login and email-confirmation codes',
+            'from'   => 'the date sent', // staff-facing (settings page)
+            'default_days' => 1, 'min_days' => 1, 'max_days' => 7,
+            'short'  => 'login/confirmation code records deleted',
+            'data'   => 'Records of the one-time codes sent to your email or mobile number to log in or to confirm your email (the address or number used and the time; the code itself is never stored readable)',
+            'starts' => 'after the code was sent',
+            'action' => 'Deleted.',
+            'kept'   => 'Nothing.',
+        ],
+        'trusted_devices' => [
+            'label'  => 'Remembered devices',
+            'from'   => 'the date it expired or was signed out', // staff-facing (settings page)
+            'default_days' => 1, 'min_days' => 1, 'max_days' => 30,
+            'short'  => 'expired remembered-device records deleted',
+            'data'   => 'Browsers you chose to remember (the browser and device type, and when it was last used)',
+            'starts' => 'after the 30-day remember period ended or the device was signed out',
+            'action' => 'Deleted.',
+            'kept'   => 'Nothing.',
+        ],
         'security_attempts' => [
             'label'  => 'Failed login / document-lookup attempts',
             'from'   => 'the attempt', // staff-facing (settings page)
@@ -631,6 +651,24 @@ function retention_rule_email_log(PDO $pdo, int $actor, string $uploads_dir, boo
                 => 'DELETE FROM email_log WHERE date_added < NOW() - INTERVAL ? DAY',
         ],
         retention_days('email_log', $pdo), 'email log entr(ies)');
+}
+
+function retention_rule_otp_codes(PDO $pdo, int $actor, string $uploads_dir, bool $dry_run): int
+{
+    return retention_bulk_delete($pdo, $actor, $dry_run, [
+            'SELECT COUNT(*) FROM otp_codes WHERE date_added < NOW() - INTERVAL ? DAY'
+                => 'DELETE FROM otp_codes WHERE date_added < NOW() - INTERVAL ? DAY',
+        ],
+        retention_days('otp_codes', $pdo), 'login/confirmation code record(s)');
+}
+
+function retention_rule_trusted_devices(PDO $pdo, int $actor, string $uploads_dir, bool $dry_run): int
+{
+    return retention_bulk_delete($pdo, $actor, $dry_run, [
+            'SELECT COUNT(*) FROM trusted_devices WHERE expires_at < NOW() - INTERVAL ? DAY'
+                => 'DELETE FROM trusted_devices WHERE expires_at < NOW() - INTERVAL ? DAY',
+        ],
+        retention_days('trusted_devices', $pdo), 'expired remembered-device record(s)');
 }
 
 function retention_rule_security_attempts(PDO $pdo, int $actor, string $uploads_dir, bool $dry_run): int

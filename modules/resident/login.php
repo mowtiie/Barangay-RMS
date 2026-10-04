@@ -74,13 +74,15 @@ if ($resident && verify_password($password, (string) $resident['password'])) {
     // are; telling them WHY they can't in yet isn't an enumeration risk
     // the way "wrong username vs wrong password" would be.
     if ($resident['verification_status'] === VERIFICATION_VERIFIED) {
-        create_session((int) $resident['id'], $resident['username'], ROLE_RESIDENT);
-        // NOTE: no log_activity() call  user_logs.user_id has a NOT NULL
-        // foreign key to the STAFF `users` table, and a resident has no
-        // row there. See activity-logger.php's GOTCHA comment and
-        // register.php's matching note.
-        error_log('Resident login: identifier=' . $identifier . ', resident_records.id=' . $resident['id']);
-        echo json_encode(['ok' => true, 'redirect' => resident_landing_url()]);
+        // 2026-10 (docs/OTP_PLAN.md): a one-time code comes next, unless
+        // this browser is a remembered device or OTP_ENABLED=0. The real
+        // session (create_session()) is only created once the code is
+        // right  see includes/otp.php. No log_activity() either way:
+        // user_logs.user_id is FK'd to the STAFF `users` table.
+        $step = otp_login_begin($pdo, 'resident', $resident, $identifier);
+        echo json_encode($step['done']
+            ? ['ok' => true, 'redirect' => $step['redirect']]
+            : ['ok' => true, 'otp_required' => true, 'otp' => $step['otp']]);
         exit;
     }
 

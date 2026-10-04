@@ -1,0 +1,620 @@
+<?php
+/**
+ * =====================================================================
+ * ONE-TIME CODES (OTP)  includes/otp.php
+ * =====================================================================
+ * 2026-10, per adviser (docs/OTP_PLAN.md):
+ *   - REGISTRATION: a resident confirms their email with a code before
+ *     the registration form can be submitted.
+ *   - LOGIN: after a correct password, residents and ALL staff roles
+ *     (System Administrator included) enter a code, unless the browser
+ *     is a remembered device (includes/trusted-devices.php).
+ *
+ * Channel: the code always goes by EMAIL first (includes/mail-helper.php).
+ * SMS (Semaphore) is only a fallback the person asks for on the code
+ * screen ("Send by SMS instead") when the email doesn't arrive, to save
+ * SMS credits. Registration is email-only.
+ *
+ * Codes: 6 digits from random_int(), stored as password_hash() only,
+ * never logged; expire after OTP_TTL_MINUTES; OTP_MAX_ATTEMPTS wrong
+ * tries close a code; a new code closes the previous one. Rate limits:
+ * one code per OTP_RESEND_SECONDS, OTP_HOURLY_LIMIT per account and
+ * OTP_IP_HOURLY_LIMIT per IP per hour (stops inbox/SMS flooding and caps
+ * SMS cost). Wrong login codes also count toward the existing
+ * login_attempts lockout (includes/auth-helpers.php).
+ *
+ * Half-finished logins: between the password and the code, the session
+ * only holds $_SESSION['otp_pending'], never user_id / user_access, so
+ * every require_login() / require_permission() check still fails. It
+ * expires after OTP_PENDING_SECONDS. create_session() (which regenerates
+ * the session id) runs only once the code is right.
+ *
+ * .env OTP_ENABLED=0 switches all of this off (blank = on): an emergency
+ * switch if mail/SMS fails during the defense. Deliberately not an admin
+ * page toggle.
+ *
+ * Staff events go to the Audit Trail; residents can't write user_logs
+ * (its FK points at staff `users`), so their events go to error_log,
+ * like resident logins already do.
+ * =====================================================================
+ */
+
+require_once __DIR__ . '/constants.php';
+require_once __DIR__ . '/trusted-devices.php';
+
+const OTP_TTL_MINUTES = 10;
+const OTP_MAX_ATTEMPTS = 5;
+const OTP_RESEND_SECONDS = 60;
+const OTP_HOURLY_LIMIT = 5;
+const OTP_IP_HOURLY_LIMIT = 15;
+const OTP_PENDING_SECONDS = 600;
+const OTP_REGISTER_CONFIRM_SECONDS = 1800; // a confirmed email stays confirmed this long while the form is filled in
+
+/** .env OTP_ENABLED  blank/missing means ON. */
+function otp_enabled(): bool
+{
+    global $env;
+    $val = strtolower(trim((string) ($env['OTP_ENABLED'] ?? '')));
+    return !in_array($val, ['0', 'false', 'off', 'no'], true);
+}
+
+/** m•••@gmail.com */
+function otp_mask_email(string $email): string
+{
+    [$local, $domain] = array_pad(explode('@', $email, 2), 2, '');
+    return mb_substr($local, 0, min(2, max(1, mb_strlen($local) - 1))) . '•••@' . $domain;
+}
+
+/** •••••••4567 */
+function otp_mask_phone(string $phone): string
+{
+    $digits = preg_replace('/\D/', '', $phone);
+    return '•••••••' . substr($digits, -4);
+}
+
+function otp_ip(): string
+{
+    return substr($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0', 0, 45);
+}
+
+/* ---------------------------------------------------------------------
+ * Issuing and checking codes
+ * ------------------------------------------------------------------- */
+
+/**
+ * Create and send a code. $account_key groups one person's codes
+ * ('user:3', 'resident:151', 'register:<email>').
+ *
+ * @return array{ok: bool, error?: string, retry_after?: int}
+ */
+function otp_issue(PDO $pdo, string $purpose, string $account_key, ?int $user_id, ?int $resident_id, string $channel, string $destination): array
+{
+    // Resend wait (only codes that actually went out count, so a failed
+    // email never holds up the SMS fallback).
+    $stmt = $pdo->prepare(
+        'SELECT TIMESTAMPDIFF(SECOND, MAX(date_added), NOW()) FROM otp_codes WHERE account_key = ? AND send_failed = 0'
+    );
+    $stmt->execute([$account_key]);
+    $since = $stmt->fetchColumn();
+    if ($since !== null && $since !== false && (int) $since < OTP_RESEND_SECONDS) {
+        $wait = OTP_RESEND_SECONDS - (int) $since;
+        return ['ok' => false, 'error' => "Please wait {$wait} seconds before requesting a new code.", 'retry_after' => $wait];
+    }
+
+    // Hourly caps, per account and per IP.
+    foreach ([
+        ['SELECT COUNT(*), TIMESTAMPDIFF(SECOND, MIN(date_added), NOW()) FROM otp_codes WHERE account_key = ? AND send_failed = 0 AND date_added > NOW() - INTERVAL 1 HOUR', $account_key, OTP_HOURLY_LIMIT],
+        ['SELECT COUNT(*), TIMESTAMPDIFF(SECOND, MIN(date_added), NOW()) FROM otp_codes WHERE ip_address = ? AND date_added > NOW() - INTERVAL 1 HOUR', otp_ip(), OTP_IP_HOURLY_LIMIT],
+    ] as [$sql, $param, $limit]) {
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$param]);
+        [$count, $age] = $stmt->fetch(PDO::FETCH_NUM);
+        if ((int) $count >= $limit) {
+            $minutes = max(1, (int) ceil((3600 - (int) $age) / 60));
+            return ['ok' => false, 'error' => "Too many codes requested. Please try again in {$minutes} minute" . ($minutes === 1 ? '' : 's') . '.', 'retry_after' => $minutes * 60];
+        }
+    }
+
+    // A new code replaces any earlier open one.
+    $pdo->prepare('UPDATE otp_codes SET expires_at = NOW() WHERE account_key = ? AND purpose = ? AND consumed_at IS NULL AND expires_at > NOW()')
+        ->execute([$account_key, $purpose]);
+
+    $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    $pdo->prepare(
+        'INSERT INTO otp_codes (purpose, account_key, user_id, resident_id, channel, destination, code_hash, expires_at, ip_address, date_added)
+         VALUES (?, ?, ?, ?, ?, ?, ?, NOW() + INTERVAL ? MINUTE, ?, NOW())'
+    )->execute([$purpose, $account_key, $user_id, $resident_id, $channel, $destination, password_hash($code, PASSWORD_DEFAULT), OTP_TTL_MINUTES, otp_ip()]);
+    $otp_id = (int) $pdo->lastInsertId();
+
+    $sent = otp_deliver($channel, $destination, $code, $purpose);
+    if (!$sent['ok']) {
+        $pdo->prepare('UPDATE otp_codes SET send_failed = 1, expires_at = NOW() WHERE id = ?')->execute([$otp_id]);
+        error_log("OTP {$channel} send failed ({$account_key}): " . $sent['error']);
+        return ['ok' => false, 'error' => $channel === 'sms'
+            ? 'We couldn\'t send the text message right now. Please try again in a moment.'
+            : 'We couldn\'t send the email right now. Please try again in a moment.'];
+    }
+    return ['ok' => true];
+}
+
+/**
+ * Check a code against the account's newest open code.
+ *
+ * @return array{ok: bool, error?: string, wrong?: bool, expired?: bool, channel?: string}
+ */
+function otp_check(PDO $pdo, string $purpose, string $account_key, string $code): array
+{
+    $code = preg_replace('/\D/', '', $code);
+    if (strlen($code) !== 6) {
+        return ['ok' => false, 'error' => 'Enter the 6-digit code.'];
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT id, code_hash, attempts, channel FROM otp_codes
+         WHERE account_key = ? AND purpose = ? AND consumed_at IS NULL AND send_failed = 0 AND expires_at > NOW()
+         ORDER BY id DESC LIMIT 1'
+    );
+    $stmt->execute([$account_key, $purpose]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$row || (int) $row['attempts'] >= OTP_MAX_ATTEMPTS) {
+        return ['ok' => false, 'expired' => true, 'error' => 'This code has expired. Please send a new one.'];
+    }
+
+    if (!password_verify($code, $row['code_hash'])) {
+        $left = OTP_MAX_ATTEMPTS - (int) $row['attempts'] - 1;
+        $pdo->prepare($left > 0
+            ? 'UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?'
+            : 'UPDATE otp_codes SET attempts = attempts + 1, expires_at = NOW() WHERE id = ?')
+            ->execute([$row['id']]);
+        return $left > 0
+            ? ['ok' => false, 'wrong' => true, 'error' => "That code is incorrect. {$left} " . ($left === 1 ? 'try' : 'tries') . ' left.']
+            : ['ok' => false, 'wrong' => true, 'expired' => true, 'error' => 'That code is incorrect, and it has been cancelled after too many tries. Please send a new one.'];
+    }
+
+    // Single use: only the request that flips consumed_at wins.
+    $use = $pdo->prepare('UPDATE otp_codes SET consumed_at = NOW() WHERE id = ? AND consumed_at IS NULL');
+    $use->execute([$row['id']]);
+    if ($use->rowCount() !== 1) {
+        return ['ok' => false, 'expired' => true, 'error' => 'This code was already used. Please send a new one.'];
+    }
+    return ['ok' => true, 'channel' => $row['channel']];
+}
+
+/**
+ * Send the code by email or SMS. Never throws.
+ *
+ * @return array{ok: bool, error: ?string}
+ */
+function otp_deliver(string $channel, string $destination, string $code, string $purpose): array
+{
+    $why = $purpose === 'register' ? 'to confirm your email and finish registering' : 'to log in';
+
+    if ($channel === 'sms') {
+        require_once __DIR__ . '/sms-helper.php';
+        // Straight to Semaphore, NOT send_sms_notification(): that one
+        // writes the message to sms_log, and a code must never be stored.
+        $res = semaphore_send_sms($destination, "Barangay Balibago: {$code} is your code {$why}. Valid " . OTP_TTL_MINUTES . ' minutes. Never share it.');
+        return ['ok' => $res['ok'], 'error' => $res['error']];
+    }
+
+    require_once __DIR__ . '/mail-helper.php';
+    $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+    // The code is in the subject so it can be read from the phone's
+    // notification without opening the email (docs/OTP_PLAN.md §8b).
+    $subject = "{$code} is your Barangay Balibago code";
+    $html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>' . $e($subject) . '</title></head>'
+        . '<body style="margin:0;padding:24px 12px;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif;color:#111;">'
+        . '<div style="max-width:480px;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px;padding:24px;">'
+        . '<p style="margin:0 0 4px;font-size:13px;color:#555;">Barangay Balibago</p>'
+        . '<p style="margin:0 0 16px;">Use this code ' . $e($why) . ':</p>'
+        . '<p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:0 0 16px;">' . $e($code) . '</p>'
+        . '<p style="margin:0 0 8px;font-size:14px;">It expires in ' . OTP_TTL_MINUTES . ' minutes.</p>'
+        . '<p style="margin:0;font-size:13px;color:#555;"><strong>Never share this code</strong>, not even with barangay staff. '
+        . 'If you didn\'t request it, you can ignore this email. Someone may have typed your email address by mistake.</p>'
+        . '</div></body></html>';
+    $text = "Barangay Balibago\n\nUse this code {$why}: {$code}\n\nIt expires in " . OTP_TTL_MINUTES . " minutes.\n"
+        . "Never share this code, not even with barangay staff. If you didn't request it, you can ignore this email.\n";
+
+    $res = mail_send($destination, $subject, $html, $text);
+    return ['ok' => $res['ok'], 'error' => $res['error']];
+}
+
+/* ---------------------------------------------------------------------
+ * Login (residents and staff)
+ * ------------------------------------------------------------------- */
+
+/** account_key for an account, e.g. 'user:3' / 'resident:151'. */
+function otp_account_key(string $type, int $id): string
+{
+    return ($type === 'staff' ? 'user:' : 'resident:') . $id;
+}
+
+/**
+ * Reload the account behind a login; null if it can no longer log in
+ * (archived, demoted to Pending, weeded, ...). Staff rows carry
+ * access_name, like get_user_from_db().
+ */
+function otp_load_account(PDO $pdo, string $type, int $id): ?array
+{
+    $stmt = $type === 'staff'
+        ? $pdo->prepare('SELECT u.*, ua.access_name FROM users u JOIN user_access ua ON u.user_access = ua.id WHERE u.id = ? AND u.archive IS NULL')
+        : $pdo->prepare("SELECT * FROM resident_records WHERE id = ? AND username IS NOT NULL AND archive IS NULL
+                           AND residency_status = 'Active' AND verification_status = ?");
+    $stmt->execute($type === 'staff' ? [$id] : [$id, VERIFICATION_VERIFIED]);
+    return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+}
+
+/** The pending login for $type, or null if there is none / it expired. */
+function otp_login_pending(string $type): ?array
+{
+    $p = $_SESSION['otp_pending'] ?? null;
+    if (!is_array($p) || ($p['type'] ?? null) !== $type) {
+        return null;
+    }
+    if (time() - (int) $p['since'] > OTP_PENDING_SECONDS) {
+        unset($_SESSION['otp_pending']);
+        return null;
+    }
+    return $p;
+}
+
+/**
+ * Called by a login page once the password is right. Either finishes the
+ * login straight away (OTP off, or a remembered device) or starts the
+ * code step and emails the first code.
+ *
+ * @param string $identifier what was typed in the login field (the lockout key)
+ * @return array{done: bool, redirect?: string, otp?: array}
+ *         done = logged in; otherwise 'otp' is the code-step state for the UI
+ */
+function otp_login_begin(PDO $pdo, string $type, array $account, string $identifier): array
+{
+    $id = (int) $account['id'];
+
+    if (!otp_enabled()) {
+        return ['done' => true, 'redirect' => otp_login_complete($pdo, $type, $account, 'login code step is switched off')];
+    }
+    if (trusted_device_check($pdo, $type, $id)) {
+        return ['done' => true, 'redirect' => otp_login_complete($pdo, $type, $account, 'remembered device')];
+    }
+
+    $_SESSION['otp_pending'] = ['type' => $type, 'id' => $id, 'identifier' => $identifier, 'since' => time()];
+
+    $email = trim((string) ($account['email'] ?? ''));
+    $state = otp_login_state($account);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $state['error'] = $state['can_sms']
+            ? 'There\'s no email address on your account. Use "Send by SMS instead" below.'
+            : 'There\'s no email address or mobile number on your account. Please visit the Barangay Hall to update your details.';
+        return ['done' => false, 'otp' => $state];
+    }
+
+    $res = otp_issue($pdo, 'login', otp_account_key($type, $id), $type === 'staff' ? $id : null, $type === 'resident' ? $id : null, 'email', $email);
+    if (!$res['ok']) {
+        $state['error'] = $res['error'] . ($state['can_sms'] ? ' You can also use "Send by SMS instead".' : '');
+        $state['resend_in'] = $res['retry_after'] ?? 0;
+    } elseif ($type === 'staff') {
+        log_activity($id, 'Login code sent (email)');
+    }
+    return ['done' => false, 'otp' => $state];
+}
+
+/** What the code screen needs to show: masked destinations, buttons. */
+function otp_login_state(array $account): array
+{
+    $email = trim((string) ($account['email'] ?? ''));
+    $phone = trim((string) ($account['contact_no'] ?? ''));
+    return [
+        'destination' => filter_var($email, FILTER_VALIDATE_EMAIL) ? otp_mask_email($email) : null,
+        'can_sms'     => $phone !== '' && preg_match('/\d{7,}/', preg_replace('/\D/', '', $phone)) === 1,
+        'sms_to'      => $phone !== '' ? otp_mask_phone($phone) : null,
+        'resend_in'   => OTP_RESEND_SECONDS,
+        'error'       => null,
+    ];
+}
+
+/**
+ * "Resend" / "Send by SMS instead" on the code screen.
+ *
+ * @return array{ok: bool, error?: string, message?: string, restart?: bool, resend_in?: int}
+ */
+function otp_login_resend(PDO $pdo, string $type, string $channel): array
+{
+    $p = otp_login_pending($type);
+    $account = $p ? otp_load_account($pdo, $type, (int) $p['id']) : null;
+    if (!$account) {
+        unset($_SESSION['otp_pending']);
+        return ['ok' => false, 'restart' => true, 'error' => 'Your login timed out. Please log in again.'];
+    }
+
+    $id = (int) $account['id'];
+    $destination = $channel === 'sms' ? trim((string) $account['contact_no']) : trim((string) $account['email']);
+    if ($channel === 'sms' ? !otp_login_state($account)['can_sms'] : !filter_var($destination, FILTER_VALIDATE_EMAIL)) {
+        return ['ok' => false, 'error' => $channel === 'sms' ? 'There\'s no mobile number on your account.' : 'There\'s no email address on your account.'];
+    }
+
+    $res = otp_issue($pdo, 'login', otp_account_key($type, $id), $type === 'staff' ? $id : null, $type === 'resident' ? $id : null, $channel, $destination);
+    if (!$res['ok']) {
+        return ['ok' => false, 'error' => $res['error'], 'resend_in' => $res['retry_after'] ?? 0];
+    }
+    if ($type === 'staff') {
+        log_activity($id, 'Login code sent (' . $channel . ')');
+    }
+    return [
+        'ok' => true,
+        'resend_in' => OTP_RESEND_SECONDS,
+        'message' => $channel === 'sms'
+            ? 'We texted a new code to ' . otp_mask_phone($destination) . '.'
+            : 'We emailed a new code to ' . otp_mask_email($destination) . '.',
+    ];
+}
+
+/**
+ * The code was submitted on the login code screen.
+ *
+ * @return array{ok: bool, redirect?: string, error?: string, restart?: bool, expired?: bool}
+ */
+function otp_login_verify(PDO $pdo, string $type, string $code, bool $remember): array
+{
+    $p = otp_login_pending($type);
+    $account = $p ? otp_load_account($pdo, $type, (int) $p['id']) : null;
+    if (!$account) {
+        unset($_SESSION['otp_pending']);
+        return ['ok' => false, 'restart' => true, 'error' => 'Your login timed out. Please log in again.'];
+    }
+
+    $id = (int) $account['id'];
+    if (login_is_locked_out($p['identifier'])) {
+        unset($_SESSION['otp_pending']);
+        return ['ok' => false, 'restart' => true, 'error' => 'Too many failed attempts. Please wait ' . LOGIN_LOCKOUT_WINDOW_MINUTES . ' minutes and try again.'];
+    }
+
+    $res = otp_check($pdo, 'login', otp_account_key($type, $id), $code);
+    if (!$res['ok']) {
+        if (!empty($res['wrong'])) { // a real wrong guess (not "expired" / "enter 6 digits")
+            record_failed_login($p['identifier']);
+            if ($type === 'staff') {
+                log_activity($id, 'Failed login code attempt');
+            } else {
+                error_log("Failed login code attempt: resident_records.id={$id}");
+            }
+        }
+        return $res;
+    }
+
+    unset($_SESSION['otp_pending']);
+    clear_login_attempts($p['identifier']);
+    if ($res['channel'] === 'email' && empty($account['email_verified_at'])) {
+        // An emailed login code proves the address too (existing accounts).
+        $pdo->prepare($type === 'staff'
+            ? 'UPDATE users SET email_verified_at = NOW() WHERE id = ?'
+            : 'UPDATE resident_records SET email_verified_at = NOW() WHERE id = ?')->execute([$id]);
+    }
+    $redirect = otp_login_complete($pdo, $type, $account, 'login code verified');
+    if ($remember) {
+        trusted_device_remember($pdo, $type, $id);
+        if ($type === 'staff') {
+            log_activity($id, 'Remembered this device for ' . TRUSTED_DEVICE_DAYS . ' days');
+        }
+    }
+    return ['ok' => true, 'redirect' => $redirect];
+}
+
+/** Creates the real session and returns where to send the browser. */
+function otp_login_complete(PDO $pdo, string $type, array $account, string $how): string
+{
+    $id = (int) $account['id'];
+    unset($_SESSION['otp_pending']);
+
+    if ($type === 'staff') {
+        create_session($id, $account['username'], $account['access_name'], $account['profile_pic']);
+        log_activity($id, "Logged in ({$how})");
+        return admin_landing_url();
+    }
+
+    create_session($id, $account['username'], ROLE_RESIDENT);
+    // No log_activity(): user_logs.user_id is FK'd to staff `users`.
+    error_log("Resident login ({$how}): resident_records.id={$id}");
+    return resident_landing_url();
+}
+
+/* ---------------------------------------------------------------------
+ * Registration (residents): confirm the email before submitting
+ * ------------------------------------------------------------------- */
+
+function otp_register_key(string $email): string
+{
+    return 'register:' . mb_strtolower(trim($email));
+}
+
+/** @return array{ok: bool, error?: string, message?: string, resend_in?: int} */
+function otp_register_send(PDO $pdo, string $email): array
+{
+    $email = trim($email);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 100) {
+        return ['ok' => false, 'error' => 'Please enter a valid email address.'];
+    }
+    // Registration already says this on submit; saying it before sending a
+    // code avoids emailing someone who already has an account.
+    $stmt = $pdo->prepare('SELECT 1 FROM resident_records WHERE email = ?');
+    $stmt->execute([$email]);
+    if ($stmt->fetchColumn()) {
+        return ['ok' => false, 'error' => 'That email is already registered. Log in instead, or use a different email.'];
+    }
+
+    $res = otp_issue($pdo, 'register', otp_register_key($email), null, null, 'email', $email);
+    if (!$res['ok']) {
+        return ['ok' => false, 'error' => $res['error'], 'resend_in' => $res['retry_after'] ?? 0];
+    }
+    unset($_SESSION['otp_register_email']);
+    return ['ok' => true, 'resend_in' => OTP_RESEND_SECONDS,
+            'message' => 'We emailed a 6-digit code to ' . otp_mask_email($email) . '. Check your Spam or Promotions folder if you don\'t see it.'];
+}
+
+/** @return array{ok: bool, error?: string, expired?: bool} */
+function otp_register_verify(PDO $pdo, string $email, string $code): array
+{
+    $res = otp_check($pdo, 'register', otp_register_key($email), $code);
+    if ($res['ok']) {
+        $_SESSION['otp_register_email'] = ['email' => mb_strtolower(trim($email)), 'at' => time()];
+    }
+    return $res;
+}
+
+/** True when this session confirmed $email recently (register.php's submit check). */
+function otp_register_email_confirmed(string $email): bool
+{
+    $c = $_SESSION['otp_register_email'] ?? null;
+    return is_array($c)
+        && $c['email'] === mb_strtolower(trim($email))
+        && time() - (int) $c['at'] <= OTP_REGISTER_CONFIRM_SECONDS;
+}
+
+/* ---------------------------------------------------------------------
+ * Changed login details (docs/OTP_PLAN.md §8a)
+ * ------------------------------------------------------------------- */
+
+/**
+ * Someone (the System Administrator for staff, the Secretary/Chairman for
+ * residents) changed an account's email, mobile number or password.
+ * Signs out its remembered devices, clears email_verified_at if the email
+ * changed, and emails the OLD address so the owner finds out even if the
+ * new address isn't theirs. Never throws.
+ *
+ * @param string[] $changed human labels, e.g. ['email address', 'password']
+ */
+function otp_login_details_changed(PDO $pdo, string $type, int $id, ?string $old_email, bool $email_changed, array $changed, string $changed_by): void
+{
+    if (!$changed) {
+        return;
+    }
+    try {
+        trusted_devices_revoke_all($pdo, $type, $id);
+        if ($email_changed) {
+            $pdo->prepare($type === 'staff'
+                ? 'UPDATE users SET email_verified_at = NULL WHERE id = ?'
+                : 'UPDATE resident_records SET email_verified_at = NULL WHERE id = ?')->execute([$id]);
+        }
+    } catch (PDOException $e) {
+        error_log('otp_login_details_changed: ' . $e->getMessage());
+    }
+
+    if (!$old_email || !filter_var($old_email, FILTER_VALIDATE_EMAIL)) {
+        return;
+    }
+    require_once __DIR__ . '/mail-helper.php';
+    require_once __DIR__ . '/barangay-settings.php';
+
+    $what = count($changed) > 1 ? implode(', ', array_slice($changed, 0, -1)) . ' and ' . end($changed) : $changed[0];
+    $verb = count($changed) > 1 ? 'were' : 'was';
+    // The database's clock, like every stored timestamp (PHP's own
+    // timezone setting can differ from it).
+    $when = date('F j, Y g:i A', strtotime((string) $pdo->query('SELECT NOW()')->fetchColumn()));
+    $who = $type === 'staff' ? 'the Barangay Chairman' : 'the Barangay Hall';
+    $contact = barangay_setting('contact_phone') . ' · ' . barangay_setting('contact_email');
+    $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+
+    $html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"></head>'
+        . '<body style="margin:0;padding:24px 12px;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif;color:#111;">'
+        . '<div style="max-width:480px;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px;padding:24px;">'
+        . '<p style="margin:0 0 4px;font-size:13px;color:#555;">Barangay Balibago</p>'
+        . '<p style="margin:0 0 12px;"><strong>The ' . $e($what) . ' on your ' . ($type === 'staff' ? 'staff account' : 'resident portal account') . " {$verb} changed by " . $e($changed_by) . '</strong> on '
+        . $e($when) . '.</p>'
+        . '<p style="margin:0 0 12px;">For your security, every device that was remembered on your account has been signed out.</p>'
+        . '<p style="margin:0;font-size:14px;">If you didn\'t ask for this change, contact ' . $e($who) . ' right away: ' . $e($contact) . '.</p>'
+        . '</div></body></html>';
+    $text = "Barangay Balibago\n\nThe {$what} on your account {$verb} changed by {$changed_by} on " . $when . ".\n"
+        . "Every device that was remembered on your account has been signed out.\n"
+        . "If you didn't ask for this change, contact {$who} right away: {$contact}.\n";
+
+    $res = mail_send($old_email, 'Your Barangay Balibago login details were changed', $html, $text);
+    if (!$res['ok']) {
+        error_log("Login-details-changed notice to {$type} #{$id} failed: " . $res['error']);
+    }
+}
+
+/* ---------------------------------------------------------------------
+ * The code-entry screen (shared markup; behaviour in assets/js/ui.js
+ * initOtpSteps()). Used by the resident login modal, the mobile login
+ * page and the staff verify-otp.php page.
+ * ------------------------------------------------------------------- */
+
+/**
+ * @param string     $prefix   unique id prefix on the page
+ * @param string     $endpoint where the code / resend requests POST (JSON)
+ * @param array|null $state    otp_login_state() output to show right away
+ *                             (staff page), or null for "hidden until the
+ *                             password step succeeds" (resident modal)
+ * @param string     $back_url staff: back to the login page; '' = the JS
+ *                             "back" button returns to the password form
+ */
+function render_otp_step(string $prefix, string $endpoint, ?array $state, string $back_url = ''): void
+{
+    $p = htmlspecialchars($prefix, ENT_QUOTES, 'UTF-8');
+    ?>
+    <div class="otp-step" id="<?= $p ?>-otp" data-otp-step data-endpoint="<?= esc($endpoint) ?>"
+         data-state="<?= esc(json_encode($state)) ?>"<?= $state === null ? ' hidden' : '' ?>>
+        <h2 class="otp-title">Enter your login code</h2>
+        <p class="otp-sent" data-otp-sent>
+            We emailed a 6-digit code to <strong data-otp-dest></strong>.
+            It expires in <?= OTP_TTL_MINUTES ?> minutes. Check your Spam or Promotions folder if you don't see it.
+        </p>
+        <div class="alert alert-error" data-otp-error hidden></div>
+        <div class="alert alert-success" data-otp-info hidden></div>
+
+        <form data-otp-form novalidate>
+            <?= csrf_input() ?>
+            <div class="form-group">
+                <label for="<?= $p ?>-otp-code">6-digit code</label>
+                <input type="text" id="<?= $p ?>-otp-code" name="code" class="form-input otp-input"
+                       inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+            </div>
+            <div class="form-group">
+                <label class="otp-remember">
+                    <input type="checkbox" name="remember" value="1">
+                    Remember this device for <?= TRUSTED_DEVICE_DAYS ?> days
+                </label>
+                <span class="form-help">Don't tick this on a shared or public computer.</span>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Verify</button>
+        </form>
+
+        <div class="otp-links">
+            <p>
+                <button type="button" class="btn-link" data-otp-resend disabled>Resend code</button>
+                <span class="text-muted" data-otp-countdown></span>
+            </p>
+            <p data-otp-sms-row hidden>
+                Didn't get the email?
+                <button type="button" class="btn-link" data-otp-sms>Send by SMS to <span data-otp-sms-to></span> instead</button>
+            </p>
+            <p class="text-muted" data-otp-help hidden>Still no code? Visit the Barangay Hall to update your email address.</p>
+            <p>
+                <?php if ($back_url !== ''): ?>
+                    <a href="<?= esc($back_url) ?>" class="btn-link">&larr; Back to login</a>
+                <?php else: ?>
+                    <button type="button" class="btn-link" data-otp-back>&larr; Back to login</button>
+                <?php endif; ?>
+            </p>
+        </div>
+    </div>
+    <?php
+}
+
+/**
+ * Handles a POST from the code screen ($_POST action=verify|resend) for a
+ * pending $type login and returns the JSON-ready response. Used by
+ * modules/resident/otp.php and modules/admin/verify-otp.php.
+ */
+function otp_handle_login_post(PDO $pdo, string $type): array
+{
+    if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+        return ['ok' => false, 'error' => 'Your session expired. Please refresh the page and log in again.', 'restart' => true];
+    }
+    return match ($_POST['action'] ?? '') {
+        'verify' => otp_login_verify($pdo, $type, (string) ($_POST['code'] ?? ''), !empty($_POST['remember'])),
+        'resend' => otp_login_resend($pdo, $type, ($_POST['channel'] ?? '') === 'sms' ? 'sms' : 'email'),
+        default  => ['ok' => false, 'error' => 'Unknown action.'],
+    };
+}

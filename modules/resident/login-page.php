@@ -40,7 +40,8 @@ require __DIR__ . '/partials/header.php';
         <div class="card-body">
             <div class="alert alert-error" id="login-page-error" hidden></div>
 
-            <form method="post" action="<?= esc($portal) ?>/login.php" id="login-page-form">
+            <div data-login-password-step>
+            <form method="post" action="<?= esc($portal) ?>/login.php" id="login-page-form" data-otp-step-id="login-page-otp">
                 <?= csrf_input() ?>
 
                 <div class="form-group">
@@ -70,6 +71,10 @@ require __DIR__ . '/partials/header.php';
             </div>
 
             <a href="<?= esc($portal) ?>/register.php" class="btn btn-secondary" style="display: block; text-align: center; width: 100%;">Create an Account</a>
+            </div>
+
+            <?php // One-time code step (docs/OTP_PLAN.md): hidden until login.php answers otp_required.
+            render_otp_step('login-page', $portal . '/otp.php', null); ?>
         </div>
     </div>
 </div>

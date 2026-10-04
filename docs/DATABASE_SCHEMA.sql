@@ -118,6 +118,7 @@ CREATE TABLE users (
   date_modified DATETIME NULL,
   modified_by INT NULL,
   archive DATETIME NULL,
+  email_verified_at DATETIME NULL,   -- PROPOSED ADDITION (2026-10): email confirmed by a login code (docs/OTP_PLAN.md)
   CONSTRAINT fk_users_access FOREIGN KEY (user_access) REFERENCES user_access(id),
   CONSTRAINT fk_users_added_by FOREIGN KEY (added_by) REFERENCES users(id),
   CONSTRAINT fk_users_modified_by FOREIGN KEY (modified_by) REFERENCES users(id)
@@ -265,6 +266,7 @@ CREATE TABLE resident_records (
   notify_document_requests TINYINT(1) NOT NULL DEFAULT 1,   -- Phase 17: SMS opt-in, Profile page
   notify_court_reservations TINYINT(1) NOT NULL DEFAULT 1,  -- Phase 17: SMS opt-in, Profile page
   notify_announcements TINYINT(1) NOT NULL DEFAULT 0,       -- Phase 17: SMS opt-OUT by default (2026-09), Profile page
+  email_verified_at DATETIME NULL,                          -- PROPOSED ADDITION (2026-10): email confirmed by a one-time code (docs/OTP_PLAN.md)
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
   archive DATETIME NULL,
@@ -700,6 +702,64 @@ CREATE TABLE login_attempts (
   ip_address VARCHAR(45) NOT NULL,      -- fits an IPv6 address
   attempt_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_login_attempts_lookup (username, ip_address, attempt_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- otp_codes -- PROPOSED ADDITION (2026-10, per adviser)
+-- One-time codes for resident registration (confirm the email) and for
+-- resident + staff login (includes/otp.php, docs/OTP_PLAN.md). Only a
+-- password_hash() of the code is stored. account_key groups a person's
+-- codes for rate limiting and lookup ('user:3', 'resident:151', or
+-- 'register:<email>' before an account exists); user_id / resident_id
+-- are the real FKs when there is an account. A replaced or used code is
+-- closed by setting expires_at / consumed_at, never deleted on the spot;
+-- the data retention schedule deletes rows after a day. ON DELETE
+-- CASCADE: a transient security table must never block deleting an
+-- account (e.g. retention's rejected-registration rule).
+-- Not in the original data dictionary -- confirm with the adviser.
+-- ---------------------------------------------------------------------
+CREATE TABLE otp_codes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  purpose VARCHAR(10) NOT NULL,          -- 'register' | 'login'
+  account_key VARCHAR(120) NOT NULL,
+  user_id INT NULL,
+  resident_id INT NULL,
+  channel VARCHAR(5) NOT NULL,           -- 'email' | 'sms'
+  destination VARCHAR(100) NOT NULL,
+  code_hash VARCHAR(255) NOT NULL,
+  attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  send_failed TINYINT(1) NOT NULL DEFAULT 0,  -- the email/SMS couldn't be sent; doesn't hold up the "send by SMS instead" fallback
+  expires_at DATETIME NOT NULL,
+  consumed_at DATETIME NULL,
+  ip_address VARCHAR(45) NOT NULL,
+  date_added DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_otp_account (account_key, date_added),
+  INDEX idx_otp_ip (ip_address, date_added),
+  CONSTRAINT fk_otp_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_otp_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- trusted_devices -- PROPOSED ADDITION (2026-10, per adviser)
+-- "Remember this device": a browser that passed a login code skips the
+-- code for 30 days (includes/trusted-devices.php). The cookie holds a
+-- random token; only its SHA-256 is stored. Signing a device out sets
+-- expires_at = NOW(); the data retention schedule deletes expired rows.
+-- Exactly one of user_id / resident_id is set.
+-- Not in the original data dictionary -- confirm with the adviser.
+-- ---------------------------------------------------------------------
+CREATE TABLE trusted_devices (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NULL,
+  resident_id INT NULL,
+  token_hash CHAR(64) NOT NULL,
+  label VARCHAR(100) NOT NULL,           -- e.g. 'Chrome on Windows', for the "remembered devices" list
+  expires_at DATETIME NOT NULL,
+  last_used_at DATETIME NULL,
+  date_added DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_trusted_token (token_hash),
+  CONSTRAINT fk_trusted_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_trusted_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------

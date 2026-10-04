@@ -64,6 +64,24 @@ $old = $flash['old'];
                 </div>
 
                 <?php require __DIR__ . '/_form.php'; ?>
+
+                <?php if ($is_edit): $device_count = count(trusted_devices_list($pdo, 'staff', $id)); ?>
+                    <!-- docs/OTP_PLAN.md: lost/stolen phone or laptop. Saving a new
+                         email, mobile number or password above signs them out too. -->
+                    <div class="section mt-24">
+                        <h2>Remembered Devices</h2>
+                        <p class="text-muted">
+                            <?= $device_count ?> browser<?= $device_count === 1 ? '' : 's' ?> currently skip<?= $device_count === 1 ? 's' : '' ?> this account's login code.
+                            Signing them out makes the next login on each one ask for a code again.
+                        </p>
+                        <?php if ($device_count > 0): ?>
+                            <form method="post" action="controller.php?action=revoke_devices&id=<?= $id ?>">
+                                <?= csrf_input() ?>
+                                <button type="submit" class="btn btn-danger" data-confirm="Sign out all of this account's remembered devices?">Sign out remembered devices</button>
+                            </form>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </div>

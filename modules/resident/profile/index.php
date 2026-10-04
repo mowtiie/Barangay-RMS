@@ -440,4 +440,6 @@ require __DIR__ . '/../portal/partials/header.php';
     </form>
 </div>
 
+<?php render_trusted_devices_section($pdo, 'resident', (int) $_SESSION['user_id'], 'controller.php'); ?>
+
 <?php require __DIR__ . '/../portal/partials/footer.php'; ?>

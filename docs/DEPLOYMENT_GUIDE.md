@@ -225,7 +225,28 @@ the existing `link.payment.paid` webhook, so it only works while that
 webhook is registered and reachable (section 6 locally, the real domain
 once deployed). Check your host's hourly sending limit with Namecheap;
 one barangay's acknowledgements should be far below it.
+
+## 5d. One-time login codes (OTP) (2026-10)
+Codes at resident registration and at resident + staff login
+(`includes/otp.php`, `docs/OTP_PLAN.md`). They're sent with the email
+setup from 5c, so do 5c first; SMS (Semaphore) is only the fallback.
+
+1. **Database:** `php scripts/migrate-otp.php --apply` (adds `otp_codes`,
+   `trusted_devices`, and `email_verified_at` on `users` and
+   `resident_records`). Deploy code and migration together.
+2. **Staff emails must be real:** every staff login now needs a code
+   sent to that account's email, so check each account's email in
+   System Users before going live.
+3. **Locked out of the System Administrator account** (lost access to
+   its email): from cPanel → Terminal,
+   `php scripts/reset-staff-email.php --username=admin --email=new@yourdomain.com`.
+   It emails the old address and logs to the Audit Trail.
+4. **Emergency off-switch:** `.env` `OTP_ENABLED=0` makes logins skip the
+   code and registration skip the email check. Set it back to blank afterwards.
+5. **Defense tip:** log in once beforehand on the demo laptop with
+   "Remember this device" ticked, then show one fresh code login live.
 ---
+
 
 ## 6. Testing PayMongo Webhooks Locally (ngrok)
 PayMongo needs a **public HTTPS URL** to send webhook notifications to
