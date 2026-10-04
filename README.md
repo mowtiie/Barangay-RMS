@@ -28,8 +28,8 @@ manage those records and process the requests.
 
 | Module | Description |
 |---|---|
-| 1.1.1 Document Request | Apply online for a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID. |
-| 1.1.2 Request Tracker | Follow a submitted request through Submitted → Under Evaluation → Completed, then download the released document with its QR code. |
+| 1.1.1 Document Request | Get a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID online, issued instantly (free documents) or as soon as the PayMongo payment is confirmed; no staff review (2026-10 revision). Details come from the resident's verified record; purpose from a list or "Other"; no duplicate while the same document + purpose is still valid with copies left. |
+| 1.1.2 Request Tracker | Now **My Documents** (2026-10 revision): each issued document includes a set number of printable copies (default 3); "Print a copy" makes a numbered copy with its own QR code. Walk-in documents are listed read-only. |
 | 1.1.3 Survey | Resident census survey; answers are reviewed by staff before being merged into the resident's record. |
 | 1.1.4 Court Reservation | Calendar of open / booked / blocked dates; residents submit a date, time, and purpose for staff approval. |
 | 1.2 Chatbot | Rule-based FAQ assistant that answers common questions and points residents to the right e-service. |
@@ -48,7 +48,7 @@ manage those records and process the requests.
 |---|---|
 | 2.1 Officials & Staff Records | Directory of barangay officials and staff, past and present. |
 | 2.2 Resident Records | The core census record for every resident, with search and printable profile sheets. |
-| 2.3 Document Request | Staff queue to review, approve, and release document requests; generates the verification QR code. A released document carries a "valid until" date (its document type's validity period, frozen at release); the public QR verification page marks an expired-but-genuine document accordingly. **2026-10 revision (in progress):** a second tab, **Walk-in Issuance**, issues a walk-in on the spot (Resident Records autofill, predefined purpose, numbered copies each with its own QR code, amount collected recorded in Revenue, reprint), and the list became **Issued Documents** (Issued / Expired / Revoked filters; revoke with a reason, so the QR shows it as revoked; grant an extra online copy; revoke & re-issue); see `docs/DOCREQ_REVISION_PLAN.md`. |
+| 2.3 Document Request | Staff queue to review, approve, and release document requests; generates the verification QR code. A released document carries a "valid until" date (its document type's validity period, frozen at release); the public QR verification page marks an expired-but-genuine document accordingly. **2026-10 revision:** staff no longer review online requests (they're issued automatically). A second tab, **Walk-in Issuance**, issues a walk-in on the spot (Resident Records autofill, predefined purpose, numbered copies each with its own QR code, amount collected recorded in Revenue, reprint), and the list became **Issued Documents** (Issued / Expired / Revoked filters; revoke with a reason, so the QR shows it as revoked; grant an extra online copy; revoke & re-issue); see `docs/DOCREQ_REVISION_PLAN.md`. |
 | 2.4 Blotter Records | Barangay blotter / incident reports. |
 | 2.5 Household Records | Households and their members. |
 | 2.6 Revenue Records | Transactions tied to document fees. |

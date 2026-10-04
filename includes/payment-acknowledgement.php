@@ -568,7 +568,10 @@ function payment_ack_permission(string $kind, string $action): string
 {
     return match ([$kind, $action]) {
         ['docreq', 'view']   => 'document_requests.view',
-        ['docreq', 'resend'] => 'document_requests.process',
+        // document_requests.process was retired with staff review (2026-10
+        // revision, Phase 5); resending a resident their own receipt sits
+        // with viewing the request.
+        ['docreq', 'resend'] => 'document_requests.view',
         ['court', 'view']    => 'court_reservations.view',
         ['court', 'resend']  => 'court_reservations.decide',
     };

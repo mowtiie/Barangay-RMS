@@ -1949,7 +1949,86 @@ function initUI() {
     initPlaceOfBirth();
     initPurposeSelect();
     initWalkinForm();
+    initDocreqForm();
     initServiceWorker();
+}
+
+/**
+ * Resident online document request form (2026-10, modules/resident/
+ * document-request/index.php). Shows the chosen document's fee, copies and
+ * validity, labels the button "Pay ₱X with PayMongo" or "Get Document",
+ * and applies the duplicate rule early: if the resident already has this
+ * document + purpose valid with copies left (or awaiting payment), it
+ * explains why and disables submit. controller.php enforces the same rule.
+ */
+function initDocreqForm() {
+    var form = document.querySelector('form[data-docreq-form]');
+    if (!form) {
+        return;
+    }
+    var docSel = form.querySelector('#doc_type');
+    var purposeSel = form.querySelector('#purpose_choice');
+    var other = form.querySelector('#purpose_other');
+    var summary = form.querySelector('[data-summary]');
+    var button = form.querySelector('[data-submit-label]');
+    var warning = form.querySelector('[data-dup-warning]');
+    var copies = parseInt(button.dataset.copies, 10) || 1;
+    var blocking = [];
+    try {
+        blocking = JSON.parse(document.getElementById('docreq-blocking').textContent) || [];
+    } catch (e) { /* no warning, the server still checks */ }
+
+    function norm(s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+    function peso(n) { return '₱' + n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+    function update() {
+        var opt = docSel.options[docSel.selectedIndex];
+        var chosen = opt && opt.value;
+        var fee = chosen ? parseFloat(opt.dataset.fee) || 0 : 0;
+        var months = chosen ? parseInt(opt.dataset.validity, 10) || 0 : 0;
+
+        summary.innerHTML = '';
+        if (chosen) {
+            summary.append((fee > 0 ? 'Fee ' + peso(fee) : 'Free') + ' · includes ');
+            var s = document.createElement('strong');
+            s.textContent = copies + ' printable ' + (copies === 1 ? 'copy' : 'copies');
+            summary.append(s, ' · ' + (months > 0 ? 'valid ' + months + ' month' + (months === 1 ? '' : 's') : 'does not expire'));
+        } else {
+            summary.textContent = 'Each document includes ' + copies + ' printable ' + (copies === 1 ? 'copy' : 'copies') + '.';
+        }
+        button.textContent = chosen && fee > 0 ? 'Pay ' + peso(fee) + ' with PayMongo' : 'Get Document';
+
+        var choice = purposeSel ? purposeSel.value : '';
+        var match = null;
+        if (chosen && choice) {
+            match = blocking.find(function (b) {
+                if (String(b.doc_type) !== docSel.value) { return false; }
+                return choice === 'other'
+                    ? b.purpose_id === null && b.purpose !== '' && b.purpose === norm(other.value)
+                    : String(b.purpose_id) === choice;
+            }) || null;
+        }
+        warning.hidden = !match;
+        button.disabled = !!match;
+        if (match) {
+            warning.innerHTML = '';
+            warning.append(match.kind === 'awaiting'
+                ? 'You already have this request waiting for payment (ref ' + match.ref + '). '
+                : 'You already have a valid ' + (opt.dataset.name || 'document') + ' for this purpose (ref ' + match.ref + ') with copies left. ');
+            var a = document.createElement('a');
+            a.href = 'view.php?id=' + match.id;
+            a.textContent = match.kind === 'awaiting' ? 'Complete or cancel it' : 'Print another copy instead';
+            warning.append(a, '.');
+        }
+    }
+
+    [docSel, purposeSel, other].forEach(function (el) {
+        if (el) {
+            el.addEventListener('change', update);
+            el.addEventListener('input', update);
+        }
+    });
+    update();
 }
 
 /**

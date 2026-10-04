@@ -6,8 +6,8 @@
  * One request in full, with the controls for its current state. All
  * state changes POST to controller.php; this page only reads and renders.
  *
- *   Submitted  → [Move to Evaluation]  [Reject]  [Edit]   (online, until
- *   Evaluation → [Approve & Release]   [Reject]  [Edit]    Phase 5)
+ *   Awaiting Payment → nothing to do (issued automatically when the
+ *                resident pays); [Archive] to clear an abandoned one
  *   Issued     → copy history; [Reprint] (walk-in) · [Grant extra copy]
  *                (online) · [Revoke] / [Revoke & re-issue] (walk-in);
  *                a pre-revision document with no copy rows keeps its
@@ -71,7 +71,9 @@ $txn = $tx->fetch() ?: null;
 $status = $r['status_name'];
 $is_issued = $status === DOCREQ_STATUS_COMPLETED;
 $is_revoked = $status === DOCREQ_STATUS_REVOKED;
-$in_review = in_array($status, [DOCREQ_STATUS_SUBMITTED, DOCREQ_STATUS_EVALUATION], true);
+// Never issued: an online request still Awaiting Payment, or a pre-revision
+// Submitted / Evaluation one (closed by scripts/migrate-docreq-revision.php).
+$is_unissued = !$is_issued && !$is_revoked;
 
 // Numbered copies (2026-10 revision) with who printed each: a staff
 // username, or the resident for an online copy.
@@ -106,8 +108,6 @@ $erased_note = '<span class="text-muted">Erased (data retention)</span>';
 // (the $expired/$expires_at pair above). Only meaningful once released.
 $valid_until = ($is_issued || $is_revoked) ? docreq_valid_until($r) : null;
 $past_validity = docreq_is_past_validity($valid_until);
-$next = docreq_next_status($status);
-$advance_label = docreq_advance_label($status);
 // Channel column, not resident_id (plan S1). A walk-in issued through
 // Walk-in Issuance has its real amount in the transactions row; only an
 // old-flow walk-in still reads as free (docs/WALKIN_DOCUMENT_FEE_PLAN.md).
@@ -118,17 +118,8 @@ $can_grant = $is_issued && !$is_walkin && has_permission('document_requests.gran
 $can_revoke = $is_issued && has_permission('document_requests.revoke');
 $can_reissue = $can_revoke && $is_walkin && has_permission('document_walkin.issue');
 
-// PayMongo gate (Phase 10): an online-paid request can't be advanced
-// until PayMongo confirms the payment via webhook (transac_status =
-// 'Success'). Mirrors the same check in controller.php's handle_advance.
-$paymongo_type_id = payment_type_id($pdo, PAYMENT_TYPE_PAYMONGO);
-$is_paymongo = ($paymongo_type_id !== null && (int) $r['payment_type'] === $paymongo_type_id);
-$awaiting_payment = $is_paymongo && $r['transac_status'] !== DOCREQ_TRANSAC_SUCCESS
-    && $r['transac_status'] !== DOCREQ_TRANSAC_PAID;
+$can_archive = $is_unissued && has_permission('document_requests.revoke');
 $full_name = trim($r['firstname'] . ' ' . ($r['midname'] ? $r['midname'] . ' ' : '') . $r['lastname']);
-
-$stages = [DOCREQ_STATUS_SUBMITTED, DOCREQ_STATUS_EVALUATION, DOCREQ_STATUS_COMPLETED];
-$current_stage_index = array_search($status, $stages, true);
 
 $message = get_message();
 ?>
@@ -171,7 +162,7 @@ $message = get_message();
             <?php render_admin_sidebar('document_requests'); ?>
 
             <div class="main-content">
-                <p><a href="index.php<?= $in_review ? '?status=Open' : '' ?>" class="back-link">&larr; Back to <?= $in_review ? 'requests awaiting review' : 'Issued Documents' ?></a></p>
+                <p><a href="index.php<?= $is_unissued ? '?status=Awaiting' : '' ?>" class="back-link">&larr; Back to <?= $is_unissued ? 'requests awaiting payment' : 'Issued Documents' ?></a></p>
                 <div class="page-header">
                     <h1>Reference Code: <?= esc($r['ref_code']) ?></h1>
                 </div>
@@ -197,29 +188,11 @@ $message = get_message();
                         </div>
                     <?php endif; ?>
 
-                    <?php if ($in_review): ?>
-                        <div class="progress">
-                            <?php foreach ($stages as $i => $stage): ?>
-                                <div class="step <?= $i < $current_stage_index ? 'done' : ($i === $current_stage_index ? 'current' : '') ?>">
-                                    <?= esc(docreq_status_label($stage)) ?>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
-
                     <div class="action-bar">
-                        <?php if ($in_review && $next !== null): ?>
-                            <?php if ($awaiting_payment): ?>
-                                <span class="badge" style="background-color:var(--color-warning);">Awaiting payment confirmation</span>
-                                <span class="text-muted">This request was paid online via PayMongo  it can't be evaluated until the payment is confirmed<?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? ' (the last attempt failed; the resident can retry from their tracker)' : '' ?>.</span>
-                            <?php else: ?>
-                                <form method="post" action="controller.php?action=advance&id=<?= $id ?>" style="display:inline">
-                                    <?= csrf_input() ?>
-                                    <input type="hidden" name="from_status" value="<?= esc($status) ?>">
-                                    <button type="submit" class="btn btn-primary"><?= esc($advance_label) ?></button>
-                                </form>
-                            <?php endif; ?>
-                            <a href="form.php?id=<?= $id ?>" class="btn btn-secondary">Edit details</a>
+                        <?php if ($status === DOCREQ_STATUS_AWAITING_PAYMENT): ?>
+                            <span class="text-muted">Waiting for the resident's PayMongo payment<?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? ' (the last attempt failed; they can retry)' : '' ?>. It's issued automatically once paid. Nothing for staff to do.</span>
+                        <?php elseif ($is_unissued): ?>
+                            <span class="text-muted">Filed under the old review flow, which was retired. It isn't issued; the resident can file a new request.</span>
                         <?php elseif ($is_issued): ?>
                             <?php if ($expired): ?>
                                 <span class="text-muted">Issued over <?= docreq_retention_days() ?> days ago — personal details erased under the data retention policy, so it can't be reprinted.</span>
@@ -236,7 +209,7 @@ $message = get_message();
                             <?php endif; ?>
                         <?php endif; ?>
 
-                        <?php if ($in_review): ?>
+                        <?php if ($can_archive): ?>
                             <form method="post" action="controller.php?action=archive&id=<?= $id ?>" style="display:inline">
                                 <?= csrf_input() ?>
                                 <button type="submit" class="btn btn-danger">Archive</button>
@@ -277,20 +250,6 @@ $message = get_message();
                         </details>
                     <?php endif; ?>
 
-                    <?php if ($in_review && $next !== null): ?>
-                        <details class="reject-box">
-                            <summary>Reject this request</summary>
-                            <form method="post" action="controller.php?action=reject&id=<?= $id ?>" style="margin-top:var(--spacing-8)">
-                                <?= csrf_input() ?>
-                                <div class="form-group">
-                                    <label for="reason">Reason</label>
-                                    <p class="text-muted"><small>Recorded in the activity log, shown to no one else.</small></p>
-                                    <textarea id="reason" name="reason" class="form-input" rows="2" placeholder="e.g. duplicate request, applicant asked to cancel, details could not be verified"></textarea>
-                                </div>
-                                <button type="submit" class="btn btn-danger">Confirm rejection</button>
-                            </form>
-                        </details>
-                    <?php endif; ?>
                 </div>
 
                 <div class="panel">
@@ -369,7 +328,7 @@ $message = get_message();
                                 <tbody>
                                     <?php foreach ($copies as $c): ?>
                                         <tr>
-                                            <td><?= esc(docreq_copy_label($c, $copy_allowed)) ?> <span class="copy-kind">(<?= esc($c['kind']) ?>)</span></td>
+                                            <td><?= esc(docreq_copy_label($c, $copy_allowed !== null ? (int) $r['copies_allowed'] : null)) ?> <span class="copy-kind">(<?= esc($c['kind']) ?>)</span></td>
                                             <td><?= esc(format_date($c['printed_at'], 'M d, Y g:i A')) ?></td>
                                             <td><?= $c['printed_by_user'] ? esc($staff_name($c['printed_by_user'])) : ($c['printed_by_resident'] ? 'Resident #' . (int) $c['printed_by_resident'] : '') ?></td>
                                             <td><a href="<?= esc(docreq_verify_url($c['qr_token'], false)) ?>" target="_blank">Open</a></td>

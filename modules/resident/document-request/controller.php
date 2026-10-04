@@ -3,29 +3,33 @@
  * =====================================================================
  * DOCUMENT REQUEST CONTROLLER (resident side)  modules/resident/document-request/controller.php
  * =====================================================================
- * The only file here that writes to document_request. POST-only,
- * CSRF-checked, resident-gated, re-validated server-side  same
- * conventions as every other controller in this codebase.
+ * The only resident-side file that writes to document_request. POST-only,
+ * CSRF-checked, resident-gated, verification re-checked against the live
+ * row. 2026-10 revision, Phase 5 (docs/DOCREQ_REVISION_PLAN.md §3.1, §6, §7):
+ * no staff review, the document is issued instantly.
  *
- * Reuses generate_ref_code() and the status lookup from
- * includes/document-requests.php  the SAME helper the staff-side
- * controller (modules/admin/document-requests/controller.php) already
- * uses, not a re-implementation.
+ * Actions (?action=):
+ *   (none)      submit a request. Applicant details are copied from the
+ *               resident's own verified record (plan D2); anything posted
+ *               for them is ignored. Refused if the same document +
+ *               purpose is still valid with copies left, or awaiting
+ *               payment (plan §7). A free document is issued on the spot;
+ *               a paid one is saved as Awaiting Payment with a PayMongo
+ *               link, and the webhook issues it once payment is confirmed.
+ *               PayMongo only (plan D1): if the link can't be created the
+ *               request is deleted again, never left unpaid.
+ *   print_copy  print one numbered copy (counts against the limit; row
+ *               locked so a double-click can't spend two)
+ *   cancel      withdraw a request still Awaiting Payment
  *
- * AUDIT (2026-10, docs/DOCREQ_REVISION_PLAN.md §10): the submit is
- * logged with log_resident_activity()  NOT log_activity(), whose
- * user_id is a STAFF users.id. It reaches the Audit Trail as
- * "Resident #id". Every later staff action on the request (Evaluation,
- * Completed, reject, archive) still calls log_activity().
+ * Every action is logged with log_resident_activity() (plan §10).
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
-require_once __DIR__ . '/../../../includes/document-requests.php';
-require_once __DIR__ . '/../../../includes/paymongo-helper.php';
+require_once __DIR__ . '/../../../includes/document-online.php';
 
 require_resident_login();
-require_feature('eservice.document_request');  // System Administrator can switch this e-service off (module 2.8.4)
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . BASE_URL . '/modules/resident/document-request/index.php');
@@ -38,13 +42,18 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
 }
 
 $resident_id = (int) $_SESSION['user_id'];
+$action = $_GET['action'] ?? '';
 
-// Re-check verification status against the LIVE row, not just "this
-// session exists"  a resident only ever gets a session once Verified,
-// but staff could have reversed that mid-session, and this is a
-// state-changing action worth the extra query.
+// Printing and cancelling what you already have stays open even if the
+// e-service is switched off; only NEW requests are gated (same rule as the
+// tracker / view pages, module 2.8.4).
+if ($action === '') {
+    require_feature('eservice.document_request');
+}
+
 $stmt = $pdo->prepare(
-    'SELECT verification_status FROM resident_records WHERE id = ? AND archive IS NULL'
+    'SELECT id, firstname, midname, lastname, dob, pob_city, pob_province, email, contact_no, verification_status
+       FROM resident_records WHERE id = ? AND archive IS NULL'
 );
 $stmt->execute([$resident_id]);
 $resident = $stmt->fetch();
@@ -52,190 +61,223 @@ $resident = $stmt->fetch();
 if (!$resident || $resident['verification_status'] !== VERIFICATION_VERIFIED) {
     redirect(
         BASE_URL . '/modules/resident/document-request/index.php',
-        'Your account is not currently verified, so this request could not be submitted.',
+        'Your account is not currently verified, so this could not be done.',
         'error'
     );
 }
 
-// -----------------------------------------------------------------
-// Validation  same shape as the staff-side controller's
-// validate_docreq_input(), plus a required payment_type (the staff
-// walk-in form allows "cash at counter" instead; an online submission
-// needs an actual method on file).
-// -----------------------------------------------------------------
-$errors = [];
-$d = [];
-
-$d['firstname'] = trim($_POST['firstname'] ?? '');
-$d['midname'] = trim($_POST['midname'] ?? '') ?: null;
-$d['lastname'] = trim($_POST['lastname'] ?? '');
-$d['dob'] = trim($_POST['dob'] ?? '') ?: null;
-[$pob_errors, $d['pob_city'], $d['pob_province']] = pob_validate($_POST);
-$d['email'] = trim($_POST['email'] ?? '') ?: null;
-$d['contactno'] = trim($_POST['contactno'] ?? '') ?: null;
-$d['doc_type'] = ($_POST['doc_type'] ?? '') !== '' ? (int) $_POST['doc_type'] : 0;
-$d['purpose_id'] = null;
-$d['docreq_purpose'] = null;
-$d['payment_type'] = ($_POST['payment_type'] ?? '') !== '' ? (int) $_POST['payment_type'] : 0;
-
-if ($d['firstname'] === '') {
-    $errors[] = 'First name is required.';
+switch ($action) {
+    case '':
+        handle_submit($resident);
+        break;
+    case 'print_copy':
+        handle_print_copy($resident_id);
+        break;
+    case 'cancel':
+        handle_cancel($resident_id);
+        break;
+    default:
+        http_response_code(400);
+        die('Unknown action.');
 }
-if ($d['lastname'] === '') {
-    $errors[] = 'Last name is required.';
-}
-$errors = array_merge($errors, $pob_errors);
 
-if ($d['doc_type'] <= 0) {
-    $errors[] = 'Please choose a document.';
-} else {
-    $check = $pdo->prepare('SELECT 1 FROM document_type WHERE id = ?');
-    $check->execute([$d['doc_type']]);
-    if ($check->fetchColumn() === false) {
-        $errors[] = 'That document type does not exist.';
+function handle_submit(array $resident): void
+{
+    global $pdo;
+
+    $form = BASE_URL . '/modules/resident/document-request/index.php';
+    $resident_id = (int) $resident['id'];
+    $errors = [];
+
+    $doc_type = (int) ($_POST['doc_type'] ?? 0);
+    $doc_name = null;
+    $purpose_id = null;
+    $purpose_text = null;
+
+    $stmt = $pdo->prepare('SELECT doctype_name FROM document_type WHERE id = ?');
+    $stmt->execute([$doc_type]);
+    $doc_name = $stmt->fetchColumn();
+    if ($doc_type <= 0 || $doc_name === false) {
+        $errors[] = 'Please choose a document.';
     } else {
-        // Predefined purpose (must belong to this document) or "Other" +
-        // text; stores the id AND a label snapshot (plan §8).
-        [$purpose_errors, $d['purpose_id'], $d['docreq_purpose']] = docreq_purpose_validate($pdo, $d['doc_type'], $_POST);
+        [$purpose_errors, $purpose_id, $purpose_text] = docreq_purpose_validate($pdo, $doc_type, $_POST);
         $errors = array_merge($errors, $purpose_errors);
     }
-}
 
-if ($d['payment_type'] <= 0) {
-    $errors[] = 'Please choose a payment method.';
-} else {
-    $check = $pdo->prepare('SELECT 1 FROM payment_type WHERE id = ?');
-    $check->execute([$d['payment_type']]);
-    if ($check->fetchColumn() === false) {
-        $errors[] = 'That payment method does not exist.';
+    if (!$errors) {
+        $avail = docreq_online_availability($doc_type);
+        if (!$avail['ok']) {
+            $errors[] = $doc_name . ' can\'t be requested online right now. ' . $avail['message'];
+        }
     }
-}
 
-if ($d['email'] !== null && !is_valid_email($d['email'])) {
-    $errors[] = 'Please enter a valid email address.';
-}
-
-if ($d['dob'] !== null) {
-    $dt = DateTime::createFromFormat('Y-m-d', $d['dob']);
-    if (!$dt || $dt->format('Y-m-d') !== $d['dob']) {
-        $errors[] = 'Date of birth is not a valid date.';
-    } elseif ($dt > new DateTime()) {
-        $errors[] = 'Date of birth cannot be in the future.';
+    if (!$errors) {
+        $block = docreq_duplicate_block($pdo, $resident_id, $doc_type, $purpose_id, $purpose_text);
+        if ($block !== null) {
+            $errors[] = $block['kind'] === 'awaiting'
+                ? "You already have this request waiting for payment (ref {$block['ref']}). Complete or cancel it from My Documents first."
+                : "You already have a valid {$doc_name} for this purpose (ref {$block['ref']}) with copies left. Print another copy from My Documents instead.";
+        }
     }
-}
 
-if (!empty($errors)) {
-    flash_form_errors($errors, $_POST);
-    redirect(BASE_URL . '/modules/resident/document-request/index.php');
-}
+    if ($errors) {
+        flash_form_errors($errors, $_POST);
+        redirect($form);
+    }
 
-try {
-    $submitted_id = docreq_status_id($pdo, DOCREQ_STATUS_SUBMITTED);
+    $fee = docreq_fee($doc_type);
+    $free = $fee <= 0;
+    $paymongo_id = payment_type_id($pdo, PAYMENT_TYPE_PAYMONGO);
 
-    // Same belt-and-braces re-roll as the staff-side controller: the
-    // UNIQUE constraint on ref_code makes a collision safe either way,
-    // this just avoids surfacing that as a hard error to the resident.
-    for ($try = 0; $try < 2; $try++) {
+    try {
+        $pdo->beginTransaction();
+
         $ref_code = generate_ref_code($pdo);
-        try {
-            $stmt = $pdo->prepare(
-                'INSERT INTO document_request
-                    (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
-                     dob, pob_city, pob_province, email, contactno, docreq_status, docreq_purpose, purpose_id, transac_status, date_added)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
-            );
-            $stmt->execute([
-                $ref_code, $resident_id, DOCREQ_CHANNEL_ONLINE, $d['doc_type'], $d['payment_type'], $d['firstname'], $d['midname'],
-                $d['lastname'], $d['dob'], $d['pob_city'], $d['pob_province'], $d['email'], $d['contactno'], $submitted_id,
-                $d['docreq_purpose'], $d['purpose_id'], DOCREQ_TRANSAC_PENDING,
-            ]);
-            break;
-        } catch (PDOException $e) {
-            if ($try === 0 && str_contains($e->getMessage(), 'ref_code')) {
-                continue;
-            }
-            throw $e;
+        $pdo->prepare(
+            'INSERT INTO document_request
+                (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
+                 dob, pob_city, pob_province, email, contactno, docreq_status, docreq_purpose, purpose_id,
+                 transac_status, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+        )->execute([
+            $ref_code, $resident_id, DOCREQ_CHANNEL_ONLINE, $doc_type, $free ? null : $paymongo_id,
+            $resident['firstname'], $resident['midname'] ?: null, $resident['lastname'], $resident['dob'] ?: null,
+            $resident['pob_city'] ?: null, $resident['pob_province'] ?: null, $resident['email'] ?: null,
+            $resident['contact_no'] ?: null, docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT),
+            $purpose_text, $purpose_id, DOCREQ_TRANSAC_PENDING,
+        ]);
+        $id = (int) $pdo->lastInsertId();
+
+        if ($free) {
+            // Free: issued now. Revenue still gets a ₱0 row (a free document
+            // is still logged in Revenue Records, MODULE_SPEC 2.6.1).
+            docreq_issue_online($pdo, $id, $doc_type, DOCREQ_TRANSAC_PAID);
+            $pdo->prepare(
+                'INSERT INTO transactions (docreq_id, payment_type, firstname, midname, lastname, amount, transac_date)
+                 VALUES (?, NULL, ?, ?, ?, 0, NOW())'
+            )->execute([$id, $resident['firstname'], $resident['midname'] ?: null, $resident['lastname']]);
         }
+
+        $pdo->commit();
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('Resident document request failed: ' . $e->getMessage());
+        flash_form_errors(['Something went wrong while submitting your request. Please try again.'], $_POST);
+        redirect($form);
     }
 
-    $new_id = (int) $pdo->lastInsertId();
+    log_resident_activity($resident_id, "Submitted document request {$ref_code} (#{$id})");
 
-    log_resident_activity($resident_id, "Submitted document request {$ref_code} (#{$new_id})");
-
-    // -----------------------------------------------------------------
-    // PayMongo path (Phase 10)
-    // -----------------------------------------------------------------
-    // Only when the resident picked "PayMongo (Test Mode)". E-Wallet /
-    // Bank Transfer are unchanged  the request sits at Pending and
-    // staff confirm the payment manually at release time.
-    //
-    // The request row already exists (status Submitted, transac_status
-    // Pending) regardless of what happens next  so a failed / abandoned
-    // checkout just leaves a normal unpaid request the resident (or
-    // staff) can deal with, rather than losing the submission.
-    $paymongo_type_id = payment_type_id($pdo, PAYMENT_TYPE_PAYMONGO);
-    $is_paymongo = ($paymongo_type_id !== null && $d['payment_type'] === $paymongo_type_id);
-    $fee = docreq_fee($d['doc_type']);
-
-    if ($is_paymongo && $fee > 0 && paymongo_is_configured()) {
-        $doc_name = DOC_TYPES[$d['doc_type']] ?? 'Barangay document';
-        $link = create_payment_link(
-            $fee,
-            $doc_name . ' fee  Barangay Balibago (Ref ' . $ref_code . ')',
-            $ref_code
-        );
-
-        if ($link['ok']) {
-            $upd = $pdo->prepare(
-                'UPDATE document_request
-                 SET paymongo_link_id = ?, paymongo_checkout_url = ?, date_modified = NOW()
-                 WHERE id = ?'
-            );
-            $upd->execute([$link['link_id'], $link['checkout_url'], $new_id]);
-
-            error_log(sprintf(
-                'Resident document request #%d (ref %s): PayMongo link %s created, sending resident to their request page to pay',
-                $new_id, $ref_code, $link['link_id']
-            ));
-
-            // NOT a straight redirect to PayMongo's checkout_url  Links
-            // (unlike Checkout Sessions) has no success_url, so a resident
-            // sent there directly lands on PayMongo's own confirmation
-            // page after paying with no way back to this site. Send them
-            // to their own request page instead; its "Complete Payment"
-            // button (view.php) opens checkout in a NEW TAB, so this tab
-            // stays put and is what they land back on to see the updated
-            // status once the webhook records the payment.
-            redirect(
-                BASE_URL . '/modules/resident/document-request/view.php?id=' . $new_id,
-                "Request submitted (reference {$ref_code}). Complete the payment below to move it forward.",
-                'success'
-            );
-        }
-
-        // Link creation failed (misconfigured keys, amount below
-        // PayMongo's ₱100 minimum, PayMongo down...). Don't strand the
-        // resident  the request is already saved; tell them to pay at
-        // the counter and let staff take it from there.
-        error_log(sprintf(
-            'Resident document request #%d (ref %s): PayMongo link creation failed  %s',
-            $new_id, $ref_code, $link['error']
-        ));
+    if ($free) {
+        log_resident_activity($resident_id, "Issued document request {$ref_code} (#{$id}) (no fee)");
         redirect(
-            BASE_URL . '/modules/resident/document-request/index.php#my-requests',
-            "Request submitted (reference {$ref_code}), but online payment couldn't be started right now. "
-                . 'Please settle the fee at the barangay hall when you claim your document.',
+            BASE_URL . '/modules/resident/document-request/view.php?id=' . $id,
+            "Your {$doc_name} is ready (reference {$ref_code}). Print your copies below.",
             'success'
         );
     }
 
-    redirect(
-        BASE_URL . '/modules/resident/document-request/index.php#my-requests',
-        "Request submitted. Your reference code is {$ref_code}  keep it for your records.",
-        'success'
+    $link = create_payment_link($fee, $doc_name . ' fee  Barangay Balibago (Ref ' . $ref_code . ')', $ref_code);
+    if (!empty($link['ok'])) {
+        $pdo->prepare('UPDATE document_request SET paymongo_link_id = ?, paymongo_checkout_url = ?, date_modified = NOW() WHERE id = ?')
+            ->execute([$link['link_id'], $link['checkout_url'], $id]);
+        // To the request page, not straight to PayMongo: Links has no return
+        // URL, so its "Complete payment" button opens checkout in a new tab
+        // and this tab is where the resident sees the document appear.
+        redirect(
+            BASE_URL . '/modules/resident/document-request/view.php?id=' . $id,
+            "Request saved (reference {$ref_code}). Pay ₱" . number_format($fee, 2) . ' below and your document is issued as soon as the payment goes through.',
+            'success'
+        );
+    }
+
+    // No pay-at-the-counter fallback (plan D1): remove it rather than leave
+    // an unpaid request that would block a retry under the duplicate rule.
+    error_log("Resident document request #{$id} (ref {$ref_code}): PayMongo link creation failed  " . ($link['error'] ?? 'unknown') . '. Request removed.');
+    $pdo->prepare('DELETE FROM document_request WHERE id = ? AND docreq_status = ?')
+        ->execute([$id, docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT)]);
+    log_resident_activity($resident_id, "Document request {$ref_code} (#{$id}) withdrawn automatically: online payment could not be started");
+
+    flash_form_errors(['We couldn\'t start the online payment just now, so nothing was saved. Please try again in a moment, or request it at the barangay hall.'], $_POST);
+    redirect($form);
+}
+
+/**
+ * One numbered copy (plan D5a): checked and counted under a row lock, so
+ * two clicks can't both pass the "copies left" check. Copies within the
+ * frozen limit are 'original' ("Copy 2 of 3"); ones staff granted beyond
+ * it are 'granted'. Then opens the printout for that copy.
+ */
+function handle_print_copy(int $resident_id): void
+{
+    global $pdo;
+
+    $id = (int) ($_GET['id'] ?? 0);
+    $view = BASE_URL . '/modules/resident/document-request/view.php?id=' . $id;
+
+    try {
+        $pdo->beginTransaction();
+        $stmt = $pdo->prepare(
+            'SELECT dr.*, s.status_name FROM document_request dr
+               JOIN document_request_status s ON s.id = dr.docreq_status
+              WHERE dr.id = ? AND dr.resident_id = ? AND dr.archive IS NULL
+              FOR UPDATE'
+        );
+        $stmt->execute([$id, $resident_id]);
+        $r = $stmt->fetch();
+        if (!$r) {
+            $pdo->rollBack();
+            http_response_code(404);
+            die('Request not found.');
+        }
+
+        $cnt = $pdo->prepare('SELECT COUNT(*) FROM document_copies WHERE docreq_id = ?');
+        $cnt->execute([$id]);
+        $used = (int) $cnt->fetchColumn();
+        $state = docreq_print_state($r, $used);
+        if (!$state['can']) {
+            $pdo->rollBack();
+            redirect($view, $state['reason'], 'error');
+        }
+
+        $kind = $used < (int) $r['copies_allowed'] ? 'original' : 'granted';
+        [$copy_no] = docreq_add_copies($pdo, $id, 1, $kind, null, $resident_id);
+        $pdo->commit();
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('Resident print copy failed: ' . $e->getMessage());
+        redirect($view, 'Something went wrong. Please try again; no copy was used.', 'error');
+    }
+
+    log_resident_activity($resident_id, "Printed copy {$copy_no}" . ($kind === 'granted' ? ' (extra, granted by staff)' : '') . " of document request {$r['ref_code']} (#{$id})");
+
+    redirect(BASE_URL . '/modules/resident/document-request/download.php?id=' . $id . '&copy=' . $copy_no);
+}
+
+/** Withdraw a request still waiting for payment (nothing was issued or paid). */
+function handle_cancel(int $resident_id): void
+{
+    global $pdo;
+
+    $id = (int) ($_GET['id'] ?? 0);
+    $upd = $pdo->prepare(
+        'UPDATE document_request SET archive = NOW(), date_modified = NOW()
+          WHERE id = ? AND resident_id = ? AND archive IS NULL AND docreq_status = ?
+            AND NOT EXISTS (SELECT 1 FROM transactions t WHERE t.docreq_id = document_request.id)'
     );
-} catch (PDOException $e) {
-    error_log('Resident document request insert failed: ' . $e->getMessage());
-    flash_form_errors(['Something went wrong while submitting your request. Please try again.'], $_POST);
-    redirect(BASE_URL . '/modules/resident/document-request/index.php');
+    $upd->execute([$id, $resident_id, docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT)]);
+
+    if ($upd->rowCount() === 0) {
+        redirect(BASE_URL . '/modules/resident/document-request/view.php?id=' . $id, 'Only a request still waiting for payment can be cancelled.', 'error');
+    }
+
+    $ref = $pdo->prepare('SELECT ref_code FROM document_request WHERE id = ?');
+    $ref->execute([$id]);
+    log_resident_activity($resident_id, 'Cancelled document request ' . $ref->fetchColumn() . " (#{$id}) before paying");
+
+    redirect(BASE_URL . '/modules/resident/document-request/index.php#my-requests', 'Request cancelled.', 'success');
 }

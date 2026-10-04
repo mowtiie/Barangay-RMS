@@ -15,8 +15,8 @@
  *   Issued (default)  issued and still within its validity period
  *   Expired           issued, past its valid-until date (computed)
  *   Revoked           cancelled after issue
- *   Awaiting review   online requests still in the pre-revision
- *                     Submitted -> Evaluation flow (until Phase 5)
+ *   Awaiting payment  online requests not paid yet (issued automatically
+ *                     by the PayMongo webhook once they are)
  *   All
  *
  * Access: document_requests.view (Chairman + Secretary by default).
@@ -34,7 +34,7 @@ const ISSUED_STATUS_FILTERS = [
     'Issued'  => 'Issued (still valid)',
     'Expired' => 'Expired',
     'Revoked' => 'Revoked',
-    'Open'    => 'Awaiting review (online)',
+    'Awaiting' => 'Awaiting payment (online)',
     'All'     => 'All statuses',
 ];
 $status_filter = $_GET['status'] ?? 'Issued';
@@ -82,10 +82,9 @@ switch ($status_filter) {
         $where .= ' AND dr.docreq_status = ?';
         $params[] = docreq_status_id($pdo, DOCREQ_STATUS_REVOKED);
         break;
-    case 'Open':
-        $where .= ' AND dr.docreq_status IN (?, ?)';
-        $params[] = docreq_status_id($pdo, DOCREQ_STATUS_SUBMITTED);
-        $params[] = docreq_status_id($pdo, DOCREQ_STATUS_EVALUATION);
+    case 'Awaiting':
+        $where .= ' AND dr.docreq_status = ?';
+        $params[] = docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT);
         break;
 }
 
@@ -197,7 +196,7 @@ function issued_copies_cell(array $r): string
 
                 <div class="page-header">
                     <h1>Issued Documents</h1>
-                    <p>Every document issued online or at the counter. Online requests still waiting for review are under Status: Awaiting review.</p>
+                    <p>Every document issued online or at the counter. Online requests not paid yet are under Status: Awaiting payment.</p>
                 </div>
 
                 <?php if ($message): ?>

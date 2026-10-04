@@ -7,8 +7,8 @@
  * and the resident-facing side in a later phase). This file is the ONE
  * place that knows:
  *   - how a ref_code is generated and kept unique
- *   - the canonical status flow (Submitted -> Evaluation -> Completed)
- *     and which transitions are legal
+ *   - the status names (Awaiting Payment -> Completed "Issued" -> Revoked
+ *     since the 2026-10 revision) and how they are labelled and coloured
  *   - what each of the 4 canonical documents costs
  *   - the badge colour for each status (matches the palette already used
  *     by Blotter Records / Revenue Records / System Users)
@@ -45,20 +45,13 @@ require_once __DIR__ . '/document-walkin.php';
  * docreq_status_id() / docreq_status_name() so a re-imported DB with
  * different AUTO_INCREMENT values still works.
  */
+// Since the 2026-10 revision (docs/DOCREQ_REVISION_PLAN.md §4) a request
+// is Awaiting Payment (online, unpaid) -> Completed (shown as "Issued") ->
+// optionally Revoked. Submitted / Evaluation belong to the retired staff
+// review flow: kept so old rows still resolve, never set any more.
 const DOCREQ_STATUS_SUBMITTED  = 'Submitted';
 const DOCREQ_STATUS_EVALUATION = 'Evaluation';
 const DOCREQ_STATUS_COMPLETED  = 'Completed';
-
-const DOCREQ_STATUSES = [
-    DOCREQ_STATUS_SUBMITTED,
-    DOCREQ_STATUS_EVALUATION,
-    DOCREQ_STATUS_COMPLETED,
-];
-
-// 2026-10 revision (docs/DOCREQ_REVISION_PLAN.md §4): seeded by
-// scripts/migrate-docreq-revision.php, not used by any flow until the
-// revision's later phases, so deliberately NOT in DOCREQ_STATUSES yet
-// (that list drives the current status filter and advance order).
 const DOCREQ_STATUS_AWAITING_PAYMENT = 'Awaiting Payment';
 const DOCREQ_STATUS_REVOKED          = 'Revoked';
 
@@ -193,37 +186,6 @@ function docreq_status_name(PDO $pdo, int $id): ?string
         }
     }
     return $byId[$id] ?? null;
-}
-
-/**
- * The next status in the forward-only workflow, or null if the request
- * is already Completed (or the current status is unrecognised).
- *
- * Submitted -> Evaluation -> Completed. There is no path back; a
- * request that shouldn't proceed is Rejected instead (which archives
- * it  see the controller), not walked backwards.
- */
-function docreq_next_status(string $current): ?string
-{
-    return match ($current) {
-        DOCREQ_STATUS_SUBMITTED  => DOCREQ_STATUS_EVALUATION,
-        DOCREQ_STATUS_EVALUATION => DOCREQ_STATUS_COMPLETED,
-        default                  => null,
-    };
-}
-
-/**
- * Human-facing label for the button that advances a request out of its
- * current status. Keeps the verb consistent between the queue and the
- * detail page.
- */
-function docreq_advance_label(string $current): ?string
-{
-    return match ($current) {
-        DOCREQ_STATUS_SUBMITTED  => 'Move to Evaluation',
-        DOCREQ_STATUS_EVALUATION => 'Approve & Release',
-        default                  => null,
-    };
 }
 
 // docreq_fee() lives in includes/document-fees.php

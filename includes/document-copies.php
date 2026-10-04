@@ -70,9 +70,12 @@ function docreq_copies(PDO $pdo, int $docreqId, ?int $from = null, ?int $to = nu
  * What a copy says about itself on the printout and the verify page.
  *
  * @param array $copy a docreq_copies() row (needs kind, copy_no, originals)
- * @param int|null $allowed online requests: copies_allowed + copies_granted,
- *        so an online copy reads "Copy 2 of 3" against the limit, not
- *        against how many happen to exist yet. NULL for walk-ins.
+ * @param int|null $allowed online requests: copies_allowed, the limit frozen
+ *        at issue, so an online copy reads "Copy 2 of 3" against the limit,
+ *        not against how many happen to exist yet. NOT + copies_granted:
+ *        what's printed on the paper must still match the verify page after
+ *        staff grant an extra copy (those are 'granted', labelled
+ *        "Extra copy"). NULL for walk-ins.
  */
 function docreq_copy_label(array $copy, ?int $allowed = null): string
 {

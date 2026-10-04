@@ -27,12 +27,13 @@
  *   S11 payment_type row 'Cash'
  *   S12 user_logs.user_id NULL + resident_id (FK -> resident_records,
  *       ON DELETE SET NULL) + CHECK at most one actor
+ *   C   (Phase 5) closes requests still in the retired Submitted /
+ *       Evaluation flow: status Revoked with a reason, logged as `system`
  *   R   deletes role_permissions rows of permission keys later phases
  *       retired from the catalog (RETIRED_PERMISSION_KEYS, near the end)
  *
- * Re-run it after pulling each later phase. Otherwise purely additive: the existing Submitted -> Evaluation -> Completed flow
- * keeps working unchanged on top of it. (Cancelling leftover Submitted /
- * Evaluation requests belongs to Phase 5, when that flow is retired.)
+ * Re-run it after pulling each later phase. Apart from C and R it is
+ * purely additive.
  *
  * Run:
  *     php scripts/migrate-docreq-revision.php           # dry run
@@ -51,6 +52,9 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require_once __DIR__ . '/../config/db.php'; // $pdo
+require_once __DIR__ . '/../includes/constants.php';       // ROLE_* (system-actor.php needs ROLE_ADMIN)
+require_once __DIR__ . '/../includes/activity-logger.php'; // log_activity()  step C
+require_once __DIR__ . '/../includes/system-actor.php';    // system_actor_user_id()  step C
 
 $apply = in_array('--apply', $argv, true);
 
@@ -284,13 +288,48 @@ step('S12 CHECK chk_logs_one_actor', constraint_exists($pdo, 'user_logs', 'chk_l
     $pdo->exec('ALTER TABLE user_logs ADD CONSTRAINT chk_logs_one_actor CHECK (user_id IS NULL OR resident_id IS NULL)');
 });
 
+// --- C: close requests left in the retired review flow (Phase 5) ---------
+// Staff review (Submitted -> Evaluation) is gone, so nothing could ever
+// finish these. Plan §12 / D16: no real requests exist yet, so they are
+// closed rather than handed off: status Revoked with a reason, one Audit
+// Trail row each under the archived `system` account. Never auto-issued,
+// since some may never have been paid.
+const LEGACY_CLOSE_REASON = 'Superseded by the 2026-10 document request revision (staff review retired)';
+$legacy = [];
+if (column_exists($pdo, 'document_request', 'revoked_at')) {
+    $legacy = $pdo->query(
+        "SELECT dr.id, dr.ref_code FROM document_request dr
+           JOIN document_request_status s ON s.id = dr.docreq_status
+          WHERE dr.archive IS NULL AND s.status_name IN ('Submitted', 'Evaluation')"
+    )->fetchAll(PDO::FETCH_ASSOC);
+}
+step('C   close ' . count($legacy) . ' request(s) left in the retired Submitted / Evaluation flow', !$legacy, function () use ($pdo, $legacy): void {
+    $actor = system_actor_user_id($pdo);
+    $revoked = (int) $pdo->query("SELECT id FROM document_request_status WHERE status_name = 'Revoked'")->fetchColumn();
+    $upd = $pdo->prepare(
+        'UPDATE document_request SET docreq_status = ?, revoked_at = NOW(), revoked_by = ?, revoke_reason = ?, date_modified = NOW() WHERE id = ?'
+    );
+    foreach ($legacy as $r) {
+        $pdo->beginTransaction();
+        $upd->execute([$revoked, $actor, LEGACY_CLOSE_REASON, $r['id']]);
+        if ($actor !== null) {
+            log_activity($actor, "Closed document request {$r['ref_code']} (#{$r['id']}): the staff review flow was retired");
+        }
+        $pdo->commit();
+        echo "         closed {$r['ref_code']} (#{$r['id']})
+";
+    }
+});
+
 // --- Retired permission keys ---------------------------------------------
 // Keys dropped from includes/permissions-catalog.php as each old action of
 // the Submitted -> Evaluation -> Completed flow goes (Phases 3-5). Their
 // role_permissions rows would otherwise linger in the Role Permissions data.
 // Later phases append here; the step stays idempotent.
 const RETIRED_PERMISSION_KEYS = [
-    'document_requests.add',   // Phase 3: walk-ins use document_walkin.issue
+    'document_requests.add',     // Phase 3: walk-ins use document_walkin.issue
+    'document_requests.edit',    // Phase 5: staff review retired
+    'document_requests.process', // Phase 5: staff review retired
 ];
 if (table_exists($pdo, 'role_permissions')) {
     $ph = implode(',', array_fill(0, count(RETIRED_PERMISSION_KEYS), '?'));

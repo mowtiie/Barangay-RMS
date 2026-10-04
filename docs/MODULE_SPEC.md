@@ -14,10 +14,33 @@ of Residency, Barangay ID. Pays via E-wallet or bank transfer
 (PayMongo, test mode during demo). On submit, creates a
 `document_request` row with status "Submitted."
 
+> REVISION (2026-10, per adviser  confirm; `docs/DOCREQ_REVISION_PLAN.md`
+> Phase 5). No staff review: a verified resident's document is **issued
+> instantly**  on submit when the document is free, or the moment
+> PayMongo confirms payment (the webhook). Details come from the
+> resident's own verified record (read-only on the form). PayMongo is the
+> only online payment; a document whose fee is below PayMongo's ₱100
+> minimum, or with PayMongo unconfigured, is "request it at the barangay
+> hall". The purpose is picked from a list or typed under "Other". A
+> new request is refused while the same document + purpose is still
+> valid with copies left (or awaiting payment). An unpaid request can be
+> cancelled. Statuses: Awaiting Payment → Issued (stored `Completed`) →
+> optionally Revoked.
+
 ### 1.1.2 Request Tracker
 Resident views their request(s) and sees status: **Submission →
 Evaluation → Completed**. Once "Completed," resident can download a
 digital copy of the released document.
+
+> REVISION (2026-10, Phase 5): now **My Documents**, at the bottom of the
+> Document Request page. Each issued online document includes N printable
+> copies (Barangay Settings, default 3, frozen at issue). **Print a copy**
+> (confirmed, counted under a row lock) makes a numbered copy ("Copy 2 of
+> 3") with its own QR code; it can be reopened for 15 minutes, after that
+> another print is another copy. Printing stops when the copies are used,
+> the document expires, its details are erased (data retention), or it
+> is revoked; staff can grant an extra copy. Walk-in documents issued to
+> the resident are listed read-only.
 
 ### 1.1.3 Survey
 Resident answers the same survey a BHW would normally collect
@@ -143,7 +166,8 @@ issuance details.
 > can reprint ("Reprint, Copy 3") from the "Issued today" strip. The QR
 > verification page says which copy was scanned. Walk-ins are no longer
 > free (supersedes `docs/WALKIN_DOCUMENT_FEE_PLAN.md` for new walk-ins).
-> Online requests still use review/release until Phase 5.
+> Online requests are issued automatically (Phase 5, see 1.1.1); staff no
+> longer review them, so the old edit / advance / reject actions are gone.
 
 ### 2.4 Blotter Records
 Secretary manages blotter/complaint records: active, settled, and
