@@ -76,11 +76,27 @@ function permission_modules(): array
             'label'   => 'Document Requests',
             'group'   => 'Services',
             'route'   => '/modules/admin/document-requests/index.php',
+            // add / edit / process belong to the Submitted -> Evaluation ->
+            // Completed flow and are removed when it's retired (2026-10
+            // revision, docs/DOCREQ_REVISION_PLAN.md Phases 3-5).
             'actions' => [
-                'view'    => 'View queue & detail',
-                'add'     => 'Add walk-in request',
-                'edit'    => 'Edit a request',
-                'process' => 'Advance status / reject / release',
+                'view'       => 'View queue & detail',
+                'add'        => 'Add walk-in request',
+                'edit'       => 'Edit a request',
+                'process'    => 'Advance status / reject / release',
+                'revoke'     => 'Revoke an issued document',
+                'grant_copy' => 'Grant an extra printable copy',
+            ],
+        ],
+        // 2026-10 revision: walk-ins are issued on the spot from their own
+        // tab (docs/DOCREQ_REVISION_PLAN.md §5.2). The page itself lands in
+        // Phase 3; the key exists now so it can be seeded and toggled.
+        'document_walkin' => [
+            'label'   => 'Walk-in Issuance',
+            'group'   => 'Services',
+            'route'   => '/modules/admin/document-requests/walkin.php',
+            'actions' => [
+                'issue' => 'Issue & print a walk-in document',
             ],
         ],
         'resident_verification' => [
@@ -224,7 +240,10 @@ function permission_default_grants(): array
 {
     $crud = fn(string $m) => ["$m.view", "$m.add", "$m.edit", "$m.archive"];
     $reports = ['report_population.view', 'report_gender.view', 'report_voter.view', 'report_senior.view', 'report_blotter.view', 'report_deceased.view'];
-    $docreq = ['document_requests.view', 'document_requests.add', 'document_requests.edit', 'document_requests.process'];
+    $docreq = [
+        'document_requests.view', 'document_requests.add', 'document_requests.edit', 'document_requests.process',
+        'document_requests.revoke', 'document_requests.grant_copy', 'document_walkin.issue',
+    ];
 
     // Per CLAUDE.md's role table, the Chairman gets "everything the
     // Secretary can do, plus Officials & Staff records"  so build

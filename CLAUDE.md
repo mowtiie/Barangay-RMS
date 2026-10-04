@@ -74,6 +74,13 @@ work here; the System Administrator does NOT (see the role table above).
 - 2.1 Officials & Staff Records  Chairman only
 - 2.2 Resident Records  Chairman + Secretary
 - 2.3 Document Request (staff review/release + QR generation)  Chairman + Secretary
+  > REVISION IN PROGRESS (2026-10, per adviser): staff review is being
+  > removed  online requests issue instantly after PayMongo payment,
+  > walk-ins are issued on the spot from a Walk-in Issuance tab, with
+  > copy limits, predefined purposes, and revoke. Decisions, schema and
+  > phases: `docs/DOCREQ_REVISION_PLAN.md` (Phase 1 done). Walk-in vs
+  > online is `document_request.channel`, NOT `resident_id IS NULL`;
+  > release date is `docreq_issued_on()`, NOT `date_modified`.
 - 2.4 Blotter Records  Chairman + Secretary
 - 2.5 Household Records  **separate module**, do not re-merge with Revenue  Chairman + Secretary
 - 2.6 Revenue Records  **separate module**, transactions tied to document fees  Chairman + Secretary
@@ -136,6 +143,11 @@ work here; the System Administrator does NOT (see the role table above).
   shared `log_activity()` helper (`includes/activity-logger.php`)  never
   per-module copy-paste. This log surfaces to staff through the **Audit
   Trail report** (2.7, Admin/Chairman only).
+  A **resident's** own action uses `log_resident_activity()` from the same
+  file (2026-10): `user_logs` has `user_id` (staff, incl. the `system`
+  account) and `resident_id` (resident), at most one set. Never pass a
+  `resident_records.id` to `log_activity()`. Only document requests use
+  it so far; registration / court / survey still `error_log()`.
 - Two tables in the schema are **proposed additions**, not in the
   original data dictionary: `households` and `survey_submissions`
   (plus small lookup tables: `user_access`, `payment_type`,

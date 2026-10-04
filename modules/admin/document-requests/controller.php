@@ -9,8 +9,8 @@
  * calls log_activity() after a successful write (Audit Trail, 2.8.2).
  *
  * Actions:
- *   add       create a walk-in request (resident_id NULL, status
- *              Submitted, generated ref_code)
+ *   add       create a walk-in request (channel 'walkin', resident_id
+ *              NULL, status Submitted, generated ref_code)
  *   edit      fix applicant/purpose/payment before release (blocked
  *              once Completed)
  *   advance   forward-only status step: Submitted -> Evaluation, or
@@ -219,12 +219,12 @@ function handle_add(): void
             try {
                 $stmt = $pdo->prepare(
                     'INSERT INTO document_request
-                        (ref_code, resident_id, doc_type, payment_type, firstname, midname, lastname,
+                        (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
                          dob, pob_city, pob_province, email, contactno, docreq_status, docreq_purpose, transac_status, date_added)
-                     VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+                     VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
                 );
                 $stmt->execute([
-                    $ref_code, $d['doc_type'], $d['payment_type'], $d['firstname'], $d['midname'], $d['lastname'],
+                    $ref_code, DOCREQ_CHANNEL_WALKIN, $d['doc_type'], $d['payment_type'], $d['firstname'], $d['midname'], $d['lastname'],
                     $d['dob'], $d['pob_city'], $d['pob_province'], $d['email'], $d['contactno'], $submitted_id, $d['docreq_purpose'],
                     DOCREQ_TRANSAC_PENDING,
                 ]);
@@ -399,10 +399,7 @@ function handle_advance(): void
             // controls the money  Revenue Records and every report read
             // from the transactions row this produces, not from
             // docreq_fee() directly.
-            $fee = docreq_effective_fee(
-                $req['resident_id'] !== null ? (int) $req['resident_id'] : null,
-                (int) $req['doc_type']
-            );
+            $fee = docreq_effective_fee($req['channel'], (int) $req['doc_type']);
 
             // Don't downgrade a PayMongo request that the webhook already
             // marked 'Success'  for manual-payment requests, releasing
@@ -423,7 +420,7 @@ function handle_advance(): void
             $upd = $pdo->prepare(
                 'UPDATE document_request
                  SET docreq_status = ?, qr_code_value = ?, transac_status = ?,
-                     validity_months_at_release = ?, date_modified = NOW()
+                     validity_months_at_release = ?, issued_at = NOW(), date_modified = NOW()
                  WHERE id = ?'
             );
             $upd->execute([$next_id, $qr_token, $transac_status, $validity_months, $id]);

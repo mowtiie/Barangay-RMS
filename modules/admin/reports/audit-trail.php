@@ -16,16 +16,25 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/system-actor.php'; // SYSTEM_ACTOR_USERNAME
 
 // STRICT: Admin + Chairman only (Secretary and BHW never; every other
 // report is Chairman + Secretary and does NOT include the Admin).
 require_role([ROLE_ADMIN, ROLE_CHAIRMAN]);
 
+// Actor types (2026-10, docs/DOCREQ_REVISION_PLAN.md §10): a row is a
+// staff action (user_id), a resident action (resident_id, written by
+// log_resident_activity()), or an automatic action under the archived
+// `system` account. Both ids NULL = a resident since deleted by data
+// retention (resident_id is ON DELETE SET NULL); still a resident row.
+const AUDIT_ACTOR_TYPES = ['staff' => 'Staff', 'resident' => 'Resident', 'system' => 'System'];
+
 $username_filter = trim($_GET['username'] ?? '');
+$actor_filter = array_key_exists($_GET['actor'] ?? '', AUDIT_ACTOR_TYPES) ? $_GET['actor'] : '';
 $from_date = $_GET['from'] ?? '';
 $to_date = $_GET['to'] ?? '';
 
-// Get list of all usernames for dropdown
+// Staff usernames for the dropdown (residents have no username).
 $usernames = $pdo->query(
     "SELECT DISTINCT u.username FROM user_logs ul JOIN users u ON ul.user_id = u.id ORDER BY u.username"
 )->fetchAll(PDO::FETCH_COLUMN);
@@ -37,6 +46,15 @@ if ($username_filter !== '') {
     $where .= ' AND u.username = ?';
     $params[] = $username_filter;
 }
+if ($actor_filter === 'staff') {
+    $where .= ' AND ul.user_id IS NOT NULL AND u.username <> ?';
+    $params[] = SYSTEM_ACTOR_USERNAME;
+} elseif ($actor_filter === 'system') {
+    $where .= ' AND u.username = ?';
+    $params[] = SYSTEM_ACTOR_USERNAME;
+} elseif ($actor_filter === 'resident') {
+    $where .= ' AND ul.user_id IS NULL';
+}
 if ($from_date !== '') {
     $where .= ' AND DATE(ul.log_date) >= ?';
     $params[] = $from_date;
@@ -46,31 +64,46 @@ if ($to_date !== '') {
     $params[] = $to_date;
 }
 
-$query = "SELECT ul.id, ul.log_date, u.username, ul.description
+// LEFT JOIN: resident rows have no users row and must still show up.
+$query = "SELECT ul.id, ul.log_date, ul.user_id, ul.resident_id, u.username, ul.description
           FROM user_logs ul
-          JOIN users u ON ul.user_id = u.id
+          LEFT JOIN users u ON ul.user_id = u.id
           WHERE 1=1 $where
-          ORDER BY ul.log_date DESC";
+          ORDER BY ul.log_date DESC, ul.id DESC";
 
 $stmt = $pdo->prepare($query);
 $stmt->execute($params);
 $logs = $stmt->fetchAll();
 $total_logs = count($logs);
 
+/** Who performed a logged action, as shown in the report (no names: see the audit log message rule). */
+function audit_actor_label(array $log): string
+{
+    if ($log['user_id'] !== null) {
+        return $log['username'] === SYSTEM_ACTOR_USERNAME ? 'System' : (string) $log['username'];
+    }
+    return $log['resident_id'] !== null ? 'Resident #' . (int) $log['resident_id'] : 'Resident (deleted)';
+}
+
 // Export rows  shared by the on-screen table, CSV and print-to-PDF.
-$columns = ['Date/Time', 'User', 'Action Description'];
+$columns = ['Date/Time', 'Actor', 'Action Description'];
 $rows = [];
 foreach ($logs as $log) {
     $rows[] = [
         format_date($log['log_date'], 'M d, Y h:i A'),
-        $log['username'] ?? '',
+        audit_actor_label($log),
         $log['description'] ?? '',
     ];
 }
 
 $meta = report_meta(
     'Audit Trail Report',
-    ['User' => $username_filter, 'From date' => $from_date, 'To date' => $to_date],
+    [
+        'Actor type' => AUDIT_ACTOR_TYPES[$actor_filter] ?? '',
+        'User' => $username_filter,
+        'From date' => $from_date,
+        'To date' => $to_date,
+    ],
     $total_logs
 );
 
@@ -121,6 +154,15 @@ $display_rows = $pagination['rows'];
 
                 <form method="get" action="audit-trail.php" class="report-toolbar no-print">
                     <div class="form-group">
+                        <label for="actor">Actor Type</label>
+                        <select id="actor" name="actor" class="form-select">
+                            <option value="">All</option>
+                            <?php foreach (AUDIT_ACTOR_TYPES as $key => $label): ?>
+                                <option value="<?= esc($key) ?>" <?= $actor_filter === $key ? 'selected' : '' ?>><?= esc($label) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label for="username">User</label>
                         <select id="username" name="username" class="form-select">
                             <option value="">All</option>
@@ -140,7 +182,7 @@ $display_rows = $pagination['rows'];
                         <input type="date" id="to" name="to" class="form-input" value="<?= esc($to_date) ?>">
                     </div>
                     <button type="submit" class="btn btn-primary">Apply Filters</button>
-                    <?php if ($username_filter !== '' || $from_date !== '' || $to_date !== ''): ?>
+                    <?php if ($actor_filter !== '' || $username_filter !== '' || $from_date !== '' || $to_date !== ''): ?>
                         <a href="audit-trail.php" class="btn btn-secondary">Clear</a>
                     <?php endif; ?>
                 </form>

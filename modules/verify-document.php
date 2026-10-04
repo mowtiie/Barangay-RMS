@@ -80,7 +80,7 @@ if ($code !== '') {
     } elseif (strlen($code) === 32 && ctype_xdigit($code)) {
         $stmt = $pdo->prepare(
             "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.docreq_purpose,
-                    dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name
+                    dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name
              FROM document_request dr
              LEFT JOIN document_type dt ON dr.doc_type = dt.id
              LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
@@ -93,7 +93,7 @@ if ($code !== '') {
     } elseif (strlen($code) === 6) {
         $stmt = $pdo->prepare(
             "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.docreq_purpose,
-                    dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name
+                    dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name
              FROM document_request dr
              LEFT JOIN document_type dt ON dr.doc_type = dt.id
              LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
@@ -130,7 +130,7 @@ if ($code !== '') {
 $full_name = $record
     ? trim($record['firstname'] . ' ' . ($record['midname'] ? $record['midname'] . ' ' : '') . $record['lastname'])
     : '';
-$released_on = $record ? ($record['date_modified'] ?: $record['date_added']) : null;
+$released_on = $record ? docreq_issued_on($record) : null;
 
 // Document validity (includes/document-validity.php): whether this
 // document is still valid for its purpose, as opposed to whether it's

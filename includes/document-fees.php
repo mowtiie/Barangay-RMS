@@ -55,14 +55,15 @@ function docreq_fee(int $docTypeId): float
  * a document requested IN PERSON at the barangay hall is free; only an
  * online (resident-portal) request owes document_type.fee_amount.
  *
- * document_request.resident_id is NULL specifically for a staff-encoded
- * walk-in (docs/DATABASE_SCHEMA.sql) and is never touched by
- * handle_edit() once a request exists, so it's a stable, permanent
- * channel signal for the whole life of the request  pass it straight
- * through from whatever query already fetched the row, don't re-derive
- * it another way.
+ * Pass document_request.channel (DOCREQ_CHANNEL_*), straight from the
+ * row already fetched. It used to take resident_id (NULL = walk-in), but
+ * walk-ins can now link to a resident (2026-10 revision, plan S1).
+ *
+ * SUPERSEDED in the 2026-10 revision's Phase 3: walk-ins then record the
+ * amount actually collected (fee x copies, editable), and this function
+ * goes away with the old release flow (docs/DOCREQ_REVISION_PLAN.md §5.2).
  */
-function docreq_effective_fee(?int $residentId, int $docTypeId): float
+function docreq_effective_fee(string $channel, int $docTypeId): float
 {
-    return $residentId === null ? 0.00 : docreq_fee($docTypeId);
+    return $channel === DOCREQ_CHANNEL_WALKIN ? 0.00 : docreq_fee($docTypeId);
 }

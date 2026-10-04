@@ -22,16 +22,17 @@
  * future changes to it, e.g. adding an IP column) lives in exactly one
  * place. See CLAUDE.md "Database conventions".
  *
- * GOTCHA: user_logs.user_id is NOT NULL with a foreign key to the STAFF
- * `users` table (docs/DATABASE_SCHEMA.sql). Only actions performed by a
- * logged-in staff member (Admin/Chairman/Secretary/BHW) can be logged
- * here. Residents don't have a row in `users`  see the schema note on
- * resident_records.username/password  so resident-initiated actions
- * (e.g. self-registration in modules/resident/register.php) CANNOT call
- * this function; calling it with a resident_records.id would violate
- * the foreign key and throw. Resident-side code falls back to PHP's
- * error_log() until/unless the adviser wants a parallel log table for
- * resident-initiated activity.
+ * TWO ACTORS (2026-10, docs/DOCREQ_REVISION_PLAN.md §10): user_logs
+ * has a user_id (FK -> the STAFF `users` table) and a resident_id (FK ->
+ * resident_records), at most one set per row.
+ *   - log_activity()           staff, including the archived `system`
+ *                              account (includes/system-actor.php)
+ *   - log_resident_activity()  a resident acting in the portal
+ * Never pass a resident_records.id to log_activity(): it would point at
+ * whatever staff account happens to share that id, or fail the FK.
+ * Resident-side modules that still use error_log() (registration, court
+ * reservations, survey) can move to log_resident_activity() later; the
+ * 2026-10 revision only switches document requests.
  *
  * @param int $user_id staff user's id (users.id) who performed the action
  * @param string $description human-readable summary, e.g. "Added resident: Juan Dela Cruz (#42)"
@@ -53,6 +54,35 @@ function log_activity(int $user_id, string $description, ?PDO $db_override = nul
         return $stmt->execute([$user_id, $description]);
     } catch (PDOException $e) {
         error_log('Activity logging failed: ' . $e->getMessage());
+        return false;
+    }
+}
+
+/**
+ * Same as log_activity(), for an action a RESIDENT performed in the
+ * portal (2026-10, docs/DOCREQ_REVISION_PLAN.md §10). Writes the same
+ * user_logs table with resident_id set and user_id NULL; the Audit Trail
+ * report shows the actor as "Resident #id". Same message rule as staff
+ * rows: action + record #id, no names or other personal data.
+ *
+ * @param int $resident_id resident_records.id of the resident who acted
+ * @param string $description e.g. "Submitted document request ABC123 (#41)"
+ * @param PDO|null $db_override see log_activity()
+ * @return bool true if written; a logging failure never blocks the action
+ */
+function log_resident_activity(int $resident_id, string $description, ?PDO $db_override = null): bool {
+    global $pdo;
+    $db = $db_override ?? $pdo;
+
+    if (!$db) {
+        return false;
+    }
+
+    try {
+        $stmt = $db->prepare('INSERT INTO user_logs (resident_id, description, log_date) VALUES (?, ?, NOW())');
+        return $stmt->execute([$resident_id, $description]);
+    } catch (PDOException $e) {
+        error_log('Resident activity logging failed: ' . $e->getMessage());
         return false;
     }
 }

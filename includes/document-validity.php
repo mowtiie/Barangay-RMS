@@ -65,19 +65,32 @@ function docreq_valid_until_from_months(string $releasedOn, int $validityMonths)
 }
 
 /**
+ * When a document_request row's document was issued (released): the
+ * issued_at column (2026-10, plan S3), falling back to COALESCE(
+ * date_modified, date_added) for a row selected without that column.
+ * Every "release date" read goes through here. date_modified alone was
+ * the old answer, but any later UPDATE to the row (revoke, granting a
+ * copy) would move it, and with it the document's valid-until date.
+ * The SQL equivalent is COALESCE(dr.issued_at, dr.date_modified, dr.date_added).
+ */
+function docreq_issued_on(array $r): ?string
+{
+    return ($r['issued_at'] ?? null) ?: (($r['date_modified'] ?? null) ?: ($r['date_added'] ?? null));
+}
+
+/**
  * Convenience wrapper for a document_request row ($r, from `dr.*`): uses
  * the period FROZEN at release (validity_months_at_release  see that
  * column's comment in docs/DATABASE_SCHEMA.sql for why a later policy
  * change must not retroactively change an already-issued document's
  * validity) if present, falling back to the live document_type setting
  * only for a pre-migration row that was never backfilled. Release date
- * computed the same way includes/data-retention.php's
- * docreq_download_expires_at() does (COALESCE date_modified/date_added),
- * so "release date" never drifts between the two features.
+ * comes from docreq_issued_on(), the same helper data-retention,
+ * the printout and the verify page use, so it never drifts between them.
  */
 function docreq_valid_until(array $r): ?string
 {
-    $released = $r['date_modified'] ?: $r['date_added'];
+    $released = docreq_issued_on($r);
     if (!$released) {
         return null;
     }
