@@ -15,6 +15,11 @@
  * rules and the markup can't drift between them. Both fields stay
  * optional, as the old one was.
  *
+ * Picking a province suggests its cities/municipalities in the City field
+ * (initPlaceOfBirth() in assets/js/ui.js, data in assets/data/ph-cities.json,
+ * built from the PSGC 2023 list). The City stays free text: the suggestions
+ * are a convenience, so a place missing from the list can still be typed.
+ *
  * Auto-loaded by includes/init.php.
  * =====================================================================
  */
@@ -72,8 +77,10 @@ function render_pob_fields(?string $city, ?string $province, string $group_attrs
     ?>
     <div class="form-group" <?= $group_attrs ?>>
         <label for="pob_city">City/Municipality of birth</label>
-        <input type="text" id="pob_city" name="pob_city" class="form-input"
+        <input type="text" id="pob_city" name="pob_city" class="form-input" list="pob_city_list" autocomplete="off"
+               data-cities-url="<?= esc(BASE_URL . '/assets/data/ph-cities.json') ?>"
                maxlength="<?= POB_CITY_MAX ?>" value="<?= esc($city) ?>" placeholder="e.g. Lian">
+        <datalist id="pob_city_list"></datalist>
     </div>
     <div class="form-group" <?= $group_attrs ?>>
         <label for="pob_province">Province of birth</label>
