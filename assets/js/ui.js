@@ -1948,7 +1948,279 @@ function initUI() {
     initAnnouncementEditor();
     initPlaceOfBirth();
     initPurposeSelect();
+    initWalkinForm();
     initServiceWorker();
+}
+
+/**
+ * Walk-in Issuance form (2026-10, modules/admin/document-requests/
+ * walkin.php). Three jobs:
+ *   1. Resident search: types into [data-resident-search], asks
+ *      data-search-url?q= (min 2 chars, debounced), and on a pick fetches
+ *      ?id= and fills + locks the applicant fields and resident_id.
+ *      "Not this person / clear" unlocks them for manual entry. The
+ *      server re-reads a picked resident's details itself.
+ *   2. Amount: fee x copies until staff type their own amount; the
+ *      reason field shows (and is required) whenever the amount differs
+ *      or the fee is waived. The server enforces the same rule.
+ *   3. A soft warning when the picked resident already holds a valid
+ *      document for the same document + purpose (walk-ins aren't
+ *      blocked by the duplicate rule; staff decide).
+ */
+function initWalkinForm() {
+    var form = document.querySelector('form[data-walkin-form]');
+    if (!form) {
+        return;
+    }
+    var searchUrl = form.dataset.searchUrl;
+    var box = form.querySelector('[data-resident-search]');
+    var search = box.querySelector('input');
+    var list = box.querySelector('ul');
+    var residentId = form.querySelector('#resident_id');
+    var picked = form.querySelector('[data-picked]');
+    var pickedName = form.querySelector('[data-picked-name]');
+    var manualHint = form.querySelector('[data-manual-hint]');
+    var applicant = form.querySelector('[data-applicant]');
+    var docSel = form.querySelector('#doc_type');
+    var purposeSel = form.querySelector('#purpose_choice');
+    var purposeOther = form.querySelector('#purpose_other');
+    var copies = form.querySelector('#copies');
+    var amount = form.querySelector('#amount');
+    var waive = form.querySelector('#fee_waived');
+    var noteGroup = form.querySelector('[data-fee-note]');
+    var note = form.querySelector('#fee_note');
+    var expectedEl = form.querySelector('[data-expected]');
+    var dupWarning = form.querySelector('[data-dup-warning]');
+    var fieldIds = ['firstname', 'midname', 'lastname', 'dob', 'pob_city', 'pob_province', 'contactno', 'email'];
+    var validDocs = [];
+
+    function peso(n) {
+        return '₱' + n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    /* ---- 1. resident search ------------------------------------- */
+    var results = [];
+    var active = -1;
+    var timer = null;
+    var seq = 0;
+
+    function closeList() {
+        list.hidden = true;
+        search.setAttribute('aria-expanded', 'false');
+        active = -1;
+    }
+
+    function renderList(items, emptyText) {
+        results = items;
+        active = -1;
+        list.innerHTML = '';
+        if (!items.length) {
+            var li = document.createElement('li');
+            li.className = 'combobox-empty';
+            li.textContent = emptyText;
+            list.appendChild(li);
+        }
+        items.forEach(function (r, i) {
+            var li = document.createElement('li');
+            li.setAttribute('role', 'option');
+            li.textContent = r.name;
+            var meta = [];
+            if (r.age !== null) { meta.push(r.age + ' yrs'); }
+            if (r.sitio) { meta.push(r.sitio); } // stored as e.g. "Sitio Halimbawa" already
+            if (meta.length) {
+                var small = document.createElement('small');
+                small.textContent = meta.join(' · ');
+                li.appendChild(small);
+            }
+            li.addEventListener('mousedown', function (e) { e.preventDefault(); pick(r.id); });
+            li.addEventListener('mousemove', function () { active = i; highlight(); });
+            list.appendChild(li);
+        });
+        list.hidden = false;
+        search.setAttribute('aria-expanded', 'true');
+    }
+
+    function highlight() {
+        Array.prototype.forEach.call(list.querySelectorAll('li[role="option"]'), function (li, i) {
+            li.classList.toggle('is-active', i === active);
+            if (i === active) { li.scrollIntoView({ block: 'nearest' }); }
+        });
+    }
+
+    function lock(on) {
+        fieldIds.forEach(function (id) {
+            var el = form.querySelector('#' + id);
+            if (!el) { return; }
+            el.classList.toggle('is-locked', on);
+            // The server ignores these fields when resident_id is set, so a
+            // disabled select (not submitted) is fine.
+            if (el.tagName === 'SELECT') { el.disabled = on; } else { el.readOnly = on; }
+        });
+        picked.hidden = !on;
+        manualHint.hidden = on;
+    }
+
+    function fill(d) {
+        var map = { firstname: d.firstname, midname: d.midname, lastname: d.lastname, dob: d.dob,
+                    pob_province: d.pob_province, contactno: d.contactno, email: d.email };
+        Object.keys(map).forEach(function (id) {
+            var el = form.querySelector('#' + id);
+            if (el) { el.value = map[id] || ''; }
+        });
+        var prov = form.querySelector('#pob_province');
+        if (prov) { prov.dispatchEvent(new Event('change')); }
+        var city = form.querySelector('#pob_city');
+        if (city) { city.value = d.pob_city || ''; }
+    }
+
+    function loadResident(id, focusNext) {
+        return fetch(searchUrl + '?id=' + encodeURIComponent(id), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+            .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+            .then(function (d) {
+                residentId.value = d.id;
+                fill(d);
+                lock(true);
+                pickedName.textContent = [d.firstname, d.lastname].join(' ');
+                validDocs = d.valid_docs || [];
+                updateDupWarning();
+                if (focusNext) { docSel.focus(); }
+            })
+            .catch(function () {
+                residentId.value = '';
+                lock(false);
+                validDocs = [];
+                updateDupWarning();
+            });
+    }
+
+    function pick(id) {
+        closeList();
+        search.value = '';
+        loadResident(id, true);
+    }
+
+    search.addEventListener('input', function () {
+        var q = search.value.trim();
+        clearTimeout(timer);
+        if (q.length < 2) { closeList(); return; }
+        timer = setTimeout(function () {
+            var mine = ++seq;
+            fetch(searchUrl + '?q=' + encodeURIComponent(q), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+                .then(function (r) { return r.ok ? r.json() : []; })
+                .then(function (items) { if (mine === seq) { renderList(items, 'No matching residents. Type their details below instead.'); } })
+                .catch(function () {});
+        }, 250);
+    });
+
+    search.addEventListener('keydown', function (e) {
+        if (list.hidden || !results.length) {
+            if (e.key === 'Enter') { e.preventDefault(); } // never submit the form from the search box
+            return;
+        }
+        if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, results.length - 1); highlight(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); highlight(); }
+        else if (e.key === 'Enter') { e.preventDefault(); pick(results[Math.max(active, 0)].id); }
+        else if (e.key === 'Escape') { closeList(); }
+    });
+    search.addEventListener('blur', function () { setTimeout(closeList, 100); });
+
+    form.querySelector('[data-picked-clear]').addEventListener('click', function () {
+        residentId.value = '';
+        lock(false);
+        fieldIds.forEach(function (id) {
+            var el = form.querySelector('#' + id);
+            if (el) { el.value = ''; }
+        });
+        validDocs = [];
+        updateDupWarning();
+        search.focus();
+    });
+
+    if (residentId.value) {
+        lock(true);                       // a failed submit came back with someone picked
+        loadResident(residentId.value, false);
+    }
+
+    /* ---- 2. amount ----------------------------------------------- */
+    var dirty = amount.value !== '';
+
+    function expected() {
+        var opt = docSel.options[docSel.selectedIndex];
+        var fee = opt && opt.dataset.fee ? parseFloat(opt.dataset.fee) : 0;
+        var n = parseInt(copies.value, 10);
+        return { fee: fee, n: n > 0 ? n : 0, total: Math.round(fee * (n > 0 ? n : 0) * 100) / 100, chosen: !!(opt && opt.value) };
+    }
+
+    function updateAmount() {
+        var e = expected();
+        if (waive.checked) {
+            amount.value = '0.00';
+            amount.readOnly = true;
+        } else {
+            amount.readOnly = false;
+            if (!dirty && e.chosen) { amount.value = e.total.toFixed(2); }
+        }
+        expectedEl.innerHTML = '';
+        if (e.chosen) {
+            expectedEl.append('Fee ' + peso(e.fee) + ' × ' + e.n + (e.n === 1 ? ' copy' : ' copies') + ' = ');
+            var strong = document.createElement('strong');
+            strong.textContent = peso(e.total);
+            expectedEl.append(strong);
+        } else {
+            expectedEl.textContent = 'Choose a document to see the fee.';
+        }
+        var a = parseFloat(amount.value);
+        var differs = waive.checked || (e.chosen && !isNaN(a) && Math.abs(a - e.total) >= 0.005);
+        noteGroup.hidden = !differs;
+        note.required = differs;
+        noteGroup.querySelector('label').textContent = waive.checked
+            ? 'Reason for waiving the fee *'
+            : 'Reason the amount differs from ' + peso(e.total) + ' *';
+    }
+
+    amount.addEventListener('input', function () {
+        var a = parseFloat(amount.value);
+        dirty = amount.value !== '' && !(Math.abs(a - expected().total) < 0.005);
+        updateAmount();
+    });
+    // Unticking "waive" goes back to fee x copies rather than leaving 0.00.
+    waive.addEventListener('change', function () { if (!waive.checked) { dirty = false; } });
+    [docSel, copies, waive].forEach(function (el) {
+        el.addEventListener('change', updateAmount);
+        el.addEventListener('input', updateAmount);
+    });
+    updateAmount();
+
+    /* ---- 3. "already holds this" warning ---------------------- */
+    function norm(s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+
+    function updateDupWarning() {
+        var doc = docSel.value;
+        var choice = purposeSel ? purposeSel.value : '';
+        var match = null;
+        if (doc && choice) {
+            match = validDocs.find(function (d) {
+                if (String(d.doc_type) !== doc) { return false; }
+                return choice === 'other'
+                    ? d.purpose_id === null && norm(d.purpose) === norm(purposeOther.value)
+                    : String(d.purpose_id) === choice;
+            }) || null;
+        }
+        dupWarning.hidden = !match;
+        if (match) {
+            var docName = docSel.options[docSel.selectedIndex].dataset.name || 'this document';
+            dupWarning.textContent = 'Heads-up: ' + pickedName.textContent + ' already holds a valid ' + docName
+                + ' for this purpose (ref ' + match.ref + (match.valid_until ? ', valid until ' + match.valid_until.slice(0, 10) : '')
+                + '). You can still issue another.';
+        }
+    }
+
+    [docSel, purposeSel, purposeOther].forEach(function (el) {
+        if (el) {
+            el.addEventListener('change', updateDupWarning);
+            el.addEventListener('input', updateDupWarning);
+        }
+    });
 }
 
 /**

@@ -44,6 +44,7 @@
 require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/permissions.php';
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/docreq-tabs.php';   // docreq_first_tab_url(): where Document Requests opens
 
 /**
  * The nav tree for the current session, in menu order.
@@ -62,7 +63,9 @@ function admin_nav_items(): array
         ['key' => 'eservices', 'label' => 'E-Services', 'children' => [
             ['key' => 'announcements',      'label' => 'Announcements',      'path' => '/modules/admin/announcements/index.php',      'visible' => has_permission('announcements.view')],
             ['key' => 'court_reservations', 'label' => 'Court Reservations', 'path' => '/modules/admin/court-reservations/index.php', 'visible' => has_permission('court_reservations.view')],
-            ['key' => 'document_requests',  'label' => 'Document Requests',  'path' => '/modules/admin/document-requests/index.php',  'visible' => has_permission('document_requests.view')],
+            // Two tabs (includes/docreq-tabs.php): opens the first one the
+            // user can use, Walk-in Issuance before the request list.
+            ['key' => 'document_requests',  'label' => 'Document Requests',  'path' => docreq_first_tab_url(),  'visible' => has_any_permission(['document_requests.view', 'document_walkin.issue'])],
             ['key' => 'survey_review',      'label' => 'Survey Review',      'path' => '/modules/admin/survey-review/index.php',      'visible' => has_permission('survey_review.view')],
         ]],
 

@@ -3,9 +3,10 @@
  * =====================================================================
  * ADD WALK-IN / EDIT DOCUMENT REQUEST  modules/admin/document-requests/form.php
  * =====================================================================
- * One page for both:
- *   - no ?id → add a walk-in request (staff-entered, for a resident with
- *     no portal account  MODULE_SPEC.md 2.3)
+ * Edit only, since the 2026-10 revision's Phase 3:
+ *   - no ?id → redirects to Walk-in Issuance (walkin.php), where a
+ *     walk-in is now issued on the spot (docs/DOCREQ_REVISION_PLAN.md
+ *     §5.2); the old "add a Submitted walk-in" mode is gone
  *   - ?id=N  → fix applicant details / purpose / payment on request N,
  *     as long as it hasn't been released yet (a Completed request has a
  *     QR-verified document issued against its data, so editing is
@@ -21,7 +22,12 @@ require_once __DIR__ . '/../../../includes/document-requests.php';
 $id = (int) ($_GET['id'] ?? 0);
 $editing = $id > 0;
 
-require_permission($editing ? 'document_requests.edit' : 'document_requests.add');
+if (!$editing) {
+    header('Location: ' . BASE_URL . '/modules/admin/document-requests/walkin.php');
+    exit;
+}
+
+require_permission('document_requests.edit');
 
 $is_completed = false;
 if ($editing) {

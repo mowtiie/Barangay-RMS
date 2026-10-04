@@ -27,8 +27,10 @@
  *   S11 payment_type row 'Cash'
  *   S12 user_logs.user_id NULL + resident_id (FK -> resident_records,
  *       ON DELETE SET NULL) + CHECK at most one actor
+ *   R   deletes role_permissions rows of permission keys later phases
+ *       retired from the catalog (RETIRED_PERMISSION_KEYS, near the end)
  *
- * Purely additive: the existing Submitted -> Evaluation -> Completed flow
+ * Re-run it after pulling each later phase. Otherwise purely additive: the existing Submitted -> Evaluation -> Completed flow
  * keeps working unchanged on top of it. (Cancelling leftover Submitted /
  * Evaluation requests belongs to Phase 5, when that flow is retired.)
  *
@@ -281,6 +283,25 @@ step('S12 FK fk_logs_resident', constraint_exists($pdo, 'user_logs', 'fk_logs_re
 step('S12 CHECK chk_logs_one_actor', constraint_exists($pdo, 'user_logs', 'chk_logs_one_actor'), function () use ($pdo): void {
     $pdo->exec('ALTER TABLE user_logs ADD CONSTRAINT chk_logs_one_actor CHECK (user_id IS NULL OR resident_id IS NULL)');
 });
+
+// --- Retired permission keys ---------------------------------------------
+// Keys dropped from includes/permissions-catalog.php as each old action of
+// the Submitted -> Evaluation -> Completed flow goes (Phases 3-5). Their
+// role_permissions rows would otherwise linger in the Role Permissions data.
+// Later phases append here; the step stays idempotent.
+const RETIRED_PERMISSION_KEYS = [
+    'document_requests.add',   // Phase 3: walk-ins use document_walkin.issue
+];
+if (table_exists($pdo, 'role_permissions')) {
+    $ph = implode(',', array_fill(0, count(RETIRED_PERMISSION_KEYS), '?'));
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM role_permissions WHERE permission_key IN ($ph)");
+    $stmt->execute(RETIRED_PERMISSION_KEYS);
+    $left = (int) $stmt->fetchColumn();
+    step('R   remove retired permission keys (' . implode(', ', RETIRED_PERMISSION_KEYS) . ')', $left === 0, function () use ($pdo, $ph, $left): void {
+        $pdo->prepare("DELETE FROM role_permissions WHERE permission_key IN ($ph)")->execute(RETIRED_PERMISSION_KEYS);
+        echo "         $left row(s) removed.\n";
+    });
+}
 
 echo "\nDone.\n";
 if (!$apply) {

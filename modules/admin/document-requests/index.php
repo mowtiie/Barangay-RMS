@@ -149,6 +149,8 @@ function dr_query(array $overrides = []): string
             <?php render_admin_sidebar('document_requests'); ?>
 
             <div class="main-content">
+                <?php render_docreq_tabs('requests'); ?>
+
                 <div class="page-header">
                     <h1>Document Requests</h1>
                     <p class="text-muted">Review, evaluate, and release the four barangay documents</p>
@@ -193,7 +195,8 @@ function dr_query(array $overrides = []): string
                 ]); ?>
 
                 <?php render_list_toolbar([
-                    'add'    => ['label' => '+ Add Walk-in Request', 'href' => 'form.php'],
+                    // No "Add" here since the 2026-10 revision's Phase 3: walk-ins
+                    // are issued from the Walk-in Issuance tab.
                     'single' => [
                         ['label' => 'View', 'href' => 'view.php?id={id}', 'class' => 'btn-primary'],
                     ],

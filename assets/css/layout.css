@@ -368,6 +368,36 @@ html:has(.resident-header) {
     font-size: var(--font-size-small);
 }
 
+/* Page tabs: two or more pages sharing one sidebar item, each a real
+   link with its own URL (Document Requests: Walk-in Issuance / Requests,
+   includes/docreq-tabs.php). Sits above the .page-header. */
+.page-tabs {
+    display: flex;
+    gap: var(--spacing-4);
+    margin-bottom: var(--spacing-24);
+    border-bottom: 1px solid var(--color-border);
+    overflow-x: auto;
+}
+
+.page-tab {
+    padding: var(--spacing-8) var(--spacing-16);
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--color-text-light);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.page-tab:hover {
+    color: var(--color-text);
+}
+
+.page-tab.is-active {
+    color: var(--color-accent);
+    border-bottom-color: var(--color-accent);
+}
+
 /* The back-link's own <p> wrapper, sitting above the page header. */
 p:has(> .back-link) {
     margin: 0 0 var(--spacing-16);
