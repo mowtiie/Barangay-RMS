@@ -317,8 +317,9 @@ your own machine.
 3. **~2–3 weeks before defense:** do
    [`SETUP.md` §7](SETUP.md#7-deploying-to-production-live-domain)
    once, end to end.
-4. Create the first accounts on the live copy with
-   `scripts/seed-demo-data.php` (the accounts in the script are real and
+4. Create the first accounts on the live copy: the System Administrator
+   with `scripts/create-admin.php`, then the Chairman, Secretary and Health
+   Worker with `scripts/seed-demo-data.php` (its accounts are real and
    reachable, since every login needs a code). No real resident PII
    pre-defense.
 5. **Test every major flow on the live domain**  registration, document

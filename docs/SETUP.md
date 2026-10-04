@@ -77,10 +77,12 @@ forces every grant back to the default.
 
 ### Optional: seed the first accounts
 
-To get a login for every role without creating them by hand, run the
-seeder **after** importing the schema, against a **fresh** database:
+To get a login for every role without creating them by hand, create the
+System Administrator first, then run the seeder, **after** importing the
+schema:
 
 ```
+php scripts/create-admin.php            # the System Administrator (asks for the details)
 php scripts/seed-demo-data.php          # dry run  reports, changes nothing
 php scripts/seed-demo-data.php --yes     # actually seed
 ```
@@ -90,9 +92,10 @@ PATH, or via `C:\xampp\php\php.exe scripts\seed-demo-data.php --yes`.
 
 It creates, in one transaction:
 
-- **Four staff accounts**, one per role (System Administrator, Barangay
-  Chairman, Barangay Secretary, Barangay Health Worker)
-  (`modules/admin/login.php`).
+- **Three staff accounts**: Barangay Chairman, Barangay Secretary and
+  Barangay Health Worker (`modules/admin/login.php`). The System
+  Administrator is never seeded; it comes from `create-admin.php`, so its
+  password is chosen on the server and never written in the repo.
 - **One Verified resident** with a household (`modules/resident/login.php`).
 - **Four announcements**, posted by the Chairman.
 
@@ -101,9 +104,10 @@ hashes) are written in the script; the plain passwords are not stored
 anywhere in the repo. The emails must be **real and reachable**  every
 login asks for a code sent there (`docs/OTP_PLAN.md`).
 
-Because the usernames are fixed, the seeder **refuses to run** if the
-`users` table already has rows  import the schema into an empty database
-first.
+Because the usernames are fixed, the seeder **refuses to run** if any of
+its usernames or emails already exist, so run it once on a database that was
+just set up. An existing System Administrator doesn't block it; the seeded
+accounts are recorded as added by that Administrator.
 
 > For a **real deployment** (an actual barangay database, not a demo),
 > don't run the seeder at all  see [§7](#7-deploying-to-production-live-domain).
@@ -121,8 +125,8 @@ php scripts/clear-uploads.php --apply --include-backups   # delete resident phot
 php scripts/create-admin.php                     # the DB has no logins after a reset  create the first one
 ```
 
-Optionally follow `setup-database.php` with `php scripts/seed-demo-data.php --yes`
-(instead of `create-admin.php`) to create the seeded accounts.
+Optionally follow `create-admin.php` with `php scripts/seed-demo-data.php --yes`
+to create the seeded Chairman, Secretary, Health Worker and sample resident.
 
 `setup-database.php` only touches the database  it never deletes files
 under `/uploads/`, which is why `clear-uploads.php` is a separate step.
@@ -203,8 +207,10 @@ Everything above is for local XAMPP. This section was written after
 actually doing it for real (2026-09, Namecheap Stellar Plus / cPanel) 
 the steps below are the tested version, not a guess. Shared cPanel
 hosting elsewhere (HostGator, Hostinger, etc.) follows the same shape;
-menu labels will differ slightly. `seed-demo-data.php` also works on a
-fresh production database, since its accounts are the real ones; otherwise use `create-admin.php` (§7.8).
+menu labels will differ slightly. On the live database, create the
+System Administrator with `create-admin.php` (§7.8); `seed-demo-data.php` can
+then add the Chairman, Secretary and Health Worker, since its accounts are the
+real ones.
 
 ### 7.0 Before you pay for anything
 
@@ -404,13 +410,13 @@ the site itself is fully functional at this point.
 
 ### If a test deployment becomes the real one
 
-The seeder only creates the four staff accounts, one resident with a
-placeholder household, and four sample announcements. Under **Utilities →
+The seeder only creates the Chairman, Secretary and Health Worker accounts,
+one resident with a placeholder household, and four sample announcements. Under **Utilities →
 System Users** make sure each staff account has its real email, and archive
 the sample resident, household and announcements before going live. Cleaner
 to start from a fresh reset instead  see [§4's "Starting over"](#starting-over-fresh-database--clean-uploads):
 `setup-database.php --apply --drop`, then `clear-uploads.php --apply`, then
-`create-admin.php` (or the seeder).
+`create-admin.php` (then, optionally, the seeder).
 
 ## Troubleshooting
 
@@ -420,7 +426,7 @@ to start from a fresh reset instead  see [§4's "Starting over"](#starting-over-
 | "could not parse .env file" | A line uses `#` for comments instead of `;`, or has stray characters. Compare against `.env.example`. |
 | Blank page / 500 error | Check Apache's error log (`xampp/apache/logs/error.log`)  usually a PHP version mismatch or missing extension. On a live host, also `mod_headers`/`mod_rewrite` missing (see §7.4). |
 | Logged in as chairman/secretary/bhw but every menu item 403s | `role_permissions` is empty  run `php scripts/migrate-permissions.php --apply` (§4 locally, §7.5 on the live DB). |
-| Can't log in to admin side | No staff account exists yet  run `php scripts/seed-demo-data.php --yes` (it prints the usernames); for a real deployment run `php scripts/create-admin.php`. |
+| Can't log in to admin side | No staff account exists yet  run `php scripts/create-admin.php` for the System Administrator, then optionally `php scripts/seed-demo-data.php --yes` for the other staff (it prints the usernames). |
 | MySQL won't start in XAMPP | Port 3306 conflict (another MySQL/MariaDB instance running)  stop the other service or change the port in XAMPP's `my.ini`. |
 | `/staff` gives a 404 | `mod_rewrite` isn't enabled, or `AllowOverride` is `None` for this folder. Use the full path `…/modules/admin/login.php`, or enable `mod_rewrite`. The `staff.php` URL works without rewrite. |
 | `git clone` on the live server asks for a password and rejects it | GitHub doesn't accept account passwords for git operations  use a personal access token as the password instead (§7.1). |
