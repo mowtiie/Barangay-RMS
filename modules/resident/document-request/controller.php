@@ -74,7 +74,8 @@ $d['dob'] = trim($_POST['dob'] ?? '') ?: null;
 $d['email'] = trim($_POST['email'] ?? '') ?: null;
 $d['contactno'] = trim($_POST['contactno'] ?? '') ?: null;
 $d['doc_type'] = ($_POST['doc_type'] ?? '') !== '' ? (int) $_POST['doc_type'] : 0;
-$d['docreq_purpose'] = trim($_POST['docreq_purpose'] ?? '');
+$d['purpose_id'] = null;
+$d['docreq_purpose'] = null;
 $d['payment_type'] = ($_POST['payment_type'] ?? '') !== '' ? (int) $_POST['payment_type'] : 0;
 
 if ($d['firstname'] === '') {
@@ -82,9 +83,6 @@ if ($d['firstname'] === '') {
 }
 if ($d['lastname'] === '') {
     $errors[] = 'Last name is required.';
-}
-if ($d['docreq_purpose'] === '') {
-    $errors[] = 'Purpose is required.';
 }
 $errors = array_merge($errors, $pob_errors);
 
@@ -95,6 +93,11 @@ if ($d['doc_type'] <= 0) {
     $check->execute([$d['doc_type']]);
     if ($check->fetchColumn() === false) {
         $errors[] = 'That document type does not exist.';
+    } else {
+        // Predefined purpose (must belong to this document) or "Other" +
+        // text; stores the id AND a label snapshot (plan §8).
+        [$purpose_errors, $d['purpose_id'], $d['docreq_purpose']] = docreq_purpose_validate($pdo, $d['doc_type'], $_POST);
+        $errors = array_merge($errors, $purpose_errors);
     }
 }
 
@@ -138,13 +141,13 @@ try {
             $stmt = $pdo->prepare(
                 'INSERT INTO document_request
                     (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
-                     dob, pob_city, pob_province, email, contactno, docreq_status, docreq_purpose, transac_status, date_added)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+                     dob, pob_city, pob_province, email, contactno, docreq_status, docreq_purpose, purpose_id, transac_status, date_added)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
             );
             $stmt->execute([
                 $ref_code, $resident_id, DOCREQ_CHANNEL_ONLINE, $d['doc_type'], $d['payment_type'], $d['firstname'], $d['midname'],
                 $d['lastname'], $d['dob'], $d['pob_city'], $d['pob_province'], $d['email'], $d['contactno'], $submitted_id,
-                $d['docreq_purpose'], DOCREQ_TRANSAC_PENDING,
+                $d['docreq_purpose'], $d['purpose_id'], DOCREQ_TRANSAC_PENDING,
             ]);
             break;
         } catch (PDOException $e) {

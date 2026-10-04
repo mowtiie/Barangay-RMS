@@ -1947,7 +1947,67 @@ function initUI() {
     initCombobox();
     initAnnouncementEditor();
     initPlaceOfBirth();
+    initPurposeSelect();
     initServiceWorker();
+}
+
+/**
+ * Document purpose dropdown (2026-10, includes/document-purposes.php's
+ * render_purpose_fields()). The server lists every document's purposes in
+ * <optgroup data-doc="id"> groups so the form still works without JS;
+ * this rebuilds the list to just the document chosen in the linked
+ * select, keeps "Other" last, and shows/requires the text box only when
+ * "Other" is picked. The server re-validates the pairing either way.
+ */
+function initPurposeSelect() {
+    document.querySelectorAll('select[data-purpose-select]').forEach(function (select) {
+        var docSelect = document.getElementById(select.dataset.docSelect);
+        var otherGroup = select.form ? select.form.querySelector('[data-purpose-other]') : null;
+        var otherInput = otherGroup ? otherGroup.querySelector('input') : null;
+        if (!docSelect || !otherGroup || !otherInput) {
+            return;
+        }
+
+        // Snapshot the server-rendered options once.
+        var byDoc = {};
+        select.querySelectorAll('optgroup[data-doc]').forEach(function (group) {
+            byDoc[group.dataset.doc] = Array.prototype.map.call(group.querySelectorAll('option'), function (o) {
+                return { value: o.value, label: o.textContent };
+            });
+        });
+        var otherOption = select.querySelector('option[value="other"]');
+        var otherLabel = otherOption ? otherOption.textContent : 'Other';
+
+        function addOption(value, label) {
+            var o = document.createElement('option');
+            o.value = value;
+            o.textContent = label;
+            select.appendChild(o);
+        }
+
+        function rebuild() {
+            var current = select.value;
+            var list = byDoc[docSelect.value] || [];
+            select.innerHTML = '';
+            addOption('', docSelect.value ? '-- Select a purpose --' : '-- Choose a document first --');
+            list.forEach(function (p) { addOption(p.value, p.label); });
+            addOption('other', otherLabel);
+            var stillThere = current === 'other' || list.some(function (p) { return p.value === current; });
+            select.value = stillThere ? current : '';
+        }
+
+        function toggleOther() {
+            var isOther = select.value === 'other';
+            otherGroup.hidden = !isOther;
+            otherInput.required = isOther;
+            otherGroup.querySelector('label').textContent = isOther ? 'Type the purpose *' : 'If Other, type the purpose';
+        }
+
+        rebuild();
+        toggleOther();
+        docSelect.addEventListener('change', function () { rebuild(); toggleOther(); });
+        select.addEventListener('change', toggleOther);
+    });
 }
 
 /**

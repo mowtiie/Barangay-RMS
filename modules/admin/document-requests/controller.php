@@ -101,7 +101,8 @@ function validate_docreq_input(array $post): array
     $d['email'] = trim($post['email'] ?? '') ?: null;
     $d['contactno'] = trim($post['contactno'] ?? '') ?: null;
     $d['doc_type'] = ($post['doc_type'] ?? '') !== '' ? (int) $post['doc_type'] : 0;
-    $d['docreq_purpose'] = trim($post['docreq_purpose'] ?? '');
+    $d['purpose_id'] = null;
+    $d['docreq_purpose'] = null;
     $d['payment_type'] = ($post['payment_type'] ?? '') !== '' ? (int) $post['payment_type'] : null;
 
     if ($d['firstname'] === '') {
@@ -109,9 +110,6 @@ function validate_docreq_input(array $post): array
     }
     if ($d['lastname'] === '') {
         $errors[] = 'Last name is required.';
-    }
-    if ($d['docreq_purpose'] === '') {
-        $errors[] = 'Purpose is required.';
     }
 
     if ($d['doc_type'] <= 0) {
@@ -121,6 +119,11 @@ function validate_docreq_input(array $post): array
         $stmt->execute([$d['doc_type']]);
         if ($stmt->fetchColumn() === false) {
             $errors[] = 'That document type does not exist.';
+        } else {
+            // Predefined purpose (must belong to this document) or "Other"
+            // + text. Stores the id AND a label snapshot (plan §8).
+            [$purpose_errors, $d['purpose_id'], $d['docreq_purpose']] = docreq_purpose_validate($pdo, $d['doc_type'], $post);
+            $errors = array_merge($errors, $purpose_errors);
         }
     }
 
@@ -220,12 +223,12 @@ function handle_add(): void
                 $stmt = $pdo->prepare(
                     'INSERT INTO document_request
                         (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
-                         dob, pob_city, pob_province, email, contactno, docreq_status, docreq_purpose, transac_status, date_added)
-                     VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+                         dob, pob_city, pob_province, email, contactno, docreq_status, docreq_purpose, purpose_id, transac_status, date_added)
+                     VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
                 );
                 $stmt->execute([
                     $ref_code, DOCREQ_CHANNEL_WALKIN, $d['doc_type'], $d['payment_type'], $d['firstname'], $d['midname'], $d['lastname'],
-                    $d['dob'], $d['pob_city'], $d['pob_province'], $d['email'], $d['contactno'], $submitted_id, $d['docreq_purpose'],
+                    $d['dob'], $d['pob_city'], $d['pob_province'], $d['email'], $d['contactno'], $submitted_id, $d['docreq_purpose'], $d['purpose_id'],
                     DOCREQ_TRANSAC_PENDING,
                 ]);
                 break;
@@ -296,12 +299,12 @@ function handle_edit(): void
         $stmt = $pdo->prepare(
             'UPDATE document_request SET
                 doc_type = ?, payment_type = ?, firstname = ?, midname = ?, lastname = ?,
-                dob = ?, pob_city = ?, pob_province = ?, email = ?, contactno = ?, docreq_purpose = ?, date_modified = NOW()
+                dob = ?, pob_city = ?, pob_province = ?, email = ?, contactno = ?, docreq_purpose = ?, purpose_id = ?, date_modified = NOW()
              WHERE id = ?'
         );
         $stmt->execute([
             $d['doc_type'], $d['payment_type'], $d['firstname'], $d['midname'], $d['lastname'],
-            $d['dob'], $d['pob_city'], $d['pob_province'], $d['email'], $d['contactno'], $d['docreq_purpose'], $id,
+            $d['dob'], $d['pob_city'], $d['pob_province'], $d['email'], $d['contactno'], $d['docreq_purpose'], $d['purpose_id'], $id,
         ]);
 
         log_activity(

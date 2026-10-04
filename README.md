@@ -52,7 +52,7 @@ manage those records and process the requests.
 | 2.4 Blotter Records | Barangay blotter / incident reports. |
 | 2.5 Household Records | Households and their members. |
 | 2.6 Revenue Records | Transactions tied to document fees. |
-| 2.6.1 Document Fee & Validity Settings | Chairman/Secretary set the peso fee and the validity period (months; 0 = never expires) for each of the four documents, plus the court reservation fee  previously hardcoded constants. Shown to staff as "Fees & Validity". A document's validity is frozen at release, so changing the period only affects documents released afterward. |
+| 2.6.1 Document Fee & Validity Settings | Chairman/Secretary set the peso fee and the validity period (months; 0 = never expires) for each of the four documents, plus the court reservation fee  previously hardcoded constants. Shown to staff as "Fees & Validity". A document's validity is frozen at release, so changing the period only affects documents released afterward. Also covers **Settings → Document Purposes** (2026-10): the predefined purposes offered per document, plus "Other" with typed text. |
 | 2.7 Reports | Population, Gender List, Voter Status, Senior Citizen, Deceased Residents, Blotter, and Audit Trail reports  each filterable, printable, and exportable to CSV/PDF. The **Audit Trail** report is the audit log of every state-changing action (login, add/edit/archive, document release, …)  filterable by user and date, Admin/Chairman only. |
 | 2.8.1 System Users | Manage staff accounts and roles. |
 | ~~2.8.2 Activity Logs~~ | Withdrawn (2026-09)  the Audit Trail report (2.7) is the audit-log viewer; a separate Utilities screen over the same `user_logs` table was redundant. Logging itself is unchanged. |
