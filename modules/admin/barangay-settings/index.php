@@ -27,11 +27,7 @@ require_permission('barangay_settings.edit');
 // (modules/admin/document-settings/), which shares this same
 // barangay_settings-backed catalog but saves it through its own
 // controller. Keep this constant in sync with its twin in controller.php.
-//
-// 'Registration Verification' (the center point + radius the Resident
-// Verification queue uses to badge a pending registration's distance)
-// lives here too  it's barangay-wide config, same as the contact block.
-const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Court Reservation', 'Registration Verification'];
+const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Court Reservation'];
 $catalog = array_filter(
     barangay_settings_catalog(),
     fn (array $meta): bool => in_array($meta['group'], BARANGAY_SETTINGS_PAGE_GROUPS, true)
@@ -94,30 +90,14 @@ $message = get_message();
                     <?php foreach ($groups as $groupName => $groupSettings): ?>
                         <div class="settings-group">
                             <h2><?= esc($groupName) ?></h2>
-                            <?php if ($groupName === 'Registration Verification'): ?>
-                                <p class="form-help">
-                                    Used by the Resident Verification queue to flag a pending
-                                    registration whose reported location falls outside the
-                                    expected radius  a screening aid, not proof; Approve/Reject
-                                    stays a manual decision either way. Leave the coordinates
-                                    blank to turn this off.
-                                </p>
-                            <?php endif; ?>
                             <?php foreach ($groupSettings as $key => $meta): ?>
                                 <div class="form-group">
                                     <label for="<?= esc($key) ?>"><?= esc($meta['label']) ?></label>
                                     <input type="<?= esc($meta['type']) ?>" id="<?= esc($key) ?>" name="setting[<?= esc($key) ?>]"
                                            class="form-input" value="<?= esc($values[$key]) ?>"
-                                           <?= ($meta['required'] ?? true) ? 'required' : '' ?>
-                                           <?= $meta['type'] === 'text' && str_starts_with($key, 'verification_center_') ? 'inputmode="decimal"' : '' ?>>
+                                           <?= ($meta['required'] ?? true) ? 'required' : '' ?>>
                                 </div>
                             <?php endforeach; ?>
-                            <?php if ($groupName === 'Registration Verification'): ?>
-                                <div class="form-group">
-                                    <button type="button" id="capture-center-btn" class="btn btn-secondary">Use My Current Location</button>
-                                    <p id="capture-center-status" class="form-help">Stand at the barangay hall (or the point you want as center) before clicking.</p>
-                                </div>
-                            <?php endif; ?>
                         </div>
                     <?php endforeach; ?>
 
@@ -129,33 +109,6 @@ $message = get_message();
         </div>
     </div>
 
-    <script>
-        (function () {
-            var btn = document.getElementById('capture-center-btn');
-            if (!btn) { return; }
-            var statusEl = document.getElementById('capture-center-status');
-            var latInput = document.getElementById('verification_center_lat');
-            var lngInput = document.getElementById('verification_center_lng');
-
-            btn.addEventListener('click', function () {
-                if (!('geolocation' in navigator)) {
-                    statusEl.textContent = 'Your browser does not support location capture. Enter coordinates manually.';
-                    return;
-                }
-                statusEl.textContent = 'Requesting your location...';
-                navigator.geolocation.getCurrentPosition(
-                    function (position) {
-                        latInput.value = position.coords.latitude;
-                        lngInput.value = position.coords.longitude;
-                        statusEl.textContent = 'Captured (' + position.coords.latitude.toFixed(5) + ', ' + position.coords.longitude.toFixed(5) + '). Click "Save changes" to apply.';
-                    },
-                    function () {
-                        statusEl.textContent = 'Location access was denied. Enter coordinates manually.';
-                    }
-                );
-            });
-        })();
-    </script>
     <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
 </body>
 </html>

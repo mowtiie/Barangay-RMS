@@ -250,6 +250,8 @@ CREATE TABLE resident_records (
   id_document_path VARCHAR(255) NULL,
   gps_lat DECIMAL(10,7) NULL,
   gps_lng DECIMAL(10,7) NULL,
+  gps_accuracy_m INT UNSIGNED NULL,      -- PROPOSED ADDITION (2026-10): device-reported accuracy of the fix, metres
+  gps_in_boundary TINYINT(1) NULL,       -- PROPOSED ADDITION (2026-10): 1 inside the Balibago boundary, 0 outside (includes/location-check.php)
   verified_by INT NULL,
   verified_date DATETIME NULL,
   rejection_reason TEXT NULL,

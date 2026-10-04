@@ -36,6 +36,7 @@
 
 require_once __DIR__ . '/../../includes/init.php';
 require_once __DIR__ . '/../../includes/barangay-settings.php'; // the policy partials' contact block
+require_once __DIR__ . '/../../includes/location-check.php';     // boundary check + map (2026-10)
 
 // "I Do Not Agree" in the consent modal links here. A plain GET that
 // only sets a flash message  nothing is saved  then leaves the page.
@@ -79,6 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id_document_type = trim($_POST['id_document_type'] ?? '');
     $gps_lat = trim($_POST['gps_lat'] ?? '');
     $gps_lng = trim($_POST['gps_lng'] ?? '');
+    $gps_accuracy = trim($_POST['gps_accuracy'] ?? '');
 
     $old = compact('firstname', 'midname', 'lastname', 'email', 'contact_no', 'username', 'id_document_type');
 
@@ -126,12 +128,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // modified request)  this check catches "no location was sent" or
     // "garbage was sent," not "the location is genuine." The real
     // screening happens in modules/admin/resident-verification/review.php,
-    // where a staff member looks at the map link themselves before
+    // where a staff member looks at the map themselves before
     // approving. Never treat this as an automated residency gatekeeper.
     if ($gps_lat === '' || $gps_lng === '' || !is_numeric($gps_lat) || !is_numeric($gps_lng)) {
         $errors[] = 'Location access is required to verify residency. Please enable location services and click "Verify My Location."';
     } elseif ((float)$gps_lat < -90 || (float)$gps_lat > 90 || (float)$gps_lng < -180 || (float)$gps_lng > 180) {
         $errors[] = 'The location captured looks invalid. Please try "Verify My Location" again.';
+    } elseif (!is_numeric($gps_accuracy) || (float)$gps_accuracy <= 0) {
+        $errors[] = 'Your device did not report how accurate the location is. Please try "Verify My Location" again.';
+    } elseif ((float)$gps_accuracy > GPS_MAX_ACCURACY_M) {
+        // 2026-10: a fix this rough (typically a laptop on Wi-Fi) can be
+        // kilometres off, so it tells staff nothing. Mirrors the JS check.
+        $errors[] = 'Your location is only accurate to about ' . number_format((float)$gps_accuracy) . ' m. Please use a phone with GPS turned on, go near a window or outdoors, and try "Verify My Location" again.';
     }
 
     // --- Terms/Privacy consent (required) -----------------------------
@@ -185,9 +193,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = $pdo->prepare(
                 'INSERT INTO resident_records
                     (firstname, midname, lastname, email, contact_no, username, password,
-                     id_document_type, id_document_path, gps_lat, gps_lng,
+                     id_document_type, id_document_path, gps_lat, gps_lng, gps_accuracy_m, gps_in_boundary,
                      verification_status, email_verified_at, date_added)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 1, NOW(), NULL), NOW())'
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 1, NOW(), NULL), NOW())'
             );
             $stmt->execute([
                 $firstname,
@@ -201,6 +209,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $id_document_path,
                 (float)$gps_lat,
                 (float)$gps_lng,
+                (int) round((float)$gps_accuracy),
+                // Stored for the staff queue; screening only, outside is still allowed.
+                location_in_boundary((float)$gps_lat, (float)$gps_lng),
                 VERIFICATION_PENDING,
                 otp_enabled() ? 1 : 0, // email_verified_at: confirmed by code above (NULL when OTP is switched off)
             ]);
@@ -383,6 +394,31 @@ require __DIR__ . '/partials/header.php';
     .location-status-text {
         font-size: var(--font-size-small);
         margin: 0;
+    }
+
+    .location-map {
+        height: 280px;
+        margin-top: var(--spacing-12);
+        border: 1px solid var(--color-border);
+        border-radius: var(--border-radius-md);
+        z-index: 0;   /* keep Leaflet's panes under the site's modals */
+    }
+
+    .location-map-help {
+        margin-top: var(--spacing-8);
+        color: var(--color-text-light);
+    }
+
+    .location-confirm {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--spacing-8);
+        margin-top: var(--spacing-8);
+        font-weight: var(--font-weight-bold);
+    }
+
+    .location-confirm input {
+        margin-top: 3px;
     }
 
     /* Consent bar  sits ABOVE the form (outside it) because the form is
@@ -590,8 +626,22 @@ require __DIR__ . '/partials/header.php';
                         <button type="button" id="verify-location-btn" class="btn btn-secondary">Verify My Location</button>
                         <p id="location-status" class="location-status-text">Location not yet verified.</p>
                     </div>
+                    <div id="location-preview" hidden>
+                        <div id="location-map" class="location-map" data-location-map
+                             data-boundary-url="<?= esc(BASE_URL . LOCATION_BOUNDARY_URL_PATH) ?>"></div>
+                        <p class="location-status-text location-map-help">
+                            The blue dot is where your device says you are; the shaded circle is how accurate that is.
+                            The green dashed line is the Barangay Balibago boundary.
+                        </p>
+                        <label class="location-confirm">
+                            <input type="checkbox" id="location-confirm">
+                            Yes, the blue dot is at or near my home. (If not, click "Try again".)
+                        </label>
+                    </div>
                     <input type="hidden" id="gps_lat" name="gps_lat" value="">
                     <input type="hidden" id="gps_lng" name="gps_lng" value="">
+                    <input type="hidden" id="gps_accuracy" name="gps_accuracy" value="">
+                    <?= location_map_assets() ?>
                 </div>
 
                 <div class="form-actions" style="margin-top: var(--spacing-24);">
@@ -648,12 +698,25 @@ require __DIR__ . '/partials/header.php';
         var statusEl = document.getElementById('location-status');
         var latInput = document.getElementById('gps_lat');
         var lngInput = document.getElementById('gps_lng');
+        var accInput = document.getElementById('gps_accuracy');
+        var preview = document.getElementById('location-preview');
+        var mapEl = document.getElementById('location-map');
+        var confirmBox = document.getElementById('location-confirm');
         var form = document.getElementById('register-form');
         var REQUIRED_MESSAGE = 'Location access is required to verify residency. Please enable location services.';
+        var MAX_ACCURACY_M = <?= (int) GPS_MAX_ACCURACY_M ?>;
 
         function setStatus(text, ok) {
             statusEl.textContent = text;
             statusEl.style.color = ok ? 'var(--color-success)' : 'var(--color-danger)';
+        }
+
+        function clearLocation() {
+            latInput.value = '';
+            lngInput.value = '';
+            accInput.value = '';
+            confirmBox.checked = false;
+            preview.hidden = true;
         }
 
         verifyBtn.addEventListener('click', function () {
@@ -663,19 +726,33 @@ require __DIR__ . '/partials/header.php';
             }
 
             setStatus('Requesting your location...', true);
+            clearLocation();
 
             navigator.geolocation.getCurrentPosition(
                 function (position) {
-                    latInput.value = position.coords.latitude;
-                    lngInput.value = position.coords.longitude;
-                    setStatus(
-                        'Location captured (' + position.coords.latitude.toFixed(5) + ', ' + position.coords.longitude.toFixed(5) + ')',
-                        true
-                    );
+                    var c = position.coords;
+                    var acc = Math.round(c.accuracy);
+                    verifyBtn.textContent = 'Try again';
+                    if (!(acc > 0) || acc > MAX_ACCURACY_M) {
+                        // Same limit as the server (includes/location-check.php).
+                        setStatus(
+                            'Your location is only accurate to about ' + acc.toLocaleString() + ' m, which is too rough to confirm your home. ' +
+                            'Please use a phone with GPS turned on, go near a window or outdoors, and click "Try again".',
+                            false
+                        );
+                        return;
+                    }
+                    latInput.value = c.latitude;
+                    lngInput.value = c.longitude;
+                    accInput.value = acc;
+                    setStatus('Location captured, accurate to about ' + acc.toLocaleString() + ' m. Please check the map below.', true);
+                    preview.hidden = false;
+                    if (window.LocationMap) {
+                        window.LocationMap.show(mapEl, c.latitude, c.longitude, acc);
+                    }
                 },
                 function (error) {
-                    latInput.value = '';
-                    lngInput.value = '';
+                    clearLocation();
                     // Distinguish the actual failure instead of a blanket
                     // "enable location services"  PERMISSION_DENIED (1) is
                     // the only case that's actually about the permission;
@@ -844,6 +921,12 @@ require __DIR__ . '/partials/header.php';
                 e.preventDefault();
                 setStatus(REQUIRED_MESSAGE, false);
                 alert(REQUIRED_MESSAGE + ' Click "Verify My Location" before submitting.');
+                return;
+            }
+            if (!confirmBox.checked) {
+                e.preventDefault();
+                alert('Please check the map and confirm that the blue dot is at or near your home, or click "Try again".');
+                confirmBox.focus();
                 return;
             }
             // Normally unreachable (the form is inert until both are

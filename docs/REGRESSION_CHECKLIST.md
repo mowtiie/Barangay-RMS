@@ -431,6 +431,23 @@ addresses. Use your own inbox.
 - [ ] `.env` `OTP_ENABLED=0` → logins skip the code, registration has no
       email-confirm box. Set it back to blank afterwards.
 
+## Part J — Registration location check (`includes/location-check.php`)
+
+Needs a phone with GPS (or Chrome DevTools → Sensors → Location to fake one).
+
+- [ ] Register → **Verify My Location** → a map appears with a blue dot,
+      a shaded accuracy circle and the green dashed Balibago boundary;
+      the status says "accurate to about N m"; the button becomes "Try again".
+- [ ] Submit without ticking "Yes, the blue dot is at or near my home"
+      → blocked with a message.
+- [ ] Fake a location with poor accuracy (DevTools: accuracy 2000)
+      → "only accurate to about 2,000 m", no map, can't submit.
+- [ ] As the Secretary, **Resident Verification** shows a **Location**
+      column: "Inside Balibago" / "Near the boundary" / "Outside Balibago"
+      with the accuracy; sorting it puts outside/near first.
+- [ ] **Review** shows the same badge and an embedded map; there is no
+      Google Maps link anywhere on the page.
+
 ## What changed since `docs/PROTOTYPE_STATUS.md` (2026-09-04)  why this
 ## checklist doesn't match that doc exactly
 

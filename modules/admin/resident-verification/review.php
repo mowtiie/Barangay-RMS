@@ -5,8 +5,10 @@
  * =====================================================================
  * Shows a single resident's uploaded government ID (rendered inline via
  * serve-id.php, never a direct /uploads/ link  see that file's own
- * comment for why) and reported GPS coordinates as a Google Maps link,
- * so staff can visually confirm the account before Approve/Reject.
+ * comment for why) and the reported location on an embedded map with the
+ * Barangay Balibago boundary (includes/location-check.php), so staff can
+ * visually confirm the account before Approve/Reject. The map is drawn on
+ * this page, so the coordinates are not sent to Google (RA 10173).
  *
  * Role check: System Administrator + Barangay Secretary ONLY (same as
  * index.php  this page renders a resident's government ID).
@@ -14,7 +16,7 @@
  * SECURITY REMINDER (CLAUDE.md): the GPS coordinates below are exactly
  * what the resident's browser reported at registration  a screening
  * AID, not proof. A determined person can spoof geolocation. This page
- * hands staff a map link so a human can sanity-check "is this roughly
+ * hands staff a map so a human can sanity-check "is this roughly
  * in Barangay Balibago," it does not (and cannot) verify authenticity
  * on its own. Approve/Reject is a human judgment call, not this page
  * running an automated check.
@@ -22,7 +24,7 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
-require_once __DIR__ . '/../../../includes/barangay-settings.php';
+require_once __DIR__ . '/../../../includes/location-check.php';
 
 require_permission('resident_verification.view');
 
@@ -52,26 +54,14 @@ $evidence_erased_msg = 'Erased under the data retention policy, ' . $evidence_da
 $ext = strtolower(pathinfo((string)$resident['id_document_path'], PATHINFO_EXTENSION));
 $is_pdf = $ext === 'pdf';
 
-$maps_url = null;
-if ($resident['gps_lat'] !== null && $resident['gps_lng'] !== null) {
-    $maps_url = 'https://maps.google.com/?q=' . urlencode($resident['gps_lat']) . ',' . urlencode($resident['gps_lng']);
-}
-
-// Same distance-from-center flag as the queue list  a screening aid
-// shown alongside the raw GPS pin, not a substitute for the human look
-// at it. See includes/barangay-settings.php.
-$center_lat = barangay_setting('verification_center_lat');
-$center_lng = barangay_setting('verification_center_lng');
-$radius_km = (float) barangay_setting('verification_radius_km');
-$distance_km = null;
-if ($center_lat !== '' && $center_lng !== '' && $resident['gps_lat'] !== null && $resident['gps_lng'] !== null) {
-    $distance_km = haversine_km(
-        (float) $center_lat,
-        (float) $center_lng,
-        (float) $resident['gps_lat'],
-        (float) $resident['gps_lng']
-    );
-}
+// Inside / near / outside the Balibago boundary, plus the fix's accuracy.
+// A screening aid shown next to the map, not a substitute for the human look.
+$location = location_assessment(
+    $resident['gps_lat'],
+    $resident['gps_lng'],
+    $resident['gps_accuracy_m'] !== null ? (int) $resident['gps_accuracy_m'] : null,
+    $resident['gps_in_boundary'] !== null ? (int) $resident['gps_in_boundary'] : null
+);
 
 $message = get_message();
 ?>
@@ -107,6 +97,12 @@ $message = get_message();
         }
         .detail-row dd {
             margin: 0;
+        }
+        .location-map {
+            height: 380px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-md);
+            z-index: 0;
         }
     </style>
 </head>
@@ -174,21 +170,11 @@ $message = get_message();
                                 <div class="detail-row">
                                     <dt>Reported Location</dt>
                                     <dd>
-                                        <?php if ($maps_url): ?>
-                                            <a href="<?= esc($maps_url) ?>" target="_blank" rel="noopener noreferrer">
-                                                <?= esc($resident['gps_lat']) ?>, <?= esc($resident['gps_lng']) ?> (open in Google Maps)
-                                            </a>
-                                            <?php if ($distance_km !== null): ?>
-                                                <?php $in_area = $distance_km <= $radius_km; ?>
-                                                <p>
-                                                    <span class="badge" style="background-color: var(<?= $in_area ? '--color-success' : '--color-warning' ?>);">
-                                                        <?= number_format($distance_km, 1) ?> km from center &mdash; <?= $in_area ? 'in area' : 'review closely' ?>
-                                                    </span>
-                                                </p>
-                                            <?php endif; ?>
+                                        <?php if ($location): ?>
+                                            <p style="margin:0 0 var(--spacing-4);"><?= location_badge($location) ?></p>
+                                            <p class="form-help" style="margin:0;"><?= esc($location['detail']) ?></p>
                                             <p class="form-help">
-                                                Confirm this falls within Barangay Balibago. This is a
-                                                self-reported device location  a screening aid, not proof.
+                                                Self-reported device location: a screening aid, not proof. The map is below.
                                             </p>
                                         <?php else: ?>
                                             <span class="text-muted"><?= $evidence_erased ? esc($evidence_erased_msg) : 'No location was captured.' ?></span>
@@ -218,6 +204,25 @@ $message = get_message();
                         </div>
                     </div>
                 </div>
+
+                <?php if ($location): ?>
+                    <!-- LOCATION MAP: pin, accuracy circle, Balibago boundary -->
+                    <div class="card">
+                        <div class="card-header"><h2>Reported Location</h2></div>
+                        <div class="card-body">
+                            <div class="location-map" data-location-map
+                                 data-boundary-url="<?= esc(BASE_URL . LOCATION_BOUNDARY_URL_PATH) ?>"
+                                 data-lat="<?= esc($resident['gps_lat']) ?>"
+                                 data-lng="<?= esc($resident['gps_lng']) ?>"
+                                 data-accuracy="<?= (int) ($resident['gps_accuracy_m'] ?? 0) ?>"></div>
+                            <p class="form-help">
+                                Blue dot: the reported location. Shaded circle: how accurate the device said it was.
+                                Green dashed line: the Barangay Balibago boundary.
+                            </p>
+                        </div>
+                    </div>
+                    <?= location_map_assets() ?>
+                <?php endif; ?>
 
                 <!-- APPROVE / REJECT -->
                 <?php if ($is_pending): ?>

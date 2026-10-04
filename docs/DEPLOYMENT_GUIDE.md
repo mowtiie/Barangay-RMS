@@ -245,6 +245,23 @@ setup from 5c, so do 5c first; SMS (Semaphore) is only the fallback.
    code and registration skip the email check. Set it back to blank afterwards.
 5. **Defense tip:** log in once beforehand on the demo laptop with
    "Remember this device" ticked, then show one fresh code login live.
+
+## 5e. Registration location check (2026-10)
+Registration checks the resident's location against the real Barangay
+Balibago boundary (`includes/location-check.php`,
+`assets/data/balibago-boundary.geojson` from OpenStreetMap) and shows it
+on a map (Leaflet, vendored in `assets/vendor/leaflet/`).
+
+1. **Database:** `php scripts/migrate-location-check.php --apply` (adds
+   `gps_accuracy_m` and `gps_in_boundary` to `resident_records`).
+2. **HTTPS is required:** browsers only give a location to a page served
+   over HTTPS (or `localhost`), so registration can't work on plain HTTP.
+3. **Map tiles** load from OpenStreetMap's tile servers in the viewer's
+   browser. Their usage policy allows light use like this; if the portal
+   ever gets heavy traffic, switch to a tile provider with an account.
+4. **Accuracy limit:** a fix less precise than 500 m is refused
+   (`GPS_MAX_ACCURACY_M`), so registering from a laptop on Wi-Fi often
+   won't work. Use a phone with GPS on.
 ---
 
 

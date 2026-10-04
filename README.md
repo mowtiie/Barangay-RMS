@@ -18,6 +18,7 @@ manage those records and process the requests.
 - **Frontend:** vanilla HTML, CSS, and JavaScript (no build step)
 - **Payments:** PayMongo API (test mode)
 - **SMS:** Semaphore API  offline fallback for announcements and court reservation decisions
+- **Maps:** Leaflet (vendored, no build step) with OpenStreetMap tiles, for the registration location check
 - **Email:** SMTP via PHPMailer (vendored, no Composer)  Electronic Payment Acknowledgements after PayMongo payments
 - **Local dev:** XAMPP (Apache + MariaDB + PHP)
 
@@ -34,7 +35,7 @@ manage those records and process the requests.
 | 1.2 Chatbot | Rule-based FAQ assistant that answers common questions and points residents to the right e-service. |
 | 1.3 Announcements | Barangay news and updates, with an unread-notification bell for logged-in residents. |
 | 1.4 About | Barangay history, mission and vision, and the purpose of the portal. |
-| Registration & Verification | Residents sign up, then verify with a GPS location check and a government-ID upload before getting full access. |
+| Registration & Verification | Residents sign up, then verify with a GPS location check and a government-ID upload before getting full access. The location is checked against the real Barangay Balibago boundary (OpenStreetMap), must be accurate to 500 m, and is shown on a map the resident confirms; staff see Inside / Near the boundary / Outside on the verification queue and a map on the review page. See `includes/location-check.php`. |
 | My Profile | View account details; opt in or out of SMS notifications for document requests, court reservations, and announcements. |
 | Privacy Policy & Terms of Service | Legal/consent pages linked from the site footer; registration opens both in a read-then-accept modal (Terms, then Privacy) before the form unlocks. Both publish the data retention schedule. |
 | One-time codes (OTP) | Registration confirms the resident's email with a 6-digit code. Login (residents and every staff role, System Administrator included) asks for a code after the password, sent by email with SMS as a fallback, unless the browser was remembered (30 days). Remembered devices can be signed out from My Profile, System Users or Resident Records. See `includes/otp.php` and `docs/OTP_PLAN.md`. |
