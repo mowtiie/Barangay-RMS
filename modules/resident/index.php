@@ -215,28 +215,17 @@ require __DIR__ . '/partials/header.php';
         letter-spacing: -0.5px;
         margin: 0 0 var(--spacing-12) 0;
         line-height: 1.15;
-    }
-
-    .hero-subtitle {
-        font-size: var(--font-size-large);
-        font-weight: var(--font-weight-bold);
-        letter-spacing: 0.3px;
-        margin: 0 0 var(--spacing-24) 0;
-        opacity: 0.95;
+        /* Even line lengths, so a narrow phone doesn't leave one word
+           ("hall") alone on the last line. Ignored by older browsers. */
+        text-wrap: balance;
     }
 
     .hero-description {
         font-size: var(--font-size-large);
         max-width: 600px;
-        margin: 0 auto var(--spacing-32) auto;
+        margin: 0 auto;
         line-height: 1.6;
         opacity: 0.92;
-    }
-
-    .hero-welcome {
-        font-size: var(--font-size-base);
-        margin: 0 0 var(--spacing-32) 0;
-        opacity: 0.9;
     }
 
     /* Dark mode: a touch darker overlay, same two-selector convention
@@ -260,10 +249,6 @@ require __DIR__ . '/partials/header.php';
 
         .hero h1 {
             font-size: var(--font-size-xl);
-        }
-
-        .hero-subtitle {
-            font-size: var(--font-size-base);
         }
 
         .hero-description {
@@ -291,22 +276,22 @@ require __DIR__ . '/partials/header.php';
     }
 </style>
 
+<?php /* No barangay name here: the top bar right above already says
+         "Barangay Balibago" / "Lian, Batangas". The headline says what
+         the portal does instead; a logged-in resident gets a personal
+         greeting as the headline. No buttons on purpose (user decision,
+         2026-10-04)  the Services cards are the next thing on the page. */ ?>
 <div class="hero">
     <div class="hero-content">
-        <h1>Barangay Balibago</h1>
-        <p class="hero-subtitle">Lian, Batangas</p>
-        <p class="hero-description">
-            Welcome to the Barangay Balibago E-Services Portal. Request
-            documents, track your applications, reserve the barangay court,
-            and stay updated on community announcements, all in one place.
-        </p>
-
         <?php if ($is_resident): ?>
-            <p class="hero-welcome">
-                Welcome back, <strong><?= esc($_SESSION['username'] ?? 'Resident') ?></strong>!
-            </p>
+            <h1>Welcome back, <?= esc($_SESSION['username'] ?? 'Resident') ?></h1>
+        <?php else: ?>
+            <h1>Barangay services, without the trip to the hall</h1>
         <?php endif; ?>
-
+        <p class="hero-description">
+            Request documents, reserve the court, and get community updates,
+            online.
+        </p>
     </div>
 </div>
 
