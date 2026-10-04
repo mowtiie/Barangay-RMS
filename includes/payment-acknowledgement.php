@@ -196,11 +196,14 @@ function payment_ack_subject(array $a): string
  * The acknowledgement itself as an HTML block. Used as the email body and
  * on the portal/staff view pages, so all three always match.
  */
-function payment_ack_body_html(array $a): string
+/**
+ * The acknowledgement's detail rows as label => escaped HTML value. Shared by
+ * the printable block below and the email, so both list the same facts.
+ */
+function payment_ack_rows_html(array $a): array
 {
     $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
-
-    $rows = [
+    return [
         'Acknowledgement no.' => $e($a['number']),
         'Reference code'      => $e($a['ref_code']),
         'Paid for'            => $e($a['item']) . ($a['item_detail'] ? '<br><span style="color:#555;">' . $e($a['item_detail']) . '</span>' : ''),
@@ -210,6 +213,12 @@ function payment_ack_body_html(array $a): string
         'Date and time paid'  => $e(date('F j, Y g:i A', strtotime($a['paid_at']))),
         'Paid by'             => $e($a['payer']),
     ];
+}
+
+function payment_ack_body_html(array $a): string
+{
+    $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+    $rows = payment_ack_rows_html($a);
 
     $org = report_org_lines();
     $html = '<div style="max-width:560px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:#111;background:#fff;border:1px solid #ddd;border-radius:6px;padding:24px;">'
@@ -239,32 +248,53 @@ function payment_ack_body_html(array $a): string
     return $html;
 }
 
-/** Full HTML email: the block above plus a link to the portal copy. */
+/** Full HTML email in the shared layout (includes/mail-helper.php). */
 function payment_ack_email_html(array $a): string
 {
+    require_once __DIR__ . '/mail-helper.php';
+    $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+    $amount = '&#8369;' . $e(number_format($a['amount'], 2));
+
+    $table = '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin:0 0 4px;">';
+    foreach (payment_ack_rows_html($a) as $label => $value) {
+        $table .= '<tr>'
+            . '<td style="padding:9px 0;border-bottom:1px solid #e5e7eb;color:#6b7280;width:42%;vertical-align:top;font-size:14px;">' . $e($label) . '</td>'
+            . '<td style="padding:9px 0;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:14px;color:#111827;">' . $value . '</td>'
+            . '</tr>';
+    }
+    $table .= '</table>';
+
     $url = payment_ack_portal_url($a);
-    $link = $url !== ''
-        ? '<p style="text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#555;">'
-            . 'You can also view and print this acknowledgement anytime in the '
-            . '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '">Barangay Balibago resident portal</a>.</p>'
+    $button = $url !== ''
+        ? '<div style="text-align:center;margin:24px 0 4px;">'
+            . '<a href="' . $e($url) . '" style="display:inline-block;background:#1e3a8a;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 22px;border-radius:6px;">'
+            . 'View or print this acknowledgement</a></div>'
         : '';
 
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>'
-        . htmlspecialchars(payment_ack_subject($a), ENT_QUOTES, 'UTF-8') . '</title></head>'
-        . '<body style="margin:0;padding:24px 12px;background:#f4f4f4;">'
-        . payment_ack_body_html($a) . $link
-        . '<p style="text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#888;">This is an automated message.</p>'
-        . '</body></html>';
+    return mail_layout(PAYMENT_ACK_TITLE, 'We received your payment of PHP ' . number_format($a['amount'], 2) . ' (Ref ' . $a['ref_code'] . ').',
+        '<p style="margin:0 0 4px;">Good day, ' . $e($a['payer']) . ',</p>'
+        . '<p style="margin:0;">Thank you. We have received your online payment for <strong>' . $e($a['item']) . '</strong>. '
+        . 'Please keep this email for your records.</p>'
+        . mail_callout(
+            '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#1e3a8a;font-weight:600;">Amount paid</div>'
+            . '<div style="font-size:28px;font-weight:700;color:#111827;margin-top:4px;">' . $amount . '</div>'
+        )
+        . $table
+        . $button
+        . mail_note('This is an electronic acknowledgement that your online payment was received. '
+            . '<strong style="color:#374151;">It is not an Official Receipt.</strong> '
+            . 'Please present your reference code when you claim your document or use your reservation.')
+    );
 }
 
 /** Plain-text alternative for email clients that don't render HTML. */
 function payment_ack_email_text(array $a): string
 {
+    require_once __DIR__ . '/mail-helper.php';
     $lines = [
-        implode(' / ', report_org_lines()),
-        strtoupper(PAYMENT_ACK_TITLE),
+        'Good day, ' . $a['payer'] . ',',
         '',
-        'We received your online payment. Thank you.',
+        'Thank you. We have received your online payment for ' . $a['item'] . '. Please keep this email for your records.',
         '',
         'Acknowledgement no.: ' . $a['number'],
         'Reference code:      ' . $a['ref_code'],
@@ -275,14 +305,16 @@ function payment_ack_email_text(array $a): string
         'Date and time paid:  ' . date('F j, Y g:i A', strtotime($a['paid_at'])),
         'Paid by:             ' . $a['payer'],
         '',
-        'This is an electronic acknowledgement that your online payment was received. It is not an Official Receipt.',
-        'Questions? Contact the Barangay Hall: ' . barangay_setting('contact_phone') . ' / ' . barangay_setting('contact_email'),
     ];
     $url = payment_ack_portal_url($a);
     if ($url !== '') {
-        $lines[] = 'View it anytime in the portal: ' . $url;
+        $lines[] = '';
+        $lines[] = 'View or print this acknowledgement: ' . $url;
     }
-    return implode("\n", $lines) . "\n";
+    $lines[] = '';
+    $lines[] = 'This is an electronic acknowledgement that your online payment was received. It is NOT an Official Receipt.';
+    $lines[] = 'Please present your reference code when you claim your document or use your reservation.';
+    return mail_text_layout(PAYMENT_ACK_TITLE, implode("\n", $lines));
 }
 
 /**

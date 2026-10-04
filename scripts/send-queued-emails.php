@@ -49,8 +49,11 @@ if ($test_index !== false) {
     $result = mail_send(
         $to,
         'Test email from the Barangay Balibago system',
-        '<p>This is a test email from the Barangay Balibago Census Record Management System. Email sending works.</p>',
-        "This is a test email from the Barangay Balibago Census Record Management System. Email sending works.\n"
+        mail_layout('Test email', 'Email sending works.',
+            '<p style="margin:0;">This is a test email from the Barangay Balibago Census Record Management System. '
+            . 'If you can read this, email sending works.</p>'),
+        mail_text_layout('Test email', 'This is a test email from the Barangay Balibago Census Record Management System. '
+            . 'If you can read this, email sending works.')
     );
     if (!$result['ok']) {
         fwrite(STDERR, 'FAILED: ' . $result['error'] . "\n");
