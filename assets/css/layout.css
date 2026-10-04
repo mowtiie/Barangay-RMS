@@ -88,11 +88,49 @@
     flex-direction: column;
 }
 
+/* Sticky: the Home page is a long scroll (hero, Services, About), and
+   the nav + Login should stay one tap away. z-index 950 sits above page
+   content but below the chatbot (1000) and modal overlays (1000).
+   .is-scrolled (toggled by initResidentNav() in ui.js once the page
+   moves) tightens the padding and deepens the shadow. */
 .resident-header {
+    position: sticky;
+    top: 0;
+    z-index: 950;
     background-color: var(--color-primary);
     color: var(--color-white);
-    padding: var(--spacing-16) var(--spacing-24);
+    padding: var(--spacing-12) var(--spacing-16);
     box-shadow: var(--shadow-md);
+    transition: padding 0.2s ease, box-shadow 0.2s ease;
+}
+
+.resident-header.is-scrolled {
+    padding-top: var(--spacing-8);
+    padding-bottom: var(--spacing-8);
+    box-shadow: var(--shadow-lg);
+}
+
+/* The Services/About nav links jump to #services/#about on Home; without
+   this the sticky bar would cover each section's heading on arrival. */
+html:has(.resident-header) {
+    scroll-padding-top: 88px;
+}
+
+@media (min-width: 768px) {
+    .resident-header {
+        padding: var(--spacing-16) var(--spacing-24);
+    }
+
+    .resident-header.is-scrolled {
+        padding-top: var(--spacing-8);
+        padding-bottom: var(--spacing-8);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .resident-header {
+        transition: none;
+    }
 }
 
 .resident-content {
@@ -106,43 +144,187 @@
     margin: 0 auto;
 }
 
-/* Just a copyright bar  the description/contact/quick-links content
-   this used to carry lives on about.php instead (see partials/footer.php). */
+/* Resident footer (see partials/footer.php): a row of icon + contact
+   items, then a copyright/legal row. Sits on the brand blue in BOTH
+   themes, same as .resident-header, so its text colours are its own
+   tokens rather than the theme's --color-text. The muted tone is white
+   at 80%, which keeps >= 4.5:1 contrast on #1e3a8a. No wordmark: the
+   navbar brand is right above on every page, so a second one here only
+   repeated it. */
 .resident-footer {
+    --footer-text: #ffffff;
+    --footer-muted: rgba(255, 255, 255, 0.8);
+    --footer-rule: rgba(255, 255, 255, 0.15);
+    --footer-icon-bg: rgba(255, 255, 255, 0.12);
+
+    position: relative;
+    /* Brand blue easing slightly darker toward the bottom, with a thin
+       lighter-blue accent line along the top edge (::before below) to
+       separate it from the page without a heavy border. */
     background-color: var(--color-primary);
-    border-top: 1px solid #1e2d4d;
-    padding: var(--spacing-16) var(--spacing-24);
+    background-image: linear-gradient(180deg, var(--color-primary) 0%, #172e6e 100%);
+    color: var(--footer-muted);
+    /* Body size, not --font-size-small: this is the contact info and the
+       legal links people actually come down here to read and tap. */
+    font-size: var(--font-size-base);
+    /* Phone: the floating chatbot button (.chatbot, 56px + 24px offset,
+       components.css) sits over the bottom once scrolled all the way
+       down; 96px bottom padding keeps the legal links clear of it. */
+    padding: var(--spacing-32) var(--spacing-16) 96px;
 }
 
-.resident-footer-bottom {
+.resident-footer::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #60a5fa, transparent);
+}
+
+/* Contact items: address, hours, phone, email. One column on phone,
+   2x2 from tablet up. Not a row of four on desktop: at 1100px that
+   squeezed the email address until it broke mid-word. */
+.resident-footer-contacts {
     max-width: 1100px;
     margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-16);
+}
+
+.resident-footer-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    min-height: 44px;
+}
+
+/* Inline SVG icon in a soft translucent circle; currentColor so it
+   follows --footer-text. */
+.resident-footer-icon {
+    flex-shrink: 0;
+    /* content-box: the global border-box reset would otherwise let the
+       8px padding eat the 20px box and shrink the glyph to a dot. */
+    box-sizing: content-box;
+    width: 20px;
+    height: 20px;
+    padding: 8px;
+    color: var(--footer-text);
+    background-color: var(--footer-icon-bg);
+    border-radius: 50%;
+}
+
+/* Address/hours text and phone/email links. Long values (the email,
+   a long address) wrap instead of overflowing a 360px screen. */
+.resident-footer-text,
+.resident-footer-link {
+    margin: 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.resident-footer a {
+    color: var(--footer-muted);
+    transition: color 0.2s ease;
+}
+
+.resident-footer a:hover {
+    color: var(--footer-text);
+}
+
+.resident-footer a:focus-visible {
+    outline: 2px solid var(--footer-text);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+.resident-footer-link {
+    text-decoration: none;
+}
+
+.resident-footer-link:hover {
+    text-decoration: underline;
+}
+
+/* Copyright + Terms/Privacy. Stacked and centered on phone, one row on
+   tablet+. */
+.resident-footer-bottom {
+    max-width: 1100px;
+    margin: var(--spacing-24) auto 0;
+    padding-top: var(--spacing-16);
+    border-top: 1px solid var(--footer-rule);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-8);
     text-align: center;
-    font-size: var(--font-size-small);
-    color: rgba(255, 255, 255, 0.6);
 }
 
 .resident-footer-links {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: var(--spacing-24);
-    margin-bottom: var(--spacing-8);
 }
 
+/* Legal links: full white and always underlined so they read as links
+   without relying on colour alone (WCAG 1.4.1), with a 44px tap height
+   at every width. */
 .resident-footer-links a {
-    font-size: var(--font-size-small);
-    color: rgba(255, 255, 255, 0.75);
-    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--footer-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
 }
 
 .resident-footer-links a:hover {
-    color: #fff;
-    text-decoration: underline;
+    text-decoration-thickness: 2px;
 }
 
 @media (min-width: 768px) {
     .resident-content {
         padding: var(--spacing-32);
+    }
+
+    .resident-footer {
+        /* The chatbot button sits in the bottom-RIGHT corner here, which
+           .resident-footer-bottom's padding-right already clears, so the
+           bottom edge needs no extra reserve. */
+        padding: var(--spacing-32) var(--spacing-32) var(--spacing-16);
+    }
+
+    .resident-footer-contacts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--spacing-24);
+    }
+
+    .resident-footer-bottom {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
+        /* Reserve the bottom-right corner for the chatbot button. */
+        padding-right: 88px;
+    }
+
+    .resident-footer-links {
+        gap: var(--spacing-32);
+    }
+}
+
+@media print {
+    .resident-footer,
+    #chatbot {
+        display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .resident-footer a {
+        transition: none;
     }
 }
 

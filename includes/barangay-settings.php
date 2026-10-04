@@ -51,7 +51,7 @@ function barangay_settings_catalog(): array
         'office_hours' => [
             'label' => 'Office Hours', 'group' => 'Contact Info',
             'default' => 'Monday to Friday, 8:00 AM to 5:00 PM', 'type' => 'text',
-            'help' => 'Shown on the About page and in the chatbot.',
+            'help' => 'Shown in the site footer and in the chatbot.',
         ],
         // Printed above the "Punong Barangay" signature line on every
         // released document (includes/document-print.php). Optional: blank

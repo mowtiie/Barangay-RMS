@@ -58,6 +58,20 @@ $page_title = $page_title ?? 'Barangay Balibago Portal';
 $portal = BASE_URL . '/modules/resident';
 
 $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT);
+
+// Which nav link is "you are here" (highlighted + aria-current="page").
+// Services and About are anchors on the Home page, so the Home page
+// itself only ever marks Home. SCRIPT_NAME, not __FILE__: the site
+// root's index.php require()s modules/resident/index.php, and both are
+// named index.php anyway.
+$nav_script  = basename($_SERVER['SCRIPT_NAME'] ?? '');
+$nav_current = match ($nav_script) {
+    'index.php'                                    => 'home',
+    'announcements.php', 'announcements-view.php' => 'announcements',
+    default                                        => '',
+};
+$nav_attr = static fn (string $key): string =>
+    $key === $nav_current ? ' class="is-current" aria-current="page"' : '';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -79,19 +93,24 @@ $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESI
     <div class="resident-container">
         <header class="resident-header">
             <div class="resident-navbar">
+                <?php /* "Barangay Balibago", not "Barangay RMS": RMS is the
+                         staff-side system name and means nothing to a
+                         resident. The "Lian, Batangas" line shows from
+                         tablet up only (components.css). */ ?>
                 <a href="<?= esc($portal) ?>/index.php" class="resident-navbar-brand">
-                    Barangay RMS
+                    <span class="resident-navbar-brand-name">Barangay Balibago</span>
+                    <span class="resident-navbar-brand-sub">Lian, Batangas</span>
                 </a>
-                <button class="hamburger" aria-label="Toggle menu">
+                <button type="button" class="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="resident-nav-menu">
                     <span></span>
                     <span></span>
                     <span></span>
                 </button>
-                <nav class="resident-nav-menu">
+                <nav class="resident-nav-menu" id="resident-nav-menu" aria-label="Main">
                     <div class="resident-nav-links">
-                        <a href="<?= esc($portal) ?>/index.php">Home</a>
+                        <a href="<?= esc($portal) ?>/index.php"<?= $nav_attr('home') ?>>Home</a>
                         <a href="<?= esc($portal) ?>/index.php#services">Services</a>
-                        <a href="<?= esc($portal) ?>/announcements.php">Announcements</a>
+                        <a href="<?= esc($portal) ?>/announcements.php"<?= $nav_attr('announcements') ?>>Announcements</a>
                         <a href="<?= esc($portal) ?>/index.php#about">About</a>
                     </div>
 
@@ -118,10 +137,21 @@ $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESI
                             </div>
                         <?php else: ?>
                             <a href="<?= esc($portal) ?>/register.php" class="btn btn-primary btn-sm">Register</a>
-                            <a href="<?= esc($portal) ?>/login-page.php" class="btn btn-secondary btn-sm" data-login-modal-trigger>Login</a>
+                            <a href="<?= esc($portal) ?>/login-page.php" class="btn btn-secondary btn-sm resident-nav-login" data-login-modal-trigger>Login</a>
                         <?php endif; ?>
                     </div>
                 </nav>
+                <?php if (!$is_resident): ?>
+                    <?php /* Phone only: Login stays on the bar instead of two taps
+                             deep behind the hamburger (the in-menu Login above is
+                             hidden at this width; Register stays in the menu, and
+                             the login page links to it). After the <nav> in the
+                             DOM so initLoginModal()'s triggers[0], which gets
+                             focus back when the desktop modal closes, is still
+                             the visible desktop button; CSS `order` puts this one
+                             before the hamburger visually. */ ?>
+                    <a href="<?= esc($portal) ?>/login-page.php" class="btn btn-secondary btn-sm resident-navbar-login-mobile" data-login-modal-trigger>Login</a>
+                <?php endif; ?>
             </div>
         </header>
 
