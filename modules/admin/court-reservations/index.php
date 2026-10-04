@@ -10,10 +10,9 @@
  *      booking view  shared via court_render_calendar()) so staff see
  *      the whole picture before approving.
  *
- * Role: System Administrator + Barangay Secretary (per the Phase 8B
- * spec). Not Chairman  matches how the other e-service staff queues
- * (Document Requests is Admin/Chairman/Secretary, but this one the spec
- * pins to Admin+Secretary; kept as written). Not BHW.
+ * Access: require_permission('court_reservations.view'); by default
+ * Barangay Chairman + Barangay Secretary (the System Administrator is
+ * IT-only and has no access). Not BHW.
  * =====================================================================
  */
 

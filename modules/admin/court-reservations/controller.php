@@ -20,7 +20,9 @@
  * and includes/court-reservations.php's court_expire_stale_pending_payments()).
  * An unpaid attempt sits in 'Pending Payment' and never reaches this queue.
  *
- * Role: System Administrator + Barangay Secretary.
+ * Access: gated per action by require_permission('court_reservations.*');
+ * by default Barangay Chairman + Barangay Secretary (the System
+ * Administrator is IT-only and has no access to this module).
  *
  * -----------------------------------------------------------------
  * NOTIFICATION (MODULE_SPEC.md 1.1.4: "Resident is notified by SMS and
