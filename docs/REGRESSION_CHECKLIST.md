@@ -371,6 +371,66 @@ valid for its purpose, not how long we keep its data.
 
 ---
 
+## Part I — One-time codes (OTP) (`docs/OTP_PLAN.md`)
+
+Needs working email (`MAIL_*` in `.env`) and accounts with real email
+addresses. Use your own inbox.
+
+**Registration**
+- [ ] Register page: **Register** is disabled with "Confirm your email
+      (step 1) to continue."; "Send code" with a blank/invalid email →
+      "Enter a valid email address first."
+- [ ] An email that's already registered → "That email is already
+      registered..." and no email is sent.
+- [ ] Send code → email arrives with the code **in the subject**; the
+      code box appears; the button counts down "Resend code (60s)".
+- [ ] Wrong code → "That code is incorrect. 4 tries left."; right code →
+      "✓ Email confirmed." and Register unlocks.
+- [ ] Change the email field after confirming → Register locks again.
+- [ ] Finish registering → account is Pending as before; its
+      `email_verified_at` is set.
+
+**Resident login**
+- [ ] Correct password → the popup switches to "Enter your login code",
+      showing a masked address (m•••@gmail.com) and a resend countdown.
+- [ ] While on the code step, opening a resident-only page in another
+      tab still bounces to login (not logged in yet).
+- [ ] Wrong code → "N tries left"; 5 wrong codes → locked out for 15
+      minutes (the password step says so too).
+- [ ] After the countdown: "Resend code" works; "Didn't get the email?
+      Send by SMS..." appears only if the account has a mobile number;
+      with no number, "Still no code? Visit the Barangay Hall..." shows.
+- [ ] Right code with **Remember this device** ticked → logged in; log
+      out and back in → no code asked.
+- [ ] My Profile → Remembered Devices lists it; "Sign out" → next login
+      asks for a code again.
+- [ ] A Pending or Rejected account gets its usual message and no code.
+
+**Staff login (every role, including System Administrator)**
+- [ ] Correct password → `verify-otp.php` code screen; an admin page
+      opened directly meanwhile redirects to the login page.
+- [ ] Right code → logged in; Audit Trail shows "Login code sent
+      (email)" and "Logged in (login code verified)".
+- [ ] "Remember this device" works the same as for residents; My Profile
+      lists and signs out the staff member's own devices.
+
+**Section 8a: changed login details**
+- [ ] As System Administrator, edit another staff member's email and/or
+      password in System Users → the OLD email receives "Your Barangay
+      Balibago login details were changed"; that account's remembered
+      devices are signed out; Audit Trail: "Changed login details (...)
+      of user #N; remembered devices signed out".
+- [ ] System Users edit page → "Sign out remembered devices" works.
+- [ ] Resident Records: changing a portal account's email/mobile number
+      → same notice to the old email + devices signed out; the
+      "Portal Login: Remembered Devices" box shows the confirmed date.
+- [ ] `php scripts/reset-staff-email.php --username=<u> --email=<new>`
+      → email changed, old address notified, Audit Trail row under `system`.
+
+**Off-switch**
+- [ ] `.env` `OTP_ENABLED=0` → logins skip the code, registration has no
+      email-confirm box. Set it back to blank afterwards.
+
 ## What changed since `docs/PROTOTYPE_STATUS.md` (2026-09-04)  why this
 ## checklist doesn't match that doc exactly
 

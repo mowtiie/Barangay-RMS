@@ -32,6 +32,21 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
     die('Your session expired or this form was submitted incorrectly. Please go back and try again.');
 }
 
+// Remembered devices (docs/OTP_PLAN.md): the resident signs out their own.
+$action = $_POST['action'] ?? '';
+if ($action === 'revoke_device' || $action === 'revoke_all_devices') {
+    $resident_id = (int) $_SESSION['user_id'];
+    $n = $action === 'revoke_device'
+        ? (int) trusted_device_revoke($pdo, 'resident', $resident_id, (int) ($_POST['device_id'] ?? 0))
+        : trusted_devices_revoke_all($pdo, 'resident', $resident_id);
+    error_log("Resident #{$resident_id} signed out {$n} remembered device(s)");
+    redirect(
+        BASE_URL . '/modules/resident/profile/index.php#remembered-devices',
+        $n > 0 ? 'Signed out. That device will ask for a login code next time.' : 'That device was already signed out.',
+        'success'
+    );
+}
+
 // Checkbox convention: present in $_POST (any value) = checked = 1;
 // absent (an unchecked checkbox never posts) = 0.
 $notify_document_requests  = isset($_POST['notify_document_requests']) ? 1 : 0;

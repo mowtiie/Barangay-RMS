@@ -38,6 +38,9 @@ switch ($action) {
     case 'archive':
         handle_archive();
         break;
+    case 'revoke_devices':
+        handle_revoke_devices();
+        break;
     case 'bulk_archive':
         // Never archive your own account in a bulk sweep  same guard as
         // handle_archive(), applied by skipping the id before the write.
@@ -286,6 +289,27 @@ function handle_edit(): void {
             "Edited user #$id"
         );
 
+        // docs/OTP_PLAN.md §8a: changing someone's email / number /
+        // password would otherwise let the System Administrator redirect
+        // that person's login codes to themselves. So: tell the OLD email,
+        // sign out their remembered devices, and log it plainly for the
+        // Chairman's Audit Trail review.
+        $email_changed = strcasecmp((string) $existing['email'], (string) $data['email']) !== 0;
+        $changed = array_keys(array_filter([
+            'email address' => $email_changed,
+            'mobile number' => (string) $existing['contact_no'] !== (string) $data['contact_no'],
+            'password'      => $new_hash !== null,
+        ]));
+        if ($changed) {
+            $by_self = $id === (int) $_SESSION['user_id'];
+            otp_login_details_changed($pdo, 'staff', $id, $existing['email'], $email_changed, $changed,
+                $by_self ? 'you (in System Users)' : 'the System Administrator');
+            log_activity(
+                (int)$_SESSION['user_id'],
+                'Changed login details (' . implode(', ', $changed) . ") of user #$id; remembered devices signed out"
+            );
+        }
+
         if ($role_changed) {
             $stmt = $pdo->prepare('SELECT access_name FROM user_access WHERE id = ?');
             $stmt->execute([$data['user_access']]);
@@ -302,6 +326,23 @@ function handle_edit(): void {
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
         redirect(BASE_URL . '/modules/admin/users/form.php?id=' . $id);
     }
+}
+
+/** Sign out every remembered device of a staff account (docs/OTP_PLAN.md). */
+function handle_revoke_devices(): void {
+    global $pdo;
+
+    $id = (int)($_GET['id'] ?? 0);
+    $stmt = $pdo->prepare('SELECT id FROM users WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$id]);
+    if (!$stmt->fetch()) {
+        http_response_code(404);
+        die('User not found or already archived.');
+    }
+
+    $n = trusted_devices_revoke_all($pdo, 'staff', $id);
+    log_activity((int)$_SESSION['user_id'], "Signed out {$n} remembered device(s) of user #$id");
+    redirect(BASE_URL . '/modules/admin/users/index.php', "Signed out {$n} remembered device" . ($n === 1 ? '' : 's') . '.', 'success');
 }
 
 function handle_archive(): void {

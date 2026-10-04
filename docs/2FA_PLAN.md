@@ -1,6 +1,8 @@
 # Two-Factor Authentication (2FA)  Implementation Plan
 
-**Status:** Planning only  nothing in this doc is built yet. Flagging per
+**Status:** SUPERSEDED (2026-10-04) by `docs/OTP_PLAN.md`, which covers
+staff with email/SMS codes. Kept as a possible later upgrade for staff
+(authenticator app). Planning only  nothing in this doc is built yet. Flagging per
 CLAUDE.md's "confirm schema deviations with the adviser" convention: the
 two new tables/columns below are **not in the original data dictionary**.
 

@@ -79,6 +79,24 @@ $old = $flash['old'];
                 </div>
 
                 <?php require __DIR__ . '/_form.php'; ?>
+
+                <?php if ($editing && $resident['username'] !== null): $device_count = count(trusted_devices_list($pdo, 'resident', $id)); ?>
+                    <!-- docs/OTP_PLAN.md: a resident who lost their phone. Saving a new
+                         email or mobile number above signs them out too. -->
+                    <div class="section mt-24">
+                        <h2>Portal Login: Remembered Devices</h2>
+                        <p class="text-muted">
+                            <?= $device_count ?> browser<?= $device_count === 1 ? '' : 's' ?> currently skip<?= $device_count === 1 ? 's' : '' ?> this resident's login code.
+                            Email <?= $resident['email_verified_at'] ? 'confirmed on ' . esc(format_date($resident['email_verified_at'], 'M d, Y')) : 'not yet confirmed (their next login code confirms it)' ?>.
+                        </p>
+                        <?php if ($device_count > 0): ?>
+                            <form method="post" action="controller.php?action=revoke_devices&id=<?= $id ?>">
+                                <?= csrf_input() ?>
+                                <button type="submit" class="btn btn-danger" data-confirm="Sign out all of this resident's remembered devices?">Sign out remembered devices</button>
+                            </form>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </div>

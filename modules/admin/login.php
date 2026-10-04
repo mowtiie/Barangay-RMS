@@ -58,10 +58,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user = get_user_from_db($identifier);
 
         if ($user && verify_password($password, $user['password'])) {
-            clear_login_attempts($identifier);
-            create_session((int)$user['id'], $user['username'], $user['access_name'], $user['profile_pic']);
-            log_activity((int)$user['id'], 'Logged in');
-            header('Location: ' . admin_landing_url());
+            // 2026-10 (docs/OTP_PLAN.md): every staff role, System
+            // Administrator included, enters a one-time code next, unless
+            // this browser is a remembered device or OTP_ENABLED=0. The
+            // failure counter is only cleared once the code is right, so
+            // wrong codes keep counting toward the same lockout.
+            $step = otp_login_begin($pdo, 'staff', $user, $identifier);
+            if ($step['done']) {
+                clear_login_attempts($identifier);
+                header('Location: ' . $step['redirect']);
+                exit;
+            }
+            $_SESSION['otp_pending']['state'] = $step['otp'];
+            header('Location: ' . BASE_URL . '/modules/admin/verify-otp.php');
             exit;
         }
 

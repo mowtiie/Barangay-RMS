@@ -39,7 +39,8 @@ $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
 
         <div class="alert alert-error" id="login-modal-error" hidden></div>
 
-        <form method="post" action="<?= esc($modal_portal) ?>/login.php" id="login-modal-form">
+        <div data-login-password-step>
+        <form method="post" action="<?= esc($modal_portal) ?>/login.php" id="login-modal-form" data-otp-step-id="login-modal-otp">
             <?= csrf_input() ?>
 
             <div class="form-group">
@@ -64,6 +65,10 @@ $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
         </div>
 
         <a href="<?= esc($modal_portal) ?>/register.php" class="btn btn-secondary" style="display: block; text-align: center; width: 100%;">Create an Account</a>
+        </div>
+
+        <?php // One-time code step (docs/OTP_PLAN.md): hidden until login.php answers otp_required.
+        render_otp_step('login-modal', $modal_portal . '/otp.php', null); ?>
     </div>
 </div>
 
