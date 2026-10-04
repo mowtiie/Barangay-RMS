@@ -30,6 +30,9 @@ require_once __DIR__ . '/document-fees.php';
 // (2026-10)  how long an ISSUED document stays valid, as opposed to
 // how long WE keep its data (includes/data-retention.php).
 require_once __DIR__ . '/document-validity.php';
+// Predefined purposes + "Other" (2026-10 revision, plan §8): the shared
+// dropdown, its validation and the edit-mode prefill.
+require_once __DIR__ . '/document-purposes.php';
 
 /**
  * document_request_status lookup, seeded in docs/DATABASE_SCHEMA.sql as

@@ -98,10 +98,15 @@ $val = function (string $key) use ($old, $request) {
         </select>
     </div>
 
-    <div class="form-group">
-        <label for="docreq_purpose">Purpose *</label>
-        <textarea id="docreq_purpose" name="docreq_purpose" class="form-input" rows="4" required><?= esc($val('docreq_purpose')) ?></textarea>
-    </div>
+    <?php
+    // Predefined purposes + "Other" (includes/document-purposes.php). A
+    // failed re-submit wins; otherwise an existing request's own purpose.
+    $purposes = docreq_purposes_by_doctype($pdo);
+    [$purpose_choice, $purpose_other] = array_key_exists('purpose_choice', $old)
+        ? [(string) $old['purpose_choice'], (string) ($old['purpose_other'] ?? '')]
+        : docreq_purpose_prefill($request, $purposes);
+    render_purpose_fields($doc_types, $purposes, $purpose_choice, $purpose_other);
+    ?>
 
     <div class="form-group">
         <label for="payment_type">Payment method</label>

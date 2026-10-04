@@ -252,10 +252,15 @@ require __DIR__ . '/../portal/partials/header.php';
                     </select>
                 </div>
 
-                <div class="form-group">
-                    <label for="docreq_purpose">Purpose *</label>
-                    <textarea id="docreq_purpose" name="docreq_purpose" class="form-input" rows="4" required placeholder="e.g. employment requirement, school enrollment, ID application, proof of residency"><?= esc($val('docreq_purpose')) ?></textarea>
-                </div>
+                <?php
+                // Predefined purposes + "Other" (includes/document-purposes.php).
+                render_purpose_fields(
+                    $doc_types,
+                    docreq_purposes_by_doctype($pdo),
+                    (string) $val('purpose_choice'),
+                    (string) $val('purpose_other')
+                );
+                ?>
 
                 <div class="form-group">
                     <label for="payment_type">Payment method *</label>

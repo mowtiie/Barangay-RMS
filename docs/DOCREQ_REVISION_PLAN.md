@@ -1,6 +1,6 @@
 # Document Request Revision Plan (2026-10, per adviser)
 
-**Status:** approved in discussion 2026-10-05. **Phase 1 (schema + foundations) DONE 2026-10-05**; Phases 2–6 not built yet.
+**Status:** approved in discussion 2026-10-05. **Phases 1–2 DONE 2026-10-05** (schema + foundations; purposes); Phases 3–6 not built yet.
 **Modules affected:** 2.3 Document Request (staff), 1.1.1 / 1.1.2 Document
 Request + Request Tracker (resident), 2.6 Revenue Records, 2.7 Audit Trail.
 
@@ -445,7 +445,7 @@ Each phase is independently testable and committable.
 | Phase | Scope | Notes |
 |---|---|---|
 | **1. Schema + foundations** ✅ | `scripts/migrate-docreq-revision.php` (S1–S12) + `DATABASE_SCHEMA.sql`, S13 catalog entry (not on a settings page yet), `log_resident_activity()` (online submit already uses it), Audit Trail actor column + Actor type filter, new permission keys seeded (old ones kept), `channel` replaces `resident_id IS NULL`, `docreq_issued_on()` for every release-date read | Done 2026-10-05. No visible workflow change; the old flow still works. |
-| **2. Purposes** | `document_purpose` CRUD (Settings → Document Purposes), purpose dropdown + Other on both forms, `purpose_id` + label snapshot | Low risk, useful on its own. |
+| **2. Purposes** ✅ | `document_purpose` CRUD (Settings → Document Purposes, `document_settings.edit`), shared `includes/document-purposes.php` + `initPurposeSelect()`, purpose dropdown + Other on the resident form and the (soon retired) staff walk-in form, `purpose_id` + label snapshot | Done 2026-10-05. Phase 3's Walk-in Issuance reuses `render_purpose_fields()`. |
 | **3. Walk-in Issuance** | Tab bar partial, `walkin.php`, resident-search endpoint + `initResidentSearch()`, `issue_walkin`, `document_copies`, multi-copy printout, Cash, Revenue amount, "Issued today", reprint | Retire `form.php` / `_form.php`. |
 | **4. Issued Documents** | List rework (filters, columns, default Issued), detail page with copy history, Grant extra copy, Revoke, Revoke & Re-issue, verify page REVOKED + per-copy | Retire advance/reject. |
 | **5. Online instant** | Locked details, PayMongo-only, ₱0 instant path, duplicate rule, webhook issues the document, My Documents + Print a copy (FOR UPDATE), walk-in rows read-only, SMS rewrite, bell removal, show the copies setting on Barangay Settings, cancel leftover Submitted / Evaluation rows (§12) | The adviser's headline change. |

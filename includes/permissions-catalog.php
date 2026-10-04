@@ -143,10 +143,13 @@ function permission_modules(): array
             'actions' => ['view' => 'View transactions'],
         ],
         'document_settings' => [
-            'label'   => 'Document Fee & Validity Settings',
+            'label'   => 'Document Fee, Validity & Purpose Settings',
             'group'   => 'Revenue',
             'route'   => '/modules/admin/document-settings/index.php',
-            'actions' => ['edit' => 'Edit document fees & validity periods'],
+            // Also gates Settings -> Document Purposes (2026-10 revision,
+            // docs/DOCREQ_REVISION_PLAN.md §8): same people, same kind of
+            // resident-facing service content.
+            'actions' => ['edit' => 'Edit document fees, validity periods & purposes'],
         ],
 
         // ---- Settings -----------------------------------------------

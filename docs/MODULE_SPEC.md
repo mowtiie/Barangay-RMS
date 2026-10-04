@@ -158,10 +158,28 @@ instead of by accident). Every change is written to the Audit Trail
 > pending adviser sign-off above): **a document requested in person at
 > the barangay hall is free.** The fee set on this page only ever
 > applies to an **online** (resident-portal) request; a staff-encoded
-> walk-in (2.3) is always ₱0 regardless of what's set here. Channel is
-> read from `document_request.resident_id` (`NULL` = walk-in), not a
-> new column  see `docs/WALKIN_DOCUMENT_FEE_PLAN.md`. Confirm with the
-> adviser before defense, same as the fee-editing feature itself.
+> walk-in (2.3) is always ₱0 regardless of what's set here. Channel was
+> read from `document_request.resident_id` (`NULL` = walk-in)  see
+> `docs/WALKIN_DOCUMENT_FEE_PLAN.md`; since the 2026-10 revision it's
+> the `document_request.channel` column, and the 2026-10 revision's
+> Phase 3 replaces "walk-in is free" with the amount actually collected
+> (`docs/DOCREQ_REVISION_PLAN.md` §5.2). Confirm with the adviser before
+> defense, same as the fee-editing feature itself.
+
+**Document purposes** *(new, 2026-10, per adviser  confirm)*  the
+purpose on a request is no longer a blank text field: residents and
+staff pick from a predefined list for the chosen document, or **Other**
+and type it. Chairman/Secretary maintain the list on **Settings →
+Document Purposes** (`modules/admin/document-purposes/`, standard
+index/form/controller/_form CRUD; add, rename, reorder, archive), under
+the same `document_settings.edit` permission as this page. Table
+`document_purpose` (proposed addition, seeded with the list in
+`docs/DOCREQ_REVISION_PLAN.md` §8). A request stores `purpose_id`
+(NULL = Other) **and** a snapshot of the label in `docreq_purpose`, so
+renaming or archiving a purpose never changes an issued document. A
+purpose's document is fixed once created. Shared helpers:
+`includes/document-purposes.php`; dropdown behaviour: `initPurposeSelect()`
+in `assets/js/ui.js`.
 
 Permission key `document_settings.edit`, default: **Chairman +
 Secretary**  deliberately **not** the System Administrator. Document
