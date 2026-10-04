@@ -58,6 +58,13 @@ $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
             </div>
         </form>
 
+        <p class="text-muted login-page-consent">
+            By signing in, you're agreeing to our
+            <a href="<?= esc($modal_portal) ?>/terms-of-service.php" target="_blank" rel="noopener">Terms of Service</a>
+            and
+            <a href="<?= esc($modal_portal) ?>/privacy-policy.php" target="_blank" rel="noopener">Privacy Policy</a>.
+        </p>
+
         <div style="display: flex; align-items: center; gap: var(--spacing-12); margin: var(--spacing-16) 0; color: var(--color-text-light); font-size: var(--font-size-small);">
             <span style="flex: 1; height: 1px; background-color: var(--color-border);"></span>
             <span>or</span>
