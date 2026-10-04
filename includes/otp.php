@@ -198,26 +198,43 @@ function otp_deliver(string $channel, string $destination, string $code, string 
         return ['ok' => $res['ok'], 'error' => $res['error']];
     }
 
+    [$subject, $html, $text] = otp_email_message($code, $purpose);
+    $res = mail_send($destination, $subject, $html, $text);
+    return ['ok' => $res['ok'], 'error' => $res['error']];
+}
+
+/** @return array{0: string, 1: string, 2: string} [subject, html, text] */
+function otp_email_message(string $code, string $purpose): array
+{
     require_once __DIR__ . '/mail-helper.php';
     $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
     // The code is in the subject so it can be read from the phone's
     // notification without opening the email (docs/OTP_PLAN.md §8b).
-    $subject = "{$code} is your Barangay Balibago code";
-    $html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>' . $e($subject) . '</title></head>'
-        . '<body style="margin:0;padding:24px 12px;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif;color:#111;">'
-        . '<div style="max-width:480px;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px;padding:24px;">'
-        . '<p style="margin:0 0 4px;font-size:13px;color:#555;">Barangay Balibago</p>'
-        . '<p style="margin:0 0 16px;">Use this code ' . $e($why) . ':</p>'
-        . '<p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:0 0 16px;">' . $e($code) . '</p>'
-        . '<p style="margin:0 0 8px;font-size:14px;">It expires in ' . OTP_TTL_MINUTES . ' minutes.</p>'
-        . '<p style="margin:0;font-size:13px;color:#555;"><strong>Never share this code</strong>, not even with barangay staff. '
-        . 'If you didn\'t request it, you can ignore this email. Someone may have typed your email address by mistake.</p>'
-        . '</div></body></html>';
-    $text = "Barangay Balibago\n\nUse this code {$why}: {$code}\n\nIt expires in " . OTP_TTL_MINUTES . " minutes.\n"
-        . "Never share this code, not even with barangay staff. If you didn't request it, you can ignore this email.\n";
+    $subject = "{$code} is your Barangay Balibago verification code";
+    $title = $purpose === 'register' ? 'Confirm your email address' : 'Your login verification code';
+    $intro = $purpose === 'register'
+        ? 'Thank you for registering with the Barangay Balibago Residents Portal. Enter the code below on the registration page to confirm your email address.'
+        : 'We received a request to sign in to your Barangay Balibago account. Enter the code below to finish logging in.';
+    $minutes = OTP_TTL_MINUTES;
 
-    $res = mail_send($destination, $subject, $html, $text);
-    return ['ok' => $res['ok'], 'error' => $res['error']];
+    $html = mail_layout($title, "Your code is {$code}. It expires in {$minutes} minutes.",
+        '<p style="margin:0 0 4px;">Good day,</p>'
+        . '<p style="margin:0;">' . $e($intro) . '</p>'
+        . mail_callout(
+            '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#1e3a8a;font-weight:600;">Verification code</div>'
+            . '<div style="font-size:34px;font-weight:700;letter-spacing:8px;color:#111827;margin:6px 0 4px;font-family:Consolas,Menlo,monospace;">' . $e($code) . '</div>'
+            . '<div style="font-size:13px;color:#4b5563;">Valid for ' . $minutes . ' minutes</div>'
+        )
+        . mail_note('<strong style="color:#374151;">Keep this code private.</strong> Barangay staff will never ask for it. '
+            . 'If you did not request this code, you can safely ignore this email; your account stays secure, '
+            . 'and someone may have entered your email address by mistake.')
+    );
+    $text = mail_text_layout($title,
+        "Good day,\n\n{$intro}\n\nVerification code: {$code}\nValid for {$minutes} minutes.\n\n"
+        . "Keep this code private. Barangay staff will never ask for it. If you did not request this code, "
+        . "you can safely ignore this email.");
+
+    return [$subject, $html, $text];
 }
 
 /* ---------------------------------------------------------------------
@@ -511,27 +528,52 @@ function otp_login_details_changed(PDO $pdo, string $type, int $id, ?string $old
     // The database's clock, like every stored timestamp (PHP's own
     // timezone setting can differ from it).
     $when = date('F j, Y g:i A', strtotime((string) $pdo->query('SELECT NOW()')->fetchColumn()));
-    $who = $type === 'staff' ? 'the Barangay Chairman' : 'the Barangay Hall';
-    $contact = barangay_setting('contact_phone') . ' · ' . barangay_setting('contact_email');
-    $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 
-    $html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"></head>'
-        . '<body style="margin:0;padding:24px 12px;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif;color:#111;">'
-        . '<div style="max-width:480px;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px;padding:24px;">'
-        . '<p style="margin:0 0 4px;font-size:13px;color:#555;">Barangay Balibago</p>'
-        . '<p style="margin:0 0 12px;"><strong>The ' . $e($what) . ' on your ' . ($type === 'staff' ? 'staff account' : 'resident portal account') . " {$verb} changed by " . $e($changed_by) . '</strong> on '
-        . $e($when) . '.</p>'
-        . '<p style="margin:0 0 12px;">For your security, every device that was remembered on your account has been signed out.</p>'
-        . '<p style="margin:0;font-size:14px;">If you didn\'t ask for this change, contact ' . $e($who) . ' right away: ' . $e($contact) . '.</p>'
-        . '</div></body></html>';
-    $text = "Barangay Balibago\n\nThe {$what} on your account {$verb} changed by {$changed_by} on " . $when . ".\n"
-        . "Every device that was remembered on your account has been signed out.\n"
-        . "If you didn't ask for this change, contact {$who} right away: {$contact}.\n";
-
-    $res = mail_send($old_email, 'Your Barangay Balibago login details were changed', $html, $text);
+    [$subject, $html, $text] = otp_details_changed_message($type, $what, $verb, $changed_by, $when);
+    $res = mail_send($old_email, $subject, $html, $text);
     if (!$res['ok']) {
         error_log("Login-details-changed notice to {$type} #{$id} failed: " . $res['error']);
     }
+}
+
+/** @return array{0: string, 1: string, 2: string} [subject, html, text] */
+function otp_details_changed_message(string $type, string $what, string $verb, string $changed_by, string $when): array
+{
+    require_once __DIR__ . '/mail-helper.php';
+    $who = $type === 'staff' ? 'the Barangay Chairman' : 'the Barangay Hall';
+    $account = $type === 'staff' ? 'staff account' : 'Residents Portal account';
+    $contact = implode(' · ', array_filter([barangay_setting('contact_phone'), barangay_setting('contact_email')]));
+    $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+    $title = 'Your login details were changed';
+    $summary = "The {$what} on your {$account} {$verb} changed.";
+
+    $detail_row = fn($label, $value) => '<tr>'
+        . '<td style="padding:8px 0;border-bottom:1px solid #e5e7eb;color:#6b7280;width:38%;vertical-align:top;font-size:14px;">' . $e($label) . '</td>'
+        . '<td style="padding:8px 0;border-bottom:1px solid #e5e7eb;vertical-align:top;font-size:14px;color:#111827;">' . $e($value) . '</td></tr>';
+
+    $html = mail_layout($title, $summary,
+        '<p style="margin:0 0 4px;">Good day,</p>'
+        . '<p style="margin:0 0 16px;">This is a security notice. ' . $e($summary) . '</p>'
+        . '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin:0 0 18px;">'
+        . $detail_row('What changed', ucfirst($what))
+        . $detail_row('Changed by', ucfirst($changed_by))
+        . $detail_row('Date and time', $when)
+        . '</table>'
+        . '<p style="margin:0;">For your protection, every device that was remembered on your account has been signed out. '
+        . 'You will need to enter a verification code the next time you log in.</p>'
+        . '<div style="margin:20px 0 0;padding:14px 16px;background:#fef2f2;border-left:4px solid #dc2626;border-radius:4px;font-size:14px;color:#7f1d1d;">'
+        . '<strong>Did not request this change?</strong> Contact ' . $e($who) . ' right away'
+        . ($contact !== '' ? ': ' . $e($contact) : '') . '.</div>'
+    );
+    $text = mail_text_layout($title,
+        "Good day,\n\nThis is a security notice. {$summary}\n\n"
+        . 'What changed:   ' . ucfirst($what) . "\n"
+        . "Changed by:     {$changed_by}\n"
+        . "Date and time:  {$when}\n\n"
+        . "For your protection, every device that was remembered on your account has been signed out.\n\n"
+        . "Did not request this change? Contact {$who} right away" . ($contact !== '' ? ": {$contact}" : '') . '.');
+
+    return ['Security notice: your Barangay Balibago login details were changed', $html, $text];
 }
 
 /* ---------------------------------------------------------------------

@@ -30,6 +30,7 @@
 
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/barangay-settings.php';
+require_once __DIR__ . '/report-export.php'; // report_org_lines()  the shared letterhead text
 require_once __DIR__ . '/lib/phpmailer/Exception.php';
 require_once __DIR__ . '/lib/phpmailer/PHPMailer.php';
 require_once __DIR__ . '/lib/phpmailer/SMTP.php';
@@ -38,6 +39,7 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception as MailerException;
 
 const MAIL_PREVIEW_DIR = __DIR__ . '/../uploads/mail-preview';
+const MAIL_SENDER_NAME = 'Barangay Balibago Lian';
 
 /**
  * The MAIL_* settings from .env, read once (parsed independently of
@@ -71,7 +73,7 @@ function mail_config(): array
         'user'       => trim($env['MAIL_USER'] ?? ''),
         'pass'       => (string) ($env['MAIL_PASS'] ?? ''),
         'from'       => trim($env['MAIL_FROM'] ?? '') ?: trim($env['MAIL_USER'] ?? ''),
-        'from_name'  => trim($env['MAIL_FROM_NAME'] ?? '') ?: 'Barangay Balibago',
+        'from_name'  => trim($env['MAIL_FROM_NAME'] ?? '') ?: MAIL_SENDER_NAME,
     ];
     return $cfg;
 }
@@ -133,6 +135,101 @@ function mail_send(string $to, string $subject, string $html, string $text): arr
         // "Could not authenticate", ...)  never contains the password.
         return ['ok' => false, 'logged' => false, 'error' => $mail->ErrorInfo ?: $e->getMessage()];
     }
+}
+
+/* ---------------------------------------------------------------------
+ * Shared layout. Every system email goes through these two so they all
+ * carry the same letterhead, footer and tone. Table-based with inline
+ * styles only: most email clients drop <style> blocks and flexbox.
+ * ------------------------------------------------------------------- */
+
+/**
+ * The full HTML document around an email's content.
+ *
+ * @param string $title        shown as the heading inside the card
+ * @param string $preheader    the one-line preview inbox apps show next to the subject
+ * @param string $content_html already-escaped body markup
+ */
+function mail_layout(string $title, string $preheader, string $content_html): string
+{
+    $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+    $org = report_org_lines();
+    $barangay = array_pop($org);
+
+    $contact = array_filter([
+        barangay_setting('contact_address'),
+        implode(' · ', array_filter([barangay_setting('contact_phone'), barangay_setting('contact_email')])),
+    ]);
+
+    $font = "font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";
+
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
+        . '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        . '<meta name="color-scheme" content="light"><title>' . $e($title) . '</title></head>'
+        . '<body style="margin:0;padding:0;background:#eef1f6;' . $font . '">'
+        . '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">' . $e($preheader) . '</div>'
+        . '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#eef1f6;">'
+        . '<tr><td align="center" style="padding:32px 12px;">'
+        . '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;">'
+
+        // Letterhead band
+        . '<tr><td style="background:#1e3a8a;border-radius:8px 8px 0 0;padding:22px 28px;text-align:center;color:#ffffff;' . $font . '">'
+        . implode('', array_map(fn($l) => '<div style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#c7d2fe;">' . $e($l) . '</div>', $org))
+        . '<div style="font-size:20px;font-weight:700;margin-top:6px;">' . $e($barangay) . '</div>'
+        . '</td></tr>'
+
+        // Card
+        . '<tr><td style="background:#ffffff;padding:30px 28px 26px;color:#1f2937;font-size:15px;line-height:1.6;' . $font . '">'
+        . '<h1 style="margin:0 0 18px;font-size:19px;font-weight:700;color:#111827;">' . $e($title) . '</h1>'
+        . $content_html
+        . '</td></tr>'
+
+        // Footer
+        . '<tr><td style="background:#f8fafc;border-top:1px solid #e5e7eb;border-radius:0 0 8px 8px;padding:18px 28px;text-align:center;color:#6b7280;font-size:12px;line-height:1.6;' . $font . '">'
+        . '<div style="font-weight:600;color:#374151;">Office of the Barangay, ' . $e($barangay) . '</div>'
+        . implode('', array_map(fn($l) => '<div>' . $e($l) . '</div>', $contact))
+        . '</td></tr>'
+
+        . '<tr><td style="padding:16px 12px 0;text-align:center;color:#9ca3af;font-size:11px;line-height:1.5;' . $font . '">'
+        . 'This is an automated message from ' . $e($barangay) . '. Replies to this email go to the Barangay Hall.'
+        . '</td></tr>'
+
+        . '</table></td></tr></table></body></html>';
+}
+
+/** Plain-text version of the same frame, for clients that don't render HTML. */
+function mail_text_layout(string $title, string $body): string
+{
+    $org = report_org_lines();
+    $barangay = end($org);
+    $contact = array_filter([
+        barangay_setting('contact_address'),
+        barangay_setting('contact_phone'),
+        barangay_setting('contact_email'),
+    ]);
+
+    return strtoupper($barangay) . "\n" . implode(' / ', array_slice($org, 0, -1)) . "\n"
+        . str_repeat('-', 48) . "\n\n"
+        . $title . "\n\n"
+        . trim($body) . "\n\n"
+        . str_repeat('-', 48) . "\n"
+        . 'Office of the Barangay, ' . $barangay . "\n"
+        . ($contact ? implode("\n", $contact) . "\n" : '')
+        . "\nThis is an automated message. Replies to this email go to the Barangay Hall.\n";
+}
+
+/** A highlighted box for a key fact (a code, an amount). */
+function mail_callout(string $inner_html): string
+{
+    return '<div style="margin:20px 0;padding:18px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;text-align:center;">'
+        . $inner_html . '</div>';
+}
+
+/** A muted note at the bottom of the content (security reminders, disclaimers). */
+function mail_note(string $inner_html): string
+{
+    return '<p style="margin:20px 0 0;padding-top:16px;border-top:1px solid #e5e7eb;font-size:13px;color:#6b7280;line-height:1.6;">'
+        . $inner_html . '</p>';
 }
 
 /** Log-only mode: save the rendered email as an .html file. */
