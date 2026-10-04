@@ -20,14 +20,24 @@
  * meaningful enumeration risk on its own  but ref_code is only 6 chars
  * from a 32-symbol alphabet, guessable at scale, which is what
  * document_verify_is_locked_out() (includes/document-requests.php) exists
- * to bound. We still keep the response minimal either way (RA 10173, data minimisation):
- * document type, reference code, the name it was issued to, and the
- * release date. No contact details, no address, no DOB.
+ * to bound. We still keep the response minimal either way (RA 10173, data
+ * minimisation): document type, reference code, the name it was issued
+ * to, its purpose, the release date and validity. Purpose stays because
+ * a verifier needs to know what the document was issued FOR (e.g. a
+ * clearance for employment, presented for something else). No contact
+ * details, no address, no DOB.
  *
  * Every lookup  hit or miss  is written to error_log() (see the note
  * below on why not user_logs), and every MISS also writes a row to
  * document_verify_attempts so a burst of wrong guesses from one IP gets
  * throttled before it can enumerate real documents.
+ *
+ * UI (2026-10 revamp): uses the public portal's top bar + footer. With
+ * no code it's a form-first landing page (it used to open on a red "No
+ * code provided" error); with a code it shows one clear result state
+ * genuine / genuine but expired / not found / too many attempts  plus a
+ * "Checked on" time (people screenshot it as proof) and a way to check
+ * another document.
  * =====================================================================
  */
 
@@ -41,6 +51,17 @@ require_once __DIR__ . '/../includes/document-requests.php';
 // comment for why.
 
 $code = trim($_GET['code'] ?? '');
+
+// Forgiving input, before the length check below decides which kind of
+// code this is: someone may paste the whole verify link (or the QR's URL)
+// instead of just the code, or type the short code with a space/dash in
+// the middle ("HTT V5P"). Neither changes what is looked up, only how
+// much the person had to get exactly right.
+if (preg_match('~[?&]code=([A-Za-z0-9]+)~', $code, $m)) {
+    $code = $m[1];
+}
+$code = preg_replace('/[\s-]+/', '', $code);
+
 $record = null;
 $looked_up = false;
 $locked_out = false;
@@ -67,7 +88,7 @@ if ($code !== '') {
                AND dr.archive IS NULL
                AND drs.status_name = ?"
         );
-        $stmt->execute([$code, DOCREQ_STATUS_COMPLETED]);
+        $stmt->execute([strtolower($code), DOCREQ_STATUS_COMPLETED]);
         $record = $stmt->fetch() ?: null;
     } elseif (strlen($code) === 6) {
         $stmt = $pdo->prepare(
@@ -117,128 +138,505 @@ $released_on = $record ? ($record['date_modified'] ?: $record['date_added']) : n
 // record whose data was later scrubbed by data retention (purpose/dob/
 // etc. set NULL  includes/data-retention.php) is still looked up and
 // shown here exactly the same; only the minimal fields this page ever
-// displays (type, ref code, name, release date) are needed either way.
+// displays are needed either way.
 // Uses validity_months_at_release (frozen at release), never a live
 // document_type lookup  a later policy change must not retroactively
 // flip an already-issued document to "expired" or back.
 $valid_until = $record ? docreq_valid_until_from_months($released_on, (int) ($record['validity_months_at_release'] ?? 0)) : null;
 $past_validity = docreq_is_past_validity($valid_until);
+
+// Result state for the view: '' (landing form) | genuine | expired |
+// notfound | locked.
+if (!$looked_up) {
+    $state = '';
+} elseif ($locked_out) {
+    $state = 'locked';
+} elseif ($record) {
+    $state = $past_validity ? 'expired' : 'genuine';
+} else {
+    $state = 'notfound';
+}
+
+// "Not found" typing hint: short codes never use I, O, 0 or 1
+// (generate_ref_code()'s alphabet leaves out look-alikes), so if the
+// typed code has one, say exactly which  that's the likeliest typo.
+$lookalikes = [];
+if ($state === 'notfound' && strlen($code) === 6) {
+    $lookalikes = array_values(array_unique(array_intersect(str_split(strtoupper($code)), ['I', 'O', '0', '1'])));
+}
+
+$checked_at = date('M j, Y, g:i A');
+$verify_url = BASE_URL . '/modules/verify-document.php';
+
+// Shown back in the retry box only when it was a short code: a 32-char
+// QR token isn't something a person retypes.
+$retry_value = strlen($code) === 6 ? strtoupper($code) : '';
+
+$page_title = 'Verify a Document  Barangay Balibago';
+require __DIR__ . '/resident/partials/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document Verification  Barangay Balibago</title>
-    <?php theme_boot(); ?>
-    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
-    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
-    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
-    <style>
-        .verify-wrap { max-width: 520px; margin: 48px auto; padding: 0 16px; }
-        .verify-card { background: var(--color-surface); border-radius: var(--border-radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
-        .verify-head { padding: 24px; text-align: center; color: #fff; }
-        .verify-head.ok { background: var(--color-success); }
-        .verify-head.bad { background: var(--color-danger); }
-        .verify-head.warn { background: var(--color-warning); }
-        .verify-head h1 { margin: 8px 0 0; font-size: 20px; }
-        .verify-body { padding: 24px; }
-        .verify-body dl { margin: 0; }
-        .verify-body dt { font-size: 12px; text-transform: uppercase; color: var(--color-text-light); margin-bottom: 2px; }
-        .verify-body dd { margin: 0 0 16px; font-weight: 600; }
-        .brand { text-align: center; margin-bottom: 24px; }
-        .brand .logo { display: inline-block; width: 44px; height: 44px; line-height: 44px; border-radius: 50%; background: var(--color-primary); color: #fff; font-weight: 700; }
-        .muted { color: var(--color-text-light); font-size: 13px; text-align: center; margin-top: 16px; }
-        .verify-form { display: flex; gap: 8px; margin-top: 16px; }
-        .verify-form input { flex: 1; min-width: 0; text-transform: uppercase; }
-        .verify-form-label { font-size: 13px; color: var(--color-text-light); margin: 24px 0 4px; text-align: center; }
-    </style>
-</head>
-<body>
-    <div class="verify-wrap">
-        <div class="brand">
-            <span class="logo">BB</span>
-            <div>Barangay Balibago &bull; Lian, Batangas</div>
-        </div>
 
-        <div class="verify-card">
-            <?php if ($locked_out): ?>
-                <div class="verify-head bad">
-                    <h1>Too many attempts</h1>
-                </div>
-                <div class="verify-body">
-                    <p>Too many lookup attempts from your network. Please wait
-                    <?= DOCUMENT_VERIFY_LOCKOUT_WINDOW_MINUTES ?> minutes and try
-                    again, or contact the barangay hall directly.</p>
-                </div>
-            <?php elseif ($record): ?>
-                <?php if ($past_validity): ?>
-                    <div class="verify-head warn">
-                        &#9888;
-                        <h1>Genuine, but expired</h1>
-                    </div>
-                <?php else: ?>
-                    <div class="verify-head ok">
-                        &#10004;
-                        <h1>Genuine document</h1>
-                    </div>
-                <?php endif; ?>
-                <div class="verify-body">
-                    <p>
-                        This document was issued by Barangay Balibago and is recorded as released.
-                        <?php if ($past_validity): ?>
-                            However, it has <strong>passed its validity period</strong> and is no
-                            longer valid for its original purpose  the bearer should be asked to
-                            request a fresh one.
-                        <?php endif; ?>
-                    </p>
-                    <dl>
-                        <dt>Document</dt><dd><?= esc($record['doctype_name'] ?? 'Barangay document') ?></dd>
-                        <dt>Reference code</dt><dd><?= esc($record['ref_code']) ?></dd>
-                        <dt>Issued to</dt><dd><?= esc($full_name) ?></dd>
-                        <dt>Purpose</dt><dd><?= esc($record['docreq_purpose'] ?: '') ?></dd>
-                        <dt>Date released</dt><dd><?= esc(format_date($released_on, 'F d, Y')) ?></dd>
-                        <dt>Valid until</dt>
-                        <dd>
-                            <?= $valid_until ? esc(format_date($valid_until, 'F d, Y')) : 'Does not expire' ?>
-                            <?php if ($past_validity): ?> &mdash; <strong>EXPIRED</strong><?php endif; ?>
-                        </dd>
-                    </dl>
-                    <p class="muted">Details differ from the printout in front of you? Do not accept the document and contact the barangay hall.</p>
-                </div>
-            <?php elseif ($looked_up): ?>
-                <div class="verify-head bad">
-                    &#10007;
-                    <h1>No matching document</h1>
-                </div>
-                <div class="verify-body">
-                    <p>No released document matches this code. It may have been mistyped, or the
-                    document may not be genuine. If someone gave you this document, contact the
-                    barangay hall before relying on it.</p>
-                    <p class="muted">Code checked: <?= esc(substr($code, 0, 16)) ?><?= strlen($code) > 16 ? '…' : '' ?></p>
-                </div>
-            <?php else: ?>
-                <div class="verify-head bad">
-                    <h1>No code provided</h1>
-                </div>
-                <div class="verify-body">
-                    <p>Scan the QR code printed on a barangay document, or type in its
-                    reference code below, to verify it here.</p>
-                </div>
-            <?php endif; ?>
-        </div>
+<style>
+    /* Page-local, like the hero styles on index.php: nothing else uses
+       these. Card look matches the Home page's .service-card/.about-card
+       (surface, 12px radius, border, soft shadow). */
+    .verify {
+        max-width: 560px;
+        margin: 0 auto;
+    }
 
-        <p class="verify-form-label">Have a reference code instead of a QR code? Enter it here.</p>
-        <form method="get" action="verify-document.php" class="verify-form">
-            <input type="text" name="code" maxlength="6" placeholder="e.g. HTTV5P"
-                   value="<?= strlen($code) === 6 ? esc($code) : '' ?>" required>
+    .verify-intro {
+        text-align: center;
+        margin-bottom: var(--spacing-24);
+    }
+
+    .verify-intro h1 {
+        margin: var(--spacing-12) 0 var(--spacing-8);
+        font-size: var(--font-size-xl);
+    }
+
+    .verify-intro p {
+        margin: 0;
+        color: var(--color-text-light);
+        line-height: 1.6;
+    }
+
+    .verify-intro-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        background-color: var(--color-surface-3);
+        color: var(--color-accent);
+    }
+
+    .verify-intro-icon svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .verify-card {
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 12px;
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+
+    .verify-card + .verify-card,
+    .verify-card + .verify-actions {
+        margin-top: var(--spacing-16);
+    }
+
+    .verify-card-body {
+        padding: var(--spacing-24);
+    }
+
+    /* --- The code form ------------------------------------------------ */
+
+    .verify-form label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: var(--spacing-8);
+    }
+
+    .verify-form-row {
+        display: flex;
+        gap: var(--spacing-8);
+    }
+
+    /* Big, monospaced, spaced-out: easy to compare character by
+       character against the printout. */
+    .verify-form input {
+        flex: 1;
+        min-width: 0;
+        height: 52px;
+        padding: 0 var(--spacing-16);
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 20px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+    }
+
+    .verify-form input::placeholder {
+        letter-spacing: normal;
+        font-family: inherit;
+        font-size: var(--font-size-base);
+        text-transform: none;
+    }
+
+    .verify-form .btn {
+        height: 52px;
+        padding: 0 var(--spacing-24);
+    }
+
+    .verify-help {
+        margin: var(--spacing-12) 0 0;
+        font-size: var(--font-size-small);
+        color: var(--color-text-light);
+        line-height: 1.6;
+    }
+
+    .verify-qr-tip {
+        display: flex;
+        gap: var(--spacing-12);
+        align-items: flex-start;
+        margin-top: var(--spacing-16);
+        padding-top: var(--spacing-16);
+        border-top: 1px solid var(--color-border);
+        color: var(--color-text-light);
+        font-size: var(--font-size-small);
+        line-height: 1.6;
+    }
+
+    .verify-qr-tip svg {
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        color: var(--color-accent);
+    }
+
+    /* --- Result band -------------------------------------------------- */
+
+    /* One-second read: big icon + headline on a solid colour. The white
+       text on these four fills is the same pairing the app's buttons and
+       badges already use. */
+    .verify-result {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-16);
+        padding: var(--spacing-24);
+        color: #fff;
+    }
+
+    .verify-result--genuine  { background-color: #15803d; }
+    .verify-result--expired  { background-color: #b45309; }
+    .verify-result--notfound { background-color: #b91c1c; }
+    .verify-result--locked   { background-color: #475569; }
+
+    .verify-result-icon {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .verify-result-icon svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .verify-result h1 {
+        margin: 0;
+        font-size: var(--font-size-xl);
+        line-height: 1.2;
+        color: #fff;
+    }
+
+    .verify-result p {
+        margin: var(--spacing-4) 0 0;
+        opacity: 0.95;
+    }
+
+    .verify-card-body > p {
+        margin: 0 0 var(--spacing-16);
+        line-height: 1.6;
+    }
+
+    /* --- Details list ------------------------------------------------- */
+
+    .verify-details {
+        margin: 0;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--spacing-12);
+    }
+
+    .verify-details div {
+        padding-bottom: var(--spacing-12);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .verify-details div:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .verify-details dt {
+        font-size: var(--font-size-small);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--color-text-light);
+        margin-bottom: 2px;
+    }
+
+    .verify-details dd {
+        margin: 0;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .verify-code {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        letter-spacing: 0.15em;
+    }
+
+    .verify-expired-tag {
+        display: inline-block;
+        margin-left: var(--spacing-8);
+        padding: 0 var(--spacing-8);
+        border-radius: 999px;
+        font-size: var(--font-size-small);
+        background-color: #b45309;
+        color: #fff;
+    }
+
+    .verify-warning {
+        display: flex;
+        gap: var(--spacing-8);
+        margin-top: var(--spacing-16);
+        padding: var(--spacing-12);
+        border-radius: var(--border-radius-md);
+        background-color: var(--color-surface-2);
+        font-size: var(--font-size-small);
+        line-height: 1.6;
+    }
+
+    .verify-warning svg {
+        flex-shrink: 0;
+        width: 18px;
+        height: 18px;
+        margin-top: 2px;
+        color: #b45309;
+    }
+
+    .verify-checked {
+        margin: var(--spacing-16) 0 0;
+        font-size: var(--font-size-small);
+        color: var(--color-text-light);
+    }
+
+    .verify-actions {
+        text-align: center;
+    }
+
+    @media (min-width: 560px) {
+        .verify-details {
+            grid-template-columns: 1fr 1fr;
+            column-gap: var(--spacing-24);
+        }
+
+        /* Name and purpose can be long: give them the full row. */
+        .verify-details .verify-details-wide {
+            grid-column: 1 / -1;
+        }
+
+        .verify-details div:nth-last-child(2):not(.verify-details-wide) {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+    }
+</style>
+
+<?php
+// Inline SVG icons (stroke, currentColor), same family as the Home page.
+$icon = [
+    'shield'  => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path>',
+    'check'   => '<path d="M20 6 9 17l-5-5"></path>',
+    'alert'   => '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path>',
+    'x'       => '<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>',
+    'clock'   => '<circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path>',
+    'qr'      => '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3z"></path><path d="M20 14v.01"></path><path d="M14 20h.01"></path><path d="M17 17h4v4h-4z"></path>',
+];
+$svg = static fn (string $name): string =>
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $icon[$name] . '</svg>';
+
+// The code form: the landing page's main card, and the "try again" box
+// inside a not-found result. Not autofocused on a result page, so a
+// screen reader starts at the result headline instead.
+$render_form = static function (string $value, bool $autofocus) use ($verify_url): void { ?>
+    <form method="get" action="<?= esc($verify_url) ?>" class="verify-form" data-verify-form>
+        <label for="verify-code">Reference code</label>
+        <div class="verify-form-row">
+            <input type="text" id="verify-code" name="code" value="<?= esc($value) ?>"
+                   placeholder="e.g. HTTV5P"
+                   autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"
+                   aria-describedby="verify-code-help" required<?= $autofocus ? ' autofocus' : '' ?>>
             <button type="submit" class="btn btn-primary">Verify</button>
-        </form>
-
-        <p class="muted">
-            <a href="<?= esc(BASE_URL) ?>/modules/resident/index.php">Barangay Balibago portal</a>
+        </div>
+        <p class="verify-help" id="verify-code-help">
+            6 characters, printed on the document next to its QR code. You can also paste the full verification link.
         </p>
+    </form>
+<?php };
+?>
+
+<div class="verify">
+
+<?php if ($state === ''): ?>
+
+    <div class="verify-intro">
+        <span class="verify-intro-icon"><?= $svg('shield') ?></span>
+        <h1>Verify a barangay document</h1>
+        <p>Check that a Barangay Clearance, Certificate or Barangay ID was really issued by Barangay Balibago.</p>
     </div>
-    <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
-</body>
-</html>
+
+    <div class="verify-card">
+        <div class="verify-card-body">
+            <?php $render_form('', true); ?>
+            <div class="verify-qr-tip">
+                <?= $svg('qr') ?>
+                <span>Have the paper document? Scan its QR code with your phone's camera instead: it opens this page with the result.</span>
+            </div>
+        </div>
+    </div>
+
+<?php elseif ($state === 'genuine' || $state === 'expired'): ?>
+
+    <div class="verify-card">
+        <div class="verify-result verify-result--<?= $state ?>">
+            <span class="verify-result-icon"><?= $svg($state === 'genuine' ? 'check' : 'alert') ?></span>
+            <div>
+                <?php if ($state === 'genuine'): ?>
+                    <h1>Genuine document</h1>
+                    <p>Issued by Barangay Balibago and still valid.</p>
+                <?php else: ?>
+                    <h1>Genuine, but expired</h1>
+                    <p>Issued by Barangay Balibago, but past its validity period.</p>
+                <?php endif; ?>
+            </div>
+        </div>
+        <div class="verify-card-body">
+            <?php if ($state === 'expired'): ?>
+                <p>It is no longer valid for its original purpose. Ask the bearer to request a new one.</p>
+            <?php endif; ?>
+
+            <dl class="verify-details">
+                <div class="verify-details-wide">
+                    <dt>Issued to</dt>
+                    <dd><?= esc($full_name) ?></dd>
+                </div>
+                <div>
+                    <dt>Document</dt>
+                    <dd><?= esc($record['doctype_name'] ?? 'Barangay document') ?></dd>
+                </div>
+                <div>
+                    <dt>Reference code</dt>
+                    <dd class="verify-code"><?= esc($record['ref_code']) ?></dd>
+                </div>
+                <div class="verify-details-wide">
+                    <dt>Purpose</dt>
+                    <dd><?= esc($record['docreq_purpose'] ?: 'Not recorded') ?></dd>
+                </div>
+                <div>
+                    <dt>Date released</dt>
+                    <dd><?= esc(format_date($released_on, 'F d, Y')) ?></dd>
+                </div>
+                <div>
+                    <dt>Valid until</dt>
+                    <dd>
+                        <?= $valid_until ? esc(format_date($valid_until, 'F d, Y')) : 'Does not expire' ?>
+                        <?php if ($state === 'expired'): ?><span class="verify-expired-tag">Expired</span><?php endif; ?>
+                    </dd>
+                </div>
+            </dl>
+
+            <div class="verify-warning">
+                <?= $svg('alert') ?>
+                <span>If any detail here differs from the printout in front of you, don't accept the document, and contact the barangay hall.</span>
+            </div>
+
+            <p class="verify-checked">Checked on <?= esc($checked_at) ?></p>
+        </div>
+    </div>
+
+    <div class="verify-actions">
+        <a href="<?= esc($verify_url) ?>" class="btn btn-secondary">Verify another document</a>
+    </div>
+
+<?php elseif ($state === 'notfound'): ?>
+
+    <div class="verify-card">
+        <div class="verify-result verify-result--notfound">
+            <span class="verify-result-icon"><?= $svg('x') ?></span>
+            <div>
+                <h1>No matching document</h1>
+                <p>We couldn't find a released document with this code.</p>
+            </div>
+        </div>
+        <div class="verify-card-body">
+            <p>
+                It may have been mistyped, or the document may not be genuine.
+                If someone gave you this document, contact the barangay hall
+                before relying on it.
+            </p>
+
+            <?php if ($lookalikes): ?>
+                <p>
+                    <strong>Check your typing:</strong> codes never use the letters I or O
+                    or the numbers 0 or 1, but the code you entered has
+                    <strong><?= esc(implode(', ', $lookalikes)) ?></strong>.
+                </p>
+            <?php endif; ?>
+
+            <?php $render_form($retry_value, false); ?>
+
+            <p class="verify-checked">Checked on <?= esc($checked_at) ?></p>
+        </div>
+    </div>
+
+<?php else: /* locked */ ?>
+
+    <div class="verify-card">
+        <div class="verify-result verify-result--locked">
+            <span class="verify-result-icon"><?= $svg('clock') ?></span>
+            <div>
+                <h1>Too many attempts</h1>
+                <p>Please wait <?= (int) DOCUMENT_VERIFY_LOCKOUT_WINDOW_MINUTES ?> minutes.</p>
+            </div>
+        </div>
+        <div class="verify-card-body">
+            <p>
+                There have been too many lookups from your network. Try again in
+                <?= (int) DOCUMENT_VERIFY_LOCKOUT_WINDOW_MINUTES ?> minutes, scan
+                the document's QR code instead, or contact the barangay hall
+                (details below).
+            </p>
+        </div>
+    </div>
+
+<?php endif; ?>
+
+</div>
+
+<script>
+    // Smart code box: as the person types or pastes, keep just the code.
+    // A pasted verify link becomes its code; spaces and dashes go;
+    // letters go uppercase. The server does the same cleanup, so this is
+    // only so what they see matches what gets checked.
+    document.querySelectorAll('[data-verify-form] input[name="code"]').forEach(function (input) {
+        input.addEventListener('input', function () {
+            var v = input.value;
+            var m = v.match(/[?&]code=([A-Za-z0-9]+)/);
+            if (m) {
+                v = m[1];
+            }
+            v = v.replace(/[\s-]+/g, '');
+            // 32-character QR tokens are lowercase hex: leave those alone.
+            if (v.length <= 6) {
+                v = v.toUpperCase();
+            }
+            if (v !== input.value) {
+                input.value = v;
+            }
+        });
+    });
+</script>
+
+<?php require __DIR__ . '/resident/partials/footer.php'; ?>
