@@ -1687,6 +1687,35 @@ table[data-selectable] tbody tr td.text-center {
     background: rgba(255, 255, 255, 0.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3' width='16' height='18' rx='2'/%3E%3Cpath d='M9 3v3h6V3'/%3E%3Cpath d='M8 12h8M8 16h5'/%3E%3C/svg%3E") center / 16px no-repeat;
 }
 
+/* Resident portal only (modules/resident/portal/partials/header.php):
+   "Barangay Balibago Lian" is longer than the staff side's brand, and
+   on a 320px phone it pushed the hamburger onto a second line. Same fix
+   as the public bar's .resident-navbar-brand: grow from 0 so the brand
+   gives way (ellipsizing its <span> if it must), and a step smaller on
+   the narrowest phones so it normally fits in full. */
+.resident-portal-brand {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.resident-portal-brand span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 359.98px) {
+    .resident-portal-brand {
+        font-size: 16px;
+    }
+}
+
+@media (min-width: 768px) {
+    .resident-portal-brand {
+        flex: 0 0 auto;
+    }
+}
+
 .navbar-menu {
     display: flex;
     gap: var(--spacing-12);
@@ -2528,7 +2557,7 @@ table[data-selectable] tbody tr td.text-center {
        decided from each item's full content width BEFORE anything
        shrinks, so on a 320px phone the hamburger wrapped to a second
        line. Starting from 0, the brand just takes whatever is left (and
-       ellipsizes if that's not enough), which also pushes Login +
+       ellipsizes if that's not enough), which also pushes the
        hamburger to the right edge. */
     flex: 1 1 0;
     min-width: 0;
@@ -2550,27 +2579,13 @@ table[data-selectable] tbody tr td.text-center {
     color: rgba(255, 255, 255, 0.8);
 }
 
-/* Smallest phones (320px): a step down so "Barangay Balibago" fits next
-   to Login + the hamburger instead of ellipsizing. */
-@media (max-width: 359.98px) {
-    .resident-navbar-brand-name {
-        font-size: 16px;
-    }
-}
-
 .resident-navbar-brand:hover {
     text-decoration: none;
     opacity: 0.9;
 }
 
-/* Visual order on phone: brand, Login, hamburger, then the menu on its
-   own wrapped row. The phone Login comes AFTER <nav> in the DOM (see
-   partials/header.php for why), so order does the placing. */
-.resident-navbar-login-mobile {
-    order: 1;
-    margin-right: var(--spacing-8);
-}
-
+/* Visual order on phone: brand, hamburger, then the menu on its own
+   wrapped row. Login + Register live inside that menu on phone. */
 .resident-navbar .hamburger {
     order: 2;
     /* 44px tap target around the 24px bars. */
@@ -2659,12 +2674,6 @@ table[data-selectable] tbody tr td.text-center {
 .resident-nav-links a.is-current {
     background-color: rgba(255, 255, 255, 0.16);
     font-weight: var(--font-weight-bold);
-}
-
-/* Phone: the bar's own Login (.resident-navbar-login-mobile) replaces
-   this in-menu one. Shown again from 768px. */
-.resident-nav-login {
-    display: none;
 }
 
 .resident-nav-auth {
@@ -3741,14 +3750,6 @@ table[data-selectable] tbody tr td.text-center {
 
     .resident-navbar-brand-sub {
         display: block;
-    }
-
-    .resident-navbar-login-mobile {
-        display: none;
-    }
-
-    .resident-nav-login {
-        display: inline-flex;
     }
 }
 

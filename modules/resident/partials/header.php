@@ -137,21 +137,10 @@ $nav_attr = static fn (string $key): string =>
                             </div>
                         <?php else: ?>
                             <a href="<?= esc($portal) ?>/register.php" class="btn btn-primary btn-sm">Register</a>
-                            <a href="<?= esc($portal) ?>/login-page.php" class="btn btn-secondary btn-sm resident-nav-login" data-login-modal-trigger>Login</a>
+                            <a href="<?= esc($portal) ?>/login-page.php" class="btn btn-secondary btn-sm" data-login-modal-trigger>Login</a>
                         <?php endif; ?>
                     </div>
                 </nav>
-                <?php if (!$is_resident): ?>
-                    <?php /* Phone only: Login stays on the bar instead of two taps
-                             deep behind the hamburger (the in-menu Login above is
-                             hidden at this width; Register stays in the menu, and
-                             the login page links to it). After the <nav> in the
-                             DOM so initLoginModal()'s triggers[0], which gets
-                             focus back when the desktop modal closes, is still
-                             the visible desktop button; CSS `order` puts this one
-                             before the hamburger visually. */ ?>
-                    <a href="<?= esc($portal) ?>/login-page.php" class="btn btn-secondary btn-sm resident-navbar-login-mobile" data-login-modal-trigger>Login</a>
-                <?php endif; ?>
             </div>
         </header>
 

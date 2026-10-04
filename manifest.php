@@ -27,7 +27,7 @@ header('Content-Type: application/manifest+json');
 
 echo json_encode([
     'name' => 'Barangay Balibago Portal',
-    'short_name' => 'Barangay RMS',
+    'short_name' => 'Barangay Balibago Lian',
     'description' => 'Resident e-services for Barangay Balibago, Lian, Batangas: document requests, court reservation, survey, and announcements.',
     'start_url' => BASE_URL . '/modules/resident/index.php',
     'scope' => BASE_URL . '/modules/resident/',

@@ -107,7 +107,7 @@ $unread_count += count($unseen_docreqs) + count($unseen_reservations);
 <body>
     <div class="admin-container">
         <header class="navbar">
-            <a href="<?= esc($portal) ?>/index.php" class="navbar-brand">Barangay RMS</a>
+            <a href="<?= esc($portal) ?>/index.php" class="navbar-brand resident-portal-brand"><span>Barangay Balibago Lian</span></a>
             <?php /* Kept OUTSIDE .resident-portal-menu on purpose: it opens its
                      own popup and should stay reachable even while the mobile
                      hamburger menu is collapsed, instead of being hidden away
