@@ -99,10 +99,11 @@ function chatbot_docreq_found_reply(array $record): string
         DOCREQ_STATUS_SUBMITTED  => 'It has been received and is waiting to be picked up for review.',
         DOCREQ_STATUS_EVALUATION => 'It is currently being reviewed by barangay staff.',
         DOCREQ_STATUS_COMPLETED  => 'It is ready &mdash; you can download it from ' . $my_requests . '.',
+        DOCREQ_STATUS_REVOKED    => 'The barangay revoked it, so it is no longer valid. See ' . $my_requests . ' for the reason, or contact the Barangay Hall.',
         default => '',
     };
 
-    return "Your {$doc} request (ref {$ref}) is currently: <strong>" . esc($record['status_name']) . '</strong>. ' . $status_note;
+    return "Your {$doc} request (ref {$ref}) is currently: <strong>" . esc(docreq_status_label($record['status_name'])) . '</strong>. ' . $status_note;
 }
 /**
  * The reply for a message with code-shaped tokens, or null to fall

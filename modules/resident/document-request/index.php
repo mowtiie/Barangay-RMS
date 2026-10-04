@@ -77,6 +77,7 @@ function tracker_status_badge_color(?string $status): string
         DOCREQ_STATUS_SUBMITTED  => 'var(--color-text-light)',
         DOCREQ_STATUS_EVALUATION => 'var(--color-warning)',
         DOCREQ_STATUS_COMPLETED  => 'var(--color-success)',
+        DOCREQ_STATUS_REVOKED    => 'var(--color-danger)',
         default                  => 'var(--color-text-light)',
     };
 }
@@ -420,7 +421,7 @@ require __DIR__ . '/../portal/partials/header.php';
                         <div class="request-type"><?= esc($r['doctype_name'] ?? 'Unknown') ?></div>
                     </div>
                     <span class="request-status-badge" style="background-color:<?= tracker_status_badge_color($r['status_name']) ?>;">
-                        <?= esc($r['status_name'] ?? 'Unknown') ?>
+                        <?= esc(docreq_status_label($r['status_name'])) ?>
                     </span>
                 </div>
 

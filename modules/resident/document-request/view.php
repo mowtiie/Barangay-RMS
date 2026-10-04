@@ -111,11 +111,24 @@ require __DIR__ . '/../portal/partials/header.php';
 
 <div class="panel">
     <h2>
-        <span class="badge" style="background-color:<?= docreq_status_badge_color($status) ?>;"><?= esc($status ?? 'Unknown') ?></span>
+        <span class="badge" style="background-color:<?= docreq_status_badge_color($status) ?>;"><?= esc(docreq_status_label($status)) ?></span>
         <?= esc($r['doctype_name'] ?? 'Unknown document') ?>
     </h2>
 
-    <?php if ($status === DOCREQ_STATUS_COMPLETED): ?>
+    <?php if ($status === DOCREQ_STATUS_REVOKED): ?>
+        <div class="alert alert-error">
+            The barangay <strong>revoked</strong> this document on <?= esc(format_date($r['revoked_at'], 'F j, Y')) ?>, so it is no longer valid
+            and can't be downloaded. Reason: <?= esc((string) $r['revoke_reason']) ?>
+        </div>
+        <p>If you still need this document, file a new request, or contact the Barangay Hall.</p>
+    <?php elseif ($status === DOCREQ_STATUS_COMPLETED && $r['channel'] === DOCREQ_CHANNEL_WALKIN): ?>
+        <?php // Read-only (plan D15): copies were printed at the counter; download.php refuses too. ?>
+        <p>
+            This document was issued to you at the barangay hall on
+            <strong><?= esc(format_date(docreq_issued_on($r), 'F j, Y')) ?></strong>, and its copies were printed there.
+            It's listed here for your records. For another copy, ask at the barangay hall.
+        </p>
+    <?php elseif ($status === DOCREQ_STATUS_COMPLETED): ?>
         <?php if ($expired): ?>
             <p>
                 Your document was released, and its download period ended on
@@ -217,7 +230,8 @@ require __DIR__ . '/../portal/partials/header.php';
     <?php endif; ?>
 </div>
 
-<?php if ($status === DOCREQ_STATUS_COMPLETED && !empty($r['qr_code_value'])): ?>
+<?php // Not for a walk-in: its printed copies each carry their own QR code (document_copies), not this one. ?>
+<?php if ($status === DOCREQ_STATUS_COMPLETED && !empty($r['qr_code_value']) && $r['channel'] !== DOCREQ_CHANNEL_WALKIN): ?>
     <div class="panel">
         <h2>Verification QR</h2>
         <p class="text-muted">This is the same code printed on your released document  for your own reference, or to show anyone who needs to confirm it's genuine.</p>

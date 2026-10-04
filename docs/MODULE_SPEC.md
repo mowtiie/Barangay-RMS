@@ -123,8 +123,16 @@ issuance details.
 > REVISION IN PROGRESS (2026-10, per adviser  confirm;
 > `docs/DOCREQ_REVISION_PLAN.md`). Document Requests is now two tabs:
 > **Walk-in Issuance** (default, `walkin.php`, permission
-> `document_walkin.issue`) and **Requests** (the list below, becomes
-> "Issued Documents" in Phase 4). A walk-in is **issued on the spot**,
+> `document_walkin.issue`) and **Issued Documents** (`index.php`, a log
+> of every issued document, online and walk-in: Issued / Expired /
+> Revoked / Awaiting review filters, copies, amount, valid-until). From a
+> document's detail page staff can **Reprint** a walk-in, **Grant an extra
+> copy** on an online one (`document_requests.grant_copy`), and **Revoke**
+> it with a reason (`document_requests.revoke`): its QR codes then show
+> "Revoked: not valid", no more copies print, the resident is told, and
+> it's not a refund. **Revoke & re-issue** reopens Walk-in Issuance with
+> the same details. Issued documents can't be archived or edited. A
+> walk-in is **issued on the spot**,
 > with no Submitted/Evaluation steps: staff look the person up in
 > Resident Records (autofill; their details are re-read server-side) or
 > type them in, pick the document and purpose, and record copies and the

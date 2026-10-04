@@ -238,12 +238,38 @@ function docreq_advance_label(string $current): ?string
 function docreq_status_badge_color(?string $status): string
 {
     return match ($status) {
-        DOCREQ_STATUS_SUBMITTED  => 'var(--color-warning)',
-        DOCREQ_STATUS_EVALUATION => 'var(--color-primary-light)',
-        DOCREQ_STATUS_COMPLETED  => 'var(--color-success)',
-        default                  => 'var(--color-text-light)',
+        DOCREQ_STATUS_SUBMITTED        => 'var(--color-warning)',
+        DOCREQ_STATUS_EVALUATION       => 'var(--color-primary-light)',
+        DOCREQ_STATUS_COMPLETED        => 'var(--color-success)',
+        DOCREQ_STATUS_AWAITING_PAYMENT => 'var(--color-warning)',
+        DOCREQ_STATUS_REVOKED          => 'var(--color-danger)',
+        default                        => 'var(--color-text-light)',
     };
 }
+
+/**
+ * What a status is called on screen. 'Completed' stays the stored value
+ * (every DOCREQ_STATUS_COMPLETED check, the verify page and retention key
+ * off it) but reads "Issued" since the 2026-10 revision
+ * (docs/DOCREQ_REVISION_PLAN.md §4).
+ */
+function docreq_status_label(?string $status): string
+{
+    return $status === DOCREQ_STATUS_COMPLETED ? 'Issued' : (string) ($status ?? 'Unknown');
+}
+
+/**
+ * SQL for an issued document's valid-until moment (aliases `dr` =
+ * document_request, `dt` = document_type), the database twin of
+ * docreq_valid_until(): issue date + the validity frozen at release
+ * (falling back to the document type's current setting for an old row).
+ * Pair it with DOCREQ_SQL_NEVER_EXPIRES, since 0 months = never expires.
+ * Fixed text, no input, so it's safe to splice into a query.
+ */
+const DOCREQ_SQL_VALID_UNTIL =
+    'DATE_ADD(COALESCE(dr.issued_at, dr.date_modified, dr.date_added),
+              INTERVAL COALESCE(dr.validity_months_at_release, dt.validity_months) MONTH)';
+const DOCREQ_SQL_NEVER_EXPIRES = 'COALESCE(dr.validity_months_at_release, dt.validity_months, 0) = 0';
 
 /**
  * The public URL a released document's QR code points at. $absolute

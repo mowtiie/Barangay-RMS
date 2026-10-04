@@ -3,13 +3,20 @@
  * =====================================================================
  * DOCUMENT REQUEST DETAIL  modules/admin/document-requests/view.php
  * =====================================================================
- * One request in full, with the workflow controls for its current
- * stage. All state changes POST to controller.php; this page only
- * reads and renders.
+ * One request in full, with the controls for its current state. All
+ * state changes POST to controller.php; this page only reads and renders.
  *
- *   Submitted  → [Move to Evaluation]  [Reject]  [Edit]
- *   Evaluation → [Approve & Release]   [Reject]  [Edit]
- *   Completed  → QR verification code + [Print Document]
+ *   Submitted  → [Move to Evaluation]  [Reject]  [Edit]   (online, until
+ *   Evaluation → [Approve & Release]   [Reject]  [Edit]    Phase 5)
+ *   Issued     → copy history; [Reprint] (walk-in) · [Grant extra copy]
+ *                (online) · [Revoke] / [Revoke & re-issue] (walk-in);
+ *                a pre-revision document with no copy rows keeps its
+ *                single QR + [Print Document]
+ *   Revoked    → who / when / why; nothing else to do
+ *
+ * Each button shows only with its permission (document_walkin.issue,
+ * document_requests.grant_copy / .revoke); the controller re-checks.
+ * 2026-10 revision, Phase 4 (docs/DOCREQ_REVISION_PLAN.md §5.3, §9).
  * =====================================================================
  */
 
@@ -62,6 +69,30 @@ $tx->execute([$id]);
 $txn = $tx->fetch() ?: null;
 
 $status = $r['status_name'];
+$is_issued = $status === DOCREQ_STATUS_COMPLETED;
+$is_revoked = $status === DOCREQ_STATUS_REVOKED;
+$in_review = in_array($status, [DOCREQ_STATUS_SUBMITTED, DOCREQ_STATUS_EVALUATION], true);
+
+// Numbered copies (2026-10 revision) with who printed each: a staff
+// username, or the resident for an online copy.
+$copies = docreq_copies($pdo, $id);
+$staff_names = [];
+$staff_ids = array_filter(array_merge(
+    array_column($copies, 'printed_by_user'),
+    [$r['issued_by'], $r['revoked_by']]
+));
+if ($staff_ids) {
+    $ph = implode(',', array_fill(0, count($staff_ids), '?'));
+    $us = $pdo->prepare("SELECT id, username FROM users WHERE id IN ($ph)");
+    $us->execute(array_values($staff_ids));
+    foreach ($us as $u) {
+        $staff_names[(int) $u['id']] = $u['username'];
+    }
+}
+$staff_name = fn ($uid) => $uid ? ($staff_names[(int) $uid] ?? 'Staff #' . (int) $uid) : '';
+$copy_allowed = $r['channel'] === DOCREQ_CHANNEL_ONLINE && $r['copies_allowed'] !== null
+    ? (int) $r['copies_allowed'] + (int) $r['copies_granted']
+    : null;
 
 // Data retention (includes/data-retention.php): docreq_retention_days() after
 // release the applicant's personal details are erased, so the document can no
@@ -73,14 +104,19 @@ $erased_note = '<span class="text-muted">Erased (data retention)</span>';
 // Document validity (includes/document-validity.php)  how long the ISSUED
 // document stays valid for its purpose, NOT how long we keep its data
 // (the $expired/$expires_at pair above). Only meaningful once released.
-$valid_until = $status === DOCREQ_STATUS_COMPLETED ? docreq_valid_until($r) : null;
+$valid_until = ($is_issued || $is_revoked) ? docreq_valid_until($r) : null;
 $past_validity = docreq_is_past_validity($valid_until);
 $next = docreq_next_status($status);
 $advance_label = docreq_advance_label($status);
-// docs/WALKIN_DOCUMENT_FEE_PLAN.md  walk-in is free (until the 2026-10
-// revision's Phase 3). Channel column, not resident_id: plan S1.
+// Channel column, not resident_id (plan S1). A walk-in issued through
+// Walk-in Issuance has its real amount in the transactions row; only an
+// old-flow walk-in still reads as free (docs/WALKIN_DOCUMENT_FEE_PLAN.md).
 $is_walkin = $r['channel'] === DOCREQ_CHANNEL_WALKIN;
 $fee = docreq_effective_fee($r['channel'], (int) $r['doc_type']);
+$can_reprint = $is_issued && $is_walkin && $copies && !$expired && has_permission('document_walkin.issue');
+$can_grant = $is_issued && !$is_walkin && has_permission('document_requests.grant_copy');
+$can_revoke = $is_issued && has_permission('document_requests.revoke');
+$can_reissue = $can_revoke && $is_walkin && has_permission('document_walkin.issue');
 
 // PayMongo gate (Phase 10): an online-paid request can't be advanced
 // until PayMongo confirms the payment via webhook (transac_status =
@@ -123,6 +159,8 @@ $message = get_message();
         .action-bar { display:flex; gap:var(--spacing-8); flex-wrap:wrap; align-items:center; }
         .reject-box { margin-top:var(--spacing-16); }
         .reject-box summary { cursor:pointer; color:var(--color-danger); font-weight:var(--font-weight-medium); }
+        .grant-box summary { color:var(--color-accent); }
+        .copy-kind { font-size:12px; color:var(--color-text-light); }
     </style>
 </head>
 <body>
@@ -133,7 +171,7 @@ $message = get_message();
             <?php render_admin_sidebar('document_requests'); ?>
 
             <div class="main-content">
-                <p><a href="index.php" class="back-link">&larr; Back to queue</a></p>
+                <p><a href="index.php<?= $in_review ? '?status=Open' : '' ?>" class="back-link">&larr; Back to <?= $in_review ? 'requests awaiting review' : 'Issued Documents' ?></a></p>
                 <div class="page-header">
                     <h1>Reference Code: <?= esc($r['ref_code']) ?></h1>
                 </div>
@@ -146,20 +184,31 @@ $message = get_message();
 
                 <div class="panel">
                     <h2>
-                        <span class="badge" style="background-color:<?= docreq_status_badge_color($status) ?>;"><?= esc($status) ?></span>
+                        <span class="badge" style="background-color:<?= docreq_status_badge_color($status) ?>;"><?= esc(docreq_status_label($status)) ?></span>
                         <?= esc($r['doctype_name'] ?? 'Unknown document') ?>
                     </h2>
 
-                    <div class="progress">
-                        <?php foreach ($stages as $i => $stage): ?>
-                            <div class="step <?= $i < $current_stage_index ? 'done' : ($i === $current_stage_index ? 'current' : '') ?>">
-                                <?= esc($stage) ?>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
+                    <?php if ($is_revoked): ?>
+                        <div class="alert alert-error">
+                            <strong>Revoked</strong> on <?= esc(format_date($r['revoked_at'], 'M d, Y g:i A')) ?>
+                            <?= $r['revoked_by'] ? 'by ' . esc($staff_name($r['revoked_by'])) : '' ?>.
+                            Reason: <?= esc((string) $r['revoke_reason']) ?><br>
+                            Its QR codes now show it as revoked, and no more copies can be printed.
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if ($in_review): ?>
+                        <div class="progress">
+                            <?php foreach ($stages as $i => $stage): ?>
+                                <div class="step <?= $i < $current_stage_index ? 'done' : ($i === $current_stage_index ? 'current' : '') ?>">
+                                    <?= esc(docreq_status_label($stage)) ?>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
 
                     <div class="action-bar">
-                        <?php if ($next !== null): ?>
+                        <?php if ($in_review && $next !== null): ?>
                             <?php if ($awaiting_payment): ?>
                                 <span class="badge" style="background-color:var(--color-warning);">Awaiting payment confirmation</span>
                                 <span class="text-muted">This request was paid online via PayMongo  it can't be evaluated until the payment is confirmed<?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? ' (the last attempt failed; the resident can retry from their tracker)' : '' ?>.</span>
@@ -171,22 +220,64 @@ $message = get_message();
                                 </form>
                             <?php endif; ?>
                             <a href="form.php?id=<?= $id ?>" class="btn btn-secondary">Edit details</a>
-                        <?php else: ?>
+                        <?php elseif ($is_issued): ?>
                             <?php if ($expired): ?>
-                                <span class="text-muted">Released over <?= docreq_retention_days() ?> days ago — personal details erased under the data retention policy, so it can't be reprinted.</span>
-                            <?php else: ?>
+                                <span class="text-muted">Issued over <?= docreq_retention_days() ?> days ago — personal details erased under the data retention policy, so it can't be reprinted.</span>
+                            <?php elseif ($can_reprint): ?>
+                                <form method="post" action="controller.php?action=reprint&amp;id=<?= $id ?>" style="display:inline">
+                                    <?= csrf_input() ?>
+                                    <input type="hidden" name="back" value="view">
+                                    <button type="submit" class="btn btn-primary" data-confirm="Print one more numbered copy of <?= esc($r['ref_code']) ?>?">Reprint (new copy)</button>
+                                </form>
+                                <span class="text-muted">Reprintable until <?= esc(date('M d, Y', $expires_at)) ?>.</span>
+                            <?php elseif (!$copies): ?>
                                 <a href="print.php?id=<?= $id ?>" target="_blank" class="btn btn-primary">Print Document</a>
                                 <span class="text-muted">Reprintable until <?= esc(date('M d, Y', $expires_at)) ?>.</span>
                             <?php endif; ?>
                         <?php endif; ?>
 
-                        <form method="post" action="controller.php?action=archive&id=<?= $id ?>" style="display:inline">
-                            <?= csrf_input() ?>
-                            <button type="submit" class="btn btn-danger">Archive</button>
-                        </form>
+                        <?php if ($in_review): ?>
+                            <form method="post" action="controller.php?action=archive&id=<?= $id ?>" style="display:inline">
+                                <?= csrf_input() ?>
+                                <button type="submit" class="btn btn-danger">Archive</button>
+                            </form>
+                        <?php endif; ?>
                     </div>
 
-                    <?php if ($next !== null): ?>
+                    <?php if ($can_grant): ?>
+                        <details class="reject-box grant-box">
+                            <summary>Grant an extra copy</summary>
+                            <form method="post" action="controller.php?action=grant_copy&amp;id=<?= $id ?>" style="margin-top:var(--spacing-8)">
+                                <?= csrf_input() ?>
+                                <div class="form-group">
+                                    <label for="grant_reason">Reason *</label>
+                                    <p class="text-muted"><small>e.g. the resident's print failed or the copy was spoiled. Recorded in the Audit Trail. Copies so far: <?= count($copies) ?><?= $copy_allowed !== null ? ' of ' . $copy_allowed : '' ?>.</small></p>
+                                    <input type="text" id="grant_reason" name="reason" class="form-input" maxlength="255" required>
+                                </div>
+                                <button type="submit" class="btn btn-secondary">Grant one extra copy</button>
+                            </form>
+                        </details>
+                    <?php endif; ?>
+
+                    <?php if ($can_revoke): ?>
+                        <details class="reject-box">
+                            <summary>Revoke this document</summary>
+                            <form method="post" action="controller.php?action=revoke&amp;id=<?= $id ?>" style="margin-top:var(--spacing-8)">
+                                <?= csrf_input() ?>
+                                <div class="form-group">
+                                    <label for="revoke_reason">Reason *</label>
+                                    <p class="text-muted"><small>Recorded in the Audit Trail and shown to the resident. Every copy's QR code will show the document as revoked. Not a refund: refund a paid online request in the PayMongo dashboard.</small></p>
+                                    <textarea id="revoke_reason" name="reason" class="form-input" rows="2" maxlength="500" required placeholder="e.g. wrong birth date entered; issued by mistake"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-danger" data-confirm="Revoke <?= esc($r['ref_code']) ?>? Its QR codes will show it as revoked. This can't be undone.">Revoke</button>
+                                <?php if ($can_reissue): ?>
+                                    <button type="submit" name="reissue" value="1" class="btn btn-secondary" data-confirm="Revoke <?= esc($r['ref_code']) ?> and issue a corrected one? You'll go to Walk-in Issuance with its details filled in.">Revoke &amp; re-issue</button>
+                                <?php endif; ?>
+                            </form>
+                        </details>
+                    <?php endif; ?>
+
+                    <?php if ($in_review && $next !== null): ?>
                         <details class="reject-box">
                             <summary>Reject this request</summary>
                             <form method="post" action="controller.php?action=reject&id=<?= $id ?>" style="margin-top:var(--spacing-8)">
@@ -232,12 +323,25 @@ $message = get_message();
                     <dl class="detail-grid">
                         <div><dt>Reference code</dt><dd><?= esc($r['ref_code']) ?></dd></div>
                         <div><dt>Document</dt><dd><?= esc($r['doctype_name'] ?? 'Unknown') ?></dd></div>
-                        <div><dt>Fee</dt><dd>₱<?= number_format($fee, 2) ?><?= $is_walkin ? ' (free  walk-in)' : ($fee == 0.0 ? ' (free)' : '') ?></dd></div>
+                        <?php if ($is_walkin && $r['issued_by'] !== null && $txn): ?>
+                            <div><dt>Amount collected</dt><dd>₱<?= number_format((float) $txn['amount'], 2) ?></dd></div>
+                            <?php if ($r['fee_note']): ?>
+                                <div><dt>Amount note</dt><dd><?= esc($r['fee_note']) ?></dd></div>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <div><dt>Fee</dt><dd>₱<?= number_format($fee, 2) ?><?= $is_walkin ? ' (free  walk-in)' : ($fee == 0.0 ? ' (free)' : '') ?></dd></div>
+                        <?php endif; ?>
                         <div><dt>Payment method</dt><dd><?= esc($r['payment_name'] ?: 'Not specified / cash at counter') ?></dd></div>
                         <div><dt>Payment status</dt><dd><?= esc($r['transac_status'] ?: '') ?></dd></div>
-                        <div><dt>Requested</dt><dd><?= esc(format_date($r['date_added'], 'M d, Y g:i A')) ?></dd></div>
+                        <div><dt><?= $is_walkin && $r['issued_by'] !== null ? 'Issued' : 'Requested' ?></dt><dd><?= esc(format_date($r['date_added'], 'M d, Y g:i A')) ?></dd></div>
+                        <?php if ($r['issued_by'] !== null): ?>
+                            <div><dt>Issued by</dt><dd><?= esc($staff_name($r['issued_by'])) ?></dd></div>
+                        <?php endif; ?>
+                        <?php if ($copy_allowed !== null): ?>
+                            <div><dt>Copies printed</dt><dd><?= count($copies) ?> of <?= $copy_allowed ?><?= (int) $r['copies_granted'] > 0 ? ' (incl. ' . (int) $r['copies_granted'] . ' granted)' : '' ?></dd></div>
+                        <?php endif; ?>
                         <div><dt>Last updated</dt><dd><?= $r['date_modified'] ? esc(format_date($r['date_modified'], 'M d, Y g:i A')) : '' ?></dd></div>
-                        <?php if ($status === DOCREQ_STATUS_COMPLETED): ?>
+                        <?php if ($is_issued || $is_revoked): ?>
                             <div>
                                 <dt>Valid until</dt>
                                 <dd>
@@ -255,7 +359,29 @@ $message = get_message();
 
                 <?php render_payment_ack_panel($pdo, 'docreq', $id, has_permission(payment_ack_permission('docreq', 'resend'))); ?>
 
-                <?php if ($status === DOCREQ_STATUS_COMPLETED): ?>
+                <?php if ($copies): ?>
+                    <div class="panel">
+                        <h2>Copies</h2>
+                        <p class="text-muted">Each printed copy has its own QR code; scanning it names the copy<?= $is_revoked ? ' and shows the document as revoked' : '' ?>.</p>
+                        <div class="table-container">
+                            <table class="table-striped">
+                                <thead><tr><th>Copy</th><th>Printed</th><th>By</th><th>Verify</th></tr></thead>
+                                <tbody>
+                                    <?php foreach ($copies as $c): ?>
+                                        <tr>
+                                            <td><?= esc(docreq_copy_label($c, $copy_allowed)) ?> <span class="copy-kind">(<?= esc($c['kind']) ?>)</span></td>
+                                            <td><?= esc(format_date($c['printed_at'], 'M d, Y g:i A')) ?></td>
+                                            <td><?= $c['printed_by_user'] ? esc($staff_name($c['printed_by_user'])) : ($c['printed_by_resident'] ? 'Resident #' . (int) $c['printed_by_resident'] : '') ?></td>
+                                            <td><a href="<?= esc(docreq_verify_url($c['qr_token'], false)) ?>" target="_blank">Open</a></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($is_issued && !$copies): ?>
                     <div class="panel">
                         <h2>Verification QR</h2>
                         <p class="text-muted">This is the code printed on the released document. Anyone can scan it to confirm the document is genuine  it opens the public verification page below.</p>
@@ -281,7 +407,9 @@ $message = get_message();
                             </div>
                         </div>
                     </div>
+                <?php endif; ?>
 
+                <?php if ($is_issued || $is_revoked): ?>
                     <div class="panel">
                         <h2>Revenue</h2>
                         <?php if ($txn): ?>
