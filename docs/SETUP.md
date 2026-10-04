@@ -146,38 +146,12 @@ anything holding real resident data.
 
 ## 5. Set up the `.env` file
 
-The app reads DB credentials and app config from a `.env` file at the
-project root  this file is git-ignored, so each person keeps their own.
-
-1. Copy `.env.example` to `.env` (same folder):
-   ```
-   copy .env.example .env
-   ```
-2. Open `.env` and check these values match your local setup:
-   ```
-   DB_HOST=localhost
-   DB_NAME=census_db
-   DB_USER=root
-   DB_PASS=
-   ```
-   A stock XAMPP install uses `root` with **no password**, so the
-   defaults usually work as-is. Only change `DB_PASS` if MySQL was
-   configured with a root password.
-3. Check `BASE_URL` and `APP_BASE_URL` match how you're accessing the
-   site locally. If the project folder is named `Barangay-RMS` under
-   `htdocs`, the defaults are correct:
-   ```
-   BASE_URL=/Barangay-RMS
-   APP_BASE_URL=http://localhost/Barangay-RMS
-   ```
-4. Leave `PAYMONGO_*` and `MYSQLDUMP_PATH`/`MYSQL_CLI_PATH`/`BACKUP_FORCE_METHOD`
-   blank for now  they're optional (payments fall back to "pay at the
-   counter", backups fall back to a pure-PHP method). Fill them in only
-   if you're specifically testing PayMongo or the mysqldump-based backup.
-
-**Important:** never commit your `.env` file. It's already in
-`.gitignore`, so a normal `git add`/`commit` won't pick it up  but
-double-check `git status` before committing if you ever see it listed.
+The app reads its database credentials, URLs and API keys from a
+git-ignored `.env` file at the project root. Follow
+**[`docs/ENV.md` §2, Create your local `.env`](ENV.md#2-create-your-local-env)**:
+copy `.env.example` to `.env`; the defaults already fit a stock XAMPP
+install in `htdocs/Barangay-RMS`. That doc covers every setting, the
+values for each environment, and keeping the file safe.
 
 ## 6. Load the site
 
@@ -197,9 +171,9 @@ site's link graph and out of search results); it isn't a secret, so the
 login page itself carries the real protection (CSRF, per-username+IP
 lockout, enumeration-safe errors, Argon2id, session-role revalidation).
 
-If you see a "Database config error" message, it means either `.env` is
-missing/mis-copied, or the DB credentials in it don't match your MySQL
-setup  re-check step 5.
+If you see a "Database config error" message, `.env` is missing, has a
+syntax error, or its DB credentials don't match your MySQL: see
+[`docs/ENV.md` §9](ENV.md#9-troubleshooting).
 
 ## 7. Deploying to production (live domain)
 
@@ -240,8 +214,8 @@ account to check  no way to verify them in advance:
 
 > **No shell at all?** In cPanel → *Databases* → **Remote MySQL**, add
 > your current public IP to the allow-list. Point a local copy of `.env`
-> at the live `DB_HOST` (the server's hostname, not `localhost`) /
-> `DB_USER` / `DB_PASS` / `DB_NAME`, and run the two CLI-only steps
+> at the live database ([`docs/ENV.md` §5.4](ENV.md#54-live-server-production),
+> "No shell on the host?"), and run the two CLI-only steps
 > below (§7.5, §7.6) from your own machine's PHP instead of the server's.
 > Nothing else in normal operation needs shell access once those two
 > have run.
@@ -319,24 +293,11 @@ won't work here  do this part through the control panel instead:
 
 ### 7.3 Write the production `.env`
 
-Never commit this file.
-```
-DB_HOST=localhost            ; almost always localhost even on shared hosting
-DB_NAME=youraccount_census_db
-DB_USER=youraccount_dbuser
-DB_PASS=<the db user's password>
-
-BASE_URL=                     ; empty  the app is at the domain root
-APP_BASE_URL=http://yourdomain.com    ; switch to https:// once SSL is live (§7.8)
-```
-Fill in `PAYMONGO_*` only when you switch payments on (keep test-mode
-keys during the defense). Sanity-check the connection before going
-further:
-```
-cd ~/public_html
-php -r "require 'config/db.php'; echo test_db_connection(\$pdo)['message'], PHP_EOL;"
-```
-Want `Database connection OK.`  anything else means a typo in `.env`.
+Create `~/public_html/.env` on the server with the production values in
+**[`docs/ENV.md` §5.4](ENV.md#54-live-server-production)**, set its
+permissions to `600` ([§6.2](ENV.md#62-keep-it-off-the-web)), and run
+the connection check shown there. Don't continue until it prints
+`Database connection OK.`
 
 ### 7.4 Fix the one remaining environment-specific path
 
@@ -391,7 +352,7 @@ Certificates" page, which is for manually purchased certs  AutoSSL's
 own status is a separate icon). A newly-pointed domain can take a while
 for DNS to settle before AutoSSL can even run; that's normal, not a
 failure. Once it shows an active certificate, switch `.env`'s
-`APP_BASE_URL` to `https://`  the `.htaccess` HTTPS-redirect block
+`APP_BASE_URL` to `https://` ([`docs/ENV.md` §5.4](ENV.md#54-live-server-production))  the `.htaccess` HTTPS-redirect block
 already exempts only `localhost`, so it'll correctly force HTTPS on the
 live domain without any other change.
 
@@ -422,8 +383,7 @@ to start from a fresh reset instead  see [§4's "Starting over"](#starting-over-
 
 | Symptom | Likely cause |
 |---|---|
-| "Database config error: .env file not found" | You skipped step 5  copy `.env.example` to `.env`. |
-| "could not parse .env file" | A line uses `#` for comments instead of `;`, or has stray characters. Compare against `.env.example`. |
+| Any `.env` error ("file not found", "could not parse", wrong URLs, a setting that seems ignored) | See [`docs/ENV.md` §9](ENV.md#9-troubleshooting). |
 | Blank page / 500 error | Check Apache's error log (`xampp/apache/logs/error.log`)  usually a PHP version mismatch or missing extension. On a live host, also `mod_headers`/`mod_rewrite` missing (see §7.4). |
 | Logged in as chairman/secretary/bhw but every menu item 403s | `role_permissions` is empty  run `php scripts/migrate-permissions.php --apply` (§4 locally, §7.5 on the live DB). |
 | Can't log in to admin side | No staff account exists yet  run `php scripts/create-admin.php` for the System Administrator, then optionally `php scripts/seed-demo-data.php --yes` for the other staff (it prints the usernames). |
