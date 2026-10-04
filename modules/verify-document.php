@@ -78,6 +78,28 @@ if ($code !== '') {
     if ($locked_out) {
         error_log('Document verification: rate limit hit, ip=' . login_client_ip());
     } elseif (strlen($code) === 32 && ctype_xdigit($code)) {
+        // 2026-10 revision: each numbered printed copy has its own token
+        // (document_copies.qr_token, includes/document-copies.php), so a
+        // scan can say WHICH copy this is. Tried first; a pre-revision
+        // document's QR carries the request-level qr_code_value below.
+        $stmt = $pdo->prepare(
+            "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.docreq_purpose,
+                    dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name,
+                    dr.channel, dr.copies_allowed, dr.copies_granted,
+                    dc.copy_no, dc.kind, dc.printed_at,
+                    (SELECT COUNT(*) FROM document_copies o WHERE o.docreq_id = dr.id AND o.kind = 'original') AS originals
+             FROM document_copies dc
+             JOIN document_request dr ON dr.id = dc.docreq_id
+             LEFT JOIN document_type dt ON dr.doc_type = dt.id
+             LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
+             WHERE dc.qr_token = ?
+               AND dr.archive IS NULL
+               AND drs.status_name = ?"
+        );
+        $stmt->execute([strtolower($code), DOCREQ_STATUS_COMPLETED]);
+        $record = $stmt->fetch() ?: null;
+    }
+    if (!$locked_out && $record === null && strlen($code) === 32 && ctype_xdigit($code)) {
         $stmt = $pdo->prepare(
             "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.docreq_purpose,
                     dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name
@@ -90,7 +112,7 @@ if ($code !== '') {
         );
         $stmt->execute([strtolower($code), DOCREQ_STATUS_COMPLETED]);
         $record = $stmt->fetch() ?: null;
-    } elseif (strlen($code) === 6) {
+    } elseif (!$locked_out && strlen($code) === 6) {
         $stmt = $pdo->prepare(
             "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.docreq_purpose,
                     dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name
@@ -530,6 +552,20 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
                     <dt>Reference code</dt>
                     <dd class="verify-code"><?= esc($record['ref_code']) ?></dd>
                 </div>
+                <?php if (!empty($record['copy_no'])): ?>
+                    <?php
+                    // Which numbered copy this QR belongs to (2026-10
+                    // revision). An online copy counts against its limit;
+                    // a walk-in against how many were printed at issue.
+                    $copy_allowed = $record['channel'] === DOCREQ_CHANNEL_ONLINE && $record['copies_allowed'] !== null
+                        ? (int) $record['copies_allowed'] + (int) $record['copies_granted']
+                        : null;
+                    ?>
+                    <div class="verify-details-wide">
+                        <dt>Copy</dt>
+                        <dd><?= esc(docreq_copy_label($record, $copy_allowed)) ?>, printed <?= esc(format_date($record['printed_at'], 'F d, Y g:i A')) ?></dd>
+                    </div>
+                <?php endif; ?>
                 <div class="verify-details-wide">
                     <dt>Purpose</dt>
                     <dd><?= esc($record['docreq_purpose'] ?: 'Not recorded') ?></dd>

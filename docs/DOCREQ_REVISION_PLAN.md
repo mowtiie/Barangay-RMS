@@ -1,6 +1,6 @@
 # Document Request Revision Plan (2026-10, per adviser)
 
-**Status:** approved in discussion 2026-10-05. **Phases 1–2 DONE 2026-10-05** (schema + foundations; purposes); Phases 3–6 not built yet.
+**Status:** approved in discussion 2026-10-05. **Phases 1–3 DONE 2026-10-05** (schema + foundations; purposes; walk-in issuance); Phases 4–6 not built yet.
 **Modules affected:** 2.3 Document Request (staff), 1.1.1 / 1.1.2 Document
 Request + Request Tracker (resident), 2.6 Revenue Records, 2.7 Audit Trail.
 
@@ -446,7 +446,7 @@ Each phase is independently testable and committable.
 |---|---|---|
 | **1. Schema + foundations** ✅ | `scripts/migrate-docreq-revision.php` (S1–S12) + `DATABASE_SCHEMA.sql`, S13 catalog entry (not on a settings page yet), `log_resident_activity()` (online submit already uses it), Audit Trail actor column + Actor type filter, new permission keys seeded (old ones kept), `channel` replaces `resident_id IS NULL`, `docreq_issued_on()` for every release-date read | Done 2026-10-05. No visible workflow change; the old flow still works. |
 | **2. Purposes** ✅ | `document_purpose` CRUD (Settings → Document Purposes, `document_settings.edit`), shared `includes/document-purposes.php` + `initPurposeSelect()`, purpose dropdown + Other on the resident form and the (soon retired) staff walk-in form, `purpose_id` + label snapshot | Done 2026-10-05. Phase 3's Walk-in Issuance reuses `render_purpose_fields()`. |
-| **3. Walk-in Issuance** | Tab bar partial, `walkin.php`, resident-search endpoint + `initResidentSearch()`, `issue_walkin`, `document_copies`, multi-copy printout, Cash, Revenue amount, "Issued today", reprint | Retire `form.php` / `_form.php`. |
+| **3. Walk-in Issuance** ✅ | `includes/docreq-tabs.php`, `walkin.php`, `resident-search.php` + `initWalkinForm()` (search, amount, warning), `issue_walkin` + `reprint`, `includes/document-copies.php`, multi-copy printout, per-copy QR on the verify page (pulled forward from Phase 4, or printed copies wouldn't verify), Cash, Revenue amount, "Issued today", `require_any_permission()` for print, `document_requests.add` retired | Done 2026-10-05. **Deviations:** form.php keeps its edit mode (online requests still in review) and the add mode redirects to Walk-in Issuance; the list tab is labelled "Requests" until Phase 4 renames it. **Decided:** walk-in amount defaults to fee × copies; free = waive with a reason (replaces `WALKIN_DOCUMENT_FEE_PLAN.md`'s "walk-in is free"; tell the officials/adviser). |
 | **4. Issued Documents** | List rework (filters, columns, default Issued), detail page with copy history, Grant extra copy, Revoke, Revoke & Re-issue, verify page REVOKED + per-copy | Retire advance/reject. |
 | **5. Online instant** | Locked details, PayMongo-only, ₱0 instant path, duplicate rule, webhook issues the document, My Documents + Print a copy (FOR UPDATE), walk-in rows read-only, SMS rewrite, bell removal, show the copies setting on Barangay Settings, cancel leftover Submitted / Evaluation rows (§12) | The adviser's headline change. |
 | **6. Cleanup + docs** | Retention rule updates, chatbot/Terms copy, seeder, CLAUDE.md / MODULE_SPEC / README / REGRESSION_CHECKLIST / TESTING_GUIDE, qa-security-reviewer pass on the new endpoints | |

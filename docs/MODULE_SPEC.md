@@ -120,6 +120,23 @@ printed directly. **Every released document gets a unique QR code**
 that links to a verification page confirming authenticity and
 issuance details.
 
+> REVISION IN PROGRESS (2026-10, per adviser  confirm;
+> `docs/DOCREQ_REVISION_PLAN.md`). Document Requests is now two tabs:
+> **Walk-in Issuance** (default, `walkin.php`, permission
+> `document_walkin.issue`) and **Requests** (the list below, becomes
+> "Issued Documents" in Phase 4). A walk-in is **issued on the spot**,
+> with no Submitted/Evaluation steps: staff look the person up in
+> Resident Records (autofill; their details are re-read server-side) or
+> type them in, pick the document and purpose, and record copies and the
+> amount collected (fee × copies by default; a changed or waived amount
+> needs a reason; Cash is a payment method). Issue & Print creates the
+> document, its **numbered copies** ("Copy 1 of 2", each with its own QR
+> code, `document_copies`), and the Revenue row in one transaction. Staff
+> can reprint ("Reprint, Copy 3") from the "Issued today" strip. The QR
+> verification page says which copy was scanned. Walk-ins are no longer
+> free (supersedes `docs/WALKIN_DOCUMENT_FEE_PLAN.md` for new walk-ins).
+> Online requests still use review/release until Phase 5.
+
 ### 2.4 Blotter Records
 Secretary manages blotter/complaint records: active, settled, and
 scheduled cases.

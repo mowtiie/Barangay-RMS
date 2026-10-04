@@ -28,16 +28,32 @@ require_once __DIR__ . '/barangay-settings.php'; // punong_barangay_name
 /**
  * Echoes a complete standalone HTML page for the given request row.
  *
- * @param array  $r         a document_request row joined with doctype_name
- * @param string $back_url   where the on-screen "Back" link points (not shown when printed)
+ * With $copies (2026-10 revision, includes/document-copies.php) it prints
+ * one sheet per copy, each carrying that copy's own QR token and its copy
+ * line ("Copy 2 of 3", "Reprint, Copy 4"), page-broken so one print job
+ * produces all of them. Without, it prints the single pre-revision sheet
+ * verified by the request's own qr_code_value.
+ *
+ * @param array    $r        a document_request row joined with doctype_name
+ * @param string   $back_url where the on-screen "Back" link points (not shown when printed)
+ * @param array    $copies   docreq_copies() rows to print, or [] for the legacy single sheet
+ * @param int|null $allowed  online copy limit for docreq_copy_label(); NULL for walk-ins
  */
-function render_document_printout(array $r, string $back_url): void
+function render_document_printout(array $r, string $back_url, array $copies = [], ?int $allowed = null): void
 {
     $full_name = trim($r['firstname'] . ' ' . ($r['midname'] ? $r['midname'] . ' ' : '') . $r['lastname']);
-    $verify_url = docreq_verify_url($r['qr_code_value']);
     $released_on = docreq_issued_on($r);
     $valid_until = docreq_valid_until($r); // includes/document-validity.php  null = never expires
     $past_validity = docreq_is_past_validity($valid_until);
+
+    // One entry per sheet: [verify token, copy line or null].
+    $sheets = [];
+    foreach ($copies as $c) {
+        $sheets[] = [$c['qr_token'], docreq_copy_label($c, $allowed)];
+    }
+    if (!$sheets) {
+        $sheets[] = [$r['qr_code_value'], null];
+    }
     ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -68,18 +84,31 @@ function render_document_printout(array $r, string $back_url): void
         .meta { margin-top: 32px; font-size: 11px; color: #666; border-top: 1px solid #ccc; padding-top: 8px; }
         .toolbar { text-align: center; margin-bottom: 24px; }
         .toolbar button, .toolbar a { font-family: Arial, sans-serif; font-size: 13px; padding: 8px 16px; margin: 0 4px; cursor: pointer; }
-        @media print { .toolbar { display: none; } body { padding: 0; } }
+        .toolbar .copies-note { display: block; margin-top: 8px; font-family: Arial, sans-serif; font-size: 12px; color: #555; }
+        .copy-line { text-align: right; font-family: Arial, sans-serif; font-size: 11px; font-weight: bold; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px; }
+        .sheet + .sheet { margin-top: 64px; padding-top: 40px; border-top: 2px dashed #bbb; }
+        @media print {
+            .toolbar { display: none; } body { padding: 0; }
+            .sheet + .sheet { break-before: page; page-break-before: always; margin-top: 0; padding-top: 0; border-top: 0; }
+        }
     </style>
 </head>
 <body>
     <div class="toolbar">
         <button type="button" onclick="window.print()">Print / Save as PDF</button>
         <a href="<?= esc($back_url) ?>">Back</a>
+        <?php if (count($sheets) > 1): ?>
+            <span class="copies-note"><?= count($sheets) ?> copies: each prints on its own page with its own verification code.</span>
+        <?php endif; ?>
     </div>
 
     <?php $org = report_org_lines(); // shared with includes/report-export.php so the letterhead text exists in one place ?>
     <?php $signatory = trim(barangay_setting('punong_barangay_name')); // Barangay Settings; blank = no name printed ?>
+    <?php foreach ($sheets as [$token, $copy_line]): $verify_url = docreq_verify_url($token); ?>
     <div class="sheet">
+        <?php if ($copy_line !== null): ?>
+            <div class="copy-line"><?= esc($copy_line) ?></div>
+        <?php endif; ?>
         <div class="letterhead">
             <div class="rep"><?= esc($org[0]) ?></div>
             <div class="rep"><?= esc($org[1]) ?></div>
@@ -126,10 +155,12 @@ function render_document_printout(array $r, string $back_url): void
         <div class="meta">
             Verify this document at <?= esc($verify_url) ?> &bull;
             Reference <?= esc($r['ref_code']) ?> &bull;
+            <?= $copy_line !== null ? esc($copy_line) . ' &bull; ' : '' ?>
             Generated <?= esc(date('F d, Y g:i A')) ?>.
             This printout is the barangay's issued copy; tampering voids it.
         </div>
     </div>
+    <?php endforeach; ?>
 
     <script>
         if (!window.__printed) { window.__printed = true; window.addEventListener('load', function () { window.print(); }); }

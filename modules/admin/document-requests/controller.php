@@ -9,8 +9,6 @@
  * calls log_activity() after a successful write (Audit Trail, 2.8.2).
  *
  * Actions:
- *   add       create a walk-in request (channel 'walkin', resident_id
- *              NULL, status Submitted, generated ref_code)
  *   edit      fix applicant/purpose/payment before release (blocked
  *              once Completed)
  *   advance   forward-only status step: Submitted -> Evaluation, or
@@ -21,6 +19,16 @@
  *   reject    the request won't be issued: soft-archive it, with the
  *              reason recorded in the activity log.
  *   archive   plain soft-delete from the detail page.
+ *   issue_walkin  (2026-10 revision, Phase 3) Walk-in Issuance: issue a
+ *              document on the spot  Completed immediately, QR + validity
+ *              + N numbered copies + the Revenue row for the amount
+ *              actually collected, in one transaction  then print.
+ *   reprint   (Phase 3) one more numbered copy of an issued walk-in.
+ *
+ * `edit` / `advance` / `reject` are the pre-revision Submitted ->
+ * Evaluation -> Completed flow (docs/DOCREQ_REVISION_PLAN.md), kept for
+ * requests already in it until Phases 4-5. The old `add` (a Submitted
+ * walk-in) was removed in Phase 3: walk-ins use `issue_walkin`.
  *
  * -----------------------------------------------------------------
  * NOTIFICATION: every status change a resident would care about
@@ -55,10 +63,6 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
 $action = $_GET['action'] ?? '';
 
 switch ($action) {
-    case 'add':
-        require_permission('document_requests.add');
-        handle_add();
-        break;
     case 'edit':
         require_permission('document_requests.edit');
         handle_edit();
@@ -74,6 +78,14 @@ switch ($action) {
     case 'archive':
         require_permission('document_requests.process');
         handle_archive();
+        break;
+    case 'issue_walkin':
+        require_permission('document_walkin.issue');
+        handle_issue_walkin();
+        break;
+    case 'reprint':
+        require_permission('document_walkin.issue');
+        handle_reprint();
         break;
     default:
         http_response_code(400);
@@ -197,66 +209,6 @@ function notify_resident_of_docreq(array $req, string $doc_name, string $status,
     }
 
     send_sms_notification($req['contactno'] ?? null, $msg);
-}
-
-function handle_add(): void
-{
-    global $pdo;
-
-    [$errors, $d] = validate_docreq_input($_POST);
-
-    if (!empty($errors)) {
-        flash_form_errors($errors, $_POST);
-        redirect(BASE_URL . '/modules/admin/document-requests/form.php');
-    }
-
-    try {
-        $submitted_id = docreq_status_id($pdo, DOCREQ_STATUS_SUBMITTED);
-
-        // Retry once on the astronomically unlikely event that a
-        // concurrent insert grabbed the same ref_code between our
-        // uniqueness check and this INSERT (the UNIQUE constraint would
-        // throw; we re-roll and try again).
-        for ($try = 0; $try < 2; $try++) {
-            $ref_code = generate_ref_code($pdo);
-            try {
-                $stmt = $pdo->prepare(
-                    'INSERT INTO document_request
-                        (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
-                         dob, pob_city, pob_province, email, contactno, docreq_status, docreq_purpose, purpose_id, transac_status, date_added)
-                     VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
-                );
-                $stmt->execute([
-                    $ref_code, DOCREQ_CHANNEL_WALKIN, $d['doc_type'], $d['payment_type'], $d['firstname'], $d['midname'], $d['lastname'],
-                    $d['dob'], $d['pob_city'], $d['pob_province'], $d['email'], $d['contactno'], $submitted_id, $d['docreq_purpose'], $d['purpose_id'],
-                    DOCREQ_TRANSAC_PENDING,
-                ]);
-                break;
-            } catch (PDOException $e) {
-                if ($try === 0 && str_contains($e->getMessage(), 'ref_code')) {
-                    continue;
-                }
-                throw $e;
-            }
-        }
-
-        $new_id = (int) $pdo->lastInsertId();
-
-        log_activity(
-            (int) $_SESSION['user_id'],
-            "Added walk-in document request {$ref_code} (#{$new_id})"
-        );
-
-        redirect(
-            BASE_URL . '/modules/admin/document-requests/view.php?id=' . $new_id,
-            "Walk-in request created. Reference code: {$ref_code}",
-            'success'
-        );
-    } catch (PDOException $e) {
-        error_log('Add document request failed: ' . $e->getMessage());
-        flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
-        redirect(BASE_URL . '/modules/admin/document-requests/form.php');
-    }
 }
 
 function handle_edit(): void
@@ -563,6 +515,230 @@ function handle_archive(): void
     redirect(
         BASE_URL . '/modules/admin/document-requests/index.php',
         "Request {$req['ref_code']} archived.",
+        'success'
+    );
+}
+
+/**
+ * Walk-in Issuance (2026-10 revision, docs/DOCREQ_REVISION_PLAN.md §3.2).
+ * The document is issued on the spot: no Submitted/Evaluation steps.
+ *
+ * Applicant details: when a resident was picked in the autofill search
+ * (resident_id posted), they are re-read from Resident Records and the
+ * posted copies are ignored  a tampered form can't issue a document in
+ * a resident's name with someone else's details. Otherwise they're
+ * validated as typed (someone not in the census yet).
+ *
+ * Amount: defaults to fee x copies; staff may change or waive it, but
+ * then must say why (fee_note). Revenue records what was actually
+ * collected, ₱0 included. Replaces the old "walk-in is always free" rule.
+ */
+function handle_issue_walkin(): void
+{
+    global $pdo;
+
+    $back = BASE_URL . '/modules/admin/document-requests/walkin.php';
+    $errors = [];
+    $a = [];
+
+    // --- Who ------------------------------------------------------------
+    $resident_id = (int) ($_POST['resident_id'] ?? 0);
+    if ($resident_id > 0) {
+        $res = docreq_walkin_resident($pdo, $resident_id);
+        if (!$res) {
+            $errors[] = 'That resident can no longer be selected (archived, moved out, or not verified). Search again or enter the details manually.';
+            $resident_id = 0;
+        } else {
+            $a = [
+                'firstname' => $res['firstname'], 'midname' => $res['midname'] ?: null, 'lastname' => $res['lastname'],
+                'dob' => $res['dob'] ?: null, 'pob_city' => $res['pob_city'] ?: null, 'pob_province' => $res['pob_province'] ?: null,
+                'email' => $res['email'] ?: null, 'contactno' => $res['contact_no'] ?: null,
+            ];
+        }
+    } else {
+        $a['firstname'] = trim($_POST['firstname'] ?? '');
+        $a['midname'] = trim($_POST['midname'] ?? '') ?: null;
+        $a['lastname'] = trim($_POST['lastname'] ?? '');
+        $a['dob'] = trim($_POST['dob'] ?? '') ?: null;
+        [$pob_errors, $a['pob_city'], $a['pob_province']] = pob_validate($_POST);
+        $a['email'] = trim($_POST['email'] ?? '') ?: null;
+        $a['contactno'] = trim($_POST['contactno'] ?? '') ?: null;
+
+        if ($a['firstname'] === '') {
+            $errors[] = 'First name is required.';
+        }
+        if ($a['lastname'] === '') {
+            $errors[] = 'Last name is required.';
+        }
+        $errors = array_merge($errors, $pob_errors);
+        if ($a['email'] !== null && !is_valid_email($a['email'])) {
+            $errors[] = 'Please enter a valid email address.';
+        }
+        if ($a['dob'] !== null) {
+            $dt = DateTime::createFromFormat('Y-m-d', $a['dob']);
+            if (!$dt || $dt->format('Y-m-d') !== $a['dob']) {
+                $errors[] = 'Date of birth is not a valid date.';
+            } elseif ($dt > new DateTime()) {
+                $errors[] = 'Date of birth cannot be in the future.';
+            }
+        }
+    }
+
+    // --- What -----------------------------------------------------------
+    $doc_type = (int) ($_POST['doc_type'] ?? 0);
+    $purpose_id = null;
+    $purpose_text = null;
+    $stmt = $pdo->prepare('SELECT doctype_name FROM document_type WHERE id = ?');
+    $stmt->execute([$doc_type]);
+    $doc_name = $stmt->fetchColumn();
+    if ($doc_type <= 0 || $doc_name === false) {
+        $errors[] = 'Please choose a document.';
+    } else {
+        [$purpose_errors, $purpose_id, $purpose_text] = docreq_purpose_validate($pdo, $doc_type, $_POST);
+        $errors = array_merge($errors, $purpose_errors);
+    }
+
+    // --- Copies & payment -----------------------------------------------
+    $copies_raw = trim((string) ($_POST['copies'] ?? ''));
+    $copies = ctype_digit($copies_raw) ? (int) $copies_raw : 0;
+    if ($copies < 1 || $copies > DOCREQ_WALKIN_MAX_COPIES) {
+        $errors[] = 'Copies must be a whole number from 1 to ' . DOCREQ_WALKIN_MAX_COPIES . '.';
+    }
+
+    $payment_types = docreq_walkin_payment_types($pdo);
+    $payment_type = (int) ($_POST['payment_type'] ?? 0);
+    if (!isset($payment_types[$payment_type])) {
+        $errors[] = 'Please choose how the fee was paid.';
+    }
+
+    $expected = ($doc_name !== false && $copies > 0) ? round(docreq_fee($doc_type) * $copies, 2) : 0.0;
+    $waived = !empty($_POST['fee_waived']);
+    $fee_note = trim((string) ($_POST['fee_note'] ?? ''));
+    $amount_raw = trim((string) ($_POST['amount'] ?? ''));
+    if ($waived) {
+        $amount = 0.0;
+    } elseif (preg_match('/^\d{1,6}(\.\d{1,2})?$/', $amount_raw)) {
+        $amount = round((float) $amount_raw, 2);
+    } else {
+        $amount = null;
+        $errors[] = 'Amount collected must be a peso amount, e.g. 150 or 150.00.';
+    }
+    if (mb_strlen($fee_note) > 255) {
+        $errors[] = 'The reason can be at most 255 characters.';
+    }
+    $differs = $amount !== null && abs($amount - $expected) >= 0.005;
+    if ($differs && $fee_note === '') {
+        $errors[] = $waived
+            ? 'Give a reason for waiving the fee.'
+            : 'Give a reason when the amount collected differs from ₱' . number_format($expected, 2) . ' (fee × copies).';
+    }
+
+    if (!empty($errors)) {
+        flash_form_errors($errors, $_POST);
+        redirect($back);
+    }
+
+    $staff_id = (int) $_SESSION['user_id'];
+    $stored_note = $differs ? ($waived ? 'Waived: ' : '') . $fee_note : null;
+
+    try {
+        $pdo->beginTransaction();
+
+        $ref_code = generate_ref_code($pdo);
+        $stmt = $pdo->prepare(
+            'INSERT INTO document_request
+                (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
+                 dob, pob_city, pob_province, email, contactno, docreq_status, docreq_purpose, purpose_id,
+                 transac_status, qr_code_value, issued_at, validity_months_at_release, issued_by, fee_note, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?, NOW())'
+        );
+        $stmt->execute([
+            $ref_code, $resident_id ?: null, DOCREQ_CHANNEL_WALKIN, $doc_type, $payment_type,
+            $a['firstname'], $a['midname'], $a['lastname'], $a['dob'], $a['pob_city'], $a['pob_province'],
+            $a['email'], $a['contactno'], docreq_status_id($pdo, DOCREQ_STATUS_COMPLETED), $purpose_text, $purpose_id,
+            DOCREQ_TRANSAC_PAID, qr_code_token(), docreq_validity_months($doc_type), $staff_id, $stored_note,
+        ]);
+        $id = (int) $pdo->lastInsertId();
+
+        // Revenue Records: what was actually collected, ₱0 included.
+        $pdo->prepare(
+            'INSERT INTO transactions (docreq_id, payment_type, firstname, midname, lastname, amount, transac_date)
+             VALUES (?, ?, ?, ?, ?, ?, NOW())'
+        )->execute([$id, $payment_type, $a['firstname'], $a['midname'], $a['lastname'], $amount]);
+
+        $numbers = docreq_add_copies($pdo, $id, $copies, 'original', $staff_id);
+
+        $pdo->commit();
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('Walk-in issuance failed: ' . $e->getMessage());
+        flash_form_errors(['Something went wrong while issuing the document. Nothing was saved; please try again.'], $_POST);
+        redirect($back);
+    }
+
+    log_activity(
+        $staff_id,
+        "Issued walk-in document request {$ref_code} (#{$id}), {$copies} " . ($copies === 1 ? 'copy' : 'copies')
+            . ', ₱' . number_format($amount, 2) . ($waived ? ' (fee waived)' : ($differs ? ' (amount changed)' : ''))
+    );
+
+    redirect(
+        BASE_URL . '/modules/admin/document-requests/print.php?id=' . $id
+            . '&from=' . $numbers[0] . '&to=' . end($numbers) . '&back=walkin',
+        "Issued {$ref_code}: {$doc_name}, {$copies} " . ($copies === 1 ? 'copy' : 'copies') . '.',
+        'success'
+    );
+}
+
+/**
+ * One more numbered copy of an issued walk-in ("Reprint, Copy n"):
+ * a jammed printer, a lost copy, or a second one wanted later. Same
+ * document, same validity; a new copy row with its own QR code. No fee
+ * is recorded here (plan §3.2); charge it as a new issuance if one is due.
+ */
+function handle_reprint(): void
+{
+    global $pdo;
+
+    $id = (int) ($_GET['id'] ?? 0);
+    $back_to = ($_POST['back'] ?? '') === 'view' ? 'view' : 'walkin';
+    $back = BASE_URL . '/modules/admin/document-requests/' . ($back_to === 'view' ? 'view.php?id=' . $id : 'walkin.php');
+
+    $stmt = $pdo->prepare(
+        'SELECT dr.*, drs.status_name FROM document_request dr
+           JOIN document_request_status drs ON drs.id = dr.docreq_status
+          WHERE dr.id = ? AND dr.archive IS NULL'
+    );
+    $stmt->execute([$id]);
+    $r = $stmt->fetch();
+
+    if (!$r || $r['channel'] !== DOCREQ_CHANNEL_WALKIN || $r['status_name'] !== DOCREQ_STATUS_COMPLETED || $r['revoked_at'] !== null) {
+        redirect($back, 'Only an issued walk-in document can be reprinted here.', 'error');
+    }
+    if (docreq_is_expired($r)) {
+        redirect($back, 'This document\'s personal details were erased under the data retention policy, so it can\'t be reprinted. Issue a new one instead.', 'error');
+    }
+
+    try {
+        $pdo->beginTransaction();
+        [$copy_no] = docreq_add_copies($pdo, $id, 1, 'reprint', (int) $_SESSION['user_id']);
+        $pdo->commit();
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('Reprint failed: ' . $e->getMessage());
+        redirect($back, 'Something went wrong. Please try again.', 'error');
+    }
+
+    log_activity((int) $_SESSION['user_id'], "Reprinted document request {$r['ref_code']} (#{$id}), copy {$copy_no}");
+
+    redirect(
+        BASE_URL . '/modules/admin/document-requests/print.php?id=' . $id . '&from=' . $copy_no . '&to=' . $copy_no
+            . ($back_to === 'walkin' ? '&back=walkin' : ''),
+        "Reprinted {$r['ref_code']} as copy {$copy_no}.",
         'success'
     );
 }

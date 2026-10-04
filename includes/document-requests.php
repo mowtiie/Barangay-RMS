@@ -33,6 +33,10 @@ require_once __DIR__ . '/document-validity.php';
 // Predefined purposes + "Other" (2026-10 revision, plan §8): the shared
 // dropdown, its validation and the edit-mode prefill.
 require_once __DIR__ . '/document-purposes.php';
+// Numbered printed copies, each with its own QR token (plan §6).
+require_once __DIR__ . '/document-copies.php';
+// Walk-in Issuance: autofill eligibility, counter payment methods (plan §5.2).
+require_once __DIR__ . '/document-walkin.php';
 
 /**
  * document_request_status lookup, seeded in docs/DATABASE_SCHEMA.sql as

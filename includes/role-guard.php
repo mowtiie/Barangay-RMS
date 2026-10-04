@@ -225,6 +225,33 @@ function require_permission(string $key): void
 }
 
 /**
+ * Same as require_permission(), passing if the user holds ANY of $keys.
+ * For a page two jobs share, e.g. the document printout, reached both
+ * from the request list (document_requests.view) and straight from
+ * Walk-in Issuance (document_walkin.issue).
+ *
+ * @param string[] $keys
+ */
+function require_any_permission(array $keys): void
+{
+    require_login();
+
+    if (has_any_permission($keys)) {
+        return;
+    }
+
+    log_activity(
+        (int) ($_SESSION['user_id'] ?? 0),
+        'Access denied (missing any of "' . implode('", "', $keys) . '"): tried to reach '
+            . ($_SERVER['REQUEST_URI'] ?? 'an unknown page')
+            . ' (role: ' . ($_SESSION['user_access'] ?? 'none') . ')'
+    );
+
+    http_response_code(403);
+    die('403 Forbidden  you do not have permission to view this page.');
+}
+
+/**
  * Gate a resident-portal page on a feature flag (an e-service the
  * Administrator can switch off globally in 2.8.4). Call AFTER
  * require_resident_login(). On a disabled service, bounces the resident

@@ -2,6 +2,14 @@
 
 **Status:** Planning only  nothing here is built yet.
 
+> **SUPERSEDED for new walk-ins (2026-10).** `docs/DOCREQ_REVISION_PLAN.md`
+> Phase 3 (Walk-in Issuance) records the amount actually collected at the
+> counter, defaulting to fee × copies, with waiving allowed (reason
+> required). **Decided 2026-10-05:** keep fee × copies as the default; a
+> free walk-in is recorded by waiving the fee with a reason. This replaces
+> this file's "walk-in is free" rule from barangay officials, so mention
+> the change to the officials/adviser before defense.
+
 ## What changed
 
 Confirmed with barangay officials: a document requested **in person at
