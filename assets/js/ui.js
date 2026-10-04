@@ -1909,7 +1909,56 @@ function initUI() {
     initImagePreview();
     initCombobox();
     initAnnouncementEditor();
+    initPlaceOfBirth();
     initServiceWorker();
+}
+
+/**
+ * Place of birth: choosing a province suggests its cities/municipalities
+ * in the City field (includes/place-of-birth.php renders the fields; the
+ * data is assets/data/ph-cities.json). City stays free text, so a place
+ * that is not in the list can still be typed. If the list cannot load,
+ * the field just behaves as plain text.
+ */
+function initPlaceOfBirth() {
+    var province = document.getElementById('pob_province');
+    var city = document.getElementById('pob_city');
+    var list = document.getElementById('pob_city_list');
+    if (!province || !city || !list || !city.dataset.citiesUrl) {
+        return;
+    }
+
+    var data = null;
+    var shown = province.value;
+
+    function fill(clearOldPick) {
+        if (!data) {
+            return;
+        }
+        var previous = data[shown] || [];
+        if (clearOldPick && previous.indexOf(city.value.trim()) !== -1) {
+            city.value = '';
+        }
+        shown = province.value;
+        var cities = data[shown] || [];
+        list.innerHTML = '';
+        cities.forEach(function (name) {
+            var option = document.createElement('option');
+            option.value = name;
+            list.appendChild(option);
+        });
+        city.placeholder = cities.length ? 'Pick a city/municipality or type one' : 'e.g. Lian';
+    }
+
+    province.addEventListener('change', function () { fill(true); });
+
+    fetch(city.dataset.citiesUrl, { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (json) {
+            data = json;
+            fill(false);
+        })
+        .catch(function () { /* plain text field is fine */ });
 }
 
 /**

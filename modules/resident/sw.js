@@ -17,7 +17,7 @@
  * =====================================================================
  */
 
-const CACHE_NAME = 'barangay-portal-assets-v1';
+const CACHE_NAME = 'barangay-portal-assets-v2';
 
 self.addEventListener('install', function () {
     self.skipWaiting();
