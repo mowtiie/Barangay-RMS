@@ -20,11 +20,18 @@
  * which sets $_SESSION['user_id'] = resident_records.id). So "pre-fill
  * from the resident's own resident_records row" and "the logged-in
  * resident" are the same lookup: WHERE id = $_SESSION['user_id'].
+ *
+ * 2026-10 revision, Phase 5 (docs/DOCREQ_REVISION_PLAN.md §5.4): the
+ * applicant details are shown read-only (the controller copies them from
+ * this record, plan D2); no payment-method choice (PayMongo only, or free);
+ * documents that can't be requested online are listed but disabled; the
+ * duplicate rule (plan §7) warns before submitting (initDocreqForm() in
+ * ui.js; the controller enforces it). "My Requests" is now "My Documents".
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
-require_once __DIR__ . '/../../../includes/document-requests.php';
+require_once __DIR__ . '/../../../includes/document-online.php';
 
 require_resident_login();
 require_feature('eservice.document_request');  // System Administrator can switch this e-service off (module 2.8.4)
@@ -52,7 +59,10 @@ $pdo->prepare('UPDATE document_request SET resident_seen = 1 WHERE resident_id =
     ->execute([(int) $_SESSION['user_id']]);
 
 $my_req_stmt = $pdo->prepare(
-    "SELECT dr.id, dr.ref_code, dr.date_added, dt.doctype_name, drs.status_name
+    "SELECT dr.id, dr.ref_code, dr.date_added, dr.date_modified, dr.issued_at, dr.channel, dr.doc_type,
+            dr.docreq_purpose, dr.copies_allowed, dr.copies_granted, dr.validity_months_at_release,
+            dt.doctype_name, drs.status_name,
+            (SELECT COUNT(*) FROM document_copies dc WHERE dc.docreq_id = dr.id) AS used
      FROM document_request dr
      LEFT JOIN document_type dt ON dr.doc_type = dt.id
      LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
@@ -78,8 +88,33 @@ function tracker_status_badge_color(?string $status): string
         DOCREQ_STATUS_EVALUATION => 'var(--color-warning)',
         DOCREQ_STATUS_COMPLETED  => 'var(--color-success)',
         DOCREQ_STATUS_REVOKED    => 'var(--color-danger)',
+        DOCREQ_STATUS_AWAITING_PAYMENT => 'var(--color-warning)',
         default                  => 'var(--color-text-light)',
     };
+}
+
+/** One line under a My Documents card: what the resident can do with it. */
+function my_document_note(array $r): string
+{
+    if ($r['status_name'] === DOCREQ_STATUS_AWAITING_PAYMENT) {
+        return 'Waiting for your payment';
+    }
+    if ($r['status_name'] !== DOCREQ_STATUS_COMPLETED) {
+        return 'Requested ' . format_date($r['date_added'], 'M d, Y');
+    }
+    $until = docreq_valid_until($r);
+    $valid = $until ? 'valid until ' . format_date($until, 'M d, Y') : 'does not expire';
+    if (docreq_is_past_validity($until)) {
+        $valid = 'expired';
+    }
+    if ($r['channel'] === DOCREQ_CHANNEL_WALKIN) {
+        return 'Issued at the barangay hall · ' . $valid;
+    }
+    if ($r['copies_allowed'] !== null) {
+        $left = max(0, (int) $r['copies_allowed'] + (int) $r['copies_granted'] - (int) $r['used']);
+        return $left . ' ' . ($left === 1 ? 'copy' : 'copies') . ' left to print · ' . $valid;
+    }
+    return 'Issued ' . format_date(docreq_issued_on($r), 'M d, Y') . ' · ' . $valid;
 }
 
 // Shouldn't happen (the session itself came from this row), but a
@@ -96,18 +131,16 @@ $doc_types = [];
 foreach ($pdo->query('SELECT id, doctype_name FROM document_type ORDER BY id') as $row) {
     $doc_types[(int) $row['id']] = $row['doctype_name'];
 }
-$payment_types = [];
-foreach ($pdo->query('SELECT id, type_name FROM payment_type ORDER BY id') as $row) {
-    $payment_types[(int) $row['id']] = $row['type_name'];
+$availability = [];
+foreach ($doc_types as $id => $name) {
+    $availability[$id] = docreq_online_availability($id);
 }
+$copy_limit = docreq_online_copy_limit();
+// For the inline duplicate-rule warning; the controller re-checks.
+$blocking = $is_verified ? docreq_blocking_requests($pdo, (int) $_SESSION['user_id']) : [];
 
-/** current value for a field: a failed re-submit wins, then the resident record. */
-$val = function (string $key, string $residentKey = null) use ($old, $resident) {
-    if (array_key_exists($key, $old)) {
-        return $old[$key];
-    }
-    return $resident[$residentKey ?? $key] ?? '';
-};
+/** A failed re-submit's value for a field (the applicant details are never posted). */
+$val = fn (string $key) => $old[$key] ?? '';
 
 $page_title = 'Document Request  Barangay Balibago Portal';
 $active = 'document_request';
@@ -116,8 +149,8 @@ require __DIR__ . '/../portal/partials/header.php';
 
 <div class="page-header">
     <h1>Document Request</h1>
-    <p class="text-muted">Apply online for a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID.</p>
-    <p class="text-muted mt-8">Already submitted one? <a href="#my-requests">Track your requests below &darr;</a></p>
+    <p class="text-muted">Get a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID online. It's issued right away (free documents) or as soon as your online payment goes through, and you print it yourself.</p>
+    <p class="text-muted mt-8">Already have one? <a href="#my-requests">Print it from My Documents below &darr;</a></p>
 </div>
 
 <?php if (!$is_verified): ?>
@@ -152,6 +185,13 @@ require __DIR__ . '/../portal/partials/header.php';
             margin-top: 0;
             margin-bottom: var(--spacing-16);
         }
+
+        .docreq-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--spacing-12) var(--spacing-24); margin: 0; padding: var(--spacing-16); border-radius: var(--border-radius-md); background: var(--color-surface-2); }
+        .docreq-details dt { font-size: var(--font-size-small); color: var(--color-text-light); text-transform: uppercase; }
+        .docreq-details dd { margin: 2px 0 0; font-weight: var(--font-weight-medium); }
+        .docreq-summary { margin: 0 0 var(--spacing-16); color: var(--color-text-light); }
+        .docreq-summary strong { color: var(--color-text); }
+        [data-dup-warning][hidden] { display: none; }
 
         .form-row {
             display: flex;
@@ -196,63 +236,39 @@ require __DIR__ . '/../portal/partials/header.php';
             </div>
         <?php endif; ?>
 
-        <form method="post" action="controller.php" id="docreq-form">
+        <form method="post" action="controller.php" id="docreq-form" data-docreq-form>
             <?= csrf_input() ?>
 
             <div class="docreq-form-section">
-                <h3>Your details</h3>
-                <p class="text-muted">Pre-filled from your resident profile  fix anything that's out of date.</p>
-
-                <div class="form-row form-row-3col">
-                    <div class="form-group">
-                        <label for="firstname">First name *</label>
-                        <input type="text" id="firstname" name="firstname" class="form-input" value="<?= esc($val('firstname')) ?>" required maxlength="50">
-                    </div>
-                    <div class="form-group">
-                        <label for="midname">Middle name</label>
-                        <input type="text" id="midname" name="midname" class="form-input" value="<?= esc($val('midname')) ?>" maxlength="50">
-                    </div>
-                    <div class="form-group">
-                        <label for="lastname">Last name *</label>
-                        <input type="text" id="lastname" name="lastname" class="form-input" value="<?= esc($val('lastname')) ?>" required maxlength="50">
-                    </div>
-                </div>
-
-                <div class="form-row form-row-2col">
-                    <div class="form-group" style="flex:1; min-width:160px;">
-                        <label for="dob">Date of birth</label>
-                        <input type="date" id="dob" name="dob" class="form-input" value="<?= esc(substr((string) $val('dob'), 0, 10)) ?>">
-                    </div>
-                    <?php render_pob_fields($val('pob_city'), $val('pob_province'), 'style="flex:1; min-width:160px;"'); ?>
-                </div>
-
-                <div class="form-row form-row-2col">
-                    <div class="form-group">
-                        <label for="email">Email</label>
-                        <input type="email" id="email" name="email" class="form-input" value="<?= esc($val('email')) ?>" maxlength="50">
-                    </div>
-                    <div class="form-group">
-                        <label for="contactno">Contact number</label>
-                        <input type="text" id="contactno" name="contactno" class="form-input" value="<?= esc($val('contactno', 'contact_no')) ?>" maxlength="50">
-                    </div>
-                </div>
-            </div>
-
-            <div class="docreq-form-section">
-                <h3>Request</h3>
-
+                <h3>1. Document</h3>
                 <div class="form-group">
                     <label for="doc_type">Document *</label>
                     <select id="doc_type" name="doc_type" class="form-select" required>
                         <option value="">-- Select a document --</option>
-                        <?php foreach ($doc_types as $id => $name): ?>
-                            <option value="<?= (int) $id ?>" <?= (string) $val('doc_type') === (string) $id ? 'selected' : '' ?>>
-                                <?= esc($name) ?>  ₱<?= number_format(docreq_fee((int) $id), 2) ?>
+                        <?php foreach ($doc_types as $id => $name): $a = $availability[$id]; ?>
+                            <option value="<?= (int) $id ?>"
+                                    data-fee="<?= esc(number_format($a['fee'], 2, '.', '')) ?>"
+                                    data-validity="<?= (int) docreq_validity_months($id) ?>"
+                                    data-name="<?= esc($name) ?>"
+                                    <?= $a['ok'] ? '' : 'disabled' ?>
+                                    <?= $a['ok'] && (string) $val('doc_type') === (string) $id ? 'selected' : '' ?>>
+                                <?= esc($name) ?>  <?= $a['fee'] > 0 ? '₱' . number_format($a['fee'], 2) : 'Free' ?><?= $a['ok'] ? '' : ' (not available online)' ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
+                    <?php $unavailable = array_filter($availability, fn ($a) => !$a['ok']); ?>
+                    <?php if ($unavailable): ?>
+                        <small class="text-muted">
+                            <?php foreach ($unavailable as $id => $a): ?>
+                                <?= esc($doc_types[$id]) ?>: <?= esc($a['message']) ?><br>
+                            <?php endforeach; ?>
+                        </small>
+                    <?php endif; ?>
                 </div>
+            </div>
 
+            <div class="docreq-form-section">
+                <h3>2. Purpose</h3>
                 <?php
                 // Predefined purposes + "Other" (includes/document-purposes.php).
                 render_purpose_fields(
@@ -262,23 +278,26 @@ require __DIR__ . '/../portal/partials/header.php';
                     (string) $val('purpose_other')
                 );
                 ?>
-
-                <div class="form-group">
-                    <label for="payment_type">Payment method *</label>
-                    <select id="payment_type" name="payment_type" class="form-select" required>
-                        <option value="">-- Select how you'll pay --</option>
-                        <?php foreach ($payment_types as $id => $name): ?>
-                            <option value="<?= (int) $id ?>" <?= (string) $val('payment_type') === (string) $id ? 'selected' : '' ?>>
-                                <?= esc($name) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                    <small class="text-muted">Choose <strong>PayMongo (Test Mode)</strong> to pay online now  you'll be taken to a secure checkout page right after submitting, and staff start processing once payment clears. For E-Wallet or Bank Transfer, staff confirm your payment when the document is released.</small>
-                </div>
+                <div class="alert alert-warning" data-dup-warning hidden></div>
             </div>
 
+            <div class="docreq-form-section">
+                <h3>3. Your details</h3>
+                <p class="text-muted">The document is issued to you, with the details on your verified record. Something wrong? Visit the barangay hall to update it.</p>
+                <dl class="docreq-details">
+                    <div><dt>Name</dt><dd><?= esc(trim($resident['firstname'] . ' ' . ($resident['midname'] ? $resident['midname'] . ' ' : '') . $resident['lastname'])) ?></dd></div>
+                    <div><dt>Date of birth</dt><dd><?= $resident['dob'] ? esc(format_date($resident['dob'], 'F j, Y')) : '' ?></dd></div>
+                    <div><dt>Place of birth</dt><dd><?= esc(pob_format($resident['pob_city'], $resident['pob_province'])) ?></dd></div>
+                </dl>
+            </div>
+
+            <p class="docreq-summary" data-summary>
+                Each document includes <strong><?= $copy_limit ?> printable <?= $copy_limit === 1 ? 'copy' : 'copies' ?></strong>.
+            </p>
+            <script type="application/json" id="docreq-blocking"><?= json_encode($blocking, JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary">Submit Request</button>
+                <button type="submit" class="btn btn-primary" data-submit-label data-copies="<?= $copy_limit ?>">Get Document</button>
                 <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-secondary">Cancel</a>
             </div>
         </form>
@@ -400,15 +419,15 @@ require __DIR__ . '/../portal/partials/header.php';
 </style>
 
 <div class="page-header reveal-on-scroll" id="my-requests" style="margin-top:var(--spacing-32); padding-top:var(--spacing-32); border-top:1px solid var(--color-border);">
-    <h2>My Requests</h2>
-    <p class="text-muted">Every request you've submitted, from Submitted through Completed.</p>
+    <h2>My Documents</h2>
+    <p class="text-muted">Every document you've requested online or been issued at the barangay hall. Open one to print its copies.</p>
 </div>
 
 <?php if (empty($my_requests)): ?>
     <div class="request-empty-state">
         <div class="request-empty-state-icon">📋</div>
-        <h3>No requests yet</h3>
-        <p>Submit your first document request using the form above.</p>
+        <h3>No documents yet</h3>
+        <p>Request your first document using the form above.</p>
     </div>
 <?php else: ?>
     <div>
@@ -418,7 +437,7 @@ require __DIR__ . '/../portal/partials/header.php';
                 <div class="request-header">
                     <div class="request-header-left">
                         <div class="request-ref-code"><?= esc($r['ref_code']) ?></div>
-                        <div class="request-type"><?= esc($r['doctype_name'] ?? 'Unknown') ?></div>
+                        <div class="request-type"><?= esc($r['doctype_name'] ?? 'Unknown') ?><?= $r['docreq_purpose'] ? ' · ' . esc($r['docreq_purpose']) : '' ?></div>
                     </div>
                     <span class="request-status-badge" style="background-color:<?= tracker_status_badge_color($r['status_name']) ?>;">
                         <?= esc(docreq_status_label($r['status_name'])) ?>
@@ -426,7 +445,7 @@ require __DIR__ . '/../portal/partials/header.php';
                 </div>
 
                 <div class="request-meta">
-                    Requested <?= esc(format_date($r['date_added'], 'M d, Y')) ?>
+                    <?= esc(my_document_note($r)) ?>
                 </div>
             </a>
         <?php endforeach; ?>

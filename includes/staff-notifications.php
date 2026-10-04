@@ -73,28 +73,9 @@ function render_staff_notification_bell(): void
 
     $sections = [];
 
-    // --- Document Requests (Secretary/Chairman; "Open" = Submitted or
-    // Evaluation  same definition modules/admin/document-requests/
-    // index.php uses for its default status filter). ---------------
-    if (has_permission('document_requests.view')) {
-        $submitted  = docreq_status_id($pdo, DOCREQ_STATUS_SUBMITTED);
-        $evaluation = docreq_status_id($pdo, DOCREQ_STATUS_EVALUATION);
-
-        $count_stmt = $pdo->prepare(
-            'SELECT COUNT(*) FROM document_request WHERE archive IS NULL AND docreq_status IN (?, ?)'
-        );
-        $count_stmt->execute([$submitted, $evaluation]);
-
-        $sections[] = [
-            'label' => 'Document Requests',
-            // The list opens on "Issued" since the 2026-10 revision; this
-            // count is the online review queue, so open that filter. The
-            // whole entry goes in Phase 5, when online requests stop
-            // needing review (docs/DOCREQ_REVISION_PLAN.md §13).
-            'href'  => '/modules/admin/document-requests/index.php?status=Open',
-            'count' => (int) $count_stmt->fetchColumn(),
-        ];
-    }
+    // No Document Requests entry since the 2026-10 revision (Phase 5):
+    // online requests are issued automatically, so there's no staff queue
+    // to count (docs/DOCREQ_REVISION_PLAN.md §13).
 
     // --- Court Reservations (Secretary/Chairman; "Pending"  same
     // default status filter as modules/admin/court-reservations/

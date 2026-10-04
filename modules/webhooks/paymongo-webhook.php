@@ -66,6 +66,7 @@ require_once __DIR__ . '/../../includes/document-requests.php'; // constants + p
 require_once __DIR__ . '/../../includes/paymongo-helper.php';
 require_once __DIR__ . '/../../includes/court-reservations.php'; // Phase 13  court_reservation_fee(), COURT_STATUS_*
 require_once __DIR__ . '/../../includes/payment-acknowledgement.php'; // payment_ack_queue()  queues the receipt email, never sends it here
+require_once __DIR__ . '/../../includes/document-online.php'; // 2026-10 revision: docreq_issue_online(), notify_resident_of_docreq(); also loads the activity logger + system actor
 
 header('Content-Type: text/plain');
 
@@ -178,7 +179,7 @@ if ($request === null && $court_reservation === null) {
 }
 
 // =====================================================================
-// DOCUMENT REQUEST (unchanged from before Phase 13)
+// DOCUMENT REQUEST (issues an online request on payment since the 2026-10 revision, Phase 5)
 // =====================================================================
 if ($request !== null) {
     $request_id = (int) $request['id'];
@@ -221,6 +222,7 @@ if ($request !== null) {
         ? $amount_centavos / 100
         : docreq_fee((int) $request['doc_type']);
 
+    $issued_now = false;
     try {
         $pdo->beginTransaction();
 
@@ -228,6 +230,15 @@ if ($request !== null) {
             'UPDATE document_request SET transac_status = ?, date_modified = NOW() WHERE id = ?'
         );
         $stmt->execute([DOCREQ_TRANSAC_SUCCESS, $request_id]);
+
+        // 2026-10 revision, Phase 5 (docs/DOCREQ_REVISION_PLAN.md §3.1): the
+        // payment IS the go-ahead  an online request still Awaiting Payment
+        // (and not cancelled by the resident) is issued right here, in the
+        // same transaction as its Revenue row. docreq_issue_online() is
+        // guarded on that status, so a repeated delivery is a no-op.
+        if ($request['archive'] === null) {
+            $issued_now = docreq_issue_online($pdo, $request_id, (int) $request['doc_type'], DOCREQ_TRANSAC_SUCCESS);
+        }
 
         // One transactions row per request  the webhook can be delivered
         // more than once, and Phase 5A's release flow also guards on this
@@ -263,9 +274,27 @@ if ($request !== null) {
     }
 
     error_log(sprintf(
-        'PayMongo webhook: request #%d (ref %s) PAID ₱%.2f  transac_status = Success, transactions row ensured.',
-        $request_id, $request['ref_code'], $amount_pesos
+        'PayMongo webhook: request #%d (ref %s) PAID ₱%.2f  transac_status = Success, transactions row ensured%s.',
+        $request_id, $request['ref_code'], $amount_pesos,
+        $issued_now ? ', document ISSUED' : ($request['archive'] !== null ? '; request was cancelled before payment, NOT issued, refund may be owed' : '')
     ));
+
+    if ($issued_now) {
+        // Audit Trail: the payment confirmation issued it, not a person
+        // (plan §10.3), so it's logged under the archived `system` account.
+        $system_id = system_actor_user_id($pdo);
+        if ($system_id !== null) {
+            log_activity($system_id, "Payment confirmed; issued document request {$request['ref_code']} (#{$request_id})");
+        }
+        $doc = $pdo->prepare('SELECT doctype_name FROM document_type WHERE id = ?');
+        $doc->execute([(int) $request['doc_type']]);
+        notify_resident_of_docreq($request, (string) $doc->fetchColumn(), DOCREQ_STATUS_COMPLETED);
+    } elseif ($request['archive'] !== null) {
+        $system_id = system_actor_user_id($pdo);
+        if ($system_id !== null) {
+            log_activity($system_id, "Payment received for cancelled document request {$request['ref_code']} (#{$request_id}); not issued, refund may be owed");
+        }
+    }
 
     http_response_code(200);
     echo 'OK.';

@@ -565,7 +565,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
                     // revision). An online copy counts against its limit;
                     // a walk-in against how many were printed at issue.
                     $copy_allowed = $record['channel'] === DOCREQ_CHANNEL_ONLINE && $record['copies_allowed'] !== null
-                        ? (int) $record['copies_allowed'] + (int) $record['copies_granted']
+                        ? (int) $record['copies_allowed'] // the limit printed on the copy; grants are labelled "Extra copy"
                         : null;
                     ?>
                     <div class="verify-details-wide">

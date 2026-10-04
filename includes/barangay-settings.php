@@ -93,9 +93,8 @@ function barangay_settings_catalog(): array
         // 2026-10 document request revision (docs/DOCREQ_REVISION_PLAN.md
         // D5b): how many numbered copies a resident can print of one
         // online document. Frozen onto each request at issue
-        // (document_request.copies_allowed). Its 'Document Requests' group
-        // is added to BARANGAY_SETTINGS_PAGE_GROUPS in Phase 5, when the
-        // limit starts being enforced; until then it isn't shown anywhere.
+        // (document_request.copies_allowed), so a change only affects
+        // documents issued afterwards. Shown on the Barangay Settings page.
         'docreq_online_copies' => [
             'label' => 'Printable Copies per Online Document', 'group' => 'Document Requests',
             'default' => '3', 'type' => 'number', 'min' => 1, 'max' => 10,

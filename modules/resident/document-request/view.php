@@ -15,6 +15,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/document-requests.php';
 require_once __DIR__ . '/../../../includes/qr.php';
 require_once __DIR__ . '/../../../includes/payment-acknowledgement.php';
+require_once __DIR__ . '/../../../includes/document-online.php'; // docreq_print_state(), DOCREQ_COPY_REOPEN_MINUTES (2026-10 revision)
 
 require_resident_login();
 
@@ -75,8 +76,13 @@ $show_pay_button = $is_paymongo
 // Electronic Payment Acknowledgement (emailed after a PayMongo payment)
 //  null until the webhook has recorded the payment.
 $payment_ack = $is_paymongo ? payment_ack_load($pdo, 'docreq', $id) : null;
-$stages = [DOCREQ_STATUS_SUBMITTED, DOCREQ_STATUS_EVALUATION, DOCREQ_STATUS_COMPLETED];
-$current_stage_index = array_search($status, $stages, true);
+// Numbered copies (2026-10 revision, Phase 5): an online document issued
+// under the revision has a copy limit and is printed one counted copy at
+// a time; a pre-revision one (copies_allowed NULL) keeps its download.
+$copies = docreq_copies($pdo, $id);
+$copy_mode = $status === DOCREQ_STATUS_COMPLETED && $r['channel'] === DOCREQ_CHANNEL_ONLINE && $r['copies_allowed'] !== null;
+$print = $copy_mode ? docreq_print_state($r, count($copies)) : null;
+$copy_limit = $copy_mode ? (int) $r['copies_allowed'] + (int) $r['copies_granted'] : null;
 
 $page_title = 'Request ' . $r['ref_code'] . '  Barangay Balibago Portal';
 $active = 'document_request';
@@ -98,7 +104,7 @@ require __DIR__ . '/../portal/partials/header.php';
     .qr-box .qr-svg { border:1px solid var(--color-border); padding:8px; background:#fff; border-radius:var(--border-radius-md); }
 </style>
 
-<p><a href="index.php#my-requests" class="back-link">&larr; Back to my requests</a></p>
+<p><a href="index.php#my-requests" class="back-link">&larr; Back to My Documents</a></p>
 <div class="page-header">
     <h1>Reference Code: <?= esc($r['ref_code']) ?></h1>
 </div>
@@ -128,6 +134,40 @@ require __DIR__ . '/../portal/partials/header.php';
             <strong><?= esc(format_date(docreq_issued_on($r), 'F j, Y')) ?></strong>, and its copies were printed there.
             It's listed here for your records. For another copy, ask at the barangay hall.
         </p>
+    <?php elseif ($copy_mode): ?>
+        <?php if ($print['can']): ?>
+            <p>
+                Your document is ready. You can print <strong><?= $print['left'] ?> more <?= $print['left'] === 1 ? 'copy' : 'copies' ?></strong>
+                (<?= count($copies) ?> of <?= $copy_limit ?> printed). Each copy is numbered and carries its own QR code.
+            </p>
+            <form method="post" action="controller.php?action=print_copy&amp;id=<?= $id ?>" style="margin:0 0 var(--spacing-16);">
+                <?= csrf_input() ?>
+                <button type="submit" class="btn btn-primary"
+                        data-confirm="This uses 1 of your <?= $print['left'] ?> remaining <?= $print['left'] === 1 ? 'copy' : 'copies' ?>. Print it now?">&#128424;&#65039; Print a copy</button>
+            </form>
+            <p class="text-muted">
+                Print by <strong><?= esc(date('F j, Y', min($expires_at, $valid_until ? strtotime($valid_until) : PHP_INT_MAX))) ?></strong>.
+                Use your browser's print or "Save as PDF" when the copy opens. If printing fails, you can reopen that copy for
+                <?= DOCREQ_COPY_REOPEN_MINUTES ?> minutes from the list below.
+            </p>
+        <?php else: ?>
+            <p class="alert alert-warning" style="margin-bottom:var(--spacing-16);"><?= esc($print['reason']) ?></p>
+        <?php endif; ?>
+        <?php if ($copies): ?>
+            <table class="table-striped" style="margin-top:var(--spacing-8);">
+                <thead><tr><th>Copy</th><th>Printed</th><th></th></tr></thead>
+                <tbody>
+                    <?php foreach ($copies as $c): ?>
+                        <?php $reopen = strtotime($c['printed_at']) >= time() - DOCREQ_COPY_REOPEN_MINUTES * 60; ?>
+                        <tr>
+                            <td><?= esc(docreq_copy_label($c, (int) $r['copies_allowed'])) ?></td>
+                            <td><?= esc(format_date($c['printed_at'], 'M d, Y g:i A')) ?></td>
+                            <td><?php if ($reopen): ?><a href="download.php?id=<?= $id ?>&amp;copy=<?= (int) $c['copy_no'] ?>" target="_blank">Reopen</a><?php endif; ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
     <?php elseif ($status === DOCREQ_STATUS_COMPLETED): ?>
         <?php if ($expired): ?>
             <p>
@@ -158,38 +198,28 @@ require __DIR__ . '/../portal/partials/header.php';
                 </p>
             <?php endif; ?>
         <?php endif; ?>
-    <?php else: ?>
-        <div class="progress">
-            <?php foreach ($stages as $i => $stage): ?>
-                <div class="step <?= $i < $current_stage_index ? 'done' : ($i === $current_stage_index ? 'current' : '') ?>">
-                    <?= esc($stage) ?>
-                </div>
-            <?php endforeach; ?>
-        </div>
-        <p class="text-muted">
-            <?php if ($status === DOCREQ_STATUS_SUBMITTED): ?>
-                We've received your request  barangay staff haven't started reviewing it yet.
-            <?php elseif ($status === DOCREQ_STATUS_EVALUATION): ?>
-                Barangay staff are currently reviewing your request.
-            <?php else: ?>
-                Check back here for updates.
-            <?php endif; ?>
-        </p>
-
+    <?php elseif ($status === DOCREQ_STATUS_AWAITING_PAYMENT): ?>
         <?php if ($show_pay_button): ?>
-            <div class="alert <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'alert-error' : 'alert-info' ?>" style="margin-top:var(--spacing-16);">
+            <div class="alert <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'alert-error' : 'alert-info' ?>">
                 <?php if ($r['transac_status'] === DOCREQ_TRANSAC_FAILED): ?>
-                    <p style="margin-top:0;">Your last payment attempt didn't go through. You can try again  your request is still active.</p>
+                    <p style="margin-top:0;">Your last payment attempt didn't go through. You can try again.</p>
                 <?php else: ?>
-                    <p style="margin-top:0;">This request is waiting for your online payment. Staff won't start processing it until the fee is paid.</p>
+                    <p style="margin-top:0;">Pay the fee and your document is issued automatically as soon as the payment goes through. No need to wait for staff.</p>
                 <?php endif; ?>
                 <a href="<?= esc($r['paymongo_checkout_url']) ?>" target="_blank" rel="noopener" class="btn btn-primary">
                     <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Retry Payment' : 'Complete Payment' ?>  ₱<?= number_format($fee, 2) ?>
                 </a>
             </div>
-        <?php elseif ($is_paymongo && $r['transac_status'] === DOCREQ_TRANSAC_SUCCESS): ?>
-            <p class="text-muted" style="margin-top:var(--spacing-16);">&#10003; Payment received. Barangay staff will process your request shortly. A payment acknowledgement is emailed to your account email, and you can also view it under Request details below.</p>
+            <p class="text-muted">Already paid? <a href="view.php?id=<?= $id ?>">Refresh this page</a>; it can take a moment to come through.</p>
+        <?php elseif ($r['transac_status'] === DOCREQ_TRANSAC_SUCCESS): ?>
+            <p class="text-muted">&#10003; Payment received. Your document is being issued; refresh this page in a moment.</p>
         <?php endif; ?>
+        <form method="post" action="controller.php?action=cancel&amp;id=<?= $id ?>" style="margin-top:var(--spacing-16);">
+            <?= csrf_input() ?>
+            <button type="submit" class="btn btn-secondary" data-confirm="Cancel this request? Nothing has been paid or issued yet.">Cancel request</button>
+        </form>
+    <?php else: ?>
+        <p class="text-muted">This request was filed before online documents became instant and is being closed by the barangay. File a new request if you still need it.</p>
     <?php endif; ?>
 </div>
 
@@ -230,8 +260,8 @@ require __DIR__ . '/../portal/partials/header.php';
     <?php endif; ?>
 </div>
 
-<?php // Not for a walk-in: its printed copies each carry their own QR code (document_copies), not this one. ?>
-<?php if ($status === DOCREQ_STATUS_COMPLETED && !empty($r['qr_code_value']) && $r['channel'] !== DOCREQ_CHANNEL_WALKIN): ?>
+<?php // Pre-revision online documents only: walk-ins and numbered online copies each carry their own QR code (document_copies), not this one. ?>
+<?php if ($status === DOCREQ_STATUS_COMPLETED && !empty($r['qr_code_value']) && $r['channel'] !== DOCREQ_CHANNEL_WALKIN && !$copy_mode): ?>
     <div class="panel">
         <h2>Verification QR</h2>
         <p class="text-muted">This is the same code printed on your released document  for your own reference, or to show anyone who needs to confirm it's genuine.</p>

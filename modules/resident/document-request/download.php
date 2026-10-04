@@ -62,4 +62,37 @@ if (docreq_is_expired($r)) {
     die('The download period for this document has ended and its details were erased under the data retention policy. Please file a new request if you need another copy.');
 }
 
+// Numbered copies (2026-10 revision, Phase 5  docs/DOCREQ_REVISION_PLAN.md
+// §6). A request issued under the revision has a copy limit; each print is
+// a copy made by controller.php?action=print_copy, and this page only
+// shows that copy. It can be reopened for DOCREQ_COPY_REOPEN_MINUTES (a
+// cancelled print dialog, a jammed printer); after that, another print is
+// another copy. A pre-revision request (no limit) keeps its single sheet.
+if ($r['copies_allowed'] !== null) {
+    require_once __DIR__ . '/../../../includes/document-online.php';
+
+    $copy_no = (int) ($_GET['copy'] ?? 0);
+    $c = $pdo->prepare(
+        'SELECT dc.*, (SELECT COUNT(*) FROM document_copies o WHERE o.docreq_id = dc.docreq_id AND o.kind = \'original\') AS originals
+           FROM document_copies dc
+          WHERE dc.docreq_id = ? AND dc.copy_no = ? AND dc.printed_by_resident = ?'
+    );
+    $c->execute([$id, $copy_no, (int) $_SESSION['user_id']]);
+    $copy = $c->fetch();
+
+    if (!$copy) {
+        redirect('view.php?id=' . $id, 'Use "Print a copy" to print this document.', 'error');
+    }
+    if (strtotime($copy['printed_at']) < time() - DOCREQ_COPY_REOPEN_MINUTES * 60) {
+        redirect(
+            'view.php?id=' . $id,
+            'Copy ' . $copy_no . ' was printed more than ' . DOCREQ_COPY_REOPEN_MINUTES . ' minutes ago, so it can\'t be reopened. Use "Print a copy" if you need another (it counts as a new copy).',
+            'error'
+        );
+    }
+
+    render_document_printout($r, 'view.php?id=' . $id, [$copy], (int) $r['copies_allowed']);
+    exit;
+}
+
 render_document_printout($r, 'view.php?id=' . $id);

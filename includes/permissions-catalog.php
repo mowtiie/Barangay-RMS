@@ -76,15 +76,12 @@ function permission_modules(): array
             'label'   => 'Document Requests',
             'group'   => 'Services',
             'route'   => '/modules/admin/document-requests/index.php',
-            // edit / process belong to the Submitted -> Evaluation ->
-            // Completed flow and are removed when it's retired (2026-10
-            // revision, docs/DOCREQ_REVISION_PLAN.md Phases 4-5). `add`
-            // went in Phase 3: walk-ins use document_walkin.issue.
+            // add / edit / process (the Submitted -> Evaluation -> Completed
+            // review flow) were retired by the 2026-10 revision
+            // (docs/DOCREQ_REVISION_PLAN.md, Phases 3 and 5).
             'actions' => [
-                'view'       => 'View queue & detail',
-                'edit'       => 'Edit a request',
-                'process'    => 'Advance status / reject / release',
-                'revoke'     => 'Revoke an issued document',
+                'view'       => 'View issued documents & detail',
+                'revoke'     => 'Revoke an issued document / archive an unpaid request',
                 'grant_copy' => 'Grant an extra printable copy',
             ],
         ],
@@ -244,7 +241,7 @@ function permission_default_grants(): array
     $crud = fn(string $m) => ["$m.view", "$m.add", "$m.edit", "$m.archive"];
     $reports = ['report_population.view', 'report_gender.view', 'report_voter.view', 'report_senior.view', 'report_blotter.view', 'report_deceased.view'];
     $docreq = [
-        'document_requests.view', 'document_requests.edit', 'document_requests.process',
+        'document_requests.view',
         'document_requests.revoke', 'document_requests.grant_copy', 'document_walkin.issue',
     ];
 

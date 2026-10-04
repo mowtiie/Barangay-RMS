@@ -73,12 +73,12 @@ documents, that's stale  the four above are canonical.
 work here; the System Administrator does NOT (see the role table above).
 - 2.1 Officials & Staff Records  Chairman only
 - 2.2 Resident Records  Chairman + Secretary
-- 2.3 Document Request (staff review/release + QR generation)  Chairman + Secretary
-  > REVISION IN PROGRESS (2026-10, per adviser): staff review is being
-  > removed  online requests issue instantly after PayMongo payment,
-  > walk-ins are issued on the spot from a Walk-in Issuance tab, with
-  > copy limits, predefined purposes, and revoke. Decisions, schema and
-  > phases: `docs/DOCREQ_REVISION_PLAN.md` (Phases 1–4 done; Phase 5 = online instant). Walk-in vs
+- 2.3 Document Request (Walk-in Issuance + Issued Documents, QR generation)  Chairman + Secretary
+  > REVISION (2026-10, per adviser): no staff review  online requests
+  > issue instantly (free, or when PayMongo confirms payment), walk-ins
+  > are issued on the spot from a Walk-in Issuance tab, with numbered
+  > copies + copy limits, predefined purposes, and revoke. Decisions, schema and
+  > phases: `docs/DOCREQ_REVISION_PLAN.md` (Phases 1–5 done; Phase 6 = cleanup + docs). Walk-in vs
   > online is `document_request.channel`, NOT `resident_id IS NULL`;
   > release date is `docreq_issued_on()`, NOT `date_modified`.
 - 2.4 Blotter Records  Chairman + Secretary

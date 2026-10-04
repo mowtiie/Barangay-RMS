@@ -10,8 +10,8 @@
  * away (staff are waiting for the result); if that fails, the queue
  * retries it like any other email. Logged to the Audit Trail.
  *
- * Gated by the parent record's own permission: document_requests.process
- * or court_reservations.decide.
+ * Gated by the parent record's own permission (payment_ack_permission()):
+ * document_requests.view or court_reservations.decide.
  * =====================================================================
  */
 
