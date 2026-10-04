@@ -34,7 +34,7 @@
  *      on an empty role_permissions table).
  *
  * Deliberately does NOT run scripts/seed-demo-data.php  that's a
- * separate, opt-in step (docs/SETUP.md "Optional: demo/sample data"),
+ * separate, opt-in step (docs/SETUP.md "Optional: seed the first accounts"),
  * and this script's job stops at "an empty, usable database".
  *
  * SAFETY: without --apply this only reports what it would do. With
@@ -220,6 +220,6 @@ echo " Done. '{$db_name}' is a fresh, usable database.\n";
 echo "=====================================================================\n";
 echo " Next steps:\n";
 echo "   - Create the first System Administrator: php scripts/create-admin.php\n";
-echo "   - Or, for local dev only, fill it with demo data + logins:\n";
+echo "   - Or create all four staff accounts + a sample resident:\n";
 echo "       php scripts/seed-demo-data.php --yes\n";
 echo "=====================================================================\n";

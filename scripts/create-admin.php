@@ -18,10 +18,9 @@
  * already offers every role, so this is the only account you ever need
  * a script for.
  *
- * This is NOT scripts/seed-demo-data.php. That one fills a throwaway
- * demo/evaluation database with ~150 fake residents and staff logins
- * that have weak, published passwords; it refuses to run once `users`
- * is non-empty. Use THIS script for a real deployment.
+ * This is NOT scripts/seed-demo-data.php. That one creates the four staff
+ * accounts, a sample resident and announcements; it refuses to run once `users` is non-empty. Use THIS script when
+ * you only need the one System Administrator.
  *
  * ---------------------------------------------------------------------
  * USAGE
