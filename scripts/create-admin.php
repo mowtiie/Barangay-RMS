@@ -18,9 +18,10 @@
  * already offers every role, so this is the only account you ever need
  * a script for.
  *
- * This is NOT scripts/seed-demo-data.php. That one creates the four staff
- * accounts, a sample resident and announcements; it refuses to run once `users` is non-empty. Use THIS script when
- * you only need the one System Administrator.
+ * The System Administrator only ever comes from THIS script, never from
+ * scripts/seed-demo-data.php. That one, run after this, adds the
+ * Chairman / Secretary / Health Worker accounts, a sample resident and
+ * announcements, recorded as added by this Administrator.
  *
  * ---------------------------------------------------------------------
  * USAGE

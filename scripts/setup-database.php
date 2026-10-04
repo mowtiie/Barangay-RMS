@@ -40,7 +40,7 @@
  * SAFETY: without --apply this only reports what it would do. With
  * --apply but no --drop, it REFUSES to touch a database that already
  * has tables in it (same "don't half-run into existing data" posture
- * as seed-demo-data.php's users-table check)  pass --drop as well to
+ * as seed-demo-data.php's existing-account check)  pass --drop as well to
  * explicitly wipe and recreate it. There is no in-between "keep some
  * tables" mode; --drop nukes the whole database.
  * =====================================================================
@@ -220,6 +220,6 @@ echo " Done. '{$db_name}' is a fresh, usable database.\n";
 echo "=====================================================================\n";
 echo " Next steps:\n";
 echo "   - Create the first System Administrator: php scripts/create-admin.php\n";
-echo "   - Or create all four staff accounts + a sample resident:\n";
+echo "   - Then, optionally, the Chairman/Secretary/BHW + a sample resident:\n";
 echo "       php scripts/seed-demo-data.php --yes\n";
 echo "=====================================================================\n";

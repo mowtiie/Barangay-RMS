@@ -3,31 +3,37 @@
  * =====================================================================
  * SEED ACCOUNTS  scripts/seed-demo-data.php
  * =====================================================================
- * Fills a FRESH database (import docs/DATABASE_SCHEMA.sql first, point
- * .env at it) with just what the system needs to be logged into:
+ * Adds the barangay staff and a sample resident to a database that was
+ * just set up (import docs/DATABASE_SCHEMA.sql first, point .env at it):
  *
- *   4  staff accounts   one per role (System Administrator, Barangay
- *                       Chairman, Barangay Secretary, Barangay Health
- *                       Worker)
+ *   3  staff accounts   Barangay Chairman, Barangay Secretary, Barangay
+ *                       Health Worker
  *   1  resident account a Verified portal login, in its own household
  *   4  announcements    generic barangay notices, posted by the Chairman
+ *
+ * The System Administrator is NOT seeded: create it with
+ * scripts/create-admin.php (interactive, password never stored in the
+ * repo). Run that first, so the seeded accounts are recorded as added by
+ * the Administrator; the order isn't enforced.
  *
  * The emails and contact numbers are REAL and reachable on purpose: every
  * staff and resident login asks for a one-time code sent by email (SMS as
  * the fallback), so an unreachable address would lock the account out
- * (docs/OTP_PLAN.md). email_verified_at is left empty; the first
- * successful code login sets it.
+ * (docs/OTP_PLAN.md). Passwords are stored as hashes only; the plain
+ * passwords are kept outside the repo. email_verified_at is left empty;
+ * the first successful code login sets it.
  *
  * No other residents, households, blotters, surveys or fake audit trail
  * are seeded  the census data is entered through the app.
  *
  * Run once from the command line:
  *
+ *     php scripts/create-admin.php
  *     php scripts/seed-demo-data.php --yes
  *
  * Without --yes it only reports the target database and what is already
- * in it. It refuses to run if `users` already has rows (the usernames are
- * fixed), and everything is inserted in one transaction, so a failure
+ * in it. It refuses to run if any of its usernames or emails already
+ * exist, and everything is inserted in one transaction, so a failure
  * leaves the database untouched.
  * =====================================================================
  */
@@ -37,44 +43,16 @@ if (PHP_SAPI !== 'cli') {
     exit("This script is command-line only.\n");
 }
 
-require_once __DIR__ . '/../config/db.php';             // $pdo, $env
-require_once __DIR__ . '/../includes/constants.php';    // ROLE_*, VERIFICATION_*
-require_once __DIR__ . '/../includes/auth-helpers.php'; // 
+require_once __DIR__ . '/../config/db.php';          // $pdo, $env
+require_once __DIR__ . '/../includes/constants.php'; // ROLE_*, VERIFICATION_*
 
 $confirmed = in_array('--yes', $argv, true);
 
-$existing_residents = (int) $pdo->query('SELECT COUNT(*) FROM resident_records')->fetchColumn();
-// Excludes the archived `system` account (includes/system-actor.php), which
-// the first retention/backup run can create before seeding.
-$existing_users = (int) $pdo->query("SELECT COUNT(*) FROM users WHERE username <> 'system'")->fetchColumn();
-
-echo "=====================================================================\n";
-echo " Barangay RMS  account seeder\n";
-echo "=====================================================================\n";
-echo " Target database : " . ($env['DB_NAME'] ?? '?') . " @ " . ($env['DB_HOST'] ?? '?') . "\n";
-echo " resident_records already has {$existing_residents} row(s).\n";
-echo " users           already has {$existing_users} row(s).\n";
-echo "=====================================================================\n\n";
-
-if (!$confirmed) {
-    echo "Dry run only  no changes made. Re-run with --yes to actually seed:\n";
-    echo "    php scripts/seed-demo-data.php --yes\n";
-    exit(0);
-}
-
-if ($existing_users > 0) {
-    echo "ABORT: the `users` table already has {$existing_users} row(s).\n";
-    echo "Seed into a FRESH database (re-import docs/DATABASE_SCHEMA.sql into\n";
-    echo "an empty schema, point .env at it, then run this again).\n";
-    exit(1);
-}
-
 // [role, first, middle, last, username, password HASH, email, contact_no]
 $staff_plan = [
-    [ROLE_ADMIN,     'Vrixzandro',   'Cunamay',   'Eliponga', 'vrixzandro.eliponga05', '$argon2id$v=19$m=65536,t=4,p=1$YVBQc1RDQm83dlptdjF2Vg$qoiOYI0Tvbza2ZZ/XDHCrg1I9y1kdrbDE0WtqHF81Ms',     'mowtiie.dev@gmail.com',       '09270725460'],
-    [ROLE_CHAIRMAN,  'Dave Andrew',  'Pascual',   'Ferrer',   'dave.ferrer82',         '$argon2id$v=19$m=65536,t=4,p=1$R2pDLkVWOFBIOXJDUWk5Ng$ahf6azd330t2TG3PLUpaX/wZ/Hey4F1gxZAKBqyzG1U',     'ferrerd324@gmail.com',        '09458041231'],
-    [ROLE_SECRETARY, 'Tristan Jude', 'Macapagal', 'Cabasis',  'tristan.cabasis23',     '$argon2id$v=19$m=65536,t=4,p=1$Um8yeUVCSnRGVjhzR3pjNg$0l1KKdLlDJTG29QVUv4on2TgLT3YdwddEd5DNaWP5hI', 'tristancabasis101@gmail.com', '09816603665'],
-    [ROLE_BHW,       'John Carlo',   'Perez',     'Perez',    'carlo.perez28',         '$argon2id$v=19$m=65536,t=4,p=1$endQTi9Kc3h3eE9rUXR1eg$a+2WKfMTsYB7iEhV+JZOIhRrIzTOCmlzT/2R8hAGSzQ',     'johncarloperez451@gmail.com', '09567727326'],
+    [ROLE_CHAIRMAN,  'Dave Andrew',  'Pascual',   'Ferrer',  'dave.ferrer82',     '$argon2id$v=19$m=65536,t=4,p=1$R2pDLkVWOFBIOXJDUWk5Ng$ahf6azd330t2TG3PLUpaX/wZ/Hey4F1gxZAKBqyzG1U', 'ferrerd324@gmail.com',        '09458041231'],
+    [ROLE_SECRETARY, 'Tristan Jude', 'Macapagal', 'Cabasis', 'tristan.cabasis23', '$argon2id$v=19$m=65536,t=4,p=1$Um8yeUVCSnRGVjhzR3pjNg$0l1KKdLlDJTG29QVUv4on2TgLT3YdwddEd5DNaWP5hI', 'tristancabasis101@gmail.com', '09816603665'],
+    [ROLE_BHW,       'John Carlo',   'Perez',     'Perez',   'carlo.perez28',     '$argon2id$v=19$m=65536,t=4,p=1$endQTi9Kc3h3eE9rUXR1eg$a+2WKfMTsYB7iEhV+JZOIhRrIzTOCmlzT/2R8hAGSzQ', 'johncarloperez451@gmail.com', '09567727326'],
 ];
 
 // [first, middle, last, username, password HASH, email, contact_no]
@@ -89,6 +67,64 @@ $announcements = [
     ['Barangay Assembly Day', 'All residents are invited to the quarterly Barangay Assembly to discuss the budget, projects, and peace and order updates.'],
 ];
 
+$admin_id = $pdo->prepare(
+    'SELECT u.id FROM users u JOIN user_access a ON a.id = u.user_access
+     WHERE a.access_name = ? AND u.archive IS NULL ORDER BY u.id LIMIT 1'
+);
+$admin_id->execute([ROLE_ADMIN]);
+$admin_id = $admin_id->fetchColumn();
+$admin_id = $admin_id === false ? null : (int) $admin_id;
+
+// Anything this script would insert that already exists (usernames and
+// emails are UNIQUE, so these would otherwise fail halfway).
+$clashes = [];
+$check_user = $pdo->prepare('SELECT 1 FROM users WHERE username = ? OR email = ?');
+foreach ($staff_plan as [, , , , $username, , $email]) {
+    $check_user->execute([$username, $email]);
+    if ($check_user->fetchColumn()) {
+        $clashes[] = "staff {$username} / {$email}";
+    }
+}
+$check_resident = $pdo->prepare('SELECT 1 FROM resident_records WHERE username = ? OR email = ?');
+foreach ($resident_plan as [, , , $username, , $email]) {
+    $check_resident->execute([$username, $email]);
+    if ($check_resident->fetchColumn()) {
+        $clashes[] = "resident {$username} / {$email}";
+    }
+}
+$household_exists = (bool) $pdo->query("SELECT 1 FROM households WHERE household_number = 'HH-0001'")->fetchColumn();
+if ($household_exists) {
+    $clashes[] = 'household HH-0001';
+}
+
+echo "=====================================================================\n";
+echo " Barangay RMS  account seeder\n";
+echo "=====================================================================\n";
+echo " Target database      : " . ($env['DB_NAME'] ?? '?') . " @ " . ($env['DB_HOST'] ?? '?') . "\n";
+echo " System Administrator : " . ($admin_id !== null ? "found (users.id {$admin_id})" : 'none yet') . "\n";
+echo "=====================================================================\n\n";
+
+if ($clashes) {
+    echo "ABORT: these already exist, so nothing was seeded:\n";
+    foreach ($clashes as $c) {
+        echo "  - {$c}\n";
+    }
+    echo "\nThis seeder is meant for a database that was just set up.\n";
+    exit(1);
+}
+
+if ($admin_id === null) {
+    echo "NOTE: no System Administrator yet. Create one with\n";
+    echo "      php scripts/create-admin.php\n";
+    echo "      (before seeding, the seeded accounts are recorded as added by it).\n\n";
+}
+
+if (!$confirmed) {
+    echo "Dry run only  no changes made. Re-run with --yes to actually seed:\n";
+    echo "    php scripts/seed-demo-data.php --yes\n";
+    exit(0);
+}
+
 try {
     $pdo->beginTransaction();
 
@@ -98,19 +134,17 @@ try {
     }
 
     $ins_user = $pdo->prepare(
-        'INSERT INTO users (fname, mname, lname, email, username, contact_no, password, user_access)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        'INSERT INTO users (fname, mname, lname, email, username, contact_no, password, user_access, added_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
     $staff_ids = []; // role => id
     foreach ($staff_plan as [$role, $first, $middle, $last, $username, $password, $email, $contact]) {
         if (!isset($role_id[$role])) {
             throw new RuntimeException("user_access is missing the '{$role}' role  is the schema seed complete?");
         }
-        $ins_user->execute([$first, $middle, $last, $email, $username, $contact, $password, $role_id[$role]]);
+        $ins_user->execute([$first, $middle, $last, $email, $username, $contact, $password, $role_id[$role], $admin_id]);
         $staff_ids[$role] = (int) $pdo->lastInsertId();
     }
-    // The Administrator created everyone (self-reference is fine: nullable self-FK).
-    $pdo->prepare('UPDATE users SET added_by = ?')->execute([$staff_ids[ROLE_ADMIN]]);
     echo "Seeded " . count($staff_plan) . " staff accounts.\n";
 
     // Placeholders (not in the account list) so the records are complete.
@@ -151,6 +185,9 @@ try {
     }
     foreach ($resident_plan as [, , , $username]) {
         printf("  %-24s %s\n", 'Resident', $username);
+    }
+    if ($admin_id === null) {
+        echo "\nNext: create the System Administrator with  php scripts/create-admin.php\n";
     }
     echo "\nEvery login asks for a code sent to the account's email.\n";
 } catch (Throwable $e) {
