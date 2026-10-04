@@ -34,7 +34,7 @@ if (($_GET['action'] ?? '') !== 'save') {
 // 'Fees' group (court reservation fee, Phase 13) is saved by the Fees
 // page's own controller, not this one, so it must never end up in this
 // loop's "every catalog key is required" validation below.
-const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Court Reservation'];
+const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Document Signatory', 'Court Reservation'];
 $catalog = array_filter(
     barangay_settings_catalog(),
     fn (array $meta): bool => in_array($meta['group'], BARANGAY_SETTINGS_PAGE_GROUPS, true)
@@ -61,6 +61,15 @@ foreach ($catalog as $key => $meta) {
     }
     if ($meta['type'] === 'time' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $value)) {
         $errors[] = $meta['label'] . ' must be a valid time.';
+        continue;
+    }
+    if ($meta['type'] === 'number' && isset($meta['min'], $meta['max'])
+        && (!ctype_digit($value) || (int) $value < $meta['min'] || (int) $value > $meta['max'])) {
+        $errors[] = $meta['label'] . ' must be a whole number from ' . $meta['min'] . ' to ' . $meta['max'] . '.';
+        continue;
+    }
+    if (mb_strlen($value) > 200) {
+        $errors[] = $meta['label'] . ' must be at most 200 characters.';
         continue;
     }
     $new_values[$key] = $value;

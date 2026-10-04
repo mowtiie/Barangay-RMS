@@ -86,7 +86,7 @@ $my_reservations = $my_res_stmt->fetchAll();
 // ---------------------------------------------------------------------
 $today = new DateTimeImmutable('today');
 $currentMonth = $today->format('Y-m');
-$maxMonth = $today->modify('+' . COURT_BOOKING_HORIZON_DAYS . ' days')->format('Y-m');
+$maxMonth = $today->modify('+' . court_booking_horizon_days() . ' days')->format('Y-m');
 
 $selectedDate = (string) ($_GET['date'] ?? '');
 $selDT = null;

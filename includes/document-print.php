@@ -23,6 +23,8 @@
  * format_date() helpers.
  */
 
+require_once __DIR__ . '/barangay-settings.php'; // punong_barangay_name
+
 /**
  * Echoes a complete standalone HTML page for the given request row.
  *
@@ -61,6 +63,8 @@ function render_document_printout(array $r, string $back_url): void
         .qr-cell .url { word-break: break-all; max-width: 180px; margin: 4px auto 0; font-family: monospace; font-size: 9px; }
         .sign-cell { text-align: center; flex: 1; }
         .sign-line { margin-top: 40px; border-top: 1px solid #111; padding-top: 4px; font-size: 13px; }
+        .sign-name { margin-top: 40px; font-weight: bold; font-size: 14px; letter-spacing: 0.5px; }
+        .sign-line.has-name { margin-top: 2px; }
         .meta { margin-top: 32px; font-size: 11px; color: #666; border-top: 1px solid #ccc; padding-top: 8px; }
         .toolbar { text-align: center; margin-bottom: 24px; }
         .toolbar button, .toolbar a { font-family: Arial, sans-serif; font-size: 13px; padding: 8px 16px; margin: 0 4px; cursor: pointer; }
@@ -74,6 +78,7 @@ function render_document_printout(array $r, string $back_url): void
     </div>
 
     <?php $org = report_org_lines(); // shared with includes/report-export.php so the letterhead text exists in one place ?>
+    <?php $signatory = trim(barangay_setting('punong_barangay_name')); // Barangay Settings; blank = no name printed ?>
     <div class="sheet">
         <div class="letterhead">
             <div class="rep"><?= esc($org[0]) ?></div>
@@ -111,7 +116,10 @@ function render_document_printout(array $r, string $back_url): void
                 <div class="url"><?= esc($verify_url) ?></div>
             </div>
             <div class="sign-cell">
-                <div class="sign-line">Punong Barangay</div>
+                <?php if ($signatory !== ''): ?>
+                    <div class="sign-name">HON. <?= esc(mb_strtoupper($signatory)) ?></div>
+                <?php endif; ?>
+                <div class="sign-line<?= $signatory !== '' ? ' has-name' : '' ?>">Punong Barangay</div>
             </div>
         </div>
 

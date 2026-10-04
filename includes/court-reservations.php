@@ -38,18 +38,25 @@ function court_hour_close(): string
     return barangay_setting('court_hour_close');
 }
 
-/** How far ahead a resident may book (days from today). */
-const COURT_BOOKING_HORIZON_DAYS = 365;
+/** How far ahead a resident may book (days from today). Barangay Settings. */
+function court_booking_horizon_days(): int
+{
+    return (int) barangay_setting('court_booking_horizon_days');
+}
 
 /**
  * How long a Pending-Payment reservation holds its slot before it
  * auto-expires and releases it (Phase 13). PayMongo Links never expire
  * on their own (see modules/webhooks/paymongo-webhook.php's header), so
  * this is enforced entirely by court_expire_stale_pending_payments()'s
- * lazy sweep. Plain code constant, same convention as
- * COURT_BOOKING_HORIZON_DAYS  not admin-configurable.
+ * lazy sweep. Set in Barangay Settings (2026-10). A booking keeps the
+ * window it was created with (payment_expires_at is stored), so a change
+ * only affects new bookings.
  */
-const COURT_PAYMENT_WINDOW_MINUTES = 30;
+function court_payment_window_minutes(): int
+{
+    return (int) barangay_setting('court_payment_window_minutes');
+}
 
 /** Flat fee for one court reservation, in pesos. Editable on the admin Fees page. */
 function court_reservation_fee(): float

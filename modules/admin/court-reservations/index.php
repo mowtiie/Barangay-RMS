@@ -127,7 +127,7 @@ $today = new DateTimeImmutable('today');
 
 // --- read-only calendar ---------------------------------------------------
 $currentMonth = $today->format('Y-m');
-$maxMonth = $today->modify('+' . COURT_BOOKING_HORIZON_DAYS . ' days')->format('Y-m');
+$maxMonth = $today->modify('+' . court_booking_horizon_days() . ' days')->format('Y-m');
 
 $ym = (string) ($_GET['ym'] ?? $currentMonth);
 if (!preg_match('/^\d{4}-\d{2}$/', $ym)) {

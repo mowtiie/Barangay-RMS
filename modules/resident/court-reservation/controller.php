@@ -124,7 +124,7 @@ $purpose = trim($_POST['purpose'] ?? '');
 
 $today = new DateTimeImmutable('today');
 $now = new DateTimeImmutable('now');
-$maxDate = $today->modify('+' . COURT_BOOKING_HORIZON_DAYS . ' days');
+$maxDate = $today->modify('+' . court_booking_horizon_days() . ' days');
 
 $dateObj = null;
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
@@ -223,7 +223,7 @@ try {
         );
         $ins->execute([
             $resident_id, $purpose, $date, $startDT, $endDT,
-            COURT_STATUS_PENDING_PAYMENT, $ref_code, COURT_PAYMENT_WINDOW_MINUTES,
+            COURT_STATUS_PENDING_PAYMENT, $ref_code, court_payment_window_minutes(),
         ]);
         $new_id = (int) $pdo->lastInsertId();
         $pdo->commit();
@@ -281,7 +281,7 @@ if (!empty($link['ok'])) {
 // Payment couldn't be started  remove the provisional hold rather than
 // leaving an unpaid row sitting on a slot nobody else can book. Best
 // effort: if the DELETE itself fails, the row still self-expires via
-// court_expire_stale_pending_payments() within COURT_PAYMENT_WINDOW_MINUTES.
+// court_expire_stale_pending_payments() within court_payment_window_minutes().
 try {
     $pdo->prepare('DELETE FROM court_reservations WHERE id = ? AND status = ?')
         ->execute([$new_id, COURT_STATUS_PENDING_PAYMENT]);

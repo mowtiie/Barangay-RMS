@@ -28,7 +28,10 @@
  * Every editable setting, in display order. 'group' is just for the
  * settings-page UI (mirrors permission_modules()'s grouping).
  *
- * @return array<string, array{label: string, group: string, default: string, type: string, required?: bool}>
+ * 'min'/'max' bound a 'number' setting (whole numbers); 'help' is shown
+ * under the field on the settings page.
+ *
+ * @return array<string, array{label: string, group: string, default: string, type: string, required?: bool, min?: int, max?: int, help?: string}>
  */
 function barangay_settings_catalog(): array
 {
@@ -45,6 +48,19 @@ function barangay_settings_catalog(): array
             'label' => 'Address', 'group' => 'Contact Info',
             'default' => 'Barangay Hall, Barangay Balibago, Lian, Batangas', 'type' => 'text',
         ],
+        'office_hours' => [
+            'label' => 'Office Hours', 'group' => 'Contact Info',
+            'default' => 'Monday to Friday, 8:00 AM to 5:00 PM', 'type' => 'text',
+            'help' => 'Shown on the About page and in the chatbot.',
+        ],
+        // Printed above the "Punong Barangay" signature line on every
+        // released document (includes/document-print.php). Optional: blank
+        // prints the line with no name, as before.
+        'punong_barangay_name' => [
+            'label' => 'Punong Barangay (name on documents)', 'group' => 'Document Signatory',
+            'default' => '', 'type' => 'text', 'required' => false,
+            'help' => 'Printed above the signature line on released documents, e.g. Juan Dela Cruz. Update it after each election.',
+        ],
         'court_hour_open' => [
             'label' => 'Court Opening Time', 'group' => 'Court Reservation',
             'default' => '05:00', 'type' => 'time',
@@ -52,6 +68,16 @@ function barangay_settings_catalog(): array
         'court_hour_close' => [
             'label' => 'Court Closing Time', 'group' => 'Court Reservation',
             'default' => '23:00', 'type' => 'time',
+        ],
+        'court_booking_horizon_days' => [
+            'label' => 'How Far Ahead Residents Can Book (days)', 'group' => 'Court Reservation',
+            'default' => '365', 'type' => 'number', 'min' => 7, 'max' => 365,
+            'help' => 'Between 7 and 365 days from today.',
+        ],
+        'court_payment_window_minutes' => [
+            'label' => 'Time to Pay Before a Booking Is Released (minutes)', 'group' => 'Court Reservation',
+            'default' => '30', 'type' => 'number', 'min' => 10, 'max' => 1440,
+            'help' => 'An unpaid online booking holds its slot this long, then frees it for others. Between 10 and 1440 (one day).',
         ],
         // Phase 13 (mandatory court reservation payment). Deliberately a
         // DIFFERENT group ('Fees') than the two settings above  group

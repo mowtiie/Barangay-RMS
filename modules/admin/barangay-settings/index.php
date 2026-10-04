@@ -27,7 +27,7 @@ require_permission('barangay_settings.edit');
 // (modules/admin/document-settings/), which shares this same
 // barangay_settings-backed catalog but saves it through its own
 // controller. Keep this constant in sync with its twin in controller.php.
-const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Court Reservation'];
+const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Document Signatory', 'Court Reservation'];
 $catalog = array_filter(
     barangay_settings_catalog(),
     fn (array $meta): bool => in_array($meta['group'], BARANGAY_SETTINGS_PAGE_GROUPS, true)
@@ -71,10 +71,10 @@ $message = get_message();
                 <div class="page-header">
                     <h1>Barangay Settings</h1>
                     <p class="text-muted">
-                        Public contact info (shown on About, Privacy Policy, Terms
-                        of Service, and the chatbot) and the court reservation
-                        booking window. Changes take effect immediately and are
-                        written to the Audit Trail.
+                        Public contact info and office hours (shown on About, Privacy
+                        Policy, Terms of Service, and the chatbot), the name printed on
+                        released documents, and the court reservation rules. Changes
+                        take effect immediately and are written to the Audit Trail.
                     </p>
                 </div>
 
@@ -95,7 +95,12 @@ $message = get_message();
                                     <label for="<?= esc($key) ?>"><?= esc($meta['label']) ?></label>
                                     <input type="<?= esc($meta['type']) ?>" id="<?= esc($key) ?>" name="setting[<?= esc($key) ?>]"
                                            class="form-input" value="<?= esc($values[$key]) ?>"
-                                           <?= ($meta['required'] ?? true) ? 'required' : '' ?>>
+                                           <?= ($meta['required'] ?? true) ? 'required' : '' ?>
+                                           <?= isset($meta['min']) ? 'min="' . (int) $meta['min'] . '" step="1"' : '' ?>
+                                           <?= isset($meta['max']) ? 'max="' . (int) $meta['max'] . '"' : '' ?>>
+                                    <?php if (!empty($meta['help'])): ?>
+                                        <p class="form-help"><?= esc($meta['help']) ?></p>
+                                    <?php endif; ?>
                                 </div>
                             <?php endforeach; ?>
                         </div>
