@@ -60,8 +60,8 @@ steps 2–4 actually happens live.
       approved."  no session, stays on the login page.
 
 ### A3. Admin approves
-- [ ] Staff login (`/staff` or `modules/admin/login.php`) as `secretary`
-      / `Secretary@123` → sidebar → **Resident Verification** → find
+- [ ] Staff login (`/staff` or `modules/admin/login.php`) as the Secretary
+      (see `scripts/seed-demo-data.php`) → sidebar → **Resident Verification** → find
       `qatest1` in the Pending queue → open it (**Review Registration**)
       → confirm the uploaded ID photo actually displays → click
       **Approve** → back on the queue, the account is no longer listed
@@ -170,7 +170,7 @@ to keep one continuous story. What's left:
 
 ## Part C  BHW boundary check
 
-- [ ] Log in as `bhw` / `BHW@123` → sidebar shows **only Survey Review**
+- [ ] Log in as the seeded BHW → sidebar shows **only Survey Review**
       (no dashboard, no other items).
 - [ ] Direct-URL test  while logged in as `bhw`, manually navigate to
       each of these; every one must **403**, not silently show data:
@@ -199,20 +199,20 @@ to keep one continuous story. What's left:
 
 ## Part D  Cross-resident isolation
 
-Need a second resident account  use a seeded one, e.g. `michaelv` /
-`Resident@123` (Verified).
+Need a second resident account  only one is seeded, so
+use that one as `resident2` below, or register another and verify it.
 
 - [ ] Note `qatest1`'s document request id from its tracker URL
       (`view.php?id=N`).
-- [ ] Log in as `michaelv`, edit the URL to that same
+- [ ] Log in as `resident2`, edit the URL to that same
       `document-request/view.php?id=N` → blocked (404-style  must NOT
       show `qatest1`'s request details).
 - [ ] Same test on `qatest1`'s survey submission's implicit id  as
-      `michaelv`, check the "My Reservations" section at the bottom of
+      `resident2`, check the "My Reservations" section at the bottom of
       `court-reservation/index.php` and confirm it only ever lists
-      `michaelv`'s own reservations, never `qatest1`'s approved one from
+      `resident2`'s own reservations, never `qatest1`'s approved one from
       A10, regardless of any id guessing on that page.
-- [ ] Try downloading `qatest1`'s completed document as `michaelv` via
+- [ ] Try downloading `qatest1`'s completed document as `resident2` via
       `document-request/download.php?id=N` → blocked, not downloadable.
 
 ---

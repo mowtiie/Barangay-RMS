@@ -206,15 +206,12 @@ otherwise the attempt is only logged to `sms_log`, no message goes out.
    Leave `SEMAPHORE_SENDER_NAME` blank  a custom sender name needs
    Semaphore's manual approval and takes time; blank uses their shared
    default sender, which works immediately.
-5. **Use a real phone number on the test data**, not the seeded fake
-   ones. `scripts/seed-demo-data.php`'s `fake_contact_no()` generates
-   syntactically-valid but non-existent `09XXXXXXXXX` numbers  sending
-   to one wastes a credit and nothing arrives. Before testing B2/B4
-   below (or the Announcements SMS-fallback banner), edit one Verified
-   resident's contact number to your own phone: Resident Records →
-   find/edit that resident → Contact No. → save. (Or use whichever
-   resident you registered yourself through the public portal, if its
-   contact number is already real.)
+5. **Use a real phone number on the test data.** The seeded accounts use
+   the real contact numbers in `scripts/seed-demo-data.php`; any
+   resident you create by hand with a made-up number wastes a credit and
+   nothing arrives. Before testing B2/B4 below (or the Announcements
+   SMS-fallback banner), make sure the resident's contact number is your own
+   phone: Resident Records → find/edit that resident → Contact No. → save.
 6. No `SEMAPHORE_API_KEY` set = the feature silently no-ops to
    logging-only  a valid way to test everything except the actual SMS
    arriving, same fallback relationship PayMongo has with manual payment.
@@ -223,15 +220,22 @@ otherwise the attempt is only logged to `sms_log`, no message goes out.
 
 ## 6. Test credentials
 
-Per `docs/PROTOTYPE_STATUS.md` §0 (local dev only  reset here if a login
-unexpectedly fails, it's known to drift on DB reimport):
+Accounts come from `scripts/seed-demo-data.php` (usernames there; only
+password hashes, so use the passwords from your own notes), see
+`docs/PROTOTYPE_STATUS.md` §0. Every
+login sends a code to the account's email, so keep that mailbox open
+(`docs/OTP_PLAN.md`).
 
-| Role | Login | Username | Password |
-|---|---|---|---|
-| Chairman | `modules/admin/login.php` | `chairman` | `Chairman@123` |
-| Secretary | `modules/admin/login.php` | `secretary` | `Secretary@123` |
-| Resident (Verified) | `modules/resident/login.php` | `juandelacruz` | `Resident@123` |
-| Resident (Verified) | `modules/resident/login.php` | `michaelv` | `Resident@123` |
+| Role | Login | Account |
+|---|---|---|
+| Chairman | `modules/admin/login.php` | seeded Chairman |
+| Secretary | `modules/admin/login.php` | seeded Secretary |
+| Resident (Verified) | `modules/resident/login.php` | seeded resident |
+
+Only one seeded resident exists. Scenarios below that name `juan.delacruz22`
+mean this resident, and ones that need a second resident need
+you to register another through the portal and have the Secretary verify
+them.
 
 Document Request + Court Reservation staff side = **Chairman or
 Secretary** (Document Requests: Admin/Chairman/Secretary, but Admin is
@@ -253,7 +257,7 @@ PayMongo test cards (test mode only, never real cards):
 
 ### A1. Resident submits a request (manual payment path)
 
-1. Log in as `juandelacruz` (resident portal).
+1. Log in as `juan.delacruz22` (resident portal).
 2. Services → Document Request.
 3. Fill the form  pick **Barangay Clearance**, payment type **E-Wallet**
    (non-PayMongo), submit.
@@ -284,7 +288,7 @@ PayMongo test cards (test mode only, never real cards):
 
 ### A3. Resident tracks + downloads
 
-1. Back in `juandelacruz`'s session → Request Tracker.
+1. Back in `juan.delacruz22`'s session → Request Tracker.
    **Expected:** status badge Completed (tracker's own badge colours:
    gray/orange/green  intentionally different palette from staff's
    orange/blue/green, not a bug if the colors don't match the admin
@@ -304,7 +308,7 @@ PayMongo test cards (test mode only, never real cards):
 
 ### A5. Negative / edge cases
 
-- Log in as a **Pending** resident (`ricodp` / `Resident@123`) → Services
+- Log in as a **Pending** resident (register a new one through the portal and leave it unverified) → Services
   → Document Request. **Expected:** form replaced by a "not verified yet"
   message, no submission possible.
 - As `secretary`, try to edit a request that's already **Completed**.
@@ -324,7 +328,7 @@ This is the one that needs ngrok live and the webhook registered (§3–4
 above)  but only for the webhook itself; browsing the app can stay on
 `localhost` (see the §3 step 5 note).
 
-1. Log in as `michaelv` (keep `juandelacruz` free for a second scenario
+1. Log in as a second resident (keep `juan.delacruz22` free for a second scenario
    below).
 2. Services → Document Request → pick **Certificate of Indigency** (₱100,
    the cheapest of the bumped fees), payment type **PayMongo (Test
@@ -383,7 +387,7 @@ opcache settings).
 
 ### B1. Resident books a slot
 
-1. Log in as `juandelacruz` → Services → Court Reservation.
+1. Log in as `juan.delacruz22` → Services → Court Reservation.
 2. **Expected:** month calendar, all future days green (open) except any
    already blocked/booked; past days greyed and non-clickable.
 3. Click an open day → booking form appears below (date pre-filled).
@@ -410,11 +414,11 @@ opcache settings).
    number on that test resident record) and a row is written to `sms_log`
    either way (check via phpMyAdmin). Blank `SEMAPHORE_API_KEY` = row
    written, no real SMS sent  see `includes/sms-helper.php`.
-3. `juandelacruz` → My Reservations. **Expected:** status Approved.
+3. `juan.delacruz22` → My Reservations. **Expected:** status Approved.
 
 ### B3. Double-booking is refused
 
-1. As `juandelacruz` (or `michaelv`), try to book the **exact same**
+1. As `juan.delacruz22` (or a second resident), try to book the **exact same**
    date + start + end time as the request approved in B2.
    **Expected:** refused at submit  "someone already has this slot" /
    equivalent message. This is a DB-level UNIQUE-constraint guard
@@ -466,7 +470,7 @@ opcache settings).
   (Court Reservations is Secretary-only on the staff side  deliberately
   a different role set from Document Requests, not a bug).
 - `bhw` → same. **Expected:** 403.
-- Verified-gate: log in as `ricodp` (Pending resident) → Services → Court
+- Verified-gate: log in as a Pending resident → Services → Court
   Reservation. **Expected:** blocked with a verification message, same
   gate as Document Request (Survey is the only e-service that's *not*
   verified-gated, if you want to cross-check that too while you're here).
@@ -494,6 +498,6 @@ functional pass.
 - [ ] Check Revenue Records / court_reservations for test data you don't
       want in the next demo; `court-reservation-module` memory notes the
       DB was restored to empty court tables after the last full pass 
-      decide if you want the same here, or re-run `scripts/seed-demo-data.php`
+      decide if you want the same here, or reset and re-run `scripts/seed-demo-data.php`
       for a clean baseline (fresh/empty `users` table required  it
       refuses to run otherwise).

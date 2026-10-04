@@ -6,41 +6,14 @@ for walking the adviser/panel through a live demo. Cross-check against
 `docs/ROADMAP.md` (build order) and `docs/MODULE_SPEC.md` (full scope)
 if something here looks out of date by the time of the consultation.
 
-**These are local dev credentials for demo purposes only.** They live
-in the local `census_db` database on this machine, not in a committed
-seed script  rotate or remove every one of them before this ever
-touches a shared/public deployment.
-
----
-
-## 0. Login credentials (local dev DB only)
-
-| Role | URL | Username | Password |
-|---|---|---|---|
-| System Administrator | `modules/admin/login.php` | `admin` | `Admin@123` |
-| Barangay Chairman | `modules/admin/login.php` | `chairman` | `Chairman@123` |
-| Barangay Secretary | `modules/admin/login.php` | `secretary` | `Secretary@123` |
-| Barangay Health Worker | `modules/admin/login.php` | `bhw` | `BHW@123` |
-| Resident (Verified  can log in) | `modules/resident/login.php` | `juandelacruz` | `Resident@123` |
-| Resident (Verified  can log in) | `modules/resident/login.php` | `michaelv` | `Resident@123` |
-| Resident (Pending  blocked, shows "pending" message) | `modules/resident/login.php` | `ricodp` | `Resident@123` |
-| Resident (Rejected  blocked, shows rejection reason) | `modules/resident/login.php` | `mariasantos` | `Resident@123` |
-
-The `admin` account and the `juandelacruz`/`mariasantos` resident
-accounts already existed in the DB before this consultation pass 
-their original passwords were Argon2id hashes we can't reverse, so all
-three were **reset** to the values above so they have known passwords
-for the demo. `chairman`, `secretary`, `bhw`, `michaelv`, and `ricodp`
-are brand-new accounts added for this pass (that Chairman/Secretary/BHW
-role tier had no logins to demo before).
-
-**2026-09-01, Phase 7A pass:** every credential in the table above had
-stopped matching its documented password (all 4 staff + all 5 resident
-accounts)  this local `census_db` apparently never got (or lost) the
-reset described above. Re-reset all nine to the values documented here
-so the table is accurate again. Since this data isn't in committed seed
-SQL (see the warning above), it can drift again on a DB reset/reimport 
-if a login here ever stops working, that's very likely why.
+**Accounts are not listed here.** Run `php scripts/seed-demo-data.php --yes`
+on a fresh database (see `docs/SETUP.md`): it creates one staff login per
+role (System Administrator, Barangay Chairman, Barangay Secretary, Barangay
+Health Worker) and one Verified resident, with the usernames, emails, contact numbers
+and password hashes written in the script (plain passwords are kept outside the repo). Every login
+asks for a one-time code sent to that account's email (`docs/OTP_PLAN.md`).
+The Pending and Rejected residents that older notes mention no longer
+exist; register a new resident through the portal to see those states.
 
 ---
 
@@ -272,11 +245,11 @@ pages, nicer to actually use in front of the panel):
 2. Browse **Services**  all four cards now open real pages (Document Request, Request Tracker, Survey, Court Reservation). Nothing in this card set is a "Coming Soon" stub any more.
 3. **Register** a new resident account (GPS + ID upload).
 4. Switch to the staff side, open the **Resident Verification** queue, approve (or reject with a reason) the pending account.
-5. Go back to the portal and **log in** as that resident  show the gate: it fails until approved, succeeds after. (Or skip straight to this with the pre-seeded `michaelv` / `ricodp` / `mariasantos` accounts from §0 to show all three states without waiting on a fresh registration.)
+5. Go back to the portal and **log in** as that resident  show the gate: it fails until approved, succeeds after. (The seeded resident is already Verified; Pending and Rejected need a fresh registration.)
 6. As a **Verified** resident (e.g. `juandelacruz`), open **Document Request** → submit one → land on **My Document Requests** (tracker) showing it as Submitted with a reference code.
 7. Switch to staff, find that same request in **Document Requests**, **Move to Evaluation** then **Approve & Release**.
 8. Back on the portal, refresh the tracker → now **Completed**, with a **Download Document** button and the same verification QR shown on the staff side.
-9. Log in as `ricodp` (Pending) or `mariasantos` (Rejected) and try to open Document Request directly  the form is replaced with a clear status message, not a blank/broken page.
+9. Log in as a Pending or Rejected resident and try to open Document Request directly  the form is replaced with a clear status message, not a blank/broken page.
 10. Log in as any resident (any verification status  Survey deliberately doesn't gate on it) and open **Survey**. Submit once with details that clearly match your own existing record (duplicate-check demo) and once as a made-up "new" person, then switch to staff and review both.
 11. As a **Verified** resident, open **Court Reservation** → pick a green (open) day → submit a date/time/purpose → see it as **Pending** under *My Reservations*.
 12. Switch to `secretary`, open **Court Reservations** → **Approve** that request (its day now shows red on the calendar). Have a second resident request an *overlapping* time the same day, then try to **Approve** that too → it's refused ("the court is already booked from … that day"). **Reject** one with a reason → the first resident sees it in *My Reservations*.

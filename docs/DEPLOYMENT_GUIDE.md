@@ -300,8 +300,10 @@ your own machine.
 3. **~2–3 weeks before defense:** do
    [`SETUP.md` §7](SETUP.md#7-deploying-to-production-live-domain)
    once, end to end.
-4. Seed **anonymized** sample data on the live copy
-   (`scripts/seed-demo-data.php`  never real resident PII pre-defense).
+4. Create the first accounts on the live copy with
+   `scripts/seed-demo-data.php` (the accounts in the script are real and
+   reachable, since every login needs a code). No real resident PII
+   pre-defense.
 5. **Test every major flow on the live domain**  registration, document
    request, payment (test mode), court reservation. "Worked on
    localhost" ≠ "works live": file permissions, PHP version, and
