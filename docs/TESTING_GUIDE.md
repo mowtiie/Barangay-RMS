@@ -8,9 +8,8 @@ end-to-end through ngrok, and Semaphore's real SMS sending for the
 notification hooks both modules share.
 
 Full architecture notes live in `docs/PROTOTYPE_STATUS.md` (§1 "WORKING"
-tables) and `docs/DEPLOYMENT_GUIDE.md` §6 (ngrok detail this guide
-condenses). This doc is the day-of-testing checklist; those are the
-reference docs if something here goes sideways.
+tables); every `.env` setting is in `docs/ENV.md`. This doc is the
+day-of-testing checklist, including the ngrok setup in §3.
 
 ---
 
@@ -125,7 +124,25 @@ PayMongo checkout itself, if you want to skip §4–5 below.
 
 ## 3. Start ngrok and point PayMongo at it
 
-1. In a terminal, from anywhere: `ngrok http 80`
+PayMongo sends its webhook to a **public HTTPS URL**, which can't be
+`localhost`. ngrok gives your XAMPP a temporary public address while you
+test. Local development only: a live site registers its real domain
+instead (`docs/DEPLOYMENT_GUIDE.md` Step 11).
+
+**First time only:**
+- Download ngrok for Windows from
+  [ngrok.com/download](https://ngrok.com/download) and unzip it
+  anywhere (e.g. `C:\ngrok\`).
+- Sign up for a free ngrok account, copy your authtoken from its
+  dashboard, and run once:
+  ```
+  ngrok config add-authtoken YOUR_TOKEN_HERE
+  ```
+
+**Every test session:**
+
+1. In a terminal, from the ngrok folder: `ngrok http 80` (80 = Apache's
+   port in XAMPP)
 2. Copy the printed HTTPS forwarding URL, e.g.
    `https://a1b2c3d4.ngrok-free.app`
 3. Update `.env`:

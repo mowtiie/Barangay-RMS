@@ -83,9 +83,9 @@ portal page. See `docs/SETUP.md` for details.
 
 ## Documentation
 
-- `docs/SETUP.md`  local XAMPP setup, and deploying to a live domain
+- `docs/SETUP.md`  local XAMPP setup
 - `docs/ENV.md`  the `.env` file: every setting, values per environment, keeping it safe
-- `docs/DEPLOYMENT_GUIDE.md`  buying a domain/host and tunnelling PayMongo locally, before the steps in `SETUP.md` §7
+- `docs/DEPLOYMENT_GUIDE.md`  step-by-step deployment to a live domain: hosting, DNS, database, HTTPS, email, cron jobs
 - `docs/MODULE_SPEC.md`  full functional spec for every module
 - `docs/DATABASE_SCHEMA.sql`  database schema
 - `docs/ROADMAP.md`  build order

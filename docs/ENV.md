@@ -178,7 +178,7 @@ in, or nobody can log in.
 | Key | Req. | Blank means | Notes |
 |---|---|---|---|
 | `BACKUP_ENCRYPTION_KEY` | prod | Restore disabled, scheduled backups skipped | Every backup is AES-256-GCM encrypted. This is the "app's built-in key". Generate once: `php -r "echo bin2hex(random_bytes(32));"`. **Read §6.3 before ever changing it.** |
-| `BACKUP_AUTO_INTERVAL_HOURS` | | scheduled backups off | e.g. `24` = daily. Cron setup: `docs/DEPLOYMENT_GUIDE.md` §5a. |
+| `BACKUP_AUTO_INTERVAL_HOURS` | | scheduled backups off | e.g. `24` = daily. Cron setup: `docs/DEPLOYMENT_GUIDE.md` Step 10. |
 | `BACKUP_AUTO_RETAIN` | | 14 | How many scheduled backups to keep. Manual and pre-restore backups are never auto-deleted. |
 | `BACKUP_FORCE_METHOD` | | auto-detect | `mysqldump` or `PHP-native`. Testing only; blank it again afterwards. |
 | `MYSQLDUMP_PATH` | | `mysqldump` | Locally: `C:\xampp\mysql\bin\mysqldump.exe` (XAMPP doesn't put it on PATH). |
@@ -216,7 +216,7 @@ from §4.7 to exercise real `mysqldump` backups.
 ### 5.2 Local + tunnel (PayMongo testing)
 
 PayMongo has to reach your webhook over public HTTPS, so run a tunnel
-(ngrok setup: `docs/DEPLOYMENT_GUIDE.md`; the full test pass:
+(ngrok setup and the full test pass:
 `docs/TESTING_GUIDE.md`). Then:
 ```
 APP_BASE_URL=https://a1b2c3d4.ngrok-free.app/Barangay-RMS

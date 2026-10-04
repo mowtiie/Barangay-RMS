@@ -1,355 +1,474 @@
-# Buying a Domain + Hosting (and tunnelling PayMongo locally)
-For someone who has never done web hosting before.
+# Deployment Guide
 
-**Scope of this file:** the stuff that happens *before* the server 
-picking and buying a **domain** and a **host** (two separate purchases,
-not the same thing), and exposing your local XAMPP over HTTPS so PayMongo
-webhooks can reach it while you're still developing.
+How to put the app on a real domain, from buying hosting to a tested,
+live site. Written for someone who has never hosted a website, and
+tested for real on Namecheap Stellar Plus (cPanel). Other cPanel hosts
+(Hostinger, HostGator, ...) follow the same steps with slightly
+different menu names.
 
-**The actual deployment procedure**  upload the code, create the live
-database, write the production `.env`, create the first admin account,
-seed the permissions matrix, turn on HTTPS  lives in
-**[`SETUP.md` §7 "Deploying to production"](SETUP.md#7-deploying-to-production-live-domain)**.
-Do those steps there. This file deliberately does **not** repeat them, so
-there's only one deploy checklist to keep correct.
+- Running it on your own PC instead: [`SETUP.md`](SETUP.md).
+- Every `.env` setting: [`ENV.md`](ENV.md).
+- Testing PayMongo locally with ngrok: [`TESTING_GUIDE.md`](TESTING_GUIDE.md).
+
+## Contents
+
+- [The whole flow at a glance](#the-whole-flow-at-a-glance)
+- [Step 1. Pick a hosting plan](#step-1-pick-a-hosting-plan)
+- [Step 2. Buy the domain and hosting, connect DNS](#step-2-buy-the-domain-and-hosting-connect-dns)
+- [Step 3. Check shell access and PHP](#step-3-check-shell-access-and-php)
+- [Step 4. Put the code on the server](#step-4-put-the-code-on-the-server)
+- [Step 5. Create the database](#step-5-create-the-database)
+- [Step 6. Write the production `.env`](#step-6-write-the-production-env)
+- [Step 7. Seed permissions and create the first admin](#step-7-seed-permissions-and-create-the-first-admin)
+- [Step 8. Turn on HTTPS](#step-8-turn-on-https)
+- [Step 9. Set up email](#step-9-set-up-email)
+- [Step 10. Set up the cron jobs](#step-10-set-up-the-cron-jobs)
+- [Step 11. Payments (optional)](#step-11-payments-optional)
+- [Step 12. Staff accounts](#step-12-staff-accounts)
+- [Step 13. Test everything on the live site](#step-13-test-everything-on-the-live-site)
+- [Appendix A. Troubleshooting](#appendix-a-troubleshooting)
+- [Appendix B. No shell access at all](#appendix-b-no-shell-access-at-all)
+- [Appendix C. Updating an existing live site](#appendix-c-updating-an-existing-live-site)
+- [Appendix D. Timeline before the defense](#appendix-d-timeline-before-the-defense)
 
 ---
 
-## 1. Minimum hosting specs for this project
-A barangay-scale capstone app, not a high-traffic commercial site  the
-**cheapest legitimate entry-level shared plan** covers it, as long as it
-has the items below. Use this as a checklist when comparing plans.
+## The whole flow at a glance
 
-| Requirement | Why |
+| # | Step | Where | Time |
+|---|---|---|---|
+| 1 | Pick a hosting plan | your browser | 30 min |
+| 2 | Buy domain + hosting, connect DNS | Namecheap | 15 min, then wait up to 48 h |
+| 3 | Check shell access and PHP | cPanel → Terminal | 5 min |
+| 4 | Put the code on the server | Terminal | 10 min |
+| 5 | Create the database | cPanel | 10 min |
+| 6 | Write the production `.env` | File Manager / Terminal | 15 min |
+| 7 | Seed permissions, create the first admin | Terminal | 5 min |
+| 8 | Turn on HTTPS | cPanel | 5 min, AutoSSL may take hours |
+| 9 | Set up email | cPanel + `.env` | 20 min |
+| 10 | Set up the cron jobs | cPanel → Cron Jobs | 15 min |
+| 11 | Payments (optional) | PayMongo dashboard + `.env` | 10 min |
+| 12 | Staff accounts | the app | 10 min |
+| 13 | Test everything | the app, on a phone | 1 h |
+
+Start **at least 2 to 3 weeks before the defense**: DNS and SSL can take
+a day or two, and that's the most common way people get caught out.
+
+---
+
+## Step 1. Pick a hosting plan
+
+The cheapest **cPanel shared hosting** plan is enough. You do not need a
+VPS, a dedicated server, or a "business/pro" tier. Check the plan has:
+
+| Must have | Why |
 |---|---|
-| **PHP 8.0+** (8.2 ideally) | 8.0 is the real floor (`str_contains` etc.); match whatever XAMPP runs locally (`php -v`  currently 8.2). Vanilla PHP, no framework. |
-| **MySQL 5.7+ / MariaDB 10.3+** | Matches `docs/DATABASE_SCHEMA.sql`. |
-| PHP extensions: **`PDO_MySQL`**, **`fileinfo`**, **`curl`**, **`mbstring`** | PDO runs every query; `fileinfo` sniffs uploaded ID/image MIME types server-side; `curl` calls the PayMongo API; `mbstring` for name/text handling. Check the host's `phpinfo()` or ask support. |
-| **Argon2 password support**  PHP compiled `--with-password-argon2` | `includes/auth-helpers.php` hashes with `PASSWORD_ARGON2ID`. Standard on XAMPP and mainstream Linux PHP packages, but a few cPanel/CloudLinux builds omit it  then account creation and resident registration break. Presales question, or check `phpinfo()` for "Password Hashing → argon2id". If a host lacks it, one line in `hash_password()` switches to `PASSWORD_DEFAULT` (bcrypt). |
-| ~~GD / Imagick~~ **not needed** | QR codes (document verification) render as **inline SVG** on purpose  this project's build runs with GD disabled. Nothing built needs an image extension. |
-| **`.htaccess` honored**  `AllowOverride All`, plus **`mod_rewrite`** and **`mod_headers`** | The root `.htaccess` forces HTTPS, blocks `.env`/`.git`, sets security headers, and does the `/staff` shortcut; `/uploads/.htaccess` blocks script execution. On Apache shared hosting this is normally fine; on **nginx-only** hosting `.htaccess` is ignored  avoid those. A host missing `mod_headers`/`mod_rewrite` can 500 on every page (see §5). |
-| Storage **1–5 GB** | DB + resident ID/profile/announcement uploads at capstone scale. Most plans give far more. |
-| Bandwidth | Unmetered or even a few GB/month is plenty  serves a barangay and a panel, not the public at scale. |
-| `upload_max_filesize` ≥ 8 MB, `post_max_size` ≥ 10 MB | The app caps uploads at 5 MB (`MAX_UPLOAD_SIZE`); leave headroom. Usually editable in cPanel's "MultiPHP INI Editor". |
-| **Free SSL** (Let's Encrypt / AutoSSL) | HTTPS is required for the public demo. Standard on modern hosts. |
-| `shell_exec()` *(nice-to-have, not required)* | Backup & Restore uses `mysqldump` when `shell_exec` is available and **falls back to a pure-PHP export/import automatically** when it isn't (many shared hosts disable it). The feature works either way  this only changes which method runs. |
-| Cron jobs *(recommended, not required)* | Drives the primary trigger for automatic backups (module 2.8.3)  see §5a. Namecheap Stellar/Stellar Plus and most cPanel-based shared plans include this. Without it, automatic backups still run as a fallback piggybacked on staff logins  see `includes/backup-helper.php`. |
+| **PHP 8.2** (8.0 minimum) | Match XAMPP (`php -v`). |
+| **MySQL 5.7+ / MariaDB 10.3+** | The database. |
+| PHP extensions **PDO_MySQL, fileinfo, curl, mbstring** | Queries, upload checks, PayMongo/SMS calls, text. Check `phpinfo()` or ask support. |
+| **Argon2 password hashing** | Passwords are hashed with Argon2id. A few cPanel builds lack it; Step 3 checks. |
+| **Apache with `.htaccess`** (`AllowOverride All`, `mod_rewrite`, `mod_headers`) | `.htaccess` forces HTTPS, blocks `.env` and `.git`, and sets security headers. **Avoid nginx-only hosting**: it ignores `.htaccess` and would serve your `.env`. |
+| **Free SSL** (AutoSSL / Let's Encrypt) | HTTPS is required (location check, logins). |
+| **Cron jobs** | Backups, data retention and email run on a schedule (Step 10). |
+| **Terminal or SSH** | Steps 3, 4 and 7 run commands. Without it, see Appendix B. |
+| Uploads: `upload_max_filesize` ≥ 8 MB, `post_max_size` ≥ 10 MB | The app accepts 5 MB uploads. Editable in cPanel → MultiPHP INI Editor. |
+| 1 to 5 GB storage | Plenty at barangay scale. |
 
-**What you do NOT need:** a VPS, dedicated server, or "business/pro"
-tier. Those solve traffic problems this project doesn't have. If a host
-pushes you past basic shared hosting for a barangay records system,
-that's more than this needs.
+Nice to have: `shell_exec()` enabled. Backups then use `mysqldump`;
+without it they use a built-in PHP method automatically. Either works.
 
----
-
-## 2. Hosting providers that fit
-Treat any single "#1 best host" article with skepticism  most are
-affiliate-driven rankings. That said, these show up consistently across
-independent sources and all satisfy §1 (PHP 8+, MySQL, cPanel, free SSL):
-**Namecheap's own hosting** (Stellar / Stellar Plus), **Hostinger**,
-**A2 Hosting**, **SiteGround**, **DreamHost**, **HostGator**. Any will
-run this fine at capstone scale.
-
-**Simplest starting point:** buy hosting from **Namecheap itself**, since
-you're buying the domain there  DNS connects automatically, no
-nameserver step, one whole category of beginner mistakes removed.
-
-**Optional presales question:** *"Does your shared plan allow PHP's
-`shell_exec()`  specifically for `mysqldump`?"* Not a dealbreaker (the
-app has a pure-PHP backup fallback), but the answer tells you which
-backup method you'll get, and it's rarely documented on marketing pages
-and sometimes varies by plan tier within one provider.
+**Hosts that fit:** Namecheap Stellar / Stellar Plus, Hostinger, A2
+Hosting, SiteGround, DreamHost, HostGator. **Simplest: buy hosting from
+Namecheap too**, since the domain is there: DNS connects itself.
 
 ---
 
-## 3. Choosing your domain name
-- **"Balibago" alone is a bad anchor.** It's a common barangay name
-  (Angeles City, Santa Rosa in Laguna, besides yours in Lian). A bare
-  `balibago.com` is almost certainly taken and would be ambiguous
-  anyway. Anchor with **Lian** or **Batangas**.
-- **Say it out loud.** Residents and your panel have to type it  avoid
-  hyphens, numbers, anything you'd have to spell out.
-- **Signal what it is.** An "e-", "portal", or "services" in the name
-  makes the purpose obvious (`ebarangay…`, `…eservices`).
-- **`.com` is the safe default.** `.ph` / `.com.ph` can feel more
-  officially local, but availability, price, and registration rules for
-  `.ph` have shifted over the years  check current terms on Namecheap
-  directly, and don't let a `.ph` search hold up your timeline if `.com`
-  is available and simpler.
+## Step 2. Buy the domain and hosting, connect DNS
 
-**Shortlist to try on Namecheap, roughly in order of preference:**
-1. `ebarangaybalibagolian.com`  fully unambiguous, a bit long
-2. `balibagolian.com`  short, still disambiguated by "lian"
-3. `ebalibagoportal.com`  leads with "e-" and "portal"
-4. `barangaybalibago.online` (or `.site`)  cheaper alt TLDs if `.com` is taken
-5. `balibagoservices.com`  drops "barangay", still clear in context
+**Pick the name.** "Balibago" alone is ambiguous (there are several), so
+anchor it with **Lian**, keep it easy to say out loud, no hyphens or
+numbers, and prefer `.com`. Ideas to search on Namecheap:
+`ebarangaybalibagolian.com`, `balibagolian.com`, `ebalibagoportal.com`,
+or `barangaybalibago.online` / `.site` if the `.com` is taken.
 
-**Availability changes by the minute**  search these directly rather
-than trusting the list. If your top pick is gone, an "e-" prefix or a
-`.online`/`.site` swap usually frees one up without making it worse.
-
----
-
-## 4. Buying the domain and connecting DNS
 1. **Buy the domain** on Namecheap.
-2. **Buy hosting** (Namecheap or elsewhere).
-3. **If hosting is NOT Namecheap:** the host emails you two
-   "nameservers" (e.g. `ns1.hostname.com`, `ns2.hostname.com`). In
-   Namecheap: **Domain List → Manage → Nameservers → Custom DNS** →
-   paste both → Save. (If hosting *is* Namecheap, skip this  it's
-   already linked.)
-4. **DNS propagation takes minutes to ~24–48 hours.** Do this **at least
-   2–3 weeks before your defense**, not the week of  this is the #1 way
-   people get caught out.
-5. Once the domain resolves to your host, **follow
-   [`SETUP.md` §7](SETUP.md#7-deploying-to-production-live-domain)** for
-   the code upload, database, `.env`, first admin account, and HTTPS.
-   The `.htaccess` in the repo already forces HTTPS and blocks `.env` 
-   §7 just has you flip two hardcoded local paths.
+2. **Buy the hosting plan.**
+3. **Hosting not on Namecheap?** The host emails you two nameservers
+   (e.g. `ns1.hostname.com`). In Namecheap: **Domain List → Manage →
+   Nameservers → Custom DNS**, paste both, Save. (Namecheap hosting:
+   skip this, it's linked already.)
+4. **Wait for DNS**: from minutes up to 24 to 48 hours. You can do Steps
+   3 to 7 meanwhile through cPanel.
 
 ---
 
-## 5. If the site 500s immediately after upload
-Almost always a missing Apache module the root `.htaccess` depends on:
+## Step 3. Check shell access and PHP
 
-- **`mod_headers`**  the `Header set X-Frame-Options …` lines.
-- **`mod_rewrite`**  the HTTPS redirect and the `/staff` shortcut.
-
-Either ask the host to enable them, or wrap those blocks in
-`<IfModule mod_headers.c>` / `<IfModule mod_rewrite.c>` so Apache skips
-them instead of erroring. The rest of the site works without either
-(you'd just lose the security headers and the `/staff` convenience URL 
-`staff.php` still works as a full path).
+1. **Open a shell.** cPanel → *Advanced* → **Terminal**. Not there? Try
+   a real SSH client (cPanel → *Security* → **SSH Access**). Namecheap
+   uses **port 21098**:
+   ```
+   ssh -p 21098 <cpanel-username>@<server-hostname>
+   ```
+   Both values are in cPanel's *General Information* panel. No shell at
+   all: see [Appendix B](#appendix-b-no-shell-access-at-all).
+2. **Check PHP and Argon2:**
+   ```
+   php -v
+   php -r "var_dump(password_hash('x', PASSWORD_ARGON2ID));"
+   ```
+   You want PHP 8.x and a string starting with `$argon2id$`. An error
+   instead means no Argon2: change `PASSWORD_ARGON2ID` to
+   `PASSWORD_DEFAULT` in `hash_password()` (`includes/auth-helpers.php`).
+3. **Note your home folder** for later (Step 10): `echo $HOME`, e.g.
+   `/home/abcdxyz`.
 
 ---
 
-## 5a. Setting up scheduled automatic backups (cron)
-Module 2.8.3 (Backup & Restore) can back up the database on a schedule
-with no one having to remember to click "Backup Now"  see the
-"Scheduled backups" status on that page. There are two ways it can run;
-set up cron if the host offers it, since it doesn't depend on a staff
-member happening to log in:
+## Step 4. Put the code on the server
 
-1. **First, turn the feature on** in `.env`: `BACKUP_AUTO_INTERVAL_HOURS`
-   (e.g. `24` for daily), which also needs `BACKUP_ENCRYPTION_KEY` set.
-   See [`docs/ENV.md` §4.7](ENV.md#47-backup--restore).
-2. **cPanel Cron Jobs** (Namecheap Stellar/Stellar Plus and most shared
-   plans): *cPanel → Cron Jobs → Add New Cron Job*. Pick a schedule at
-   least as frequent as your interval above (e.g. "Once per day" for a
-   24-hour interval  running more often than the interval is harmless,
-   it just no-ops until a backup is actually due), and set the command
-   to:
+In the Terminal:
+
+1. **Empty `public_html`.** cPanel puts a placeholder page there and
+   `git clone` needs an empty folder. Move it aside (don't delete
+   `.well-known`, AutoSSL uses it):
    ```
-   php /home/USERNAME/public_html/scripts/run-scheduled-backup.php
+   mkdir -p ~/preclone-backup
+   mv public_html/cgi-bin public_html/nc_assets public_html/parking-page.shtml public_html/.well-known ~/preclone-backup/ 2>/dev/null
+   ls -la public_html          # should show only . and ..
    ```
-   (adjust the path to wherever the app is actually deployed on that
-   account). No URL/webhook version of this exists on purpose  cron
-   jobs like this run server-side via the PHP CLI, not over HTTP, and
-   `/scripts` is blocked from web access by its own `.htaccess` anyway.
-3. **No cron available?** Leave step 1 done and skip step 2  the app
-   falls back to checking whether a backup is due on staff page loads
-   (`maybe_run_automatic_backup()` in `includes/backup-helper.php`,
-   called from every logged-in staff request). Less reliable (depends on
-   staff actually visiting the admin side often enough), but it's
-   automatic with zero hosting-side setup, and running both at once is
-   safe  they share the same due-check and never produce duplicate
-   backups.
-
-## 5b. Scheduled data retention (cron)
-The daily cleanup that permanently deletes/erases personal data on the
-schedule published in the Privacy Policy (`includes/data-retention.php`).
-Unlike backups it is **on by default**, because the published policy
-promises it. Set it up exactly like 5a:
-
-1. **Preview first** (changes nothing):
-   `php scripts/run-data-retention.php --dry-run`
-2. **cPanel Cron Jobs**, once per day:
+2. **Clone the repo into it.** The final `.` matters: it clones into the
+   current folder instead of a subfolder.
    ```
-   php /home/USERNAME/public_html/scripts/run-data-retention.php
+   cd ~/public_html
+   git clone https://github.com/<you>/Barangay-RMS.git .
    ```
-3. **No cron?** It also runs (at most once per 24h) piggybacked on staff
-   page loads, like the backup fallback.
-4. **After restoring an old backup**, run it once with `--force` — the
-   restore brings already-erased data back.
-5. **Demo/evaluation databases only:** switch it off in `.env`
-   ([`docs/ENV.md` §4.8](ENV.md#48-data-retention)), or the first staff
-   login will erase/delete the seeded records old enough to fall under
-   the schedule.
+   Private repo: GitHub asks for a username and password. For the
+   password, paste a **fine-grained personal access token** (GitHub →
+   Settings → Developer settings → Personal access tokens, this repo
+   only, Contents: Read-only). Your real password won't work.
+3. **Check the 404 page path** is the domain-root version:
+   ```
+   grep -n "ErrorDocument" ~/public_html/.htaccess   # want: ErrorDocument 404 /404.php
+   ```
+   The repo already has `/404.php`. (Locally under XAMPP it's
+   `/Barangay-RMS/404.php`; never commit that change.)
 
-Every run is visible in the Audit Trail under the user `system`. The
-periods themselves are set in the app (Settings → Data Retention), not
-in `.env`. After deploying this change, run
-`php scripts/migrate-permissions.php --apply` once so the new`data_retention.edit` permission exists for Chairman/Secretary (existing
-grants are kept).
+Forgot the final `.`? See [Appendix A](#appendix-a-troubleshooting).
 
-## 5c. Email: Electronic Payment Acknowledgements (2026-10)
-After a PayMongo payment, the resident is emailed an Electronic Payment
-Acknowledgement (`includes/payment-acknowledgement.php`). It goes
-through any SMTP mailbox via PHPMailer (vendored in
-`includes/lib/phpmailer/`, no Composer). Use a mailbox on the barangay's
-own domain, so no separate email company handles residents' data.
+---
+
+## Step 5. Create the database
+
+Shared hosting won't let a script create databases, so use cPanel:
+
+1. cPanel → **MySQL® Databases** (Namecheap may show it as **Manage my
+   Databases** in the account dashboard). Create a database: cPanel adds
+   your account prefix, e.g. `abcdxyz_census_db`.
+2. Create a database **user** with a strong password.
+3. **Add the user to the database** with **ALL PRIVILEGES**. This is a
+   separate step; creating both doesn't link them.
+4. cPanel → **phpMyAdmin** → select the database → **Import** → upload
+   `docs/DATABASE_SCHEMA.sql` from your PC → **Go**. You should see
+   **28 tables** and no errors.
+
+---
+
+## Step 6. Write the production `.env`
+
+1. Create `~/public_html/.env` with the production values from
+   [`ENV.md` §5.4](ENV.md#54-live-server-production): the database from
+   Step 5, `BASE_URL` blank, `APP_BASE_URL=http://yourdomain.com` for
+   now, and a new `BACKUP_ENCRYPTION_KEY`
+   ([keep an offline copy](ENV.md#63-backup_encryption_key-is-special)).
+   Leave the mail and PayMongo blocks for Steps 9 and 11.
+2. Lock it down: File Manager → `.env` → Permissions → **600**.
+3. Test the connection:
+   ```
+   cd ~/public_html
+   php -r "require 'config/db.php'; echo test_db_connection(\$pdo)['message'], PHP_EOL;"
+   ```
+   Don't continue until it prints `Database connection OK.` Anything
+   else: [`ENV.md` §9](ENV.md#9-troubleshooting).
+
+---
+
+## Step 7. Seed permissions and create the first admin
+
+1. **Seed the role-permissions matrix** (required, or every Chairman /
+   Secretary / BHW gets "access denied" everywhere):
+   ```
+   php scripts/migrate-permissions.php            # dry run, reports only
+   php scripts/migrate-permissions.php --apply
+   ```
+2. **Create the System Administrator:**
+   ```
+   php scripts/create-admin.php
+   ```
+   It asks for name, email, username and password. Use a **real email
+   you can open**: every login asks for a code sent there.
+3. **Quick check** (once DNS has resolved):
+   - `http://yourdomain.com/` shows the Residents Portal home page.
+   - `http://yourdomain.com/staff` shows the staff login. Log in as the
+     admin (the one-time code needs email, Step 9: until then the code
+     is saved to `uploads/mail-preview/` on the server).
+
+---
+
+## Step 8. Turn on HTTPS
+
+1. cPanel → *Security* → **SSL/TLS Status** (not "SSL/TLS
+   Certificates"). Wait until the domain shows an active certificate. A
+   freshly pointed domain can take hours; that's normal.
+2. In `.env`, change `APP_BASE_URL` to `https://yourdomain.com`.
+3. Open `http://yourdomain.com`: it should jump to `https://`.
+   `.htaccess` does this already for everything except `localhost`.
+4. Open `https://yourdomain.com/.env`: it must show **403 Forbidden**.
+
+---
+
+## Step 9. Set up email
+
+Payment acknowledgements and every one-time login code go by email, so
+**this is required** before anyone else can log in.
 
 1. **Create the mailbox:** cPanel → Email Accounts → Create, e.g.
-   `noreply@yourdomain.com`. Make it a sending-only account, and have
-   the barangay (Secretary/Chairman) hold its password and recovery
-   details. Replies go to the contact email in Barangay Settings
-   (Reply-To), so check that address is real and monitored.
-2. **Deliverability:** cPanel → Email Deliverability. Make sure SPF and
-   DKIM show as valid for the domain (use "Repair" if not). Without
-   them, Gmail tends to file the emails as spam.
-3. **`.env`:** fill in the `MAIL_*` block, see
-   [`docs/ENV.md` §4.5](ENV.md#45-email-smtp) (cPanel → Email Accounts →
-   Connect Devices shows the server name and ports). The same values
-   work from local XAMPP, so you can test against the real mailbox
-   during development.
-4. **Test:** `php scripts/send-queued-emails.php --test you@example.com`,
-   then check the inbox and the spam folder.
-5. **cPanel Cron Jobs**, every 5 minutes (`*/5 * * * *`):
+   `noreply@yourdomain.com`. The barangay (Chairman/Secretary) should
+   hold its password and recovery details.
+2. **Fix deliverability:** cPanel → **Email Deliverability**. SPF and
+   DKIM must show valid (click "Repair" if not), or Gmail sends the
+   emails to spam.
+3. **Fill in the `MAIL_*` block** in `.env`, see
+   [`ENV.md` §4.5](ENV.md#45-email-smtp). cPanel → Email Accounts →
+   Connect Devices shows the server name and port (usually
+   `mail.yourdomain.com`, 465, SSL).
+4. **Send a test:**
    ```
-   php /home/USERNAME/public_html/scripts/send-queued-emails.php
+   php scripts/send-queued-emails.php --test you@example.com
    ```
-   No cron? Queued emails also go out on staff page loads and when the
-   paying resident opens the portal, just less promptly.
-6. **Database:** if the database predates this feature, run
-   `php scripts/migrate-email-log.php --apply` once (creates `email_log`).
-
-Nothing changes on the PayMongo side: the acknowledgement is queued by
-the existing `link.payment.paid` webhook, so it only works while that
-webhook is registered and reachable (section 6 locally, the real domain
-once deployed). Check your host's hourly sending limit with Namecheap;
-one barangay's acknowledgements should be far below it.
-
-## 5d. One-time login codes (OTP) (2026-10)
-Codes at resident registration and at resident + staff login
-(`includes/otp.php`, `docs/OTP_PLAN.md`). They're sent with the email
-setup from 5c, so do 5c first; SMS (Semaphore) is only the fallback.
-
-1. **Database:** `php scripts/migrate-otp.php --apply` (adds `otp_codes`,
-   `trusted_devices`, and `email_verified_at` on `users` and
-   `resident_records`). Deploy code and migration together.
-2. **Staff emails must be real:** every staff login now needs a code
-   sent to that account's email, so check each account's email in
-   System Users before going live.
-3. **Locked out of the System Administrator account** (lost access to
-   its email): from cPanel → Terminal,
-   `php scripts/reset-staff-email.php --username=admin --email=new@yourdomain.com`.
-   It emails the old address and logs to the Audit Trail.
-4. **Emergency off-switch:** `.env` `OTP_ENABLED=0`, see
-   [`docs/ENV.md` §4.6](ENV.md#46-one-time-login-codes-otp).
-5. **Defense tip:** log in once beforehand on the demo laptop with
-   "Remember this device" ticked, then show one fresh code login live.
-
-## 5e. Registration location check (2026-10)
-Registration checks the resident's location against the real Barangay
-Balibago boundary (`includes/location-check.php`,
-`assets/data/balibago-boundary.geojson` from OpenStreetMap) and shows it
-on a map (Leaflet, vendored in `assets/vendor/leaflet/`).
-
-1. **Database:** `php scripts/migrate-location-check.php --apply` (adds
-   `gps_accuracy_m` and `gps_in_boundary` to `resident_records`).
-2. **HTTPS is required:** browsers only give a location to a page served
-   over HTTPS (or `localhost`), so registration can't work on plain HTTP.
-3. **Map tiles** load from OpenStreetMap's tile servers in the viewer's
-   browser. Their usage policy allows light use like this; if the portal
-   ever gets heavy traffic, switch to a tile provider with an account.
-4. **Accuracy limit:** a fix less precise than 500 m is refused
-   (`GPS_MAX_ACCURACY_M`), so registering from a laptop on Wi-Fi often
-   won't work. Use a phone with GPS on.
----
-
-
-## 6. Testing PayMongo Webhooks Locally (ngrok)
-PayMongo needs a **public HTTPS URL** to send webhook notifications to
-(`payment.paid`, `payment.failed`)  it cannot reach `localhost`, so
-your XAMPP setup needs a temporary tunnel while you develop payments on
-your own machine.
-
-1. **Download ngrok** from [ngrok.com/download](https://ngrok.com/download)
-   for Windows, unzip anywhere (e.g. `C:\ngrok\`).
-2. **Sign up for a free ngrok account** and copy your authtoken from the
-   dashboard.
-3. Run once:
-   ```
-   ngrok config add-authtoken YOUR_TOKEN_HERE
-   ```
-4. **Start the tunnel** on whatever port Apache uses (80 by default):
-   ```
-   ngrok http 80
-   ```
-5. ngrok prints a temporary public URL like
-   `https://a1b2c3d4.ngrok-free.app` that forwards to your local XAMPP.
-6. Set that URL as `APP_BASE_URL` in your local `.env`
-   ([`docs/ENV.md` §5.2](ENV.md#52-local--tunnel-paymongo-testing)), then
-   **register the webhook endpoint** in the
-   PayMongo Dashboard (**Developers → Webhooks → Add endpoint**):
-   ```
-   https://a1b2c3d4.ngrok-free.app/Barangay-RMS/modules/webhooks/paymongo-webhook.php
-   ```
-   (`Barangay-RMS` = your project folder name under `htdocs`; drop it if
-   you serve the project from the web root.)
-7. Run a test payment (PayMongo's success / decline test cards)  the
-   webhook hits your ngrok URL, which forwards to the local file.
-
-**Things that trip people up:**
-- **Free ngrok URLs change every restart.** Reopen the terminal later →
-  new address → update `APP_BASE_URL` *and* the PayMongo dashboard
-  endpoint before testing again.
-- **Keep the ngrok terminal open** the whole session  closing it kills
-  the tunnel.
-- ngrok's local inspector at `http://127.0.0.1:4040` shows every request
-  PayMongo sent (headers, payload, response code)  the fastest way to
-  debug a webhook that isn't firing.
-- **Local dev only.** Once deployed you register the webhook against your
-  real domain and ngrok is no longer needed.
+   Check the inbox **and** the spam folder.
+5. In the app, **Settings → Barangay** (contact email) must be a real,
+   monitored address: residents' replies go there.
 
 ---
 
-## 7. Timeline
-1. **Now:** buy domain + hosting, start DNS propagating.
-2. **During development:** finish Phases 10–12 on XAMPP, using ngrok (§6)
-   to fully test the PayMongo webhook before deploying.
-3. **~2–3 weeks before defense:** do
-   [`SETUP.md` §7](SETUP.md#7-deploying-to-production-live-domain)
-   once, end to end.
-4. Create the first accounts on the live copy: the System Administrator
-   with `scripts/create-admin.php`, then the Chairman, Secretary and Health
-   Worker with `scripts/seed-demo-data.php` (its accounts are real and
-   reachable, since every login needs a code). No real resident PII
-   pre-defense.
-5. **Test every major flow on the live domain**  registration, document
-   request, payment (test mode), court reservation. "Worked on
-   localhost" ≠ "works live": file permissions, PHP version, and
-   disabled functions are the usual surprises.
-6. Keep XAMPP as your real dev environment throughout  the live site is
-   for demoing, not for continuing to build on.
+## Step 10. Set up the cron jobs
 
-## Schema migration: place of birth split (2026-10)
-If the database predates the City/Province split, back it up (Backup &
-Restore), then run once:
+A cron job runs a command on a schedule. The app needs three:
 
+| Job | What it does | Schedule | Needs |
+|---|---|---|---|
+| `send-queued-emails.php` | Sends payment acknowledgement emails | every 5 minutes | Step 9 |
+| `run-scheduled-backup.php` | Encrypted automatic database backup | daily, 2:00 AM | `BACKUP_AUTO_INTERVAL_HOURS` + `BACKUP_ENCRYPTION_KEY` in `.env`, and an active System Administrator account |
+| `run-data-retention.php` | Erases personal data on the Privacy Policy schedule | daily, 2:30 AM | nothing, on by default |
+
+### 10.1 Find the right PHP
+
+The website and cron can use **different PHP versions**: plain `php` in
+a cron command is often an older default. In the Terminal:
 ```
-php scripts/migrate-split-place-of-birth.php           # dry run: shows how each value will split
-php scripts/migrate-split-place-of-birth.php --apply
+php -v
 ```
-
-It adds `pob_city` / `pob_province`, backfills them from the old `pob`
-text ("Lian, Batangas" -> Lian / Batangas; a trailing "Philippines" is
-dropped), drops `pob`, and converts old survey answers. Safe to re-run.
-The app code requires the new columns, so deploy code and migration together.
-
-## Schema migration: document validity (2026-10)
-If the database predates document validity periods, back it up, then run once:
-
+If that isn't the version shown in cPanel → **Select PHP Version** (or
+**MultiPHP Manager**) for your site, find the matching one:
 ```
-php scripts/migrate-document-validity.php           # dry run
-php scripts/migrate-document-validity.php --apply
+ls /opt/alt/php*/usr/bin/php /usr/local/bin/ea-php* 2>/dev/null
 ```
+and use its full path instead of `php` below, e.g.
+`/opt/alt/php82/usr/bin/php` (CloudLinux hosts, including Namecheap) or
+`/usr/local/bin/ea-php82` (EasyApache hosts). Check it with
+`/opt/alt/php82/usr/bin/php -v`.
 
-Adds `document_type.validity_months` (seeded: Barangay Clearance /
-Certificate of Indigency / Certificate of Residency = 6 months, Barangay
-ID = 36) and `document_request.validity_months_at_release`, backfilled
-for every already-Completed request at TODAY's `document_type` setting
-(the exact setting at each one's own release date was never recorded
-before this feature existed). Safe to re-run. The app code requires
-both columns, so deploy code and migration together — same as the
-place-of-birth migration above.
+### 10.2 Turn on scheduled backups
+
+In `.env`: `BACKUP_AUTO_INTERVAL_HOURS=24` (and `BACKUP_ENCRYPTION_KEY`,
+set in Step 6). See [`ENV.md` §4.7](ENV.md#47-backup--restore).
+
+### 10.3 Run each one by hand first
+
+Replace `/home/abcdxyz` with your home folder (Step 3):
+```
+php /home/abcdxyz/public_html/scripts/send-queued-emails.php
+php /home/abcdxyz/public_html/scripts/run-scheduled-backup.php
+php /home/abcdxyz/public_html/scripts/run-data-retention.php --dry-run
+```
+Each should finish without an error. The retention `--dry-run` only
+counts what it would erase.
+
+### 10.4 Add them in cPanel
+
+cPanel → *Advanced* → **Cron Jobs**.
+
+1. **Cron Email:** clear it, or set an address you check. cPanel emails
+   that address every time a job prints anything; the commands below
+   silence normal output so it stays quiet.
+2. **Add New Cron Job** three times. In the "Common Settings" menu pick
+   the schedule, or type the five fields yourself:
+
+   | Minute | Hour | Day | Month | Weekday | Command |
+   |---|---|---|---|---|---|
+   | `*/5` | `*` | `*` | `*` | `*` | `php /home/abcdxyz/public_html/scripts/send-queued-emails.php >/dev/null 2>&1` |
+   | `0` | `2` | `*` | `*` | `*` | `php /home/abcdxyz/public_html/scripts/run-scheduled-backup.php >/dev/null 2>&1` |
+   | `30` | `2` | `*` | `*` | `*` | `php /home/abcdxyz/public_html/scripts/run-data-retention.php >/dev/null 2>&1` |
+
+   Use your PHP path from 10.1 in place of `php` if it differed.
+   Cron uses the **server's clock**, which may not be Philippine time;
+   any quiet hour is fine.
+
+The scripts only run from the command line; `/scripts` is blocked from
+the web, so there's no URL version of these jobs.
+
+### 10.5 Check they ran
+
+| Job | Where to look |
+|---|---|
+| Email | After a test payment, the email arrives within 5 minutes (phpMyAdmin: the `email_log` row's status changes from `Pending`). |
+| Backup | Next day: **Backup & Restore** lists an automatic backup, and the "Scheduled backups" status shows when it last ran. |
+| Data retention | Next day: **Audit Trail**, filter by user `system`. |
+
+**No cron on your plan?** All three also run as a fallback when staff
+use the admin side (emails also when a resident opens the portal). It
+works, just less reliably. Running cron and the fallback together is
+safe: they never double up.
+
+**After restoring an old backup,** run retention once by hand with
+`--force`: the restore brings back data that had already been erased.
+
+---
+
+## Step 11. Payments (optional)
+
+Skip this if residents will pay at the counter.
+
+1. PayMongo Dashboard, **test mode on** (keep test mode for the defense)
+   → Developers → API Keys: put the keys in `.env`, see
+   [`ENV.md` §4.3](ENV.md#43-paymongo-online-payment).
+2. Developers → Webhooks → **Add endpoint**:
+   ```
+   https://yourdomain.com/modules/webhooks/paymongo-webhook.php
+   ```
+   Event: **`link.payment.paid`** (the only one Links sends). Copy its
+   signing secret into `PAYMONGO_WEBHOOK_SECRET`.
+3. PayMongo's minimum is ₱100, so a test checkout only completes on a
+   document whose fee is at least ₱100 (admin sidebar → **Settings → Fees & Validity**).
+
+---
+
+## Step 12. Staff accounts
+
+1. Log in as the System Administrator → **System Users** and
+   create the Barangay Chairman, Secretary and Health Worker accounts,
+   each with a **real email** (their login codes go there).
+2. **Residents register themselves** through the portal and staff verify
+   them. Don't pre-load residents.
+
+For a demo-only site you can run `php scripts/seed-demo-data.php --yes`
+instead of step 1: it creates the three staff accounts (with real emails)
+plus a sample resident, household and announcements. Before real use,
+see "A test site becomes the real one" in
+[Appendix C](#appendix-c-updating-an-existing-live-site).
+
+---
+
+## Step 13. Test everything on the live site
+
+"Works on localhost" isn't "works live": file permissions, PHP version
+and disabled functions are the usual surprises. Use **a phone with GPS
+on** (registration refuses locations less precise than 500 m, which a
+laptop on Wi-Fi often is).
+
+- [ ] Register a resident (location check, ID upload, email code)
+- [ ] Staff verify the resident
+- [ ] Staff and resident logins both ask for a code, and it arrives
+- [ ] Document request → payment (test card) → acknowledgement email
+- [ ] Release the document; scan its QR code from another phone
+- [ ] Court reservation → approve
+- [ ] Announcement posts and shows on the portal
+- [ ] Backup Now, then download it
+- [ ] Next day: the automatic backup and retention run appear (10.5)
+
+Full click-through: [`REGRESSION_CHECKLIST.md`](REGRESSION_CHECKLIST.md).
+
+---
+
+## Appendix A. Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Every page gives **500** right after cloning | The host lacks `mod_headers` / `mod_rewrite`. Ask support to enable them, or wrap the `Header set` and `RewriteEngine` blocks in `.htaccess` in `<IfModule mod_headers.c>` / `<IfModule mod_rewrite.c>`. |
+| Any other 500 | cPanel → **Errors** (or `error_log` in `public_html`) shows the PHP error. Usually PHP version or a missing extension (Step 1). |
+| Any `.env` problem | [`ENV.md` §9](ENV.md#9-troubleshooting). |
+| `git clone` rejects your password | Use a personal access token as the password (Step 4). |
+| Site lives at `/Barangay-RMS/` inside `public_html` | The clone ran without the final `.`. Fix (keeps hidden files): `cd ~/public_html && shopt -s dotglob nullglob && mv Barangay-RMS/* . && shopt -u dotglob nullglob && rmdir Barangay-RMS` |
+| Chairman/Secretary/BHW get "access denied" everywhere | Permissions weren't seeded: Step 7.1. |
+| `/staff` gives 404 | `mod_rewrite` is off. Use `/modules/admin/login.php`, or enable it. |
+| Logins never get a code | Email isn't working: Step 9, test command. |
+| Cron job does nothing | Run its command by hand (10.3) to see the error; check the PHP path (10.1) and the home folder. |
+| Automatic backup never appears | `BACKUP_AUTO_INTERVAL_HOURS` or `BACKUP_ENCRYPTION_KEY` blank, or no active System Administrator account. |
+| Registration can't get the location | The site isn't on HTTPS (Step 8), or the device has no GPS fix. |
+| `curl -I` fails in Windows PowerShell | PowerShell's `curl` is a different command. Use `curl.exe -I ...`. |
+
+---
+
+## Appendix B. No shell access at all
+
+1. cPanel → *Databases* → **Remote MySQL**: add your current public IP.
+2. Point a **local copy** of `.env` at the live database (see
+   [`ENV.md` §5.4](ENV.md#54-live-server-production), "No shell on the
+   host?").
+3. From your own PC, run Step 7's two commands. For the admin account
+   without `create-admin.php`, make a password hash locally and insert
+   one `users` row by hand in phpMyAdmin (role: System Administrator):
+   ```
+   php -r "require 'includes/auth-helpers.php'; echo hash_password('your-password'), PHP_EOL;"
+   ```
+4. Switch your local `.env` back to the local values.
+5. Upload the code with File Manager or FTP instead of `git clone`, and
+   use cron (Step 10) as normal: cron doesn't need shell access.
+
+---
+
+## Appendix C. Updating an existing live site
+
+1. **Back up first:** Backup & Restore → Backup Now, then
+   download it.
+2. Pull the new code:
+   ```
+   cd ~/public_html
+   git pull
+   ```
+3. **Run any new migrations.** A fresh install from
+   `DATABASE_SCHEMA.sql` already has every column; an older live database
+   needs the `scripts/migrate-*.php` added since it was set up. Each one
+   is a dry run without `--apply` and safe to re-run:
+   ```
+   php scripts/migrate-otp.php              # dry run: shows what it would change
+   php scripts/migrate-otp.php --apply
+   ```
+   Always finish with `php scripts/migrate-permissions.php --apply`
+   (adds permissions for new modules, keeps existing grants). The code
+   expects the new columns, so pull and migrate together.
+4. New `.env` settings? Compare with `.env.example` and
+   [`ENV.md` §4](ENV.md#4-every-setting).
+
+**A test site becomes the real one:** in System Users make sure every
+staff email is real, and archive the seeded sample resident, household
+and announcements. Cleaner is a full reset on the server:
+`php scripts/setup-database.php --apply --drop`, then
+`php scripts/clear-uploads.php --apply`, then `php scripts/create-admin.php`.
+(Shared hosts usually can't drop/create databases from a script; then
+empty the database in phpMyAdmin and re-import the schema instead.)
+
+---
+
+## Appendix D. Timeline before the defense
+
+1. **Now:** buy the domain and hosting so DNS starts propagating.
+2. **During development:** keep building on XAMPP; test PayMongo locally
+   through ngrok ([`TESTING_GUIDE.md`](TESTING_GUIDE.md)).
+3. **2 to 3 weeks before:** Steps 3 to 13, end to end.
+4. **Before the defense:** no real resident data yet. On the demo
+   laptop, log in once with "Remember this device" ticked, then show one
+   fresh code login live. If email fails on the day, `OTP_ENABLED=0` is
+   the emergency switch ([`ENV.md` §4.6](ENV.md#46-one-time-login-codes-otp)).
+5. Keep XAMPP as the development copy; the live site is for demoing.
