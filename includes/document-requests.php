@@ -122,6 +122,11 @@ function generate_ref_code(PDO $pdo): string
         for ($i = 0; $i < 6; $i++) {
             $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
         }
+        // Always include a digit, so the chatbot can tell a code from an
+        // ordinary word (modules/resident/chatbot/controller.php).
+        if (!preg_match('/[0-9]/', $code)) {
+            continue;
+        }
         $check->execute([$code]);
         if ($check->fetchColumn() === false) {
             return $code;
