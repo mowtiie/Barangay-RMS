@@ -9,7 +9,8 @@
  * (added in Phase 8A). Add + remove both POST to
  * controller.php?action=block|unblock, same as every other admin module.
  *
- * Role: System Administrator + Barangay Secretary.
+ * Access: require_permission('court_reservations.blocked_dates'); by default
+ * Barangay Chairman + Barangay Secretary (the System Administrator has no access).
  * =====================================================================
  */
 
