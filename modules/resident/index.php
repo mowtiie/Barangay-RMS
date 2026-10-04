@@ -379,6 +379,7 @@ require __DIR__ . '/partials/header.php';
         <p><?= esc(barangay_setting('contact_address')) ?></p>
         <p>Phone: <?= esc(barangay_setting('contact_phone')) ?></p>
         <p>Email: <?= esc(barangay_setting('contact_email')) ?></p>
+        <p>Office hours: <?= esc(barangay_setting('office_hours')) ?></p>
     </div>
 </section>
 

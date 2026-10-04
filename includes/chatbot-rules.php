@@ -161,6 +161,7 @@ function chatbot_rules(): array
                 "Barangay Balibago Hall is in Lian, Batangas.<br>"
                 . "Phone: " . esc(barangay_setting('contact_phone')) . "<br>"
                 . "Email: " . esc(barangay_setting('contact_email')) . "<br>"
+                . "Office hours: " . esc(barangay_setting('office_hours')) . "<br>"
                 . "For anything I can't answer, please visit the hall during office hours or "
                 . "contact staff directly.",
         ],

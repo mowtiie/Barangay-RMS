@@ -58,7 +58,7 @@ manage those records and process the requests.
 | ~~2.8.2 Activity Logs~~ | Withdrawn (2026-09)  the Audit Trail report (2.7) is the audit-log viewer; a separate Utilities screen over the same `user_logs` table was redundant. Logging itself is unchanged. |
 | 2.8.3 Backup & Restore | Database backup and restore utilities. |
 | 2.8.4 Role Permissions | The Administrator sets, in a matrix, which module/action each staff role (Chairman/Secretary/BHW) may perform, plus on/off switches for the three resident e-services. Data-driven  access checks read the `role_permissions` table. Seed/reset with `scripts/migrate-permissions.php`. |
-| 2.8.5 Barangay Settings | Chairman/Secretary edit barangay-wide values that were previously hardcoded  the public contact block (shown on About/Privacy Policy/Terms/the chatbot) and the court reservation booking window. |
+| 2.8.5 Barangay Settings | Chairman/Secretary edit barangay-wide values that were previously hardcoded: the public contact block and office hours (shown on About/Privacy Policy/Terms/the chatbot), the Punong Barangay name printed above the signature line on released documents, and the court reservation rules (opening/closing time, how far ahead residents can book, and how long an unpaid online booking holds its slot). |
 | My Profile | Each signed-in staff member can view their own account details (name, role, contact info). |
 
 ### Roles
