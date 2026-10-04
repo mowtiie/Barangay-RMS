@@ -880,6 +880,7 @@ table[data-selectable] tbody tr td.text-center {
     text-align: center;
 }
 
+/* Shared by the full login page and the login modal (partials/login-modal.php). */
 .login-page-consent {
     font-size: var(--font-size-small);
     text-align: center;
