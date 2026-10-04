@@ -2101,12 +2101,12 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 .sidebar-menu .nav-group__menu li {
-    margin-bottom: 0;
+    margin-bottom: var(--spacing-2);
 }
 
 .sidebar-menu .nav-group__menu a {
-    padding: 7px 12px;
-    font-size: var(--font-size-small);
+    padding: 8px 12px;
+    font-size: var(--font-size-base);
     font-weight: var(--font-weight-normal);
     color: var(--color-text-light);
 }
@@ -2117,8 +2117,8 @@ table[data-selectable] tbody tr td.text-center {
 
 .sidebar-menu .nav-group__menu a::before {
     content: "";
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background-color: currentColor;
     flex-shrink: 0;
