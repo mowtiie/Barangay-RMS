@@ -48,6 +48,22 @@ const DOCREQ_STATUSES = [
     DOCREQ_STATUS_COMPLETED,
 ];
 
+// 2026-10 revision (docs/DOCREQ_REVISION_PLAN.md §4): seeded by
+// scripts/migrate-docreq-revision.php, not used by any flow until the
+// revision's later phases, so deliberately NOT in DOCREQ_STATUSES yet
+// (that list drives the current status filter and advance order).
+const DOCREQ_STATUS_AWAITING_PAYMENT = 'Awaiting Payment';
+const DOCREQ_STATUS_REVOKED          = 'Revoked';
+
+/**
+ * document_request.channel values (2026-10, plan S1). A walk-in may now
+ * carry a resident_id (autofilled from Resident Records), so test THIS
+ * column for "walk-in or online", never resident_id IS NULL. resident_id
+ * still answers "is there a portal account to notify / show it to".
+ */
+const DOCREQ_CHANNEL_ONLINE = 'online';
+const DOCREQ_CHANNEL_WALKIN = 'walkin';
+
 /**
  * transac_status values written to document_request.transac_status.
  *

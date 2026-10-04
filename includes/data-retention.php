@@ -288,7 +288,7 @@ function docreq_download_expires_at(array $r): ?int
     if (($r['status_name'] ?? null) !== DOCREQ_STATUS_COMPLETED) {
         return null;
     }
-    $released = $r['date_modified'] ?: $r['date_added'];
+    $released = docreq_issued_on($r);
     return $released ? strtotime((string) $released) + docreq_retention_days() * 86400 : null;
 }
 
@@ -488,7 +488,7 @@ function retention_rule_docreq_released(PDO $pdo, int $actor, string $uploads_di
     return retention_each($pdo,
         'SELECT dr.id, dr.ref_code FROM document_request dr
          JOIN document_request_status s ON s.id = dr.docreq_status
-         WHERE ((s.status_name = ? AND COALESCE(dr.date_modified, dr.date_added) < NOW() - INTERVAL ? DAY)
+         WHERE ((s.status_name = ? AND COALESCE(dr.issued_at, dr.date_modified, dr.date_added) < NOW() - INTERVAL ? DAY)
                 OR (dr.archive IS NOT NULL AND dr.archive < NOW() - INTERVAL ? DAY))
            AND (dr.dob IS NOT NULL OR dr.pob_city IS NOT NULL OR dr.pob_province IS NOT NULL OR dr.email IS NOT NULL OR dr.contactno IS NOT NULL
                 OR dr.docreq_purpose IS NOT NULL OR dr.paymongo_checkout_url IS NOT NULL)',
@@ -496,7 +496,8 @@ function retention_rule_docreq_released(PDO $pdo, int $actor, string $uploads_di
         function (array $r) use ($pdo, $actor, $days): bool {
             return retention_apply($pdo, $actor,
                 function () use ($pdo, $r): int {
-                    // date_modified deliberately untouched  it IS the release date.
+                    // date_modified deliberately untouched  it is still the
+                    // release-date fallback for rows without issued_at.
                     $u = $pdo->prepare(
                         'UPDATE document_request
                          SET dob = NULL, pob_city = NULL, pob_province = NULL, email = NULL, contactno = NULL,

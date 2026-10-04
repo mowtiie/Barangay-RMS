@@ -38,16 +38,24 @@ CREATE TABLE document_request_status (
   status_name VARCHAR(30) NOT NULL UNIQUE
 ) ENGINE=InnoDB;
 
+-- 'Awaiting Payment' and 'Revoked' are 2026-10 additions (adviser, not
+-- in the original data dictionary -- confirm; docs/DOCREQ_REVISION_PLAN.md
+-- §4). 'Completed' is shown to users as "Issued". 'Submitted' and
+-- 'Evaluation' are retired once the revision's Phase 5 lands (kept as
+-- rows so old FKs stay valid).
 INSERT INTO document_request_status (status_name) VALUES
-  ('Submitted'), ('Evaluation'), ('Completed');
+  ('Submitted'), ('Evaluation'), ('Completed'), ('Awaiting Payment'), ('Revoked');
 
 CREATE TABLE payment_type (
   id INT AUTO_INCREMENT PRIMARY KEY,
   type_name VARCHAR(30) NOT NULL UNIQUE
 ) ENGINE=InnoDB;
 
+-- 'Cash' is a 2026-10 addition (adviser, not in the original data
+-- dictionary -- confirm): payment at the counter for walk-in issuance
+-- (docs/DOCREQ_REVISION_PLAN.md D12).
 INSERT INTO payment_type (type_name) VALUES
-  ('E-Wallet'), ('Bank Transfer'), ('PayMongo (Test Mode)');
+  ('E-Wallet'), ('Bank Transfer'), ('PayMongo (Test Mode)'), ('Cash');
 
 -- ---------------------------------------------------------------------
 -- Table 6: document_type -- FROM THESIS
@@ -85,6 +93,54 @@ INSERT INTO document_type (doctype_name, fee_amount, validity_months) VALUES
   ('Certificate of Indigency', 100.00, 6),
   ('Certificate of Residency', 150.00, 6),
   ('Barangay ID', 100.00, 36);
+
+-- ---------------------------------------------------------------------
+-- document_purpose -- 2026-10 PROPOSED ADDITION (adviser, not in the
+-- original data dictionary -- confirm). The predefined purposes offered
+-- for each document, editable by Chairman/Secretary (Settings ->
+-- Document Purposes). "Other" is NOT a row: it is purpose_id NULL plus
+-- free text in document_request.docreq_purpose. A request snapshots the
+-- label into docreq_purpose, so renaming/archiving a purpose never
+-- changes an issued document. See docs/DOCREQ_REVISION_PLAN.md §8.
+-- ---------------------------------------------------------------------
+CREATE TABLE document_purpose (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  doc_type INT NOT NULL,
+  label VARCHAR(100) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  date_modified DATETIME NULL,
+  archive DATETIME NULL,
+  CONSTRAINT fk_docpurpose_doctype FOREIGN KEY (doc_type) REFERENCES document_type(id)
+) ENGINE=InnoDB;
+
+INSERT INTO document_purpose (doc_type, label, sort_order)
+SELECT dt.id, p.label, p.sort_order
+FROM document_type dt
+JOIN (
+            SELECT 'Barangay Clearance' doc, 'Employment / Job application' label, 10 sort_order
+  UNION ALL SELECT 'Barangay Clearance', 'Business permit', 20
+  UNION ALL SELECT 'Barangay Clearance', 'Police clearance', 30
+  UNION ALL SELECT 'Barangay Clearance', 'NBI clearance', 40
+  UNION ALL SELECT 'Barangay Clearance', 'Loan application', 50
+  UNION ALL SELECT 'Barangay Clearance', 'Travel / Passport', 60
+  UNION ALL SELECT 'Barangay Clearance', 'Firearm license', 70
+  UNION ALL SELECT 'Certificate of Indigency', 'Medical / Hospital assistance', 10
+  UNION ALL SELECT 'Certificate of Indigency', 'Burial assistance', 20
+  UNION ALL SELECT 'Certificate of Indigency', 'Scholarship / Educational assistance', 30
+  UNION ALL SELECT 'Certificate of Indigency', 'Financial assistance (DSWD / AICS)', 40
+  UNION ALL SELECT 'Certificate of Indigency', 'PAO legal assistance', 50
+  UNION ALL SELECT 'Certificate of Indigency', 'PhilHealth', 60
+  UNION ALL SELECT 'Certificate of Residency', 'School enrollment', 10
+  UNION ALL SELECT 'Certificate of Residency', 'Scholarship', 20
+  UNION ALL SELECT 'Certificate of Residency', 'Bank account opening', 30
+  UNION ALL SELECT 'Certificate of Residency', 'Postal ID / Government ID', 40
+  UNION ALL SELECT 'Certificate of Residency', 'Voter registration', 50
+  UNION ALL SELECT 'Certificate of Residency', 'Proof of address', 60
+  UNION ALL SELECT 'Barangay ID', 'Identification', 10
+  UNION ALL SELECT 'Barangay ID', 'Proof of residency', 20
+) p ON p.doc = dt.doctype_name
+ORDER BY dt.id, p.sort_order;
 
 -- ---------------------------------------------------------------------
 -- Table 1: users -- FROM THESIS
@@ -351,7 +407,12 @@ CREATE TABLE blotters (
 CREATE TABLE document_request (
   id INT AUTO_INCREMENT PRIMARY KEY,
   ref_code VARCHAR(6) NOT NULL UNIQUE,
-  resident_id INT NULL,                -- NULL for staff-encoded walk-ins
+  resident_id INT NULL,                -- the resident it was issued to; NULL for a walk-in typed in manually
+  -- 2026-10 (adviser, not in the original data dictionary -- confirm):
+  -- how the request came in. Walk-ins can now be linked to the resident
+  -- they were autofilled from, so resident_id IS NULL no longer means
+  -- "walk-in" -- read this column instead. docs/DOCREQ_REVISION_PLAN.md S1.
+  channel ENUM('online','walkin') NOT NULL DEFAULT 'online',
   doc_type INT NOT NULL,
   payment_type INT NULL,
   firstname VARCHAR(50) NOT NULL,
@@ -363,9 +424,20 @@ CREATE TABLE document_request (
   email VARCHAR(50),
   contactno VARCHAR(50),
   docreq_status INT NOT NULL,
-  docreq_purpose LONGTEXT,
+  docreq_purpose LONGTEXT,             -- the purpose label as issued (snapshot), or the custom "Other" text
+  purpose_id INT NULL,                 -- 2026-10 PROPOSED ADDITION: FK -> document_purpose; NULL = "Other" (S2)
   transac_status VARCHAR(20) DEFAULT 'Pending',   -- Pending / Success / Failed / Paid
   qr_code_value VARCHAR(64) NULL,
+  -- 2026-10 PROPOSED ADDITIONS (adviser, not in the original data
+  -- dictionary -- confirm). docs/DOCREQ_REVISION_PLAN.md S3-S7.
+  issued_at DATETIME NULL,             -- when the document was issued; validity counts from here (not date_modified, which later updates would shift)
+  copies_allowed INT NULL,             -- online: printable-copy limit frozen at issue (Barangay Setting docreq_online_copies)
+  copies_granted INT NOT NULL DEFAULT 0,  -- online: extra copies granted by staff
+  issued_by INT NULL,                  -- staff who issued a walk-in
+  revoked_at DATETIME NULL,
+  revoked_by INT NULL,
+  revoke_reason TEXT NULL,
+  fee_note VARCHAR(255) NULL,          -- walk-in: reason the amount was waived or changed
   -- 2026-10 (adviser, not in the original data dictionary -- confirm):
   -- document_type.validity_months FROZEN at the moment this request was
   -- released (set once, in the same UPDATE that sets docreq_status to
@@ -386,7 +458,36 @@ CREATE TABLE document_request (
   CONSTRAINT fk_docreq_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id),
   CONSTRAINT fk_docreq_doctype FOREIGN KEY (doc_type) REFERENCES document_type(id),
   CONSTRAINT fk_docreq_paytype FOREIGN KEY (payment_type) REFERENCES payment_type(id),
-  CONSTRAINT fk_docreq_status FOREIGN KEY (docreq_status) REFERENCES document_request_status(id)
+  CONSTRAINT fk_docreq_status FOREIGN KEY (docreq_status) REFERENCES document_request_status(id),
+  CONSTRAINT fk_docreq_purpose FOREIGN KEY (purpose_id) REFERENCES document_purpose(id),
+  CONSTRAINT fk_docreq_issued_by FOREIGN KEY (issued_by) REFERENCES users(id),
+  CONSTRAINT fk_docreq_revoked_by FOREIGN KEY (revoked_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- document_copies -- 2026-10 PROPOSED ADDITION (adviser, not in the
+-- original data dictionary -- confirm). One row per numbered copy the
+-- system printed ("Copy 2 of 3"), each with its own QR token so the
+-- verify page can say which copy it is and when it was printed. Exactly
+-- one of printed_by_user (staff: walk-in issue/reprint) or
+-- printed_by_resident (online "Print a copy") is set. Pre-revision
+-- documents have no rows here and verify by document_request.qr_code_value.
+-- docs/DOCREQ_REVISION_PLAN.md S8, §6.
+-- ---------------------------------------------------------------------
+CREATE TABLE document_copies (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  docreq_id INT NOT NULL,
+  copy_no INT NOT NULL,
+  kind ENUM('original','reprint','granted') NOT NULL DEFAULT 'original',
+  qr_token CHAR(32) NOT NULL,
+  printed_by_user INT NULL,
+  printed_by_resident INT NULL,
+  printed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_doccopy_token (qr_token),
+  UNIQUE KEY uq_doccopy_number (docreq_id, copy_no),
+  CONSTRAINT fk_doccopy_docreq FOREIGN KEY (docreq_id) REFERENCES document_request(id),
+  CONSTRAINT fk_doccopy_user FOREIGN KEY (printed_by_user) REFERENCES users(id),
+  CONSTRAINT fk_doccopy_resident FOREIGN KEY (printed_by_resident) REFERENCES resident_records(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -454,14 +555,26 @@ CREATE TABLE transactions (
 -- logger.php) on every state change; viewed through the Audit Trail
 -- report (modules/admin/reports/audit-trail.php, Admin/Chairman only).
 -- The revision's separate Utilities "Activity Logs" viewer was dropped
--- in 2026-09 as a duplicate of that report -- this table is unchanged.
+-- in 2026-09 as a duplicate of that report.
+--
+-- 2026-10 (adviser, not in the original data dictionary -- confirm):
+-- resident_id added and user_id made nullable, so resident-initiated
+-- actions (written by log_resident_activity()) reach the Audit Trail
+-- too. The logger always sets exactly one actor; the CHECK only forbids
+-- both. Both NULL happens only when the retention job deletes a
+-- resident (ON DELETE SET NULL) -- the description still names
+-- "Resident #id". This table itself is never purged.
+-- docs/DOCREQ_REVISION_PLAN.md S12, §10.
 -- ---------------------------------------------------------------------
 CREATE TABLE user_logs (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  user_id INT NOT NULL,
+  user_id INT NULL,                    -- staff actor (incl. the archived `system` account)
+  resident_id INT NULL,                -- resident actor
   description TEXT NOT NULL,
   log_date DATETIME DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT fk_logs_user FOREIGN KEY (user_id) REFERENCES users(id)
+  CONSTRAINT fk_logs_user FOREIGN KEY (user_id) REFERENCES users(id),
+  CONSTRAINT fk_logs_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id) ON DELETE SET NULL,
+  CONSTRAINT chk_logs_one_actor CHECK (user_id IS NULL OR resident_id IS NULL)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------

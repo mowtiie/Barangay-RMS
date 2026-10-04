@@ -62,10 +62,9 @@ if ($status_filter === 'Open') {
     $params[] = docreq_status_id($pdo, $status_filter);
 }
 
-if ($channel_filter === 'online') {
-    $where .= ' AND dr.resident_id IS NOT NULL';
-} elseif ($channel_filter === 'walkin') {
-    $where .= ' AND dr.resident_id IS NULL';
+if ($channel_filter === DOCREQ_CHANNEL_ONLINE || $channel_filter === DOCREQ_CHANNEL_WALKIN) {
+    $where .= ' AND dr.channel = ?';
+    $params[] = $channel_filter;
 }
 
 $count_stmt = $pdo->prepare("SELECT COUNT(*) AS c FROM document_request dr WHERE $where");
@@ -74,8 +73,7 @@ $total = (int) $count_stmt->fetch()['c'];
 $total_pages = max(1, (int) ceil($total / $per_page));
 
 // Column sort. Expressions are qualified (this query LEFT JOINs three
-// lookup tables). "Channel" is a resident_id IS NULL test, not a column,
-// so it isn't sortable. See resolve_sort() / sort_th().
+// lookup tables). See resolve_sort() / sort_th().
 $sort = resolve_sort([
     'ref'       => 'dr.ref_code',
     'first'     => 'dr.firstname',
@@ -88,7 +86,7 @@ $sort = resolve_sort([
 ], 'requested', 'desc', 'dr.id');
 
 $stmt = $pdo->prepare(
-    "SELECT dr.id, dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.resident_id,
+    "SELECT dr.id, dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.resident_id, dr.channel,
             dr.transac_status, dr.date_added,
             dt.doctype_name,
             drs.status_name AS status_name,
@@ -229,7 +227,7 @@ function dr_query(array $overrides = []): string
                                     <td><?= esc($r['midname'] ?? '') ?></td>
                                     <td><?= esc($r['lastname']) ?></td>
                                     <td><?= esc($r['doctype_name'] ?? 'Unknown') ?></td>
-                                    <td><span class="channel-tag"><?= $r['resident_id'] ? 'Online' : 'Walk-in' ?></span></td>
+                                    <td><span class="channel-tag"><?= $r['channel'] === DOCREQ_CHANNEL_WALKIN ? 'Walk-in' : 'Online' ?></span></td>
                                     <td><?= esc($r['payment_name'] ?? '') ?></td>
                                     <td>
                                         <span class="badge" style="background-color:<?= docreq_status_badge_color($r['status_name']) ?>;">

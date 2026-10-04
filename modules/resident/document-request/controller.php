@@ -12,16 +12,11 @@
  * controller (modules/admin/document-requests/controller.php) already
  * uses, not a re-implementation.
  *
- * GOTCHA  no log_activity() here: user_logs.user_id is NOT NULL with a
- * foreign key to the STAFF `users` table (see
- * includes/activity-logger.php's top comment and
- * modules/resident/register.php / login.php, which hit the same wall).
- * A resident has no row there, so calling log_activity() with
- * resident_records.id would throw a foreign-key violation. We fall back
- * to error_log() here, same as those two pages. The request still gets
- * a full audit trail from this point on: every status change staff make
- * to it (Evaluation, Completed, reject, archive) DOES call
- * log_activity(), because that side is staff-initiated.
+ * AUDIT (2026-10, docs/DOCREQ_REVISION_PLAN.md §10): the submit is
+ * logged with log_resident_activity()  NOT log_activity(), whose
+ * user_id is a STAFF users.id. It reaches the Audit Trail as
+ * "Resident #id". Every later staff action on the request (Evaluation,
+ * Completed, reject, archive) still calls log_activity().
  * =====================================================================
  */
 
@@ -142,12 +137,12 @@ try {
         try {
             $stmt = $pdo->prepare(
                 'INSERT INTO document_request
-                    (ref_code, resident_id, doc_type, payment_type, firstname, midname, lastname,
+                    (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
                      dob, pob_city, pob_province, email, contactno, docreq_status, docreq_purpose, transac_status, date_added)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
             );
             $stmt->execute([
-                $ref_code, $resident_id, $d['doc_type'], $d['payment_type'], $d['firstname'], $d['midname'],
+                $ref_code, $resident_id, DOCREQ_CHANNEL_ONLINE, $d['doc_type'], $d['payment_type'], $d['firstname'], $d['midname'],
                 $d['lastname'], $d['dob'], $d['pob_city'], $d['pob_province'], $d['email'], $d['contactno'], $submitted_id,
                 $d['docreq_purpose'], DOCREQ_TRANSAC_PENDING,
             ]);
@@ -162,10 +157,7 @@ try {
 
     $new_id = (int) $pdo->lastInsertId();
 
-    error_log(sprintf(
-        'Resident document request: resident_records.id=%d submitted request #%d (ref %s)',
-        $resident_id, $new_id, $ref_code
-    ));
+    log_resident_activity($resident_id, "Submitted document request {$ref_code} (#{$new_id})");
 
     // -----------------------------------------------------------------
     // PayMongo path (Phase 10)

@@ -77,9 +77,10 @@ $valid_until = $status === DOCREQ_STATUS_COMPLETED ? docreq_valid_until($r) : nu
 $past_validity = docreq_is_past_validity($valid_until);
 $next = docreq_next_status($status);
 $advance_label = docreq_advance_label($status);
-// docs/WALKIN_DOCUMENT_FEE_PLAN.md  walk-in (resident_id NULL) is free.
-$is_walkin = $r['resident_id'] === null;
-$fee = docreq_effective_fee($is_walkin ? null : (int) $r['resident_id'], (int) $r['doc_type']);
+// docs/WALKIN_DOCUMENT_FEE_PLAN.md  walk-in is free (until the 2026-10
+// revision's Phase 3). Channel column, not resident_id: plan S1.
+$is_walkin = $r['channel'] === DOCREQ_CHANNEL_WALKIN;
+$fee = docreq_effective_fee($r['channel'], (int) $r['doc_type']);
 
 // PayMongo gate (Phase 10): an online-paid request can't be advanced
 // until PayMongo confirms the payment via webhook (transac_status =
@@ -212,16 +213,14 @@ $message = get_message();
                         <div>
                             <dt>Channel</dt>
                             <dd>
+                                <?= $is_walkin ? 'Walk-in (entered by staff)' : 'Online' ?>
                                 <?php if ($linked_resident): ?>
-                                    Online 
                                     <a href="<?= esc(BASE_URL) ?>/modules/admin/residents/form.php?id=<?= (int) $linked_resident['id'] ?>">
                                         resident #<?= (int) $linked_resident['id'] ?>
                                     </a>
                                     (<?= esc($linked_resident['verification_status'] ?? 'Unknown') ?>)
                                 <?php elseif ($r['resident_id']): ?>
-                                    Online  linked resident #<?= (int) $r['resident_id'] ?> (record not found)
-                                <?php else: ?>
-                                    Walk-in (entered by staff)
+                                     linked resident #<?= (int) $r['resident_id'] ?> (record not found)
                                 <?php endif; ?>
                             </dd>
                         </div>

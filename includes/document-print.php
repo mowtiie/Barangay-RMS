@@ -35,7 +35,7 @@ function render_document_printout(array $r, string $back_url): void
 {
     $full_name = trim($r['firstname'] . ' ' . ($r['midname'] ? $r['midname'] . ' ' : '') . $r['lastname']);
     $verify_url = docreq_verify_url($r['qr_code_value']);
-    $released_on = $r['date_modified'] ?: $r['date_added'];
+    $released_on = docreq_issued_on($r);
     $valid_until = docreq_valid_until($r); // includes/document-validity.php  null = never expires
     $past_validity = docreq_is_past_validity($valid_until);
     ?>

@@ -55,9 +55,9 @@ $old = $flash['old'];
 // docs/WALKIN_DOCUMENT_FEE_PLAN.md  true for a brand-new walk-in (this
 // form's own add mode never creates an online request) and for editing
 // an EXISTING walk-in; false only when editing a request a resident
-// submitted through the portal (resident_id is permanent once set,
+// submitted through the portal (channel is permanent once set,
 // handle_edit() in controller.php never touches it).
-$is_walkin = !$editing || $request['resident_id'] === null;
+$is_walkin = !$editing || $request['channel'] === DOCREQ_CHANNEL_WALKIN;
 
 $doc_types = [];
 foreach ($pdo->query('SELECT id, doctype_name FROM document_type ORDER BY id') as $row) {

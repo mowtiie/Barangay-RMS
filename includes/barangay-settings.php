@@ -90,6 +90,17 @@ function barangay_settings_catalog(): array
             'label' => 'Court Reservation Fee', 'group' => 'Fees',
             'default' => '300.00', 'type' => 'number',
         ],
+        // 2026-10 document request revision (docs/DOCREQ_REVISION_PLAN.md
+        // D5b): how many numbered copies a resident can print of one
+        // online document. Frozen onto each request at issue
+        // (document_request.copies_allowed). Its 'Document Requests' group
+        // is added to BARANGAY_SETTINGS_PAGE_GROUPS in Phase 5, when the
+        // limit starts being enforced; until then it isn't shown anywhere.
+        'docreq_online_copies' => [
+            'label' => 'Printable Copies per Online Document', 'group' => 'Document Requests',
+            'default' => '3', 'type' => 'number', 'min' => 1, 'max' => 10,
+            'help' => 'A resident who uses them all, or needs it for a different purpose, files a new request. Between 1 and 10.',
+        ],
     ];
 }
 
