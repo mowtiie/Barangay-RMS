@@ -100,7 +100,10 @@ function initThemeToggle() {
     if (navMenu) {
         navMenu.insertBefore(btn, navMenu.firstChild);
     } else if (residentAuth) {
-        residentAuth.insertBefore(btn, residentAuth.firstChild);
+        // Last, not first: on desktop it sits at the far right instead of
+        // splitting the nav links from Register/Login. On phone the menu
+        // stacks it as its own labelled row (components.css).
+        residentAuth.appendChild(btn);
     } else {
         btn.classList.add('theme-toggle--floating');
         document.body.appendChild(btn);
@@ -472,16 +475,50 @@ function initResidentNav() {
         return; // not a resident-portal page
     }
 
+    // aria-expanded drives both screen readers and the bars-to-X icon
+    // (.hamburger[aria-expanded="true"] in components.css).
+    function setOpen(open) {
+        menu.classList.toggle('mobile-open', open);
+        hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        hamburger.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    }
+
     hamburger.addEventListener('click', function (e) {
         e.preventDefault();
-        menu.classList.toggle('mobile-open');
+        setOpen(!menu.classList.contains('mobile-open'));
     });
 
     menu.querySelectorAll('a').forEach(link => {
         link.addEventListener('click', function () {
-            menu.classList.remove('mobile-open');
+            setOpen(false);
         });
     });
+
+    // Escape closes and hands focus back to the button that opened it.
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && menu.classList.contains('mobile-open')) {
+            setOpen(false);
+            hamburger.focus();
+        }
+    });
+
+    // Tap anywhere outside the bar closes it.
+    document.addEventListener('click', function (e) {
+        if (menu.classList.contains('mobile-open') && !e.target.closest('.resident-header')) {
+            setOpen(false);
+        }
+    });
+
+    // Sticky header: tighter + stronger shadow once the page has moved
+    // (.resident-header.is-scrolled in layout.css).
+    const header = document.querySelector('.resident-header');
+    if (header) {
+        const syncScrolled = function () {
+            header.classList.toggle('is-scrolled', window.scrollY > 8);
+        };
+        syncScrolled();
+        window.addEventListener('scroll', syncScrolled, { passive: true });
+    }
 }
 
 /**
