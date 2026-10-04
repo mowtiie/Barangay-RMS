@@ -33,7 +33,7 @@
     <h2>What We Collect</h2>
     <ul>
         <li><strong>Account &amp; identity:</strong> name, date of birth, gender, civil status, religion, nationality, place of birth, email, contact number, username/password.</li>
-        <li><strong>Residency verification:</strong> a photo/scan of one government-issued ID and a one-time GPS location capture at registration, reviewed by an Admin or Secretary before your account is activated.</li>
+        <li><strong>Residency verification:</strong> a photo/scan of one government-issued ID and a one-time GPS location capture at registration (your coordinates and how accurate your device said they were, plus whether that point is inside the Barangay Balibago boundary), reviewed by the Barangay Secretary before your account is activated. The location is shown on a map inside this system; map images are loaded from OpenStreetMap, which sees the general area being viewed but not your exact coordinates.</li>
         <li><strong>Household &amp; census details:</strong> address (house no., sitio), household membership, occupation, voter status and precinct, national ID number, vaccination status  where you provide these (e.g. through the survey or in-person census).</li>
         <li><strong>Service records:</strong> document requests and released documents, court reservations, blotter entries you file or are named in, survey responses, and any payment reference for document fees.</li>
         <li><strong>Usage &amp; security data:</strong> login timestamps and IP-level login attempts (fraud/abuse prevention), and a system-wide audit trail of actions taken on your record by staff.</li>

@@ -556,7 +556,7 @@ function retention_rule_resident_id_evidence(PDO $pdo, int $actor, string $uploa
         function (array $r) use ($pdo, $actor, $days, $uploads_dir): bool {
             $ok = retention_apply($pdo, $actor,
                 function () use ($pdo, $r): int {
-                    $u = $pdo->prepare('UPDATE resident_records SET id_document_path = NULL, gps_lat = NULL, gps_lng = NULL WHERE id = ?');
+                    $u = $pdo->prepare('UPDATE resident_records SET id_document_path = NULL, gps_lat = NULL, gps_lng = NULL, gps_accuracy_m = NULL WHERE id = ?');
                     $u->execute([$r['id']]);
                     return $u->rowCount();
                 },
