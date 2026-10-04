@@ -115,21 +115,11 @@ INSERT INTO barangay_settings (setting_key, setting_value) VALUES
 
 ## 2. `.env`  PayMongo keys
 
-Open `.env` (copy from `.env.example` if it doesn't exist yet) and confirm:
-
-```
-PAYMONGO_SECRET_KEY=sk_test_...
-PAYMONGO_PUBLIC_KEY=pk_test_...
-PAYMONGO_WEBHOOK_SECRET=whsk_...      <- set in step 4, after ngrok is up
-BASE_URL=/Barangay-RMS
-APP_BASE_URL=http://localhost/Barangay-RMS   <- will change to the ngrok URL for the payment test
-```
-
-Keys come from the PayMongo Dashboard (test mode toggle on) → **Developers
-→ API Keys**. Leaving all three PAYMONGO_* blank disables the online-payment
-path entirely (falls back to manual/counter payment)  that's a valid way
-to test everything *except* the PayMongo checkout itself, if you want to
-skip §4–5 below.
+Put the PayMongo **test-mode** keys in `.env` as shown in
+[`docs/ENV.md` §5.2, Local + tunnel](ENV.md#52-local--tunnel-paymongo-testing)
+(`PAYMONGO_WEBHOOK_SECRET` comes later, in §4 below). Leaving all three
+`PAYMONGO_*` blank is a valid way to test everything *except* the
+PayMongo checkout itself, if you want to skip §4–5 below.
 
 ---
 
@@ -198,14 +188,9 @@ otherwise the attempt is only logged to `sms_log`, no message goes out.
 3. **Load credits.** Semaphore is pay-per-SMS, no monthly fee  roughly
    ₱0.50–1.00/SMS depending on load size. ₱100–200 is plenty for a full
    testing pass plus the defense demo.
-4. Add to `.env`:
-   ```
-   SEMAPHORE_API_KEY=your_key_here
-   SEMAPHORE_SENDER_NAME=
-   ```
-   Leave `SEMAPHORE_SENDER_NAME` blank  a custom sender name needs
-   Semaphore's manual approval and takes time; blank uses their shared
-   default sender, which works immediately.
+4. Put the key in `.env`'s `SEMAPHORE_API_KEY` and leave
+   `SEMAPHORE_SENDER_NAME` blank for now, see
+   [`docs/ENV.md` §4.4](ENV.md#44-sms-semaphore).
 5. **Use a real phone number on the test data.** The seeded accounts use
    the real contact numbers in `scripts/seed-demo-data.php`; any
    resident you create by hand with a made-up number wastes a credit and
@@ -377,9 +362,7 @@ failed attempt, so clicking it again reopens the exact same checkout.
 **If the webhook never fires:** check `127.0.0.1:4040` first  no request
 at all means ngrok/PayMongo dashboard URL mismatch (re-check §3–4); a
 request with a 400 response means signature verification failed (wrong
-`PAYMONGO_WEBHOOK_SECRET` in `.env`, or `.env` wasn't re-read  PHP
-built-in/Apache may need a restart after editing `.env` depending on
-opcache settings).
+`PAYMONGO_WEBHOOK_SECRET`, see [`docs/ENV.md` §9](ENV.md#9-troubleshooting)).
 
 ---
 

@@ -168,6 +168,9 @@ work here; the System Administrator does NOT (see the role table above).
   default Chairman + Secretary) within each rule's min/max; shortening
   applies to existing records, so it previews the effect before saving.- PayMongo: test-mode keys only during development/demo; real keys
   never committed  use a `.env` file and add it to `.gitignore`.
+- `.env`: every setting is documented in `docs/ENV.md`. A new setting
+  goes in `.env.example` AND `docs/ENV.md` §4, with blank = a safe
+  default (on/off switches: only `0` means off).
 
 ## Target folder structure
 ```

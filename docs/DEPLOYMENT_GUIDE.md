@@ -130,10 +130,9 @@ with no one having to remember to click "Backup Now"  see the
 set up cron if the host offers it, since it doesn't depend on a staff
 member happening to log in:
 
-1. **First, turn the feature on**: set `.env`'s `BACKUP_AUTO_INTERVAL_HOURS`
-   (e.g. `24` for daily) and optionally `BACKUP_AUTO_RETAIN` (how many
-   scheduled backups to keep; defaults to 14). Leave it blank/unset to
-   keep automatic backups off entirely.
+1. **First, turn the feature on** in `.env`: `BACKUP_AUTO_INTERVAL_HOURS`
+   (e.g. `24` for daily), which also needs `BACKUP_ENCRYPTION_KEY` set.
+   See [`docs/ENV.md` §4.7](ENV.md#47-backup--restore).
 2. **cPanel Cron Jobs** (Namecheap Stellar/Stellar Plus and most shared
    plans): *cPanel → Cron Jobs → Add New Cron Job*. Pick a schedule at
    least as frequent as your interval above (e.g. "Once per day" for a
@@ -172,9 +171,10 @@ promises it. Set it up exactly like 5a:
    page loads, like the backup fallback.
 4. **After restoring an old backup**, run it once with `--force` — the
    restore brings already-erased data back.
-5. **Demo/evaluation databases only:** set `.env`
-   `DATA_RETENTION_ENABLED=0`, or the first staff login will erase/delete
-   the seeded records old enough to fall under the schedule.
+5. **Demo/evaluation databases only:** switch it off in `.env`
+   ([`docs/ENV.md` §4.8](ENV.md#48-data-retention)), or the first staff
+   login will erase/delete the seeded records old enough to fall under
+   the schedule.
 
 Every run is visible in the Audit Trail under the user `system`. The
 periods themselves are set in the app (Settings → Data Retention), not
@@ -197,18 +197,11 @@ own domain, so no separate email company handles residents' data.
 2. **Deliverability:** cPanel → Email Deliverability. Make sure SPF and
    DKIM show as valid for the domain (use "Repair" if not). Without
    them, Gmail tends to file the emails as spam.
-3. **`.env`:** fill in the `MAIL_*` block (see `.env.example`).
-   cPanel → Email Accounts → Connect Devices shows the exact server name
-   and ports (usually `mail.yourdomain.com`, port 465 / SSL):
-   ```
-   MAIL_HOST=mail.yourdomain.com
-   MAIL_PORT=465
-   MAIL_USER=noreply@yourdomain.com
-   MAIL_PASS=the mailbox password
-   ```
-   The same values work from local XAMPP, so you can test against the
-   real mailbox during development. Leave `MAIL_HOST` blank for
-   log-only mode: emails are saved to `uploads/mail-preview/` instead.
+3. **`.env`:** fill in the `MAIL_*` block, see
+   [`docs/ENV.md` §4.5](ENV.md#45-email-smtp) (cPanel → Email Accounts →
+   Connect Devices shows the server name and ports). The same values
+   work from local XAMPP, so you can test against the real mailbox
+   during development.
 4. **Test:** `php scripts/send-queued-emails.php --test you@example.com`,
    then check the inbox and the spam folder.
 5. **cPanel Cron Jobs**, every 5 minutes (`*/5 * * * *`):
@@ -241,8 +234,8 @@ setup from 5c, so do 5c first; SMS (Semaphore) is only the fallback.
    its email): from cPanel → Terminal,
    `php scripts/reset-staff-email.php --username=admin --email=new@yourdomain.com`.
    It emails the old address and logs to the Audit Trail.
-4. **Emergency off-switch:** `.env` `OTP_ENABLED=0` makes logins skip the
-   code and registration skip the email check. Set it back to blank afterwards.
+4. **Emergency off-switch:** `.env` `OTP_ENABLED=0`, see
+   [`docs/ENV.md` §4.6](ENV.md#46-one-time-login-codes-otp).
 5. **Defense tip:** log in once beforehand on the demo laptop with
    "Remember this device" ticked, then show one fresh code login live.
 
@@ -285,8 +278,9 @@ your own machine.
    ```
 5. ngrok prints a temporary public URL like
    `https://a1b2c3d4.ngrok-free.app` that forwards to your local XAMPP.
-6. Set that URL as `APP_BASE_URL` in your local `.env` (so the app builds
-   correct absolute URLs), then **register the webhook endpoint** in the
+6. Set that URL as `APP_BASE_URL` in your local `.env`
+   ([`docs/ENV.md` §5.2](ENV.md#52-local--tunnel-paymongo-testing)), then
+   **register the webhook endpoint** in the
    PayMongo Dashboard (**Developers → Webhooks → Add endpoint**):
    ```
    https://a1b2c3d4.ngrok-free.app/Barangay-RMS/modules/webhooks/paymongo-webhook.php
