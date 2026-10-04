@@ -84,7 +84,7 @@ if ($code !== '') {
         // document's QR carries the request-level qr_code_value below.
         $stmt = $pdo->prepare(
             "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.docreq_purpose,
-                    dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name,
+                    dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name, dr.revoked_at,
                     dr.channel, dr.copies_allowed, dr.copies_granted,
                     dc.copy_no, dc.kind, dc.printed_at,
                     (SELECT COUNT(*) FROM document_copies o WHERE o.docreq_id = dr.id AND o.kind = 'original') AS originals
@@ -94,36 +94,36 @@ if ($code !== '') {
              LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
              WHERE dc.qr_token = ?
                AND dr.archive IS NULL
-               AND drs.status_name = ?"
+               AND drs.status_name IN (?, ?)"
         );
-        $stmt->execute([strtolower($code), DOCREQ_STATUS_COMPLETED]);
+        $stmt->execute([strtolower($code), DOCREQ_STATUS_COMPLETED, DOCREQ_STATUS_REVOKED]);
         $record = $stmt->fetch() ?: null;
     }
     if (!$locked_out && $record === null && strlen($code) === 32 && ctype_xdigit($code)) {
         $stmt = $pdo->prepare(
             "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.docreq_purpose,
-                    dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name
+                    dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name, dr.revoked_at
              FROM document_request dr
              LEFT JOIN document_type dt ON dr.doc_type = dt.id
              LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
              WHERE dr.qr_code_value = ?
                AND dr.archive IS NULL
-               AND drs.status_name = ?"
+               AND drs.status_name IN (?, ?)"
         );
-        $stmt->execute([strtolower($code), DOCREQ_STATUS_COMPLETED]);
+        $stmt->execute([strtolower($code), DOCREQ_STATUS_COMPLETED, DOCREQ_STATUS_REVOKED]);
         $record = $stmt->fetch() ?: null;
     } elseif (!$locked_out && strlen($code) === 6) {
         $stmt = $pdo->prepare(
             "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.docreq_purpose,
-                    dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name
+                    dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name, dr.revoked_at
              FROM document_request dr
              LEFT JOIN document_type dt ON dr.doc_type = dt.id
              LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
              WHERE dr.ref_code = ?
                AND dr.archive IS NULL
-               AND drs.status_name = ?"
+               AND drs.status_name IN (?, ?)"
         );
-        $stmt->execute([strtoupper($code), DOCREQ_STATUS_COMPLETED]);
+        $stmt->execute([strtoupper($code), DOCREQ_STATUS_COMPLETED, DOCREQ_STATUS_REVOKED]);
         $record = $stmt->fetch() ?: null;
 
         if ($record) {
@@ -168,13 +168,14 @@ $valid_until = $record ? docreq_valid_until_from_months($released_on, (int) ($re
 $past_validity = docreq_is_past_validity($valid_until);
 
 // Result state for the view: '' (landing form) | genuine | expired |
-// notfound | locked.
+// revoked | notfound | locked. Revoked (2026-10 revision, plan §9) wins
+// over expired: a cancelled document is void whatever its dates say.
 if (!$looked_up) {
     $state = '';
 } elseif ($locked_out) {
     $state = 'locked';
 } elseif ($record) {
-    $state = $past_validity ? 'expired' : 'genuine';
+    $state = $record['status_name'] === DOCREQ_STATUS_REVOKED ? 'revoked' : ($past_validity ? 'expired' : 'genuine');
 } else {
     $state = 'notfound';
 }
@@ -336,6 +337,7 @@ require __DIR__ . '/resident/partials/header.php';
     .verify-result--genuine  { background-color: #15803d; }
     .verify-result--expired  { background-color: #b45309; }
     .verify-result--notfound { background-color: #b91c1c; }
+    .verify-result--revoked  { background-color: #b91c1c; }
     .verify-result--locked   { background-color: #475569; }
 
     .verify-result-icon {
@@ -519,15 +521,18 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
         </div>
     </div>
 
-<?php elseif ($state === 'genuine' || $state === 'expired'): ?>
+<?php elseif ($state === 'genuine' || $state === 'expired' || $state === 'revoked'): ?>
 
     <div class="verify-card">
         <div class="verify-result verify-result--<?= $state ?>">
-            <span class="verify-result-icon"><?= $svg($state === 'genuine' ? 'check' : 'alert') ?></span>
+            <span class="verify-result-icon"><?= $svg($state === 'genuine' ? 'check' : ($state === 'revoked' ? 'x' : 'alert')) ?></span>
             <div>
                 <?php if ($state === 'genuine'): ?>
                     <h1>Genuine document</h1>
                     <p>Issued by Barangay Balibago and still valid.</p>
+                <?php elseif ($state === 'revoked'): ?>
+                    <h1>Revoked: not valid</h1>
+                    <p>Issued by Barangay Balibago, then cancelled on <?= esc(format_date($record['revoked_at'], 'F d, Y')) ?>.</p>
                 <?php else: ?>
                     <h1>Genuine, but expired</h1>
                     <p>Issued by Barangay Balibago, but past its validity period.</p>
@@ -537,6 +542,8 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
         <div class="verify-card-body">
             <?php if ($state === 'expired'): ?>
                 <p>It is no longer valid for its original purpose. Ask the bearer to request a new one.</p>
+            <?php elseif ($state === 'revoked'): ?>
+                <p><strong>Do not accept this document.</strong> The barangay has revoked it. If the bearer needs it, they should contact the barangay hall.</p>
             <?php endif; ?>
 
             <dl class="verify-details">

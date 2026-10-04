@@ -18,7 +18,13 @@
  *              three in one DB transaction so they can't half-happen.
  *   reject    the request won't be issued: soft-archive it, with the
  *              reason recorded in the activity log.
- *   archive   plain soft-delete from the detail page.
+ *   archive   plain soft-delete from the detail page  only for a
+ *              request not yet issued (an issued one is revoked instead).
+ *   revoke    (2026-10 revision, Phase 4) cancel an issued document, with
+ *              a reason: status Revoked, its QR codes show REVOKED, no more
+ *              copies. With `reissue`, then opens Walk-in Issuance
+ *              prefilled with the same person/document/purpose.
+ *   grant_copy (Phase 4) one more printable copy on an online document.
  *   issue_walkin  (2026-10 revision, Phase 3) Walk-in Issuance: issue a
  *              document on the spot  Completed immediately, QR + validity
  *              + N numbered copies + the Revenue row for the amount
@@ -86,6 +92,18 @@ switch ($action) {
     case 'reprint':
         require_permission('document_walkin.issue');
         handle_reprint();
+        break;
+    case 'revoke':
+        require_permission('document_requests.revoke');
+        // Revoke & Re-issue also opens Walk-in Issuance, so it needs that too.
+        if (!empty($_POST['reissue'])) {
+            require_permission('document_walkin.issue');
+        }
+        handle_revoke();
+        break;
+    case 'grant_copy':
+        require_permission('document_requests.grant_copy');
+        handle_grant_copy();
         break;
     default:
         http_response_code(400);
@@ -171,7 +189,7 @@ function validate_docreq_input(array $post): array
  *
  * @param array  $req      document_request row, needs ref_code/contactno
  * @param string $doc_name document_type.doctype_name
- * @param string $status   'Evaluation' | 'Completed' | 'Rejected'
+ * @param string $status   'Evaluation' | 'Completed' | 'Rejected' | 'Revoked'
  * @param string $reason   rejection reason, or '' otherwise
  */
 function notify_resident_of_docreq(array $req, string $doc_name, string $status, string $reason = ''): void
@@ -181,6 +199,8 @@ function notify_resident_of_docreq(array $req, string $doc_name, string $status,
         DOCREQ_STATUS_COMPLETED  => "Your {$doc_name} request ({$req['ref_code']}) has been released. "
             . "You may download it from the Request Tracker.",
         'Rejected' => "Your {$doc_name} request ({$req['ref_code']}) was not approved."
+            . ($reason !== '' ? ' Reason: ' . $reason : ''),
+        DOCREQ_STATUS_REVOKED => "Your {$doc_name} ({$req['ref_code']}) was revoked by the barangay and is no longer valid."
             . ($reason !== '' ? ' Reason: ' . $reason : ''),
         default => null,
     };
@@ -495,13 +515,28 @@ function handle_archive(): void
         die('Missing request id.');
     }
 
-    $stmt = $pdo->prepare('SELECT ref_code FROM document_request WHERE id = ? AND archive IS NULL');
+    $stmt = $pdo->prepare(
+        'SELECT dr.ref_code, drs.status_name FROM document_request dr
+           JOIN document_request_status drs ON drs.id = dr.docreq_status
+          WHERE dr.id = ? AND dr.archive IS NULL'
+    );
     $stmt->execute([$id]);
     $req = $stmt->fetch();
 
     if (!$req) {
         http_response_code(404);
         die('Document request not found or already archived.');
+    }
+
+    // An issued (or revoked) document isn't archived: archiving would make
+    // its QR code silently stop verifying, with no reason on record.
+    // Revoke is the audited way to cancel one (2026-10 revision, plan §9).
+    if (in_array($req['status_name'], [DOCREQ_STATUS_COMPLETED, DOCREQ_STATUS_REVOKED], true)) {
+        redirect(
+            BASE_URL . '/modules/admin/document-requests/view.php?id=' . $id,
+            'An issued document can\'t be archived. Use Revoke to cancel it; the reason is recorded and its QR code shows it as revoked.',
+            'error'
+        );
     }
 
     $stmt = $pdo->prepare('UPDATE document_request SET archive = NOW(), date_modified = NOW() WHERE id = ?');
@@ -741,4 +776,138 @@ function handle_reprint(): void
         "Reprinted {$r['ref_code']} as copy {$copy_no}.",
         'success'
     );
+}
+
+/**
+ * Revoke an issued document (2026-10 revision, docs/DOCREQ_REVISION_PLAN.md
+ * §9): a walk-in typo, a verification later found fake, or a document
+ * issued by mistake. Status -> Revoked with who/when/why. Its QR codes
+ * then show REVOKED on the verify page (every copy, printed or not), no
+ * more copies can be printed, and the resident is told (SMS + bell).
+ *
+ * Not a refund: a paid online request is refunded by hand in the PayMongo
+ * dashboard, and its Revenue row stays (anything with a payment is never
+ * deleted).
+ *
+ * With `reissue` (walk-ins): after revoking, opens Walk-in Issuance with
+ * the same person, document, purpose, copies and payment method filled
+ * in. The new issue is a separate request and Revenue row; no SMS, since
+ * the person is at the counter.
+ */
+function handle_revoke(): void
+{
+    global $pdo;
+
+    $id = (int) ($_GET['id'] ?? 0);
+    $view = BASE_URL . '/modules/admin/document-requests/view.php?id=' . $id;
+    $reason = trim((string) ($_POST['reason'] ?? ''));
+    $reissue = !empty($_POST['reissue']);
+
+    $stmt = $pdo->prepare(
+        'SELECT dr.*, drs.status_name, dt.doctype_name FROM document_request dr
+           JOIN document_request_status drs ON drs.id = dr.docreq_status
+           JOIN document_type dt ON dt.id = dr.doc_type
+          WHERE dr.id = ? AND dr.archive IS NULL'
+    );
+    $stmt->execute([$id]);
+    $r = $stmt->fetch();
+
+    if (!$r || $r['status_name'] !== DOCREQ_STATUS_COMPLETED) {
+        redirect($view, 'Only an issued document can be revoked.', 'error');
+    }
+    if ($reason === '') {
+        redirect($view, 'Give a reason for revoking. It is recorded, and the resident sees it.', 'error');
+    }
+    if (mb_strlen($reason) > 500) {
+        redirect($view, 'The reason can be at most 500 characters.', 'error');
+    }
+    if ($reissue && $r['channel'] !== DOCREQ_CHANNEL_WALKIN) {
+        redirect($view, 'Re-issue is for walk-in documents. An online resident files a new request.', 'error');
+    }
+
+    $staff_id = (int) $_SESSION['user_id'];
+    $upd = $pdo->prepare(
+        'UPDATE document_request
+            SET docreq_status = ?, revoked_at = NOW(), revoked_by = ?, revoke_reason = ?, date_modified = NOW()
+          WHERE id = ? AND docreq_status = ?'
+    );
+    $upd->execute([
+        docreq_status_id($pdo, DOCREQ_STATUS_REVOKED), $staff_id, $reason,
+        $id, docreq_status_id($pdo, DOCREQ_STATUS_COMPLETED),
+    ]);
+    if ($upd->rowCount() === 0) {
+        redirect($view, 'This document changed since you loaded the page. Please check its current status.', 'error');
+    }
+
+    log_activity(
+        $staff_id,
+        "Revoked document request {$r['ref_code']} (#{$id})" . ($reissue ? ' for re-issue' : '') . "  reason: {$reason}"
+    );
+
+    if (!$reissue) {
+        notify_resident_of_docreq($r, $r['doctype_name'], DOCREQ_STATUS_REVOKED, $reason);
+        redirect($view, "{$r['ref_code']} revoked. Its QR codes now show it as revoked.", 'success');
+    }
+
+    // Prefill Walk-in Issuance through the same flash the form already reads
+    // after a failed submit (no errors, just values). A linked resident is
+    // passed by id so their details are re-read; walkin.php drops it if they
+    // can no longer be autofilled.
+    $prefill = [
+        'doc_type'       => (string) $r['doc_type'],
+        'purpose_choice' => $r['purpose_id'] !== null ? (string) $r['purpose_id'] : DOCREQ_PURPOSE_OTHER,
+        'purpose_other'  => $r['purpose_id'] !== null ? '' : (string) $r['docreq_purpose'],
+        'copies'         => (string) max(1, count(array_filter(docreq_copies($pdo, $id), fn ($c) => $c['kind'] === 'original'))),
+        'payment_type'   => (string) $r['payment_type'],
+    ];
+    if ($r['resident_id'] !== null && docreq_walkin_resident($pdo, (int) $r['resident_id'])) {
+        $prefill['resident_id'] = (string) $r['resident_id'];
+    } else {
+        foreach (['firstname', 'midname', 'lastname', 'dob', 'pob_city', 'pob_province', 'email', 'contactno'] as $f) {
+            $prefill[$f] = (string) ($r[$f] ?? '');
+        }
+    }
+    flash_form_errors([], $prefill);
+
+    redirect(
+        BASE_URL . '/modules/admin/document-requests/walkin.php',
+        "{$r['ref_code']} revoked. Correct the details below and issue it again.",
+        'success'
+    );
+}
+
+/**
+ * One more printable copy on an online document (plan §6): a resident's
+ * print failed or a copy was spoiled. copies_granted + 1, with the reason
+ * logged. The resident prints it from the portal like any other copy.
+ */
+function handle_grant_copy(): void
+{
+    global $pdo;
+
+    $id = (int) ($_GET['id'] ?? 0);
+    $view = BASE_URL . '/modules/admin/document-requests/view.php?id=' . $id;
+    $reason = trim((string) ($_POST['reason'] ?? ''));
+
+    $stmt = $pdo->prepare(
+        'SELECT dr.ref_code, dr.channel, drs.status_name FROM document_request dr
+           JOIN document_request_status drs ON drs.id = dr.docreq_status
+          WHERE dr.id = ? AND dr.archive IS NULL'
+    );
+    $stmt->execute([$id]);
+    $r = $stmt->fetch();
+
+    if (!$r || $r['channel'] !== DOCREQ_CHANNEL_ONLINE || $r['status_name'] !== DOCREQ_STATUS_COMPLETED) {
+        redirect($view, 'Extra copies can only be granted on an issued online document.', 'error');
+    }
+    if ($reason === '' || mb_strlen($reason) > 255) {
+        redirect($view, 'Give a short reason (up to 255 characters) for the extra copy.', 'error');
+    }
+
+    $pdo->prepare('UPDATE document_request SET copies_granted = copies_granted + 1, date_modified = NOW() WHERE id = ?')
+        ->execute([$id]);
+
+    log_activity((int) $_SESSION['user_id'], "Granted extra copy on document request {$r['ref_code']} (#{$id})  reason: {$reason}");
+
+    redirect($view, "Granted one extra copy on {$r['ref_code']}.", 'success');
 }

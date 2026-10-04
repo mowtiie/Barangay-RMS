@@ -46,6 +46,15 @@ if ($r['status_name'] !== DOCREQ_STATUS_COMPLETED || empty($r['qr_code_value']))
     die('This request has not been released yet  nothing to download.');
 }
 
+// A walk-in issued to this resident (picked from Resident Records at the
+// counter) shows in their portal read-only: its numbered copies were
+// printed at the barangay hall, and a download here would be an
+// unnumbered, unlimited extra (2026-10 revision, plan D15).
+if ($r['channel'] === DOCREQ_CHANNEL_WALKIN) {
+    http_response_code(403);
+    die('This document was issued at the barangay hall, and its copies were printed there. For another copy, ask at the barangay hall.');
+}
+
 // Data retention: the downloadable copy expires docreq_retention_days() after
 // release, when its personal details are erased (includes/data-retention.php).
 if (docreq_is_expired($r)) {

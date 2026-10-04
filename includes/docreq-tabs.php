@@ -6,11 +6,10 @@
  * 2026-10 document request revision (docs/DOCREQ_REVISION_PLAN.md §5.1).
  * One sidebar item, Document Requests, opens two tabs:
  *   Walk-in Issuance  walkin.php  (document_walkin.issue)   default
- *   Requests          index.php   (document_requests.view)
+ *   Issued Documents  index.php   (document_requests.view)
  * Each tab is its own page with its own URL and its own permission
  * check; this only draws the bar. A tab the user can't open is left out
- * (and with one tab left the bar isn't drawn at all). "Requests" becomes
- * "Issued Documents" when that list is reworked in Phase 4.
+ * (and with one tab left the bar isn't drawn at all).
  *
  * Loaded by includes/admin-sidebar.php (the sidebar link needs
  * docreq_first_tab_url()), so every admin page has it.
@@ -22,7 +21,7 @@ function docreq_tabs(): array
 {
     return [
         'walkin'   => ['label' => 'Walk-in Issuance', 'path' => '/modules/admin/document-requests/walkin.php', 'permission' => 'document_walkin.issue'],
-        'requests' => ['label' => 'Requests',         'path' => '/modules/admin/document-requests/index.php',  'permission' => 'document_requests.view'],
+        'requests' => ['label' => 'Issued Documents', 'path' => '/modules/admin/document-requests/index.php',  'permission' => 'document_requests.view'],
     ];
 }
 

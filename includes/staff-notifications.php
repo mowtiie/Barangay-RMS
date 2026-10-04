@@ -87,7 +87,11 @@ function render_staff_notification_bell(): void
 
         $sections[] = [
             'label' => 'Document Requests',
-            'href'  => '/modules/admin/document-requests/index.php',
+            // The list opens on "Issued" since the 2026-10 revision; this
+            // count is the online review queue, so open that filter. The
+            // whole entry goes in Phase 5, when online requests stop
+            // needing review (docs/DOCREQ_REVISION_PLAN.md §13).
+            'href'  => '/modules/admin/document-requests/index.php?status=Open',
             'count' => (int) $count_stmt->fetchColumn(),
         ];
     }

@@ -483,16 +483,17 @@ function retention_rule_docreq_unissued(PDO $pdo, int $actor, string $uploads_di
 function retention_rule_docreq_released(PDO $pdo, int $actor, string $uploads_dir, bool $dry_run): int
 {
     $days = retention_days('docreq_released', $pdo);
-    // Completed requests past their window, plus any archived request
-    // that survived docreq_unissued (i.e. it has a payment on record).
+    // Completed (issued) or Revoked requests past their window, counted
+    // from issue, plus any archived request that survived docreq_unissued
+    // (i.e. it has a payment on record).
     return retention_each($pdo,
         'SELECT dr.id, dr.ref_code FROM document_request dr
          JOIN document_request_status s ON s.id = dr.docreq_status
-         WHERE ((s.status_name = ? AND COALESCE(dr.issued_at, dr.date_modified, dr.date_added) < NOW() - INTERVAL ? DAY)
+         WHERE ((s.status_name IN (?, ?) AND COALESCE(dr.issued_at, dr.date_modified, dr.date_added) < NOW() - INTERVAL ? DAY)
                 OR (dr.archive IS NOT NULL AND dr.archive < NOW() - INTERVAL ? DAY))
            AND (dr.dob IS NOT NULL OR dr.pob_city IS NOT NULL OR dr.pob_province IS NOT NULL OR dr.email IS NOT NULL OR dr.contactno IS NOT NULL
                 OR dr.docreq_purpose IS NOT NULL OR dr.paymongo_checkout_url IS NOT NULL)',
-        [DOCREQ_STATUS_COMPLETED, $days, $days], $dry_run,
+        [DOCREQ_STATUS_COMPLETED, DOCREQ_STATUS_REVOKED, $days, $days], $dry_run,
         function (array $r) use ($pdo, $actor, $days): bool {
             return retention_apply($pdo, $actor,
                 function () use ($pdo, $r): int {
