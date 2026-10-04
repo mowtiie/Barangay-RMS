@@ -68,6 +68,23 @@ if ($env === false) {
 }
 
 // ---------------------------------------------------------------------
+// TIMEZONE  PHP and MySQL must agree (fixed 2026-10)
+// ---------------------------------------------------------------------
+// The app mixes PHP time (date(), time(), strtotime()) with MySQL time
+// (NOW(), DEFAULT CURRENT_TIMESTAMP) all over: e.g. login_is_locked_out()
+// computes its cutoff in PHP and compares it with attempt_time rows
+// written by MySQL NOW(). Before this, PHP ran on XAMPP's php.ini default
+// (Europe/Berlin) while MariaDB ran on the machine's clock (UTC+8): a
+// 6-hour skew that, among other things, made a 15-minute login lockout
+// last about 6 hours. A shared host's server timezone can differ again.
+//
+// So: PHP is set explicitly here (every page and CLI script loads this
+// file first), and below, each MySQL connection is pinned to the same
+// UTC offset. Asia/Manila has no daylight saving time, so a fixed offset
+// is exact. .env APP_TIMEZONE can override it (optional).
+date_default_timezone_set(trim($env['APP_TIMEZONE'] ?? '') ?: 'Asia/Manila');
+
+// ---------------------------------------------------------------------
 // STEP 2: Open the PDO connection
 // ---------------------------------------------------------------------
 // The DSN (Data Source Name) string tells PDO which driver to use
@@ -112,6 +129,10 @@ try {
             PDO::ATTR_EMULATE_PREPARES => false,
         ]
     );
+
+    // Same clock as PHP (see TIMEZONE above): NOW() and
+    // CURRENT_TIMESTAMP now match date()/time() on any server.
+    $pdo->prepare('SET time_zone = ?')->execute([date('P')]);
 } catch (PDOException $e) {
     // Never echo $e->getMessage() to end users in production  it can
     // leak the DB host, username, or schema details. For local dev
