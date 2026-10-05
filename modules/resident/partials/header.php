@@ -46,7 +46,8 @@
  * Expects (all optional):
  *   $page_title   string   shown in <title>; defaults below
  *   plus the search/share-preview settings listed in includes/seo.php
- *   ($meta_description, $meta_image, $meta_type, $canonical, $robots)
+ *   ($meta_description, $meta_image, $meta_type, $canonical, $robots,
+ *   $json_ld)
  * =====================================================================
  */
 
@@ -105,6 +106,10 @@ $nav_attr = static fn (string $key): string =>
     <meta property="og:image:height" content="<?= (int) $meta_img['size'][1] ?>">
     <?php endif; ?>
     <meta name="twitter:card" content="summary_large_image">
+    <?php if ($gsv = seo_google_verification()): ?>
+    <meta name="google-site-verification" content="<?= esc($gsv) ?>">
+    <?php endif; ?>
+    <?php if (!empty($json_ld) && empty($robots)) { echo seo_json_ld_tag($json_ld), "\n"; } ?>
     <link rel="alternate" type="application/rss+xml" title="Barangay Balibago Announcements" href="<?= esc(BASE_URL) ?>/modules/resident/announcements-feed.php">
     <link rel="manifest" href="<?= esc(BASE_URL) ?>/manifest.php">
     <meta name="theme-color" content="#1e3a8a">

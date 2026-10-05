@@ -17,6 +17,7 @@
  *                      address (e.g. a list page keeps ?page=2)
  *   $robots            'noindex, nofollow' for a page that must stay out
  *                      of search results (then no canonical is printed)
+ *   $json_ld          structured data array (see seo_office_json_ld())
  * =====================================================================
  */
 
@@ -73,4 +74,146 @@ function seo_image(?string $image): array
         return ['url' => $image, 'size' => null];
     }
     return ['url' => APP_BASE_URL . SEO_DEFAULT_IMAGE_PATH, 'size' => SEO_DEFAULT_IMAGE_SIZE];
+}
+
+/**
+ * .env GOOGLE_SITE_VERIFICATION: the token from Google Search Console's
+ * "HTML tag" ownership method. Blank = no tag. Anything other than the
+ * token characters is ignored, so a pasted <meta ...> line can't inject.
+ */
+function seo_google_verification(): string
+{
+    global $env;
+    $token = trim((string) ($env['GOOGLE_SITE_VERIFICATION'] ?? ''));
+    return preg_match('/^[A-Za-z0-9_-]{10,100}$/', $token) ? $token : '';
+}
+
+/**
+ * Office hours text -> schema.org OpeningHoursSpecification, or [] when
+ * the text isn't in the simple "Monday to Friday, 8:00 AM to 5:00 PM"
+ * shape (a single day or a range; one time range). Office Hours is free
+ * text in Barangay Settings, so anything else is left out rather than
+ * guessed.
+ */
+function seo_opening_hours(string $text): array
+{
+    $days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    $day = '(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day';
+    $time = '(\d{1,2})(?::(\d{2}))?\s*(AM|PM)';
+    $re = "/^\s*{$day}(?:\s*(?:to|-)\s*{$day})?\s*[,:]?\s*{$time}\s*(?:to|-)\s*{$time}\s*\.?\s*$/i";
+    if (!preg_match($re, $text, $m)) {
+        return [];
+    }
+    $find = fn (string $stem) => array_search(ucfirst(strtolower($stem)) . 'day', $days, true);
+    $from = $find($m[1]);
+    $to = $m[2] !== '' ? $find($m[2]) : $from;
+    if ($from === false || $to === false) {
+        return [];
+    }
+    $list = [];
+    for ($i = $from; ; $i = ($i + 1) % 7) {
+        $list[] = $days[$i];
+        if ($i === $to) {
+            break;
+        }
+    }
+    $clock = function (string $h, string $min, string $ampm): string {
+        $h = (int) $h % 12 + (strtoupper($ampm) === 'PM' ? 12 : 0);
+        return sprintf('%02d:%02d', $h, $min === '' ? 0 : (int) $min);
+    };
+    return [[
+        '@type'     => 'OpeningHoursSpecification',
+        'dayOfWeek' => $list,
+        'opens'     => $clock($m[3], $m[4], $m[5]),
+        'closes'    => $clock($m[6], $m[7], $m[8]),
+    ]];
+}
+
+/**
+ * Structured data for the Home page: the barangay hall as a local
+ * government office, plus the website. Everything comes from Barangay
+ * Settings (the same values the footer and About page show), so it
+ * can't drift from them. A field still at its placeholder default (the
+ * 000 phone number) is left out rather than published.
+ */
+function seo_office_json_ld(): array
+{
+    require_once __DIR__ . '/barangay-settings.php';
+    $catalog = barangay_settings_catalog();
+
+    $office = [
+        '@type'       => 'GovernmentOffice',
+        '@id'         => APP_BASE_URL . '/#office',
+        'name'        => 'Barangay Balibago',
+        'description' => 'Barangay hall of Barangay Balibago, Lian, Batangas, Philippines.',
+        'url'         => APP_BASE_URL . '/',
+        'image'       => APP_BASE_URL . SEO_DEFAULT_IMAGE_PATH,
+        'address'     => [
+            '@type'           => 'PostalAddress',
+            'streetAddress'   => barangay_setting('contact_address'),
+            'addressLocality' => 'Lian',
+            'addressRegion'   => 'Batangas',
+            'addressCountry'  => 'PH',
+        ],
+        'areaServed'  => ['@type' => 'AdministrativeArea', 'name' => 'Barangay Balibago, Lian, Batangas'],
+    ];
+
+    $phone = trim(barangay_setting('contact_phone'));
+    if ($phone !== '' && $phone !== ($catalog['contact_phone']['default'] ?? '')) {
+        $office['telephone'] = $phone;
+    }
+    $email = trim(barangay_setting('contact_email'));
+    if ($email !== '') {
+        $office['email'] = $email;
+    }
+    $hours = seo_opening_hours(trim(barangay_setting('office_hours')));
+    if ($hours) {
+        $office['openingHoursSpecification'] = $hours;
+    }
+
+    return [
+        '@context' => 'https://schema.org',
+        '@graph'   => [
+            $office,
+            [
+                '@type'     => 'WebSite',
+                '@id'       => APP_BASE_URL . '/#website',
+                'url'       => APP_BASE_URL . '/',
+                'name'      => 'Barangay Balibago, Lian, Batangas',
+                'inLanguage' => 'en-PH',
+                'publisher' => ['@id' => APP_BASE_URL . '/#office'],
+            ],
+        ],
+    ];
+}
+
+/** Structured data for one announcement page. */
+function seo_article_json_ld(string $headline, string $description, string $url, ?string $image, ?string $published, ?string $modified): array
+{
+    $article = [
+        '@context'         => 'https://schema.org',
+        '@type'            => 'Article',
+        'headline'         => mb_substr($headline, 0, 110),
+        'description'      => $description,
+        'mainEntityOfPage' => $url,
+        'image'            => $image ?? (APP_BASE_URL . SEO_DEFAULT_IMAGE_PATH),
+        'inLanguage'       => 'en-PH',
+        'author'           => ['@type' => 'GovernmentOffice', 'name' => 'Barangay Balibago'],
+        'publisher'        => ['@type' => 'GovernmentOffice', 'name' => 'Barangay Balibago', 'url' => APP_BASE_URL . '/'],
+    ];
+    if ($published) {
+        $article['datePublished'] = date('c', strtotime($published));
+    }
+    if ($modified || $published) {
+        $article['dateModified'] = date('c', strtotime($modified ?: $published));
+    }
+    return $article;
+}
+
+/** The <script> tag for a structured-data array. JSON_HEX_* keeps "</script>" and "&" out of the page. */
+function seo_json_ld_tag(array $data): string
+{
+    return '<script type="application/ld+json">'
+        . json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP)
+        . '</script>';
 }

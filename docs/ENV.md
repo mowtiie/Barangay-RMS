@@ -194,6 +194,12 @@ in, or nobody can log in.
 The retention periods themselves are set in the app (Settings → Data
 Retention), not here.
 
+### 4.9 Search (Google Search Console)
+
+| Key | Req. | Blank means | Notes |
+|---|---|---|---|
+| `GOOGLE_SITE_VERIFICATION` | | no tag | Search Console → Settings → Ownership verification → **HTML tag**: copy only the `content="..."` value (letters, digits, `-`, `_`). The public portal pages then carry the verification tag. Anything else in the value is ignored. See `docs/SEO_PLAN.md`. |
+
 ---
 
 ## 5. Values per environment
