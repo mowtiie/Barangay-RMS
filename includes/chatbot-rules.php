@@ -81,7 +81,8 @@ function chatbot_rules(): array
                 . "<strong>Certificate of Indigency</strong>, <strong>Certificate of Residency</strong>, "
                 . "and <strong>Barangay ID</strong>. You'll need a verified resident account. "
                 . "Start your request here: " . chatbot_link('/modules/resident/document-request/index.php', 'Document Request')
-                . ". Barangay staff confirm any fees when the document is released.",
+                . ". It's issued right away: free documents on the spot, paid ones as soon as your "
+                . "PayMongo payment goes through. Then you print your own numbered copies.",
         ],
 
         // --- Tracking an existing request ---------------------------
@@ -94,9 +95,9 @@ function chatbot_rules(): array
             'response' =>
                 "Just type your 6-character reference code (e.g. A1B2C3) and I'll look up its status "
                 . "right here &mdash; no login needed. Or open "
-                . chatbot_link('/modules/resident/document-request/index.php#my-requests', 'My Requests')
-                . " if you're signed in. Each request moves Submitted &rarr; Under Evaluation &rarr; Completed, "
-                . "and once it's ready you can download it there with its QR verification code.",
+                . chatbot_link('/modules/resident/document-request/index.php#my-requests', 'My Documents')
+                . " if you're signed in. There's no waiting for staff review: once it's issued, print your "
+                . "copies there, each with its own QR verification code.",
         ],
 
         // --- Court reservation --------------------------------------

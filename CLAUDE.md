@@ -78,7 +78,7 @@ work here; the System Administrator does NOT (see the role table above).
   > issue instantly (free, or when PayMongo confirms payment), walk-ins
   > are issued on the spot from a Walk-in Issuance tab, with numbered
   > copies + copy limits, predefined purposes, and revoke. Decisions, schema and
-  > phases: `docs/DOCREQ_REVISION_PLAN.md` (Phases 1–5 done; Phase 6 = cleanup + docs). Walk-in vs
+  > phases: `docs/DOCREQ_REVISION_PLAN.md` (all phases done 2026-10-05; adviser sign-offs in its §15). Walk-in vs
   > online is `document_request.channel`, NOT `resident_id IS NULL`;
   > release date is `docreq_issued_on()`, NOT `date_modified`.
 - 2.4 Blotter Records  Chairman + Secretary
