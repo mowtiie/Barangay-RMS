@@ -175,6 +175,59 @@ function docreq_print_state(array $r, int $used): array
 }
 
 /**
+ * How a resident's own request reads on My Documents and its detail page:
+ * badge label + colour, a one-line note, and whether it belongs under
+ * Active (awaiting payment, or issued and still valid) or History. One
+ * place so the list and view.php can't drift apart. The resident palette
+ * is deliberately not docreq_status_badge_color() (the staff queue's).
+ *
+ * @param array $r    document_request row with status_name (+ issued_at, validity, copy columns)
+ * @param int   $used copies printed so far
+ * @return array{state: string, label: string, color: string, note: string, active: bool}
+ *         state: awaiting | ready | issued | expired | revoked | closed
+ */
+function docreq_resident_summary(array $r, int $used): array
+{
+    $status = $r['status_name'] ?? null;
+    $out = fn (string $state, string $label, string $color, string $note, bool $active): array
+        => compact('state', 'label', 'color', 'note', 'active');
+
+    if ($status === DOCREQ_STATUS_REVOKED) {
+        $on = !empty($r['revoked_at']) ? ' on ' . format_date($r['revoked_at'], 'M d, Y') : '';
+        return $out('revoked', 'Revoked', 'var(--color-danger)', 'Revoked by the barangay' . $on . ' · no longer valid', false);
+    }
+    if ($status === DOCREQ_STATUS_AWAITING_PAYMENT) {
+        return $out('awaiting', 'Awaiting payment', 'var(--color-warning)', 'Requested ' . format_date($r['date_added'], 'M d, Y') . ' · waiting for your payment', true);
+    }
+    if ($status !== DOCREQ_STATUS_COMPLETED) {
+        return $out('closed', docreq_status_label($status), 'var(--color-text-light)', 'Filed before online documents became instant · being closed by the barangay', false);
+    }
+
+    $issued = format_date(docreq_issued_on($r), 'M d, Y');
+    $until = docreq_valid_until($r);
+    $valid = $until ? 'valid until ' . format_date($until, 'M d, Y') : 'does not expire';
+    if (docreq_is_past_validity($until)) {
+        return $out('expired', 'Expired', 'var(--color-text-light)', 'Issued ' . $issued . ' · expired ' . format_date($until, 'M d, Y'), false);
+    }
+    if ($r['channel'] === DOCREQ_CHANNEL_WALKIN) {
+        return $out('issued', 'Issued', 'var(--color-success)', 'Issued at the barangay hall on ' . $issued . ' · ' . $valid, true);
+    }
+    if ($r['copies_allowed'] !== null) {
+        $print = docreq_print_state($r, $used);
+        if ($print['can']) {
+            return $out('ready', 'Ready to print', 'var(--color-success)', $print['left'] . ' of ' . $print['allowed'] . ' ' . ($print['allowed'] === 1 ? 'copy' : 'copies') . ' left · ' . $valid, true);
+        }
+        $why = $print['left'] <= 0 ? 'All copies printed' : 'Printing period ended';
+        return $out('issued', 'Issued', 'var(--color-success)', $why . ' · ' . $valid, true);
+    }
+    // Pre-revision online document: one downloadable copy until its data is erased.
+    if (!docreq_is_expired($r)) {
+        return $out('ready', 'Ready to download', 'var(--color-success)', 'Issued ' . $issued . ' · ' . $valid, true);
+    }
+    return $out('issued', 'Issued', 'var(--color-success)', 'Download period ended · ' . $valid, true);
+}
+
+/**
  * Tell the resident about a change to their document: SMS (respecting
  * their opt-out; a walk-in with no account is always texted) plus the
  * portal bell's unseen flag. Moved here from the staff controller in

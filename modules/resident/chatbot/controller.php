@@ -87,7 +87,7 @@ function chatbot_docreq_found_reply(array $record): string
 {
     $doc = '<strong>' . esc($record['doctype_name'] ?? 'document') . '</strong>';
     $ref = '<strong>' . esc($record['ref_code']) . '</strong>';
-    $my_requests = chatbot_link('/modules/resident/document-request/index.php#my-requests', 'My Requests');
+    $my_requests = chatbot_link('/modules/resident/document-request/index.php?tab=documents', 'My Requests');
 
     // Rejected requests are archived (modules/admin/document-requests/controller.php).
     if ($record['archive'] !== null && $record['status_name'] !== DOCREQ_STATUS_COMPLETED) {
@@ -122,7 +122,7 @@ function chatbot_docreq_status_reply(array $candidates): ?string
         // A letters-only word is probably not a code: just answer the question.
         return $candidates['with_digit']
             ? "You've checked a lot of codes in a short time &mdash; please wait a few minutes, "
-                . 'or ' . chatbot_link('/modules/resident/document-request/index.php#my-requests', 'log in and check My Requests')
+                . 'or ' . chatbot_link('/modules/resident/document-request/index.php?tab=documents', 'log in and check My Requests')
                 . ' instead.'
             : null;
     }
@@ -146,7 +146,7 @@ function chatbot_docreq_status_reply(array $candidates): ?string
     error_log('Chatbot ref-code lookup: no match, code=' . $code . ', ip=' . login_client_ip());
 
     return "I couldn't find a request with the code <strong>" . esc($code) . '</strong>. '
-        . 'Double-check it, or ' . chatbot_link('/modules/resident/document-request/index.php#my-requests', 'check My Requests')
+        . 'Double-check it, or ' . chatbot_link('/modules/resident/document-request/index.php?tab=documents', 'check My Requests')
         . " if you're logged in.";
 }
 

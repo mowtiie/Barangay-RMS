@@ -11,10 +11,11 @@
  * any old bookmark/link  including includes/chatbot-rules.php's "track
  * my request" reply and controller.php's post-submit redirects, both of
  * which now point at index.php#my-requests directly.
+ * 2026-10: My Documents is now its own tab, index.php?tab=documents.
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
 
-header('Location: ' . BASE_URL . '/modules/resident/document-request/index.php#my-requests');
+header('Location: ' . BASE_URL . '/modules/resident/document-request/index.php?tab=documents');
 exit;

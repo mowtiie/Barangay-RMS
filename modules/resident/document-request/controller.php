@@ -279,5 +279,5 @@ function handle_cancel(int $resident_id): void
     $ref->execute([$id]);
     log_resident_activity($resident_id, 'Cancelled document request ' . $ref->fetchColumn() . " (#{$id}) before paying");
 
-    redirect(BASE_URL . '/modules/resident/document-request/index.php#my-requests', 'Request cancelled.', 'success');
+    redirect(BASE_URL . '/modules/resident/document-request/index.php?tab=documents', 'Request cancelled.', 'success');
 }
