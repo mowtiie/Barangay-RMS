@@ -45,10 +45,17 @@
  *
  * Expects (all optional):
  *   $page_title   string   shown in <title>; defaults below
+ *   plus the search/share-preview settings listed in includes/seo.php
+ *   ($meta_description, $meta_image, $meta_type, $canonical, $robots)
  * =====================================================================
  */
 
 $page_title = $page_title ?? 'Barangay Balibago Portal';
+require_once __DIR__ . '/../../../includes/seo.php';
+$meta_description = $meta_description ?? SEO_DEFAULT_DESCRIPTION;
+$meta_type = $meta_type ?? 'website';
+$canonical = $canonical ?? seo_default_canonical();
+$meta_img = seo_image($meta_image ?? null);
 
 // Absolute base for every portal link below. Was relative ("index.php",
 // "services.php", ...) which only worked because every page including
@@ -80,9 +87,24 @@ $nav_attr = static fn (string $key): string =>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($page_title) ?></title>
+    <meta name="description" content="<?= esc($meta_description) ?>">
     <?php if (!empty($robots)): // e.g. 'noindex, nofollow' for a page that shows personal data ?>
     <meta name="robots" content="<?= esc($robots) ?>">
+    <?php else: ?>
+    <link rel="canonical" href="<?= esc($canonical) ?>">
     <?php endif; ?>
+    <meta property="og:site_name" content="<?= esc(SEO_SITE_NAME) ?>">
+    <meta property="og:locale" content="en_PH">
+    <meta property="og:type" content="<?= esc($meta_type) ?>">
+    <meta property="og:title" content="<?= esc($page_title) ?>">
+    <meta property="og:description" content="<?= esc($meta_description) ?>">
+    <meta property="og:url" content="<?= esc($canonical) ?>">
+    <meta property="og:image" content="<?= esc($meta_img['url']) ?>">
+    <?php if ($meta_img['size']): ?>
+    <meta property="og:image:width" content="<?= (int) $meta_img['size'][0] ?>">
+    <meta property="og:image:height" content="<?= (int) $meta_img['size'][1] ?>">
+    <?php endif; ?>
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="alternate" type="application/rss+xml" title="Barangay Balibago Announcements" href="<?= esc(BASE_URL) ?>/modules/resident/announcements-feed.php">
     <link rel="manifest" href="<?= esc(BASE_URL) ?>/manifest.php">
     <meta name="theme-color" content="#1e3a8a">

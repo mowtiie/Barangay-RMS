@@ -26,7 +26,7 @@
 
 require_once __DIR__ . '/../../includes/init.php';
 
-$page_title = 'Login  Barangay Balibago Portal';
+$page_title = 'Resident Login | Barangay Balibago, Lian, Batangas';
 require __DIR__ . '/partials/header.php';
 ?>
 

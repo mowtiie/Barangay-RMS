@@ -195,7 +195,7 @@ $verify_url = BASE_URL . '/modules/verify-document.php';
 // QR token isn't something a person retypes.
 $retry_value = strlen($code) === 6 ? strtoupper($code) : '';
 
-$page_title = 'Verify a Document  Barangay Balibago';
+$page_title = 'Verify a Document | Barangay Balibago, Lian, Batangas';
 // Shows a resident's name and document details: never list it in search
 // results (RA 10173). Deliberately NOT disallowed in robots.txt, so a
 // crawler can read this noindex instead of listing the bare URL.
