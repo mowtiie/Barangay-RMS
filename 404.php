@@ -55,7 +55,7 @@ if ($is_staff) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <title>Page Not Found | Barangay Balibago</title>
+    <title>Page Not Found | <?= esc(BARANGAY_NAME) ?></title>
     <link rel="icon" type="image/png" href="<?= esc(BASE_URL) ?>/assets/images/icons/icon-192.png">
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">

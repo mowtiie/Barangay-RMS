@@ -61,7 +61,7 @@ function chatbot_rules(): array
                 'help', 'menu', 'what can you do', 'what can i ask',
             ],
             'response' =>
-                "Hi! I'm the Barangay Balibago assistant. I can help you with:<br>"
+                "Hi! I'm the " . BARANGAY_NAME . " assistant. I can help you with:<br>"
                 . "&bull; Requesting a document (clearance, certificates, Barangay ID) or tracking one you already submitted<br>"
                 . "&bull; Reserving the barangay court<br>"
                 . "&bull; The resident survey<br>"

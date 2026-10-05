@@ -332,7 +332,7 @@ function render_report_printout(array $meta, array $columns, array $rows): void
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= esc($meta['title']) ?>  Barangay Balibago</title>
+    <title><?= esc($meta['title']) ?> | <?= esc(BARANGAY_NAME) ?></title>
     <style>
         * { box-sizing: border-box; }
         body { font-family: 'Times New Roman', Georgia, serif; color: #111; margin: 0; padding: 32px; }
@@ -393,7 +393,7 @@ function render_report_printout(array $meta, array $columns, array $rows): void
         </table>
 
         <div class="foot">
-            Barangay Balibago Record Management System &bull; Generated <?= esc($meta['generated_at']) ?> by <?= esc($meta['generated_by']) ?>.
+            <?= esc(BARANGAY_NAME) ?> Record Management System &bull; Generated <?= esc($meta['generated_at']) ?> by <?= esc($meta['generated_by']) ?>.
         </div>
     </div>
 

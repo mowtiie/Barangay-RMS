@@ -29,6 +29,7 @@ if (PHP_SAPI !== 'cli') {
     exit("This script is command-line only.\n");
 }
 
+require_once __DIR__ . '/../includes/constants.php';
 require_once __DIR__ . '/../config/db.php';                    // $pdo, $env
 require_once __DIR__ . '/../includes/payment-acknowledgement.php';
 require_once __DIR__ . '/../includes/mail-helper.php';
@@ -48,11 +49,11 @@ if ($test_index !== false) {
 
     $result = mail_send(
         $to,
-        'Test email from the Barangay Balibago system',
+        'Test email from the ' . BARANGAY_NAME . ' system',
         mail_layout('Test email', 'Email sending works.',
-            '<p style="margin:0;">This is a test email from the Barangay Balibago Census Record Management System. '
+            '<p style="margin:0;">This is a test email from the ' . BARANGAY_NAME . ' Census Record Management System. '
             . 'If you can read this, email sending works.</p>'),
-        mail_text_layout('Test email', 'This is a test email from the Barangay Balibago Census Record Management System. '
+        mail_text_layout('Test email', 'This is a test email from the ' . BARANGAY_NAME . ' Census Record Management System. '
             . 'If you can read this, email sending works.')
     );
     if (!$result['ok']) {

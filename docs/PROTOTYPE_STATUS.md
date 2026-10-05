@@ -1,5 +1,5 @@
 # Prototype Status  Consultation Reference
-Barangay Balibago RMS  as of 2026-09-04
+Barangay Balibago, Lian RMS  as of 2026-09-04
 
 This is a snapshot of what actually runs in the prototype right now,
 for walking the adviser/panel through a live demo. Cross-check against

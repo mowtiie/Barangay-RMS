@@ -53,7 +53,7 @@ $val = function (string $key) use ($old, $resident) {
     return $resident[$key] ?? '';
 };
 
-$page_title = 'Resident Survey  Barangay Balibago Portal';
+$page_title = 'Resident Survey | ' . BARANGAY_NAME;
 $active = 'survey';
 require __DIR__ . '/../portal/partials/header.php';
 ?>

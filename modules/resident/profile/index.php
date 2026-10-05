@@ -57,7 +57,7 @@ $resident['vaccination_status_label'] = $vaccination_labels[(string) $resident['
 
 $message = get_message();
 
-$page_title = 'My Profile  Barangay Balibago Portal';
+$page_title = 'My Profile | ' . BARANGAY_NAME;
 $active = 'profile';
 require __DIR__ . '/../portal/partials/header.php';
 ?>

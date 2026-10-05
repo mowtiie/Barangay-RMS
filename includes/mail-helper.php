@@ -30,6 +30,7 @@
 
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/barangay-settings.php';
+require_once __DIR__ . '/constants.php';     // BARANGAY_NAME
 require_once __DIR__ . '/report-export.php'; // report_org_lines()  the shared letterhead text
 require_once __DIR__ . '/lib/phpmailer/Exception.php';
 require_once __DIR__ . '/lib/phpmailer/PHPMailer.php';
@@ -186,12 +187,12 @@ function mail_layout(string $title, string $preheader, string $content_html): st
 
         // Footer
         . '<tr><td style="background:#f8fafc;border-top:1px solid #e5e7eb;border-radius:0 0 8px 8px;padding:18px 28px;text-align:center;color:#6b7280;font-size:12px;line-height:1.6;' . $font . '">'
-        . '<div style="font-weight:600;color:#374151;">Office of the Barangay, ' . $e($barangay) . '</div>'
+        . '<div style="font-weight:600;color:#374151;">Office of ' . $e(BARANGAY_NAME) . '</div>'
         . implode('', array_map(fn($l) => '<div>' . $e($l) . '</div>', $contact))
         . '</td></tr>'
 
         . '<tr><td style="padding:16px 12px 0;text-align:center;color:#9ca3af;font-size:11px;line-height:1.5;' . $font . '">'
-        . 'This is an automated message from ' . $e($barangay) . '. Replies to this email go to the Barangay Hall.'
+        . 'This is an automated message from ' . $e(BARANGAY_NAME) . '. Replies to this email go to the Barangay Hall.'
         . '</td></tr>'
 
         . '</table></td></tr></table></body></html>';
@@ -213,7 +214,7 @@ function mail_text_layout(string $title, string $body): string
         . $title . "\n\n"
         . trim($body) . "\n\n"
         . str_repeat('-', 48) . "\n"
-        . 'Office of the Barangay, ' . $barangay . "\n"
+        . 'Office of ' . BARANGAY_NAME . "\n"
         . ($contact ? implode("\n", $contact) . "\n" : '')
         . "\nThis is an automated message. Replies to this email go to the Barangay Hall.\n";
 }

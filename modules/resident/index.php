@@ -353,8 +353,8 @@ require __DIR__ . '/partials/header.php';
 
 <section id="about" class="home-section reveal-on-scroll">
     <div class="page-header">
-        <h2>About Barangay Balibago</h2>
-        <p class="text-muted">Lian, Batangas</p>
+        <h2>About <?= esc(BARANGAY_NAME) ?></h2>
+        <p class="text-muted">Province of Batangas</p>
     </div>
 
     <?php /* History full width, Mission + Vision side by side, the portal
@@ -391,7 +391,7 @@ require __DIR__ . '/partials/header.php';
             </div>
             <p>
                 To deliver responsive, transparent, and accessible public
-                service to every resident of Barangay Balibago  safeguarding
+                service to every resident of <?= esc(BARANGAY_NAME) ?> &mdash; safeguarding
                 the welfare of our constituents and promoting the sustainable
                 development of our community.
             </p>
@@ -419,8 +419,7 @@ require __DIR__ . '/partials/header.php';
                 <h3>About This Portal</h3>
             </div>
             <p>
-                This E-Services Portal was built to bring Barangay Balibago's
-                census records and everyday transactions online  so residents
+                This E-Services Portal was built to bring the census records and everyday transactions of <?= esc(BARANGAY_NAME) ?> online &mdash; so residents
                 can request documents, track applications, take part in the
                 community survey, reserve the barangay court, and stay informed
                 through announcements, without needing to make a trip to the
@@ -428,8 +427,7 @@ require __DIR__ . '/partials/header.php';
             </p>
             <p>
                 It was developed as a capstone project by BSIT students of STI
-                College Balayan, in partnership with the officials and staff of
-                Barangay Balibago.
+                College Balayan, in partnership with the officials and staff of <?= esc(BARANGAY_NAME) ?>.
             </p>
         </article>
     </div>

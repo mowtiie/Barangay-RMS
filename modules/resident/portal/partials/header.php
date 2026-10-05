@@ -34,7 +34,7 @@
  * =====================================================================
  */
 
-$page_title = $page_title ?? 'My Portal  Barangay Balibago';
+$page_title = $page_title ?? ('My Portal | ' . BARANGAY_NAME);
 $active = $active ?? '';
 
 $portal = BASE_URL . '/modules/resident'; // also read by chatbot/widget.php (footer.php)

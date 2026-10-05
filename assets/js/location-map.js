@@ -64,7 +64,7 @@
             var outline = L.geoJSON(geo, {
                 style: { color: '#16a34a', weight: 3, fillColor: '#22c55e', fillOpacity: 0.06, dashArray: '6 4' }
             }).addTo(map);
-            outline.bindTooltip('Barangay Balibago boundary', { sticky: true });
+            outline.bindTooltip('Barangay Balibago, Lian boundary', { sticky: true });
             // Fit the boundary and the pin (and its circle) together.
             var bounds = outline.getBounds().extend(point);
             layers.forEach(function (l) { bounds.extend(l.getBounds()); });

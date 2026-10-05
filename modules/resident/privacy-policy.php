@@ -28,7 +28,7 @@ require_once __DIR__ . '/../../includes/init.php';
 require_once __DIR__ . '/../../includes/barangay-settings.php';
 
 $page_title = 'Privacy Policy | Barangay Balibago, Lian, Batangas';
-$meta_description = 'How Barangay Balibago collects, uses, keeps and protects your personal information on this portal, under the Data Privacy Act of 2012 (RA 10173).';
+$meta_description = 'How Barangay Balibago, Lian collects, uses, keeps and protects your personal information on this portal, under the Data Privacy Act of 2012 (RA 10173).';
 require __DIR__ . '/partials/header.php';
 ?>
 

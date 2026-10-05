@@ -1,6 +1,13 @@
 <?php
 // Application constants
 
+// The barangay's name. "Balibago" alone is ambiguous (there are several in the
+// Philippines), so every user-facing mention of the barangay uses one of these
+// instead of a bare "Balibago". Identifiers (file names, the domain, e-mail
+// addresses) are not names and stay as they are.
+define('BARANGAY_NAME', 'Barangay Balibago, Lian');
+define('BARANGAY_NAME_FULL', 'Barangay Balibago, Lian, Batangas');
+
 // User roles
 define('ROLE_ADMIN', 'System Administrator');
 define('ROLE_CHAIRMAN', 'Barangay Chairman');

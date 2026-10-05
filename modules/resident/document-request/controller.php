@@ -196,7 +196,7 @@ function handle_submit(array $resident): void
         );
     }
 
-    $link = create_payment_link($fee, $doc_name . ' fee  Barangay Balibago (Ref ' . $ref_code . ')', $ref_code);
+    $link = create_payment_link($fee, $doc_name . ' fee - ' . BARANGAY_NAME . ' (Ref ' . $ref_code . ')', $ref_code);
     if (!empty($link['ok'])) {
         $pdo->prepare('UPDATE document_request SET paymongo_link_id = ?, paymongo_checkout_url = ?, date_modified = NOW() WHERE id = ?')
             ->execute([$link['link_id'], $link['checkout_url'], $id]);

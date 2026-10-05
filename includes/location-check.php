@@ -108,7 +108,7 @@ function location_assessment(?string $lat, ?string $lng, ?int $accuracy_m, ?int 
         return ['key' => 'unchecked', 'label' => 'Not checked', 'detail' => $acc];
     }
     if ($in_boundary === 1) {
-        return ['key' => 'inside', 'label' => 'Inside Balibago', 'detail' => $acc];
+        return ['key' => 'inside', 'label' => 'Inside Balibago, Lian', 'detail' => $acc];
     }
 
     $edge_m = location_distance_to_edge_m((float) $lat, (float) $lng, $ring);
@@ -117,7 +117,7 @@ function location_assessment(?string $lat, ?string $lng, ?int $accuracy_m, ?int 
     $near = $edge_m <= max(200, (int) $accuracy_m);
     return [
         'key'    => $near ? 'near' : 'outside',
-        'label'  => $near ? 'Near the boundary' : 'Outside Balibago',
+        'label'  => $near ? 'Near the boundary' : 'Outside Balibago, Lian',
         'detail' => $edge . ' outside the boundary, ' . $acc,
     ];
 }

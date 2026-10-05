@@ -178,8 +178,8 @@ device. Not built by default.
   message), paste allowed, auto-submits at 6 digits. Shows the masked
   destination ("sent to m•••@gmail.com") and a resend countdown.
 - **Email:** the subject carries the code ("482913 is your Barangay
-  Balibago code") so it can be read from the phone notification; sender
-  "Barangay Balibago". The screen says "Check your Spam or Promotions
+  Balibago, Lian verification code") so it can be read from the phone
+  notification; sender "Barangay Balibago Lian". The screen says "Check your Spam or Promotions
   folder."
 - **Remember this device:** unchecked by default, with "Don't tick this
   on a shared or public computer."

@@ -113,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
          control (the path is guessable)  just keeps the administrative
          subsystem off the public web's index. -->
     <meta name="robots" content="noindex, nofollow">
-    <title>Staff Login  Barangay Balibago RMS</title>
+    <title>Staff Login | <?= esc(BARANGAY_NAME) ?> RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

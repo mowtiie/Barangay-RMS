@@ -590,8 +590,7 @@ require __DIR__ . '/partials/header.php';
                 </div>
 
                 <p class="form-help" style="margin-bottom: var(--spacing-16);">
-                    Required so we can confirm you're a resident of Barangay Balibago
-                    before granting access to e-services.
+                    Required so we can confirm you're a resident of <?= esc(BARANGAY_NAME) ?> before granting access to e-services.
                 </p>
 
                 <div class="form-group">
@@ -619,8 +618,7 @@ require __DIR__ . '/partials/header.php';
                         <h3 class="location-callout-title">Location Verification</h3>
                     </div>
                     <p class="location-callout-help">
-                        We use your device's location only to confirm you're within
-                        Barangay Balibago  this is a one-time check, not continuous tracking.
+                        We use your device's location only to confirm you're within <?= esc(BARANGAY_NAME) ?> &mdash; this is a one-time check, not continuous tracking.
                     </p>
                     <div class="location-button-group">
                         <button type="button" id="verify-location-btn" class="btn btn-secondary">Verify My Location</button>
@@ -631,7 +629,7 @@ require __DIR__ . '/partials/header.php';
                              data-boundary-url="<?= esc(BASE_URL . LOCATION_BOUNDARY_URL_PATH) ?>"></div>
                         <p class="location-status-text location-map-help">
                             The blue dot is where your device says you are; the shaded circle is how accurate that is.
-                            The green dashed line is the Barangay Balibago boundary.
+                            The green dashed line is the <?= esc(BARANGAY_NAME) ?> boundary.
                         </p>
                         <label class="location-confirm">
                             <input type="checkbox" id="location-confirm">

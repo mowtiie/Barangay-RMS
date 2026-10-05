@@ -85,7 +85,7 @@ Mirrors the existing `*-helper.php` files (`paymongo-helper.php`,
 - `totp_generate_secret(): string`  20 random bytes, Base32-encoded.
 - `totp_provisioning_uri(string $secret, string $label): string` 
   builds the `otpauth://totp/...` URI the authenticator app scans.
-  Label = `Barangay Balibago RMS:{username}`.
+  Label = `Barangay Balibago, Lian RMS:{username}`.
 - `totp_current_code(string $secret, ?int $timestamp = null): string` 
   the RFC 6238 algorithm itself (HMAC-SHA1 of the 30-second time step,
   dynamic truncation, 6 digits). Used internally by verify, and by a

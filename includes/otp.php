@@ -194,7 +194,7 @@ function otp_deliver(string $channel, string $destination, string $code, string 
         require_once __DIR__ . '/sms-helper.php';
         // Straight to Semaphore, NOT send_sms_notification(): that one
         // writes the message to sms_log, and a code must never be stored.
-        $res = semaphore_send_sms($destination, "Barangay Balibago: {$code} is your code {$why}. Valid " . OTP_TTL_MINUTES . ' minutes. Never share it.');
+        $res = semaphore_send_sms($destination, BARANGAY_NAME . ": {$code} is your code {$why}. Valid " . OTP_TTL_MINUTES . ' minutes. Never share it.');
         return ['ok' => $res['ok'], 'error' => $res['error']];
     }
 
@@ -210,11 +210,11 @@ function otp_email_message(string $code, string $purpose): array
     $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
     // The code is in the subject so it can be read from the phone's
     // notification without opening the email (docs/OTP_PLAN.md §8b).
-    $subject = "{$code} is your Barangay Balibago verification code";
+    $subject = "{$code} is your " . BARANGAY_NAME . " verification code";
     $title = $purpose === 'register' ? 'Confirm your email address' : 'Your login verification code';
     $intro = $purpose === 'register'
-        ? 'Thank you for registering with the Barangay Balibago Residents Portal. Enter the code below on the registration page to confirm your email address.'
-        : 'We received a request to sign in to your Barangay Balibago account. Enter the code below to finish logging in.';
+        ? 'Thank you for registering with the ' . BARANGAY_NAME . ' Residents Portal. Enter the code below on the registration page to confirm your email address.'
+        : 'We received a request to sign in to your ' . BARANGAY_NAME . ' account. Enter the code below to finish logging in.';
     $minutes = OTP_TTL_MINUTES;
 
     $html = mail_layout($title, "Your code is {$code}. It expires in {$minutes} minutes.",
@@ -574,7 +574,7 @@ function otp_details_changed_message(string $type, string $what, string $verb, s
         . "For your protection, every device that was remembered on your account has been signed out.\n\n"
         . "Did not request this change? Contact {$who} right away" . ($contact !== '' ? ": {$contact}" : '') . '.');
 
-    return ['Security notice: your Barangay Balibago login details were changed', $html, $text];
+    return ['Security notice: your ' . BARANGAY_NAME . ' login details were changed', $html, $text];
 }
 
 /* ---------------------------------------------------------------------

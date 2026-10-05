@@ -224,6 +224,14 @@ work here; the System Administrator does NOT (see the role table above).
   had that trailer stripped from all 150 commits that carried it via a
   full rewrite + force-push  don't reintroduce it going forward,
   including in this repo's own default attribution template.
+- The barangay is **Barangay Balibago, Lian** (several barangays are named
+  Balibago). Never name it as a bare "Balibago" in anything a person reads
+  (page text, titles, e-mails, SMS, messages, labels): use `BARANGAY_NAME`
+  ("Barangay Balibago, Lian") or `BARANGAY_NAME_FULL` ("..., Lian, Batangas")
+  from `includes/constants.php`. The official letterhead (Province of
+  Batangas / Municipality of Lian / Barangay Balibago) already names Lian on
+  the line above, so it stays. File names, the domain and e-mail addresses
+  are identifiers, not names (2026-10 instruction).
 - Keep `README.md`'s module tables in sync whenever a module is added,
   renumbered, completed, or withdrawn (2026-09 instruction)  it drifts
   easily since it's a separate file from `docs/MODULE_SPEC.md`. When
