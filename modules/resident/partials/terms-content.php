@@ -37,7 +37,7 @@ require_once __DIR__ . '/../../../includes/data-retention.php'; // section 6's p
 <div class="section">
     <h2>2. Services Offered</h2>
     <ul>
-        <li><strong>Document Request</strong>  Barangay Clearance, Certificate of Indigency, Certificate of Residency, and Barangay ID. Requests are reviewed by staff before release; some documents carry a fee.</li>
+        <li><strong>Document Request</strong>  Barangay Clearance, Certificate of Indigency, Certificate of Residency, and Barangay ID. Online requests from verified residents are issued right away (free documents immediately, others once payment is confirmed), with a set number of printable copies; some documents carry a fee. The Barangay may revoke a document issued in error.</li>
         <li><strong>Court Reservation</strong>  booking the barangay court for a date/time, subject to availability and staff approval. The barangay may block dates for its own use.</li>
         <li><strong>Survey</strong>  voluntary participation in the community survey; submissions are reviewed and may be merged with your existing resident record by a Barangay Health Worker or the Secretary.</li>
         <li><strong>Announcements &amp; Chatbot</strong>  informational only; the chatbot answers common questions with pre-set rules and is not a substitute for official confirmation from barangay staff.</li>
@@ -45,9 +45,8 @@ require_once __DIR__ . '/../../../includes/data-retention.php'; // section 6's p
     <p class="form-help">
         Any of these services may be temporarily disabled by the Barangay
         (shown on the Services page as "Temporarily unavailable") without
-        affecting requests you already filed  you can still track,
-        view, or download those, and still see your existing court
-        reservations.
+        affecting documents you already have  you can still view and
+        print those, and still see your existing court reservations.
     </p>
 </div>
 
@@ -57,8 +56,9 @@ require_once __DIR__ . '/../../../includes/data-retention.php'; // section 6's p
         Where a document carries a fee, payment is processed through
         <strong>PayMongo</strong>. During development and demonstration,
         payments run in PayMongo's <strong>test mode</strong>  no real
-        money is charged. A document is not released until payment (when
-        required) is confirmed. The Barangay does not store your card or
+        money is charged. A paid document is issued only once payment is
+        confirmed, and a request cancelled before paying is never issued.
+        The Barangay does not store your card or
         e-wallet details; see our <a href="<?= esc($portal) ?>/privacy-policy.php">Privacy Policy</a>.
     </p>
 </div>
@@ -83,9 +83,10 @@ require_once __DIR__ . '/../../../includes/data-retention.php'; // section 6's p
         We make reasonable efforts to keep records and announcements
         accurate and the Portal available, but the Portal is provided
         "as is" without warranty of uninterrupted or error-free
-        operation. Official, final copies of any document remain those
-        released and stamped by the Barangay in person or via the
-        Portal's release process  not a self-printed draft.
+        operation. A document you print from the Portal is valid as
+        printed: each copy is numbered and carries a QR code anyone can
+        scan to confirm it is genuine, not revoked, and still valid.
+        Reproducing a copy beyond those issued to you is not allowed.
     </p>
 </div>
 
@@ -99,11 +100,11 @@ require_once __DIR__ . '/../../../includes/data-retention.php'; // section 6's p
     </p>
     <ul>
         <li>
-            A released document can be downloaded for
+            An issued document's copies can be printed for
             <strong><?= docreq_retention_days() ?> days</strong>. After that,
             the personal details on the request (date and place of birth,
             email, contact number, and purpose) are permanently erased and
-            the download expires — save or print your copy within that time.
+            no more copies can be printed — print your copies within that time.
             A minimal record (reference code, document type, your name, the
             release date, and the fee) is kept so the document's QR code can
             still be verified and barangay transactions remain auditable.

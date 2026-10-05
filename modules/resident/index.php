@@ -58,7 +58,7 @@ $services = [
     [
         'icon'  => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M8 13h8"></path><path d="M8 17h5"></path>',
         'title' => 'Document Request',
-        'desc'  => 'Apply online for a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID, and track every request you\'ve filed, all on the same page.',
+        'desc'  => 'Get a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID online, issued right away, and print your own copies.',
         'href'  => BASE_URL . '/modules/resident/document-request/index.php',
         'flag'  => 'eservice.document_request',
         'login' => true,

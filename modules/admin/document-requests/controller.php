@@ -333,6 +333,11 @@ function handle_reprint(): void
     if (docreq_is_expired($r)) {
         redirect($back, 'This document\'s personal details were erased under the data retention policy, so it can\'t be reprinted. Issue a new one instead.', 'error');
     }
+    // No new copies of an expired document (plan D5e), same rule as the
+    // resident's own "Print a copy".
+    if (docreq_is_past_validity(docreq_valid_until($r))) {
+        redirect($back, 'This document has passed its validity period, so it can\'t be reprinted. Issue a new one instead.', 'error');
+    }
 
     try {
         $pdo->beginTransaction();

@@ -113,7 +113,7 @@ $past_validity = docreq_is_past_validity($valid_until);
 // old-flow walk-in still reads as free (docs/WALKIN_DOCUMENT_FEE_PLAN.md).
 $is_walkin = $r['channel'] === DOCREQ_CHANNEL_WALKIN;
 $fee = docreq_effective_fee($r['channel'], (int) $r['doc_type']);
-$can_reprint = $is_issued && $is_walkin && $copies && !$expired && has_permission('document_walkin.issue');
+$can_reprint = $is_issued && $is_walkin && $copies && !$expired && !$past_validity && has_permission('document_walkin.issue');
 $can_grant = $is_issued && !$is_walkin && has_permission('document_requests.grant_copy');
 $can_revoke = $is_issued && has_permission('document_requests.revoke');
 $can_reissue = $can_revoke && $is_walkin && has_permission('document_walkin.issue');

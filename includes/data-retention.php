@@ -76,24 +76,26 @@ function retention_rule_catalog(): array
 {
     return [
         'docreq_unissued' => [
-            'label'  => 'Rejected / withdrawn document requests',
-            'from'   => 'the date it was rejected or withdrawn', // staff-facing (settings page)
+            // 2026-10 revision (docs/DOCREQ_REVISION_PLAN.md §13): also covers
+            // online requests left Awaiting Payment and never paid.
+            'label'  => 'Unpaid, cancelled or rejected document requests',
+            'from'   => 'the cancellation date, or the filing date if never paid', // staff-facing (settings page)
             'default_days' => 30, 'min_days' => 7, 'max_days' => 365,
-            'short'  => 'unreleased document requests deleted',
-            'data'   => 'Document requests that were rejected or withdrawn before a document was released',
-            'starts' => 'after the request was rejected or withdrawn',
+            'short'  => 'unissued document requests deleted',
+            'data'   => 'Document requests that were never issued: online requests never paid or cancelled before paying, and older requests that were rejected',
+            'starts' => 'after the request was cancelled, or after it was filed if it was never paid',
             'action' => 'Deleted entirely.',
             'kept'   => 'Only the activity-log entries recording that it was filed and rejected. If a fee was already paid, the request is kept like a released one (next row) so the payment stays on record.',
         ],
         'docreq_released' => [
-            'label'  => 'Released document requests (download window)',
-            'from'   => 'the release date', // staff-facing (settings page)
+            'label'  => 'Issued document requests (printing window)',
+            'from'   => 'the issue date', // staff-facing (settings page)
             'default_days' => 30, 'min_days' => 7, 'max_days' => 365,
-            'short'  => 'released document requests erased',
-            'data'   => 'Personal details on a released document request: date and place of birth, email, contact number, purpose, and the payment link',
-            'starts' => 'after the document was released',
-            'action' => 'Erased. Your downloadable copy also expires at this point — request a new one if you need another copy.',
-            'kept'   => 'Reference code, document type, the name it was issued to, release date, and fee/payment status — so the document\'s QR code can still be verified and the barangay\'s revenue records stay complete.',
+            'short'  => 'issued document requests erased',
+            'data'   => 'Personal details on an issued (or later revoked) document request: date and place of birth, email, contact number, the purpose as written, and the payment link',
+            'starts' => 'after the document was issued',
+            'action' => 'Erased. No more copies can be printed after this point — request a new one if you need the document again.',
+            'kept'   => 'Reference code, document type, the name it was issued to, issue date, the purpose category, its printed copies\' numbers, and fee/payment status — so every copy\'s QR code can still be verified and the barangay\'s revenue records stay complete.',
         ],
         'resident_rejected' => [
             'label'  => 'Rejected registrations',
@@ -460,21 +462,28 @@ function retention_rule_docreq_unissued(PDO $pdo, int $actor, string $uploads_di
     return retention_each($pdo,
         'SELECT dr.id, dr.ref_code FROM document_request dr
          JOIN document_request_status s ON s.id = dr.docreq_status
-         WHERE dr.archive IS NOT NULL AND dr.archive < NOW() - INTERVAL ? DAY
-           AND s.status_name <> ?
+         WHERE ((dr.archive IS NOT NULL AND dr.archive < NOW() - INTERVAL ? DAY)
+                OR (dr.archive IS NULL AND s.status_name = ? AND dr.date_added < NOW() - INTERVAL ? DAY))
+           AND s.status_name NOT IN (?, ?)
            AND NOT EXISTS (SELECT 1 FROM transactions t WHERE t.docreq_id = dr.id)',
-        [$days, DOCREQ_STATUS_COMPLETED], $dry_run,
+        [$days, DOCREQ_STATUS_AWAITING_PAYMENT, $days, DOCREQ_STATUS_COMPLETED, DOCREQ_STATUS_REVOKED], $dry_run,
         function (array $r) use ($pdo, $actor, $days): bool {
             return retention_apply($pdo, $actor,
                 function () use ($pdo, $r): int {
+                    // Same guard as the SELECT: never issued, never paid.
                     $d = $pdo->prepare(
-                        'DELETE FROM document_request WHERE id = ? AND archive IS NOT NULL
+                        'DELETE FROM document_request WHERE id = ?
+                           AND (archive IS NOT NULL OR docreq_status = ?)
+                           AND docreq_status NOT IN (?, ?)
                            AND NOT EXISTS (SELECT 1 FROM transactions t WHERE t.docreq_id = ?)'
                     );
-                    $d->execute([$r['id'], $r['id']]);
+                    $d->execute([
+                        $r['id'], docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT),
+                        docreq_status_id($pdo, DOCREQ_STATUS_COMPLETED), docreq_status_id($pdo, DOCREQ_STATUS_REVOKED), $r['id'],
+                    ]);
                     return $d->rowCount();
                 },
-                "Data retention: deleted unreleased document request {$r['ref_code']} (#{$r['id']}) — {$days} days after it was rejected/withdrawn."
+                "Data retention: deleted unissued document request {$r['ref_code']} (#{$r['id']}) — {$days} days after it was cancelled or left unpaid."
             );
         }
     );
@@ -508,7 +517,7 @@ function retention_rule_docreq_released(PDO $pdo, int $actor, string $uploads_di
                     $u->execute([$r['id']]);
                     return $u->rowCount();
                 },
-                "Data retention: erased personal details of document request {$r['ref_code']} (#{$r['id']}) — {$days} days after release."
+                "Data retention: erased personal details of document request {$r['ref_code']} (#{$r['id']}) — {$days} days after it was issued."
             );
         }
     );

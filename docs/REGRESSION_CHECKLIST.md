@@ -1,7 +1,10 @@
 # Full Regression Checklist
 
 Click-through checklist for a full manual pass across the system. Written
-2026-09-13, verified against the current codebase (post the Privacy
+2026-09-13; document request steps (A5–A7, B2, B4, D, Part K) rewritten
+2026-10-05 for the document request revision (`docs/DOCREQ_REVISION_PLAN.md`:
+no staff review, instant issuance, numbered copies). Verified against the
+current codebase (post the Privacy
 Policy/Barangay Settings/Document Fee Settings additions  see the note
 at the very bottom about what changed since `docs/PROTOTYPE_STATUS.md`
 was last written).
@@ -15,9 +18,11 @@ must run LAST**  see its warning below.
 **Setup** (once, before starting):
 - [ ] XAMPP Apache + MySQL running, `census_db` reachable
 - [ ] For real PayMongo checkout + real SMS: follow `docs/TESTING_GUIDE.md`
-      §1–5 (ngrok, PayMongo keys, Semaphore key). Skippable  document
-      requests just fall back to counter payment and SMS just logs to
-      `sms_log` without sending, both still functionally testable.
+      §1–5 (ngrok, PayMongo keys, Semaphore key). Without them, set one
+      document's fee to ₱0 (Fees & Validity) and use it for A5: paid
+      documents need PayMongo to be issued online (no counter fallback
+      since the 2026-10 revision). SMS just logs to `sms_log` without
+      sending, still functionally testable.
 - [ ] Note current document fees via **Document Fee Settings** (any
       Chairman/Secretary login → sidebar → Document Fee Settings) 
       confirms which are ≥₱100 (payable via PayMongo) at test time.
@@ -72,31 +77,38 @@ steps 2–4 actually happens live.
       → succeeds this time, lands on Home, "Welcome back, **qatest1**!"
       shown.
 
-### A5. Document request via PayMongo
-- [ ] Services → **Document Request** → fill the form, pick any document
-      with a fee ≥₱100, payment method **PayMongo (Test Mode)** → Submit
-      → redirected to a real PayMongo-branded checkout page for that
-      exact amount (skip this sub-step if ngrok isn't set up  pick
-      E-Wallet instead and continue).
-- [ ] Pay with the success test card `4343 4343 4343 4345` → redirected
-      back → the request's `view.php` shows payment confirmed (not
-      "Awaiting payment confirmation").
+### A5. Document request (issued instantly)
+- [ ] Services → **Document Request** → your details are read-only (from
+      the verified record), no payment-method field → pick a document
+      with a fee ≥₱100 and a purpose → button reads **Pay ₱X with
+      PayMongo** → Submit → `view.php` shows **Awaiting Payment** with
+      **Complete Payment** (opens checkout in a new tab) and **Cancel
+      request**. (No ngrok? Use the ₱0 document from Setup: it is issued
+      on submit and you skip the payment step.)
+- [ ] Pay with the success test card `4343 4343 4343 4345` → refresh the
+      RMS tab → status **Issued**, "You can print 3 more copies". No staff
+      step.
+- [ ] Back on the form, pick the same document + purpose → warning and
+      a disabled button ("You already have a valid ... with copies left").
 
-### A6. Staff processes it (bridges into Part B  do this now, not later)
-- [ ] As `secretary`: **Document Requests** → find `qatest1`'s request
-      (filter Submitted) → **Move to Evaluation** → **Approve & Release**
-      → status **Completed**, QR code now shown, **Print Document** opens
-      the letterhead+QR page.
+### A6. Staff sees it (bridges into Part B  do this now, not later)
+- [ ] As `secretary`: **Document Requests** opens on **Walk-in
+      Issuance**; switch to **Issued Documents** → `qatest1`'s document is
+      listed as Issued with its copies (0 / 3), amount and valid-until. No
+      review buttons; the navbar bell has no Document Requests count.
 
-### A7. Tracker + download + QR
-- [ ] Back on the resident side as `qatest1`: **My Document Requests**
-      (tracker) → status shows **Completed** → open it → QR shown +
-      **Download Document** button → clicking it opens the browser print
-      dialog on the same letterhead sheet.
-- [ ] Copy the QR's target URL (or scan it) and open it in a new
-      **incognito/no-login** tab → `modules/verify-document.php?code=...`
-      shows the document type, ref code, resident name, purpose, release
-      date, and **Valid until**  no login required.
+### A7. My Documents + print + QR
+- [ ] Back on the resident side as `qatest1`: **My Documents** (bottom of
+      the Document Request page) → "3 copies left to print" → open it →
+      **Print a copy** → confirm → printout shows **COPY 1 OF 3** and its
+      own QR, browser print dialog opens.
+- [ ] Print until the limit → the next one is refused ("You have printed
+      all 3 copies"). **Reopen** shows only for copies printed in the last
+      15 minutes.
+- [ ] Scan a copy's QR (or open its URL) in a new **incognito/no-login**
+      tab → `modules/verify-document.php?code=...` shows the document
+      type, ref code, name, purpose, issue date, **Valid until** and the
+      **Copy** line ("Copy 1 of 3, printed ...").
 
 ### A8. Submit a survey
 - [ ] Services → **Survey** → form is pre-filled from `qatest1`'s
@@ -144,8 +156,9 @@ to keep one continuous story. What's left:
       **Verify & Merge** (update existing) → submission leaves the queue.
 
 ### B2. Revenue Records reflects the payment
-- [ ] **Revenue Records** → the transaction from A6's released document
-      appears in the table → the **integrated total row** at the bottom
+- [ ] **Revenue Records** → the transaction from A5's payment (recorded
+      by the PayMongo webhook when the document was issued) appears in the
+      table → the **integrated total row** at the bottom
       of the table (not separate cards) includes it in both the count and
       the peso total.
 
@@ -162,9 +175,12 @@ to keep one continuous story. What's left:
 ### B4. Audit Trail shows everything above
 - [ ] Reports → **Audit Trail** (as `secretary` or `chairman`  NOT
       `admin`, see Part C) → filter by date = today → confirm entries
-      exist for: resident approval (A3), document Evaluation + Release
-      (A6), court reservation Approve (A10), survey Verify & Merge (B1),
-      and the announcement post (A11).
+      exist for: resident approval (A3), the document request (A5:
+      "Submitted ..." by **Resident #n**, "Payment confirmed; issued ..."
+      by **System**, each "Printed copy ..." by the resident), court
+      reservation Approve (A10), survey Verify & Merge (B1), and the
+      announcement post (A11). The **Actor type** filter separates
+      Staff / Resident / System.
 
 ---
 
@@ -212,8 +228,10 @@ use that one as `resident2` below, or register another and verify it.
       `court-reservation/index.php` and confirm it only ever lists
       `resident2`'s own reservations, never `qatest1`'s approved one from
       A10, regardless of any id guessing on that page.
-- [ ] Try downloading `qatest1`'s completed document as `resident2` via
-      `document-request/download.php?id=N` → blocked, not downloadable.
+- [ ] Try opening `qatest1`'s copy as `resident2` via
+      `document-request/download.php?id=N&copy=1` → blocked, not
+      printable. A POST to `controller.php?action=print_copy&id=N` as
+      `resident2` is refused the same way (no copy is used up).
 
 ---
 
@@ -221,9 +239,9 @@ use that one as `resident2` below, or register another and verify it.
 
 - [ ] **Place of birth is two fields** (City/Municipality text + Province
       dropdown) on: Resident Records add/edit, Officials add/edit (as
-      `chairman`), staff walk-in Document Request, the resident Document
-      Request form (pre-filled from the profile), the resident Survey,
-      and BHW intake. Save one with "Tuy" / "Cavite" → My Profile shows
+      `chairman`), Walk-in Issuance (when typing someone in by hand),
+      the resident Survey, and BHW intake. (The resident Document Request
+      form shows place of birth read-only from the verified record.) Save one with "Tuy" / "Cavite" → My Profile shows
       "Tuy, Cavite"; a released document prints "Place of birth: Tuy,
       Cavite"; choosing "Outside the Philippines" prints "City (outside
       the Philippines)".
@@ -258,6 +276,34 @@ use that one as `resident2` below, or register another and verify it.
       `controller.php?action=add` bypassing the toolbar  confirm the
       saved `announcement_desc` has no `<script>`, no `on*=` attributes,
       and no `javascript:`/`data:` link hrefs.
+
+---
+
+## Part K  Document request revision, staff side (`docs/DOCREQ_REVISION_PLAN.md`)
+
+- [ ] **Walk-in Issuance**: search Resident Records → pick someone →
+      details fill and lock → document, purpose, 2 copies → amount =
+      fee × 2; change it or tick **Waive the fee** → a reason is required
+      → **Issue & Print** → COPY 1 OF 2 / COPY 2 OF 2 on separate pages →
+      listed under **Issued today** → **Reprint** prints "Reprint, Copy 3".
+      Revenue shows the amount collected with Cash.
+- [ ] The same walk-in shows read-only in that resident's My Documents
+      (no download).
+- [ ] **Issued Documents** → open the walk-in → **Revoke** with a reason
+      → its QR codes and ref code show **"Revoked: not valid"** on the
+      verify page; no Reprint; no Archive button on issued documents.
+      **Revoke & re-issue** on another one opens Walk-in Issuance with the
+      details filled in.
+- [ ] Open an online document → **Grant an extra copy** → the resident can
+      print one more, labelled "Extra copy".
+- [ ] **Settings → Document Purposes**: add, rename, reorder, archive; an
+      archived purpose disappears from both request forms; issued
+      documents keep their wording.
+- [ ] **Barangay Settings** → **Printable Copies per Online Document** →
+      set to 2 → a newly issued online document allows 2 (earlier ones
+      keep theirs).
+- [ ] As `bhw`: Walk-in Issuance, Issued Documents, `resident-search.php`
+      → 403. As `admin`: same.
 
 ---
 
@@ -302,13 +348,16 @@ when done.
 - [ ] Audit Trail (as `chairman`): one "Data retention: ..." row per
       record by user `system`, no names/emails/phone numbers in them,
       plus one "Data retention run" summary row.
-- [ ] A released request older than 30 days: staff view shows "Erased
-      (data retention)" for DOB/POB/email/contact/purpose and no Print
-      button (print.php → 410); the QR verification page still says
-      "recorded as released" with the original release date.
-- [ ] Same request as the resident: "download period ended on ...",
-      no Download button (download.php → 410). A request released under
-      30 days ago shows "Available to download until ...".
+- [ ] An issued request older than 30 days (counted from its issue
+      date): staff view shows "Erased (data retention)" for
+      DOB/POB/email/contact/purpose and no Reprint / Print button; every
+      copy's QR still verifies with the original issue date.
+- [ ] Same request as the resident: no **Print a copy** ("The printing
+      period for this document has ended ..."). A document issued under
+      30 days ago shows "Print by ...".
+- [ ] An online request left **Awaiting Payment** (never paid) or
+      cancelled more than 30 days ago is deleted; one with a payment on
+      record is kept.
 - [ ] Resident Verification → a resident decided over 30 days ago: ID
       photo and location both say "Erased under the data retention
       policy"; ID type / decided-on date still shown.
@@ -328,8 +377,8 @@ when done.
       `php scripts/run-data-retention.php --dry-run` after confirming.
       **Cancel** → nothing saved. Repeat and **Confirm & save** → saved.
 - [ ] After the change, Terms §6, the Privacy Policy, the resident's
-      "Available to download until ..." date and the staff "Reprintable
-      until ..." date all show the new period.
+      "Print by ..." date and the staff "Reprintable until ..." date all
+      show the new period.
 
 ---
 
@@ -345,18 +394,18 @@ valid for its purpose, not how long we keep its data.
 - [ ] Lengthen Barangay Clearance's validity (e.g. 6 → 12) → saved
       immediately, Audit Trail row "Document validity changed: Barangay
       Clearance: 6 -> 12 month(s)...".
-- [ ] Release a NEW Barangay Clearance request now → its detail view,
-      download, and printout all show "Valid until" = release date + 12
+- [ ] Issue a NEW Barangay Clearance now (Walk-in Issuance) → its detail
+      view and printed copies all show "Valid until" = issue date + 12
       months (the period just set).
 - [ ] Now shorten Barangay Clearance back down (e.g. 12 → 3) → the
-      request released in the step above is **unaffected** (still valid
-      for 12 months, not retroactively cut to 3); only a request
-      released *after* this change gets 3 months.
-- [ ] On a copy of the DB, backdate that request's release date past
-      its validity (e.g. `UPDATE document_request SET date_modified =
-      NOW() - INTERVAL 13 MONTH WHERE id = ...`) → staff view and the
-      resident's own view both show an **Expired** badge next to "Valid
-      until"; the printed/downloaded sheet shows "(EXPIRED)"; the public
+      document issued in the step above is **unaffected** (still valid
+      for 12 months, not retroactively cut to 3); only one issued
+      *after* this change gets 3 months.
+- [ ] On a copy of the DB, backdate that document's issue date past its
+      validity (`UPDATE document_request SET issued_at = NOW() - INTERVAL
+      13 MONTH WHERE id = ...`; validity counts from `issued_at`, not
+      `date_modified`) → staff view and the resident's own view both show
+      an **Expired** badge next to "Valid until"; the public
       QR verification page (no login) shows **"Genuine, but expired"**
       (amber, not red/green) with the same date and an EXPIRED mark, not
       the plain "Genuine document" state and not "No matching document".
@@ -364,10 +413,10 @@ valid for its purpose, not how long we keep its data.
       no matter how old the request  "Does not expire" everywhere instead.
 - [ ] This is independent of Data Retention (Part G): a request whose
       personal fields were already erased by retention still verifies
-      and still shows its correct release/valid-until dates (only the
-      Purpose line goes blank); a request past its validity but still
-      within the retention window still prints/downloads normally, just
-      marked expired.
+      and still shows its correct issue/valid-until dates (only the
+      Purpose line goes blank). A document past its validity gets no new
+      copies (the resident's Print a copy and staff Reprint both refuse),
+      but its existing copies still verify as "Genuine, but expired".
 
 ---
 

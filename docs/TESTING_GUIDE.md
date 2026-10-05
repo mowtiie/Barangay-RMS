@@ -31,9 +31,9 @@ Trail on every change.
 | Barangay ID | ₱30 | **₱100** |
 
 This is required because PayMongo's Links API has a **₱100 minimum** and
-can't process ₱0 at all  below that, `create_payment_link()` errors and
-the request silently falls back to counter payment, so you'd never
-actually see a checkout page. **Revert these via the Document Fee
+can't process ₱0 at all. Since the 2026-10 revision a document under
+₱100 simply can't be requested online (it shows as "request it at the
+barangay hall"), so you'd never see a checkout page. **Revert these via the Document Fee
 Settings page before the defense/demo** (Indigency is free by design per
 barangay ordinance  don't leave it at ₱100).
 
@@ -48,6 +48,12 @@ barangay ordinance  don't leave it at ₱100).
 ---
 
 ## 1. Database  confirm the two Phase-10/11 ALTERs have run
+
+**2026-10 document request revision:** on a database created before it,
+also run `php scripts/migrate-docreq-revision.php --apply`, then
+`php scripts/migrate-permissions.php --apply` (re-run both after pulling
+new code; they skip whatever is already done). A fresh
+`docs/DATABASE_SCHEMA.sql` import already has everything.
 
 These are **proposed additions** on top of `docs/DATABASE_SCHEMA.sql`'s
 base schema (flagged there as such). Check in phpMyAdmin (`census_db` →
@@ -240,9 +246,8 @@ you to register another through the portal and have the Secretary verify
 them.
 
 Document Request + Court Reservation staff side = **Chairman or
-Secretary** (Document Requests: Admin/Chairman/Secretary, but Admin is
-403'd on everything operational per the RBAC revision  ignore any old
-text that says Admin can touch it). Court Reservation staff side =
+Secretary** (Admin is 403'd on everything operational per the RBAC
+revision  ignore any old text that says Admin can touch it). Court Reservation staff side =
 **Secretary only** (Chairman is 403'd there  different role set from
 Document Requests, this is intentional, not a bug).
 
@@ -257,129 +262,124 @@ PayMongo test cards (test mode only, never real cards):
 
 ## Part A  Document Request
 
-### A1. Resident submits a request (manual payment path)
+Since the 2026-10 adviser revision (`docs/DOCREQ_REVISION_PLAN.md`) there
+is **no staff review**: an online request is issued instantly (free
+documents on submit, paid ones the moment PayMongo confirms payment), and
+a walk-in is issued on the spot from **Walk-in Issuance**. The resident
+prints their own numbered copies (default 3, set on Barangay Settings).
 
-1. Log in as `juan.delacruz22` (resident portal).
-2. Services → Document Request.
-3. Fill the form  pick **Barangay Clearance**, payment type **E-Wallet**
-   (non-PayMongo), submit.
-4. **Expected:** redirected to the tracker; new row, status **Submitted**,
-   fee ₱150, no payment prompt (manual payment types don't go through
-   PayMongo at all).
-5. Open the request's `view.php`.
-   **Expected:** ref code shown (6 chars, no I/O), status Submitted, no
-   QR yet (QR only generates on Completed).
+### A1. Free document, issued on submit
 
-### A2. Staff processes it through to completion
+1. As `secretary`: **Fees & Validity** → set **Barangay ID** to ₱0 for
+   this step (restore it afterwards).
+2. Log in as `juan.delacruz22` → Services → Document Request.
+   **Expected:** "Your details" is read-only (name, birth date, place of
+   birth from the verified record); there is no payment-method field;
+   documents that can't be requested online (fee under ₱100, or PayMongo
+   not configured) are greyed out with the reason underneath.
+3. Pick **Barangay ID**, purpose **Identification**. **Expected:** the
+   summary reads "Free · includes 3 printable copies · valid 36 months"
+   and the button reads **Get Document**. Submit.
+4. **Expected:** lands on the request page, status **Issued**, "You can
+   print 3 more copies". Revenue Records has a ₱0 row for it. Audit
+   Trail (as `chairman`) shows "Submitted ..." and "Issued ... (no fee)"
+   with actor **Resident #1**.
+5. Back on the form, pick Barangay ID + Identification again.
+   **Expected:** a warning ("You already have a valid Barangay ID for
+   this purpose ...") with a link to the existing one, and the button is
+   disabled. Posting it anyway is refused by the server too. A different
+   purpose, or "Other" with different text, is allowed.
 
-1. Log in as `secretary`.
-2. Document Requests → find the new request (filter by Submitted).
-3. Open it, **Advance to Evaluation**.
-   **Expected:** status → Evaluation, `user_logs` gets an entry
-   (Audit Trail report, if you want to check).
-4. **Advance to Completed.**
-   **Expected:** status → Completed, QR code now rendered on the page, a
-   `transactions` row is created (check Revenue Records  new row, fee
-   ₱150, linked to this request), fee marked Paid.
-5. `print.php` from the request  **Expected:** printable letterhead
-   sheet with the QR.
-6. Scan/visit the QR's URL (or copy it)  `modules/verify-document.php?code=...`
-   with **no login**.
-   **Expected:** shows document type, ref code, resident name, purpose,
-   release date. Genuine document confirmed publicly.
+### A2. Print copies
 
-### A3. Resident tracks + downloads
+1. On the issued request → **Print a copy** → confirm ("This uses 1 of
+   your 3 remaining copies").
+   **Expected:** the printout opens with **COPY 1 OF 3** at the top and
+   its own QR code. The browser print dialog opens (print-to-PDF; there's
+   no PDF library in the stack).
+2. Print two more. **Expected:** the fourth attempt is refused: "You have
+   printed all 3 copies." The copies list shows **Reopen** for copies
+   printed in the last 15 minutes, and not after.
+3. Scan or open a copy's QR in an incognito tab (`verify-document.php`).
+   **Expected:** "Genuine document" plus a **Copy** line, e.g. "Copy 2 of
+   3, printed ...". No login needed.
+4. With all copies used, a new request for the same document + purpose
+   is allowed again.
 
-1. Back in `juan.delacruz22`'s session → Request Tracker.
-   **Expected:** status badge Completed (tracker's own badge colours:
-   gray/orange/green  intentionally different palette from staff's
-   orange/blue/green, not a bug if the colors don't match the admin
-   queue).
-2. Open the request → **Download Document** button now visible.
-   **Expected:** browser print dialog opens (this *is* the "download" 
-   no PDF library in the stack, it's print-to-PDF).
+### A3. PayMongo end-to-end (needs ngrok + the webhook, §3–4)
 
-### A4. Staff walk-in intake (no resident account)
+1. Log in as a resident → Document Request → pick **Certificate of
+   Indigency** (₱100). **Expected:** button reads **Pay ₱100.00 with
+   PayMongo**. Submit.
+2. **Expected:** your request page (`view.php`), status **Awaiting
+   Payment**, with **Complete Payment ₱100.00** (opens checkout in a new
+   tab: PayMongo Links has no return URL) and **Cancel request**.
+3. Pay with the success card `4343 4343 4343 4345`. ngrok's inspector
+   (`127.0.0.1:4040`) shows a POST to `/modules/webhooks/paymongo-webhook.php`
+   answered 200, event `link.payment.paid`.
+4. Refresh the RMS tab. **Expected:** status **Issued**, print panel
+   shown, no staff action needed. One `transactions` row with the real
+   PayMongo amount; Audit Trail has "Payment confirmed; issued ..." by
+   **System**; an SMS "... is ready" in `sms_log`; the payment
+   acknowledgement email queued.
+5. While a second request is still Awaiting Payment, requesting the same
+   document + purpose is refused ("waiting for payment").
+6. **Cancel** an unpaid one. **Expected:** it disappears from My
+   Documents. If a payment for it still arrives, it is NOT issued, and
+   the Audit Trail says "refund may be owed" (refund it in the PayMongo
+   dashboard).
 
-1. As `secretary`: Document Requests → **New Request** (walk-in).
-2. Fill in a name manually, any of the 4 doc types, leave payment type as
-   cash/counter.
-   **Expected:** `resident_id` is NULL on this row (not tied to a portal
-   account)  request created directly in Submitted, same workflow as A2
-   from here.
+**Decline card** (`4111 1111 1111 1111`): PayMongo shows a decline in
+the checkout tab, no webhook fires (Links has no failed event), and the
+request stays Awaiting Payment with the same Complete Payment link.
 
-### A5. Negative / edge cases
+**If the webhook never fires:** check `127.0.0.1:4040` first. No request
+at all means ngrok / dashboard URL mismatch (§3–4); a 400 means the
+signature check failed (wrong `PAYMONGO_WEBHOOK_SECRET`, see
+[`docs/ENV.md` §9](ENV.md#9-troubleshooting)).
 
-- Log in as a **Pending** resident (register a new one through the portal and leave it unverified) → Services
-  → Document Request. **Expected:** form replaced by a "not verified yet"
-  message, no submission possible.
-- As `secretary`, try to edit a request that's already **Completed**.
-  **Expected:** edit blocked.
-- As `chairman`, open Document Requests. **Expected:** works (Chairman
-  has this module). As `bhw`, try the URL directly. **Expected:** 403.
-- As a resident, guess another resident's request id in the URL
-  (`view.php?id=<not yours>`). **Expected:** behaves like the id doesn't
-  exist (404-style), not an access-denied that confirms it exists 
-  ownership is enforced in the SQL `WHERE`, not app-level.
+### A4. Walk-in Issuance
 
----
+1. As `secretary`: Document Requests (opens on **Walk-in Issuance**).
+2. Type "dela" in **Search Resident Records** → pick Juan.
+   **Expected:** the list shows only name, age and sitio; picking fills
+   and locks the details, with **Not this person / clear**.
+3. Pick a document and purpose, 2 copies. **Expected:** amount fills in
+   as fee × 2. Change it → a reason becomes required; tick **Waive the
+   fee** → amount 0.00 and a waive reason is required. Paid by: Cash.
+4. **Issue & Print.** **Expected:** a print job with **COPY 1 OF 2** and
+   **COPY 2 OF 2** on separate pages, each with its own QR. Revenue gets
+   the amount collected (Cash). It appears under **Issued today** with
+   **Reprint** ("Reprint, Copy 3"). In Juan's portal it is listed
+   read-only (no download).
+5. Clear the resident and type someone not in the records: works the
+   same, with no resident linked.
 
-### A6. PayMongo end-to-end checkout (the main event)
+### A5. Issued Documents, revoke, extra copies
 
-This is the one that needs ngrok live and the webhook registered (§3–4
-above)  but only for the webhook itself; browsing the app can stay on
-`localhost` (see the §3 step 5 note).
+1. **Issued Documents** tab → filters Issued (default) / Expired /
+   Revoked / Awaiting payment / All, plus Channel and Document.
+2. Open a walk-in → **Revoke this document** → reason → **Revoke**.
+   **Expected:** status Revoked; every copy's QR and the ref code show
+   **"Revoked: not valid"** on the verify page; Reprint is gone; the
+   resident sees the reason. **Revoke & re-issue** instead opens Walk-in
+   Issuance with the same person, document and purpose filled in.
+3. Open an online document → **Grant an extra copy** (reason) → the
+   resident can print one more, labelled "Extra copy".
+4. An issued document has no Archive button (revoke it instead).
 
-1. Log in as a second resident (keep `juan.delacruz22` free for a second scenario
-   below).
-2. Services → Document Request → pick **Certificate of Indigency** (₱100,
-   the cheapest of the bumped fees), payment type **PayMongo (Test
-   Mode)**, submit.
-3. **Expected:** redirected to your own request page (`view.php`), NOT
-   straight to PayMongo  with a flash message and a **Complete
-   Payment  ₱100.00** button. PayMongo's Links product has no
-   success_url/redirect-back field, so the app deliberately doesn't
-   send your whole tab away; the button opens checkout in a **new tab**
-   instead (`target="_blank"`), same pattern as the "Retry Payment"
-   button already used.
-4. Click **Complete Payment**, pay in the new tab with the **success**
-   test card (`4343 4343 4343 4345`).
-5. **Expected:** PayMongo shows its own generic success screen in that
-   tab  it does **not** redirect anywhere, so there's nothing more to
-   do there. Close it (or leave it) and switch back to your original
-   RMS tab, which never left `view.php`.
-6. Check ngrok's inspector (`127.0.0.1:4040`)  **Expected:** a POST to
-   `/modules/webhooks/paymongo-webhook.php` with a 200 response, event
-   `link.payment.paid`.
-7. Refresh the RMS tab (`view.php`, or the resident tracker).
-   **Expected:** `transac_status` = **Success** (not just "Paid"  that
-   distinction matters, PayMongo-paid requests stay `Success` through
-   completion, see A6-note below). A `transactions` row now exists with
-   the real PayMongo amount and `payment_type` = PayMongo.
-8. As `secretary`: try to **Advance to Evaluation** on this request
-   *before* doing step 4–7 (i.e. test this on a second, fresh PayMongo
-   request you leave unpaid). **Expected:** blocked  "Awaiting payment
-   confirmation" shown instead of the advance button, until the webhook
-   marks it Success.
-9. Once paid (per steps 4–7), advance it through to Completed as in A2.
-   **Expected:** the Completed-branch transaction insert is skipped
-   (already exists from the webhook)  confirm only **one** `transactions`
-   row exists for this request, not two.
+### A6. Edge cases and role gates
 
-**Failure-path variant:** repeat steps 1–4 with the **decline** card
-(`4111 1111 1111 1111`).
-**Expected:** PayMongo shows a decline screen in the checkout tab 
-**no webhook fires at all** (PayMongo Links has no
-`link.payment.failed` event; see §4 step 3). Back on the RMS tab,
-`transac_status` stays **Pending** (never moves to Failed) and the
-button still reads **Complete Payment**, not "Retry Payment"  a
-Payment Link stays open and reusable rather than expiring after one
-failed attempt, so clicking it again reopens the exact same checkout.
-
-**If the webhook never fires:** check `127.0.0.1:4040` first  no request
-at all means ngrok/PayMongo dashboard URL mismatch (re-check §3–4); a
-request with a 400 response means signature verification failed (wrong
-`PAYMONGO_WEBHOOK_SECRET`, see [`docs/ENV.md` §9](ENV.md#9-troubleshooting)).
+- A **Pending** (unverified) resident → Document Request: a "not
+  verified yet" notice, no form.
+- As a resident, open another resident's `view.php?id=`,
+  `download.php?id=...&copy=1`, or POST `controller.php?action=print_copy&id=`:
+  all behave like the id doesn't exist.
+- As `bhw`: Walk-in Issuance, Issued Documents, `resident-search.php` and
+  every controller action → 403. As `admin`: 403 too (IT role only).
+- **Settings → Document Purposes**: add, rename, reorder and archive a
+  purpose; an archived one disappears from both forms, and issued
+  documents keep their wording.
 
 ---
 
