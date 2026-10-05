@@ -193,18 +193,6 @@ work here; the System Administrator does NOT (see the role table above).
   goes in `.env.example` AND `docs/ENV.md` §4, with blank = a safe
   default (on/off switches: only `0` means off).
 
-## Target folder structure
-```
-/config        → db.php (PDO connection), constants, .env loader
-/includes      → auth guard, role guard, helpers (activity logging, QR gen, validation)
-/modules
-  /admin       → officials, residents, households, blotters, document-requests, revenue, reports, utilities
-  /resident    → registration, services, tracker, survey, court-reservation, announcements, chatbot, about
-/assets        → css, js, images
-/uploads       → resident IDs, profile pics, announcement images (not web-executable)
-/docs          → planning docs (this bundle: roadmap, schema, module spec)
-```
-
 ## Working agreements for Claude Code
 - Check `docs/MODULE_SPEC.md` and `docs/DATABASE_SCHEMA.sql` before
   scoping a new module.
