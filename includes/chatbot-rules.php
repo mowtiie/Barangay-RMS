@@ -95,7 +95,7 @@ function chatbot_rules(): array
             'response' =>
                 "Just type your 6-character reference code (e.g. A1B2C3) and I'll look up its status "
                 . "right here &mdash; no login needed. Or open "
-                . chatbot_link('/modules/resident/document-request/index.php#my-requests', 'My Documents')
+                . chatbot_link('/modules/resident/document-request/index.php?tab=documents', 'My Documents')
                 . " if you're signed in. There's no waiting for staff review: once it's issued, print your "
                 . "copies there, each with its own QR verification code.",
         ],

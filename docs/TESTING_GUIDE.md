@@ -273,15 +273,17 @@ prints their own numbered copies (default 3, set on Barangay Settings).
 1. As `secretary`: **Fees & Validity** → set **Barangay ID** to ₱0 for
    this step (restore it afterwards).
 2. Log in as `juan.delacruz22` → Services → Document Request.
-   **Expected:** "Your details" is read-only (name, birth date, place of
-   birth from the verified record); there is no payment-method field;
-   documents that can't be requested online (fee under ₱100, or PayMongo
-   not configured) are greyed out with the reason underneath.
+   **Expected:** it opens on the **Request a Document** tab (or **My
+   Documents** if they have something to print or pay); an "Issued to …"
+   line shows the name, birth date and place of birth from the verified
+   record; there is no payment-method field; documents that can't be
+   requested online (fee under ₱100, or PayMongo not configured) are
+   greyed out with the reason underneath.
 3. Pick **Barangay ID**, purpose **Identification**. **Expected:** the
-   summary reads "Free · includes 3 printable copies · valid 36 months"
-   and the button reads **Get Document**. Submit.
-4. **Expected:** lands on the request page, status **Issued**, "You can
-   print 3 more copies". Revenue Records has a ₱0 row for it. Audit
+   summary shows Fee **Free**, Printable copies **3**, Valid for **3
+   years**, and the button reads **Get it now · Free**. Submit.
+4. **Expected:** lands on the request page, badge **Ready to print**,
+   "3 of 3 copies left to print". Revenue Records has a ₱0 row for it. Audit
    Trail (as `chairman`) shows "Submitted ..." and "Issued ... (no fee)"
    with actor **Resident #1**.
 5. Back on the form, pick Barangay ID + Identification again.

@@ -1955,8 +1955,9 @@ function initUI() {
 
 /**
  * Resident online document request form (2026-10, modules/resident/
- * document-request/index.php). Shows the chosen document's fee, copies and
- * validity, labels the button "Pay ₱X with PayMongo" or "Get Document",
+ * document-request/index.php). Fills the fee / validity summary for the
+ * chosen document, labels the button "Continue to payment · ₱X" (with a
+ * PayMongo note under it) or "Get it now · Free",
  * and applies the duplicate rule early: if the resident already has this
  * document + purpose valid with copies left (or awaiting payment), it
  * explains why and disables submit. controller.php enforces the same rule.
@@ -1970,9 +1971,11 @@ function initDocreqForm() {
     var purposeSel = form.querySelector('#purpose_choice');
     var other = form.querySelector('#purpose_other');
     var summary = form.querySelector('[data-summary]');
+    var summaryFee = form.querySelector('[data-summary-fee]');
+    var summaryValidity = form.querySelector('[data-summary-validity]');
+    var payNote = form.querySelector('[data-pay-note]');
     var button = form.querySelector('[data-submit-label]');
     var warning = form.querySelector('[data-dup-warning]');
-    var copies = parseInt(button.dataset.copies, 10) || 1;
     var blocking = [];
     try {
         blocking = JSON.parse(document.getElementById('docreq-blocking').textContent) || [];
@@ -1987,16 +1990,14 @@ function initDocreqForm() {
         var fee = chosen ? parseFloat(opt.dataset.fee) || 0 : 0;
         var months = chosen ? parseInt(opt.dataset.validity, 10) || 0 : 0;
 
-        summary.innerHTML = '';
+        summary.hidden = !chosen;
         if (chosen) {
-            summary.append((fee > 0 ? 'Fee ' + peso(fee) : 'Free') + ' · includes ');
-            var s = document.createElement('strong');
-            s.textContent = copies + ' printable ' + (copies === 1 ? 'copy' : 'copies');
-            summary.append(s, ' · ' + (months > 0 ? 'valid ' + months + ' month' + (months === 1 ? '' : 's') : 'does not expire'));
-        } else {
-            summary.textContent = 'Each document includes ' + copies + ' printable ' + (copies === 1 ? 'copy' : 'copies') + '.';
+            summaryFee.textContent = fee > 0 ? peso(fee) : 'Free';
+            summaryValidity.textContent = months > 0 ? months + ' month' + (months === 1 ? '' : 's') : 'Does not expire';
         }
-        button.textContent = chosen && fee > 0 ? 'Pay ' + peso(fee) + ' with PayMongo' : 'Get Document';
+        payNote.hidden = !(chosen && fee > 0);
+        button.textContent = !chosen ? 'Get Document'
+            : fee > 0 ? 'Continue to payment · ' + peso(fee) : 'Get it now · Free';
 
         var choice = purposeSel ? purposeSel.value : '';
         var match = null;

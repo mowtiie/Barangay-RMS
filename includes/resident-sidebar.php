@@ -25,7 +25,8 @@
  * on the same page (court-reservation/index.php,
  * document-request/index.php); each toolbar link is a same-page anchor
  * scroll, not a navigation. my-reservations.php / tracker.php are now
- * just redirects there, kept for old links/bookmarks.
+ * just redirects there, kept for old links/bookmarks. (2026-10: My
+ * Documents became a tab instead, document-request/index.php?tab=documents.)
  * =====================================================================
  */
 
