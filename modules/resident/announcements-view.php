@@ -16,6 +16,7 @@
 
 require_once __DIR__ . '/../../includes/init.php';
 require_once __DIR__ . '/../../includes/html-sanitizer.php'; // render_announcement_body()
+require_once __DIR__ . '/../../includes/seo.php'; // seo_summary()
 
 $id = (int) ($_GET['id'] ?? 0);
 if ($id <= 0) {
@@ -41,7 +42,13 @@ if (IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT)) {
     $seen->execute([(int) $_SESSION['user_id']]);
 }
 
-$page_title = $ann['announcement_title'] . '  Barangay Balibago Portal';
+$page_title = $ann['announcement_title'] . ' | Barangay Balibago, Lian, Batangas';
+$meta_description = seo_summary((string) ($ann['announcement_desc'] ?? '')) ?: 'An announcement from Barangay Balibago, Lian, Batangas.';
+$meta_type = 'article';
+$canonical = APP_BASE_URL . '/modules/resident/announcements-view.php?id=' . (int) $ann['id'];
+$meta_image = !empty($ann['file_name']) && is_file(__DIR__ . '/../../uploads/' . $ann['file_name'])
+    ? APP_BASE_URL . '/uploads/' . implode('/', array_map('rawurlencode', explode('/', $ann['file_name'])))
+    : null;
 require __DIR__ . '/partials/header.php';
 ?>
 

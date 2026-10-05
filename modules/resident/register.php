@@ -252,7 +252,7 @@ $consent_given = !empty($_POST['accepted_terms']) && !empty($_POST['accepted_pri
 // "Read & Accept" button in the consent bar.
 $consent_autoopen = !$consent_given && !$success;
 
-$page_title = 'Register  Barangay Balibago Portal';
+$page_title = 'Register | Barangay Balibago, Lian, Batangas';
 require __DIR__ . '/partials/header.php';
 ?>
 
