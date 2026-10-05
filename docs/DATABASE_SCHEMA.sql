@@ -383,6 +383,33 @@ CREATE TABLE blotters (
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
+-- document_signatories -- 2026-10 PROPOSED ADDITION (not in the approved
+-- data dictionary -- confirm with the adviser). Every Punong Barangay
+-- name + uploaded signature image ever used on issued documents, so a
+-- document keeps the signatory it was issued under (document_request.
+-- signatory_id) even after an election changes the current one. Exactly
+-- one row has archive IS NULL: the CURRENT signatory, set on Barangay
+-- Settings. Changing the name or the signature archives that row (here
+-- archive means "superseded", not "deleted") and inserts a new one; old
+-- rows and their image files are never removed. signature_path is
+-- relative to /uploads/ (uploads/document-images/, deny-all .htaccess),
+-- NULL = name only. Replaces the barangay_settings key
+-- punong_barangay_name. scripts/migrate-signatories.php.
+-- ---------------------------------------------------------------------
+CREATE TABLE document_signatories (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  signatory_name VARCHAR(150) NOT NULL DEFAULT '',  -- blank = signature line with no name, as before
+  signature_path VARCHAR(255) NULL,
+  added_by INT NULL,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  date_modified DATETIME NULL,
+  archive DATETIME NULL,
+  CONSTRAINT fk_signatory_added_by FOREIGN KEY (added_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO document_signatories (signatory_name) VALUES ('');
+
+-- ---------------------------------------------------------------------
 -- Table 5: document_request -- FROM THESIS (+ optional resident_id,
 -- + qr_code_value for the printed-document verification flow, Fig. 26)
 --
@@ -449,6 +476,10 @@ CREATE TABLE document_request (
   -- promised when issued -- only documents released AFTER the change get
   -- the new period. See includes/document-validity.php.
   validity_months_at_release INT NULL,
+  -- 2026-10 PROPOSED ADDITION (confirm with the adviser): the Punong
+  -- Barangay name + signature this document was issued under, frozen at
+  -- issue like validity_months_at_release. NULL until issued.
+  signatory_id INT NULL,
   paymongo_link_id VARCHAR(64) NULL,              -- PROPOSED ADDITION, Phase 10
   paymongo_checkout_url VARCHAR(512) NULL,        -- PROPOSED ADDITION, Phase 10
   resident_seen TINYINT(1) NOT NULL DEFAULT 1,    -- PROPOSED ADDITION, Phase 18: notification bell
@@ -461,7 +492,8 @@ CREATE TABLE document_request (
   CONSTRAINT fk_docreq_status FOREIGN KEY (docreq_status) REFERENCES document_request_status(id),
   CONSTRAINT fk_docreq_purpose FOREIGN KEY (purpose_id) REFERENCES document_purpose(id),
   CONSTRAINT fk_docreq_issued_by FOREIGN KEY (issued_by) REFERENCES users(id),
-  CONSTRAINT fk_docreq_revoked_by FOREIGN KEY (revoked_by) REFERENCES users(id)
+  CONSTRAINT fk_docreq_revoked_by FOREIGN KEY (revoked_by) REFERENCES users(id),
+  CONSTRAINT fk_docreq_signatory FOREIGN KEY (signatory_id) REFERENCES document_signatories(id)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------

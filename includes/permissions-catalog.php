@@ -154,7 +154,13 @@ function permission_modules(): array
             'label'   => 'Barangay Settings',
             'group'   => 'Settings',
             'route'   => '/modules/admin/barangay-settings/index.php',
-            'actions' => ['edit' => 'Edit contact info & court hours'],
+            'actions' => [
+                'edit'      => 'Edit contact info, letterhead seals & court hours',
+                // 2026-10: the Punong Barangay's name + signature on issued
+                // documents (includes/document-signatory.php). Its own key,
+                // default Chairman only: it's the Chairman's own mark.
+                'signature' => 'Change the Punong Barangay name & signature on documents',
+            ],
         ],
         // 2026-10: how long personal data is kept before the daily
         // retention job deletes it (includes/data-retention.php). Its own
@@ -263,7 +269,7 @@ function permission_default_grants(): array
     );
 
     return [
-        ROLE_CHAIRMAN => array_merge($secretary_grants, $crud('officials')),
+        ROLE_CHAIRMAN => array_merge($secretary_grants, $crud('officials'), ['barangay_settings.signature']),
         ROLE_SECRETARY => $secretary_grants,
         ROLE_BHW => [
             'survey_review.view',

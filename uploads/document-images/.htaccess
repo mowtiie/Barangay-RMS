@@ -1,0 +1,18 @@
+# =========================================================================
+# uploads/document-images/.htaccess
+# =========================================================================
+# The Punong Barangay's signature images and the letterhead seals
+# (includes/document-signatory.php). A signature must never be fetchable
+# by URL, so this denies EVERY direct request. Pages embed the files as
+# data: URIs read straight off disk (a filesystem read, not an HTTP
+# request), only after their own access check: the document printout and
+# the Barangay Settings page. Same both-syntax block as
+# uploads/id-verification/.htaccess.
+# =========================================================================
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

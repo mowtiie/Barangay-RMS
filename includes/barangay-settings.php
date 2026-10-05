@@ -29,9 +29,12 @@
  * settings-page UI (mirrors permission_modules()'s grouping).
  *
  * 'min'/'max' bound a 'number' setting (whole numbers); 'help' is shown
- * under the field on the settings page.
+ * under the field on the settings page. 'presets' (value => label) makes
+ * the settings page show a dropdown with a "Custom…" option instead of a
+ * bare number box; 'unit' labels that custom box. type 'image' is an
+ * uploaded file path (see includes/document-signatory.php).
  *
- * @return array<string, array{label: string, group: string, default: string, type: string, required?: bool, min?: int, max?: int, help?: string}>
+ * @return array<string, array{label: string, group: string, default: string, type: string, required?: bool, min?: int, max?: int, help?: string, presets?: array<string, string>, unit?: string}>
  */
 function barangay_settings_catalog(): array
 {
@@ -53,13 +56,24 @@ function barangay_settings_catalog(): array
             'default' => 'Monday to Friday, 8:00 AM to 5:00 PM', 'type' => 'text',
             'help' => 'Shown in the site footer and in the chatbot.',
         ],
-        // Printed above the "Punong Barangay" signature line on every
-        // released document (includes/document-print.php). Optional: blank
-        // prints the line with no name, as before.
-        'punong_barangay_name' => [
-            'label' => 'Punong Barangay (name on documents)', 'group' => 'Document Signatory',
-            'default' => '', 'type' => 'text', 'required' => false,
-            'help' => 'Printed above the signature line on released documents, e.g. Juan Dela Cruz. Update it after each election.',
+        // The Punong Barangay's name used to be a setting here
+        // (punong_barangay_name). Since 2026-10 the name + signature live in
+        // document_signatories instead, versioned so each document keeps the
+        // signatory it was issued under: includes/document-signatory.php.
+        //
+        // Letterhead seals on the printed documents (2026-10). Relative
+        // upload paths under uploads/document-images/, '' = none. type
+        // 'image' is uploaded and saved by Barangay Settings' own image
+        // handling, never by its generic text-field loop.
+        'seal_barangay' => [
+            'label' => 'Barangay Seal', 'group' => 'Letterhead',
+            'default' => '', 'type' => 'image', 'required' => false,
+            'help' => 'Printed on the left of the document letterhead.',
+        ],
+        'seal_municipal' => [
+            'label' => 'Municipal Seal', 'group' => 'Letterhead',
+            'default' => '', 'type' => 'image', 'required' => false,
+            'help' => 'Printed on the right of the document letterhead.',
         ],
         'court_hour_open' => [
             'label' => 'Court Opening Time', 'group' => 'Court Reservation',
@@ -72,12 +86,18 @@ function barangay_settings_catalog(): array
         'court_booking_horizon_days' => [
             'label' => 'How Far Ahead Residents Can Book (days)', 'group' => 'Court Reservation',
             'default' => '365', 'type' => 'number', 'min' => 7, 'max' => 365,
-            'help' => 'Between 7 and 365 days from today.',
+            'help' => 'How far from today residents can pick a date.',
+            // Dropdown choices on the settings page; anything else in
+            // min..max is entered as "Custom…" (2026-10 revamp).
+            'presets' => ['7' => '1 week', '14' => '2 weeks', '30' => '1 month', '60' => '2 months', '90' => '3 months', '180' => '6 months', '365' => '1 year'],
+            'unit' => 'days',
         ],
         'court_payment_window_minutes' => [
             'label' => 'Time to Pay Before a Booking Is Released (minutes)', 'group' => 'Court Reservation',
             'default' => '30', 'type' => 'number', 'min' => 10, 'max' => 1440,
-            'help' => 'An unpaid online booking holds its slot this long, then frees it for others. Between 10 and 1440 (one day).',
+            'help' => 'An unpaid online booking holds its slot this long, then frees it for others.',
+            'presets' => ['10' => '10 minutes', '15' => '15 minutes', '30' => '30 minutes', '60' => '1 hour', '120' => '2 hours', '240' => '4 hours', '1440' => '1 day'],
+            'unit' => 'minutes',
         ],
         // Phase 13 (mandatory court reservation payment). Deliberately a
         // DIFFERENT group ('Fees') than the two settings above  group

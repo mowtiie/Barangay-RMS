@@ -91,7 +91,7 @@ function admin_nav_items(): array
         ['key' => 'role_permissions', 'label' => 'Role Permissions', 'path' => '/modules/admin/permissions/index.php', 'visible' => $role === ROLE_ADMIN],
 
         ['key' => 'settings', 'label' => 'Settings', 'children' => [
-            ['key' => 'barangay_settings', 'label' => 'Barangay',      'path' => '/modules/admin/barangay-settings/index.php', 'visible' => has_permission('barangay_settings.edit')],
+            ['key' => 'barangay_settings', 'label' => 'Barangay',      'path' => '/modules/admin/barangay-settings/index.php', 'visible' => has_any_permission(['barangay_settings.edit', 'barangay_settings.signature'])],
             ['key' => 'document_purposes', 'label' => 'Document Purposes', 'path' => '/modules/admin/document-purposes/index.php', 'visible' => has_permission('document_settings.edit')],
             ['key' => 'document_settings', 'label' => 'Fees & Validity', 'path' => '/modules/admin/document-settings/index.php', 'visible' => has_permission('document_settings.edit')],
             ['key' => 'data_retention',    'label' => 'Data Retention', 'path' => '/modules/admin/data-retention/index.php',  'visible' => has_permission('data_retention.edit')],

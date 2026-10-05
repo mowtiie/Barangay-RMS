@@ -23,7 +23,8 @@
  * format_date() helpers.
  */
 
-require_once __DIR__ . '/barangay-settings.php'; // punong_barangay_name
+require_once __DIR__ . '/barangay-settings.php'; // seal_barangay / seal_municipal
+require_once __DIR__ . '/document-signatory.php'; // the signatory frozen on the document + the seal images
 
 /**
  * Echoes a complete standalone HTML page for the given request row.
@@ -41,6 +42,17 @@ require_once __DIR__ . '/barangay-settings.php'; // punong_barangay_name
  */
 function render_document_printout(array $r, string $back_url, array $copies = [], ?int $allowed = null): void
 {
+    global $pdo;
+
+    // The Punong Barangay this document was issued under (not today's,
+    // if that has changed since), and the letterhead seals. Images are
+    // embedded, never linked: uploads/document-images/ is deny-all.
+    $signer = signatory_for_document($pdo, $r);
+    $signatory = trim((string) $signer['signatory_name']);
+    $signature_img = document_image_data_uri($signer['signature_path']);
+    $seal_left = document_image_data_uri(barangay_setting('seal_barangay'));
+    $seal_right = document_image_data_uri(barangay_setting('seal_municipal'));
+
     $full_name = trim($r['firstname'] . ' ' . ($r['midname'] ? $r['midname'] . ' ' : '') . $r['lastname']);
     $released_on = docreq_issued_on($r);
     $valid_until = docreq_valid_until($r); // includes/document-validity.php  null = never expires
@@ -65,7 +77,13 @@ function render_document_printout(array $r, string $back_url, array $copies = []
         * { box-sizing: border-box; }
         body { font-family: 'Times New Roman', Georgia, serif; color: #111; margin: 0; padding: 40px; }
         .sheet { max-width: 720px; margin: 0 auto; }
-        .letterhead { text-align: center; border-bottom: 3px double #111; padding-bottom: 16px; margin-bottom: 24px; }
+        .letterhead { display: flex; align-items: center; justify-content: center; gap: 20px; text-align: center; border-bottom: 3px double #111; padding-bottom: 16px; margin-bottom: 24px; }
+        .letterhead .seal { width: 84px; height: 84px; object-fit: contain; flex-shrink: 0; }
+        .letterhead .seal-spacer { width: 84px; flex-shrink: 0; }
+        .letterhead .org { flex: 1; }
+        /* The signature sits over the name, like one signed by hand. */
+        .sign-img { display: block; max-width: 220px; max-height: 70px; margin: 0 auto -18px; object-fit: contain; position: relative; }
+        .sign-img + .sign-name, .sign-img + .sign-line { margin-top: 0; }
         .letterhead .rep { text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
         .letterhead h1 { margin: 4px 0 0; font-size: 22px; }
         .letterhead p { margin: 2px 0; font-size: 13px; }
@@ -103,17 +121,21 @@ function render_document_printout(array $r, string $back_url, array $copies = []
     </div>
 
     <?php $org = report_org_lines(); // shared with includes/report-export.php so the letterhead text exists in one place ?>
-    <?php $signatory = trim(barangay_setting('punong_barangay_name')); // Barangay Settings; blank = no name printed ?>
     <?php foreach ($sheets as [$token, $copy_line]): $verify_url = docreq_verify_url($token); ?>
     <div class="sheet">
         <?php if ($copy_line !== null): ?>
             <div class="copy-line"><?= esc($copy_line) ?></div>
         <?php endif; ?>
         <div class="letterhead">
-            <div class="rep"><?= esc($org[0]) ?></div>
-            <div class="rep"><?= esc($org[1]) ?></div>
-            <h1><?= esc($org[2]) ?></h1>
-            <p>Office of the Punong Barangay</p>
+            <?php // Either seal alone keeps the text centred: the missing side gets an empty spacer. ?>
+            <?php if ($seal_left): ?><img class="seal" src="<?= $seal_left ?>" alt="Barangay seal"><?php elseif ($seal_right): ?><span class="seal-spacer"></span><?php endif; ?>
+            <div class="org">
+                <div class="rep"><?= esc($org[0]) ?></div>
+                <div class="rep"><?= esc($org[1]) ?></div>
+                <h1><?= esc($org[2]) ?></h1>
+                <p>Office of the Punong Barangay</p>
+            </div>
+            <?php if ($seal_right): ?><img class="seal" src="<?= $seal_right ?>" alt="Municipal seal"><?php elseif ($seal_left): ?><span class="seal-spacer"></span><?php endif; ?>
         </div>
 
         <h2 class="doc-title"><?= esc($r['doctype_name']) ?></h2>
@@ -145,6 +167,9 @@ function render_document_printout(array $r, string $back_url, array $copies = []
                 <div class="url"><?= esc($verify_url) ?></div>
             </div>
             <div class="sign-cell">
+                <?php if ($signature_img): ?>
+                    <img class="sign-img" src="<?= $signature_img ?>" alt="Signature of the Punong Barangay">
+                <?php endif; ?>
                 <?php if ($signatory !== ''): ?>
                     <div class="sign-name">HON. <?= esc(mb_strtoupper($signatory)) ?></div>
                 <?php endif; ?>

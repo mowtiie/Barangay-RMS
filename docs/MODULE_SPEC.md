@@ -364,6 +364,26 @@ leaving the system is logged).
   not IT infrastructure. A `require_permission()` module in the 2.8.4
   matrix, not a `require_role()` one.
 
+  > REVISION (2026-10, confirm with adviser): **document signatory and
+  > letterhead seals.** The page also holds the Punong Barangay's name
+  > and an **uploaded signature image**, printed on all four documents
+  > (online copies and walk-ins), plus an optional **barangay seal** and
+  > **municipal seal** printed left/right of the letterhead text (the
+  > text itself stays the fixed `report_org_lines()`). The signatory is
+  > versioned in a new table `document_signatories`, and each issued
+  > document records the one it was issued under
+  > (`document_request.signatory_id`), so documents issued before an
+  > election keep their own signatory. Both are **not in the approved
+  > data dictionary** (`scripts/migrate-signatories.php`). The name and
+  > signature are their own permission, `barangay_settings.signature`,
+  > default **Chairman only**. Images are PNG/JPG/WebP ≤ 2 MB in
+  > `uploads/document-images/` (deny-all, embedded as data URIs only).
+  > Legal basis to confirm: RA 8792 recognises electronic signatures;
+  > whether a printed signature image is acceptable on barangay
+  > certificates is the LGU's call. The page now also has live previews,
+  > preset dropdowns for the court numbers, and the shared save bar. The
+  > printable-copies limit moved to 2.6.1 Fees & Validity.
+
 ---
 
 ## Data retention & automatic deletion *(new, 2026-10, per adviser — cross-cutting)*
