@@ -147,7 +147,9 @@ function handle_add(): void
 
         redirect(
             BASE_URL . '/modules/admin/announcements/index.php',
-            "Announcement posted. SMS fallback logged for $sms_count resident(s).",
+            sms_enabled()
+                ? "Announcement posted. SMS fallback logged for $sms_count resident(s)."
+                : 'Announcement posted. No SMS sent (SMS is switched off).',
             'success'
         );
     } catch (PDOException $e) {
