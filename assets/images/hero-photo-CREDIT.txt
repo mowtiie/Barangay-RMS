@@ -14,3 +14,7 @@ CC BY-SA requires attribution + share-alike if this ships to
 production/a public site  either credit the photo visibly somewhere
 on the site (e.g. the About page) or swap in real, appropriately
 licensed photography of the actual barangay before launch.
+
+Note (2026-10-06): hero-photo.jpg was recompressed to 960px wide and a
+hero-photo.webp was made from it (SEO phase 4, docs/SEO_PLAN.md). Both are
+derivatives of the Wikimedia photo above, so the same licence applies.

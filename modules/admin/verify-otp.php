@@ -60,7 +60,7 @@ if (empty($state['error'])) {
     <style>
         /* Same backdrop + card as login.php. */
         body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
-        body::before { content: ''; position: fixed; inset: 0; background-image: url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.jpg'); background-size: cover; background-position: center; filter: blur(4px); z-index: -1; }
+        body::before { content: ''; position: fixed; inset: 0; background-image: url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.jpg'); background-image: image-set(url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.webp') type('image/webp'), url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.jpg') type('image/jpeg')); background-size: cover; background-position: center; filter: blur(4px); z-index: -1; }
         body::after { content: ''; position: fixed; inset: 0; background: linear-gradient(135deg, rgba(30, 58, 138, 0.75) 0%, rgba(59, 130, 246, 0.75) 100%); z-index: -1; }
         .login-card { background: var(--color-surface); padding: 32px; border-radius: 8px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); width: 100%; max-width: 420px; }
         @media (max-width: 767.98px) {

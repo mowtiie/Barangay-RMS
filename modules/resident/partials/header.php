@@ -47,7 +47,7 @@
  *   $page_title   string   shown in <title>; defaults below
  *   plus the search/share-preview settings listed in includes/seo.php
  *   ($meta_description, $meta_image, $meta_type, $canonical, $robots,
- *   $json_ld)
+ *   $json_ld), and $preload_image (URL of a WebP to preload).
  * =====================================================================
  */
 
@@ -111,6 +111,9 @@ $nav_attr = static fn (string $key): string =>
     <?php endif; ?>
     <?php if (!empty($json_ld) && empty($robots)) { echo seo_json_ld_tag($json_ld), "\n"; } ?>
     <link rel="alternate" type="application/rss+xml" title="Barangay Balibago Announcements" href="<?= esc(BASE_URL) ?>/modules/resident/announcements-feed.php">
+    <?php if (!empty($preload_image)): // the page's big above-the-fold picture ?>
+    <link rel="preload" as="image" href="<?= esc($preload_image) ?>" type="image/webp" fetchpriority="high">
+    <?php endif; ?>
     <link rel="manifest" href="<?= esc(BASE_URL) ?>/manifest.php">
     <meta name="theme-color" content="#1e3a8a">
     <link rel="icon" type="image/png" href="<?= esc(BASE_URL) ?>/assets/images/icons/icon-192.png">

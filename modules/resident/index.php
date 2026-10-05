@@ -94,6 +94,7 @@ $page_title = 'Barangay Balibago, Lian, Batangas | Online Barangay Services';
 $meta_description = 'Request barangay clearance, indigency, residency and ID online, reserve the barangay court, and read announcements from Barangay Balibago, Lian, Batangas.';
 require_once __DIR__ . '/../../includes/seo.php';
 $json_ld = seo_office_json_ld(); // the barangay hall, from Barangay Settings
+$preload_image = BASE_URL . '/assets/images/hero-photo.webp'; // the hero background
 require __DIR__ . '/partials/header.php';
 ?>
 
@@ -188,7 +189,8 @@ require __DIR__ . '/partials/header.php';
         left: -10px;
         right: -10px;
         bottom: -10px;
-        background-image: url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.jpg');
+        background-image: url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.jpg'); /* fallback */
+        background-image: image-set(url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.webp') type('image/webp'), url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.jpg') type('image/jpeg'));
         background-size: cover;
         background-position: center;
         filter: blur(4px);
