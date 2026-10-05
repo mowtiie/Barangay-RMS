@@ -26,6 +26,25 @@ const DOCREQ_VALIDITY_MIN_MONTHS = 0;   // 0 = never expires
 const DOCREQ_VALIDITY_MAX_MONTHS = 120; // 10 years
 
 /**
+ * The validity dropdown on Fees & Validity (modules/admin/document-settings/).
+ * Any other value within MIN..MAX is entered there as "Custom…" months.
+ *
+ * @return array<int, string> months => label (0 = never expires)
+ */
+function docreq_validity_presets(): array
+{
+    return [
+        0  => 'Never expires',
+        1  => '1 month',
+        3  => '3 months',
+        6  => '6 months',
+        12 => '1 year',
+        24 => '2 years',
+        36 => '3 years',
+    ];
+}
+
+/**
  * Validity period for a document_type id, in months (0 = never expires),
  * or the DB column default if the id doesn't exist. Cached per-request,
  * same convention as docreq_fee().

@@ -34,7 +34,7 @@ digital copy of the released document.
 
 > REVISION (2026-10, Phase 5): now **My Documents**, at the bottom of the
 > Document Request page. Each issued online document includes N printable
-> copies (Barangay Settings, default 3, frozen at issue). **Print a copy**
+> copies (Fees & Validity, default 3, frozen at issue). **Print a copy**
 > (confirmed, counted under a row lock) makes a numbered copy ("Copy 2 of
 > 3") with its own QR code; it can be reopened for 15 minutes, after that
 > another print is another copy. Printing stops when the copies are used,

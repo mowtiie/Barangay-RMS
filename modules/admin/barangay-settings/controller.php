@@ -34,7 +34,7 @@ if (($_GET['action'] ?? '') !== 'save') {
 // 'Fees' group (court reservation fee, Phase 13) is saved by the Fees
 // page's own controller, not this one, so it must never end up in this
 // loop's "every catalog key is required" validation below.
-const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Document Signatory', 'Document Requests', 'Court Reservation'];
+const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Document Signatory', 'Court Reservation'];
 $catalog = array_filter(
     barangay_settings_catalog(),
     fn (array $meta): bool => in_array($meta['group'], BARANGAY_SETTINGS_PAGE_GROUPS, true)
