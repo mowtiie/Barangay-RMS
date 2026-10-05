@@ -54,6 +54,16 @@ Pending` until a Secretary/BHW verifies it; only then merge into
 in person by a BHW, who encodes on their behalf (`submitted_via =
 'BHW-Assisted'`).
 
+> ADDITION (2026-10): **ID photo.** A survey can carry an optional
+> 1×1-style photo (the resident uploads it online, or the BHW takes it
+> at the visit). It stays unreviewed in `uploads/survey-photos/`
+> (deny-all; staff see it embedded) and is used only if the reviewer
+> ticks "I checked the ID photo" when verifying: it is then copied in as
+> the resident's Resident Records photo, the one the Barangay ID card
+> prints (2.3). Deciding the submission deletes the uploaded file either
+> way; the `survey_reviewed` retention rule catches any left over. Its
+> path lives in `submitted_data` JSON (`_photo`), so **no schema change**.
+
 ### 1.1.4 Court Reservation
 Calendar shows real-time availability: booked dates, dates blocked for
 barangay events/holidays, and open dates. Resident picks a date/time

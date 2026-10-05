@@ -20,8 +20,9 @@
  *   - BARANGAY ID: an ID card at true size (85.6 x 54 mm), front and back
  *     side by side on an A4 page with cut lines, one copy per page. The
  *     front carries the Resident Records photo saved with the request,
- *     or an "affix 1x1 photo" box when there is none (only a staff-
- *     uploaded photo is trusted, never a resident's own upload).
+ *     or an "affix 1x1 photo" box when there is none (only a photo staff
+ *     put in Resident Records is trusted: uploaded there, or a survey photo
+ *     a reviewer approved, includes/survey.php).
  * The QR was made smaller per the adviser (the full verify URL is no
  * longer printed; "scan to verify" + the reference code are).
  *

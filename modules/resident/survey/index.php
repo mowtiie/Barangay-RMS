@@ -74,7 +74,7 @@ require __DIR__ . '/../portal/partials/header.php';
         </div>
     <?php endif; ?>
 
-    <form method="post" action="controller.php" id="survey-form">
+    <form method="post" action="controller.php" id="survey-form" enctype="multipart/form-data">
         <?= csrf_input() ?>
 
         <div class="form-row" style="display:flex; gap:var(--spacing-16); flex-wrap:wrap;">
@@ -171,6 +171,7 @@ require __DIR__ . '/../portal/partials/header.php';
             </div>
         </div>
 
+        <?php render_survey_photo_field(); // optional, checked by barangay staff on review (includes/survey.php) ?>
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Submit Survey</button>
             <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-secondary">Cancel</a>

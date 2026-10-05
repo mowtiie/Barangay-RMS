@@ -32,4 +32,9 @@
 /uploads/document-images/*
 !/uploads/document-images/.htaccess
 
+# Unreviewed ID photos attached to survey submissions (includes/survey.php).
+!/uploads/survey-photos/
+/uploads/survey-photos/*
+!/uploads/survey-photos/.htaccess
+
 .claude/settings.local.json

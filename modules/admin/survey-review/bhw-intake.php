@@ -68,7 +68,7 @@ $val = fn (string $key) => $old[$key] ?? '';
 
                 <div class="card">
                     <div class="card-body">
-                        <form method="post" action="controller.php?action=intake" id="intake-form">
+                        <form method="post" action="controller.php?action=intake" id="intake-form" enctype="multipart/form-data">
                             <?= csrf_input() ?>
 
                             <div class="form-row" style="display:flex; gap:var(--spacing-16); flex-wrap:wrap;">
@@ -165,6 +165,7 @@ $val = fn (string $key) => $old[$key] ?? '';
                                 </div>
                             </div>
 
+                            <?php render_survey_photo_field("the resident's"); // optional, checked by the Secretary on review (includes/survey.php) ?>
                             <div class="form-actions">
                                 <button type="submit" class="btn btn-primary">Submit Survey</button>
                                 <a href="index.php" class="btn btn-secondary">Cancel</a>
