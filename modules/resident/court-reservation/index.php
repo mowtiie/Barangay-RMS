@@ -150,7 +150,7 @@ if ($is_verified && $selDT !== null) {
 }
 $selInfo = $selectedDate !== '' ? ($avail[$selectedDate] ?? ['approved' => [], 'pending_count' => 0]) : null;
 
-$page_title = 'Reserve the Court  Barangay Balibago Portal';
+$page_title = 'Reserve the Court | ' . BARANGAY_NAME;
 $active = 'court_reservation';
 require __DIR__ . '/../portal/partials/header.php';
 ?>

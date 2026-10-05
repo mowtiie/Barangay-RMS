@@ -512,7 +512,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
     <div class="verify-intro">
         <span class="verify-intro-icon"><?= $svg('shield') ?></span>
         <h1>Verify a barangay document</h1>
-        <p>Check that a Barangay Clearance, Certificate or Barangay ID was really issued by Barangay Balibago.</p>
+        <p>Check that a Barangay Clearance, Certificate or Barangay ID was really issued by <?= esc(BARANGAY_NAME) ?>.</p>
     </div>
 
     <div class="verify-card">
@@ -533,13 +533,13 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
             <div>
                 <?php if ($state === 'genuine'): ?>
                     <h1>Genuine document</h1>
-                    <p>Issued by Barangay Balibago and still valid.</p>
+                    <p>Issued by <?= esc(BARANGAY_NAME) ?> and still valid.</p>
                 <?php elseif ($state === 'revoked'): ?>
                     <h1>Revoked: not valid</h1>
-                    <p>Issued by Barangay Balibago, then cancelled on <?= esc(format_date($record['revoked_at'], 'F d, Y')) ?>.</p>
+                    <p>Issued by <?= esc(BARANGAY_NAME) ?>, then cancelled on <?= esc(format_date($record['revoked_at'], 'F d, Y')) ?>.</p>
                 <?php else: ?>
                     <h1>Genuine, but expired</h1>
-                    <p>Issued by Barangay Balibago, but past its validity period.</p>
+                    <p>Issued by <?= esc(BARANGAY_NAME) ?>, but past its validity period.</p>
                 <?php endif; ?>
             </div>
         </div>

@@ -133,7 +133,7 @@ $blocking = $is_verified ? docreq_blocking_requests($pdo, $resident_id) : [];
 $val = fn (string $key) => $old[$key] ?? '';
 
 $self = 'index.php';
-$page_title = ($tab === 'documents' ? 'My Documents' : 'Request a Document') . '  Barangay Balibago Portal';
+$page_title = ($tab === 'documents' ? 'My Documents' : 'Request a Document') . ' | ' . BARANGAY_NAME;
 $active = 'document_request';
 require __DIR__ . '/../portal/partials/header.php';
 ?>

@@ -201,7 +201,7 @@ otherwise the attempt is only logged to `sms_log`, no message goes out.
    business registration needed. The signup form has two required fields
    worth knowing about:
    - **Company Name**  free text, not verified against any registry.
-     Put something descriptive, e.g. `Barangay Balibago RMS` or
+     Put something descriptive, e.g. `Barangay Balibago, Lian RMS` or
      `STI College Balayan Capstone Project`.
    - **Reason For Using Semaphore**  e.g. "SMS notifications for a
      barangay records management system  a BSIT capstone project

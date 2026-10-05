@@ -52,7 +52,7 @@ if (!$staff) {
 $staff['role_label'] = $_SESSION['user_access'] ?? '';
 $staff['role_badge_color'] = role_badge_color($staff['role_label']);
 
-$page_title = 'My Profile  Barangay Balibago RMS';
+$page_title = 'My Profile | ' . BARANGAY_NAME . ' RMS';
 $message = get_message();
 ?>
 <!DOCTYPE html>

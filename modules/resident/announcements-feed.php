@@ -40,7 +40,7 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 ?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-    <title>Barangay Balibago Announcements</title>
+    <title><?= esc(BARANGAY_NAME) ?> Announcements</title>
     <link><?= esc($channel_link) ?></link>
     <atom:link href="<?= esc($feed_link) ?>" rel="self" type="application/rss+xml" />
     <description>News and updates from Barangay Balibago, Lian, Batangas.</description>

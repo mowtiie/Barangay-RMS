@@ -72,7 +72,7 @@ $recent = $recent->fetchAll();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Walk-in Issuance  Barangay Balibago RMS</title>
+    <title>Walk-in Issuance | <?= esc(BARANGAY_NAME) ?> RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">

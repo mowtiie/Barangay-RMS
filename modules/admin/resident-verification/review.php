@@ -70,7 +70,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Review Registration  Barangay Balibago RMS</title>
+    <title>Review Registration | <?= esc(BARANGAY_NAME) ?> RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -217,7 +217,7 @@ $message = get_message();
                                  data-accuracy="<?= (int) ($resident['gps_accuracy_m'] ?? 0) ?>"></div>
                             <p class="form-help">
                                 Blue dot: the reported location. Shaded circle: how accurate the device said it was.
-                                Green dashed line: the Barangay Balibago boundary.
+                                Green dashed line: the <?= esc(BARANGAY_NAME) ?> boundary.
                             </p>
                         </div>
                     </div>
@@ -236,7 +236,7 @@ $message = get_message();
                                 <div class="form-group">
                                     <label for="rejection_reason">Rejection Reason</label>
                                     <p class="text-muted"><small>Required only if rejecting.</small></p>
-                                    <textarea id="rejection_reason" name="rejection_reason" class="form-textarea" rows="3" placeholder="e.g. ID photo unreadable, location too far from Barangay Balibago, name doesn't match ID..."></textarea>
+                                    <textarea id="rejection_reason" name="rejection_reason" class="form-textarea" rows="3" placeholder="e.g. ID photo unreadable, location too far from <?= esc(BARANGAY_NAME) ?>, name doesn't match ID..."></textarea>
                                 </div>
 
                                 <div class="form-actions">

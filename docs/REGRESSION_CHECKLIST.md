@@ -505,8 +505,8 @@ addresses. Use your own inbox.
 
 **Section 8a: changed login details**
 - [ ] As System Administrator, edit another staff member's email and/or
-      password in System Users → the OLD email receives "Your Barangay
-      Balibago login details were changed"; that account's remembered
+      password in System Users → the OLD email receives "Security notice: your
+      Barangay Balibago, Lian login details were changed"; that account's remembered
       devices are signed out; Audit Trail: "Changed login details (...)
       of user #N; remembered devices signed out".
 - [ ] System Users edit page → "Sign out remembered devices" works.
@@ -525,14 +525,14 @@ addresses. Use your own inbox.
 Needs a phone with GPS (or Chrome DevTools → Sensors → Location to fake one).
 
 - [ ] Register → **Verify My Location** → a map appears with a blue dot,
-      a shaded accuracy circle and the green dashed Balibago boundary;
+      a shaded accuracy circle and the green dashed Barangay Balibago, Lian boundary;
       the status says "accurate to about N m"; the button becomes "Try again".
 - [ ] Submit without ticking "Yes, the blue dot is at or near my home"
       → blocked with a message.
 - [ ] Fake a location with poor accuracy (DevTools: accuracy 2000)
       → "only accurate to about 2,000 m", no map, can't submit.
 - [ ] As the Secretary, **Resident Verification** shows a **Location**
-      column: "Inside Balibago" / "Near the boundary" / "Outside Balibago"
+      column: "Inside Balibago, Lian" / "Near the boundary" / "Outside Balibago, Lian"
       with the accuracy; sorting it puts outside/near first.
 - [ ] **Review** shows the same badge and an embedded map; there is no
       Google Maps link anywhere on the page.

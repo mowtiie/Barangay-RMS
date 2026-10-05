@@ -21,7 +21,9 @@
  * =====================================================================
  */
 
-const SEO_SITE_NAME = 'Barangay Balibago';
+require_once __DIR__ . '/constants.php'; // BARANGAY_NAME
+
+const SEO_SITE_NAME = BARANGAY_NAME;
 const SEO_DEFAULT_DESCRIPTION = 'Request barangay documents, reserve the court, take the community survey and read announcements online. Barangay Balibago, Lian, Batangas.';
 const SEO_DEFAULT_IMAGE_PATH = '/assets/images/og-default.png'; // 1200x630
 const SEO_DEFAULT_IMAGE_SIZE = [1200, 630];
@@ -144,7 +146,7 @@ function seo_office_json_ld(): array
     $office = [
         '@type'       => 'GovernmentOffice',
         '@id'         => APP_BASE_URL . '/#office',
-        'name'        => 'Barangay Balibago',
+        'name'        => BARANGAY_NAME,
         'description' => 'Barangay hall of Barangay Balibago, Lian, Batangas, Philippines.',
         'url'         => APP_BASE_URL . '/',
         'image'       => APP_BASE_URL . SEO_DEFAULT_IMAGE_PATH,
@@ -198,8 +200,8 @@ function seo_article_json_ld(string $headline, string $description, string $url,
         'mainEntityOfPage' => $url,
         'image'            => $image ?? (APP_BASE_URL . SEO_DEFAULT_IMAGE_PATH),
         'inLanguage'       => 'en-PH',
-        'author'           => ['@type' => 'GovernmentOffice', 'name' => 'Barangay Balibago'],
-        'publisher'        => ['@type' => 'GovernmentOffice', 'name' => 'Barangay Balibago', 'url' => APP_BASE_URL . '/'],
+        'author'           => ['@type' => 'GovernmentOffice', 'name' => BARANGAY_NAME],
+        'publisher'        => ['@type' => 'GovernmentOffice', 'name' => BARANGAY_NAME, 'url' => APP_BASE_URL . '/'],
     ];
     if ($published) {
         $article['datePublished'] = date('c', strtotime($published));

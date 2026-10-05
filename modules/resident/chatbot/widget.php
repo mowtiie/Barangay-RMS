@@ -34,7 +34,7 @@ $chatbot_portal = $portal ?? (BASE_URL . '/modules/resident');
 
         <div class="chatbot-messages" id="chatbot-messages" aria-live="polite">
             <div class="chatbot-msg chatbot-msg--bot">
-                Hi! I'm the Barangay Balibago assistant. Ask me about requesting a document,
+                Hi! I'm the <?= esc(BARANGAY_NAME) ?> assistant. Ask me about requesting a document,
                 tracking a request, reserving the court, the survey, or registering your account.
             </div>
             <div class="chatbot-suggestions" id="chatbot-suggestions">

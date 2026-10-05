@@ -142,7 +142,7 @@ function handle_add(): void
         // SMS fallback for residents who aren't logged in to see the bell.
         $sms_count = send_sms_broadcast_to_residents(
             $pdo,
-            'Barangay Balibago announcement: ' . $data['announcement_title']
+            BARANGAY_NAME . ' announcement: ' . $data['announcement_title']
         );
 
         redirect(

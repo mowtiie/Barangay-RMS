@@ -87,7 +87,7 @@ $copy_limit = $copy_mode ? (int) $r['copies_allowed'] + (int) $r['copies_granted
 $summary = docreq_resident_summary($r, count($copies));
 $retention_link = '<a href="' . esc(BASE_URL) . '/modules/resident/privacy-policy.php#retention">data retention policy</a>';
 
-$page_title = ($r['doctype_name'] ?? 'Document') . ' (' . $r['ref_code'] . ')  Barangay Balibago Portal';
+$page_title = ($r['doctype_name'] ?? 'Document') . ' (' . $r['ref_code'] . ') | ' . BARANGAY_NAME;
 $active = 'document_request';
 require __DIR__ . '/../portal/partials/header.php';
 ?>

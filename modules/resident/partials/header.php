@@ -51,7 +51,7 @@
  * =====================================================================
  */
 
-$page_title = $page_title ?? 'Barangay Balibago Portal';
+$page_title = $page_title ?? (BARANGAY_NAME . ' Portal');
 require_once __DIR__ . '/../../../includes/seo.php';
 $meta_description = $meta_description ?? SEO_DEFAULT_DESCRIPTION;
 $meta_type = $meta_type ?? 'website';
@@ -110,7 +110,7 @@ $nav_attr = static fn (string $key): string =>
     <meta name="google-site-verification" content="<?= esc($gsv) ?>">
     <?php endif; ?>
     <?php if (!empty($json_ld) && empty($robots)) { echo seo_json_ld_tag($json_ld), "\n"; } ?>
-    <link rel="alternate" type="application/rss+xml" title="Barangay Balibago Announcements" href="<?= esc(BASE_URL) ?>/modules/resident/announcements-feed.php">
+    <link rel="alternate" type="application/rss+xml" title="<?= esc(BARANGAY_NAME) ?> Announcements" href="<?= esc(BASE_URL) ?>/modules/resident/announcements-feed.php">
     <?php if (!empty($preload_image)): // the page's big above-the-fold picture ?>
     <link rel="preload" as="image" href="<?= esc($preload_image) ?>" type="image/webp" fetchpriority="high">
     <?php endif; ?>
@@ -127,13 +127,13 @@ $nav_attr = static fn (string $key): string =>
     <div class="resident-container">
         <header class="resident-header">
             <div class="resident-navbar">
-                <?php /* "Barangay Balibago", not "Barangay RMS": RMS is the
-                         staff-side system name and means nothing to a
-                         resident. The "Lian, Batangas" line shows from
+                <?php /* The barangay's name (with Lian), not "Barangay RMS": RMS is
+                         the staff-side system name and means nothing to a
+                         resident. The "Province of Batangas" line shows from
                          tablet up only (components.css). */ ?>
                 <a href="<?= esc($portal) ?>/index.php" class="resident-navbar-brand">
-                    <span class="resident-navbar-brand-name">Barangay Balibago</span>
-                    <span class="resident-navbar-brand-sub">Lian, Batangas</span>
+                    <span class="resident-navbar-brand-name"><?= esc(BARANGAY_NAME) ?></span>
+                    <span class="resident-navbar-brand-sub">Province of Batangas</span>
                 </a>
                 <button type="button" class="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="resident-nav-menu">
                     <span></span>

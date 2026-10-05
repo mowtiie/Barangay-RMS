@@ -261,7 +261,7 @@ error_log(sprintf(
 // ---------------------------------------------------------------------
 $link = create_payment_link(
     $court_fee,
-    'Court Reservation fee  Barangay Balibago (Ref ' . $ref_code . ')',
+    'Court Reservation fee - ' . BARANGAY_NAME . ' (Ref ' . $ref_code . ')',
     $ref_code
 );
 

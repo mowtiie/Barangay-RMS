@@ -16,8 +16,7 @@ require_once __DIR__ . '/../../../includes/data-retention.php'; // section 6's p
 ?>
 <div class="section">
     <p>
-        These Terms of Service govern your use of Barangay Balibago's
-        E-Services Portal ("the Portal"). By creating an account or using
+        These Terms of Service govern your use of the <?= esc(BARANGAY_NAME) ?> E-Services Portal ("the Portal"). By creating an account or using
         any service on the Portal, you agree to these terms. If you do
         not agree, please do not use the Portal  you can still transact
         in person at the Barangay Hall.

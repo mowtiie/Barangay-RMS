@@ -62,7 +62,7 @@ require __DIR__ . '/partials/header.php';
 <div class="page-header page-header--with-action">
     <div>
         <h1>Announcements</h1>
-        <p class="text-muted">News and updates from Barangay Balibago.</p>
+        <p class="text-muted">News and updates from <?= esc(BARANGAY_NAME) ?>.</p>
     </div>
     <a
         href="<?= esc(BASE_URL) ?>/modules/resident/announcements-feed.php"
