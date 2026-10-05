@@ -141,7 +141,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             content: '';
             position: fixed;
             inset: 0;
-            background-image: url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.jpg');
+            background-image: url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.jpg'); /* fallback */
+            background-image: image-set(url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.webp') type('image/webp'), url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.jpg') type('image/jpeg'));
             background-size: cover;
             background-position: center;
             filter: blur(4px);

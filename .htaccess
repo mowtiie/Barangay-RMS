@@ -97,6 +97,34 @@ Header set X-Robots-Tag "noindex, nofollow" env=ROBOTS_NOINDEX
     Header set Cache-Control "no-cache, must-revalidate"
 </FilesMatch>
 
+# ---------------------------------------------------------------------
+# Speed (SEO phase 4). Both blocks are wrapped in <IfModule> so a host
+# without the module just skips them instead of returning a 500.
+#
+# Compress text on the way out (HTML, CSS, JS, JSON, XML/RSS, SVG).
+# Images, PDFs and downloads are already compressed, so they're left out.
+# AddOutputFilterByType belongs to mod_filter, so both modules must exist.
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml text/javascript
+        AddOutputFilterByType DEFLATE application/javascript application/json application/xml application/rss+xml application/xhtml+xml image/svg+xml
+    </IfModule>
+</IfModule>
+
+# Let browsers keep static images and fonts for 30 days instead of asking
+# again on every page. CSS/JS are NOT listed: they keep the "revalidate
+# every time" rule above until their URLs are versioned. Matched by FILE
+# EXTENSION on purpose, never by content type: PHP scripts that output an
+# image (modules/admin/resident-verification/serve-id.php serves private
+# ID photos) must not get a long cache. If an image is replaced under the
+# same file name, give it a new name.
+<IfModule mod_expires.c>
+    <FilesMatch "\.(png|jpe?g|webp|gif|svg|ico|woff2?)$">
+        ExpiresActive On
+        ExpiresDefault "access plus 30 days"
+    </FilesMatch>
+</IfModule>
+
 # ErrorDocument needs a server-root-relative path (Apache can't read
 # .env / BASE_URL here). The live site (balibago-rms.online) is deployed
 # at its own domain root, BASE_URL='', so this is "/404.php" there. If

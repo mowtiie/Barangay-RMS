@@ -15,7 +15,7 @@ kept out of search results.
 | 1 | `robots.txt`, `sitemap.xml`, `noindex` for private pages | done 2026-10-05 |
 | 2 | Titles, descriptions, canonical, Open Graph share previews | done 2026-10-06 |
 | 3 | Structured data, Search Console token, off-site steps | code done 2026-10-06; off-site + History text pending |
-| 4 | Speed: compress the hero photo, gzip + browser caching | not started |
+| 4 | Speed: compress the hero photo, gzip + browser caching | done 2026-10-06 |
 
 ## What the code does
 
@@ -70,10 +70,36 @@ kept out of search results.
 - Optional: the hall's map coordinates, to add `geo` to the structured
   data and help the Business Profile.
 
-## Phase 4 (not started)
+## Phase 4: speed (done)
 
-- Compress the hero photo (about 400 KB), offer WebP, set its width and
-  height so the page doesn't jump.
-- `.htaccess`: `mod_deflate` compression, `mod_expires` caching for
-  CSS/JS/images (the CSS/JS "no-cache" rule there is deliberate until
-  asset URLs are versioned).
+- **Hero photo:** `hero-photo.jpg` went from 396 KB to 79 KB (960 px wide,
+  progressive JPEG), plus a 75 KB `hero-photo.webp`. The photo is shown
+  blurred under a blue overlay, so the lower quality isn't visible.
+  Home, the staff login and the staff code screen use the WebP where the
+  browser supports it (`image-set()`) and the JPEG otherwise; Home also
+  preloads it (`$preload_image` in the portal header). It is a CSS
+  background, so there is no `<img>` width/height to set.
+- **`.htaccess` compression:** HTML, CSS, JS, JSON, XML/RSS and SVG are
+  gzipped (about 75% smaller: the Home page 34 KB to 8 KB, `ui.js` 113 KB
+  to 31 KB). Images are not recompressed.
+- **`.htaccess` caching:** static images and fonts are kept by the
+  browser for 30 days, matched by **file extension** (never by content
+  type, so PHP scripts that output images, like the private ID photo
+  viewer, are not cached). CSS/JS keep "revalidate every time" until
+  their URLs are versioned. If an image is replaced under the same file
+  name, give it a new name.
+- Both blocks sit inside `<IfModule>` guards (compression needs both
+  `mod_deflate` and `mod_filter`), so a host missing a module skips them
+  instead of returning a 500. Local XAMPP loads none of them by default,
+  so the effect shows only on the live host (or after enabling the
+  modules in `httpd.conf`).
+- On the live host, check it with a "page speed" test (PageSpeed
+  Insights) or `curl -sI -H "Accept-Encoding: gzip" <url>` and look for
+  `Content-Encoding: gzip`.
+
+## Licence reminder
+
+`assets/images/hero-photo.jpg` is a placeholder from Wikimedia Commons,
+**CC BY-SA 4.0** (see `hero-photo-CREDIT.txt`). It needs a visible credit
+on the site, or a real, properly licensed photo of the barangay, before
+launch. The compressed files are derivatives of it.
