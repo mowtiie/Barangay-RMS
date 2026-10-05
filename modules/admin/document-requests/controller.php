@@ -237,15 +237,26 @@ function handle_issue_walkin(): void
     [$emergency_errors, $emergency_name, $emergency_contact] = docreq_emergency_validate($_POST, $doc_name_s);
     $errors = array_merge($errors, $emergency_errors);
 
-    // A Clearance says "no pending case": an open blotter against the same
-    // name needs staff to confirm it's someone else (or decide to issue anyway).
-    if ($doc_name_s === DOCREQ_DOCTYPE_CLEARANCE && empty($_POST['blotter_confirmed'])
+    // A Clearance says "no pending case", and per the Punong Barangay a
+    // respondent in an unsettled blotter case can't get one. Blotter parties
+    // are names only, so the one way past a match is staff confirming the
+    // applicant is a different person with the same name. The confirmation
+    // names the exact cases shown (a case filed since then asks again), and
+    // the case numbers go to the Audit Trail.
+    $blotter_override = [];
+    if ($doc_name_s === DOCREQ_DOCTYPE_CLEARANCE
         && ($blotters = docreq_pending_blotters($pdo, (string) ($a['firstname'] ?? ''), (string) ($a['lastname'] ?? '')))) {
-        $refs = implode(', ', array_map(fn ($b) => '#' . $b['id'] . ' (' . $b['status'] . ')', $blotters));
-        $errors[] = 'This name matches ' . count($blotters) . ' open blotter case' . (count($blotters) === 1 ? '' : 's')
-            . " against a respondent with the same name: {$refs}. A Clearance states there is no pending case."
-            . ' Check Blotter Records, then tick "I checked the blotter records" to issue anyway.';
-        $_POST['blotter_match'] = '1';
+        $ids = array_map(fn ($b) => $b['id'], $blotters);
+        $confirmed = array_map('intval', explode(',', (string) ($_POST['blotter_different_person'] ?? '')));
+        if (array_diff($ids, $confirmed)) {
+            $refs = implode(', ', array_map(fn ($b) => '#' . $b['id'] . ' (' . $b['status'] . ')', $blotters));
+            $errors[] = 'A Barangay Clearance can\'t be issued to a respondent in an unsettled blotter case, and this name matches '
+                . count($blotters) . ' such case' . (count($blotters) === 1 ? '' : 's') . ": {$refs}."
+                . ' Settle the case first, or, if Blotter Records show the applicant is a different person with the same name, tick the confirmation below.';
+            $_POST['blotter_match'] = implode(',', $ids);
+        } else {
+            $blotter_override = $ids;
+        }
     }
 
     // --- Copies & payment -----------------------------------------------
@@ -334,6 +345,7 @@ function handle_issue_walkin(): void
         $staff_id,
         "Issued walk-in document request {$ref_code} (#{$id}), {$copies} " . ($copies === 1 ? 'copy' : 'copies')
             . ', ₱' . number_format($amount, 2) . ($waived ? ' (fee waived)' : ($differs ? ' (amount changed)' : ''))
+            . ($blotter_override ? '; staff confirmed applicant is not the respondent in blotter #' . implode(', #', $blotter_override) : '')
     );
 
     redirect(

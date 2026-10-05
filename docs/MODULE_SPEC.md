@@ -201,10 +201,15 @@ issuance details.
 > The wording only claims what the system can back up. A **Clearance**
 > says "based on the records of this office, has no pending case": before
 > one is issued, the system looks for an open (not Settled) blotter whose
-> respondent has the same first and last name. Online, a match makes the
+> respondent has the same first and last name (Punong Barangay, 2026-10-05
+> interview: a respondent in an unsettled case cannot get a Clearance;
+> Settled cases do not block). Online, a match makes the
 > Clearance unavailable ("please request it at the barangay hall");
-> at Walk-in Issuance, staff must tick "I checked the blotter records" to
-> issue anyway (blotters are stored by name only, so a match can be a
+> at Walk-in Issuance, staff can proceed only by confirming the applicant
+> is a **different person** than the respondent in the listed case(s); the
+> case numbers are written to the Audit Trail. Otherwise the case must be
+> settled first
+> (blotters are stored by name only, so a match can be a
 > different person). An **Indigency** says "as declared by the applicant
 > and per the records of this office".
 >

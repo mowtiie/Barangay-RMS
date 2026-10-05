@@ -248,8 +248,8 @@ $recent = $recent->fetchAll();
                         <?php if (!empty($old['blotter_match'])): ?>
                             <div class="form-group">
                                 <label class="checkbox-label">
-                                    <input type="checkbox" name="blotter_confirmed" value="1">
-                                    I checked the blotter records: issue the Clearance anyway (e.g. it's a different person with the same name)
+                                    <input type="checkbox" name="blotter_different_person" value="<?= esc((string) $old['blotter_match']) ?>">
+                                    I checked Blotter Records: the applicant is a <strong>different person</strong> with the same name as the respondent in case #<?= esc(str_replace(',', ', #', (string) $old['blotter_match'])) ?> (recorded in the Audit Trail)
                                 </label>
                             </div>
                         <?php endif; ?>

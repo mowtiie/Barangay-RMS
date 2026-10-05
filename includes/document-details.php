@@ -16,10 +16,13 @@
  * office". Online requests are issued without staff review, so the
  * system checks first: an open (not Settled, not archived) blotter whose
  * respondent has the same first and last name blocks an online request
- * ("please visit the barangay hall") and asks walk-in staff to confirm.
- * Blotter parties are stored by name only, so a match can be someone
- * else with the same name; that's why it never refuses outright, it
- * sends the decision to staff.
+ * ("please visit the barangay hall"). At Walk-in Issuance it blocks too,
+ * unless staff confirm the applicant is a different person (audit-logged
+ * with the case numbers). Rule from the Punong Barangay (2026-10-05
+ * interview): a respondent in an unsettled case can't get a Clearance;
+ * a Settled case doesn't block. Blotter parties are stored by name only,
+ * so a match can be someone else with the same name, hence the
+ * different-person confirmation.
  * =====================================================================
  */
 
