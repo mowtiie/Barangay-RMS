@@ -1,0 +1,17 @@
+# =========================================================================
+# uploads/survey-photos/.htaccess
+# =========================================================================
+# ID photos attached to survey submissions (includes/survey.php), not yet
+# checked by staff. Personal data (RA 10173) and unreviewed, so this denies
+# EVERY direct request; the review page embeds them as data: URIs read off
+# disk after its own permission check. An approved photo is copied into
+# uploads/resident-ids/; the original here is deleted when the submission
+# is decided. Same both-syntax block as uploads/id-verification/.htaccess.
+# =========================================================================
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

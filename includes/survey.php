@@ -214,3 +214,125 @@ function survey_status_badge_color(?string $status): string
         default                => 'var(--color-text-light)',
     };
 }
+
+/* ---------------------------------------------------------------------
+ * ID PHOTO (2026-10)
+ * ---------------------------------------------------------------------
+ * A survey can carry an optional 1x1 / passport-style photo, uploaded by
+ * the resident online or taken by the BHW at the house visit. It is NOT
+ * trusted until a reviewer with survey_review.decide looks at it and
+ * ticks "use as ID photo" when verifying: only then does it become the
+ * resident's Resident Records photo, the one the Barangay ID card prints
+ * (includes/document-print.php never uses an unreviewed photo).
+ *
+ * Until then it sits in uploads/survey-photos/ (deny-all .htaccess) and
+ * is shown to staff only as an embedded data: URI. Its path is kept in
+ * the submission's own submitted_data JSON under '_photo', so no schema
+ * change. Deciding the submission (verify or reject) either moves a copy
+ * into uploads/resident-ids/ or deletes it; the survey retention rule
+ * also deletes any file still left.
+ * ------------------------------------------------------------------- */
+
+const SURVEY_PHOTO_DIR = 'survey-photos';
+const SURVEY_PHOTO_MIME = ['image/jpeg', 'image/png', 'image/webp'];
+
+/**
+ * Store an uploaded survey photo (optional field: no file = ok + null).
+ *
+ * @return array{ok: bool, path: ?string, error: ?string}
+ */
+function survey_photo_store(array $file): array
+{
+    $result = handle_image_upload($file, SURVEY_PHOTO_DIR, SURVEY_PHOTO_MIME);
+    if (!$result['ok'] && str_starts_with((string) $result['error'], 'Unsupported')) {
+        $result['error'] = 'The photo must be a JPG, PNG, or WebP image.';
+    }
+    return $result;
+}
+
+/** Full path of a stored survey photo, or null if the value isn't one of ours. */
+function survey_photo_file(?string $relativePath): ?string
+{
+    if (!$relativePath || str_contains($relativePath, '..') || !str_starts_with($relativePath, SURVEY_PHOTO_DIR . '/')) {
+        return null;
+    }
+    $full = dirname(__DIR__) . '/uploads/' . $relativePath;
+    return is_file($full) ? $full : null;
+}
+
+/** A stored survey photo as a data: URI for the reviewer, or null. */
+function survey_photo_data_uri(?string $relativePath): ?string
+{
+    $full = survey_photo_file($relativePath);
+    if (!$full) {
+        return null;
+    }
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($full);
+    return in_array($mime, SURVEY_PHOTO_MIME, true)
+        ? 'data:' . $mime . ';base64,' . base64_encode((string) file_get_contents($full))
+        : null;
+}
+
+/** Delete a stored survey photo (no-op for anything that isn't one). */
+function survey_photo_delete(?string $relativePath): void
+{
+    if ($full = survey_photo_file($relativePath)) {
+        @unlink($full);
+    }
+}
+
+/**
+ * Copy an approved survey photo into uploads/resident-ids/ (where the
+ * Resident Records photos live) under a new random name.
+ *
+ * @return ?string the new relative path, or null if it couldn't be copied
+ */
+function survey_photo_promote(?string $relativePath): ?string
+{
+    $full = survey_photo_file($relativePath);
+    if (!$full) {
+        return null;
+    }
+    $dir = dirname(__DIR__) . '/uploads/resident-ids/';
+    if (!is_dir($dir)) {
+        mkdir($dir, 0755, true);
+    }
+    $name = bin2hex(random_bytes(16)) . '.' . strtolower(pathinfo($full, PATHINFO_EXTENSION));
+    return copy($full, $dir . $name) ? 'resident-ids/' . $name : null;
+}
+
+/** The optional photo field, shared by the resident survey and the BHW intake form. */
+function render_survey_photo_field(string $who = 'your'): void
+{ ?>
+    <fieldset class="survey-photo">
+        <legend>ID photo (optional)</legend>
+        <p class="text-muted" style="margin-top:0;">
+            Used for <?= esc($who) ?> Barangay ID once barangay staff have checked it. A clear, recent photo of
+            the face only: plain light background, facing the camera, no hat or sunglasses, no filters.
+            JPG, PNG, or WebP, up to <?= (int) (MAX_UPLOAD_SIZE / 1024 / 1024) ?> MB.
+        </p>
+        <div class="survey-photo__row">
+            <img class="survey-photo__preview" alt="" data-photo-preview hidden>
+            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" capture="user" data-photo-input>
+        </div>
+    </fieldset>
+    <style>
+        .survey-photo { border: 1px solid var(--color-border); border-radius: var(--border-radius-md); padding: var(--spacing-12) var(--spacing-16); margin: 0 0 var(--spacing-16); }
+        .survey-photo legend { font-weight: var(--font-weight-bold); padding: 0 var(--spacing-4); }
+        .survey-photo__row { display: flex; gap: var(--spacing-16); align-items: center; flex-wrap: wrap; }
+        .survey-photo__preview { width: 96px; height: 96px; object-fit: cover; border-radius: var(--border-radius-md); border: 1px solid var(--color-border); }
+        .survey-photo__preview[hidden] { display: none; }
+    </style>
+    <script>
+        (function () {
+            var input = document.currentScript.parentElement.querySelector('[data-photo-input]');
+            var img = document.currentScript.parentElement.querySelector('[data-photo-preview]');
+            if (!input || !img) { return; }
+            input.addEventListener('change', function () {
+                var f = input.files && input.files[0];
+                img.hidden = !f;
+                if (f) { img.src = URL.createObjectURL(f); }
+            });
+        })();
+    </script>
+<?php }

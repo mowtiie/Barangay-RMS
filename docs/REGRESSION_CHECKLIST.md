@@ -154,6 +154,13 @@ to keep one continuous story. What's left:
       open it → since it matches `qatest1`'s own existing record, confirm
       the side-by-side comparison shows against that record → choose
       **Verify & Merge** (update existing) → submission leaves the queue.
+- [ ] **Survey ID photo**: submit a survey with a photo (resident online,
+      and once as BHW intake) → the review page shows it next to the current
+      photo → Verify **with** "I checked the ID photo" ticked → Resident
+      Records shows the new photo and a new Barangay ID prints it. Repeat
+      without ticking (or Reject) → the photo isn't used, and the file is
+      gone from `uploads/survey-photos/`. Opening that folder's files
+      directly → 403. A `.php` renamed to `.jpg` is refused on upload.
 
 ### B2. Revenue Records reflects the payment
 - [ ] **Revenue Records** → the transaction from A5's payment (recorded

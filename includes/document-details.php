@@ -49,7 +49,8 @@ function docreq_format_address(?string $houseNo, ?string $sitio): string
 /**
  * The details to save from a resident_records row (needs gender,
  * civil_status, house_no, sitio, image). The photo is kept only for a
- * Barangay ID, and only if it's a staff-uploaded Resident Records photo.
+ * Barangay ID, and only if it's a Resident Records photo (uploaded by
+ * staff, or a survey photo a reviewer approved).
  *
  * @return array{address: ?string, sex: ?string, civil_status: ?string, photo_path: ?string}
  */

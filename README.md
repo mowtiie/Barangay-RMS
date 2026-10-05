@@ -30,7 +30,7 @@ manage those records and process the requests.
 |---|---|
 | 1.1.1 Document Request | Get a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID online, issued instantly (free documents) or as soon as the PayMongo payment is confirmed; no staff review (2026-10 revision). Details come from the resident's verified record; purpose from a list or "Other"; no duplicate while the same document + purpose is still valid with copies left. |
 | 1.1.2 Request Tracker | Now **My Documents** (2026-10 revision): each issued document includes a set number of printable copies (default 3); "Print a copy" makes a numbered copy with its own QR code. Walk-in documents are listed read-only. |
-| 1.1.3 Survey | Resident census survey; answers are reviewed by staff before being merged into the resident's record. |
+| 1.1.3 Survey | Resident census survey; answers are reviewed by staff before being merged into the resident's record. Can include an optional ID photo (2026-10), used for the Barangay ID only after the reviewer approves it. |
 | 1.1.4 Court Reservation | Calendar of open / booked / blocked dates; residents submit a date, time, and purpose for staff approval. |
 | 1.2 Chatbot | Rule-based FAQ assistant that answers common questions and points residents to the right e-service. |
 | 1.3 Announcements | Barangay news and updates, with an unread-notification bell for logged-in residents. |

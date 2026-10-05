@@ -41,6 +41,17 @@ if (!empty($errors)) {
     redirect(BASE_URL . '/modules/resident/survey/index.php');
 }
 
+// Optional ID photo (2026-10): stored unreviewed, path kept in the
+// submission's JSON; a reviewer decides whether it's used (includes/survey.php).
+$photo = survey_photo_store($_FILES['photo'] ?? []);
+if (!$photo['ok']) {
+    flash_form_errors([$photo['error'] . ' Choose the photo again, or leave it out.'], $_POST);
+    redirect(BASE_URL . '/modules/resident/survey/index.php');
+}
+if ($photo['path']) {
+    $data['_photo'] = $photo['path'];
+}
+
 try {
     $match = find_matching_resident($pdo, $data);
 
@@ -75,6 +86,7 @@ try {
         'success'
     );
 } catch (PDOException $e) {
+    survey_photo_delete($data['_photo'] ?? null);
     error_log('Resident survey submission failed: ' . $e->getMessage());
     flash_form_errors(['Something went wrong while submitting your survey. Please try again.'], $_POST);
     redirect(BASE_URL . '/modules/resident/survey/index.php');

@@ -50,6 +50,10 @@ $is_pending = $submission['verification_status'] === VERIFICATION_PENDING;
 // the Admin has granted survey_review.decide (default: Secretary).
 $can_decide = has_permission('survey_review.decide');
 $labels = survey_field_labels();
+// Optional ID photo (2026-10, includes/survey.php): shown embedded, never linked.
+$photo_uri = survey_photo_data_uri($data['_photo'] ?? null);
+$current_photo = $match && !empty($match['image']) && str_starts_with((string) $match['image'], 'resident-ids/') && !str_contains((string) $match['image'], '..')
+    ? BASE_URL . '/uploads/' . $match['image'] : null;
 
 $message = get_message();
 ?>
@@ -72,6 +76,11 @@ $message = get_message();
         .merge-option { border:1px solid var(--color-border); border-radius:var(--border-radius-md); padding:var(--spacing-12); margin-bottom:var(--spacing-8); display:block; cursor:pointer; }
         .merge-option.disabled { opacity:0.5; cursor:not-allowed; }
         .merge-option input { margin-right:var(--spacing-8); }
+        .photo-compare { display:flex; gap:var(--spacing-24); flex-wrap:wrap; margin-bottom:var(--spacing-16); }
+        .photo-compare figure { margin:0; text-align:center; font-size:var(--font-size-small); color:var(--color-text-light); }
+        .photo-compare img, .photo-compare .none { width:140px; height:140px; object-fit:cover; border-radius:var(--border-radius-md); border:1px solid var(--color-border); display:flex; align-items:center; justify-content:center; background:var(--color-surface-2); }
+        .photo-check { display:flex; gap:var(--spacing-8); align-items:flex-start; font-weight:normal; }
+        .photo-check input { margin-top:4px; }
     </style>
 </head>
 <body>
@@ -148,6 +157,28 @@ $message = get_message();
                     </div>
                 </div>
 
+                <?php if ($photo_uri): ?>
+                    <div class="card" style="margin-bottom:var(--spacing-24);">
+                        <div class="card-header"><h2>ID photo</h2></div>
+                        <div class="card-body">
+                            <div class="photo-compare">
+                                <figure><img src="<?= $photo_uri ?>" alt="Submitted photo"><figcaption>Submitted with this survey</figcaption></figure>
+                                <?php if ($match): ?>
+                                    <figure>
+                                        <?php if ($current_photo): ?><img src="<?= esc($current_photo) ?>" alt="Current photo"><?php else: ?><div class="none">No photo</div><?php endif; ?>
+                                        <figcaption>Current photo, resident #<?= (int) $match['id'] ?></figcaption>
+                                    </figure>
+                                <?php endif; ?>
+                            </div>
+                            <p class="text-muted" style="margin:0;">
+                                If approved, this becomes the person's Resident Records photo and is printed on their
+                                Barangay ID. Only approve a clear photo of this person's face. Whether or not it's used,
+                                the uploaded file is deleted once you decide.
+                            </p>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
                 <?php if ($is_pending && !$can_decide): ?>
                     <div class="alert alert-info">
                         This submission is still pending. A Barangay Secretary or the
@@ -172,6 +203,16 @@ $message = get_message();
                                     <strong>Update to an existing resident</strong>  apply the submitted answers on top of resident #<?= $match ? (int) $match['id'] : '' ?>.
                                     <?php if (!$match): ?><em>(no match found  unavailable)</em><?php endif; ?>
                                 </label>
+
+                                <?php if ($photo_uri): ?>
+                                    <div class="form-group" style="margin-top:var(--spacing-16);">
+                                        <label class="photo-check">
+                                            <input type="checkbox" name="use_photo" value="1">
+                                            <span>I checked the ID photo above: it clearly shows this person's face. Use it as their
+                                            Resident Records photo (printed on their Barangay ID)<?= $current_photo ? ', replacing the current one' : '' ?>.</span>
+                                        </label>
+                                    </div>
+                                <?php endif; ?>
 
                                 <div class="form-group" style="margin-top:var(--spacing-16);">
                                     <label for="reason">Rejection reason</label>

@@ -122,10 +122,10 @@ function retention_rule_catalog(): array
             'from'   => 'the review date', // staff-facing (settings page)
             'default_days' => 30, 'min_days' => 7, 'max_days' => 365,
             'short'  => 'reviewed survey submissions deleted',
-            'data'   => 'Census survey submissions (online or BHW-assisted)',
+            'data'   => 'Census survey submissions (online or BHW-assisted), including any ID photo attached to one',
             'starts' => 'after barangay staff reviewed them',
-            'action' => 'Deleted.',
-            'kept'   => 'Approved answers are already part of your resident record, which is an official census record and is kept.',
+            'action' => 'Deleted. An attached ID photo is deleted as soon as staff review the submission.',
+            'kept'   => 'Approved answers are already part of your resident record, which is an official census record and is kept, together with the ID photo if staff approved it for your Barangay ID.',
         ],
         'court_unapproved' => [
             'label'  => 'Rejected / expired court reservations',
@@ -591,15 +591,22 @@ function retention_rule_survey_reviewed(PDO $pdo, int $actor, string $uploads_di
 {
     $days = retention_days('survey_reviewed', $pdo);
     return retention_each($pdo,
-        'SELECT id FROM survey_submissions
+        'SELECT id, submitted_data FROM survey_submissions
          WHERE verification_status IN (?, ?)
            AND verified_date IS NOT NULL AND verified_date < NOW() - INTERVAL ? DAY',
         [SURVEY_STATUS_VERIFIED, SURVEY_STATUS_REJECTED, $days], $dry_run,
-        function (array $r) use ($pdo, $actor, $days): bool {
+        function (array $r) use ($pdo, $actor, $days, $uploads_dir): bool {
             return retention_apply($pdo, $actor,
-                function () use ($pdo, $r): int {
+                function () use ($pdo, $r, $uploads_dir): int {
                     $d = $pdo->prepare('DELETE FROM survey_submissions WHERE id = ?');
                     $d->execute([$r['id']]);
+                    // An attached ID photo is normally deleted when the
+                    // submission is decided (includes/survey.php); this
+                    // catches one left behind.
+                    $photo = (json_decode((string) $r['submitted_data'], true) ?: [])['_photo'] ?? null;
+                    if (is_string($photo) && str_starts_with($photo, 'survey-photos/') && !str_contains($photo, '..')) {
+                        @unlink(rtrim($uploads_dir, '/\\') . '/' . $photo);
+                    }
                     return $d->rowCount();
                 },
                 "Data retention: deleted reviewed survey submission #{$r['id']} — {$days} days after review."

@@ -93,12 +93,14 @@ function handle_decide(): void
 
         $update = $pdo->prepare(
             "UPDATE survey_submissions
-             SET verification_status = 'Rejected', verified_by = ?, verified_date = NOW()
+             SET verification_status = 'Rejected', verified_by = ?, verified_date = NOW(),
+                 submitted_data = JSON_REMOVE(submitted_data, '$._photo')
              WHERE id = ? AND verification_status = 'Pending'"
         );
         $update->execute([$staff_id, $id]);
 
         if ($update->rowCount() > 0) {
+            survey_photo_delete($data['_photo'] ?? null); // a rejected submission's photo is never used
             log_activity($staff_id, "Rejected survey submission #$id  reason: $reason");
             redirect('index.php', 'Submission rejected.', 'success');
         }
@@ -122,6 +124,18 @@ function handle_decide(): void
 
     $fields = array_keys(survey_field_labels());
 
+    // ID photo (2026-10): only used when the reviewer ticked that they
+    // checked it. Copied into uploads/resident-ids/ BEFORE the transaction
+    // (a file can't roll back); the copy is removed again if the merge fails.
+    $survey_photo = $data['_photo'] ?? null;
+    $new_photo = null;
+    if ($survey_photo && !empty($_POST['use_photo'])) {
+        $new_photo = survey_photo_promote($survey_photo);
+        if ($new_photo === null) {
+            redirect('review.php?id=' . $id, 'The submitted photo could not be copied. Untick "use this photo" to continue without it.', 'error');
+        }
+    }
+
     try {
         $pdo->beginTransaction();
 
@@ -143,9 +157,17 @@ function handle_decide(): void
             $target_id = (int) $pdo->lastInsertId();
         }
 
+        if ($new_photo !== null) {
+            // The old photo file (if any) is left on disk, same as editing
+            // a photo in Resident Records: older Barangay IDs still point at it.
+            $pdo->prepare('UPDATE resident_records SET image = ?, date_modified = NOW() WHERE id = ?')
+                ->execute([$new_photo, $target_id]);
+        }
+
         $update = $pdo->prepare(
             "UPDATE survey_submissions
-             SET resident_id = ?, verification_status = 'Verified', verified_by = ?, verified_date = NOW()
+             SET resident_id = ?, verification_status = 'Verified', verified_by = ?, verified_date = NOW(),
+                 submitted_data = JSON_REMOVE(submitted_data, '$._photo')
              WHERE id = ? AND verification_status = 'Pending'"
         );
         $update->execute([$target_id, $staff_id, $id]);
@@ -156,6 +178,9 @@ function handle_decide(): void
             // resident_records write too, it would otherwise leave an
             // orphaned insert/update with nothing pointing at it.
             $pdo->rollBack();
+            if ($new_photo !== null) {
+                @unlink(dirname(__DIR__, 3) . '/uploads/' . $new_photo);
+            }
             redirect('index.php', 'This submission was already decided by someone else.', 'error');
         }
 
@@ -164,11 +189,22 @@ function handle_decide(): void
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
+        if ($new_photo !== null) {
+            @unlink(dirname(__DIR__, 3) . '/uploads/' . $new_photo);
+        }
         error_log('Survey verify/merge failed: ' . $e->getMessage());
         redirect('review.php?id=' . $id, 'Something went wrong while merging this submission. Please try again.', 'error');
     }
 
+    // Used or not, the unreviewed original is no longer needed.
+    survey_photo_delete($survey_photo);
+
     $verb = $merge_mode === 'existing' ? "updated resident #$target_id" : "added as new resident #$target_id";
+    if ($new_photo !== null) {
+        $verb .= ', ID photo approved';
+    } elseif ($survey_photo) {
+        $verb .= ', submitted photo not used';
+    }
     log_activity($staff_id, "Verified survey submission #$id  $verb");
     redirect('index.php', "Submission verified and $verb.", 'success');
 }
@@ -196,6 +232,17 @@ function handle_intake(): void
         redirect('bhw-intake.php');
     }
 
+    // Optional ID photo taken at the visit (2026-10): unreviewed until the
+    // Secretary decides, same as an online one (includes/survey.php).
+    $photo = survey_photo_store($_FILES['photo'] ?? []);
+    if (!$photo['ok']) {
+        flash_form_errors([$photo['error'] . ' Choose the photo again, or leave it out.'], $_POST);
+        redirect('bhw-intake.php');
+    }
+    if ($photo['path']) {
+        $data['_photo'] = $photo['path'];
+    }
+
     try {
         $match = find_matching_resident($pdo, $data);
 
@@ -219,11 +266,12 @@ function handle_intake(): void
         // normally.
         log_activity(
             (int) $_SESSION['user_id'],
-            "BHW intake: submitted survey #$new_id" . ($match ? '  possible duplicate flagged' : '')
+            "BHW intake: submitted survey #$new_id" . ($match ? '  possible duplicate flagged' : '') . (isset($data['_photo']) ? ' (with ID photo)' : '')
         );
 
         redirect('index.php', "Survey recorded for $full_name. It will still go through the same review as an online submission.", 'success');
     } catch (PDOException $e) {
+        survey_photo_delete($data['_photo'] ?? null);
         error_log('BHW survey intake failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
         redirect('bhw-intake.php');
