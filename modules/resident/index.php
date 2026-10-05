@@ -92,6 +92,8 @@ $services = [
 
 $page_title = 'Barangay Balibago, Lian, Batangas | Online Barangay Services';
 $meta_description = 'Request barangay clearance, indigency, residency and ID online, reserve the barangay court, and read announcements from Barangay Balibago, Lian, Batangas.';
+require_once __DIR__ . '/../../includes/seo.php';
+$json_ld = seo_office_json_ld(); // the barangay hall, from Barangay Settings
 require __DIR__ . '/partials/header.php';
 ?>
 

@@ -49,6 +49,10 @@ $canonical = APP_BASE_URL . '/modules/resident/announcements-view.php?id=' . (in
 $meta_image = !empty($ann['file_name']) && is_file(__DIR__ . '/../../uploads/' . $ann['file_name'])
     ? APP_BASE_URL . '/uploads/' . implode('/', array_map('rawurlencode', explode('/', $ann['file_name'])))
     : null;
+$json_ld = seo_article_json_ld(
+    (string) $ann['announcement_title'], $meta_description, $canonical, $meta_image,
+    $ann['date_added'] ?? null, $ann['date_modified'] ?? null
+);
 require __DIR__ . '/partials/header.php';
 ?>
 
