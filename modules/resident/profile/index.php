@@ -25,6 +25,7 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/sms-helper.php';
 
 require_resident_login();
 
@@ -403,6 +404,9 @@ require __DIR__ . '/../portal/partials/header.php';
 <div class="section">
     <h2>Notification Preferences</h2>
     <p class="text-muted" style="margin-bottom: var(--spacing-24);">Choose which updates you'd like to receive via SMS.</p>
+    <?php if (!sms_enabled()): ?>
+        <p class="text-muted" style="margin-bottom: var(--spacing-24);">SMS notifications are currently turned off by the barangay. Your choices below are saved and apply once they're back on.</p>
+    <?php endif; ?>
     <form method="post" action="controller.php">
         <?= csrf_input() ?>
         <div class="prefs-group">

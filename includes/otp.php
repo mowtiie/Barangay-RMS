@@ -322,9 +322,10 @@ function otp_login_state(array $account): array
 {
     $email = trim((string) ($account['email'] ?? ''));
     $phone = trim((string) ($account['contact_no'] ?? ''));
+    require_once __DIR__ . '/sms-helper.php';
     return [
         'destination' => filter_var($email, FILTER_VALIDATE_EMAIL) ? otp_mask_email($email) : null,
-        'can_sms'     => $phone !== '' && preg_match('/\d{7,}/', preg_replace('/\D/', '', $phone)) === 1,
+        'can_sms'     => sms_enabled() && $phone !== '' && preg_match('/\d{7,}/', preg_replace('/\D/', '', $phone)) === 1,
         'sms_to'      => $phone !== '' ? otp_mask_phone($phone) : null,
         'resend_in'   => OTP_RESEND_SECONDS,
         'error'       => null,

@@ -25,6 +25,12 @@
  * send and a successful one look the same in the table  only the
  * error log tells them apart.
  *
+ * .env SMS_ENABLED=0 switches SMS off entirely (blank/missing = on, the
+ * same rule as OTP_ENABLED): nothing is sent, nothing is written to
+ * sms_log, announcements skip the broadcast, and the OTP screen stops
+ * offering "Send by SMS instead". For a demo or when Semaphore credit
+ * runs out; SEMAPHORE_API_KEY blank is the softer "log only" mode.
+ *
  * NOT auto-loaded by includes/init.php  require_once this only on the
  * controllers that actually send notifications.
  * =====================================================================
@@ -40,7 +46,7 @@ const SEMAPHORE_API_BASE = 'https://api.semaphore.co/api/v4';
  * paymongo_config() does  this file can be require_once'd from a
  * controller function where that variable isn't reliably in scope.
  *
- * @return array{api_key: string, sender_name: string}
+ * @return array{enabled: bool, api_key: string, sender_name: string}
  */
 function sms_config(): array
 {
@@ -55,11 +61,19 @@ function sms_config(): array
         $env = [];
     }
 
+    $enabled = strtolower(trim((string) ($env['SMS_ENABLED'] ?? '')));
     $cfg = [
+        'enabled'     => !in_array($enabled, ['0', 'false', 'off', 'no'], true),
         'api_key'     => trim($env['SEMAPHORE_API_KEY'] ?? ''),
         'sender_name' => trim($env['SEMAPHORE_SENDER_NAME'] ?? ''),
     ];
     return $cfg;
+}
+
+/** .env SMS_ENABLED  blank/missing means ON (see file header). */
+function sms_enabled(): bool
+{
+    return sms_config()['enabled'];
 }
 
 /**
@@ -82,6 +96,9 @@ function sms_is_configured(): bool
 function semaphore_send_sms(string $contact_no, string $message): array
 {
     $cfg = sms_config();
+    if (!$cfg['enabled']) {
+        return ['ok' => false, 'error' => 'SMS is switched off (.env SMS_ENABLED=0).'];
+    }
     if ($cfg['api_key'] === '') {
         return ['ok' => false, 'error' => 'Semaphore API key is not configured (.env SEMAPHORE_API_KEY).'];
     }
@@ -147,7 +164,7 @@ function send_sms_notification(?string $contact_no, string $message): bool
 
     $contact_no = $contact_no !== null ? trim($contact_no) : '';
     $message = trim($message);
-    if ($message === '') {
+    if ($message === '' || !sms_enabled()) {
         return false;
     }
 
@@ -186,6 +203,9 @@ function send_sms_notification(?string $contact_no, string $message): bool
  */
 function send_sms_broadcast_to_residents(PDO $pdo, string $message): int
 {
+    if (!sms_enabled()) {
+        return 0;
+    }
     $rows = $pdo->query(
         "SELECT contact_no FROM resident_records
          WHERE archive IS NULL

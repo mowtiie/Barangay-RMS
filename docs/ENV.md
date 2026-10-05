@@ -84,7 +84,7 @@ rules were tested against PHP 8.2's actual behaviour:
 | **Wrap secrets in single quotes** | `DB_PASS='p@ss!w;rd=1'` | Unquoted, `;` silently cuts the value off (`abc;def` → `abc`) and `!` or `=` make the file fail to parse. Inside single quotes everything is literal. |
 | A secret containing `'` goes in double quotes | `MAIL_PASS="it's$ecret"` | Single quotes can't contain `'`. Inside double quotes `\"` is a literal `"`. |
 | **Never `${` in a value**, even quoted | | `${NAME}` is replaced by an environment variable inside double quotes too. Only single quotes keep it literal. |
-| **Switches: use `0`, never `off`/`no`/`false`** | `OTP_ENABLED=0` | Unquoted `off`, `no`, `false` and `none` are read as an **empty** value, and empty means **on** for `OTP_ENABLED` and `DATA_RETENTION_ENABLED`. `on`/`yes`/`true` become `1`. |
+| **Switches: use `0`, never `off`/`no`/`false`** | `OTP_ENABLED=0` | Unquoted `off`, `no`, `false` and `none` are read as an **empty** value, and empty means **on** for `OTP_ENABLED`, `SMS_ENABLED` and `DATA_RETENTION_ENABLED`. `on`/`yes`/`true` become `1`. |
 | Windows paths are fine unquoted | `MYSQLDUMP_PATH=C:\xampp\mysql\bin\mysqldump.exe` | Backslashes are not escapes. |
 | Commented-out line = not set | `;MYSQL_CLI_PATH=...` | Same as leaving the key out. |
 
@@ -142,6 +142,7 @@ Locally that needs a tunnel: see [§5.2](#52-local--tunnel-paymongo-testing).
 |---|---|---|---|
 | `SEMAPHORE_API_KEY` | | log only | semaphore.co → Account → API Key. Blank: each SMS is still written to `sms_log` but nothing is sent. |
 | `SEMAPHORE_SENDER_NAME` | | shared default sender | A custom name needs Semaphore's manual approval; leave blank until approved. |
+| `SMS_ENABLED` | | **on** | Set to `0` to switch SMS off entirely: no message is sent **or** written to `sms_log` (announcement broadcast, document request and court reservation notices), and the login code screen hides "Send by SMS instead" (codes go by email only). Residents' SMS preferences are kept. Use it for a demo or when Semaphore credit runs out; a blank `SEMAPHORE_API_KEY` is the softer "log only" mode. Write `0`, not `off` (§3). |
 
 ### 4.5 Email (SMTP)
 
