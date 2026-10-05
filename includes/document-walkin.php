@@ -40,7 +40,7 @@ function docreq_walkin_resident(PDO $pdo, int $residentId): ?array
 {
     $stmt = $pdo->prepare(
         'SELECT rr.id, rr.firstname, rr.midname, rr.lastname, rr.dob, rr.pob_city, rr.pob_province,
-                rr.contact_no, rr.email, rr.sitio
+                rr.contact_no, rr.email, rr.sitio, rr.house_no, rr.gender, rr.civil_status, rr.image
            FROM resident_records rr
           WHERE rr.id = ? AND ' . DOCREQ_WALKIN_RESIDENT_WHERE
     );

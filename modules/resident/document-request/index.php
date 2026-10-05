@@ -117,6 +117,13 @@ foreach ($pdo->query('SELECT id, doctype_name FROM document_type ORDER BY id') a
 $availability = [];
 foreach ($doc_types as $id => $name) {
     $availability[$id] = docreq_online_availability($id);
+    // A Clearance states "no pending case": a same-name open blotter sends
+    // the resident to the hall instead (includes/document-details.php). The
+    // wording doesn't say why, since the match may be someone else.
+    if ($name === DOCREQ_DOCTYPE_CLEARANCE && $availability[$id]['ok'] && $is_verified
+        && docreq_pending_blotters($pdo, $resident['firstname'], $resident['lastname'])) {
+        $availability[$id] = ['ok' => false, 'fee' => $availability[$id]['fee'], 'message' => 'Please request it at the barangay hall, where staff will check your records and issue it there.'];
+    }
 }
 $copy_limit = docreq_online_copy_limit();
 // For the inline duplicate-rule warning; the controller re-checks.
@@ -168,7 +175,9 @@ require __DIR__ . '/../portal/partials/header.php';
     .docreq-issued-to { margin: 0 0 var(--spacing-16); font-size: var(--font-size-small); color: var(--color-text-light); }
     .docreq-issued-to strong { color: var(--color-text); }
     .docreq-pay-note { margin: var(--spacing-8) 0 0; font-size: var(--font-size-small); color: var(--color-text-light); }
-    .docreq-pay-note[hidden], [data-dup-warning][hidden] { display: none; }
+    .docreq-pay-note[hidden], [data-dup-warning][hidden], [data-emergency][hidden] { display: none; }
+    .form-row { display: flex; gap: var(--spacing-16); flex-wrap: wrap; }
+    .form-row-2col > .form-group { flex: 1; min-width: 200px; }
 
     /* My Documents */
     .docs-filter { display: flex; gap: var(--spacing-8); margin-bottom: var(--spacing-16); flex-wrap: wrap; }
@@ -292,6 +301,24 @@ require __DIR__ . '/../portal/partials/header.php';
                     );
                     ?>
                     <div class="alert alert-warning" data-dup-warning hidden></div>
+                </div>
+
+                <?php // Barangay ID only (printed on the back of the card); shown by initDocreqForm(), required by the controller. ?>
+                <div class="docreq-step" data-emergency hidden>
+                    <h3>3. Emergency contact</h3>
+                    <p class="text-muted" style="margin-top:0;">Printed on the back of your Barangay ID: who to contact if something happens to you.</p>
+                    <div class="form-row form-row-2col">
+                        <div class="form-group">
+                            <label for="emergency_name">Contact person *</label>
+                            <input type="text" id="emergency_name" name="emergency_name" class="form-input" maxlength="100"
+                                   value="<?= esc((string) $val('emergency_name')) ?>" placeholder="e.g. Maria Dela Cruz">
+                        </div>
+                        <div class="form-group">
+                            <label for="emergency_contact">Their phone number *</label>
+                            <input type="text" id="emergency_contact" name="emergency_contact" class="form-input" maxlength="20"
+                                   value="<?= esc((string) $val('emergency_contact')) ?>" placeholder="e.g. 0917 123 4567">
+                        </div>
+                    </div>
                 </div>
 
                 <?php // Filled by initDocreqForm() (ui.js) once a document is picked. ?>

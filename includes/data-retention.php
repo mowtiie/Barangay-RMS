@@ -92,7 +92,7 @@ function retention_rule_catalog(): array
             'from'   => 'the issue date', // staff-facing (settings page)
             'default_days' => 30, 'min_days' => 7, 'max_days' => 365,
             'short'  => 'issued document requests erased',
-            'data'   => 'Personal details on an issued (or later revoked) document request: date and place of birth, email, contact number, the purpose as written, and the payment link',
+            'data'   => 'Personal details on an issued (or later revoked) document request: date and place of birth, address, sex, civil status, email, contact number, the Barangay ID\'s photo link and emergency contact, the purpose as written, and the payment link',
             'starts' => 'after the document was issued',
             'action' => 'Erased. No more copies can be printed after this point — request a new one if you need the document again.',
             'kept'   => 'Reference code, document type, the name it was issued to, issue date, the purpose category, its printed copies\' numbers, and fee/payment status — so every copy\'s QR code can still be verified and the barangay\'s revenue records stay complete.',
@@ -501,17 +501,23 @@ function retention_rule_docreq_released(PDO $pdo, int $actor, string $uploads_di
          WHERE ((s.status_name IN (?, ?) AND COALESCE(dr.issued_at, dr.date_modified, dr.date_added) < NOW() - INTERVAL ? DAY)
                 OR (dr.archive IS NOT NULL AND dr.archive < NOW() - INTERVAL ? DAY))
            AND (dr.dob IS NOT NULL OR dr.pob_city IS NOT NULL OR dr.pob_province IS NOT NULL OR dr.email IS NOT NULL OR dr.contactno IS NOT NULL
-                OR dr.docreq_purpose IS NOT NULL OR dr.paymongo_checkout_url IS NOT NULL)',
+                OR dr.docreq_purpose IS NOT NULL OR dr.paymongo_checkout_url IS NOT NULL
+                OR dr.address IS NOT NULL OR dr.sex IS NOT NULL OR dr.civil_status IS NOT NULL OR dr.photo_path IS NOT NULL
+                OR dr.emergency_name IS NOT NULL OR dr.emergency_contact IS NOT NULL)',
         [DOCREQ_STATUS_COMPLETED, DOCREQ_STATUS_REVOKED, $days, $days], $dry_run,
         function (array $r) use ($pdo, $actor, $days): bool {
             return retention_apply($pdo, $actor,
                 function () use ($pdo, $r): int {
                     // date_modified deliberately untouched  it is still the
                     // release-date fallback for rows without issued_at.
+                    // photo_path only drops the reference; the photo file
+                    // belongs to the resident record and stays.
                     $u = $pdo->prepare(
                         'UPDATE document_request
                          SET dob = NULL, pob_city = NULL, pob_province = NULL, email = NULL, contactno = NULL,
-                             docreq_purpose = NULL, paymongo_checkout_url = NULL
+                             docreq_purpose = NULL, paymongo_checkout_url = NULL,
+                             address = NULL, sex = NULL, civil_status = NULL, emergency_name = NULL, emergency_contact = NULL,
+                             photo_path = NULL
                          WHERE id = ?'
                     );
                     $u->execute([$r['id']]);

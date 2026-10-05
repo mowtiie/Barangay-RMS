@@ -52,7 +52,8 @@ if ($action === '') {
 }
 
 $stmt = $pdo->prepare(
-    'SELECT id, firstname, midname, lastname, dob, pob_city, pob_province, email, contact_no, verification_status
+    'SELECT id, firstname, midname, lastname, dob, pob_city, pob_province, email, contact_no, verification_status,
+            house_no, sitio, gender, civil_status, image
        FROM resident_records WHERE id = ? AND archive IS NULL'
 );
 $stmt->execute([$resident_id]);
@@ -111,6 +112,18 @@ function handle_submit(array $resident): void
         }
     }
 
+    // 2026-10 printed-document redesign (includes/document-details.php):
+    // the Barangay ID's emergency contact, and the Clearance's blotter
+    // check. A same-name open blotter sends them to the hall, where staff
+    // decide; it may be someone else with the same name.
+    [$emergency_errors, $emergency_name, $emergency_contact] = $doc_name !== false
+        ? docreq_emergency_validate($_POST, (string) $doc_name) : [[], null, null];
+    $errors = array_merge($errors, $emergency_errors);
+    if (!$errors && $doc_name === DOCREQ_DOCTYPE_CLEARANCE
+        && docreq_pending_blotters($pdo, $resident['firstname'], $resident['lastname'])) {
+        $errors[] = 'We can\'t issue a Barangay Clearance online for you right now. Please visit the barangay hall, where staff will check your records and issue it there.';
+    }
+
     if (!$errors) {
         $block = docreq_duplicate_block($pdo, $resident_id, $doc_type, $purpose_id, $purpose_text);
         if ($block !== null) {
@@ -128,6 +141,7 @@ function handle_submit(array $resident): void
     $fee = docreq_fee($doc_type);
     $free = $fee <= 0;
     $paymongo_id = payment_type_id($pdo, PAYMENT_TYPE_PAYMONGO);
+    $details = docreq_details_from_resident($resident, (string) $doc_name);
 
     try {
         $pdo->beginTransaction();
@@ -136,13 +150,16 @@ function handle_submit(array $resident): void
         $pdo->prepare(
             'INSERT INTO document_request
                 (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
-                 dob, pob_city, pob_province, email, contactno, docreq_status, docreq_purpose, purpose_id,
+                 dob, pob_city, pob_province, address, sex, civil_status, photo_path, emergency_name, emergency_contact,
+                 email, contactno, docreq_status, docreq_purpose, purpose_id,
                  transac_status, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
         )->execute([
             $ref_code, $resident_id, DOCREQ_CHANNEL_ONLINE, $doc_type, $free ? null : $paymongo_id,
             $resident['firstname'], $resident['midname'] ?: null, $resident['lastname'], $resident['dob'] ?: null,
-            $resident['pob_city'] ?: null, $resident['pob_province'] ?: null, $resident['email'] ?: null,
+            $resident['pob_city'] ?: null, $resident['pob_province'] ?: null,
+            $details['address'], $details['sex'], $details['civil_status'], $details['photo_path'], $emergency_name, $emergency_contact,
+            $resident['email'] ?: null,
             $resident['contact_no'] ?: null, docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT),
             $purpose_text, $purpose_id, DOCREQ_TRANSAC_PENDING,
         ]);

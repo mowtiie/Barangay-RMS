@@ -82,7 +82,7 @@ $recent = $recent->fetchAll();
         .walkin-search .combobox-options li small { display: block; color: var(--color-text-light); font-size: var(--font-size-small); }
         .walkin-picked { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-8) var(--spacing-16); margin: var(--spacing-8) 0 var(--spacing-16); padding: var(--spacing-8) var(--spacing-16); border-radius: var(--border-radius-md); background: var(--color-surface-2); border: 1px solid var(--color-border); }
         .walkin-picked strong { font-size: var(--font-size-base); }
-        .walkin-picked[hidden], .walkin-warning[hidden] { display: none; } /* their own display rules would beat [hidden] */
+        .walkin-picked[hidden], .walkin-warning[hidden], [data-emergency][hidden] { display: none; } /* their own display rules would beat [hidden] */
         .walkin-hint { margin: var(--spacing-8) 0 var(--spacing-16); color: var(--color-text-light); font-size: var(--font-size-small); }
         .walkin-total { margin: 0 0 var(--spacing-16); color: var(--color-text-light); font-size: var(--font-size-small); }
         .walkin-total strong { color: var(--color-text); }
@@ -179,6 +179,33 @@ $recent = $recent->fetchAll();
                                 <label for="email">Email</label>
                                 <input type="email" id="email" name="email" class="form-input" maxlength="50" value="<?= esc($val('email')) ?>">
                             </div>
+                            <?php // Printed on the document (2026-10 redesign, includes/document-details.php). ?>
+                            <div class="form-group">
+                                <label for="house_no">House no.</label>
+                                <input type="text" id="house_no" name="house_no" class="form-input" maxlength="50" value="<?= esc($val('house_no')) ?>">
+                            </div>
+                            <div class="form-group">
+                                <label for="sitio">Sitio / Purok</label>
+                                <input type="text" id="sitio" name="sitio" class="form-input" maxlength="50" value="<?= esc($val('sitio')) ?>">
+                            </div>
+                            <div class="form-group">
+                                <label for="sex">Sex</label>
+                                <select id="sex" name="sex" class="form-select">
+                                    <option value="">-- Select --</option>
+                                    <?php foreach (DOCREQ_SEX_OPTIONS as $o): ?>
+                                        <option value="<?= esc($o) ?>" <?= $val('sex', 'gender') === $o ? 'selected' : '' ?>><?= esc($o) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="civil_status">Civil status</label>
+                                <select id="civil_status" name="civil_status" class="form-select">
+                                    <option value="">-- Select --</option>
+                                    <?php foreach (DOCREQ_CIVIL_STATUS_OPTIONS as $o): ?>
+                                        <option value="<?= esc($o) ?>" <?= $val('civil_status') === $o ? 'selected' : '' ?>><?= esc($o) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
                         </div>
                     </fieldset>
 
@@ -203,6 +230,29 @@ $recent = $recent->fetchAll();
                             </div>
                         </div>
                         <div class="alert alert-warning walkin-warning" data-dup-warning hidden></div>
+
+                        <?php // Barangay ID only; shown/required by initWalkinForm(), enforced by the controller. ?>
+                        <div class="form-section-grid" data-emergency hidden>
+                            <div class="form-group">
+                                <label for="emergency_name">Emergency contact person *</label>
+                                <input type="text" id="emergency_name" name="emergency_name" class="form-input" maxlength="100"
+                                       value="<?= esc((string) ($old['emergency_name'] ?? '')) ?>" placeholder="Who to contact in an emergency">
+                            </div>
+                            <div class="form-group">
+                                <label for="emergency_contact">Their phone number *</label>
+                                <input type="text" id="emergency_contact" name="emergency_contact" class="form-input" maxlength="20"
+                                       value="<?= esc((string) ($old['emergency_contact'] ?? '')) ?>" placeholder="e.g. 0917 123 4567">
+                            </div>
+                        </div>
+
+                        <?php if (!empty($old['blotter_match'])): ?>
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="blotter_confirmed" value="1">
+                                    I checked the blotter records: issue the Clearance anyway (e.g. it's a different person with the same name)
+                                </label>
+                            </div>
+                        <?php endif; ?>
                     </fieldset>
 
                     <!-- 3. COPIES & PAYMENT -->

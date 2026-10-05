@@ -47,6 +47,11 @@ if ($id > 0) {
         'pob_province' => (string) $r['pob_province'],
         'contactno'    => (string) $r['contact_no'],
         'email'        => (string) $r['email'],
+        // Printed on the certificates / Barangay ID (2026-10).
+        'house_no'     => (string) $r['house_no'],
+        'sitio'        => (string) $r['sitio'],
+        'sex'          => in_array($r['gender'], DOCREQ_SEX_OPTIONS, true) ? $r['gender'] : '',
+        'civil_status' => in_array($r['civil_status'], DOCREQ_CIVIL_STATUS_OPTIONS, true) ? $r['civil_status'] : '',
         'valid_docs'   => docreq_valid_documents_for_resident($pdo, $id),
     ]);
     exit;

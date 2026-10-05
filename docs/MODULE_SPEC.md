@@ -169,6 +169,43 @@ issuance details.
 > Online requests are issued automatically (Phase 5, see 1.1.1); staff no
 > longer review them, so the old edit / advance / reject actions are gone.
 
+> REVISION (2026-10, printed documents  confirm with adviser;
+> `includes/document-print.php`). Two layouts instead of one generic
+> sheet:
+> - **Certificates** (Clearance, Indigency, Residency): A4, formal
+>   letterhead with the seals, "TO WHOM IT MAY CONCERN", standard
+>   Philippine barangay wording written per document
+>   (`docreq_certificate_paragraphs()`), the issue line ("Issued this 5th
+>   day of October, 2026…"), the Punong Barangay's signature, and a slim
+>   bottom strip with the **QR made smaller per the adviser (~2 cm)**,
+>   ref no., copy number and validity. The full verify URL is no longer
+>   printed.
+> - **Barangay ID**: a real card, 85.6 × 54 mm, front and back side by
+>   side on A4 with cut lines, one copy per page. Front: seals, name,
+>   address, birth date, sex, civil status, ID no. (ref code), valid
+>   until, and the **Resident Records photo** (staff-uploaded only)  or
+>   an "affix 1×1 photo here, stamped by the barangay" box when there is
+>   none. Back: emergency contact, issue date, a ~1.5 cm QR, holder's
+>   signature line, the Punong Barangay's signature, "if found, return".
+>
+> The wording only claims what the system can back up. A **Clearance**
+> says "based on the records of this office, has no pending case": before
+> one is issued, the system looks for an open (not Settled) blotter whose
+> respondent has the same first and last name. Online, a match makes the
+> Clearance unavailable ("please request it at the barangay hall");
+> at Walk-in Issuance, staff must tick "I checked the blotter records" to
+> issue anyway (blotters are stored by name only, so a match can be a
+> different person). An **Indigency** says "as declared by the applicant
+> and per the records of this office".
+>
+> New details saved on each request when it's made (like dob/pob):
+> address (house no. + sitio), sex, civil status, the ID photo link, and
+> for a Barangay ID only an **emergency contact** (name + number, asked
+> on both request forms). Six new `document_request` columns, **not in
+> the approved data dictionary** (`scripts/migrate-document-details.php`);
+> erased with the other personal details by the `docreq_released`
+> retention rule.
+
 ### 2.4 Blotter Records
 Secretary manages blotter/complaint records: active, settled, and
 scheduled cases.
