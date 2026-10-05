@@ -339,8 +339,9 @@ use that one as `resident2` below, or register another and verify it.
 - [ ] Add an **Active** blotter with the respondent named like a test
       resident → online, Barangay Clearance is greyed out "request it at the
       barangay hall"; Walk-in Issuance stops with the case numbers and only
-      issues after ticking "I checked the blotter records". Settle the
-      blotter → online works again.
+      issues after ticking the "different person" confirmation (the Audit
+      Trail entry names the blotter case #). Settle the blotter → online
+      works again, and walk-in issues with no confirmation.
 - [ ] As `bhw`: Walk-in Issuance, Issued Documents, `resident-search.php`
       → 403. As `admin`: same.
 

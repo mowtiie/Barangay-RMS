@@ -32,7 +32,7 @@ Request + Request Tracker (resident), 2.6 Revenue Records, 2.7 Audit Trail.
 |---|---|---|
 | D1 | Online payment | **PayMongo only.** Generated when the webhook confirms payment; a ₱0 document is generated on submit. E-Wallet / Bank Transfer no longer offered online. |
 | D2 | Online applicant details | **Locked** to the resident's own verified `resident_records` row (read-only on the form). |
-| D3 | Barangay Clearance blotter check | **None. Instant like the others.** (Blotter names are free text, so no reliable automated check exists.) |
+| D3 | Barangay Clearance blotter check | ~~None. Instant like the others.~~ **Superseded 2026-10-05 (Punong Barangay interview): a respondent in an unsettled blotter case cannot get a Clearance.** Same-name match on an Active/Scheduled (not Settled) case: online the Clearance is unavailable ("request it at the barangay hall"); at Walk-in Issuance staff can only proceed by confirming the applicant is a *different person*, which names the case numbers in the Audit Trail. Settled cases do not block. `docreq_pending_blotters()` in `includes/document-details.php`. |
 | D4 | Signature / seal | **Valid as printed.** No visit to the hall needed. |
 | D5a | What one copy is | One explicit **"Print a copy"** click, confirmed. Each copy is numbered ("Copy 2 of 3") and has its **own QR code**. Staff can **grant an extra copy** (logged, with reason). |
 | D5b | How many | **One barangay-wide setting, default 3** (Barangay Settings). |
@@ -459,3 +459,4 @@ Each phase is independently testable and committable.
 4. Copy limit is a **numbered-copy deterrent**, not hard copy protection (§6).
 5. Retention vs. copies: 30-day default print window vs. 6-month validity (§13 note).
 6. Online document requests become PayMongo-only (E-Wallet / Bank Transfer dropped online).
+7. Clearance blotter rule (D3, from the Punong Barangay interview): unsettled case as respondent blocks it; Settled does not; walk-in "different person" override is audit-logged.
