@@ -262,14 +262,14 @@ function handle_issue_walkin(): void
             'INSERT INTO document_request
                 (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
                  dob, pob_city, pob_province, email, contactno, docreq_status, docreq_purpose, purpose_id,
-                 transac_status, qr_code_value, issued_at, validity_months_at_release, issued_by, fee_note, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?, NOW())'
+                 transac_status, qr_code_value, issued_at, validity_months_at_release, signatory_id, issued_by, fee_note, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
             $ref_code, $resident_id ?: null, DOCREQ_CHANNEL_WALKIN, $doc_type, $payment_type,
             $a['firstname'], $a['midname'], $a['lastname'], $a['dob'], $a['pob_city'], $a['pob_province'],
             $a['email'], $a['contactno'], docreq_status_id($pdo, DOCREQ_STATUS_COMPLETED), $purpose_text, $purpose_id,
-            DOCREQ_TRANSAC_PAID, qr_code_token(), docreq_validity_months($doc_type), $staff_id, $stored_note,
+            DOCREQ_TRANSAC_PAID, qr_code_token(), docreq_validity_months($doc_type), current_signatory_id($pdo), $staff_id, $stored_note,
         ]);
         $id = (int) $pdo->lastInsertId();
 

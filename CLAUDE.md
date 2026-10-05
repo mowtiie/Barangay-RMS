@@ -126,6 +126,12 @@ work here; the System Administrator does NOT (see the role table above).
   Policy/Terms/the chatbot) and the court reservation booking window.
   Catalog: `includes/barangay-settings.php`; not the System
   Administrator, same reasoning as 2.6.1.
+  > 2026-10: also the letterhead seals and the Punong Barangay's name +
+  > uploaded signature (permission `barangay_settings.signature`, default
+  > Chairman only). The signatory is versioned (`document_signatories`)
+  > and frozen per document (`document_request.signatory_id`), like
+  > validity; helpers in `includes/document-signatory.php`. New table +
+  > column are not in the approved data dictionary, confirm with adviser.
 
 ## Database conventions
 - One database, InnoDB engine, `utf8mb4`.

@@ -22,6 +22,7 @@ require_once __DIR__ . '/barangay-settings.php';
 require_once __DIR__ . '/paymongo-helper.php';
 require_once __DIR__ . '/sms-helper.php';
 require_once __DIR__ . '/data-retention.php'; // docreq_is_expired(): the print window ends when details are erased
+require_once __DIR__ . '/document-signatory.php'; // current_signatory_id(): frozen onto the document at issue
 
 /** How long a just-printed copy can be reopened (a cancelled print dialog, a jammed printer) before it counts as handed out. */
 const DOCREQ_COPY_REOPEN_MINUTES = 15;
@@ -57,8 +58,8 @@ function docreq_online_availability(int $docTypeId): array
 }
 
 /**
- * Issue an online request: Completed, QR token, issue date, validity and
- * copy limit frozen now. Run inside the caller's transaction. Guarded on
+ * Issue an online request: Completed, QR token, issue date, validity,
+ * copy limit and signatory (includes/document-signatory.php) frozen now. Run inside the caller's transaction. Guarded on
  * the current status so a repeated webhook delivery can't re-issue.
  *
  * @return bool true if this call issued it
@@ -68,12 +69,12 @@ function docreq_issue_online(PDO $pdo, int $id, int $docTypeId, string $transacS
     $stmt = $pdo->prepare(
         'UPDATE document_request
             SET docreq_status = ?, transac_status = ?, qr_code_value = COALESCE(qr_code_value, ?),
-                issued_at = NOW(), validity_months_at_release = ?, copies_allowed = ?, date_modified = NOW()
+                issued_at = NOW(), validity_months_at_release = ?, copies_allowed = ?, signatory_id = ?, date_modified = NOW()
           WHERE id = ? AND docreq_status = ?'
     );
     $stmt->execute([
         docreq_status_id($pdo, DOCREQ_STATUS_COMPLETED), $transacStatus, bin2hex(random_bytes(16)),
-        docreq_validity_months($docTypeId), docreq_online_copy_limit(),
+        docreq_validity_months($docTypeId), docreq_online_copy_limit(), current_signatory_id($pdo),
         $id, docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT),
     ]);
     return $stmt->rowCount() > 0;

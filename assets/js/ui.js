@@ -1951,6 +1951,7 @@ function initUI() {
     initWalkinForm();
     initDocreqForm();
     initFeeSettings();
+    initSettingsForm();
     initServiceWorker();
 }
 
@@ -2238,6 +2239,154 @@ function wireSettingsSaveBar(form, collect) {
     });
 
     run();
+}
+
+/**
+ * Barangay Settings (2026-10 revamp, modules/admin/barangay-settings/).
+ * Live previews (footer contact block, signature block, letterhead
+ * seals, court hours), the "Custom…" boxes of the two preset dropdowns,
+ * image previews for chosen files, and the shared save bar
+ * (wireSettingsSaveBar()). The controller re-validates everything.
+ */
+function initSettingsForm() {
+    var form = document.querySelector('form[data-settings-form]');
+    if (!form) {
+        return;
+    }
+    var objectUrls = new Map();
+
+    function mark(el, changed) { el.classList.toggle('is-changed', changed); }
+    function shown(v) { return v === '' ? '(blank)' : '"' + v + '"'; }
+    function clock(hm) {
+        var p = hm.split(':'), h = parseInt(p[0], 10), m = p[1];
+        return ((h % 12) || 12) + ':' + m + (h < 12 ? ' AM' : ' PM');
+    }
+    function fileUrl(input) {
+        var file = input.files && input.files[0];
+        if (!file) { return null; }
+        if (!objectUrls.has(input) || objectUrls.get(input).file !== file) {
+            objectUrls.set(input, { file: file, url: URL.createObjectURL(file) });
+        }
+        return objectUrls.get(input).url;
+    }
+    function showImg(img, src) {
+        img.hidden = !src;
+        img.src = src || '';
+    }
+
+    function collect() {
+        var changes = [];
+
+        // Plain text / email / time fields.
+        form.querySelectorAll('input[data-track][data-initial]').forEach(function (input) {
+            var changed = input.value.trim() !== input.dataset.initial;
+            mark(input, changed);
+            if (changed) {
+                changes.push(input.dataset.track + ': ' + shown(input.dataset.initial) + ' → ' + shown(input.value.trim()));
+            }
+            var target = input.dataset.previewTarget;
+            if (target) {
+                var el = form.querySelector('[data-preview="' + target + '"]');
+                if (el) { el.textContent = input.value.trim() || '—'; }
+            }
+        });
+
+        // Preset dropdowns with a "Custom…" box.
+        form.querySelectorAll('select[data-preset-select]').forEach(function (sel) {
+            var group = sel.closest('.form-group');
+            var wrap = group.querySelector('[data-preset-custom-wrap]');
+            var custom = group.querySelector('[data-preset-custom]');
+            var unit = sel.dataset.unit;
+            wrap.hidden = sel.value !== 'custom';
+            custom.required = sel.value === 'custom';
+            var label = function (choice, customValue) {
+                if (choice !== 'custom') {
+                    var opt = sel.querySelector('option[value="' + choice + '"]');
+                    return opt ? opt.textContent : choice;
+                }
+                return customValue + ' ' + unit;
+            };
+            var oldV = sel.dataset.initial === 'custom' ? sel.dataset.initialCustom : sel.dataset.initial;
+            var newV = sel.value === 'custom' ? custom.value.trim() : sel.value;
+            var changed = newV !== '' && newV !== oldV;
+            mark(sel, changed && sel.value !== 'custom');
+            mark(custom, changed && sel.value === 'custom');
+            if (changed) {
+                changes.push(sel.dataset.track + ': ' + label(sel.dataset.initial, sel.dataset.initialCustom) + ' → ' + label(sel.value, newV));
+            }
+        });
+
+        // Court hours line.
+        var open = form.querySelector('[data-hours="open"]');
+        var close = form.querySelector('[data-hours="close"]');
+        var summary = form.querySelector('[data-hours-summary]');
+        if (open && close && summary) {
+            if (open.value && close.value) {
+                var mins = function (v) { var p = v.split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); };
+                var span = mins(close.value) - mins(open.value);
+                summary.classList.toggle('is-bad', span <= 0);
+                if (span <= 0) {
+                    summary.textContent = 'The closing time must be later than the opening time.';
+                } else {
+                    var h = Math.floor(span / 60), m = span % 60;
+                    summary.textContent = 'Open ' + clock(open.value) + ' to ' + clock(close.value) + ': '
+                        + h + ' hour' + (h === 1 ? '' : 's') + (m ? ' ' + m + ' min' : '') + ' a day.';
+                }
+            } else {
+                summary.textContent = '';
+            }
+        }
+
+        // Letterhead seals: preview, then mirror into the letterhead preview.
+        form.querySelectorAll('[data-image-slot]').forEach(function (slot) {
+            var key = slot.dataset.imageSlot;
+            var input = slot.querySelector('[data-image-input]');
+            var remove = slot.querySelector('[data-image-remove]');
+            var img = slot.querySelector('[data-image-preview]');
+            var url = fileUrl(input);
+            var src = url || (remove && remove.checked ? '' : img.dataset.original);
+            showImg(img, src);
+            slot.querySelector('.image-slot__empty').hidden = !!src;
+            var lh = form.querySelector('[data-letterhead-seal="' + key + '"]');
+            if (lh) { showImg(lh, src); }
+            mark(input, !!url);
+            if (url) {
+                changes.push(input.dataset.track + ': new image chosen');
+            } else if (remove && remove.checked) {
+                changes.push(remove.dataset.track + ': removed');
+            }
+        });
+
+        // Signature block.
+        var nameInput = form.querySelector('[data-sign-name]');
+        var namePreview = form.querySelector('[data-sign-name-preview]');
+        if (nameInput && namePreview) {
+            var n = nameInput.value.trim();
+            namePreview.textContent = n ? 'HON. ' + n.toUpperCase() : '';
+        }
+        var signInput = form.querySelector('[data-sign-input]');
+        var signPreview = form.querySelector('[data-sign-preview]');
+        if (signInput && signPreview) {
+            var signRemove = form.querySelector('[data-sign-remove]');
+            var signUrl = fileUrl(signInput);
+            showImg(signPreview, signUrl || (signRemove && signRemove.checked ? '' : signPreview.dataset.original));
+            mark(signInput, !!signUrl);
+            if (signUrl) {
+                changes.push('Signature image: new image chosen (documents issued from now on)');
+            } else if (signRemove && signRemove.checked) {
+                changes.push('Signature image: removed (documents issued from now on)');
+            }
+        }
+
+        return changes;
+    }
+
+    wireSettingsSaveBar(form, collect);
+    form.addEventListener('change', function (e) {
+        if (e.target.matches('[data-preset-select]') && e.target.value === 'custom') {
+            e.target.closest('.form-group').querySelector('[data-preset-custom]').focus();
+        }
+    });
 }
 
 /**

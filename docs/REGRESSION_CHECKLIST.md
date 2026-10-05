@@ -307,6 +307,19 @@ use that one as `resident2` below, or register another and verify it.
       off**; pick a validity preset and **Custom…** → the save bar counts
       both → **Save** lists old → new in the confirm dialog → saved and in
       the Audit Trail. Leaving the page with unsaved edits warns.
+- [ ] **Barangay Settings → Punong Barangay signature** (as `chairman`):
+      upload a PNG signature + change the name → the preview updates →
+      **Save** → a newly issued document (walk-in or online) prints the
+      signature over "HON. NAME". Reprint a document issued **before** the
+      change → it still shows the old name/no signature.
+- [ ] As `secretary`: the signature card is read-only; the contact,
+      seal and court cards still save. Forging a `signatory_name` POST
+      as secretary changes nothing.
+- [ ] **Letterhead seals**: upload a barangay and a municipal seal → they
+      appear left/right on every printout. Opening
+      `/uploads/document-images/<file>` directly → 403.
+- [ ] Upload a `.php` renamed to `.png`, or a 3 MB image, as a seal or
+      signature → rejected with a message, nothing saved, typed values kept.
 - [ ] As `bhw`: Walk-in Issuance, Issued Documents, `resident-search.php`
       → 403. As `admin`: same.
 

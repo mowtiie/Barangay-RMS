@@ -26,4 +26,10 @@
 /uploads/mail-preview/*
 !/uploads/mail-preview/.htaccess
 
+# The Punong Barangay's signature images and letterhead seals
+# (includes/document-signatory.php).
+!/uploads/document-images/
+/uploads/document-images/*
+!/uploads/document-images/.htaccess
+
 .claude/settings.local.json
