@@ -196,6 +196,10 @@ $verify_url = BASE_URL . '/modules/verify-document.php';
 $retry_value = strlen($code) === 6 ? strtoupper($code) : '';
 
 $page_title = 'Verify a Document  Barangay Balibago';
+// Shows a resident's name and document details: never list it in search
+// results (RA 10173). Deliberately NOT disallowed in robots.txt, so a
+// crawler can read this noindex instead of listing the bare URL.
+$robots = 'noindex, nofollow';
 require __DIR__ . '/resident/partials/header.php';
 ?>
 
