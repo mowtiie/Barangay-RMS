@@ -76,7 +76,10 @@ work here; the System Administrator does NOT (see the role table above).
 - 2.3 Document Request (Walk-in Issuance + Issued Documents, QR generation)  Chairman + Secretary
   > REVISION (2026-10, per adviser): no staff review  online requests
   > issue instantly (free, or when PayMongo confirms payment), walk-ins
-  > are issued on the spot from a Walk-in Issuance tab, with numbered
+  > are issued on the spot from a Walk-in Issuance tab (2026-10 printout
+  > redesign: certificates vs a real ID card, small QR, Clearance blotter
+  > check, saved address/sex/civil status/photo/emergency contact; see
+  > MODULE_SPEC 2.3), with numbered
   > copies + copy limits, predefined purposes, and revoke. Decisions, schema and
   > phases: `docs/DOCREQ_REVISION_PLAN.md` (all phases done 2026-10-05; adviser sign-offs in its §15). Walk-in vs
   > online is `document_request.channel`, NOT `resident_id IS NULL`;

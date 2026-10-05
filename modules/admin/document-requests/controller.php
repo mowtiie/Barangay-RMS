@@ -153,6 +153,7 @@ function handle_issue_walkin(): void
     $back = BASE_URL . '/modules/admin/document-requests/walkin.php';
     $errors = [];
     $a = [];
+    $res = null;
 
     // --- Who ------------------------------------------------------------
     $resident_id = (int) ($_POST['resident_id'] ?? 0);
@@ -211,6 +212,42 @@ function handle_issue_walkin(): void
         $errors = array_merge($errors, $purpose_errors);
     }
 
+    // --- Details printed on the document (2026-10, includes/document-details.php)
+    // A picked resident's come from Resident Records; a typed-in walk-in's
+    // as entered (no photo: only a Resident Records photo is trusted).
+    $doc_name_s = (string) $doc_name;
+    if ($res) {
+        $details = docreq_details_from_resident($res, $doc_name_s);
+    } else {
+        $sex = trim((string) ($_POST['sex'] ?? ''));
+        $civil = trim((string) ($_POST['civil_status'] ?? ''));
+        if ($sex !== '' && !in_array($sex, DOCREQ_SEX_OPTIONS, true)) {
+            $errors[] = 'Please choose a valid sex.';
+        }
+        if ($civil !== '' && !in_array($civil, DOCREQ_CIVIL_STATUS_OPTIONS, true)) {
+            $errors[] = 'Please choose a valid civil status.';
+        }
+        $details = [
+            'address'      => docreq_format_address(mb_substr(trim((string) ($_POST['house_no'] ?? '')), 0, 50), mb_substr(trim((string) ($_POST['sitio'] ?? '')), 0, 50)) ?: null,
+            'sex'          => in_array($sex, DOCREQ_SEX_OPTIONS, true) ? $sex : null,
+            'civil_status' => in_array($civil, DOCREQ_CIVIL_STATUS_OPTIONS, true) ? $civil : null,
+            'photo_path'   => null,
+        ];
+    }
+    [$emergency_errors, $emergency_name, $emergency_contact] = docreq_emergency_validate($_POST, $doc_name_s);
+    $errors = array_merge($errors, $emergency_errors);
+
+    // A Clearance says "no pending case": an open blotter against the same
+    // name needs staff to confirm it's someone else (or decide to issue anyway).
+    if ($doc_name_s === DOCREQ_DOCTYPE_CLEARANCE && empty($_POST['blotter_confirmed'])
+        && ($blotters = docreq_pending_blotters($pdo, (string) ($a['firstname'] ?? ''), (string) ($a['lastname'] ?? '')))) {
+        $refs = implode(', ', array_map(fn ($b) => '#' . $b['id'] . ' (' . $b['status'] . ')', $blotters));
+        $errors[] = 'This name matches ' . count($blotters) . ' open blotter case' . (count($blotters) === 1 ? '' : 's')
+            . " against a respondent with the same name: {$refs}. A Clearance states there is no pending case."
+            . ' Check Blotter Records, then tick "I checked the blotter records" to issue anyway.';
+        $_POST['blotter_match'] = '1';
+    }
+
     // --- Copies & payment -----------------------------------------------
     $copies_raw = trim((string) ($_POST['copies'] ?? ''));
     $copies = ctype_digit($copies_raw) ? (int) $copies_raw : 0;
@@ -261,13 +298,15 @@ function handle_issue_walkin(): void
         $stmt = $pdo->prepare(
             'INSERT INTO document_request
                 (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
-                 dob, pob_city, pob_province, email, contactno, docreq_status, docreq_purpose, purpose_id,
+                 dob, pob_city, pob_province, address, sex, civil_status, photo_path, emergency_name, emergency_contact,
+                 email, contactno, docreq_status, docreq_purpose, purpose_id,
                  transac_status, qr_code_value, issued_at, validity_months_at_release, signatory_id, issued_by, fee_note, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?, ?, NOW())'
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
             $ref_code, $resident_id ?: null, DOCREQ_CHANNEL_WALKIN, $doc_type, $payment_type,
             $a['firstname'], $a['midname'], $a['lastname'], $a['dob'], $a['pob_city'], $a['pob_province'],
+            $details['address'], $details['sex'], $details['civil_status'], $details['photo_path'], $emergency_name, $emergency_contact,
             $a['email'], $a['contactno'], docreq_status_id($pdo, DOCREQ_STATUS_COMPLETED), $purpose_text, $purpose_id,
             DOCREQ_TRANSAC_PAID, qr_code_token(), docreq_validity_months($doc_type), current_signatory_id($pdo), $staff_id, $stored_note,
         ]);

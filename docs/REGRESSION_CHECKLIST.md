@@ -320,6 +320,20 @@ use that one as `resident2` below, or register another and verify it.
       `/uploads/document-images/<file>` directly → 403.
 - [ ] Upload a `.php` renamed to `.png`, or a 3 MB image, as a seal or
       signature → rejected with a message, nothing saved, typed values kept.
+- [ ] **Printouts**: issue one of each document → the three certificates
+      print as one A4 page each (TO WHOM IT MAY CONCERN, the right wording,
+      issue line, signature, ~2 cm QR in the bottom strip; no blank second
+      page). The Barangay ID prints front + back at card size; measure it:
+      85.6 × 54 mm at 100% scale. Its QR scans from a phone.
+- [ ] Barangay ID for a resident **with** a Resident Records photo → the
+      photo is on the card; **without** → "Affix 1×1 photo here" box.
+- [ ] Barangay ID requires an emergency contact (online and walk-in); the
+      other three documents don't ask for one.
+- [ ] Add an **Active** blotter with the respondent named like a test
+      resident → online, Barangay Clearance is greyed out "request it at the
+      barangay hall"; Walk-in Issuance stops with the case numbers and only
+      issues after ticking "I checked the blotter records". Settle the
+      blotter → online works again.
 - [ ] As `bhw`: Walk-in Issuance, Issued Documents, `resident-search.php`
       → 403. As `admin`: same.
 

@@ -37,6 +37,9 @@ require_once __DIR__ . '/document-purposes.php';
 require_once __DIR__ . '/document-copies.php';
 // Walk-in Issuance: autofill eligibility, counter payment methods (plan §5.2).
 require_once __DIR__ . '/document-walkin.php';
+// 2026-10 printed-document redesign: saved address/sex/civil status/photo/
+// emergency contact, and the Clearance blotter check.
+require_once __DIR__ . '/document-details.php';
 
 /**
  * document_request_status lookup, seeded in docs/DATABASE_SCHEMA.sql as

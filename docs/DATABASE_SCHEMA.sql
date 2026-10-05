@@ -448,6 +448,17 @@ CREATE TABLE document_request (
   dob DATE,
   pob_city VARCHAR(100) NULL,      -- 2026-10 (adviser): place of birth split into City/Municipality +
   pob_province VARCHAR(100) NULL,  --   Province (one of PH_PROVINCES); replaces `pob TEXT` (scripts/migrate-split-place-of-birth.php)
+  -- 2026-10 PROPOSED ADDITIONS (printed-document redesign, not in the
+  -- approved data dictionary -- confirm with the adviser): details the
+  -- certificate wording and the Barangay ID card print, saved when the
+  -- request is made, like dob/pob above. Erased by the docreq_released
+  -- retention rule. scripts/migrate-document-details.php.
+  address VARCHAR(150) NULL,             -- house no. + sitio
+  sex VARCHAR(10) NULL,
+  civil_status VARCHAR(20) NULL,
+  photo_path VARCHAR(255) NULL,          -- Barangay ID: the Resident Records photo at the time (uploads/resident-ids/...)
+  emergency_name VARCHAR(100) NULL,      -- Barangay ID only
+  emergency_contact VARCHAR(20) NULL,    -- Barangay ID only
   email VARCHAR(50),
   contactno VARCHAR(50),
   docreq_status INT NOT NULL,

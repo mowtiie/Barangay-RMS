@@ -1976,6 +1976,7 @@ function initDocreqForm() {
     var summaryFee = form.querySelector('[data-summary-fee]');
     var summaryValidity = form.querySelector('[data-summary-validity]');
     var payNote = form.querySelector('[data-pay-note]');
+    var emergency = form.querySelector('[data-emergency]'); // Barangay ID only (2026-10)
     var button = form.querySelector('[data-submit-label]');
     var warning = form.querySelector('[data-dup-warning]');
     var blocking = [];
@@ -1998,6 +1999,11 @@ function initDocreqForm() {
             summaryValidity.textContent = months > 0 ? months + ' month' + (months === 1 ? '' : 's') : 'Does not expire';
         }
         payNote.hidden = !(chosen && fee > 0);
+        if (emergency) {
+            var isId = !!(chosen && opt.dataset.name === 'Barangay ID');
+            emergency.hidden = !isId;
+            emergency.querySelectorAll('input').forEach(function (el) { el.required = isId; });
+        }
         button.textContent = !chosen ? 'Get Document'
             : fee > 0 ? 'Continue to payment · ' + peso(fee) : 'Get it now · Free';
 
@@ -2428,7 +2434,7 @@ function initWalkinForm() {
     var note = form.querySelector('#fee_note');
     var expectedEl = form.querySelector('[data-expected]');
     var dupWarning = form.querySelector('[data-dup-warning]');
-    var fieldIds = ['firstname', 'midname', 'lastname', 'dob', 'pob_city', 'pob_province', 'contactno', 'email'];
+    var fieldIds = ['firstname', 'midname', 'lastname', 'dob', 'pob_city', 'pob_province', 'contactno', 'email', 'house_no', 'sitio', 'sex', 'civil_status'];
     var validDocs = [];
 
     function peso(n) {
@@ -2499,7 +2505,8 @@ function initWalkinForm() {
 
     function fill(d) {
         var map = { firstname: d.firstname, midname: d.midname, lastname: d.lastname, dob: d.dob,
-                    pob_province: d.pob_province, contactno: d.contactno, email: d.email };
+                    pob_province: d.pob_province, contactno: d.contactno, email: d.email,
+                    house_no: d.house_no, sitio: d.sitio, sex: d.sex, civil_status: d.civil_status };
         Object.keys(map).forEach(function (id) {
             var el = form.querySelector('#' + id);
             if (el) { el.value = map[id] || ''; }
@@ -2658,6 +2665,18 @@ function initWalkinForm() {
             el.addEventListener('input', updateDupWarning);
         }
     });
+
+    /* ---- 4. emergency contact: Barangay ID only (2026-10) ------- */
+    var emergency = form.querySelector('[data-emergency]');
+    function updateEmergency() {
+        if (!emergency) { return; }
+        var opt = docSel.options[docSel.selectedIndex];
+        var isId = !!(opt && opt.dataset.name === 'Barangay ID');
+        emergency.hidden = !isId;
+        emergency.querySelectorAll('input').forEach(function (el) { el.required = isId; });
+    }
+    docSel.addEventListener('change', updateEmergency);
+    updateEmergency();
 }
 
 /**
