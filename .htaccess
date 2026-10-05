@@ -60,12 +60,29 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # works on its own without this rule.
 RewriteRule ^staff/?$ staff.php [L]
 
+# robots.txt and sitemap.xml are generated (robots.php / sitemap.php) so
+# their paths and absolute URLs follow BASE_URL / APP_BASE_URL.
+RewriteRule ^robots\.txt$ robots.php [L]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# Search engines: keep staff-side pages, machine endpoints, private
+# uploads and the QR verify page (it shows a resident's name) out of
+# results, even if a page forgets its own noindex tag or something links
+# to it. Only /uploads/announcements/ stays indexable (public images).
+# The rule only sets a flag; the Header line below turns it into the
+# X-Robots-Tag response header.
+RewriteRule ^modules/(admin|webhooks)/ - [E=ROBOTS_NOINDEX:1]
+RewriteRule ^modules/verify-document\.php$ - [E=ROBOTS_NOINDEX:1]
+RewriteRule ^(staff|staff\.php)$ - [E=ROBOTS_NOINDEX:1]
+RewriteRule ^uploads/(?!announcements/) - [E=ROBOTS_NOINDEX:1]
+
 Options -Indexes
 
 Header set X-Content-Type-Options "nosniff"
 Header set X-Frame-Options "SAMEORIGIN"
 Header set X-XSS-Protection "1; mode=block"
 Header set Referrer-Policy "strict-origin-when-cross-origin"
+Header set X-Robots-Tag "noindex, nofollow" env=ROBOTS_NOINDEX
 
 # ---------------------------------------------------------------------
 # Static assets (CSS/JS): revalidate on every request.

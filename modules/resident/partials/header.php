@@ -5,7 +5,8 @@
  * =====================================================================
  * Shared <head> + top navbar for every public-facing page. Include this
  * right after includes/init.php, set $page_title first, and close the
- * page with partials/footer.php.
+ * page with partials/footer.php. A page that must stay out of search
+ * results sets $robots = 'noindex, nofollow' before including this.
  *
  * Phase 15: Services and About are no longer their own pages  their
  * content now lives as <section id="services">/<section id="about">
@@ -79,6 +80,9 @@ $nav_attr = static fn (string $key): string =>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($page_title) ?></title>
+    <?php if (!empty($robots)): // e.g. 'noindex, nofollow' for a page that shows personal data ?>
+    <meta name="robots" content="<?= esc($robots) ?>">
+    <?php endif; ?>
     <link rel="alternate" type="application/rss+xml" title="Barangay Balibago Announcements" href="<?= esc(BASE_URL) ?>/modules/resident/announcements-feed.php">
     <link rel="manifest" href="<?= esc(BASE_URL) ?>/manifest.php">
     <meta name="theme-color" content="#1e3a8a">
