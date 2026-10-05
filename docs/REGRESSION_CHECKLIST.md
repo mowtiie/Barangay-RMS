@@ -299,9 +299,14 @@ use that one as `resident2` below, or register another and verify it.
 - [ ] **Settings → Document Purposes**: add, rename, reorder, archive; an
       archived purpose disappears from both request forms; issued
       documents keep their wording.
-- [ ] **Barangay Settings** → **Printable Copies per Online Document** →
+- [ ] **Fees & Validity** → **Printable copies per online document** →
       set to 2 → a newly issued online document allows 2 (earlier ones
-      keep theirs).
+      keep theirs). (Moved here from Barangay Settings, 2026-10.)
+- [ ] **Fees & Validity**: type ₱50 for a document → its tag turns
+      **Walk-in only** before saving; set the court fee under ₱100 → **Booking
+      off**; pick a validity preset and **Custom…** → the save bar counts
+      both → **Save** lists old → new in the confirm dialog → saved and in
+      the Audit Trail. Leaving the page with unsaved edits warns.
 - [ ] As `bhw`: Walk-in Issuance, Issued Documents, `resident-search.php`
       → 403. As `admin`: same.
 

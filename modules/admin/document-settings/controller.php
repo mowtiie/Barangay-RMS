@@ -5,8 +5,10 @@
  * =====================================================================
  * One POST action: ?action=save  updates document_type.fee_amount AND
  * (2026-10) document_type.validity_months for each canonical document,
- * AND (Phase 13) the court_reservation_fee barangay_settings row, all in
- * one transaction. Chairman/Secretary only (document_settings.edit).
+ * AND (Phase 13) the court_reservation_fee barangay_settings row, AND
+ * (2026-10, moved from Barangay Settings) docreq_online_copies, all in
+ * one transaction. Any invalid value rejects the whole save with a
+ * message (it used to be skipped silently). Chairman/Secretary only (document_settings.edit).
  * Every change is written to the Audit Trail via log_activity(), same
  * convention as the Role Permissions controller; the court fee change is
  * logged with the same phrasing modules/admin/barangay-settings/
@@ -44,9 +46,14 @@ if ($action !== 'save') {
     die('Unknown action.');
 }
 
+$page = BASE_URL . '/modules/admin/document-settings/index.php';
 $posted = $_POST['fee'] ?? [];
-$posted_validity = $_POST['validity'] ?? [];
+// Validity comes from a preset dropdown (docreq_validity_presets()), or
+// "custom" plus a month count (2026-10 UX pass).
+$posted_preset = $_POST['validity_preset'] ?? [];
+$posted_custom = $_POST['validity_custom'] ?? [];
 $staff_id = (int) $_SESSION['user_id'];
+$errors = [];
 
 $current = [];
 foreach ($pdo->query('SELECT id, doctype_name, fee_amount, validity_months FROM document_type') as $row) {
@@ -55,13 +62,14 @@ foreach ($pdo->query('SELECT id, doctype_name, fee_amount, validity_months FROM 
 
 $updates = [];
 foreach ($current as $id => $row) {
-    if (!isset($posted[$id]) || !is_numeric($posted[$id])) {
+    if (!isset($posted[$id])) {
+        continue;
+    }
+    if (!is_numeric($posted[$id]) || (float) $posted[$id] < 0) {
+        $errors[] = $row['doctype_name'] . ': the fee must be ₱0 or more.';
         continue;
     }
     $new_fee = round((float) $posted[$id], 2);
-    if ($new_fee < 0) {
-        continue;
-    }
     $old_fee = (float) $row['fee_amount'];
     if (abs($new_fee - $old_fee) < 0.005) {
         continue;
@@ -71,13 +79,15 @@ foreach ($current as $id => $row) {
 
 $validity_updates = [];
 foreach ($current as $id => $row) {
-    if (!isset($posted_validity[$id]) || !ctype_digit((string) $posted_validity[$id])) {
+    if (!isset($posted_preset[$id])) {
         continue;
     }
-    $new_months = (int) $posted_validity[$id];
-    if ($new_months < DOCREQ_VALIDITY_MIN_MONTHS || $new_months > DOCREQ_VALIDITY_MAX_MONTHS) {
+    $raw = (string) $posted_preset[$id] === 'custom' ? trim((string) ($posted_custom[$id] ?? '')) : (string) $posted_preset[$id];
+    if (!ctype_digit($raw) || (int) $raw < DOCREQ_VALIDITY_MIN_MONTHS || (int) $raw > DOCREQ_VALIDITY_MAX_MONTHS) {
+        $errors[] = $row['doctype_name'] . ': validity must be a whole number of months, up to ' . DOCREQ_VALIDITY_MAX_MONTHS . '.';
         continue;
     }
+    $new_months = (int) $raw;
     $old_months = (int) $row['validity_months'];
     if ($new_months === $old_months) {
         continue;
@@ -85,21 +95,51 @@ foreach ($current as $id => $row) {
     $validity_updates[$id] = ['name' => $row['doctype_name'], 'old' => $old_months, 'new' => $new_months];
 }
 
-// Court reservation fee (Phase 13)  a barangay_settings row, not a
-// document_type row, but saved through this same form/transaction. See
-// includes/barangay-settings.php's 'Fees' catalog group.
-$court_fee_change = null;
+// Court reservation fee (Phase 13) and printable copies per online
+// document (moved here from Barangay Settings, 2026-10)  barangay_settings
+// rows, not document_type rows, but saved through this same
+// form/transaction. Both are in the catalog's 'Fees' group.
+$catalog = barangay_settings_catalog();
+$setting_changes = [];
+
 $court_fee_posted = $_POST['court_fee'] ?? null;
-if ($court_fee_posted !== null && is_numeric($court_fee_posted)) {
-    $new_court_fee = round((float) $court_fee_posted, 2);
-    $old_court_fee = (float) barangay_setting('court_reservation_fee');
-    if ($new_court_fee >= 0 && abs($new_court_fee - $old_court_fee) >= 0.005) {
-        $court_fee_change = ['old' => $old_court_fee, 'new' => $new_court_fee];
+if ($court_fee_posted !== null) {
+    if (!is_numeric($court_fee_posted) || (float) $court_fee_posted < 0) {
+        $errors[] = 'Court Reservation: the fee must be ₱0 or more.';
+    } else {
+        $new_court_fee = round((float) $court_fee_posted, 2);
+        $old_court_fee = (float) barangay_setting('court_reservation_fee');
+        if (abs($new_court_fee - $old_court_fee) >= 0.005) {
+            $setting_changes['court_reservation_fee'] = [
+                'value' => number_format($new_court_fee, 2, '.', ''),
+                'log'   => sprintf('Court Reservation Fee: "₱%.2f" -> "₱%.2f"', $old_court_fee, $new_court_fee),
+            ];
+        }
     }
 }
 
-if (empty($updates) && empty($validity_updates) && $court_fee_change === null) {
-    redirect(BASE_URL . '/modules/admin/document-settings/index.php', 'No changes to save.', 'info');
+$copies_posted = $_POST['docreq_online_copies'] ?? null;
+if ($copies_posted !== null) {
+    $meta = $catalog['docreq_online_copies'];
+    if (!ctype_digit((string) $copies_posted) || (int) $copies_posted < $meta['min'] || (int) $copies_posted > $meta['max']) {
+        $errors[] = $meta['label'] . ' must be from ' . $meta['min'] . ' to ' . $meta['max'] . '.';
+    } else {
+        $old_copies = (int) barangay_setting('docreq_online_copies');
+        if ((int) $copies_posted !== $old_copies) {
+            $setting_changes['docreq_online_copies'] = [
+                'value' => (string) (int) $copies_posted,
+                'log'   => $meta['label'] . ': "' . $old_copies . '" -> "' . (int) $copies_posted . '" (applies to documents issued from now on only)',
+            ];
+        }
+    }
+}
+
+if ($errors) {
+    redirect($page, 'Nothing was saved. ' . implode(' ', $errors), 'error');
+}
+
+if (empty($updates) && empty($validity_updates) && empty($setting_changes)) {
+    redirect($page, 'No changes to save.', 'info');
 }
 
 try {
@@ -133,21 +173,14 @@ try {
         );
     }
 
-    if ($court_fee_change !== null) {
-        $upsert = $pdo->prepare(
-            'INSERT INTO barangay_settings (setting_key, setting_value, date_modified, modified_by)
-             VALUES (?, ?, NOW(), ?)
-             ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), date_modified = NOW(), modified_by = VALUES(modified_by)'
-        );
-        $upsert->execute(['court_reservation_fee', number_format($court_fee_change['new'], 2, '.', ''), $staff_id]);
-        log_activity(
-            $staff_id,
-            sprintf(
-                'Barangay setting changed: Court Reservation Fee: "₱%.2f" -> "₱%.2f"',
-                $court_fee_change['old'],
-                $court_fee_change['new']
-            )
-        );
+    $upsert = $pdo->prepare(
+        'INSERT INTO barangay_settings (setting_key, setting_value, date_modified, modified_by)
+         VALUES (?, ?, NOW(), ?)
+         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), date_modified = NOW(), modified_by = VALUES(modified_by)'
+    );
+    foreach ($setting_changes as $key => $change) {
+        $upsert->execute([$key, $change['value'], $staff_id]);
+        log_activity($staff_id, 'Barangay setting changed: ' . $change['log']);
     }
 
     $pdo->commit();
@@ -156,12 +189,12 @@ try {
         $pdo->rollBack();
     }
     error_log('document-settings (Fees) save failed: ' . $e->getMessage());
-    redirect(BASE_URL . '/modules/admin/document-settings/index.php', 'Something went wrong  no changes were saved.', 'error');
+    redirect($page, 'Something went wrong  no changes were saved.', 'error');
 }
 
-$n = count($updates) + count($validity_updates) + ($court_fee_change !== null ? 1 : 0);
+$n = count($updates) + count($validity_updates) + count($setting_changes);
 redirect(
-    BASE_URL . '/modules/admin/document-settings/index.php',
+    $page,
     "Saved  {$n} setting" . ($n === 1 ? '' : 's') . ' updated.',
     'success'
 );

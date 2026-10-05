@@ -1950,6 +1950,7 @@ function initUI() {
     initPurposeSelect();
     initWalkinForm();
     initDocreqForm();
+    initFeeSettings();
     initServiceWorker();
 }
 
@@ -2030,6 +2031,213 @@ function initDocreqForm() {
         }
     });
     update();
+}
+
+/**
+ * Fees & Validity (2026-10 UX pass, modules/admin/document-settings/).
+ *   - Each fee row's status tag, live: free online / paid via PayMongo /
+ *     walk-in only (under PayMongo's minimum, or PayMongo not set up);
+ *     the court row says whether online booking stays open. Same rules
+ *     as docreq_online_availability() and the court booking check.
+ *   - The validity dropdown's "Custom…" option shows a months box.
+ *   - Changed fields get .is-changed; the sticky save bar counts them and
+ *     enables Save / Discard; leaving with unsaved changes warns.
+ *   - Save opens an old → new summary to confirm before posting.
+ * The controller re-validates everything.
+ */
+function initFeeSettings() {
+    var form = document.querySelector('form[data-fee-settings]');
+    if (!form) {
+        return;
+    }
+    var min = parseFloat(form.dataset.paymongoMin) || 0;
+    var ready = form.dataset.paymongoReady === '1';
+    var copiesSel = form.querySelector('[data-copies]');
+
+    function peso(n) { return '₱' + n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function fee(v) { var n = parseFloat(v); return isNaN(n) ? null : Math.round(n * 100) / 100; }
+    function monthsLabel(n) {
+        if (n === 0) { return 'Never expires'; }
+        if (n % 12 === 0) { var y = n / 12; return y + (y === 1 ? ' year' : ' years'); }
+        return n + (n === 1 ? ' month' : ' months');
+    }
+
+    function status(value, court) {
+        if (value === null) { return null; }
+        if (!court && value <= 0) { return { ok: true, text: 'Free · online' }; }
+        if (!ready) { return { ok: false, text: court ? 'Booking off' : 'Walk-in only', why: "Online payment (PayMongo) isn't set up." }; }
+        if (value < min) {
+            return { ok: false, text: court ? 'Booking off' : 'Walk-in only', why: 'Under the ' + peso(min) + ' online-payment minimum.' };
+        }
+        return { ok: true, text: court ? 'Open · PayMongo' : 'Online · PayMongo' };
+    }
+
+    function renderStatus(row, court) {
+        var el = row.querySelector('[data-fee-status]');
+        var s = status(fee(row.querySelector('[data-fee]').value), court);
+        el.innerHTML = '';
+        if (!s) { return s; }
+        var tag = document.createElement('span');
+        tag.className = 'fee-status ' + (s.ok ? 'fee-status--ok' : 'fee-status--warn');
+        tag.textContent = s.text;
+        el.append(tag);
+        if (s.why) {
+            var why = document.createElement('span');
+            why.className = 'fee-status__why';
+            why.textContent = s.why;
+            el.append(why);
+        }
+        return s;
+    }
+
+    /** The row's validity in months as currently entered, or null if the custom box is invalid. */
+    function validityOf(row, initial) {
+        var sel = row.querySelector('[data-validity-preset]');
+        var custom = row.querySelector('[data-validity-custom]');
+        var choice = initial ? sel.dataset.initial : sel.value;
+        if (choice !== 'custom') { return parseInt(choice, 10); }
+        var raw = initial ? custom.dataset.initial : custom.value;
+        return /^\d+$/.test(raw) ? parseInt(raw, 10) : null;
+    }
+
+    function mark(el, changed) { el.classList.toggle('is-changed', changed); }
+
+    function collect() {
+        var changes = [];
+
+        form.querySelectorAll('tr[data-doc-row], tr[data-court-row]').forEach(function (row) {
+            var court = row.hasAttribute('data-court-row');
+            var name = row.dataset.name;
+            var feeInput = row.querySelector('[data-fee]');
+            var s = renderStatus(row, court);
+            var oldFee = fee(feeInput.dataset.initial);
+            var newFee = fee(feeInput.value);
+            var feeChanged = newFee !== null && newFee !== oldFee;
+            mark(feeInput, feeChanged);
+            if (feeChanged) {
+                changes.push(name + ' fee: ' + peso(oldFee) + ' → ' + peso(newFee)
+                    + (s && !s.ok ? ' (' + (court ? 'turns off online booking' : 'walk-in only') + ')' : ''));
+            }
+
+            if (court) { return; }
+            var sel = row.querySelector('[data-validity-preset]');
+            var wrap = row.querySelector('[data-validity-custom-wrap]');
+            var custom = row.querySelector('[data-validity-custom]');
+            wrap.hidden = sel.value !== 'custom';
+            custom.required = sel.value === 'custom';
+            var oldM = validityOf(row, true);
+            var newM = validityOf(row, false);
+            var vChanged = newM !== null && newM !== oldM;
+            mark(sel, vChanged && sel.value !== 'custom');
+            mark(custom, vChanged && sel.value === 'custom');
+            if (vChanged) {
+                changes.push(name + ' validity: ' + monthsLabel(oldM) + ' → ' + monthsLabel(newM) + ' (documents issued from now on)');
+            }
+        });
+
+        var oldC = parseInt(copiesSel.dataset.initial, 10);
+        var newC = parseInt(copiesSel.value, 10);
+        mark(copiesSel, oldC !== newC);
+        if (oldC !== newC) {
+            changes.push('Printable copies per online document: ' + oldC + ' → ' + newC + ' (documents issued from now on)');
+        }
+        return changes;
+    }
+
+    wireSettingsSaveBar(form, collect);
+    form.addEventListener('change', function (e) {
+        if (e.target.matches('[data-validity-preset]') && e.target.value === 'custom') {
+            e.target.closest('tr').querySelector('[data-validity-custom]').focus();
+        }
+    });
+}
+
+/**
+ * The save behaviour both settings pages share (Fees & Validity,
+ * Barangay Settings; 2026-10): on every input/change it calls collect(),
+ * which marks changed fields itself and returns one "old → new" line per
+ * change. Those lines drive the sticky bar's count ([data-change-count]
+ * inside [data-savebar]), enable [data-save] / [data-reset], warn before
+ * leaving with unsaved edits, and fill the confirm dialog Save opens.
+ * [data-reset] is form.reset() + a fresh collect().
+ */
+function wireSettingsSaveBar(form, collect) {
+    var countEl = form.querySelector('[data-change-count]');
+    var bar = form.querySelector('[data-savebar]');
+    var saveBtn = form.querySelector('[data-save]');
+    var resetBtn = form.querySelector('[data-reset]');
+    var submitting = false;
+    var changes = [];
+
+    function run() {
+        changes = collect();
+        var n = changes.length;
+        countEl.textContent = n === 0 ? 'No unsaved changes' : n + ' unsaved change' + (n === 1 ? '' : 's');
+        bar.classList.toggle('has-changes', n > 0);
+        saveBtn.disabled = n === 0;
+        resetBtn.disabled = n === 0;
+        saveBtn.textContent = n === 0 ? 'Save changes' : 'Save ' + n + ' change' + (n === 1 ? '' : 's');
+    }
+
+    form.addEventListener('input', run);
+    form.addEventListener('change', run);
+    resetBtn.addEventListener('click', function () {
+        form.reset();
+        run();
+    });
+
+    window.addEventListener('beforeunload', function (e) {
+        if (changes.length && !submitting) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+
+    var modal = null;
+    function openConfirm() {
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML =
+                '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-confirm-title">' +
+                    '<h2 class="modal-title" id="settings-confirm-title">Save these changes?</h2>' +
+                    '<ul class="modal-body settings-confirm-list"></ul>' +
+                    '<div class="modal-actions">' +
+                        '<button type="button" class="btn btn-secondary" data-cancel>Cancel</button>' +
+                        '<button type="button" class="btn btn-primary" data-ok>Save</button>' +
+                    '</div>' +
+                '</div>';
+            document.body.appendChild(modal);
+            var close = function () { modal.hidden = true; };
+            modal.querySelector('[data-cancel]').addEventListener('click', close);
+            modal.addEventListener('click', function (e) { if (e.target === modal) { close(); } });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) { close(); } });
+            modal.querySelector('[data-ok]').addEventListener('click', function () {
+                submitting = true;
+                modal.hidden = true;
+                form.submit();
+            });
+        }
+        var list = modal.querySelector('ul');
+        list.innerHTML = '';
+        changes.forEach(function (c) {
+            var li = document.createElement('li');
+            li.textContent = c;
+            list.append(li);
+        });
+        modal.hidden = false;
+        modal.querySelector('[data-ok]').focus();
+    }
+
+    form.addEventListener('submit', function (e) {
+        if (submitting) { return; }
+        e.preventDefault();
+        if (changes.length && form.reportValidity()) {
+            openConfirm();
+        }
+    });
+
+    run();
 }
 
 /**

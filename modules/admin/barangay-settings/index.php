@@ -27,7 +27,7 @@ require_permission('barangay_settings.edit');
 // (modules/admin/document-settings/), which shares this same
 // barangay_settings-backed catalog but saves it through its own
 // controller. Keep this constant in sync with its twin in controller.php.
-const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Document Signatory', 'Document Requests', 'Court Reservation'];
+const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Document Signatory', 'Court Reservation'];
 $catalog = array_filter(
     barangay_settings_catalog(),
     fn (array $meta): bool => in_array($meta['group'], BARANGAY_SETTINGS_PAGE_GROUPS, true)
