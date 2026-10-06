@@ -90,7 +90,7 @@ function payment_ack_load(PDO $pdo, string $kind, int $record_id): ?array
                      LIMIT 1',
         'court'  => 'SELECT t.id AS txn_id, t.amount, t.transac_date, t.firstname, t.midname, t.lastname,
                             cr.id AS record_id, cr.ref_code, cr.resident_id, NULL AS request_email,
-                            cr.paymongo_link_id, cr.reservation_date, cr.time_start, cr.time_end
+                            cr.paymongo_link_id, cr.reservation_date, cr.time_start, cr.time_end, cr.status AS court_status
                      FROM court_reservation_transactions t
                      JOIN payment_type pt ON pt.id = t.payment_type
                      JOIN court_reservations cr ON cr.id = t.reservation_id
@@ -115,7 +115,7 @@ function payment_ack_load_by_txn(PDO $pdo, string $kind, int $txn_id): ?array
                      WHERE t.id = ? AND pt.type_name = ?',
         'court'  => 'SELECT t.id AS txn_id, t.amount, t.transac_date, t.firstname, t.midname, t.lastname,
                             cr.id AS record_id, cr.ref_code, cr.resident_id, NULL AS request_email,
-                            cr.paymongo_link_id, cr.reservation_date, cr.time_start, cr.time_end
+                            cr.paymongo_link_id, cr.reservation_date, cr.time_start, cr.time_end, cr.status AS court_status
                      FROM court_reservation_transactions t
                      JOIN payment_type pt ON pt.id = t.payment_type
                      JOIN court_reservations cr ON cr.id = t.reservation_id
@@ -159,6 +159,9 @@ function payment_ack_fetch(PDO $pdo, string $kind, string $sql, int $id): ?array
         'paymongo_ref'  => $row['paymongo_link_id'] ?: null,
         'resident_id'   => $row['resident_id'] !== null ? (int) $row['resident_id'] : null,
         'request_email' => $row['request_email'] ?: null,
+        // Court only: the reservation's status when the email is built. Payment
+        // confirms it (2026-10 revision) unless the slot was gone (refund due).
+        'court_status'  => $row['court_status'] ?? null,
     ];
 }
 
@@ -275,6 +278,9 @@ function payment_ack_email_html(array $a): string
         '<p style="margin:0 0 4px;">Good day, ' . $e($a['payer']) . ',</p>'
         . '<p style="margin:0;">Thank you. We have received your online payment for <strong>' . $e($a['item']) . '</strong>. '
         . 'Please keep this email for your records.</p>'
+        . (($a['court_status'] ?? null) === COURT_STATUS_CONFIRMED
+            ? '<p style="margin:12px 0 0;">Your court reservation for <strong>' . $e((string) $a['item_detail']) . '</strong> is <strong>confirmed</strong>.</p>'
+            : '')
         . mail_callout(
             '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#1e3a8a;font-weight:600;">Amount paid</div>'
             . '<div style="font-size:28px;font-weight:700;color:#111827;margin-top:4px;">' . $amount . '</div>'
@@ -296,6 +302,12 @@ function payment_ack_email_text(array $a): string
         '',
         'Thank you. We have received your online payment for ' . $a['item'] . '. Please keep this email for your records.',
         '',
+    ];
+    if (($a['court_status'] ?? null) === COURT_STATUS_CONFIRMED) {
+        $lines[] = 'Your court reservation for ' . $a['item_detail'] . ' is confirmed.';
+        $lines[] = '';
+    }
+    $lines = [...$lines,
         'Acknowledgement no.: ' . $a['number'],
         'Reference code:      ' . $a['ref_code'],
         'Paid for:            ' . $a['item'] . ($a['item_detail'] ? ' (' . $a['item_detail'] . ')' : ''),

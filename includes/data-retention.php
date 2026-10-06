@@ -128,14 +128,17 @@ function retention_rule_catalog(): array
             'kept'   => 'Approved answers are already part of your resident record, which is an official census record and is kept, together with the ID photo if staff approved it for your Barangay ID.',
         ],
         'court_unapproved' => [
-            'label'  => 'Rejected / expired court reservations',
+            // Key kept as 'court_unapproved' so saved retention settings
+            // still apply; since the 2026-10 revision it covers unpaid
+            // expired / cancelled (and legacy rejected) reservations.
+            'label'  => 'Unpaid court reservations',
             'from'   => 'the reserved date', // staff-facing (settings page)
             'default_days' => 30, 'min_days' => 7, 'max_days' => 365,
-            'short'  => 'rejected/expired court reservations deleted',
-            'data'   => 'Court reservations that were rejected, or expired without payment',
+            'short'  => 'unpaid court reservations deleted',
+            'data'   => 'Court reservations that expired without payment, or were cancelled or rejected before any payment',
             'starts' => 'after the reserved date',
             'action' => 'Deleted.',
-            'kept'   => 'Approved reservations, and any reservation with a payment, are kept for the barangay\'s revenue records.',
+            'kept'   => 'Confirmed reservations, and any reservation with a payment (including cancelled and refunded ones), are kept for the barangay\'s revenue records.',
         ],
         'sms_log' => [
             'label'  => 'SMS notification log',
@@ -620,9 +623,9 @@ function retention_rule_court_unapproved(PDO $pdo, int $actor, string $uploads_d
     $days = retention_days('court_unapproved', $pdo);
     return retention_each($pdo,
         'SELECT cr.id, cr.ref_code FROM court_reservations cr
-         WHERE cr.status IN (?, ?) AND cr.time_end < NOW() - INTERVAL ? DAY
+         WHERE cr.status IN (?, ?, ?) AND cr.time_end < NOW() - INTERVAL ? DAY
            AND NOT EXISTS (SELECT 1 FROM court_reservation_transactions t WHERE t.reservation_id = cr.id)',
-        [COURT_STATUS_REJECTED, COURT_STATUS_EXPIRED, $days], $dry_run,
+        [COURT_STATUS_REJECTED, COURT_STATUS_EXPIRED, COURT_STATUS_CANCELLED, $days], $dry_run,
         function (array $r) use ($pdo, $actor, $days): bool {
             $ref = $r['ref_code'] ? $r['ref_code'] . ' ' : '';
             return retention_apply($pdo, $actor,
@@ -634,7 +637,7 @@ function retention_rule_court_unapproved(PDO $pdo, int $actor, string $uploads_d
                     $d->execute([$r['id'], $r['id']]);
                     return $d->rowCount();
                 },
-                "Data retention: deleted rejected/expired court reservation {$ref}(#{$r['id']}) — {$days} days after the reserved date."
+                "Data retention: deleted unpaid court reservation {$ref}(#{$r['id']}) — {$days} days after the reserved date."
             );
         }
     );

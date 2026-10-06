@@ -1,22 +1,29 @@
 # Court Reservation Revision Plan (2026-10, per adviser)
 
 **Status:** approved in discussion 2026-10-06 (balanced policy, §4).
-**Phases 1–4 DONE 2026-10-06** (local DB migrated; deployed DB still needs
-`php scripts/migrate-court-revision.php --apply`). Phase 5 pending.
-Open items are the adviser sign-offs in §13.
+**ALL PHASES (1–5) DONE 2026-10-06.** Local DB migrated; the deployed DB
+still needs `php scripts/migrate-court-revision.php --apply` **when this
+code is deployed** (the code expects the new columns). Open items are the
+adviser sign-offs in §13. Manual click-through: `docs/REGRESSION_CHECKLIST.md`
+A9, A10 and Part L.
 
-> **State after Phase 4:** booking, confirmation, the staff side and the
-> resident side are done. Approve / reject are gone from the code (the
-> migration turns any legacy `Pending` row into Confirmed or Cancelled).
-> The "confirmation screen" is My Reservations itself: there is no return
-> URL from a PayMongo Link, so the resident's next visit shows a
-> "confirmed" summary + an "Updated" badge for anything that changed
-> (the bell's resident_seen flag). Residents see reschedule dates and who
-> asked, but not the staff's reason (it can hold internal notes). Still to
-> come (Phase 5): Revenue Records "Refunded" mark, data retention label,
-> acknowledgement email wording, regression checklist. The two policy
-> settings (§4) were added in Phase 2, not 4, because the booking form's
-> policy text reads them.
+> **Notes on how it was built:**
+> - Approve / reject are gone from the code (the migration turns any
+>   legacy `Pending` row into Confirmed or Cancelled).
+> - The "confirmation screen" is My Reservations itself: a PayMongo Link
+>   has no return URL, so the resident's next visit shows a "confirmed"
+>   summary + an "Updated" badge for anything that changed (the bell's
+>   resident_seen flag).
+> - Residents see reschedule dates and who asked, not the staff's reason
+>   (it can hold internal notes from the phone call).
+> - The two policy settings (§4) were added in Phase 2, not 4, because the
+>   booking form's policy text reads them.
+> - The data retention rule keeps its key `court_unapproved` (so saved
+>   settings still apply) but is now labelled "Unpaid court reservations"
+>   and also covers unpaid Cancelled rows.
+> - The acknowledgement email says "confirmed" only when the reservation
+>   is Confirmed at send time, so a late payment that lost its slot isn't
+>   told it's confirmed.
 **Modules affected:** 1.1.4 Court Reservation (resident), Court Reservations
 (staff), 2.6 Revenue Records, 2.8.5 Barangay Settings, 2.7 Audit Trail,
 Terms of Service.
