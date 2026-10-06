@@ -3,38 +3,57 @@
  * =====================================================================
  * SEED ACCOUNTS  scripts/seed-demo-data.php
  * =====================================================================
- * Adds the barangay staff and a sample resident to a database that was
- * just set up (import docs/DATABASE_SCHEMA.sql first, point .env at it):
+ * Adds accounts to a database that was just set up (import
+ * docs/DATABASE_SCHEMA.sql first, point .env at it). The script asks
+ * which set to add (or pass --mode=live / --mode=mock):
  *
- *   3  staff accounts   Barangay Chairman, Barangay Secretary, Barangay
- *                       Health Worker
- *   1  resident account a Verified portal login, in its own household
- *   4  announcements    generic barangay notices, posted by the Chairman
+ *   LIVE  the real barangay accounts
+ *     3  staff accounts   Barangay Chairman, Barangay Secretary, Barangay
+ *                         Health Worker
+ *     1  resident account a Verified portal login, in its own household
+ *     The System Administrator is NOT part of this set: create it with
+ *     scripts/create-admin.php (interactive, password never stored in the
+ *     repo). Run that first, so the seeded accounts are recorded as added
+ *     by the Administrator; the order isn't enforced.
  *
- * The System Administrator is NOT seeded: create it with
- * scripts/create-admin.php (interactive, password never stored in the
- * repo). Run that first, so the seeded accounts are recorded as added by
- * the Administrator; the order isn't enforced.
+ *   MOCK  made-up accounts for demos and testing, one per role
+ *     4  staff accounts   System Administrator, Barangay Chairman,
+ *                         Barangay Secretary, Barangay Health Worker
+ *     1  resident account a Verified portal login, in its own household
+ *     Names are obviously fake ("Demo ..."), emails end in
+ *     @example.invalid (a reserved TLD that can never resolve) and phone
+ *     numbers are 0900-000-000x. Passwords are random, generated when you
+ *     run the script, printed ONCE at the end and stored only as hashes.
+ *     Don't seed mock accounts on a deployed database.
  *
- * The emails and contact numbers are REAL and reachable on purpose: every
+ *   Both sets also get 4 generic announcements posted by the Chairman.
+ *
+ * LIVE emails and contact numbers are REAL and reachable on purpose: every
  * staff and resident login asks for a one-time code sent by email (SMS as
  * the fallback), so an unreachable address would lock the account out
- * (docs/OTP_PLAN.md). Passwords are stored as hashes only; the plain
- * passwords are kept outside the repo. email_verified_at is left empty;
- * the first successful code login sets it.
+ * (docs/OTP_PLAN.md). The MOCK addresses can't receive that code, so to
+ * log in as a mock account either set OTP_ENABLED=0 in .env, or leave
+ * MAIL_HOST blank so the code email is saved to uploads/mail-preview/
+ * instead of sent (open the newest file there to read the code).
+ *
+ * Passwords are stored as hashes only; the plain LIVE passwords are kept
+ * outside the repo. email_verified_at is left empty; the first successful
+ * code login sets it.
  *
  * No other residents, households, blotters, surveys or fake audit trail
  * are seeded  the census data is entered through the app.
  *
  * Run once from the command line:
  *
- *     php scripts/create-admin.php
- *     php scripts/seed-demo-data.php --yes
+ *     php scripts/create-admin.php                    # live set only
+ *     php scripts/seed-demo-data.php                  # asks live or mock
+ *     php scripts/seed-demo-data.php --mode=mock --yes
  *
- * Without --yes it only reports the target database and what is already
- * in it. It refuses to run if any of its usernames or emails already
- * exist, and everything is inserted in one transaction, so a failure
- * leaves the database untouched.
+ * Without --yes it only reports the target database and what it would add.
+ * It refuses to run if any of its usernames or emails already exist, and
+ * everything is inserted in one transaction, so a failure leaves the
+ * database untouched. The two sets use different usernames, emails and
+ * households, so they can both be seeded into one database.
  * =====================================================================
  */
 
@@ -45,20 +64,81 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/../config/db.php';          // $pdo, $env
 require_once __DIR__ . '/../includes/constants.php'; // ROLE_*, VERIFICATION_*
+require_once __DIR__ . '/../includes/auth-helpers.php'; // hash_password()
 
 $confirmed = in_array('--yes', $argv, true);
 
-// [role, first, middle, last, username, password HASH, email, contact_no]
-$staff_plan = [
-    [ROLE_CHAIRMAN,  'Dave Andrew',  'Pascual',   'Ferrer',  'dave.ferrer82',     '$argon2id$v=19$m=65536,t=4,p=1$R2pDLkVWOFBIOXJDUWk5Ng$ahf6azd330t2TG3PLUpaX/wZ/Hey4F1gxZAKBqyzG1U', 'ferrerd324@gmail.com',        '09458041231'],
-    [ROLE_SECRETARY, 'Tristan Jude', 'Macapagal', 'Cabasis', 'tristan.cabasis23', '$argon2id$v=19$m=65536,t=4,p=1$Um8yeUVCSnRGVjhzR3pjNg$0l1KKdLlDJTG29QVUv4on2TgLT3YdwddEd5DNaWP5hI', 'tristancabasis101@gmail.com', '09816603665'],
-    [ROLE_BHW,       'John Carlo',   'Perez',     'Perez',   'carlo.perez28',     '$argon2id$v=19$m=65536,t=4,p=1$endQTi9Kc3h3eE9rUXR1eg$a+2WKfMTsYB7iEhV+JZOIhRrIzTOCmlzT/2R8hAGSzQ', 'johncarloperez451@gmail.com', '09567727326'],
-];
+// ---------------------------------------------------------------------
+// Which set? --mode=live|mock, otherwise ask.
+// ---------------------------------------------------------------------
+$mode = null;
+foreach ($argv as $arg) {
+    if (preg_match('/^--mode=(.*)$/i', $arg, $m)) {
+        $mode = strtolower(trim($m[1]));
+    }
+}
+if ($mode !== null && !in_array($mode, ['live', 'mock'], true)) {
+    fwrite(STDERR, "Unknown --mode '{$mode}'. Use --mode=live or --mode=mock.\n");
+    exit(1);
+}
+if ($mode === null) {
+    echo "Which accounts do you want to add?\n";
+    echo "  [1] Live accounts  the real barangay staff and a real resident (reachable emails)\n";
+    echo "  [2] Mock accounts  made-up accounts, one per role, fake emails and phone numbers\n";
+    echo "Choose 1 or 2: ";
+    $answer = fgets(STDIN);
+    if ($answer === false) {
+        fwrite(STDERR, "\nNo answer (not an interactive terminal?). Pass --mode=live or --mode=mock.\n");
+        exit(1);
+    }
+    $mode = match (strtolower(trim($answer))) {
+        '1', 'live' => 'live',
+        '2', 'mock' => 'mock',
+        default     => null,
+    };
+    if ($mode === null) {
+        fwrite(STDERR, "Not a valid choice, nothing seeded.\n");
+        exit(1);
+    }
+    echo "\n";
+}
 
-// [first, middle, last, username, password HASH, email, contact_no]
-$resident_plan = [
-    ['Juan', 'Dela Cruz', 'Ramos', 'juan.delacruz22', '$argon2id$v=19$m=65536,t=4,p=1$bi96N3BZeHN2RmJxMU5wVA$JL6JTmc4aK85tkfRWpVPkmBDVstl4aNA5uaPim0KGf8', 'serbissco@gmail.com', '09695692347'],
-];
+// ---------------------------------------------------------------------
+// The plans
+// ---------------------------------------------------------------------
+if ($mode === 'live') {
+    // [role, first, middle, last, username, password HASH, email, contact_no]
+    $staff_plan = [
+        [ROLE_CHAIRMAN,  'Dave Andrew',  'Pascual',   'Ferrer',  'dave.ferrer82',     '$argon2id$v=19$m=65536,t=4,p=1$R2pDLkVWOFBIOXJDUWk5Ng$ahf6azd330t2TG3PLUpaX/wZ/Hey4F1gxZAKBqyzG1U', 'ferrerd324@gmail.com',        '09458041231'],
+        [ROLE_SECRETARY, 'Tristan Jude', 'Macapagal', 'Cabasis', 'tristan.cabasis23', '$argon2id$v=19$m=65536,t=4,p=1$Um8yeUVCSnRGVjhzR3pjNg$0l1KKdLlDJTG29QVUv4on2TgLT3YdwddEd5DNaWP5hI', 'tristancabasis101@gmail.com', '09816603665'],
+        [ROLE_BHW,       'John Carlo',   'Perez',     'Perez',   'carlo.perez28',     '$argon2id$v=19$m=65536,t=4,p=1$endQTi9Kc3h3eE9rUXR1eg$a+2WKfMTsYB7iEhV+JZOIhRrIzTOCmlzT/2R8hAGSzQ', 'johncarloperez451@gmail.com', '09567727326'],
+    ];
+
+    // [first, middle, last, username, password HASH, email, contact_no]
+    $resident_plan = [
+        ['Juan', 'Dela Cruz', 'Ramos', 'juan.delacruz22', '$argon2id$v=19$m=65536,t=4,p=1$bi96N3BZeHN2RmJxMU5wVA$JL6JTmc4aK85tkfRWpVPkmBDVstl4aNA5uaPim0KGf8', 'serbissco@gmail.com', '09695692347'],
+    ];
+
+    $household_number = 'HH-0001';
+    $household_address = 'House 1, Balibago, Lian, Batangas';
+} else {
+    // Same shapes; the password slot is null until --yes (then a random
+    // password is generated, hashed and shown once).
+    // example.invalid: ".invalid" is reserved (RFC 2606) and never resolves.
+    // 0900-000-000x: made-up numbers in the 09XXXXXXXXX shape.
+    $staff_plan = [
+        [ROLE_ADMIN,     'Demo', 'Mock', 'Administrator', 'mock.admin',     null, 'mock.admin@example.invalid',     '09000000001'],
+        [ROLE_CHAIRMAN,  'Demo', 'Mock', 'Chairman',      'mock.chairman',  null, 'mock.chairman@example.invalid',  '09000000002'],
+        [ROLE_SECRETARY, 'Demo', 'Mock', 'Secretary',     'mock.secretary', null, 'mock.secretary@example.invalid', '09000000003'],
+        [ROLE_BHW,       'Demo', 'Mock', 'Health Worker', 'mock.bhw',       null, 'mock.bhw@example.invalid',       '09000000004'],
+    ];
+    $resident_plan = [
+        ['Demo', 'Mock', 'Resident', 'mock.resident', null, 'mock.resident@example.invalid', '09000000005'],
+    ];
+
+    $household_number = 'HH-MOCK';
+    $household_address = 'House 1, Mock Street, Balibago, Lian, Batangas';
+}
 
 $announcements = [
     ['Free Medical and Dental Mission', 'The barangay health center will hold a free medical and dental mission next month. All residents are welcome; please bring a valid ID.'],
@@ -66,6 +146,25 @@ $announcements = [
     ['Anti-Dengue Campaign', 'Search and destroy mosquito breeding sites every Saturday. Barangay health workers will visit households to check for stagnant water.'],
     ['Barangay Assembly Day', 'All residents are invited to the quarterly Barangay Assembly to discuss the budget, projects, and peace and order updates.'],
 ];
+
+/** A random 12-character password with upper, lower and digits (no look-alike characters). */
+function mock_password(): string
+{
+    $upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    $lower = 'abcdefghijkmnpqrstuvwxyz';
+    $digit = '23456789';
+    $pick = static fn (string $set): string => $set[random_int(0, strlen($set) - 1)];
+
+    $chars = [$pick($upper), $pick($lower), $pick($digit)];
+    while (count($chars) < 12) {
+        $chars[] = $pick($upper . $lower . $digit);
+    }
+    for ($i = count($chars) - 1; $i > 0; $i--) { // Fisher-Yates with a secure RNG
+        $j = random_int(0, $i);
+        [$chars[$i], $chars[$j]] = [$chars[$j], $chars[$i]];
+    }
+    return implode('', $chars);
+}
 
 $admin_id = $pdo->prepare(
     'SELECT u.id FROM users u JOIN user_access a ON a.id = u.user_access
@@ -92,16 +191,19 @@ foreach ($resident_plan as [, , , $username, , $email]) {
         $clashes[] = "resident {$username} / {$email}";
     }
 }
-$household_exists = (bool) $pdo->query("SELECT 1 FROM households WHERE household_number = 'HH-0001'")->fetchColumn();
-if ($household_exists) {
-    $clashes[] = 'household HH-0001';
+$check_household = $pdo->prepare('SELECT 1 FROM households WHERE household_number = ?');
+$check_household->execute([$household_number]);
+if ($check_household->fetchColumn()) {
+    $clashes[] = "household {$household_number}";
 }
 
 echo "=====================================================================\n";
-echo " Barangay RMS  account seeder\n";
+echo " Barangay RMS  account seeder (" . strtoupper($mode) . " accounts)\n";
 echo "=====================================================================\n";
 echo " Target database      : " . ($env['DB_NAME'] ?? '?') . " @ " . ($env['DB_HOST'] ?? '?') . "\n";
-echo " System Administrator : " . ($admin_id !== null ? "found (users.id {$admin_id})" : 'none yet') . "\n";
+if ($mode === 'live') {
+    echo " System Administrator : " . ($admin_id !== null ? "found (users.id {$admin_id})" : 'none yet') . "\n";
+}
 echo "=====================================================================\n\n";
 
 if ($clashes) {
@@ -109,20 +211,43 @@ if ($clashes) {
     foreach ($clashes as $c) {
         echo "  - {$c}\n";
     }
-    echo "\nThis seeder is meant for a database that was just set up.\n";
+    echo "\nThis seeder is meant for a database that was just set up"
+        . ($mode === 'mock' ? " (or one that doesn't have the mock accounts yet).\n" : ".\n");
     exit(1);
 }
 
-if ($admin_id === null) {
+if ($mode === 'live' && $admin_id === null) {
     echo "NOTE: no System Administrator yet. Create one with\n";
     echo "      php scripts/create-admin.php\n";
     echo "      (before seeding, the seeded accounts are recorded as added by it).\n\n";
 }
 
 if (!$confirmed) {
+    echo "Would add:\n";
+    foreach ($staff_plan as [$role, , , , $username, , $email]) {
+        printf("  %-24s %-18s %s\n", $role, $username, $email);
+    }
+    foreach ($resident_plan as [, , , $username, , $email]) {
+        printf("  %-24s %-18s %s\n", 'Resident', $username, $email);
+    }
+    echo "  1 household ({$household_number}) and " . count($announcements) . " announcements\n\n";
     echo "Dry run only  no changes made. Re-run with --yes to actually seed:\n";
-    echo "    php scripts/seed-demo-data.php --yes\n";
+    echo "    php scripts/seed-demo-data.php --mode={$mode} --yes\n";
     exit(0);
+}
+
+// Mock accounts: random passwords now (never written to the repo), hashed
+// here; the plain text is shown once at the end.
+$mock_passwords = []; // username => plain
+if ($mode === 'mock') {
+    foreach ($staff_plan as $i => $row) {
+        $mock_passwords[$row[4]] = mock_password();
+        $staff_plan[$i][5] = hash_password($mock_passwords[$row[4]]);
+    }
+    foreach ($resident_plan as $i => $row) {
+        $mock_passwords[$row[3]] = mock_password();
+        $resident_plan[$i][4] = hash_password($mock_passwords[$row[3]]);
+    }
 }
 
 try {
@@ -142,15 +267,21 @@ try {
         if (!isset($role_id[$role])) {
             throw new RuntimeException("user_access is missing the '{$role}' role  is the schema seed complete?");
         }
-        $ins_user->execute([$first, $middle, $last, $email, $username, $contact, $password, $role_id[$role], $admin_id]);
+        // A mock Administrator has no one above it (like create-admin.php's);
+        // everything after it is recorded as added by it.
+        $added_by = $role === ROLE_ADMIN ? null : $admin_id;
+        $ins_user->execute([$first, $middle, $last, $email, $username, $contact, $password, $role_id[$role], $added_by]);
         $staff_ids[$role] = (int) $pdo->lastInsertId();
+        if ($role === ROLE_ADMIN) {
+            $admin_id = $staff_ids[$role];
+        }
     }
     echo "Seeded " . count($staff_plan) . " staff accounts.\n";
 
     // Placeholders (not in the account list) so the records are complete.
     // Edit them in Household Records / Resident Records.
     $pdo->prepare('INSERT INTO households (household_number, address, sitio) VALUES (?, ?, ?)')
-        ->execute(['HH-0001', 'House 1, Balibago, Lian, Batangas', 'Sitio Halimbawa']);
+        ->execute([$household_number, $household_address, 'Sitio Halimbawa']);
     $household_id = (int) $pdo->lastInsertId();
 
     $ins_resident = $pdo->prepare(
@@ -179,17 +310,31 @@ try {
 
     $pdo->commit();
 
-    echo "\nDone. Accounts created (passwords are not stored in this script, only their hashes):\n";
-    foreach ($staff_plan as [$role, , , , $username]) {
-        printf("  %-24s %s\n", $role, $username);
+    if ($mode === 'mock') {
+        echo "\nDone. Mock accounts created. The passwords are random and shown ONLY NOW (the database keeps hashes):\n\n";
+        printf("  %-24s %-18s %s\n", 'Role', 'Username', 'Password');
+        foreach ($staff_plan as [$role, , , , $username]) {
+            printf("  %-24s %-18s %s\n", $role, $username, $mock_passwords[$username]);
+        }
+        foreach ($resident_plan as [, , , $username]) {
+            printf("  %-24s %-18s %s\n", 'Resident', $username, $mock_passwords[$username]);
+        }
+        echo "\nTheir emails (@example.invalid) can't receive the login code. To sign in, either\n";
+        echo "set OTP_ENABLED=0 in .env, or leave MAIL_HOST blank and open the newest file in\n";
+        echo "uploads/mail-preview/ to read the code.\n";
+    } else {
+        echo "\nDone. Accounts created (passwords are not stored in this script, only their hashes):\n";
+        foreach ($staff_plan as [$role, , , , $username]) {
+            printf("  %-24s %s\n", $role, $username);
+        }
+        foreach ($resident_plan as [, , , $username]) {
+            printf("  %-24s %s\n", 'Resident', $username);
+        }
+        if ($admin_id === null) {
+            echo "\nNext: create the System Administrator with  php scripts/create-admin.php\n";
+        }
+        echo "\nEvery login asks for a code sent to the account's email.\n";
     }
-    foreach ($resident_plan as [, , , $username]) {
-        printf("  %-24s %s\n", 'Resident', $username);
-    }
-    if ($admin_id === null) {
-        echo "\nNext: create the System Administrator with  php scripts/create-admin.php\n";
-    }
-    echo "\nEvery login asks for a code sent to the account's email.\n";
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();

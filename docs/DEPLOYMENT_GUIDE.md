@@ -362,7 +362,7 @@ Skip this if residents will pay at the counter.
 2. **Residents register themselves** through the portal and staff verify
    them. Don't pre-load residents.
 
-For a demo-only site you can run `php scripts/seed-demo-data.php --yes`
+For a demo-only site you can run `php scripts/seed-demo-data.php --mode=live --yes`
 instead of step 1: it creates the three staff accounts (with real emails)
 plus a sample resident, household and announcements. Before real use,
 see "A test site becomes the real one" in
