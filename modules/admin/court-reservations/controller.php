@@ -54,13 +54,17 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
 
 $action = $_GET['action'] ?? '';
 
+// approve / reject are interim: the 2026-10 revision removes staff approval
+// (Phase 2 confirms on payment, Phase 3 replaces these with cancel /
+// reschedule / mark refunded  docs/COURT_REVISION_PLAN.md). Until then a
+// legacy 'Pending' row approves straight to 'Confirmed'.
 switch ($action) {
     case 'approve':
-        require_permission('court_reservations.decide');
+        require_permission('court_reservations.manage');
         handle_approve();
         break;
     case 'reject':
-        require_permission('court_reservations.decide');
+        require_permission('court_reservations.manage');
         handle_reject();
         break;
     case 'block':
@@ -210,9 +214,9 @@ function handle_approve(): void
             );
         }
 
-        // Overlap against an already-Approved reservation on this date?
+        // Overlap against an already-Confirmed reservation on this date?
         foreach ($dateRows as $row) {
-            if ($row['status'] !== COURT_STATUS_APPROVED) {
+            if ($row['status'] !== COURT_STATUS_CONFIRMED) {
                 continue;
             }
             if ($startDT < $row['time_end'] && $endDT > $row['time_start']) {
@@ -229,7 +233,7 @@ function handle_approve(): void
         }
 
         $upd = $pdo->prepare(
-            "UPDATE court_reservations SET status = 'Approved' WHERE id = ? AND status = 'Pending'"
+            "UPDATE court_reservations SET status = 'Confirmed', confirmed_at = NOW() WHERE id = ? AND status = 'Pending'"
         );
         $upd->execute([$id]);
         if ($upd->rowCount() === 0) {
@@ -338,7 +342,7 @@ function handle_block(): void
 
     // Heads-up if there are already reservations on that day.
     $existing = $pdo->prepare(
-        "SELECT COUNT(*) FROM court_reservations WHERE reservation_date = ? AND status IN ('Pending', 'Approved')"
+        "SELECT COUNT(*) FROM court_reservations WHERE reservation_date = ? AND status IN ('Pending', 'Confirmed')"
     );
     $existing->execute([$date]);
     $count = (int) $existing->fetchColumn();

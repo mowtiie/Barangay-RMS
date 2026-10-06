@@ -71,6 +71,17 @@ slot, states a purpose, submits. Staff approve or reject
 (`court_reservations.status`). Resident is notified by SMS and an
 in-app notification.
 
+> REVISION (2026-10, per adviser): the staff approve/reject step is
+> removed. The resident accepts the reservation policy and pays through
+> PayMongo; the reservation is **Confirmed** as soon as payment is
+> confirmed. If the court becomes unavailable, staff **cancel** or
+> **reschedule** it after talking with the resident; refunds are done
+> manually outside the system and tracked as Refund due → Refunded.
+> Residents cannot cancel or get a refund on their own (one free
+> reschedule with notice; staff exceptions for valid reasons). Full detail:
+> `docs/COURT_REVISION_PLAN.md`. In progress  Phase 1 (schema,
+> statuses, permission) done 2026-10-06.
+
 ### 1.2 Chatbot
 Automated FAQ assistant embedded in the resident portal  answers
 common questions, guides users through the document-request flow,

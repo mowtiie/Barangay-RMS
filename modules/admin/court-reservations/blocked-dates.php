@@ -23,7 +23,7 @@ $blocked = $pdo->query(
     "SELECT b.id, b.blocked_date, b.reason, b.date_added,
             u.fname, u.lname,
             (SELECT COUNT(*) FROM court_reservations cr
-              WHERE cr.reservation_date = b.blocked_date AND cr.status IN ('Pending','Approved')) AS reservation_count
+              WHERE cr.reservation_date = b.blocked_date AND cr.status IN ('Pending','Confirmed')) AS reservation_count
      FROM court_blocked_dates b
      LEFT JOIN users u ON b.added_by = u.id
      ORDER BY b.blocked_date ASC"

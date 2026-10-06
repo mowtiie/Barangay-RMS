@@ -663,6 +663,20 @@ CREATE TABLE user_logs (
 --    admin/court-reservations/controller.php) on approve/reject, back
 --    to 1 once the resident opens the Court Reservation page's My
 --    Reservations section. See scripts/migrate-request-notifications.php.
+--
+-- 2026-10 ADVISER REVISION (docs/COURT_REVISION_PLAN.md, confirm with
+-- adviser -- NOT in the approved data dictionary): staff approval is
+-- removed. Paid = 'Confirmed' (replaces 'Pending' + 'Approved'); staff can
+-- cancel ('Cancelled', frees the slot) or reschedule; refunds happen
+-- outside the system and are tracked here. Statuses:
+-- 'Pending Payment' | 'Confirmed' | 'Cancelled' | 'Expired', plus legacy
+-- 'Pending' / 'Rejected' on rows from before the revision.
+-- + confirmed_at        -- when payment confirmed it
+-- + policy_accepted_at  -- resident ticked the reservation policy (no refunds at the resident's request)
+-- + cancel_reason / cancelled_by / cancelled_at -- staff cancellation
+-- + refund_status ('Due' | 'Refunded') / refunded_at / refunded_by / refund_note
+--    -- manual refund tracking
+-- Existing databases: scripts/migrate-court-revision.php --apply.
 -- ---------------------------------------------------------------------
 CREATE TABLE court_reservations (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -671,8 +685,17 @@ CREATE TABLE court_reservations (
   reservation_date DATE NOT NULL,
   time_start DATETIME NOT NULL,
   time_end DATETIME NOT NULL,
-  status VARCHAR(20) DEFAULT 'Pending',   -- Pending Payment / Pending / Approved / Rejected / Expired
-  rejection_reason TEXT NULL,             -- set by staff when status -> Rejected (Phase 8B)
+  status VARCHAR(20) DEFAULT 'Pending Payment',  -- Pending Payment / Confirmed / Cancelled / Expired (+ legacy Pending / Rejected)
+  confirmed_at DATETIME NULL,             -- 2026-10 revision
+  policy_accepted_at DATETIME NULL,       -- 2026-10 revision
+  rejection_reason TEXT NULL,             -- legacy: set by staff when status -> Rejected (Phase 8B)
+  cancel_reason TEXT NULL,                -- 2026-10 revision
+  cancelled_by INT NULL,                  -- 2026-10 revision
+  cancelled_at DATETIME NULL,             -- 2026-10 revision
+  refund_status VARCHAR(10) NULL,         -- 2026-10 revision: 'Due' | 'Refunded'
+  refunded_at DATETIME NULL,              -- 2026-10 revision
+  refunded_by INT NULL,                   -- 2026-10 revision
+  refund_note VARCHAR(255) NULL,          -- 2026-10 revision
   ref_code VARCHAR(6) NULL,
   resident_seen TINYINT(1) NOT NULL DEFAULT 1,  -- PROPOSED ADDITION, Phase 18: notification bell
   paymongo_link_id VARCHAR(64) NULL,
@@ -681,10 +704,12 @@ CREATE TABLE court_reservations (
   date_created DATETIME DEFAULT CURRENT_TIMESTAMP,
   slot_lock VARCHAR(80)
     GENERATED ALWAYS AS (
-      IF(status IN ('Rejected', 'Expired'), NULL,
+      IF(status IN ('Rejected', 'Expired', 'Cancelled'), NULL,
          CONCAT(reservation_date, '|', time_start, '|', time_end))
     ) STORED,
   CONSTRAINT fk_court_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id),
+  CONSTRAINT fk_court_cancelled_by FOREIGN KEY (cancelled_by) REFERENCES users(id),
+  CONSTRAINT fk_court_refunded_by FOREIGN KEY (refunded_by) REFERENCES users(id),
   UNIQUE KEY uq_court_active_slot (slot_lock),
   UNIQUE KEY uq_court_ref_code (ref_code)
 ) ENGINE=InnoDB;
@@ -709,6 +734,31 @@ CREATE TABLE court_reservation_transactions (
   transac_date DATETIME DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_crt_reservation FOREIGN KEY (reservation_id) REFERENCES court_reservations(id),
   CONSTRAINT fk_crt_paytype FOREIGN KEY (payment_type) REFERENCES payment_type(id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- court_reservation_reschedules -- PROPOSED ADDITION, 2026-10 adviser
+-- revision (docs/COURT_REVISION_PLAN.md §9, confirm with adviser). One row
+-- per staff reschedule of a confirmed reservation: old and new times, who
+-- asked ('Barangay' | 'Resident' -- a resident request counts toward the
+-- one-free-reschedule policy), whether staff made a valid-reason exception,
+-- and the reason. The user_logs line only says "Rescheduled court
+-- reservation #id" (audit message convention), so the details live here.
+-- ---------------------------------------------------------------------
+CREATE TABLE court_reservation_reschedules (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  reservation_id INT NOT NULL,
+  old_time_start DATETIME NOT NULL,
+  old_time_end DATETIME NOT NULL,
+  new_time_start DATETIME NOT NULL,
+  new_time_end DATETIME NOT NULL,
+  requested_by VARCHAR(10) NOT NULL,          -- 'Barangay' | 'Resident'
+  is_exception TINYINT(1) NOT NULL DEFAULT 0, -- resident request outside the policy
+  reason TEXT NOT NULL,
+  staff_id INT NOT NULL,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_crr_reservation FOREIGN KEY (reservation_id) REFERENCES court_reservations(id),
+  CONSTRAINT fk_crr_staff FOREIGN KEY (staff_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------

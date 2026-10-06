@@ -29,8 +29,10 @@ court_expire_stale_pending_payments($pdo); // no cron  keep the calendar/queue f
 // is its own filter so staff can audit in-flight checkouts if curious,
 // but it's never the default and never counted by the notification bell
 // (includes/staff-notifications.php)  an unpaid attempt shouldn't spam
-// staff. Approved / Rejected / Expired / All are the history views.
-$status_options = ['Pending', 'Pending Payment', 'Approved', 'Rejected', 'Expired', 'All'];
+// staff. Confirmed / Cancelled / Rejected / Expired / All are the history views
+// (2026-10 revision: Approved became Confirmed; Phase 3 replaces this queue
+// with an upcoming-Confirmed list, docs/COURT_REVISION_PLAN.md).
+$status_options = ['Pending', 'Pending Payment', 'Confirmed', 'Cancelled', 'Rejected', 'Expired', 'All'];
 $status_filter = $_GET['status'] ?? 'Pending';
 if (!in_array($status_filter, $status_options, true)) {
     $status_filter = 'Pending';
