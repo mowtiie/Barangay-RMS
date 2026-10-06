@@ -17,7 +17,7 @@ manage those records and process the requests.
 - **Database:** MySQL / MariaDB, accessed through PDO prepared statements
 - **Frontend:** vanilla HTML, CSS, and JavaScript (no build step)
 - **Payments:** PayMongo API (test mode)
-- **SMS:** Semaphore API  offline fallback for announcements and court reservation decisions
+- **SMS:** Semaphore API  offline fallback for announcements and court reservation updates (confirmed, rescheduled, cancelled, refunded)
 - **Maps:** Leaflet (vendored, no build step) with OpenStreetMap tiles, for the registration location check
 - **Email:** SMTP via PHPMailer (vendored, no Composer)  Electronic Payment Acknowledgements after PayMongo payments
 - **Local dev:** XAMPP (Apache + MariaDB + PHP)
@@ -58,7 +58,7 @@ manage those records and process the requests.
 | ~~2.8.2 Activity Logs~~ | Withdrawn (2026-09)  the Audit Trail report (2.7) is the audit-log viewer; a separate Utilities screen over the same `user_logs` table was redundant. Logging itself is unchanged. |
 | 2.8.3 Backup & Restore | Database backup and restore utilities. |
 | 2.8.4 Role Permissions | The Administrator sets, in a matrix, which module/action each staff role (Chairman/Secretary/BHW) may perform, plus on/off switches for the three resident e-services. Data-driven  access checks read the `role_permissions` table. Seed/reset with `scripts/migrate-permissions.php`. |
-| 2.8.5 Barangay Settings | Chairman/Secretary edit barangay-wide values that were previously hardcoded: the public contact block and office hours (shown on About/Privacy Policy/Terms/the chatbot), the court reservation rules (opening/closing time, how far ahead residents can book, and how long an unpaid online booking holds its slot), and the letterhead seals. The Punong Barangay's name and **uploaded signature** (2026-10, Chairman only by default) print on all four documents; each document keeps the signatory it was issued under. |
+| 2.8.5 Barangay Settings | Chairman/Secretary edit barangay-wide values that were previously hardcoded: the public contact block and office hours (shown on About/Privacy Policy/Terms/the chatbot), the court reservation rules (opening/closing time, how far ahead residents can book, how long an unpaid online booking holds its slot, and the reservation policy's reschedule notice and free-reschedule limit), and the letterhead seals. The Punong Barangay's name and **uploaded signature** (2026-10, Chairman only by default) print on all four documents; each document keeps the signatory it was issued under. |
 | My Profile | Each signed-in staff member can view their own account details (name, role, contact info). |
 
 ### Roles

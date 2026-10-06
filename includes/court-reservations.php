@@ -309,6 +309,47 @@ function court_resident_reschedule_limit(): int
     return (int) barangay_setting('court_resident_reschedule_limit');
 }
 
+/** How many times this reservation was rescheduled at the resident's request. */
+function court_resident_reschedule_count(PDO $pdo, int $reservation_id): int
+{
+    $stmt = $pdo->prepare(
+        "SELECT COUNT(*) FROM court_reservation_reschedules WHERE reservation_id = ? AND requested_by = 'Resident'"
+    );
+    $stmt->execute([$reservation_id]);
+    return (int) $stmt->fetchColumn();
+}
+
+/**
+ * Why a reschedule the RESIDENT asks for today falls outside the policy
+ * (§4), as staff-facing sentences; [] = within policy. Staff can still go
+ * ahead by ticking "exception for a valid reason"  the policy lets them.
+ * A barangay-initiated reschedule is never checked.
+ *
+ * @param array $reservation needs id, reservation_date
+ * @return string[]
+ */
+function court_reschedule_policy_issues(PDO $pdo, array $reservation): array
+{
+    $issues = [];
+    $notice = court_reschedule_notice_days();
+    $days_before = (int) (new DateTimeImmutable('today'))
+        ->diff(new DateTimeImmutable($reservation['reservation_date']))->format('%r%a');
+    if ($days_before < $notice) {
+        $issues[] = "The resident is asking {$days_before} day" . ($days_before === 1 ? '' : 's')
+            . " before the reservation; the policy needs at least {$notice}.";
+    }
+
+    $limit = court_resident_reschedule_limit();
+    $used = court_resident_reschedule_count($pdo, (int) $reservation['id']);
+    if ($used >= $limit) {
+        $issues[] = $limit === 0
+            ? 'The policy allows no reschedules at the resident\'s request.'
+            : "This reservation was already rescheduled {$used} time" . ($used === 1 ? '' : 's')
+                . " at the resident's request; the policy allows {$limit}.";
+    }
+    return $issues;
+}
+
 /**
  * The policy as plain-text bullet points (escape when printing).
  *

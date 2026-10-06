@@ -77,15 +77,17 @@ function render_staff_notification_bell(): void
     // online requests are issued automatically, so there's no staff queue
     // to count (docs/DOCREQ_REVISION_PLAN.md §13).
 
-    // --- Court Reservations (Secretary/Chairman; "Pending"  same
-    // default status filter as modules/admin/court-reservations/
-    // index.php). --------------------------------------------------
-    if (has_permission('court_reservations.view')) {
-        $count_stmt = $pdo->query("SELECT COUNT(*) FROM court_reservations WHERE status = 'Pending'");
+    // --- Court Reservations: refunds owed (2026-10 revision  bookings
+    // confirm on payment, so there is no approval queue; what still needs
+    // staff is paying back a cancelled reservation). Same filter as the
+    // list page link: ?status=All&refund=Due. ----------------------------
+    if (has_permission('court_reservations.manage')) {
+        $count_stmt = $pdo->query("SELECT COUNT(*) FROM court_reservations WHERE refund_status = 'Due'");
 
         $sections[] = [
             'label' => 'Court Reservations',
-            'href'  => '/modules/admin/court-reservations/index.php',
+            'href'  => '/modules/admin/court-reservations/index.php?status=All&refund=Due',
+            'noun'  => ['refund owed', 'refunds owed'],
             'count' => (int) $count_stmt->fetchColumn(),
         ];
     }
@@ -135,7 +137,7 @@ function render_staff_notification_bell(): void
         $href = esc(BASE_URL . $section['href']);
         $status_text = ($section['count'] === 0)
             ? 'All caught up'
-            : ($section['count'] === 1 ? '1 awaiting action' : $section['count'] . ' awaiting action');
+            : ($section['count'] . ' ' . ($section['noun'] ?? ['awaiting action', 'awaiting action'])[$section['count'] === 1 ? 0 : 1]);
 
         echo '        <a href="' . $href . '" class="staff-notif-item">' . "\n";
         echo '            <div class="staff-notif-item__icon">' . "\n";

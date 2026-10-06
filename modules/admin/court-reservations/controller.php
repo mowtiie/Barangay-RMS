@@ -4,35 +4,34 @@
  * COURT RESERVATIONS CONTROLLER  modules/admin/court-reservations/controller.php
  * =====================================================================
  * Every write for the staff side of Court Reservation. POST-only,
- * CSRF-checked, role-guarded, dispatched by ?action= like every other
- * controller in this codebase:
- *   approve   confirm a Pending request (with a fresh, transaction-safe
- *              overlap re-check  see handle_approve())
- *   reject    decline it, with a reason the resident will see
- *   block     close a date for a barangay event/holiday
- *   unblock   reopen a previously blocked date
+ * CSRF-checked, permission-guarded, dispatched by ?action= like every
+ * other controller in this codebase:
+ *   reschedule     move a Confirmed reservation to a new date/time
+ *   cancel         cancel a Confirmed reservation (barangay-initiated)
+ *   mark_refunded  record that a refund owed was paid back
+ *   block / unblock / bulk_unblock  close or reopen dates
  *
- * Phase 13 (mandatory payment): both handle_approve() and handle_reject()
- * still gate on status = COURT_STATUS_PENDING ('Pending') unchanged  no
- * logic change was needed here, only what that status MEANS shifted. It
- * used to mean "just submitted"; now a row only reaches 'Pending' once
- * PayMongo has confirmed payment (see modules/webhooks/paymongo-webhook.php
- * and includes/court-reservations.php's court_expire_stale_pending_payments()).
- * An unpaid attempt sits in 'Pending Payment' and never reaches this queue.
+ * 2026-10 REVISION (docs/COURT_REVISION_PLAN.md): there is no approve /
+ * reject any more  payment confirms a reservation (the webhook). Staff
+ * act only when the court can't be used: after talking with the resident
+ * they reschedule or cancel here. Refunds happen outside the system; a
+ * cancelled paid reservation is marked refund_status 'Due' and staff mark
+ * it 'Refunded' once paid back.
  *
- * Access: gated per action by require_permission('court_reservations.*');
- * by default Barangay Chairman + Barangay Secretary (the System
- * Administrator is IT-only and has no access to this module).
+ * Reschedule uses the same per-date lock + conflict check as booking and
+ * the webhook (court_date_lock() / court_slot_conflict()), so it can't
+ * double-book. It may go beyond the resident booking window but must stay
+ * within court hours (plan C5). A reschedule the RESIDENT asked for is
+ * checked against the reservation policy (court_reschedule_policy_issues());
+ * outside it, staff must tick "exception for a valid reason" (recorded).
  *
- * -----------------------------------------------------------------
- * NOTIFICATION (MODULE_SPEC.md 1.1.4: "Resident is notified by SMS and
- * an in-app notification"): every approve/reject calls
- * notify_resident_of_reservation(), which (Phase 9A) fires an SMS via
- * send_sms_notification() in includes/sms-helper.php  a stub that logs
- * to `sms_log` until a real gateway is wired in. The in-app half is the
- * resident's My Reservations page, which already reflects the new
- * status + rejection reason.
- * -----------------------------------------------------------------
+ * Access: court_reservations.manage (reschedule / cancel / refunds),
+ * court_reservations.blocked_dates (dates); by default Barangay Chairman +
+ * Barangay Secretary (the System Administrator is IT-only).
+ *
+ * Notifications: every change calls court_notify_resident() (portal bell +
+ * SMS if the resident opted in). Audit lines are action + record #id only;
+ * reschedule details are in court_reservation_reschedules.
  * =====================================================================
  */
 
@@ -53,18 +52,18 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
 
 $action = $_GET['action'] ?? '';
 
-// approve / reject are interim: the 2026-10 revision removes staff approval
-// (Phase 2 confirms on payment, Phase 3 replaces these with cancel /
-// reschedule / mark refunded  docs/COURT_REVISION_PLAN.md). Until then a
-// legacy 'Pending' row approves straight to 'Confirmed'.
 switch ($action) {
-    case 'approve':
+    case 'reschedule':
         require_permission('court_reservations.manage');
-        handle_approve();
+        handle_reschedule();
         break;
-    case 'reject':
+    case 'cancel':
         require_permission('court_reservations.manage');
-        handle_reject();
+        handle_cancel();
+        break;
+    case 'mark_refunded':
+        require_permission('court_reservations.manage');
+        handle_mark_refunded();
         break;
     case 'block':
         require_permission('court_reservations.blocked_dates');
@@ -83,209 +82,262 @@ switch ($action) {
         die('Unknown action.');
 }
 
-/**
- * Notify the resident that their reservation was approved / rejected.
- * SMS goes out via send_sms_notification() (Phase 9A stub → sms_log);
- * the in-app side is My Reservations, which already shows the status.
- *
- * @param array  $reservation  court_reservations row + rr.contact_no,
- *               needs reservation_date/time_start/time_end/contact_no
- * @param string $outcome      COURT_STATUS_CONFIRMED | 'Rejected'
- * @param string $reason       rejection reason, or '' for an approval
- */
-function notify_resident_of_reservation(array $reservation, string $outcome, string $reason = ''): void
+/** The reservation + resident contact, or null. */
+function load_reservation(int $id): ?array
 {
     global $pdo;
-
-    $when = court_when($reservation);
-    $msg = $outcome === COURT_STATUS_CONFIRMED
-        ? "Your court reservation for $when is confirmed."
-        : "Your court reservation for $when was not approved." . ($reason !== '' ? ' Reason: ' . $reason : '');
-
-    // Bell + SMS (if opted in): includes/court-reservations.php.
-    court_notify_resident($pdo, $reservation, $msg);
+    $stmt = $pdo->prepare(
+        'SELECT cr.*, rr.firstname, rr.lastname, rr.contact_no,
+                EXISTS (SELECT 1 FROM court_reservation_transactions t WHERE t.reservation_id = cr.id) AS is_paid
+         FROM court_reservations cr JOIN resident_records rr ON cr.resident_id = rr.id
+         WHERE cr.id = ?'
+    );
+    $stmt->execute([$id]);
+    return $stmt->fetch() ?: null;
 }
-function handle_approve(): void
+
+/** Back to the reservation's page with errors and the posted values. */
+function back_to_view(int $id, array $errors): void
+{
+    flash_form_errors($errors, $_POST);
+    redirect('view.php?id=' . $id);
+}
+
+/** Has the reservation's time already ended? */
+function court_reservation_is_over(array $res): bool
+{
+    return strtotime($res['time_end']) <= time();
+}
+
+function handle_reschedule(): void
 {
     global $pdo;
 
     $id = (int) ($_POST['id'] ?? 0);
-    if ($id <= 0) {
-        redirect('index.php', 'Invalid request.', 'error');
-    }
-    $staff_id = (int) $_SESSION['user_id'];
-
-    // Read the request first (outside the tx) just to have its details
-    // for messaging; the authoritative check happens under lock below.
-    $stmt = $pdo->prepare(
-        "SELECT cr.*, rr.firstname, rr.lastname, rr.contact_no
-         FROM court_reservations cr JOIN resident_records rr ON cr.resident_id = rr.id
-         WHERE cr.id = ?"
-    );
-    $stmt->execute([$id]);
-    $res = $stmt->fetch();
-
+    $res = $id > 0 ? load_reservation($id) : null;
     if (!$res) {
         redirect('index.php', 'Reservation not found.', 'error');
     }
-    if ($res['status'] !== COURT_STATUS_PENDING) {
-        redirect('index.php', 'That request was already decided.', 'error');
+    if ($res['status'] !== COURT_STATUS_CONFIRMED || court_reservation_is_over($res)) {
+        redirect('view.php?id=' . $id, 'Only an upcoming confirmed reservation can be rescheduled.', 'error');
     }
 
-    $date = $res['reservation_date'];
-    $startDT = $res['time_start'];
-    $endDT = $res['time_end'];
-    $requester = trim($res['firstname'] . ' ' . $res['lastname']);
+    $date = trim($_POST['new_date'] ?? '');
+    $start = trim($_POST['new_time_start'] ?? '');
+    $end = trim($_POST['new_time_end'] ?? '');
+    $requested_by = $_POST['requested_by'] ?? '';
+    $reason = trim($_POST['reason'] ?? '');
+    $exception = ($_POST['is_exception'] ?? '') === '1';
 
-    // -----------------------------------------------------------------
-    // TRANSACTION-SAFE OVERLAP RE-CHECK (the part that needs real care).
-    //
-    // Two staff members could approve two *different* Pending requests
-    // whose times overlap, on the same day, at the same moment  a plain
-    // "SELECT for overlap, then UPDATE" lets both through and you end up
-    // with two overlapping Approved reservations.
-    //
-    // Fix: at the top of the transaction, SELECT ... FOR UPDATE every
-    // row for that date. That takes an exclusive row lock on all of
-    // them. A second staff member approving another request for the
-    // same date now BLOCKS on those locks until this transaction
-    // commits, then re-reads and sees this approval  so their overlap
-    // check correctly finds the conflict. Reservations on other dates
-    // are untouched and stay fully parallel.
-    //
-    // (The identical-slot case can't even arise here: court_reservations
-    // .slot_lock's UNIQUE index already made it impossible for a second
-    // non-Rejected row to share this exact date+start+end, so the only
-    // thing left to check is a partial time-range overlap.)
-    // -----------------------------------------------------------------
+    $errors = [];
+    $dateObj = DateTimeImmutable::createFromFormat('Y-m-d', $date);
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !$dateObj || $dateObj->format('Y-m-d') !== $date) {
+        $errors[] = 'Choose a valid new date.';
+    }
+    $timeRe = '/^([01][0-9]|2[0-3]):[0-5][0-9]$/';
+    if (!preg_match($timeRe, $start) || !preg_match($timeRe, $end)) {
+        $errors[] = 'Enter a valid start and end time.';
+    } else {
+        if ($start >= $end) {
+            $errors[] = 'The end time must be later than the start time.';
+        }
+        // May go beyond the booking window, but never outside court hours (plan C5).
+        if ($start < court_hour_open() || $end > court_hour_close()) {
+            $errors[] = 'The new time must be within court hours ('
+                . date('g:i A', strtotime(court_hour_open())) . ' – '
+                . date('g:i A', strtotime(court_hour_close())) . ').';
+        }
+    }
+    if (!in_array($requested_by, ['Barangay', 'Resident'], true)) {
+        $errors[] = 'Say who asked for the reschedule.';
+    }
+    if ($reason === '') {
+        $errors[] = 'Give a reason for the reschedule.';
+    }
+
+    $startDT = $date . ' ' . $start . ':00';
+    $endDT = $date . ' ' . $end . ':00';
+    if (!$errors) {
+        if (strtotime($startDT) <= time()) {
+            $errors[] = 'The new time must be in the future.';
+        }
+        if ($startDT === $res['time_start'] && $endDT === $res['time_end']) {
+            $errors[] = 'That is the same date and time it already has.';
+        }
+    }
+    if (!$errors && $requested_by === 'Resident' && !$exception) {
+        $issues = court_reschedule_policy_issues($pdo, $res);
+        if ($issues) {
+            $errors = array_merge($issues, [
+                'Tick "Exception for a valid reason" to go ahead anyway, and say why in the reason.',
+            ]);
+        }
+    }
+    if ($errors) {
+        back_to_view($id, $errors);
+    }
+
+    // Lock both dates, always in the same order, so two reschedules
+    // crossing the same pair of days can't deadlock.
+    $old_date = $res['reservation_date'];
+    $dates = array_unique([$old_date, $date]);
+    sort($dates);
+    $locked = [];
+    foreach ($dates as $d) {
+        if (!court_date_lock($pdo, $d)) {
+            foreach ($locked as $l) {
+                court_date_unlock($pdo, $l);
+            }
+            back_to_view($id, ['The booking system is busy right now. Please try again in a moment.']);
+        }
+        $locked[] = $d;
+    }
+
+    $error = null;
     try {
         $pdo->beginTransaction();
 
-        $lock = $pdo->prepare(
-            "SELECT id, status, time_start, time_end
-             FROM court_reservations
-             WHERE reservation_date = ?
-             FOR UPDATE"
-        );
-        $lock->execute([$date]);
-        $dateRows = $lock->fetchAll();
-
-        // Re-confirm the target is still Pending (it's in the locked set).
-        $target = null;
-        foreach ($dateRows as $row) {
-            if ((int) $row['id'] === $id) {
-                $target = $row;
-                break;
-            }
+        $cur = $pdo->prepare('SELECT status, time_start, time_end FROM court_reservations WHERE id = ? FOR UPDATE');
+        $cur->execute([$id]);
+        $cur = $cur->fetch();
+        if (!$cur || $cur['status'] !== COURT_STATUS_CONFIRMED
+            || $cur['time_start'] !== $res['time_start'] || $cur['time_end'] !== $res['time_end']) {
+            $error = 'This reservation was changed by someone else. Check it and try again.';
+        } else {
+            $error = court_slot_conflict($pdo, $date, $startDT, $endDT, $id);
         }
-        if ($target === null || $target['status'] !== COURT_STATUS_PENDING) {
+
+        if ($error === null) {
+            $pdo->prepare(
+                'UPDATE court_reservations SET reservation_date = ?, time_start = ?, time_end = ? WHERE id = ?'
+            )->execute([$date, $startDT, $endDT, $id]);
+
+            $pdo->prepare(
+                'INSERT INTO court_reservation_reschedules
+                    (reservation_id, old_time_start, old_time_end, new_time_start, new_time_end,
+                     requested_by, is_exception, reason, staff_id)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            )->execute([
+                $id, $res['time_start'], $res['time_end'], $startDT, $endDT,
+                $requested_by, ($requested_by === 'Resident' && $exception) ? 1 : 0, $reason,
+                (int) $_SESSION['user_id'],
+            ]);
+
+            log_activity((int) $_SESSION['user_id'], "Rescheduled court reservation #{$id}", $pdo);
+            $pdo->commit();
+        } else {
             $pdo->rollBack();
-            redirect('index.php', 'That request was already decided.', 'error');
         }
-
-        // Date got blocked since the resident asked?
-        $blockedReason = court_blocked_reason($pdo, $date);
-        if ($blockedReason !== null) {
-            $pdo->rollBack();
-            redirect(
-                'index.php',
-                'That date is now blocked' . ($blockedReason !== '' ? ' (' . $blockedReason . ')' : '')
-                    . '. Reject this request or remove the block first.',
-                'error'
-            );
-        }
-
-        // Overlap against an already-Confirmed reservation on this date?
-        foreach ($dateRows as $row) {
-            if ($row['status'] !== COURT_STATUS_CONFIRMED) {
-                continue;
-            }
-            if ($startDT < $row['time_end'] && $endDT > $row['time_start']) {
-                $pdo->rollBack();
-                $clashFrom = date('g:i A', strtotime($row['time_start']));
-                $clashTo = date('g:i A', strtotime($row['time_end']));
-                redirect(
-                    'index.php',
-                    "Can't approve {$requester}'s request  the court is already booked from "
-                        . "{$clashFrom} to {$clashTo} that day. Reject it instead.",
-                    'error'
-                );
-            }
-        }
-
-        $upd = $pdo->prepare(
-            "UPDATE court_reservations SET status = 'Confirmed', confirmed_at = NOW() WHERE id = ? AND status = 'Pending'"
-        );
-        $upd->execute([$id]);
-        if ($upd->rowCount() === 0) {
-            $pdo->rollBack();
-            redirect('index.php', 'That request was already decided by someone else.', 'error');
-        }
-
-        $pdo->commit();
     } catch (PDOException $e) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
-        error_log('Court reservation approve failed: ' . $e->getMessage());
-        redirect('index.php', 'Something went wrong approving that request. Please try again.', 'error');
+        error_log('Court reservation reschedule failed: ' . $e->getMessage());
+        $error = $e->getCode() === '23000'
+            ? 'That exact time is already taken. Pick another.'
+            : 'Something went wrong. Please try again.';
+    } finally {
+        foreach ($locked as $l) {
+            court_date_unlock($pdo, $l);
+        }
     }
 
-    log_activity(
-        $staff_id,
-        "Approved court reservation #$id (resident #{$res['resident_id']}), $date "
-            . date('g:i A', strtotime($startDT)) . '–' . date('g:i A', strtotime($endDT))
-    );
-    notify_resident_of_reservation($res, COURT_STATUS_CONFIRMED);
+    if ($error !== null) {
+        back_to_view($id, [$error]);
+    }
 
-    redirect('index.php', "Reservation approved for $requester on " . date('M j, Y', strtotime($date)) . '.', 'success');
+    $old_when = court_when($res);
+    $new_when = court_when(['reservation_date' => $date, 'time_start' => $startDT, 'time_end' => $endDT]);
+    court_notify_resident($pdo, $res,
+        "Your court reservation {$res['ref_code']} was moved from {$old_when} to {$new_when}.");
+
+    redirect('view.php?id=' . $id, "Reservation moved to {$new_when}. The resident has been notified.", 'success');
 }
 
-function handle_reject(): void
+function handle_cancel(): void
 {
     global $pdo;
 
     $id = (int) ($_POST['id'] ?? 0);
-    $reason = trim($_POST['reason'] ?? '');
-    if ($id <= 0) {
-        redirect('index.php', 'Invalid request.', 'error');
-    }
-    if ($reason === '') {
-        redirect('index.php', 'Please give a reason when rejecting a reservation  the resident sees it.', 'error');
-    }
-    $staff_id = (int) $_SESSION['user_id'];
-
-    $stmt = $pdo->prepare(
-        "SELECT cr.*, rr.firstname, rr.lastname, rr.contact_no
-         FROM court_reservations cr JOIN resident_records rr ON cr.resident_id = rr.id
-         WHERE cr.id = ?"
-    );
-    $stmt->execute([$id]);
-    $res = $stmt->fetch();
-
+    $reason = trim($_POST['cancel_reason'] ?? '');
+    $res = $id > 0 ? load_reservation($id) : null;
     if (!$res) {
         redirect('index.php', 'Reservation not found.', 'error');
     }
-    if ($res['status'] !== COURT_STATUS_PENDING) {
-        redirect('index.php', 'That request was already decided.', 'error');
+    if ($res['status'] !== COURT_STATUS_CONFIRMED || court_reservation_is_over($res)) {
+        redirect('view.php?id=' . $id, 'Only an upcoming confirmed reservation can be cancelled.', 'error');
+    }
+    if ($reason === '') {
+        back_to_view($id, ['Give a reason for the cancellation. The resident will see it.']);
     }
 
-    // Single-statement update, guarded by status='Pending'  no
-    // transaction needed. Rejecting can't create a conflict (it only
-    // frees the slot; slot_lock goes NULL for a Rejected row).
+    $refund = $res['is_paid'] ? COURT_REFUND_DUE : null;
     $upd = $pdo->prepare(
-        "UPDATE court_reservations SET status = 'Rejected', rejection_reason = ? WHERE id = ? AND status = 'Pending'"
+        'UPDATE court_reservations
+            SET status = ?, cancel_reason = ?, cancelled_by = ?, cancelled_at = NOW(), refund_status = ?
+          WHERE id = ? AND status = ?'
     );
-    $upd->execute([$reason, $id]);
+    $upd->execute([COURT_STATUS_CANCELLED, $reason, (int) $_SESSION['user_id'], $refund, $id, COURT_STATUS_CONFIRMED]);
     if ($upd->rowCount() === 0) {
-        redirect('index.php', 'That request was already decided by someone else.', 'error');
+        redirect('view.php?id=' . $id, 'This reservation was changed by someone else.', 'error');
     }
 
-    $requester = trim($res['firstname'] . ' ' . $res['lastname']);
-    log_activity($staff_id, "Rejected court reservation #$id (resident #{$res['resident_id']})  reason: $reason");
-    notify_resident_of_reservation($res, 'Rejected', $reason);
+    log_activity((int) $_SESSION['user_id'], "Cancelled court reservation #{$id}");
+    court_notify_resident($pdo, $res,
+        'The barangay cancelled your court reservation ' . $res['ref_code'] . ' for ' . court_when($res) . '. Reason: ' . $reason
+        . ($refund !== null ? ' The barangay will contact you about your refund.' : ''));
 
-    redirect('index.php', "Reservation rejected for $requester.", 'success');
+    redirect('view.php?id=' . $id,
+        'Reservation cancelled.' . ($refund !== null ? ' A refund is now due; mark it refunded once it has been paid back.' : ''),
+        'success');
+}
+
+function handle_mark_refunded(): void
+{
+    global $pdo;
+
+    $id = (int) ($_POST['id'] ?? 0);
+    $note = trim($_POST['refund_note'] ?? '');
+    $date = trim($_POST['refunded_on'] ?? '');
+    $res = $id > 0 ? load_reservation($id) : null;
+    if (!$res) {
+        redirect('index.php', 'Reservation not found.', 'error');
+    }
+    if ($res['refund_status'] !== COURT_REFUND_DUE) {
+        redirect('view.php?id=' . $id, 'No refund is due on this reservation.', 'error');
+    }
+
+    $errors = [];
+    if ($note === '') {
+        $errors[] = 'Say how the refund was paid back (e.g. cash at the barangay hall, GCash reference).';
+    } elseif (mb_strlen($note) > 255) {
+        $errors[] = 'Keep the refund note under 255 characters.';
+    }
+    $dateObj = DateTimeImmutable::createFromFormat('Y-m-d', $date);
+    if (!$dateObj || $dateObj->format('Y-m-d') !== $date) {
+        $errors[] = 'Enter the date the refund was paid.';
+    } elseif ($date > date('Y-m-d')) {
+        $errors[] = 'The refund date can\'t be in the future.';
+    }
+    if ($errors) {
+        back_to_view($id, $errors);
+    }
+
+    $upd = $pdo->prepare(
+        'UPDATE court_reservations
+            SET refund_status = ?, refunded_at = ?, refunded_by = ?, refund_note = ?
+          WHERE id = ? AND refund_status = ?'
+    );
+    $upd->execute([COURT_REFUND_REFUNDED, $date . ' ' . date('H:i:s'), (int) $_SESSION['user_id'], $note, $id, COURT_REFUND_DUE]);
+    if ($upd->rowCount() === 0) {
+        redirect('view.php?id=' . $id, 'This refund was already recorded by someone else.', 'error');
+    }
+
+    log_activity((int) $_SESSION['user_id'], "Recorded refund for court reservation #{$id}");
+    court_notify_resident($pdo, $res,
+        'The barangay has recorded the refund for your court reservation ' . $res['ref_code'] . '.');
+
+    redirect('view.php?id=' . $id, 'Refund recorded.', 'success');
 }
 
 function handle_block(): void
@@ -321,18 +373,20 @@ function handle_block(): void
         redirect('blocked-dates.php');
     }
 
-    // Heads-up if there are already reservations on that day.
+    // Blocking a day doesn't touch reservations already on it (plan §3.2):
+    // staff contact those residents and reschedule or cancel each one.
     $existing = $pdo->prepare(
-        "SELECT COUNT(*) FROM court_reservations WHERE reservation_date = ? AND status IN ('Pending', 'Confirmed')"
+        'SELECT COUNT(*) FROM court_reservations WHERE reservation_date = ? AND status = ?'
     );
-    $existing->execute([$date]);
+    $existing->execute([$date, COURT_STATUS_CONFIRMED]);
     $count = (int) $existing->fetchColumn();
 
     log_activity($staff_id, "Blocked court date $date" . ($reason !== '' ? "  $reason" : ''));
 
     $msg = 'Date blocked. Residents can no longer request the court on ' . $dateObj->format('M j, Y') . '.';
     if ($count > 0) {
-        $msg .= " Note: $count existing reservation(s) for that day are still on the books  review them in the queue.";
+        $msg .= " {$count} confirmed reservation" . ($count === 1 ? ' is' : 's are') . ' still on that day. '
+            . 'Open them from the "Reservations that day" column below, contact the residents, and reschedule or cancel each one.';
     }
     redirect('blocked-dates.php', $msg, 'success');
 }
