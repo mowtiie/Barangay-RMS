@@ -53,7 +53,8 @@ const REVENUE_UNION_SQL = "
         dt.doctype_name AS detail,
         pt.type_name AS payment_type_name,
         t.amount, t.transac_date,
-        drs.status_name AS status_label
+        drs.status_name AS status_label,
+        NULL AS refund_status
     FROM transactions t
     JOIN document_request dr ON t.docreq_id = dr.id
     LEFT JOIN document_type dt ON dr.doc_type = dt.id
@@ -71,7 +72,8 @@ const REVENUE_UNION_SQL = "
                TIME_FORMAT(cr.time_start, '%h:%i %p'), '–', TIME_FORMAT(cr.time_end, '%h:%i %p')) AS detail,
         pt.type_name AS payment_type_name,
         crt.amount, crt.transac_date,
-        cr.status AS status_label
+        cr.status AS status_label,
+        cr.refund_status
     FROM court_reservation_transactions crt
     JOIN court_reservations cr ON crt.reservation_id = cr.id
     LEFT JOIN payment_type pt ON crt.payment_type = pt.id
@@ -278,7 +280,7 @@ $message = get_message();
                                     <td><?= esc($t['payment_type_name'] ?? '') ?></td>
                                     <td style="text-align: right;">₱<?= number_format($t['amount'] ?? 0, 2) ?></td>
                                     <td><?= esc(format_date($t['transac_date'])) ?></td>
-                                    <td><span class="badge" style="background-color:<?= get_revenue_status_badge_color($t['source_type'], $t['status_label']) ?>;"><?= esc($t['status_label'] ?? 'Unknown') ?></span></td>
+                                    <td><span class="badge" style="background-color:<?= get_revenue_status_badge_color($t['source_type'], $t['status_label']) ?>;"><?= esc($t['status_label'] ?? 'Unknown') ?></span><?php if ($t['refund_status'] === COURT_REFUND_REFUNDED): ?> <span class="badge" style="background-color:var(--color-text-light);" title="Paid back to the resident outside the system; kept here as collected (2026-10 court revision)">Refunded</span><?php elseif ($t['refund_status'] === COURT_REFUND_DUE): ?> <span class="badge" style="background-color:var(--color-danger);">Refund due</span><?php endif; ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

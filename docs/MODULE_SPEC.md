@@ -79,8 +79,8 @@ in-app notification.
 > manually outside the system and tracked as Refund due → Refunded.
 > Residents cannot cancel or get a refund on their own (one free
 > reschedule with notice; staff exceptions for valid reasons). Full detail:
-> `docs/COURT_REVISION_PLAN.md`. In progress  Phases 1-4 (schema, statuses,
-> permission; booking lock, confirm on payment, policy; staff reschedule, cancel, refunds; resident view, Terms) done 2026-10-06.
+> `docs/COURT_REVISION_PLAN.md`. All five phases done 2026-10-06; adviser
+> sign-offs pending (that plan's §13).
 
 ### 1.2 Chatbot
 Automated FAQ assistant embedded in the resident portal  answers
@@ -465,7 +465,7 @@ cron, with a staff-login fallback) driven by `retention_rules()` in
 | Rejected registrations | 30 days | Deleted (account + ID photo + location). |
 | ID photo + GPS of reviewed registrations | 30 days after the decision | Erased; ID type, verifier and date kept. |
 | Reviewed survey submissions | 30 days | Deleted (approved answers already merged into the resident record). |
-| Rejected / expired court reservations (no payment) | 30 days after the reserved date | Deleted. |
+| Unpaid court reservations (expired, or cancelled/rejected before payment) | 30 days after the reserved date | Deleted. Any reservation with a payment, including cancelled and refunded ones, is kept. |
 | `sms_log` | 90 days | Deleted. |
 | `login_attempts`, `document_verify_attempts` | 7 days | Deleted. |
 

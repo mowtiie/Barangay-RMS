@@ -116,16 +116,25 @@ steps 2–4 actually happens live.
       design  this would work even on a Pending account, but `qatest1`
       is already Verified at this point.)
 
-### A9. Reserve the court
+### A9. Reserve the court (confirmed on payment, 2026-10 revision)
 - [ ] Services → **Court Reservation** → pick any open (green) future
-      date → fill a time range + purpose → Submit → **My Reservations**
-      shows it as **Pending**.
+      date → fill a time range + purpose. The **Reservation policy** box
+      is shown above the button; submitting without ticking it is refused
+      with "tick the box to agree".
+- [ ] Tick it → **Proceed to Payment** → **My Reservations** shows it as
+      **Pending Payment** with a **Pay Now** button; the day turns blue
+      ("Awaiting payment") on the calendar.
+- [ ] Pay in PayMongo test mode → back on **My Reservations**: a green
+      "Your payment went through … is confirmed" line, an **Updated**
+      badge and status **Confirmed**; reload → the badge is gone. The
+      payment acknowledgement email says the reservation is confirmed.
 
-### A10. Staff approves the reservation (bridges into Part B again)
-- [ ] As `secretary`: **Court Reservations** → find `qatest1`'s request
-      → **Approve** → the date now shows **red** on both the staff and
-      resident calendars.
-- [ ] Back as `qatest1`: **My Reservations** → status now **Approved**.
+### A10. Staff sees it, no approval step (bridges into Part B again)
+- [ ] As `secretary`: **Court Reservations** → `qatest1`'s booking is in
+      the default **Upcoming** list already, with no Approve / Reject
+      anywhere; the date shows **red** on both calendars.
+- [ ] As another resident, try to book a time that **overlaps** it
+      (e.g. half an hour inside it) → refused with "already booked".
 
 ### A11. Notifications bell
 - [ ] As `secretary` (or `chairman`): **Announcements** → post a new
@@ -233,7 +242,7 @@ use that one as `resident2` below, or register another and verify it.
 - [ ] Same test on `qatest1`'s survey submission's implicit id  as
       `resident2`, check the "My Reservations" section at the bottom of
       `court-reservation/index.php` and confirm it only ever lists
-      `resident2`'s own reservations, never `qatest1`'s approved one from
+      `resident2`'s own reservations, never `qatest1`'s confirmed one from
       A10, regardless of any id guessing on that page.
 - [ ] Try opening `qatest1`'s copy as `resident2` via
       `document-request/download.php?id=N&copy=1` → blocked, not
@@ -347,6 +356,46 @@ use that one as `resident2` below, or register another and verify it.
 
 ---
 
+## Part L  Court reservation revision (`docs/COURT_REVISION_PLAN.md`)
+
+Run after A9/A10 with `qatest1`'s confirmed booking, as `secretary`.
+
+- [ ] Open the booking → **Reschedule** → pick a time that overlaps
+      another booking → refused. Pick a time outside court hours →
+      refused. Pick a free time on a date further ahead than residents
+      can book → accepted; the reschedule history lists it; `qatest1`
+      sees "was moved to …" + **Updated** and the old → new dates (not
+      the staff reason).
+- [ ] Reschedule again, **The resident** asked, for a booking less than
+      3 days away (or a second resident request) → the page lists why
+      it's outside the policy and refuses until **Exception for a valid
+      reason** is ticked.
+- [ ] **Cancel** with a reason → status **Cancelled**, **Refund due**;
+      the slot is free on the calendar again; the staff bell shows
+      "1 refund owed"; the list's red notice links to it; `qatest1` sees
+      the reason and "the barangay will contact you".
+- [ ] **Record refund** with a future date → refused; with today and a
+      note → **Refunded**; `qatest1` sees "Refunded on …"; **Revenue
+      Records** still lists the payment, marked **Refunded**, total
+      unchanged.
+- [ ] **Blocked Dates** → block a day that has a confirmed booking → the
+      message says how many are on it; the "Reservations that day" link
+      opens just those.
+- [ ] Late payment: let a booking's payment window lapse (it shows
+      **Expired**), then pay its PayMongo link → it becomes **Confirmed**
+      if nobody took the time; if someone did, it stays Expired with
+      **Refund due**.
+- [ ] **Terms of Service** section 3 shows the court reservation policy;
+      **Barangay Settings** → change the reschedule notice days → the
+      policy text on the booking form, My Reservations and Terms changes
+      with it.
+- [ ] Audit Trail: "Payment confirmed; confirmed court reservation …"
+      (System), "Rescheduled / Cancelled court reservation #…", "Recorded
+      refund for court reservation #…" (staff), "Booked court reservation
+      #…, accepted the reservation policy" (resident).
+
+---
+
 ## Part F  Backup & Restore
 
 **Run this LAST.** Restoring overwrites the entire database  if you
@@ -401,7 +450,7 @@ when done.
 - [ ] Resident Verification → a resident decided over 30 days ago: ID
       photo and location both say "Erased under the data retention
       policy"; ID type / decided-on date still shown.
-- [ ] Revenue Records totals unchanged; Approved court reservations and
+- [ ] Revenue Records totals unchanged; confirmed court reservations and
       anything with a payment still present.
 - [ ] Privacy Policy → "How Long We Keep It" lists the same periods;
       Terms of Service section 6 links to it.
