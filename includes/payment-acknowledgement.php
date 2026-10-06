@@ -573,7 +573,7 @@ function payment_ack_permission(string $kind, string $action): string
         // with viewing the request.
         ['docreq', 'resend'] => 'document_requests.view',
         ['court', 'view']    => 'court_reservations.view',
-        ['court', 'resend']  => 'court_reservations.decide',
+        ['court', 'resend']  => 'court_reservations.manage',
     };
 }
 

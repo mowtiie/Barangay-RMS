@@ -120,8 +120,11 @@ function permission_modules(): array
             'group'   => 'Services',
             'route'   => '/modules/admin/court-reservations/index.php',
             'actions' => [
-                'view'          => 'View queue & calendar',
-                'decide'        => 'Approve / reject a reservation',
+                'view'          => 'View reservations & calendar',
+                // 2026-10 revision: replaces 'decide' (approve/reject); no
+                // staff approval any more. Renamed in role_permissions by
+                // scripts/migrate-court-revision.php.
+                'manage'        => 'Cancel / reschedule / mark refunded',
                 'blocked_dates' => 'Add / remove blocked dates',
             ],
         ],
@@ -264,7 +267,7 @@ function permission_default_grants(): array
         ['barangay_settings.edit', 'data_retention.edit'],
         ['resident_verification.view', 'resident_verification.decide'],
         ['survey_review.view', 'survey_review.decide'],
-        ['court_reservations.view', 'court_reservations.decide', 'court_reservations.blocked_dates'],
+        ['court_reservations.view', 'court_reservations.manage', 'court_reservations.blocked_dates'],
         $reports
     );
 

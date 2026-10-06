@@ -29,16 +29,25 @@ define('DOC_STATUS_APPROVED', 'Approved');
 define('DOC_STATUS_RELEASED', 'Released');
 define('DOC_STATUS_REJECTED', 'Rejected');
 
-// Court reservation statuses. 'Pending' no longer means "just submitted"
-//  since the payment gate (Phase 13), a reservation is created as
-// PENDING_PAYMENT and only becomes PENDING (paid, awaiting staff
-// decision) once PayMongo confirms payment via the webhook. EXPIRED is
-// an unpaid PENDING_PAYMENT row whose payment window lapsed.
-define('COURT_STATUS_PENDING', 'Pending');
+// Court reservation statuses (2026-10 revision, docs/COURT_REVISION_PLAN.md
+// §5). A reservation is created as PENDING_PAYMENT; once PayMongo confirms
+// payment it is CONFIRMED (no staff approval). Staff can CANCEL a confirmed
+// one. EXPIRED is an unpaid PENDING_PAYMENT row whose payment window lapsed.
+// 'Approved' was migrated to CONFIRMED (scripts/migrate-court-revision.php).
+// PENDING (paid, awaiting staff) and REJECTED are legacy: PENDING is retired
+// in Phase 2 when the webhook confirms directly; REJECTED stays only on
+// rows from before the revision.
 define('COURT_STATUS_PENDING_PAYMENT', 'Pending Payment');
-define('COURT_STATUS_APPROVED', 'Approved');
-define('COURT_STATUS_REJECTED', 'Rejected');
+define('COURT_STATUS_CONFIRMED', 'Confirmed');
+define('COURT_STATUS_CANCELLED', 'Cancelled');
 define('COURT_STATUS_EXPIRED', 'Expired');
+define('COURT_STATUS_PENDING', 'Pending');    // legacy, see above
+define('COURT_STATUS_REJECTED', 'Rejected');  // legacy, see above
+
+// court_reservations.refund_status: a paid reservation that was cancelled
+// (or paid after it expired) owes a manual refund; staff mark it refunded.
+define('COURT_REFUND_DUE', 'Due');
+define('COURT_REFUND_REFUNDED', 'Refunded');
 
 // Survey verification statuses
 define('SURVEY_STATUS_PENDING', 'Pending Verification');

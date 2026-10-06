@@ -199,9 +199,9 @@ try {
             . ' Please pick another day.';
     }
 
-    // 2. Overlaps an already-Approved reservation? (range overlap, not
+    // 2. Overlaps an already-Confirmed reservation? (range overlap, not
     //    exact match  the UNIQUE index can't catch this one)
-    if ($conflictMsg === null && court_overlap_exists($pdo, $date, $startDT, $endDT, COURT_STATUS_APPROVED)) {
+    if ($conflictMsg === null && court_overlap_exists($pdo, $date, $startDT, $endDT, COURT_STATUS_CONFIRMED)) {
         $conflictMsg = 'This slot was just booked  please pick another.';
     }
 

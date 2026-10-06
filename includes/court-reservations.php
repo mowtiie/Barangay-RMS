@@ -11,10 +11,10 @@
  * NOT auto-loaded by includes/init.php  require_once this only on the
  * pages that deal with court reservations.
  *
- * STATUS VALUES: court_reservations.status is 'Pending' | 'Approved' |
- * 'Rejected' (schema comment)  the COURT_STATUS_* constants for these
- * already exist in includes/constants.php; this file just adds the
- * behaviour around them.
+ * STATUS VALUES: 'Pending Payment' | 'Confirmed' | 'Cancelled' | 'Expired',
+ * plus legacy 'Pending' / 'Rejected' (2026-10 revision, see the
+ * COURT_STATUS_* constants in includes/constants.php and
+ * docs/COURT_REVISION_PLAN.md). This file adds the behaviour around them.
  * =====================================================================
  */
 
@@ -120,7 +120,8 @@ function court_status_badge_color(?string $status): string
     return match ($status) {
         COURT_STATUS_PENDING_PAYMENT => 'var(--color-warning)',
         COURT_STATUS_PENDING         => 'var(--color-text-light)',
-        COURT_STATUS_APPROVED        => 'var(--color-success)',
+        COURT_STATUS_CONFIRMED       => 'var(--color-success)',
+        COURT_STATUS_CANCELLED       => 'var(--color-danger)',
         COURT_STATUS_REJECTED        => 'var(--color-danger)',
         COURT_STATUS_EXPIRED         => 'var(--color-text-light)',
         default                      => 'var(--color-text-light)',
@@ -155,7 +156,7 @@ function court_blocked_reason(PDO $pdo, string $date): ?string
  * @param string   $date      'Y-m-d'
  * @param string   $startDT    'Y-m-d H:i:s'
  * @param string   $endDT      'Y-m-d H:i:s'
- * @param string   $status     which reservations to check against ('Approved' by default)
+ * @param string   $status     which reservations to check against ('Confirmed' by default)
  * @param int|null $excludeId  a reservation id to ignore (for 8B re-checks on an existing row)
  */
 function court_overlap_exists(
@@ -163,7 +164,7 @@ function court_overlap_exists(
     string $date,
     string $startDT,
     string $endDT,
-    string $status = COURT_STATUS_APPROVED,
+    string $status = COURT_STATUS_CONFIRMED,
     ?int $excludeId = null
 ): bool {
     $sql = 'SELECT 1 FROM court_reservations
@@ -222,10 +223,10 @@ function court_month_availability(PDO $pdo, int $year, int $month): array
     $a = $pdo->prepare(
         "SELECT reservation_date, time_start, time_end, purpose
          FROM court_reservations
-         WHERE status = 'Approved' AND reservation_date BETWEEN ? AND ?
+         WHERE status = ? AND reservation_date BETWEEN ? AND ?
          ORDER BY time_start"
     );
-    $a->execute([$first, $last]);
+    $a->execute([COURT_STATUS_CONFIRMED, $first, $last]);
     foreach ($a as $row) {
         $d = $row['reservation_date'];
         $ensure($d);

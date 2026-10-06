@@ -11,7 +11,7 @@
  * retries it like any other email. Logged to the Audit Trail.
  *
  * Gated by the parent record's own permission (payment_ack_permission()):
- * document_requests.view or court_reservations.decide.
+ * document_requests.view or court_reservations.manage.
  * =====================================================================
  */
 

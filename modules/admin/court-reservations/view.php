@@ -13,7 +13,7 @@
  * moves where the two buttons live.
  *
  * Role: same as the queue  court_reservations.view to open it,
- * court_reservations.decide (checked again in the controller) to act.
+ * court_reservations.manage (checked again in the controller) to act.
  * =====================================================================
  */
 
@@ -43,7 +43,7 @@ if (!$res) {
 
 $requester = trim($res['firstname'] . ' ' . ($res['midname'] ? $res['midname'] . ' ' : '') . $res['lastname']);
 $is_pending = $res['status'] === COURT_STATUS_PENDING;
-$can_decide = has_permission('court_reservations.decide');
+$can_decide = has_permission('court_reservations.manage');
 $blocked_reason = $is_pending ? court_blocked_reason($pdo, $res['reservation_date']) : null;
 
 $message = get_message();

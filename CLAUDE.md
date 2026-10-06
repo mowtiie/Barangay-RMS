@@ -65,6 +65,13 @@ documents, that's stale  the four above are canonical.
 ## Module map (post-revision  see docs/MODULE_SPEC.md for full detail)
 **1.0 Residents Portal**
 - 1.1 Services → Document Request · Request Tracker · Survey · Court Reservation
+  > REVISION (2026-10, per adviser): no staff approval for court
+  > reservations  paid = `Confirmed`; staff cancel or reschedule, refunds
+  > are manual and tracked (`refund_status`); residents can't cancel, with
+  > a disclosed reservation policy. Plan, schema and phases:
+  > `docs/COURT_REVISION_PLAN.md` (Phase 1 of 5 done 2026-10-06; adviser
+  > sign-offs in its §13). Permission `court_reservations.manage` replaced
+  > `.decide`.
 - 1.2 Chatbot
 - 1.3 Announcements
 - 1.4 About
