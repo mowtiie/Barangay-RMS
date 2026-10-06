@@ -23,7 +23,7 @@ $blocked = $pdo->query(
     "SELECT b.id, b.blocked_date, b.reason, b.date_added,
             u.fname, u.lname,
             (SELECT COUNT(*) FROM court_reservations cr
-              WHERE cr.reservation_date = b.blocked_date AND cr.status IN ('Pending','Confirmed')) AS reservation_count
+              WHERE cr.reservation_date = b.blocked_date AND cr.status = 'Confirmed') AS reservation_count
      FROM court_blocked_dates b
      LEFT JOIN users u ON b.added_by = u.id
      ORDER BY b.blocked_date ASC"
@@ -131,9 +131,9 @@ $old = $flash['old'];
                                         <?php if ($isPast): ?><span class="text-muted">  past</span><?php endif; ?>
                                     </td>
                                     <td><?= esc($b['reason'] ?? '') ?></td>
-                                    <td><?= (int) $b['reservation_count'] > 0
-                                            ? '<strong>' . (int) $b['reservation_count'] . '</strong>'
-                                            : '0' ?></td>
+                                    <td><?php if ((int) $b['reservation_count'] > 0): ?>
+                                            <a href="index.php?<?= esc(http_build_query(['status' => 'Confirmed', 'date' => $b['blocked_date']])) ?>"><strong><?= (int) $b['reservation_count'] ?></strong> confirmed &mdash; review</a>
+                                        <?php else: ?>0<?php endif; ?></td>
                                     <td><?= esc(trim(($b['fname'] ?? '') . ' ' . ($b['lname'] ?? '')) ?: 'Unknown') ?></td>
                                 </tr>
                             <?php endforeach; ?>

@@ -1,14 +1,14 @@
 <?php
 /**
  * =====================================================================
- * COURT RESERVATIONS  STAFF QUEUE  modules/admin/court-reservations/index.php
+ * COURT RESERVATIONS  STAFF LIST  modules/admin/court-reservations/index.php
  * =====================================================================
- * MODULE_SPEC.md 1.1.4, staff side (Phase 8B). Two things on one page:
- *   1. Every Pending reservation, oldest date first, with Approve /
- *      Reject actions.
+ * MODULE_SPEC.md 1.1.4, staff side. Two things on one page:
+ *   1. The reservation list, upcoming confirmed first (2026-10 revision:
+ *      no approval queue; open one in view.php to reschedule / cancel /
+ *      record a refund  docs/COURT_REVISION_PLAN.md).
  *   2. A READ-ONLY month calendar (same colour coding as the resident
- *      booking view  shared via court_render_calendar()) so staff see
- *      the whole picture before approving.
+ *      booking view  shared via court_render_calendar()).
  *
  * Access: require_permission('court_reservations.view'); by default
  * Barangay Chairman + Barangay Secretary (the System Administrator is
@@ -24,20 +24,41 @@ require_permission('court_reservations.view');
 court_expire_stale_pending_payments($pdo); // no cron  keep the calendar/queue fresh on every load
 
 // --- reservation list -------------------------------------------------
-// Status filter. Defaults to Confirmed (2026-10 revision: payment confirms a
-// reservation, there is no approval queue; legacy Pending rows are only
-// from before the revision). Pending Payment shows in-flight checkouts.
-// Phase 3 replaces this with an upcoming-Confirmed list
-// (docs/COURT_REVISION_PLAN.md).
-$status_options = ['Confirmed', 'Pending', 'Pending Payment', 'Cancelled', 'Rejected', 'Expired', 'All'];
-$status_filter = $_GET['status'] ?? 'Confirmed';
-if (!in_array($status_filter, $status_options, true)) {
-    $status_filter = 'Confirmed';
+// 2026-10 revision (docs/COURT_REVISION_PLAN.md §3.2): no approval queue.
+// The default view is UPCOMING confirmed reservations (soonest first)
+// the ones staff might need to reschedule or cancel. 'Confirmed' includes
+// past ones; Pending Payment shows in-flight checkouts; Cancelled /
+// Expired / Rejected (legacy) are history. Refund status and a single
+// date (the Blocked Dates page links here with ?date=) are extra filters.
+$status_options = [
+    'Upcoming'                   => 'Upcoming',
+    COURT_STATUS_CONFIRMED       => 'Confirmed (incl. past)',
+    COURT_STATUS_PENDING_PAYMENT => 'Pending Payment',
+    COURT_STATUS_CANCELLED       => 'Cancelled',
+    COURT_STATUS_EXPIRED         => 'Expired',
+    COURT_STATUS_REJECTED        => 'Rejected (before 2026-10)',
+    'All'                        => 'All statuses',
+];
+$status_filter = (string) ($_GET['status'] ?? 'Upcoming');
+if (!isset($status_options[$status_filter])) {
+    $status_filter = 'Upcoming';
 }
 
-// The Status column only matters once the list mixes statuses. In the
-// default "Confirmed" view every row is Confirmed, so drop the column there.
-$show_status_col = $status_filter !== 'Confirmed';
+$refund_options = ['' => 'Any', COURT_REFUND_DUE => 'Refund due', COURT_REFUND_REFUNDED => 'Refunded'];
+$refund_filter = (string) ($_GET['refund'] ?? '');
+if (!isset($refund_options[$refund_filter])) {
+    $refund_filter = '';
+}
+
+$date_filter = (string) ($_GET['date'] ?? '');
+$date_obj = DateTimeImmutable::createFromFormat('Y-m-d', $date_filter);
+if (!$date_obj || $date_obj->format('Y-m-d') !== $date_filter) {
+    $date_filter = '';
+}
+
+// The Status column only matters once the list mixes statuses.
+$show_status_col = $status_filter === 'All' || $status_filter === COURT_STATUS_CANCELLED
+    || $status_filter === COURT_STATUS_EXPIRED || $refund_filter !== '';
 
 // Search by ref_code or resident name  the "someone's at the counter,
 // find their booking" lookup this page previously had no way to do
@@ -51,9 +72,20 @@ $offset = ($page - 1) * $per_page;
 
 $res_where = '1=1';
 $res_params = [];
-if ($status_filter !== 'All') {
+if ($status_filter === 'Upcoming') {
+    $res_where .= ' AND cr.status = ? AND cr.time_end >= NOW()';
+    $res_params[] = COURT_STATUS_CONFIRMED;
+} elseif ($status_filter !== 'All') {
     $res_where .= ' AND cr.status = ?';
     $res_params[] = $status_filter;
+}
+if ($refund_filter !== '') {
+    $res_where .= ' AND cr.refund_status = ?';
+    $res_params[] = $refund_filter;
+}
+if ($date_filter !== '') {
+    $res_where .= ' AND cr.reservation_date = ?';
+    $res_params[] = $date_filter;
 }
 if ($search !== '') {
     $res_where .= ' AND (cr.ref_code LIKE ? OR rr.firstname LIKE ? OR rr.midname LIKE ? OR rr.lastname LIKE ?)';
@@ -75,9 +107,8 @@ $total_pages = max(1, (int) ceil($total / $per_page));
 $page = min($page, $total_pages);
 $offset = ($page - 1) * $per_page;
 
-// Column sort. Default: the Pending queue shows the soonest booking
-// first (act before the date passes); the history views show the most
-// recent first  so the default direction follows the status filter.
+// Column sort. Default: Upcoming shows the soonest booking first; the
+// history views show the most recent first.
 // See resolve_sort() / sort_th() in includes/list-controls.php.
 $sort = resolve_sort([
     'first'     => 'rr.firstname',
@@ -88,11 +119,11 @@ $sort = resolve_sort([
     'purpose'   => 'cr.purpose',
     'status'    => 'cr.status',
     'requested' => 'cr.date_created',
-], 'date', $status_filter === 'Confirmed' ? 'asc' : 'desc', 'cr.id');
+], 'date', $status_filter === 'Upcoming' ? 'asc' : 'desc', 'cr.id');
 
 $list_stmt = $pdo->prepare(
     "SELECT cr.id, cr.resident_id, cr.purpose, cr.reservation_date, cr.time_start, cr.time_end,
-            cr.date_created, cr.status, cr.rejection_reason,
+            cr.date_created, cr.status, cr.rejection_reason, cr.refund_status,
             rr.firstname, rr.midname, rr.lastname,
             EXISTS(SELECT 1 FROM court_reservation_transactions crt WHERE crt.reservation_id = cr.id) AS is_paid
      FROM court_reservations cr
@@ -110,15 +141,10 @@ $list_stmt->bindValue($bind++, $offset, PDO::PARAM_INT);
 $list_stmt->execute();
 $reservations = $list_stmt->fetchAll();
 
-// Refund-due count (Phase 13)  a paid reservation that ended up
-// Rejected or Expired without ever being used. Independent of the
-// current status filter, so it's visible no matter which view staff
-// happen to be on. "Paid" = a court_reservation_transactions row exists
-// for it (no separate refund-tracking column needed).
+// Refunds owed (cancelled by the barangay, or paid after the slot was
+// gone). Shown whatever the current filter, like the staff bell.
 $refund_due_count = (int) $pdo->query(
-    "SELECT COUNT(*) FROM court_reservations cr
-     WHERE cr.status IN ('Rejected', 'Expired')
-       AND EXISTS(SELECT 1 FROM court_reservation_transactions crt WHERE crt.reservation_id = cr.id)"
+    "SELECT COUNT(*) FROM court_reservations WHERE refund_status = 'Due'"
 )->fetchColumn();
 
 $today = new DateTimeImmutable('today');
@@ -175,7 +201,7 @@ $errors = $flash['errors'];
             <div class="main-content">
                 <div class="page-header">
                     <h1>Court Reservations</h1>
-                    <p class="text-muted">Approve or reject resident booking requests, and see the full court calendar.</p>
+                    <p class="text-muted">Reservations are confirmed automatically when the resident pays. Open one to reschedule or cancel it if the court can't be used, and record refunds.</p>
                 </div>
 
                 <?php if ($message): ?>
@@ -186,8 +212,9 @@ $errors = $flash['errors'];
                 <?php endif; ?>
                 <?php if ($refund_due_count > 0): ?>
                     <div class="alert alert-error">
-                        <?= $refund_due_count ?> reservation<?= $refund_due_count === 1 ? '' : 's' ?> paid but rejected/expired
-                         a manual refund is owed at the barangay hall.
+                        <?= $refund_due_count ?> refund<?= $refund_due_count === 1 ? ' is' : 's are' ?> owed to residents.
+                        <a href="index.php?<?= esc(http_build_query(['status' => 'All', 'refund' => COURT_REFUND_DUE])) ?>">Show <?= $refund_due_count === 1 ? 'it' : 'them' ?></a>,
+                        then mark each one refunded once it has been paid back.
                     </div>
                 <?php endif; ?>
 
@@ -206,11 +233,22 @@ $errors = $flash['errors'];
                             'name'    => 'status',
                             'chip'    => 'Status',
                             'value'   => $status_filter,
-                            'default' => 'Confirmed',
-                            'options' => array_combine(
-                                $status_options,
-                                array_map(static fn ($o) => $o === 'All' ? 'All statuses' : $o, $status_options)
-                            ),
+                            'default' => 'Upcoming',
+                            'options' => $status_options,
+                        ],
+                        [
+                            'name'    => 'refund',
+                            'chip'    => 'Refund',
+                            'value'   => $refund_filter,
+                            'default' => '',
+                            'options' => $refund_options,
+                        ],
+                        [
+                            'name'    => 'date',
+                            'chip'    => 'Date',
+                            'value'   => $date_filter,
+                            'default' => '',
+                            'options' => ['' => 'Any date'] + ($date_filter !== '' ? [$date_filter => format_date($date_filter, 'M j, Y')] : []),
                         ],
                     ],
                 ]); ?>
@@ -238,7 +276,7 @@ $errors = $flash['errors'];
                         </thead>
                         <tbody>
                             <?php if (empty($reservations)): ?>
-                                <tr><td colspan="<?= $show_status_col ? 9 : 8 ?>" class="text-center">No <?= $status_filter === 'All' ? '' : strtolower($status_filter) . ' ' ?>reservations found.</td></tr>
+                                <tr><td colspan="<?= $show_status_col ? 9 : 8 ?>" class="text-center">No reservations found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($reservations as $r): ?>
                                 <tr>
@@ -252,8 +290,10 @@ $errors = $flash['errors'];
                                     <?php if ($show_status_col): ?>
                                         <td>
                                             <span class="badge" style="background-color:<?= court_status_badge_color($r['status']) ?>;"><?= esc($r['status']) ?></span>
-                                            <?php if ($r['is_paid'] && in_array($r['status'], [COURT_STATUS_REJECTED, COURT_STATUS_EXPIRED], true)): ?>
+                                            <?php if ($r['refund_status'] === COURT_REFUND_DUE): ?>
                                                 <span class="badge" style="background-color:var(--color-danger);">Refund due</span>
+                                            <?php elseif ($r['refund_status'] === COURT_REFUND_REFUNDED): ?>
+                                                <span class="badge" style="background-color:var(--color-text-light);">Refunded</span>
                                             <?php endif; ?>
                                         </td>
                                     <?php endif; ?>
@@ -269,8 +309,14 @@ $errors = $flash['errors'];
                         <?php for ($p = 1; $p <= $total_pages; $p++): ?>
                             <?php
                             $query = ['page' => $p];
-                            if ($status_filter !== 'Confirmed') {
+                            if ($status_filter !== 'Upcoming') {
                                 $query['status'] = $status_filter;
+                            }
+                            if ($refund_filter !== '') {
+                                $query['refund'] = $refund_filter;
+                            }
+                            if ($date_filter !== '') {
+                                $query['date'] = $date_filter;
                             }
                             if ($search !== '') {
                                 $query['q'] = $search;
@@ -306,7 +352,7 @@ $errors = $flash['errors'];
 
                     <?= court_render_calendar($year, $month, $avail, $today) ?>
                     <?= court_calendar_legend() ?>
-                    <p class="text-muted" style="text-align:center;">Read-only overview  hover a day for details. Approvals happen from the queue above.</p>
+                    <p class="text-muted" style="text-align:center;">Read-only overview. Hover a day for details; open a reservation from the list above to change it.</p>
                 </div>
             </div>
         </div>
