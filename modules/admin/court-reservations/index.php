@@ -24,23 +24,20 @@ require_permission('court_reservations.view');
 court_expire_stale_pending_payments($pdo); // no cron  keep the calendar/queue fresh on every load
 
 // --- reservation list -------------------------------------------------
-// Status filter. Defaults to Pending (the queue that needs a decision 
-// now meaning "paid, awaiting staff decision", Phase 13). Pending Payment
-// is its own filter so staff can audit in-flight checkouts if curious,
-// but it's never the default and never counted by the notification bell
-// (includes/staff-notifications.php)  an unpaid attempt shouldn't spam
-// staff. Confirmed / Cancelled / Rejected / Expired / All are the history views
-// (2026-10 revision: Approved became Confirmed; Phase 3 replaces this queue
-// with an upcoming-Confirmed list, docs/COURT_REVISION_PLAN.md).
-$status_options = ['Pending', 'Pending Payment', 'Confirmed', 'Cancelled', 'Rejected', 'Expired', 'All'];
-$status_filter = $_GET['status'] ?? 'Pending';
+// Status filter. Defaults to Confirmed (2026-10 revision: payment confirms a
+// reservation, there is no approval queue; legacy Pending rows are only
+// from before the revision). Pending Payment shows in-flight checkouts.
+// Phase 3 replaces this with an upcoming-Confirmed list
+// (docs/COURT_REVISION_PLAN.md).
+$status_options = ['Confirmed', 'Pending', 'Pending Payment', 'Cancelled', 'Rejected', 'Expired', 'All'];
+$status_filter = $_GET['status'] ?? 'Confirmed';
 if (!in_array($status_filter, $status_options, true)) {
-    $status_filter = 'Pending';
+    $status_filter = 'Confirmed';
 }
 
 // The Status column only matters once the list mixes statuses. In the
-// default "Pending" queue every row is Pending, so drop the column there.
-$show_status_col = $status_filter !== 'Pending';
+// default "Confirmed" view every row is Confirmed, so drop the column there.
+$show_status_col = $status_filter !== 'Confirmed';
 
 // Search by ref_code or resident name  the "someone's at the counter,
 // find their booking" lookup this page previously had no way to do
@@ -91,7 +88,7 @@ $sort = resolve_sort([
     'purpose'   => 'cr.purpose',
     'status'    => 'cr.status',
     'requested' => 'cr.date_created',
-], 'date', $status_filter === 'Pending' ? 'asc' : 'desc', 'cr.id');
+], 'date', $status_filter === 'Confirmed' ? 'asc' : 'desc', 'cr.id');
 
 $list_stmt = $pdo->prepare(
     "SELECT cr.id, cr.resident_id, cr.purpose, cr.reservation_date, cr.time_start, cr.time_end,
@@ -209,7 +206,7 @@ $errors = $flash['errors'];
                             'name'    => 'status',
                             'chip'    => 'Status',
                             'value'   => $status_filter,
-                            'default' => 'Pending',
+                            'default' => 'Confirmed',
                             'options' => array_combine(
                                 $status_options,
                                 array_map(static fn ($o) => $o === 'All' ? 'All statuses' : $o, $status_options)
@@ -272,7 +269,7 @@ $errors = $flash['errors'];
                         <?php for ($p = 1; $p <= $total_pages; $p++): ?>
                             <?php
                             $query = ['page' => $p];
-                            if ($status_filter !== 'Pending') {
+                            if ($status_filter !== 'Confirmed') {
                                 $query['status'] = $status_filter;
                             }
                             if ($search !== '') {

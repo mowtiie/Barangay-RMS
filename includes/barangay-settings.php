@@ -99,6 +99,24 @@ function barangay_settings_catalog(): array
             'presets' => ['10' => '10 minutes', '15' => '15 minutes', '30' => '30 minutes', '60' => '1 hour', '120' => '2 hours', '240' => '4 hours', '1440' => '1 day'],
             'unit' => 'minutes',
         ],
+        // 2026-10 court revision (docs/COURT_REVISION_PLAN.md §4): the
+        // resident-facing reservation policy reads these, and staff are
+        // warned (not blocked) when a resident-requested reschedule falls
+        // outside them.
+        'court_reschedule_notice_days' => [
+            'label' => 'Notice Needed for a Resident-Requested Reschedule (days)', 'group' => 'Court Reservation',
+            'default' => '3', 'type' => 'number', 'min' => 0, 'max' => 30,
+            'help' => 'Shown in the reservation policy. Staff can still make an exception for a valid reason.',
+            'presets' => ['0' => 'Any time', '1' => '1 day', '2' => '2 days', '3' => '3 days', '7' => '1 week'],
+            'unit' => 'days',
+        ],
+        'court_resident_reschedule_limit' => [
+            'label' => 'Free Reschedules a Resident Can Ask For', 'group' => 'Court Reservation',
+            'default' => '1', 'type' => 'number', 'min' => 0, 'max' => 5,
+            'help' => 'Per reservation. Reschedules the barangay makes itself never count.',
+            'presets' => ['0' => 'None', '1' => 'Once', '2' => 'Twice'],
+            'unit' => 'times',
+        ],
         // Phase 13 (mandatory court reservation payment). Deliberately a
         // DIFFERENT group ('Fees') than the two settings above  group
         // name is how modules/admin/barangay-settings/ and

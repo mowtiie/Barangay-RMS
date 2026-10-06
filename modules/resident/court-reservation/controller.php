@@ -18,48 +18,28 @@
  * tracker page with nothing on it.
  *
  * =====================================================================
- * CONCURRENCY  how a double-booking is prevented, and why
+ * CONCURRENCY  how a double-booking is prevented (2026-10 revision)
  * =====================================================================
- * A plain "SELECT to check the slot is free, then INSERT" has a race:
- * two residents can both run the SELECT (each sees the slot free)
- * before either INSERTs, and both end up booked. The fix here is a
- * DATABASE-LEVEL guarantee, not PHP logic:
+ * There is no staff approval any more (docs/COURT_REVISION_PLAN.md §6),
+ * so this booking step is what keeps two reservations from overlapping:
  *
- *   court_reservations.slot_lock is a STORED generated column 
- *   NULL when status IN ('Rejected','Expired'), otherwise
- *   CONCAT(date,'|',start,'|',end)  with a UNIQUE index
- *   (uq_court_active_slot). Status='Pending Payment' (Phase 13, this
- *   row's initial status below) DOES hold the lock  that's what stops
- *   two residents from both mid-paying for the identical slot. So the
- *   database itself refuses a second active row for the identical
- *   date+start+end, no matter how two concurrent requests interleave:
- *   whichever INSERT commits second gets a duplicate-key error (SQLSTATE
- *   23000), which we catch below and turn into the "just booked" message.
- *   InnoDB even makes the loser's INSERT *block* on the winner's
- *   uncommitted row and only fail once the winner commits  exactly the
- *   serialization we want, for free.
+ *   1. court_date_lock() takes a per-date named lock (GET_LOCK), so two
+ *      bookings for the same day run one after the other. The webhook's
+ *      confirm and the staff reschedule take the same lock.
+ *   2. court_slot_conflict() then refuses the slot if the date is blocked
+ *      or the time overlaps a Confirmed booking OR an unpaid Pending
+ *      Payment hold that hasn't expired. Counting unpaid holds is what
+ *      stops two residents from both paying for overlapping times.
+ *   3. The INSERT (as Pending Payment, which holds the slot) happens
+ *      before the lock is released.
  *
- * That UNIQUE index only covers an EXACT slot match. A partial
- * time-range OVERLAP against an already-Approved reservation (e.g. a
- * new 10:00–11:00 request when 09:00–12:00 is already approved) can't
- * be expressed as a unique key, so that check runs as a SELECT inside
- * the same transaction. There's no race on THAT check in this phase:
- * Approved rows are only ever created by staff (Phase 8B), never here,
- * so the set this SELECT reads can't change underneath a resident
- * booking. (If 8B approves something in the same instant, the worst
- * case is a Pending row that overlaps an Approved one  not a
- * data-integrity problem, staff just reject it. 8B's own approval flow
- * is where the Approved-vs-Approved invariant gets enforced.)
+ * court_reservations.slot_lock's UNIQUE index (identical date+start+end
+ * while active) stays as a second, database-level guard; a duplicate-key
+ * error (SQLSTATE 23000) is turned into the "just booked" message below.
  *
- * The whole check+insert is wrapped in one transaction so a mid-way
- * failure commits nothing.
- *
- * GOTCHA  no log_activity(): resident-initiated, and user_logs.user_id
- * is NOT NULL FK'd to the staff `users` table (see
- * includes/activity-logger.php and the matching note in the
- * document-request / survey resident controllers). error_log() instead;
- * the reservation gets a real audit trail when staff approve/reject it
- * in 8B.
+ * Audit: the booking (and the resident's acceptance of the reservation
+ * policy, stored in policy_accepted_at) is logged with
+ * log_resident_activity(). Confirmation is logged by the webhook.
  * =====================================================================
  */
 
@@ -121,6 +101,7 @@ $date = trim($_POST['reservation_date'] ?? '');
 $time_start = trim($_POST['time_start'] ?? '');
 $time_end = trim($_POST['time_end'] ?? '');
 $purpose = trim($_POST['purpose'] ?? '');
+$accepted_policy = (($_POST['accept_policy'] ?? '') === '1');
 
 $today = new DateTimeImmutable('today');
 $now = new DateTimeImmutable('now');
@@ -167,6 +148,10 @@ if ($purpose === '') {
     $errors[] = 'Please state the purpose of your reservation.';
 }
 
+if (!$accepted_policy) {
+    $errors[] = 'Please read the reservation policy and tick the box to agree to it.';
+}
+
 // Build the DATETIME values only once everything above checks out.
 $startDT = $endDT = null;
 if (empty($errors) && $dateObj !== null) {
@@ -188,71 +173,51 @@ if (!empty($errors)) {
 $conflictMsg = null;
 $new_id = null;
 $ref_code = null;
+if (!court_date_lock($pdo, $date)) {
+    flash_form_errors(['The booking system is busy right now. Please try again in a moment.'], $_POST);
+    redirect(BASE_URL . '/modules/resident/court-reservation/index.php?date=' . urlencode($date));
+}
 try {
-    $pdo->beginTransaction();
+    // Blocked date, or overlaps a Confirmed booking / a live unpaid hold?
+    $conflictMsg = court_slot_conflict($pdo, $date, $startDT, $endDT);
 
-    // 1. Whole day closed by the barangay?
-    $blockedReason = court_blocked_reason($pdo, $date);
-    if ($blockedReason !== null) {
-        $conflictMsg = 'The barangay has closed the court on that date'
-            . ($blockedReason !== '' ? ': ' . $blockedReason : '.')
-            . ' Please pick another day.';
-    }
-
-    // 2. Overlaps an already-Confirmed reservation? (range overlap, not
-    //    exact match  the UNIQUE index can't catch this one)
-    if ($conflictMsg === null && court_overlap_exists($pdo, $date, $startDT, $endDT, COURT_STATUS_CONFIRMED)) {
-        $conflictMsg = 'This slot was just booked  please pick another.';
-    }
-
-    if ($conflictMsg !== null) {
-        $pdo->rollBack();
-    } else {
-        // 3. Insert as Pending Payment  still holds the slot (see the
-        //    header comment), but isn't a real, staff-visible request
-        //    until PayMongo confirms payment via the webhook. If another
-        //    request has the IDENTICAL slot in flight (or already
-        //    committed), the UNIQUE index on slot_lock makes this throw
-        //    SQLSTATE 23000  that's the concurrent double-book being
-        //    stopped at the database.
+    if ($conflictMsg === null) {
+        // Insert as Pending Payment  holds the slot until PayMongo
+        // confirms payment (then the webhook makes it Confirmed) or the
+        // payment window lapses. If the IDENTICAL slot is somehow active,
+        // the UNIQUE index on slot_lock throws SQLSTATE 23000.
         $ref_code = generate_court_ref_code($pdo);
         $ins = $pdo->prepare(
             "INSERT INTO court_reservations
-                (resident_id, purpose, reservation_date, time_start, time_end, status, ref_code, payment_expires_at, date_created)
-             VALUES (?, ?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE), NOW())"
+                (resident_id, purpose, reservation_date, time_start, time_end, status, ref_code,
+                 payment_expires_at, policy_accepted_at, date_created)
+             VALUES (?, ?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE), NOW(), NOW())"
         );
         $ins->execute([
             $resident_id, $purpose, $date, $startDT, $endDT,
             COURT_STATUS_PENDING_PAYMENT, $ref_code, court_payment_window_minutes(),
         ]);
         $new_id = (int) $pdo->lastInsertId();
-        $pdo->commit();
     }
 } catch (PDOException $e) {
-    if ($pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
     // 23000 = integrity constraint violation. On this INSERT the only
     // one possible is the slot_lock unique key (ref_code collisions are
-    // already ruled out by generate_court_ref_code()'s own pre-check) →
-    // the exact slot was taken by a concurrent/earlier request.
+    // already ruled out by generate_court_ref_code()'s own pre-check).
     if ($e->getCode() === '23000') {
-        $conflictMsg = 'Someone else just requested this exact date and time  please pick another slot.';
+        $conflictMsg = 'Someone else just booked this exact date and time. Please pick another slot.';
     } else {
         error_log('Court reservation insert failed: ' . $e->getMessage());
-        $conflictMsg = 'Something went wrong while submitting your request. Please try again.';
+        $conflictMsg = 'Something went wrong while submitting your reservation. Please try again.';
     }
+} finally {
+    court_date_unlock($pdo, $date);
 }
-
 if ($new_id === null) {
     flash_form_errors([$conflictMsg], $_POST);
     redirect(BASE_URL . '/modules/resident/court-reservation/index.php?date=' . urlencode($date));
 }
 
-error_log(sprintf(
-    'Court reservation: resident_records.id=%d requested #%d (ref %s) for %s %s-%s  awaiting payment',
-    $resident_id, $new_id, $ref_code, $date, $time_start, $time_end
-));
+log_resident_activity($resident_id, "Booked court reservation #{$new_id}, accepted the reservation policy");
 
 // ---------------------------------------------------------------------
 // Start the PayMongo checkout. No offline fallback exists for court
@@ -273,7 +238,7 @@ if (!empty($link['ok'])) {
 
     redirect(
         BASE_URL . '/modules/resident/court-reservation/index.php#my-reservations',
-        "Reservation request created (reference {$ref_code}). Complete the payment below to submit it for staff review.",
+        "Reservation created (reference {$ref_code}). Complete the payment below to confirm it.",
         'success'
     );
 }

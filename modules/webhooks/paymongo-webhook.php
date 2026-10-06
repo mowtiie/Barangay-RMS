@@ -336,6 +336,19 @@ if (isset($resource_attr['amount']) && is_numeric($resource_attr['amount'])) {
 }
 $amount_pesos = $amount_centavos !== null ? $amount_centavos / 100 : court_reservation_fee();
 
+// 2026-10 revision (docs/COURT_REVISION_PLAN.md §7): payment confirms the
+// reservation; there is no staff approval. Everything below runs under the
+// per-date lock the booking and reschedule steps also take, so the
+// confirm-time overlap check can't race them.
+$res_date = $court_reservation['reservation_date'];
+if (!court_date_lock($pdo, $res_date)) {
+    error_log('PayMongo webhook: court reservation #' . $reservation_id . ': could not take the date lock; asking PayMongo to retry.');
+    http_response_code(503);
+    echo 'Busy, retry.';
+    exit;
+}
+
+$outcome = 'none'; // confirmed | late_confirmed | refund_due | none
 try {
     $pdo->beginTransaction();
 
@@ -360,36 +373,74 @@ try {
         payment_ack_queue($pdo, 'court', (int) $pdo->lastInsertId());
     }
 
-    // Only move it into the staff queue if it's still the Pending-Payment
-    // hold we expect. If it already expired or was rejected (a late-
-    // payment race  payment cleared after the window lapsed, or staff
-    // acted on something else entirely), do NOT resurrect it: forcing it
-    // back to 'Pending' could itself collide with uq_court_active_slot if
-    // someone else already took the identical slot in the meantime. The
-    // transaction row above still stands as the paper trail for the
-    // manual refund this then owes (see the "Refund due" indicator on
-    // the admin Court Reservations queue).
-    $upd = $pdo->prepare('UPDATE court_reservations SET status = ? WHERE id = ? AND status = ?');
-    $upd->execute([COURT_STATUS_PENDING, $reservation_id, COURT_STATUS_PENDING_PAYMENT]);
-    $moved_to_queue = $upd->rowCount() > 0;
+    // Re-read the status under the lock (the row read at the top of this
+    // file may be stale by now).
+    $cur = $pdo->prepare('SELECT status, refund_status FROM court_reservations WHERE id = ? FOR UPDATE');
+    $cur->execute([$reservation_id]);
+    $cur = $cur->fetch();
+    $status = $cur['status'] ?? null;
+
+    if ($status === COURT_STATUS_PENDING_PAYMENT || $status === COURT_STATUS_EXPIRED) {
+        // Pending Payment: the hold already kept the slot free, but a hold
+        // created before the revision may overlap another one, so check.
+        // Expired (late payment, C7): confirm if the slot is still free.
+        $conflict = court_slot_conflict(
+            $pdo, $res_date, $court_reservation['time_start'], $court_reservation['time_end'], $reservation_id
+        );
+        if ($conflict === null) {
+            $pdo->prepare('UPDATE court_reservations SET status = ?, confirmed_at = NOW() WHERE id = ? AND status = ?')
+                ->execute([COURT_STATUS_CONFIRMED, $reservation_id, $status]);
+            $outcome = $status === COURT_STATUS_EXPIRED ? 'late_confirmed' : 'confirmed';
+        } else {
+            // Paid, but the slot is gone: don't resurrect it, owe a refund.
+            // A Pending Payment row that lost its slot is closed as Expired.
+            $pdo->prepare('UPDATE court_reservations SET status = ?, refund_status = ? WHERE id = ? AND status = ?')
+                ->execute([COURT_STATUS_EXPIRED, COURT_REFUND_DUE, $reservation_id, $status]);
+            $outcome = 'refund_due';
+        }
+    } elseif (in_array($status, [COURT_STATUS_CANCELLED, COURT_STATUS_REJECTED], true) && $cur['refund_status'] === null) {
+        $pdo->prepare('UPDATE court_reservations SET refund_status = ? WHERE id = ? AND refund_status IS NULL')
+            ->execute([COURT_REFUND_DUE, $reservation_id]);
+        $outcome = 'refund_due';
+    }
+    // Confirmed / legacy Pending: already handled (repeated delivery).
 
     $pdo->commit();
 } catch (PDOException $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
+    court_date_unlock($pdo, $res_date);
     error_log('PayMongo webhook: DB error handling paid event for court reservation #' . $reservation_id . ': ' . $e->getMessage());
     http_response_code(500);
     echo 'Temporary error.';
     exit;
 }
+court_date_unlock($pdo, $res_date);
+
+$system_id = system_actor_user_id($pdo);
+$ref = $court_reservation['ref_code'];
+$when = court_when($court_reservation);
+if ($outcome === 'confirmed' || $outcome === 'late_confirmed') {
+    if ($system_id !== null) {
+        log_activity($system_id, $outcome === 'confirmed'
+            ? "Payment confirmed; confirmed court reservation {$ref} (#{$reservation_id})"
+            : "Late payment received; confirmed court reservation {$ref} (#{$reservation_id})");
+    }
+    court_notify_resident($pdo, $court_reservation,
+        "Your court reservation for {$when} is confirmed. Reference: {$ref}.");
+} elseif ($outcome === 'refund_due') {
+    if ($system_id !== null) {
+        log_activity($system_id, "Payment received for court reservation {$ref} (#{$reservation_id}); slot no longer available, refund due");
+    }
+    court_notify_resident($pdo, $court_reservation,
+        "We received your payment for the court on {$when}, but that time is no longer available. "
+        . 'The barangay will contact you to arrange a new schedule or a refund. Reference: ' . $ref . '.');
+}
 
 error_log(sprintf(
-    'PayMongo webhook: court reservation #%d (ref %s) PAID ₱%.2f  %s',
-    $reservation_id, $court_reservation['ref_code'], $amount_pesos,
-    $moved_to_queue
-        ? 'status = Pending, now visible to staff, transactions row ensured.'
-        : 'payment confirmed AFTER the row left Pending Payment (expired/rejected)  NOT resurrected; transactions row ensured, refund may be owed.'
+    'PayMongo webhook: court reservation #%d (ref %s) PAID ₱%.2f  outcome: %s',
+    $reservation_id, $ref, $amount_pesos, $outcome
 ));
 
 http_response_code(200);

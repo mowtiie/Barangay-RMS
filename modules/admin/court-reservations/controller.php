@@ -38,7 +38,6 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/court-reservations.php';
-require_once __DIR__ . '/../../../includes/sms-helper.php';
 
 require_login();  // per-action gate is in the switch below (module 2.8.4)
 
@@ -91,39 +90,21 @@ switch ($action) {
  *
  * @param array  $reservation  court_reservations row + rr.contact_no,
  *               needs reservation_date/time_start/time_end/contact_no
- * @param string $outcome      'Approved' | 'Rejected'
+ * @param string $outcome      COURT_STATUS_CONFIRMED | 'Rejected'
  * @param string $reason       rejection reason, or '' for an approval
  */
 function notify_resident_of_reservation(array $reservation, string $outcome, string $reason = ''): void
 {
-    $when = date('M j, Y', strtotime($reservation['reservation_date']))
-        . ' (' . date('g:i A', strtotime($reservation['time_start']))
-        . '–' . date('g:i A', strtotime($reservation['time_end'])) . ')';
-
-    if ($outcome === 'Approved') {
-        $msg = "Your court reservation for $when has been approved.";
-    } else {
-        $msg = "Your court reservation for $when was not approved."
-            . ($reason !== '' ? ' Reason: ' . $reason : '');
-    }
-
     global $pdo;
 
-    // Phase 18: flip the in-app "unseen" flag regardless of the SMS
-    // preference below  cleared again the next time the resident opens
-    // the Court Reservation page's My Reservations section.
-    $pdo->prepare('UPDATE court_reservations SET resident_seen = 0 WHERE id = ?')
-        ->execute([(int) $reservation['id']]);
+    $when = court_when($reservation);
+    $msg = $outcome === COURT_STATUS_CONFIRMED
+        ? "Your court reservation for $when is confirmed."
+        : "Your court reservation for $when was not approved." . ($reason !== '' ? ' Reason: ' . $reason : '');
 
-    // Phase 17: skip if this resident opted out (every reservation has
-    // a resident_id  no walk-in equivalent for court bookings).
-    if (!empty($reservation['resident_id']) && !resident_wants_sms($pdo, (int) $reservation['resident_id'], 'court_reservation')) {
-        return;
-    }
-
-    send_sms_notification($reservation['contact_no'] ?? null, $msg);
+    // Bell + SMS (if opted in): includes/court-reservations.php.
+    court_notify_resident($pdo, $reservation, $msg);
 }
-
 function handle_approve(): void
 {
     global $pdo;
@@ -255,7 +236,7 @@ function handle_approve(): void
         "Approved court reservation #$id (resident #{$res['resident_id']}), $date "
             . date('g:i A', strtotime($startDT)) . '–' . date('g:i A', strtotime($endDT))
     );
-    notify_resident_of_reservation($res, 'Approved');
+    notify_resident_of_reservation($res, COURT_STATUS_CONFIRMED);
 
     redirect('index.php', "Reservation approved for $requester on " . date('M j, Y', strtotime($date)) . '.', 'success');
 }

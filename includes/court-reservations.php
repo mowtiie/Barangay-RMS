@@ -20,6 +20,7 @@
 
 require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/barangay-settings.php';
+require_once __DIR__ . '/sms-helper.php';
 
 /**
  * Bookable window, local time  editable by the Chairman/Secretary
@@ -111,7 +112,7 @@ function generate_court_ref_code(PDO $pdo): string
 
 /**
  * Badge colour for a reservation status, resident-facing palette:
- * Pending = neutral (waiting on staff), Approved = green, Rejected =
+ * Pending Payment = amber, Confirmed = green, Cancelled / Rejected =
  * red. Matches the "gray while nothing has happened yet" convention the
  * document-request tracker uses.
  */
@@ -184,6 +185,156 @@ function court_overlap_exists(
     return $stmt->fetchColumn() !== false;
 }
 
+/* ---------------------------------------------------------------------
+ * 2026-10 revision (docs/COURT_REVISION_PLAN.md §6): there is no staff
+ * approval step any more, so the partial-overlap check that approval used
+ * to do now happens when a slot is booked, confirmed or rescheduled. All
+ * three take the same per-date named lock first, so two requests for the
+ * same day run one after the other; other days stay parallel.
+ * ------------------------------------------------------------------- */
+
+/**
+ * Take the per-date lock. GET_LOCK is a MySQL/MariaDB named lock: held by
+ * this connection until released (or the connection closes), independent
+ * of transactions. The database name is part of the lock name because
+ * named locks are server-wide.
+ *
+ * @return bool false if it couldn't be taken within $timeout seconds
+ */
+function court_date_lock(PDO $pdo, string $date, int $timeout = 10): bool
+{
+    $stmt = $pdo->prepare("SELECT GET_LOCK(CONCAT(DATABASE(), ':court:', ?), ?)");
+    $stmt->execute([$date, $timeout]);
+    return (int) $stmt->fetchColumn() === 1;
+}
+
+function court_date_unlock(PDO $pdo, string $date): void
+{
+    $stmt = $pdo->prepare("SELECT RELEASE_LOCK(CONCAT(DATABASE(), ':court:', ?))");
+    $stmt->execute([$date]);
+}
+
+/**
+ * Why [$startDT, $endDT) on $date can't be booked, or null if it can.
+ * Call while holding court_date_lock() for $date.
+ *
+ * Holding the slot: Confirmed, legacy Pending (paid, from before the
+ * revision), and Pending Payment whose payment window hasn't lapsed. An
+ * unpaid hold counts so that two residents can never both pay for
+ * overlapping times.
+ *
+ * @param int|null $excludeId the reservation being confirmed/rescheduled
+ */
+function court_slot_conflict(PDO $pdo, string $date, string $startDT, string $endDT, ?int $excludeId = null): ?string
+{
+    $blockedReason = court_blocked_reason($pdo, $date);
+    if ($blockedReason !== null) {
+        return 'The barangay has closed the court on that date'
+            . ($blockedReason !== '' ? ': ' . $blockedReason : '') . '.';
+    }
+
+    $sql = "SELECT status, time_start, time_end FROM court_reservations
+             WHERE reservation_date = ?
+               AND time_start < ? AND time_end > ?
+               AND (status IN (?, ?)
+                    OR (status = ? AND (payment_expires_at IS NULL OR payment_expires_at > NOW())))";
+    $params = [$date, $endDT, $startDT, COURT_STATUS_CONFIRMED, COURT_STATUS_PENDING, COURT_STATUS_PENDING_PAYMENT];
+    if ($excludeId !== null) {
+        $sql .= ' AND id <> ?';
+        $params[] = $excludeId;
+    }
+    $stmt = $pdo->prepare($sql . ' ORDER BY time_start LIMIT 1');
+    $stmt->execute($params);
+    $row = $stmt->fetch();
+    if ($row === false) {
+        return null;
+    }
+
+    $range = date('g:i A', strtotime($row['time_start'])) . ' to ' . date('g:i A', strtotime($row['time_end']));
+    return $row['status'] === COURT_STATUS_PENDING_PAYMENT
+        ? "Someone is paying for the court from {$range} that day. Please pick a time that doesn't overlap."
+        : "The court is already booked from {$range} that day. Please pick a time that doesn't overlap.";
+}
+
+/** "Oct 12, 2026 (9:00 AM–11:00 AM)" for messages. */
+function court_when(array $reservation): string
+{
+    return date('M j, Y', strtotime($reservation['reservation_date']))
+        . ' (' . date('g:i A', strtotime($reservation['time_start']))
+        . '–' . date('g:i A', strtotime($reservation['time_end'])) . ')';
+}
+
+/**
+ * Tell the resident something changed on their reservation: lights the
+ * portal bell (resident_seen = 0, cleared when they open My Reservations)
+ * and sends an SMS unless they opted out of court SMS.
+ *
+ * @param array $reservation needs id, resident_id; contact_no is looked up if missing
+ */
+function court_notify_resident(PDO $pdo, array $reservation, string $message): void
+{
+    $pdo->prepare('UPDATE court_reservations SET resident_seen = 0 WHERE id = ?')
+        ->execute([(int) $reservation['id']]);
+
+    $resident_id = (int) ($reservation['resident_id'] ?? 0);
+    if ($resident_id <= 0 || !resident_wants_sms($pdo, $resident_id, 'court_reservation')) {
+        return;
+    }
+
+    $contact = $reservation['contact_no'] ?? null;
+    if ($contact === null) {
+        $stmt = $pdo->prepare('SELECT contact_no FROM resident_records WHERE id = ?');
+        $stmt->execute([$resident_id]);
+        $contact = $stmt->fetchColumn() ?: null;
+    }
+    send_sms_notification($contact, $message);
+}
+
+/* ---------------------------------------------------------------------
+ * Reservation policy (docs/COURT_REVISION_PLAN.md §4, balanced version,
+ * pending adviser approval). One source for the booking form, the
+ * confirmation and Terms of Service, reading the same settings staff are
+ * warned against when they reschedule.
+ * ------------------------------------------------------------------- */
+
+/** A resident-requested reschedule must be asked for at least this many days before. */
+function court_reschedule_notice_days(): int
+{
+    return (int) barangay_setting('court_reschedule_notice_days');
+}
+
+/** Free reschedules a resident may ask for per reservation (0 = none). */
+function court_resident_reschedule_limit(): int
+{
+    return (int) barangay_setting('court_resident_reschedule_limit');
+}
+
+/**
+ * The policy as plain-text bullet points (escape when printing).
+ *
+ * @return string[]
+ */
+function court_policy_items(): array
+{
+    $days = court_reschedule_notice_days();
+    $limit = court_resident_reschedule_limit();
+    $phone = trim(barangay_setting('contact_phone'));
+    $contact = 'contact the barangay hall' . ($phone !== '' ? ' (' . $phone . ')' : '');
+    $day_words = $days . ' day' . ($days === 1 ? '' : 's');
+
+    $items = [
+        'Your reservation is confirmed as soon as your payment goes through.',
+        'Reservations are paid in advance and cannot be cancelled or refunded at your request.',
+    ];
+    if ($limit > 0) {
+        $times = $limit === 1 ? 'once' : 'up to ' . $limit . ' times';
+        $items[] = 'Need a different date? ' . ucfirst($contact) . " at least {$day_words} before your reservation and we will move it {$times}, free of charge.";
+    }
+    $items[] = "For an emergency (illness, death in the family, calamity), {$contact} even if it is less than {$day_words} before. We will try to help.";
+    $items[] = 'If the barangay has to cancel or move your reservation, we will contact you to arrange a new schedule or a refund of your full payment.';
+    return $items;
+}
+
 /**
  * Everything the resident calendar needs for one month, in three
  * queries instead of one-per-day. Returns a map keyed by 'Y-m-d':
@@ -191,7 +342,8 @@ function court_overlap_exists(
  *   [
  *     '2026-09-25' => [
  *       'blocked_reason' => 'Barangay Fiesta',   // or null
- *       'approved'       => [ ['start'=>'09:00','end'=>'12:00','purpose'=>'...'], ... ],
+ *       'approved'       => [ ['start'=>'09:00','end'=>'12:00','purpose'=>'...'], ... ],  // Confirmed (key name predates the revision)
+ *       'held'           => [ ['start'=>'1:00 PM','end'=>'3:00 PM'], ... ],  // awaiting payment
  *       'pending_count'  => 2,
  *     ],
  *     ...
@@ -208,7 +360,7 @@ function court_month_availability(PDO $pdo, int $year, int $month): array
     $out = [];
     $ensure = function (string $d) use (&$out): void {
         if (!isset($out[$d])) {
-            $out[$d] = ['blocked_reason' => null, 'approved' => [], 'pending_count' => 0];
+            $out[$d] = ['blocked_reason' => null, 'approved' => [], 'pending_count' => 0, 'held' => []];
         }
     };
 
@@ -237,19 +389,24 @@ function court_month_availability(PDO $pdo, int $year, int $month): array
         ];
     }
 
-    // Includes Pending Payment (Phase 13)  a slot mid-checkout should
-    // still show as unavailable-ish on the calendar, not silently "Open".
+    // Pending Payment (and legacy Pending) hold their time too  since the
+    // 2026-10 revision a new booking can't overlap them (court_slot_conflict()),
+    // so list their times ('held') for the resident to avoid, not just a count.
     $p = $pdo->prepare(
-        "SELECT reservation_date, COUNT(*) AS c
+        "SELECT reservation_date, time_start, time_end
          FROM court_reservations
          WHERE status IN (?, ?) AND reservation_date BETWEEN ? AND ?
-         GROUP BY reservation_date"
+         ORDER BY time_start"
     );
     $p->execute([COURT_STATUS_PENDING, COURT_STATUS_PENDING_PAYMENT, $first, $last]);
     foreach ($p as $row) {
         $d = $row['reservation_date'];
         $ensure($d);
-        $out[$d]['pending_count'] = (int) $row['c'];
+        $out[$d]['pending_count']++;
+        $out[$d]['held'][] = [
+            'start' => date('g:i A', strtotime($row['time_start'])),
+            'end'   => date('g:i A', strtotime($row['time_end'])),
+        ];
     }
 
     return $out;
@@ -372,7 +529,7 @@ function court_calendar_legend(): string
 {
     return '<div class="cal-legend">'
         . '<span><span class="swatch" style="background:var(--alert-success-bg);border-color:var(--alert-success-text);"></span> Open</span>'
-        . '<span><span class="swatch" style="background:var(--alert-info-bg);border-color:var(--alert-info-text);"></span> Pending</span>'
+        . '<span><span class="swatch" style="background:var(--alert-info-bg);border-color:var(--alert-info-text);"></span> Awaiting payment</span>'
         . '<span><span class="swatch" style="background:var(--alert-error-bg);border-color:var(--alert-error-text);"></span> Reserved / Closed</span>'
         . '<span><span class="swatch" style="background:var(--color-surface-2);border-color:var(--color-border);"></span> Past</span>'
         . '<span><span style="font-size:12px; font-weight:var(--font-weight-bold); color:var(--color-primary);">⊙</span> Today</span>'
@@ -443,10 +600,10 @@ function court_render_calendar(
                 $titleBits[] = 'Closed' . ($info['blocked_reason'] !== '' ? ': ' . $info['blocked_reason'] : '');
             }
             foreach (($info['approved'] ?? []) as $ap) {
-                $titleBits[] = 'Approved ' . $ap['start'] . '–' . $ap['end'];
+                $titleBits[] = 'Booked ' . $ap['start'] . '–' . $ap['end'];
             }
             if ($hasPending) {
-                $titleBits[] = $info['pending_count'] . ' pending request(s)';
+                $titleBits[] = $info['pending_count'] . ' awaiting payment';
             }
             $title = implode(' · ', $titleBits);
 
