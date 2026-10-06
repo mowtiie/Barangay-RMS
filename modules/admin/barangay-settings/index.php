@@ -345,6 +345,12 @@ $image_field = function (string $key) use ($catalog, $saved, $errors): void {
                                 <?php $preset_field('court_booking_horizon_days'); ?>
                                 <?php $preset_field('court_payment_window_minutes'); ?>
                             </div>
+                            <h3>Reservation policy</h3>
+                            <p class="settings-card__where">Shown to residents before they pay, in My Reservations and in the Terms of Service. A resident's reschedule request outside these limits needs a staff exception.</p>
+                            <div class="settings-fields">
+                                <?php $preset_field('court_reschedule_notice_days'); ?>
+                                <?php $preset_field('court_resident_reschedule_limit'); ?>
+                            </div>
                         </section>
                     <?php endif; ?>
 
