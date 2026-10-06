@@ -221,5 +221,5 @@ echo "=====================================================================\n";
 echo " Next steps:\n";
 echo "   - Create the first System Administrator: php scripts/create-admin.php\n";
 echo "   - Then, optionally, the Chairman/Secretary/BHW + a sample resident:\n";
-echo "       php scripts/seed-demo-data.php --yes\n";
+echo "       php scripts/seed-demo-data.php --yes      (asks: live or mock accounts)\n";
 echo "=====================================================================\n";
