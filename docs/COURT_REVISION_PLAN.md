@@ -1,14 +1,18 @@
 # Court Reservation Revision Plan (2026-10, per adviser)
 
 **Status:** approved in discussion 2026-10-06 (balanced policy, §4).
-**Phase 1 DONE 2026-10-06** (local DB migrated; deployed DB still needs
-`php scripts/migrate-court-revision.php --apply`). Phases 2–5 pending.
+**Phases 1–2 DONE 2026-10-06** (local DB migrated; deployed DB still needs
+`php scripts/migrate-court-revision.php --apply`). Phases 3–5 pending.
 Open items are the adviser sign-offs in §13.
 
-> **Interim state after Phase 1:** `Approved` is now `Confirmed` and the
-> permission is `court_reservations.manage`, but the webhook still moves a
-> paid booking to legacy `Pending` and staff still approve it (now straight
-> to `Confirmed`). Phase 2 removes that step.
+> **Interim state after Phase 2:** payment confirms a booking; no new row
+> reaches legacy `Pending`. The staff page still has the old approve /
+> reject buttons (only for legacy `Pending` rows) and no Cancel /
+> Reschedule / Mark refunded yet, and its list now defaults to Confirmed.
+> The staff bell still counts legacy `Pending` (always 0 for new bookings).
+> Phase 3 replaces all of that. The two policy settings (§4) were added in
+> Phase 2, not 4, because the booking form's policy text reads them; they
+> already show on Barangay Settings.
 **Modules affected:** 1.1.4 Court Reservation (resident), Court Reservations
 (staff), 2.6 Revenue Records, 2.8.5 Barangay Settings, 2.7 Audit Trail,
 Terms of Service.

@@ -4,10 +4,10 @@
  * COURT RESERVATION (resident side)  modules/resident/court-reservation/index.php
  * =====================================================================
  * MODULE_SPEC.md 1.1.4  a month calendar of court availability plus a
- * booking form. Feeds `court_reservations` as status='Pending Payment'
- * (Phase 13  mandatory PayMongo payment before a request reaches staff;
- * see controller.php's header); staff approve/reject in Phase 8B once
- * it's paid and shows as 'Pending'.
+ * booking form. Feeds `court_reservations` as status='Pending Payment';
+ * the PayMongo webhook makes it 'Confirmed' once paid  no staff approval
+ * (2026-10 revision, docs/COURT_REVISION_PLAN.md). The resident must tick
+ * the reservation policy (court_policy_items()) before paying.
  *
  * ACCESS: 'Resident' role AND verification_status = 'Verified'  the
  * same gate as Document Request (a reservation ties up a shared public
@@ -16,13 +16,13 @@
  * anyway, and controller.php re-checks again before writing.
  *
  * Calendar colour coding (MODULE_SPEC.md 1.1.4):
- *   red   barangay-blocked date (event/holiday) OR has an Approved
+ *   red   barangay-blocked date (event/holiday) OR has a Confirmed
  *          reservation. Blocked days aren't clickable; days that merely
- *          have an Approved booking still are, because the court can be
- *          free at a DIFFERENT time that day  the controller does the
- *          precise time-overlap check.
- *   blue  has a Pending reservation (still bookable; the resident just
- *          sees that someone else is already asking for that day).
+ *          have a booking still are, because the court can be free at a
+ *          DIFFERENT time that day  the controller does the precise
+ *          time-overlap check.
+ *   blue  has a booking awaiting payment (its time is held; still
+ *          bookable at other times).
  *   open  nothing on the books.
  * =====================================================================
  */
@@ -160,9 +160,9 @@ require __DIR__ . '/../portal/partials/header.php';
 <div class="page-header">
     <h1>Reserve the Barangay Court</h1>
     <p class="text-muted">
-        Check the calendar for open dates, then submit a request and pay
-        the flat reservation fee online to send it to barangay staff for
-        review.
+        Check the calendar for an open date and time, then pay the flat
+        reservation fee online. Your reservation is confirmed as soon as
+        your payment goes through.
     </p>
 </div>
 
@@ -232,7 +232,7 @@ require __DIR__ . '/../portal/partials/header.php';
                         <div style="font-size:32px; margin-bottom:var(--spacing-16);">📅</div>
                         <h3>Select a date</h3>
                         <p class="text-muted">
-                            Pick an open or pending date from the calendar to start your booking request.
+                            Pick a date from the calendar to start your booking.
                         </p>
                         <div style="margin-top:var(--spacing-16); padding-top:var(--spacing-16); border-top:1px solid var(--color-border);">
                             <h4 style="font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:var(--spacing-8);">How it works</h4>
@@ -240,6 +240,7 @@ require __DIR__ . '/../portal/partials/header.php';
                                 <li>Pick a date with no conflicts</li>
                                 <li>Choose your time slot</li>
                                 <li>Pay online via PayMongo</li>
+                                <li>Your reservation is confirmed right away</li>
                             </ol>
                         </div>
                     </div>
@@ -271,19 +272,17 @@ require __DIR__ . '/../portal/partials/header.php';
 
                         <h3>Book for <?= esc($selDT->format('M j, Y')) ?></h3>
 
-                        <?php if (!empty($selInfo['approved'])): ?>
+                        <?php $taken = array_merge($selInfo['approved'] ?? [], $selInfo['held'] ?? []); ?>
+                        <?php if (!empty($taken)): ?>
+                            <?php usort($taken, fn ($x, $y) => strtotime($x['start']) <=> strtotime($y['start'])); ?>
                             <div class="alert alert-error">
-                                <strong>Note:</strong> This date has approved bookings:
+                                <strong>Already taken on this date:</strong>
                                 <ul style="margin:6px 0 0;">
-                                    <?php foreach ($selInfo['approved'] as $ap): ?>
-                                        <li><?= esc($ap['start']) ?> &ndash; <?= esc($ap['end']) ?></li>
+                                    <?php foreach ($taken as $t): ?>
+                                        <li><?= esc($t['start']) ?> &ndash; <?= esc($t['end']) ?></li>
                                     <?php endforeach; ?>
                                 </ul>
-                                You can request a different time; staff will verify no conflict.
-                            </div>
-                        <?php elseif (($selInfo['pending_count'] ?? 0) > 0): ?>
-                            <div class="alert alert-error" style="background:var(--alert-info-bg); border-color:var(--alert-info-text); color:var(--alert-info-text);">
-                                <strong><?= (int) $selInfo['pending_count'] ?> pending request<?= $selInfo['pending_count'] > 1 ? 's' : '' ?></strong> for this date. You can still apply; staff will decide.
+                                Pick a time that doesn't overlap these.
                             </div>
                         <?php endif; ?>
 
@@ -312,6 +311,19 @@ require __DIR__ . '/../portal/partials/header.php';
                                           placeholder="e.g. Basketball league, birthday celebration, community meeting"><?= esc($old['purpose'] ?? '') ?></textarea>
                             </div>
 
+                            <div class="court-policy" id="reservation-policy">
+                                <h4>Reservation policy</h4>
+                                <ul>
+                                    <?php foreach (court_policy_items() as $item): ?>
+                                        <li><?= esc($item) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                                <label class="court-policy-accept">
+                                    <input type="checkbox" name="accept_policy" value="1" required <?= ($old['accept_policy'] ?? '') === '1' ? 'checked' : '' ?>>
+                                    <span>I have read and agree to the reservation policy. I understand I cannot cancel or get a refund on my own.</span>
+                                </label>
+                            </div>
+
                             <div class="form-actions" style="gap:var(--spacing-8);">
                                 <button type="submit" class="btn btn-primary">Proceed to Payment</button>
                                 <a href="?ym=<?= esc($ym) ?>" class="btn btn-secondary">Cancel</a>
@@ -331,7 +343,8 @@ require __DIR__ . '/../portal/partials/header.php';
 <style>
     .reservation-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--border-radius-lg); padding: var(--spacing-16); margin-bottom: var(--spacing-12); transition: all 0.2s ease; }
     .reservation-card:hover { box-shadow: var(--shadow-sm); }
-    .reservation-card.status--approved { border-left: 4px solid var(--color-success); }
+    .reservation-card.status--confirmed { border-left: 4px solid var(--color-success); }
+    .reservation-card.status--cancelled { border-left: 4px solid var(--color-danger); }
     .reservation-card.status--rejected { border-left: 4px solid var(--color-danger); }
     .reservation-card.status--pending { border-left: 4px solid var(--color-text-light); }
     .reservation-card.status--pending-payment { border-left: 4px solid var(--color-warning); }
@@ -345,6 +358,11 @@ require __DIR__ . '/../portal/partials/header.php';
     .reservation-purpose-text { margin-top: 4px; font-size: var(--font-size-small); }
     .reservation-meta { display: flex; justify-content: space-between; font-size: var(--font-size-small); color: var(--color-text-light); margin-top: var(--spacing-12); padding-top: var(--spacing-12); border-top: 1px solid var(--color-border); }
     .reservation-actions { margin-top: var(--spacing-12); }
+    .court-policy { margin: var(--spacing-12) 0; padding: var(--spacing-12); border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface-2); font-size: var(--font-size-small); }
+    .court-policy h4 { margin: 0 0 var(--spacing-8); }
+    .court-policy ul { margin: 0 0 var(--spacing-12); padding-left: var(--spacing-16); line-height: 1.5; }
+    .court-policy-accept { display: flex; gap: var(--spacing-8); align-items: flex-start; font-weight: var(--font-weight-bold); cursor: pointer; }
+    .court-policy-accept input { margin-top: 3px; flex-shrink: 0; }
     .reservation-actions .btn { font-size: var(--font-size-small); padding: var(--spacing-8) var(--spacing-12); }
 </style>
 
@@ -393,7 +411,7 @@ require __DIR__ . '/../portal/partials/header.php';
                 <?php elseif ($r['status'] === COURT_STATUS_PENDING_PAYMENT && !empty($r['paymongo_checkout_url'])): ?>
                     <div class="reservation-actions">
                         <p class="text-muted" style="font-size:var(--font-size-small); margin:0 0 var(--spacing-8);">
-                            Complete payment to submit this request to barangay staff.
+                            Complete payment to confirm this reservation.
                         </p>
                         <a href="<?= esc($r['paymongo_checkout_url']) ?>" target="_blank" rel="noopener" class="btn btn-primary">
                             Pay Now  ₱<?= esc(number_format($court_fee, 2)) ?>
@@ -408,6 +426,14 @@ require __DIR__ . '/../portal/partials/header.php';
                     <div class="alert alert-error" style="margin-top:var(--spacing-12);">
                         Payment window closed. Submit a new request from the calendar above.
                     </div>
+                <?php elseif ($r['status'] === COURT_STATUS_CONFIRMED): ?>
+                    <p class="text-muted" style="font-size:var(--font-size-small); margin:var(--spacing-12) 0 0;">
+                        Confirmed. Show your reference <strong><?= esc($r['ref_code'] ?? '') ?></strong> at the barangay hall or the court.
+                    </p>
+                <?php elseif ($r['status'] === COURT_STATUS_PENDING): ?>
+                    <p class="text-muted" style="font-size:var(--font-size-small); margin:var(--spacing-12) 0 0;">
+                        Paid. The barangay is confirming this reservation.
+                    </p>
                 <?php endif; ?>
             </div>
         <?php endforeach; ?>

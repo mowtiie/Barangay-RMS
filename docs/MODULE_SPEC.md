@@ -79,8 +79,8 @@ in-app notification.
 > manually outside the system and tracked as Refund due → Refunded.
 > Residents cannot cancel or get a refund on their own (one free
 > reschedule with notice; staff exceptions for valid reasons). Full detail:
-> `docs/COURT_REVISION_PLAN.md`. In progress  Phase 1 (schema,
-> statuses, permission) done 2026-10-06.
+> `docs/COURT_REVISION_PLAN.md`. In progress  Phases 1-2 (schema, statuses,
+> permission; booking lock, confirm on payment, policy) done 2026-10-06.
 
 ### 1.2 Chatbot
 Automated FAQ assistant embedded in the resident portal  answers
