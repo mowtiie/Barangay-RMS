@@ -109,9 +109,11 @@ function chatbot_rules(): array
             'response' =>
                 "You can reserve the barangay court/hall for events. Open "
                 . chatbot_link('/modules/resident/court-reservation/index.php', 'Court Reservation')
-                . " to see which days are open (green), booked or closed (red), or have a pending "
-                . "request (blue), then submit your date, time, and purpose. Staff review every "
-                . "request before it's confirmed. A verified account is required.",
+                . " to see which days are open (green), booked or closed (red), or have a booking "
+                . "awaiting payment (blue). Pick a time, agree to the reservation policy, and pay "
+                . "online; your reservation is confirmed as soon as the payment goes through. "
+                . "Reservations can't be cancelled or refunded at your request, but you can ask the "
+                . "barangay hall to move yours to another date a few days ahead. A verified account is required.",
         ],
 
         // --- Survey -------------------------------------------------

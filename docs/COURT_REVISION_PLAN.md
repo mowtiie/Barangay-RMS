@@ -1,18 +1,22 @@
 # Court Reservation Revision Plan (2026-10, per adviser)
 
 **Status:** approved in discussion 2026-10-06 (balanced policy, §4).
-**Phases 1–3 DONE 2026-10-06** (local DB migrated; deployed DB still needs
-`php scripts/migrate-court-revision.php --apply`). Phases 4–5 pending.
+**Phases 1–4 DONE 2026-10-06** (local DB migrated; deployed DB still needs
+`php scripts/migrate-court-revision.php --apply`). Phase 5 pending.
 Open items are the adviser sign-offs in §13.
 
-> **State after Phase 3:** booking, confirmation and the staff side are
-> done. Approve / reject are gone from the code (the migration turns any
-> legacy `Pending` row into Confirmed or Cancelled). Still to come: the
-> resident's My Reservations doesn't yet show reschedule history, cancel
-> reason or refund status (it gets the SMS + bell already), Terms of
-> Service doesn't carry the policy yet, and Revenue Records doesn't mark
-> refunded payments (Phases 4–5). The two policy settings (§4) were added
-> in Phase 2, not 4, because the booking form's policy text reads them.
+> **State after Phase 4:** booking, confirmation, the staff side and the
+> resident side are done. Approve / reject are gone from the code (the
+> migration turns any legacy `Pending` row into Confirmed or Cancelled).
+> The "confirmation screen" is My Reservations itself: there is no return
+> URL from a PayMongo Link, so the resident's next visit shows a
+> "confirmed" summary + an "Updated" badge for anything that changed
+> (the bell's resident_seen flag). Residents see reschedule dates and who
+> asked, but not the staff's reason (it can hold internal notes). Still to
+> come (Phase 5): Revenue Records "Refunded" mark, data retention label,
+> acknowledgement email wording, regression checklist. The two policy
+> settings (§4) were added in Phase 2, not 4, because the booking form's
+> policy text reads them.
 **Modules affected:** 1.1.4 Court Reservation (resident), Court Reservations
 (staff), 2.6 Revenue Records, 2.8.5 Barangay Settings, 2.7 Audit Trail,
 Terms of Service.

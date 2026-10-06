@@ -63,13 +63,21 @@ $message = get_message();
 
 // Phase 18: this section is also where the notification bell's
 // "unseen" flag for court reservations gets cleared  same "viewing
-// the list marks it read" convention as the Request Tracker.
+// the list marks it read" convention as the Request Tracker. Remember
+// which ones were unseen first, so this visit can point them out
+// ("Updated" + the summary at the top of My Reservations)  that is the
+// resident's confirmation after paying, and how a reschedule or
+// cancellation by the barangay shows up (2026-10 revision).
+$unseen_stmt = $pdo->prepare('SELECT id FROM court_reservations WHERE resident_id = ? AND resident_seen = 0');
+$unseen_stmt->execute([(int) $_SESSION['user_id']]);
+$unseen_ids = array_map('intval', $unseen_stmt->fetchAll(PDO::FETCH_COLUMN));
 $pdo->prepare('UPDATE court_reservations SET resident_seen = 1 WHERE resident_id = ? AND resident_seen = 0')
     ->execute([(int) $_SESSION['user_id']]);
 
 $my_res_stmt = $pdo->prepare(
     'SELECT cr.id, cr.purpose, cr.reservation_date, cr.time_start, cr.time_end, cr.status, cr.rejection_reason,
             cr.ref_code, cr.paymongo_checkout_url, cr.payment_expires_at, cr.date_created,
+            cr.cancel_reason, cr.cancelled_at, cr.refund_status, cr.refunded_at,
             EXISTS (SELECT 1 FROM court_reservation_transactions t
                     JOIN payment_type pt ON pt.id = t.payment_type
                     WHERE t.reservation_id = cr.id AND pt.type_name = ?) AS paid_online
@@ -80,6 +88,44 @@ $my_res_stmt = $pdo->prepare(
 // paid_online: has an Electronic Payment Acknowledgement to link to.
 $my_res_stmt->execute([PAYMENT_TYPE_PAYMONGO, (int) $_SESSION['user_id']]);
 $my_reservations = $my_res_stmt->fetchAll();
+
+// Reschedule history per reservation: dates only and who asked. The staff
+// reason stays staff-side (it can hold notes about the phone call); the
+// resident already got the change by SMS/bell.
+$my_reschedules = [];
+$hist_stmt = $pdo->prepare(
+    'SELECT h.reservation_id, h.old_time_start, h.old_time_end, h.new_time_start, h.new_time_end,
+            h.requested_by, h.date_added
+     FROM court_reservation_reschedules h
+     JOIN court_reservations cr ON cr.id = h.reservation_id
+     WHERE cr.resident_id = ?
+     ORDER BY h.date_added, h.id'
+);
+$hist_stmt->execute([(int) $_SESSION['user_id']]);
+foreach ($hist_stmt as $h) {
+    $my_reschedules[(int) $h['reservation_id']][] = $h;
+}
+
+// One line per reservation that changed since the last visit.
+$updates = [];
+foreach ($my_reservations as $r) {
+    if (!in_array((int) $r['id'], $unseen_ids, true)) {
+        continue;
+    }
+    $ref = $r['ref_code'] ?? '#' . $r['id'];
+    $when = court_when($r);
+    if ($r['status'] === COURT_STATUS_CONFIRMED && !empty($my_reschedules[(int) $r['id']])) {
+        $updates[] = ['success', "Reservation {$ref} was moved to {$when}."];
+    } elseif ($r['status'] === COURT_STATUS_CONFIRMED) {
+        $updates[] = ['success', "Your payment went through. Reservation {$ref} for {$when} is confirmed."];
+    } elseif ($r['status'] === COURT_STATUS_CANCELLED) {
+        $updates[] = ['error', "Reservation {$ref} for {$when} was cancelled by the barangay."];
+    } elseif ($r['refund_status'] === COURT_REFUND_REFUNDED) {
+        $updates[] = ['success', "The refund for reservation {$ref} has been recorded."];
+    } elseif ($r['refund_status'] === COURT_REFUND_DUE) {
+        $updates[] = ['error', "We received your payment for reservation {$ref}, but that time was no longer available."];
+    }
+}
 
 // ---------------------------------------------------------------------
 // Which month, and is a date selected?
@@ -363,13 +409,29 @@ require __DIR__ . '/../portal/partials/header.php';
     .court-policy ul { margin: 0 0 var(--spacing-12); padding-left: var(--spacing-16); line-height: 1.5; }
     .court-policy-accept { display: flex; gap: var(--spacing-8); align-items: flex-start; font-weight: var(--font-weight-bold); cursor: pointer; }
     .court-policy-accept input { margin-top: 3px; flex-shrink: 0; }
+    .reservation-note { margin: var(--spacing-12) 0 0; font-size: var(--font-size-small); line-height: 1.5; }
+    .reservation-note ul { margin: 4px 0 0; padding-left: var(--spacing-16); }
+    .court-policy summary { cursor: pointer; }
     .reservation-actions .btn { font-size: var(--font-size-small); padding: var(--spacing-8) var(--spacing-12); }
 </style>
 
 <div class="page-header reveal-on-scroll" id="my-reservations" style="margin-top:var(--spacing-32); padding-top:var(--spacing-32); border-top:1px solid var(--color-border);">
     <h2>My Reservations</h2>
-    <p class="text-muted">Every request you've made and where it stands.</p>
+    <p class="text-muted">Every reservation you've made and where it stands.</p>
 </div>
+
+<?php foreach ($updates as [$type, $text]): ?>
+    <div class="alert alert-<?= $type ?>"><?= esc($text) ?></div>
+<?php endforeach; ?>
+
+<details class="court-policy" style="margin-bottom:var(--spacing-16);">
+    <summary><strong>Reservation policy:</strong> cancellations, reschedules and refunds</summary>
+    <ul style="margin-top:var(--spacing-8);">
+        <?php foreach (court_policy_items() as $item): ?>
+            <li><?= esc($item) ?></li>
+        <?php endforeach; ?>
+    </ul>
+</details>
 
 <?php if (empty($my_reservations)): ?>
     <div style="text-align:center; padding:var(--spacing-48) var(--spacing-16); background:var(--color-surface); border-radius:var(--border-radius-lg); box-shadow:var(--shadow-sm);">
@@ -386,8 +448,13 @@ require __DIR__ . '/../portal/partials/header.php';
                         <div class="reservation-date"><?= esc(format_date($r['reservation_date'], 'M d, Y')) ?></div>
                         <div class="reservation-time"><?= esc(date('g:i A', strtotime($r['time_start']))) ?> – <?= esc(date('g:i A', strtotime($r['time_end']))) ?></div>
                     </div>
-                    <span class="badge" style="background-color:<?= court_status_badge_color($r['status']) ?>;">
-                        <?= esc($r['status'] ?? 'Pending') ?>
+                    <span>
+                        <?php if (in_array((int) $r['id'], $unseen_ids, true)): ?>
+                            <span class="badge" style="background-color:var(--color-primary);">Updated</span>
+                        <?php endif; ?>
+                        <span class="badge" style="background-color:<?= court_status_badge_color($r['status']) ?>;">
+                            <?= esc($r['status'] ?? 'Pending') ?>
+                        </span>
                     </span>
                 </div>
 
@@ -422,18 +489,55 @@ require __DIR__ . '/../portal/partials/header.php';
                             </p>
                         <?php endif; ?>
                     </div>
-                <?php elseif ($r['status'] === COURT_STATUS_EXPIRED): ?>
+                <?php elseif ($r['status'] === COURT_STATUS_EXPIRED && $r['refund_status'] === null): ?>
                     <div class="alert alert-error" style="margin-top:var(--spacing-12);">
                         Payment window closed. Submit a new request from the calendar above.
+                    </div>
+                <?php elseif ($r['status'] === COURT_STATUS_EXPIRED): ?>
+                    <div class="alert alert-error" style="margin-top:var(--spacing-12);">
+                        Your payment arrived after this time had been taken, so the reservation couldn't be confirmed.
+                    </div>
+                <?php elseif ($r['status'] === COURT_STATUS_CANCELLED): ?>
+                    <div class="alert alert-error" style="margin-top:var(--spacing-12);">
+                        <strong>Cancelled by the barangay<?= $r['cancelled_at'] ? ' on ' . esc(format_date($r['cancelled_at'], 'M j, Y')) : '' ?>.</strong>
+                        <?php if (!empty($r['cancel_reason'])): ?>Reason: <?= esc($r['cancel_reason']) ?><?php endif; ?>
                     </div>
                 <?php elseif ($r['status'] === COURT_STATUS_CONFIRMED): ?>
                     <p class="text-muted" style="font-size:var(--font-size-small); margin:var(--spacing-12) 0 0;">
                         Confirmed. Show your reference <strong><?= esc($r['ref_code'] ?? '') ?></strong> at the barangay hall or the court.
+                        Need a different date? See the reservation policy above.
                     </p>
                 <?php elseif ($r['status'] === COURT_STATUS_PENDING): ?>
                     <p class="text-muted" style="font-size:var(--font-size-small); margin:var(--spacing-12) 0 0;">
                         Paid. The barangay is confirming this reservation.
                     </p>
+                <?php endif; ?>
+
+                <?php if ($r['refund_status'] === COURT_REFUND_DUE): ?>
+                    <p class="reservation-note">
+                        <strong>Refund:</strong> the barangay will contact you to arrange a new schedule or a refund of your payment.
+                        <?php $phone = trim(barangay_setting('contact_phone')); ?>
+                        <?php if ($phone !== ''): ?>You can also call <?= esc($phone) ?>.<?php endif; ?>
+                    </p>
+                <?php elseif ($r['refund_status'] === COURT_REFUND_REFUNDED): ?>
+                    <p class="reservation-note">
+                        <strong>Refunded</strong><?= $r['refunded_at'] ? ' on ' . esc(format_date($r['refunded_at'], 'M j, Y')) : '' ?>.
+                    </p>
+                <?php endif; ?>
+
+                <?php if (!empty($my_reschedules[(int) $r['id']])): ?>
+                    <div class="reservation-note">
+                        <strong>Rescheduled:</strong>
+                        <ul>
+                            <?php foreach ($my_reschedules[(int) $r['id']] as $h): ?>
+                                <li>
+                                    <?= esc(format_date($h['old_time_start'], 'M j, Y')) ?>, <?= esc(date('g:i A', strtotime($h['old_time_start']))) ?>–<?= esc(date('g:i A', strtotime($h['old_time_end']))) ?>
+                                    &rarr; <?= esc(format_date($h['new_time_start'], 'M j, Y')) ?>, <?= esc(date('g:i A', strtotime($h['new_time_start']))) ?>–<?= esc(date('g:i A', strtotime($h['new_time_end']))) ?>
+                                    <span class="text-muted">(<?= $h['requested_by'] === 'Resident' ? 'at your request' : 'by the barangay' ?>, <?= esc(format_date($h['date_added'], 'M j, Y')) ?>)</span>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
                 <?php endif; ?>
             </div>
         <?php endforeach; ?>
