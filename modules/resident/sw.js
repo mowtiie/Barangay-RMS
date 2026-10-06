@@ -17,9 +17,19 @@
  * =====================================================================
  */
 
-const CACHE_NAME = 'barangay-portal-assets-v2';
+const CACHE_NAME = 'barangay-portal-assets-v3';
 
-self.addEventListener('install', function () {
+// Static offline fallback shown when a page navigation can't reach the
+// server. Resolved against this file so it works under any BASE_URL.
+const OFFLINE_URL = new URL('offline.html', self.location).href;
+const OFFLINE_SEAL_URL = new URL('../../assets/images/seal-placeholder.svg', self.location).href;
+
+self.addEventListener('install', function (event) {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then(function (cache) {
+            return cache.addAll([OFFLINE_URL, OFFLINE_SEAL_URL]);
+        })
+    );
     self.skipWaiting();
 });
 
@@ -39,6 +49,17 @@ self.addEventListener('activate', function (event) {
 self.addEventListener('fetch', function (event) {
     if (event.request.method !== 'GET') {
         return; // never intercept form submissions
+    }
+
+    // Page navigations stay network-only (never serve stale PHP output);
+    // the cached offline page is only a fallback when the network fails.
+    if (event.request.mode === 'navigate') {
+        event.respondWith(
+            fetch(event.request).catch(function () {
+                return caches.match(OFFLINE_URL);
+            })
+        );
+        return;
     }
 
     const url = new URL(event.request.url);

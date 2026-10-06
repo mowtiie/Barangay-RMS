@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Barangay Balibago, Lian seal (placeholder)">
+  <!-- PLACEHOLDER seal. Replace with the barangay's official seal. -->
+  <defs>
+    <path id="top" d="M 66 256 A 190 190 0 0 1 446 256"/>
+    <path id="bottom" d="M 52 256 A 204 204 0 0 0 460 256"/>
+    <clipPath id="field"><circle cx="256" cy="256" r="136"/></clipPath>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cc4f0"/><stop offset="1" stop-color="#fde9a8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="250" fill="#c9a227"/>
+  <circle cx="256" cy="256" r="244" fill="#1e3a8a"/>
+  <circle cx="256" cy="256" r="150" fill="#c9a227"/>
+  <circle cx="256" cy="256" r="142" fill="#ffffff"/>
+  <circle cx="256" cy="256" r="228" fill="none" stroke="#c9a227" stroke-width="2"/>
+  <g font-family="Georgia, 'Times New Roman', serif" font-weight="700" fill="#ffffff" text-anchor="middle">
+    <text font-size="37" letter-spacing="5"><textPath href="#top" startOffset="50%">BARANGAY BALIBAGO</textPath></text>
+    <text font-size="30" letter-spacing="4"><textPath href="#bottom" startOffset="50%" side="left" dominant-baseline="hanging">LIAN · BATANGAS</textPath></text>
+  </g>
+  <circle cx="68" cy="256" r="9" fill="#c9a227"/>
+  <circle cx="444" cy="256" r="9" fill="#c9a227"/>
+  <g clip-path="url(#field)">
+    <rect x="100" y="100" width="312" height="312" fill="url(#sky)"/>
+    <g stroke="#f4b400" stroke-width="5" stroke-linecap="round">
+      <path d="M256 150v-26M256 150l-24-18M256 150l24-18M256 150l-38 -2M256 150l38 -2"/>
+    </g>
+    <circle cx="256" cy="196" r="36" fill="#f4b400"/>
+    <path d="M100 290 L190 220 L246 270 L300 206 L412 300 V412 H100Z" fill="#3f7d3a"/>
+    <path d="M190 220 L214 242 L196 240 L182 250Z M300 206 L322 226 L304 224 L290 236Z" fill="#6fae5e"/>
+    <path d="M100 318 Q150 300 200 318 T300 318 T412 318 V412 H100Z" fill="#1e6fb5"/>
+    <path d="M100 348 Q150 330 200 348 T300 348 T412 348 V412 H100Z" fill="#2a86d0"/>
+    <path d="M100 378 Q150 360 200 378 T300 378 T412 378 V412 H100Z" fill="#1e6fb5"/>
+  </g>
+  <circle cx="256" cy="256" r="136" fill="none" stroke="#1e3a8a" stroke-width="3"/>
+</svg>
