@@ -83,14 +83,20 @@ schema:
 
 ```
 php scripts/create-admin.php            # the System Administrator (asks for the details)
-php scripts/seed-demo-data.php          # dry run  reports, changes nothing
-php scripts/seed-demo-data.php --yes     # actually seed
+php scripts/seed-demo-data.php          # asks: live or mock accounts? then a dry run, changes nothing
+php scripts/seed-demo-data.php --yes     # asks the same, then actually seeds
 ```
+
+The script asks which set to add. To skip the question (e.g. in a script)
+pass `--mode=live` or `--mode=mock`, for example
+`php scripts/seed-demo-data.php --mode=mock --yes`.
 
 Run this from the project root (Command Prompt/PowerShell) with PHP on
 PATH, or via `C:\xampp\php\php.exe scripts\seed-demo-data.php --yes`.
 
 It creates, in one transaction:
+
+**Live accounts** (`--mode=live`) create, in one transaction:
 
 - **Three staff accounts**: Barangay Chairman, Barangay Secretary and
   Barangay Health Worker (`modules/admin/login.php`). The System
@@ -103,6 +109,18 @@ The accounts (names, usernames, emails, contact numbers and password
 hashes) are written in the script; the plain passwords are not stored
 anywhere in the repo. The emails must be **real and reachable**  every
 login asks for a code sent there (`docs/OTP_PLAN.md`).
+
+**Mock accounts** (`--mode=mock`) are made-up logins for demos and testing,
+one per role: System Administrator, Barangay Chairman, Barangay Secretary,
+Barangay Health Worker and one Verified resident (usernames `mock.admin`,
+`mock.chairman`, `mock.secretary`, `mock.bhw`, `mock.resident`), plus the same
+four announcements. The names are obviously fake, the emails end in
+`@example.invalid` (a reserved name that can never receive mail) and the
+phone numbers are `0900-000-000x`. The passwords are **random and printed
+once** when the seeder finishes; only hashes are stored. Because those emails
+can't receive the login code, set `OTP_ENABLED=0` in `.env` to sign in, or
+leave `MAIL_HOST` blank and read the code from the newest file in
+`uploads/mail-preview/`. Don't seed mock accounts on a deployed database.
 
 Because the usernames are fixed, the seeder **refuses to run** if any of
 its usernames or emails already exist, so run it once on a database that was
@@ -125,7 +143,7 @@ php scripts/clear-uploads.php --apply --include-backups   # delete resident phot
 php scripts/create-admin.php                     # the DB has no logins after a reset  create the first one
 ```
 
-Optionally follow `create-admin.php` with `php scripts/seed-demo-data.php --yes`
+Optionally follow `create-admin.php` with `php scripts/seed-demo-data.php --mode=live --yes`
 to create the seeded Chairman, Secretary, Health Worker and sample resident.
 
 `setup-database.php` only touches the database  it never deletes files
