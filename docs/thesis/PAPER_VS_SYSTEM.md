@@ -13,30 +13,30 @@ Source of truth for the system: `CLAUDE.md`, `docs/MODULE_SPEC.md`,
 
 | Paper says | System now | Status |
 |---|---|---|
-| Microsoft SQL Server, SSMS | MySQL / MariaDB via phpMyAdmin | todo |
-| (PHP never mentioned) | PHP backend, no framework; vanilla HTML/CSS/JS | todo |
-| Cloud storage for media | Local `uploads/` with deny rules | todo |
-| Dedicated web server | Shared PHP/MySQL hosting, domain, SSL | todo |
+| Microsoft SQL Server, SSMS | MySQL / MariaDB via phpMyAdmin | done (revised copy) |
+| (PHP never mentioned) | PHP backend, no framework; vanilla HTML/CSS/JS | done (revised copy) |
+| Cloud storage for media | Local `uploads/` with deny rules | done (revised copy) |
+| Dedicated web server | Shared PHP/MySQL hosting, domain, SSL | done (revised copy) |
 | PayMongo (e-wallet, bank) | PayMongo, test mode for the demo | ok, add "test mode" |
-| (no email/SMS tools) | PHPMailer email, Semaphore SMS | todo |
-| (no maps) | OpenStreetMap + Leaflet for the location check | todo |
+| (no email/SMS tools) | PHPMailer email, Semaphore SMS | done (revised copy; Resources entries still to add) |
+| (no maps) | OpenStreetMap + Leaflet for the location check | done (revised copy; Resources entry still to add) |
 
 ## 2. Roles and access
 
 | Paper says | System now | Status |
 |---|---|---|
-| Administrator has full control | IT only: users, backup/restore, role permissions, audit trail. No resident, household, blotter, document, revenue or officials records. | todo, adviser |
-| Security objective lists Administrator, Secretary, Chairman only | Plus the BHW | todo |
-| Secretary does backup (objectives) / Administrator (scope) | Administrator only | todo |
-| BHW inputs and updates resident information in their "purok" | BHW: survey intake and household view/add/edit. Cannot edit resident records. "Sitio", not purok. | todo, adviser |
-| Chairman monitors "activity logs" | Audit Trail report (Chairman and Administrator) | todo |
+| Administrator has full control | IT only: users, backup/restore, role permissions, audit trail. No resident, household, blotter, document, revenue or officials records. | done (revised copy) |
+| Security objective lists Administrator, Secretary, Chairman only | Plus the BHW | done (revised copy) |
+| Secretary does backup (objectives) / Administrator (scope) | Administrator only | done (revised copy) |
+| BHW inputs and updates resident information in their "purok" | BHW: survey intake and household view/add/edit. Cannot edit resident records. "Sitio", not purok. | done (revised copy) |
+| Chairman monitors "activity logs" | Audit Trail report (Chairman and Administrator) | done (revised copy) |
 | (no role matrix) | Administrator sets each staff role's permissions in Role Permissions (2.8.4) | todo |
 
 ## 3. Modules and flows
 
 | Area | Paper says | System now | Status |
 |---|---|---|---|
-| Documents | 3 in the scope, 5 in 1.1.1 (incl. Certificate to File Action) | 4: Clearance, Indigency, Residency, Barangay ID | todo, adviser |
+| Documents | 3 in the scope, 5 in 1.1.1 (incl. Certificate to File Action) | 4: Clearance, Indigency, Residency, Barangay ID | done (revised copy) |
 | Document request | Staff review, then release; tracker "submission / evaluation / completed" | No staff review. Online: instant if free, or when PayMongo confirms. Walk-in issued on the spot. Numbered copies, validity, revoke, QR verification page. | todo, adviser |
 | Payment | Pay, then wait for an email to claim | Digital copy right after payment; Electronic Payment Acknowledgement email (not an Official Receipt) | todo |
 | Court reservation | Staff approve/reject; red = booked, blue = event/holiday | No approval: paid = Confirmed. Staff cancel or reschedule; refunds are manual and tracked; reservation policy shown and accepted. Calendar colours differ. | todo, adviser |
@@ -44,8 +44,8 @@ Source of truth for the system: `CLAUDE.md`, `docs/MODULE_SPEC.md`,
 | Login | Username and password | Plus one-time login codes, lockout, remembered devices, forgot password, change password/email | todo |
 | Survey | Saved straight to the profile | Goes to a review queue with a duplicate check; the Secretary verifies and merges. Optional ID photo. BHW intake links a household. Status card for residents. | todo, adviser |
 | Announcements | SMS when offline | Staff choose email and/or SMS per post; residents opt in per channel; up to 6 images | todo |
-| Utilities | System Users, Activity Logs, Backup | Activity Logs withdrawn (Audit Trail instead); Backup is 2.8.3 | todo, adviser |
-| Household and Revenue | One module in the scope | Two separate modules (2.5, 2.6) | todo |
+| Utilities | System Users, Activity Logs, Backup | Activity Logs withdrawn (Audit Trail instead); Backup is 2.8.3 | done (revised copy) |
+| Household and Revenue | One module in the scope | Two separate modules (2.5, 2.6) | done (revised copy) |
 | Reports | 5 + Audit Trail | 6 + Audit Trail (adds Deceased Residents); CSV and print-to-PDF export | todo |
 | Residents | Add / update / archive | Plus weeding (deceased, moved out) | todo, adviser |
 | Not in the paper | | Fees, Barangay Settings, data retention, signatures and seals, payment acknowledgement, notification bell, dark mode, RSS feed | todo |

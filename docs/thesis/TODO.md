@@ -5,6 +5,33 @@ folder; Word/PDF files are git-ignored, see README.md).
 Tick a box when done. Details for the paper-vs-system items are in
 `PAPER_VS_SYSTEM.md`. Last updated 2026-10-07.
 
+## Done so far: `...-revised.docx` (tracked changes by "Claude", 2026-10-07)
+
+Open the revised copy in Word, then Review > Track Changes: review each
+change (Accept / Reject) and answer the 7 comments. The original is untouched.
+
+- [x] Typos: "bargain", "Abouts", "purok" -> "sitio", and the dictionary slips
+      in the contents lines (`civi_status`, `precint_no`, `Iname`,
+      `ate_added`, `vaccinations_status`, `created_date_created`).
+- [x] Technical Background and Resources: SQL Server / SSMS replaced by
+      MySQL/MariaDB with phpMyAdmin; PHP, PHPMailer, Semaphore SMS and
+      OpenStreetMap/Leaflet added; "cloud storage" and "dedicated web server"
+      replaced by protected upload folders and shared hosting with SSL.
+- [x] Four documents (Services scope, 1.1.1, requirements analysis);
+      Certificate to File Action removed.
+- [x] Roles: BHW added to the security objective and the requirements analysis;
+      backup is the Administrator's; Administrator described as IT-only;
+      BHW text says sitio and household entry.
+- [x] Activity Logs -> Audit Trail (Utilities text, "2 modules", component
+      list); Backup and Restore renumbered 2.8.3.
+- [x] Household and Revenue split into two scope modules (Revenue now also
+      mentions court reservations).
+- [ ] Still to do by hand in Word: update the table of contents (right-click >
+      Update Field), re-check the hierarchy diagrams (Figures 1 to 5) and the
+      "15th week of February" comment, then answer the 7 comments.
+- [ ] The tracked changes leave the paper's other sections unchanged: see the
+      rest of this list.
+
 ## A. Get from outside the project (blocks some edits)
 
 - [ ] The barangay's actual census form (RBI Form A / Form B), then compare it
