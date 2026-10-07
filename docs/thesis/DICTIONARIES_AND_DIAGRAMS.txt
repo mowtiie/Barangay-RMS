@@ -3,17 +3,18 @@ FINAL LIST OF DATA DICTIONARIES AND DATA DIAGRAMS
 Barangay Balibago, Lian, Batangas
 Prepared 2026-10-07. Columns and keys are read from the built database (31 tables, 338 columns).
 
-Totals: 31 data dictionaries, 48 foreign keys, 16 entity diagrams, 10 entity relationship
-diagrams, 1 context diagram and 20 data flow diagrams.
+Totals: 31 data dictionaries (with every column), 9 entity diagrams, 8 small entity
+relationship diagrams plus 1 full ERD generated from the database, 1 context diagram
+and 14 data flow diagrams, drawn in the style the paper already uses.
 
 Status tags compare each item with the current paper:
-  UPDATE  the paper already has it; revise it to match the system
-  KEEP    the paper has it and it is still correct
-  NEW     the paper does not have it yet
+  UPDATE / REDRAW  the paper already has it; revise it to match the system
+  KEEP             the paper has it and it is still correct
+  NEW              the paper does not have it yet
   NEW*    new, and not in the approved data dictionary (confirm with the adviser)
 
 Source of truth for every field, type and relationship: docs/DATABASE_SCHEMA.sql
-Parts 3 and 4 (relationships and data flows) are derived from the code and the schema;
+Parts 2 to 4 (diagram plan) are derived from the schema and the code;
 check them against the system while drawing.
 
 ==============================================================================
@@ -559,577 +560,242 @@ Description: Database backups and restores taken
   References: created_by -> users
 
 ==============================================================================
-PART 2. ENTITY DIAGRAMS (attributes of one entity): 16
+PART 2. ENTITY DIAGRAMS (Chen style: one entity box with attribute ovals): 9
 ==============================================================================
 
-The paper has 7 (Figures 7 to 13). Each entity below lists all its attributes (the
-columns of the table named in brackets; types are in Part 1). When drawing, you can
-leave out purely technical attributes (date_modified, archive, *_seen, *_hash).
+The paper has 7 (Figures 7 to 13), all in this style. Keep the style and the
+figure numbers; redraw the ones marked REDRAW, add the two NEW ones. A ring of
+ovals cannot hold every column (resident_records has 52), so show the business
+attributes below and leave technical ones (dates modified, archive, hashes) out.
+Full column lists are in Part 1 under the table named in brackets.
 
-E1. Resident   [UPDATE]
-    resident_records (Table 2): 
-        id, household_id, firstname, midname, lastname, dob, gender,
-        civil_status, religion, nationality, pob_city, pob_province, email,
-        username, password, contact_no, national_id_no, sitio,
-        vaccination_status, occupation, house_no, image, voter_status,
-        precinct_no, verification_status, id_document_type, id_document_path,
-        gps_lat, gps_lng, gps_accuracy_m, gps_in_boundary, verified_by,
-        verified_date, rejection_reason, last_seen_announcements,
-        residency_status, date_of_death, place_of_death, cause_of_death,
-        moved_out_date, moved_out_to, status_remarks, status_updated_by,
-        status_updated_at, notify_document_requests,
-        notify_court_reservations, notify_announcements, email_verified_at,
-        date_added, date_modified, archive, notify_announcements_email
+1. Figure 7: Resident   [REDRAW]   (resident_records, Table 2)
+        Resident ID, First Name, Middle Name, Last Name, Date of Birth, Gender,
+        Civil Status, Religion, Nationality, City of Birth, Province of Birth,
+        Email Address, Contact No., National ID No., Sitio, House No.,
+        Occupation, Vaccination Status, Voter Status, Precinct No., Profile Pic,
+        Residency Status, Household. The old figure shows Education Attained and
+        Recorded Date, which the system does not have: remove them, or keep
+        Education Attained only if the census plan adds it.
 
-E2. Household   [NEW]
-    households (Table 14): 
-        id, household_number, address, sitio, date_added, date_modified,
-        archive
+2. Figure 8: Document Request   [REDRAW]   (document_request, Table 5)
+        DocReq ID, Reference Code, Document Type, Channel (online or walk-in),
+        First Name, Middle Name, Last Name, Date of Birth, Place of Birth,
+        Address, Email Address, Contact No., Purpose, Status, Payment Type, Date
+        Issued, Valid For (months), QR Code, Copies Allowed.
 
-E3. Officials and Staff   [UPDATE]
-    officials_staffs (Table 7): 
-        id, firstname, midname, lastname, dob, gender, civil_status, religion,
-        nationality, pob_city, pob_province, email, contact_no,
-        national_id_no, sitio, vaccination_status, occupation, position,
-        status, start_term, end_term, house_no, image, voter_status,
-        precinct_no, date_added, date_modified, archive
+3. Figure 9: System User   [REDRAW]   (users, Table 1)
+        User ID, First Name, Middle Name, Last Name, Username, Password (stored
+        hashed), Email, Contact No., User Access (role), Profile Picture.
 
-E4. System User (with role)   [UPDATE]
-    users (Table 1): 
-        id, fname, lname, mname, email, username, contact_no, password,
-        user_access, profile_pic, date_added, added_by, date_modified,
-        modified_by, archive, email_verified_at
-    user_access (Table 11): 
-        id, access_name
+4. Figure 10: Announcement   [REDRAW]   (announcements, Table 3)
+        Announcement ID, Title, Content, Images (up to 6), Date Posted, Posted
+        By.
 
-E5. Document Request   [UPDATE]
-    document_request (Table 5): 
-        id, ref_code, resident_id, channel, doc_type, payment_type, firstname,
-        midname, lastname, dob, pob_city, pob_province, address, sex,
-        civil_status, photo_path, emergency_name, emergency_contact, email,
-        contactno, docreq_status, docreq_purpose, purpose_id, transac_status,
-        qr_code_value, issued_at, copies_allowed, copies_granted, issued_by,
-        revoked_at, revoked_by, revoke_reason, fee_note,
-        validity_months_at_release, signatory_id, paymongo_link_id,
-        paymongo_checkout_url, resident_seen, date_added, date_modified,
-        archive
+5. Figure 11: Court Reservation   [REDRAW]   (court_reservations, Table 10)
+        Reservation ID, Reference Code, Resident ID, Reservation Date, Time
+        Start, Time End, Purpose, Status, Payment Link, Refund Status, Cancel
+        Reason.
 
-E6. Document Type and Purpose   [NEW]
-    document_type (Table 6): 
-        id, doctype_name, doc_filename, fee_amount, validity_months
-    document_purpose (Table 16): 
-        id, doc_type, label, sort_order, date_added, date_modified, archive
+6. Figure 12: Blotter   [DECIDE, then REDRAW]   (blotters, Table 4)
+        Blotter ID, Complainee (First, Middle, Last Name), Complainant (First,
+        Middle, Last Name), Title, Description, Status, Date Filed. The old
+        figure also shows Time Filed, Incident Location, Type of Complaint, and
+        an Address and Contact Number for both parties. None of those exist in
+        the dictionary or the system: either drop them from the figure, or agree
+        to add the fields.
 
-E7. Document Copy   [NEW]
-    document_copies (Table 17): 
-        id, docreq_id, copy_no, kind, qr_token, printed_by_user,
-        printed_by_resident, printed_at
+7. Figure 13: Officials and Staff   [REDRAW]   (officials_staffs, Table 7)
+        ID, First Name, Middle Name, Last Name, Date of Birth, Gender, Civil
+        Status, Religion, Nationality, Place of Birth, Email Address, Contact
+        No., National ID No., Sitio, House No., Occupation, Vaccination Status,
+        Voter Status, Precinct No., Position, Status (active or inactive), Start
+        of Term, End of Term, Profile Pic.
 
-E8. Transaction (payment)   [NEW]
-    transactions (Table 8): 
-        id, docreq_id, payment_type, firstname, midname, lastname, amount,
-        transac_date
-    payment_type (Table 12): 
-        id, type_name
+8. New: Household   [NEW]   (households, Table 14)
+        Household ID, Household Number, Address, Sitio.
 
-E9. Court Reservation   [UPDATE]
-    court_reservations (Table 10): 
-        id, resident_id, purpose, reservation_date, time_start, time_end,
-        status, confirmed_at, policy_accepted_at, rejection_reason,
-        cancel_reason, cancelled_by, cancelled_at, refund_status, refunded_at,
-        refunded_by, refund_note, ref_code, resident_seen, paymongo_link_id,
-        paymongo_checkout_url, payment_expires_at, date_created, slot_lock
+9. New: Survey Submission   [NEW]   (survey_submissions, Table 15)
+        Submission ID, Submitted Via (online or BHW-assisted), Submitted By
+        (resident), Survey Answers, Possible Duplicate, Status (Pending,
+        Verified, Rejected), Verified By, Date Verified, Date Submitted.
 
-E10. Court Blocked Date   [NEW]
-    court_blocked_dates (Table 20): 
-        id, blocked_date, reason, added_by, date_added
-
-E11. Announcement   [UPDATE]
-    announcements (Table 3): 
-        id, announcement_title, announcement_desc, file_name, posted_by,
-        date_added, date_modified, archive
-
-E12. Blotter   [UPDATE]
-    blotters (Table 4): 
-        id, blotter_to_firstname, blotter_to_midname, blotter_to_lastname,
-        blotter_owner_firstname, blotter_owner_midname,
-        blotter_owner_lastname, blotter_title, blotter_desc, status,
-        date_filed, date_added, date_modified, archive
-
-E13. Survey Submission   [NEW]
-    survey_submissions (Table 15): 
-        id, resident_id, submitted_by_resident_id, submitted_via,
-        submitted_data, duplicate_flag, verification_status, verified_by,
-        verified_date, date_added
-
-E14. Audit Log   [NEW]
-    user_logs (Table 9): 
-        id, user_id, resident_id, description, log_date
-
-E15. One-Time Code and Trusted Device   [NEW]
-    otp_codes (Table 23): 
-        id, purpose, account_key, user_id, resident_id, channel, destination,
-        code_hash, attempts, send_failed, expires_at, consumed_at, ip_address,
-        date_added
-    trusted_devices (Table 24): 
-        id, user_id, resident_id, token_hash, label, expires_at, last_used_at,
-        date_added
-
-E16. Settings (barangay settings, role permissions, feature flags)   [NEW]
-    barangay_settings (Table 27): 
-        setting_key, setting_value, date_modified, modified_by
-    role_permissions (Table 26): 
-        id, user_access, permission_key, can_access, date_modified,
-        modified_by
-    feature_flags (Table 28): 
-        flag_key, enabled, date_modified, modified_by
+Not given their own entity diagrams (they stay in the data dictionary and the
+full ERD): lookup and supporting tables such as user_access, payment_type,
+document_type, document_purpose, document_copies, transactions, otp_codes,
+trusted_devices, login_attempts, role_permissions, settings and the logs.
 
 ==============================================================================
-PART 3. ENTITY RELATIONSHIP DIAGRAMS: 10
+PART 3. ENTITY RELATIONSHIP DIAGRAMS: 8 small ones + 1 full
 ==============================================================================
 
-The paper has 4 (Figures 14 to 17). Each line is one relationship read from the
-foreign keys: MANY child rows belong to ONE parent row. (opt) means the link may be
-empty. Retire paper Figure 15 (residents only read announcements; no table links
-them) and Figure 16 (the Administrator no longer opens resident records).
+The paper draws each relationship as its own tiny diagram (two boxes, a diamond,
+crow's-foot ends: Figures 14 to 17). Keep that style. Cardinalities below come
+from the foreign keys (1 = one, N = many).
 
-R1. Resident - Household   [NEW]
-    Entities: resident_records, households
-    resident_records (many) -> households (one)   via household_id (opt)
+1. Figure 14: Resident - Request - Document Type   [REDRAW]
+        Resident (1) requests Document Request (N); Document Request (N) is of
+        one Document Type (1). The old figure shows a direct many-to-many
+        between Resident and Barangay Document; show the Document Request
+        between them, or keep the many-to-many as a simplified conceptual view.
 
-R2. Resident - Document Request - Document Type / Purpose / Status   [UPDATE]
-    Entities: resident_records, document_request, document_type, document_purpose, document_request_status
-    document_purpose (many) -> document_type (one)   via doc_type
-    document_request (many) -> document_purpose (one)   via purpose_id (opt)
-    document_request (many) -> document_request_status (one)   via docreq_status
-    document_request (many) -> document_type (one)   via doc_type
-    document_request (many) -> resident_records (one)   via resident_id (opt)
+2. Figure 15: Resident - View - Announcement   [KEEP]
+        Conceptual only (residents read announcements; no table links them).
 
-R3. Document Request - Transaction - Payment Type - Document Copy   [NEW]
-    Entities: document_request, transactions, payment_type, document_copies
-    document_copies (many) -> document_request (one)   via docreq_id
-    document_request (many) -> payment_type (one)   via payment_type (opt)
-    transactions (many) -> document_request (one)   via docreq_id
-    transactions (many) -> payment_type (one)   via payment_type (opt)
+3. Figure 16: Barangay Staff - Manage - Resident   [FIX]
+        Same caption as Figure 17 and a vague "Access Information". Relabel it,
+        say which staff (Secretary, Chairman), and fix the caption.
 
-R4. Resident - Court Reservation - Reschedule / Transaction   [NEW]
-    Entities: resident_records, court_reservations, court_reservation_reschedules, court_reservation_transactions, payment_type
-    court_reservation_reschedules (many) -> court_reservations (one)   via reservation_id
-    court_reservation_transactions (many) -> court_reservations (one)   via reservation_id
-    court_reservation_transactions (many) -> payment_type (one)   via payment_type (opt)
-    court_reservations (many) -> resident_records (one)   via resident_id
+4. Figure 17: Barangay Staff - Post - Announcement   [KEEP]
+        Staff (1) posts Announcement (N), via announcements.posted_by. Fix the
+        duplicate caption.
 
-R5. System User - Announcement - Email Log   [UPDATE]
-    Entities: users, announcements, email_log
-    announcements (many) -> users (one)   via posted_by (opt)
-    email_log (many) -> announcements (one)   via announcement_id (opt)
-    email_log (many) -> users (one)   via requested_by (opt)
-    users (many) -> users (one)   via added_by (opt)
-    users (many) -> users (one)   via modified_by (opt)
+5. New: Household - Has - Resident   [NEW]
+        Household (1) has Resident (N), via resident_records.household_id
+        (optional).
 
-R6. System User - User Access - Role Permissions   [NEW]
-    Entities: users, user_access, role_permissions
-    role_permissions (many) -> user_access (one)   via user_access
-    role_permissions (many) -> users (one)   via modified_by (opt)
-    users (many) -> user_access (one)   via user_access
-    users (many) -> users (one)   via added_by (opt)
-    users (many) -> users (one)   via modified_by (opt)
+6. New: Resident - Reserve - Court Reservation   [NEW]
+        Resident (1) makes Court Reservation (N), via
+        court_reservations.resident_id.
 
-R7. System User and Resident - Audit Log   [NEW]
-    Entities: users, resident_records, user_logs
-    resident_records (many) -> users (one)   via status_updated_by (opt)
-    resident_records (many) -> users (one)   via verified_by (opt)
-    user_logs (many) -> resident_records (one)   via resident_id (opt)
-    user_logs (many) -> users (one)   via user_id (opt)
-    users (many) -> users (one)   via added_by (opt)
-    users (many) -> users (one)   via modified_by (opt)
+7. New: Resident - Submit - Survey Submission   [NEW]
+        Resident (1) submits Survey Submission (N), via
+        survey_submissions.submitted_by_resident_id (optional: BHW-assisted ones
+        have none). Optionally add Staff (1) verifies Survey Submission (N), via
+        verified_by.
 
-R8. Resident - Survey Submission - System User (verified by)   [NEW]
-    Entities: resident_records, survey_submissions, users
-    resident_records (many) -> users (one)   via status_updated_by (opt)
-    resident_records (many) -> users (one)   via verified_by (opt)
-    survey_submissions (many) -> resident_records (one)   via resident_id (opt)
-    survey_submissions (many) -> resident_records (one)   via submitted_by_resident_id (opt)
-    survey_submissions (many) -> users (one)   via verified_by (opt)
-    users (many) -> users (one)   via added_by (opt)
-    users (many) -> users (one)   via modified_by (opt)
+8. New: Document Request - Pay - Transaction   [NEW]
+        Document Request (1) is paid by Transaction (N), via
+        transactions.docreq_id; Transaction (N) uses one Payment Type (1).
 
-R9. Resident and System User - One-Time Code / Trusted Device   [NEW]
-    Entities: resident_records, users, otp_codes, trusted_devices
-    otp_codes (many) -> resident_records (one)   via resident_id (opt)
-    otp_codes (many) -> users (one)   via user_id (opt)
-    resident_records (many) -> users (one)   via status_updated_by (opt)
-    resident_records (many) -> users (one)   via verified_by (opt)
-    trusted_devices (many) -> resident_records (one)   via resident_id (opt)
-    trusted_devices (many) -> users (one)   via user_id (opt)
-    users (many) -> users (one)   via added_by (opt)
-    users (many) -> users (one)   via modified_by (opt)
-
-R10. Complete ERD of all 31 tables (for the appendix)   [NEW]
-    Entities: users, resident_records, announcements, blotters, document_request, document_type, officials_staffs, transactions, user_logs, court_reservations, user_access, payment_type, document_request_status, households, survey_submissions, document_purpose, document_copies, document_signatories, document_verify_attempts, court_blocked_dates, court_reservation_reschedules, court_reservation_transactions, otp_codes, trusted_devices, login_attempts, role_permissions, barangay_settings, feature_flags, email_log, sms_log, backup_logs
-    Relationships: all 48 foreign keys (listed in Part 1 under "References" for each table).
+9. Full ERD of all 31 tables (appendix)   [NEW]
+        Do not draw it by hand: generate it from the database. In XAMPP open
+        phpMyAdmin, select the database, then More > Designer; or reverse-engineer
+        the database in MySQL Workbench; then export the picture. All 48 foreign
+        keys are real, so the lines appear on their own. Tell me if you want the
+        schema as text for a tool like dbdiagram.io instead.
 
 ==============================================================================
-PART 4. CONTEXT DIAGRAM AND DATA FLOW DIAGRAMS: 1 + 20
+PART 4. DATA FLOW DIAGRAMS (Yourdon style): context + 14
 ==============================================================================
 
-The paper has a context diagram and 9 data flow diagrams (Figures 18 to 27). Data
-stores are the tables of Part 1 (table number in brackets). Derived from the code.
+The paper has a context diagram and 10 data flow diagrams (Figures 18 to 27),
+each with one external entity, 3 or 4 numbered rounded processes and one open
+data store. Keep that style. REDRAW = the figure exists but is outdated;
+NEW = no figure yet. Data stores are tables (table number in brackets).
 
-D0. Context diagram   [UPDATE]   (paper Figure 18)
-    External entities:
-      - Resident
-      - Barangay Secretary
-      - Barangay Chairman
-      - Barangay Health Worker
-      - System Administrator
-    External services:
-      - PayMongo (payment gateway)
-      - Email server
-      - SMS gateway
-    Main flows:
-      - Resident -> system: registration details, ID photo and location, login details and codes, document requests, court reservations, survey answers, chatbot questions
-      - System -> Resident: verification result, documents and payment acknowledgement, reservation confirmation, announcements and notifications, survey status
-      - Secretary and Chairman -> system: resident, household, blotter and document records, decisions on registrations and surveys, announcements, fees and settings; system -> them: reports, queues, revenue
-      - Chairman only: officials and staff records, audit trail
-      - Barangay Health Worker -> system: surveys encoded in person and household entries; system -> BHW: submission queue
-      - System Administrator -> system: staff accounts, role permissions, e-service switches, backups; system -> Administrator: audit trail
-      - System <-> PayMongo: payment request out, payment confirmation in; system -> email server and SMS gateway: codes, acknowledgements, announcements
+D0. Figure 18: Context diagram   [REDRAW]
+        Entities: Resident, Barangay Secretary, Barangay Chairman, Barangay
+        Health Worker, System Administrator. Outside services: PayMongo, email
+        server, SMS gateway. Add the BHW (survey and household entries) and the
+        three services; the Administrator's flows are user accounts, role
+        permissions and backups.
 
-D1. Level 1: the main processes   [NEW]
-    Processes:
-      1. Manage accounts and access
-      2. Manage resident and household records
-      3. Process documents (online and walk-in)
-      4. Manage court reservations
-      5. Collect and review census surveys
-      6. Post announcements and send notifications
-      7. Generate reports and the audit trail
-      8. System utilities (users, permissions, settings, backup, data retention)
-    Data stores:
-      - users [T1]
-      - user_access [T11]
-      - role_permissions [T26]
-      - resident_records [T2]
-      - households [T14]
-      - document_request [T5]
-      - transactions [T8]
-      - court_reservations [T10]
-      - survey_submissions [T15]
-      - announcements [T3]
-      - blotters [T4]
-      - officials_staffs [T7]
-      - user_logs [T9]
-      - barangay_settings [T27]
+D1. Figure 19: System Administrator: users, permissions, backup   [REDRAW]
+        Entity: System Administrator. Processes: 1 Add, edit or archive staff
+        users; 2 Set role permissions and e-service switches; 3 Back up or
+        restore the database. (The audit trail is read by Administrator and
+        Chairman.)
+        Data stores: users [T1], role_permissions [T26], backup_logs [T31], user_logs [T9]
 
-D2. Resident registration and verification   [NEW]
-    External entities:
-      - Resident
-      - Barangay Secretary or Chairman
-    External services:
-      - Email server
-    Processes:
-      1. Accept the terms and privacy policy
-      2. Confirm the email with a 6-digit code
-      3. Check the location against the Barangay Balibago boundary
-      4. Save the registration as Pending with the uploaded ID
-      5. Staff open the ID and map and approve or reject
-      6. Resident can log in once Verified
-    Data stores:
-      - resident_records [T2]
-      - otp_codes [T23]
-      - user_logs [T9]
+D2. Figure 20: Resident records   [REDRAW]
+        Entity: Barangay Secretary. Processes: 1 Add or edit resident; 2 Search
+        and filter; 3 Mark deceased or moved out; 4 Archive. The old figure ends
+        with "Print Resident Profile": keep it only if a printable profile gets
+        built.
+        Data stores: resident_records [T2], households [T14]
 
-D3. Login, forgot password, change password and email   [NEW]
-    External entities:
-      - Resident
-      - Staff user (any role)
-    External services:
-      - Email server
-      - SMS gateway
-    Processes:
-      1. Check the password, with a 15-minute lockout after failures
-      2. Send a one-time code (email, SMS on request)
-      3. Verify the code and optionally remember the device for 30 days
-      4. Forgot password: code, then a new password
-      5. Change password with the current password
-      6. Change email: code sent to the new address
-    Data stores:
-      - users [T1]
-      - resident_records [T2]
-      - otp_codes [T23]
-      - trusted_devices [T24]
-      - login_attempts [T25]
-      - user_logs [T9]
+D3. Figure 21: Announcements   [REDRAW]
+        Entity: Barangay Secretary (the Chairman too). Processes: 1 Compose with
+        images; 2 Choose channels (portal, email, SMS); 3 Publish and notify
+        residents.
+        Data stores: announcements [T3], email_log [T29], sms_log [T30]
 
-D4. Online document request and payment   [UPDATE]   (paper Figures 23 and 26)
-    External entities:
-      - Resident
-    External services:
-      - PayMongo
-      - Email server
-    Processes:
-      1. Choose the document and purpose; check the copy limit
-      2. Create the request; free documents issue at once, paid ones get a PayMongo link
-      3. Receive the payment confirmation from PayMongo
-      4. Issue the document with its QR code, validity and signatory
-      5. Queue the payment acknowledgement email
-      6. Resident views, downloads and prints within the copy limit
-    Data stores:
-      - document_request [T5]
-      - document_type [T6]
-      - document_purpose [T16]
-      - document_request_status [T13]
-      - transactions [T8]
-      - payment_type [T12]
-      - document_copies [T17]
-      - document_signatories [T18]
-      - email_log [T29]
+D4. Figure 22: Blotter records   [KEEP]
+        Entity: Barangay Secretary. Processes: 1 Add or edit a blotter; 2 Search
+        by status; 3 Archive. (The text claims PDF export; show it or drop the
+        sentence. Reports can be exported.)
+        Data stores: blotters [T4]
 
-D5. Document QR verification (public page)   [UPDATE]   (paper Figure 26)
-    External entities:
-      - Anyone holding the document (public visitor)
-    Processes:
-      1. Scan the QR code or enter the reference
-      2. Limit repeated attempts
-      3. Look up the document and show its status (valid, expired or revoked) and issue details
-    Data stores:
-      - document_request [T5]
-      - document_copies [T17]
-      - document_verify_attempts [T19]
+D5. Figure 23: Online document request and payment   [REDRAW (outdated)]
+        Entity: Resident. Processes: 1 Choose document and purpose; 2 Pay
+        through PayMongo (free documents skip this); 3 Issue the document with
+        its QR code; 4 View, download and print. Remove the staff
+        approve-or-reject step: there is no staff review now.
+        Data stores: document_request [T5], transactions [T8]
 
-D6. Court reservation, payment, cancel / reschedule / refund   [NEW]
-    External entities:
-      - Resident
-      - Barangay Secretary or Chairman
-    External services:
-      - PayMongo
-      - Email server
-      - SMS gateway
-    Processes:
-      1. View the calendar (open, held, booked, blocked)
-      2. Submit the booking and accept the reservation policy
-      3. Hold the time and create the PayMongo link
-      4. Confirm on payment; notify the resident
-      5. Staff reschedule or cancel and notify
-      6. Record a manual refund when due
-      7. Staff block dates for events and holidays
-    Data stores:
-      - court_reservations [T10]
-      - court_blocked_dates [T20]
-      - court_reservation_transactions [T22]
-      - court_reservation_reschedules [T21]
-      - payment_type [T12]
-      - email_log [T29]
-      - sms_log [T30]
-      - barangay_settings [T27]
-      - user_logs [T9]
+D6. Figure 24: Walk-in document issuance   [REDRAW]
+        Entity: Barangay Secretary. Processes: 1 Enter the request; 2 Check
+        blotters (Barangay Clearance); 3 Record the fee; 4 Issue and print with
+        a QR code.
+        Data stores: document_request [T5], transactions [T8], blotters [T4]
 
-D7. Online survey submission and status   [NEW]
-    External entities:
-      - Resident
-    Processes:
-      1. Fill the survey, pre-filled from the resident record
-      2. Validate the answers
-      3. Check for a possible duplicate resident and for a survey already waiting
-      4. Save, or update the resident own pending survey
-      5. Show the status (waiting, approved, not accepted with reason)
-    Data stores:
-      - survey_submissions [T15]
-      - resident_records [T2]
+D7. Figure 25: Reports   [REDRAW]
+        Entity: Barangay Secretary (and Chairman). Processes: 1 Select the
+        report and filters; 2 Generate the list with totals; 3 Export to CSV or
+        print to PDF. It should not start with "Add New Resident Record".
+        Data stores: resident_records [T2], blotters [T4]
 
-D8. Chatbot (frequently asked questions)   [NEW]
-    External entities:
-      - Resident or visitor
-    Processes:
-      1. Receive the question
-      2. Match keywords against the FAQ rules
-      3. Reply with the answer or a link to the right service
-    Data stores:
-      - barangay_settings (contact details in answers); the FAQ rules are held in the application, not in a table
+D8. Figure 26: Document verification by QR code   [REDRAW (wrong picture)]
+        Entity: anyone holding the document. Processes: 1 Scan the QR code or
+        enter the reference; 2 Look up the document; 3 Show valid, expired or
+        revoked. (The old picture shows the resident application flow; the text
+        describes the QR code.)
+        Data stores: document_request [T5], document_copies [T17]
 
-D9. Announcements and notifications   [UPDATE]   (paper Figure 21)
-    External entities:
-      - Barangay Secretary or Chairman
-      - Resident
-    External services:
-      - Email server
-      - SMS gateway
-    Processes:
-      1. Compose the announcement with up to 6 images
-      2. Save and publish on the portal
-      3. Choose extra channels (email, SMS)
-      4. Queue emails to residents who opted in
-      5. Send SMS to residents who opted in
-      6. Show on the announcements page and the notification bell (unread count)
-    Data stores:
-      - announcements [T3]
-      - resident_records [T2]
-      - email_log [T29]
-      - sms_log [T30]
-      - user_logs [T9]
+D9. Figure 27: Officials and staff   [KEEP]
+        Entity: Barangay Chairman. Processes: 1 Add or edit an official or staff
+        member; 2 Archive.
+        Data stores: officials_staffs [T7]
 
-D10. Resident records   [UPDATE]   (paper Figure 20)
-    External entities:
-      - Barangay Secretary or Chairman
-    Processes:
-      1. Add or edit a resident, with validation
-      2. Search and filter
-      3. Archive a record
-      4. Mark deceased or moved out
-      5. View the resident profile
-    Data stores:
-      - resident_records [T2]
-      - households [T14]
-      - user_logs [T9]
+D10. New: Resident registration and login   [NEW]
+        Entity: Resident (the Secretary reviews). Processes: 1 Confirm email
+        with a code; 2 Check the location and upload the ID; 3 Staff approve or
+        reject; 4 Log in with a one-time code (forgot password uses a code too).
+        Data stores: resident_records [T2], otp_codes [T23]
 
-D11. Household records   [NEW]
-    External entities:
-      - Barangay Secretary or Chairman
-      - Barangay Health Worker
-    Processes:
-      1. Add or edit a household
-      2. View a household and its members
-      3. Archive a household (Secretary and Chairman)
-    Data stores:
-      - households [T14]
-      - resident_records [T2]
-      - user_logs [T9]
+D11. New: Court reservation   [NEW]
+        Entity: Resident (staff and PayMongo outside). Processes: 1 View the
+        calendar; 2 Book and accept the policy; 3 Pay through PayMongo, which
+        confirms the booking; 4 Staff reschedule, cancel or record a refund.
+        Data stores: court_reservations [T10], court_blocked_dates [T20], court_reservation_transactions [T22]
 
-D12. Walk-in document issuance   [UPDATE]   (paper Figure 24)
-    External entities:
-      - Barangay Secretary or Chairman
-      - Resident at the counter
-    Processes:
-      1. Enter the details or pick the resident
-      2. Check blotters for a Barangay Clearance
-      3. Record the fee collected
-      4. Issue and print with a QR code
-      5. Reprint, grant an extra copy, or revoke
-    Data stores:
-      - document_request [T5]
-      - document_type [T6]
-      - document_purpose [T16]
-      - document_copies [T17]
-      - document_signatories [T18]
-      - transactions [T8]
-      - blotters [T4]
-      - user_logs [T9]
+D12. New: Survey submission (online or BHW)   [NEW]
+        Entities: Resident or Barangay Health Worker. Processes: 1 Fill in the
+        survey (BHW picks a household); 2 Validate and check for duplicates; 3
+        Save to the review queue.
+        Data stores: survey_submissions [T15], households [T14]
 
-D13. Survey review (duplicate check, verify and merge)   [NEW]
-    External entities:
-      - Barangay Secretary or Chairman
-    Processes:
-      1. Open the queue
-      2. Compare the answers with the matching resident record
-      3. Verify and merge as a new or existing resident, with an optional ID photo
-      4. Reject with a reason the resident can see
-      5. Verify several clean submissions at once
-    Data stores:
-      - survey_submissions [T15]
-      - resident_records [T2]
-      - households [T14]
-      - user_logs [T9]
+D13. New: Survey review   [NEW (optional)]
+        Entity: Barangay Secretary. Processes: 1 Open the queue; 2 Compare with
+        the existing record; 3 Verify and merge, or reject with a reason.
+        Data stores: survey_submissions [T15], resident_records [T2]
 
-D14. BHW survey intake with household entry   [NEW]
-    External entities:
-      - Barangay Health Worker
-    Processes:
-      1. Pick the household
-      2. Encode a member, with validation
-      3. Check for a survey already waiting
-      4. Save to the review queue
-      5. Save and add the next member of the household
-    Data stores:
-      - survey_submissions [T15]
-      - households [T14]
-      - user_logs [T9]
+D14. New: Chatbot   [NEW (optional)]
+        Entity: Resident or visitor. Processes: 1 Receive the question; 2 Match
+        against the FAQ rules; 3 Reply with the answer or a link. (The FAQ rules
+        live in the application, not in a table.)
 
-D15. Resident registration verification   [NEW]
-    External entities:
-      - Barangay Secretary or Chairman
-    Processes:
-      1. View the pending registrations
-      2. Open the ID photo and the location map
-      3. Approve (and review the next) or reject with a reason
-    Data stores:
-      - resident_records [T2]
-      - user_logs [T9]
+==============================================================================
+PART 5. OTHER FIGURES THAT NEED UPDATING
+==============================================================================
 
-D16. Blotter records   [UPDATE]   (paper Figure 22)
-    External entities:
-      - Barangay Secretary or Chairman
-    Processes:
-      1. Add or edit a blotter
-      2. Search and filter by status
-      3. Archive a blotter
-    Data stores:
-      - blotters [T4]
-      - user_logs [T9]
-
-D17. Officials and staff records   [KEEP]   (paper Figure 27)
-    External entities:
-      - Barangay Chairman
-    Processes:
-      1. Add or edit an official or staff member
-      2. Mark active or inactive, record the term
-      3. Archive
-    Data stores:
-      - officials_staffs [T7]
-      - user_logs [T9]
-
-D18. Revenue records and fee settings   [NEW]
-    External entities:
-      - Barangay Secretary or Chairman
-    Processes:
-      1. View document and court transactions with the total
-      2. Set the document fees, validity and copy limits
-      3. Set the court fee and booking window
-    Data stores:
-      - transactions [T8]
-      - court_reservation_transactions [T22]
-      - document_type [T6]
-      - barangay_settings [T27]
-      - payment_type [T12]
-      - user_logs [T9]
-
-D19. Reports generation and export   [UPDATE]   (paper Figure 25)
-    External entities:
-      - Barangay Secretary or Chairman
-    Processes:
-      1. Choose a report (population, gender, voter status, senior citizens, deceased residents, blotters) and its filters
-      2. Generate the list with totals
-      3. Export to CSV or print to PDF, and log the export
-    Data stores:
-      - resident_records [T2]
-      - households [T14]
-      - blotters [T4]
-      - user_logs [T9]
-
-D20. System users, role permissions, audit trail, backup and restore   [UPDATE]   (paper Figure 19)
-    External entities:
-      - System Administrator
-      - Barangay Chairman (audit trail)
-    Processes:
-      1. Add, edit or archive staff accounts
-      2. Set each role permissions and the e-service switches
-      3. Back up or restore the database
-      4. View the audit trail (Administrator and Chairman)
-    Data stores:
-      - users [T1]
-      - user_access [T11]
-      - role_permissions [T26]
-      - feature_flags [T28]
-      - backup_logs [T31]
-      - trusted_devices [T24]
-      - user_logs [T9]
+  Figures 1 to 4  Hierarchy diagrams: rename "Administrative Records" to match the text,
+                  add what is new (role permissions 2.8.4, fees and settings), and
+                  make Figure 2 match the text (Chatbot is shown; the text says Home).
+  Figure 5        Utilities: already System Users 2.8.1 and Backup and Restore 2.8.2.
+                  Keep it (the paper keeps those numbers).
+  Figure 6        RAD diagram: fine.
+  Gantt chart     Add rows for development, testing and deployment (the chart only
+                  has the proposal-phase activities).
 
 ==============================================================================
 SUGGESTED DIVISION OF WORK
 ==============================================================================
 
   Dictionaries   Tables 1 to 10 (revise), then 11 to 31 (new)
-  Entity         E1 to E16
-  ERD            R1 to R10 (R10 last, it combines the others)
-  DFD            D0 and D1 first, then D2 to D20
+  Entity         the 9 above (7 redraws, 2 new)
+  ERD            4 existing to fix, 4 new, and the generated full ERD
+  DFD            D0 first, then the REDRAWs (Figure 23 and 26 are the most wrong),
+                 then the NEW ones
 

@@ -23,9 +23,20 @@ change (Accept / Reject) and answer the 7 comments. The original is untouched.
       backup is the Administrator's; Administrator described as IT-only;
       BHW text says sitio and household entry.
 - [x] Activity Logs -> Audit Trail (Utilities text, "2 modules", component
-      list); Backup and Restore renumbered 2.8.3.
+      list). Backup and Restore keeps the paper's number 2.8.2, which matches
+      Figure 5 (the system itself numbers it 2.8.3).
 - [x] Household and Revenue split into two scope modules (Revenue now also
       mentions court reservations).
+- [x] Reference audit (`REFERENCE_AUDIT.md`): "Nagesh" -> "Badu" in the text,
+      "Devvelopment" fixed, and 10 comments on citations that could not be
+      confirmed.
+- [ ] Open each citation marked "could not confirm" in `REFERENCE_AUDIT.md`
+      (Khatun/Fatema, Tejwok/Simon, Bithay, Gas & Regla, Luna & Reyes,
+      World Bank 2023, Palana, Spinellis, Mustafeez, ITU Online, and
+      Freiberger which was not checked) and fix or remove it; add the
+      confirmed ones that are missing from the list (UN E-Government Survey
+      2022; draft entries are in the audit).
+- [ ] Write the LGUSS-BIMS paragraph (section 4 of the audit).
 - [ ] Still to do by hand in Word: update the table of contents (right-click >
       Update Field), re-check the hierarchy diagrams (Figures 1 to 5) and the
       "15th week of February" comment, then answer the 7 comments.

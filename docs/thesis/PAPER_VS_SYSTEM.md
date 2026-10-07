@@ -44,7 +44,7 @@ Source of truth for the system: `CLAUDE.md`, `docs/MODULE_SPEC.md`,
 | Login | Username and password | Plus one-time login codes, lockout, remembered devices, forgot password, change password/email | todo |
 | Survey | Saved straight to the profile | Goes to a review queue with a duplicate check; the Secretary verifies and merges. Optional ID photo. BHW intake links a household. Status card for residents. | todo, adviser |
 | Announcements | SMS when offline | Staff choose email and/or SMS per post; residents opt in per channel; up to 6 images | todo |
-| Utilities | System Users, Activity Logs, Backup | Activity Logs withdrawn (Audit Trail instead); Backup is 2.8.3 | done (revised copy) |
+| Utilities | System Users, Activity Logs, Backup | Activity Logs withdrawn (Audit Trail instead). The paper's Figure 5 already shows only System Users 2.8.1 and Backup and Restore 2.8.2, so the paper keeps 2.8.2 (the system numbers it 2.8.3) | done (revised copy) |
 | Household and Revenue | One module in the scope | Two separate modules (2.5, 2.6) | done (revised copy) |
 | Reports | 5 + Audit Trail | 6 + Audit Trail (adds Deceased Residents); CSV and print-to-PDF export | todo |
 | Residents | Add / update / archive | Plus weeding (deceased, moved out) | todo, adviser |
@@ -83,3 +83,25 @@ Source of truth for the system: `CLAUDE.md`, `docs/MODULE_SPEC.md`,
 - Cited in the text but not in the list: UN E-Government Survey (2022), World Bank (2023), Luna & Reyes (2024), Palana (2022), Spinellis (2021).
 - Name mismatches between text and list: Khatun / Fatema, Tejwok / Simon, Nagesh / Badu.
 - Listed but never discussed: DILG LGUSS-BIMS.
+
+## 8. The figures themselves (checked 2026-10-07, all 27 diagram images)
+
+Style: Chen entity diagrams (box plus attribute ovals), tiny ERDs (two boxes, a diamond, crow's-foot ends), Yourdon-style DFDs (one external entity, 3 or 4 numbered processes, one data store), box-chart hierarchies. All are raster pictures with no source file.
+
+| Figure | What the picture shows | Problem |
+|---|---|---|
+| 1 to 4 (hierarchies) | Modules 1.0 to 2.8 | Old module set: no role permissions, fees, settings. "Administrative Records" (2.1) is called Officials and Staff in the text. Figure 2 has Chatbot but the text says the sections are Home, Services, Announcements, About. |
+| 5 (Utilities) | System Users 2.8.1, Backup and Restore 2.8.2 | Already two modules; the old text said three (with Activity Logs). The revised text now matches the picture. |
+| 7 (Resident) | Includes Education Attained and Recorded Date | Dictionary and system have neither; it omits Occupation, House No. and Precinct No., which the dictionary has. |
+| 8, 9, 11, 13 | Entity attributes | Much shorter than the real tables (no status, reference code, payment, QR, refund, and so on). |
+| 12 (Blotter) | Time Filed, Incident Location, Type of Complaint, and Address and Contact Number for both parties | None of these exist in the dictionary or the system (it has names, title, description, status, date filed). Decide: add the fields or redraw. |
+| 14 to 17 (ERDs) | Resident-Request-Barangay Document; Resident-View-Announcement; Staff-Access Information-Resident; Staff-PostUpdate-Announcement | Figures 16 and 17 have the same caption but show different things. "Barangay Staff" in the ERDs is "System User" elsewhere. Fine as conceptual diagrams. |
+| 18 (Context) | Four entities (Secretary, Chairman, Resident, Administrator) | No BHW, no PayMongo, no email or SMS. The Administrator gets a "Database" flow. |
+| 19 (Administrator DFD) | One process, Add New System User | Text says add, update and archive; no role permissions or backup. |
+| 20 (Resident records DFD) | Add resident, Select Resident, Generate Resident Profile, Print Resident Profile | Confirms the paper promises a printable resident profile; the system has none (see section 5). |
+| 22 (Blotter DFD) | Add New Blotter | Text says records can be exported to PDF; the picture shows no export. |
+| 23 (Online document request) | Secretary views, approves or rejects, generates and releases | Outdated: there is no staff review now. Resident, payment through PayMongo and instant issue are missing. |
+| 25 (Reports DFD) | Starts with Add New Resident Record | Odd for a reports flow; should start at Select Type of Report. |
+| 26 (Resident document DFD) | Send application, Track, Print/Save | The text describes QR verification, which the picture does not show. |
+| Missing entirely | | No DFD for registration and verification, login and codes, court reservation, survey or BHW intake, chatbot, payment, or backup. |
+| Gantt chart | Proposal-phase rows only (February to June) | No rows for development, testing or deployment, although the paper uses RAD. The "15th week of February" text does not match the chart. |
