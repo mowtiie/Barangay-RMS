@@ -177,6 +177,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .login-card button {
             width: 100%;
         }
+        .login-switch {
+            margin: 20px 0 0;
+            text-align: center;
+            font-size: var(--font-size-small);
+            color: var(--color-text-light);
+        }
 
         /* Mobile: drop the boxed-card look  fields sit directly on the
            page instead of a second box floating over the blurred photo
@@ -196,8 +202,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             .login-card h1,
-            .login-card label {
+            .login-card label,
+            .login-switch {
                 color: var(--color-white);
+            }
+            .login-switch a {
+                color: var(--color-white);
+                text-decoration: underline;
             }
         }
     </style>
@@ -225,6 +236,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <button type="submit" class="btn btn-primary">Log In</button>
         </form>
+
+        <!-- Cross-link to the separate resident login (2026-10): the portal
+             home opens the resident login modal via ?login=1. -->
+        <p class="login-switch">
+            Resident? <a href="<?= esc(BASE_URL) ?>/modules/resident/index.php?login=1">Sign in to the portal</a>
+        </p>
     </div>
 
     <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>

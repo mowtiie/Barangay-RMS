@@ -15,8 +15,8 @@
  * 2026-10 revamp: barangay-branded card that follows the light/dark
  * theme tokens, shows the address that wasn't found, and offers a
  * "Go back" plus links that fit who is looking. Guests get the portal
- * and the resident login only: the staff login is not linked publicly
- * (staff use /staff).
+ * and the resident login only: the staff login is not linked here (it is
+ * linked from the resident login modal; staff also use /staff).
  * =====================================================================
  */
 

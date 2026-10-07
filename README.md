@@ -78,8 +78,9 @@ matrix.
 
 The Residents Portal is the site root. Staff reach the Record Management
 System login at **`/staff`** (a redirect to `modules/admin/login.php`) 
-a short address to hand staff, deliberately not linked from any public
-portal page. See `docs/SETUP.md` for details.
+a short address to hand staff. The only public link to it is "Barangay
+staff? Sign in here" in the resident login modal (2026-10); the staff login
+links back to the portal. See `docs/SETUP.md` for details.
 
 ## Documentation
 

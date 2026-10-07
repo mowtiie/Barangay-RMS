@@ -56,7 +56,7 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 # Short staff entry point: <site>/staff -> staff.php, which redirects to
 # the Record Management System login. Just a convenience address to hand
-# staff; it is not linked from any public portal page. The ".php" URL
+# staff; the only public link is in the resident login modal. The ".php" URL
 # works on its own without this rule.
 RewriteRule ^staff/?$ staff.php [L]
 
