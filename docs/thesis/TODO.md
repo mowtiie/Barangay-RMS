@@ -36,6 +36,12 @@ change (Accept / Reject) and answer the 7 comments. The original is untouched.
       Freiberger which was not checked) and fix or remove it; add the
       confirmed ones that are missing from the list (UN E-Government Survey
       2022; draft entries are in the audit).
+- [x] Data dictionaries: `Data-Dictionaries-31-tables.docx` (git-ignored, local) holds all 31 tables in the
+      paper's layout; copy them into the paper.
+- [x] First batch of diagrams drafted as editable draw.io files in `diagrams/` (9 entity diagrams,
+      the context diagram, Figures 23 and 26). Open them in diagrams.net, check, export as PNG.
+- [ ] Draw the rest: the small ERDs, the other flow diagrams, the full ERD (see
+      `DICTIONARIES_AND_DIAGRAMS.txt`).
 - [ ] Write the LGUSS-BIMS paragraph (section 4 of the audit).
 - [ ] Still to do by hand in Word: update the table of contents (right-click >
       Update Field), re-check the hierarchy diagrams (Figures 1 to 5) and the
