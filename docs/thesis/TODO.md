@@ -118,14 +118,13 @@ differences.
 - [ ] Add data gathering and sampling (who was interviewed, how, when).
 
 **Design**
-- [ ] Entity diagrams and ERDs: update to the real schema (note Figure 7 has
-      "Education Attained"; the dictionary and system don't).
-- [ ] Fix Figure 16 (Administrator can no longer open resident records).
-- [ ] Data flow diagrams: fix the repeated descriptions (Figures 23, 26), add
-      the new flows (OTP login, payment acknowledgement, survey review).
-- [ ] Data dictionaries (Tables 1 to 10): bring up to date and add the new
-      tables; fix typos (`civi_status`, `precint_no`, `Iname`, `ate_added`);
-      password column is a hash (`VARCHAR(255)`), not `varchar(50)`.
+- [x] Design section text in the revised copy: descriptions under every entity diagram, ERD and flow diagram
+      rewritten to match the redrawn diagrams; 18 new figures (Figures 15, 16, 21-25, 36-40 and the Reports
+      figure 5) added with `[Insert the picture here: ...]` lines; every caption renumbered (now Figures 1 to 40);
+      Figure 16's old problem (Administrator reading residents) is gone because it now shows Barangay Staff.
+- [x] Data dictionaries: the 10 old tables are shown as deleted and the 31 new ones inserted (tracked changes).
+- [ ] Replace the pictures in Word and delete each `[Insert the picture here: ...]` line (see the figure map in
+      `diagrams/README.md`).
 - [ ] Source of truth for the dictionary: `docs/DATABASE_SCHEMA.sql`.
 
 **Back matter**

@@ -101,9 +101,28 @@ spend a few minutes in diagrams.net moving them to untangle the lines
 | `Fig02-Hierarchy-Portal` | Figure 2 | redraw (same content) |
 | `Fig03-Hierarchy-Services` | Figure 3 | redraw (same content) |
 | `Fig04-Hierarchy-Record-Management-System` | Figure 4 | redraw (adds 2.2.1, 2.6.1, Utilities modules) |
-| `Fig05-Hierarchy-Utilities` | Figure 5 | redraw (adds Role Permissions and Settings) |
-| `New-Hierarchy-Reports` | Figure 5A (temporary) | new (the seven reports) |
+| `Fig05-Hierarchy-Utilities` | Figure 6 | redraw (adds Role Permissions and Settings) |
+| `New-Hierarchy-Reports` | Figure 5 | new (the seven reports) |
 
 Utilities numbering follows the paper (2.8.1 System Users, 2.8.2 Backup and
 Restore, 2.8.3 Role Permissions, 2.8.4 Settings), so it differs from the system's
 own docs (2.8.3 / 2.8.4 / 2.8.5).
+
+## Figure map (draw.io file to the figure number in the revised paper)
+
+| New figure | File |
+|---|---|
+| 1 to 4 | `Fig01-Hierarchy-System`, `Fig02-Hierarchy-Portal`, `Fig03-Hierarchy-Services`, `Fig04-Hierarchy-Record-Management-System` |
+| 5 | `New-Hierarchy-Reports` |
+| 6 | `Fig05-Hierarchy-Utilities` |
+| 7 | (Rapid Application Development picture, unchanged) |
+| 8 to 14 | `Fig07-Entity-Resident`, `Fig08-Entity-Document-Request`, `Fig09-Entity-System-User`, `Fig10-Entity-Announcement`, `Fig11-Entity-Court-Reservation`, `Fig12-Entity-Blotter`, `Fig13-Entity-Officials-and-Staff` |
+| 15, 16 | `New-Entity-Household`, `New-Entity-Survey-Submission` |
+| 17 to 20 | `Fig14-ERD-Resident-Document-Request`, `Fig15-ERD-Resident-Announcement`, `Fig16-ERD-Staff-Resident`, `Fig17-ERD-Staff-Announcement` |
+| 21 to 24 | `New-ERD-Household-Resident`, `New-ERD-Resident-Court-Reservation`, `New-ERD-Survey-Submission`, `New-ERD-Document-Request-Transaction` |
+| 25 | `Full-ERD-All-Tables` |
+| 26 | `Fig18-Context` |
+| 27 to 35 | `Fig19-DFD-Administrator`, `Fig20-DFD-Resident-Records`, `Fig21-DFD-Announcements`, `Fig22-DFD-Blotter`, `Fig23-DFD-Online-Document-Request`, `Fig24-DFD-Walk-In-Document`, `Fig25-DFD-Reports`, `Fig26-DFD-QR-Verification`, `Fig27-DFD-Officials-and-Staff` |
+| 36 to 40 | `New-DFD-Registration-and-Login`, `New-DFD-Court-Reservation`, `New-DFD-Survey-Submission`, `New-DFD-Survey-Review`, `New-DFD-Chatbot` |
+
+The file names keep the old figure numbers; the paper now uses the numbers in this table.
