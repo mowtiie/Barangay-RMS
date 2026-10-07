@@ -15,9 +15,16 @@
  *      -> the address changes only once the code is entered.
  *
  * Rules shared by all three:
- *   - Codes are email-only here (no SMS credits), purposes 'reset' and
- *     'email' (otp_codes.purpose is VARCHAR(10)), with the same expiry,
- *     attempt cap and resend / hourly limits as login codes.
+ *   - Codes use purposes 'reset' and 'email' (otp_codes.purpose is
+ *     VARCHAR(10)), with the same expiry, attempt cap and resend / hourly
+ *     limits as login codes. Email first; for FORGOT PASSWORD only, the
+ *     resident can ask for the code by SMS to the mobile number on the
+ *     account ("Didn't get the email?"), so a lost or unreachable email
+ *     doesn't force a trip to the Barangay Hall. SMS costs credits, so it
+ *     is only sent on request (and never when SMS_ENABLED=0). Change email
+ *     always goes to the NEW address, so it has no SMS option. The number
+ *     on file isn't itself verified, which is why a reset by SMS still
+ *     signs out remembered devices and emails the old address a notice.
  *   - Wrong codes and wrong current passwords count toward the existing
  *     login_attempts lockout, so guessing is capped like at login.
  *   - Forgot password never says whether an account exists: the reply is
@@ -35,6 +42,7 @@
  */
 
 require_once __DIR__ . '/otp.php';
+require_once __DIR__ . '/sms-helper.php'; // sms_enabled()
 
 const RECOVERY_PENDING_SECONDS = 900; // 15 minutes to finish a reset / email change
 const RECOVERY_PASSWORD_MIN = 8;      // same minimum as registration (register.php)
@@ -73,13 +81,20 @@ function recovery_reset_pending(): ?array
 
 /**
  * Start (or resend) a reset. Always answers the same way whether or not
- * the identifier matches an account; a throttled resend is silent too,
- * since "please wait" would reveal that the account exists.
+ * the identifier matches an account (or has a mobile number); a throttled
+ * resend is silent too, since "please wait" would reveal that the account
+ * exists.
  *
+ * @param string $channel 'email' (default) or 'sms' (the "Didn't get the email?" fallback)
  * @return array{ok: bool, error?: string, message?: string}
  */
-function recovery_reset_send(PDO $pdo, string $identifier): array
+function recovery_reset_send(PDO $pdo, string $identifier, string $channel = 'email'): array
 {
+    $channel = $channel === 'sms' ? 'sms' : 'email';
+    if ($channel === 'sms' && !sms_enabled()) {
+        return ['ok' => false, 'error' => 'Text messages are not available right now. Please use the email code.'];
+    }
+
     $identifier = trim($identifier);
     if ($identifier === '' || mb_strlen($identifier) > 100) {
         return ['ok' => false, 'error' => 'Enter your username or email address.'];
@@ -90,18 +105,25 @@ function recovery_reset_send(PDO $pdo, string $identifier): array
 
     $id = null;
     $account = get_resident_from_db($identifier);
-    $email = $account ? trim((string) $account['email']) : '';
-    if ($account && $account['verification_status'] === VERIFICATION_VERIFIED && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if ($account && $account['verification_status'] === VERIFICATION_VERIFIED) {
         $id = (int) $account['id'];
-        $res = otp_issue($pdo, 'reset', 'reset:resident:' . $id, null, $id, 'email', $email);
-        if (!$res['ok']) {
-            error_log("Password reset code not sent (resident #{$id}): " . $res['error']);
+        $destination = $channel === 'sms' ? trim((string) $account['contact_no']) : trim((string) $account['email']);
+        $usable = $channel === 'sms'
+            ? preg_match('/\d{7,}/', preg_replace('/\D/', '', $destination)) === 1
+            : filter_var($destination, FILTER_VALIDATE_EMAIL) !== false;
+        if ($usable) {
+            $res = otp_issue($pdo, 'reset', 'reset:resident:' . $id, null, $id, $channel, $destination);
+            if (!$res['ok']) {
+                error_log("Password reset code not sent by {$channel} (resident #{$id}): " . $res['error']);
+            }
         }
     }
 
     $_SESSION['pw_reset'] = ['identifier' => $identifier, 'id' => $id, 'since' => time()];
-    return ['ok' => true, 'message' => 'If an account matches, we emailed a 6-digit code to its email address. '
-        . 'It expires in ' . OTP_TTL_MINUTES . ' minutes. Check your Spam or Promotions folder. A new code can be requested once a minute.'];
+    $tail = 'It expires in ' . OTP_TTL_MINUTES . ' minutes. A new code can be requested once a minute.';
+    return ['ok' => true, 'message' => $channel === 'sms'
+        ? "If your account has a mobile number, we texted a 6-digit code to it. {$tail}"
+        : "If an account matches, we emailed a 6-digit code to its email address. Check your Spam or Promotions folder. {$tail}"];
 }
 
 /**
