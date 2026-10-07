@@ -54,9 +54,6 @@ to 4). Findings about the old figures: `../PAPER_VS_SYSTEM.md` section 8.
   table has 52). The full column lists are in the data dictionary.
 - **Flow content** (processes, stores, labels) is my reading of how the system
   works. Have someone who knows the system check it.
-- The full ERD of all tables is not drawn; generate it from the database
-  (phpMyAdmin Designer or MySQL Workbench) and tidy it by hand.
-
 ## Second batch (20 files)
 
 | File | Paper figure | Status |
@@ -84,3 +81,14 @@ to 4). Findings about the old figures: `../PAPER_VS_SYSTEM.md` section 8.
 
 Same caveat as the first batch: the arrow routing in draw.io may differ from my
 previews, so nudge arrows and labels where they touch.
+
+## Full ERD (appendix)
+
+`Full-ERD-All-Tables.drawio`: all 31 tables and all 48 foreign keys, read from
+the live database (`census_db`), so it matches the system. Each box lists its
+primary key and foreign keys; tables with 8 columns or fewer list everything,
+and larger ones end with "... N more columns" (all columns are in the data
+dictionary). The crow's-foot ends show many (the foreign key side) to one; a
+zero-or-many end marks an optional foreign key. Boxes are in rough columns, so
+spend a few minutes in diagrams.net moving them to untangle the lines
+(`users` and `resident_records` have the most).

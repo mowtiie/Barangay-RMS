@@ -42,8 +42,8 @@ change (Accept / Reject) and answer the 7 comments. The original is untouched.
       the context diagram, Figures 23 and 26). Open them in diagrams.net, check, export as PNG.
 - [x] Second batch drafted (20 files: Figures 14-17 ERDs, four new ERDs, Figures 19-22, 24, 25, 27 and
       five new flow diagrams). Check them in diagrams.net; arrows and labels may need nudging.
-- [ ] Full ERD of all tables: generate it from the database (phpMyAdmin Designer or MySQL Workbench
-      reverse engineer), then tidy it by hand.
+- [x] Full ERD drafted from the live database: `diagrams/Full-ERD-All-Tables.drawio` (31 tables, 48 relationships).
+      Open in diagrams.net, spread the boxes so the lines do not cross, export as PNG for the appendix.
 - [ ] Write the LGUSS-BIMS paragraph (section 4 of the audit).
 - [ ] Still to do by hand in Word: update the table of contents (right-click >
       Update Field), re-check the hierarchy diagrams (Figures 1 to 5) and the
