@@ -54,37 +54,85 @@ if ($photo['path']) {
 
 try {
     $match = find_matching_resident($pdo, $data);
+    $resident_id = (int) $_SESSION['user_id'];
 
-    $stmt = $pdo->prepare(
-        'INSERT INTO survey_submissions
-            (resident_id, submitted_via, submitted_data, duplicate_flag, verification_status, date_added)
-         VALUES (NULL, ?, ?, ?, ?, NOW())'
+    // One pending online survey per resident (2026-10): if they already
+    // have one waiting for review, this submission REPLACES its answers
+    // instead of adding a second row for staff to sort out. The row keeps
+    // its place in the review queue (date_added unchanged).
+    $pdo->beginTransaction();
+    $pending = $pdo->prepare(
+        "SELECT id, submitted_data FROM survey_submissions
+         WHERE submitted_by_resident_id = ? AND submitted_via = ? AND verification_status = ?
+         ORDER BY id DESC LIMIT 1 FOR UPDATE"
     );
-    // resident_id stays NULL here on purpose  it's "filled once
-    // matched/merged" per the schema comment, i.e. by the reviewer's
-    // Verify & Merge decision, not by this duplicate-check hint. The
-    // hint itself (which record, if any, looked like a match) lives in
-    // duplicate_flag and gets re-derived from submitted_data again in
-    // review.php, not stored as a resident_id guess here.
-    $stmt->execute([
-        SURVEY_VIA_ONLINE,
-        json_encode($data, JSON_UNESCAPED_UNICODE),
-        $match ? 1 : 0,
-        VERIFICATION_PENDING,
-    ]);
+    $pending->execute([$resident_id, SURVEY_VIA_ONLINE, VERIFICATION_PENDING]);
+    $existing = $pending->fetch();
 
-    $new_id = (int) $pdo->lastInsertId();
+    $updated = false;
+    $old_photo = null;
+    if ($existing) {
+        // Keep the photo they already attached unless they chose a new one.
+        $old_photo = (json_decode((string) $existing['submitted_data'], true) ?: [])['_photo'] ?? null;
+        if (!isset($data['_photo']) && $old_photo) {
+            $data['_photo'] = $old_photo;
+            $old_photo = null; // still in use: don't delete it below
+        }
+
+        $upd = $pdo->prepare(
+            "UPDATE survey_submissions SET submitted_data = ?, duplicate_flag = ?
+             WHERE id = ? AND verification_status = 'Pending'"
+        );
+        $upd->execute([json_encode($data, JSON_UNESCAPED_UNICODE), $match ? 1 : 0, (int) $existing['id']]);
+        // The FOR UPDATE above holds the row, so a reviewer can't decide it
+        // under us. (Don't trust rowCount(): identical answers change 0 rows.)
+        $updated = true;
+        $new_id = (int) $existing['id'];
+    }
+
+    if (!$updated) {
+        $stmt = $pdo->prepare(
+            'INSERT INTO survey_submissions
+                (resident_id, submitted_by_resident_id, submitted_via, submitted_data, duplicate_flag, verification_status, date_added)
+             VALUES (NULL, ?, ?, ?, ?, ?, NOW())'
+        );
+        // resident_id stays NULL here on purpose  it's "filled once
+        // matched/merged" per the schema comment, i.e. by the reviewer's
+        // Verify & Merge decision, not by this duplicate-check hint. The
+        // hint itself (which record, if any, looked like a match) lives in
+        // duplicate_flag and gets re-derived from submitted_data again in
+        // review.php, not stored as a resident_id guess here. WHO
+        // submitted it is the separate submitted_by_resident_id.
+        $stmt->execute([
+            $resident_id,
+            SURVEY_VIA_ONLINE,
+            json_encode($data, JSON_UNESCAPED_UNICODE),
+            $match ? 1 : 0,
+            VERIFICATION_PENDING,
+        ]);
+        $new_id = (int) $pdo->lastInsertId();
+    }
+    $pdo->commit();
+
+    // The replaced photo is no longer referenced (only after the commit).
+    survey_photo_delete($old_photo);
 
     error_log(sprintf(
-        'Resident survey submission: resident_records.id=%d submitted survey #%d (duplicate_flag=%d)',
-        (int) $_SESSION['user_id'], $new_id, $match ? 1 : 0
+        'Resident survey %s: resident_records.id=%d survey #%d (duplicate_flag=%d)',
+        $updated ? 'update' : 'submission', $resident_id, $new_id, $match ? 1 : 0
     ));
 
-    // index.php shows a confirmation card for ?submitted=1 (no flash needed).
-    header('Location: ' . BASE_URL . '/modules/resident/survey/index.php?submitted=1');
+    // index.php shows a confirmation card for ?submitted=1 / =updated (no flash needed).
+    header('Location: ' . BASE_URL . '/modules/resident/survey/index.php?submitted=' . ($updated ? 'updated' : '1'));
     exit;
 } catch (PDOException $e) {
-    survey_photo_delete($data['_photo'] ?? null);
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    // Only delete a photo this request stored, never one the pending row still points at.
+    if (isset($photo['path']) && $photo['path']) {
+        survey_photo_delete($photo['path']);
+    }
     error_log('Resident survey submission failed: ' . $e->getMessage());
     flash_form_errors(['Something went wrong while submitting your survey. Please try again.'], $_POST);
     redirect(BASE_URL . '/modules/resident/survey/index.php');

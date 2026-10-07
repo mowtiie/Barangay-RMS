@@ -115,7 +115,7 @@ steps 2–4 actually happens live.
       Contact and address, Voter information and ID photo) are pre-filled
       from `qatest1`'s profile (filled fields have a blue edge) → submit →
       the button shows "Submitting…" and a **Survey submitted**
-      confirmation card replaces the form. (Not verification-gated by
+      confirmation card replaces the form. Open **Survey** again: a **Waiting for review** status card shows, the form is pre-filled with what you submitted, and saving **Update My Survey** replaces it (staff queue still shows one row, not two). (Not verification-gated by
       design  this would work even on a Pending account, but `qatest1`
       is already Verified at this point.)
 
@@ -168,6 +168,7 @@ to keep one continuous story. What's left:
       open it → since it matches `qatest1`'s own existing record, confirm
       the side-by-side comparison shows against that record → choose
       **Verify & Merge** (update existing) → submission leaves the queue.
+- [ ] **Survey status**: submit another survey as the resident, then **Reject** it as staff with a plain reason → the resident's **Survey** page shows **Not accepted** with "Reason from the barangay"; Verify one instead → **Approved**.
 - [ ] **Survey ID photo**: submit a survey with a photo (resident online,
       and once as BHW intake) → the review page shows it next to the current
       photo → Verify **with** "I checked the ID photo" ticked → Resident

@@ -775,10 +775,19 @@ CREATE TABLE court_reservation_reschedules (
 -- Needed for revision #8: online survey answers must be checked for
 -- duplicates/fraud against resident_records, then reviewed and
 -- verified by the Secretary or an assigned BHW before being finalized.
+--
+-- submitted_by_resident_id -- PROPOSED ADDITION (2026-10, confirm with
+-- adviser): the resident who filed an ONLINE survey (NULL for
+-- BHW-assisted ones). Lets the resident see where their survey stands and
+-- makes a second submission while one is pending update it instead of
+-- filing a duplicate. Kept separate from resident_id on purpose: that is
+-- the record it was MERGED into, set only by a reviewer. Applied via
+-- scripts/migrate-survey-submitter.php --apply.
 -- ---------------------------------------------------------------------
 CREATE TABLE survey_submissions (
   id INT AUTO_INCREMENT PRIMARY KEY,
   resident_id INT NULL,                 -- filled once matched/merged
+  submitted_by_resident_id INT NULL,    -- 2026-10: who filed an online survey (see above)
   submitted_via VARCHAR(20) NOT NULL DEFAULT 'Online',  -- 'Online' | 'BHW-Assisted'
   submitted_data JSON NOT NULL,          -- raw survey answers pre-verification
   duplicate_flag TINYINT(1) DEFAULT 0,
@@ -786,7 +795,9 @@ CREATE TABLE survey_submissions (
   verified_by INT NULL,
   verified_date DATETIME NULL,
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_survey_submitter (submitted_by_resident_id),
   CONSTRAINT fk_survey_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id),
+  CONSTRAINT fk_survey_submitter FOREIGN KEY (submitted_by_resident_id) REFERENCES resident_records(id),
   CONSTRAINT fk_survey_verifier FOREIGN KEY (verified_by) REFERENCES users(id)
 ) ENGINE=InnoDB;
 

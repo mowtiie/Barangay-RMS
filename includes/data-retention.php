@@ -545,7 +545,7 @@ function retention_rule_resident_rejected(PDO $pdo, int $actor, string $uploads_
            AND r.verified_date IS NOT NULL AND r.verified_date < NOW() - INTERVAL ? DAY
            AND NOT EXISTS (SELECT 1 FROM document_request x WHERE x.resident_id = r.id)
            AND NOT EXISTS (SELECT 1 FROM court_reservations x WHERE x.resident_id = r.id)
-           AND NOT EXISTS (SELECT 1 FROM survey_submissions x WHERE x.resident_id = r.id)',
+           AND NOT EXISTS (SELECT 1 FROM survey_submissions x WHERE x.resident_id = r.id OR x.submitted_by_resident_id = r.id)',
         [VERIFICATION_REJECTED, $days], $dry_run,
         function (array $r) use ($pdo, $actor, $days, $uploads_dir): bool {
             $ok = retention_apply($pdo, $actor,

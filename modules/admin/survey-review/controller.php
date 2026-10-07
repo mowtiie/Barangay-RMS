@@ -91,13 +91,16 @@ function handle_decide(): void
             redirect('review.php?id=' . $id, 'Please provide a reason for rejecting this submission.', 'error');
         }
 
+        // The reason is also kept on the submission (submitted_data._review_note,
+        // like _photo, so no schema change): an online submitter sees it on
+        // their Survey page so they know what to correct.
         $update = $pdo->prepare(
             "UPDATE survey_submissions
              SET verification_status = 'Rejected', verified_by = ?, verified_date = NOW(),
-                 submitted_data = JSON_REMOVE(submitted_data, '$._photo')
+                 submitted_data = JSON_SET(JSON_REMOVE(submitted_data, '$._photo'), '$._review_note', ?)
              WHERE id = ? AND verification_status = 'Pending'"
         );
-        $update->execute([$staff_id, $id]);
+        $update->execute([$staff_id, mb_substr($reason, 0, 500), $id]);
 
         if ($update->rowCount() > 0) {
             survey_photo_delete($data['_photo'] ?? null); // a rejected submission's photo is never used

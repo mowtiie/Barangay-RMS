@@ -35,6 +35,12 @@
  * they know what to check, and a successful submit shows a confirmation
  * card (?submitted=1) instead of the form again. The submit button
  * disables itself on click so a double-click can't file two surveys.
+ *
+ * Status + one pending survey (2026-10): the resident's latest online
+ * submission (survey_submissions.submitted_by_resident_id) shows as a status
+ * card (waiting / approved / not accepted, with the reviewer's reason). While
+ * one is pending, the form is pre-filled from it and saving UPDATES that
+ * submission instead of filing a second (see controller.php).
  * =====================================================================
  */
 
@@ -52,21 +58,35 @@ $flash = get_form_errors();
 $errors = $flash['errors'];
 $old = $flash['old'];
 
-/** current value for a field: a failed re-submit wins, then the resident's own record. */
-$val = function (string $key) use ($old, $resident) {
+// Latest online survey this resident filed, if any (older ones are deleted by the retention schedule).
+$sub_stmt = $pdo->prepare(
+    'SELECT id, verification_status, submitted_data, verified_date, date_added
+     FROM survey_submissions WHERE submitted_by_resident_id = ? AND submitted_via = ?
+     ORDER BY id DESC LIMIT 1'
+);
+$sub_stmt->execute([(int) $_SESSION['user_id'], SURVEY_VIA_ONLINE]);
+$my_sub = $sub_stmt->fetch() ?: null;
+$my_sub_data = $my_sub ? (json_decode((string) $my_sub['submitted_data'], true) ?: []) : [];
+$is_pending = $my_sub && $my_sub['verification_status'] === VERIFICATION_PENDING;
+
+/** current value for a field: a failed re-submit wins, then the pending survey being edited, then the resident's own record. */
+$val = function (string $key) use ($old, $resident, $is_pending, $my_sub_data) {
     if (array_key_exists($key, $old)) {
         return $old[$key];
+    }
+    if ($is_pending && array_key_exists($key, $my_sub_data)) {
+        return $my_sub_data[$key] ?? '';
     }
     return $resident[$key] ?? '';
 };
 
 /** ' is-prefilled' when the field is showing the resident's own saved value (not a failed re-submit). */
-$pf = function (string $key) use ($old, $resident): string {
-    return !array_key_exists($key, $old) && trim((string) ($resident[$key] ?? '')) !== '' ? ' is-prefilled' : '';
+$pf = function (string $key) use ($old, $resident, $is_pending): string {
+    return !$is_pending && !array_key_exists($key, $old) && trim((string) ($resident[$key] ?? '')) !== '' ? ' is-prefilled' : '';
 };
 
 $submitted = isset($_GET['submitted']);
-$has_prefill = !array_key_exists('firstname', $old) && trim((string) ($resident['firstname'] ?? '')) !== '';
+$has_prefill = !$is_pending && !array_key_exists('firstname', $old) && trim((string) ($resident['firstname'] ?? '')) !== '';
 
 $page_title = 'Resident Survey | ' . BARANGAY_NAME;
 $active = 'survey';
@@ -81,6 +101,13 @@ require __DIR__ . '/../portal/partials/header.php';
     .survey-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .survey-wrap .form-input.is-prefilled,
     .survey-wrap .form-select.is-prefilled { border-left: 3px solid var(--color-primary); }
+    .survey-status { border: 1px solid var(--color-border); border-left-width: 4px; border-radius: var(--border-radius-md); background: var(--color-surface); padding: var(--spacing-16); margin: 0 0 var(--spacing-24); }
+    .survey-status--pending { border-left-color: var(--color-warning); }
+    .survey-status--verified { border-left-color: var(--color-success); }
+    .survey-status--rejected { border-left-color: var(--color-danger); }
+    .survey-status-head { display: flex; gap: var(--spacing-12); align-items: center; flex-wrap: wrap; margin-bottom: var(--spacing-8); }
+    .survey-status p { margin: 0 0 var(--spacing-8); }
+    .survey-status p:last-child { margin-bottom: 0; }
     .survey-done { text-align: center; padding: var(--spacing-48) var(--spacing-24); }
     .survey-done-icon { font-size: 48px; margin-bottom: var(--spacing-16); }
     .survey-done ol { text-align: left; display: inline-block; margin: var(--spacing-16) 0; line-height: 1.7; }
@@ -107,15 +134,16 @@ require __DIR__ . '/../portal/partials/header.php';
 <?php if ($submitted): ?>
     <div class="section survey-done">
         <div class="survey-done-icon" aria-hidden="true">&#9989;</div>
-        <h2>Survey submitted</h2>
-        <p class="text-muted">Thank you. Here's what happens next:</p>
+        <h2><?= $_GET['submitted'] === 'updated' ? 'Survey updated' : 'Survey submitted' ?></h2>
+        <p class="text-muted"><?= $_GET['submitted'] === 'updated' ? 'Your changes replaced your earlier answers, which were still waiting for review.' : 'Thank you.' ?> Here's what happens next:</p>
         <ol>
             <li>Barangay staff check your answers against the existing records.</li>
             <li>Once approved, your record is updated. If something doesn't match, they may contact you.</li>
-            <li>You don't need to submit again unless your details change.</li>
+            <li>Come back to this page any time to see where it stands.</li>
         </ol>
         <div class="form-actions">
             <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-primary">Back to Home</a>
+            <a href="index.php" class="btn btn-secondary">View status</a>
         </div>
     </div>
 <?php else: ?>
@@ -126,6 +154,33 @@ require __DIR__ . '/../portal/partials/header.php';
                     <li><?= esc($err) ?></li>
                 <?php endforeach; ?>
             </ul>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($my_sub): ?>
+        <?php
+        $sub_status = $my_sub['verification_status'];
+        $sub_class = $sub_status === VERIFICATION_VERIFIED ? 'verified' : ($sub_status === VERIFICATION_REJECTED ? 'rejected' : 'pending');
+        $sub_label = $sub_status === VERIFICATION_VERIFIED ? 'Approved' : ($sub_status === VERIFICATION_REJECTED ? 'Not accepted' : 'Waiting for review');
+        ?>
+        <div class="survey-status survey-status--<?= $sub_class ?>">
+            <div class="survey-status-head">
+                <strong>Your survey</strong>
+                <span class="badge" style="background-color:<?= survey_status_badge_color($sub_status) ?>;"><?= esc($sub_label) ?></span>
+            </div>
+            <?php if ($is_pending): ?>
+                <p>We received it on <?= esc(format_date($my_sub['date_added'], 'M j, Y')) ?>. Barangay staff will review it soon.</p>
+                <p class="text-muted">Need to change something? Edit the answers below and save: it replaces this survey, so you won't file a second one.</p>
+            <?php elseif ($sub_status === VERIFICATION_VERIFIED): ?>
+                <p>Approved on <?= esc(format_date($my_sub['verified_date'] ?? $my_sub['date_added'], 'M j, Y')) ?>. Your barangay record has been updated.</p>
+                <p class="text-muted">Submit again below only if your details change.</p>
+            <?php else: ?>
+                <p>Reviewed on <?= esc(format_date($my_sub['verified_date'] ?? $my_sub['date_added'], 'M j, Y')) ?> and not accepted.</p>
+                <?php if (!empty($my_sub_data['_review_note'])): ?>
+                    <p><strong>Reason from the barangay:</strong> <?= esc($my_sub_data['_review_note']) ?></p>
+                <?php endif; ?>
+                <p class="text-muted">Please correct it below and submit again, or visit the barangay hall for help.</p>
+            <?php endif; ?>
         </div>
     <?php endif; ?>
 
@@ -239,7 +294,7 @@ require __DIR__ . '/../portal/partials/header.php';
         </fieldset>
 
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary" id="survey-submit">Submit Survey</button>
+            <button type="submit" class="btn btn-primary" id="survey-submit"><?= $is_pending ? 'Update My Survey' : 'Submit Survey' ?></button>
             <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-secondary">Cancel</a>
         </div>
     </form>
@@ -256,7 +311,7 @@ require __DIR__ . '/../portal/partials/header.php';
             // Back/forward cache can restore the page with the button still disabled.
             window.addEventListener('pageshow', function () {
                 button.disabled = false;
-                button.textContent = 'Submit Survey';
+                button.textContent = <?= json_encode($is_pending ? 'Update My Survey' : 'Submit Survey') ?>;
             });
         })();
     </script>
