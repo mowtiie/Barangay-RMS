@@ -216,8 +216,8 @@ $message = get_message();
 
                                 <div class="form-group" style="margin-top:var(--spacing-16);">
                                     <label for="reason">Rejection reason</label>
-                                    <p class="text-muted"><small>Required only if rejecting.</small></p>
-                                    <textarea id="reason" name="reason" class="form-textarea" rows="3" placeholder="e.g. clearly fabricated details, duplicate of an already-verified submission, ID number doesn't match the name given..."></textarea>
+                                    <p class="text-muted"><small>Required only if rejecting. An online submitter will see this reason on their Survey page, so write it plainly.</small></p>
+                                    <textarea id="reason" name="reason" class="form-textarea" rows="3" maxlength="500" placeholder="e.g. The ID number doesn't match the name given. Please check it and submit again."></textarea>
                                 </div>
 
                                 <div class="form-actions">
