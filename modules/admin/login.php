@@ -11,6 +11,12 @@
  */
 
 require_once __DIR__ . '/../../includes/init.php';
+require_once __DIR__ . '/../../includes/document-signatory.php'; // document_image_data_uri() + barangay settings
+
+// Barangay seal for the header (Barangay Settings, letterhead). Falls back
+// to the bundled placeholder seal until a real one is uploaded.
+$login_seal = document_image_data_uri(barangay_setting('seal_barangay'))
+    ?? (BASE_URL . '/assets/images/seal-placeholder.svg');
 
 // Support ?logout=1 (e.g. a "Logout" link elsewhere pointing here) by
 // destroying the session before anything else runs. destroy_session()
@@ -165,11 +171,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             width: 100%;
             max-width: 400px;
         }
+        .login-head {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .login-seal {
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+            margin-bottom: 12px;
+        }
         .login-card h1 {
             font-size: 36px;
             text-align: center;
-            margin-bottom: 24px;
+            margin-bottom: 4px;
             color: var(--color-accent-strong);
+        }
+        .login-subtitle {
+            margin: 0;
+            font-size: var(--font-size-small);
+            color: var(--color-text-light);
+        }
+        .login-capslock {
+            margin: 6px 0 0;
+            font-size: var(--font-size-small);
+            color: var(--color-danger);
+        }
+        .login-notice {
+            margin: 20px 0 0;
+            padding-top: 16px;
+            border-top: 1px solid var(--color-border);
+            text-align: center;
+            font-size: var(--font-size-small);
+            color: var(--color-text-light);
         }
         .login-card .form-group {
             margin-bottom: 20px;
@@ -203,8 +237,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             .login-card h1,
             .login-card label,
+            .login-subtitle,
+            .login-notice,
             .login-switch {
                 color: var(--color-white);
+            }
+            .login-notice {
+                border-top-color: rgba(255, 255, 255, 0.35);
             }
             .login-switch a {
                 color: var(--color-white);
@@ -215,13 +254,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
     <div class="login-card">
-        <h1>Login</h1>
+        <div class="login-head">
+            <?php if ($login_seal): ?>
+                <img class="login-seal" src="<?= $login_seal ?>" alt="<?= esc(BARANGAY_NAME) ?> seal">
+            <?php endif; ?>
+            <h1>Staff Sign-in</h1>
+            <p class="login-subtitle">Record Management System &middot; <?= esc(BARANGAY_NAME) ?></p>
+        </div>
 
         <?php if ($error): ?>
-            <div class="alert alert-error"><?= esc($error) ?></div>
+            <div class="alert alert-error" role="alert" aria-live="assertive"><?= esc($error) ?></div>
         <?php endif; ?>
 
-        <form method="post" action="login.php">
+        <form method="post" action="login.php" id="staff-login-form">
             <?= csrf_input() ?>
 
             <div class="form-group">
@@ -231,11 +276,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <div class="form-group">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" class="form-input" required>
+                <input type="password" id="password" name="password" class="form-input" autocomplete="current-password" required aria-describedby="login-capslock">
+                <p class="login-capslock" id="login-capslock" role="status" hidden>Caps Lock is on.</p>
             </div>
 
-            <button type="submit" class="btn btn-primary">Log In</button>
+            <button type="submit" class="btn btn-primary" id="staff-login-submit">Log In</button>
         </form>
+
+        <p class="login-notice">Authorized barangay personnel only. Sign-in activity is logged.</p>
 
         <!-- Cross-link to the separate resident login (2026-10): the portal
              home opens the resident login modal via ?login=1. -->
@@ -245,5 +293,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
+    <script>
+        (function () {
+            var form = document.getElementById('staff-login-form');
+            var button = document.getElementById('staff-login-submit');
+            var password = document.getElementById('password');
+            var hint = document.getElementById('login-capslock');
+
+            // Block double-submits (each POST counts toward the lockout).
+            form.addEventListener('submit', function () {
+                button.disabled = true;
+                button.textContent = 'Signing in…';
+            });
+
+            // Caps Lock hint while typing in the password field.
+            function checkCaps(e) {
+                if (typeof e.getModifierState === 'function') {
+                    hint.hidden = !e.getModifierState('CapsLock');
+                }
+            }
+            password.addEventListener('keydown', checkCaps);
+            password.addEventListener('keyup', checkCaps);
+            password.addEventListener('blur', function () { hint.hidden = true; });
+
+            // Back/forward cache can restore the page with the button still disabled.
+            window.addEventListener('pageshow', function () {
+                button.disabled = false;
+                button.textContent = 'Log In';
+            });
+        })();
+    </script>
 </body>
 </html>
