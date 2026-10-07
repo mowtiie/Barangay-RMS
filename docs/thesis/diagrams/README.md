@@ -92,3 +92,18 @@ dictionary). The crow's-foot ends show many (the foreign key side) to one; a
 zero-or-many end marks an optional foreign key. Boxes are in rough columns, so
 spend a few minutes in diagrams.net moving them to untangle the lines
 (`users` and `resident_records` have the most).
+
+## Hierarchy diagrams (6 files)
+
+| File | Paper figure | Status |
+|---|---|---|
+| `Fig01-Hierarchy-System` | Figure 1 | redraw (adds 2.2.1, 2.6.1, the four Utilities modules) |
+| `Fig02-Hierarchy-Portal` | Figure 2 | redraw (same content) |
+| `Fig03-Hierarchy-Services` | Figure 3 | redraw (same content) |
+| `Fig04-Hierarchy-Record-Management-System` | Figure 4 | redraw (adds 2.2.1, 2.6.1, Utilities modules) |
+| `Fig05-Hierarchy-Utilities` | Figure 5 | redraw (adds Role Permissions and Settings) |
+| `New-Hierarchy-Reports` | Figure 5A (temporary) | new (the seven reports) |
+
+Utilities numbering follows the paper (2.8.1 System Users, 2.8.2 Backup and
+Restore, 2.8.3 Role Permissions, 2.8.4 Settings), so it differs from the system's
+own docs (2.8.3 / 2.8.4 / 2.8.5).

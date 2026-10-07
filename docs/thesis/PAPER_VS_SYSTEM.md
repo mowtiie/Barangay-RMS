@@ -105,3 +105,12 @@ Style: Chen entity diagrams (box plus attribute ovals), tiny ERDs (two boxes, a 
 | 26 (Resident document DFD) | Send application, Track, Print/Save | The text describes QR verification, which the picture does not show. |
 | Missing entirely | | No DFD for registration and verification, login and codes, court reservation, survey or BHW intake, chatbot, payment, or backup. |
 | Gantt chart | Proposal-phase rows only (February to June) | No rows for development, testing or deployment, although the paper uses RAD. The "15th week of February" text does not match the chart. |
+
+
+## 9. Numbering difference: Utilities
+
+The paper numbers Utilities 2.8.1 System Users, 2.8.2 Backup and Restore,
+2.8.3 Role Permissions, 2.8.4 Settings (no gap where Activity Logs was). The
+system's docs (`docs/MODULE_SPEC.md`, `README.md`, `CLAUDE.md`) keep the older
+2.8.3 Backup and Restore, 2.8.4 Role Permissions, 2.8.5 Barangay Settings. Both
+refer to the same pages; only the numbers differ. Say so if a panelist asks.

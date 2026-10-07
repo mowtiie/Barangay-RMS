@@ -44,7 +44,7 @@ change (Accept / Reject) and answer the 7 comments. The original is untouched.
       five new flow diagrams). Check them in diagrams.net; arrows and labels may need nudging.
 - [x] Full ERD drafted from the live database: `diagrams/Full-ERD-All-Tables.drawio` (31 tables, 48 relationships).
       Open in diagrams.net, spread the boxes so the lines do not cross, export as PNG for the appendix.
-- [ ] Write the LGUSS-BIMS paragraph (section 4 of the audit).
+- [x] LGUSS-BIMS paragraph written (Related Literature).
 - [ ] Still to do by hand in Word: update the table of contents (right-click >
       Update Field), re-check the hierarchy diagrams (Figures 1 to 5) and the
       "15th week of February" comment, then answer the 7 comments.
@@ -91,35 +91,30 @@ differences.
       chatbot).
 - [ ] Add the missing sources cited in the text: UN E-Government Survey (2022),
       World Bank (2023), Luna & Reyes (2024).
-- [ ] Objectives: add the BHW to the security objective; fix who does backup
-      (Administrator, not Secretary); update the court reservation, document
-      request and survey objectives to the built behaviour.
-- [ ] Scope and Limitations: Administrator = IT-only, four documents, no staff
-      review, new court flow, Household and Revenue are separate modules,
-      reports list (add Deceased Residents, remove or build the
-      vaccinated / unemployed reports), BHW role.
-- [ ] Add what is new and not in the paper: one-time codes, forgot password,
-      role permissions, data retention, fees/settings, walk-in issuance,
-      payment acknowledgement email, weeding, announcement email/SMS choice.
-- [ ] Limitations: add "no offline use" unless the offline intake gets built.
+- [x] Objectives updated to the built system (security, backup, court, e-services, reports) in the revised copy.
+- [x] Scope and Limitations updated in the revised copy (document request and tracker, survey, court,
+      announcements, registration, login, user roles, records, Deceased Residents Report, one
+      "Additional Features" block, new limitations: offline, test payments / hosting).
+      Still open: the vaccinated / unemployed reports (you will build them; then add them to the
+      reports list and the report descriptions).
 
 **Chapter 1: Review of Related Literature**
 - [ ] Fix citation names so the text and reference list match (Khatun / Fatema,
       Tejwok / Simon, Nagesh / Badu).
-- [ ] Add a paragraph on LGUSS-BIMS and a Philippine data privacy source (RA 10173).
+- [x] LGUSS-BIMS and RA 10173 added to the Related Literature (with a synthesis line and three reference entries; `[date retrieved]` and a BIMS feature-list check are left in brackets).
+- [ ] Still open: confirm each name mismatch by opening the links (Khatun/Fatema, Tejwok/Simon) and the unconfirmed sources in `REFERENCE_AUDIT.md`.
 
 **Chapter 2: Methodology**
-- [ ] Technical Background: replace SQL Server / SSMS with MySQL/MariaDB and
-      phpMyAdmin; add PHP, HTML/CSS/JS, PHPMailer, Semaphore SMS,
-      OpenStreetMap/Leaflet, PayMongo (test mode); remove "cloud storage" and
-      "dedicated web server" (shared hosting + domain + SSL).
-- [ ] Calendar of Activities: add development, testing, deployment; fix
-      "15th week of February".
-- [ ] Requirements Analysis and Definition: roles (all four staff roles +
-      resident), the Administrator's real scope, "activity logs" -> Audit Trail.
-- [ ] Hierarchy diagrams (Figures 1 to 5): remove Activity Logs, add Role
-      Permissions, Fees, Settings, Walk-in Issuance, Forgot password, etc.
-- [ ] RAD section: add what actually happened in each phase.
+- [x] Technical Background and Resources: past tense, plus new Resources entries for PHP/HTML/CSS/JS,
+      PHPMailer, Semaphore SMS, OpenStreetMap/Leaflet (comment: they still need cited sources).
+- [x] Calendar of Activities: development, testing and deployment entries added with [bracketed] dates to fill in.
+- [x] Requirements Analysis and Definition: roles (incl. BHW), Administrator scope, module descriptions updated.
+- [x] Hierarchy diagrams (Figures 1 to 5 + a new Reports figure) drawn as draw.io files in `diagrams/`; the text
+      under them is updated in the revised copy. Still to do: replace the five pictures, insert the Reports picture
+      (caption is "Figure 5A" for now), and renumber every figure caption once all the new figures are placed.
+- [ ] Decide where the staff-side Announcements, Court Reservations and Survey Review sit in the Record Management
+      System tree (they are not in Figures 1 / 4; they have no module number in the spec).
+- [x] RAD section: four phases rewritten from the commit history (comment 19: confirm events, fill in [dates] and other interviews).
 - [ ] Add data gathering and sampling (who was interviewed, how, when).
 
 **Design**
