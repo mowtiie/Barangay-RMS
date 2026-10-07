@@ -451,19 +451,31 @@ function email_send_row(PDO $pdo, int $email_id): ?string
             return null;
         }
 
-        $stmt = $pdo->prepare('SELECT transaction_id, court_transaction_id, recipient FROM email_log WHERE id = ?');
+        $stmt = $pdo->prepare('SELECT transaction_id, court_transaction_id, announcement_id, recipient FROM email_log WHERE id = ?');
         $stmt->execute([$email_id]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $a = $row['transaction_id'] !== null
-            ? payment_ack_load_by_txn($pdo, 'docreq', (int) $row['transaction_id'])
-            : payment_ack_load_by_txn($pdo, 'court', (int) $row['court_transaction_id']);
-
-        if ($a === null || !$row['recipient']) {
-            $result = ['ok' => false, 'logged' => false, 'error' => $a === null ? 'Payment record not found.' : 'No recipient.'];
-        } else {
+        if ($row['announcement_id'] !== null) {
+            // An announcement email staff chose to send (includes/announcement-notify.php).
+            require_once __DIR__ . '/announcement-notify.php';
             require_once __DIR__ . '/mail-helper.php';
-            $result = mail_send($row['recipient'], payment_ack_subject($a), payment_ack_email_html($a), payment_ack_email_text($a));
+            $built = announcement_email_build($pdo, (int) $row['announcement_id']);
+            if ($built === null || !$row['recipient']) {
+                $result = ['ok' => false, 'logged' => false, 'error' => $built === null ? 'Announcement not found.' : 'No recipient.'];
+            } else {
+                $result = mail_send($row['recipient'], $built[0], $built[1], $built[2]);
+            }
+        } else {
+            $a = $row['transaction_id'] !== null
+                ? payment_ack_load_by_txn($pdo, 'docreq', (int) $row['transaction_id'])
+                : payment_ack_load_by_txn($pdo, 'court', (int) $row['court_transaction_id']);
+
+            if ($a === null || !$row['recipient']) {
+                $result = ['ok' => false, 'logged' => false, 'error' => $a === null ? 'Payment record not found.' : 'No recipient.'];
+            } else {
+                require_once __DIR__ . '/mail-helper.php';
+                $result = mail_send($row['recipient'], payment_ack_subject($a), payment_ack_email_html($a), payment_ack_email_text($a));
+            }
         }
 
         $status = $result['ok']

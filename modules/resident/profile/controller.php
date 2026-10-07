@@ -51,17 +51,20 @@ if ($action === 'revoke_device' || $action === 'revoke_all_devices') {
 // absent (an unchecked checkbox never posts) = 0.
 $notify_document_requests  = isset($_POST['notify_document_requests']) ? 1 : 0;
 $notify_court_reservations = isset($_POST['notify_court_reservations']) ? 1 : 0;
-$notify_announcements      = isset($_POST['notify_announcements']) ? 1 : 0;
+$notify_announcements      = isset($_POST['notify_announcements']) ? 1 : 0;       // SMS
+$notify_announcements_email = isset($_POST['notify_announcements_email']) ? 1 : 0;
 
 $stmt = $pdo->prepare(
     'UPDATE resident_records
-        SET notify_document_requests = ?, notify_court_reservations = ?, notify_announcements = ?
+        SET notify_document_requests = ?, notify_court_reservations = ?, notify_announcements = ?,
+            notify_announcements_email = ?
       WHERE id = ? AND archive IS NULL'
 );
 $stmt->execute([
     $notify_document_requests,
     $notify_court_reservations,
     $notify_announcements,
+    $notify_announcements_email,
     (int) $_SESSION['user_id'],
 ]);
 

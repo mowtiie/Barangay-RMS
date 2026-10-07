@@ -12,15 +12,19 @@
  * Role: System Administrator (everything), Barangay Chairman, Barangay
  * Secretary. Not BHW (data-collection only).
  *
- * SMS FALLBACK (MODULE_SPEC.md 1.3): posting a new announcement fires an
- * SMS to every verified resident with a number on file, via
- * send_sms_broadcast_to_residents() in includes/sms-helper.php. That's
- * a stub that logs to `sms_log`  see that file's header.
+ * ALERT CHANNELS (2026-10): a new announcement always shows on the portal.
+ * The staff member can also tick "Email residents" and/or "SMS residents"
+ * on the form; each only reaches residents who turned that channel on
+ * in My Profile. Email is queued (includes/announcement-notify.php),
+ * SMS goes through send_sms_broadcast_to_residents() in
+ * includes/sms-helper.php (logs to `sms_log`). Editing never re-alerts.
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/sms-helper.php';
+require_once __DIR__ . '/../../../includes/announcement-notify.php';
+require_once __DIR__ . '/../../../includes/payment-acknowledgement.php'; // email_process_queue()
 require_once __DIR__ . '/../../../includes/html-sanitizer.php';
 
 require_login();  // per-action gate is in the switch below (module 2.8.4)
@@ -134,22 +138,47 @@ function handle_add(): void
 
         $new_id = (int) $pdo->lastInsertId();
 
+        // Extra alert channels, chosen on the form (the portal is always on).
+        // Both are off unless ticked: SMS costs credits, and email is queued
+        // for the outbox sender (see includes/announcement-notify.php).
+        $send_email = isset($_POST['send_email']);
+        $send_sms = isset($_POST['send_sms']) && sms_enabled();
+
+        $channels = ['portal'];
+        $notes = [];
+        if ($send_email) {
+            // The announcement is already saved: an email problem must not
+            // report the whole post as failed.
+            try {
+                $emails_queued = announcement_queue_emails($pdo, $new_id, (int) $_SESSION['user_id']);
+                $channels[] = 'email';
+                $notes[] = "email queued for $emails_queued resident(s)";
+                // Send a first small batch now; cron / page loads send the rest.
+                email_process_queue($pdo, 10);
+            } catch (PDOException $e) {
+                error_log('Queue announcement emails failed: ' . $e->getMessage());
+                $notes[] = 'email could not be queued';
+            }
+        }
+        if ($send_sms) {
+            $sms_count = send_sms_broadcast_to_residents(
+                $pdo,
+                BARANGAY_NAME . ' announcement: ' . $data['announcement_title']
+            );
+            $channels[] = 'SMS';
+            $notes[] = "SMS sent to $sms_count resident(s)";
+        } elseif (isset($_POST['send_sms'])) {
+            $notes[] = 'no SMS sent (SMS is switched off)';
+        }
+
         log_activity(
             (int) $_SESSION['user_id'],
-            'Posted announcement: ' . $data['announcement_title'] . " (#$new_id)"
-        );
-
-        // SMS fallback for residents who aren't logged in to see the bell.
-        $sms_count = send_sms_broadcast_to_residents(
-            $pdo,
-            BARANGAY_NAME . ' announcement: ' . $data['announcement_title']
+            'Posted announcement: ' . $data['announcement_title'] . " (#$new_id) via " . implode(' + ', $channels)
         );
 
         redirect(
             BASE_URL . '/modules/admin/announcements/index.php',
-            sms_enabled()
-                ? "Announcement posted. SMS fallback logged for $sms_count resident(s)."
-                : 'Announcement posted. No SMS sent (SMS is switched off).',
+            'Announcement posted' . ($notes ? ': ' . implode('; ', $notes) . '.' : ' on the portal.'),
             'success'
         );
     } catch (PDOException $e) {

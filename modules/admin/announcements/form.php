@@ -9,6 +9,7 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/announcement-notify.php'; // recipient counts for the alert-channel picker
 
 $id = (int) ($_GET['id'] ?? 0);
 $editing = $id > 0;

@@ -34,7 +34,7 @@ $stmt = $pdo->prepare(
             civil_status, religion, nationality, pob_city, pob_province, national_id_no, sitio, house_no,
             occupation, voter_status, precinct_no, vaccination_status, image,
             verification_status, residency_status, date_added,
-            notify_document_requests, notify_court_reservations, notify_announcements
+            notify_document_requests, notify_court_reservations, notify_announcements, notify_announcements_email
      FROM resident_records WHERE id = ? AND archive IS NULL'
 );
 $stmt->execute([(int) $_SESSION['user_id']]);
@@ -403,7 +403,7 @@ require __DIR__ . '/../portal/partials/header.php';
 
 <div class="section">
     <h2>Notification Preferences</h2>
-    <p class="text-muted" style="margin-bottom: var(--spacing-24);">Choose which updates you'd like to receive via SMS.</p>
+    <p class="text-muted" style="margin-bottom: var(--spacing-24);">Choose how you'd like to be notified. Announcements and updates always appear on this portal.</p>
     <?php if (!sms_enabled()): ?>
         <p class="text-muted" style="margin-bottom: var(--spacing-24);">SMS notifications are currently turned off by the barangay. Your choices below are saved and apply once they're back on.</p>
     <?php endif; ?>
@@ -415,8 +415,8 @@ require __DIR__ . '/../portal/partials/header.php';
                     <input type="checkbox" name="notify_document_requests" value="1" <?= $resident['notify_document_requests'] ? 'checked' : '' ?>>
                 </div>
                 <label class="toggle-label">
-                    <strong>Document Requests</strong>
-                    <small>Get updates on your document request status</small>
+                    <strong>Document Requests (SMS)</strong>
+                    <small>Text me about my document requests</small>
                 </label>
             </div>
             <div class="toggle-wrapper">
@@ -424,8 +424,17 @@ require __DIR__ . '/../portal/partials/header.php';
                     <input type="checkbox" name="notify_court_reservations" value="1" <?= $resident['notify_court_reservations'] ? 'checked' : '' ?>>
                 </div>
                 <label class="toggle-label">
-                    <strong>Court Reservations</strong>
-                    <small>Be notified when your reservation is approved or rejected</small>
+                    <strong>Court Reservations (SMS)</strong>
+                    <small>Text me when my reservation is changed or cancelled</small>
+                </label>
+            </div>
+            <div class="toggle-wrapper">
+                <div class="toggle-switch">
+                    <input type="checkbox" name="notify_announcements_email" value="1" <?= $resident['notify_announcements_email'] ? 'checked' : '' ?>>
+                </div>
+                <label class="toggle-label">
+                    <strong>Announcements (Email)</strong>
+                    <small>Email me announcements the barangay chooses to send out</small>
                 </label>
             </div>
             <div class="toggle-wrapper">
@@ -433,8 +442,8 @@ require __DIR__ . '/../portal/partials/header.php';
                     <input type="checkbox" name="notify_announcements" value="1" <?= $resident['notify_announcements'] ? 'checked' : '' ?>>
                 </div>
                 <label class="toggle-label">
-                    <strong>Announcements</strong>
-                    <small>Receive notifications about important barangay announcements</small>
+                    <strong>Announcements (SMS)</strong>
+                    <small>Text me urgent announcements only</small>
                 </label>
             </div>
         </div>
