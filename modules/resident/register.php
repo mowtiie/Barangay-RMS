@@ -35,6 +35,7 @@
  */
 
 require_once __DIR__ . '/../../includes/init.php';
+require_once __DIR__ . '/../../includes/input-validation.php'; // shared name / contact / length rules (2026-10)
 require_once __DIR__ . '/../../includes/barangay-settings.php'; // the policy partials' contact block
 require_once __DIR__ . '/../../includes/location-check.php';     // boundary check + map (2026-10)
 
@@ -84,22 +85,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $old = compact('firstname', 'midname', 'lastname', 'email', 'contact_no', 'username', 'id_document_type');
 
-    if ($firstname === '' || $lastname === '') {
-        $errors[] = 'First and last name are required.';
+    // Shared rules (includes/input-validation.php): name characters and the
+    // database's length limits, email length, a Philippine contact number.
+    foreach ([
+        input_name_error('First name', $firstname),
+        input_name_error('Middle name', $midname, false),
+        input_name_error('Last name', $lastname),
+    ] as $problem) {
+        if ($problem !== null) {
+            $errors[] = $problem;
+        }
     }
-    if (!is_valid_email($email)) {
-        $errors[] = 'Please enter a valid email address.';
+    if ($email_problem = input_email_error($email)) {
+        $errors[] = $email_problem;
     } elseif (otp_enabled() && !otp_register_email_confirmed($email)) {
         // 2026-10 (docs/OTP_PLAN.md): the "Confirm your email" code must
         // have been entered for THIS address in this session. The
         // disabled Register button is only UX; this is the real check.
         $errors[] = 'Please confirm your email address with the code we send you before registering.';
     }
-    if ($contact_no === '') {
-        $errors[] = 'Contact number is required.';
+    [$contact_error, $contact_normalized] = input_contact_check($contact_no, true);
+    if ($contact_error !== null) {
+        $errors[] = $contact_error;
+    } else {
+        $contact_no = $contact_normalized; // 09XXXXXXXXX, so SMS reaches it
     }
     if (strlen($username) < 4) {
         $errors[] = 'Username must be at least 4 characters.';
+    } elseif (strlen($username) > 30 || !preg_match('/^[A-Za-z0-9._-]+$/', $username)) {
+        $errors[] = 'Username can be up to 30 characters: letters, digits, periods, hyphens and underscores only.';
     }
     if (strlen($password) < 8) {
         $errors[] = 'Password must be at least 8 characters.';

@@ -1,0 +1,146 @@
+<?php
+/**
+ * =====================================================================
+ * INPUT VALIDATION  includes/input-validation.php
+ * =====================================================================
+ * 2026-10: shared server-side checks for the personal details the census
+ * collects, so the online survey, BHW intake, Resident Records and
+ * registration all apply the SAME rules instead of four slightly
+ * different ones (or none).
+ *
+ * Why the limits matter: resident_records has VARCHAR(50) names, a
+ * VARCHAR(50) email, a VARCHAR(20) contact number and so on. The survey
+ * keeps its answers as JSON until a Secretary verifies it, so an
+ * over-long value used to sail through submission and only break (or,
+ * when MySQL isn't in strict mode, be silently TRUNCATED) at the merge.
+ * These checks refuse it up front with a clear message.
+ *
+ * Each helper returns an error string (or null / [] when fine) so a
+ * caller decides how to collect them. Browser-side maxlength / pattern
+ * attributes are only a convenience; these are the real checks.
+ * =====================================================================
+ */
+
+const INPUT_NAME_MAX = 50;       // resident_records.firstname / midname / lastname
+const INPUT_TEXT_MAX = 50;       // religion, nationality, sitio, house_no, precinct_no, national_id_no
+const INPUT_OCCUPATION_MAX = 255; // the column is LONGTEXT; no reason to accept more than a line
+const INPUT_EMAIL_MAX = 50;      // resident_records.email is VARCHAR(50)
+const INPUT_CONTACT_MAX = 20;    // resident_records.contact_no is VARCHAR(20)
+const INPUT_MIN_BIRTH_YEAR = 1900;
+
+/** A person's name: letters (any language), spaces, periods, hyphens, apostrophes. */
+function input_name_error(string $label, ?string $value, bool $required = true): ?string
+{
+    $value = trim((string) $value);
+    if ($value === '') {
+        return $required ? "{$label} is required." : null;
+    }
+    if (mb_strlen($value) > INPUT_NAME_MAX) {
+        return "{$label} must be at most " . INPUT_NAME_MAX . ' characters.';
+    }
+    if (!preg_match('/^\p{L}[\p{L}\p{M} .\'’\-]*$/u', $value)) {
+        return "{$label} can only contain letters, spaces, periods, hyphens and apostrophes.";
+    }
+    return null;
+}
+
+/** A plain text field with a length cap and no control characters. */
+function input_text_error(string $label, ?string $value, int $max = INPUT_TEXT_MAX): ?string
+{
+    $value = trim((string) $value);
+    if ($value === '') {
+        return null;
+    }
+    if (mb_strlen($value) > $max) {
+        return "{$label} must be at most {$max} characters.";
+    }
+    if (preg_match('/[\x00-\x1F\x7F]/', $value)) {
+        return "{$label} contains characters that aren't allowed.";
+    }
+    return null;
+}
+
+/** A government ID number: letters, digits, spaces, hyphens, slashes. */
+function input_id_number_error(?string $value): ?string
+{
+    $value = trim((string) $value);
+    if ($value === '') {
+        return null;
+    }
+    if (mb_strlen($value) > INPUT_TEXT_MAX) {
+        return 'Government ID number must be at most ' . INPUT_TEXT_MAX . ' characters.';
+    }
+    if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9 \-\/]*$/', $value)) {
+        return 'Government ID number can only contain letters, digits, spaces, hyphens and slashes.';
+    }
+    return null;
+}
+
+/**
+ * Normalize a Philippine contact number.
+ *   mobile   09171234567 / +63 917 123 4567 / 63917... -> 09171234567
+ *   landline 0 + area code + number (043 123 4567)      -> digits only, as typed
+ * Returns null when it is neither (typos, letters, too short).
+ */
+function input_normalize_ph_contact(?string $raw): ?string
+{
+    $s = preg_replace('/[\s\-().]/', '', trim((string) $raw));
+    if (preg_match('/^(?:\+?63|0)(9\d{9})$/', $s, $m)) {
+        return '0' . $m[1];
+    }
+    if (preg_match('/^0(?!9)\d{8,10}$/', $s)) {
+        return $s;
+    }
+    return null;
+}
+
+/**
+ * Validate and normalize a contact number.
+ *
+ * @return array{0: ?string, 1: ?string} [error, normalized value or null]
+ */
+function input_contact_check(?string $raw, bool $required = false): array
+{
+    $raw = trim((string) $raw);
+    if ($raw === '') {
+        return [$required ? 'Contact number is required.' : null, null];
+    }
+    $n = input_normalize_ph_contact($raw);
+    if ($n === null) {
+        return ['Contact number must be a Philippine mobile number like 09123456789 (or a landline with its area code).', null];
+    }
+    return [null, $n];
+}
+
+/** Email: valid and short enough for resident_records.email. */
+function input_email_error(?string $value, bool $required = true): ?string
+{
+    $value = trim((string) $value);
+    if ($value === '') {
+        return $required ? 'Please enter a valid email address.' : null;
+    }
+    if (mb_strlen($value) > INPUT_EMAIL_MAX) {
+        return 'Email address must be at most ' . INPUT_EMAIL_MAX . ' characters.';
+    }
+    return is_valid_email($value) ? null : 'Please enter a valid email address.';
+}
+
+/** Date of birth: a real date, not in the future, not before 1900. */
+function input_dob_error(?string $dob, bool $required = true): ?string
+{
+    $dob = trim((string) $dob);
+    if ($dob === '') {
+        return $required ? 'Date of birth is required.' : null;
+    }
+    $dt = DateTime::createFromFormat('Y-m-d', $dob);
+    if (!$dt || $dt->format('Y-m-d') !== $dob) {
+        return 'Date of birth is not a valid date.';
+    }
+    if ($dt > new DateTime()) {
+        return 'Date of birth cannot be in the future.';
+    }
+    if ((int) $dt->format('Y') < INPUT_MIN_BIRTH_YEAR) {
+        return 'Date of birth must be in ' . INPUT_MIN_BIRTH_YEAR . ' or later.';
+    }
+    return null;
+}

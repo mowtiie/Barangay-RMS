@@ -160,11 +160,11 @@ $households = $can_pick_household
                             <div class="form-row" style="display:flex; gap:var(--spacing-16); flex-wrap:wrap;">
                                 <div class="form-group" style="flex:1; min-width:160px;">
                                     <label for="religion">Religion</label>
-                                    <input type="text" id="religion" name="religion" class="form-input" value="<?= esc($val('religion')) ?>">
+                                    <input type="text" id="religion" name="religion" maxlength="50" class="form-input" value="<?= esc($val('religion')) ?>">
                                 </div>
                                 <div class="form-group" style="flex:1; min-width:160px;">
                                     <label for="nationality">Nationality</label>
-                                    <input type="text" id="nationality" name="nationality" class="form-input" value="<?= esc($val('nationality') ?: 'Filipino') ?>">
+                                    <input type="text" id="nationality" name="nationality" maxlength="50" class="form-input" value="<?= esc($val('nationality') ?: 'Filipino') ?>">
                                 </div>
                                 <?php render_pob_fields($val('pob_city'), $val('pob_province'), 'style="flex:1; min-width:160px;"'); ?>
                             </div>
@@ -172,26 +172,26 @@ $households = $can_pick_household
                             <div class="form-row" style="display:flex; gap:var(--spacing-16); flex-wrap:wrap;">
                                 <div class="form-group" style="flex:1; min-width:160px;">
                                     <label for="contact_no">Contact number</label>
-                                    <input type="text" id="contact_no" name="contact_no" class="form-input" value="<?= esc($val('contact_no')) ?>">
+                                    <input type="text" id="contact_no" name="contact_no" maxlength="20" class="form-input" value="<?= esc($val('contact_no')) ?>">
                                 </div>
                                 <div class="form-group" style="flex:1; min-width:160px;">
                                     <label for="national_id_no">Government ID number</label>
-                                    <input type="text" id="national_id_no" name="national_id_no" class="form-input" value="<?= esc($val('national_id_no')) ?>">
+                                    <input type="text" id="national_id_no" name="national_id_no" maxlength="50" class="form-input" value="<?= esc($val('national_id_no')) ?>">
                                 </div>
                                 <div class="form-group" style="flex:1; min-width:160px;">
                                     <label for="sitio">Sitio</label>
-                                    <input type="text" id="sitio" name="sitio" class="form-input" value="<?= esc($val('sitio')) ?>">
+                                    <input type="text" id="sitio" name="sitio" maxlength="50" class="form-input" value="<?= esc($val('sitio')) ?>">
                                 </div>
                             </div>
 
                             <div class="form-row" style="display:flex; gap:var(--spacing-16); flex-wrap:wrap;">
                                 <div class="form-group" style="flex:1; min-width:160px;">
                                     <label for="occupation">Occupation</label>
-                                    <input type="text" id="occupation" name="occupation" class="form-input" value="<?= esc($val('occupation')) ?>">
+                                    <input type="text" id="occupation" name="occupation" maxlength="255" class="form-input" value="<?= esc($val('occupation')) ?>">
                                 </div>
                                 <div class="form-group" style="flex:1; min-width:160px;">
                                     <label for="house_no">House number</label>
-                                    <input type="text" id="house_no" name="house_no" class="form-input" value="<?= esc($val('house_no')) ?>">
+                                    <input type="text" id="house_no" name="house_no" maxlength="50" class="form-input" value="<?= esc($val('house_no')) ?>">
                                 </div>
                             </div>
 
@@ -207,7 +207,7 @@ $households = $can_pick_household
                                 </div>
                                 <div class="form-group" style="flex:1; min-width:160px;">
                                     <label for="precinct_no">Precinct number</label>
-                                    <input type="text" id="precinct_no" name="precinct_no" class="form-input" value="<?= esc($val('precinct_no')) ?>">
+                                    <input type="text" id="precinct_no" name="precinct_no" maxlength="50" class="form-input" value="<?= esc($val('precinct_no')) ?>">
                                 </div>
                             </div>
 
