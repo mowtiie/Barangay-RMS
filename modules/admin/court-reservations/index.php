@@ -201,7 +201,7 @@ $errors = $flash['errors'];
             <div class="main-content">
                 <div class="page-header">
                     <h1>Court Reservations</h1>
-                    <p class="text-muted">Reservations are confirmed automatically when the resident pays. Open one to reschedule or cancel it if the court can't be used, and record refunds.</p>
+                    <p class="text-muted">Reservations are confirmed automatically when the resident pays. Select one and click Manage to reschedule or cancel it if the court can't be used, and record refunds.</p>
                 </div>
 
                 <?php if ($message): ?>
@@ -219,7 +219,7 @@ $errors = $flash['errors'];
                 <?php endif; ?>
 
                 <div class="toolbar-actions" style="justify-content:flex-end; margin-bottom:var(--spacing-8);">
-                    <a href="blocked-dates.php" class="btn btn-secondary">Manage Blocked Dates</a>
+                    <a href="blocked-dates.php" class="btn btn-primary">Manage Blocked Dates</a>
                 </div>
 
                 <?php render_filter_bar([
@@ -255,7 +255,7 @@ $errors = $flash['errors'];
 
                 <?php render_list_toolbar([
                     'single' => [
-                        ['label' => 'Open', 'href' => 'view.php?id={id}', 'class' => 'btn-primary'],
+                        ['label' => 'Manage', 'href' => 'view.php?id={id}', 'class' => 'btn-primary'],
                     ],
                 ]); ?>
 
@@ -352,7 +352,7 @@ $errors = $flash['errors'];
 
                     <?= court_render_calendar($year, $month, $avail, $today) ?>
                     <?= court_calendar_legend() ?>
-                    <p class="text-muted" style="text-align:center;">Read-only overview. Hover a day for details; open a reservation from the list above to change it.</p>
+                    <p class="text-muted" style="text-align:center;">Read-only overview. Hover a day for details; select a reservation in the list above and click Manage to change it.</p>
                 </div>
             </div>
         </div>
