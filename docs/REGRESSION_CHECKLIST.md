@@ -111,17 +111,22 @@ steps 2–4 actually happens live.
       **Copy** line ("Copy 1 of 3, printed ...").
 
 ### A8. Submit a survey
-- [ ] Services → **Survey** → form is pre-filled from `qatest1`'s
-      profile → submit → confirmation shown. (Not verification-gated by
+- [ ] Services → **Survey** → the four sections (Personal, Background,
+      Contact and address, Voter information and ID photo) are pre-filled
+      from `qatest1`'s profile (filled fields have a blue edge) → submit →
+      the button shows "Submitting…" and a **Survey submitted**
+      confirmation card replaces the form. (Not verification-gated by
       design  this would work even on a Pending account, but `qatest1`
       is already Verified at this point.)
 
 ### A9. Reserve the court (confirmed on payment, 2026-10 revision)
 - [ ] Services → **Court Reservation** → pick any open (green) future
-      date → fill a time range + purpose. The **Reservation policy** box
-      is shown above the button; submitting without ticking it is refused
-      with "tick the box to agree".
-- [ ] Tick it → **Proceed to Payment** → **My Reservations** shows it as
+      date → fill a time range + purpose. A **Before you pay** card shows
+      three key points; the agreement checkbox is locked until you open
+      **Read the full policy**, scroll to the end and click **I Agree**
+      (which ticks it). Submitting without it is refused with "tick the
+      box to agree".
+- [ ] With the box ticked → **Proceed to Payment** → **My Reservations** shows it as
       **Pending Payment** with a **Pay Now** button; the day turns blue
       ("Awaiting payment") on the calendar.
 - [ ] Pay in PayMongo test mode → back on **My Reservations**: a green

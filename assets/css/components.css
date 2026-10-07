@@ -2983,6 +2983,19 @@ table[data-selectable] tbody tr td.text-center {
     border-bottom: 1px solid var(--color-border);
 }
 
+/* Resident bell: a title above the sections, since the dropdown mixes
+   announcements with the resident's own request/reservation updates. */
+.notification-dropdown-title {
+    padding: var(--spacing-12) var(--spacing-16);
+    font-size: var(--font-size-large);
+    font-weight: var(--font-weight-bold);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.notification-dropdown-title + .notification-dropdown-header {
+    border-top: none; /* the title's own border is the divider */
+}
+
 /* Staff bell only: several sections (Document Requests, Court
    Reservations, Resident Registrations) share one dropdown. Every
    section header is a literal sibling in the same .notification-dropdown
