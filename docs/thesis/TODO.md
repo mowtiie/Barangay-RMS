@@ -40,8 +40,10 @@ change (Accept / Reject) and answer the 7 comments. The original is untouched.
       paper's layout; copy them into the paper.
 - [x] First batch of diagrams drafted as editable draw.io files in `diagrams/` (9 entity diagrams,
       the context diagram, Figures 23 and 26). Open them in diagrams.net, check, export as PNG.
-- [ ] Draw the rest: the small ERDs, the other flow diagrams, the full ERD (see
-      `DICTIONARIES_AND_DIAGRAMS.txt`).
+- [x] Second batch drafted (20 files: Figures 14-17 ERDs, four new ERDs, Figures 19-22, 24, 25, 27 and
+      five new flow diagrams). Check them in diagrams.net; arrows and labels may need nudging.
+- [ ] Full ERD of all tables: generate it from the database (phpMyAdmin Designer or MySQL Workbench
+      reverse engineer), then tidy it by hand.
 - [ ] Write the LGUSS-BIMS paragraph (section 4 of the audit).
 - [ ] Still to do by hand in Word: update the table of contents (right-click >
       Update Field), re-check the hierarchy diagrams (Figures 1 to 5) and the

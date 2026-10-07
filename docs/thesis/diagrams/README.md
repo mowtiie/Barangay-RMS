@@ -54,4 +54,33 @@ to 4). Findings about the old figures: `../PAPER_VS_SYSTEM.md` section 8.
   table has 52). The full column lists are in the data dictionary.
 - **Flow content** (processes, stores, labels) is my reading of how the system
   works. Have someone who knows the system check it.
-- The remaining figures (small ERDs, the other DFDs) are not drawn yet.
+- The full ERD of all tables is not drawn; generate it from the database
+  (phpMyAdmin Designer or MySQL Workbench) and tidy it by hand.
+
+## Second batch (20 files)
+
+| File | Paper figure | Status |
+|---|---|---|
+| `Fig14-ERD-Resident-Document-Request` | Figure 14 | redraw |
+| `Fig15-ERD-Resident-Announcement` | Figure 15 | redraw |
+| `Fig16-ERD-Staff-Resident` | Figure 16 | redraw |
+| `Fig17-ERD-Staff-Announcement` | Figure 17 | redraw |
+| `New-ERD-Document-Request-Transaction` | none | new |
+| `New-ERD-Household-Resident` | none | new |
+| `New-ERD-Resident-Court-Reservation` | none | new |
+| `New-ERD-Survey-Submission` | none | new |
+| `Fig19-DFD-Administrator` | Figure 19 | redraw |
+| `Fig20-DFD-Resident-Records` | Figure 20 | redraw |
+| `Fig21-DFD-Announcements` | Figure 21 | redraw |
+| `Fig22-DFD-Blotter` | Figure 22 | redraw |
+| `Fig24-DFD-Walk-In-Document` | Figure 24 | redraw |
+| `Fig25-DFD-Reports` | Figure 25 | redraw |
+| `Fig27-DFD-Officials-and-Staff` | Figure 27 | redraw |
+| `New-DFD-Registration-and-Login` | none | new |
+| `New-DFD-Court-Reservation` | none | new |
+| `New-DFD-Survey-Submission` | none | new |
+| `New-DFD-Survey-Review` | none | new |
+| `New-DFD-Chatbot` | none | new |
+
+Same caveat as the first batch: the arrow routing in draw.io may differ from my
+previews, so nudge arrows and labels where they touch.
