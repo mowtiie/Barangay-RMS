@@ -122,6 +122,8 @@ $unread_count += count($unseen_docreqs) + count($unseen_reservations);
                     <?php endif; ?>
                 </button>
                 <div class="notification-dropdown">
+                    <?php // Titled "Notifications": the dropdown holds announcements AND the resident's own request/reservation updates. ?>
+                    <div class="notification-dropdown-title">Notifications</div>
                     <div class="notification-dropdown-header">Announcements</div>
                     <?php if (empty($bell_announcements)): ?>
                         <p class="notification-empty">No announcements yet.</p>

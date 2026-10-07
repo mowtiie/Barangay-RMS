@@ -80,11 +80,9 @@ try {
         (int) $_SESSION['user_id'], $new_id, $match ? 1 : 0
     ));
 
-    redirect(
-        BASE_URL . '/modules/resident/survey/index.php',
-        'Your survey has been submitted and will be reviewed by barangay staff.',
-        'success'
-    );
+    // index.php shows a confirmation card for ?submitted=1 (no flash needed).
+    header('Location: ' . BASE_URL . '/modules/resident/survey/index.php?submitted=1');
+    exit;
 } catch (PDOException $e) {
     survey_photo_delete($data['_photo'] ?? null);
     error_log('Resident survey submission failed: ' . $e->getMessage());
