@@ -578,6 +578,30 @@ addresses. Use your own inbox.
 - [ ] `php scripts/reset-staff-email.php --username=<u> --email=<new>`
       → email changed, old address notified, Audit Trail row under `system`.
 
+**Resident account recovery (2026-10, `includes/account-recovery.php`)**
+- [ ] Login popup / mobile login page show **Forgot password?** →
+      `forgot-password.php`. Enter your username or email → "If an account
+      matches, we emailed a 6-digit code..." and the code + new password
+      form appears. A made-up username shows the **same** message and form.
+- [ ] Wrong code → "incorrect or has expired"; short password or two
+      different passwords → refused without using up the code; right code +
+      valid password → "Your password has been changed" with a **Log in**
+      button; the old password no longer works, the new one does.
+- [ ] The old email receives "Security notice: your ... login details were
+      changed"; remembered devices are signed out (next login asks for a code).
+- [ ] **Send a new code** works (once a minute); 5 wrong codes → locked
+      out for 15 minutes; **Use a different account** returns to step 1.
+- [ ] My Profile → **Sign-in Details → Change password**: wrong current
+      password refused; same password refused; a valid change shows a success
+      message and sends the notice email.
+- [ ] **Change email address**: current password + a new address → a code
+      goes to the **new** address; the profile still shows the old email until
+      the code is entered; right code → email changes and the old address
+      gets the security notice; an address already used by another account
+      is refused; **Cancel this change** drops it.
+- [ ] After changing the email, log out and back in with the new address
+      (and the login code arrives there).
+
 **Off-switch**
 - [ ] `.env` `OTP_ENABLED=0` → logins skip the code, registration has no
       email-confirm box. Set it back to blank afterwards.

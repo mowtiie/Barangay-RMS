@@ -51,6 +51,7 @@ $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
             <div class="form-group">
                 <label for="login-modal-password">Password</label>
                 <input type="password" id="login-modal-password" name="password" class="form-input" autocomplete="current-password" required>
+                <a href="<?= esc($modal_portal) ?>/forgot-password.php" class="form-help">Forgot password?</a>
             </div>
 
             <div style="display: flex; flex-direction: column; gap: var(--spacing-8);">

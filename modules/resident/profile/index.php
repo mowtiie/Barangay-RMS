@@ -26,6 +26,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/sms-helper.php';
+require_once __DIR__ . '/../../../includes/account-recovery.php'; // change password / email (2026-10)
 
 require_resident_login();
 
@@ -451,6 +452,95 @@ require __DIR__ . '/../portal/partials/header.php';
             <button type="submit" class="btn btn-primary">Save Preferences</button>
         </div>
     </form>
+</div>
+
+<?php
+// Sign-in details (2026-10): change password / change email. Posts to
+// account.php; logic in includes/account-recovery.php. A half-finished
+// email change shows its code box instead of the first form.
+$email_pending = recovery_email_pending((int) $_SESSION['user_id']);
+?>
+<style>
+    .signin-fold { border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface); margin-bottom: var(--spacing-12); }
+    .signin-fold > summary { cursor: pointer; padding: var(--spacing-12) var(--spacing-16); font-weight: var(--font-weight-bold); }
+    .signin-fold[open] > summary { border-bottom: 1px solid var(--color-border); }
+    .signin-fold-body { padding: var(--spacing-16); max-width: 460px; }
+</style>
+<div class="section" id="sign-in-details">
+    <h2>Sign-in Details</h2>
+    <p class="text-muted" style="margin-bottom: var(--spacing-16);">
+        Your email address is <strong><?= esc($resident['email'] ?? '') ?></strong>. We use it for login codes and payment acknowledgements.
+        Changing your password or email signs out your remembered devices and sends a security notice to your old email address.
+    </p>
+
+    <details class="signin-fold" id="change-password">
+        <summary>Change password</summary>
+        <div class="signin-fold-body">
+            <form method="post" action="account.php" autocomplete="off">
+                <?= csrf_input() ?>
+                <input type="hidden" name="action" value="change_password">
+                <div class="form-group">
+                    <label for="current_password">Current password</label>
+                    <input type="password" id="current_password" name="current_password" class="form-input" autocomplete="current-password" required>
+                </div>
+                <div class="form-group">
+                    <label for="new_password">New password</label>
+                    <input type="password" id="new_password" name="new_password" class="form-input" minlength="8" autocomplete="new-password" required>
+                    <span class="form-help">At least 8 characters.</span>
+                </div>
+                <div class="form-group">
+                    <label for="new_password_confirm">Confirm new password</label>
+                    <input type="password" id="new_password_confirm" name="new_password_confirm" class="form-input" minlength="8" autocomplete="new-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Change password</button>
+            </form>
+        </div>
+    </details>
+
+    <details class="signin-fold" id="change-email" <?= $email_pending ? 'open' : '' ?>>
+        <summary>Change email address</summary>
+        <div class="signin-fold-body">
+            <?php if ($email_pending): ?>
+                <p>We emailed a 6-digit code to <strong><?= esc(otp_mask_email($email_pending['email'])) ?></strong>. Enter it to confirm the change. It expires in <?= OTP_TTL_MINUTES ?> minutes.</p>
+                <form method="post" action="account.php" autocomplete="off">
+                    <?= csrf_input() ?>
+                    <input type="hidden" name="action" value="email_verify">
+                    <div class="form-group">
+                        <label for="email_code">6-digit code</label>
+                        <input type="text" id="email_code" name="code" class="form-input otp-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Confirm new email</button>
+                </form>
+                <form method="post" action="account.php" style="margin-top: var(--spacing-12);">
+                    <?= csrf_input() ?>
+                    <input type="hidden" name="action" value="email_cancel">
+                    <button type="submit" class="btn-link">Cancel this change</button>
+                </form>
+            <?php else: ?>
+                <form method="post" action="account.php" autocomplete="off">
+                    <?= csrf_input() ?>
+                    <input type="hidden" name="action" value="email_send">
+                    <div class="form-group">
+                        <label for="new_email">New email address</label>
+                        <input type="email" id="new_email" name="new_email" class="form-input" maxlength="100" autocomplete="email" required>
+                        <span class="form-help">We'll send a code to this address. Your email only changes once you enter it.</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="email_current_password">Current password</label>
+                        <input type="password" id="email_current_password" name="current_password" class="form-input" autocomplete="current-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send code</button>
+                </form>
+            <?php endif; ?>
+        </div>
+    </details>
+    <script>
+        // Open the form a redirect points at (#change-password / #change-email).
+        (function () {
+            var target = location.hash ? document.querySelector(location.hash) : null;
+            if (target && target.tagName === 'DETAILS') { target.open = true; target.scrollIntoView(); }
+        })();
+    </script>
 </div>
 
 <?php render_trusted_devices_section($pdo, 'resident', (int) $_SESSION['user_id'], 'controller.php'); ?>
