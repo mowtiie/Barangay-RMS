@@ -65,11 +65,20 @@ function pob_format(?string $city, ?string $province): string
  * Outputs the City + Province form groups. $group_attrs is copied onto
  * each wrapper so it slots into whichever row layout the host form uses
  * (e.g. 'style="flex:1; min-width:160px;"').
+ *
+ * $opts (all optional, used by the resident survey):
+ *   'hint'             text shown under the City field (what the question means)
+ *   'default_province' province pre-selected when the record has none yet
+ *   'home_city'        city listed first in the suggestions when the chosen
+ *                      province is the default_province (this barangay's town)
  */
-function render_pob_fields(?string $city, ?string $province, string $group_attrs = ''): void
+function render_pob_fields(?string $city, ?string $province, string $group_attrs = '', array $opts = []): void
 {
     $city = (string) $city;
     $province = (string) $province;
+    if ($province === '' && $city === '' && isset($opts['default_province']) && in_array($opts['default_province'], PH_PROVINCES, true)) {
+        $province = $opts['default_province'];
+    }
     // A stored value that isn't in the list (shouldn't happen after the
     // migration, but never silently blank a record on edit) is shown as
     // its own option; saving it then asks the user to pick a listed one.
@@ -79,8 +88,10 @@ function render_pob_fields(?string $city, ?string $province, string $group_attrs
         <label for="pob_city">City/Municipality of birth</label>
         <input type="text" id="pob_city" name="pob_city" class="form-input" list="pob_city_list" autocomplete="off"
                data-cities-url="<?= esc(BASE_URL . '/assets/data/ph-cities.json') ?>"
+               <?php if (!empty($opts['home_city']) && !empty($opts['default_province'])): ?>data-home-city="<?= esc($opts['home_city']) ?>" data-home-province="<?= esc($opts['default_province']) ?>"<?php endif; ?>
                maxlength="<?= POB_CITY_MAX ?>" value="<?= esc($city) ?>" placeholder="e.g. Lian">
         <datalist id="pob_city_list"></datalist>
+        <?php if (!empty($opts['hint'])): ?><span class="form-help"><?= esc($opts['hint']) ?></span><?php endif; ?>
     </div>
     <div class="form-group" <?= $group_attrs ?>>
         <label for="pob_province">Province of birth</label>
