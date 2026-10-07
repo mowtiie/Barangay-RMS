@@ -1,0 +1,9 @@
+# Capstone paper and its working files (docs/thesis/): never served over the web.
+# Apache 2.4 and 2.2 syntax, the same belt-and-braces as uploads/.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

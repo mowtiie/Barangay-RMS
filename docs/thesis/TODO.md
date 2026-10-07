@@ -1,0 +1,126 @@
+# Capstone Paper: To-Do
+
+Paper: `Web-Based-Census-Record-Management-with-E-Services-Portal.docx` (this
+folder; Word/PDF files are git-ignored, see README.md).
+Tick a box when done. Details for the paper-vs-system items are in
+`PAPER_VS_SYSTEM.md`. Last updated 2026-10-07.
+
+## A. Get from outside the project (blocks some edits)
+
+- [ ] The barangay's actual census form (RBI Form A / Form B), then compare it
+      with `docs/CENSUS_FIELDS_PLAN.md` and settle the field list.
+- [ ] More interviews. The paper rests on one (the Barangay Captain). Add the
+      **Secretary**, the **BHW president**, the **treasurer**, and a few
+      **residents** (court reservation, chatbot, online requests, survey).
+- [ ] Adviser sign-offs (every item flagged "confirm with adviser" in
+      `CLAUDE.md` and `docs/DATABASE_SCHEMA.sql`; list them in one email):
+  - [ ] Administrator is IT-only (not a super-user).
+  - [ ] No staff review for documents; no staff approval for court reservations.
+  - [ ] Four documents (Certificate to File Action removed).
+  - [ ] Activity Logs withdrawn; Audit Trail report instead.
+  - [ ] BHW can view/add/edit households.
+  - [ ] New tables and columns not in the approved dictionary.
+- [ ] Answer "how do PayMongo payments reach the barangay's bank account, and
+      does that fit how the barangay handles money?" (the captain said they
+      use checks and hold no cash).
+- [ ] Decide how to handle **VAWC / minors' blotters** (the captain said even
+      he can't read them; the system lets the Chairman and Secretary).
+- [ ] If the resource person is related to a proponent, state it in the paper.
+- [ ] Research the DILG **LGUSS-BIMS** (already in the references, never
+      discussed) and write how this system differs.
+
+## B. Edit the paper (by section)
+
+Use tracked changes on a copy. See `PAPER_VS_SYSTEM.md` for the exact
+differences.
+
+**Front matter**
+- [ ] Update the table of contents (headings and page numbers).
+- [ ] Decide whether this stays a "Proposal" or becomes the final paper
+      (title page, endorsement form, approval sheet).
+
+**Chapter 1: Introduction**
+- [ ] Project Context: back each problem with the interview, or soften those
+      the interview doesn't support (data loss, privacy, court conflicts,
+      chatbot).
+- [ ] Add the missing sources cited in the text: UN E-Government Survey (2022),
+      World Bank (2023), Luna & Reyes (2024).
+- [ ] Objectives: add the BHW to the security objective; fix who does backup
+      (Administrator, not Secretary); update the court reservation, document
+      request and survey objectives to the built behaviour.
+- [ ] Scope and Limitations: Administrator = IT-only, four documents, no staff
+      review, new court flow, Household and Revenue are separate modules,
+      reports list (add Deceased Residents, remove or build the
+      vaccinated / unemployed reports), BHW role.
+- [ ] Add what is new and not in the paper: one-time codes, forgot password,
+      role permissions, data retention, fees/settings, walk-in issuance,
+      payment acknowledgement email, weeding, announcement email/SMS choice.
+- [ ] Limitations: add "no offline use" unless the offline intake gets built.
+
+**Chapter 1: Review of Related Literature**
+- [ ] Fix citation names so the text and reference list match (Khatun / Fatema,
+      Tejwok / Simon, Nagesh / Badu).
+- [ ] Add a paragraph on LGUSS-BIMS and a Philippine data privacy source (RA 10173).
+
+**Chapter 2: Methodology**
+- [ ] Technical Background: replace SQL Server / SSMS with MySQL/MariaDB and
+      phpMyAdmin; add PHP, HTML/CSS/JS, PHPMailer, Semaphore SMS,
+      OpenStreetMap/Leaflet, PayMongo (test mode); remove "cloud storage" and
+      "dedicated web server" (shared hosting + domain + SSL).
+- [ ] Calendar of Activities: add development, testing, deployment; fix
+      "15th week of February".
+- [ ] Requirements Analysis and Definition: roles (all four staff roles +
+      resident), the Administrator's real scope, "activity logs" -> Audit Trail.
+- [ ] Hierarchy diagrams (Figures 1 to 5): remove Activity Logs, add Role
+      Permissions, Fees, Settings, Walk-in Issuance, Forgot password, etc.
+- [ ] RAD section: add what actually happened in each phase.
+- [ ] Add data gathering and sampling (who was interviewed, how, when).
+
+**Design**
+- [ ] Entity diagrams and ERDs: update to the real schema (note Figure 7 has
+      "Education Attained"; the dictionary and system don't).
+- [ ] Fix Figure 16 (Administrator can no longer open resident records).
+- [ ] Data flow diagrams: fix the repeated descriptions (Figures 23, 26), add
+      the new flows (OTP login, payment acknowledgement, survey review).
+- [ ] Data dictionaries (Tables 1 to 10): bring up to date and add the new
+      tables; fix typos (`civi_status`, `precint_no`, `Iname`, `ate_added`);
+      password column is a hash (`VARCHAR(255)`), not `varchar(50)`.
+- [ ] Source of truth for the dictionary: `docs/DATABASE_SCHEMA.sql`.
+
+**Back matter**
+- [ ] References: add the missing ones (see above), keep dates retrieved.
+- [ ] Appendices: refresh the sample forms and reports with real screenshots;
+      keep personal contact details out of anything public.
+
+## C. System items the paper claims but the system lacks (decide: build or reword)
+
+- [ ] Vaccinated / unvaccinated and unemployed reports (promised in the
+      problem statement and benefits; no such report exists).
+- [ ] "Personal information sheet" printed per resident (Resident Records, 2.2).
+- [ ] Educational attainment field (in the paper's ERD, not in the system).
+- [ ] PWD / sector flags (the captain said PWD and senior lists are kept by
+      separate association presidents).
+- [ ] A treasurer role (the captain said the treasurer usually issues clearances).
+- [ ] Confidential handling of VAWC / minors' blotters.
+
+## D. Evidence for a final paper
+
+- [ ] Run the manual click-through in `docs/REGRESSION_CHECKLIST.md` and keep
+      the results (screenshots, dates, who tested).
+- [ ] Software quality evaluation (the paper cites ISO 25010): build the
+      questionnaire, pick evaluators (staff, BHW, residents), run it, tabulate.
+- [ ] User acceptance testing with real barangay staff.
+- [ ] Security section: summarize `docs/SQLI_AUDIT.md` and the security audit,
+      the OTP, lockout and role design, and the RA 10173 measures.
+- [ ] Deployment evidence (domain, SSL, hosting) from `docs/DEPLOYMENT_GUIDE.md`.
+- [ ] Screenshots of every module, light and dark, desktop and phone.
+
+## E. Defense prep
+
+- [ ] One-page answers for the likely questions: split staff/resident login,
+      Administrator is not a super-user, why no staff review online, how
+      residents who can't use the portal are covered (BHW intake, walk-in),
+      payment flow, data privacy and retention, SMS cost, offline use, how this
+      differs from DILG BIMS.
+- [ ] A demo script and a clean demo database (`scripts/seed-demo-data.php`).
+- [ ] Decide on the offline census entry (build, or describe as future work).
