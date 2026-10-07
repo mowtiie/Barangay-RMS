@@ -7,8 +7,7 @@
  * included by:
  *   - privacy-policy.php (the standalone public page, footer link)
  *   - register.php (the read-before-you-register consent modal)
- * Edit the wording HERE  both places update together. Expects
- * includes/barangay-settings.php to be loaded (contact block below).
+ * Edit the wording HERE  both places update together.
  * =====================================================================
  */
 ?>
@@ -113,20 +112,10 @@
         <li>Be indemnified for damages from inaccurate, unlawfully obtained, or unauthorized use of your data;</li>
         <li>Lodge a complaint with the <strong>National Privacy Commission</strong> if you believe your rights have been violated.</li>
     </ul>
+    <?php // The standalone "Contact Us" card was removed (2026-10): the portal footer already carries the address, phone and email. ?>
     <p>
-        To exercise any of these rights, contact us using the details
-        below.
-    </p>
-</div>
-
-<div class="section">
-    <h2>Contact Us</h2>
-    <p><?= esc(barangay_setting('contact_address')) ?></p>
-    <p>Phone: <?= esc(barangay_setting('contact_phone')) ?></p>
-    <p>Email: <?= esc(barangay_setting('contact_email')) ?></p>
-    <p class="form-help">
-        <em>(Placeholder  no Data Protection Officer has been formally
-        designated yet; requests are routed through the barangay hall in
-        the meantime.)</em>
+        To exercise any of these rights, contact the Barangay Hall. The
+        address, phone number and email are in the footer of every page of
+        the Portal.
     </p>
 </div>

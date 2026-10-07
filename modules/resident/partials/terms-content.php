@@ -7,8 +7,7 @@
  * included by:
  *   - terms-of-service.php (the standalone public page, footer link)
  *   - register.php (the read-before-you-register consent modal)
- * Edit the wording HERE  both places update together. Expects
- * includes/barangay-settings.php to be loaded (contact block below).
+ * Edit the wording HERE  both places update together.
  * =====================================================================
  */
 
@@ -155,11 +154,4 @@ require_once __DIR__ . '/../../../includes/court-reservations.php'; // section 3
         Philippines, including the Data Privacy Act of 2012 (RA 10173)
         and the Local Government Code.
     </p>
-</div>
-
-<div class="section">
-    <h2>Contact Us</h2>
-    <p><?= esc(barangay_setting('contact_address')) ?></p>
-    <p>Phone: <?= esc(barangay_setting('contact_phone')) ?></p>
-    <p>Email: <?= esc(barangay_setting('contact_email')) ?></p>
 </div>
