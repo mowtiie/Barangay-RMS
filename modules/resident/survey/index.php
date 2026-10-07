@@ -238,7 +238,11 @@ require __DIR__ . '/../portal/partials/header.php';
                     <label for="nationality">Nationality</label>
                     <input type="text" id="nationality" name="nationality" class="form-input<?= $pf('nationality') ?>" value="<?= esc($val('nationality') ?: 'Filipino') ?>">
                 </div>
-                <?php render_pob_fields($val('pob_city'), $val('pob_province')); ?>
+                <?php render_pob_fields($val('pob_city'), $val('pob_province'), '', [
+                    'hint'             => 'Where you were born, not where you live now.',
+                    'default_province' => 'Batangas',
+                    'home_city'        => 'Lian',
+                ]); ?>
                 <div class="form-group">
                     <label for="occupation">Occupation</label>
                     <input type="text" id="occupation" name="occupation" class="form-input<?= $pf('occupation') ?>" value="<?= esc($val('occupation')) ?>">

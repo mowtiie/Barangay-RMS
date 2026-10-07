@@ -2765,7 +2765,13 @@ function initPlaceOfBirth() {
             city.value = '';
         }
         shown = province.value;
-        var cities = data[shown] || [];
+        var cities = (data[shown] || []).slice();
+        // This barangay's own town first, so most residents just pick it.
+        var home = city.dataset.homeCity;
+        if (home && shown === city.dataset.homeProvince && cities.indexOf(home) > 0) {
+            cities.splice(cities.indexOf(home), 1);
+            cities.unshift(home);
+        }
         list.innerHTML = '';
         cities.forEach(function (name) {
             var option = document.createElement('option');
