@@ -277,6 +277,14 @@ function permission_default_grants(): array
         ROLE_BHW => [
             'survey_review.view',
             'survey_review.intake',
+            // 2026-10: house-to-house encoding includes setting up a
+            // household and adding to it. Archiving stays with the
+            // Secretary/Chairman. Existing databases get these through
+            // scripts/migrate-bhw-households.php (a seeded row is never
+            // overwritten by migrate-permissions.php).
+            'households.view',
+            'households.add',
+            'households.edit',
         ],
     ];
 }

@@ -175,6 +175,9 @@ to keep one continuous story. What's left:
       open it → since it matches `qatest1`'s own existing record, confirm
       the side-by-side comparison shows against that record → choose
       **Verify & Merge** (update existing) → submission leaves the queue.
+- [ ] **BHW household intake**: as `bhw` (Households now in the sidebar, view/add/edit but no archive) → Survey Review → **+ BHW Intake** → pick a household → fill a member → **Save and add another member** → the form returns with the household, sitio and house number kept and "N added so far"; a second member → **Submit Survey** (ends the household). As the Secretary, **Review** shows "Household set by the BHW"; **Verify & Merge** puts the resident in that household (Household Records → members).
+- [ ] **Bulk verify clean ones**: as the Secretary, tick several Pending submissions (some flagged "Possible Duplicate", some with an ID photo, some clean) → **Verify clean ones** → only the clean ones become new residents; the message lists what was left for a normal review; Audit Trail rows end with "(bulk)".
+- [ ] **Approve & review next**: Resident Verification → open a registration → **Approve & review next** → lands on the next waiting registration (the ID photo is still opened and checked each time).
 - [ ] **Survey status**: submit another survey as the resident, then **Reject** it as staff with a plain reason → the resident's **Survey** page shows **Not accepted** with "Reason from the barangay"; Verify one instead → **Approved**.
 - [ ] **Survey ID photo**: submit a survey with a photo (resident online,
       and once as BHW intake) → the review page shows it next to the current

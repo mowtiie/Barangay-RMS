@@ -167,6 +167,16 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                     'single' => [
                         ['label' => 'Review', 'href' => 'review.php?id={id}', 'class' => 'btn-primary'],
                     ],
+                    // Clean ones only (no duplicate flag, no ID photo): the
+                    // controller re-checks every selected row and skips the rest.
+                    'bulk' => has_permission('survey_review.decide') ? [[
+                        'label'       => 'Verify clean ones',
+                        'class'       => 'btn-secondary',
+                        'verb'        => 'Verify',
+                        'noun'        => 'submission',
+                        'noun_plural' => 'submissions',
+                        'form_action' => 'controller.php?action=bulk_verify',
+                    ]] : [],
                 ]); ?>
 
                 <div class="table-container">

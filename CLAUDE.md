@@ -28,7 +28,7 @@ scope from memory or ask to have the thesis re-pasted.
 | **System Administrator** | **IT role only, NOT a super-user** (adviser revision 2026-09): staff user accounts (2.8.1), Backup & Restore (2.8.3), and the Audit Trail report (read  for troubleshooting). **No** access to any resident / household / blotter / document / revenue / officials record, resident verification, survey review, announcements, or the operational reports. |
 | **Barangay Chairman** | Everything the Secretary can do, **plus** Officials & Staff records and the Audit Trail report. **No** user accounts, **no** backup/restore. |
 | **Barangay Secretary** | Resident/household/blotter/document/revenue records, resident verification, survey review, the five operational reports, announcements, court reservations. **No** Officials records, **no** Audit Trail, **no** system config. Verifies and finalizes resident data that BHWs collect. |
-| **Barangay Health Worker (BHW)** | Data-collection modules only: Survey intake + review. **No** document processing, reports, system config, or audit trail. |
+| **Barangay Health Worker (BHW)** | Data-collection modules only: Survey intake + review, and (2026-10, to take work off the Secretary) **Household Records view/add/edit** (not archive). Intake can pin a household and add its members in a row ("Save and add another member"). **No** document processing, reports, system config, or audit trail. *Not in the approved role table: confirm with the adviser.* |
 | **Resident** | Public portal: register (GPS + gov-ID verification), request documents, track requests, reserve the court, take the survey, view announcements, use the chatbot. |
 
 Every new endpoint/page: gate it explicitly, never rely on hiding a menu
@@ -92,7 +92,7 @@ work here; the System Administrator does NOT (see the role table above).
   > online is `document_request.channel`, NOT `resident_id IS NULL`;
   > release date is `docreq_issued_on()`, NOT `date_modified`.
 - 2.4 Blotter Records  Chairman + Secretary
-- 2.5 Household Records  **separate module**, do not re-merge with Revenue  Chairman + Secretary
+- 2.5 Household Records  **separate module**, do not re-merge with Revenue  Chairman + Secretary (+ BHW view/add/edit, 2026-10)
 - 2.6 Revenue Records  **separate module**, transactions tied to document fees  Chairman + Secretary
 - 2.6.1 Document Fee Settings *(new, 2026-09)*  Chairman/Secretary set the
   peso fee for each of the four documents and the court reservation fee,

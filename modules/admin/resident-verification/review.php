@@ -241,6 +241,7 @@ $message = get_message();
 
                                 <div class="form-actions">
                                     <button type="submit" name="decision" value="approve" class="btn btn-primary">Approve</button>
+                                    <button type="submit" name="decision" value="approve_next" class="btn btn-secondary">Approve &amp; review next</button>
                                     <button type="submit" name="decision" value="reject" class="btn btn-danger" id="reject-btn">Reject</button>
                                 </div>
                             </form>

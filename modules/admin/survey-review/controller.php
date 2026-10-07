@@ -46,6 +46,11 @@ switch ($action) {
         require_permission('survey_review.decide');
         handle_decide();
         break;
+    case 'bulk_verify':
+        // Same permission as a single decision: it writes to resident_records.
+        require_permission('survey_review.decide');
+        handle_bulk_verify();
+        break;
     case 'intake':
         require_permission('survey_review.intake');
         handle_intake();
@@ -160,6 +165,18 @@ function handle_decide(): void
             $target_id = (int) $pdo->lastInsertId();
         }
 
+        // Household the BHW pinned at intake (2026-10). Re-validated here:
+        // it must still exist and be active.
+        $household_id = (int) ($data['_household_id'] ?? 0);
+        if ($household_id > 0) {
+            $hh = $pdo->prepare('SELECT 1 FROM households WHERE id = ? AND archive IS NULL');
+            $hh->execute([$household_id]);
+            if ($hh->fetchColumn()) {
+                $pdo->prepare('UPDATE resident_records SET household_id = ?, date_modified = NOW() WHERE id = ?')
+                    ->execute([$household_id, $target_id]);
+            }
+        }
+
         if ($new_photo !== null) {
             // The old photo file (if any) is left on disk, same as editing
             // a photo in Resident Records: older Barangay IDs still point at it.
@@ -213,6 +230,111 @@ function handle_decide(): void
 }
 
 /**
+ * Verify several CLEAN submissions at once (2026-10), as new residents.
+ * "Clean" is re-derived here for every selected row, never trusted from
+ * the page: still Pending, no duplicate flag, nothing in resident_records
+ * matches it, the required fields are present, and no ID photo is
+ * attached (a photo needs a person to look at it and tick "use as ID
+ * photo", which a bulk action can't do). Anything else is skipped and
+ * stays in the queue for a normal Review, so a bulk click can never merge
+ * into an existing record or approve an unseen photo.
+ */
+function handle_bulk_verify(): void
+{
+    global $pdo;
+
+    $ids = array_values(array_unique(array_filter(
+        array_map('intval', (array) ($_POST['ids'] ?? [])),
+        static fn ($n) => $n > 0
+    )));
+    if (!$ids) {
+        redirect('index.php', 'Nothing was selected.', 'error');
+    }
+
+    $staff_id = (int) $_SESSION['user_id'];
+    $fields = array_keys(survey_field_labels());
+    $cols = implode(', ', $fields);
+    $placeholders = implode(', ', array_fill(0, count($fields), '?'));
+
+    $verified = 0;
+    $skipped = ['flagged' => 0, 'photo' => 0, 'incomplete' => 0, 'decided' => 0];
+
+    foreach ($ids as $id) {
+        $stmt = $pdo->prepare('SELECT * FROM survey_submissions WHERE id = ?');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        if (!$row || $row['verification_status'] !== VERIFICATION_PENDING) {
+            $skipped['decided']++;
+            continue;
+        }
+
+        $data = json_decode($row['submitted_data'], true) ?: [];
+        if ((int) $row['duplicate_flag'] === 1 || find_matching_resident($pdo, $data)) {
+            $skipped['flagged']++;
+            continue;
+        }
+        if (!empty($data['_photo'])) {
+            $skipped['photo']++;
+            continue;
+        }
+        if (empty($data['firstname']) || empty($data['lastname']) || empty($data['dob'])) {
+            $skipped['incomplete']++;
+            continue;
+        }
+
+        try {
+            $pdo->beginTransaction();
+
+            $pdo->prepare("INSERT INTO resident_records ($cols, date_added) VALUES ($placeholders, NOW())")
+                ->execute(array_map(fn ($f) => $data[$f] ?? null, $fields));
+            $target_id = (int) $pdo->lastInsertId();
+
+            $household_id = (int) ($data['_household_id'] ?? 0);
+            if ($household_id > 0) {
+                $hh = $pdo->prepare('SELECT 1 FROM households WHERE id = ? AND archive IS NULL');
+                $hh->execute([$household_id]);
+                if ($hh->fetchColumn()) {
+                    $pdo->prepare('UPDATE resident_records SET household_id = ? WHERE id = ?')->execute([$household_id, $target_id]);
+                }
+            }
+
+            $upd = $pdo->prepare(
+                "UPDATE survey_submissions
+                 SET resident_id = ?, verification_status = 'Verified', verified_by = ?, verified_date = NOW()
+                 WHERE id = ? AND verification_status = 'Pending'"
+            );
+            $upd->execute([$target_id, $staff_id, $id]);
+            if ($upd->rowCount() === 0) { // decided by someone else in the meantime
+                $pdo->rollBack();
+                $skipped['decided']++;
+                continue;
+            }
+            $pdo->commit();
+        } catch (PDOException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log("Bulk survey verify #$id failed: " . $e->getMessage());
+            $skipped['incomplete']++;
+            continue;
+        }
+
+        log_activity($staff_id, "Verified survey submission #$id  added as new resident #$target_id (bulk)");
+        $verified++;
+    }
+
+    $notes = [];
+    foreach (['flagged' => 'possible duplicates', 'photo' => 'with an ID photo', 'incomplete' => 'incomplete or failed', 'decided' => 'already decided'] as $key => $label) {
+        if ($skipped[$key] > 0) {
+            $notes[] = "{$skipped[$key]} {$label}";
+        }
+    }
+    $message = "Verified $verified submission" . ($verified === 1 ? '' : 's') . ' as new residents.'
+        . ($notes ? ' Left in the queue for a normal review: ' . implode(', ', $notes) . '.' : '');
+    redirect('index.php', $message, $verified > 0 ? 'success' : 'error');
+}
+
+/**
  * BHW (or Admin, per CLAUDE.md's "System Administrator: ... all
  * modules") encoding a survey on behalf of a resident visited in
  * person  MODULE_SPEC.md 1.1.3's "seniors / non-tech residents can
@@ -246,6 +368,25 @@ function handle_intake(): void
         $data['_photo'] = $photo['path'];
     }
 
+    // Optional household (2026-10): kept in the submission's JSON as
+    // _household_id and applied to the resident when the Secretary verifies
+    // it (handle_decide). Only a real, active household is accepted, and
+    // only from someone who may see the household list.
+    $household_id = (int) ($_POST['household_id'] ?? 0);
+    if ($household_id > 0 && has_permission('households.view')) {
+        $h = $pdo->prepare('SELECT 1 FROM households WHERE id = ? AND archive IS NULL');
+        $h->execute([$household_id]);
+        if ($h->fetchColumn()) {
+            $data['_household_id'] = $household_id;
+        } else {
+            survey_photo_delete($data['_photo'] ?? null);
+            flash_form_errors(['That household could not be found. Pick one from the list.'], $_POST);
+            redirect('bhw-intake.php');
+        }
+    } else {
+        $household_id = 0;
+    }
+
     try {
         $match = find_matching_resident($pdo, $data);
 
@@ -271,6 +412,22 @@ function handle_intake(): void
             (int) $_SESSION['user_id'],
             "BHW intake: submitted survey #$new_id" . ($match ? '  possible duplicate flagged' : '') . (isset($data['_photo']) ? ' (with ID photo)' : '')
         );
+
+        // "Save and add another member": keep the household / sitio / house
+        // number for the next one; a plain save ends the household.
+        if (($_POST['then'] ?? '') === 'another') {
+            $prev = $_SESSION['intake_ctx'] ?? null;
+            $same_household = $prev && (int) ($prev['household_id'] ?? 0) === $household_id;
+            $_SESSION['intake_ctx'] = [
+                'household_id' => $household_id > 0 ? $household_id : '',
+                'sitio'        => $data['sitio'] ?? '',
+                'house_no'     => $data['house_no'] ?? '',
+                'added'        => ($same_household ? (int) $prev['added'] : 0) + 1,
+                'last'         => $full_name,
+            ];
+            redirect('bhw-intake.php', "Saved $full_name. Add the next member below.", 'success');
+        }
+        unset($_SESSION['intake_ctx']);
 
         redirect('index.php', "Survey recorded for $full_name. It will still go through the same review as an online submission.", 'success');
     } catch (PDOException $e) {
