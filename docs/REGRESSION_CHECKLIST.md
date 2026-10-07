@@ -589,6 +589,11 @@ addresses. Use your own inbox.
       button; the old password no longer works, the new one does.
 - [ ] The old email receives "Security notice: your ... login details were
       changed"; remembered devices are signed out (next login asks for a code).
+- [ ] With SMS on (`SMS_ENABLED` not 0): step 2 shows **Text the code to my
+      mobile number instead** → "If your account has a mobile number, we
+      texted a code"; the text arrives and works the same as the email code;
+      a made-up username and an account with no number get the identical
+      message. With `SMS_ENABLED=0` the link is not shown.
 - [ ] **Send a new code** works (once a minute); 5 wrong codes → locked
       out for 15 minutes; **Use a different account** returns to step 1.
 - [ ] My Profile → **Sign-in Details → Change password**: wrong current

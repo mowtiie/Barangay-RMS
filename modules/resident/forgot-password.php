@@ -33,11 +33,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             break;
 
         case 'resend':
+        case 'resend_sms': // "Didn't get the email?" fallback: the same code flow, texted to the mobile number on file
             $p = recovery_reset_pending();
             if (!$p) {
                 redirect($self, 'This reset timed out. Please start again.', 'error');
             }
-            $res = recovery_reset_send($pdo, $p['identifier']);
+            $res = recovery_reset_send($pdo, $p['identifier'], $_POST['action'] === 'resend_sms' ? 'sms' : 'email');
             redirect($self, $res['ok'] ? $res['message'] : $res['error'], $res['ok'] ? 'success' : 'error');
             break;
 
@@ -124,7 +125,17 @@ require __DIR__ . '/partials/header.php';
                         <input type="hidden" name="action" value="restart">
                         <button type="submit" class="btn-link">Use a different account</button>
                     </form>
-                    <p class="text-muted" style="margin-top:var(--spacing-8);">No access to that email? Visit the Barangay Hall and ask for help.</p>
+                    <?php if (sms_enabled()): ?>
+                        <div style="margin-top:var(--spacing-12);">
+                            Didn't get the email, or can't open it?
+                            <form method="post" action="<?= esc($self) ?>" style="display:inline;">
+                                <?= csrf_input() ?>
+                                <input type="hidden" name="action" value="resend_sms">
+                                <button type="submit" class="btn-link">Text the code to my mobile number instead</button>
+                            </form>
+                        </div>
+                    <?php endif; ?>
+                    <p class="text-muted" style="margin-top:var(--spacing-8);">Still stuck? Visit the Barangay Hall and ask for help.</p>
                 </div>
 
             <?php else: ?>
