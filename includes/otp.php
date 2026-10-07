@@ -188,7 +188,12 @@ function otp_check(PDO $pdo, string $purpose, string $account_key, string $code)
  */
 function otp_deliver(string $channel, string $destination, string $code, string $purpose): array
 {
-    $why = $purpose === 'register' ? 'to confirm your email and finish registering' : 'to log in';
+    $why = match ($purpose) {
+        'register' => 'to confirm your email and finish registering',
+        'reset'    => 'to reset your password',
+        'email'    => 'to confirm your new email address',
+        default    => 'to log in',
+    };
 
     if ($channel === 'sms') {
         require_once __DIR__ . '/sms-helper.php';
@@ -211,10 +216,16 @@ function otp_email_message(string $code, string $purpose): array
     // The code is in the subject so it can be read from the phone's
     // notification without opening the email (docs/OTP_PLAN.md §8b).
     $subject = "{$code} is your " . BARANGAY_NAME . " verification code";
-    $title = $purpose === 'register' ? 'Confirm your email address' : 'Your login verification code';
-    $intro = $purpose === 'register'
-        ? 'Thank you for registering with the ' . BARANGAY_NAME . ' Residents Portal. Enter the code below on the registration page to confirm your email address.'
-        : 'We received a request to sign in to your ' . BARANGAY_NAME . ' account. Enter the code below to finish logging in.';
+    [$title, $intro] = match ($purpose) {
+        'register' => ['Confirm your email address',
+            'Thank you for registering with the ' . BARANGAY_NAME . ' Residents Portal. Enter the code below on the registration page to confirm your email address.'],
+        'reset'    => ['Reset your password',
+            'We received a request to reset the password of your ' . BARANGAY_NAME . ' Residents Portal account. Enter the code below on the reset page to choose a new password.'],
+        'email'    => ['Confirm your new email address',
+            'Someone asked to use this email address for a ' . BARANGAY_NAME . ' Residents Portal account. Enter the code below on the My Profile page to confirm it.'],
+        default    => ['Your login verification code',
+            'We received a request to sign in to your ' . BARANGAY_NAME . ' account. Enter the code below to finish logging in.'],
+    };
     $minutes = OTP_TTL_MINUTES;
 
     $html = mail_layout($title, "Your code is {$code}. It expires in {$minutes} minutes.",

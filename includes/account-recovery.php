@@ -1,0 +1,296 @@
+<?php
+/**
+ * =====================================================================
+ * RESIDENT ACCOUNT RECOVERY  includes/account-recovery.php
+ * =====================================================================
+ * 2026-10: three self-service flows for a resident's own login details,
+ * all built on the one-time codes in includes/otp.php (no new tables):
+ *
+ *   1. FORGOT PASSWORD (logged out)   modules/resident/forgot-password.php
+ *      identifier -> 6-digit code emailed to the account -> new password.
+ *   2. CHANGE PASSWORD (logged in)    modules/resident/profile/account.php
+ *      current password + new password.
+ *   3. CHANGE EMAIL (logged in)       modules/resident/profile/account.php
+ *      current password + new address -> code emailed to the NEW address
+ *      -> the address changes only once the code is entered.
+ *
+ * Rules shared by all three:
+ *   - Codes are email-only here (no SMS credits), purposes 'reset' and
+ *     'email' (otp_codes.purpose is VARCHAR(10)), with the same expiry,
+ *     attempt cap and resend / hourly limits as login codes.
+ *   - Wrong codes and wrong current passwords count toward the existing
+ *     login_attempts lockout, so guessing is capped like at login.
+ *   - Forgot password never says whether an account exists: the reply is
+ *     the same for a known and an unknown identifier, and a wrong code is
+ *     always "incorrect or expired".
+ *   - A successful change signs out the account's remembered devices and
+ *     emails the OLD address a security notice
+ *     (otp_login_details_changed()), so a takeover can't go unnoticed.
+ *   - Residents can't write user_logs (its FK points at staff `users`),
+ *     so these events go to error_log, like resident logins already do.
+ *
+ * Staff accounts are NOT covered: the System Administrator resets those
+ * (separation of duties; see CLAUDE.md).
+ * =====================================================================
+ */
+
+require_once __DIR__ . '/otp.php';
+
+const RECOVERY_PENDING_SECONDS = 900; // 15 minutes to finish a reset / email change
+const RECOVERY_PASSWORD_MIN = 8;      // same minimum as registration (register.php)
+
+/** Why a new password is not acceptable, or null if it is. */
+function recovery_password_error(string $password, string $confirm): ?string
+{
+    if (strlen($password) < RECOVERY_PASSWORD_MIN) {
+        return 'Your new password must be at least ' . RECOVERY_PASSWORD_MIN . ' characters.';
+    }
+    if ($password !== $confirm) {
+        return 'The two passwords do not match.';
+    }
+    return null;
+}
+
+function recovery_lockout_message(): string
+{
+    return 'Too many failed attempts. Please wait ' . LOGIN_LOCKOUT_WINDOW_MINUTES . ' minutes and try again.';
+}
+
+/* ---------------------------------------------------------------------
+ * 1. Forgot password
+ * ------------------------------------------------------------------- */
+
+/** The reset in progress for this browser, or null (none / expired). */
+function recovery_reset_pending(): ?array
+{
+    $p = $_SESSION['pw_reset'] ?? null;
+    if (!is_array($p) || time() - (int) ($p['since'] ?? 0) > RECOVERY_PENDING_SECONDS) {
+        unset($_SESSION['pw_reset']);
+        return null;
+    }
+    return $p;
+}
+
+/**
+ * Start (or resend) a reset. Always answers the same way whether or not
+ * the identifier matches an account; a throttled resend is silent too,
+ * since "please wait" would reveal that the account exists.
+ *
+ * @return array{ok: bool, error?: string, message?: string}
+ */
+function recovery_reset_send(PDO $pdo, string $identifier): array
+{
+    $identifier = trim($identifier);
+    if ($identifier === '' || mb_strlen($identifier) > 100) {
+        return ['ok' => false, 'error' => 'Enter your username or email address.'];
+    }
+    if (login_is_locked_out($identifier)) {
+        return ['ok' => false, 'error' => recovery_lockout_message()];
+    }
+
+    $id = null;
+    $account = get_resident_from_db($identifier);
+    $email = $account ? trim((string) $account['email']) : '';
+    if ($account && $account['verification_status'] === VERIFICATION_VERIFIED && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $id = (int) $account['id'];
+        $res = otp_issue($pdo, 'reset', 'reset:resident:' . $id, null, $id, 'email', $email);
+        if (!$res['ok']) {
+            error_log("Password reset code not sent (resident #{$id}): " . $res['error']);
+        }
+    }
+
+    $_SESSION['pw_reset'] = ['identifier' => $identifier, 'id' => $id, 'since' => time()];
+    return ['ok' => true, 'message' => 'If an account matches, we emailed a 6-digit code to its email address. '
+        . 'It expires in ' . OTP_TTL_MINUTES . ' minutes. Check your Spam or Promotions folder. A new code can be requested once a minute.'];
+}
+
+/**
+ * The code and new password were submitted.
+ *
+ * @return array{ok: bool, error?: string, restart?: bool}
+ */
+function recovery_reset_complete(PDO $pdo, string $code, string $password, string $confirm): array
+{
+    $p = recovery_reset_pending();
+    if (!$p) {
+        return ['ok' => false, 'restart' => true, 'error' => 'This reset timed out. Please start again.'];
+    }
+    if (login_is_locked_out($p['identifier'])) {
+        unset($_SESSION['pw_reset']);
+        return ['ok' => false, 'restart' => true, 'error' => recovery_lockout_message()];
+    }
+    // Password rules first: a code is single-use, so don't burn it on a typo.
+    if ($err = recovery_password_error($password, $confirm)) {
+        return ['ok' => false, 'error' => $err];
+    }
+
+    $generic = ['ok' => false, 'error' => 'That code is incorrect or has expired. Check the code, or request a new one.'];
+
+    if ($p['id'] === null) { // no such account: behave exactly like a wrong code
+        record_failed_login($p['identifier']);
+        return $generic;
+    }
+    $id = (int) $p['id'];
+
+    $res = otp_check($pdo, 'reset', 'reset:resident:' . $id, $code);
+    if (!$res['ok']) {
+        if (!empty($res['wrong'])) {
+            record_failed_login($p['identifier']);
+        }
+        return $generic;
+    }
+
+    $account = otp_load_account($pdo, 'resident', $id);
+    if (!$account) {
+        unset($_SESSION['pw_reset']);
+        return ['ok' => false, 'restart' => true, 'error' => 'This account can no longer sign in. Please visit the Barangay Hall.'];
+    }
+
+    // The code reached the account's email, so that address is proven too.
+    $pdo->prepare('UPDATE resident_records SET password = ?, email_verified_at = COALESCE(email_verified_at, NOW()), date_modified = NOW() WHERE id = ? AND archive IS NULL')
+        ->execute([hash_password($password), $id]);
+    otp_login_details_changed($pdo, 'resident', $id, (string) $account['email'], false, ['password'], 'a password reset from the Residents Portal');
+
+    clear_login_attempts($p['identifier']);
+    unset($_SESSION['pw_reset']);
+    error_log("Resident password reset: resident_records.id={$id}");
+    return ['ok' => true];
+}
+
+/* ---------------------------------------------------------------------
+ * 2. Change password (logged in)
+ * ------------------------------------------------------------------- */
+
+/** @return array{ok: bool, error?: string} */
+function recovery_change_password(PDO $pdo, int $id, string $current, string $new, string $confirm): array
+{
+    $account = otp_load_account($pdo, 'resident', $id);
+    if (!$account) {
+        return ['ok' => false, 'error' => 'We could not load your account. Please log in again.'];
+    }
+    if (login_is_locked_out($account['username'])) {
+        return ['ok' => false, 'error' => recovery_lockout_message()];
+    }
+    if (!verify_password($current, (string) $account['password'])) {
+        record_failed_login($account['username']);
+        return ['ok' => false, 'error' => 'Your current password is incorrect.'];
+    }
+    if ($err = recovery_password_error($new, $confirm)) {
+        return ['ok' => false, 'error' => $err];
+    }
+    if (verify_password($new, (string) $account['password'])) {
+        return ['ok' => false, 'error' => 'Your new password must be different from your current one.'];
+    }
+
+    $pdo->prepare('UPDATE resident_records SET password = ?, date_modified = NOW() WHERE id = ? AND archive IS NULL')
+        ->execute([hash_password($new), $id]);
+    otp_login_details_changed($pdo, 'resident', $id, (string) $account['email'], false, ['password'], 'you, from My Profile');
+
+    clear_login_attempts($account['username']);
+    session_regenerate_id(true);
+    error_log("Resident changed password: resident_records.id={$id}");
+    return ['ok' => true];
+}
+
+/* ---------------------------------------------------------------------
+ * 3. Change email (logged in)
+ * ------------------------------------------------------------------- */
+
+/** The email change this resident has started and not finished, or null. */
+function recovery_email_pending(int $id): ?array
+{
+    $p = $_SESSION['email_change'] ?? null;
+    if (!is_array($p) || (int) ($p['id'] ?? 0) !== $id || time() - (int) ($p['since'] ?? 0) > RECOVERY_PENDING_SECONDS) {
+        unset($_SESSION['email_change']);
+        return null;
+    }
+    return $p;
+}
+
+/**
+ * Step 1: current password + the new address; emails a code to the NEW one.
+ *
+ * @return array{ok: bool, error?: string, message?: string}
+ */
+function recovery_email_send(PDO $pdo, int $id, string $password, string $new_email): array
+{
+    $account = otp_load_account($pdo, 'resident', $id);
+    if (!$account) {
+        return ['ok' => false, 'error' => 'We could not load your account. Please log in again.'];
+    }
+    if (login_is_locked_out($account['username'])) {
+        return ['ok' => false, 'error' => recovery_lockout_message()];
+    }
+    if (!verify_password($password, (string) $account['password'])) {
+        record_failed_login($account['username']);
+        return ['ok' => false, 'error' => 'Your current password is incorrect.'];
+    }
+
+    $new_email = trim($new_email);
+    if (!filter_var($new_email, FILTER_VALIDATE_EMAIL) || mb_strlen($new_email) > 100) {
+        return ['ok' => false, 'error' => 'Please enter a valid email address.'];
+    }
+    if (mb_strtolower($new_email) === mb_strtolower(trim((string) $account['email']))) {
+        return ['ok' => false, 'error' => 'That is already your email address.'];
+    }
+    $taken = $pdo->prepare('SELECT 1 FROM resident_records WHERE email = ? AND id <> ?');
+    $taken->execute([$new_email, $id]);
+    if ($taken->fetchColumn()) {
+        return ['ok' => false, 'error' => 'That email address is already used by another account.'];
+    }
+
+    $res = otp_issue($pdo, 'email', 'email:resident:' . $id, null, $id, 'email', $new_email);
+    if (!$res['ok']) {
+        return ['ok' => false, 'error' => $res['error']];
+    }
+    $_SESSION['email_change'] = ['id' => $id, 'email' => $new_email, 'since' => time()];
+    return ['ok' => true, 'message' => 'We emailed a 6-digit code to ' . otp_mask_email($new_email) . '. Enter it below to confirm the change.'];
+}
+
+/**
+ * Step 2: the code from the new address. Only now does the email change.
+ *
+ * @return array{ok: bool, error?: string, restart?: bool}
+ */
+function recovery_email_verify(PDO $pdo, int $id, string $code): array
+{
+    $p = recovery_email_pending($id);
+    $account = $p ? otp_load_account($pdo, 'resident', $id) : null;
+    if (!$account) {
+        return ['ok' => false, 'restart' => true, 'error' => 'This change timed out. Please start again.'];
+    }
+    if (login_is_locked_out($account['username'])) {
+        unset($_SESSION['email_change']);
+        return ['ok' => false, 'restart' => true, 'error' => recovery_lockout_message()];
+    }
+
+    $res = otp_check($pdo, 'email', 'email:resident:' . $id, $code);
+    if (!$res['ok']) {
+        if (!empty($res['wrong'])) {
+            record_failed_login($account['username']);
+        }
+        return ['ok' => false, 'error' => $res['error'], 'restart' => !empty($res['expired'])];
+    }
+
+    $old_email = (string) $account['email'];
+    try {
+        $pdo->prepare('UPDATE resident_records SET email = ?, email_verified_at = NOW(), date_modified = NOW() WHERE id = ? AND archive IS NULL')
+            ->execute([$p['email'], $id]);
+    } catch (PDOException $e) {
+        unset($_SESSION['email_change']);
+        if ($e->getCode() === '23000') { // someone registered it in the meantime (UNIQUE email)
+            return ['ok' => false, 'restart' => true, 'error' => 'That email address was just taken by another account. Please choose a different one.'];
+        }
+        error_log('recovery_email_verify: ' . $e->getMessage());
+        return ['ok' => false, 'restart' => true, 'error' => 'Something went wrong while saving. Please try again.'];
+    }
+
+    // email_changed=false: the new address was just proven by the code, so
+    // don't clear email_verified_at; the notice still goes to the OLD one.
+    otp_login_details_changed($pdo, 'resident', $id, $old_email, false, ['email address'], 'you, from My Profile');
+
+    clear_login_attempts($account['username']);
+    unset($_SESSION['email_change']);
+    error_log("Resident changed email: resident_records.id={$id}");
+    return ['ok' => true];
+}

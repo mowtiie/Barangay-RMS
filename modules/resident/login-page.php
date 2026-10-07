@@ -52,6 +52,7 @@ require __DIR__ . '/partials/header.php';
                 <div class="form-group">
                     <label for="login-page-password">Password</label>
                     <input type="password" id="login-page-password" name="password" class="form-input" autocomplete="current-password" required>
+                    <a href="<?= esc($portal) ?>/forgot-password.php" class="form-help">Forgot password?</a>
                 </div>
 
                 <button type="submit" class="btn btn-primary" style="width: 100%;">Log In</button>
