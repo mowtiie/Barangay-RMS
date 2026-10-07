@@ -13,7 +13,8 @@
  * tagline: the navbar brand sits right above on every page. The icons
  * are aria-hidden, so each item carries an .sr-only label instead. All
  * contact data comes from Barangay Settings (2.8.5), never hardcoded.
- * The staff login is deliberately NOT linked here (see /staff).
+ * The staff login is deliberately NOT linked here; it is linked only from
+ * the resident login modal (see /staff, partials/login-modal.php).
  * =====================================================================
  */
 require_once __DIR__ . '/../../../includes/barangay-settings.php';

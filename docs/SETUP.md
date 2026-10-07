@@ -183,9 +183,9 @@ http://localhost/Barangay-RMS
 http://localhost/Barangay-RMS/staff
 ```
 This is just a convenience redirect to `modules/admin/login.php`  hand
-it to staff instead of the long path. It is intentionally not linked
-from any public portal page (the admin subsystem stays off the public
-site's link graph and out of search results); it isn't a secret, so the
+it to staff instead of the long path. It is linked publicly only from
+the resident login modal ("Barangay staff? Sign in here", 2026-10), not
+from the home page, navbar or footer, and the login page is `noindex`; it isn't a secret, so the
 login page itself carries the real protection (CSRF, per-username+IP
 lockout, enumeration-safe errors, Argon2id, session-role revalidation).
 

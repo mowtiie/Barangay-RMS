@@ -10,14 +10,14 @@
  * so staff can be handed one easy address instead of the full
  * ".../modules/admin/login.php" path.
  *
- * DELIBERATELY NOT LINKED from any public Residents Portal page. The
- * staff login is not a secret  the path is guessable and the login
+ * LINKED ONLY from the resident login modal ("Barangay staff? Sign in
+ * here", 2026-10), not from the home page, navbar or footer. The staff
+ * login is not a secret  the path is guessable and the login
  * page defends itself (CSRF, per-username+IP lockout, enumeration-safe
- * errors, Argon2id, 60s session-role revalidation). But we don't
- * advertise the administrative subsystem on the public site's link
- * graph either: keeping it off the portal's pages (and out of search
- * results  see the noindex tag on the login page) cuts opportunistic
- * scanner/bot traffic and keeps the two subsystems cleanly separate.
+ * errors, Argon2id, OTP, 60s session-role revalidation). Keeping it off
+ * the portal's other pages (and out of search results  see the noindex
+ * tag on the login page) cuts opportunistic scanner/bot traffic and
+ * keeps the two subsystems cleanly separate.
  * The extensionless "/staff" form is wired up in .htaccess.
  * =====================================================================
  */
