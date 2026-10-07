@@ -147,6 +147,13 @@ steps 2–4 actually happens live.
 - [ ] As `qatest1`: reload any portal page → bell shows an unread badge
       → click it → the new announcement is listed → click **View all
       announcements** → reload → badge is gone.
+- [ ] **Several images**: post an announcement with 3 images → the grid
+      card shows the first with a "3 photos" badge → the detail page shows
+      Previous / Next, a "1 / 3" counter and a thumbnail strip, and clicking
+      the big image zooms the current one. Edit it: tick **Remove** on one,
+      choose another as **Cover**, add a new one → saved order and cover are
+      right, and a 7th image is refused. An older single-image post still
+      shows normally.
 
 ### A12. Chatbot
 - [ ] Click the floating chat bubble (bottom-right, any resident page,

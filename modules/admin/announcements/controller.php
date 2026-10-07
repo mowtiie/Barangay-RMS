@@ -24,6 +24,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/sms-helper.php';
 require_once __DIR__ . '/../../../includes/announcement-notify.php';
+require_once __DIR__ . '/../../../includes/announcement-images.php';
 require_once __DIR__ . '/../../../includes/payment-acknowledgement.php'; // email_process_queue()
 require_once __DIR__ . '/../../../includes/html-sanitizer.php';
 
@@ -105,24 +106,30 @@ function handle_add(): void
 
     [$errors, $data] = validate_announcement_input($_POST);
 
-    // Optional image  same validation every other upload in this
-    // project uses: extension is derived from the real MIME finfo reads
-    // out of the bytes, the browser filename is thrown away, /uploads
-    // blocks script execution as a second layer.
-    $image_path = null;
-    if (!empty($_FILES['file_name']['name'])) {
-        $upload = handle_image_upload($_FILES['file_name'], 'announcements', ['image/jpeg', 'image/png', 'image/webp']);
-        if (!$upload['ok']) {
-            $errors[] = $upload['error'];
-        } else {
-            $image_path = $upload['path'];
+    // Optional images (up to ANNOUNCEMENT_IMAGE_MAX, the first is the
+    // cover)  same validation every other upload in this project uses:
+    // extension is derived from the real MIME finfo reads out of the
+    // bytes, the browser filename is thrown away, /uploads blocks script
+    // execution as a second layer. See includes/announcement-images.php.
+    $new_paths = [];
+    $upload = announcement_images_upload($_FILES['images'] ?? null);
+    if (!$upload['ok']) {
+        $errors[] = $upload['error'];
+    } else {
+        $new_paths = $upload['paths'];
+        if (count($new_paths) > ANNOUNCEMENT_IMAGE_MAX) {
+            $errors[] = 'An announcement can have at most ' . ANNOUNCEMENT_IMAGE_MAX . ' images.';
         }
     }
 
     if (!empty($errors)) {
+        foreach ($new_paths as $p) {
+            announcement_image_delete($p); // don't leave this request's uploads orphaned
+        }
         flash_form_errors($errors, $_POST);
         redirect(BASE_URL . '/modules/admin/announcements/form.php');
     }
+    $image_path = announcement_images_encode($new_paths);
 
     try {
         $stmt = $pdo->prepare(
@@ -182,6 +189,9 @@ function handle_add(): void
             'success'
         );
     } catch (PDOException $e) {
+        foreach ($new_paths as $p) {
+            announcement_image_delete($p);
+        }
         error_log('Add announcement failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
         redirect(BASE_URL . '/modules/admin/announcements/form.php');
@@ -209,23 +219,36 @@ function handle_edit(): void
 
     [$errors, $data] = validate_announcement_input($_POST);
 
-    $image_path = $existing['file_name']; // keep current unless replaced
-    if (!empty($_FILES['file_name']['name'])) {
-        $upload = handle_image_upload($_FILES['file_name'], 'announcements', ['image/jpeg', 'image/png', 'image/webp']);
-        if (!$upload['ok']) {
-            $errors[] = $upload['error'];
-        } else {
-            // The old file is left on disk on purpose  same call made
-            // by residents/officials edit; a later cleanup pass can
-            // sweep orphans if it matters.
-            $image_path = $upload['path'];
+    // Images: start from what is stored (never from posted paths), drop the
+    // ones ticked Remove, move the chosen cover to the front, then append any
+    // newly uploaded ones.
+    $current = announcement_image_paths($existing['file_name']);
+    $remove = array_values(array_intersect($current, array_map('strval', (array) ($_POST['remove'] ?? []))));
+    $kept = array_values(array_diff($current, $remove));
+    $cover = (string) ($_POST['cover'] ?? '');
+    if ($cover !== '' && in_array($cover, $kept, true)) {
+        $kept = array_merge([$cover], array_values(array_diff($kept, [$cover])));
+    }
+
+    $new_paths = [];
+    $upload = announcement_images_upload($_FILES['images'] ?? null);
+    if (!$upload['ok']) {
+        $errors[] = $upload['error'];
+    } else {
+        $new_paths = $upload['paths'];
+        if (count($kept) + count($new_paths) > ANNOUNCEMENT_IMAGE_MAX) {
+            $errors[] = 'An announcement can have at most ' . ANNOUNCEMENT_IMAGE_MAX . ' images. Remove some, or pick fewer new ones.';
         }
     }
 
     if (!empty($errors)) {
+        foreach ($new_paths as $p) {
+            announcement_image_delete($p);
+        }
         flash_form_errors($errors, $_POST);
         redirect(BASE_URL . '/modules/admin/announcements/form.php?id=' . $id);
     }
+    $image_path = announcement_images_encode(array_merge($kept, $new_paths));
 
     try {
         $stmt = $pdo->prepare(
@@ -240,6 +263,11 @@ function handle_edit(): void
             $id,
         ]);
 
+        // Removed images are deleted only once the row no longer points at them.
+        foreach ($remove as $p) {
+            announcement_image_delete($p);
+        }
+
         log_activity(
             (int) $_SESSION['user_id'],
             'Edited announcement: ' . $data['announcement_title'] . " (#$id)"
@@ -247,6 +275,9 @@ function handle_edit(): void
 
         redirect(BASE_URL . '/modules/admin/announcements/index.php', 'Announcement updated.', 'success');
     } catch (PDOException $e) {
+        foreach ($new_paths as $p) {
+            announcement_image_delete($p);
+        }
         error_log('Edit announcement failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
         redirect(BASE_URL . '/modules/admin/announcements/form.php?id=' . $id);

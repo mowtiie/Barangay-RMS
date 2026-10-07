@@ -8,15 +8,16 @@
  * announcements/)  this page only reads. Each card links through to
  * announcements-view.php for the full text + full-size infographic.
  *
- * Image note: announcements.file_name stores a path relative to
- * /uploads/ (the same convention handle_image_upload() in
- * includes/helpers.php returns, e.g. 'announcements/ab12cd.jpg') 
- * rendered below as BASE_URL . '/uploads/' . file_name. The grid card
- * crops it to a 16:9 thumbnail; announcements-view.php shows it whole.
+ * Image note: announcements.file_name holds one path relative to /uploads/
+ * (e.g. 'announcements/ab12cd.jpg') or, with several images, a JSON array
+ * of them; see includes/announcement-images.php. The grid card shows the
+ * first (the cover) cropped to a 16:9 thumbnail, with a "N photos" badge
+ * when there are more; announcements-view.php shows them all, whole.
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../includes/init.php';
+require_once __DIR__ . '/../../includes/announcement-images.php'; // announcement_image_paths()
 
 // ---------------------------------------------------------------------
 // Pagination
@@ -92,15 +93,21 @@ require __DIR__ . '/partials/header.php';
             // for a legacy plain-text row (there's nothing to strip).
             $plain = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($ann['announcement_desc'] ?? ''))));
             $excerpt = mb_strlen($plain) > 160 ? mb_substr($plain, 0, 160) . '…' : $plain;
+            $images = announcement_image_paths($ann['file_name'] ?? null);
             ?>
             <a href="<?= esc($view_url) ?>" class="announcement-card">
-                <?php if (!empty($ann['file_name'])): ?>
-                    <img
-                        src="<?= esc(BASE_URL . '/uploads/' . $ann['file_name']) ?>"
-                        alt="<?= esc($ann['announcement_title']) ?>"
-                        class="announcement-card-media"
-                        loading="lazy"
-                    >
+                <?php if ($images): ?>
+                    <div class="announcement-card-mediawrap">
+                        <img
+                            src="<?= esc(announcement_image_url($images[0])) ?>"
+                            alt="<?= esc($ann['announcement_title']) ?>"
+                            class="announcement-card-media"
+                            loading="lazy"
+                        >
+                        <?php if (count($images) > 1): ?>
+                            <span class="announcement-card-count"><?= count($images) ?> photos</span>
+                        <?php endif; ?>
+                    </div>
                 <?php else: ?>
                     <div class="announcement-card-media announcement-card-media--empty" aria-hidden="true">&#128227;</div>
                 <?php endif; ?>
