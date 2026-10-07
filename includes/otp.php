@@ -461,8 +461,8 @@ function otp_register_key(string $email): string
 function otp_register_send(PDO $pdo, string $email): array
 {
     $email = trim($email);
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 100) {
-        return ['ok' => false, 'error' => 'Please enter a valid email address.'];
+    if ($problem = input_email_error($email)) { // valid, and short enough for resident_records.email
+        return ['ok' => false, 'error' => $problem];
     }
     // Registration already says this on submit; saying it before sending a
     // code avoids emailing someone who already has an account.

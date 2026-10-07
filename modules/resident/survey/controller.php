@@ -36,6 +36,17 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
 
 [$errors, $data] = validate_survey_input($_POST);
 
+// Someone else's survey for this same person is already waiting (e.g. a BHW
+// encoded them): refuse a second copy. The resident's own pending survey is
+// not a duplicate; resubmitting updates it (below).
+if (empty($errors)) {
+    $waiting = find_pending_survey_duplicate($pdo, $data, (int) $_SESSION['user_id']);
+    if ($waiting) {
+        $errors[] = 'A survey for this person was already submitted on ' . format_date($waiting['date_added'], 'M j, Y')
+            . ' and is waiting for review. You don\'t need to submit another one.';
+    }
+}
+
 if (!empty($errors)) {
     flash_form_errors($errors, $_POST);
     redirect(BASE_URL . '/modules/resident/survey/index.php');

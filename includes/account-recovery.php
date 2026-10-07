@@ -249,8 +249,8 @@ function recovery_email_send(PDO $pdo, int $id, string $password, string $new_em
     }
 
     $new_email = trim($new_email);
-    if (!filter_var($new_email, FILTER_VALIDATE_EMAIL) || mb_strlen($new_email) > 100) {
-        return ['ok' => false, 'error' => 'Please enter a valid email address.'];
+    if ($problem = input_email_error($new_email)) { // valid, and short enough for resident_records.email
+        return ['ok' => false, 'error' => $problem];
     }
     if (mb_strtolower($new_email) === mb_strtolower(trim((string) $account['email']))) {
         return ['ok' => false, 'error' => 'That is already your email address.'];

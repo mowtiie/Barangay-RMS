@@ -232,11 +232,11 @@ require __DIR__ . '/../portal/partials/header.php';
             <div class="survey-grid">
                 <div class="form-group">
                     <label for="religion">Religion</label>
-                    <input type="text" id="religion" name="religion" class="form-input<?= $pf('religion') ?>" value="<?= esc($val('religion')) ?>">
+                    <input type="text" id="religion" name="religion" maxlength="50" class="form-input<?= $pf('religion') ?>" value="<?= esc($val('religion')) ?>">
                 </div>
                 <div class="form-group">
                     <label for="nationality">Nationality</label>
-                    <input type="text" id="nationality" name="nationality" class="form-input<?= $pf('nationality') ?>" value="<?= esc($val('nationality') ?: 'Filipino') ?>">
+                    <input type="text" id="nationality" name="nationality" maxlength="50" class="form-input<?= $pf('nationality') ?>" value="<?= esc($val('nationality') ?: 'Filipino') ?>">
                 </div>
                 <?php render_pob_fields($val('pob_city'), $val('pob_province'), '', [
                     'hint'             => 'Where you were born, not where you live now.',
@@ -245,7 +245,7 @@ require __DIR__ . '/../portal/partials/header.php';
                 ]); ?>
                 <div class="form-group">
                     <label for="occupation">Occupation</label>
-                    <input type="text" id="occupation" name="occupation" class="form-input<?= $pf('occupation') ?>" value="<?= esc($val('occupation')) ?>">
+                    <input type="text" id="occupation" name="occupation" maxlength="255" class="form-input<?= $pf('occupation') ?>" value="<?= esc($val('occupation')) ?>">
                     <span class="form-help">Write "None" or "Student" if it applies.</span>
                 </div>
             </div>
@@ -256,22 +256,22 @@ require __DIR__ . '/../portal/partials/header.php';
             <div class="survey-grid">
                 <div class="form-group">
                     <label for="contact_no">Contact number</label>
-                    <input type="text" id="contact_no" name="contact_no" class="form-input<?= $pf('contact_no') ?>" value="<?= esc($val('contact_no')) ?>" inputmode="tel">
+                    <input type="text" id="contact_no" name="contact_no" maxlength="20" class="form-input<?= $pf('contact_no') ?>" value="<?= esc($val('contact_no')) ?>" inputmode="tel">
                     <span class="form-help">Optional. Used if the barangay needs to reach you.</span>
                 </div>
                 <div class="form-group">
                     <label for="national_id_no">Government ID number</label>
-                    <input type="text" id="national_id_no" name="national_id_no" class="form-input<?= $pf('national_id_no') ?>" value="<?= esc($val('national_id_no')) ?>">
+                    <input type="text" id="national_id_no" name="national_id_no" maxlength="50" class="form-input<?= $pf('national_id_no') ?>" value="<?= esc($val('national_id_no')) ?>">
                     <span class="form-help">Optional. For example your PhilSys, UMID or driver's license number.</span>
                 </div>
                 <div class="form-group">
                     <label for="sitio">Sitio</label>
-                    <input type="text" id="sitio" name="sitio" class="form-input<?= $pf('sitio') ?>" value="<?= esc($val('sitio')) ?>">
+                    <input type="text" id="sitio" name="sitio" maxlength="50" class="form-input<?= $pf('sitio') ?>" value="<?= esc($val('sitio')) ?>">
                     <span class="form-help">The part of the barangay where you live.</span>
                 </div>
                 <div class="form-group">
                     <label for="house_no">House number</label>
-                    <input type="text" id="house_no" name="house_no" class="form-input<?= $pf('house_no') ?>" value="<?= esc($val('house_no')) ?>">
+                    <input type="text" id="house_no" name="house_no" maxlength="50" class="form-input<?= $pf('house_no') ?>" value="<?= esc($val('house_no')) ?>">
                 </div>
             </div>
         </fieldset>
@@ -290,7 +290,7 @@ require __DIR__ . '/../portal/partials/header.php';
                 </div>
                 <div class="form-group">
                     <label for="precinct_no">Precinct number</label>
-                    <input type="text" id="precinct_no" name="precinct_no" class="form-input<?= $pf('precinct_no') ?>" value="<?= esc($val('precinct_no')) ?>">
+                    <input type="text" id="precinct_no" name="precinct_no" maxlength="50" class="form-input<?= $pf('precinct_no') ?>" value="<?= esc($val('precinct_no')) ?>">
                     <span class="form-help">Found on your voter's ID or certification. Leave blank if unsure.</span>
                 </div>
             </div>

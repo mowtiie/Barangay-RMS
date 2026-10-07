@@ -28,6 +28,7 @@
 
 require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/place-of-birth.php'; // pob_validate()
+require_once __DIR__ . '/input-validation.php'; // names, contact number, lengths, date of birth
 
 /** survey_submissions.submitted_via values (schema comment + CHECK-by-convention). */
 const SURVEY_VIA_ONLINE = 'Online';
@@ -109,24 +110,34 @@ function validate_survey_input(array $post): array
     $d['voter_status'] = trim($post['voter_status'] ?? '') ?: null;
     $d['precinct_no'] = trim($post['precinct_no'] ?? '') ?: null;
 
-    if ($d['firstname'] === '') {
-        $errors[] = 'First name is required.';
-    }
-    if ($d['lastname'] === '') {
-        $errors[] = 'Last name is required.';
-    }
-
-    if ($d['dob'] === null) {
-        $errors[] = 'Date of birth is required.';
-    } else {
-        $dt = DateTime::createFromFormat('Y-m-d', $d['dob']);
-        if (!$dt || $dt->format('Y-m-d') !== $d['dob']) {
-            $errors[] = 'Date of birth is not a valid date.';
-        } elseif ($dt > new DateTime()) {
-            $errors[] = 'Date of birth cannot be in the future.';
+    // Shared rules (includes/input-validation.php): required names with a
+    // sane character set and the database's length limits, a real date of
+    // birth, a Philippine contact number (normalized), and length caps on
+    // the free-text fields, so a bad value is refused here instead of
+    // failing (or being truncated) when a Secretary verifies it.
+    foreach ([
+        input_name_error('First name', $d['firstname']),
+        input_name_error('Middle name', $d['midname'], false),
+        input_name_error('Last name', $d['lastname']),
+        input_dob_error($d['dob']),
+        input_id_number_error($d['national_id_no']),
+        input_text_error('Religion', $d['religion']),
+        input_text_error('Nationality', $d['nationality']),
+        input_text_error('Sitio', $d['sitio']),
+        input_text_error('House number', $d['house_no']),
+        input_text_error('Precinct number', $d['precinct_no']),
+        input_text_error('Occupation', $d['occupation'], INPUT_OCCUPATION_MAX),
+    ] as $problem) {
+        if ($problem !== null) {
+            $errors[] = $problem;
         }
     }
-
+    [$contact_error, $contact] = input_contact_check($d['contact_no']);
+    if ($contact_error !== null) {
+        $errors[] = $contact_error;
+    } else {
+        $d['contact_no'] = $contact;
+    }
     if ($d['gender'] !== null && !in_array($d['gender'], SURVEY_GENDERS, true)) {
         $errors[] = 'Invalid gender selected.';
     }
@@ -140,6 +151,39 @@ function validate_survey_input(array $post): array
     return [$errors, $d];
 }
 
+/**
+ * Is a survey for this same person (name + date of birth) already waiting
+ * for review? Catches a double entry before it reaches the Secretary's
+ * queue, which the resident-records duplicate check below can't see
+ * (that one only compares against people already on file).
+ *
+ * @param int|null $ignore_submitter_resident_id an online resident's OWN pending
+ *        survey is not a duplicate of itself (resubmitting updates it)
+ * @return array|null the waiting submission's id + date_added, or null
+ */
+function find_pending_survey_duplicate(PDO $pdo, array $data, ?int $ignore_submitter_resident_id = null): ?array
+{
+    if (empty($data['firstname']) || empty($data['lastname']) || empty($data['dob'])) {
+        return null;
+    }
+    $stmt = $pdo->prepare(
+        "SELECT id, date_added FROM survey_submissions
+         WHERE verification_status = 'Pending'
+           AND LOWER(TRIM(JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.firstname')))) = ?
+           AND LOWER(TRIM(JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.lastname')))) = ?
+           AND JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.dob')) = ?
+           AND (? IS NULL OR submitted_by_resident_id IS NULL OR submitted_by_resident_id <> ?)
+         ORDER BY id LIMIT 1"
+    );
+    $stmt->execute([
+        mb_strtolower(trim($data['firstname'])),
+        mb_strtolower(trim($data['lastname'])),
+        $data['dob'],
+        $ignore_submitter_resident_id,
+        $ignore_submitter_resident_id,
+    ]);
+    return $stmt->fetch() ?: null;
+}
 /**
  * THE DUPLICATE/FRAUD CHECK (MODULE_SPEC.md 1.1.3): looks for an
  * existing, active resident_records row that plausibly IS the person

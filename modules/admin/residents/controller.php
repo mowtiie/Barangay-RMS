@@ -101,6 +101,7 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/input-validation.php'; // shared name / contact / length rules (2026-10)
 
 // Any logged-in staff member gets past this line; the actual gate is
 // per-action, below (require_permission in each case)  module 2.8.4.
@@ -191,22 +192,36 @@ function validate_resident_input(array $post): array {
     $data['precinct_no'] = trim($post['precinct_no'] ?? '') ?: null;
     $data['household_id'] = ($post['household_id'] ?? '') !== '' ? (int)$post['household_id'] : null;
 
-    if ($data['firstname'] === '') {
-        $errors[] = 'First name is required.';
-    }
-    if ($data['lastname'] === '') {
-        $errors[] = 'Last name is required.';
-    }
-    if ($data['email'] !== null && !is_valid_email($data['email'])) {
-        $errors[] = 'Please enter a valid email address.';
-    }
-    if ($data['dob'] !== null) {
-        $d = DateTime::createFromFormat('Y-m-d', $data['dob']);
-        if (!$d || $d->format('Y-m-d') !== $data['dob']) {
-            $errors[] = 'Date of birth is not a valid date.';
-        } elseif ($d > new DateTime()) {
-            $errors[] = 'Date of birth cannot be in the future.';
+    // Shared rules (includes/input-validation.php), the same ones the
+    // survey and registration use: name characters and the database's
+    // length limits, email length, a real date of birth, a Philippine
+    // contact number (normalized), and caps on the free-text fields.
+    foreach ([
+        input_name_error('First name', $data['firstname']),
+        input_name_error('Middle name', $data['midname'], false),
+        input_name_error('Last name', $data['lastname']),
+        input_email_error($data['email'], false),
+        input_dob_error($data['dob'], false),
+        input_id_number_error($data['national_id_no']),
+        input_text_error('Religion', $data['religion']),
+        input_text_error('Nationality', $data['nationality']),
+        input_text_error('Sitio', $data['sitio']),
+        input_text_error('House number', $data['house_no']),
+        input_text_error('Precinct number', $data['precinct_no']),
+        input_text_error('Occupation', $data['occupation'], INPUT_OCCUPATION_MAX),
+    ] as $problem) {
+        if ($problem !== null) {
+            $errors[] = $problem;
         }
+    }
+    [$contact_error, $contact] = input_contact_check($data['contact_no']);
+    if ($contact_error !== null) {
+        $errors[] = $contact_error;
+    } else {
+        $data['contact_no'] = $contact;
+    }
+    if ($data['vaccination_status'] !== null && ($data['vaccination_status'] < 0 || $data['vaccination_status'] > 3)) {
+        $errors[] = 'Please choose a vaccination status from the list.';
     }
     if ($data['household_id'] !== null) {
         $stmt = $pdo->prepare('SELECT id FROM households WHERE id = ? AND archive IS NULL');

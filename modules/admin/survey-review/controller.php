@@ -352,6 +352,15 @@ function handle_intake(): void
 
     [$errors, $data] = validate_survey_input($_POST);
 
+    // Already waiting in the queue (online or another BHW entry)? Don't add a second copy.
+    if (empty($errors)) {
+        $waiting = find_pending_survey_duplicate($pdo, $data);
+        if ($waiting) {
+            $errors[] = 'A survey for this person (same name and date of birth) is already waiting for review since '
+                . format_date($waiting['date_added'], 'M j, Y') . '. Ask the Secretary to review or reject it first.';
+        }
+    }
+
     if (!empty($errors)) {
         flash_form_errors($errors, $_POST);
         redirect('bhw-intake.php');

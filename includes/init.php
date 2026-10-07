@@ -17,6 +17,7 @@ require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/activity-logger.php';
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/input-validation.php'; // shared name / contact / length rules (2026-10)
 require_once __DIR__ . '/place-of-birth.php'; // pob_validate() / render_pob_fields() / pob_format(): City + Province of birth (2026-10)
 require_once __DIR__ . '/auth-helpers.php';
 require_once __DIR__ . '/permissions.php';
