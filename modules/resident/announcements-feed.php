@@ -15,6 +15,7 @@
 
 require_once __DIR__ . '/../../includes/init.php';
 require_once __DIR__ . '/../../includes/html-sanitizer.php'; // render_announcement_body()
+require_once __DIR__ . '/../../includes/announcement-images.php'; // announcement_image_paths()
 
 const ANNOUNCEMENTS_FEED_LIMIT = 20;
 
@@ -55,12 +56,14 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         <guid isPermaLink="true"><?= esc(APP_BASE_URL . '/modules/resident/announcements-view.php?id=' . (int) $ann['id']) ?></guid>
         <pubDate><?= esc(date('r', strtotime($ann['date_added']))) ?></pubDate>
         <description><![CDATA[<?= render_announcement_body($ann['announcement_desc'] ?? '') ?>]]></description>
-        <?php if (!empty($ann['file_name'])):
-            $image_path = __DIR__ . '/../../uploads/' . $ann['file_name'];
+        <?php // RSS 2.0 allows one <enclosure> per item: the cover image. ?>
+        <?php $cover = announcement_image_paths($ann['file_name'] ?? null)[0] ?? null; ?>
+        <?php if ($cover):
+            $image_path = __DIR__ . '/../../uploads/' . $cover;
             $mime = @getimagesize($image_path)['mime'] ?? 'image/jpeg';
             $size = @filesize($image_path) ?: 0;
         ?>
-        <enclosure url="<?= esc(APP_BASE_URL . '/uploads/' . $ann['file_name']) ?>" length="<?= (int) $size ?>" type="<?= esc($mime) ?>" />
+        <enclosure url="<?= esc(APP_BASE_URL . '/uploads/' . implode('/', array_map('rawurlencode', explode('/', $cover)))) ?>" length="<?= (int) $size ?>" type="<?= esc($mime) ?>" />
         <?php endif; ?>
     </item>
     <?php endforeach; ?>

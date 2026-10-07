@@ -6,17 +6,19 @@
  * Full view of a single announcement, reached from the grid on
  * announcements.php (MODULE_SPEC.md 1.3). No login required to view.
  *
- * Infographic note: announcements increasingly carry a full infographic
- * image. The grid card crops it to a 16:9 thumbnail; this page shows it
- * at its real aspect ratio (never cropped) and lets the reader click it
- * to zoom (assets/js/ui.js initLightbox()). Image path convention is the
- * same as announcements.php  file_name is relative to /uploads/.
+ * Infographic note: announcements increasingly carry full infographic
+ * images (several, since 2026-10). The grid card crops the cover to a 16:9
+ * thumbnail; this page shows each image at its real aspect ratio (never
+ * cropped), with Previous / Next and a thumbnail strip when there is more
+ * than one, and lets the reader click it to zoom (assets/js/ui.js
+ * initLightbox()). Path convention: includes/announcement-images.php.
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../includes/init.php';
 require_once __DIR__ . '/../../includes/html-sanitizer.php'; // render_announcement_body()
 require_once __DIR__ . '/../../includes/seo.php'; // seo_summary()
+require_once __DIR__ . '/../../includes/announcement-images.php'; // announcement_image_paths()
 
 $id = (int) ($_GET['id'] ?? 0);
 if ($id <= 0) {
@@ -46,8 +48,9 @@ $page_title = $ann['announcement_title'] . ' | Barangay Balibago, Lian, Batangas
 $meta_description = seo_summary((string) ($ann['announcement_desc'] ?? '')) ?: 'An announcement from Barangay Balibago, Lian, Batangas.';
 $meta_type = 'article';
 $canonical = APP_BASE_URL . '/modules/resident/announcements-view.php?id=' . (int) $ann['id'];
-$meta_image = !empty($ann['file_name']) && is_file(__DIR__ . '/../../uploads/' . $ann['file_name'])
-    ? APP_BASE_URL . '/uploads/' . implode('/', array_map('rawurlencode', explode('/', $ann['file_name'])))
+$images = announcement_image_paths($ann['file_name'] ?? null);
+$meta_image = $images && is_file(__DIR__ . '/../../uploads/' . $images[0])
+    ? APP_BASE_URL . '/uploads/' . implode('/', array_map('rawurlencode', explode('/', $images[0])))
     : null;
 $json_ld = seo_article_json_ld(
     (string) $ann['announcement_title'], $meta_description, $canonical, $meta_image,
@@ -59,13 +62,32 @@ require __DIR__ . '/partials/header.php';
 <p><a href="<?= esc($portal) ?>/announcements.php" class="back-link">&larr; Back to announcements</a></p>
 
 <article class="announcement-detail">
-    <?php if (!empty($ann['file_name'])): ?>
-        <img
-            src="<?= esc(BASE_URL . '/uploads/' . $ann['file_name']) ?>"
-            alt="<?= esc($ann['announcement_title']) ?>"
-            class="announcement-detail-image"
-            data-lightbox
-        >
+    <?php if ($images): ?>
+        <div class="announcement-gallery" id="announcement-gallery">
+            <div class="announcement-gallery-stage">
+                <img
+                    src="<?= esc(announcement_image_url($images[0])) ?>"
+                    alt="<?= esc($ann['announcement_title']) ?>"
+                    class="announcement-detail-image"
+                    id="gallery-main"
+                    data-lightbox
+                >
+                <?php if (count($images) > 1): ?>
+                    <button type="button" class="gallery-nav gallery-nav--prev" aria-label="Previous image" data-gallery-step="-1">&lsaquo;</button>
+                    <button type="button" class="gallery-nav gallery-nav--next" aria-label="Next image" data-gallery-step="1">&rsaquo;</button>
+                    <span class="gallery-count" id="gallery-count" aria-live="polite">1 / <?= count($images) ?></span>
+                <?php endif; ?>
+            </div>
+            <?php if (count($images) > 1): ?>
+                <div class="gallery-thumbs">
+                    <?php foreach ($images as $i => $img): ?>
+                        <button type="button" class="gallery-thumb<?= $i === 0 ? ' is-active' : '' ?>" data-src="<?= esc(announcement_image_url($img)) ?>" aria-label="Show image <?= (int) ($i + 1) ?> of <?= count($images) ?>">
+                            <img src="<?= esc(announcement_image_url($img)) ?>" alt="" loading="lazy">
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
     <?php endif; ?>
     <div class="announcement-detail-body">
         <h1><?= esc($ann['announcement_title']) ?></h1>
@@ -87,5 +109,28 @@ require __DIR__ . '/partials/header.php';
         <div class="announcement-text"><?= render_announcement_body($ann['announcement_desc'] ?? '') ?></div>
     </div>
 </article>
+
+<?php if (count($images) > 1): ?>
+<script>
+    (function () {
+        var main = document.getElementById('gallery-main');
+        var count = document.getElementById('gallery-count');
+        var thumbs = Array.prototype.slice.call(document.querySelectorAll('.gallery-thumb'));
+        var current = 0;
+
+        function show(i) {
+            current = (i + thumbs.length) % thumbs.length;
+            main.src = thumbs[current].dataset.src;
+            count.textContent = (current + 1) + ' / ' + thumbs.length;
+            thumbs.forEach(function (t, j) { t.classList.toggle('is-active', j === current); });
+        }
+
+        thumbs.forEach(function (t, j) { t.addEventListener('click', function () { show(j); }); });
+        document.querySelectorAll('[data-gallery-step]').forEach(function (b) {
+            b.addEventListener('click', function () { show(current + parseInt(b.dataset.galleryStep, 10)); });
+        });
+    })();
+</script>
+<?php endif; ?>
 
 <?php require __DIR__ . '/partials/footer.php'; ?>

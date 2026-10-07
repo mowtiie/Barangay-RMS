@@ -349,7 +349,7 @@ CREATE TABLE announcements (
   id INT AUTO_INCREMENT PRIMARY KEY,
   announcement_title VARCHAR(100) NOT NULL,
   announcement_desc LONGTEXT,
-  file_name LONGTEXT,
+  file_name LONGTEXT,                  -- image path ('announcements/x.jpg'), or since 2026-10 a JSON array of up to 6 paths (first = cover); see includes/announcement-images.php. No schema change.
   posted_by INT NULL,
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,

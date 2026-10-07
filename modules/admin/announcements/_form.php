@@ -4,14 +4,16 @@
  * ANNOUNCEMENT FORM PARTIAL  modules/admin/announcements/_form.php
  * =====================================================================
  * Shared by form.php (add + edit modes). Fields: announcement_title,
- * announcement_desc, file_name (optional JPG/PNG/WebP image  typically
- * an infographic). initImagePreview() in assets/js/ui.js renders a
- * thumbnail of the picked file before the form is saved. New announcements
- * (not edits) also get the "Alert residents" email / SMS checkboxes.
+ * announcement_desc, and up to 6 optional JPG/PNG/WebP images (images[]),
+ * stored in announcements.file_name  see includes/announcement-images.php.
+ * On edit, existing images can be removed or made the cover; the page's
+ * own script previews the newly picked files. New announcements (not
+ * edits) also get the "Alert residents" email / SMS checkboxes.
  * =====================================================================
  */
 
 require_once __DIR__ . '/../../../includes/html-sanitizer.php';
+require_once __DIR__ . '/../../../includes/announcement-images.php';
 
 $old = $old ?? [];
 $errors = $errors ?? [];
@@ -72,17 +74,92 @@ $announcement = $announcement ?? [];
         <p class="text-muted" id="announcement-editor-error" hidden><small class="alert alert-error">Details are required.</small></p>
     </div>
 
-    <div class="form-group">
-        <label for="file_name">Image / infographic (optional)</label>
-        <p class="text-muted"><small>JPG, PNG or WebP, up to <?= (int) (MAX_UPLOAD_SIZE / 1024 / 1024) ?>MB. Residents see it on the announcements grid and full-size when they open the post  a portrait infographic works well.</small></p>
-        <?php if (!empty($announcement['file_name'])): ?>
-            <div>
-                <img src="<?= esc(BASE_URL . '/uploads/' . $announcement['file_name']) ?>" alt="Current image" style="max-width:280px;display:block;margin-bottom:6px;border-radius:6px;">
-                <p><small>Uploading a new file will replace this.</small></p>
+    <?php
+    $current_images = announcement_image_paths($announcement['file_name'] ?? null);
+    $post_max_mb = max(1, (int) floor(announcement_post_max_bytes() / 1024 / 1024));
+    ?>
+    <div class="form-group" id="announcement-images" data-max="<?= (int) ANNOUNCEMENT_IMAGE_MAX ?>" data-post-max="<?= (int) announcement_post_max_bytes() ?>">
+        <label for="images">Images / infographics (optional)</label>
+        <p class="text-muted"><small>
+            Up to <?= (int) ANNOUNCEMENT_IMAGE_MAX ?> JPG, PNG or WebP images, <?= (int) (MAX_UPLOAD_SIZE / 1024 / 1024) ?>MB each
+            (<?= (int) $post_max_mb ?>MB in total per save). The first image is the cover on the announcements grid;
+            residents see them all, full-size, when they open the post.
+        </small></p>
+
+        <?php if ($current_images): ?>
+            <div class="ann-images">
+                <?php foreach ($current_images as $i => $img): ?>
+                    <div class="ann-image">
+                        <img src="<?= esc(announcement_image_url($img)) ?>" alt="Image <?= (int) ($i + 1) ?>">
+                        <label class="ann-image-opt"><input type="radio" name="cover" value="<?= esc($img) ?>" <?= $i === 0 ? 'checked' : '' ?>> Cover</label>
+                        <label class="ann-image-opt ann-image-remove"><input type="checkbox" name="remove[]" value="<?= esc($img) ?>" data-ann-remove> Remove</label>
+                    </div>
+                <?php endforeach; ?>
             </div>
         <?php endif; ?>
-        <input type="file" id="file_name" name="file_name" class="form-input" accept="image/jpeg,image/png,image/webp" data-image-preview>
+
+        <input type="file" id="images" name="images[]" class="form-input" multiple accept="image/jpeg,image/png,image/webp">
+        <div class="ann-image-previews" id="ann-image-previews"></div>
+        <p class="form-help" id="ann-image-msg" role="status" hidden></p>
     </div>
+    <style>
+        .ann-images, .ann-image-previews { display: flex; flex-wrap: wrap; gap: var(--spacing-12); margin-bottom: var(--spacing-12); }
+        .ann-image { width: 140px; }
+        .ann-image img, .ann-image-previews img { width: 140px; height: 100px; object-fit: cover; border-radius: var(--border-radius-md); border: 1px solid var(--color-border); display: block; margin-bottom: 4px; }
+        .ann-image-opt { display: flex; gap: 6px; align-items: center; font-weight: normal; font-size: var(--font-size-small); cursor: pointer; margin: 0; }
+        .ann-image.is-removed img { opacity: 0.35; }
+        .ann-image-msg-bad { color: var(--color-danger); }
+    </style>
+    <script>
+        (function () {
+            var box = document.getElementById('announcement-images');
+            var input = document.getElementById('images');
+            var previews = document.getElementById('ann-image-previews');
+            var msg = document.getElementById('ann-image-msg');
+            var max = parseInt(box.dataset.max, 10);
+            var postMax = parseInt(box.dataset.postMax, 10);
+
+            function keptCount() {
+                var total = box.querySelectorAll('.ann-image').length;
+                var removed = box.querySelectorAll('[data-ann-remove]:checked').length;
+                return total - removed;
+            }
+
+            // Thumbnails of the newly chosen files + a count / size warning.
+            // UX only: controller.php enforces the real limits.
+            function refresh() {
+                previews.innerHTML = '';
+                var files = Array.prototype.slice.call(input.files || []);
+                var bytes = 0;
+                files.forEach(function (f) {
+                    bytes += f.size;
+                    if (!f.type || f.type.indexOf('image/') !== 0) { return; }
+                    var img = document.createElement('img');
+                    img.alt = 'New image';
+                    img.src = URL.createObjectURL(f);
+                    previews.appendChild(img);
+                });
+                var problems = [];
+                if (keptCount() + files.length > max) {
+                    problems.push('That is more than ' + max + ' images in total. Remove some or pick fewer.');
+                }
+                if (bytes > postMax) {
+                    problems.push('The selected files are too large to save in one go (' + Math.floor(postMax / 1048576) + 'MB total).');
+                }
+                msg.hidden = problems.length === 0;
+                msg.className = 'form-help ann-image-msg-bad';
+                msg.textContent = problems.join(' ');
+            }
+
+            input.addEventListener('change', refresh);
+            box.addEventListener('change', function (e) {
+                if (e.target.matches && e.target.matches('[data-ann-remove]')) {
+                    e.target.closest('.ann-image').classList.toggle('is-removed', e.target.checked);
+                    refresh();
+                }
+            });
+        })();
+    </script>
 
     <?php if (empty($editing)): ?>
         <?php
