@@ -351,11 +351,13 @@ function court_reschedule_policy_issues(PDO $pdo, array $reservation): array
 }
 
 /**
- * The policy as plain-text bullet points (escape when printing).
+ * The policy as plain-text bullet points grouped under short headings
+ * (escape when printing). The resident booking dialog shows the groups;
+ * court_policy_items() flattens them for the Terms of Service.
  *
- * @return string[]
+ * @return array<string, string[]> heading => bullet points
  */
-function court_policy_items(): array
+function court_policy_groups(): array
 {
     $days = court_reschedule_notice_days();
     $limit = court_resident_reschedule_limit();
@@ -363,17 +365,56 @@ function court_policy_items(): array
     $contact = 'contact the barangay hall' . ($phone !== '' ? ' (' . $phone . ')' : '');
     $day_words = $days . ' day' . ($days === 1 ? '' : 's');
 
-    $items = [
-        'Your reservation is confirmed as soon as your payment goes through.',
-        'Reservations are paid in advance and cannot be cancelled or refunded at your request.',
+    $groups = [
+        'Payment and confirmation' => [
+            'Your reservation is confirmed as soon as your payment goes through.',
+            'Reservations are paid in advance and cannot be cancelled or refunded at your request.',
+        ],
     ];
     if ($limit > 0) {
         $times = $limit === 1 ? 'once' : 'up to ' . $limit . ' times';
-        $items[] = 'Need a different date? ' . ucfirst($contact) . " at least {$day_words} before your reservation and we will move it {$times}, free of charge.";
+        $groups['Changing your date'] = [
+            'Need a different date? ' . ucfirst($contact) . " at least {$day_words} before your reservation and we will move it {$times}, free of charge.",
+        ];
     }
-    $items[] = "For an emergency (illness, death in the family, calamity), {$contact} even if it is less than {$day_words} before. We will try to help.";
-    $items[] = 'If the barangay has to cancel or move your reservation, we will contact you to arrange a new schedule or a refund of your full payment.';
-    return $items;
+    $groups['Emergencies'] = [
+        "For an emergency (illness, death in the family, calamity), {$contact} even if it is less than {$day_words} before. We will try to help.",
+    ];
+    $groups['If the barangay cancels or moves it'] = [
+        'If the barangay has to cancel or move your reservation, we will contact you to arrange a new schedule or a refund of your full payment.',
+    ];
+    return $groups;
+}
+
+/**
+ * The policy as a flat list of plain-text bullet points (escape when printing).
+ *
+ * @return string[]
+ */
+function court_policy_items(): array
+{
+    return array_merge(...array_values(court_policy_groups()));
+}
+
+/**
+ * Three one-line key facts shown beside the booking form, so the points
+ * that matter are seen without opening the full policy.
+ *
+ * @return string[]
+ */
+function court_policy_highlights(): array
+{
+    $days = court_reschedule_notice_days();
+    $limit = court_resident_reschedule_limit();
+
+    $points = [
+        'Paid in advance and confirmed as soon as payment goes through.',
+        'No cancellation or refund at your own request.',
+    ];
+    $points[] = $limit > 0
+        ? 'Free change of date if you contact the barangay ' . $days . ' day' . ($days === 1 ? '' : 's') . ' ahead.'
+        : 'To change your date, contact the barangay hall.';
+    return $points;
 }
 
 /**
