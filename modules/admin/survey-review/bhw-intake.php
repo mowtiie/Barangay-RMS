@@ -25,11 +25,28 @@ require_once __DIR__ . '/../../../includes/survey.php';
 
 require_permission('survey_review.intake');
 
+// Household-linked entry (2026-10): the BHW can pin a household and add its
+// members one after another ("Save and add another member"). The context
+// (household, sitio, house number, how many were added) lives in the session
+// until they press Finish or save a member the normal way.
+if (isset($_GET['finish'])) {
+    unset($_SESSION['intake_ctx']);
+    redirect('index.php');
+}
+$ctx = $_SESSION['intake_ctx'] ?? null;
+
 $flash = get_form_errors();
 $errors = $flash['errors'];
 $old = $flash['old'];
 
-$val = fn (string $key) => $old[$key] ?? '';
+// A failed re-submit wins; otherwise the household context pre-fills the fields every member shares.
+$ctx_defaults = $ctx ? ['household_id' => $ctx['household_id'] ?? '', 'sitio' => $ctx['sitio'] ?? '', 'house_no' => $ctx['house_no'] ?? ''] : [];
+$val = fn (string $key) => $old[$key] ?? $ctx_defaults[$key] ?? '';
+
+$can_pick_household = has_permission('households.view');
+$households = $can_pick_household
+    ? $pdo->query('SELECT id, household_number, address, sitio FROM households WHERE archive IS NULL ORDER BY household_number')->fetchAll()
+    : [];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -66,10 +83,39 @@ $val = fn (string $key) => $old[$key] ?? '';
                     </div>
                 <?php endif; ?>
 
+                <?php if ($ctx): ?>
+                    <div class="alert alert-info">
+                        <strong>Adding members of one household.</strong>
+                        <?= (int) $ctx['added'] ?> added so far<?= !empty($ctx['last']) ? ' (last: ' . esc($ctx['last']) . ')' : '' ?>.
+                        Sitio, house number and household stay filled in for the next member.
+                        <a href="bhw-intake.php?finish=1">Finish this household</a>
+                    </div>
+                <?php endif; ?>
+
                 <div class="card">
                     <div class="card-body">
                         <form method="post" action="controller.php?action=intake" id="intake-form" enctype="multipart/form-data">
                             <?= csrf_input() ?>
+
+                            <?php if ($can_pick_household): ?>
+                                <div class="form-group">
+                                    <label for="household_id">Household (optional)</label>
+                                    <select id="household_id" name="household_id" class="form-select">
+                                        <option value="">-- Not linked to a household --</option>
+                                        <?php foreach ($households as $h): ?>
+                                            <option value="<?= (int) $h['id'] ?>" <?= (string) $val('household_id') === (string) $h['id'] ? 'selected' : '' ?>>
+                                                <?= esc($h['household_number'] . ($h['sitio'] ? ' · ' . $h['sitio'] : '') . ($h['address'] ? ' · ' . $h['address'] : '')) ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <span class="form-help">
+                                        The resident is added to this household when the Secretary approves the survey.
+                                        <?php if (has_permission('households.add')): ?>
+                                            Not listed? <a href="../households/form.php" target="_blank" rel="noopener">Create the household</a> (opens a new tab), then reload this page.
+                                        <?php endif; ?>
+                                    </span>
+                                </div>
+                            <?php endif; ?>
 
                             <div class="form-row" style="display:flex; gap:var(--spacing-16); flex-wrap:wrap;">
                                 <div class="form-group" style="flex:1; min-width:160px;">
@@ -167,7 +213,8 @@ $val = fn (string $key) => $old[$key] ?? '';
 
                             <?php render_survey_photo_field("the resident's"); // optional, checked by the Secretary on review (includes/survey.php) ?>
                             <div class="form-actions">
-                                <button type="submit" class="btn btn-primary">Submit Survey</button>
+                                <button type="submit" class="btn btn-primary" name="then" value="done">Submit Survey</button>
+                                <button type="submit" class="btn btn-secondary" name="then" value="another">Save and add another member</button>
                                 <a href="index.php" class="btn btn-secondary">Cancel</a>
                             </div>
                         </form>

@@ -1354,6 +1354,10 @@ function initTableSelection() {
         if (/^(remove|delete|unblock)/i.test(verb)) {
             return 'This permanently removes ' + n + ' ' + noun + ' and cannot be undone.';
         }
+        if (/^verify/i.test(verb)) {
+            return 'Clean ones (no possible duplicate, no ID photo) will be verified as new residents and added to Resident Records. '
+                + 'Any others in your selection stay in the queue for a normal review.';
+        }
         return 'The ' + n + ' selected ' + noun + ' will be archived and will no longer '
             + 'appear in the active list. This can be undone later.';
     }

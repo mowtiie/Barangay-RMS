@@ -55,6 +55,13 @@ $photo_uri = survey_photo_data_uri($data['_photo'] ?? null);
 $current_photo = $match && !empty($match['image']) && str_starts_with((string) $match['image'], 'resident-ids/') && !str_contains((string) $match['image'], '..')
     ? BASE_URL . '/uploads/' . $match['image'] : null;
 
+$review_household = null;
+if (!empty($data['_household_id'])) {
+    $hh = $pdo->prepare('SELECT household_number, address, sitio FROM households WHERE id = ? AND archive IS NULL');
+    $hh->execute([(int) $data['_household_id']]);
+    $review_household = $hh->fetch() ?: null;
+}
+
 $message = get_message();
 ?>
 <!DOCTYPE html>
@@ -125,6 +132,14 @@ $message = get_message();
                             </p>
                         <?php else: ?>
                             <p class="text-muted">No existing resident record matched this submission's name+date of birth or government ID number.</p>
+                        <?php endif; ?>
+
+                        <?php if ($review_household): ?>
+                            <p class="text-muted">
+                                <strong>Household set by the BHW:</strong>
+                                <?= esc($review_household['household_number'] . ($review_household['sitio'] ? ' · ' . $review_household['sitio'] : '') . ($review_household['address'] ? ' · ' . $review_household['address'] : '')) ?>.
+                                The resident is placed in it when you verify.
+                            </p>
                         <?php endif; ?>
 
                         <div class="table-container">
