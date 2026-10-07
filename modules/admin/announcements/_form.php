@@ -6,7 +6,8 @@
  * Shared by form.php (add + edit modes). Fields: announcement_title,
  * announcement_desc, file_name (optional JPG/PNG/WebP image  typically
  * an infographic). initImagePreview() in assets/js/ui.js renders a
- * thumbnail of the picked file before the form is saved.
+ * thumbnail of the picked file before the form is saved. New announcements
+ * (not edits) also get the "Alert residents" email / SMS checkboxes.
  * =====================================================================
  */
 
@@ -82,6 +83,41 @@ $announcement = $announcement ?? [];
         <?php endif; ?>
         <input type="file" id="file_name" name="file_name" class="form-input" accept="image/jpeg,image/png,image/webp" data-image-preview>
     </div>
+
+    <?php if (empty($editing)): ?>
+        <?php
+        // New announcements only: editing never re-alerts residents.
+        $channel_counts = announcement_channel_counts($pdo);
+        $sms_on = sms_enabled();
+        ?>
+        <fieldset class="form-group announcement-channels">
+            <legend>Alert residents</legend>
+            <p class="text-muted"><small>It always appears on the portal. Tick below to also alert residents who turned that channel on in their profile.</small></p>
+
+            <label class="check-row">
+                <input type="checkbox" name="send_email" value="1" <?= isset($old['send_email']) ? 'checked' : '' ?>>
+                <span>
+                    <strong>Email</strong> &middot; <?= (int) $channel_counts['email'] ?> resident<?= $channel_counts['email'] === 1 ? '' : 's' ?>
+                    <small class="text-muted">Free. Sends the full announcement.</small>
+                </span>
+            </label>
+
+            <label class="check-row">
+                <input type="checkbox" name="send_sms" value="1" <?= isset($old['send_sms']) && $sms_on ? 'checked' : '' ?> <?= $sms_on ? '' : 'disabled' ?>>
+                <span>
+                    <strong>SMS</strong> &middot; <?= (int) $channel_counts['sms'] ?> resident<?= $channel_counts['sms'] === 1 ? '' : 's' ?>
+                    <small class="text-muted"><?= $sms_on ? 'Uses SMS credits. Keep it for urgent notices.' : 'SMS is switched off.' ?></small>
+                </span>
+            </label>
+        </fieldset>
+        <style>
+            .announcement-channels { border: 1px solid var(--color-border); border-radius: var(--border-radius-md); padding: var(--spacing-16); }
+            .announcement-channels legend { font-weight: var(--font-weight-bold); padding: 0 var(--spacing-8); }
+            .announcement-channels .check-row { display: flex; gap: var(--spacing-8); align-items: flex-start; font-weight: normal; cursor: pointer; margin-top: var(--spacing-12); }
+            .announcement-channels .check-row input { margin-top: 4px; }
+            .announcement-channels small { display: block; }
+        </style>
+    <?php endif; ?>
 
     <div class="form-actions">
         <button type="submit" class="btn btn-primary">Save Announcement</button>

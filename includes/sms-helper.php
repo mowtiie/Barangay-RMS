@@ -210,8 +210,9 @@ function send_sms_broadcast_to_residents(PDO $pdo, string $message): int
         "SELECT contact_no FROM resident_records
          WHERE archive IS NULL
            AND verification_status = 'Verified'
+           AND residency_status = 'Active'
            AND contact_no IS NOT NULL AND contact_no <> ''
-           AND notify_announcements = 1"
+           AND notify_announcements = 1"  // keep in step with ANNOUNCEMENT_SMS_WHERE (announcement-notify.php)
     )->fetchAll(PDO::FETCH_COLUMN);
 
     $sent = 0;

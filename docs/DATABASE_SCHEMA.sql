@@ -275,6 +275,14 @@ CREATE TABLE households (
 -- residents were back-filled to opted out the same way, one time, by
 -- scripts/migrate-announcements-optout-default.php --apply -- see that
 -- script's header for why it's careful to never do this more than once.
+--
+-- notify_announcements_email -- PROPOSED ADDITION (2026-10, confirm with
+-- adviser): the email counterpart of notify_announcements (which stays the
+-- SMS flag). Staff choose per announcement whether to email and/or SMS
+-- residents (portal is always on); a resident only gets a channel they
+-- have turned ON in Profile. Defaults to 0 (opt-in, like the SMS flag; a
+-- database that briefly had DEFAULT 1 is flipped and back-filled once).
+-- Applied via scripts/migrate-announcement-channels.php --apply.
 -- ---------------------------------------------------------------------
 CREATE TABLE resident_records (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -324,6 +332,7 @@ CREATE TABLE resident_records (
   notify_document_requests TINYINT(1) NOT NULL DEFAULT 1,   -- Phase 17: SMS opt-in, Profile page
   notify_court_reservations TINYINT(1) NOT NULL DEFAULT 1,  -- Phase 17: SMS opt-in, Profile page
   notify_announcements TINYINT(1) NOT NULL DEFAULT 0,       -- Phase 17: SMS opt-OUT by default (2026-09), Profile page
+  notify_announcements_email TINYINT(1) NOT NULL DEFAULT 0, -- 2026-10: email opt-IN for announcements, Profile page
   email_verified_at DATETIME NULL,                          -- PROPOSED ADDITION (2026-10): email confirmed by a one-time code (docs/OTP_PLAN.md)
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
@@ -859,7 +868,10 @@ CREATE TABLE sms_log (
 -- that records the payment; a separate sender does the slow SMTP work
 -- (scripts/send-queued-emails.php from cron, plus staff/resident page
 -- loads as a fallback), so PayMongo never waits on the mail server.
--- Exactly one of transaction_id / court_transaction_id is set.
+-- Exactly one of transaction_id / court_transaction_id / announcement_id is
+-- set. announcement_id (2026-10, migrate-announcement-channels.php): an
+-- announcement email staff chose to send; one row per resident, dedupe_key
+-- 'announcement:<announcement id>:<resident id>', email_type 'announcement'.
 -- dedupe_key ('docreq:<txn id>' / 'court:<txn id>') is set only on the
 -- automatic acknowledgement, so a retried webhook can't queue it twice;
 -- staff resends leave it NULL (requested_by = who resent it).
@@ -875,6 +887,7 @@ CREATE TABLE email_log (
   email_type VARCHAR(30) NOT NULL DEFAULT 'payment_ack',
   transaction_id INT NULL,
   court_transaction_id INT NULL,
+  announcement_id INT NULL,
   recipient VARCHAR(100) NULL,
   subject VARCHAR(255) NOT NULL,
   status VARCHAR(10) NOT NULL DEFAULT 'Pending',
@@ -889,6 +902,7 @@ CREATE TABLE email_log (
   INDEX idx_email_log_status (status, date_modified),
   CONSTRAINT fk_email_txn FOREIGN KEY (transaction_id) REFERENCES transactions(id),
   CONSTRAINT fk_email_court_txn FOREIGN KEY (court_transaction_id) REFERENCES court_reservation_transactions(id),
+  CONSTRAINT fk_email_announcement FOREIGN KEY (announcement_id) REFERENCES announcements(id),
   CONSTRAINT fk_email_requested_by FOREIGN KEY (requested_by) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
