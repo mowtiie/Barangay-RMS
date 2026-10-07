@@ -336,46 +336,59 @@ require __DIR__ . '/../portal/partials/header.php';
                             <?= csrf_input() ?>
                             <input type="hidden" name="reservation_date" value="<?= esc($selectedDate) ?>">
 
-                            <div class="form-group">
-                                <label for="time_start">Start time *</label>
-                                <input type="time" id="time_start" name="time_start" class="form-input" required
-                                       min="<?= esc(court_hour_open()) ?>" max="<?= esc(court_hour_close()) ?>"
-                                       value="<?= esc($old['time_start'] ?? '') ?>">
-                                <div class="form-help">Court hours: <?= esc(date('g:i A', strtotime(court_hour_open()))) ?> – <?= esc(date('g:i A', strtotime(court_hour_close()))) ?></div>
-                            </div>
+                            <div class="booking-time-row">
+                                <div class="form-group">
+                                    <label for="time_start">Start time *</label>
+                                    <input type="time" id="time_start" name="time_start" class="form-input" required
+                                           min="<?= esc(court_hour_open()) ?>" max="<?= esc(court_hour_close()) ?>"
+                                           value="<?= esc($old['time_start'] ?? '') ?>">
+                                </div>
 
-                            <div class="form-group">
-                                <label for="time_end">End time *</label>
-                                <input type="time" id="time_end" name="time_end" class="form-input" required
-                                       min="<?= esc(court_hour_open()) ?>" max="<?= esc(court_hour_close()) ?>"
-                                       value="<?= esc($old['time_end'] ?? '') ?>">
+                                <div class="form-group">
+                                    <label for="time_end">End time *</label>
+                                    <input type="time" id="time_end" name="time_end" class="form-input" required
+                                           min="<?= esc(court_hour_open()) ?>" max="<?= esc(court_hour_close()) ?>"
+                                           value="<?= esc($old['time_end'] ?? '') ?>">
+                                </div>
                             </div>
+                            <div class="form-help booking-hours-help">Court hours: <?= esc(date('g:i A', strtotime(court_hour_open()))) ?> – <?= esc(date('g:i A', strtotime(court_hour_close()))) ?></div>
 
                             <div class="form-group">
                                 <label for="purpose">Purpose *</label>
-                                <textarea id="purpose" name="purpose" class="form-input" rows="3" required
+                                <textarea id="purpose" name="purpose" class="form-input" rows="2" required
                                           placeholder="e.g. Basketball league, birthday celebration, community meeting"><?= esc($old['purpose'] ?? '') ?></textarea>
                             </div>
 
+                            <?php $policy_accepted_before = ($old['accept_policy'] ?? '') === '1'; ?>
                             <div class="court-policy" id="reservation-policy">
-                                <h4>Reservation policy</h4>
-                                <ul>
-                                    <?php foreach (court_policy_items() as $item): ?>
-                                        <li><?= esc($item) ?></li>
+                                <h4>Before you pay</h4>
+                                <ul class="court-policy-points">
+                                    <?php foreach (court_policy_highlights() as $point): ?>
+                                        <li><?= esc($point) ?></li>
                                     <?php endforeach; ?>
                                 </ul>
-                                <label class="court-policy-accept">
-                                    <input type="checkbox" name="accept_policy" value="1" required <?= ($old['accept_policy'] ?? '') === '1' ? 'checked' : '' ?>>
-                                    <span>I have read and agree to the reservation policy. I understand I cannot cancel or get a refund on my own.</span>
-                                </label>
+                                <button type="button" class="btn btn-secondary court-policy-read" data-policy-open="accept">Read the full policy</button>
+
+                                <?php // Enabled here so it still works without JavaScript; the script below locks it until the policy has been read. ?>
+                                <div class="court-policy-accept" id="policy-accept-row">
+                                    <input type="checkbox" id="accept_policy" name="accept_policy" value="1" required <?= $policy_accepted_before ? 'checked' : '' ?>>
+                                    <label for="accept_policy">I agree to the reservation policy (no cancellation or refund on request).</label>
+                                </div>
+                                <p class="form-help" id="policy-accept-hint" hidden>Open and read the full policy to enable this box.</p>
+                                <noscript>
+                                    <?php foreach (court_policy_groups() as $heading => $points): ?>
+                                        <h5><?= esc($heading) ?></h5>
+                                        <ul><?php foreach ($points as $point): ?><li><?= esc($point) ?></li><?php endforeach; ?></ul>
+                                    <?php endforeach; ?>
+                                </noscript>
                             </div>
 
                             <div class="form-actions" style="gap:var(--spacing-8);">
-                                <button type="submit" class="btn btn-primary">Proceed to Payment</button>
+                                <button type="submit" class="btn btn-primary">Proceed to Payment &middot; ₱<?= esc(number_format($court_fee, 2)) ?></button>
                                 <a href="?ym=<?= esc($ym) ?>" class="btn btn-secondary">Cancel</a>
                             </div>
                             <p class="text-muted" style="margin-top:var(--spacing-8); font-size:var(--font-size-small);">
-                                Amount: <strong>₱<?= esc(number_format($court_fee, 2)) ?></strong> · You'll confirm payment on the next page.
+                                Flat fee, paid online. You'll confirm payment on the next page.
                             </p>
                         </form>
                     </div>
@@ -407,8 +420,37 @@ require __DIR__ . '/../portal/partials/header.php';
     .court-policy { margin: var(--spacing-12) 0; padding: var(--spacing-12); border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface-2); font-size: var(--font-size-small); }
     .court-policy h4 { margin: 0 0 var(--spacing-8); }
     .court-policy ul { margin: 0 0 var(--spacing-12); padding-left: var(--spacing-16); line-height: 1.5; }
-    .court-policy-accept { display: flex; gap: var(--spacing-8); align-items: flex-start; font-weight: var(--font-weight-bold); cursor: pointer; }
+    /* Compact booking form + stretch the calendar card to the panel's height,
+       so a tall panel doesn't leave a blank gap under the calendar on desktop.
+       Scoped here, not in court_calendar_styles(): the staff page shares that. */
+    .booking-time-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-12); }
+    .booking-hours-help { margin: calc(-1 * var(--spacing-4)) 0 var(--spacing-12); }
+    .cal-layout { align-items: stretch; }
+    .cal-main { display: flex; }
+    .cal-main .cal-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .cal-main .cal-grid { flex: 1; grid-auto-rows: minmax(68px, 1fr); }
+    @media (max-width: 768px) {
+        .cal-main .cal-grid { grid-auto-rows: auto; }
+    }
+    @media (max-width: 380px) {
+        .booking-time-row { grid-template-columns: 1fr; }
+    }
+    .court-policy-points { list-style: none; padding: 0; margin: 0 0 var(--spacing-12); }
+    .court-policy-points li { position: relative; padding-left: 22px; margin-bottom: var(--spacing-8); line-height: 1.4; }
+    .court-policy-points li::before { content: "\2713"; position: absolute; left: 0; color: var(--color-success); font-weight: var(--font-weight-bold); }
+    .court-policy-read { width: 100%; margin-bottom: var(--spacing-12); }
+    .court-policy-accept { display: flex; gap: var(--spacing-8); align-items: flex-start; font-weight: var(--font-weight-bold); }
     .court-policy-accept input { margin-top: 3px; flex-shrink: 0; }
+    .court-policy-accept label { cursor: pointer; }
+    .court-policy-accept.is-locked { opacity: 0.55; cursor: pointer; }
+    .court-policy-accept.is-locked label { cursor: pointer; }
+    .court-policy h5 { margin: var(--spacing-8) 0 4px; }
+    .court-policy-link { margin: 0 0 var(--spacing-16); font-size: var(--font-size-small); }
+    .policy-group { margin-bottom: var(--spacing-16); }
+    .policy-group h3 { font-size: var(--font-size-base); margin: 0 0 var(--spacing-8); }
+    .policy-group ul { margin: 0; padding-left: var(--spacing-16); line-height: 1.6; }
+    /* The floating chatbot button shares the overlay's z-index and would sit on top of the dialog. */
+    body:has(#policy-modal:not([hidden])) #chatbot { display: none; }
     .reservation-note { margin: var(--spacing-12) 0 0; font-size: var(--font-size-small); line-height: 1.5; }
     .reservation-note ul { margin: 4px 0 0; padding-left: var(--spacing-16); }
     .court-policy summary { cursor: pointer; }
@@ -424,14 +466,10 @@ require __DIR__ . '/../portal/partials/header.php';
     <div class="alert alert-<?= $type ?>"><?= esc($text) ?></div>
 <?php endforeach; ?>
 
-<details class="court-policy" style="margin-bottom:var(--spacing-16);">
-    <summary><strong>Reservation policy:</strong> cancellations, reschedules and refunds</summary>
-    <ul style="margin-top:var(--spacing-8);">
-        <?php foreach (court_policy_items() as $item): ?>
-            <li><?= esc($item) ?></li>
-        <?php endforeach; ?>
-    </ul>
-</details>
+<p class="court-policy-link">
+    <strong>Reservation policy:</strong> cancellations, reschedules and refunds.
+    <button type="button" class="btn-link" data-policy-open="view">Read the policy</button>
+</p>
 
 <?php if (empty($my_reservations)): ?>
     <div style="text-align:center; padding:var(--spacing-48) var(--spacing-16); background:var(--color-surface); border-radius:var(--border-radius-lg); box-shadow:var(--shadow-sm);">
@@ -543,5 +581,147 @@ require __DIR__ . '/../portal/partials/header.php';
         <?php endforeach; ?>
     </div>
 <?php endif; ?>
+
+<?php
+// ---------------------------------------------------------------------
+// Reservation policy dialog. Opened from "Read the full policy" beside the
+// booking form (accept mode: "I Agree" unlocks once the text is scrolled to
+// its end, then ticks the box) and from "Read the policy" under My
+// Reservations (view mode: just a Close button). The text comes from
+// court_policy_groups(), the same source as the Terms of Service. UX only:
+// controller.php still requires accept_policy on its own.
+// ---------------------------------------------------------------------
+?>
+<div class="modal-overlay" id="policy-modal" hidden>
+    <div class="modal modal--document" role="dialog" aria-modal="true" aria-labelledby="policy-title">
+        <div class="modal-document-header">
+            <h2 class="modal-title" id="policy-title">Reservation Policy</h2>
+            <p class="form-help">Cancellations, reschedules and refunds for court reservations.</p>
+        </div>
+
+        <div class="modal-document-body" id="policy-body" tabindex="0" aria-label="Reservation policy text">
+            <?php foreach (court_policy_groups() as $heading => $points): ?>
+                <div class="policy-group">
+                    <h3><?= esc($heading) ?></h3>
+                    <ul><?php foreach ($points as $point): ?><li><?= esc($point) ?></li><?php endforeach; ?></ul>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
+        <div class="modal-document-footer">
+            <p class="modal-document-hint" id="policy-hint" aria-live="polite"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="policy-close">Close</button>
+                <button type="button" class="btn btn-primary" id="policy-agree" hidden disabled>I Agree</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var modal = document.getElementById('policy-modal');
+        var body = document.getElementById('policy-body');
+        var hint = document.getElementById('policy-hint');
+        var agreeBtn = document.getElementById('policy-agree');
+        var closeBtn = document.getElementById('policy-close');
+        var box = document.getElementById('accept_policy');       // null when no date is selected
+        var row = document.getElementById('policy-accept-row');
+        var rowHint = document.getElementById('policy-accept-hint');
+        var read = false;
+        var acceptMode = false;
+        var returnFocus = null;
+
+        // Same slack as the registration consent dialog: scrollTop rarely
+        // lands on the last pixel. True at once when the text fits.
+        function reachedEnd() {
+            return body.scrollHeight - body.scrollTop - body.clientHeight <= 24;
+        }
+
+        function refresh() {
+            if (!read && reachedEnd()) { read = true; }
+            if (acceptMode) {
+                agreeBtn.disabled = !read;
+                hint.textContent = read
+                    ? 'Click "I Agree" to tick the agreement box.'
+                    : 'Scroll to the end of the policy to continue.';
+            } else {
+                hint.textContent = '';
+            }
+        }
+
+        function openModal(mode) {
+            acceptMode = mode === 'accept' && !!box;
+            returnFocus = document.activeElement;
+            agreeBtn.hidden = !acceptMode;
+            modal.hidden = false;
+            document.body.style.overflow = 'hidden';
+            body.scrollTop = 0;
+            refresh();
+            body.focus();
+        }
+
+        function closeModal() {
+            modal.hidden = true;
+            document.body.style.overflow = '';
+            if (returnFocus && returnFocus.focus) { returnFocus.focus(); }
+        }
+
+        function unlockBox() {
+            if (!box) { return; }
+            box.disabled = false;
+            row.classList.remove('is-locked');
+            rowHint.hidden = true;
+        }
+
+        // Lock the box until the policy has been read, unless the form came
+        // back from a validation error with it already ticked.
+        if (box && !box.checked) {
+            box.disabled = true;
+            row.classList.add('is-locked');
+            rowHint.hidden = false;
+            // A disabled input swallows clicks, so listen on the row instead.
+            row.addEventListener('click', function () {
+                if (box.disabled) { openModal('accept'); }
+            });
+        } else if (box) {
+            read = true;
+        }
+
+        document.querySelectorAll('[data-policy-open]').forEach(function (btn) {
+            btn.addEventListener('click', function () { openModal(btn.getAttribute('data-policy-open')); });
+        });
+
+        body.addEventListener('scroll', refresh, { passive: true });
+        window.addEventListener('resize', function () { if (!modal.hidden) { refresh(); } });
+
+        agreeBtn.addEventListener('click', function () {
+            unlockBox();
+            box.checked = true;
+            closeModal();
+        });
+        closeBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', function (e) { if (e.target === modal) { closeModal(); } });
+
+        document.addEventListener('keydown', function (e) {
+            if (modal.hidden) { return; }
+            if (e.key === 'Escape') { closeModal(); return; }
+            if (e.key === 'Tab') {
+                var focusables = Array.prototype.filter.call(
+                    modal.querySelectorAll('button:not([disabled]), [tabindex="0"]'),
+                    function (el) { return !el.hidden && el.offsetParent !== null; }
+                );
+                if (!focusables.length) { return; }
+                var first = focusables[0];
+                var last = focusables[focusables.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault(); last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault(); first.focus();
+                }
+            }
+        });
+    })();
+</script>
 
 <?php require __DIR__ . '/../portal/partials/footer.php'; ?>
