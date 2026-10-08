@@ -4237,3 +4237,55 @@ table[data-selectable] tbody tr td.text-center {
     font-weight: var(--font-weight-bold);
     color: var(--color-text);
 }
+
+/* Export CSV menu (includes/report-export.php): same dropdown behaviour as the Columns box. */
+.export-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.export-menu summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.export-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.export-menu summary::after {
+    content: "\25BE";
+    margin-left: var(--spacing-8);
+}
+
+.export-menu__panel {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 270px;
+    padding: var(--spacing-8);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-md);
+}
+
+.export-menu__panel a {
+    display: block;
+    padding: var(--spacing-8) var(--spacing-12);
+    border-radius: var(--border-radius-md);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.export-menu__panel a:hover,
+.export-menu__panel a:focus-visible {
+    background-color: var(--color-surface-selected);
+}
+
+.export-menu__panel small {
+    display: block;
+    color: var(--color-text-light);
+}
+

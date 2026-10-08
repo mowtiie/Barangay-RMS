@@ -95,7 +95,7 @@ $meta = report_meta(
     'Criteria: residents aged 60 and above'
 );
 
-handle_report_export('senior-citizen-report', $meta, $columns, $view['rows']);
+handle_report_export('senior-citizen-report', $meta, $columns, $view['rows'], report_print_view($view));
 
 // On-screen pagination  CSV/PDF export above already got every row.
 $pagination = report_paginate($view['screen_rows']);

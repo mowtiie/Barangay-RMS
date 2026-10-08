@@ -352,6 +352,12 @@ Generated from stored data, filterable, printable, and exportable to
 (a collapsible list  there is no separate Reports landing page); each
 report is a page of its own and is individually permissioned (2.8.4).
 
+**Print and export (2026-10).** One **Print / Save as PDF** button opens the letterhead printout in the same
+compact columns the screen shows (names merged, optional columns as chosen), with a "Sorted by" line, in landscape
+when the table is wide, with page numbers. **Export CSV** is a small menu: **Data only** (column headings and rows,
+ready for Excel or a pivot table) or **With report details** (letterhead, filters and totals above the data). Both
+CSVs carry every column in the on-screen sort order. Each export is logged to the Audit Trail with its kind.
+
 **On-screen layout (2026-10 UI pass, `includes/report-view.php`).** Every report page opens with its
 title, the total ("43 residents"), an optional breakdown line and a chip for each active filter
 (click the x to drop one). Names are one column ("Last, First M."); optional columns such as Email are

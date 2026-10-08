@@ -120,7 +120,7 @@ $meta = report_meta(
 );
 
 // No-op unless ?export=csv|pdf  must run before any output.
-handle_report_export('population-report', $meta, $columns, $view['rows']);
+handle_report_export('population-report', $meta, $columns, $view['rows'], report_print_view($view));
 
 // On-screen pagination  CSV/PDF export above already got every row.
 $pagination = report_paginate($view['screen_rows']);
