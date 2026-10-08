@@ -196,8 +196,11 @@ to keep one continuous story. What's left:
       the peso total.
 
 ### B3. Generate each of the 8 reports
-- [ ] Reports → **Population Report** → loads with data, Export
-      CSV/print both work.
+- [ ] Reports → **Population Report** → loads with data. **Print / Save as PDF** opens the letterhead page in
+      a new tab (compact columns, "Sorted by" line after you sort, no Email column); **Export CSV** offers
+      **Data only** (first line is the column headings, opens cleanly in Excel) and **With report details**
+      (letterhead, filters and totals above the data). Both CSVs keep every column. Each export appears in the
+      Audit Trail as "(PDF)", "(CSV data only)" or "(CSV with details)". Press Escape or click away: the menu closes.
 - [ ] Reports → **Gender List Report** → loads with data.
 - [ ] Reports → **Voter Status Report** → loads with data.
 - [ ] Reports → **Vaccination Report** → loads; the summary line counts

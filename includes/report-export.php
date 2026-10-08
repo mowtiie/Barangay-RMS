@@ -120,46 +120,67 @@ function report_export_href(string $format): string
 }
 
 /**
- * The three report action buttons (CSV / PDF / Print). Drop-in for the
- * old hand-written <button onclick="window.print()"> row. Caller wraps it
- * in <div class="report-actions no-print"> with its own Back link.
+ * The report action buttons (2026-10): ONE "Print / Save as PDF" (the
+ * letterhead version, in the same compact columns the screen shows) and an
+ * "Export CSV" menu with the two spreadsheet flavours. The old on-screen
+ * "Print Report" printed the bare table with no letterhead; Ctrl+P still
+ * prints the screen if anyone really wants that. Caller wraps these in
+ * <div class="report-actions no-print"> with its own Back link.
  */
 function render_report_export_buttons(): void
 {
     ?>
-    <a href="<?= esc(report_export_href('csv')) ?>" class="btn btn-secondary">Export CSV</a>
-    <a href="<?= esc(report_export_href('pdf')) ?>" class="btn btn-secondary" target="_blank" rel="noopener">Export PDF</a>
-    <button type="button" class="btn btn-primary" onclick="window.print()">Print Report</button>
+    <a href="<?= esc(report_export_href('pdf')) ?>" class="btn btn-primary" target="_blank" rel="noopener">Print / Save as PDF</a>
+    <details class="export-menu no-print" data-dropdown>
+        <summary class="btn btn-secondary">Export CSV</summary>
+        <div class="export-menu__panel">
+            <a href="<?= esc(report_export_href('csvdata')) ?>">
+                <strong>Data only</strong>
+                <small>Column headings and rows, ready for Excel</small>
+            </a>
+            <a href="<?= esc(report_export_href('csv')) ?>">
+                <strong>With report details</strong>
+                <small>Letterhead, filters and totals above the data</small>
+            </a>
+        </div>
+    </details>
     <?php
 }
-
 /**
- * If ?export=csv|pdf is set: log it, emit the file/print page, and exit().
+ * If ?export=csv|csvdata|pdf is set: log it, emit the file/print page, and exit().
  * Otherwise return and let the page render normally.
+ *
+ *   csvdata  column headings and rows only (opens cleanly in Excel / pivot tables)
+ *   csv      the same under the letterhead, filters and totals
+ *   pdf      the print page, in the compact columns the screen shows ($screen)
  *
  * @param string          $slug     filename stem, e.g. 'population-report'
  * @param array            $meta     from report_meta()
- * @param string[]         $columns
- * @param array<int,array>  $rows
+ * @param string[]         $columns  every column (the CSVs)
+ * @param array<int,array>  $rows     every row in the chosen sort order (the CSVs)
+ * @param array|null       $screen   report_print_view(): the on-screen columns, rows and sort label for the print page
  */
-function handle_report_export(string $slug, array $meta, array $columns, array $rows): void
+function handle_report_export(string $slug, array $meta, array $columns, array $rows, ?array $screen = null): void
 {
     $format = $_GET['export'] ?? '';
-    if ($format !== 'csv' && $format !== 'pdf') {
+    if (!in_array($format, ['csv', 'csvdata', 'pdf'], true)) {
         return;
+    }
+    if (!empty($screen['sort'])) {
+        $meta['sorted_by'] = $screen['sort'];
     }
 
     if (!empty($_SESSION['user_id'])) {
         log_activity(
             (int) $_SESSION['user_id'],
-            'Exported ' . $meta['title'] . ' (' . strtoupper($format) . ')  ' . count($rows) . ' row(s)'
+            'Exported ' . $meta['title'] . ' (' . ['csv' => 'CSV with details', 'csvdata' => 'CSV data only', 'pdf' => 'PDF'][$format] . ')  ' . count($rows) . ' row(s)'
         );
     }
 
-    if ($format === 'csv') {
-        stream_report_csv($slug, $meta, $columns, $rows);
+    if ($format === 'pdf') {
+        render_report_printout($meta, $screen['columns'] ?? $columns, $screen['rows'] ?? $rows);
     } else {
-        render_report_printout($meta, $columns, $rows);
+        stream_report_csv($slug, $meta, $columns, $rows, $format === 'csv');
     }
     exit;
 }
@@ -283,13 +304,14 @@ function render_report_pagination(array $pagination): void
 }
 
 /**
- * Stream the report as a CSV attachment. Metadata rows first, a blank
- * line, then the column header row, then the data. UTF-8 BOM so Excel
+ * Stream the report as a CSV attachment. With $with_details: metadata rows
+ * first, a blank line, then the column header row, then the data; without
+ * it ("data only") just the header row and the data. UTF-8 BOM so Excel
  * renders ñ / é correctly.
  */
-function stream_report_csv(string $slug, array $meta, array $columns, array $rows): void
+function stream_report_csv(string $slug, array $meta, array $columns, array $rows, bool $with_details = true): void
 {
-    $filename = $slug . '_' . date('Ymd_His') . '.csv';
+    $filename = $slug . ($with_details ? '' : '-data') . '_' . date('Ymd_His') . '.csv';
 
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
@@ -298,19 +320,24 @@ function stream_report_csv(string $slug, array $meta, array $columns, array $row
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");
 
-    foreach ($meta['org_lines'] as $line) {
-        fputcsv($out, [$line]);
+    if ($with_details) {
+        foreach ($meta['org_lines'] as $line) {
+            fputcsv($out, [$line]);
+        }
+        fputcsv($out, [$meta['title']]);
+        fputcsv($out, []);
+        fputcsv($out, ['Generated by', $meta['generated_by']]);
+        fputcsv($out, ['Generated on', $meta['generated_at']]);
+        fputcsv($out, ['Filters applied', $meta['filters']]);
+        if (!empty($meta['sorted_by'])) {
+            fputcsv($out, ['Sorted by', $meta['sorted_by']]);
+        }
+        fputcsv($out, ['Total records', (string) $meta['total']]);
+        if ($meta['summary'] !== '') {
+            fputcsv($out, ['Breakdown', $meta['summary']]);
+        }
+        fputcsv($out, []);
     }
-    fputcsv($out, [$meta['title']]);
-    fputcsv($out, []);
-    fputcsv($out, ['Generated by', $meta['generated_by']]);
-    fputcsv($out, ['Generated on', $meta['generated_at']]);
-    fputcsv($out, ['Filters applied', $meta['filters']]);
-    fputcsv($out, ['Total records', (string) $meta['total']]);
-    if ($meta['summary'] !== '') {
-        fputcsv($out, ['Breakdown', $meta['summary']]);
-    }
-    fputcsv($out, []);
 
     fputcsv($out, $columns);
     foreach ($rows as $row) {
@@ -352,7 +379,9 @@ function render_report_printout(array $meta, array $columns, array $rows): void
         tbody tr:nth-child(even) { background: #f5f5f5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .empty { text-align: center; font-style: italic; }
         .foot { margin-top: 24px; font-size: 10px; color: #666; border-top: 1px solid #ccc; padding-top: 6px; }
-        @page { margin: 1.4cm; }
+        tr { page-break-inside: avoid; break-inside: avoid; }
+        thead { display: table-header-group; }
+        @page { margin: 1.4cm;<?= count($columns) > 8 ? ' size: A4 landscape;' : '' ?> @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 9px; color: #666; } }
         @media print { .toolbar { display: none; } body { padding: 0; } }
     </style>
 </head>
@@ -375,6 +404,9 @@ function render_report_printout(array $meta, array $columns, array $rows): void
             <div><span class="label">Generated by:</span><?= esc($meta['generated_by']) ?></div>
             <div><span class="label">Generated on:</span><?= esc($meta['generated_at']) ?></div>
             <div><span class="label">Filters applied:</span><?= esc($meta['filters']) ?></div>
+            <?php if (!empty($meta['sorted_by'])): ?>
+                <div><span class="label">Sorted by:</span><?= esc($meta['sorted_by']) ?></div>
+            <?php endif; ?>
             <div><span class="label">Total records:</span><?= (int) $meta['total'] ?><?= $meta['summary'] !== '' ? ' (' . esc($meta['summary']) . ')' : '' ?></div>
         </div>
 

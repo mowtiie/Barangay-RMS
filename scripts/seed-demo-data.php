@@ -343,7 +343,7 @@ try {
     foreach ($resident_plan as [$first, $middle, $last, $username, $password, $email, $contact]) {
         $ins_resident->execute([
             $household_id, $first, $middle, $last, '1995-01-01', 'Male', 'Single', 'Filipino',
-            'Sitio Halimbawa', '1', $email, $contact, 'Voter', $username, $password,
+            'Sitio Halimbawa', '1', $email, $contact, 'Registered', $username, $password,
             VERIFICATION_VERIFIED, $staff_ids[ROLE_SECRETARY],
         ]);
         $first_resident_id ??= (int) $pdo->lastInsertId();

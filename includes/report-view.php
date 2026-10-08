@@ -254,7 +254,7 @@ function render_report_columns_picker(array $view): void
         }
     }
     ?>
-    <details class="col-picker no-print">
+    <details class="col-picker no-print" data-dropdown>
         <summary class="btn btn-secondary">Columns</summary>
         <form method="get" class="col-picker__panel">
             <?php foreach ($hidden as [$k, $v]): ?>
@@ -271,4 +271,20 @@ function render_report_columns_picker(array $view): void
         </form>
     </details>
     <?php
+}
+
+/** "Age (descending)", or '' when the report is in its default order. */
+function report_sort_label(array $view): string
+{
+    if (($view['sort']['key'] ?? '') === '') {
+        return '';
+    }
+    $name = $view['screen_columns'][(int) $view['sort']['key']] ?? '';
+    return $name === '' ? '' : $name . ' (' . ($view['sort']['dir'] === 'desc' ? 'descending' : 'ascending') . ')';
+}
+
+/** What the print page should show: the same compact columns and order as the screen. */
+function report_print_view(array $view): array
+{
+    return ['columns' => $view['screen_columns'], 'rows' => $view['screen_rows'], 'sort' => report_sort_label($view)];
 }

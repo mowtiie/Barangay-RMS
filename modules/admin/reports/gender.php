@@ -95,7 +95,7 @@ $meta = report_meta(
     'Male: ' . $male_count . ' · Female: ' . $female_count
 );
 
-handle_report_export('gender-list-report', $meta, $columns, $view['rows']);
+handle_report_export('gender-list-report', $meta, $columns, $view['rows'], report_print_view($view));
 
 // On-screen pagination  CSV/PDF export above already got every row.
 $pagination = report_paginate($view['screen_rows']);

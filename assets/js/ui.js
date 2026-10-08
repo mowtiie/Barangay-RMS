@@ -1921,11 +1921,37 @@ function initServiceWorker() {
 }
 
 /**
+ * <details data-dropdown> menus (the reports' Export CSV and Columns boxes):
+ * close on a click outside, on Escape, and when another one opens, so a menu
+ * never stays open over the table.
+ */
+function initDropdownDetails() {
+    var menus = document.querySelectorAll('details[data-dropdown]');
+    if (!menus.length) {
+        return;
+    }
+    function closeAll(except) {
+        menus.forEach(function (m) { if (m !== except) { m.removeAttribute('open'); } });
+    }
+    menus.forEach(function (m) {
+        m.addEventListener('toggle', function () { if (m.open) { closeAll(m); } });
+    });
+    document.addEventListener('click', function (e) {
+        menus.forEach(function (m) { if (m.open && !m.contains(e.target)) { m.removeAttribute('open'); } });
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            menus.forEach(function (m) { if (m.open) { m.removeAttribute('open'); m.querySelector('summary').focus(); } });
+        }
+    });
+}
+/**
  * INITIALIZE ALL UI COMPONENTS
  * Call this once on page load to wire up all interactions. This is the
  * only function that gets called directly; all others are just defined.
  */
 function initUI() {
+    initDropdownDetails();
     initThemeToggle();
     initNavMenuPanel();
     initMobileMenu();
