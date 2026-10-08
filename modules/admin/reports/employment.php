@@ -69,7 +69,7 @@ $where  = $active_scope . $filters['sql'];
 $params = $filters['params'];
 
 $stmt = $pdo->prepare(
-    "SELECT firstname, midname, lastname, dob, $age_expr AS age, gender, civil_status, sitio,
+    "SELECT id, firstname, midname, lastname, dob, $age_expr AS age, gender, civil_status, sitio,
             contact_no, occupation, employment_status, educational_attainment
      FROM resident_records
      WHERE $where
@@ -93,7 +93,9 @@ $summary = $bits ? implode(' · ', $bits) : 'No residents match.';
 
 $columns = ['First Name', 'Middle Name', 'Last Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Sitio', 'Contact Number', 'Occupation', 'Employment Status', 'Education'];
 $rows = [];
+$ids = [];   // resident id behind each row: lets the Name column link to the record
 foreach ($residents as $r) {
+    $ids[] = (int) $r['id'];
     $rows[] = [
         $r['firstname'],
         $r['midname'] ?? '',
@@ -112,7 +114,7 @@ foreach ($residents as $r) {
 
 // On-screen view: names merged, optional columns hidden, ?sort applied (includes/report-view.php).
 // $view['rows'] keeps every export column in the chosen sort order.
-$view = report_view($columns, $rows, ['merge' => ['Name' => ['Last Name', 'First Name', 'Middle Name']], 'optional' => ['Civil Status', 'Occupation']]);
+$view = report_view($columns, $rows, ['merge' => ['Name' => ['Last Name', 'First Name', 'Middle Name']], 'optional' => ['Civil Status', 'Occupation'], 'ids' => $ids]);
 
 $meta = report_meta('Employment Report', $filters['meta'], count($rows), $summary);
 
@@ -154,14 +156,13 @@ $display_rows = $pagination['rows'];
             <div class="main-content">
                 <?php render_report_header($meta, $filters, ['noun' => ['resident', 'residents']]); ?>
                 <div class="report-actions no-print">
-                    <a href="<?= esc(admin_landing_url()) ?>" class="btn btn-secondary">&larr; Back</a>
                     <?php render_report_export_buttons(); ?>
                     <?php render_report_columns_picker($view); ?>
                 </div>
 
                 <?php render_report_filters('employment.php', $filters); ?>
 
-                <?php render_report_table($view, $display_rows, $meta, 'No residents match the current filters.'); ?>
+                <?php render_report_table($view, $display_rows, $meta, 'No residents match the current filters.', report_resident_link($view, $pagination)); ?>
 
                 <?php render_report_pagination($pagination); ?>
             </div>

@@ -230,6 +230,11 @@ to keep one continuous story. What's left:
       after the end date) shows a red message and is not applied; on the Employment report the chip's x and
       Clear both show everyone; on a phone the table no longer wraps names or dates.
 
+- [ ] **Report navigation (2026-10)**: each report shows "Reports > <name>" above its title and has no Back
+      button. As Secretary or Chairman, click a name on the Population Report (also after sorting, and on page 2):
+      Resident Records opens for that same person. On the Audit Trail, a "Resident #N" actor opens that resident;
+      as the System Administrator the Audit Trail has no links at all.
+
 ### B4. Audit Trail shows everything above
 - [ ] Reports → **Audit Trail** (as `secretary` or `chairman`  NOT
       `admin`, see Part C) → filter by date = today → confirm entries

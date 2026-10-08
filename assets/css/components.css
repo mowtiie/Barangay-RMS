@@ -4289,3 +4289,23 @@ table[data-selectable] tbody tr td.text-center {
     color: var(--color-text-light);
 }
 
+
+/* Reports: breadcrumb above the title, and the name that opens the resident record. */
+.report-crumb {
+    margin-bottom: var(--spacing-4);
+    font-size: var(--font-size-small);
+    color: var(--color-text-light);
+}
+
+.report-link {
+    color: inherit;
+    text-decoration: underline dotted;
+    text-decoration-color: var(--color-text-light);
+    text-underline-offset: 4px;
+}
+
+.report-link:hover,
+.report-link:focus-visible {
+    color: var(--color-primary-light);
+    text-decoration-color: currentColor;
+}
