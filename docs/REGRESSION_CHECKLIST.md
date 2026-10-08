@@ -220,6 +220,13 @@ to keep one continuous story. What's left:
       no seeded weeded residents  that's a valid pass, not a bug).
 - [ ] Reports → **Blotter Report** → loads with data.
 
+- [ ] **Report layout (2026-10)**, on any report: the page shows its title and total; a filter shows a
+      removable chip (click the x: the filter drops); a column header sorts the whole report (try Age, DOB,
+      Name; page 2 follows the same order); **Columns** shows Email (Population, Gender List, Voter Status) and
+      the CSV export still has every column; names read "Last, First M."; age 60 to 20 (or a start date
+      after the end date) shows a red message and is not applied; on the Employment report the chip's x and
+      Clear both show everyone; on a phone the table no longer wraps names or dates.
+
 ### B4. Audit Trail shows everything above
 - [ ] Reports → **Audit Trail** (as `secretary` or `chairman`  NOT
       `admin`, see Part C) → filter by date = today → confirm entries

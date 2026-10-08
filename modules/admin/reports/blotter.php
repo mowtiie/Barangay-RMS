@@ -91,6 +91,10 @@ foreach ($blotters as $b) {
     ];
 }
 
+// On-screen view: names merged, optional columns hidden, ?sort applied (includes/report-view.php).
+// $view['rows'] keeps every export column in the chosen sort order.
+$view = report_view($columns, $rows, ['merge' => ['Complainant' => ['Complainant Last Name', 'Complainant First Name', 'Complainant Middle Name'], 'Complainee' => ['Complainee Last Name', 'Complainee First Name', 'Complainee Middle Name']], 'optional' => []]);
+
 $meta = report_meta(
     'Blotter Report',
     $filters['meta'],
@@ -98,10 +102,10 @@ $meta = report_meta(
     'Active: ' . $active_count . ' · Settled: ' . $settled_count . ' · Scheduled: ' . $scheduled_count
 );
 
-handle_report_export('blotter-report', $meta, $columns, $rows);
+handle_report_export('blotter-report', $meta, $columns, $view['rows']);
 
 // On-screen pagination  CSV/PDF export above already got every row.
-$pagination = report_paginate($rows);
+$pagination = report_paginate($view['screen_rows']);
 $display_rows = $pagination['rows'];
 ?>
 <!DOCTYPE html>
@@ -134,28 +138,16 @@ $display_rows = $pagination['rows'];
             <?php render_admin_sidebar('report_blotter'); ?>
 
             <div class="main-content">
+                <?php render_report_header($meta, $filters, ['noun' => ['blotter', 'blotters']]); ?>
                 <div class="report-actions no-print">
                     <a href="<?= esc(admin_landing_url()) ?>" class="btn btn-secondary">&larr; Back</a>
                     <?php render_report_export_buttons(); ?>
+                    <?php render_report_columns_picker($view); ?>
                 </div>
 
                 <?php render_report_filters('blotter.php', $filters); ?>
 
-                <div class="table-container">
-                    <table class="table-striped">
-                        <thead>
-                            <tr><?php foreach ($columns as $c): ?><th><?= esc($c) ?></th><?php endforeach; ?></tr>
-                        </thead>
-                        <tbody>
-                            <?php if (empty($display_rows)): ?>
-                                <tr><td colspan="<?= count($columns) ?>" class="text-center">No cases found.</td></tr>
-                            <?php endif; ?>
-                            <?php foreach ($display_rows as $row): ?>
-                                <tr><?php foreach ($row as $cell): ?><td><?= esc((string) $cell) ?></td><?php endforeach; ?></tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
+                <?php render_report_table($view, $display_rows, $meta, 'No cases match the current filters.'); ?>
 
                 <?php render_report_pagination($pagination); ?>
             </div>

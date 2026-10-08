@@ -101,12 +101,16 @@ foreach ($residents as $r) {
     ];
 }
 
+// On-screen view: names merged, optional columns hidden, ?sort applied (includes/report-view.php).
+// $view['rows'] keeps every export column in the chosen sort order.
+$view = report_view($columns, $rows, ['merge' => ['Name' => ['Last Name', 'First Name', 'Middle Name']], 'optional' => []]);
+
 $meta = report_meta('Vaccination Report', $filters['meta'], count($rows), $summary);
 
-handle_report_export('vaccination-report', $meta, $columns, $rows);
+handle_report_export('vaccination-report', $meta, $columns, $view['rows']);
 
 // On-screen pagination  CSV/PDF export above already got every row.
-$pagination = report_paginate($rows);
+$pagination = report_paginate($view['screen_rows']);
 $display_rows = $pagination['rows'];
 ?>
 <!DOCTYPE html>
@@ -139,28 +143,16 @@ $display_rows = $pagination['rows'];
             <?php render_admin_sidebar('report_vaccination'); ?>
 
             <div class="main-content">
+                <?php render_report_header($meta, $filters, ['noun' => ['resident', 'residents']]); ?>
                 <div class="report-actions no-print">
                     <a href="<?= esc(admin_landing_url()) ?>" class="btn btn-secondary">&larr; Back</a>
                     <?php render_report_export_buttons(); ?>
+                    <?php render_report_columns_picker($view); ?>
                 </div>
 
                 <?php render_report_filters('vaccination.php', $filters); ?>
 
-                <div class="table-container">
-                    <table class="table-striped">
-                        <thead>
-                            <tr><?php foreach ($columns as $c): ?><th><?= esc($c) ?></th><?php endforeach; ?></tr>
-                        </thead>
-                        <tbody>
-                            <?php if (empty($display_rows)): ?>
-                                <tr><td colspan="<?= count($columns) ?>" class="text-center">No residents match the current filter.</td></tr>
-                            <?php endif; ?>
-                            <?php foreach ($display_rows as $row): ?>
-                                <tr><?php foreach ($row as $cell): ?><td><?= esc((string) $cell) ?></td><?php endforeach; ?></tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
+                <?php render_report_table($view, $display_rows, $meta, 'No residents match the current filters.'); ?>
 
                 <?php render_report_pagination($pagination); ?>
             </div>

@@ -345,7 +345,7 @@ function sort_th(string $key, string $label, array $sort, string $default_dir = 
     $arrow = $active ? ($sort['dir'] === 'asc' ? '▲' : '▼') : '';
     $aria  = $active ? ' aria-sort="' . ($sort['dir'] === 'asc' ? 'ascending' : 'descending') . '"' : '';
 
-    return '<th class="th-sort' . ($active ? ' is-sorted' : '') . '"' . $aria . '>'
+    return '<th scope="col" class="th-sort' . ($active ? ' is-sorted' : '') . '"' . $aria . '>'
         . '<a href="?' . $qs . '">' . esc($label)
         . '<span class="th-sort__arrow" aria-hidden="true">' . $arrow . '</span></a></th>';
 }
