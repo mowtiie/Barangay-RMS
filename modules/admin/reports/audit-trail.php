@@ -29,7 +29,24 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN]);
 // retention (resident_id is ON DELETE SET NULL); still a resident row.
 const AUDIT_ACTOR_TYPES = ['staff' => 'Staff', 'resident' => 'Resident', 'system' => 'System'];
 
+/**
+ * What kind of action a row records. Matched on the first word(s) of the description,
+ * which log_activity() always starts with a verb. 'activity' is everything except sign-ins,
+ * to cut through the login noise.
+ */
+const AUDIT_ACTION_GROUPS = [
+    'signin'   => ['Sign-ins and security',  '^(Logged|Login|Failed|Invalid|Remembered|Access|Reset|Resent)'],
+    'added'    => ['Added or filed',         '^(Added|Posted|Created|Recorded|Requested|Request|Booked|Reserved|Submitted|Issued|Registered)'],
+    'edited'   => ['Edited or changed',      '^(Edited|Edit|Changed|Rescheduled|Role|Signed|Barangay|Census|Updated|Marked)'],
+    'archived' => ['Archived or blocked',    '^(Archived|Blocked|Unblocked|Closed|Deleted|Erased)'],
+    'decided'  => ['Decisions',              '^(Verified|Approved|Rejected|Cancelled|Revoked|Reviewed|Granted|Payment|Refunded)'],
+    'export'   => ['Exports and views',      '^(Exported|Downloaded|Printed|Reprinted|Viewed)'],
+    'system'   => ['Backups and system',     '^(Backup|Restore|Restored|Data|Automatic|Pre|System)'],
+];
+
 $username_filter = trim($_GET['username'] ?? '');
+$keyword_filter = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100);
+$action_filter = ($_GET['action'] ?? '') === 'activity' || array_key_exists($_GET['action'] ?? '', AUDIT_ACTION_GROUPS) ? (string) $_GET['action'] : '';
 $actor_filter = array_key_exists($_GET['actor'] ?? '', AUDIT_ACTOR_TYPES) ? $_GET['actor'] : '';
 $from_date = $_GET['from'] ?? '';
 $to_date = $_GET['to'] ?? '';
@@ -61,6 +78,17 @@ if ($actor_filter === 'staff') {
     $params[] = SYSTEM_ACTOR_USERNAME;
 } elseif ($actor_filter === 'resident') {
     $where .= ' AND ul.user_id IS NULL';
+}
+if ($keyword_filter !== '') {
+    $where .= ' AND ul.description LIKE ?';
+    $params[] = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword_filter) . '%';
+}
+if ($action_filter === 'activity') {
+    $where .= ' AND ul.description NOT REGEXP ?';
+    $params[] = AUDIT_ACTION_GROUPS['signin'][1];
+} elseif ($action_filter !== '') {
+    $where .= ' AND ul.description REGEXP ?';
+    $params[] = AUDIT_ACTION_GROUPS[$action_filter][1];
 }
 if ($from_date !== '') {
     $where .= ' AND DATE(ul.log_date) >= ?';
@@ -110,6 +138,8 @@ $filters = ['chips' => [], 'clear' => []];
 foreach ([
     ['actor', 'Actor type', AUDIT_ACTOR_TYPES[$actor_filter] ?? ''],
     ['username', 'User', $username_filter],
+    ['action', 'Action', $action_filter === 'activity' ? 'Everything except sign-ins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? '')],
+    ['q', 'Contains', $keyword_filter],
     ['from', 'From', $from_date],
     ['to', 'To', $to_date],
 ] as [$param, $label, $value]) {
@@ -126,6 +156,8 @@ $meta = report_meta(
     [
         'Actor type' => AUDIT_ACTOR_TYPES[$actor_filter] ?? '',
         'User' => $username_filter,
+        'Action' => $action_filter === 'activity' ? 'Everything except sign-ins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? ''),
+        'Contains' => $keyword_filter,
         'From date' => $from_date,
         'To date' => $to_date,
     ],
@@ -180,7 +212,22 @@ $display_rows = $pagination['rows'];
                 <?php if ($range_error): ?>
                     <div class="alert alert-error no-print" role="alert"><?= esc($range_error) ?></div>
                 <?php endif; ?>
-                <form method="get" action="audit-trail.php" class="report-toolbar no-print">
+                <form method="get" action="audit-trail.php" class="report-toolbar no-print" data-autosubmit>
+                    <?php report_filters_keep_view(); ?>
+                    <div class="form-group">
+                        <label for="q">Contains</label>
+                        <input type="text" id="q" name="q" class="form-input" value="<?= esc($keyword_filter) ?>" placeholder="e.g. resident #12">
+                    </div>
+                    <div class="form-group">
+                        <label for="action">Action</label>
+                        <select id="action" name="action" class="form-select">
+                            <option value="">All</option>
+                            <option value="activity" <?= $action_filter === 'activity' ? 'selected' : '' ?>>Everything except sign-ins</option>
+                            <?php foreach (AUDIT_ACTION_GROUPS as $key => [$label]): ?>
+                                <option value="<?= esc($key) ?>" <?= $action_filter === $key ? 'selected' : '' ?>><?= esc($label) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                     <div class="form-group">
                         <label for="actor">Actor Type</label>
                         <select id="actor" name="actor" class="form-select">
@@ -210,7 +257,7 @@ $display_rows = $pagination['rows'];
                         <input type="date" id="to" name="to" class="form-input" value="<?= esc($to_date) ?>">
                     </div>
                     <button type="submit" class="btn btn-primary">Apply Filters</button>
-                    <?php if ($actor_filter !== '' || $username_filter !== '' || $from_date !== '' || $to_date !== ''): ?>
+                    <?php if ($actor_filter !== '' || $username_filter !== '' || $from_date !== '' || $to_date !== '' || $keyword_filter !== '' || $action_filter !== ''): ?>
                         <a href="audit-trail.php" class="btn btn-secondary">Clear</a>
                     <?php endif; ?>
                 </form>

@@ -352,6 +352,16 @@ Generated from stored data, filterable, printable, and exportable to
 (a collapsible list  there is no separate Reports landing page); each
 report is a page of its own and is individually permissioned (2.8.4).
 
+**Filters (2026-10).** A filter applies as soon as you change it (dropdowns, tick boxes and dates at once; the name
+and age boxes after a short pause); the Apply Filters button stays for the keyboard. The chosen sort and optional
+columns survive a filter change. Every resident report has a **Name** search (first or last name, either order).
+Also: Population adds Age group, Employment, Education and Sector (PWD, solo parent, OFW, out-of-school youth);
+Gender List adds Age group; Senior Citizen adds Voter Status, Civil Status and Sector; Vaccination adds Age group
+(including Under 5); Employment adds Age group, Education and Sector; Deceased Residents adds Cause of death. The
+Audit Trail adds **Contains** (text in the description) and **Action** (Sign-ins and security, Added or filed,
+Edited or changed, Archived or blocked, Decisions, Exports and views, Backups and system, or Everything except
+sign-ins). The Action groups match the first word of the description that log_activity() writes.
+
 **Navigation (2026-10).** Each report shows a breadcrumb (Reports > Population Report) instead of a Back button, which
 used to land on the first sidebar page. On the resident reports (Population, Gender List, Voter Status, Senior
 Citizen, Vaccination, Employment, Deceased Residents) the Name opens that resident in Resident Records, and on the

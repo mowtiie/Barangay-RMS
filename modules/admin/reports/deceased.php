@@ -14,6 +14,7 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/census-fields.php';   // employment / education / sector filters
 
 require_permission('report_deceased.view');
 
@@ -26,6 +27,7 @@ $age_at_death_expr = 'TIMESTAMPDIFF(YEAR, dob, date_of_death)';
 $sitio_options = report_distinct_options($pdo, 'resident_records', 'sitio', $deceased_scope);
 
 $filters = report_filters([
+    'name' => report_name_search_filter(),
     'dod' => [
         'type'   => 'daterange',
         'label'  => 'Date of death',
@@ -58,6 +60,7 @@ $filters = report_filters([
         'label'  => 'Age at death',
         'column' => $age_at_death_expr,
     ],
+    'cause_of_death' => ['type' => 'search', 'label' => 'Cause of death', 'placeholder' => 'e.g. heart', 'columns' => ['cause_of_death']],
 ]);
 
 $where  = $deceased_scope . $filters['sql'];

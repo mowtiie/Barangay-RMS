@@ -25,6 +25,7 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/census-fields.php';   // employment / education / sector filters
 
 require_permission('report_population.view');
 
@@ -39,6 +40,7 @@ $age_expr = 'TIMESTAMPDIFF(YEAR, dob, CURDATE())';
 $sitio_options = report_distinct_options($pdo, 'resident_records', 'sitio', $active_scope);
 
 $filters = report_filters([
+    'name' => report_name_search_filter(),
     'sitio' => [
         'type'    => 'select',
         'label'   => 'Sitio / Purok',
@@ -71,6 +73,10 @@ $filters = report_filters([
         ],
         'labels' => ['Voter' => 'Voter (Registered)', 'Non-Voter' => 'Non-Voter (Not Registered)'],
     ],
+    'age_group' => report_age_band_filter($age_expr),
+    'employment' => census_employment_filter(),
+    'educational_attainment' => census_education_filter(),
+    'sector' => census_sector_filter(),
 ]);
 
 $where  = $active_scope . $filters['sql'];

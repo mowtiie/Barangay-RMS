@@ -9,6 +9,7 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/census-fields.php';   // employment / education / sector filters
 
 require_permission('report_voter.view');
 
@@ -21,6 +22,7 @@ $sitio_options    = report_distinct_options($pdo, 'resident_records', 'sitio', $
 $precinct_options = report_distinct_options($pdo, 'resident_records', 'precinct_no', $active_scope);
 
 $filters = report_filters([
+    'name' => report_name_search_filter(),
     'voter_status' => [
         'type'   => 'choice',
         'label'  => 'Voter Status',

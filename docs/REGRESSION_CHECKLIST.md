@@ -235,6 +235,13 @@ to keep one continuous story. What's left:
       Resident Records opens for that same person. On the Audit Trail, a "Resident #N" actor opens that resident;
       as the System Administrator the Audit Trail has no links at all.
 
+- [ ] **Report filters (2026-10)**: on the Population Report change Gender (the list updates at once, no Apply
+      click), type in Name or the Age boxes (it updates about a second after you stop), then sort a column and
+      change a filter: the sort stays. Try Age group, Employment, Education and Sector; each shows a chip and the
+      count matches Resident Records. Senior Citizen: Voter Status, Civil Status, Sector. Deceased: Cause of death.
+      Audit Trail: Action "Everything except sign-ins" hides the login rows; Contains "resident #1" finds only
+      matching rows; CSV and PDF exports follow the same filters.
+
 ### B4. Audit Trail shows everything above
 - [ ] Reports → **Audit Trail** (as `secretary` or `chairman`  NOT
       `admin`, see Part C) → filter by date = today → confirm entries

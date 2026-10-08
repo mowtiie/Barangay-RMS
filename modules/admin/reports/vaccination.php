@@ -25,6 +25,7 @@ $age_expr = 'TIMESTAMPDIFF(YEAR, dob, CURDATE())';
 $sitio_options = report_distinct_options($pdo, 'resident_records', 'sitio', $active_scope);
 
 $filters = report_filters([
+    'name' => report_name_search_filter(),
     'vaccination' => [
         'type'   => 'choice',
         'label'  => 'Vaccination',
@@ -56,6 +57,7 @@ $filters = report_filters([
         'label'  => 'Age',
         'column' => $age_expr,
     ],
+    'age_group' => report_age_band_filter($age_expr),
 ]);
 
 $where  = $active_scope . $filters['sql'];
