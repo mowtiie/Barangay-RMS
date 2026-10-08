@@ -352,6 +352,12 @@ Generated from stored data, filterable, printable, and exportable to
 (a collapsible list  there is no separate Reports landing page); each
 report is a page of its own and is individually permissioned (2.8.4).
 
+**Navigation (2026-10).** Each report shows a breadcrumb (Reports > Population Report) instead of a Back button, which
+used to land on the first sidebar page. On the resident reports (Population, Gender List, Voter Status, Senior
+Citizen, Vaccination, Employment, Deceased Residents) the Name opens that resident in Resident Records, and on the
+Audit Trail a resident actor ("Resident #13") does too, but only for staff who may edit residents
+(`residents.edit`). Without that permission (the System Administrator, for one) the names stay plain text.
+
 **Print and export (2026-10).** One **Print / Save as PDF** button opens the letterhead printout in the same
 compact columns the screen shows (names merged, optional columns as chosen), with a "Sorted by" line, in landscape
 when the table is wide, with page numbers. **Export CSV** is a small menu: **Data only** (column headings and rows,

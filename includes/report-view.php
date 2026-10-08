@@ -117,6 +117,8 @@ function report_view(array $columns, array $rows, array $opts = []): array
         $recipe[] = ['col', $i];
     }
 
+    $ids = $opts['ids'] ?? null;   // optional: the record id behind each row (to link names to the record)
+
     $screen_rows = [];
     foreach ($rows as $r) {
         $line = [];
@@ -142,6 +144,9 @@ function report_view(array $columns, array $rows, array $opts = []): array
         });
         $rows = array_map(fn ($i) => $rows[$i], $order);
         $screen_rows = array_map(fn ($i) => $screen_rows[$i], $order);
+        if ($ids !== null) {
+            $ids = array_map(fn ($i) => $ids[$i] ?? null, $order);
+        }
     }
 
     return [
@@ -150,6 +155,7 @@ function report_view(array $columns, array $rows, array $opts = []): array
         'screen_columns' => $screen_columns,
         'screen_rows'    => $screen_rows,
         'sort'           => ['key' => $sort_key, 'dir' => $dir_name],
+        'ids'            => $ids,
         'optional'       => $optional,
         'shown'          => $shown,
     ];
@@ -180,6 +186,7 @@ function render_report_header(array $meta, array $filters, array $opts = []): vo
     };
     ?>
     <header class="report-head">
+        <nav class="report-crumb no-print" aria-label="Breadcrumb">Reports <span aria-hidden="true">&rsaquo;</span> <span aria-current="page"><?= esc($meta['title']) ?></span></nav>
         <h1 class="report-title"><?= esc($meta['title']) ?></h1>
         <p class="report-total" role="status" aria-live="polite"><strong><?= number_format($total) ?></strong> <?= esc($total === 1 ? $one : $many) ?></p>
         <?php if (!empty($meta['summary'])): ?>
@@ -199,9 +206,10 @@ function render_report_header(array $meta, array $filters, array $opts = []): vo
 
 /**
  * The report table. $view is report_view()'s result; $display_rows is the
- * current page's slice of $view['screen_rows'].
+ * current page's slice of $view['screen_rows']. $link (report_resident_link())
+ * turns one column into a link to the record behind each row.
  */
-function render_report_table(array $view, array $display_rows, array $meta, string $empty = 'No records match the current filters.'): void
+function render_report_table(array $view, array $display_rows, array $meta, string $empty = 'No records match the current filters.', array $link = []): void
 {
     $cols = $view['screen_columns'];
     $sorted = $view['sort']['key'] !== '' ? ', sorted by ' . $cols[(int) $view['sort']['key']] . ' ' . ($view['sort']['dir'] === 'desc' ? 'descending' : 'ascending') : '';
@@ -220,14 +228,21 @@ function render_report_table(array $view, array $display_rows, array $meta, stri
                 <?php if (!$display_rows): ?>
                     <tr><td colspan="<?= count($cols) ?>" class="text-center"><?= esc($empty) ?></td></tr>
                 <?php endif; ?>
-                <?php foreach ($display_rows as $row): ?>
+                <?php foreach ($display_rows as $n => $row): ?>
                     <tr>
                         <?php foreach ($row as $i => $cell): ?>
-                            <?php $label = $cols[$i] ?? ''; ?>
+                            <?php
+                            $label = $cols[$i] ?? '';
+                            $target = ($link && $i === ($link['col'] ?? 0) && !empty($link['ids'][$n])) ? $link['base'] . (int) $link['ids'][$n] : null;
+                            ?>
+                            <?php if ($target !== null): ?>
+                                <td><a class="report-link" href="<?= esc($target) ?>"><?= esc((string) $cell) ?></a></td>
+                            <?php else: ?>
                             <?php if (in_array($label, REPORT_LONGTEXT_COLUMNS, true)): ?>
                                 <td class="report-clamp"><span title="<?= esc((string) $cell) ?>"><?= esc((string) $cell) ?></span></td>
                             <?php else: ?>
                                 <td<?= in_array($label, REPORT_NOWRAP_COLUMNS, true) ? ' class="nowrap"' : '' ?>><?= esc((string) $cell) ?></td>
+                            <?php endif; ?>
                             <?php endif; ?>
                         <?php endforeach; ?>
                     </tr>
@@ -287,4 +302,25 @@ function report_sort_label(array $view): string
 function report_print_view(array $view): array
 {
     return ['columns' => $view['screen_columns'], 'rows' => $view['screen_rows'], 'sort' => report_sort_label($view)];
+}
+
+/**
+ * Link one column of the report to the Resident Records form of the resident
+ * behind each row, for staff who may edit residents (the form needs
+ * residents.edit; without it the cell stays plain text, so a report never
+ * hands out a link the person could not open). Pass the result to
+ * render_report_table() as its last argument.
+ *
+ * @param int $col which screen column holds the name (0 = the merged Name column)
+ */
+function report_resident_link(array $view, array $pagination, int $col = 0): array
+{
+    if (empty($view['ids']) || !has_permission('residents.edit')) {
+        return [];
+    }
+    return [
+        'col'  => $col,
+        'ids'  => array_slice($view['ids'], ($pagination['page'] - 1) * $pagination['per_page'], $pagination['per_page']),
+        'base' => BASE_URL . '/modules/admin/residents/form.php?id=',
+    ];
 }

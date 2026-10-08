@@ -140,7 +140,6 @@ $display_rows = $pagination['rows'];
             <div class="main-content">
                 <?php render_report_header($meta, $filters, ['noun' => ['blotter', 'blotters']]); ?>
                 <div class="report-actions no-print">
-                    <a href="<?= esc(admin_landing_url()) ?>" class="btn btn-secondary">&larr; Back</a>
                     <?php render_report_export_buttons(); ?>
                     <?php render_report_columns_picker($view); ?>
                 </div>

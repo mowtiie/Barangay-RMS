@@ -95,7 +95,9 @@ function audit_actor_label(array $log): string
 // Export rows  shared by the on-screen table, CSV and print-to-PDF.
 $columns = ['Date/Time', 'Actor', 'Action Description'];
 $rows = [];
+$ids = [];   // resident id for a resident's own action, so the Actor cell can link to the record
 foreach ($logs as $log) {
+    $ids[] = ($log['user_id'] === null && $log['resident_id'] !== null) ? (int) $log['resident_id'] : null;
     $rows[] = [
         format_date($log['log_date'], 'M d, Y h:i A'),
         audit_actor_label($log),
@@ -117,7 +119,7 @@ foreach ([
 }
 
 // On-screen view: ?sort applied (includes/report-view.php); the exports get the same order.
-$view = report_view($columns, $rows);
+$view = report_view($columns, $rows, ['ids' => $ids]);
 
 $meta = report_meta(
     'Audit Trail Report',
@@ -172,7 +174,6 @@ $display_rows = $pagination['rows'];
             <div class="main-content">
                 <?php render_report_header($meta, $filters, ['noun' => ['entry', 'entries']]); ?>
                 <div class="report-actions no-print">
-                    <a href="<?= esc(admin_landing_url()) ?>" class="btn btn-secondary">&larr; Back</a>
                     <?php render_report_export_buttons(); ?>
                 </div>
 
@@ -214,7 +215,7 @@ $display_rows = $pagination['rows'];
                     <?php endif; ?>
                 </form>
 
-                <?php render_report_table($view, $display_rows, $meta, 'No audit entries match the current filters.'); ?>
+                <?php render_report_table($view, $display_rows, $meta, 'No audit entries match the current filters.', report_resident_link($view, $pagination, 1)); ?>
 
                 <?php render_report_pagination($pagination); ?>
             </div>
