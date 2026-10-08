@@ -1,0 +1,251 @@
+<?php
+require_once __DIR__ . '/../../includes/init.php';
+require_once __DIR__ . '/../../includes/document-signatory.php';
+
+$login_seal = document_image_data_uri(barangay_setting('seal_barangay'))
+    ?? (BASE_URL . '/assets/images/seal-placeholder.svg');
+
+if (isset($_GET['logout'])) {
+    destroy_session();
+}
+
+$error = null;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+        http_response_code(403);
+        die('Your session expired or this form was submitted incorrectly. Please go back and try again.');
+    }
+
+    $identifier = trim($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+    if ($identifier === '' || $password === '') {
+        $error = 'Invalid username or password.';
+    } elseif (login_is_locked_out($identifier)) {
+
+        $error = 'Too many failed login attempts. Please wait '
+            . LOGIN_LOCKOUT_WINDOW_MINUTES . ' minutes and try again.';
+        error_log('Login lockout (staff): identifier=' . $identifier . ' ip=' . login_client_ip());
+    } else {
+
+        $user = get_user_from_db($identifier);
+
+        if ($user && verify_password($password, $user['password'])) {
+
+            $step = otp_login_begin($pdo, 'staff', $user, $identifier);
+            if ($step['done']) {
+                clear_login_attempts($identifier);
+                header('Location: ' . $step['redirect']);
+                exit;
+            }
+            $_SESSION['otp_pending']['state'] = $step['otp'];
+            header('Location: ' . BASE_URL . '/modules/admin/verify-otp.php');
+            exit;
+        }
+
+        record_failed_login($identifier);
+
+        $error = 'Invalid username or password.';
+
+        if ($user) {
+
+            log_activity((int)$user['id'], 'Failed login attempt (wrong password)');
+        } else {
+
+            error_log('Failed login attempt for unknown identifier: ' . $identifier);
+        }
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+    <title>Staff Login | <?= esc(BARANGAY_NAME) ?> RMS</title>
+    <?php theme_boot(); ?>
+    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
+    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
+    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.jpg');
+            background-image: image-set(url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.webp') type('image/webp'), url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.jpg') type('image/jpeg'));
+            background-size: cover;
+            background-position: center;
+            filter: blur(4px);
+            z-index: -1;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.75) 0%, rgba(59, 130, 246, 0.75) 100%);
+            z-index: -1;
+        }
+
+        .login-card {
+            background: var(--color-surface);
+            padding: 32px;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+            width: 100%;
+            max-width: 400px;
+        }
+        .login-head {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .login-seal {
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+            margin-bottom: 12px;
+        }
+        .login-card h1 {
+            font-size: 36px;
+            text-align: center;
+            margin-bottom: 4px;
+            color: var(--color-accent-strong);
+        }
+        .login-subtitle {
+            margin: 0;
+            font-size: var(--font-size-small);
+            color: var(--color-text-light);
+        }
+        .login-capslock {
+            margin: 6px 0 0;
+            font-size: var(--font-size-small);
+            color: var(--color-danger);
+        }
+        .login-notice {
+            margin: 20px 0 0;
+            padding-top: 16px;
+            border-top: 1px solid var(--color-border);
+            text-align: center;
+            font-size: var(--font-size-small);
+            color: var(--color-text-light);
+        }
+        .login-card .form-group {
+            margin-bottom: 20px;
+        }
+        .login-card button {
+            width: 100%;
+        }
+        .login-switch {
+            margin: 20px 0 0;
+            text-align: center;
+            font-size: var(--font-size-small);
+            color: var(--color-text-light);
+        }
+
+        @media (max-width: 767.98px) {
+            .login-card {
+                background: none;
+                box-shadow: none;
+                border-radius: 0;
+                max-width: none;
+                width: 100%;
+                padding: var(--spacing-24);
+            }
+
+            .login-card h1,
+            .login-card label,
+            .login-subtitle,
+            .login-notice,
+            .login-switch {
+                color: var(--color-white);
+            }
+            .login-notice {
+                border-top-color: rgba(255, 255, 255, 0.35);
+            }
+            .login-switch a {
+                color: var(--color-white);
+                text-decoration: underline;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-head">
+            <?php if ($login_seal): ?>
+                <img class="login-seal" src="<?= $login_seal ?>" alt="<?= esc(BARANGAY_NAME) ?> seal">
+            <?php endif; ?>
+            <h1>Staff Sign-in</h1>
+            <p class="login-subtitle">Record Management System &middot; <?= esc(BARANGAY_NAME) ?></p>
+        </div>
+
+        <?php if ($error): ?>
+            <div class="alert alert-error" role="alert" aria-live="assertive"><?= esc($error) ?></div>
+        <?php endif; ?>
+
+        <form method="post" action="login.php" id="staff-login-form">
+            <?= csrf_input() ?>
+
+            <div class="form-group">
+                <label for="username">Username or Email</label>
+                <input type="text" id="username" name="username" class="form-input" autocomplete="username" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-input" autocomplete="current-password" required aria-describedby="login-capslock">
+                <p class="login-capslock" id="login-capslock" role="status" hidden>Caps Lock is on.</p>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="staff-login-submit">Log In</button>
+        </form>
+
+        <p class="login-notice">Authorized barangay personnel only. Sign-in activity is logged.</p>
+
+        <p class="login-switch">
+            Resident? <a href="<?= esc(BASE_URL) ?>/modules/resident/index.php?login=1">Sign in to the portal</a>
+        </p>
+    </div>
+
+    <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
+    <script>
+        (function () {
+            var form = document.getElementById('staff-login-form');
+            var button = document.getElementById('staff-login-submit');
+            var password = document.getElementById('password');
+            var hint = document.getElementById('login-capslock');
+
+            form.addEventListener('submit', function () {
+                button.disabled = true;
+                button.textContent = 'Signing in…';
+            });
+
+            function checkCaps(e) {
+                if (typeof e.getModifierState === 'function') {
+                    hint.hidden = !e.getModifierState('CapsLock');
+                }
+            }
+            password.addEventListener('keydown', checkCaps);
+            password.addEventListener('keyup', checkCaps);
+            password.addEventListener('blur', function () { hint.hidden = true; });
+
+            window.addEventListener('pageshow', function () {
+                button.disabled = false;
+                button.textContent = 'Log In';
+            });
+        })();
+    </script>
+</body>
+</html>

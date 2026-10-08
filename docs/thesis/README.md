@@ -19,7 +19,7 @@ Everything for the written paper (documentation research paper) lives here.
 3. **Markdown notes are tracked**, so keep them free of phone numbers,
    addresses and names of private individuals.
 4. **Edit a copy with tracked changes**, never the only copy. Save revisions as
-   `...-revised.docx` next to the original (still git-ignored).
+   `...-revised.docx` next to the original (still git-ignored; later replaced by `EDITED - Claude changes v3.docx`).
 5. Raw interview recordings, signed forms, panel comments and survey results
    go in `_private/` or, better, outside the project folder.
 

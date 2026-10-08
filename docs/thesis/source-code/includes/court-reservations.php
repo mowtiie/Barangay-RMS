@@ -1,0 +1,505 @@
+<?php
+require_once __DIR__ . '/constants.php';
+require_once __DIR__ . '/barangay-settings.php';
+require_once __DIR__ . '/sms-helper.php';
+
+function court_hour_open(): string
+{
+    return barangay_setting('court_hour_open');
+}
+
+function court_hour_close(): string
+{
+    return barangay_setting('court_hour_close');
+}
+
+function court_booking_horizon_days(): int
+{
+    return (int) barangay_setting('court_booking_horizon_days');
+}
+
+function court_payment_window_minutes(): int
+{
+    return (int) barangay_setting('court_payment_window_minutes');
+}
+
+function court_reservation_fee(): float
+{
+    return (float) barangay_setting('court_reservation_fee');
+}
+
+function court_expire_stale_pending_payments(PDO $pdo): int
+{
+    $stmt = $pdo->prepare(
+        'UPDATE court_reservations
+         SET status = ?
+         WHERE status = ? AND payment_expires_at IS NOT NULL AND payment_expires_at < NOW()'
+    );
+    $stmt->execute([COURT_STATUS_EXPIRED, COURT_STATUS_PENDING_PAYMENT]);
+    return $stmt->rowCount();
+}
+
+function generate_court_ref_code(PDO $pdo): string
+{
+    $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $check = $pdo->prepare('SELECT 1 FROM court_reservations WHERE ref_code = ?');
+
+    for ($attempt = 0; $attempt < 20; $attempt++) {
+        $code = '';
+        for ($i = 0; $i < 6; $i++) {
+            $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+        }
+        $check->execute([$code]);
+        if ($check->fetchColumn() === false) {
+            return $code;
+        }
+    }
+
+    throw new RuntimeException('Could not generate a unique court reservation reference code after 20 attempts.');
+}
+
+function court_status_badge_color(?string $status): string
+{
+    return match ($status) {
+        COURT_STATUS_PENDING_PAYMENT => 'var(--color-warning)',
+        COURT_STATUS_PENDING         => 'var(--color-text-light)',
+        COURT_STATUS_CONFIRMED       => 'var(--color-success)',
+        COURT_STATUS_CANCELLED       => 'var(--color-danger)',
+        COURT_STATUS_REJECTED        => 'var(--color-danger)',
+        COURT_STATUS_EXPIRED         => 'var(--color-text-light)',
+        default                      => 'var(--color-text-light)',
+    };
+}
+
+function court_blocked_reason(PDO $pdo, string $date): ?string
+{
+    $stmt = $pdo->prepare('SELECT reason FROM court_blocked_dates WHERE blocked_date = ?');
+    $stmt->execute([$date]);
+    $row = $stmt->fetch();
+    if ($row === false) {
+        return null;
+    }
+    return (string) ($row['reason'] ?? '');
+}
+
+function court_overlap_exists(
+    PDO $pdo,
+    string $date,
+    string $startDT,
+    string $endDT,
+    string $status = COURT_STATUS_CONFIRMED,
+    ?int $excludeId = null
+): bool {
+    $sql = 'SELECT 1 FROM court_reservations
+            WHERE reservation_date = ?
+              AND status = ?
+              AND time_start < ?
+              AND time_end   > ?';
+    $params = [$date, $status, $endDT, $startDT];
+    if ($excludeId !== null) {
+        $sql .= ' AND id <> ?';
+        $params[] = $excludeId;
+    }
+    $sql .= ' LIMIT 1';
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->fetchColumn() !== false;
+}
+
+function court_date_lock(PDO $pdo, string $date, int $timeout = 10): bool
+{
+    $stmt = $pdo->prepare("SELECT GET_LOCK(CONCAT(DATABASE(), ':court:', ?), ?)");
+    $stmt->execute([$date, $timeout]);
+    return (int) $stmt->fetchColumn() === 1;
+}
+
+function court_date_unlock(PDO $pdo, string $date): void
+{
+    $stmt = $pdo->prepare("SELECT RELEASE_LOCK(CONCAT(DATABASE(), ':court:', ?))");
+    $stmt->execute([$date]);
+}
+
+function court_slot_conflict(PDO $pdo, string $date, string $startDT, string $endDT, ?int $excludeId = null): ?string
+{
+    $blockedReason = court_blocked_reason($pdo, $date);
+    if ($blockedReason !== null) {
+        return 'The barangay has closed the court on that date'
+            . ($blockedReason !== '' ? ': ' . $blockedReason : '') . '.';
+    }
+
+    $sql = "SELECT status, time_start, time_end FROM court_reservations
+             WHERE reservation_date = ?
+               AND time_start < ? AND time_end > ?
+               AND (status IN (?, ?)
+                    OR (status = ? AND (payment_expires_at IS NULL OR payment_expires_at > NOW())))";
+    $params = [$date, $endDT, $startDT, COURT_STATUS_CONFIRMED, COURT_STATUS_PENDING, COURT_STATUS_PENDING_PAYMENT];
+    if ($excludeId !== null) {
+        $sql .= ' AND id <> ?';
+        $params[] = $excludeId;
+    }
+    $stmt = $pdo->prepare($sql . ' ORDER BY time_start LIMIT 1');
+    $stmt->execute($params);
+    $row = $stmt->fetch();
+    if ($row === false) {
+        return null;
+    }
+
+    $range = date('g:i A', strtotime($row['time_start'])) . ' to ' . date('g:i A', strtotime($row['time_end']));
+    return $row['status'] === COURT_STATUS_PENDING_PAYMENT
+        ? "Someone is paying for the court from {$range} that day. Please pick a time that doesn't overlap."
+        : "The court is already booked from {$range} that day. Please pick a time that doesn't overlap.";
+}
+
+function court_when(array $reservation): string
+{
+    return date('M j, Y', strtotime($reservation['reservation_date']))
+        . ' (' . date('g:i A', strtotime($reservation['time_start']))
+        . '–' . date('g:i A', strtotime($reservation['time_end'])) . ')';
+}
+
+function court_notify_resident(PDO $pdo, array $reservation, string $message): void
+{
+    $pdo->prepare('UPDATE court_reservations SET resident_seen = 0 WHERE id = ?')
+        ->execute([(int) $reservation['id']]);
+
+    $resident_id = (int) ($reservation['resident_id'] ?? 0);
+    if ($resident_id <= 0 || !resident_wants_sms($pdo, $resident_id, 'court_reservation')) {
+        return;
+    }
+
+    $contact = $reservation['contact_no'] ?? null;
+    if ($contact === null) {
+        $stmt = $pdo->prepare('SELECT contact_no FROM resident_records WHERE id = ?');
+        $stmt->execute([$resident_id]);
+        $contact = $stmt->fetchColumn() ?: null;
+    }
+    send_sms_notification($contact, $message);
+}
+
+function court_reschedule_notice_days(): int
+{
+    return (int) barangay_setting('court_reschedule_notice_days');
+}
+
+function court_resident_reschedule_limit(): int
+{
+    return (int) barangay_setting('court_resident_reschedule_limit');
+}
+
+function court_resident_reschedule_count(PDO $pdo, int $reservation_id): int
+{
+    $stmt = $pdo->prepare(
+        "SELECT COUNT(*) FROM court_reservation_reschedules WHERE reservation_id = ? AND requested_by = 'Resident'"
+    );
+    $stmt->execute([$reservation_id]);
+    return (int) $stmt->fetchColumn();
+}
+
+function court_reschedule_policy_issues(PDO $pdo, array $reservation): array
+{
+    $issues = [];
+    $notice = court_reschedule_notice_days();
+    $days_before = (int) (new DateTimeImmutable('today'))
+        ->diff(new DateTimeImmutable($reservation['reservation_date']))->format('%r%a');
+    if ($days_before < $notice) {
+        $issues[] = "The resident is asking {$days_before} day" . ($days_before === 1 ? '' : 's')
+            . " before the reservation; the policy needs at least {$notice}.";
+    }
+
+    $limit = court_resident_reschedule_limit();
+    $used = court_resident_reschedule_count($pdo, (int) $reservation['id']);
+    if ($used >= $limit) {
+        $issues[] = $limit === 0
+            ? 'The policy allows no reschedules at the resident\'s request.'
+            : "This reservation was already rescheduled {$used} time" . ($used === 1 ? '' : 's')
+                . " at the resident's request; the policy allows {$limit}.";
+    }
+    return $issues;
+}
+
+function court_policy_groups(): array
+{
+    $days = court_reschedule_notice_days();
+    $limit = court_resident_reschedule_limit();
+    $phone = trim(barangay_setting('contact_phone'));
+    $contact = 'contact the barangay hall' . ($phone !== '' ? ' (' . $phone . ')' : '');
+    $day_words = $days . ' day' . ($days === 1 ? '' : 's');
+
+    $groups = [
+        'Payment and confirmation' => [
+            'Your reservation is confirmed as soon as your payment goes through.',
+            'Reservations are paid in advance and cannot be cancelled or refunded at your request.',
+        ],
+    ];
+    if ($limit > 0) {
+        $times = $limit === 1 ? 'once' : 'up to ' . $limit . ' times';
+        $groups['Changing your date'] = [
+            'Need a different date? ' . ucfirst($contact) . " at least {$day_words} before your reservation and we will move it {$times}, free of charge.",
+        ];
+    }
+    $groups['Emergencies'] = [
+        "For an emergency (illness, death in the family, calamity), {$contact} even if it is less than {$day_words} before. We will try to help.",
+    ];
+    $groups['If the barangay cancels or moves it'] = [
+        'If the barangay has to cancel or move your reservation, we will contact you to arrange a new schedule or a refund of your full payment.',
+    ];
+    return $groups;
+}
+
+function court_policy_items(): array
+{
+    return array_merge(...array_values(court_policy_groups()));
+}
+
+function court_policy_highlights(): array
+{
+    $days = court_reschedule_notice_days();
+    $limit = court_resident_reschedule_limit();
+
+    $points = [
+        'Paid in advance and confirmed as soon as payment goes through.',
+        'No cancellation or refund at your own request.',
+    ];
+    $points[] = $limit > 0
+        ? 'Free change of date if you contact the barangay ' . $days . ' day' . ($days === 1 ? '' : 's') . ' ahead.'
+        : 'To change your date, contact the barangay hall.';
+    return $points;
+}
+
+function court_month_availability(PDO $pdo, int $year, int $month): array
+{
+    $first = sprintf('%04d-%02d-01', $year, $month);
+    $last = date('Y-m-t', strtotime($first));
+
+    $out = [];
+    $ensure = function (string $d) use (&$out): void {
+        if (!isset($out[$d])) {
+            $out[$d] = ['blocked_reason' => null, 'approved' => [], 'pending_count' => 0, 'held' => []];
+        }
+    };
+
+    $b = $pdo->prepare('SELECT blocked_date, reason FROM court_blocked_dates WHERE blocked_date BETWEEN ? AND ?');
+    $b->execute([$first, $last]);
+    foreach ($b as $row) {
+        $d = $row['blocked_date'];
+        $ensure($d);
+        $out[$d]['blocked_reason'] = (string) ($row['reason'] ?? '');
+    }
+
+    $a = $pdo->prepare(
+        "SELECT reservation_date, time_start, time_end, purpose
+         FROM court_reservations
+         WHERE status = ? AND reservation_date BETWEEN ? AND ?
+         ORDER BY time_start"
+    );
+    $a->execute([COURT_STATUS_CONFIRMED, $first, $last]);
+    foreach ($a as $row) {
+        $d = $row['reservation_date'];
+        $ensure($d);
+        $out[$d]['approved'][] = [
+            'start'   => date('g:i A', strtotime($row['time_start'])),
+            'end'     => date('g:i A', strtotime($row['time_end'])),
+            'purpose' => $row['purpose'] ?? '',
+        ];
+    }
+
+    $p = $pdo->prepare(
+        "SELECT reservation_date, time_start, time_end
+         FROM court_reservations
+         WHERE status IN (?, ?) AND reservation_date BETWEEN ? AND ?
+         ORDER BY time_start"
+    );
+    $p->execute([COURT_STATUS_PENDING, COURT_STATUS_PENDING_PAYMENT, $first, $last]);
+    foreach ($p as $row) {
+        $d = $row['reservation_date'];
+        $ensure($d);
+        $out[$d]['pending_count']++;
+        $out[$d]['held'][] = [
+            'start' => date('g:i A', strtotime($row['time_start'])),
+            'end'   => date('g:i A', strtotime($row['time_end'])),
+        ];
+    }
+
+    return $out;
+}
+
+function court_calendar_styles(): string
+{
+    return <<<'CSS'
+<style>
+
+    .cal-layout { display: flex; gap: var(--spacing-24); align-items: flex-start; }
+    .cal-main { flex: 1; min-width: 0; }
+    .booking-sidebar { flex: 0 0 340px; }
+
+    .cal-wrap { background: var(--color-surface); padding: var(--spacing-16); border-radius: var(--border-radius-lg); box-shadow: var(--shadow-sm); }
+    .cal-head { display:flex; align-items:center; justify-content:space-between; gap: var(--spacing-8); margin-bottom: var(--spacing-16); }
+    .cal-head h2 { margin: 0; font-size: var(--font-size-large); flex:1; text-align:center; }
+    .cal-head .btn { padding: var(--spacing-8) var(--spacing-12); }
+
+    .cal-grid { display:grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: var(--spacing-16); }
+    .cal-dow { text-align:center; font-size: var(--font-size-small); color: var(--color-text-light); font-weight: var(--font-weight-bold); padding: var(--spacing-8) 0; }
+    .cal-cell { border:2px solid var(--color-border); border-radius: var(--border-radius-md); min-height: 68px; padding: 6px; font-size: var(--font-size-small); background: var(--color-surface-2); color: var(--color-text); overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; transition: all 0.2s ease; }
+    .cal-cell .num { font-weight: var(--font-weight-bold); display: block; }
+    .cal-cell.is-empty { border:none; background:transparent; }
+    a.cal-cell { text-decoration: none; cursor: pointer; }
+    a.cal-cell:hover { border-color: var(--color-primary); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    a.cal-cell:focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 2px; }
+
+    .cal-cell.day--past { background: var(--color-surface-2); color: var(--color-text-light); border-color: var(--color-border); }
+
+    .cal-cell.day--open { background: var(--alert-success-bg); border-color: var(--alert-success-text); }
+    .cal-cell.day--pending { background: var(--alert-info-bg); border-color: var(--alert-info-text); }
+    .cal-cell.day--reserved { background: var(--alert-error-bg); border-color: var(--alert-error-text); }
+    .cal-cell.day--blocked { background: var(--alert-error-bg); border-color: var(--alert-error-text); color: var(--color-text-light); cursor: not-allowed; }
+    .cal-cell.day--selected { outline: 3px solid var(--color-primary); outline-offset: 1px; box-shadow: inset 0 0 0 1px var(--color-surface); }
+
+    .cal-cell.day--today { box-shadow: inset 0 0 0 3px var(--color-primary); }
+    .cal-cell.day--today .num { color: var(--color-primary); }
+
+    .cal-tag { display:block; margin-top: 3px; font-size: 10px; line-height: 1.2; font-weight: var(--font-weight-bold); overflow-wrap: break-word; }
+    .cal-tag.t-reserved { color: var(--alert-error-text); }
+    .cal-tag.t-pending { color: var(--alert-info-text); }
+    .cal-tag.t-blocked { color: var(--alert-error-text); }
+
+    @media (max-width: 768px) {
+        .cal-layout { flex-direction: column; }
+        .booking-sidebar { flex: 1; width: 100%; }
+        .cal-head h2 { font-size: var(--font-size-base); }
+        .cal-head .btn { padding: var(--spacing-4) var(--spacing-12); font-size: var(--font-size-small); }
+        .cal-grid { gap: 4px; }
+        .cal-cell { min-height: 48px; padding: 4px; font-size: 11px; }
+        .cal-cell .num { font-size: var(--font-size-base); }
+        .cal-tag { display: none; }
+        .cal-dow { padding: var(--spacing-4) 0; font-size: 11px; }
+    }
+
+    @media (max-width: 480px) {
+        .cal-wrap { padding: var(--spacing-12); }
+        .cal-head h2 { font-size: 14px; }
+        .cal-head .btn { padding: var(--spacing-4) var(--spacing-8); font-size: 11px; }
+        .cal-grid { gap: 3px; }
+        .cal-cell { min-height: 44px; padding: 2px; font-size: 10px; border-width: 1px; }
+    }
+
+    .cal-legend { display:flex; gap: var(--spacing-12); flex-wrap:wrap; margin: var(--spacing-12) 0 0; padding: var(--spacing-12) 0; border-top: 1px solid var(--color-border); font-size: var(--font-size-small); }
+    .cal-legend span { display:inline-flex; align-items:center; gap: 6px; }
+    .swatch { width: 16px; height: 16px; border-radius: 3px; border: 1px solid var(--color-border); display: inline-block; flex-shrink: 0; }
+
+    .booking-panel { background: var(--color-surface); padding: var(--spacing-16); border-radius: var(--border-radius-lg); box-shadow: var(--shadow-sm); }
+    .booking-panel h3 { margin-top: 0; margin-bottom: var(--spacing-12); font-size: var(--font-size-large); }
+    .booking-panel h4 { margin: var(--spacing-12) 0 var(--spacing-8); font-size: var(--font-size-base); }
+
+    .booking-empty-state { text-align: center; padding: var(--spacing-12) 0; }
+    .booking-empty-state h3 { margin: var(--spacing-8) 0; font-size: var(--font-size-large); }
+    .booking-empty-state p { margin: 0; line-height: 1.5; }
+    .booking-empty-state ol { font-size: var(--font-size-small); margin-bottom: 0; }
+
+    .booking-form-wrapper { }
+    .booking-form-wrapper .form-group { margin-bottom: var(--spacing-12); }
+    .booking-form-wrapper .form-actions { margin-top: var(--spacing-16); }
+
+    .booking-step-indicator { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--spacing-16); padding-bottom: var(--spacing-16); border-bottom: 1px solid var(--color-border); }
+    .step { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+    .step-number { width: 28px; height: 28px; border-radius: 50%; background: var(--color-surface-2); border: 2px solid var(--color-border); color: var(--color-text-light); display: flex; align-items: center; justify-content: center; font-weight: var(--font-weight-bold); font-size: var(--font-size-small); transition: all 0.2s ease; }
+    .step.active .step-number { background: var(--color-success); color: var(--color-white); border-color: var(--color-success); }
+    .step-label { font-size: 11px; color: var(--color-text-light); text-align: center; }
+    .step-divider { width: 100%; height: 2px; background: var(--color-border); flex: 1; margin: 0 var(--spacing-4); margin-top: 14px; }
+
+    @media (max-width: 768px) {
+        .booking-panel { padding: var(--spacing-16); }
+        .booking-step-indicator { font-size: 12px; }
+        .step-number { width: 24px; height: 24px; font-size: 11px; }
+    }
+</style>
+CSS;
+}
+
+function court_calendar_legend(): string
+{
+    return '<div class="cal-legend">'
+        . '<span><span class="swatch" style="background:var(--alert-success-bg);border-color:var(--alert-success-text);"></span> Open</span>'
+        . '<span><span class="swatch" style="background:var(--alert-info-bg);border-color:var(--alert-info-text);"></span> Awaiting payment</span>'
+        . '<span><span class="swatch" style="background:var(--alert-error-bg);border-color:var(--alert-error-text);"></span> Reserved / Closed</span>'
+        . '<span><span class="swatch" style="background:var(--color-surface-2);border-color:var(--color-border);"></span> Past</span>'
+        . '<span><span style="font-size:12px; font-weight:var(--font-weight-bold); color:var(--color-primary);">⊙</span> Today</span>'
+        . '</div>';
+}
+
+function court_render_calendar(
+    int $year,
+    int $month,
+    array $avail,
+    DateTimeImmutable $today,
+    ?string $selectedDate = null,
+    ?callable $linkFor = null
+): string {
+    $daysInMonth = (int) date('t', mktime(0, 0, 0, $month, 1, $year));
+    $firstWeekday = (int) date('w', mktime(0, 0, 0, $month, 1, $year));
+
+    ob_start();
+    ?>
+    <div class="cal-grid">
+        <?php foreach (['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as $dow): ?>
+            <div class="cal-dow"><?= $dow ?></div>
+        <?php endforeach; ?>
+
+        <?php for ($i = 0; $i < $firstWeekday; $i++): ?>
+            <div class="cal-cell is-empty"></div>
+        <?php endfor; ?>
+
+        <?php for ($dayNum = 1; $dayNum <= $daysInMonth; $dayNum++): ?>
+            <?php
+            $cellDate = sprintf('%04d-%02d-%02d', $year, $month, $dayNum);
+            $cellDT = (new DateTimeImmutable($cellDate))->setTime(0, 0);
+            $info = $avail[$cellDate] ?? null;
+
+            $isPast = $cellDT < $today;
+            $isToday = $cellDT->format('Y-m-d') === $today->format('Y-m-d');
+            $isBlocked = $info !== null && $info['blocked_reason'] !== null;
+            $hasApproved = $info !== null && !empty($info['approved']);
+            $hasPending = $info !== null && ($info['pending_count'] ?? 0) > 0;
+
+            $stateClass = $isPast ? 'day--past'
+                : ($isBlocked ? 'day--blocked'
+                : ($hasApproved ? 'day--reserved'
+                : ($hasPending ? 'day--pending' : 'day--open')));
+            $todayClass = $isToday && !$isPast ? ' day--today' : '';
+            $selectedClass = ($selectedDate !== null && $cellDate === $selectedDate) ? ' day--selected' : '';
+
+            [$tag, $tagClass] = $isBlocked ? ['Closed', 't-blocked']
+                : ($hasApproved ? ['Reserved', 't-reserved']
+                : ($hasPending ? [$info['pending_count'] . ' pending', 't-pending'] : [null, '']));
+
+            $titleBits = [];
+            if ($isBlocked) {
+                $titleBits[] = 'Closed' . ($info['blocked_reason'] !== '' ? ': ' . $info['blocked_reason'] : '');
+            }
+            foreach (($info['approved'] ?? []) as $ap) {
+                $titleBits[] = 'Booked ' . $ap['start'] . '–' . $ap['end'];
+            }
+            if ($hasPending) {
+                $titleBits[] = $info['pending_count'] . ' awaiting payment';
+            }
+            $title = implode(' · ', $titleBits);
+
+            $href = ($linkFor !== null && !$isPast && !$isBlocked) ? $linkFor($cellDate) : null;
+            $titleAttr = $title !== '' ? ' title="' . esc($title) . '"' : '';
+            ?>
+            <?php if ($href !== null): ?>
+                <a class="cal-cell <?= $stateClass . $todayClass . $selectedClass ?>" href="<?= esc($href) ?>"<?= $titleAttr ?>>
+                    <span class="num"><?= $dayNum ?></span>
+                    <?php if ($tag !== null): ?><span class="cal-tag <?= $tagClass ?>"><?= esc($tag) ?></span><?php endif; ?>
+                </a>
+            <?php else: ?>
+                <div class="cal-cell <?= $stateClass . $todayClass . $selectedClass ?>"<?= $titleAttr ?>>
+                    <span class="num"><?= $dayNum ?></span>
+                    <?php if ($tag !== null): ?><span class="cal-tag <?= $tagClass ?>"><?= esc($tag) ?></span><?php endif; ?>
+                </div>
+            <?php endif; ?>
+        <?php endfor; ?>
+    </div>
+    <?php
+    return ob_get_clean();
+}

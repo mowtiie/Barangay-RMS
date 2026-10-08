@@ -5,7 +5,7 @@ folder; Word/PDF files are git-ignored, see README.md).
 Tick a box when done. Details for the paper-vs-system items are in
 `PAPER_VS_SYSTEM.md`. Last updated 2026-10-07.
 
-## Done so far: `...-revised.docx` (tracked changes by "Claude", 2026-10-07)
+## Done so far (the `...-revised.docx` copy was replaced on 2026-10-08 by `EDITED - Claude changes v3.docx`)
 
 Open the revised copy in Word, then Review > Track Changes: review each
 change (Accept / Reject) and answer the 7 comments. The original is untouched.
@@ -36,8 +36,7 @@ change (Accept / Reject) and answer the 7 comments. The original is untouched.
       Freiberger which was not checked) and fix or remove it; add the
       confirmed ones that are missing from the list (UN E-Government Survey
       2022; draft entries are in the audit).
-- [x] Data dictionaries: `Data-Dictionaries-31-tables.docx` (git-ignored, local) holds all 31 tables in the
-      paper's layout; copy them into the paper.
+- [x] Data dictionaries: all 31 tables are in the manuscript (Tables 1 to 31, paper layout).
 - [x] First batch of diagrams drafted as editable draw.io files in `diagrams/` (9 entity diagrams,
       the context diagram, Figures 23 and 26). Open them in diagrams.net, check, export as PNG.
 - [x] Second batch drafted (20 files: Figures 14-17 ERDs, four new ERDs, Figures 19-22, 24, 25, 27 and
@@ -164,3 +163,25 @@ differences.
       differs from DILG BIMS.
 - [ ] A demo script and a clean demo database (`scripts/seed-demo-data.php`).
 - [ ] Decide on the offline census entry (build, or describe as future work).
+
+
+## Coordinator's remaining list (2026-10-08)
+
+Filled in `Web-Based Census Record Management with E-Services Portal EDITED - Claude changes v3.docx` (v1 and v2 were deleted; tracked
+changes by "Claude", 10 new comments; your `EDITED.docx` is untouched). Review it in Word, then accept or
+reject, and use it as the working copy.
+
+- [x] Acknowledgement (generic sentences; rewrite them in your words)
+- [x] Abstract (about 250 words; one bracketed sentence waits for the user acceptance results)
+- [x] Module Testing: Tables 33 to 67, real results of 1,490 automated runs (all passed after five defects were fixed)
+- [x] Integration Testing: Table 68, six scenarios
+- [ ] User Acceptance Testing: method, scale and blank result tables are in Chapter 4; questionnaire and task
+      checklist are in Appendix C. Needs real users: fill the `[ ]` cells and `[number]` after the demonstration.
+- [x] Relevant Source Code: Appendix B (11 processes + Resident Records module)
+- [x] User acceptance letter: `User-Acceptance-Letter.docx` (fill the yellow brackets; the Punong Barangay signs
+      after the demonstration)
+- [x] Implementation Plan (dates and support contact left in brackets)
+- [x] Implementation Results (test installation numbers; add the live-site results later)
+- [ ] Not asked, still template text: Description of Prototype, Development, Conclusion.
+- [ ] Review and commit the five code fixes found by the tests (officials, users, walk-in, fees, chatbot) and the
+      `docs/thesis/testing/` scripts. Do NOT commit `docs/thesis/references/` (photos of another group's thesis).

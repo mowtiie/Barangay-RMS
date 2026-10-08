@@ -1,0 +1,1900 @@
+{
+ "Resident Records": [
+  {
+   "f": "Add (new record)",
+   "e": "New record will be added",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Search",
+   "e": "Show the record that was searched with relevant keywords",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "View (details)",
+   "e": "Show the complete details of each record",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Edit and Update (save from editing)",
+   "e": "Edited record is updated and saved",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Archive (delete)",
+   "e": "Record is archived and no longer listed",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Household Records": [
+  {
+   "f": "Add (new record)",
+   "e": "New record will be added",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Search",
+   "e": "Show the record that was searched with relevant keywords",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "View (details)",
+   "e": "Show the complete details of each record",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Edit and Update (save from editing)",
+   "e": "Edited record is updated and saved",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "View (household members)",
+   "e": "View the members of a household",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Archive (delete)",
+   "e": "Record is archived and no longer listed",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Add by Barangay Health Worker",
+   "e": "BHW can add a household",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Blotter Records": [
+  {
+   "f": "Add (new record)",
+   "e": "New record will be added",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Search",
+   "e": "Show the record that was searched with relevant keywords",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "View (details)",
+   "e": "Show the complete details of each record",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Edit and Update (save from editing)",
+   "e": "Edited record is updated and saved",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Archive (delete)",
+   "e": "Record is archived and no longer listed",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Officials and Staff Records": [
+  {
+   "f": "Add (new record)",
+   "e": "New record will be added",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Search",
+   "e": "Show the record that was searched with relevant keywords",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "View (details)",
+   "e": "Show the complete details of each record",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Edit and Update (save from editing)",
+   "e": "Edited record is updated and saved",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Archive (delete)",
+   "e": "Record is archived and no longer listed",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "System Users": [
+  {
+   "f": "Add (new record)",
+   "e": "New record will be added",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Search",
+   "e": "Show the record that was searched with relevant keywords",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "View (details)",
+   "e": "Show the complete details of each record",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Edit and Update (save from editing)",
+   "e": "Edited record is updated and saved",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Archive (delete)",
+   "e": "Record is archived and no longer listed",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Login Module": [
+  {
+   "f": "Login (authenticate user accounts)",
+   "e": "Proceed to the first page the role can open if the credentials are correct",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Login with wrong password",
+   "e": "Wrong credentials: the user cannot proceed",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Login with unknown username",
+   "e": "Unknown username: the user cannot proceed",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Lockout after repeated failures",
+   "e": "Further attempts are refused for a while",
+   "n": 1,
+   "p": 1,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "One-time code: correct code",
+   "e": "Correct code completes the login",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "One-time code: wrong code",
+   "e": "A wrong code does not log the user in",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Remember this device (30 days)",
+   "e": "A remembered browser skips the code on the next login",
+   "n": 1,
+   "p": 1,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Logout Module": [
+  {
+   "f": "Logout (terminate user session)",
+   "e": "Logout the user and redirect to the login page",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Access Control": [
+  {
+   "f": "Role cannot open modules outside its access",
+   "e": "The page is refused (403 or back to login)",
+   "n": 12,
+   "p": 12,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Role can open its own modules",
+   "e": "The page opens",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Visitor without a login opens a staff page",
+   "e": "Redirected to the login page",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Security Checks": [
+  {
+   "f": "Form submitted without a valid CSRF token",
+   "e": "Rejected (403) and nothing saved",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "SQL injection strings in the search box",
+   "e": "No database error, no data exposed or changed",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Script tags typed into a form field",
+   "e": "Saved text is shown escaped, never run",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Document Request Module": [
+  {
+   "f": "Add (walk-in request: issue on the spot)",
+   "e": "Walk-in document is issued and the payment is recorded",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Search",
+   "e": "Show the issued document that was searched",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "View (details)",
+   "e": "Show the complete details of each document",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Print (generated document)",
+   "e": "Printable document with the resident details and a QR code",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Reprint a walk-in document",
+   "e": "A new numbered copy is recorded",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Revoke an issued document",
+   "e": "Status becomes Revoked and the QR page shows it as revoked",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Revoke without a reason",
+   "e": "Refused: a reason is required",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Walk-in with invalid details",
+   "e": "Refused with a message; nothing is issued",
+   "n": 8,
+   "p": 8,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Barangay Clearance with a matching blotter",
+   "e": "The system warns and does not issue until the Secretary confirms",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "QR Verification": [
+  {
+   "f": "Scan QR code / open verification link",
+   "e": "The page confirms the document is genuine and shows its details",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Enter the reference code by hand",
+   "e": "The same result as scanning the QR code",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Unknown code",
+   "e": "The page says there is no matching document",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Many wrong reference codes in a row",
+   "e": "The visitor is slowed down (guess limit)",
+   "n": 1,
+   "p": 1,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Revenue Records Module": [
+  {
+   "f": "Search",
+   "e": "Show the transaction that was searched",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "View (transactions and total)",
+   "e": "Show the transactions with a correct total",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Total with a date range",
+   "e": "The total equals the sum of the transactions in the range",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Online payment appears in Revenue Records",
+   "e": "The transaction is listed after the payment",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Population Report": [
+  {
+   "f": "View report",
+   "e": "The report page opens with the filter bar and the table",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Generate report (accurate, no missing data)",
+   "e": "The total and the rows equal the records in the database",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Export (CSV)",
+   "e": "A CSV file with the letterhead, who generated it and the data",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Print / save as PDF",
+   "e": "A print-ready page with the letterhead",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Filter by sitio",
+   "e": "Only residents of the chosen sitio are listed",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Filter by age range",
+   "e": "Only residents in the age range are listed",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Age is computed from the date of birth",
+   "e": "Every listed age matches the date of birth",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Deceased and moved-out residents are left out",
+   "e": "They do not appear in the population report",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Gender List Report": [
+  {
+   "f": "View report",
+   "e": "The report page opens with the filter bar and the table",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Generate report (accurate, no missing data)",
+   "e": "The total and the rows equal the records in the database",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Export (CSV)",
+   "e": "A CSV file with the letterhead, who generated it and the data",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Print / save as PDF",
+   "e": "A print-ready page with the letterhead",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Filter by Male or Female",
+   "e": "Only residents of the chosen gender are listed",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Voter Status Report": [
+  {
+   "f": "View report",
+   "e": "The report page opens with the filter bar and the table",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Generate report (accurate, no missing data)",
+   "e": "The total and the rows equal the records in the database",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Export (CSV)",
+   "e": "A CSV file with the letterhead, who generated it and the data",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Print / save as PDF",
+   "e": "A print-ready page with the letterhead",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Filter by Voter or Non-Voter",
+   "e": "Only residents with the chosen voter status are listed",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Senior Citizen Report": [
+  {
+   "f": "View report",
+   "e": "The report page opens with the filter bar and the table",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Generate report (accurate, no missing data)",
+   "e": "The total and the rows equal the records in the database",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Export (CSV)",
+   "e": "A CSV file with the letterhead, who generated it and the data",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Print / save as PDF",
+   "e": "A print-ready page with the letterhead",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Deceased Residents Report": [
+  {
+   "f": "View report",
+   "e": "The report page opens with the filter bar and the table",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Generate report (accurate, no missing data)",
+   "e": "The total and the rows equal the records in the database",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Export (CSV)",
+   "e": "A CSV file with the letterhead, who generated it and the data",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Print / save as PDF",
+   "e": "A print-ready page with the letterhead",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Blotter Report": [
+  {
+   "f": "View report",
+   "e": "The report page opens with the filter bar and the table",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Generate report (accurate, no missing data)",
+   "e": "The total and the rows equal the records in the database",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Export (CSV)",
+   "e": "A CSV file with the letterhead, who generated it and the data",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Print / save as PDF",
+   "e": "A print-ready page with the letterhead",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Reports Module": [
+  {
+   "f": "Each export is written to the audit trail",
+   "e": "Every export adds an audit row",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Audit Trail Report": [
+  {
+   "f": "View (Chairman)",
+   "e": "The audit trail opens",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "View (System Administrator)",
+   "e": "The audit trail opens for the System Administrator",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Generate (all activity listed)",
+   "e": "The total equals the rows in the log",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Filter by user",
+   "e": "Only that user's actions are listed",
+   "n": 8,
+   "p": 8,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Every change is recorded with who and what",
+   "e": "A new audit row with the user and the record number",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Resident Login": [
+  {
+   "f": "Login (authenticate resident account)",
+   "e": "The resident reaches the portal when the credentials are correct",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Login with wrong password",
+   "e": "The resident cannot proceed",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Logout",
+   "e": "The session ends and the resident is sent to the login page",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "One-time code: correct code",
+   "e": "The resident is logged in after the code",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "One-time code: wrong code",
+   "e": "The resident is not logged in",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Request a Document Module in Resident Page": [
+  {
+   "f": "Submit request",
+   "e": "The request is saved as Awaiting Payment and the resident is sent to the payment page",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Staff grants an extra copy",
+   "e": "The resident can print one more copy",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Same document and purpose while still valid",
+   "e": "Refused (duplicate control)",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Cancel an unpaid request",
+   "e": "The unpaid request is cancelled",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Submit with missing or wrong details",
+   "e": "Refused with a message; nothing saved",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Payment gateway unavailable",
+   "e": "The resident is told, and no request is saved without payment",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Free document (fee of zero)",
+   "e": "Issued instantly without a payment",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Payment Webhook": [
+  {
+   "f": "Webhook with a wrong, missing or old signature",
+   "e": "Rejected; the request stays Awaiting Payment",
+   "n": 6,
+   "p": 6,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Webhook for an unknown payment link",
+   "e": "Acknowledged without changing any record",
+   "n": 1,
+   "p": 1,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Payment confirmed (link.payment.paid)",
+   "e": "The document is issued instantly, with a QR code, copy limit and a payment record",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Same payment confirmed twice",
+   "e": "Only one payment record is kept",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Payment acknowledgement email",
+   "e": "An email is queued for the receipt",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Request Tracker Module in Resident Page": [
+  {
+   "f": "Track request (status) and view document",
+   "e": "The issued document is listed and can be opened",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Print a copy (numbered, counted)",
+   "e": "Each print is recorded as a numbered copy with its own QR code",
+   "n": 9,
+   "p": 9,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Print beyond the copy limit",
+   "e": "Refused once the limit is used",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Court Reservation Module in Resident Page": [
+  {
+   "f": "Book a date (pending payment)",
+   "e": "The reservation is saved as Pending Payment with a payment link",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Booking with invalid details",
+   "e": "Refused with a message: overlap, past date, bad times, no purpose, policy not accepted, outside the window",
+   "n": 16,
+   "p": 16,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Payment confirmed (reservation confirmed)",
+   "e": "Paid reservation becomes Confirmed (no staff approval) and a payment record is saved",
+   "n": 8,
+   "p": 8,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Same payment confirmed twice",
+   "e": "Only one payment record is kept",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "View my reservations",
+   "e": "The resident sees each reservation with its status",
+   "n": 8,
+   "p": 8,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Booking on a blocked date",
+   "e": "Refused",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Unpaid reservation passes the payment window",
+   "e": "It expires and the slot becomes free again",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Court Reservations Module (staff)": [
+  {
+   "f": "Search",
+   "e": "Show the reservation that was searched",
+   "n": 8,
+   "p": 8,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "View (details)",
+   "e": "Show the complete details of each reservation",
+   "n": 8,
+   "p": 8,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Reschedule a confirmed reservation",
+   "e": "The new date and time are saved and the change is logged",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Reschedule onto a booked slot",
+   "e": "Refused (no double booking)",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Cancel a paid reservation",
+   "e": "Status becomes Cancelled and a refund is marked as due",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Record a manual refund",
+   "e": "Refund status goes from Refund due to Refunded",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Block a date (event or holiday)",
+   "e": "The date is saved as unavailable",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Unblock a date",
+   "e": "The date is open again",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Survey Module": [
+  {
+   "f": "BHW-assisted survey (intake)",
+   "e": "The answers are saved as a Pending submission for review",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Duplicate check against resident records",
+   "e": "A survey for an existing resident is flagged as a possible duplicate",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Survey with invalid details",
+   "e": "Refused with a message; nothing saved",
+   "n": 8,
+   "p": 8,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Online survey by a resident (submit and resubmit)",
+   "e": "Saved as one Pending submission; resubmitting updates it, no duplicates",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Survey Review Module": [
+  {
+   "f": "Verify and merge as a new resident",
+   "e": "The submission is Verified and a resident record is created",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Verify and merge into an existing resident",
+   "e": "The existing record is updated and no second record is created",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Reject with a reason",
+   "e": "The submission is Rejected and no resident record is created",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Reject without a reason",
+   "e": "Refused: a reason is required",
+   "n": 2,
+   "p": 2,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Decide a submission twice",
+   "e": "Refused: already decided",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Health worker tries to decide",
+   "e": "Refused: only the Secretary decides",
+   "n": 2,
+   "p": 2,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "View the review queue",
+   "e": "The Secretary and the health worker can open the queue",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Registration Module": [
+  {
+   "f": "Register an account (email code, ID, location)",
+   "e": "Account is created as Pending verification with the ID photo and location kept for review",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Registration with invalid details",
+   "e": "Refused with a message: bad location, password, contact, name, consent or ID file",
+   "n": 24,
+   "p": 24,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Location checked against the barangay boundary",
+   "e": "Inside the boundary is marked inside; outside is marked outside and shown to the Secretary for review",
+   "n": 6,
+   "p": 6,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Register without confirming the email",
+   "e": "Refused: the email must be confirmed with a code first",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Wrong email code",
+   "e": "The code is refused",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Username already taken",
+   "e": "Refused",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Email already used",
+   "e": "Refused",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Pending (unverified) resident opens e-services",
+   "e": "The e-services stay closed until the Secretary verifies the account",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Resident Verification Module": [
+  {
+   "f": "View a registration (ID photo and map)",
+   "e": "The review page shows the details, ID and location",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Pending queue",
+   "e": "Every new registration is listed",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "ID photo is private",
+   "e": "Staff can see it; a visitor without a login cannot",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "ID folder cannot be browsed directly",
+   "e": "The upload folder is not served to visitors",
+   "n": 1,
+   "p": 1,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Approve a registration",
+   "e": "The resident becomes Verified and can use the e-services",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Reject with a reason",
+   "e": "The registration is Rejected",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Reject without a reason",
+   "e": "Refused: a reason is required",
+   "n": 2,
+   "p": 2,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Resident Records Module": [
+  {
+   "f": "Add with invalid details",
+   "e": "Refused with a message; nothing saved",
+   "n": 18,
+   "p": 18,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Add with an email already used",
+   "e": "Refused",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Edit with invalid details",
+   "e": "Refused; the old values stay",
+   "n": 8,
+   "p": 8,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Mark a resident as deceased",
+   "e": "Status becomes Deceased; the record stays but leaves the active list",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Mark as deceased without a date of death",
+   "e": "Refused",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Mark as moved out, then restore to active",
+   "e": "Status changes both ways",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "A deceased resident logs in to the portal",
+   "e": "Refused",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Sort by a column (ascending and descending)",
+   "e": "The list is in the chosen order",
+   "n": 6,
+   "p": 6,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Paging",
+   "e": "Page 2 shows different records than page 1",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Archive several records at once",
+   "e": "All selected records are archived",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Health worker posts directly to add a resident",
+   "e": "Refused (no permission)",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Administrator posts directly to archive a resident",
+   "e": "Refused (IT-only role)",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Officials and Staff Records Module": [
+  {
+   "f": "Add with invalid details",
+   "e": "Refused with a message; nothing saved",
+   "n": 6,
+   "p": 6,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "System Users Module": [
+  {
+   "f": "Add with invalid details",
+   "e": "Refused: short or mismatched password, duplicate username or email, bad name, contact or email",
+   "n": 8,
+   "p": 8,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Passwords are stored as hashes",
+   "e": "No plain-text passwords in the database",
+   "n": 1,
+   "p": 1,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Archive your own account",
+   "e": "Refused (nobody locks themselves out)",
+   "n": 2,
+   "p": 2,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Announcements Module": [
+  {
+   "f": "Add (new announcement)",
+   "e": "The announcement is saved and posted",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "View (list)",
+   "e": "The posted announcement is listed for staff",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Posted announcement is visible on the resident page",
+   "e": "Residents see it in the Announcements section",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Edit and Update",
+   "e": "The edited announcement is updated and saved",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Add without a title or text",
+   "e": "Refused with a message",
+   "n": 6,
+   "p": 6,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Send by email to residents who opted in",
+   "e": "One email is queued for each opted-in resident",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Post without the email option",
+   "e": "No emails are queued",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Archive (delete)",
+   "e": "The announcement is archived and no longer shown to residents",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Role Permissions Module": [
+  {
+   "f": "Grant and take back a permission",
+   "e": "The role gets (or loses) access to that module",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Every change is written to the audit trail",
+   "e": "An audit row is added",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Administrator access is not in the matrix",
+   "e": "The System Administrator cannot grant itself more access",
+   "n": 1,
+   "p": 1,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Administrator tries to grant itself resident access",
+   "e": "Refused: the administrator stays IT-only",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Switch a resident e-service off and on",
+   "e": "The form closes while it is off; the tracker stays open",
+   "n": 6,
+   "p": 6,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Fees and Validity Module": [
+  {
+   "f": "Change a document fee",
+   "e": "The new fee is saved and shown on the walk-in and resident forms",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Invalid fee",
+   "e": "Refused; the old fee stays",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Barangay Settings Module": [
+  {
+   "f": "Change the contact details",
+   "e": "The new number shows on the About page",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Change the court opening hours",
+   "e": "Bookings outside the new hours are refused",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Invalid contact email",
+   "e": "Refused",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Document Purposes Module": [
+  {
+   "f": "Add a purpose",
+   "e": "The purpose is saved under its document",
+   "n": 8,
+   "p": 8,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "New purpose is offered on the request forms",
+   "e": "Residents and staff can choose it",
+   "n": 8,
+   "p": 8,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Archive a purpose",
+   "e": "It is no longer offered",
+   "n": 8,
+   "p": 8,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Chatbot Module": [
+  {
+   "f": "Answer a frequently asked question",
+   "e": "A relevant answer is returned",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Question it does not know",
+   "e": "A polite fallback pointing to the barangay hall",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Empty message",
+   "e": "Refused",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Script typed into the chat box",
+   "e": "Never echoed back as code",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Forgot Password": [
+  {
+   "f": "Reset with a code sent by email",
+   "e": "The new password works and the old one stops working",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Reset with a wrong code",
+   "e": "Refused; the password does not change",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Resident Profile Module": [
+  {
+   "f": "Change password (needs the current password)",
+   "e": "Refused with a wrong current password; works with the right one",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Data Retention (automatic deletion)": [
+  {
+   "f": "Old messages and login attempts are deleted",
+   "e": "Rows past their period are deleted; recent rows stay",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Dry run",
+   "e": "Only counts; changes nothing",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Rejected registrations are deleted",
+   "e": "The account, ID photo and location are removed after the period, with an audit row by the system account",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Old issued documents: personal details erased, record kept",
+   "e": "Birth date, email, contact and purpose are erased; name, reference and payment stay",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Court reservations: unpaid deleted, paid kept",
+   "e": "Anything with a payment is never deleted",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "The audit trail is never deleted",
+   "e": "No audit rows are removed by the job",
+   "n": 1,
+   "p": 1,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Change a period outside its limits",
+   "e": "Refused (limits keep data from being deleted too soon or kept forever)",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Backup and Restore Module": [
+  {
+   "f": "Back up the database",
+   "e": "A backup file is created and recorded in the backup log",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Download a backup",
+   "e": "The administrator downloads it; other roles cannot",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Other roles cannot open Backup and Restore",
+   "e": "Refused",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Restore from a backup file",
+   "e": "The database goes back to the state in the file",
+   "n": 2,
+   "p": 2,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Restore from a wrong file",
+   "e": "Refused; data unchanged",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Restore without ticking the confirmation",
+   "e": "Refused",
+   "n": 2,
+   "p": 2,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Integration Testing": [
+  {
+   "f": "Online document: register, verify, log in, pay, print, verify QR",
+   "e": "Every step works and the next module sees the result",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Court reservation: book, pay, reschedule, cancel, refund",
+   "e": "Every step works; the slot is free again afterwards",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Survey to census: health worker, Secretary review, reports",
+   "e": "The merged resident appears in the records and in the reports",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Walk-in document: issue, revenue, QR, revoke, audit trail",
+   "e": "Every step works and is written to the audit trail",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Staff account life cycle: create, log in, limited access, archive",
+   "e": "The new user sees only their role; archiving locks them out",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Backup, change, restore, log in again",
+   "e": "The data returns to the backup state and all accounts still work",
+   "n": 2,
+   "p": 2,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Performance": [
+  {
+   "f": "Resident list",
+   "e": "Opens in under 2 seconds with 3000 residents on record",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": "average 0.05 s, slowest 0.07 s"
+  },
+  {
+   "f": "Resident search",
+   "e": "Opens in under 2 seconds with 3000 residents on record",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": "average 0.05 s, slowest 0.07 s"
+  },
+  {
+   "f": "Population report",
+   "e": "Opens in under 2 seconds with 3000 residents on record",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": "average 0.08 s, slowest 0.10 s"
+  },
+  {
+   "f": "Population report export (CSV, all residents)",
+   "e": "Opens in under 2 seconds with 3000 residents on record",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": "average 0.08 s, slowest 0.10 s"
+  },
+  {
+   "f": "Senior citizen report",
+   "e": "Opens in under 2 seconds with 3000 residents on record",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": "average 0.06 s, slowest 0.07 s"
+  },
+  {
+   "f": "Audit trail",
+   "e": "Opens in under 2 seconds with 3000 residents on record",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": "average 0.05 s, slowest 0.06 s"
+  },
+  {
+   "f": "Document request form (resident side)",
+   "e": "Opens in under 2 seconds with 3000 residents on record",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": "average 0.05 s, slowest 0.08 s"
+  },
+  {
+   "f": "Public document verification page",
+   "e": "Opens in under 2 seconds with 3000 residents on record",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": "average 0.04 s, slowest 0.05 s"
+  }
+ ]
+}

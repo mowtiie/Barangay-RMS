@@ -1,0 +1,582 @@
+<?php
+require_once __DIR__ . '/../includes/init.php';
+require_once __DIR__ . '/../includes/document-requests.php';
+
+$code = trim($_GET['code'] ?? '');
+
+if (preg_match('~[?&]code=([A-Za-z0-9]+)~', $code, $m)) {
+    $code = $m[1];
+}
+$code = preg_replace('/[\s-]+/', '', $code);
+
+$record = null;
+$looked_up = false;
+$locked_out = false;
+
+if ($code !== '') {
+    $looked_up = true;
+
+    if (strlen($code) === 6) {
+
+        $locked_out = document_verify_is_locked_out();
+    }
+
+    if ($locked_out) {
+        error_log('Document verification: rate limit hit, ip=' . login_client_ip());
+    } elseif (strlen($code) === 32 && ctype_xdigit($code)) {
+
+        $stmt = $pdo->prepare(
+            "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.docreq_purpose,
+                    dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name, dr.revoked_at,
+                    dr.channel, dr.copies_allowed, dr.copies_granted,
+                    dc.copy_no, dc.kind, dc.printed_at,
+                    (SELECT COUNT(*) FROM document_copies o WHERE o.docreq_id = dr.id AND o.kind = 'original') AS originals
+             FROM document_copies dc
+             JOIN document_request dr ON dr.id = dc.docreq_id
+             LEFT JOIN document_type dt ON dr.doc_type = dt.id
+             LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
+             WHERE dc.qr_token = ?
+               AND dr.archive IS NULL
+               AND drs.status_name IN (?, ?)"
+        );
+        $stmt->execute([strtolower($code), DOCREQ_STATUS_COMPLETED, DOCREQ_STATUS_REVOKED]);
+        $record = $stmt->fetch() ?: null;
+    }
+    if (!$locked_out && $record === null && strlen($code) === 32 && ctype_xdigit($code)) {
+        $stmt = $pdo->prepare(
+            "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.docreq_purpose,
+                    dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name, dr.revoked_at
+             FROM document_request dr
+             LEFT JOIN document_type dt ON dr.doc_type = dt.id
+             LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
+             WHERE dr.qr_code_value = ?
+               AND dr.archive IS NULL
+               AND drs.status_name IN (?, ?)"
+        );
+        $stmt->execute([strtolower($code), DOCREQ_STATUS_COMPLETED, DOCREQ_STATUS_REVOKED]);
+        $record = $stmt->fetch() ?: null;
+    } elseif (!$locked_out && strlen($code) === 6) {
+        $stmt = $pdo->prepare(
+            "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.docreq_purpose,
+                    dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name, dr.revoked_at
+             FROM document_request dr
+             LEFT JOIN document_type dt ON dr.doc_type = dt.id
+             LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
+             WHERE dr.ref_code = ?
+               AND dr.archive IS NULL
+               AND drs.status_name IN (?, ?)"
+        );
+        $stmt->execute([strtoupper($code), DOCREQ_STATUS_COMPLETED, DOCREQ_STATUS_REVOKED]);
+        $record = $stmt->fetch() ?: null;
+
+        if ($record) {
+            clear_document_verify_attempts();
+        } else {
+            record_failed_document_verify();
+        }
+    }
+
+    if (!$locked_out) {
+        error_log(sprintf(
+            'Document verification: code=%s result=%s ip=%s',
+            substr($code, 0, 12) . '…',
+            $record ? 'valid (' . $record['ref_code'] . ')' : 'no match',
+            login_client_ip()
+        ));
+    }
+}
+
+$full_name = $record
+    ? trim($record['firstname'] . ' ' . ($record['midname'] ? $record['midname'] . ' ' : '') . $record['lastname'])
+    : '';
+$released_on = $record ? docreq_issued_on($record) : null;
+
+$valid_until = $record ? docreq_valid_until_from_months($released_on, (int) ($record['validity_months_at_release'] ?? 0)) : null;
+$past_validity = docreq_is_past_validity($valid_until);
+
+if (!$looked_up) {
+    $state = '';
+} elseif ($locked_out) {
+    $state = 'locked';
+} elseif ($record) {
+    $state = $record['status_name'] === DOCREQ_STATUS_REVOKED ? 'revoked' : ($past_validity ? 'expired' : 'genuine');
+} else {
+    $state = 'notfound';
+}
+
+$lookalikes = [];
+if ($state === 'notfound' && strlen($code) === 6) {
+    $lookalikes = array_values(array_unique(array_intersect(str_split(strtoupper($code)), ['I', 'O', '0', '1'])));
+}
+
+$checked_at = date('M j, Y, g:i A');
+$verify_url = BASE_URL . '/modules/verify-document.php';
+
+$retry_value = strlen($code) === 6 ? strtoupper($code) : '';
+
+$page_title = 'Verify a Document | Barangay Balibago, Lian, Batangas';
+
+$robots = 'noindex, nofollow';
+require __DIR__ . '/resident/partials/header.php';
+?>
+
+<style>
+
+    .verify {
+        max-width: 560px;
+        margin: 0 auto;
+    }
+
+    .verify-intro {
+        text-align: center;
+        margin-bottom: var(--spacing-24);
+    }
+
+    .verify-intro h1 {
+        margin: var(--spacing-12) 0 var(--spacing-8);
+        font-size: var(--font-size-xl);
+    }
+
+    .verify-intro p {
+        margin: 0;
+        color: var(--color-text-light);
+        line-height: 1.6;
+    }
+
+    .verify-intro-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        background-color: var(--color-surface-3);
+        color: var(--color-accent);
+    }
+
+    .verify-intro-icon svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .verify-card {
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 12px;
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+
+    .verify-card + .verify-card,
+    .verify-card + .verify-actions {
+        margin-top: var(--spacing-16);
+    }
+
+    .verify-card-body {
+        padding: var(--spacing-24);
+    }
+
+    .verify-form label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: var(--spacing-8);
+    }
+
+    .verify-form-row {
+        display: flex;
+        gap: var(--spacing-8);
+    }
+
+    .verify-form input {
+        flex: 1;
+        min-width: 0;
+        height: 52px;
+        padding: 0 var(--spacing-16);
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 20px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+    }
+
+    .verify-form input::placeholder {
+        letter-spacing: normal;
+        font-family: inherit;
+        font-size: var(--font-size-base);
+        text-transform: none;
+    }
+
+    .verify-form .btn {
+        height: 52px;
+        padding: 0 var(--spacing-24);
+    }
+
+    .verify-help {
+        margin: var(--spacing-12) 0 0;
+        font-size: var(--font-size-small);
+        color: var(--color-text-light);
+        line-height: 1.6;
+    }
+
+    .verify-qr-tip {
+        display: flex;
+        gap: var(--spacing-12);
+        align-items: flex-start;
+        margin-top: var(--spacing-16);
+        padding-top: var(--spacing-16);
+        border-top: 1px solid var(--color-border);
+        color: var(--color-text-light);
+        font-size: var(--font-size-small);
+        line-height: 1.6;
+    }
+
+    .verify-qr-tip svg {
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        color: var(--color-accent);
+    }
+
+    .verify-result {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-16);
+        padding: var(--spacing-24);
+        color: #fff;
+    }
+
+    .verify-result--genuine  { background-color: #15803d; }
+    .verify-result--expired  { background-color: #b45309; }
+    .verify-result--notfound { background-color: #b91c1c; }
+    .verify-result--revoked  { background-color: #b91c1c; }
+    .verify-result--locked   { background-color: #475569; }
+
+    .verify-result-icon {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .verify-result-icon svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .verify-result h1 {
+        margin: 0;
+        font-size: var(--font-size-xl);
+        line-height: 1.2;
+        color: #fff;
+    }
+
+    .verify-result p {
+        margin: var(--spacing-4) 0 0;
+        opacity: 0.95;
+    }
+
+    .verify-card-body > p {
+        margin: 0 0 var(--spacing-16);
+        line-height: 1.6;
+    }
+
+    .verify-details {
+        margin: 0;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--spacing-12);
+    }
+
+    .verify-details div {
+        padding-bottom: var(--spacing-12);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .verify-details div:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .verify-details dt {
+        font-size: var(--font-size-small);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--color-text-light);
+        margin-bottom: 2px;
+    }
+
+    .verify-details dd {
+        margin: 0;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .verify-code {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        letter-spacing: 0.15em;
+    }
+
+    .verify-expired-tag {
+        display: inline-block;
+        margin-left: var(--spacing-8);
+        padding: 0 var(--spacing-8);
+        border-radius: 999px;
+        font-size: var(--font-size-small);
+        background-color: #b45309;
+        color: #fff;
+    }
+
+    .verify-warning {
+        display: flex;
+        gap: var(--spacing-8);
+        margin-top: var(--spacing-16);
+        padding: var(--spacing-12);
+        border-radius: var(--border-radius-md);
+        background-color: var(--color-surface-2);
+        font-size: var(--font-size-small);
+        line-height: 1.6;
+    }
+
+    .verify-warning svg {
+        flex-shrink: 0;
+        width: 18px;
+        height: 18px;
+        margin-top: 2px;
+        color: #b45309;
+    }
+
+    .verify-checked {
+        margin: var(--spacing-16) 0 0;
+        font-size: var(--font-size-small);
+        color: var(--color-text-light);
+    }
+
+    .verify-actions {
+        text-align: center;
+    }
+
+    @media (min-width: 560px) {
+        .verify-details {
+            grid-template-columns: 1fr 1fr;
+            column-gap: var(--spacing-24);
+        }
+
+        .verify-details .verify-details-wide {
+            grid-column: 1 / -1;
+        }
+
+        .verify-details div:nth-last-child(2):not(.verify-details-wide) {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+    }
+</style>
+
+<?php
+
+$icon = [
+    'shield'  => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path>',
+    'check'   => '<path d="M20 6 9 17l-5-5"></path>',
+    'alert'   => '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path>',
+    'x'       => '<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>',
+    'clock'   => '<circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path>',
+    'qr'      => '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3z"></path><path d="M20 14v.01"></path><path d="M14 20h.01"></path><path d="M17 17h4v4h-4z"></path>',
+];
+$svg = static fn (string $name): string =>
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $icon[$name] . '</svg>';
+
+$render_form = static function (string $value, bool $autofocus) use ($verify_url): void { ?>
+    <form method="get" action="<?= esc($verify_url) ?>" class="verify-form" data-verify-form>
+        <label for="verify-code">Reference code</label>
+        <div class="verify-form-row">
+            <input type="text" id="verify-code" name="code" value="<?= esc($value) ?>"
+                   placeholder="e.g. HTTV5P"
+                   autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"
+                   aria-describedby="verify-code-help" required<?= $autofocus ? ' autofocus' : '' ?>>
+            <button type="submit" class="btn btn-primary">Verify</button>
+        </div>
+        <p class="verify-help" id="verify-code-help">
+            6 characters, printed on the document next to its QR code. You can also paste the full verification link.
+        </p>
+    </form>
+<?php };
+?>
+
+<div class="verify">
+
+<?php if ($state === ''): ?>
+
+    <div class="verify-intro">
+        <span class="verify-intro-icon"><?= $svg('shield') ?></span>
+        <h1>Verify a barangay document</h1>
+        <p>Check that a Barangay Clearance, Certificate or Barangay ID was really issued by <?= esc(BARANGAY_NAME) ?>.</p>
+    </div>
+
+    <div class="verify-card">
+        <div class="verify-card-body">
+            <?php $render_form('', true); ?>
+            <div class="verify-qr-tip">
+                <?= $svg('qr') ?>
+                <span>Have the paper document? Scan its QR code with your phone's camera instead: it opens this page with the result.</span>
+            </div>
+        </div>
+    </div>
+
+<?php elseif ($state === 'genuine' || $state === 'expired' || $state === 'revoked'): ?>
+
+    <div class="verify-card">
+        <div class="verify-result verify-result--<?= $state ?>">
+            <span class="verify-result-icon"><?= $svg($state === 'genuine' ? 'check' : ($state === 'revoked' ? 'x' : 'alert')) ?></span>
+            <div>
+                <?php if ($state === 'genuine'): ?>
+                    <h1>Genuine document</h1>
+                    <p>Issued by <?= esc(BARANGAY_NAME) ?> and still valid.</p>
+                <?php elseif ($state === 'revoked'): ?>
+                    <h1>Revoked: not valid</h1>
+                    <p>Issued by <?= esc(BARANGAY_NAME) ?>, then cancelled on <?= esc(format_date($record['revoked_at'], 'F d, Y')) ?>.</p>
+                <?php else: ?>
+                    <h1>Genuine, but expired</h1>
+                    <p>Issued by <?= esc(BARANGAY_NAME) ?>, but past its validity period.</p>
+                <?php endif; ?>
+            </div>
+        </div>
+        <div class="verify-card-body">
+            <?php if ($state === 'expired'): ?>
+                <p>It is no longer valid for its original purpose. Ask the bearer to request a new one.</p>
+            <?php elseif ($state === 'revoked'): ?>
+                <p><strong>Do not accept this document.</strong> The barangay has revoked it. If the bearer needs it, they should contact the barangay hall.</p>
+            <?php endif; ?>
+
+            <dl class="verify-details">
+                <div class="verify-details-wide">
+                    <dt>Issued to</dt>
+                    <dd><?= esc($full_name) ?></dd>
+                </div>
+                <div>
+                    <dt>Document</dt>
+                    <dd><?= esc($record['doctype_name'] ?? 'Barangay document') ?></dd>
+                </div>
+                <div>
+                    <dt>Reference code</dt>
+                    <dd class="verify-code"><?= esc($record['ref_code']) ?></dd>
+                </div>
+                <?php if (!empty($record['copy_no'])): ?>
+                    <?php
+
+                    $copy_allowed = $record['channel'] === DOCREQ_CHANNEL_ONLINE && $record['copies_allowed'] !== null
+                        ? (int) $record['copies_allowed']
+                        : null;
+                    ?>
+                    <div class="verify-details-wide">
+                        <dt>Copy</dt>
+                        <dd><?= esc(docreq_copy_label($record, $copy_allowed)) ?>, printed <?= esc(format_date($record['printed_at'], 'F d, Y g:i A')) ?></dd>
+                    </div>
+                <?php endif; ?>
+                <div class="verify-details-wide">
+                    <dt>Purpose</dt>
+                    <dd><?= esc($record['docreq_purpose'] ?: 'Not recorded') ?></dd>
+                </div>
+                <div>
+                    <dt>Date released</dt>
+                    <dd><?= esc(format_date($released_on, 'F d, Y')) ?></dd>
+                </div>
+                <div>
+                    <dt>Valid until</dt>
+                    <dd>
+                        <?= $valid_until ? esc(format_date($valid_until, 'F d, Y')) : 'Does not expire' ?>
+                        <?php if ($state === 'expired'): ?><span class="verify-expired-tag">Expired</span><?php endif; ?>
+                    </dd>
+                </div>
+            </dl>
+
+            <div class="verify-warning">
+                <?= $svg('alert') ?>
+                <span>If any detail here differs from the printout in front of you, don't accept the document, and contact the barangay hall.</span>
+            </div>
+
+            <p class="verify-checked">Checked on <?= esc($checked_at) ?></p>
+        </div>
+    </div>
+
+    <div class="verify-actions">
+        <a href="<?= esc($verify_url) ?>" class="btn btn-secondary">Verify another document</a>
+    </div>
+
+<?php elseif ($state === 'notfound'): ?>
+
+    <div class="verify-card">
+        <div class="verify-result verify-result--notfound">
+            <span class="verify-result-icon"><?= $svg('x') ?></span>
+            <div>
+                <h1>No matching document</h1>
+                <p>We couldn't find a released document with this code.</p>
+            </div>
+        </div>
+        <div class="verify-card-body">
+            <p>
+                It may have been mistyped, or the document may not be genuine.
+                If someone gave you this document, contact the barangay hall
+                before relying on it.
+            </p>
+
+            <?php if ($lookalikes): ?>
+                <p>
+                    <strong>Check your typing:</strong> codes never use the letters I or O
+                    or the numbers 0 or 1, but the code you entered has
+                    <strong><?= esc(implode(', ', $lookalikes)) ?></strong>.
+                </p>
+            <?php endif; ?>
+
+            <?php $render_form($retry_value, false); ?>
+
+            <p class="verify-checked">Checked on <?= esc($checked_at) ?></p>
+        </div>
+    </div>
+
+<?php else:  ?>
+
+    <div class="verify-card">
+        <div class="verify-result verify-result--locked">
+            <span class="verify-result-icon"><?= $svg('clock') ?></span>
+            <div>
+                <h1>Too many attempts</h1>
+                <p>Please wait <?= (int) DOCUMENT_VERIFY_LOCKOUT_WINDOW_MINUTES ?> minutes.</p>
+            </div>
+        </div>
+        <div class="verify-card-body">
+            <p>
+                There have been too many lookups from your network. Try again in
+                <?= (int) DOCUMENT_VERIFY_LOCKOUT_WINDOW_MINUTES ?> minutes, scan
+                the document's QR code instead, or contact the barangay hall
+                (details below).
+            </p>
+        </div>
+    </div>
+
+<?php endif; ?>
+
+</div>
+
+<script>
+    document.querySelectorAll('[data-verify-form] input[name="code"]').forEach(function (input) {
+        input.addEventListener('input', function () {
+            var v = input.value;
+            var m = v.match(/[?&]code=([A-Za-z0-9]+)/);
+            if (m) {
+                v = m[1];
+            }
+            v = v.replace(/[\s-]+/g, '');
+            if (v.length <= 6) {
+                v = v.toUpperCase();
+            }
+            if (v !== input.value) {
+                input.value = v;
+            }
+        });
+    });
+</script>
+
+<?php require __DIR__ . '/resident/partials/footer.php'; ?>

@@ -1,0 +1,5 @@
+testapp/
+test_creds.txt
+__pycache__/
+*.log
+made_*.json
