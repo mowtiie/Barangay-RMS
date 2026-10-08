@@ -46,3 +46,19 @@
 /docs/thesis/*.doc
 /docs/thesis/*.pdf
 /docs/thesis/_private/
+
+# Photos of another group's capstone, kept locally as a reference only
+# (docs/thesis/references/): third-party content with other people's names.
+/docs/thesis/references/
+
+# Word's temporary lock files (created while a .docx is open) and Python caches.
+~$*
+__pycache__/
+*.pyc
+
+# Automated test tooling (docs/thesis/testing/) builds a throwaway copy of the
+# app, a test database login list and run logs; none of that is committed.
+/docs/thesis/testing/testapp/
+/docs/thesis/testing/test_creds.txt
+/docs/thesis/testing/made_*.json
+/docs/thesis/testing/*.log
