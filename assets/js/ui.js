@@ -1946,12 +1946,70 @@ function initDropdownDetails() {
     });
 }
 /**
+ * Report filter bars (form.report-toolbar[data-autosubmit]): apply a filter as
+ * soon as it changes. Dropdowns, tick boxes and dates apply at once; typing in
+ * a name box or an age box waits for a short pause. The Apply Filters button
+ * stays for keyboard users and for pressing Enter. The box you were typing in
+ * gets its focus back after the page reloads.
+ */
+function initReportFilters() {
+    var forms = document.querySelectorAll('form.report-toolbar[data-autosubmit]');
+    if (!forms.length) {
+        return;
+    }
+    var textual = 'input[type="text"], input[type="search"], input[type="number"]';
+
+    // Give focus back to the box that was being typed in before the reload.
+    try {
+        var saved = JSON.parse(sessionStorage.getItem('reportFilterFocus') || 'null');
+        sessionStorage.removeItem('reportFilterFocus');
+        if (saved && saved.path === location.pathname) {
+            var box = document.querySelector('form.report-toolbar [name="' + saved.name + '"]');
+            if (box) {
+                box.focus();
+                if (typeof box.setSelectionRange === 'function' && box.type !== 'number') {
+                    box.setSelectionRange(box.value.length, box.value.length);
+                }
+            }
+        }
+    } catch (e) { /* storage blocked: no focus restore, everything else still works */ }
+
+    forms.forEach(function (form) {
+        var timer = null;
+        function go(from) {
+            clearTimeout(timer);
+            try {
+                if (from && from.name && from.matches(textual)) {
+                    sessionStorage.setItem('reportFilterFocus', JSON.stringify({ path: location.pathname, name: from.name }));
+                }
+            } catch (e) { /* ignore */ }
+            form.submit();
+        }
+        form.addEventListener('change', function (e) {
+            var t = e.target;
+            if (t.matches('select, input[type="checkbox"], input[type="date"]')) {
+                go(null);
+            } else if (t.matches(textual)) {
+                go(t);
+            }
+        });
+        form.addEventListener('input', function (e) {
+            var t = e.target;
+            if (t.matches(textual)) {
+                clearTimeout(timer);
+                timer = setTimeout(function () { go(t); }, 800);
+            }
+        });
+    });
+}
+/**
  * INITIALIZE ALL UI COMPONENTS
  * Call this once on page load to wire up all interactions. This is the
  * only function that gets called directly; all others are just defined.
  */
 function initUI() {
     initDropdownDetails();
+    initReportFilters();
     initThemeToggle();
     initNavMenuPanel();
     initMobileMenu();

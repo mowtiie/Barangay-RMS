@@ -158,3 +158,37 @@ function render_census_extra_fields(callable $val, string $group_attr = ''): voi
     </div>
     <?php
 }
+
+
+/** Report filter: employment status (every status plus "Not recorded"). Needs includes/report-filters.php's choice type. */
+function census_employment_filter(string $key = 'employment'): array
+{
+    $map = [];
+    $labels = [];
+    foreach (EMPLOYMENT_STATUSES as $status) {
+        $map[$status] = "employment_status = '" . $status . "'";   // constants from EMPLOYMENT_STATUSES, never user input
+        $labels[$status] = $status;
+    }
+    $map['unrecorded'] = 'employment_status IS NULL';
+    $labels['unrecorded'] = 'Not recorded';
+    return ['type' => 'choice', 'label' => 'Employment status', 'map' => $map, 'labels' => $labels];
+}
+
+/** Report filter: highest education reached. */
+function census_education_filter(): array
+{
+    return ['type' => 'select', 'label' => 'Education', 'options' => EDUCATION_LEVELS];
+}
+
+/** Report filter: one of the four sector markers (PWD, solo parent, OFW, out-of-school youth). */
+function census_sector_filter(): array
+{
+    $map = [];
+    $labels = [];
+    foreach (SECTOR_FLAGS as $column => $label) {
+        $map[$column] = $column . ' = 1';
+        $labels[$column] = $label;
+    }
+    return ['type' => 'choice', 'label' => 'Sector', 'map' => $map, 'labels' => $labels];
+}
+

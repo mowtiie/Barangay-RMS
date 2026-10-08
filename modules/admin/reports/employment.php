@@ -42,6 +42,7 @@ $status_map['unrecorded'] = 'employment_status IS NULL';
 $status_labels['unrecorded'] = 'Not recorded';
 
 $filters = report_filters([
+    'name' => report_name_search_filter(),
     'employment' => [
         'type'   => 'choice',
         'label'  => 'Employment status',
@@ -63,6 +64,9 @@ $filters = report_filters([
         'label'  => 'Age',
         'column' => $age_expr,
     ],
+    'age_group' => report_age_band_filter($age_expr),
+    'educational_attainment' => census_education_filter(),
+    'sector' => census_sector_filter(),
 ], ['clear_params' => ['employment' => '']]);
 
 $where  = $active_scope . $filters['sql'];

@@ -207,7 +207,8 @@ function render_report_filters(string $action, array $filters): void
     <?php foreach ($filters['errors'] ?? [] as $problem): ?>
         <div class="alert alert-error no-print" role="alert"><?= esc($problem) ?></div>
     <?php endforeach; ?>
-    <form method="get" action="<?= esc($action) ?>" class="report-toolbar no-print">
+    <form method="get" action="<?= esc($action) ?>" class="report-toolbar no-print" data-autosubmit>
+        <?php report_filters_keep_view(); ?>
         <?php foreach ($spec as $key => $rule): ?>
             <?php
             $type  = $rule['type'] ?? 'select';
@@ -380,4 +381,65 @@ function report_filter_daterange_label(?string $from, ?string $to): string
         return 'from ' . format_date($from);
     }
     return 'until ' . format_date($to);
+}
+
+/**
+ * Hidden inputs that carry the chosen sort and optional columns through a
+ * filter change (the filter form is a GET form, so anything not in it would
+ * be dropped and the report would jump back to its default order).
+ */
+function report_filters_keep_view(): void
+{
+    foreach (['sort', 'dir'] as $k) {
+        if (isset($_GET[$k]) && is_scalar($_GET[$k]) && $_GET[$k] !== '') {
+            echo '<input type="hidden" name="' . esc($k) . '" value="' . esc((string) $_GET[$k]) . '">';
+        }
+    }
+    foreach ((array) ($_GET['show'] ?? []) as $name) {
+        if (is_scalar($name) && $name !== '') {
+            echo '<input type="hidden" name="show[]" value="' . esc((string) $name) . '">';
+        }
+    }
+}
+
+/** A name box: matches "First Last", "Last First", or a bit of either. */
+function report_name_search_filter(): array
+{
+    return [
+        'type'        => 'search',
+        'label'       => 'Name',
+        'placeholder' => 'First or last name',
+        'columns'     => ["CONCAT_WS(' ', firstname, midname, lastname)", "CONCAT_WS(' ', lastname, firstname, midname)"],
+    ];
+}
+
+/** Age brackets as a dropdown. $age_expr is the report's own SQL age expression (compile-time text). */
+function report_age_band_filter(string $age_expr): array
+{
+    return [
+        'type'   => 'choice',
+        'label'  => 'Age group',
+        'map'    => [
+            'under5' => "$age_expr < 5",
+            'child'  => "$age_expr BETWEEN 5 AND 12",
+            'teen'   => "$age_expr BETWEEN 13 AND 17",
+            'adult'  => "$age_expr BETWEEN 18 AND 59",
+            'senior' => "$age_expr >= 60",
+        ],
+        'labels' => ['under5' => 'Under 5', 'child' => '5 to 12', 'teen' => '13 to 17', 'adult' => '18 to 59', 'senior' => '60 and above'],
+    ];
+}
+
+/** Voter status as a dropdown that counts both spellings the system has used. */
+function report_voter_status_filter(): array
+{
+    return [
+        'type'   => 'choice',
+        'label'  => 'Voter Status',
+        'map'    => [
+            'Voter'     => "voter_status IN ('Voter', 'Registered')",
+            'Non-Voter' => "voter_status IN ('Non-Voter', 'Not Registered')",
+        ],
+        'labels' => ['Voter' => 'Voter (Registered)', 'Non-Voter' => 'Non-Voter (Not Registered)'],
+    ];
 }
