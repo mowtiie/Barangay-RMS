@@ -62,3 +62,6 @@ __pycache__/
 /docs/thesis/testing/test_creds.txt
 /docs/thesis/testing/made_*.json
 /docs/thesis/testing/*.log
+
+# Weekly accomplishment reports (signatures and personal details)
+/docs/thesis/ACR/
