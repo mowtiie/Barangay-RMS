@@ -23,7 +23,25 @@ Everything for the written paper (documentation research paper) lives here.
 5. Raw interview recordings, signed forms, panel comments and survey results
    go in `_private/` or, better, outside the project folder.
 
-## Suggested layout as the work grows (create folders when needed)
+## Folder layout
+
+```
+docs/thesis/
+  paper/            the current manuscript (latest version only)
+  paper/archive/    the original and earlier versions
+  extracts/         parts pulled out of the paper: Implementation Plan, Test Tables,
+                    Development and Dates text, User Acceptance Letter
+  template/         Manuscript.docx, the school template the paper follows
+  planning/         Gantt chart workbooks
+  diagrams/         draw.io sources for every figure
+  source-code/      comment-free code copies for Appendix B
+  testing/          automated test tooling
+  ACR/, references/ git-ignored, kept locally
+```
+
+All .docx, .doc and .pdf files in any of these folders are git-ignored.
+
+## Older suggested layout (create folders when needed)
 
 ```
 docs/thesis/

@@ -81,7 +81,8 @@ differences.
 
 **Front matter**
 - [ ] Update the table of contents (headings and page numbers).
-- [ ] Decide whether this stays a "Proposal" or becomes the final paper
+- [x] (v8) Final paper: title page and endorsement now say Oral Defense and NAME OF PROPONENTS, as in Manuscript.docx (tracked changes). Still to confirm: the real date of the Oral Defense on the page after the endorsement form (now "December, 2026").
+- [x] (v9) Template fixes from Manuscript.docx: Figures list before Tables list plus a new List of Notations; the Table of Contents now lists the front pages; Project Context is a sub-heading; "Design of Software, System, Product, and/or Processes"; appendices re-lettered (Letter A-2, Transcript A-3, Sample Input/Output D, User's Guide E placeholder, Vitae F); body paragraphs no longer indented; references alphabetized, APA, hanging indent, double spaced, italic titles, "Retrieved from". Still open: write Appendix E (User's Guide), Requirements Analysis + Requirements Documentation (storyboard), Fatema initials, Date of Oral Defense.
       (title page, endorsement form, approval sheet).
 
 **Chapter 1: Introduction**
