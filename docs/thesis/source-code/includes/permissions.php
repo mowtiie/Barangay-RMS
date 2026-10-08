@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/permissions-catalog.php';
 
@@ -90,6 +91,9 @@ const REPORT_VIEW_KEYS = [
     'report_voter.view',
     'report_senior.view',
     'report_blotter.view',
+    'report_deceased.view',
+    'report_vaccination.view',
+    'report_employment.view',
 ];
 
 function session_permission_snapshot(?string $role): array

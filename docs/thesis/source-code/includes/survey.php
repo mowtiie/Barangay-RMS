@@ -1,7 +1,9 @@
 <?php
+
 require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/place-of-birth.php';
 require_once __DIR__ . '/input-validation.php';
+require_once __DIR__ . '/census-fields.php';
 
 const SURVEY_VIA_ONLINE = 'Online';
 const SURVEY_VIA_BHW    = 'BHW-Assisted';
@@ -12,7 +14,7 @@ const SURVEY_VOTER_STATUSES  = ['Registered', 'Not Registered'];
 
 function survey_field_labels(): array
 {
-    return [
+    $labels = [
         'firstname'      => 'First name',
         'midname'        => 'Middle name',
         'lastname'       => 'Last name',
@@ -31,6 +33,25 @@ function survey_field_labels(): array
         'voter_status'   => 'Voter status',
         'precinct_no'    => 'Precinct number',
     ];
+
+    return $labels + census_extra_labels();
+}
+
+function survey_save_value(array $data, string $f)
+{
+    if (array_key_exists($f, $data)) {
+        return $data[$f];
+    }
+    return array_key_exists($f, census_extra_labels()) ? census_extra_default($f) : null;
+}
+
+function survey_update_fields(array $data): array
+{
+    $extras = census_extra_labels();
+    return array_values(array_filter(
+        array_keys(survey_field_labels()),
+        static fn (string $f) => !array_key_exists($f, $extras) || array_key_exists($f, $data)
+    ));
 }
 
 function validate_survey_input(array $post): array
@@ -88,6 +109,10 @@ function validate_survey_input(array $post): array
     if ($d['voter_status'] !== null && !in_array($d['voter_status'], SURVEY_VOTER_STATUSES, true)) {
         $errors[] = 'Invalid voter status selected.';
     }
+
+    [$census_errors, $census] = census_extra_validate($post);
+    $errors = array_merge($errors, $census_errors);
+    $d = array_merge($d, $census);
 
     return [$errors, $d];
 }

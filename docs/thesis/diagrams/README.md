@@ -102,7 +102,7 @@ spend a few minutes in diagrams.net moving them to untangle the lines
 | `Fig03-Hierarchy-Services` | Figure 3 | redraw (same content) |
 | `Fig04-Hierarchy-Record-Management-System` | Figure 4 | redraw (adds 2.2.1, 2.6.1, Utilities modules) |
 | `Fig05-Hierarchy-Utilities` | Figure 6 | redraw (adds Role Permissions and Settings) |
-| `New-Hierarchy-Reports` | Figure 5 | new (the seven reports) |
+| `New-Hierarchy-Reports` | Figure 5 | new (the nine reports) |
 
 Utilities numbering follows the paper (2.8.1 System Users, 2.8.2 Backup and
 Restore, 2.8.3 Role Permissions, 2.8.4 Settings), so it differs from the system's

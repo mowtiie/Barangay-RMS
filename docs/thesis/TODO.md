@@ -201,3 +201,5 @@ reject, and use it as the working copy.
 
 - [x] (v5) Appendix B is comment-free (180 comment lines and 3 trailing comments removed, tracked); the code still matches the repo. Project Context problems softened and tied to the interview (tracked). The support contact names a developer (no pronoun). Phase 4 now matches Table 77 (training Sep 26, live Sep 27, support to Oct 1, UAT Oct 8).
 - Start date stays June (git history starts 26 August; be ready to explain).
+
+- [x] (v7) Census fields and the two new reports are in the paper: Table 2 (6 new rows), new Table 66 (manual testing, 14 functions / 20 tries, not part of the 1490 automated runs; later tables are now 67 to 79), Scope, Reports hierarchy (9 reports), Resident description, Recommendations (vaccination/unemployed bullet removed), Appendix B.12 (controller excerpt). Diagram sources updated: Fig07-Entity-Resident (+6 attributes), New-Hierarchy-Reports (+2 boxes), Full-ERD (54 more columns); re-export the PNGs. Comment-free source copies refreshed.

@@ -73,6 +73,12 @@ Description: Residents and census details, portal login and registration verific
   sitio                       varchar(50)                            YES           Sitio
   vaccination_status          int(11)                                YES           Vaccination status (0 none, 1 partial, 2 full, 3 full plus booster)
   occupation                  longtext                               YES           Occupation
+  employment_status           varchar(20)                            YES           Employment status (Employed, Self-employed, Unemployed, Student, Retired, Homemaker)
+  educational_attainment      varchar(30)                            YES           Highest education reached
+  is_pwd                      tinyint(1)                             NO            Person with disability (1 yes, 0 no)
+  is_solo_parent              tinyint(1)                             NO            Solo parent (1 yes, 0 no)
+  is_ofw                      tinyint(1)                             NO            Overseas Filipino worker (1 yes, 0 no)
+  is_osy                      tinyint(1)                             NO            Out-of-school youth (1 yes, 0 no)
   house_no                    varchar(50)                            YES           House number
   image                       longtext                               YES           Profile or ID photo (file path)
   voter_status                varchar(20)                            YES           Voter status (Registered or Not Registered)
