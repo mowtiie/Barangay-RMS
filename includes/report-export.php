@@ -250,7 +250,7 @@ function render_report_pagination(array $pagination): void
     ?>
     <nav class="report-pagination no-print" aria-label="Report pages">
         <?php if (isset($pagination['total'], $pagination['per_page'])): ?>
-            <p class="report-pagination-summary text-muted">
+            <p class="report-pagination-summary text-muted" role="status" aria-live="polite">
                 Showing <?= number_format(min(($page - 1) * $pagination['per_page'] + 1, $pagination['total'])) ?>&ndash;<?= number_format(min($page * $pagination['per_page'], $pagination['total'])) ?>
                 of <?= number_format($pagination['total']) ?>
             </p>

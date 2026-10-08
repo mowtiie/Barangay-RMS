@@ -352,6 +352,14 @@ Generated from stored data, filterable, printable, and exportable to
 (a collapsible list  there is no separate Reports landing page); each
 report is a page of its own and is individually permissioned (2.8.4).
 
+**On-screen layout (2026-10 UI pass, `includes/report-view.php`).** Every report page opens with its
+title, the total ("43 residents"), an optional breakdown line and a chip for each active filter
+(click the x to drop one). Names are one column ("Last, First M."); optional columns such as Email are
+hidden until ticked in the **Columns** box; every header sorts the whole report (not just the page);
+dates never wrap and long text is clamped to three lines. A reversed range (age 60 to 20, or a start date
+after the end date) is reported above the table and not applied. The CSV and PDF exports always carry
+every column (separate first / middle / last names, email) in the sort order chosen on screen.
+
 Every report's CSV and PDF export carries a metadata header  barangay
 letterhead, report title, who generated it (name + role), when, the
 filters applied, and the record count. (This block used to also show on

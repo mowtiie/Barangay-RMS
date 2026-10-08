@@ -39,6 +39,13 @@ $usernames = $pdo->query(
     "SELECT DISTINCT u.username FROM user_logs ul JOIN users u ON ul.user_id = u.id ORDER BY u.username"
 )->fetchAll(PDO::FETCH_COLUMN);
 
+// A reversed date range would silently return nothing: ignore it and say so (2026-10).
+$range_error = null;
+if ($from_date !== '' && $to_date !== '' && $from_date > $to_date) {
+    $range_error = 'Date range: the start date is after the end date, so the dates were not applied.';
+    $from_date = $to_date = '';
+}
+
 $where = '';
 $params = [];
 
@@ -96,6 +103,22 @@ foreach ($logs as $log) {
     ];
 }
 
+// The same removable chips the other reports show (this page has its own filter form).
+$filters = ['chips' => [], 'clear' => []];
+foreach ([
+    ['actor', 'Actor type', AUDIT_ACTOR_TYPES[$actor_filter] ?? ''],
+    ['username', 'User', $username_filter],
+    ['from', 'From', $from_date],
+    ['to', 'To', $to_date],
+] as [$param, $label, $value]) {
+    if ($value !== '') {
+        $filters['chips'][] = ['text' => $label . ': ' . $value, 'params' => [$param]];
+    }
+}
+
+// On-screen view: ?sort applied (includes/report-view.php); the exports get the same order.
+$view = report_view($columns, $rows);
+
 $meta = report_meta(
     'Audit Trail Report',
     [
@@ -108,13 +131,13 @@ $meta = report_meta(
 );
 
 // No-op unless ?export=csv|pdf  must run before any output.
-handle_report_export('audit-trail-report', $meta, $columns, $rows);
+handle_report_export('audit-trail-report', $meta, $columns, $view['rows']);
 
 // On-screen pagination  CSV/PDF export above already got every row.
 // Same shared helper every other 2.7 report uses (see population.php),
 // swapped in here so a long audit trail gets numbered pages instead of
 // one unbounded scrolling table.
-$pagination = report_paginate($rows);
+$pagination = report_paginate($view['screen_rows']);
 $display_rows = $pagination['rows'];
 ?>
 <!DOCTYPE html>
@@ -147,11 +170,15 @@ $display_rows = $pagination['rows'];
             <?php render_admin_sidebar('audit_trail'); ?>
 
             <div class="main-content">
+                <?php render_report_header($meta, $filters, ['noun' => ['entry', 'entries']]); ?>
                 <div class="report-actions no-print">
                     <a href="<?= esc(admin_landing_url()) ?>" class="btn btn-secondary">&larr; Back</a>
                     <?php render_report_export_buttons(); ?>
                 </div>
 
+                <?php if ($range_error): ?>
+                    <div class="alert alert-error no-print" role="alert"><?= esc($range_error) ?></div>
+                <?php endif; ?>
                 <form method="get" action="audit-trail.php" class="report-toolbar no-print">
                     <div class="form-group">
                         <label for="actor">Actor Type</label>
@@ -187,21 +214,7 @@ $display_rows = $pagination['rows'];
                     <?php endif; ?>
                 </form>
 
-                <div class="table-container">
-                    <table class="table-striped">
-                        <thead>
-                            <tr><?php foreach ($columns as $c): ?><th><?= esc($c) ?></th><?php endforeach; ?></tr>
-                        </thead>
-                        <tbody>
-                            <?php if (empty($display_rows)): ?>
-                                <tr><td colspan="<?= count($columns) ?>" class="text-center">No audit entries found.</td></tr>
-                            <?php endif; ?>
-                            <?php foreach ($display_rows as $row): ?>
-                                <tr><?php foreach ($row as $cell): ?><td><?= esc((string) $cell) ?></td><?php endforeach; ?></tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
+                <?php render_report_table($view, $display_rows, $meta, 'No audit entries match the current filters.'); ?>
 
                 <?php render_report_pagination($pagination); ?>
             </div>

@@ -57,13 +57,15 @@
  *   active: bool, spec: array, values: array<string,string>
  * }
  */
-function report_filters(array $spec): array
+function report_filters(array $spec, array $settings = []): array
 {
     $sql = '';
     $params = [];
     $meta = [];
     $values = [];
     $active = false;
+    $chips = [];   // one removable chip per applied filter: ['text' => 'Gender: Female', 'params' => ['gender']]
+    $errors = [];  // problems with what the user typed (a reversed range), shown above the table
 
     foreach ($spec as $key => $rule) {
         $type  = $rule['type'] ?? 'select';
@@ -79,6 +81,7 @@ function report_filters(array $spec): array
                     $sql .= " AND {$col} = ?";
                     $params[] = $val;
                     $meta[$label] = report_filter_option_label($rule['options'] ?? [], $val);
+                    $chips[] = ['text' => $label . ': ' . $meta[$label], 'params' => [$key]];
                     $active = true;
                 }
                 break;
@@ -89,6 +92,10 @@ function report_filters(array $spec): array
                 $max = report_filter_int($_GET[$key . '_max'] ?? null);
                 $values[$key . '_min'] = $min === null ? '' : (string) $min;
                 $values[$key . '_max'] = $max === null ? '' : (string) $max;
+                if ($min !== null && $max !== null && $min > $max) {
+                    $errors[] = $label . ': the minimum (' . $min . ') is higher than the maximum (' . $max . '), so this filter was not applied.';
+                    $min = $max = null;
+                }
                 if ($min !== null) {
                     $sql .= " AND {$col} >= ?";
                     $params[] = $min;
@@ -99,6 +106,7 @@ function report_filters(array $spec): array
                 }
                 if ($min !== null || $max !== null) {
                     $meta[$label] = report_filter_range_label($min, $max);
+                    $chips[] = ['text' => $label . ': ' . $meta[$label], 'params' => [$key . '_min', $key . '_max']];
                     $active = true;
                 }
                 break;
@@ -109,6 +117,10 @@ function report_filters(array $spec): array
                 $to   = report_filter_date($_GET[$key . '_to'] ?? null);
                 $values[$key . '_from'] = $from ?? '';
                 $values[$key . '_to']   = $to ?? '';
+                if ($from !== null && $to !== null && $from > $to) {
+                    $errors[] = $label . ': the start date is after the end date, so this filter was not applied.';
+                    $from = $to = null;
+                }
                 if ($from !== null) {
                     $sql .= " AND {$col} >= ?";
                     $params[] = $from;
@@ -119,6 +131,7 @@ function report_filters(array $spec): array
                 }
                 if ($from !== null || $to !== null) {
                     $meta[$label] = report_filter_daterange_label($from, $to);
+                    $chips[] = ['text' => $label . ': ' . $meta[$label], 'params' => [$key . '_from', $key . '_to']];
                     $active = true;
                 }
                 break;
@@ -136,6 +149,7 @@ function report_filters(array $spec): array
                     }
                     $sql .= ' AND (' . implode(' OR ', $ors) . ')';
                     $meta[$label] = '"' . $val . '"';
+                    $chips[] = ['text' => $label . ': ' . $meta[$label], 'params' => [$key]];
                     $active = true;
                 }
                 break;
@@ -147,6 +161,7 @@ function report_filters(array $spec): array
                 if ($val !== '' && isset($map[$val])) {
                     $sql .= ' AND (' . $map[$val] . ')';
                     $meta[$label] = $rule['labels'][$val] ?? $val;
+                    $chips[] = ['text' => $label . ': ' . $meta[$label], 'params' => [$key]];
                     $active = true;
                 }
                 break;
@@ -157,6 +172,7 @@ function report_filters(array $spec): array
                 if ($on && !empty($rule['sql'])) {
                     $sql .= ' AND (' . $rule['sql'] . ')';
                     $meta[$label] = 'Yes';
+                    $chips[] = ['text' => $label, 'params' => [$key]];
                     $active = true;
                 }
                 break;
@@ -170,6 +186,9 @@ function report_filters(array $spec): array
         'active' => $active,
         'spec'   => $spec,
         'values' => $values,
+        'chips'  => $chips,
+        'errors' => $errors,
+        'clear'  => $settings['clear_params'] ?? [],   // params a "Clear" should set to a value (e.g. ['employment' => '']) instead of dropping
     ];
 }
 
@@ -185,6 +204,9 @@ function render_report_filters(string $action, array $filters): void
         return;
     }
     ?>
+    <?php foreach ($filters['errors'] ?? [] as $problem): ?>
+        <div class="alert alert-error no-print" role="alert"><?= esc($problem) ?></div>
+    <?php endforeach; ?>
     <form method="get" action="<?= esc($action) ?>" class="report-toolbar no-print">
         <?php foreach ($spec as $key => $rule): ?>
             <?php
@@ -204,8 +226,8 @@ function render_report_filters(string $action, array $filters): void
                     </select>
                 </div>
             <?php elseif ($type === 'range'): ?>
-                <div class="form-group">
-                    <label><?= esc($label) ?></label>
+                <div class="form-group" role="group" aria-labelledby="rf-<?= esc($key) ?>-label">
+                    <span class="form-label" id="rf-<?= esc($key) ?>-label"><?= esc($label) ?></span>
                     <div class="report-filter-range">
                         <input type="number" name="<?= esc($key) ?>_min" min="0" max="150" inputmode="numeric"
                                placeholder="min" value="<?= esc($values[$key . '_min'] ?? '') ?>"
@@ -217,8 +239,8 @@ function render_report_filters(string $action, array $filters): void
                     </div>
                 </div>
             <?php elseif ($type === 'daterange'): ?>
-                <div class="form-group">
-                    <label><?= esc($label) ?></label>
+                <div class="form-group" role="group" aria-labelledby="rf-<?= esc($key) ?>-label">
+                    <span class="form-label" id="rf-<?= esc($key) ?>-label"><?= esc($label) ?></span>
                     <div class="report-filter-range">
                         <input type="date" name="<?= esc($key) ?>_from" value="<?= esc($values[$key . '_from'] ?? '') ?>"
                                aria-label="<?= esc($label) ?>  from">
@@ -245,7 +267,7 @@ function render_report_filters(string $action, array $filters): void
         <?php endforeach; ?>
         <button type="submit" class="btn btn-primary">Apply Filters</button>
         <?php if (!empty($filters['active'])): ?>
-            <a href="<?= esc($action) ?>" class="btn btn-secondary">Clear</a>
+            <a href="<?= esc($action . ($filters['clear'] ? '?' . http_build_query($filters['clear']) : '')) ?>" class="btn btn-secondary">Clear</a>
         <?php endif; ?>
     </form>
     <?php
