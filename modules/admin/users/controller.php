@@ -13,6 +13,7 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/input-validation.php'; // shared name / contact rules (2026-10)
 
 require_role([ROLE_ADMIN]);
 
@@ -81,11 +82,21 @@ function validate_user_input(array $post, ?int $exclude_id = null): array {
     $data['contact_no'] = trim($post['contact_no'] ?? '') ?: null;
     $data['user_access'] = ($post['user_access'] ?? '') !== '' ? (int)$post['user_access'] : null;
 
-    if ($data['fname'] === '') {
-        $errors[] = 'First name is required.';
+    // Same shared rules the Resident Records form uses (includes/input-validation.php).
+    foreach ([
+        input_name_error('First name', $data['fname']),
+        input_name_error('Middle name', $data['mname'], false),
+        input_name_error('Last name', $data['lname']),
+    ] as $problem) {
+        if ($problem !== null) {
+            $errors[] = $problem;
+        }
     }
-    if ($data['lname'] === '') {
-        $errors[] = 'Last name is required.';
+    [$contact_error, $contact] = input_contact_check($data['contact_no']);
+    if ($contact_error !== null) {
+        $errors[] = $contact_error;
+    } else {
+        $data['contact_no'] = $contact;
     }
     if (!is_valid_email($data['email'])) {
         $errors[] = 'Please enter a valid email address.';

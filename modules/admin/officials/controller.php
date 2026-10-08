@@ -11,6 +11,7 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/input-validation.php'; // shared name / contact rules (2026-10)
 
 require_login();  // per-action gate is in the switch below (module 2.8.4)
 
@@ -83,11 +84,30 @@ function validate_official_input(array $post): array {
     $data['voter_status'] = trim($post['voter_status'] ?? '') ?: null;
     $data['precinct_no'] = trim($post['precinct_no'] ?? '') ?: null;
 
-    if ($data['firstname'] === '') {
-        $errors[] = 'First name is required.';
+    // Same shared rules the Resident Records form uses (includes/input-validation.php).
+    foreach ([
+        input_name_error('First name', $data['firstname']),
+        input_name_error('Middle name', $data['midname'], false),
+        input_name_error('Last name', $data['lastname']),
+        input_id_number_error($data['national_id_no']),
+    ] as $problem) {
+        if ($problem !== null) {
+            $errors[] = $problem;
+        }
     }
-    if ($data['lastname'] === '') {
-        $errors[] = 'Last name is required.';
+    [$contact_error, $contact] = input_contact_check($data['contact_no']);
+    if ($contact_error !== null) {
+        $errors[] = $contact_error;
+    } else {
+        $data['contact_no'] = $contact;
+    }
+    foreach (['start_term' => 'Start of term', 'end_term' => 'End of term'] as $k => $label) {
+        if ($data[$k] !== null && ($data[$k] < 1950 || $data[$k] > 2100)) {
+            $errors[] = $label . ' must be a year between 1950 and 2100.';
+        }
+    }
+    if ($data['start_term'] !== null && $data['end_term'] !== null && $data['end_term'] < $data['start_term']) {
+        $errors[] = 'End of term cannot be before the start of term.';
     }
     if ($data['position'] === '') {
         $errors[] = 'Position is required.';
