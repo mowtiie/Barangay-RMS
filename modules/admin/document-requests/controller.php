@@ -36,6 +36,7 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/input-validation.php'; // shared name / contact rules (2026-10)
 require_once __DIR__ . '/../../../includes/document-requests.php';
 require_once __DIR__ . '/../../../includes/qr.php';
 require_once __DIR__ . '/../../../includes/document-online.php'; // notify_resident_of_docreq() (2026-10 revision; loads sms-helper)
@@ -178,11 +179,21 @@ function handle_issue_walkin(): void
         $a['email'] = trim($_POST['email'] ?? '') ?: null;
         $a['contactno'] = trim($_POST['contactno'] ?? '') ?: null;
 
-        if ($a['firstname'] === '') {
-            $errors[] = 'First name is required.';
+        // Same shared rules the Resident Records form uses (includes/input-validation.php).
+        foreach ([
+            input_name_error('First name', $a['firstname']),
+            input_name_error('Middle name', $a['midname'], false),
+            input_name_error('Last name', $a['lastname']),
+        ] as $problem) {
+            if ($problem !== null) {
+                $errors[] = $problem;
+            }
         }
-        if ($a['lastname'] === '') {
-            $errors[] = 'Last name is required.';
+        [$contact_error, $contact] = input_contact_check($a['contactno']);
+        if ($contact_error !== null) {
+            $errors[] = $contact_error;
+        } else {
+            $a['contactno'] = $contact;
         }
         $errors = array_merge($errors, $pob_errors);
         if ($a['email'] !== null && !is_valid_email($a['email'])) {

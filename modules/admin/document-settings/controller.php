@@ -60,13 +60,16 @@ foreach ($pdo->query('SELECT id, doctype_name, fee_amount, validity_months FROM 
     $current[(int) $row['id']] = $row;
 }
 
+// Upper limit so a typo (an extra zero, a pasted number) can't become the published fee.
+const DOCUMENT_FEE_MAX = 10000;
+
 $updates = [];
 foreach ($current as $id => $row) {
     if (!isset($posted[$id])) {
         continue;
     }
-    if (!is_numeric($posted[$id]) || (float) $posted[$id] < 0) {
-        $errors[] = $row['doctype_name'] . ': the fee must be ₱0 or more.';
+    if (!is_numeric($posted[$id]) || (float) $posted[$id] < 0 || (float) $posted[$id] > DOCUMENT_FEE_MAX) {
+        $errors[] = $row['doctype_name'] . ': the fee must be between ₱0 and ₱' . number_format(DOCUMENT_FEE_MAX) . '.';
         continue;
     }
     $new_fee = round((float) $posted[$id], 2);
@@ -104,8 +107,8 @@ $setting_changes = [];
 
 $court_fee_posted = $_POST['court_fee'] ?? null;
 if ($court_fee_posted !== null) {
-    if (!is_numeric($court_fee_posted) || (float) $court_fee_posted < 0) {
-        $errors[] = 'Court Reservation: the fee must be ₱0 or more.';
+    if (!is_numeric($court_fee_posted) || (float) $court_fee_posted < 0 || (float) $court_fee_posted > DOCUMENT_FEE_MAX) {
+        $errors[] = 'Court Reservation: the fee must be between ₱0 and ₱' . number_format(DOCUMENT_FEE_MAX) . '.';
     } else {
         $new_court_fee = round((float) $court_fee_posted, 2);
         $old_court_fee = (float) barangay_setting('court_reservation_fee');

@@ -85,6 +85,20 @@ function chatbot_rules(): array
                 . "PayMongo payment goes through. Then you print your own numbered copies.",
         ],
 
+        // --- Paying / fees --------------------------------------------
+        [
+            'triggers' => [
+                'gcash', 'g-cash', 'paymaya', 'maya', 'e-wallet', 'ewallet', 'bank transfer',
+                'how to pay', 'how do i pay', 'can i pay', 'pay online', 'payment',
+                'how much', 'fee', 'cost', 'price',
+            ],
+            'response' =>
+                "Payments are online through PayMongo, with an e-wallet (such as GCash) or a bank transfer, "
+                . "and the fee for each document is shown on the request form before you pay. "
+                . "Once the payment goes through, your document is issued right away. A free document needs no payment. "
+                . "Start here: " . chatbot_link('/modules/resident/document-request/index.php', 'Document Request') . ".",
+        ],
+
         // --- Tracking an existing request ---------------------------
         [
             'triggers' => [
