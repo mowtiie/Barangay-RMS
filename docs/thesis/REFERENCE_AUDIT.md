@@ -92,3 +92,22 @@ In `...-revised.docx` (tracked changes by "Claude"):
 
 Not changed (needs a person with the source open): author names, titles, years,
 DOIs and the reference list itself.
+
+## 7. Second pass (2026-10-08, Crossref and page fetches)
+
+Checked by opening the real records (Crossref API, KeMU repository, the Educative page, Apache Friends,
+Pro Git). Applied as tracked changes in `... Main - Contents v3.docx`.
+
+| Citation | Result | Change made |
+|---|---|---|
+| Tejwok (2024) | **Confirmed.** KeMU thesis, author "Tejwok, Simon" (surname Tejwok), MSc CIS | List entry now "Tejwok, S."; title fixed |
+| Bithay et al. (2025) | **Confirmed** via DOI: Bithay, Aranas, Aranas, Armas; Edelweiss Appl. Sci. Technol. 9(7), 1704-1719 | Full entry written |
+| Gas & Regla (2025) | **Confirmed** (Crossref): Jasmin C. Gas, Alfio I. Regla; 2025 IEEE 15th ICSET; DOI 10.1109/ICSET65917.2025.11283998. The "4.25 ISO 25010 average" is still unchecked (IEEE blocks fetching) | Entry now cites the conference and DOI |
+| Mustafeez (2021) | Page exists at educative.io/answers/... (old /edpresso/ link is dead); quoted sentence matches word for word. Author name not visible on the page | Link fixed |
+| ITU Online (2024) | Page returns 404 | Replaced by Apache Friends (n.d.), whose site says what the paragraph says |
+| Spinellis (2021) | No such source found | Replaced by Chacon & Straub (2014), Pro Git; the paragraph's definition matches the book |
+| Palana (2022) | No such source found | Replaced by PayMongo (n.d.) developer docs; page not fetched (403), so check the paragraph against it |
+| World Bank (2023) | No matching report found | Sentence deleted (tracked) |
+| Luna & Reyes (2024) | Nothing matching; the real "Luna-Reyes" 2024 paper is about digital service delivery in Mexico | Paragraph deleted (tracked) |
+| Khatun / Fatema (2022) | Dhaka repository would not open. The author is probably Fatema Khatun (University of Dhaka public administration; UDC papers), so the surname is likely Khatun | NOT changed: open the link and confirm |
+| Freiberger (2022) | Link returns 404. The text reads like Britannica's "computer" entry (Swaine and Freiberger) | NOT changed: confirm the source |

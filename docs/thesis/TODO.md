@@ -175,8 +175,12 @@ reject, and use it as the working copy.
 - [x] Abstract (about 250 words; one bracketed sentence waits for the user acceptance results)
 - [x] Module Testing: Tables 33 to 67, real results of 1,490 automated runs (all passed after five defects were fixed)
 - [x] Integration Testing: Table 68, six scenarios
-- [ ] User Acceptance Testing: method, scale and blank result tables are in Chapter 4; questionnaire and task
-      checklist are in Appendix C. Needs real users: fill the `[ ]` cells and `[number]` after the demonstration.
+- [ ] User Acceptance Testing: method, scale and blank result tables (Tables 69 to 72) are in Chapter 4 of
+      `... Main - Contents v5.docx` (tracked insertions, 2026-10-08; they were missing from the earlier file);
+      questionnaire and task checklist are in Appendix C. Needs real users: fill the yellow `[ ]` cells after the
+      demonstration. Description of Prototype is also written there (Tables 73 to 76; old Tables 73/74 are now 77/78).
+- [x] Table of contents, List of Tables and List of Figures are Word fields in the v4 file (page numbers filled by Word).
+      Captions use the "Table Caption" / "Figure Caption" styles; Figure 6 now says Revenue Records, Figure 20 has its colon.
 - [x] Relevant Source Code: Appendix B (11 processes + Resident Records module)
 - [x] User acceptance letter: `User-Acceptance-Letter.docx` (fill the yellow brackets; the Punong Barangay signs
       after the demonstration)
@@ -185,3 +189,15 @@ reject, and use it as the working copy.
 - [ ] Not asked, still template text: Description of Prototype, Development, Conclusion.
 - [ ] Review and commit the five code fixes found by the tests (officials, users, walk-in, fees, chatbot) and the
       `docs/thesis/testing/` scripts. Do NOT commit `docs/thesis/references/` (photos of another group's thesis).
+
+
+## Update 2026-10-08 (late): working file is `... Main - Contents v5.docx`
+
+- [x] Citations swept (see `REFERENCE_AUDIT.md` section 7): Tejwok, Bithay, Gas & Regla confirmed and fixed; ITU Online, Spinellis, Palana replaced; World Bank and Luna & Reyes claims deleted.
+- [ ] Still open: Khatun/Fatema surname, Freiberger source, Mustafeez author, Gas & Regla 4.25 figure, check the Palana-to-PayMongo swap.
+- [x] Development section pasted (tracked); appendix letters fixed to A to G (Letter D, Transcript E, Sample F, Vitae G); six resolved citation comments deleted.
+- [x] Appendix B checked against the repo: every code line matches the current files; no keys or passwords. Comments are still in the code (about 170 lines, mostly B.1, B.3, B.12); the comment-free copies are in `docs/thesis/source-code/`.
+- [ ] Decide: replace the commented code in Appendix B with the comment-free copies?
+
+- [x] (v5) Appendix B is comment-free (180 comment lines and 3 trailing comments removed, tracked); the code still matches the repo. Project Context problems softened and tied to the interview (tracked). The support contact names a developer (no pronoun). Phase 4 now matches Table 77 (training Sep 26, live Sep 27, support to Oct 1, UAT Oct 8).
+- Start date stays June (git history starts 26 August; be ready to explain).
