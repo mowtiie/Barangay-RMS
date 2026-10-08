@@ -122,6 +122,25 @@ can't receive the login code, set `OTP_ENABLED=0` in `.env` to sign in, or
 leave `MAIL_HOST` blank and read the code from the newest file in
 `uploads/mail-preview/`. Don't seed mock accounts on a deployed database.
 
+**Mock mode also fills the whole system with sample records** (50 of each by default), so every list,
+report, queue and calendar has something to show while you test the UI: households, residents (including
+six pending and three rejected registrations for Resident Verification, deceased and moved-out residents, and
+some archived ones), officials & staff, blotters, announcements, document requests (online and walk-in, with
+revenue, QR copies, awaiting-payment and revoked ones), court reservations (paid, pending payment, expired,
+cancelled, refunded, plus blocked dates), survey submissions (pending, verified, rejected, and some flagged
+as possible duplicates) and audit-trail entries. The mock resident account also owns a few documents,
+reservations and surveys, and has unread announcements, so the portal side has data too.
+
+```
+php scripts/seed-demo-data.php --mode=mock --yes                # accounts + 50 of each
+php scripts/seed-demo-data.php --mode=mock --bulk=100 --yes     # 100 of each (at most 500)
+php scripts/seed-demo-data.php --mode=mock --no-bulk --yes      # just the five accounts
+```
+
+The sample data is fake (made-up names, `@example.invalid` emails, 0900-000-xxxx numbers) and the same count
+always gives the same data. The bulk records are only seeded together with a first mock run: to start over,
+reset the database (`php scripts/setup-database.php --apply --drop`) and seed again.
+
 Because the usernames are fixed, the seeder **refuses to run** if any of
 its usernames or emails already exist, so run it once on a database that was
 just set up. An existing System Administrator doesn't block it; the seeded

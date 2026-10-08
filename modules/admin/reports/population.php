@@ -61,9 +61,15 @@ $filters = report_filters([
         'column' => $age_expr,
     ],
     'voter_status' => [
-        'type'    => 'select',
-        'label'   => 'Voter Status',
-        'options' => ['Voter', 'Non-Voter'],
+        'type'   => 'choice',
+        'label'  => 'Voter Status',
+        // The forms and the survey save 'Registered' / 'Not Registered'; older rows and the
+        // seeder used 'Voter' / 'Non-Voter'. Both spellings count (2026-10 fix).
+        'map'    => [
+            'Voter'     => "voter_status IN ('Voter', 'Registered')",
+            'Non-Voter' => "voter_status IN ('Non-Voter', 'Not Registered')",
+        ],
+        'labels' => ['Voter' => 'Voter (Registered)', 'Non-Voter' => 'Non-Voter (Not Registered)'],
     ],
 ]);
 
