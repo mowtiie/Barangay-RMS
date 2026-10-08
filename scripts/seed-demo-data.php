@@ -26,6 +26,19 @@
  *     run the script, printed ONCE at the end and stored only as hashes.
  *     Don't seed mock accounts on a deployed database.
  *
+ *     MOCK also fills the WHOLE system with made-up sample records so every
+ *     list, report, queue and calendar has data to look at while you test
+ *     the UI (scripts/mock-bulk-data.php): by default 50 each of households,
+ *     residents (including pending / rejected registrations, deceased and
+ *     moved-out ones), officials & staff, blotters, announcements, document
+ *     requests (online + walk-in, with revenue and QR copies), court
+ *     reservations (with payments, cancellations and refunds), survey
+ *     submissions and audit-trail entries, plus 8 blocked court dates.
+ *       --bulk=N    how many of each (default 50, at most 500)
+ *       --no-bulk   only the five accounts, no sample records
+ *     The sample data is fake and deterministic (same N, same data). It is
+ *     for a development or demo database only.
+ *
  *   Both sets also get 4 generic announcements posted by the Chairman.
  *
  * LIVE emails and contact numbers are REAL and reachable on purpose: every
@@ -40,14 +53,16 @@
  * outside the repo. email_verified_at is left empty; the first successful
  * code login sets it.
  *
- * No other residents, households, blotters, surveys or fake audit trail
- * are seeded  the census data is entered through the app.
+ * The LIVE set seeds no other residents, households, blotters, surveys or
+ * fake audit trail  the census data is entered through the app.
  *
  * Run once from the command line:
  *
  *     php scripts/create-admin.php                    # live set only
  *     php scripts/seed-demo-data.php                  # asks live or mock
  *     php scripts/seed-demo-data.php --mode=mock --yes
+ *     php scripts/seed-demo-data.php --mode=mock --bulk=100 --yes
+ *     php scripts/seed-demo-data.php --mode=mock --no-bulk --yes
  *
  * Without --yes it only reports the target database and what it would add.
  * It refuses to run if any of its usernames or emails already exist, and
@@ -65,8 +80,24 @@ if (PHP_SAPI !== 'cli') {
 require_once __DIR__ . '/../config/db.php';          // $pdo, $env
 require_once __DIR__ . '/../includes/constants.php'; // ROLE_*, VERIFICATION_*
 require_once __DIR__ . '/../includes/auth-helpers.php'; // hash_password()
+require_once __DIR__ . '/mock-bulk-data.php';           // seed_mock_bulk(): the sample records
 
 $confirmed = in_array('--yes', $argv, true);
+
+// How many sample records of each kind MOCK mode adds (0 = accounts only).
+$bulk = 50;
+foreach ($argv as $arg) {
+    if (preg_match('/^--bulk=(\d+)$/', $arg, $m)) {
+        $bulk = (int) $m[1];
+    }
+}
+if (in_array('--no-bulk', $argv, true)) {
+    $bulk = 0;
+}
+if ($bulk < 0 || $bulk > 500) {
+    fwrite(STDERR, "--bulk must be between 1 and 500 (or use --no-bulk).\n");
+    exit(1);
+}
 
 // ---------------------------------------------------------------------
 // Which set? --mode=live|mock, otherwise ask.
@@ -107,6 +138,7 @@ if ($mode === null) {
 // The plans
 // ---------------------------------------------------------------------
 if ($mode === 'live') {
+    $bulk = 0; // sample records are for the mock set only
     // [role, first, middle, last, username, password HASH, email, contact_no]
     $staff_plan = [
         [ROLE_CHAIRMAN,  'Dave Andrew',  'Pascual',   'Ferrer',  'dave.ferrer82',     '$argon2id$v=19$m=65536,t=4,p=1$R2pDLkVWOFBIOXJDUWk5Ng$ahf6azd330t2TG3PLUpaX/wZ/Hey4F1gxZAKBqyzG1U', 'ferrerd324@gmail.com',        '09458041231'],
@@ -197,6 +229,14 @@ if ($check_household->fetchColumn()) {
     $clashes[] = "household {$household_number}";
 }
 
+if ($bulk > 0) {
+    $check_bulk = $pdo->prepare('SELECT 1 FROM households WHERE household_number = ?');
+    $check_bulk->execute(['HH-MOCK-001']);
+    if ($check_bulk->fetchColumn()) {
+        $clashes[] = 'the sample records (household HH-MOCK-001 already exists); use --no-bulk to add only the accounts';
+    }
+}
+
 echo "=====================================================================\n";
 echo " Barangay RMS  account seeder (" . strtoupper($mode) . " accounts)\n";
 echo "=====================================================================\n";
@@ -230,7 +270,15 @@ if (!$confirmed) {
     foreach ($resident_plan as [, , , $username, , $email]) {
         printf("  %-24s %-18s %s\n", 'Resident', $username, $email);
     }
-    echo "  1 household ({$household_number}) and " . count($announcements) . " announcements\n\n";
+    echo "  1 household ({$household_number}) and " . count($announcements) . " announcements\n";
+    if ($bulk > 0) {
+        echo "  + {$bulk} each of: households, residents, officials & staff, blotters, announcements, document requests,
+";
+        echo "    court reservations, survey submissions, audit-trail entries (and 8 blocked court dates)
+";
+    }
+    echo "
+";
     echo "Dry run only  no changes made. Re-run with --yes to actually seed:\n";
     echo "    php scripts/seed-demo-data.php --mode={$mode} --yes\n";
     exit(0);
@@ -291,12 +339,14 @@ try {
              verification_status, verified_by, verified_date, last_seen_announcements)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())'
     );
+    $first_resident_id = null;
     foreach ($resident_plan as [$first, $middle, $last, $username, $password, $email, $contact]) {
         $ins_resident->execute([
             $household_id, $first, $middle, $last, '1995-01-01', 'Male', 'Single', 'Filipino',
             'Sitio Halimbawa', '1', $email, $contact, 'Voter', $username, $password,
             VERIFICATION_VERIFIED, $staff_ids[ROLE_SECRETARY],
         ]);
+        $first_resident_id ??= (int) $pdo->lastInsertId();
     }
     echo "Seeded 1 household and " . count($resident_plan) . " resident account.\n";
 
@@ -307,6 +357,16 @@ try {
         $ins_announcement->execute([$title, $desc, $staff_ids[ROLE_CHAIRMAN]]);
     }
     echo "Seeded " . count($announcements) . " announcements.\n";
+
+    if ($bulk > 0) {
+        echo "Seeding sample records ({$bulk} of each)...
+";
+        $bulk_counts = seed_mock_bulk($pdo, $bulk, $staff_ids, (int) $first_resident_id);
+        foreach ($bulk_counts as $what => $count) {
+            printf("  %-22s %d
+", $what, $count);
+        }
+    }
 
     $pdo->commit();
 

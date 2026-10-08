@@ -22,9 +22,15 @@ $precinct_options = report_distinct_options($pdo, 'resident_records', 'precinct_
 
 $filters = report_filters([
     'voter_status' => [
-        'type'    => 'select',
-        'label'   => 'Voter Status',
-        'options' => ['Voter', 'Non-Voter'],
+        'type'   => 'choice',
+        'label'  => 'Voter Status',
+        // The forms and the survey save 'Registered' / 'Not Registered'; older rows and the
+        // seeder used 'Voter' / 'Non-Voter'. Both spellings count (2026-10 fix).
+        'map'    => [
+            'Voter'     => "voter_status IN ('Voter', 'Registered')",
+            'Non-Voter' => "voter_status IN ('Non-Voter', 'Not Registered')",
+        ],
+        'labels' => ['Voter' => 'Voter (Registered)', 'Non-Voter' => 'Non-Voter (Not Registered)'],
     ],
     'precinct_no' => [
         'type'    => 'select',
@@ -44,7 +50,7 @@ $filters = report_filters([
     'eligible_unregistered' => [
         'type'  => 'flag',
         'label' => 'Eligible & not yet registered',
-        'sql'   => "$age_expr >= 18 AND (voter_status IS NULL OR voter_status <> 'Voter')",
+        'sql'   => "$age_expr >= 18 AND (voter_status IS NULL OR voter_status NOT IN ('Voter', 'Registered'))",
     ],
 ]);
 
@@ -66,11 +72,11 @@ $non_voter_count = 0;
 $unencoded_count = 0;
 $voters_by_precinct = [];
 foreach ($residents as $r) {
-    if ($r['voter_status'] === 'Voter') {
+    if (in_array($r['voter_status'], ['Voter', 'Registered'], true)) {
         $voter_count++;
         $p = trim((string) $r['precinct_no']) !== '' ? $r['precinct_no'] : '(no precinct)';
         $voters_by_precinct[$p] = ($voters_by_precinct[$p] ?? 0) + 1;
-    } elseif ($r['voter_status'] === 'Non-Voter') {
+    } elseif (in_array($r['voter_status'], ['Non-Voter', 'Not Registered'], true)) {
         $non_voter_count++;
     } else {
         $unencoded_count++;
