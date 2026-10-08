@@ -28,6 +28,8 @@
  * =====================================================================
  */
 
+require_once __DIR__ . '/../../../includes/census-fields.php'; // EMPLOYMENT_STATUSES, EDUCATION_LEVELS, SECTOR_FLAGS (2026-10)
+
 /**
  * Picks what to show in a field: a value the user just resubmitted
  * (after a validation error) wins over the value already in the
@@ -224,6 +226,43 @@ foreach ($households as $h) {
                         <option value="<?= esc($val) ?>" <?= field_value('vaccination_status', $old, $resident) === $val ? 'selected' : '' ?>><?= esc($label) ?></option>
                     <?php endforeach; ?>
                 </select>
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset class="form-section">
+        <legend>Employment, Education &amp; Sectors</legend>
+        <div class="form-section-grid">
+            <div class="form-group">
+                <label for="employment_status">Employment Status</label>
+                <select class="form-select" id="employment_status" name="employment_status">
+                    <option value="">-- Select --</option>
+                    <?php foreach (EMPLOYMENT_STATUSES as $es): ?>
+                        <option value="<?= esc($es) ?>" <?= field_value('employment_status', $old, $resident) === $es ? 'selected' : '' ?>><?= esc($es) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <p class="text-muted"><small>Only &ldquo;Unemployed&rdquo; appears in the Unemployed Residents report.</small></p>
+            </div>
+
+            <div class="form-group">
+                <label for="educational_attainment">Highest Education Reached</label>
+                <select class="form-select" id="educational_attainment" name="educational_attainment">
+                    <option value="">-- Select --</option>
+                    <?php foreach (EDUCATION_LEVELS as $lv): ?>
+                        <option value="<?= esc($lv) ?>" <?= field_value('educational_attainment', $old, $resident) === $lv ? 'selected' : '' ?>><?= esc($lv) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <span class="form-label">Sectors</span>
+                <?php foreach (SECTOR_FLAGS as $flag => $flag_label): ?>
+                    <label style="display:flex; gap:var(--spacing-8); align-items:flex-start; font-weight:normal; cursor:pointer; margin-top:var(--spacing-8);">
+                        <input type="checkbox" name="<?= esc($flag) ?>" value="1" <?= census_flag_checked($flag, $old, $resident) ? 'checked' : '' ?> style="margin-top:4px;">
+                        <span><?= esc($flag_label) ?></span>
+                    </label>
+                <?php endforeach; ?>
+                <p class="text-muted"><small>Yes/no markers only. Disability is sensitive personal information: it is shown to staff only and is never printed on a document.</small></p>
             </div>
         </div>
     </fieldset>

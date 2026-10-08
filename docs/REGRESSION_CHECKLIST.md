@@ -195,11 +195,26 @@ to keep one continuous story. What's left:
       of the table (not separate cards) includes it in both the count and
       the peso total.
 
-### B3. Generate each of the 6 reports
+### B3. Generate each of the 8 reports
 - [ ] Reports → **Population Report** → loads with data, Export
       CSV/print both work.
 - [ ] Reports → **Gender List Report** → loads with data.
 - [ ] Reports → **Voter Status Report** → loads with data.
+- [ ] Reports → **Vaccination Report** → loads; the summary line counts
+      fully / partially / not vaccinated / not recorded; each filter
+      narrows the list; Export CSV works.
+- [ ] Reports → **Employment Report** → opens on **Unemployed** only;
+      choose **All** to see every status with its count; a Student or
+      Retired resident is NOT in the Unemployed list; Export CSV works.
+- [ ] **Census details (2026-10)**: Resident Records add + edit: set
+      Employment Status, Highest Education and tick/untick each sector
+      box → Save → reopen: the saved values show and an unticked box
+      stays unticked. A BHW intake and an online survey carry the same
+      fields; on the survey review page the sector flags read Yes/No.
+      Verify a survey **into an existing resident** that was filed
+      before these fields existed (or leave them blank): the resident's
+      saved employment/education/flags are NOT blanked.
+      A BHW gets 403 on both new reports (not granted by default).
 - [ ] Reports → **Senior Citizen Report** → loads with data.
 - [ ] Reports → **Deceased Residents Report** → loads (may be empty if
       no seeded weeded residents  that's a valid pass, not a bug).

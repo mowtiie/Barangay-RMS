@@ -196,6 +196,10 @@ $households = $can_pick_household
                             </div>
 
                             <div class="form-row" style="display:flex; gap:var(--spacing-16); flex-wrap:wrap;">
+                                <?php render_census_extra_fields($val, 'style="flex:1; min-width:160px;"'); // includes/census-fields.php ?>
+                            </div>
+
+                            <div class="form-row" style="display:flex; gap:var(--spacing-16); flex-wrap:wrap;">
                                 <div class="form-group" style="flex:1; min-width:160px;">
                                     <label for="voter_status">Voter status</label>
                                     <select id="voter_status" name="voter_status" class="form-select">

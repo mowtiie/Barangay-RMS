@@ -213,6 +213,18 @@ function permission_modules(): array
             'route'   => '/modules/admin/reports/deceased.php',
             'actions' => ['view' => 'View & print'],
         ],
+        'report_vaccination' => [
+            'label'   => 'Vaccination Report',
+            'group'   => 'Reports',
+            'route'   => '/modules/admin/reports/vaccination.php',
+            'actions' => ['view' => 'View & print'],
+        ],
+        'report_employment' => [
+            'label'   => 'Employment Report',
+            'group'   => 'Reports',
+            'route'   => '/modules/admin/reports/employment.php',
+            'actions' => ['view' => 'View & print'],
+        ],
     ];
 }
 
@@ -248,7 +260,7 @@ function permission_all_keys(): array
 function permission_default_grants(): array
 {
     $crud = fn(string $m) => ["$m.view", "$m.add", "$m.edit", "$m.archive"];
-    $reports = ['report_population.view', 'report_gender.view', 'report_voter.view', 'report_senior.view', 'report_blotter.view', 'report_deceased.view'];
+    $reports = ['report_population.view', 'report_gender.view', 'report_voter.view', 'report_senior.view', 'report_blotter.view', 'report_deceased.view', 'report_vaccination.view', 'report_employment.view'];
     $docreq = [
         'document_requests.view',
         'document_requests.revoke', 'document_requests.grant_copy', 'document_walkin.issue',

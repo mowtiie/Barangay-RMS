@@ -98,7 +98,7 @@ work here; the System Administrator does NOT (see the role table above).
   peso fee for each of the four documents and the court reservation fee,
   previously hardcoded constants. Shown to staff as "Fees". Not the
   System Administrator  resident-facing service content, not IT config.
-- 2.7 Reports  Population, Gender List, Voter Status, Senior Citizen, Deceased Residents, Blotter (Chairman + Secretary);
+- 2.7 Reports  Population, Gender List, Voter Status, Vaccination, Employment, Senior Citizen, Deceased Residents, Blotter (Chairman + Secretary);
   **Audit Trail** report (the audit-log viewer  filterable + printable) is **Admin + Chairman only**
 - 2.8 Utilities → 2.8.1 System Users · ~~2.8.2 Activity Logs~~ (withdrawn) · 2.8.3 Backup and Restore
   > REVISION (2026-09): the standalone **2.8.2 Activity Logs** viewer was

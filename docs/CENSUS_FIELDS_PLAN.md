@@ -1,6 +1,11 @@
 # Census Fields: What We Collect and What May Be Missing
 
-**Status:** PARKED (2026-10-07). Waiting for a sample of the barangay's
+**Status (2026-10-08):** PARTLY BUILT. Employment status, educational attainment and the PWD / solo parent / OFW / out-of-school-youth flags are in
+Resident Records, the survey and BHW intake, with a Vaccination and an Employment report (`includes/census-fields.php`,
+`scripts/migrate-census-fields.php`). Still parked: indigenous / 4Ps, relationship to the household head, and anything else
+that waits for the real census form.
+
+**Original status:** PARKED (2026-10-07). Waiting for a sample of the barangay's
 actual census form (the DILG **RBI** Form A / Form B, plus whatever the
 adviser expects). **Nothing here is built.** Resume by comparing that form
 field by field with `resident_records` and the survey (see "Next steps").

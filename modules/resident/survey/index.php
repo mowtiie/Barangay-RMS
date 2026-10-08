@@ -277,6 +277,13 @@ require __DIR__ . '/../portal/partials/header.php';
         </fieldset>
 
         <fieldset class="survey-section">
+            <legend>Work, education and sectors</legend>
+            <div class="survey-grid">
+                <?php render_census_extra_fields($val); // includes/census-fields.php ?>
+            </div>
+        </fieldset>
+
+        <fieldset class="survey-section">
             <legend>Voter information and ID photo</legend>
             <div class="survey-grid">
                 <div class="form-group">

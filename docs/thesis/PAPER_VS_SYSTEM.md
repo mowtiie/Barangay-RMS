@@ -64,8 +64,9 @@ Source of truth for the system: `CLAUDE.md`, `docs/MODULE_SPEC.md`,
 
 ## 5. Claims the paper makes that the system does not meet
 
-- Vaccinated / unvaccinated and unemployed reports (problems, benefits). No such report.
-- A printable personal information sheet per resident (2.2). Not found in the code.
+- ~~Vaccinated / unvaccinated and unemployed reports~~ Built 2026-10-08 (Vaccination Report, Employment Report). Update the paper report lists and drop them from the Recommendations.
+- A printable personal information sheet per resident (2.2). Not built (not chosen): reword the paper or keep it as a recommendation.
+- ~~Educational attainment, PWD / sector flags~~ Built 2026-10-08 (new columns, flagged for the adviser).
 - Figure 16: "the System User can access the information of many residents". No longer true for the Administrator.
 
 ## 6. Interview versus the paper (defense risks)
