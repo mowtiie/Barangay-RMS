@@ -42,9 +42,9 @@
 # The capstone paper (docs/thesis/): Word/PDF manuscripts carry the proponents'
 # contact details and interview material, so they stay out of git. Markdown
 # notes and the folder's .htaccess are still tracked.
-/docs/thesis/*.docx
-/docs/thesis/*.doc
-/docs/thesis/*.pdf
+/docs/thesis/**/*.docx
+/docs/thesis/**/*.doc
+/docs/thesis/**/*.pdf
 /docs/thesis/_private/
 
 # Photos of another group's capstone, kept locally as a reference only
