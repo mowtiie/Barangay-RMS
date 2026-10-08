@@ -156,8 +156,8 @@ $message = get_message();
                                         <?php
                                         $submitted_val = $data[$key] ?? null;
                                         $existing_val = $match[$key] ?? null;
-                                        $submitted_display = $key === 'dob' && $submitted_val ? format_date($submitted_val) : ($submitted_val ?? '');
-                                        $existing_display = $match ? (($key === 'dob' && $existing_val) ? format_date($existing_val) : ($existing_val ?? '')) : '';
+                                        $submitted_display = $key === 'dob' && $submitted_val ? format_date($submitted_val) : census_display_value($key, $submitted_val);
+                                        $existing_display = $match ? (($key === 'dob' && $existing_val) ? format_date($existing_val) : census_display_value($key, $existing_val)) : '';
                                         $differs = $match && (string) $submitted_val !== (string) $existing_val;
                                         ?>
                                         <tr class="<?= $differs ? 'diff' : '' ?>">

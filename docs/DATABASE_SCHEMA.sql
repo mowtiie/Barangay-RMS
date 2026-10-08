@@ -305,6 +305,12 @@ CREATE TABLE resident_records (
   sitio VARCHAR(50),
   vaccination_status INT,
   occupation LONGTEXT,
+  employment_status VARCHAR(20) NULL,        -- PROPOSED ADDITION (2026-10, not in the approved data dictionary: confirm with adviser).
+  educational_attainment VARCHAR(30) NULL,   --   Census details the paper promises (unemployed list, education, sectors); option lists in includes/census-fields.php.
+  is_pwd TINYINT(1) NOT NULL DEFAULT 0,      --   Sector flags are yes/no markers only. is_pwd is sensitive personal information (RA 10173):
+  is_solo_parent TINYINT(1) NOT NULL DEFAULT 0,  -- staff-only, never printed or shown on the resident portal.
+  is_ofw TINYINT(1) NOT NULL DEFAULT 0,
+  is_osy TINYINT(1) NOT NULL DEFAULT 0,      --   Applied via scripts/migrate-census-fields.php --apply.
   house_no VARCHAR(50),
   image LONGTEXT,
   voter_status VARCHAR(20),

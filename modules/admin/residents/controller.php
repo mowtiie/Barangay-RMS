@@ -102,6 +102,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/input-validation.php'; // shared name / contact / length rules (2026-10)
+require_once __DIR__ . '/../../../includes/census-fields.php'; // employment, education and sector flags (2026-10)
 
 // Any logged-in staff member gets past this line; the actual gate is
 // per-action, below (require_permission in each case)  module 2.8.4.
@@ -231,6 +232,11 @@ function validate_resident_input(array $post): array {
         }
     }
 
+    // Census extras (2026-10): employment, education, sector flags  includes/census-fields.php.
+    [$census_errors, $census] = census_extra_validate($post);
+    $errors = array_merge($errors, $census_errors);
+    $data = array_merge($data, $census);
+
     return [$errors, $data];
 }
 
@@ -268,8 +274,9 @@ function handle_add(): void {
             'INSERT INTO resident_records
                 (household_id, firstname, midname, lastname, dob, gender, civil_status, religion,
                  nationality, pob_city, pob_province, email, contact_no, national_id_no, sitio, vaccination_status,
-                 occupation, house_no, image, voter_status, precinct_no, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+                 occupation, house_no, image, voter_status, precinct_no,
+                 employment_status, educational_attainment, is_pwd, is_solo_parent, is_ofw, is_osy, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
             $data['household_id'], $data['firstname'], $data['midname'], $data['lastname'],
@@ -277,6 +284,8 @@ function handle_add(): void {
             $data['nationality'], $data['pob_city'], $data['pob_province'], $data['email'], $data['contact_no'],
             $data['national_id_no'], $data['sitio'], $data['vaccination_status'],
             $data['occupation'], $data['house_no'], $image_path, $data['voter_status'], $data['precinct_no'],
+            $data['employment_status'], $data['educational_attainment'],
+            $data['is_pwd'], $data['is_solo_parent'], $data['is_ofw'], $data['is_osy'],
         ]);
 
         $new_id = $pdo->lastInsertId();
@@ -342,7 +351,9 @@ function handle_edit(): void {
                 household_id = ?, firstname = ?, midname = ?, lastname = ?, dob = ?, gender = ?,
                 civil_status = ?, religion = ?, nationality = ?, pob_city = ?, pob_province = ?, email = ?, contact_no = ?,
                 national_id_no = ?, sitio = ?, vaccination_status = ?, occupation = ?, house_no = ?,
-                image = ?, voter_status = ?, precinct_no = ?, date_modified = NOW()
+                image = ?, voter_status = ?, precinct_no = ?,
+                employment_status = ?, educational_attainment = ?, is_pwd = ?, is_solo_parent = ?, is_ofw = ?, is_osy = ?,
+                date_modified = NOW()
              WHERE id = ?'
         );
         $stmt->execute([
@@ -351,6 +362,8 @@ function handle_edit(): void {
             $data['nationality'], $data['pob_city'], $data['pob_province'], $data['email'], $data['contact_no'],
             $data['national_id_no'], $data['sitio'], $data['vaccination_status'],
             $data['occupation'], $data['house_no'], $image_path, $data['voter_status'], $data['precinct_no'],
+            $data['employment_status'], $data['educational_attainment'],
+            $data['is_pwd'], $data['is_solo_parent'], $data['is_ofw'], $data['is_osy'],
             $id,
         ]);
 

@@ -149,13 +149,16 @@ function has_any_permission(array $keys, ?string $role = null): bool
     return false;
 }
 
-/** The five operational-report view keys (Reports menu = any of these). */
+/** The operational-report view keys (Reports menu = any of these). */
 const REPORT_VIEW_KEYS = [
     'report_population.view',
     'report_gender.view',
     'report_voter.view',
     'report_senior.view',
     'report_blotter.view',
+    'report_deceased.view',
+    'report_vaccination.view',
+    'report_employment.view',
 ];
 
 /**

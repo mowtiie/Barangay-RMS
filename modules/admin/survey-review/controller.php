@@ -149,9 +149,11 @@ function handle_decide(): void
 
         if ($merge_mode === 'existing') {
             $target_id = (int) $match['id'];
-            $set = implode(', ', array_map(fn ($f) => "$f = ?", $fields));
+            // survey_update_fields(): an old pending survey without the census extras must not blank them on the record.
+            $upd_fields = survey_update_fields($data);
+            $set = implode(', ', array_map(fn ($f) => "$f = ?", $upd_fields));
             $update = $pdo->prepare("UPDATE resident_records SET $set, date_modified = NOW() WHERE id = ?");
-            $update->execute([...array_map(fn ($f) => $data[$f] ?? null, $fields), $target_id]);
+            $update->execute([...array_map(fn ($f) => survey_save_value($data, $f), $upd_fields), $target_id]);
         } else {
             $cols = implode(', ', $fields);
             $placeholders = implode(', ', array_fill(0, count($fields), '?'));
@@ -161,7 +163,7 @@ function handle_decide(): void
             // login, same shape as a BHW/Secretary-encoded resident
             // added directly through Resident Records.
             $insert = $pdo->prepare("INSERT INTO resident_records ($cols, date_added) VALUES ($placeholders, NOW())");
-            $insert->execute(array_map(fn ($f) => $data[$f] ?? null, $fields));
+            $insert->execute(array_map(fn ($f) => survey_save_value($data, $f), $fields));
             $target_id = (int) $pdo->lastInsertId();
         }
 
@@ -286,7 +288,7 @@ function handle_bulk_verify(): void
             $pdo->beginTransaction();
 
             $pdo->prepare("INSERT INTO resident_records ($cols, date_added) VALUES ($placeholders, NOW())")
-                ->execute(array_map(fn ($f) => $data[$f] ?? null, $fields));
+                ->execute(array_map(fn ($f) => survey_save_value($data, $f), $fields));
             $target_id = (int) $pdo->lastInsertId();
 
             $household_id = (int) ($data['_household_id'] ?? 0);

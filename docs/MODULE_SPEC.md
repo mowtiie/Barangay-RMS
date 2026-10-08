@@ -132,8 +132,26 @@ present), with name, position, active/inactive status.
 
 ### 2.2 Resident Records
 Secretary can add/update/archive resident profiles; includes full
-personal info, a search function, and printable individual profile
-sheets.
+personal info and a search function.
+
+> NOTE (2026-10): the original proposal also listed "printable individual
+> profile sheets". That was **not built**: a resident's printed output is
+> the issued documents (2.3). The paper's Recommendations list the
+> information sheet as future work.
+
+**Census details (2026-10).** Beyond identity, address and voter data,
+a resident record now holds **employment status** (Employed,
+Self-employed, Unemployed, Student, Retired, Homemaker), **highest
+education reached** and four yes/no **sector flags** (person with
+disability, solo parent, overseas Filipino worker, out-of-school youth).
+They are entered in Resident Records and collected by the online survey
+and BHW intake (the review/merge loops them like every other survey
+field; a survey filed before they existed never blanks them on an
+existing record). Option lists and validation: `includes/census-fields.php`.
+Columns are **not in the approved data dictionary, confirm with the
+adviser** (`scripts/migrate-census-fields.php`). Disability is sensitive
+personal information (RA 10173): a yes/no marker only, visible to staff
+who can open Resident Records, never printed or shown on the portal.
 
 **Place of birth (2026-10, per adviser).** Captured as two fields,
 **City/Municipality** (free text) and **Province** (a fixed list of the
@@ -347,6 +365,13 @@ leaving the system is logged).
 - **Population Report**  full resident list + demographics.
 - **Gender List Report**  filtered by Male/Female.
 - **Voter Status Report**  filtered by Voter/Non-Voter.
+- **Vaccination Report** (2026-10)  vaccinated / partially / not
+  vaccinated / not recorded, with a count for each; filter by sitio,
+  gender, age. Uses the existing `vaccination_status` column.
+- **Employment Report** (2026-10)  residents by employment status with a
+  count per status; opens on the **Unemployed** list, "All" shows
+  everybody. Students, retirees and homemakers are not counted as
+  unemployed. Uses `employment_status` (see 2.2).
 - **Senior Citizen Report**  senior residents + demographics.
 - **Deceased Residents Report**  residents marked Deceased (2.2 weeding):
   name, DOB, age at death, date / place / cause of death, filterable by

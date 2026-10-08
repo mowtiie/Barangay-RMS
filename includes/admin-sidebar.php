@@ -82,9 +82,11 @@ function admin_nav_items(): array
             ['key' => 'audit_trail',       'label' => 'Audit Trail',        'path' => '/modules/admin/reports/audit-trail.php',    'visible' => in_array($role, [ROLE_ADMIN, ROLE_CHAIRMAN], true)],
             ['key' => 'report_blotter',    'label' => 'Blotter',            'path' => '/modules/admin/reports/blotter.php',        'visible' => has_permission('report_blotter.view')],
             ['key' => 'report_deceased',   'label' => 'Deceased Residents', 'path' => '/modules/admin/reports/deceased.php',       'visible' => has_permission('report_deceased.view')],
+            ['key' => 'report_employment', 'label' => 'Employment',         'path' => '/modules/admin/reports/employment.php',     'visible' => has_permission('report_employment.view')],
             ['key' => 'report_gender',     'label' => 'Gender List',        'path' => '/modules/admin/reports/gender.php',         'visible' => has_permission('report_gender.view')],
             ['key' => 'report_population', 'label' => 'Population',         'path' => '/modules/admin/reports/population.php',     'visible' => has_permission('report_population.view')],
             ['key' => 'report_senior',     'label' => 'Senior Citizen',     'path' => '/modules/admin/reports/senior-citizen.php', 'visible' => has_permission('report_senior.view')],
+            ['key' => 'report_vaccination','label' => 'Vaccination',        'path' => '/modules/admin/reports/vaccination.php',    'visible' => has_permission('report_vaccination.view')],
             ['key' => 'report_voter',      'label' => 'Voter Status',       'path' => '/modules/admin/reports/voter-status.php',   'visible' => has_permission('report_voter.view')],
         ]],
 

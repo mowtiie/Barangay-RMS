@@ -29,6 +29,7 @@
 require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/place-of-birth.php'; // pob_validate()
 require_once __DIR__ . '/input-validation.php'; // names, contact number, lengths, date of birth
+require_once __DIR__ . '/census-fields.php';    // employment, education and sector flags (2026-10)
 
 /** survey_submissions.submitted_via values (schema comment + CHECK-by-convention). */
 const SURVEY_VIA_ONLINE = 'Online';
@@ -52,7 +53,7 @@ const SURVEY_VOTER_STATUSES  = ['Registered', 'Not Registered'];
  */
 function survey_field_labels(): array
 {
-    return [
+    $labels = [
         'firstname'      => 'First name',
         'midname'        => 'Middle name',
         'lastname'       => 'Last name',
@@ -71,6 +72,38 @@ function survey_field_labels(): array
         'voter_status'   => 'Voter status',
         'precinct_no'    => 'Precinct number',
     ];
+
+    // 2026-10: employment status, education and the sector flags (includes/census-fields.php).
+    return $labels + census_extra_labels();
+}
+
+/**
+ * The value to save for $f from a submission's cleaned data. A submission
+ * filed before the census extras existed has no such keys: a new row then
+ * gets the column default (NULL, or 0 for a flag), never an error.
+ */
+function survey_save_value(array $data, string $f)
+{
+    if (array_key_exists($f, $data)) {
+        return $data[$f];
+    }
+    return array_key_exists($f, census_extra_labels()) ? census_extra_default($f) : null;
+}
+
+/**
+ * The fields to WRITE when a submission updates an existing resident:
+ * every field, except a census extra the submission never carried (so an
+ * old pending survey cannot blank what is already on file).
+ *
+ * @return string[]
+ */
+function survey_update_fields(array $data): array
+{
+    $extras = census_extra_labels();
+    return array_values(array_filter(
+        array_keys(survey_field_labels()),
+        static fn (string $f) => !array_key_exists($f, $extras) || array_key_exists($f, $data)
+    ));
 }
 
 /**
@@ -147,6 +180,11 @@ function validate_survey_input(array $post): array
     if ($d['voter_status'] !== null && !in_array($d['voter_status'], SURVEY_VOTER_STATUSES, true)) {
         $errors[] = 'Invalid voter status selected.';
     }
+
+    // Employment, education and sector flags (includes/census-fields.php).
+    [$census_errors, $census] = census_extra_validate($post);
+    $errors = array_merge($errors, $census_errors);
+    $d = array_merge($d, $census);
 
     return [$errors, $d];
 }

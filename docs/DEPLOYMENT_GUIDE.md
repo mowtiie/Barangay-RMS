@@ -445,6 +445,8 @@ Full click-through: [`REGRESSION_CHECKLIST.md`](REGRESSION_CHECKLIST.md).
    php scripts/migrate-otp.php              # dry run: shows what it would change
    php scripts/migrate-otp.php --apply
    ```
+   The 2026-10 census fields (employment, education, sector flags) need
+   `php scripts/migrate-census-fields.php --apply`.
    Always finish with `php scripts/migrate-permissions.php --apply`
    (adds permissions for new modules, keeps existing grants). The code
    expects the new columns, so pull and migrate together.
