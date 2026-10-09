@@ -51,7 +51,7 @@ paper. Overall, the feedback validated that the system supports the record keepi
 and gives its residents the barangay's services online.
 
 The successful development and testing of the system confirm that it serves as an effective and
-usable tool for Barangay Balibago, Lian. [1490] of [1490] automated test runs passed (Table 32), and
+usable tool for Barangay Balibago, Lian. 1490 of 1490 automated test runs passed (Table 32), and
 the system was installed on [domain] and opened on [date].
 
 ---
