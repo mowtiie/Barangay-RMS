@@ -50,8 +50,8 @@ barangay ordinance  don't leave it at ₱100).
 ## 1. Database  confirm the two Phase-10/11 ALTERs have run
 
 **2026-10 document request revision:** on a database created before it,
-also run `php scripts/migrate-docreq-revision.php --apply`, then
-`php scripts/migrate-permissions.php --apply` (re-run both after pulling
+also run `php scripts/migrations/migrate-docreq-revision.php --apply`, then
+`php scripts/migrations/migrate-permissions.php --apply` (re-run both after pulling
 new code; they skip whatever is already done). A fresh
 `docs/DATABASE_SCHEMA.sql` import already has everything.
 
@@ -90,7 +90,7 @@ If `login_attempts` is missing, see `docs/PROTOTYPE_STATUS.md` §4 for the
 `CREATE TABLE`. If `role_permissions` / `feature_flags` are missing, run:
 
 ```
-php scripts/migrate-permissions.php --apply
+php scripts/migrations/migrate-permissions.php --apply
 ```
 
 (idempotent  safe to re-run; also seeds any newly-added permission key,
@@ -215,7 +215,7 @@ otherwise the attempt is only logged to `sms_log`, no message goes out.
    `SEMAPHORE_SENDER_NAME` blank for now, see
    [`docs/ENV.md` §4.4](ENV.md#44-sms-semaphore).
 5. **Use a real phone number on the test data.** The seeded accounts use
-   the real contact numbers in `scripts/seed-demo-data.php`; any
+   the real contact numbers in `scripts/seed/seed-demo-data.php`; any
    resident you create by hand with a made-up number wastes a credit and
    nothing arrives. Before testing B2/B4 below (or the Announcements
    SMS-fallback banner), make sure the resident's contact number is your own
@@ -228,7 +228,7 @@ otherwise the attempt is only logged to `sms_log`, no message goes out.
 
 ## 6. Test credentials
 
-Accounts come from `scripts/seed-demo-data.php` (usernames there; only
+Accounts come from `scripts/seed/seed-demo-data.php` (usernames there; only
 password hashes, so use the passwords from your own notes), see
 `docs/PROTOTYPE_STATUS.md` §0. Every
 login sends a code to the account's email, so keep that mailbox open
@@ -500,6 +500,6 @@ functional pass.
 - [ ] Check Revenue Records / court_reservations for test data you don't
       want in the next demo; `court-reservation-module` memory notes the
       DB was restored to empty court tables after the last full pass 
-      decide if you want the same here, or reset and re-run `scripts/seed-demo-data.php`
+      decide if you want the same here, or reset and re-run `scripts/seed/seed-demo-data.php`
       for a clean baseline (fresh/empty `users` table required  it
       refuses to run otherwise).

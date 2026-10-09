@@ -7,8 +7,8 @@ for walking the adviser/panel through a live demo. Cross-check against
 if something here looks out of date by the time of the consultation.
 
 **Accounts are not listed here.** On a fresh database (see `docs/SETUP.md`),
-`php scripts/create-admin.php` creates the System Administrator, then
-`php scripts/seed-demo-data.php --yes` creates the Barangay Chairman,
+`php scripts/setup/create-admin.php` creates the System Administrator, then
+`php scripts/seed/seed-demo-data.php --yes` creates the Barangay Chairman,
 Secretary and Health Worker logins and one Verified resident, with the usernames, emails, contact numbers
 and password hashes written in the script (plain passwords are kept outside the repo). Every login
 asks for a one-time code sent to that account's email (`docs/OTP_PLAN.md`).
@@ -181,7 +181,7 @@ local `census_db`  so if the DB ever gets reset/reimported from
   `AND residency_status = 'Active'`). Reversible from the Resident
   Records list ("Weed / change status"). New permission keys
   `residents.weed` and `report_deceased.view` (seed with
-  `php scripts/migrate-permissions.php --apply`), new
+  `php scripts/migrations/migrate-permissions.php --apply`), new
   **Deceased Residents Report** (2.7). Run against the local DB:
   ```sql
   ALTER TABLE resident_records

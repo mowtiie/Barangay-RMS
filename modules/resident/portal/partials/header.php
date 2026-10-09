@@ -63,7 +63,7 @@ $bell_announcements = $bell_stmt->fetchAll();
 
 // Phase 18: the resident's own document requests / court reservations
 // with a status change they haven't seen yet (resident_seen = 0  see
-// scripts/migrate-request-notifications.php and the two staff-side
+// scripts/migrations/migrate-request-notifications.php and the two staff-side
 // notify_resident_of_*() functions that flip it). Unlike the
 // Announcements feed above (always shows the 5 most recent, whether
 // "unread" or not), these two sections only render when there's

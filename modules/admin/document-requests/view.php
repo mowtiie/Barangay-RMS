@@ -72,7 +72,7 @@ $status = $r['status_name'];
 $is_issued = $status === DOCREQ_STATUS_COMPLETED;
 $is_revoked = $status === DOCREQ_STATUS_REVOKED;
 // Never issued: an online request still Awaiting Payment, or a pre-revision
-// Submitted / Evaluation one (closed by scripts/migrate-docreq-revision.php).
+// Submitted / Evaluation one (closed by scripts/migrations/migrate-docreq-revision.php).
 $is_unissued = !$is_issued && !$is_revoked;
 
 // Numbered copies (2026-10 revision) with who printed each: a staff

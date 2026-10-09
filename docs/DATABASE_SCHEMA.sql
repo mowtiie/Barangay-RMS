@@ -192,7 +192,7 @@ CREATE TABLE households (
   sitio VARCHAR(50),
   toilet_type VARCHAR(30) NULL,              -- PROPOSED ADDITION (2026-10-09, docs/CENSUS_FIELDS_PLAN.md 7.5): CBMR household facts.
   water_source VARCHAR(30) NULL,             --   Option lists live in PHP, so they can change without a migration.
-  garbage_disposal VARCHAR(30) NULL,         --   Applied via scripts/migrate-roster-fields.php --apply.
+  garbage_disposal VARCHAR(30) NULL,         --   Applied via scripts/migrations/migrate-roster-fields.php --apply.
   facilities_updated_at DATETIME NULL,       --   When a BHW last confirmed the three facts above.
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
@@ -253,7 +253,7 @@ CREATE TABLE households (
 -- portal login can accept email as an alternative to username (see
 -- get_resident_from_db() in includes/auth-helpers.php) without a lookup
 -- ever matching more than one account. Applied via
--- scripts/migrate-resident-email-unique.php --apply, NOT by re-importing
+-- scripts/migrations/migrate-resident-email-unique.php --apply, NOT by re-importing
 -- this file -- that script also refuses to run (and lists the offending
 -- rows) if any existing residents already share a non-blank email,
 -- since only a human can decide which record should keep it.
@@ -265,7 +265,7 @@ CREATE TABLE households (
 -- includes/sms-helper.php's resident_wants_sms() before each of the
 -- app's three SMS triggers (document request status change, court
 -- reservation approve/reject, announcement broadcast). Applied via
--- scripts/migrate-notification-preferences.php --apply.
+-- scripts/migrations/migrate-notification-preferences.php --apply.
 --
 -- notify_document_requests / notify_court_reservations default to 1
 -- (opted in) -- these are one-resident-at-a-time sends, and staff
@@ -277,7 +277,7 @@ CREATE TABLE households (
 -- the biggest driver of SMS spend, so new residents start opted OUT of
 -- it and can turn it on themselves in Profile if they want it. Existing
 -- residents were back-filled to opted out the same way, one time, by
--- scripts/migrate-announcements-optout-default.php --apply -- see that
+-- scripts/migrations/migrate-announcements-optout-default.php --apply -- see that
 -- script's header for why it's careful to never do this more than once.
 --
 -- notify_announcements_email -- PROPOSED ADDITION (2026-10, confirm with
@@ -286,7 +286,7 @@ CREATE TABLE households (
 -- residents (portal is always on); a resident only gets a channel they
 -- have turned ON in Profile. Defaults to 0 (opt-in, like the SMS flag; a
 -- database that briefly had DEFAULT 1 is flipped and back-filled once).
--- Applied via scripts/migrate-announcement-channels.php --apply.
+-- Applied via scripts/migrations/migrate-announcement-channels.php --apply.
 -- ---------------------------------------------------------------------
 CREATE TABLE resident_records (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -300,7 +300,7 @@ CREATE TABLE resident_records (
   religion VARCHAR(50),
   nationality VARCHAR(50),
   pob_city VARCHAR(100) NULL,      -- 2026-10 (adviser): place of birth split into City/Municipality +
-  pob_province VARCHAR(100) NULL,  --   Province (one of PH_PROVINCES); replaces `pob TEXT` (scripts/migrate-split-place-of-birth.php)
+  pob_province VARCHAR(100) NULL,  --   Province (one of PH_PROVINCES); replaces `pob TEXT` (scripts/migrations/migrate-split-place-of-birth.php)
   email VARCHAR(50) UNIQUE,
   username VARCHAR(30) NULL UNIQUE,
   password VARCHAR(255) NULL,
@@ -314,10 +314,10 @@ CREATE TABLE resident_records (
   is_pwd TINYINT(1) NOT NULL DEFAULT 0,      --   Sector flags are yes/no markers only. is_pwd is sensitive personal information (RA 10173):
   is_solo_parent TINYINT(1) NOT NULL DEFAULT 0,  -- staff-only, never printed or shown on the resident portal.
   is_ofw TINYINT(1) NOT NULL DEFAULT 0,
-  is_osy TINYINT(1) NOT NULL DEFAULT 0,      --   Applied via scripts/migrate-census-fields.php --apply.
+  is_osy TINYINT(1) NOT NULL DEFAULT 0,      --   Applied via scripts/migrations/migrate-census-fields.php --apply.
   position_in_family VARCHAR(20) NULL,       -- PROPOSED ADDITION (2026-10-09, docs/CENSUS_FIELDS_PLAN.md 7.2): Head / Spouse / Partner / Son / Daughter /
   family_no TINYINT UNSIGNED NOT NULL DEFAULT 1, --   Parent / Other relative / Other. One Head per household (checked in PHP). family_no = which family in the
-                                             --   household (2 = a second family); families are counted from it. scripts/migrate-roster-fields.php --apply.
+                                             --   household (2 = a second family); families are counted from it. scripts/migrations/migrate-roster-fields.php --apply.
   house_no VARCHAR(50),
   image LONGTEXT,
   voter_status VARCHAR(20),
@@ -382,7 +382,7 @@ CREATE TABLE announcements (
 -- can name someone outside the system (a visitor, a business, "unknown
 -- person")  so only *_firstname is required; *_midname/*_lastname stay
 -- nullable and a non-person entry (e.g. "Purok 5 Residents Association")
--- just goes entirely in *_firstname. scripts/migrate-name-split.php
+-- just goes entirely in *_firstname. scripts/migrations/migrate-name-split.php
 -- migrates an existing database (best-effort word split on the old
 -- combined value  see that script's header for the exact heuristic and
 -- its limits on compound surnames).
@@ -416,7 +416,7 @@ CREATE TABLE blotters (
 -- rows and their image files are never removed. signature_path is
 -- relative to /uploads/ (uploads/document-images/, deny-all .htaccess),
 -- NULL = name only. Replaces the barangay_settings key
--- punong_barangay_name. scripts/migrate-signatories.php.
+-- punong_barangay_name. scripts/migrations/migrate-signatories.php.
 -- ---------------------------------------------------------------------
 CREATE TABLE document_signatories (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -451,7 +451,7 @@ INSERT INTO document_signatories (signatory_name) VALUES ('');
 --   transition and back to 1 once the resident opens the Request
 --   Tracker or this request's own detail page. Deliberately a plain
 --   per-row flag, not a separate notifications table  see
---   scripts/migrate-request-notifications.php.
+--   scripts/migrations/migrate-request-notifications.php.
 -- ---------------------------------------------------------------------
 CREATE TABLE document_request (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -469,12 +469,12 @@ CREATE TABLE document_request (
   lastname VARCHAR(50) NOT NULL,
   dob DATE,
   pob_city VARCHAR(100) NULL,      -- 2026-10 (adviser): place of birth split into City/Municipality +
-  pob_province VARCHAR(100) NULL,  --   Province (one of PH_PROVINCES); replaces `pob TEXT` (scripts/migrate-split-place-of-birth.php)
+  pob_province VARCHAR(100) NULL,  --   Province (one of PH_PROVINCES); replaces `pob TEXT` (scripts/migrations/migrate-split-place-of-birth.php)
   -- 2026-10 PROPOSED ADDITIONS (printed-document redesign, not in the
   -- approved data dictionary -- confirm with the adviser): details the
   -- certificate wording and the Barangay ID card print, saved when the
   -- request is made, like dob/pob above. Erased by the docreq_released
-  -- retention rule. scripts/migrate-document-details.php.
+  -- retention rule. scripts/migrations/migrate-document-details.php.
   address VARCHAR(150) NULL,             -- house no. + sitio
   sex VARCHAR(10) NULL,
   civil_status VARCHAR(20) NULL,
@@ -569,7 +569,7 @@ CREATE TABLE officials_staffs (
   religion VARCHAR(50),
   nationality VARCHAR(50),
   pob_city VARCHAR(100) NULL,      -- 2026-10 (adviser): place of birth split into City/Municipality +
-  pob_province VARCHAR(100) NULL,  --   Province (one of PH_PROVINCES); replaces `pob TEXT` (scripts/migrate-split-place-of-birth.php)
+  pob_province VARCHAR(100) NULL,  --   Province (one of PH_PROVINCES); replaces `pob TEXT` (scripts/migrations/migrate-split-place-of-birth.php)
   email VARCHAR(50),
   contact_no VARCHAR(20),
   national_id_no VARCHAR(50),
@@ -598,7 +598,7 @@ CREATE TABLE officials_staffs (
 -- this is always copied from an actual resident's document_request row
 -- at release/payment time (document-requests/controller.php,
 -- webhooks/paymongo-webhook.php), which already has the three fields
--- separately. scripts/migrate-name-split.php migrates an existing
+-- separately. scripts/migrations/migrate-name-split.php migrates an existing
 -- database (best-effort word split on the old combined value).
 -- ---------------------------------------------------------------------
 CREATE TABLE transactions (
@@ -684,7 +684,7 @@ CREATE TABLE user_logs (
 --    above, reset to 0 by notify_resident_of_reservation() (modules/
 --    admin/court-reservations/controller.php) on approve/reject, back
 --    to 1 once the resident opens the Court Reservation page's My
---    Reservations section. See scripts/migrate-request-notifications.php.
+--    Reservations section. See scripts/migrations/migrate-request-notifications.php.
 --
 -- 2026-10 ADVISER REVISION (docs/COURT_REVISION_PLAN.md, confirm with
 -- adviser -- NOT in the approved data dictionary): staff approval is
@@ -698,7 +698,7 @@ CREATE TABLE user_logs (
 -- + cancel_reason / cancelled_by / cancelled_at -- staff cancellation
 -- + refund_status ('Due' | 'Refunded') / refunded_at / refunded_by / refund_note
 --    -- manual refund tracking
--- Existing databases: scripts/migrate-court-revision.php --apply.
+-- Existing databases: scripts/migrations/migrate-court-revision.php --apply.
 -- ---------------------------------------------------------------------
 CREATE TABLE court_reservations (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -795,7 +795,7 @@ CREATE TABLE court_reservation_reschedules (
 -- makes a second submission while one is pending update it instead of
 -- filing a duplicate. Kept separate from resident_id on purpose: that is
 -- the record it was MERGED into, set only by a reviewer. Applied via
--- scripts/migrate-survey-submitter.php --apply.
+-- scripts/migrations/migrate-survey-submitter.php --apply.
 -- ---------------------------------------------------------------------
 CREATE TABLE survey_submissions (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -821,7 +821,7 @@ CREATE TABLE survey_submissions (
 -- one row per quarter. typed_data = the totals the BHW types; frozen_data =
 -- the figures counted from the roster plus the typed ones, fixed at submit.
 -- Health items are TOTALS ONLY: no resident is named against a health
--- condition (RA 10173). Applied via scripts/migrate-cbmr.php --apply.
+-- condition (RA 10173). Applied via scripts/migrations/migrate-cbmr.php --apply.
 -- ---------------------------------------------------------------------
 CREATE TABLE cbmr_reports (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -850,7 +850,7 @@ CREATE TABLE cbmr_reports (
 -- a name, dates and Open / Closed; while open, households are MARKED
 -- surveyed one by one (survey_round_households); closing freezes the
 -- per-sitio totals into frozen_data (aggregates only, no personal data).
--- Applied via scripts/migrate-survey-rounds.php --apply.
+-- Applied via scripts/migrations/migrate-survey-rounds.php --apply.
 -- ---------------------------------------------------------------------
 CREATE TABLE survey_rounds (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -957,7 +957,7 @@ CREATE TABLE sms_log (
 -- (includes/payment-acknowledgement.php). The PayMongo webhook only
 -- QUEUES a row here (status 'Pending'), inside the same DB transaction
 -- that records the payment; a separate sender does the slow SMTP work
--- (scripts/send-queued-emails.php from cron, plus staff/resident page
+-- (scripts/cron/send-queued-emails.php from cron, plus staff/resident page
 -- loads as a fallback), so PayMongo never waits on the mail server.
 -- Exactly one of transaction_id / court_transaction_id / announcement_id is
 -- set. announcement_id (2026-10, migrate-announcement-channels.php): an
@@ -1110,7 +1110,7 @@ CREATE TABLE document_verify_attempts (
 --     write. 'Resident' also has no rows (not a staff role).
 --
 -- Seeded from permission_default_grants() by
--- scripts/migrate-permissions.php, which reproduces the exact
+-- scripts/migrations/migrate-permissions.php, which reproduces the exact
 -- require_role() matrix as of the 2026-09 RBAC revision so turning this
 -- on is a no-op until the Admin changes something.
 -- Not in the original data dictionary -- confirm with the adviser.
@@ -1134,7 +1134,7 @@ CREATE TABLE role_permissions (
 -- the System Administrator. This is a feature flag, not RBAC -- a
 -- disabled service is off for every resident. Unknown / missing flags
 -- default to ON in includes/permissions.php so the portal works before
--- scripts/migrate-permissions.php runs.
+-- scripts/migrations/migrate-permissions.php runs.
 -- Not in the original data dictionary -- confirm with the adviser.
 -- ---------------------------------------------------------------------
 CREATE TABLE feature_flags (

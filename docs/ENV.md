@@ -28,7 +28,7 @@ key, and a few on/off switches.
 |---|---|
 | **Template** | `.env.example`, committed. Same keys, blank or safe values, plus a comment on each one. Never put a real value in it. |
 | **Real file** | `.env`, git-ignored (`.gitignore`), one per machine. |
-| **Loaded by** | `config/db.php`, with PHP's `parse_ini_file()`, into a global `$env` array. Every page and every `scripts/*.php` CLI script loads it first. |
+| **Loaded by** | `config/db.php`, with PHP's `parse_ini_file()`, into a global `$env` array. Every page and every CLI script under `scripts/` loads it first. |
 | **Read with** | `$env['KEY'] ?? ''` (or `backup_env()` in `includes/backup-helper.php`). It is **not** put into `getenv()` / `$_ENV`. |
 | **Takes effect** | On the next page load or script run. No restart needed, except see §9 if a change seems ignored. |
 
@@ -162,7 +162,7 @@ Accounts → Connect Devices shows the exact server and ports.
 Replies go to the contact email in **Barangay Settings**, not here.
 Test the settings with:
 ```
-php scripts/send-queued-emails.php --test you@example.com
+php scripts/cron/send-queued-emails.php --test you@example.com
 ```
 
 ### 4.6 One-time login codes (OTP)
@@ -189,7 +189,7 @@ in, or nobody can log in.
 
 | Key | Req. | Blank means | Notes |
 |---|---|---|---|
-| `DATA_RETENTION_ENABLED` | | **on** | The daily job that permanently erases personal data on the published schedule. Keep it on in production: the Privacy Policy promises it. Set `0` **only on a demo/evaluation database**. Preview a run: `php scripts/run-data-retention.php --dry-run`. |
+| `DATA_RETENTION_ENABLED` | | **on** | The daily job that permanently erases personal data on the published schedule. Keep it on in production: the Privacy Policy promises it. Set `0` **only on a demo/evaluation database**. Preview a run: `php scripts/cron/run-data-retention.php --dry-run`. |
 
 The retention periods themselves are set in the app (Settings → Data
 Retention), not here.

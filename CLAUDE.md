@@ -112,7 +112,7 @@ work here; the System Administrator does NOT (see the role table above).
   Catalog + per-role defaults: `includes/permissions-catalog.php`; lookup +
   `has_permission()`: `includes/permissions.php`; `require_permission()` /
   `require_feature()`: `includes/role-guard.php`; seed:
-  `scripts/migrate-permissions.php --apply`.
+  `scripts/migrations/migrate-permissions.php --apply`.
   **Complete (Phases A–E).** Operational guards are
   `require_permission('module.action')` reading `role_permissions`; the
   admin sidebar is one permission-driven function (`render_admin_sidebar()`

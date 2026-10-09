@@ -3,7 +3,7 @@
 **Status:** BUILT (2026-10-04), except the optional fresh code before
 Restore (§8a). Code: `includes/otp.php`, `includes/trusted-devices.php`,
 `modules/resident/otp.php`, `modules/admin/verify-otp.php`; migration
-`scripts/migrate-otp.php`; test steps in `docs/REGRESSION_CHECKLIST.md`
+`scripts/migrations/migrate-otp.php`; test steps in `docs/REGRESSION_CHECKLIST.md`
 Part I. Deviations from this plan are noted inline as "Built:".
 **Requested by:** the adviser — OTP when residents register and log in.
 **Supersedes:** `docs/2FA_PLAN.md` (staff-only authenticator-app plan,
@@ -134,7 +134,7 @@ SMS fallback counts toward the same rate limits.
 - Lost access to the email/number: residents → barangay hall, Secretary
   corrects it in Resident Records (cleared `*_verified_at`, devices
   revoked); staff → System Administrator in System Users.
-- System Administrator locked out → `scripts/create-admin.php` (CLI) or a
+- System Administrator locked out → `scripts/setup/create-admin.php` (CLI) or a
   new CLI option to reset an account's channel.
 - Log-only mail mode (`MAIL_HOST` blank) writes codes to
   `uploads/mail-preview/` — usable for local testing only.
@@ -156,7 +156,7 @@ Gets OTP like every staff account. Two extra issues:
    - Clear Audit Trail entries ("Changed login email of user #2"), which
      the Chairman reviews.
 2. **Recovering the Administrator.** Nobody in the app is above them, so
-   it goes through the server: `scripts/create-admin.php` or a new CLI
+   it goes through the server: `scripts/setup/create-admin.php` or a new CLI
    option to reset an account's email — documented in the deployment guide.
 
 **Optional, for the adviser:** require a fresh code before Backup &
@@ -195,7 +195,7 @@ device. Not built by default.
 
 ## 9. Build order
 
-1. Migration (`scripts/migrate-otp.php`) + schema doc.
+1. Migration (`scripts/migrations/migrate-otp.php`) + schema doc.
 2. `includes/otp.php`: issue / verify / rate limits / send via email or SMS.
 3. `includes/trusted-devices.php`: issue / check / revoke.
 4. Resident login (modal step) + resident registration (email step).

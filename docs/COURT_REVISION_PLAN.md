@@ -2,7 +2,7 @@
 
 **Status:** approved in discussion 2026-10-06 (balanced policy, §4).
 **ALL PHASES (1–5) DONE 2026-10-06.** Local DB migrated; the deployed DB
-still needs `php scripts/migrate-court-revision.php --apply` **when this
+still needs `php scripts/migrations/migrate-court-revision.php --apply` **when this
 code is deployed** (the code expects the new columns). Open items are the
 adviser sign-offs in §13. Manual click-through: `docs/REGRESSION_CHECKLIST.md`
 A9, A10 and Part L.
@@ -223,7 +223,7 @@ CREATE TABLE court_reservation_reschedules (
 
 ## 10. Existing data (migration script)
 
-`scripts/migrate-court-revision.php` (dry run by default, `--apply`):
+`scripts/migrations/migrate-court-revision.php` (dry run by default, `--apply`):
 
 1. Add columns, regenerate `slot_lock`, create the history table.
 2. `Approved` → `Confirmed`.

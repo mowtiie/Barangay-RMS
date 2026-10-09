@@ -198,12 +198,12 @@ Shared hosting won't let a script create databases, so use cPanel:
 1. **Seed the role-permissions matrix** (required, or every Chairman /
    Secretary / BHW gets "access denied" everywhere):
    ```
-   php scripts/migrate-permissions.php            # dry run, reports only
-   php scripts/migrate-permissions.php --apply
+   php scripts/migrations/migrate-permissions.php            # dry run, reports only
+   php scripts/migrations/migrate-permissions.php --apply
    ```
 2. **Create the System Administrator:**
    ```
-   php scripts/create-admin.php
+   php scripts/setup/create-admin.php
    ```
    It asks for name, email, username and password. Use a **real email
    you can open**: every login asks for a code sent there.
@@ -244,7 +244,7 @@ Payment acknowledgements and every one-time login code go by email, so
    `mail.yourdomain.com`, 465, SSL).
 4. **Send a test:**
    ```
-   php scripts/send-queued-emails.php --test you@example.com
+   php scripts/cron/send-queued-emails.php --test you@example.com
    ```
    Check the inbox **and** the spam folder.
 5. In the app, **Settings → Barangay** (contact email) must be a real,
@@ -288,9 +288,9 @@ set in Step 6). See [`ENV.md` §4.7](ENV.md#47-backup--restore).
 
 Replace `/home/abcdxyz` with your home folder (Step 3):
 ```
-php /home/abcdxyz/public_html/scripts/send-queued-emails.php
-php /home/abcdxyz/public_html/scripts/run-scheduled-backup.php
-php /home/abcdxyz/public_html/scripts/run-data-retention.php --dry-run
+php /home/abcdxyz/public_html/scripts/cron/send-queued-emails.php
+php /home/abcdxyz/public_html/scripts/cron/run-scheduled-backup.php
+php /home/abcdxyz/public_html/scripts/cron/run-data-retention.php --dry-run
 ```
 Each should finish without an error. The retention `--dry-run` only
 counts what it would erase.
@@ -307,9 +307,9 @@ cPanel → *Advanced* → **Cron Jobs**.
 
    | Minute | Hour | Day | Month | Weekday | Command |
    |---|---|---|---|---|---|
-   | `*/5` | `*` | `*` | `*` | `*` | `php /home/abcdxyz/public_html/scripts/send-queued-emails.php >/dev/null 2>&1` |
-   | `0` | `2` | `*` | `*` | `*` | `php /home/abcdxyz/public_html/scripts/run-scheduled-backup.php >/dev/null 2>&1` |
-   | `30` | `2` | `*` | `*` | `*` | `php /home/abcdxyz/public_html/scripts/run-data-retention.php >/dev/null 2>&1` |
+   | `*/5` | `*` | `*` | `*` | `*` | `php /home/abcdxyz/public_html/scripts/cron/send-queued-emails.php >/dev/null 2>&1` |
+   | `0` | `2` | `*` | `*` | `*` | `php /home/abcdxyz/public_html/scripts/cron/run-scheduled-backup.php >/dev/null 2>&1` |
+   | `30` | `2` | `*` | `*` | `*` | `php /home/abcdxyz/public_html/scripts/cron/run-data-retention.php >/dev/null 2>&1` |
 
    Use your PHP path from 10.1 in place of `php` if it differed.
    Cron uses the **server's clock**, which may not be Philippine time;
@@ -362,7 +362,7 @@ Skip this if residents will pay at the counter.
 2. **Residents register themselves** through the portal and staff verify
    them. Don't pre-load residents.
 
-For a demo-only site you can run `php scripts/seed-demo-data.php --mode=live --yes`
+For a demo-only site you can run `php scripts/seed/seed-demo-data.php --mode=live --yes`
 instead of step 1: it creates the three staff accounts (with real emails)
 plus a sample resident, household and announcements. Before real use,
 see "A test site becomes the real one" in
@@ -439,15 +439,15 @@ Full click-through: [`REGRESSION_CHECKLIST.md`](REGRESSION_CHECKLIST.md).
    ```
 3. **Run any new migrations.** A fresh install from
    `DATABASE_SCHEMA.sql` already has every column; an older live database
-   needs the `scripts/migrate-*.php` added since it was set up. Each one
+   needs the `scripts/migrations/migrate-*.php` added since it was set up. Each one
    is a dry run without `--apply` and safe to re-run:
    ```
-   php scripts/migrate-otp.php              # dry run: shows what it would change
-   php scripts/migrate-otp.php --apply
+   php scripts/migrations/migrate-otp.php              # dry run: shows what it would change
+   php scripts/migrations/migrate-otp.php --apply
    ```
    The 2026-10 census fields (employment, education, sector flags) need
-   `php scripts/migrate-census-fields.php --apply`.
-   Always finish with `php scripts/migrate-permissions.php --apply`
+   `php scripts/migrations/migrate-census-fields.php --apply`.
+   Always finish with `php scripts/migrations/migrate-permissions.php --apply`
    (adds permissions for new modules, keeps existing grants). The code
    expects the new columns, so pull and migrate together.
 4. New `.env` settings? Compare with `.env.example` and
@@ -456,8 +456,8 @@ Full click-through: [`REGRESSION_CHECKLIST.md`](REGRESSION_CHECKLIST.md).
 **A test site becomes the real one:** in System Users make sure every
 staff email is real, and archive the seeded sample resident, household
 and announcements. Cleaner is a full reset on the server:
-`php scripts/setup-database.php --apply --drop`, then
-`php scripts/clear-uploads.php --apply`, then `php scripts/create-admin.php`.
+`php scripts/setup/setup-database.php --apply --drop`, then
+`php scripts/tools/clear-uploads.php --apply`, then `php scripts/setup/create-admin.php`.
 (Shared hosts usually can't drop/create databases from a script; then
 empty the database in phpMyAdmin and re-import the schema instead.)
 

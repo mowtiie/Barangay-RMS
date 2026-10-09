@@ -110,7 +110,7 @@ function render_pob_fields(?string $city, ?string $province, string $group_attrs
 
 /**
  * Best-effort split of an old single-field value, used ONLY by
- * scripts/migrate-split-place-of-birth.php:
+ * scripts/migrations/migrate-split-place-of-birth.php:
  *   "Lian, Batangas"           -> ['Lian', 'Batangas']
  *   "Batangas, Philippines"    -> [null, 'Batangas']   (trailing country dropped)
  *   "Batangas"                 -> [null, 'Batangas']   (a lone province name)

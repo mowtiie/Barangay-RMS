@@ -6,8 +6,8 @@ entity diagrams (box with attribute ovals), Yourdon-style data flow diagrams
 Times New Roman text. File names carry the paper's figure number where the
 figure already exists; "New-" means no figure exists yet.
 
-Plan and status for every figure: `../DICTIONARIES_AND_DIAGRAMS.txt` (Parts 2
-to 4). Findings about the old figures: `../PAPER_VS_SYSTEM.md` section 8.
+Plan and status for every figure: `../notes/DICTIONARIES_AND_DIAGRAMS.txt` (Parts 2
+to 4). Findings about the old figures: `../notes/PAPER_VS_SYSTEM.md` section 8.
 
 ## How to use
 

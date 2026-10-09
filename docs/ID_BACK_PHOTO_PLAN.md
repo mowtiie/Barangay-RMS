@@ -62,7 +62,7 @@ work. Avoid D.
 Schema (not in the approved data dictionary, so flag it):
 
 - `resident_records.id_document_back_path VARCHAR(255) NULL`, next to
-  `id_document_path`. A migration script `scripts/migrate-id-back.php` in the
+  `id_document_path`. A migration script `scripts/migrations/migrate-id-back.php` in the
   same style as the other `migrate-*.php` scripts, and the same column in
   `docs/DATABASE_SCHEMA.sql`.
 

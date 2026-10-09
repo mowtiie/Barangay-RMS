@@ -11,7 +11,7 @@
  * require_permission() calls change together. What the System
  * Administrator edits at runtime (module 2.8.4 Role Permissions) is the
  * `role_permissions` TABLE, which is seeded from permission_default_grants()
- * below by scripts/migrate-permissions.php.
+ * below by scripts/migrations/migrate-permissions.php.
  *
  * PERMISSION KEY FORMAT:  "<module>.<action>"   e.g. "residents.edit"
  *
@@ -136,7 +136,7 @@ function permission_modules(): array
                 'view'          => 'View reservations & calendar',
                 // 2026-10 revision: replaces 'decide' (approve/reject); no
                 // staff approval any more. Renamed in role_permissions by
-                // scripts/migrate-court-revision.php.
+                // scripts/migrations/migrate-court-revision.php.
                 'manage'        => 'Cancel / reschedule / mark refunded',
                 'blocked_dates' => 'Add / remove blocked dates',
             ],
@@ -292,7 +292,7 @@ function permission_all_keys(): array
  * The DEFAULT grant per staff role  this reproduces exactly the
  * hardcoded require_role() matrix as it stood after the 2026-09 RBAC
  * revision, so seeding these makes the switch to data-driven checks a
- * no-op on day one. scripts/migrate-permissions.php writes these into
+ * no-op on day one. scripts/migrations/migrate-permissions.php writes these into
  * role_permissions; the 2.8.4 UI "Reset to defaults" re-applies them.
  *
  * ROLE_ADMIN is intentionally absent  see ADMIN_FIXED_PERMISSIONS in
@@ -341,7 +341,7 @@ function permission_default_grants(): array
             // 2026-10: house-to-house encoding includes setting up a
             // household and adding to it. Archiving stays with the
             // Secretary/Chairman. Existing databases get these through
-            // scripts/migrate-bhw-households.php (a seeded row is never
+            // scripts/migrations/migrate-bhw-households.php (a seeded row is never
             // overwritten by migrate-permissions.php).
             'households.view',
             'households.add',

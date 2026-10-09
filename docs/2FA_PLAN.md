@@ -73,9 +73,9 @@ each usable exactly once (`used_at` set on consumption). Follows the
 `login_attempts` precedent (Phase 11) of a small security-only table that
 isn't part of the original ERD.
 
-Migration script: `scripts/migrate-2fa.php` (dry-run by default,
+Migration script: `scripts/migrations/migrate-2fa.php` (dry-run by default,
 `--apply` to run), idempotent via `column_exists()` / `SHOW TABLES LIKE`
-checks  same shape as `scripts/migrate-notification-preferences.php`.
+checks  same shape as `scripts/migrations/migrate-notification-preferences.php`.
 
 ## New helper: `includes/totp-helper.php`
 
@@ -180,7 +180,7 @@ record id only, no PII:
 
 ## Build order (once approved)
 
-1. `scripts/migrate-2fa.php` + schema doc update.
+1. `scripts/migrations/migrate-2fa.php` + schema doc update.
 2. `includes/totp-helper.php` (+ a CLI smoke-test script, no framework
    needed  TOTP has known-answer test vectors in RFC 6238 to check
    against).

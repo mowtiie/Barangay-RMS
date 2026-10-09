@@ -162,7 +162,7 @@ and BHW intake (the review/merge loops them like every other survey
 field; a survey filed before they existed never blanks them on an
 existing record). Option lists and validation: `includes/census-fields.php`.
 Columns are **not in the approved data dictionary, confirm with the
-adviser** (`scripts/migrate-census-fields.php`). Disability is sensitive
+adviser** (`scripts/migrations/migrate-census-fields.php`). Disability is sensitive
 personal information (RA 10173): a yes/no marker only, visible to staff
 who can open Resident Records, never printed or shown on the portal.
 
@@ -175,7 +175,7 @@ BHW intake. Columns `pob_city` / `pob_province` replace `pob` on
 `resident_records`, `document_request` and `officials_staffs` (schema
 change, adviser-requested); shared helpers in
 `includes/place-of-birth.php`. Existing data is converted by
-`scripts/migrate-split-place-of-birth.php`.
+`scripts/migrations/migrate-split-place-of-birth.php`.
 **Weeding (residency status).** Separate from archive (which is a
 soft-delete for encoding mistakes / duplicates), staff can mark a
 resident **Deceased** (with date / place / cause of death) or
@@ -259,7 +259,7 @@ issuance details.
 > address (house no. + sitio), sex, civil status, the ID photo link, and
 > for a Barangay ID only an **emergency contact** (name + number, asked
 > on both request forms). Six new `document_request` columns, **not in
-> the approved data dictionary** (`scripts/migrate-document-details.php`);
+> the approved data dictionary** (`scripts/migrations/migrate-document-details.php`);
 > erased with the other personal details by the `docreq_released`
 > retention rule.
 
@@ -574,7 +574,7 @@ leaving the system is logged).
   > document records the one it was issued under
   > (`document_request.signatory_id`), so documents issued before an
   > election keep their own signatory. Both are **not in the approved
-  > data dictionary** (`scripts/migrate-signatories.php`). The name and
+  > data dictionary** (`scripts/migrations/migrate-signatories.php`). The name and
   > signature are their own permission, `barangay_settings.signature`,
   > default **Chairman only**. Images are PNG/JPG/WebP ≤ 2 MB in
   > `uploads/document-images/` (deny-all, embedded as data URIs only).
@@ -591,7 +591,7 @@ Personal data that has served its purpose is permanently deleted or
 erased on a fixed schedule ("insuring security and less storage
 management"), and the schedule is published to residents in the Terms
 of Service (section 6) and the Privacy Policy ("How Long We Keep It").
-Not a menu module: a daily job (`scripts/run-data-retention.php` via
+Not a menu module: a daily job (`scripts/cron/run-data-retention.php` via
 cron, with a staff-login fallback) driven by `retention_rules()` in
 `includes/data-retention.php`, which the policy pages also render from.
 

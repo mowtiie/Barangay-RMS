@@ -37,8 +37,8 @@ def main(only=None):
     assert 'https://api.paymongo.com/v1' in s
     open(p, 'w', encoding='utf-8').write(s.replace('https://api.paymongo.com/v1', 'http://127.0.0.1:8098/v1'))
     # 2. fresh database + mock accounts
-    subprocess.run([PHP, 'scripts/setup-database.php', '--apply', '--drop'], cwd=app, check=True, capture_output=True)
-    out = subprocess.run([PHP, 'scripts/seed-demo-data.php', '--mode=mock', '--yes'], cwd=app, check=True, capture_output=True, text=True).stdout
+    subprocess.run([PHP, 'scripts/setup/setup-database.php', '--apply', '--drop'], cwd=app, check=True, capture_output=True)
+    out = subprocess.run([PHP, 'scripts/seed/seed-demo-data.php', '--mode=mock', '--yes'], cwd=app, check=True, capture_output=True, text=True).stdout
     creds = re.findall(r'^\s+(?:System Administrator|Barangay Chairman|Barangay Secretary|Barangay Health Worker|Resident)\s+(mock\.\w+)\s+(\S+)\s*$', out, flags=re.M)
     assert len(creds) == 5, out
     open(os.path.join(SCR, 'test_creds.txt'), 'w').write('\n'.join('%s %s' % c for c in creds) + '\n')

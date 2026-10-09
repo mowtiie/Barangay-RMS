@@ -190,7 +190,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Same courtesy check for email (2026-09)  resident_records.email is
-    // now UNIQUE too (scripts/migrate-resident-email-unique.php), since
+    // now UNIQUE too (scripts/migrations/migrate-resident-email-unique.php), since
     // the portal login accepts either username or email and needs each
     // to resolve to exactly one account. Same race-condition caveat as
     // username above; the INSERT's catch block below is the real backstop.

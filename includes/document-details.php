@@ -7,7 +7,7 @@
  *
  * DETAILS: the address, sex, civil status, photo and (Barangay ID only)
  * emergency contact a document prints, saved on document_request when
- * the request is made (scripts/migrate-document-details.php), from
+ * the request is made (scripts/migrations/migrate-document-details.php), from
  * Resident Records for an online or picked walk-in request, or as typed
  * for a walk-in not in the census.
  *

@@ -34,7 +34,7 @@
  *     rules fixed in code, so it can't be used to quietly remove a record.
  *
  * TRIGGERS (same two-trigger design as scheduled backups):
- *   1. scripts/run-data-retention.php from the host's cron, daily.
+ *   1. scripts/cron/run-data-retention.php from the host's cron, daily.
  *   2. Fallback: maybe_run_data_retention(), piggybacked on staff
  *      requests by require_login() (includes/role-guard.php).
  * Both call run_data_retention(), which skips unless

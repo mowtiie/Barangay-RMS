@@ -615,7 +615,7 @@ def run_retention():
             sql("insert into sms_log (contact_no,message,date_sent) values ('0900', 'old %d', now() - interval 120 day), ('0900','new %d', now())" % (i, i))
             sql("insert into login_attempts (username,ip_address,attempt_time) values ('x','1.1.1.1', now() - interval 20 day), ('y','1.1.1.1', now())")
             sql("delete from user_logs where description like 'Data retention run%' and date(log_date)=curdate() and 0")
-            r = subprocess.run(['C:/xampp/php/php.exe', os.path.join(TESTAPP, 'scripts', 'run-data-retention.php'), '--force'], capture_output=True, text=True, cwd=TESTAPP)
+            r = subprocess.run(['C:/xampp/php/php.exe', os.path.join(TESTAPP, 'scripts', 'cron', 'run-data-retention.php'), '--force'], capture_output=True, text=True, cwd=TESTAPP)
             o = sql1("select count(*) from sms_log where message='old %d'" % i)
             nw = sql1("select count(*) from sms_log where message='new %d'" % i)
             la = sql1("select count(*) from login_attempts where username='x'")
@@ -629,7 +629,7 @@ def run_retention():
     def dry(i):
         def f():
             sql("insert into sms_log (contact_no,message,date_sent) values ('0900', 'dry %d', now() - interval 120 day)" % i)
-            r = subprocess.run(['C:/xampp/php/php.exe', os.path.join(TESTAPP, 'scripts', 'run-data-retention.php'), '--dry-run'], capture_output=True, text=True, cwd=TESTAPP)
+            r = subprocess.run(['C:/xampp/php/php.exe', os.path.join(TESTAPP, 'scripts', 'cron', 'run-data-retention.php'), '--dry-run'], capture_output=True, text=True, cwd=TESTAPP)
             still = sql1("select count(*) from sms_log where message='dry %d'" % i)
             sql("delete from sms_log where message like 'dry %%'")
             return still == '1', 'a dry run deleted data'
@@ -645,7 +645,7 @@ def run_retention():
                 return False, 'no rejected registration to test'
             rid = row[0][0]
             sql("update resident_records set verified_date = now() - interval 45 day where id=%s" % rid)
-            subprocess.run(['C:/xampp/php/php.exe', os.path.join(TESTAPP, 'scripts', 'run-data-retention.php'), '--force'], capture_output=True, text=True, cwd=TESTAPP)
+            subprocess.run(['C:/xampp/php/php.exe', os.path.join(TESTAPP, 'scripts', 'cron', 'run-data-retention.php'), '--force'], capture_output=True, text=True, cwd=TESTAPP)
             left = sql1("select count(*) from resident_records where id=%s" % rid)
             logged = sql1("select count(*) from user_logs where description like '%%%s%%' and user_id in (select id from users where username='system')" % rid)
             return left == '0' and logged != '0', 'rejected registration still stored: %s, audit row by system: %s' % (left, logged)
@@ -661,7 +661,7 @@ def run_retention():
         def f():
             m = live[i]
             sql("update document_request set issued_at = now() - interval 45 day, date_modified = now() - interval 45 day where id=%d" % m['id'])
-            subprocess.run(['C:/xampp/php/php.exe', os.path.join(TESTAPP, 'scripts', 'run-data-retention.php'), '--force'], capture_output=True, text=True, cwd=TESTAPP)
+            subprocess.run(['C:/xampp/php/php.exe', os.path.join(TESTAPP, 'scripts', 'cron', 'run-data-retention.php'), '--force'], capture_output=True, text=True, cwd=TESTAPP)
             row = sql("select dob,email,contactno,docreq_purpose,lastname,ref_code from document_request where id=%d" % m['id'])[0]
             tx = sql1("select count(*) from transactions where docreq_id=%d" % m['id'])
             erased = row[0] in ('NULL', '') and row[1] in ('NULL', '') and row[2] in ('NULL', '')
@@ -680,7 +680,7 @@ def run_retention():
             sql("insert into court_reservations (resident_id,purpose,reservation_date,time_start,time_end,status,ref_code,slot_lock,refund_status) values (1,'old paid','2026-01-1%d','2026-01-1%d 09:00:00','2026-01-1%d 10:00:00','Cancelled','PAID%d','2026-01-1%d|a|b','Refunded')" % (i, i, i, i, i))
             paid = sql1("select max(id) from court_reservations")
             sql("insert into court_reservation_transactions (reservation_id,payment_type,firstname,lastname,amount,transac_date) values (%s,1,'A','B',300, '2026-01-10')" % paid)
-            subprocess.run(['C:/xampp/php/php.exe', os.path.join(TESTAPP, 'scripts', 'run-data-retention.php'), '--force'], capture_output=True, text=True, cwd=TESTAPP)
+            subprocess.run(['C:/xampp/php/php.exe', os.path.join(TESTAPP, 'scripts', 'cron', 'run-data-retention.php'), '--force'], capture_output=True, text=True, cwd=TESTAPP)
             u = sql1("select count(*) from court_reservations where id=%s" % unpaid)
             p_ = sql1("select count(*) from court_reservations where id=%s" % paid)
             return u == '0' and p_ == '1', 'unpaid kept: %s, paid kept: %s' % (u, p_)
@@ -690,7 +690,7 @@ def run_retention():
 
     # the audit log itself is never deleted
     before = int(sql1("select count(*) from user_logs"))
-    subprocess.run(['C:/xampp/php/php.exe', os.path.join(TESTAPP, 'scripts', 'run-data-retention.php'), '--force'], capture_output=True, text=True, cwd=TESTAPP)
+    subprocess.run(['C:/xampp/php/php.exe', os.path.join(TESTAPP, 'scripts', 'cron', 'run-data-retention.php'), '--force'], capture_output=True, text=True, cwd=TESTAPP)
     after = int(sql1("select count(*) from user_logs"))
     RES.record(mod, 'The audit trail is never deleted', 'No audit rows are removed by the job', 1, 1 if after >= before else 0, '' if after >= before else 'audit rows lost')
 

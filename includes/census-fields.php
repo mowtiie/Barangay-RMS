@@ -4,7 +4,7 @@
  * CENSUS FIELDS  includes/census-fields.php
  * =====================================================================
  * 2026-10: the extra census details the paper promised and the system
- * lacked (docs/thesis/PAPER_VS_SYSTEM.md, section 5). One place for the
+ * lacked (docs/thesis/notes/PAPER_VS_SYSTEM.md, section 5). One place for the
  * option lists, the validation and the shared form block, used by:
  *   - Resident Records (modules/admin/residents/)
  *   - the online survey and BHW intake (modules/resident/survey/,
@@ -12,11 +12,11 @@
  *   - the Vaccination and Employment reports (modules/admin/reports/)
  *
  * Columns on resident_records (NOT in the approved data dictionary
- * confirm with the adviser; scripts/migrate-census-fields.php):
+ * confirm with the adviser; scripts/migrations/migrate-census-fields.php):
  *   employment_status, educational_attainment, is_pwd, is_solo_parent,
  *   is_ofw, is_osy.
  * 2026-10-09 roster fields (docs/CENSUS_FIELDS_PLAN.md section 7;
- * scripts/migrate-roster-fields.php): resident_records.position_in_family and
+ * scripts/migrations/migrate-roster-fields.php): resident_records.position_in_family and
  * family_no (one Head per household, household_head_conflict()), the finer
  * EDUCATION_LEVELS, and the CBMR household facts on households (toilet_type,
  * water_source, garbage_disposal).

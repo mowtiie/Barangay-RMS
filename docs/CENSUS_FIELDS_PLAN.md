@@ -2,7 +2,7 @@
 
 **Status (2026-10-08):** PARTLY BUILT. Employment status, educational attainment and the PWD / solo parent / OFW / out-of-school-youth flags are in
 Resident Records, the survey and BHW intake, with a Vaccination and an Employment report (`includes/census-fields.php`,
-`scripts/migrate-census-fields.php`). Still parked: indigenous / 4Ps, relationship to the household head, and anything else
+`scripts/migrations/migrate-census-fields.php`). Still parked: indigenous / 4Ps, relationship to the household head, and anything else
 that waits for the real census form.
 
 **Update (2026-10-09):** the barangay's real forms arrived (`docs/thesis/forms/`).
@@ -92,7 +92,7 @@ household head's.
 ## 5. How it would be built, once the list is settled
 
 - **Schema:** one migration adding the chosen columns to `resident_records`
-  (small ENUM or TINYINT flags, short VARCHARs), a `scripts/migrate-*.php`
+  (small ENUM or TINYINT flags, short VARCHARs), a `scripts/migrations/migrate-*.php`
   with a dry run, and the `docs/DATABASE_SCHEMA.sql` update. Flag every
   column as "not in the approved data dictionary".
 - **Survey:** add the fields to `survey_field_labels()` and
@@ -289,7 +289,7 @@ adviser (as with the other BHW additions).
 ### 7.5 CBMR (quarterly, BHW)
 
 **Built 2026-10-09** (`modules/admin/cbmr/`, `includes/cbmr.php`,
-`scripts/migrate-cbmr.php`, table `cbmr_reports`). Differences from the sketch
+`scripts/migrations/migrate-cbmr.php`, table `cbmr_reports`). Differences from the sketch
 below: one `typed_data` JSON column instead of one column per total; every
 total must be entered (0 allowed) before submit; "Reopen" is a separate
 permission (`cbmr.reopen`) with a required, logged reason; derived "houses"
@@ -442,7 +442,7 @@ of those households; the rest of the data is not available.
 #### Households: a survey round (one-time, on a DILG request)
 
 **Built 2026-10-09** (`modules/admin/survey-rounds/`, `includes/survey-rounds.php`,
-`scripts/migrate-survey-rounds.php`, tables `survey_rounds` and
+`scripts/migrations/migrate-survey-rounds.php`, tables `survey_rounds` and
 `survey_round_households`). Choices made while building: coverage is an
 **explicit "mark surveyed"** per household (a household whose roster did not
 change files no survey, so coverage cannot be inferred from submissions);

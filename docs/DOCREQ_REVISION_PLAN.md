@@ -370,7 +370,7 @@ The duplicate-rule refusal is **not** logged (noise, no state change).
 
 ## 11. Schema changes (all need adviser sign-off)
 
-One migration script: `scripts/migrate-docreq-revision.php` (`--apply`,
+One migration script: `scripts/migrations/migrate-docreq-revision.php` (`--apply`,
 dry-run by default, idempotent, same style as the other `migrate-*.php`).
 `docs/DATABASE_SCHEMA.sql` is updated to match, each item commented
 `2026-10 (adviser, not in the original data dictionary, confirm)`.
@@ -411,7 +411,7 @@ pre-revision documents verifiable. New copies verify by
 - **Existing `Completed` rows:** `channel` and `issued_at` backfilled;
   `copies_allowed` set to the current setting; no `document_copies` rows (their
   QR is `qr_code_value`, still verifiable).
-- **Demo seeder** (`scripts/seed-demo-data.php`) updated to produce the new
+- **Demo seeder** (`scripts/seed/seed-demo-data.php`) updated to produce the new
   shape (channels, purposes, copies, a revoked example).
 
 ## 13. Knock-on changes
@@ -425,7 +425,7 @@ pre-revision documents verifiable. New copies verify by
 | **Printout** (`includes/document-print.php`) | Copy line, per-copy QR, N copies per print job for walk-in. |
 | **Data retention** (§10.3 note below) | `docreq_unissued` → applies to **Awaiting Payment never paid** (no fee, nothing issued). `docreq_released` keeps erasing personal details, but **keeps `purpose_id`** (a category, not personal data). Custom "Other" text is erased with the rest, so an erased "Other" request no longer blocks a duplicate. Counts from `issued_at`. |
 | **Revenue** (`modules/admin/revenue/`) | Channel column/filter; Cash appears; walk-in amounts are real now. |
-| **Permissions** (`includes/permissions-catalog.php`) | **New:** `document_walkin.issue`, `document_requests.revoke`, `document_requests.grant_copy` (Chairman + Secretary defaults). **Retired (Phases 3–5, as each old action goes; NOT Phase 1):** `document_requests.add` / `.edit` / `.process` (removed from the catalog; their `role_permissions` rows deleted). Seed via `scripts/migrate-permissions.php --apply`. |
+| **Permissions** (`includes/permissions-catalog.php`) | **New:** `document_walkin.issue`, `document_requests.revoke`, `document_requests.grant_copy` (Chairman + Secretary defaults). **Retired (Phases 3–5, as each old action goes; NOT Phase 1):** `document_requests.add` / `.edit` / `.process` (removed from the catalog; their `role_permissions` rows deleted). Seed via `scripts/migrations/migrate-permissions.php --apply`. |
 | **Sidebar** (`includes/admin-sidebar.php`) | Document Requests visible with `document_requests.view` **or** `document_walkin.issue`; links to the first tab the user can open. |
 | **Resident portal** | Services card / chatbot rules (`includes/chatbot-rules.php`) / Terms copy: "issued instantly after payment, up to 3 copies". |
 | **Docs** | CLAUDE.md module map + revision note, `docs/MODULE_SPEC.md` 2.3 + 1.1.1/1.1.2, README.md module tables, `docs/REGRESSION_CHECKLIST.md`, `docs/TESTING_GUIDE.md`, mark `docs/WALKIN_DOCUMENT_FEE_PLAN.md` superseded. |
@@ -444,7 +444,7 @@ Each phase is independently testable and committable.
 
 | Phase | Scope | Notes |
 |---|---|---|
-| **1. Schema + foundations** ✅ | `scripts/migrate-docreq-revision.php` (S1–S12) + `DATABASE_SCHEMA.sql`, S13 catalog entry (not on a settings page yet), `log_resident_activity()` (online submit already uses it), Audit Trail actor column + Actor type filter, new permission keys seeded (old ones kept), `channel` replaces `resident_id IS NULL`, `docreq_issued_on()` for every release-date read | Done 2026-10-05. No visible workflow change; the old flow still works. |
+| **1. Schema + foundations** ✅ | `scripts/migrations/migrate-docreq-revision.php` (S1–S12) + `DATABASE_SCHEMA.sql`, S13 catalog entry (not on a settings page yet), `log_resident_activity()` (online submit already uses it), Audit Trail actor column + Actor type filter, new permission keys seeded (old ones kept), `channel` replaces `resident_id IS NULL`, `docreq_issued_on()` for every release-date read | Done 2026-10-05. No visible workflow change; the old flow still works. |
 | **2. Purposes** ✅ | `document_purpose` CRUD (Settings → Document Purposes, `document_settings.edit`), shared `includes/document-purposes.php` + `initPurposeSelect()`, purpose dropdown + Other on the resident form and the (soon retired) staff walk-in form, `purpose_id` + label snapshot | Done 2026-10-05. Phase 3's Walk-in Issuance reuses `render_purpose_fields()`. |
 | **3. Walk-in Issuance** ✅ | `includes/docreq-tabs.php`, `walkin.php`, `resident-search.php` + `initWalkinForm()` (search, amount, warning), `issue_walkin` + `reprint`, `includes/document-copies.php`, multi-copy printout, per-copy QR on the verify page (pulled forward from Phase 4, or printed copies wouldn't verify), Cash, Revenue amount, "Issued today", `require_any_permission()` for print, `document_requests.add` retired | Done 2026-10-05. **Deviations:** form.php keeps its edit mode (online requests still in review) and the add mode redirects to Walk-in Issuance; the list tab is labelled "Requests" until Phase 4 renames it. **Decided:** walk-in amount defaults to fee × copies; free = waive with a reason (replaces `WALKIN_DOCUMENT_FEE_PLAN.md`'s "walk-in is free"; tell the officials/adviser). |
 | **4. Issued Documents** ✅ | List rework as the "Issued Documents" tab (Issued / Expired / Revoked / Awaiting review / All, channel + document filters, search incl. purpose, copies + amount + valid-until columns), detail page with copy history, Reprint, Grant extra copy, Revoke, Revoke & Re-issue (prefills Walk-in Issuance), verify page REVOKED (copy token, request token and ref code), chatbot + resident view handle Revoked, retention also erases revoked requests, Archive refused on issued documents, staff bell links to Awaiting review | Done 2026-10-05. **Deviations:** advance / reject / edit NOT retired (online requests still need review until Phase 5; moved there). Closed a Phase 3 leak: a walk-in linked to a resident showed a Download button in their portal; now read-only (D15) and download.php refuses walk-ins. |
