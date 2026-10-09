@@ -6,7 +6,7 @@
  * The detail page for a single reservation, opened from the list's
  * "Manage" toolbar button.
  *
- * 2026-10 revision (docs/COURT_REVISION_PLAN.md §3.2): no approve /
+ * 2026-10 revision (docs/plans/COURT_REVISION_PLAN.md §3.2): no approve /
  * reject. When the court can't be used, staff contact the resident, agree
  * on a new time or a cancellation, then carry it out here:
  *   - Reschedule  (upcoming Confirmed only) new date + time within court

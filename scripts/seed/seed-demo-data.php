@@ -44,7 +44,7 @@
  * LIVE emails and contact numbers are REAL and reachable on purpose: every
  * staff and resident login asks for a one-time code sent by email (SMS as
  * the fallback), so an unreachable address would lock the account out
- * (docs/OTP_PLAN.md). The MOCK addresses can't receive that code, so to
+ * (docs/plans/OTP_PLAN.md). The MOCK addresses can't receive that code, so to
  * log in as a mock account either set OTP_ENABLED=0 in .env, or leave
  * MAIL_HOST blank so the code email is saved to uploads/mail-preview/
  * instead of sent (open the newest file there to read the code).

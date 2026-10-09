@@ -69,7 +69,7 @@ documents, that's stale  the four above are canonical.
   > reservations  paid = `Confirmed`; staff cancel or reschedule, refunds
   > are manual and tracked (`refund_status`); residents can't cancel, with
   > a disclosed reservation policy. Plan, schema and phases:
-  > `docs/COURT_REVISION_PLAN.md` (all 5 phases done 2026-10-06; adviser
+  > `docs/plans/COURT_REVISION_PLAN.md` (all 5 phases done 2026-10-06; adviser
   > sign-offs in its §13). Permission `court_reservations.manage` replaced
   > `.decide`.
 - 1.2 Chatbot
@@ -88,7 +88,7 @@ work here; the System Administrator does NOT (see the role table above).
   > check, saved address/sex/civil status/photo/emergency contact; see
   > MODULE_SPEC 2.3), with numbered
   > copies + copy limits, predefined purposes, and revoke. Decisions, schema and
-  > phases: `docs/DOCREQ_REVISION_PLAN.md` (all phases done 2026-10-05; adviser sign-offs in its §15). Walk-in vs
+  > phases: `docs/plans/DOCREQ_REVISION_PLAN.md` (all phases done 2026-10-05; adviser sign-offs in its §15). Walk-in vs
   > online is `document_request.channel`, NOT `resident_id IS NULL`;
   > release date is `docreq_issued_on()`, NOT `date_modified`.
 - 2.4 Blotter Records  Chairman + Secretary
@@ -196,8 +196,8 @@ work here; the System Administrator does NOT (see the role table above).
   default Chairman + Secretary) within each rule's min/max; shortening
   applies to existing records, so it previews the effect before saving.- PayMongo: test-mode keys only during development/demo; real keys
   never committed  use a `.env` file and add it to `.gitignore`.
-- `.env`: every setting is documented in `docs/ENV.md`. A new setting
-  goes in `.env.example` AND `docs/ENV.md` §4, with blank = a safe
+- `.env`: every setting is documented in `docs/guides/ENV.md`. A new setting
+  goes in `.env.example` AND `docs/guides/ENV.md` §4, with blank = a safe
   default (on/off switches: only `0` means off).
 
 ## Working agreements for Claude Code

@@ -3,7 +3,7 @@
  * =====================================================================
  * STAFF LOGIN CODE  modules/admin/verify-otp.php
  * =====================================================================
- * Step 2 of staff login (docs/OTP_PLAN.md, 2026-10): login.php checked
+ * Step 2 of staff login (docs/plans/OTP_PLAN.md, 2026-10): login.php checked
  * the password and emailed a code; this page takes the code. Every staff
  * role, System Administrator included.
  *

@@ -4,7 +4,7 @@
  * CBMR  includes/cbmr.php
  * =====================================================================
  * The quarterly Community Based Monitoring Report the BHWs submit
- * (docs/CENSUS_FIELDS_PLAN.md section 7.5; the barangay's own form is
+ * (docs/plans/CENSUS_FIELDS_PLAN.md section 7.5; the barangay's own form is
  * docs/thesis/forms/CBMR Report.jpg). One report per calendar quarter,
  * barangay-wide (the form has no sitio breakdown, and small health counts
  * by sitio could identify a person).

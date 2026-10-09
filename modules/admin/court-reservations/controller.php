@@ -11,7 +11,7 @@
  *   mark_refunded  record that a refund owed was paid back
  *   block / unblock / bulk_unblock  close or reopen dates
  *
- * 2026-10 REVISION (docs/COURT_REVISION_PLAN.md): there is no approve /
+ * 2026-10 REVISION (docs/plans/COURT_REVISION_PLAN.md): there is no approve /
  * reject any more  payment confirms a reservation (the webhook). Staff
  * act only when the court can't be used: after talking with the resident
  * they reschedule or cancel here. Refunds happen outside the system; a

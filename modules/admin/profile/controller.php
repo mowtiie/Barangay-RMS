@@ -3,7 +3,7 @@
  * =====================================================================
  * MY PROFILE (staff)  modules/admin/profile/controller.php
  * =====================================================================
- * Remembered devices (docs/OTP_PLAN.md, 2026-10): a staff member signs
+ * Remembered devices (docs/plans/OTP_PLAN.md, 2026-10): a staff member signs
  * out their own remembered browsers.
  *   action=revoke_device (device_id) / action=revoke_all_devices
  * require_login() only, like index.php: every staff role manages their

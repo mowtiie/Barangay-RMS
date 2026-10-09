@@ -16,7 +16,7 @@
  *   bulk_archive  the list toolbar's Archive button
  *
  * Archiving never touches requests: each keeps its purpose_id and its
- * docreq_purpose label snapshot (docs/DOCREQ_REVISION_PLAN.md §8). An
+ * docreq_purpose label snapshot (docs/plans/DOCREQ_REVISION_PLAN.md §8). An
  * archived purpose just stops being offered on new requests.
  *
  * Every action uses document_settings.edit (see index.php's header for

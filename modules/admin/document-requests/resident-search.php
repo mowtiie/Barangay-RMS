@@ -4,7 +4,7 @@
  * WALK-IN RESIDENT SEARCH  modules/admin/document-requests/resident-search.php
  * =====================================================================
  * JSON endpoint behind Walk-in Issuance's autofill (2026-10 revision,
- * docs/DOCREQ_REVISION_PLAN.md §5.2; initResidentSearch() in
+ * docs/plans/DOCREQ_REVISION_PLAN.md §5.2; initResidentSearch() in
  * assets/js/ui.js). Read-only, GET, same permission as the tab itself.
  *
  *   ?q=dela cr  up to 10 matches on first/last name (min 2 characters):

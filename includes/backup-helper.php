@@ -756,7 +756,7 @@ function backup_split_sql_statements(string $sql): array
 //   1. Real cron (PRIMARY)  scripts/cron/run-scheduled-backup.php, run on a
 //      schedule via the host's cron (Namecheap Stellar/Stellar Plus and
 //      similar shared plans expose this through cPanel  see
-//      docs/DEPLOYMENT_GUIDE.md). Reliable: runs on schedule regardless
+//      docs/guides/DEPLOYMENT_GUIDE.md). Reliable: runs on schedule regardless
 //      of whether any staff member happens to log in.
 //   2. Login piggyback (FALLBACK)  maybe_run_automatic_backup(), called
 //      from require_login() in role-guard.php on every STAFF request

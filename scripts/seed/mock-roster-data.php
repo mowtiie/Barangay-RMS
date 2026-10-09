@@ -4,7 +4,7 @@
  * MOCK ROSTER DATA  scripts/seed/mock-roster-data.php
  * =====================================================================
  * Used by scripts/seed/mock-bulk-data.php (MOCK mode only) for the household
- * roster work of 2026-10-09 (docs/CENSUS_FIELDS_PLAN.md section 7), so the
+ * roster work of 2026-10-09 (docs/plans/CENSUS_FIELDS_PLAN.md section 7), so the
  * new screens have something real to show:
  *
  *   mock_roster_regroup()  puts the mock residents into real families

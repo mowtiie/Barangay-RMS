@@ -52,7 +52,7 @@ docs/thesis/
 - `docs/MODULE_SPEC.md`: module-by-module description.
 - `docs/DATABASE_SCHEMA.sql`: the data dictionary and ERD source.
 - `docs/ROADMAP.md`, `docs/PROTOTYPE_STATUS.md`: build progress.
-- `docs/REGRESSION_CHECKLIST.md`, `docs/TESTING_GUIDE.md`: test cases.
-- `docs/SQLI_AUDIT.md`: security evidence.
-- `docs/OTP_PLAN.md`, `COURT_REVISION_PLAN.md`, `DOCREQ_REVISION_PLAN.md`,
-  `CENSUS_FIELDS_PLAN.md`: the revision plans behind the changes.
+- `docs/testing/REGRESSION_CHECKLIST.md`, `docs/testing/TESTING_GUIDE.md`: test cases.
+- `docs/testing/SQLI_AUDIT.md`: security evidence.
+- `docs/plans/OTP_PLAN.md`, `docs/plans/COURT_REVISION_PLAN.md`, `docs/plans/DOCREQ_REVISION_PLAN.md`,
+  `docs/plans/CENSUS_FIELDS_PLAN.md`: the revision plans behind the changes.

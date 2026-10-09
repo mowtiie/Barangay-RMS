@@ -3,10 +3,10 @@
 **Status:** BUILT (2026-10-04), except the optional fresh code before
 Restore (§8a). Code: `includes/otp.php`, `includes/trusted-devices.php`,
 `modules/resident/otp.php`, `modules/admin/verify-otp.php`; migration
-`scripts/migrations/migrate-otp.php`; test steps in `docs/REGRESSION_CHECKLIST.md`
+`scripts/migrations/migrate-otp.php`; test steps in `docs/testing/REGRESSION_CHECKLIST.md`
 Part I. Deviations from this plan are noted inline as "Built:".
 **Requested by:** the adviser — OTP when residents register and log in.
-**Supersedes:** `docs/2FA_PLAN.md` (staff-only authenticator-app plan,
+**Supersedes:** `docs/plans/superseded/2FA_PLAN.md` (staff-only authenticator-app plan,
 written before the system could send email). That approach stays a
 possible later upgrade for staff; this plan covers staff with the same
 email/SMS codes as residents instead.
@@ -204,7 +204,7 @@ device. Not built by default.
    profile, staff equivalent); revoke actions in System Users / Resident
    Records; the section 8a old-address notice on staff login-detail changes.
 7. Retention rules, Privacy Policy text, `.env.example`, deployment guide,
-   README, `docs/REGRESSION_CHECKLIST.md` section.
+   README, `docs/testing/REGRESSION_CHECKLIST.md` section.
 
 ## Open questions
 

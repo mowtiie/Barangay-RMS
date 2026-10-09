@@ -4,7 +4,7 @@
 **ALL PHASES (1–5) DONE 2026-10-06.** Local DB migrated; the deployed DB
 still needs `php scripts/migrations/migrate-court-revision.php --apply` **when this
 code is deployed** (the code expects the new columns). Open items are the
-adviser sign-offs in §13. Manual click-through: `docs/REGRESSION_CHECKLIST.md`
+adviser sign-offs in §13. Manual click-through: `docs/testing/REGRESSION_CHECKLIST.md`
 A9, A10 and Part L.
 
 > **Notes on how it was built:**
@@ -33,7 +33,7 @@ Terms of Service.
 > as a **2026-10 adviser revision** in CLAUDE.md, MODULE_SPEC.md and README.md
 > when Phase 1 lands. Every schema change below is **not in the approved data
 > dictionary, so confirm it with the adviser** (consolidated list in §9).
-> Same shape as the Document Request revision (`docs/DOCREQ_REVISION_PLAN.md`).
+> Same shape as the Document Request revision (`docs/plans/DOCREQ_REVISION_PLAN.md`).
 
 ---
 
@@ -252,7 +252,7 @@ CREATE TABLE court_reservation_reschedules (
 | `modules/resident/partials/terms-content.php` | reservation policy section (reads the settings). |
 | `modules/admin/barangay-settings/` | two new settings. |
 | `includes/chatbot-rules.php` | court answer: confirmed on payment, policy summary. |
-| Docs | `MODULE_SPEC.md` 1.1.4, `README.md`, `CLAUDE.md` module map, `DATABASE_SCHEMA.sql`, `REGRESSION_CHECKLIST.md` A9. |
+| Docs | `MODULE_SPEC.md` 1.1.4, `README.md`, `CLAUDE.md` module map, `DATABASE_SCHEMA.sql`, `docs/testing/REGRESSION_CHECKLIST.md` A9. |
 
 ## 12. Build phases
 

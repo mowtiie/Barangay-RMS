@@ -16,7 +16,7 @@
  *
  * Each button shows only with its permission (document_walkin.issue,
  * document_requests.grant_copy / .revoke); the controller re-checks.
- * 2026-10 revision, Phase 4 (docs/DOCREQ_REVISION_PLAN.md §5.3, §9).
+ * 2026-10 revision, Phase 4 (docs/plans/DOCREQ_REVISION_PLAN.md §5.3, §9).
  * =====================================================================
  */
 
@@ -110,7 +110,7 @@ $valid_until = ($is_issued || $is_revoked) ? docreq_valid_until($r) : null;
 $past_validity = docreq_is_past_validity($valid_until);
 // Channel column, not resident_id (plan S1). A walk-in issued through
 // Walk-in Issuance has its real amount in the transactions row; only an
-// old-flow walk-in still reads as free (docs/WALKIN_DOCUMENT_FEE_PLAN.md).
+// old-flow walk-in still reads as free (the earlier walk-in-is-free rule; see docs/plans/DOCREQ_REVISION_PLAN.md 5.2).
 $is_walkin = $r['channel'] === DOCREQ_CHANNEL_WALKIN;
 $fee = docreq_effective_fee($r['channel'], (int) $r['doc_type']);
 $can_reprint = $is_issued && $is_walkin && $copies && !$expired && !$past_validity && has_permission('document_walkin.issue');

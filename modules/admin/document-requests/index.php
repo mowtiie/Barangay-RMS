@@ -4,7 +4,7 @@
  * ISSUED DOCUMENTS  modules/admin/document-requests/index.php
  * =====================================================================
  * Module 2.3, the "Issued Documents" tab of Document Requests (2026-10
- * revision, Phase 4  docs/DOCREQ_REVISION_PLAN.md §5.3). A read-only log
+ * revision, Phase 4  docs/plans/DOCREQ_REVISION_PLAN.md §5.3). A read-only log
  * of every document issued online or at the counter, with search and
  * Status / Channel / Document filters. No Add (walk-ins are issued from
  * the Walk-in Issuance tab) and no Edit: an issued document is corrected

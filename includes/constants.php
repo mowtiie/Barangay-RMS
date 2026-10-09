@@ -29,7 +29,7 @@ define('DOC_STATUS_APPROVED', 'Approved');
 define('DOC_STATUS_RELEASED', 'Released');
 define('DOC_STATUS_REJECTED', 'Rejected');
 
-// Court reservation statuses (2026-10 revision, docs/COURT_REVISION_PLAN.md
+// Court reservation statuses (2026-10 revision, docs/plans/COURT_REVISION_PLAN.md
 // §5). A reservation is created as PENDING_PAYMENT; once PayMongo confirms
 // payment it is CONFIRMED (no staff approval). Staff can CANCEL a confirmed
 // one. EXPIRED is an unpaid PENDING_PAYMENT row whose payment window lapsed.

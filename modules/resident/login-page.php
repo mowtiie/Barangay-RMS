@@ -74,7 +74,7 @@ require __DIR__ . '/partials/header.php';
             <a href="<?= esc($portal) ?>/register.php" class="btn btn-secondary" style="display: block; text-align: center; width: 100%;">Create an Account</a>
             </div>
 
-            <?php // One-time code step (docs/OTP_PLAN.md): hidden until login.php answers otp_required.
+            <?php // One-time code step (docs/plans/OTP_PLAN.md): hidden until login.php answers otp_required.
             render_otp_step('login-page', $portal . '/otp.php', null); ?>
         </div>
     </div>

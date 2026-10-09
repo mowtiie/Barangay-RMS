@@ -99,7 +99,7 @@ function barangay_settings_catalog(): array
             'presets' => ['10' => '10 minutes', '15' => '15 minutes', '30' => '30 minutes', '60' => '1 hour', '120' => '2 hours', '240' => '4 hours', '1440' => '1 day'],
             'unit' => 'minutes',
         ],
-        // 2026-10 court revision (docs/COURT_REVISION_PLAN.md §4): the
+        // 2026-10 court revision (docs/plans/COURT_REVISION_PLAN.md §4): the
         // resident-facing reservation policy reads these, and staff are
         // warned (not blocked) when a resident-requested reschedule falls
         // outside them.
@@ -138,7 +138,7 @@ function barangay_settings_catalog(): array
             'label' => 'Court Reservation Fee', 'group' => 'Fees',
             'default' => '300.00', 'type' => 'number',
         ],
-        // 2026-10 document request revision (docs/DOCREQ_REVISION_PLAN.md
+        // 2026-10 document request revision (docs/plans/DOCREQ_REVISION_PLAN.md
         // D5b): how many numbered copies a resident can print of one
         // online document. Frozen onto each request at issue
         // (document_request.copies_allowed), so a change only affects

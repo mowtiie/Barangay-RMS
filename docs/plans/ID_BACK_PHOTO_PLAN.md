@@ -75,7 +75,7 @@ Code (for option C; B is the same without the type rule):
 | `modules/admin/resident-verification/review.php` and `serve-id.php` | Show the back beside the front; `serve-id.php?id=N&side=back`, with the same login and permission check. |
 | `includes/data-retention.php` | Erase the back file together with the front (`retention_unlink_id_file()` for both paths) and clear the new column. Update the rule's text, which the Privacy Policy and Terms render from. |
 | Privacy Policy and Terms | They already render from `retention_rules()`; add one sentence that both sides of the ID may be collected and why. |
-| `docs/MODULE_SPEC.md`, the data dictionary in the manuscript (Table 2, `resident_records`), the full ERD box, `docs/REGRESSION_CHECKLIST.md` | Add the new column and the new check. |
+| `docs/MODULE_SPEC.md`, the data dictionary in the manuscript (Table 2, `resident_records`), the full ERD box, `docs/testing/REGRESSION_CHECKLIST.md` | Add the new column and the new check. |
 | `docs/thesis/testing/suite_register.py` | New tests: back required for the listed ID types, refused for a wrong file type or an oversized file, erased by the retention job, private to staff. |
 
 Effort: about half a day including the tests and the document updates.

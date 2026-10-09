@@ -53,7 +53,7 @@ change (Accept / Reject) and answer the 7 comments. The original is untouched.
 ## A. Get from outside the project (blocks some edits)
 
 - [ ] The barangay's actual census form (RBI Form A / Form B), then compare it
-      with `docs/CENSUS_FIELDS_PLAN.md` and settle the field list.
+      with `docs/plans/CENSUS_FIELDS_PLAN.md` and settle the field list.
 - [ ] More interviews. The paper rests on one (the Barangay Captain). Add the
       **Secretary**, the **BHW president**, the **treasurer**, and a few
       **residents** (court reservation, chatbot, online requests, survey).
@@ -145,14 +145,14 @@ differences.
 
 ## D. Evidence for a final paper
 
-- [ ] Run the manual click-through in `docs/REGRESSION_CHECKLIST.md` and keep
+- [ ] Run the manual click-through in `docs/testing/REGRESSION_CHECKLIST.md` and keep
       the results (screenshots, dates, who tested).
 - [ ] Software quality evaluation (the paper cites ISO 25010): build the
       questionnaire, pick evaluators (staff, BHW, residents), run it, tabulate.
 - [ ] User acceptance testing with real barangay staff.
-- [ ] Security section: summarize `docs/SQLI_AUDIT.md` and the security audit,
+- [ ] Security section: summarize `docs/testing/SQLI_AUDIT.md` and the security audit,
       the OTP, lockout and role design, and the RA 10173 measures.
-- [ ] Deployment evidence (domain, SSL, hosting) from `docs/DEPLOYMENT_GUIDE.md`.
+- [ ] Deployment evidence (domain, SSL, hosting) from `docs/guides/DEPLOYMENT_GUIDE.md`.
 - [ ] Screenshots of every module, light and dark, desktop and phone.
 
 ## E. Defense prep

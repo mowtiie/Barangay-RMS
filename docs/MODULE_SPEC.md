@@ -14,7 +14,7 @@ of Residency, Barangay ID. Pays via E-wallet or bank transfer
 (PayMongo, test mode during demo). On submit, creates a
 `document_request` row with status "Submitted."
 
-> REVISION (2026-10, per adviser  confirm; `docs/DOCREQ_REVISION_PLAN.md`
+> REVISION (2026-10, per adviser  confirm; `docs/plans/DOCREQ_REVISION_PLAN.md`
 > Phase 5). No staff review: a verified resident's document is **issued
 > instantly**  on submit when the document is free, or the moment
 > PayMongo confirms payment (the webhook). Details come from the
@@ -65,7 +65,7 @@ in person by a BHW, who encodes on their behalf (`submitted_via =
 > Pending submission like any other; staff review it, a report about
 > someone already on file is a proposed edit that writes only the filled-in
 > fields, and "Verify clean ones" never approves it in bulk. See
-> `docs/CENSUS_FIELDS_PLAN.md` 7.6.
+> `docs/plans/CENSUS_FIELDS_PLAN.md` 7.6.
 
 > ADDITION (2026-10): **ID photo.** A survey can carry an optional
 > 1×1-style photo (the resident uploads it online, or the BHW takes it
@@ -92,7 +92,7 @@ in-app notification.
 > manually outside the system and tracked as Refund due → Refunded.
 > Residents cannot cancel or get a refund on their own (one free
 > reschedule with notice; staff exceptions for valid reasons). Full detail:
-> `docs/COURT_REVISION_PLAN.md`. All five phases done 2026-10-06; adviser
+> `docs/plans/COURT_REVISION_PLAN.md`. All five phases done 2026-10-06; adviser
 > sign-offs pending (that plan's §13).
 
 ### 1.2 Chatbot
@@ -196,7 +196,7 @@ that links to a verification page confirming authenticity and
 issuance details.
 
 > REVISION IN PROGRESS (2026-10, per adviser  confirm;
-> `docs/DOCREQ_REVISION_PLAN.md`). Document Requests is now two tabs:
+> `docs/plans/DOCREQ_REVISION_PLAN.md`). Document Requests is now two tabs:
 > **Walk-in Issuance** (default, `walkin.php`, permission
 > `document_walkin.issue`) and **Issued Documents** (`index.php`, a log
 > of every issued document, online and walk-in: Issued / Expired /
@@ -217,7 +217,7 @@ issuance details.
 > code, `document_copies`), and the Revenue row in one transaction. Staff
 > can reprint ("Reprint, Copy 3") from the "Issued today" strip. The QR
 > verification page says which copy was scanned. Walk-ins are no longer
-> free (supersedes `docs/WALKIN_DOCUMENT_FEE_PLAN.md` for new walk-ins).
+> free (replaces the earlier "walk-in is free" rule for new walk-ins).
 > Online requests are issued automatically (Phase 5, see 1.1.1); staff no
 > longer review them, so the old edit / advance / reject actions are gone.
 
@@ -277,7 +277,7 @@ the family** (Head, Spouse, Partner, Son, Daughter, Parent, Other relative,
 Other) and a **family number** (1, or 2 for a second family in the same
 household); a household has **one Head**. A household also records its
 toilet, water source and garbage disposal, with the date they were last
-updated (the CBMR counts them). See `docs/CENSUS_FIELDS_PLAN.md` section 7.
+updated (the CBMR counts them). See `docs/plans/CENSUS_FIELDS_PLAN.md` section 7.
 
 ### 2.5.1 Survey Rounds *(new, 2026-10-09; not in the approved data dictionary)*
 The one-time household sweep a DILG request triggers (`includes/survey-rounds.php`,
@@ -334,10 +334,10 @@ instead of by accident). Every change is written to the Audit Trail
 > applies to an **online** (resident-portal) request; a staff-encoded
 > walk-in (2.3) is always ₱0 regardless of what's set here. Channel was
 > read from `document_request.resident_id` (`NULL` = walk-in)  see
-> `docs/WALKIN_DOCUMENT_FEE_PLAN.md`; since the 2026-10 revision it's
+> the earlier walk-in-is-free plan (removed 2026-10-09, in git history); since the 2026-10 revision it's
 > the `document_request.channel` column, and the 2026-10 revision's
 > Phase 3 replaces "walk-in is free" with the amount actually collected
-> (`docs/DOCREQ_REVISION_PLAN.md` §5.2). Confirm with the adviser before
+> (`docs/plans/DOCREQ_REVISION_PLAN.md` §5.2). Confirm with the adviser before
 > defense, same as the fee-editing feature itself.
 
 **Document purposes** *(new, 2026-10, per adviser  confirm)*  the
@@ -348,7 +348,7 @@ Document Purposes** (`modules/admin/document-purposes/`, standard
 index/form/controller/_form CRUD; add, rename, reorder, archive), under
 the same `document_settings.edit` permission as this page. Table
 `document_purpose` (proposed addition, seeded with the list in
-`docs/DOCREQ_REVISION_PLAN.md` §8). A request stores `purpose_id`
+`docs/plans/DOCREQ_REVISION_PLAN.md` §8). A request stores `purpose_id`
 (NULL = Other) **and** a snapshot of the label in `docreq_purpose`, so
 renaming or archiving a purpose never changes an issued document. A
 purpose's document is fixed once created. Shared helpers:
@@ -471,7 +471,7 @@ leaving the system is logged).
   sitio and contact number (no date of birth, address or ID), and every
   export is logged. Chairman, Secretary and BHW (permission
   `report_education.view`); not the System Administrator. See
-  `docs/CENSUS_FIELDS_PLAN.md` 7.2 and 7.3a.
+  `docs/plans/CENSUS_FIELDS_PLAN.md` 7.2 and 7.3a.
 - **Household Composition Report** (2026-10-09)  page 2 of the barangay's
   "Data of Household" form, counted from the roster (position in the family,
   gender, household): households **without a mother or female guardian**,
@@ -483,7 +483,7 @@ leaving the system is logged).
   never as having no mother. Chairman, Secretary and BHW (permission
   `report_household_composition.view`); not the System Administrator. The
   BHW having reports is outside the approved role table. See
-  `docs/CENSUS_FIELDS_PLAN.md` section 7.3 and `includes/household-composition.php`.
+  `docs/plans/CENSUS_FIELDS_PLAN.md` section 7.3 and `includes/household-composition.php`.
 - **Senior Citizen Report**  senior residents + demographics.
 - **Deceased Residents Report**  residents marked Deceased (2.2 weeding):
   name, DOB, age at death, date / place / cause of death, filterable by

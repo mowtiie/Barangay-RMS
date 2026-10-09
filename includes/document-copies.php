@@ -3,7 +3,7 @@
  * =====================================================================
  * NUMBERED DOCUMENT COPIES  includes/document-copies.php
  * =====================================================================
- * 2026-10 document request revision (docs/DOCREQ_REVISION_PLAN.md §6).
+ * 2026-10 document request revision (docs/plans/DOCREQ_REVISION_PLAN.md §6).
  * Every printed copy the system produces is a `document_copies` row:
  * a copy number, its own QR token (so the verify page can say "Copy 2
  * of 3, printed ..."), and who printed it. Pre-revision documents have

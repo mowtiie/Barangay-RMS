@@ -4,7 +4,7 @@
  * CBMR MIGRATION  scripts/migrations/migrate-cbmr.php
  * =====================================================================
  * 2026-10-09: the quarterly Community Based Monitoring Report
- * (docs/CENSUS_FIELDS_PLAN.md section 7.5, includes/cbmr.php). One table,
+ * (docs/plans/CENSUS_FIELDS_PLAN.md section 7.5, includes/cbmr.php). One table,
  * `cbmr_reports`: one row per quarter, the BHW-typed totals (typed_data),
  * and, once submitted, the frozen figures (frozen_data).
  *

@@ -51,7 +51,7 @@ function docreq_fee(int $docTypeId): float
 }
 
 /**
- * docs/WALKIN_DOCUMENT_FEE_PLAN.md  confirmed with barangay officials:
+ * The earlier walk-in-is-free plan (replaced, docs/plans/DOCREQ_REVISION_PLAN.md 5.2)  confirmed with barangay officials:
  * a document requested IN PERSON at the barangay hall is free; only an
  * online (resident-portal) request owes document_type.fee_amount.
  *
@@ -61,7 +61,7 @@ function docreq_fee(int $docTypeId): float
  *
  * SUPERSEDED in the 2026-10 revision's Phase 3: walk-ins then record the
  * amount actually collected (fee x copies, editable), and this function
- * goes away with the old release flow (docs/DOCREQ_REVISION_PLAN.md §5.2).
+ * goes away with the old release flow (docs/plans/DOCREQ_REVISION_PLAN.md §5.2).
  */
 function docreq_effective_fee(string $channel, int $docTypeId): float
 {

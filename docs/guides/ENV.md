@@ -179,7 +179,7 @@ in, or nobody can log in.
 | Key | Req. | Blank means | Notes |
 |---|---|---|---|
 | `BACKUP_ENCRYPTION_KEY` | prod | Restore disabled, scheduled backups skipped | Every backup is AES-256-GCM encrypted. This is the "app's built-in key". Generate once: `php -r "echo bin2hex(random_bytes(32));"`. **Read §6.3 before ever changing it.** |
-| `BACKUP_AUTO_INTERVAL_HOURS` | | scheduled backups off | e.g. `24` = daily. Cron setup: `docs/DEPLOYMENT_GUIDE.md` Step 10. |
+| `BACKUP_AUTO_INTERVAL_HOURS` | | scheduled backups off | e.g. `24` = daily. Cron setup: `docs/guides/DEPLOYMENT_GUIDE.md` Step 10. |
 | `BACKUP_AUTO_RETAIN` | | 14 | How many scheduled backups to keep. Manual and pre-restore backups are never auto-deleted. |
 | `BACKUP_FORCE_METHOD` | | auto-detect | `mysqldump` or `PHP-native`. Testing only; blank it again afterwards. |
 | `MYSQLDUMP_PATH` | | `mysqldump` | Locally: `C:\xampp\mysql\bin\mysqldump.exe` (XAMPP doesn't put it on PATH). |
@@ -198,7 +198,7 @@ Retention), not here.
 
 | Key | Req. | Blank means | Notes |
 |---|---|---|---|
-| `GOOGLE_SITE_VERIFICATION` | | no tag | Search Console → Settings → Ownership verification → **HTML tag**: copy only the `content="..."` value (letters, digits, `-`, `_`). The public portal pages then carry the verification tag. Anything else in the value is ignored. See `docs/SEO_PLAN.md`. |
+| `GOOGLE_SITE_VERIFICATION` | | no tag | Search Console → Settings → Ownership verification → **HTML tag**: copy only the `content="..."` value (letters, digits, `-`, `_`). The public portal pages then carry the verification tag. Anything else in the value is ignored. See `docs/plans/SEO_PLAN.md`. |
 
 ---
 
@@ -224,7 +224,7 @@ from §4.7 to exercise real `mysqldump` backups.
 
 PayMongo has to reach your webhook over public HTTPS, so run a tunnel
 (ngrok setup and the full test pass:
-`docs/TESTING_GUIDE.md`). Then:
+`docs/testing/TESTING_GUIDE.md`). Then:
 ```
 APP_BASE_URL=https://a1b2c3d4.ngrok-free.app/Barangay-RMS
 PAYMONGO_SECRET_KEY=sk_test_...
@@ -306,7 +306,7 @@ PC. Switch that copy back to your local values right after.
   give **403**, never the file. (`.env.example` isn't blocked, which is
   why it must never hold real values.)
 - On nginx-only hosting `.htaccess` is ignored and `.env` would be
-  downloadable. Don't deploy there (`docs/DEPLOYMENT_GUIDE.md`).
+  downloadable. Don't deploy there (`docs/guides/DEPLOYMENT_GUIDE.md`).
 - cPanel → File Manager → `.env` → Permissions: `600` (owner read/write
   only) or `640`. Never `644` or wider on a shared server.
 

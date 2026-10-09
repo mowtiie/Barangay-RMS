@@ -1,6 +1,6 @@
 # Two-Factor Authentication (2FA)  Implementation Plan
 
-**Status:** SUPERSEDED (2026-10-04) by `docs/OTP_PLAN.md`, which covers
+**Status:** SUPERSEDED (2026-10-04) by `docs/plans/OTP_PLAN.md`, which covers
 staff with email/SMS codes. Kept as a possible later upgrade for staff
 (authenticator app). Planning only  nothing in this doc is built yet. Flagging per
 CLAUDE.md's "confirm schema deviations with the adviser" convention: the
@@ -192,6 +192,6 @@ record id only, no PII:
    (new `login_2fa_is_locked_out()` etc., reusing the `login_attempts`
    shape).
 6. "Reset 2FA" row-action on System Users (2.8.1).
-7. Regression pass: add a 2FA section to `docs/REGRESSION_CHECKLIST.md`
+7. Regression pass: add a 2FA section to `docs/testing/REGRESSION_CHECKLIST.md`
    (enroll, login with correct code, login with stale/wrong code, backup
    code consumption, admin reset, lockout after N failed codes).

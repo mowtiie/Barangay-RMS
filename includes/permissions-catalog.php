@@ -78,7 +78,7 @@ function permission_modules(): array
             'route'   => '/modules/admin/document-requests/index.php',
             // add / edit / process (the Submitted -> Evaluation -> Completed
             // review flow) were retired by the 2026-10 revision
-            // (docs/DOCREQ_REVISION_PLAN.md, Phases 3 and 5).
+            // (docs/plans/DOCREQ_REVISION_PLAN.md, Phases 3 and 5).
             'actions' => [
                 'view'       => 'View issued documents & detail',
                 'revoke'     => 'Revoke an issued document / archive an unpaid request',
@@ -86,7 +86,7 @@ function permission_modules(): array
             ],
         ],
         // 2026-10 revision: walk-ins are issued on the spot from their own
-        // tab (docs/DOCREQ_REVISION_PLAN.md §5.2). The page itself lands in
+        // tab (docs/plans/DOCREQ_REVISION_PLAN.md §5.2). The page itself lands in
         // Phase 3; the key exists now so it can be seeded and toggled.
         'document_walkin' => [
             'label'   => 'Walk-in Issuance',
@@ -160,7 +160,7 @@ function permission_modules(): array
             'group'   => 'Revenue',
             'route'   => '/modules/admin/document-settings/index.php',
             // Also gates Settings -> Document Purposes (2026-10 revision,
-            // docs/DOCREQ_REVISION_PLAN.md §8): same people, same kind of
+            // docs/plans/DOCREQ_REVISION_PLAN.md §8): same people, same kind of
             // resident-facing service content.
             'actions' => ['edit' => 'Edit document fees, validity periods & purposes'],
         ],
@@ -253,7 +253,7 @@ function permission_modules(): array
             'actions' => ['view' => 'View & print'],
         ],
         // 2026-10-09: page 2 of the barangay's Data of Household form, counted
-        // from the roster (docs/CENSUS_FIELDS_PLAN.md 7.3). Also granted to
+        // from the roster (docs/plans/CENSUS_FIELDS_PLAN.md 7.3). Also granted to
         // the BHW by default, who is otherwise kept out of reports.
         // 2026-10-09: the list the barangay gives ALS (name, age, education,
         // sitio, contact). Same access as the household-composition report.

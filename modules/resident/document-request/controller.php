@@ -5,7 +5,7 @@
  * =====================================================================
  * The only resident-side file that writes to document_request. POST-only,
  * CSRF-checked, resident-gated, verification re-checked against the live
- * row. 2026-10 revision, Phase 5 (docs/DOCREQ_REVISION_PLAN.md §3.1, §6, §7):
+ * row. 2026-10 revision, Phase 5 (docs/plans/DOCREQ_REVISION_PLAN.md §3.1, §6, §7):
  * no staff review, the document is issued instantly.
  *
  * Actions (?action=):

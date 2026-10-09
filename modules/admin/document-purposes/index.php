@@ -4,7 +4,7 @@
  * DOCUMENT PURPOSES  modules/admin/document-purposes/index.php
  * =====================================================================
  * Settings -> Document Purposes (2026-10 document request revision,
- * docs/DOCREQ_REVISION_PLAN.md §8). Lists the active predefined
+ * docs/plans/DOCREQ_REVISION_PLAN.md §8). Lists the active predefined
  * purposes offered for each document, with search, a Document filter
  * and pagination. Same index / form / controller / _form layout as
  * Resident Records (the reference module); this page only READS  every

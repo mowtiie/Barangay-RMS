@@ -32,7 +32,7 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
     die('Your session expired or this form was submitted incorrectly. Please go back and try again.');
 }
 
-// Remembered devices (docs/OTP_PLAN.md): the resident signs out their own.
+// Remembered devices (docs/plans/OTP_PLAN.md): the resident signs out their own.
 $action = $_POST['action'] ?? '';
 if ($action === 'revoke_device' || $action === 'revoke_all_devices') {
     $resident_id = (int) $_SESSION['user_id'];

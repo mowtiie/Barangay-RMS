@@ -48,7 +48,7 @@ require_once __DIR__ . '/document-details.php';
  * docreq_status_id() / docreq_status_name() so a re-imported DB with
  * different AUTO_INCREMENT values still works.
  */
-// Since the 2026-10 revision (docs/DOCREQ_REVISION_PLAN.md §4) a request
+// Since the 2026-10 revision (docs/plans/DOCREQ_REVISION_PLAN.md §4) a request
 // is Awaiting Payment (online, unpaid) -> Completed (shown as "Issued") ->
 // optionally Revoked. Submitted / Evaluation belong to the retired staff
 // review flow: kept so old rows still resolve, never set any more.
@@ -216,7 +216,7 @@ function docreq_status_badge_color(?string $status): string
  * What a status is called on screen. 'Completed' stays the stored value
  * (every DOCREQ_STATUS_COMPLETED check, the verify page and retention key
  * off it) but reads "Issued" since the 2026-10 revision
- * (docs/DOCREQ_REVISION_PLAN.md §4).
+ * (docs/plans/DOCREQ_REVISION_PLAN.md §4).
  */
 function docreq_status_label(?string $status): string
 {

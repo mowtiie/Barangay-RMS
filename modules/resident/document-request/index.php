@@ -21,7 +21,7 @@
  * from the resident's own resident_records row" and "the logged-in
  * resident" are the same lookup: WHERE id = $_SESSION['user_id'].
  *
- * 2026-10 revision, Phase 5 (docs/DOCREQ_REVISION_PLAN.md §5.4): the
+ * 2026-10 revision, Phase 5 (docs/plans/DOCREQ_REVISION_PLAN.md §5.4): the
  * applicant details are shown read-only (the controller copies them from
  * this record, plan D2); no payment-method choice (PayMongo only, or free);
  * documents that can't be requested online are listed but disabled; the

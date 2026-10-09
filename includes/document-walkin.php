@@ -3,7 +3,7 @@
  * =====================================================================
  * WALK-IN ISSUANCE HELPERS  includes/document-walkin.php
  * =====================================================================
- * 2026-10 document request revision, Phase 3 (docs/DOCREQ_REVISION_PLAN.md
+ * 2026-10 document request revision, Phase 3 (docs/plans/DOCREQ_REVISION_PLAN.md
  * §3.2, §5.2). Shared by the Walk-in Issuance tab
  * (modules/admin/document-requests/walkin.php), its resident search
  * endpoint (resident-search.php) and the controller's issue_walkin /

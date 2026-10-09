@@ -2,7 +2,7 @@
 
 Click-through checklist for a full manual pass across the system. Written
 2026-09-13; document request steps (A5–A7, B2, B4, D, Part K) rewritten
-2026-10-05 for the document request revision (`docs/DOCREQ_REVISION_PLAN.md`:
+2026-10-05 for the document request revision (`docs/plans/DOCREQ_REVISION_PLAN.md`:
 no staff review, instant issuance, numbered copies). Verified against the
 current codebase (post the Privacy
 Policy/Barangay Settings/Document Fee Settings additions  see the note
@@ -17,7 +17,7 @@ must run LAST**  see its warning below.
 
 **Setup** (once, before starting):
 - [ ] XAMPP Apache + MySQL running, `census_db` reachable
-- [ ] For real PayMongo checkout + real SMS: follow `docs/TESTING_GUIDE.md`
+- [ ] For real PayMongo checkout + real SMS: follow `docs/testing/TESTING_GUIDE.md`
       §1–5 (ngrok, PayMongo keys, Semaphore key). Without them, set one
       document's fee to ₱0 (Fees & Validity) and use it for A5: paid
       documents need PayMongo to be issued online (no counter fallback
@@ -349,7 +349,7 @@ use that one as `resident2` below, or register another and verify it.
 
 ---
 
-## Part K  Document request revision, staff side (`docs/DOCREQ_REVISION_PLAN.md`)
+## Part K  Document request revision, staff side (`docs/plans/DOCREQ_REVISION_PLAN.md`)
 
 - [ ] **Walk-in Issuance**: search Resident Records → pick someone →
       details fill and lock → document, purpose, 2 copies → amount =
@@ -410,7 +410,7 @@ use that one as `resident2` below, or register another and verify it.
 
 ---
 
-## Part L  Court reservation revision (`docs/COURT_REVISION_PLAN.md`)
+## Part L  Court reservation revision (`docs/plans/COURT_REVISION_PLAN.md`)
 
 Run after A9/A10 with `qatest1`'s confirmed booking, as `secretary`.
 
@@ -563,7 +563,7 @@ valid for its purpose, not how long we keep its data.
 
 ---
 
-## Part I — One-time codes (OTP) (`docs/OTP_PLAN.md`)
+## Part I — One-time codes (OTP) (`docs/plans/OTP_PLAN.md`)
 
 Needs working email (`MAIL_*` in `.env`) and accounts with real email
 addresses. Use your own inbox.
@@ -669,7 +669,7 @@ Needs a phone with GPS (or Chrome DevTools → Sensors → Location to fake one)
 - [ ] **Review** shows the same badge and an embedded map; there is no
       Google Maps link anywhere on the page.
 
-## Part M — Household roster, reports and the quarterly CBMR (`docs/CENSUS_FIELDS_PLAN.md` section 7)
+## Part M — Household roster, reports and the quarterly CBMR (`docs/plans/CENSUS_FIELDS_PLAN.md` section 7)
 
 Run `php scripts/migrations/migrate-roster-fields.php --apply`, `php scripts/migrations/migrate-cbmr.php --apply` and
 `php scripts/migrations/migrate-permissions.php --apply` first. The save actions below were tested with

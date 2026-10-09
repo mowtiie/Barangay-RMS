@@ -1516,7 +1516,7 @@ function bindLoginForm(form, errorBox) {
             .then(function (data) {
                 if (data.ok && data.otp_required) {
                     // Password was right; now the one-time code step
-                    // (docs/OTP_PLAN.md). Swap the password step for the
+                    // (docs/plans/OTP_PLAN.md). Swap the password step for the
                     // code step rendered next to this form.
                     resetButton();
                     const step = document.getElementById(form.dataset.otpStepId || '');
@@ -1561,7 +1561,7 @@ function bindLoginForm(form, errorBox) {
 }
 
 /**
- * ONE-TIME LOGIN CODE STEP (docs/OTP_PLAN.md, 2026-10)
+ * ONE-TIME LOGIN CODE STEP (docs/plans/OTP_PLAN.md, 2026-10)
  * Drives the code screen rendered by render_otp_step() (includes/otp.php):
  * the resident login modal / mobile login page (shown by bindLoginForm()
  * once login.php answers otp_required) and the staff verify-otp.php page

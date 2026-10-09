@@ -3,7 +3,7 @@
  * =====================================================================
  * ONE-TIME CODES (OTP)  includes/otp.php
  * =====================================================================
- * 2026-10, per adviser (docs/OTP_PLAN.md):
+ * 2026-10, per adviser (docs/plans/OTP_PLAN.md):
  *   - REGISTRATION: a resident confirms their email with a code before
  *     the registration form can be submitted.
  *   - LOGIN: after a correct password, residents and ALL staff roles
@@ -214,7 +214,7 @@ function otp_email_message(string $code, string $purpose): array
     require_once __DIR__ . '/mail-helper.php';
     $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
     // The code is in the subject so it can be read from the phone's
-    // notification without opening the email (docs/OTP_PLAN.md §8b).
+    // notification without opening the email (docs/plans/OTP_PLAN.md §8b).
     $subject = "{$code} is your " . BARANGAY_NAME . " verification code";
     [$title, $intro] = match ($purpose) {
         'register' => ['Confirm your email address',
@@ -501,7 +501,7 @@ function otp_register_email_confirmed(string $email): bool
 }
 
 /* ---------------------------------------------------------------------
- * Changed login details (docs/OTP_PLAN.md §8a)
+ * Changed login details (docs/plans/OTP_PLAN.md §8a)
  * ------------------------------------------------------------------- */
 
 /**

@@ -3,7 +3,7 @@
  * =====================================================================
  * DOCUMENT REQUESTS TAB BAR  includes/docreq-tabs.php
  * =====================================================================
- * 2026-10 document request revision (docs/DOCREQ_REVISION_PLAN.md §5.1).
+ * 2026-10 document request revision (docs/plans/DOCREQ_REVISION_PLAN.md §5.1).
  * One sidebar item, Document Requests, opens two tabs:
  *   Walk-in Issuance  walkin.php  (document_walkin.issue)   default
  *   Issued Documents  index.php   (document_requests.view)

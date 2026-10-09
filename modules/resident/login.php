@@ -74,7 +74,7 @@ if ($resident && verify_password($password, (string) $resident['password'])) {
     // are; telling them WHY they can't in yet isn't an enumeration risk
     // the way "wrong username vs wrong password" would be.
     if ($resident['verification_status'] === VERIFICATION_VERIFIED) {
-        // 2026-10 (docs/OTP_PLAN.md): a one-time code comes next, unless
+        // 2026-10 (docs/plans/OTP_PLAN.md): a one-time code comes next, unless
         // this browser is a remembered device or OTP_ENABLED=0. The real
         // session (create_session()) is only created once the code is
         // right  see includes/otp.php. No log_activity() either way:

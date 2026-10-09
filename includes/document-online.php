@@ -3,7 +3,7 @@
  * =====================================================================
  * ONLINE DOCUMENT ISSUANCE  includes/document-online.php
  * =====================================================================
- * 2026-10 document request revision, Phase 5 (docs/DOCREQ_REVISION_PLAN.md
+ * 2026-10 document request revision, Phase 5 (docs/plans/DOCREQ_REVISION_PLAN.md
  * §3.1, §6, §7). A verified resident's online request is issued instantly:
  * on submit when the document is free, or the moment PayMongo confirms
  * payment (the webhook). No staff review. The resident then prints up to

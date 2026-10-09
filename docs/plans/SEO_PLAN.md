@@ -38,7 +38,7 @@ kept out of search results.
   from Barangay Settings, so they match the footer. A phone still at its
   `(043) 000-0000` placeholder is left out; office hours are included
   only when they read like "Monday to Friday, 8:00 AM to 5:00 PM".
-- **Search Console tag:** `.env` `GOOGLE_SITE_VERIFICATION` (docs/ENV.md §4.9).
+- **Search Console tag:** `.env` `GOOGLE_SITE_VERIFICATION` (docs/guides/ENV.md §4.9).
 
 ## Before / after going live (only the barangay can do these)
 
