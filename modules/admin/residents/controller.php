@@ -82,7 +82,7 @@ switch ($action) {
  *
  * @return array{0: string[], 1: array} [errors, cleaned $data]
  */
-function validate_resident_input(array $post): array {
+function validate_resident_input(array $post, ?string $current_sitio = null): array {
     global $pdo;
     $errors = [];
     $data = [];
@@ -100,7 +100,10 @@ function validate_resident_input(array $post): array {
     $data['email'] = trim($post['email'] ?? '') ?: null;
     $data['contact_no'] = trim($post['contact_no'] ?? '') ?: null;
     $data['national_id_no'] = trim($post['national_id_no'] ?? '') ?: null;
-    $data['sitio'] = trim($post['sitio'] ?? '') ?: null;
+    [$data['sitio'], $sitio_error] = sitio_resolve($pdo, $post['sitio'] ?? '', $current_sitio);
+    if ($sitio_error) {
+        $errors[] = $sitio_error;
+    }
     $data['vaccination_status'] = ($post['vaccination_status'] ?? '') !== '' ? (int)$post['vaccination_status'] : null;
     $data['occupation'] = trim($post['occupation'] ?? '') ?: null;
     $data['house_no'] = trim($post['house_no'] ?? '') ?: null;
@@ -246,7 +249,7 @@ function handle_edit(): void {
         die('Resident not found or already archived.');
     }
 
-    [$errors, $data] = validate_resident_input($_POST);
+    [$errors, $data] = validate_resident_input($_POST, $existing['sitio'] ?? null);
 
     $image_path = $existing['image']; // keep the current image unless a new one is uploaded
     if (!empty($_FILES['image']['name'])) {

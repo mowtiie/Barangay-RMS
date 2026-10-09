@@ -235,7 +235,7 @@ require __DIR__ . '/../portal/partials/header.php';
                 </div>
                 <div class="form-group">
                     <label for="sitio">Sitio</label>
-                    <input type="text" id="sitio" name="sitio" maxlength="50" class="form-input<?= $pf('sitio') ?>" value="<?= esc($val('sitio')) ?>">
+                    <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio'), 'form-select' . $pf('sitio')); ?>
                     <span class="form-help">The part of the barangay where you live.</span>
                 </div>
                 <div class="form-group">

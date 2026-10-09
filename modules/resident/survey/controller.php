@@ -24,7 +24,9 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
     die('Your session expired or this form was submitted incorrectly. Please go back and try again.');
 }
 
-[$errors, $data] = validate_survey_input($_POST);
+$own = $pdo->prepare('SELECT sitio FROM resident_records WHERE id = ?');
+$own->execute([(int) $_SESSION['user_id']]);
+[$errors, $data] = validate_survey_input($_POST, $own->fetchColumn() ?: null);
 
 // Someone else's survey for this same person is already waiting (e.g. a BHW
 // encoded them): refuse a second copy. The resident's own pending survey is

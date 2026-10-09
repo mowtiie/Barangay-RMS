@@ -45,13 +45,17 @@ switch ($action) {
         die('Unknown action.');
 }
 
-function validate_household_input(array $post): array {
+function validate_household_input(array $post, ?string $current_sitio = null): array {
+    global $pdo;
     $errors = [];
     $data = [];
 
     $data['household_number'] = trim($post['household_number'] ?? '');
     $data['address'] = trim($post['address'] ?? '') ?: null;
-    $data['sitio'] = trim($post['sitio'] ?? '') ?: null;
+    [$data['sitio'], $sitio_error] = sitio_resolve($pdo, $post['sitio'] ?? '', $current_sitio);
+    if ($sitio_error) {
+        $errors[] = $sitio_error;
+    }
 
     if ($data['household_number'] === '') {
         $errors[] = 'Household number is required.';
@@ -140,7 +144,7 @@ function handle_edit(): void {
         die('Household not found or already archived.');
     }
 
-    [$errors, $data] = validate_household_input($_POST);
+    [$errors, $data] = validate_household_input($_POST, $existing['sitio'] ?? null);
 
     if (!empty($errors)) {
         flash_form_errors($errors, $_POST);

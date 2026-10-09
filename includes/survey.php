@@ -156,8 +156,9 @@ function survey_head_conflict(PDO $pdo, array $data, ?array $match = null): ?str
  *
  * @return array{0: string[], 1: array} [errors, cleaned data]
  */
-function validate_survey_input(array $post): array
+function validate_survey_input(array $post, ?string $current_sitio = null): array
 {
+    global $pdo;
     $errors = [];
     $d = [];
 
@@ -173,7 +174,10 @@ function validate_survey_input(array $post): array
     $errors = array_merge($errors, $pob_errors);
     $d['contact_no'] = trim($post['contact_no'] ?? '') ?: null;
     $d['national_id_no'] = trim($post['national_id_no'] ?? '') ?: null;
-    $d['sitio'] = trim($post['sitio'] ?? '') ?: null;
+    [$d['sitio'], $sitio_error] = sitio_resolve($pdo, $post['sitio'] ?? '', $current_sitio);
+    if ($sitio_error) {
+        $errors[] = $sitio_error;
+    }
     $d['occupation'] = trim($post['occupation'] ?? '') ?: null;
     $d['house_no'] = trim($post['house_no'] ?? '') ?: null;
     $d['voter_status'] = trim($post['voter_status'] ?? '') ?: null;

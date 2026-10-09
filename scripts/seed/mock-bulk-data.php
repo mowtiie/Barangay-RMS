@@ -84,7 +84,12 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
     $signatory = (int) $pdo->query('SELECT id FROM document_signatories ORDER BY id LIMIT 1')->fetchColumn();
     $unusable_hash = password_hash(bin2hex(random_bytes(16)), PASSWORD_ARGON2ID); // nobody knows it
 
-    $sitios = ['Sitio Aplaya', 'Sitio Centro', 'Sitio Looban', 'Sitio Riverside', 'Sitio Bagong Silang', 'Sitio Hulo', 'Sitio Ilaya', 'Sitio Mabini', 'Sitio Maligaya'];
+    // Seven, as the barangay has; Aplaya is the one named in its own survey sample, the rest are placeholders.
+    $sitios = ['Sitio Aplaya', 'Sitio Centro', 'Sitio Looban', 'Sitio Riverside', 'Sitio Bagong Silang', 'Sitio Hulo', 'Sitio Mabini'];
+    $add_sitio = $pdo->prepare('INSERT IGNORE INTO sitios (name) VALUES (?)');
+    foreach ($sitios as $name) {
+        $add_sitio->execute([$name]);
+    }
 
     // ================================================================ households
     $ins = $pdo->prepare('INSERT INTO households (household_number, address, sitio, date_added, archive) VALUES (?, ?, ?, ?, ?)');

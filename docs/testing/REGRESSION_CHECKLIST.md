@@ -736,6 +736,15 @@ Run `php scripts/migrations/migrate-survey-rounds.php --apply` and `php scripts/
       Edit a resident afterwards: the closed round's numbers do not move.
 - [ ] The System Administrator cannot open Survey Rounds.
 
+### M4b. Sitios (managed list)
+Run `php scripts/migrations/migrate-sitios.php --apply` first on an existing database.
+- [ ] As Secretary, **Settings, Sitios** lists the seven sitios with household and resident counts. Adding a duplicate or a
+      too-short name is refused. The BHW and the System Administrator get a 403.
+- [ ] **Rename** a sitio: the message says how many records were updated, and Household Records shows the new name.
+- [ ] **Hide** a sitio that people still use is refused; an unused one hides and **Show again** brings it back.
+- [ ] Household, Resident, Officials, BHW Intake, Walk-in Issuance and the resident Survey show Sitio as a drop-down.
+      A record that holds an older name keeps it, shown as "(not in the list)".
+
 ### M4a. Field Work (BHW household visit)
 - [ ] With a round open, **Survey Rounds** shows **Start field work**. As BHW, the list shows cards grouped by sitio,
       opens on **Still to visit**, and a house number or address search narrows it. Each card says what is missing.

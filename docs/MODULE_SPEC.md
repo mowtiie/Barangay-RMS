@@ -539,6 +539,19 @@ leaving the system is logged).
   > "My Reservations" pages stay open so a resident can still check
   > something they already filed.
 
+- **2.8.6 Sitios** *(new, 2026-10; not in the approved data dictionary, confirm with the adviser)*
+  The barangay's list of sitios (`sitios` table, `includes/sitios.php`,
+  `modules/admin/sitios/`), managed by the Chairman and Secretary
+  (`barangay_settings.edit`). Every sitio field is a drop-down of the active
+  names, so everyone spells them the same way; while the list is empty the
+  fields stay free text. Households, residents and officials still store the
+  sitio **name** as text, so old records and the reports keep working.
+  Renaming a sitio updates every record that uses it; a sitio that active
+  households or residents still use cannot be hidden; a record that holds an
+  older value keeps it until someone changes it. Applied to an existing
+  database with `scripts/migrations/migrate-sitios.php --apply`, which fills the
+  list from the names already in use.
+
 - **2.8.5 Barangay Settings** *(new, 2026-09  confirm with adviser)* 
   Chairman/Secretary edit a small, fixed list of barangay-wide values
   that were previously hardcoded PHP constants: the public contact

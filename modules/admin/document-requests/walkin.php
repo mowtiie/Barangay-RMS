@@ -174,7 +174,7 @@ $recent = $recent->fetchAll();
                             </div>
                             <div class="form-group">
                                 <label for="sitio">Sitio / Purok</label>
-                                <input type="text" id="sitio" name="sitio" class="form-input" maxlength="50" value="<?= esc($val('sitio')) ?>">
+                                <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio')); ?>
                             </div>
                             <div class="form-group">
                                 <label for="sex">Sex</label>

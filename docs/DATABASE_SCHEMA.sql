@@ -823,6 +823,22 @@ CREATE TABLE survey_submissions (
 -- Health items are TOTALS ONLY: no resident is named against a health
 -- condition (RA 10173). Applied via scripts/migrations/migrate-cbmr.php --apply.
 -- ---------------------------------------------------------------------
+-- ---------------------------------------------------------------------
+-- sitios (PROPOSED ADDITION, 2026-10: not in the approved data dictionary,
+-- confirm with the adviser). The barangay's list of sitios, managed under
+-- Settings, Sitios. households / resident_records / officials_staffs keep
+-- storing the sitio NAME as text; this table decides what forms offer and
+-- accept (includes/sitios.php). Applied via scripts/migrations/migrate-sitios.php --apply.
+-- ---------------------------------------------------------------------
+CREATE TABLE sitios (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(50) NOT NULL,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  date_modified DATETIME NULL,
+  archive DATETIME NULL,
+  UNIQUE KEY uq_sitio_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE cbmr_reports (
   id INT AUTO_INCREMENT PRIMARY KEY,
   report_year SMALLINT UNSIGNED NOT NULL,

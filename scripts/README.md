@@ -23,6 +23,7 @@ Pass `--apply` (or `--yes` for the seeder) to make changes.
 |---|---|
 | `migrate-survey-rounds.php` | `survey_rounds`, `survey_round_households` (the one-time household sweep) |
 | `migrate-cbmr.php` | `cbmr_reports` (the quarterly report) |
+| `migrate-sitios.php` | `sitios` (the managed list of sitios), filled from the names already in use |
 | `migrate-roster-fields.php` | position in the family, family number, household facilities, wider education column |
 | `migrate-census-fields.php` | employment status, education and the sector flags |
 | `migrate-bhw-households.php` | household access for the Health Worker |

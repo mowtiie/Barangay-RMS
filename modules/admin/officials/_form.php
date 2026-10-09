@@ -121,7 +121,7 @@ function field_value(string $name, array $old, array $official, string $default 
 
     <div class="form-group">
         <label for="sitio">Sitio</label>
-        <input type="text" id="sitio" name="sitio" class="form-input" value="<?= esc(field_value('sitio', $old, $official)) ?>">
+        <?php render_sitio_field($pdo, 'sitio', 'sitio', field_value('sitio', $old, $official)); ?>
     </div>
 
     <div class="form-group">
