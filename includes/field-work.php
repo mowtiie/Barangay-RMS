@@ -200,3 +200,73 @@ function fieldwork_member_changes(array $members, array $posted): array
     }
     return [$errors, $changes];
 }
+
+/**
+ * Changes a BHW proposed during visits that still wait for review, for one household, each with the
+ * old and new value and whether it can be approved in bulk (the person is found, still lives in the
+ * household, and the change would not give it a second Head).
+ *
+ * @return array<int,array{id:int, name:string, changes:array<string,array{0:string,1:string}>, safe:bool, problem:string}>
+ */
+function fieldwork_pending_changes(PDO $pdo, int $household_id): array
+{
+    $stmt = $pdo->prepare(
+        "SELECT id, submitted_data FROM survey_submissions
+         WHERE verification_status = 'Pending' AND submitted_via = ?
+           AND JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$._reported_by')) = ?
+           AND JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$._household_id')) = ?
+         ORDER BY id"
+    );
+    $stmt->execute([SURVEY_VIA_BHW, FIELDWORK_REPORTED_BY, (string) $household_id]);
+
+    $labels = fieldwork_member_fields();
+    $out = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $data = json_decode($row['submitted_data'], true) ?: [];
+        $match = find_matching_resident($pdo, $data);
+        $changes = [];
+        foreach ($labels as $f => $label) {
+            if (array_key_exists($f, $data) && $data[$f] !== null && $data[$f] !== '') {
+                $changes[$label] = [$match ? (string) ($match[$f] ?? '') : '', (string) $data[$f]];
+            }
+        }
+        $problem = '';
+        if (!$match) {
+            $problem = 'The person could not be found any more.';
+        } elseif ((int) $match['household_id'] !== $household_id) {
+            $problem = 'The person is no longer in this household.';
+        } else {
+            $problem = survey_head_conflict($pdo, $data, $match) ?? '';
+        }
+        $out[] = [
+            'id'      => (int) $row['id'],
+            'name'    => trim(($data['firstname'] ?? '') . ' ' . ($data['lastname'] ?? '')),
+            'changes' => $changes,
+            'safe'    => $problem === '',
+            'problem' => $problem,
+            'data'    => $data,
+            'match'   => $match,
+        ];
+    }
+    return $out;
+}
+
+/** Households that have BHW visit changes waiting, household id => how many. @return array<int,int> */
+function fieldwork_pending_households(PDO $pdo): array
+{
+    $rows = $pdo->prepare(
+        "SELECT JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$._household_id')) AS hid, COUNT(*) AS n
+         FROM survey_submissions
+         WHERE verification_status = 'Pending' AND submitted_via = ?
+           AND JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$._reported_by')) = ?
+         GROUP BY hid"
+    );
+    $rows->execute([SURVEY_VIA_BHW, FIELDWORK_REPORTED_BY]);
+    $out = [];
+    foreach ($rows->fetchAll() as $r) {
+        if ((int) $r['hid'] > 0) {
+            $out[(int) $r['hid']] = (int) $r['n'];
+        }
+    }
+    return $out;
+}

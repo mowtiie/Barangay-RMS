@@ -28,7 +28,7 @@ function field_value(string $name, array $old, array $household, string $default
     </div>
 <?php endif; ?>
 
-<form method="post" action="<?= esc($form_action) ?>" id="household-form">
+<form method="post" action="<?= esc($form_action) ?>" id="household-form" data-warn-unsaved>
     <?= csrf_input() ?>
 
     <div class="form-group">

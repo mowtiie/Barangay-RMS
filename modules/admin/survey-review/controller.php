@@ -11,6 +11,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/survey.php';
+require_once __DIR__ . '/../../../includes/field-work.php';
 
 require_login();  // per-action gate is in the switch below (module 2.8.4)
 
@@ -38,6 +39,10 @@ switch ($action) {
         // Same permission as a single decision: it writes to resident_records.
         require_permission('survey_review.decide');
         handle_bulk_verify();
+        break;
+    case 'approve_visit':
+        require_permission('survey_review.decide');
+        handle_approve_visit();
         break;
     case 'intake':
         require_permission('survey_review.intake');
@@ -456,4 +461,71 @@ function handle_intake(): void
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
         redirect('bhw-intake.php');
     }
+}
+
+/**
+ * Approve the changes a BHW proposed during one household's visit (includes/field-work.php). Only
+ * the safe ones go through, re-checked here for each: the person is found, still in the household,
+ * and no second Head results. Anything else stays Pending for a normal Review. Changes that demote
+ * a Head are applied first so a swap of heads in one visit works.
+ */
+function handle_approve_visit(): void
+{
+    global $pdo;
+
+    $household_id = (int) ($_POST['household_id'] ?? 0);
+    $round_id = (int) ($_POST['round_id'] ?? 0);
+    $back = $round_id > 0 && $household_id > 0
+        ? BASE_URL . '/modules/admin/survey-rounds/fieldwork.php?id=' . $round_id . '&household=' . $household_id
+        : 'index.php';
+    if ($household_id <= 0) {
+        redirect('index.php', 'Invalid request.', 'error');
+    }
+
+    $staff_id = (int) $_SESSION['user_id'];
+    $approved = 0;
+    $left = 0;
+
+    for ($pass = 0; $pass < 2; $pass++) {
+        foreach (fieldwork_pending_changes($pdo, $household_id) as $c) {
+            $becomes_head = ($c['data']['position_in_family'] ?? '') === 'Head';
+            if ($pass === 0 && $becomes_head) {
+                continue;
+            }
+            if (!$c['safe']) {
+                continue;
+            }
+            $fields = survey_update_fields($c['data']);
+            $set = implode(', ', array_map(static fn ($f) => "$f = ?", $fields));
+            try {
+                $pdo->beginTransaction();
+                $pdo->prepare("UPDATE resident_records SET $set, date_modified = NOW() WHERE id = ?")
+                    ->execute([...array_map(static fn ($f) => survey_save_value($c['data'], $f), $fields), (int) $c['match']['id']]);
+                $done = $pdo->prepare(
+                    "UPDATE survey_submissions SET resident_id = ?, verification_status = 'Verified', verified_by = ?, verified_date = NOW()
+                     WHERE id = ? AND verification_status = 'Pending'"
+                );
+                $done->execute([(int) $c['match']['id'], $staff_id, $c['id']]);
+                if ($done->rowCount() === 0) {
+                    $pdo->rollBack();
+                    continue;
+                }
+                $pdo->commit();
+                $approved++;
+                log_activity($staff_id, 'Verified survey submission #' . $c['id'] . ' from a field work visit, updated resident #' . (int) $c['match']['id']);
+            } catch (PDOException $e) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                error_log('Approve visit changes failed: ' . $e->getMessage());
+            }
+        }
+    }
+    foreach (fieldwork_pending_changes($pdo, $household_id) as $c) {
+        $left++;
+    }
+
+    $text = $approved . ' change' . ($approved === 1 ? '' : 's') . ' approved.'
+        . ($left > 0 ? ' ' . $left . ' could not be approved in bulk and are still in Survey Review for a closer look.' : '');
+    redirect($back, $text, $approved > 0 ? 'success' : 'info');
 }

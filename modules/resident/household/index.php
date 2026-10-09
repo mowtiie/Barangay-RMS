@@ -87,7 +87,7 @@ require __DIR__ . '/../portal/partials/header.php';
             send their details again here: staff compare them with the record and update it if they agree.
         </div>
 
-        <form method="post" action="controller.php" id="hh-form">
+        <form method="post" action="controller.php" id="hh-form" data-warn-unsaved>
             <?= csrf_input() ?>
 
             <fieldset class="hh-section">
@@ -136,7 +136,7 @@ require __DIR__ . '/../portal/partials/header.php';
                 <legend>In the household</legend>
                 <div class="hh-grid hh-grid--2">
                     <div class="form-group">
-                        <label for="position_in_family">Position in the family *</label>
+                        <label for="position_in_family">Role in the family *</label>
                         <select id="position_in_family" name="position_in_family" class="form-select" required>
                             <option value="">-- Select --</option>
                             <?php foreach (POSITION_LEVELS as $p): ?>
@@ -146,7 +146,7 @@ require __DIR__ . '/../portal/partials/header.php';
                         <small class="text-muted">A household has one Head.</small>
                     </div>
                     <div class="form-group">
-                        <label for="family_no">Family number</label>
+                        <label for="family_no">Which family in the house</label>
                         <input type="number" id="family_no" name="family_no" class="form-input" min="1" max="<?= (int) FAMILY_NO_MAX ?>" value="<?= esc($val('family_no') !== '' ? $val('family_no') : '1') ?>">
                         <small class="text-muted">1, unless a second family lives in your household (then 2).</small>
                     </div>

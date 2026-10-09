@@ -2040,7 +2040,36 @@ function initUI() {
     initDocreqForm();
     initFeeSettings();
     initSettingsForm();
+    initUnsavedWarning();
     initServiceWorker();
+}
+
+/**
+ * Warn before leaving a form with changes that were not saved. Add data-warn-unsaved to the form;
+ * submitting it (any button) is never blocked.
+ */
+function initUnsavedWarning() {
+    var forms = document.querySelectorAll('form[data-warn-unsaved]');
+    if (!forms.length) { return; }
+
+    function snapshot(form) {
+        var parts = [];
+        new FormData(form).forEach(function (value, key) {
+            if (key !== 'csrf_token') { parts.push(key + '=' + value); }
+        });
+        return parts.join('&');
+    }
+
+    forms.forEach(function (form) {
+        var initial = snapshot(form);
+        var submitting = false;
+        form.addEventListener('submit', function () { submitting = true; });
+        window.addEventListener('beforeunload', function (e) {
+            if (submitting || snapshot(form) === initial) { return; }
+            e.preventDefault();
+            e.returnValue = '';
+        });
+    });
 }
 
 /**

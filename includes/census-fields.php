@@ -77,8 +77,8 @@ function census_extra_labels(): array
     return [
         'employment_status'      => 'Employment status',
         'educational_attainment' => 'Educational attainment',
-        'position_in_family'     => 'Position in the family',
-        'family_no'              => 'Family number',
+        'position_in_family'     => 'Role in the family',
+        'family_no'              => 'Which family in the house',
     ] + SECTOR_FLAGS;
 }
 
@@ -175,7 +175,7 @@ function census_extra_validate(array $post): array
 
     $d['position_in_family'] = trim((string) ($post['position_in_family'] ?? '')) ?: null;
     if ($d['position_in_family'] !== null && !in_array($d['position_in_family'], POSITION_LEVELS, true)) {
-        $errors[] = 'Please choose a position in the family from the list.';
+        $errors[] = 'Please choose a role in the family from the list.';
         $d['position_in_family'] = null;
     }
 
@@ -184,7 +184,7 @@ function census_extra_validate(array $post): array
     $d['family_no'] = 1;
     if ($family_raw !== '') {
         if (!ctype_digit($family_raw) || (int) $family_raw < 1 || (int) $family_raw > FAMILY_NO_MAX) {
-            $errors[] = 'Family number must be a whole number from 1 to ' . FAMILY_NO_MAX . '.';
+            $errors[] = 'The family must be a whole number from 1 to ' . FAMILY_NO_MAX . '.';
         } else {
             $d['family_no'] = (int) $family_raw;
         }
@@ -244,9 +244,10 @@ function render_census_extra_fields(callable $val, string $group_attr = ''): voi
                 <option value="<?= $e($s) ?>" <?= (string) $val('educational_attainment') === $s ? 'selected' : '' ?>><?= $e(census_education_label($s)) ?></option>
             <?php endforeach; ?>
         </select>
+        <small class="text-muted">The highest level reached. Choose &ldquo;undergraduate&rdquo; if they did not finish it.</small>
     </div>
     <div class="form-group" <?= $group_attr ?>>
-        <label for="position_in_family">Position in the family</label>
+        <label for="position_in_family">Role in the family</label>
         <select id="position_in_family" name="position_in_family" class="form-select">
             <option value="">-- Select --</option>
             <?php foreach (POSITION_LEVELS as $s): ?>
@@ -256,7 +257,7 @@ function render_census_extra_fields(callable $val, string $group_attr = ''): voi
         <small class="text-muted">A household has one Head.</small>
     </div>
     <div class="form-group" <?= $group_attr ?>>
-        <label for="family_no">Family number</label>
+        <label for="family_no">Which family in the house</label>
         <input type="number" id="family_no" name="family_no" class="form-input" min="1" max="<?= FAMILY_NO_MAX ?>" value="<?= $e((string) $val('family_no') !== '' ? $val('family_no') : '1') ?>">
         <small class="text-muted">1 unless a second family lives in the same household (then 2).</small>
     </div>

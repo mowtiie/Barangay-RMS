@@ -30,6 +30,9 @@ $due = cbmr_due_date($year, $quarter);
 $typed = json_decode((string) $report['typed_data'], true) ?: [];
 $derived = cbmr_derived($pdo);
 $notes = cbmr_consistency_notes($typed, $derived);
+$previous = cbmr_previous_typed($pdo, $year, $quarter);
+$total_typed = count(cbmr_typed_keys());
+$missing = $total_typed - count(array_filter($typed, static fn ($v) => $v !== null));
 
 $flash = get_form_errors();
 $errors = $flash['errors'];
@@ -86,9 +89,12 @@ $can_submit = has_permission('cbmr.submit');
                     </ul><small>These are only reminders. They do not stop you from saving or submitting.</small></div>
                 <?php endif; ?>
 
-                <form method="post" action="controller.php?action=save&amp;id=<?= $id ?>">
+                <form method="post" action="controller.php?action=save&amp;id=<?= $id ?>" data-warn-unsaved>
                     <?= csrf_input() ?>
-                    <?php render_cbmr_table($derived, $typed, true, $old); ?>
+                    <div class="cbmr-ready <?= $missing === 0 ? 'is-ready' : '' ?>" id="cbmr-ready" data-total="<?= $total_typed ?>" role="status">
+                        <?= $missing === 0 ? 'All ' . $total_typed . ' totals are saved. Ready to submit.' : $missing . ' of ' . $total_typed . ' totals still need a number (enter 0 if there are none).' ?>
+                    </div>
+                    <?php render_cbmr_table($derived, $typed, true, $old, $previous); ?>
 
                     <div class="form-actions" style="margin-top:var(--spacing-16);">
                         <button type="submit" class="btn btn-secondary">Save draft</button>
@@ -106,5 +112,22 @@ $can_submit = has_permission('cbmr.submit');
     </div>
 
     <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
+    <script>
+        (function () {
+            var box = document.getElementById('cbmr-ready');
+            var inputs = document.querySelectorAll('.cbmr-input');
+            if (!box || !inputs.length) { return; }
+            function update() {
+                var empty = 0;
+                inputs.forEach(function (i) { if (i.value.trim() === '') { empty++; } });
+                box.classList.toggle('is-ready', empty === 0);
+                box.textContent = empty === 0
+                    ? 'All ' + inputs.length + ' totals have a number. Ready to submit.'
+                    : empty + ' of ' + inputs.length + ' totals still need a number (enter 0 if there are none).';
+            }
+            inputs.forEach(function (i) { i.addEventListener('input', update); });
+            update();
+        })();
+    </script>
 </body>
 </html>

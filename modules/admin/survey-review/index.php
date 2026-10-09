@@ -9,6 +9,11 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/survey.php';
 
 require_permission('survey_review.view');
+require_once __DIR__ . '/../../../includes/field-work.php';
+
+$visit_waiting = has_permission('survey_rounds.view') ? fieldwork_pending_households($pdo) : [];
+$visit_round = ($visit_waiting && (($r = survey_round_open($pdo)))) ? (int) $r['id'] : 0;
+$visit_households = $visit_waiting ? $pdo->query('SELECT id, household_number FROM households WHERE id IN (' . implode(',', array_map('intval', array_keys($visit_waiting))) . ')')->fetchAll(PDO::FETCH_KEY_PAIR) : [];
 
 // Status filter. Defaults to Pending (the queue that needs a decision);
 // Verified / Rejected / All are the decision history, one dropdown away
@@ -112,6 +117,16 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                 <?php if ($message): ?>
                     <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>">
                         <?= esc($message['text']) ?>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($visit_round > 0 && $visit_households && has_permission('survey_review.decide')): ?>
+                    <div class="alert alert-info">
+                        <strong>Changes from household visits are waiting.</strong>
+                        Open a household to see them together and approve them in one click:
+                        <?php foreach ($visit_households as $hid => $number): ?>
+                            <a href="../survey-rounds/fieldwork.php?id=<?= $visit_round ?>&amp;household=<?= (int) $hid ?>"><?= esc($number) ?> (<?= (int) $visit_waiting[$hid] ?>)</a>
+                        <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
 

@@ -164,6 +164,36 @@ function admin_landing_url(): string
  * the rest of the sidebar paints, the same way theme_boot() avoids a
  * flash of the wrong theme.
  */
+/** One plain sentence per report, keyed by its menu label. Shown as the menu tooltip and under the report's title. */
+function report_hints(): array
+{
+    return [
+        'Audit Trail' => 'Who did what and when, for troubleshooting and oversight.',
+        'CBMR (Quarterly)' => 'The quarterly Community Based Monitoring Report for the whole barangay.',
+        'Blotter' => 'Blotter cases by status and date.',
+        'Deceased Residents' => 'Residents recorded as deceased, with date and cause.',
+        'Educational Attainment' => 'The highest education of residents, for the ALS (Alternative Learning System) list.',
+        'Employment' => 'Residents by work status and occupation.',
+        'Gender List' => 'Residents by gender, with age and sitio.',
+        'Household Composition' => 'Households without a mother or female guardian, by sitio.',
+        'Population' => 'Everyone living in the barangay, with filters for age, sitio and more.',
+        'Senior Citizen' => 'Residents aged 60 and over.',
+        'Vaccination' => 'Residents by vaccination status.',
+        'Voter Status' => 'Registered and non-registered voters.',
+    ];
+}
+
+/** The hint for a report title such as "Population Report", or null. */
+function report_hint(string $title): ?string
+{
+    foreach (report_hints() as $label => $hint) {
+        if (str_starts_with($title, $label)) {
+            return $hint;
+        }
+    }
+    return null;
+}
+
 function render_admin_sidebar(string $active = ''): void
 {
     $base = defined('BASE_URL') ? BASE_URL : '';
@@ -171,7 +201,8 @@ function render_admin_sidebar(string $active = ''): void
     $leaf = function (array $it, bool $withIcon = true) use ($base, $active): string {
         $cls = ($it['key'] === $active) ? ' class="active"' : '';
         $icon = $withIcon ? nav_icon($it['key']) : '';
-        return '<li><a href="' . esc($base) . $it['path'] . '"' . $cls . ' title="' . esc($it['label']) . '">'
+        $hint = report_hints()[$it['label']] ?? null;
+        return '<li><a href="' . esc($base) . $it['path'] . '"' . $cls . ' title="' . esc($it['label'] . ($hint ? ': ' . $hint : '')) . '">'
             . $icon . '<span>' . $it['label'] . '</span></a></li>';
     };
 

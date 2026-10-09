@@ -63,6 +63,8 @@ if ($household) {
     $waiting = fieldwork_waiting_ids($pdo, $members);
     $checklist = fieldwork_checklist($household, $members, count($waiting));
     $open_items = fieldwork_open_items($checklist);
+    $can_decide = has_permission('survey_review.decide');
+    $visit_changes = $can_decide ? fieldwork_pending_changes($pdo, $household_id) : [];
     $already_done = (bool) array_filter($all, static fn ($h) => (int) $h['id'] === $household_id && $h['surveyed_at'] !== null);
 }
 $val = static fn (array $src, string $path, $fallback) => $src[$path] ?? $fallback;
@@ -97,11 +99,12 @@ $self = 'fieldwork.php?id=' . $round_id;
         .fw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
         .fw-grid label { display: block; font-size: .85rem; margin-bottom: .15rem; }
         .fw-grid select, .fw-box select { width: 100%; min-height: 44px; }
+        .fw-wide { grid-column: 1 / -1; }
         .fw-member h3 { margin: 0 0 .15rem; font-size: 1.05rem; }
         .fw-badge { display: inline-block; padding: .05rem .5rem; border-radius: 999px; font-size: .75rem; border: 1px solid currentColor; }
         .fw-bar { position: sticky; bottom: 0; background: var(--color-surface, var(--color-bg, #fff)); border-top: 1px solid rgba(127,127,127,.35); padding: .75rem 0; display: flex; gap: .6rem; flex-wrap: wrap; z-index: 5; }
         .fw-bar .btn { min-height: 46px; flex: 1 1 180px; text-align: center; }
-        @media (max-width: 520px) { .fw-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 359px) { .fw-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -201,7 +204,28 @@ $self = 'fieldwork.php?id=' . $round_id;
                         </ul>
                     </div>
 
-                    <form method="post" action="controller.php?action=fw_save&amp;id=<?= $round_id ?>">
+                    <?php if ($visit_changes): ?>
+                        <div class="fw-box">
+                            <h2><?= count($visit_changes) ?> change<?= count($visit_changes) === 1 ? '' : 's' ?> from visits waiting for you</h2>
+                            <ul class="fw-check">
+                                <?php foreach ($visit_changes as $c): ?>
+                                    <li class="<?= $c['safe'] ? 'ok' : 'todo' ?>"><span class="mark" aria-hidden="true"><?= $c['safe'] ? '✓' : '•' ?></span><span>
+                                        <strong><?= esc($c['name']) ?></strong>:
+                                        <?php $parts = []; foreach ($c['changes'] as $label => [$from, $to]) { $parts[] = esc($label) . ': ' . ($from !== '' ? esc($from) . ' to ' : '') . '<strong>' . esc($to) . '</strong>'; } echo implode('; ', $parts); ?>
+                                        <?php if (!$c['safe']): ?><br><small class="text-muted"><?= esc($c['problem']) ?> Review it in Survey Review.</small><?php endif; ?>
+                                    </span></li>
+                                <?php endforeach; ?>
+                            </ul>
+                            <form method="post" action="../survey-review/controller.php?action=approve_visit">
+                                <?= csrf_input() ?>
+                                <input type="hidden" name="household_id" value="<?= $household_id ?>">
+                                <input type="hidden" name="round_id" value="<?= $round_id ?>">
+                                <button type="submit" class="btn btn-primary">Approve the changes that are ready</button>
+                            </form>
+                        </div>
+                    <?php endif; ?>
+
+                    <form method="post" action="controller.php?action=fw_save&amp;id=<?= $round_id ?>" data-warn-unsaved>
                         <?= csrf_input() ?>
                         <input type="hidden" name="household_id" value="<?= $household_id ?>">
                         <input type="hidden" name="sitio" value="<?= esc($sitio) ?>">
@@ -230,6 +254,7 @@ $self = 'fieldwork.php?id=' . $round_id;
                         </div>
 
                         <h2 class="fw-group">Members (<?= count($members) ?>)</h2>
+                        <p class="text-muted"><small>A household has one head. Choose Family 2 only when a second family lives in the same house. For education, choose &ldquo;undergraduate&rdquo; if the level was not finished.</small></p>
                         <?php foreach ($members as $m): ?>
                             <?php
                             $rid = (int) $m['id'];
@@ -255,14 +280,14 @@ $self = 'fieldwork.php?id=' . $round_id;
                                         </select>
                                     </div>
                                     <div>
-                                        <label for="fam-<?= $rid ?>">Which family in the house</label>
+                                        <label for="fam-<?= $rid ?>">Which family</label>
                                         <select id="fam-<?= $rid ?>" name="m[<?= $rid ?>][family_no]" class="form-select" <?= $locked ? 'disabled' : '' ?>>
                                             <?php for ($n = 1; $n <= FAMILY_NO_MAX; $n++): ?>
                                                 <option value="<?= $n ?>" <?= (int) $cur('family_no') === $n ? 'selected' : '' ?>>Family <?= $n ?></option>
                                             <?php endfor; ?>
                                         </select>
                                     </div>
-                                    <div>
+                                    <div class="fw-wide">
                                         <label for="edu-<?= $rid ?>">Highest education</label>
                                         <select id="edu-<?= $rid ?>" name="m[<?= $rid ?>][educational_attainment]" class="form-select" <?= $locked ? 'disabled' : '' ?>>
                                             <option value="">Not recorded</option>
