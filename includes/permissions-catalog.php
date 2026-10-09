@@ -225,6 +225,15 @@ function permission_modules(): array
             'route'   => '/modules/admin/reports/employment.php',
             'actions' => ['view' => 'View & print'],
         ],
+        // 2026-10-09: page 2 of the barangay's Data of Household form, counted
+        // from the roster (docs/CENSUS_FIELDS_PLAN.md 7.3). Also granted to
+        // the BHW by default, who is otherwise kept out of reports.
+        'report_household_composition' => [
+            'label'   => 'Household Composition Report',
+            'group'   => 'Reports',
+            'route'   => '/modules/admin/reports/household-composition.php',
+            'actions' => ['view' => 'View & print'],
+        ],
     ];
 }
 
@@ -260,7 +269,7 @@ function permission_all_keys(): array
 function permission_default_grants(): array
 {
     $crud = fn(string $m) => ["$m.view", "$m.add", "$m.edit", "$m.archive"];
-    $reports = ['report_population.view', 'report_gender.view', 'report_voter.view', 'report_senior.view', 'report_blotter.view', 'report_deceased.view', 'report_vaccination.view', 'report_employment.view'];
+    $reports = ['report_population.view', 'report_gender.view', 'report_voter.view', 'report_senior.view', 'report_blotter.view', 'report_deceased.view', 'report_vaccination.view', 'report_employment.view', 'report_household_composition.view'];
     $docreq = [
         'document_requests.view',
         'document_requests.revoke', 'document_requests.grant_copy', 'document_walkin.issue',
@@ -297,6 +306,9 @@ function permission_default_grants(): array
             'households.view',
             'households.add',
             'households.edit',
+            // 2026-10-09: the household-composition report (the roster's page 2).
+            // NOT in the approved role table; confirmed by the user, adviser sign-off noted in the plan.
+            'report_household_composition.view',
         ],
     ];
 }

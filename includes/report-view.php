@@ -209,7 +209,7 @@ function render_report_header(array $meta, array $filters, array $opts = []): vo
  * current page's slice of $view['screen_rows']. $link (report_resident_link())
  * turns one column into a link to the record behind each row.
  */
-function render_report_table(array $view, array $display_rows, array $meta, string $empty = 'No records match the current filters.', array $link = []): void
+function render_report_table(array $view, array $display_rows, array $meta, string $empty = 'No records match the current filters.', array $link = [], array $footer = []): void
 {
     $cols = $view['screen_columns'];
     $sorted = $view['sort']['key'] !== '' ? ', sorted by ' . $cols[(int) $view['sort']['key']] . ' ' . ($view['sort']['dir'] === 'desc' ? 'descending' : 'ascending') : '';
@@ -248,6 +248,16 @@ function render_report_table(array $view, array $display_rows, array $meta, stri
                     </tr>
                 <?php endforeach; ?>
             </tbody>
+            <?php if ($footer): ?>
+                <?php /* a total row over the WHOLE report (not just this page): one cell per screen column */ ?>
+                <tfoot>
+                    <tr>
+                        <?php foreach ($footer as $cell): ?>
+                            <th scope="row"><?= esc((string) $cell) ?></th>
+                        <?php endforeach; ?>
+                    </tr>
+                </tfoot>
+            <?php endif; ?>
         </table>
     </div>
     <?php

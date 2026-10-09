@@ -402,6 +402,18 @@ leaving the system is logged).
   count per status; opens on the **Unemployed** list, "All" shows
   everybody. Students, retirees and homemakers are not counted as
   unemployed. Uses `employment_status` (see 2.2).
+- **Household Composition Report** (2026-10-09)  page 2 of the barangay's
+  "Data of Household" form, counted from the roster (position in the family,
+  gender, household): households **without a mother or female guardian**,
+  with female children, with female children and a male companion, with male
+  children, with male children and a male companion. Two layouts: **By
+  sitio** (the form, plus a total row) and **Each household** (which
+  households make up each count). A household where no one has a position
+  recorded yet is counted in the total but reported as "not yet classified",
+  never as having no mother. Chairman, Secretary and BHW (permission
+  `report_household_composition.view`); not the System Administrator. The
+  BHW having reports is outside the approved role table. See
+  `docs/CENSUS_FIELDS_PLAN.md` section 7.3 and `includes/household-composition.php`.
 - **Senior Citizen Report**  senior residents + demographics.
 - **Deceased Residents Report**  residents marked Deceased (2.2 weeding):
   name, DOB, age at death, date / place / cause of death, filterable by
