@@ -218,13 +218,36 @@ reports), per sitio and overall, from the roster. It needs to know who the
 head, spouse / partner and children are, which is why the position field
 comes first.
 
+**Correction (2026-10-09, after reading the form header upright).** Earlier
+text here said the form also has "without father / male guardian" columns.
+It does not: **every column is about households without a mother or female
+guardian**. The six columns on the form are:
+
 | Form column | Derived from the roster |
 |---|---|
-| Total number of households | count of households in the sitio |
-| Without mother / female guardian | no female Head or Spouse |
-| Without father / male guardian | no male Head or Spouse |
-| ... with female children / male children | members in the Son / Daughter positions, by gender |
-| ... with male / female companion | members whose position is **Partner**, by gender. Provisional (2026-10-09): companion is read as a live-in partner; confirm with the barangay. |
+| Total number of households | households with at least one active member |
+| Without mother or female guardian | no female member whose position is Head, Spouse or Partner |
+| ... with female children | and at least one Daughter |
+| ... with female children, with male companion | and a male member whose position is **Partner** |
+| ... with male children | and at least one Son |
+| ... with male children, with male companion | and a male Partner |
+
+Provisional definitions (confirm with the barangay): a female **Parent**
+(a grandmother) is not counted as a female guardian; "companion" is read as
+a live-in partner. A household with both sons and daughters counts in both
+children columns. Only active residents count (deceased, moved-out and
+archived are left out, so a household whose mother died moves into the
+"without" columns).
+
+A household where **no one has a position recorded** cannot be classified,
+so it counts in the total but in none of the other columns, and is shown as
+"not yet classified" (otherwise every household with blank data would look
+like it has no mother).
+
+**Built 2026-10-09:** `modules/admin/reports/household-composition.php`,
+`includes/household-composition.php`, permission
+`report_household_composition.view` (Chairman, Secretary, BHW), sidebar entry.
+The report also shows Families (counted from family numbers).
 
 Counted per household (decided 2026-10-09). A per-family breakdown is
 possible later, since each member has a family number.

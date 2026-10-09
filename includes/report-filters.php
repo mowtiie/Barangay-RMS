@@ -390,7 +390,7 @@ function report_filter_daterange_label(?string $from, ?string $to): string
  */
 function report_filters_keep_view(): void
 {
-    foreach (['sort', 'dir'] as $k) {
+    foreach (['sort', 'dir', 'layout'] as $k) {   // layout: Household Composition's By sitio / Each household
         if (isset($_GET[$k]) && is_scalar($_GET[$k]) && $_GET[$k] !== '') {
             echo '<input type="hidden" name="' . esc($k) . '" value="' . esc((string) $_GET[$k]) . '">';
         }
