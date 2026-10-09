@@ -1,0 +1,202 @@
+<?php
+/**
+ * Helpers for the BHW Field Work page (modules/admin/survey-rounds/fieldwork.php): one screen per
+ * household visit. Facilities save straight to the household (households.edit). A change to a member
+ * is NEVER written to resident_records here: it becomes a Pending BHW-Assisted roster submission that
+ * the Secretary reviews, like every other BHW-collected change (CLAUDE.md, Roles).
+ */
+
+require_once __DIR__ . '/survey-rounds.php';
+require_once __DIR__ . '/census-fields.php';
+require_once __DIR__ . '/survey.php';
+
+/** The BHW sources of a roster edit are marked with this in the submission's _reported_by. */
+const FIELDWORK_REPORTED_BY = 'BHW';
+
+/** Member fields the visit page can change, key => label. */
+function fieldwork_member_fields(): array
+{
+    return [
+        'position_in_family'     => 'Role in the family',
+        'family_no'              => 'Which family',
+        'educational_attainment' => 'Highest education',
+        'employment_status'      => 'Work',
+    ];
+}
+
+/** @return array<string,mixed>|null the household, if it is an active one that counts in a round */
+function fieldwork_household(PDO $pdo, int $household_id): ?array
+{
+    if (!in_array($household_id, survey_round_universe_ids($pdo), true)) {
+        return null;
+    }
+    $stmt = $pdo->prepare('SELECT * FROM households WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$household_id]);
+    return $stmt->fetch() ?: null;
+}
+
+/** Active members, family first then Head first. @return array<int,array<string,mixed>> */
+function fieldwork_members(PDO $pdo, int $household_id): array
+{
+    $stmt = $pdo->prepare(
+        "SELECT id, firstname, midname, lastname, dob, gender, position_in_family, family_no,
+                educational_attainment, employment_status
+         FROM resident_records
+         WHERE household_id = ? AND archive IS NULL AND residency_status = 'Active'
+         ORDER BY family_no, (position_in_family = 'Head') DESC, dob, id"
+    );
+    $stmt->execute([$household_id]);
+    return $stmt->fetchAll();
+}
+
+/** Whole years old, or null when the date is missing. */
+function fieldwork_age(?string $dob): ?int
+{
+    if (!$dob) {
+        return null;
+    }
+    try {
+        return (int) (new DateTime($dob))->diff(new DateTime('today'))->y;
+    } catch (Exception $e) {
+        return null;
+    }
+}
+
+/**
+ * Members who already have a change waiting for review (same name and birth date), by resident id.
+ *
+ * @param array<int,array<string,mixed>> $members
+ * @return array<int,true>
+ */
+function fieldwork_waiting_ids(PDO $pdo, array $members): array
+{
+    $waiting = [];
+    foreach ($members as $m) {
+        if (find_pending_survey_duplicate($pdo, ['firstname' => $m['firstname'], 'lastname' => $m['lastname'], 'dob' => $m['dob']])) {
+            $waiting[(int) $m['id']] = true;
+        }
+    }
+    return $waiting;
+}
+
+/**
+ * What is still missing for a household, as a checklist the BHW can read at a glance.
+ * Education is only asked of members 5 and over.
+ *
+ * @param array<int,array<string,mixed>> $members
+ * @return array<int,array{done:bool, text:string}>
+ */
+function fieldwork_checklist(array $household, array $members, int $waiting): array
+{
+    $heads = 0;
+    $no_position = 0;
+    $no_education = 0;
+    foreach ($members as $m) {
+        $heads += $m['position_in_family'] === 'Head' ? 1 : 0;
+        $no_position += ($m['position_in_family'] ?? '') === '' ? 1 : 0;
+        $age = fieldwork_age($m['dob']);
+        $no_education += (($m['educational_attainment'] ?? '') === '' && ($age === null || $age >= 5)) ? 1 : 0;
+    }
+    $facilities_missing = array_filter([$household['toilet_type'], $household['water_source'], $household['garbage_disposal']], static fn ($v) => $v === null || $v === '');
+
+    $items = [];
+    $items[] = ['done' => $heads === 1, 'text' => $heads === 1 ? 'Head of the household is set' : ($heads === 0 ? 'No head of the household yet' : 'More than one head is set (a household has one)')];
+    $items[] = ['done' => $no_position === 0, 'text' => $no_position === 0 ? 'Everyone has a role in the family' : $no_position . ' of ' . count($members) . ' still need a role in the family'];
+    $items[] = ['done' => $no_education === 0, 'text' => $no_education === 0 ? 'Highest education is filled in' : $no_education . ' still need highest education'];
+    $items[] = ['done' => !$facilities_missing, 'text' => !$facilities_missing ? 'Toilet, water and garbage are filled in' : 'Toilet, water or garbage not filled in yet'];
+    if ($waiting > 0) {
+        $items[] = ['done' => true, 'text' => $waiting . ' change' . ($waiting === 1 ? ' is' : 's are') . ' waiting for the Secretary to review'];
+    }
+    return $items;
+}
+
+/** Number of unfinished checklist lines (the waiting-for-review note is not counted). */
+function fieldwork_open_items(array $checklist): int
+{
+    return count(array_filter($checklist, static fn ($i) => !$i['done']));
+}
+
+/**
+ * The next household still to visit in the same round, after $after_id, wrapping to the first.
+ * Stays in the same sitio when one is given.
+ */
+function fieldwork_next_pending(PDO $pdo, int $round_id, int $after_id, string $sitio = ''): ?int
+{
+    $pending = array_values(array_filter(
+        survey_round_households($pdo, $round_id, $sitio),
+        static fn ($h) => $h['surveyed_at'] === null && (int) $h['id'] !== $after_id
+    ));
+    foreach ($pending as $h) {
+        if ((int) $h['id'] > $after_id) {
+            return (int) $h['id'];
+        }
+    }
+    return $pending ? (int) $pending[0]['id'] : null;
+}
+
+/** The sentence under a household card: what is missing, from the numbers the list already has. */
+function fieldwork_card_hint(array $h): string
+{
+    $bits = [];
+    if (!$h['has_head']) {
+        $bits[] = 'no head set';
+    }
+    if (!$h['positions_complete']) {
+        $bits[] = (int) $h['positioned'] . ' of ' . (int) $h['members'] . ' have a role';
+    }
+    return $bits ? ucfirst(implode(', ', $bits)) : 'Roles are complete';
+}
+
+/**
+ * Turn what the BHW typed for each member into proposals, without writing anything.
+ *
+ * @param array<int,array<string,mixed>> $members the household's active members
+ * @param array<int|string,mixed> $posted $_POST['m'], keyed by resident id
+ * @return array{0:string[], 1:array<int,array<string,mixed>>} [errors, resident id => changed fields]
+ */
+function fieldwork_member_changes(array $members, array $posted): array
+{
+    $errors = [];
+    $changes = [];
+    $effective_heads = 0;
+
+    foreach ($members as $m) {
+        $id = (int) $m['id'];
+        $row = is_array($posted[$id] ?? null) ? $posted[$id] : null;
+        $position = $m['position_in_family'];
+
+        if ($row !== null) {
+            [$row_errors, $clean] = census_extra_validate([
+                'employment_status'      => $row['employment_status'] ?? '',
+                'educational_attainment' => $row['educational_attainment'] ?? '',
+                'position_in_family'     => $row['position_in_family'] ?? '',
+                'family_no'              => $row['family_no'] ?? '',
+            ]);
+            $name = trim($m['firstname'] . ' ' . $m['lastname']);
+            foreach ($row_errors as $e) {
+                $errors[] = $name . ': ' . $e;
+            }
+
+            $diff = [];
+            foreach (array_keys(fieldwork_member_fields()) as $f) {
+                $new = $clean[$f];
+                $old = $f === 'family_no' ? (int) $m['family_no'] : ($m[$f] ?? null);
+                // A blank choice never erases what is on file.
+                if ($new === null || $new === '' || (string) $new === (string) $old) {
+                    continue;
+                }
+                $diff[$f] = $new;
+            }
+            if ($diff) {
+                $changes[$id] = $diff;
+            }
+            $position = $diff['position_in_family'] ?? $position;
+        }
+        $effective_heads += $position === 'Head' ? 1 : 0;
+    }
+
+    if ($effective_heads > 1) {
+        $errors[] = 'A household has one head. Change the other head\'s role before choosing a new one.';
+    }
+    return [$errors, $changes];
+}

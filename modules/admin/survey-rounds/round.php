@@ -117,7 +117,8 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                     <div class="alert alert-<?= esc($message['type'] === 'error' ? 'error' : ($message['type'] === 'success' ? 'success' : 'info')) ?> no-print"><?= esc($message['text']) ?></div>
                 <?php endif; ?>
 
-                <p><strong><?= esc(survey_round_progress_text((int) ($total['surveyed'] ?? 0), (int) ($total['households'] ?? 0))) ?></strong> surveyed.</p>
+                <p><strong><?= esc(survey_round_progress_text((int) ($total['surveyed'] ?? 0), (int) ($total['households'] ?? 0))) ?></strong> surveyed.
+                    <?php if ($is_open): ?><a class="btn btn-primary no-print" href="fieldwork.php?id=<?= $id ?>">Go to field work</a><?php endif; ?></p>
                 <?php $pct = ($total['households'] ?? 0) > 0 ? (int) round($total['surveyed'] * 100 / $total['households']) : 0; ?>
                 <div class="round-meter" role="img" aria-label="<?= $pct ?> percent of households surveyed"><span style="width:<?= $pct ?>%"></span></div>
 
