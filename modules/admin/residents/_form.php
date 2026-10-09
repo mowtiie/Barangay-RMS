@@ -248,10 +248,27 @@ foreach ($households as $h) {
                 <label for="educational_attainment">Highest Education Reached</label>
                 <select class="form-select" id="educational_attainment" name="educational_attainment">
                     <option value="">-- Select --</option>
-                    <?php foreach (EDUCATION_LEVELS as $lv): ?>
-                        <option value="<?= esc($lv) ?>" <?= field_value('educational_attainment', $old, $resident) === $lv ? 'selected' : '' ?>><?= esc($lv) ?></option>
+                    <?php foreach (census_education_options(field_value('educational_attainment', $old, $resident) ?: null) as $lv): ?>
+                        <option value="<?= esc($lv) ?>" <?= field_value('educational_attainment', $old, $resident) === $lv ? 'selected' : '' ?>><?= esc(census_education_label($lv)) ?></option>
                     <?php endforeach; ?>
                 </select>
+            </div>
+
+            <div class="form-group">
+                <label for="position_in_family">Position in the Family</label>
+                <select class="form-select" id="position_in_family" name="position_in_family">
+                    <option value="">-- Select --</option>
+                    <?php foreach (POSITION_LEVELS as $pos): ?>
+                        <option value="<?= esc($pos) ?>" <?= field_value('position_in_family', $old, $resident) === $pos ? 'selected' : '' ?>><?= esc($pos) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <p class="text-muted"><small>A household has one Head. Needs a household to be picked above.</small></p>
+            </div>
+
+            <div class="form-group">
+                <label for="family_no">Family Number</label>
+                <input type="number" class="form-input" id="family_no" name="family_no" min="1" max="<?= (int) FAMILY_NO_MAX ?>" value="<?= esc(field_value('family_no', $old, $resident, '1')) ?>">
+                <p class="text-muted"><small>1 unless a second family lives in the same household (then 2).</small></p>
             </div>
 
             <div class="form-group">

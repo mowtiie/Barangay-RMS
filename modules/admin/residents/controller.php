@@ -258,6 +258,11 @@ function handle_add(): void {
         }
     }
 
+    // One Head per household (includes/census-fields.php).
+    if (($head_error = household_head_conflict($pdo, $data['household_id'], $data['position_in_family'])) !== null) {
+        $errors[] = $head_error;
+    }
+
     if (!empty($errors)) {
         flash_form_errors($errors, $_POST);
         redirect(BASE_URL . '/modules/admin/residents/form.php');
@@ -275,8 +280,9 @@ function handle_add(): void {
                 (household_id, firstname, midname, lastname, dob, gender, civil_status, religion,
                  nationality, pob_city, pob_province, email, contact_no, national_id_no, sitio, vaccination_status,
                  occupation, house_no, image, voter_status, precinct_no,
-                 employment_status, educational_attainment, is_pwd, is_solo_parent, is_ofw, is_osy, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+                 employment_status, educational_attainment, position_in_family, family_no,
+                 is_pwd, is_solo_parent, is_ofw, is_osy, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
             $data['household_id'], $data['firstname'], $data['midname'], $data['lastname'],
@@ -285,6 +291,7 @@ function handle_add(): void {
             $data['national_id_no'], $data['sitio'], $data['vaccination_status'],
             $data['occupation'], $data['house_no'], $image_path, $data['voter_status'], $data['precinct_no'],
             $data['employment_status'], $data['educational_attainment'],
+            $data['position_in_family'], $data['family_no'],
             $data['is_pwd'], $data['is_solo_parent'], $data['is_ofw'], $data['is_osy'],
         ]);
 
@@ -340,6 +347,11 @@ function handle_edit(): void {
         }
     }
 
+    // One Head per household; this resident is not a conflict with themself.
+    if (($head_error = household_head_conflict($pdo, $data['household_id'], $data['position_in_family'], $id)) !== null) {
+        $errors[] = $head_error;
+    }
+
     if (!empty($errors)) {
         flash_form_errors($errors, $_POST);
         redirect(BASE_URL . '/modules/admin/residents/form.php?id=' . $id);
@@ -352,7 +364,8 @@ function handle_edit(): void {
                 civil_status = ?, religion = ?, nationality = ?, pob_city = ?, pob_province = ?, email = ?, contact_no = ?,
                 national_id_no = ?, sitio = ?, vaccination_status = ?, occupation = ?, house_no = ?,
                 image = ?, voter_status = ?, precinct_no = ?,
-                employment_status = ?, educational_attainment = ?, is_pwd = ?, is_solo_parent = ?, is_ofw = ?, is_osy = ?,
+                employment_status = ?, educational_attainment = ?, position_in_family = ?, family_no = ?,
+                is_pwd = ?, is_solo_parent = ?, is_ofw = ?, is_osy = ?,
                 date_modified = NOW()
              WHERE id = ?'
         );
@@ -363,6 +376,7 @@ function handle_edit(): void {
             $data['national_id_no'], $data['sitio'], $data['vaccination_status'],
             $data['occupation'], $data['house_no'], $image_path, $data['voter_status'], $data['precinct_no'],
             $data['employment_status'], $data['educational_attainment'],
+            $data['position_in_family'], $data['family_no'],
             $data['is_pwd'], $data['is_solo_parent'], $data['is_ofw'], $data['is_osy'],
             $id,
         ]);

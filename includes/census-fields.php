@@ -15,6 +15,11 @@
  * confirm with the adviser; scripts/migrate-census-fields.php):
  *   employment_status, educational_attainment, is_pwd, is_solo_parent,
  *   is_ofw, is_osy.
+ * 2026-10-09 roster fields (docs/CENSUS_FIELDS_PLAN.md section 7;
+ * scripts/migrate-roster-fields.php): resident_records.position_in_family and
+ * family_no (one Head per household, household_head_conflict()), the finer
+ * EDUCATION_LEVELS, and the CBMR household facts on households (toilet_type,
+ * water_source, garbage_disposal).
  *
  * PRIVACY (RA 10173): disability is sensitive personal information. The
  * PWD flag is a yes/no marker only (no disability type, no ID number),
@@ -26,16 +31,42 @@
 /** resident_records.employment_status values. "Unemployed" means without work; students, retirees and homemakers are counted separately, not as unemployed. */
 const EMPLOYMENT_STATUSES = ['Employed', 'Self-employed', 'Unemployed', 'Student', 'Retired', 'Homemaker'];
 
-/** resident_records.educational_attainment values (highest level reached). */
+/**
+ * resident_records.educational_attainment values (highest level reached).
+ * 2026-10-09: finished vs not finished is split, because ALS (the barangay
+ * gives its teachers this list) needs to tell a dropout from a graduate.
+ */
 const EDUCATION_LEVELS = [
     'No formal education',
-    'Elementary',
-    'High school',
-    'Senior high school',
+    'Elementary undergraduate',
+    'Elementary graduate',
+    'High school undergraduate',
+    'High school graduate',
+    'Senior high school undergraduate',
+    'Senior high school graduate',
     'Vocational / technical',
-    'College',
+    'College undergraduate',
+    'College graduate',
     'Postgraduate',
 ];
+
+/**
+ * Values saved before the split above. They do not say whether the person
+ * finished, so they are still accepted (never silently blanked) and shown on
+ * a record that has one, but they are no longer offered as a new choice.
+ */
+const EDUCATION_LEGACY = ['Elementary', 'High school', 'Senior high school', 'College'];
+
+/** resident_records.position_in_family: the barangay roster's "position in the family". One Head per household. */
+const POSITION_LEVELS = ['Head', 'Spouse', 'Partner', 'Son', 'Daughter', 'Parent', 'Other relative', 'Other'];
+
+/** Most families counted inside one household (resident_records.family_no, 1 = the first family). */
+const FAMILY_NO_MAX = 9;
+
+/** households.toilet_type / water_source / garbage_disposal: the CBMR household facts (docs/CENSUS_FIELDS_PLAN.md 7.5). */
+const HOUSEHOLD_TOILET_TYPES = ['Sanitary', 'Unsanitary', 'No toilet'];
+const HOUSEHOLD_WATER_SOURCES = ['Safe', 'For follow-up', 'Danger'];
+const HOUSEHOLD_GARBAGE_DISPOSALS = ['With cover', 'Without cover', 'Burning', 'Garbage truck', 'No garbage'];
 
 /** Yes/no sector flags on resident_records (TINYINT(1)): column => label. */
 const SECTOR_FLAGS = [
@@ -61,13 +92,79 @@ const VACCINATION_LABELS = [
  */
 function census_extra_labels(): array
 {
-    return ['employment_status' => 'Employment status', 'educational_attainment' => 'Educational attainment'] + SECTOR_FLAGS;
+    return [
+        'employment_status'      => 'Employment status',
+        'educational_attainment' => 'Educational attainment',
+        'position_in_family'     => 'Position in the family',
+        'family_no'              => 'Family number',
+    ] + SECTOR_FLAGS;
 }
 
-/** Value to store when a submission does not carry the field (old pending surveys). */
+/** Value to store when a submission does not carry the field (old pending surveys): flags 0, first family 1, the rest NULL. */
 function census_extra_default(string $key): ?int
 {
+    if ($key === 'family_no') {
+        return 1;
+    }
     return array_key_exists($key, SECTOR_FLAGS) ? 0 : null;
+}
+
+/** Education choices offered on a form: the current list, plus the record's own older value so editing never blanks it. */
+function census_education_options(?string $current = null): array
+{
+    $options = EDUCATION_LEVELS;
+    if ($current !== null && in_array($current, EDUCATION_LEGACY, true)) {
+        $options[] = $current;
+    }
+    return $options;
+}
+
+/** Label for an older education value in a select (it does not say whether the person finished). */
+function census_education_label(string $level): string
+{
+    return in_array($level, EDUCATION_LEGACY, true) ? $level . ' (older entry: please update)' : $level;
+}
+
+/**
+ * One Head per household. Returns an error message when $position is Head
+ * and a different ACTIVE resident of that household already is, else null.
+ * Archived, deceased and moved-out residents do not count, so a household
+ * can be handed to a new head.
+ *
+ * @param int|null $exclude_resident_id the resident being saved (not a conflict with themself)
+ */
+function household_head_conflict(PDO $pdo, ?int $household_id, ?string $position, ?int $exclude_resident_id = null): ?string
+{
+    if ($position !== 'Head' || $household_id === null || $household_id <= 0) {
+        return null;
+    }
+    $stmt = $pdo->prepare(
+        "SELECT firstname, lastname FROM resident_records
+         WHERE household_id = ? AND position_in_family = 'Head' AND archive IS NULL
+           AND residency_status = 'Active' AND (? IS NULL OR id <> ?)
+         LIMIT 1"
+    );
+    $stmt->execute([$household_id, $exclude_resident_id, $exclude_resident_id]);
+    $head = $stmt->fetch();
+    if (!$head) {
+        return null;
+    }
+    return 'This household already has a head (' . trim($head['firstname'] . ' ' . $head['lastname'])
+        . '). A household has one head: change their position first, or choose another position.';
+}
+
+/** Cleaned value of a household facility field (toilet / water / garbage): in the list or NULL. */
+function household_facility_value($raw, array $allowed, string $label, array &$errors): ?string
+{
+    $value = trim((string) $raw);
+    if ($value === '') {
+        return null;
+    }
+    if (!in_array($value, $allowed, true)) {
+        $errors[] = "Please choose a {$label} from the list.";
+        return null;
+    }
+    return $value;
 }
 
 /**
@@ -87,9 +184,28 @@ function census_extra_validate(array $post): array
     }
 
     $d['educational_attainment'] = trim((string) ($post['educational_attainment'] ?? '')) ?: null;
-    if ($d['educational_attainment'] !== null && !in_array($d['educational_attainment'], EDUCATION_LEVELS, true)) {
+    if ($d['educational_attainment'] !== null
+        && !in_array($d['educational_attainment'], EDUCATION_LEVELS, true)
+        && !in_array($d['educational_attainment'], EDUCATION_LEGACY, true)) {
         $errors[] = 'Please choose an educational attainment from the list.';
         $d['educational_attainment'] = null;
+    }
+
+    $d['position_in_family'] = trim((string) ($post['position_in_family'] ?? '')) ?: null;
+    if ($d['position_in_family'] !== null && !in_array($d['position_in_family'], POSITION_LEVELS, true)) {
+        $errors[] = 'Please choose a position in the family from the list.';
+        $d['position_in_family'] = null;
+    }
+
+    // Blank means the first family; 2+ is a second family living in the same household.
+    $family_raw = trim((string) ($post['family_no'] ?? ''));
+    $d['family_no'] = 1;
+    if ($family_raw !== '') {
+        if (!ctype_digit($family_raw) || (int) $family_raw < 1 || (int) $family_raw > FAMILY_NO_MAX) {
+            $errors[] = 'Family number must be a whole number from 1 to ' . FAMILY_NO_MAX . '.';
+        } else {
+            $d['family_no'] = (int) $family_raw;
+        }
     }
 
     foreach (array_keys(SECTOR_FLAGS) as $flag) {
@@ -142,10 +258,25 @@ function render_census_extra_fields(callable $val, string $group_attr = ''): voi
         <label for="educational_attainment">Highest education reached</label>
         <select id="educational_attainment" name="educational_attainment" class="form-select">
             <option value="">-- Select --</option>
-            <?php foreach (EDUCATION_LEVELS as $s): ?>
-                <option value="<?= $e($s) ?>" <?= (string) $val('educational_attainment') === $s ? 'selected' : '' ?>><?= $e($s) ?></option>
+            <?php foreach (census_education_options((string) $val('educational_attainment') ?: null) as $s): ?>
+                <option value="<?= $e($s) ?>" <?= (string) $val('educational_attainment') === $s ? 'selected' : '' ?>><?= $e(census_education_label($s)) ?></option>
             <?php endforeach; ?>
         </select>
+    </div>
+    <div class="form-group" <?= $group_attr ?>>
+        <label for="position_in_family">Position in the family</label>
+        <select id="position_in_family" name="position_in_family" class="form-select">
+            <option value="">-- Select --</option>
+            <?php foreach (POSITION_LEVELS as $s): ?>
+                <option value="<?= $e($s) ?>" <?= (string) $val('position_in_family') === $s ? 'selected' : '' ?>><?= $e($s) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <small class="text-muted">A household has one Head.</small>
+    </div>
+    <div class="form-group" <?= $group_attr ?>>
+        <label for="family_no">Family number</label>
+        <input type="number" id="family_no" name="family_no" class="form-input" min="1" max="<?= FAMILY_NO_MAX ?>" value="<?= $e((string) $val('family_no') !== '' ? $val('family_no') : '1') ?>">
+        <small class="text-muted">1 unless a second family lives in the same household (then 2).</small>
     </div>
     <div class="form-group" <?= $group_attr ?>>
         <span class="form-label">Tick any that apply</span>
@@ -177,7 +308,8 @@ function census_employment_filter(string $key = 'employment'): array
 /** Report filter: highest education reached. */
 function census_education_filter(): array
 {
-    return ['type' => 'select', 'label' => 'Education', 'options' => EDUCATION_LEVELS];
+    // Older, unsplit values stay filterable so those records are not hidden from a report.
+    return ['type' => 'select', 'label' => 'Education', 'options' => array_merge(EDUCATION_LEVELS, EDUCATION_LEGACY)];
 }
 
 /** Report filter: one of the four sector markers (PWD, solo parent, OFW, out-of-school youth). */

@@ -9,6 +9,7 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/census-fields.php'; // CBMR household facility option lists (2026-10-09)
 
 require_login();  // per-action gate is in the switch below (module 2.8.4)
 
@@ -64,7 +65,28 @@ function validate_household_input(array $post): array {
         $errors[] = 'Household number is required.';
     }
 
+    // CBMR household facts (includes/census-fields.php); each is optional.
+    $data['toilet_type'] = household_facility_value($post['toilet_type'] ?? '', HOUSEHOLD_TOILET_TYPES, 'toilet type', $errors);
+    $data['water_source'] = household_facility_value($post['water_source'] ?? '', HOUSEHOLD_WATER_SOURCES, 'water source', $errors);
+    $data['garbage_disposal'] = household_facility_value($post['garbage_disposal'] ?? '', HOUSEHOLD_GARBAGE_DISPOSALS, 'garbage disposal', $errors);
+
     return [$errors, $data];
+}
+
+/** facilities_updated_at: now if any fact was entered and it differs from what is saved, else leave it as it was. */
+function facilities_stamp(array $data, ?array $existing): ?string
+{
+    $facts = ['toilet_type', 'water_source', 'garbage_disposal'];
+    $any = false;
+    $changed = false;
+    foreach ($facts as $f) {
+        $any = $any || $data[$f] !== null;
+        $changed = $changed || ($existing === null ? $data[$f] !== null : $data[$f] !== $existing[$f]);
+    }
+    if ($changed && $any) {
+        return date('Y-m-d H:i:s');
+    }
+    return $existing['facilities_updated_at'] ?? null;
 }
 
 function handle_add(): void {
@@ -79,13 +101,18 @@ function handle_add(): void {
 
     try {
         $stmt = $pdo->prepare(
-            'INSERT INTO households (household_number, address, sitio, date_added)
-             VALUES (?, ?, ?, NOW())'
+            'INSERT INTO households
+                (household_number, address, sitio, toilet_type, water_source, garbage_disposal, facilities_updated_at, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
             $data['household_number'],
             $data['address'],
             $data['sitio'],
+            $data['toilet_type'],
+            $data['water_source'],
+            $data['garbage_disposal'],
+            facilities_stamp($data, null),
         ]);
 
         $new_id = $pdo->lastInsertId();
@@ -130,12 +157,18 @@ function handle_edit(): void {
 
     try {
         $stmt = $pdo->prepare(
-            'UPDATE households SET household_number = ?, address = ?, sitio = ?, date_modified = NOW() WHERE id = ?'
+            'UPDATE households SET household_number = ?, address = ?, sitio = ?,
+                toilet_type = ?, water_source = ?, garbage_disposal = ?, facilities_updated_at = ?,
+                date_modified = NOW() WHERE id = ?'
         );
         $stmt->execute([
             $data['household_number'],
             $data['address'],
             $data['sitio'],
+            $data['toilet_type'],
+            $data['water_source'],
+            $data['garbage_disposal'],
+            facilities_stamp($data, $existing),
             $id,
         ]);
 
