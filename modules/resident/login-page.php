@@ -56,6 +56,8 @@ require __DIR__ . '/partials/header.php';
             </div>
 
             <a href="<?= esc($portal) ?>/register.php" class="btn btn-secondary" style="display: block; text-align: center; width: 100%;">Create an Account</a>
+
+            <p class="login-page-staff">Barangay staff? <a href="<?= esc(BASE_URL) ?>/modules/admin/login.php" rel="nofollow">Sign in here</a></p>
             </div>
 
             <?php // One-time code step (docs/plans/OTP_PLAN.md): hidden until login.php answers otp_required.
