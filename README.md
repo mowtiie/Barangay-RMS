@@ -61,6 +61,7 @@ manage those records and process the requests.
 | 2.8.3 Backup & Restore | Database backup and restore utilities. |
 | 2.8.4 Role Permissions | The Administrator sets, in a matrix, which module/action each staff role (Chairman/Secretary/BHW) may perform, plus on/off switches for the three resident e-services. Data-driven  access checks read the `role_permissions` table. Seed/reset with `scripts/migrations/migrate-permissions.php`. |
 | 2.8.5 Barangay Settings | Chairman/Secretary edit barangay-wide values that were previously hardcoded: the public contact block and office hours (shown on About/Privacy Policy/Terms/the chatbot), the court reservation rules (opening/closing time, how far ahead residents can book, how long an unpaid online booking holds its slot, and the reservation policy's reschedule notice and free-reschedule limit), and the letterhead seals. The Punong Barangay's name and **uploaded signature** (2026-10, Chairman only by default) print on all four documents; each document keeps the signatory it was issued under. |
+| 2.8.6 Sitios *(new, 2026-10)* | The barangay's list of sitios (Settings, Sitios), managed by the Chairman/Secretary. Every sitio field (households, residents, officials, survey, walk-in issuance) is a drop-down of this list; renaming a sitio updates every record that uses it. Not in the approved data dictionary; confirm with the adviser. |
 | My Profile | Each signed-in staff member can view their own account details (name, role, contact info). |
 
 ### Roles

@@ -45,7 +45,7 @@ switch ($action) {
         die('Unknown action.');
 }
 
-function validate_official_input(array $post): array {
+function validate_official_input(array $post, ?string $current_sitio = null): array {
     global $pdo;
     $errors = [];
     $data = [];
@@ -67,7 +67,10 @@ function validate_official_input(array $post): array {
     $data['email'] = trim($post['email'] ?? '') ?: null;
     $data['contact_no'] = trim($post['contact_no'] ?? '') ?: null;
     $data['national_id_no'] = trim($post['national_id_no'] ?? '') ?: null;
-    $data['sitio'] = trim($post['sitio'] ?? '') ?: null;
+    [$data['sitio'], $sitio_error] = sitio_resolve($pdo, $post['sitio'] ?? '', $current_sitio);
+    if ($sitio_error) {
+        $errors[] = $sitio_error;
+    }
     $data['house_no'] = trim($post['house_no'] ?? '') ?: null;
     $data['vaccination_status'] = ($post['vaccination_status'] ?? '') !== '' ? (int)$post['vaccination_status'] : null;
     $data['occupation'] = trim($post['occupation'] ?? '') ?: null;
@@ -187,7 +190,7 @@ function handle_edit(): void {
         die('Official/Staff not found or already archived.');
     }
 
-    [$errors, $data] = validate_official_input($_POST);
+    [$errors, $data] = validate_official_input($_POST, $existing['sitio'] ?? null);
 
     $image_path = $existing['image'];
     if (!empty($_FILES['image']['name'])) {

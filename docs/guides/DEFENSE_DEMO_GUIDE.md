@@ -67,11 +67,12 @@ Do this the day before and again one hour before.
 5. Start **ngrok**. Check that the PayMongo dashboard webhook points to
    `<APP_BASE_URL>/modules/webhooks/paymongo-webhook.php`. Without it a payment is taken but the
    request never turns Completed.
-6. Keep the sample ID image ready: `docs/guides/demo-assets/sample-gov-id.png`.
-7. Open the site in Chrome. Use two windows: one normal window for the resident and one
+6. Check **Settings, Sitios**: the seeded list has seven sitios. Replace the placeholder names with the real ones if you have them.
+7. Keep the sample ID image ready: `docs/guides/demo-assets/sample-gov-id.png`.
+8. Open the site in Chrome. Use two windows: one normal window for the resident and one
    incognito window for staff, so you can show a resident and a staff member without logging out.
-8. Set the browser zoom to 110 to 125 percent so the panel can read the screen.
-9. Do **not** click: Backup **Restore**, **Close round** (Chapter 4 explains), or anything under
+9. Set the browser zoom to 110 to 125 percent so the panel can read the screen.
+10. Do **not** click: Backup **Restore**, **Close round** (Chapter 4 explains), or anything under
    Data Retention.
 
 ---

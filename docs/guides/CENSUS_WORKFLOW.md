@@ -87,13 +87,14 @@ The rest of this document is the step-by-step for each role, then the edge cases
 ### 4.1 Barangay Secretary
 
 **A. Before the round**
-1. Open **Records, Household** and **Records, Resident**. Look for households with no residents,
+1. Open **Settings, Sitios** and check the list matches the barangay's sitios (add, rename or hide as needed). Every sitio field is a drop-down of this list.
+2. Open **Records, Household** and **Records, Resident**. Look for households with no residents,
    households with no sitio, and obvious duplicate people. Fix what you can now.
-2. Open **E-Services, Survey Rounds**. If a round is already open, finish or close it first (only
+3. Open **E-Services, Survey Rounds**. If a round is already open, finish or close it first (only
    one round can be open at a time).
-3. Fill in the **Open a round** form: a name such as "DILG request 2026", a start date and a
+4. Fill in the **Open a round** form: a name such as "DILG request 2026", a start date and a
    target end date. Press **Open round**.
-4. Tell the Health Workers the round is open and which sitios to start with.
+5. Tell the Health Workers the round is open and which sitios to start with.
 
 **B. During the round, every day**
 1. Open **E-Services, Survey Review**. The newest items are Health Worker proposals and resident
@@ -226,7 +227,9 @@ The Administrator has no role in collecting or reporting census data.
 | Boarders or non-relatives | There is no "boarder" role. | Use **Other** and a separate family number if they form their own unit. |
 | Companion of a single parent | A male live-in **Partner** counts as a male companion in the composition report. | Record the live-in partner as Partner, not as Other. (Confirm this definition with the barangay.) |
 | A grandmother lives in the house | **Parent** is not counted as a female guardian. Only a female Head, Spouse or Partner is. | Record her as Parent. The household is counted as "without a mother or female guardian" if no one else qualifies. |
-| House has no sitio | It appears under "No sitio". | Set the sitio in Household Records so reports group it correctly. |
+| House has no sitio | It appears under "No sitio". | Choose the sitio from the drop-down in Household Records so reports group it correctly. |
+| A sitio is missing from the drop-down | A form accepts only sitios in the list. | The Chairman or Secretary adds it under **Settings, Sitios**. |
+| A sitio is renamed or merged | Renaming updates every household, resident and official using it. A sitio people still use cannot be hidden. | Rename it, or move the households to another sitio first, then hide the old one. |
 
 ### 5.2 The round
 

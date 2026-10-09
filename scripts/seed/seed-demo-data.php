@@ -280,6 +280,7 @@ try {
 
     // Placeholders (not in the account list) so the records are complete.
     // Edit them in Household Records / Resident Records.
+    $pdo->prepare('INSERT IGNORE INTO sitios (name) VALUES (?)')->execute([$household_sitio]);
     $pdo->prepare('INSERT INTO households (household_number, address, sitio) VALUES (?, ?, ?)')
         ->execute([$household_number, $household_address, $household_sitio]);
     $household_id = (int) $pdo->lastInsertId();

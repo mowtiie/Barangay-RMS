@@ -143,7 +143,7 @@ foreach ($households as $h) {
         <div class="form-section-grid">
             <div class="form-group">
                 <label for="sitio">Sitio</label>
-                <input type="text" class="form-input" id="sitio" name="sitio" value="<?= esc(field_value('sitio', $old, $resident)) ?>">
+                <?php render_sitio_field($pdo, 'sitio', 'sitio', field_value('sitio', $old, $resident)); ?>
             </div>
 
             <div class="form-group">

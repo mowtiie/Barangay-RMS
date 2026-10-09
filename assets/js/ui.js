@@ -2626,7 +2626,12 @@ function initWalkinForm() {
                     house_no: d.house_no, sitio: d.sitio, sex: d.sex, civil_status: d.civil_status };
         Object.keys(map).forEach(function (id) {
             var el = form.querySelector('#' + id);
-            if (el) { el.value = map[id] || ''; }
+            if (!el) { return; }
+            var v = map[id] || '';
+            if (el.tagName === 'SELECT' && v !== '' && !Array.prototype.some.call(el.options, function (o) { return o.value === v; })) {
+                el.appendChild(new Option(v, v));
+            }
+            el.value = v;
         });
         var prov = form.querySelector('#pob_province');
         if (prov) { prov.dispatchEvent(new Event('change')); }

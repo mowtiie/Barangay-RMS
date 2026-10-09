@@ -174,7 +174,7 @@ $households = $can_pick_household
                                 </div>
                                 <div class="form-group" style="flex:1; min-width:160px;">
                                     <label for="sitio">Sitio</label>
-                                    <input type="text" id="sitio" name="sitio" maxlength="50" class="form-input" value="<?= esc($val('sitio')) ?>">
+                                    <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio')); ?>
                                 </div>
                             </div>
 
