@@ -1,16 +1,8 @@
 <?php
 /**
- * =====================================================================
- * MY HOUSEHOLD (resident side)  modules/resident/household/index.php
- * =====================================================================
- * A verified resident tells the barangay about the people in their own
- * household, so the roster stays current between survey rounds. Nothing
- * changes in the official record until staff review each report
- * (modules/admin/survey-review/). The rules (who may report, what is asked,
- * what is never asked) are in includes/household-roster.php; controller.php
- * enforces them. Shows the reports this resident has sent and where each one
- * stands, but never lists other residents' details back.
- * =====================================================================
+ * A verified resident reports the people in their own household. The rules, and what is and is not
+ * asked, are in includes/household-roster.php; controller.php enforces them. Shows the reports this
+ * resident has sent and their status, never other residents' details.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

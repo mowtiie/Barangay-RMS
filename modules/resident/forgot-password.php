@@ -1,19 +1,9 @@
 <?php
 /**
- * =====================================================================
- * FORGOT PASSWORD (resident)  modules/resident/forgot-password.php
- * =====================================================================
- * 2026-10. Public page, linked from the login form. Two steps on one URL,
- * held together by the session ($_SESSION['pw_reset']):
- *   1. enter your username or email  -> a 6-digit code is emailed
- *   2. enter the code + a new password
- * All logic is in includes/account-recovery.php (see its header for the
- * security rules: same reply for unknown accounts, lockout, devices signed
- * out, notice emailed). Every POST redirects back here (post/redirect/get)
- * with a flash message; the final success shows ?done=1 so the page can
- * offer a Log in button. Staff accounts are not handled here; the System
- * Administrator resets those.
- * =====================================================================
+ * Public page, two steps on one URL held together by $_SESSION['pw_reset']: enter username or email (a
+ * 6-digit code is emailed), then the code and a new password. All logic and the security rules are in
+ * includes/account-recovery.php. Every POST redirects back here (post/redirect/get) with a flash
+ * message; success shows ?done=1 so the page can offer a Log in button.
  */
 
 require_once __DIR__ . '/../../includes/init.php';

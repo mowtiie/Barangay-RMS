@@ -1,23 +1,16 @@
 <?php
 /**
- * =====================================================================
- * DATA RETENTION SCHEDULE  modules/resident/partials/retention-policy.php
- * =====================================================================
- * The published retention schedule, rendered straight from
- * retention_rules() / retention_kept_records() in
- * includes/data-retention.php  the SAME list the daily cleanup job
- * enforces, so what residents are told can't drift from what the
- * system does. Included by partials/privacy-content.php ("How Long We
- * Keep It"), which in turn appears on privacy-policy.php and in the
- * registration consent modal. Terms of Service links here (#retention).
- * =====================================================================
+ * The published retention schedule, rendered from retention_rules() / retention_kept_records() in
+ * includes/data-retention.php: the same list the daily job enforces, so what residents are told cannot
+ * drift from what the system does. Included by privacy-content.php ("How Long We Keep It"); the Terms
+ * link to #retention.
  */
 
 require_once __DIR__ . '/../../../includes/data-retention.php';
 ?>
 <p>
     Personal data that has served its purpose is <strong>permanently
-    deleted on a fixed schedule</strong> — for your security and so the
+    deleted on a fixed schedule</strong>, for your security and so the
     Barangay keeps no more than it needs. Deletion runs automatically
     every day; it cannot be undone.
 </p>
@@ -38,7 +31,7 @@ require_once __DIR__ . '/../../../includes/data-retention.php';
 <p><strong>Kept, and not on this schedule:</strong></p>
 <ul>
     <?php foreach (retention_kept_records() as $what => $why): ?>
-        <li><strong><?= esc($what) ?></strong> — <?= esc($why) ?></li>
+        <li><strong><?= esc($what) ?></strong>: <?= esc($why) ?></li>
     <?php endforeach; ?>
 </ul>
 

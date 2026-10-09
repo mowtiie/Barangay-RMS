@@ -1,22 +1,11 @@
 <?php
 /**
- * =====================================================================
- * CBMR CONTROLLER  modules/admin/cbmr/controller.php
- * =====================================================================
- * All writes for the quarterly CBMR (includes/cbmr.php), dispatched by
- * ?action=:
- *
- *   create   start a draft for a quarter that has begun        cbmr.edit
- *   save     keep the typed totals, still a draft              cbmr.edit
- *   submit   check every total is entered, freeze the counted  cbmr.submit
- *            figures next to them, lock the report
- *   reopen   a submitted report goes back to Draft; a reason   cbmr.reopen
- *            is required and logged
- *
- * Each case re-checks its own permission (CSRF first). Every write logs to
- * the Audit Trail with the quarter and report id only: the report holds
- * totals, never anyone's name or health condition.
- * =====================================================================
+ * All writes for the quarterly CBMR (includes/cbmr.php), by ?action=: create (cbmr.edit), save
+ * (cbmr.edit), submit (cbmr.submit: needs every total entered, freezes the counted figures, locks the
+ * report) and reopen (cbmr.reopen: back to Draft, a reason is required and logged). Each case
+ * re-checks its own permission after CSRF.
+ * Audit rows carry the quarter and report id only: the report holds totals, never a name or a health
+ * condition.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

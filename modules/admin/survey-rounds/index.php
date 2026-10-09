@@ -1,14 +1,4 @@
 <?php
-/**
- * =====================================================================
- * SURVEY ROUNDS  modules/admin/survey-rounds/index.php
- * =====================================================================
- * Every round with its status and progress, and (for the Chairman and
- * Secretary) a form to open one when none is open. A round is the one-time
- * household sweep a DILG request triggers; the work happens on round.php.
- * See includes/survey-rounds.php.
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/survey-rounds.php';

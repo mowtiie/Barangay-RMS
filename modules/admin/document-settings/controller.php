@@ -1,26 +1,13 @@
 <?php
 /**
- * =====================================================================
- * FEES CONTROLLER  modules/admin/document-settings/controller.php
- * =====================================================================
- * One POST action: ?action=save  updates document_type.fee_amount AND
- * (2026-10) document_type.validity_months for each canonical document,
- * AND (Phase 13) the court_reservation_fee barangay_settings row, AND
- * (2026-10, moved from Barangay Settings) docreq_online_copies, all in
- * one transaction. Any invalid value rejects the whole save with a
- * message (it used to be skipped silently). Chairman/Secretary only (document_settings.edit).
- * Every change is written to the Audit Trail via log_activity(), same
- * convention as the Role Permissions controller; the court fee change is
- * logged with the same phrasing modules/admin/barangay-settings/
- * controller.php uses for its own settings, since it genuinely is a
- * barangay_settings change.
- *
- * validity_months here is the CURRENT policy, applied only to documents
- * released from now on  an already-released document's validity is
- * frozen onto its own row at release time (validity_months_at_release,
- * set by handle_advance() in the Document Request controller) and is
- * never affected by a later save here. See includes/document-validity.php.
- * =====================================================================
+ * One POST action, ?action=save, in one transaction: document_type.fee_amount and validity_months for
+ * each canonical document, plus the barangay_settings rows court_reservation_fee and
+ * docreq_online_copies. Any invalid value rejects the whole save. document_settings.edit
+ * (Chairman/Secretary). Every change goes to the Audit Trail; the court fee uses the same phrasing as
+ * the Barangay Settings controller since it is a barangay_settings change.
+ * validity_months is the CURRENT policy and applies only to documents released from now on: a released
+ * document's validity is frozen on its own row at release (validity_months_at_release) and never
+ * changes (includes/document-validity.php).
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
@@ -168,7 +155,7 @@ try {
         log_activity(
             $staff_id,
             sprintf(
-                'Document validity changed: %s — %d -> %d month(s) (applies to documents released from now on only)',
+                'Document validity changed: %s, %d -> %d month(s) (applies to documents released from now on only)',
                 $change['name'],
                 $change['old'],
                 $change['new']

@@ -1,33 +1,14 @@
 <?php
 /**
- * =====================================================================
- * BARANGAY SETTINGS  modules/admin/barangay-settings/index.php
- * =====================================================================
- * Module 2.8.5 (docs/MODULE_SPEC.md). Lets the Chairman/Secretary edit
- * the small, fixed list of barangay-wide values in
- * includes/barangay-settings.php's catalog: the public contact block
- * (shown on About/Privacy Policy/Terms/the chatbot), the document
- * letterhead seals, and the court reservation rules (previously
- * hardcoded constants)  plus, since the 2026-10 revamp, the Punong
- * Barangay's name and uploaded signature on issued documents
- * (includes/document-signatory.php, versioned per document).
- *
- * ACCESS: barangay_settings.edit (default Chairman + Secretary) for the
- * catalog settings; barangay_settings.signature (default Chairman only)
- * for the signatory card. Either opens the page; each card shows only
- * what the user may change (the signatory card is read-only without
- * .signature). The controller re-checks both. NOT the System
- * Administrator, same reasoning as 2.6.1 Document Fee Settings: this
- * governs resident-facing service content/rules, not IT infrastructure.
- *
- * 2026-10 revamp (same pattern as Fees & Validity): cards that say where
- * each value shows up, live previews (footer contact block, letterhead,
- * signature block, court hours), preset dropdowns with "Custom…" for the
- * two court numbers, changed fields highlighted, a sticky save bar with
- * a change count, a leave-page warning, and an old → new summary to
- * confirm (initSettingsForm() in ui.js). A failed save keeps what was
- * typed and marks the field.
- * =====================================================================
+ * The Chairman/Secretary page for the settings in includes/barangay-settings.php (contact block,
+ * letterhead seals, court rules, CBMR deadline) plus the Punong Barangay's name and signature
+ * (includes/document-signatory.php).
+ * Access: barangay_settings.edit (Chairman + Secretary) for the catalog settings and
+ * barangay_settings.signature (Chairman only) for the signatory card. Either opens the page, each card
+ * shows only what the user may change, and the controller re-checks both. Not the System
+ * Administrator: this is resident-facing content, not IT config.
+ * initSettingsForm() in ui.js adds the live previews, changed-field highlighting, the sticky save bar
+ * and the old -> new confirmation.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

@@ -1,31 +1,10 @@
 <?php
 /**
- * =====================================================================
- * SHARED RESIDENT FORM  modules/admin/residents/_form.php
- * =====================================================================
- * form.php (add + edit modes) renders an IDENTICAL set of fields (per the
- * spec), so instead of maintaining two copies that could drift apart
- * every time a field is added/removed, both pages `require` this one
- * partial. It's not a standalone page (leading underscore signals
- * that  don't route to it directly).
- *
- * Grouped into labeled fieldsets (.form-section, assets/css/components.css)
- * instead of one flat 20-field grid  Personal Information / Contact
- * Information / Address & Household / Civic & Health Records / Photo.
- * Officials & Staff (officials/_form.php) shares this exact field set
- * and would read/edit better with the same treatment; not touched here
- * since only Resident Records was asked for  flag it if the two are
- * meant to stay in lockstep the way CLAUDE.md's "reuse it exactly for
- * the next similar module" convention otherwise expects.
- *
- * Expects these variables to already be set by the including page:
- *   $resident    assoc array of current DB values (empty [] when adding)
- *   $old         assoc array of resubmitted $_POST values after a failed
- *                validation attempt (empty [] on a normal, first page load)
- *   $errors      string[] of validation error messages to display
- *   $households  array of ['id', 'household_number', 'address', 'sitio'] rows
- *   $form_action where the form POSTs to, e.g. 'controller.php?action=add'
- * =====================================================================
+ * Shared by form.php (add and edit) so the two cannot drift. Not a standalone page. Expects $resident
+ * (current values, [] when adding), $old (the resubmitted POST after a failed validation), $errors,
+ * $households (rows of id, household_number, address, sitio) and $form_action.
+ * officials/_form.php shares most of this field set but does not have the same fieldset grouping; keep
+ * them in step if they are meant to stay in lockstep.
  */
 
 require_once __DIR__ . '/../../../includes/census-fields.php'; // EMPLOYMENT_STATUSES, EDUCATION_LEVELS, SECTOR_FLAGS (2026-10)

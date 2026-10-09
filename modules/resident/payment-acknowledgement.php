@@ -1,17 +1,9 @@
 <?php
 /**
- * =====================================================================
- * PAYMENT ACKNOWLEDGEMENT (resident side)
- * modules/resident/payment-acknowledgement.php?type=docreq|court&id=
- * =====================================================================
- * The resident's own copy of the Electronic Payment Acknowledgement that
- * was emailed after a PayMongo payment (includes/payment-acknowledgement.php),
- * so it is never lost with the email. Linked from the request view and
- * My Reservations, and from the email itself.
- *
- * Ownership is checked against the logged-in resident; "not yours" and
+ * The resident's own copy of the Electronic Payment Acknowledgement that was emailed after a PayMongo
+ * payment (includes/payment-acknowledgement.php), so it is never lost with the email
+ * (?type=docreq|court&id=). Ownership is checked against the logged-in resident; "not yours" and
  * "doesn't exist" both get the same 404.
- * =====================================================================
  */
 
 require_once __DIR__ . '/../../includes/init.php';

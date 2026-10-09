@@ -1,35 +1,15 @@
 <?php
 /**
- * =====================================================================
- * FAQ CHATBOT RULES  includes/chatbot-rules.php
- * =====================================================================
- * MODULE_SPEC.md 1.2: "Automated FAQ assistant embedded in the resident
- * portal ... rule-based/keyword matching is sufficient; no external LLM
- * API is assumed by the thesis."
- *
- * The keyword-matching "brain": an ordered list of rules, each a set of
- * trigger keywords plus a canned response. chatbot_answer() lowercases
- * the visitor's message, strips punctuation, and returns the response
- * of the FIRST rule with a trigger that appears in it. No match -> the
- * fallback. (The controller  modules/resident/chatbot/controller.php 
- * checks for a document-request reference code FIRST and answers that
- * with a live DB lookup instead, bypassing this file entirely; this
- * file's own chatbot_answer() stays exactly what its doc comment below
- * says: a pure function, no DB, no side effects.)
- *
- * Matching detail: triggers of 3 characters or fewer ("hi", "gps") are
- * matched as WHOLE WORDS so they don't fire inside unrelated words
- * ("this", "within"); longer triggers use plain substring matching as
- * the spec describes ("clearance" still matches "get a barangay
- * clearance").
- *
- * Responses may contain a little safe HTML (<strong>, <br>, and links
- * built by chatbot_link()). They never include any part of the
- * visitor's message, so the widget can render them as-is.
- *
- * NOT auto-loaded by includes/init.php  require_once this from the
- * chatbot controller only.
- * =====================================================================
+ * Keyword-matching FAQ bot (MODULE_SPEC 1.2, no LLM). chatbot_answer() returns the response of the
+ * FIRST rule whose trigger appears in the message, else the fallback. A pure function: no DB, no
+ * session, no side effects.
+ * - Triggers of 3 characters or fewer are matched as whole words so they do not fire inside other
+ *   words ("hi" in "this"); longer triggers match as substrings.
+ * - Responses may hold a little safe HTML (<strong>, <br>, chatbot_link()) and never echo any of the
+ *   visitor's message, so the widget can render them as-is.
+ * - The controller checks for a document reference code first and answers from the DB, bypassing this
+ *   file.
+ * Not auto-loaded; require_once it from the chatbot controller only.
  */
 
 require_once __DIR__ . '/barangay-settings.php';

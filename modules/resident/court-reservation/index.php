@@ -1,30 +1,16 @@
 <?php
 /**
- * =====================================================================
- * COURT RESERVATION (resident side)  modules/resident/court-reservation/index.php
- * =====================================================================
- * MODULE_SPEC.md 1.1.4  a month calendar of court availability plus a
- * booking form. Feeds `court_reservations` as status='Pending Payment';
- * the PayMongo webhook makes it 'Confirmed' once paid  no staff approval
- * (2026-10 revision, docs/plans/COURT_REVISION_PLAN.md). The resident must tick
- * the reservation policy (court_policy_items()) before paying.
- *
- * ACCESS: 'Resident' role AND verification_status = 'Verified'  the
- * same gate as Document Request (a reservation ties up a shared public
- * facility, so it needs a confirmed identity behind it). A resident
- * only ever gets a session once Verified; this re-checks the live row
- * anyway, and controller.php re-checks again before writing.
- *
- * Calendar colour coding (MODULE_SPEC.md 1.1.4):
- *   red   barangay-blocked date (event/holiday) OR has a Confirmed
- *          reservation. Blocked days aren't clickable; days that merely
- *          have a booking still are, because the court can be free at a
- *          DIFFERENT time that day  the controller does the precise
- *          time-overlap check.
- *   blue  has a booking awaiting payment (its time is held; still
- *          bookable at other times).
- *   open  nothing on the books.
- * =====================================================================
+ * Month calendar of court availability plus the booking form (MODULE_SPEC 1.1.4). A booking starts as
+ * 'Pending Payment' and the PayMongo webhook makes it 'Confirmed' once paid
+ * (docs/plans/COURT_REVISION_PLAN.md). The resident must tick the reservation policy
+ * (court_policy_items()) before paying.
+ * Access: Resident AND verification_status = 'Verified', re-checked against the live row here and
+ * again in controller.php (a reservation ties up a shared public facility, so a confirmed identity
+ * must stand behind it).
+ * Calendar colours: red = blocked date or has a Confirmed booking (blocked days are not clickable;
+ * booked days still are, because the court can be free at a different time, and the controller does
+ * the precise overlap check); blue = has a booking awaiting payment (still bookable at other times);
+ * open = nothing on the books.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

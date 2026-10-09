@@ -1,14 +1,7 @@
 <?php
 /**
- * =====================================================================
- * CBMR ENTRY FORM  modules/admin/cbmr/form.php
- * =====================================================================
- * Enter the totals for one quarter while its report is a Draft. The counted
- * lines (population, houses, facilities, age and sex counts) are shown as
- * they stand TODAY and cannot be typed; they are frozen when the report is
- * submitted. A submitted report goes to view.php instead. Writes go through
- * controller.php.
- * =====================================================================
+ * Enter the totals while the report is a Draft. The counted lines show as they stand today and are
+ * frozen at submit. A submitted report goes to view.php. Writes go through controller.php.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

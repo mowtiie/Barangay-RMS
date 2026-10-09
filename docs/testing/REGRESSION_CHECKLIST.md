@@ -42,9 +42,9 @@ steps 2–4 actually happens live.
       "Location not yet verified" changes to a verified state.
 - [ ] On opening the page, the **Terms of Service** modal (Step 1 of 2)
       appears on its own and the form behind it is dimmed and can't be
-      clicked. **I Agree — Next** stays disabled until you scroll to the
+      clicked. **I Agree and Continue** stays disabled until you scroll to the
       end of the text; Esc and clicking the backdrop do NOT close it.
-- [ ] Scroll to the end → **I Agree — Next** → **Privacy Policy** (Step
+- [ ] Scroll to the end → **I Agree and Continue** → **Privacy Policy** (Step
       2 of 2), its **I Agree** disabled again until scrolled; **← Back**
       returns to the Terms with its button still enabled.
 - [ ] **I Do Not Agree** (either step) → back on Home with a warning
@@ -476,7 +476,7 @@ Do it in this order so only the one throwaway change gets reverted:
 
 ---
 
-## Part G — Data retention (run on a THROWAWAY copy of the database)
+## Part G: Data retention (run on a THROWAWAY copy of the database)
 
 Real deletions can't be undone. Copy the DB first (phpMyAdmin → Export,
 then import into e.g. `census_retention_test`), point `.env`'s `DB_NAME`
@@ -525,7 +525,7 @@ when done.
 
 ---
 
-## Part H — Document validity (also safest on a throwaway copy)
+## Part H: Document validity (also safest on a throwaway copy)
 
 Distinct from Part G: this is how long an **issued** document stays
 valid for its purpose, not how long we keep its data.
@@ -563,7 +563,7 @@ valid for its purpose, not how long we keep its data.
 
 ---
 
-## Part I — One-time codes (OTP) (`docs/plans/OTP_PLAN.md`)
+## Part I: One-time codes (OTP) (`docs/plans/OTP_PLAN.md`)
 
 Needs working email (`MAIL_*` in `.env`) and accounts with real email
 addresses. Use your own inbox.
@@ -652,7 +652,7 @@ addresses. Use your own inbox.
 - [ ] `.env` `OTP_ENABLED=0` → logins skip the code, registration has no
       email-confirm box. Set it back to blank afterwards.
 
-## Part J — Registration location check (`includes/location-check.php`)
+## Part J: Registration location check (`includes/location-check.php`)
 
 Needs a phone with GPS (or Chrome DevTools → Sensors → Location to fake one).
 
@@ -669,7 +669,7 @@ Needs a phone with GPS (or Chrome DevTools → Sensors → Location to fake one)
 - [ ] **Review** shows the same badge and an embedded map; there is no
       Google Maps link anywhere on the page.
 
-## Part M — Household roster, reports and the quarterly CBMR (`docs/plans/CENSUS_FIELDS_PLAN.md` section 7)
+## Part M: Household roster, reports and the quarterly CBMR (`docs/plans/CENSUS_FIELDS_PLAN.md` section 7)
 
 Run `php scripts/migrations/migrate-roster-fields.php --apply`, `php scripts/migrations/migrate-cbmr.php --apply` and
 `php scripts/migrations/migrate-permissions.php --apply` first. The save actions below were tested with

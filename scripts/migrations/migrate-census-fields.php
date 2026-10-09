@@ -1,26 +1,11 @@
 <?php
 /**
- * =====================================================================
- * CENSUS FIELDS MIGRATION  scripts/migrations/migrate-census-fields.php
- * =====================================================================
- * 2026-10: the extra census details behind the Employment (unemployed)
- * report and the sector flags (includes/census-fields.php):
- *
- *   resident_records.employment_status        VARCHAR(20) NULL
- *   resident_records.educational_attainment   VARCHAR(30) NULL
- *   resident_records.is_pwd / is_solo_parent / is_ofw / is_osy
- *                                             TINYINT(1) NOT NULL DEFAULT 0
- *
- * Not in the approved data dictionary  confirm with the adviser.
- *
- * Run:
- *     php scripts/migrations/migrate-census-fields.php           # dry run
- *     php scripts/migrations/migrate-census-fields.php --apply
- *
- * Idempotent: each column is checked first and skipped if already there.
- * Existing rows get NULL / 0 (unknown / no), nothing is guessed from the
+ * Adds to resident_records (includes/census-fields.php): employment_status VARCHAR(20) NULL,
+ * educational_attainment VARCHAR(30) NULL, and is_pwd / is_solo_parent / is_ofw / is_osy TINYINT(1)
+ * NOT NULL DEFAULT 0. Not in the approved data dictionary; confirm with the adviser.
+ * Idempotent (each column is checked first). Existing rows get NULL / 0; nothing is guessed from the
  * free-text occupation.
- * =====================================================================
+ * Run: php scripts/migrations/migrate-census-fields.php [--apply].
  */
 
 if (PHP_SAPI !== 'cli') {

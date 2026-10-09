@@ -1,14 +1,4 @@
 <?php
-/**
- * =====================================================================
- * STAFF LOGIN  modules/admin/login.php
- * =====================================================================
- * Login page for the Record Management System side (System
- * Administrator, Barangay Chairman, Barangay Secretary, Barangay
- * Health Worker). Residents don't use this page  see
- * modules/resident/register.php for the public portal side.
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../includes/init.php';
 require_once __DIR__ . '/../../includes/document-signatory.php'; // document_image_data_uri() + barangay settings

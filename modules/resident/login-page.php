@@ -1,27 +1,11 @@
 <?php
 /**
- * =====================================================================
- * RESIDENT LOGIN  FULL PAGE (mobile)  modules/resident/login-page.php
- * =====================================================================
- * A real, standalone login page  paired with, but separate from,
- * login.php (the POST auth endpoint, unchanged: still JSON-only,
- * {ok,redirect}/{ok,error}). This file only renders the form; submitting
- * it is handled by assets/js/ui.js's initLoginPage(), which reuses the
- * exact same bindLoginForm() the login MODAL uses (partials/
- * login-modal.php) so both surfaces behave identically.
- *
- * Why this exists alongside the modal instead of replacing it: on a
- * narrow viewport, assets/js/ui.js's initLoginModal() sends the Login
- * button (and the require_resident_login() "?login=1" bounce  see
- * includes/role-guard.php) here instead of opening the dialog  no
- * address bar for a modal, and the back button doesn't close it
- * predictably. Desktop still gets the modal, unchanged.
- *
- * Full site chrome (partials/header.php/footer.php), same as
- * register.php  not a distraction-free standalone layout like the
- * staff modules/admin/login.php. No "already logged in" redirect guard
- * here, matching register.php, which doesn't have one either.
- * =====================================================================
+ * Full-page resident login for narrow screens. On a narrow viewport initLoginModal() in
+ * assets/js/ui.js sends the Login button (and the require_resident_login() ?login=1 bounce) here
+ * instead of opening the modal (no address bar for a modal, and Back does not close it predictably).
+ * It renders the form only; submitting reuses bindLoginForm() through initLoginPage(), so both
+ * surfaces behave identically. Desktop keeps the modal. No already-logged-in redirect, like
+ * register.php.
  */
 
 require_once __DIR__ . '/../../includes/init.php';

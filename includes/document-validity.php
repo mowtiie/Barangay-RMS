@@ -1,25 +1,10 @@
 <?php
 /**
- * =====================================================================
- * DOCUMENT VALIDITY  includes/document-validity.php
- * =====================================================================
- * 2026-10, per adviser: how long an ISSUED document stays valid for its
- * purpose, per document_type.validity_months, counted from the request's
- * release date. A policy/legal question about the paper document itself
- * ("this Certificate is valid for six (6) months from the date of
- * issue") -- NOT the same thing as data retention (how long WE keep the
- * request's personal data on our side; includes/data-retention.php).
- * Keep the two concepts and their wording separate wherever both appear
- * on the same page (e.g. the resident's own request view).
- *
- * Editable by Chairman/Secretary on the Fees & Validity page
- * (modules/admin/document-settings/), same table/permission as
- * includes/document-fees.php's fee_amount  not the System Administrator,
- * same reasoning (resident-facing service content, not IT config).
- *
- * Required by includes/document-requests.php, so every existing caller
- * of that file already has this.
- * =====================================================================
+ * How long an ISSUED document stays valid (document_type.validity_months, counted from the release
+ * date). This is about the paper document, NOT data retention (how long we keep personal data,
+ * includes/data-retention.php); keep the two separate wherever both appear on one page.
+ * Edited by the Chairman/Secretary on the Fees & Validity page, like fee_amount; not the System
+ * Administrator. Required by includes/document-requests.php.
  */
 
 const DOCREQ_VALIDITY_MIN_MONTHS = 0;   // 0 = never expires

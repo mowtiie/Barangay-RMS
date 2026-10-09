@@ -1,23 +1,10 @@
 <?php
 /**
- * =====================================================================
- * BHW SURVEY INTAKE  modules/admin/survey-review/bhw-intake.php
- * =====================================================================
- * The SAME survey a resident could fill out online (MODULE_SPEC.md
- * 1.1.3, "seniors / non-tech residents can still be surveyed in person
- * by a BHW, who encodes on their behalf"), but filled in by a BHW who
- * just visited someone house-to-house. Submits into the exact same
- * survey_submissions table and review queue as an online submission 
- * only submitted_via differs ('BHW-Assisted' vs 'Online').
- *
- * Role: Barangay Health Worker (per MODULE_SPEC.md) + System
- * Administrator (CLAUDE.md: Admin gets "everything ... all modules") 
- * NOT Secretary or Chairman, who already have direct Resident Records
- * CRUD and don't need a second path to the same data. See
- * controller.php's handle_intake() for the matching enforcement (this
- * page's guard is the display-side half; the write-side check is what
- * actually matters if someone bypasses this page and POSTs directly).
- * =====================================================================
+ * The same survey a resident can fill online (MODULE_SPEC 1.1.3), filled in by a BHW at a house visit,
+ * into the same survey_submissions table and review queue (only submitted_via differs:
+ * 'BHW-Assisted'). Not for the Secretary or Chairman, who have direct Resident Records access.
+ * The page guard is the display half; controller.php's handle_intake() is the write-side check that
+ * matters if someone POSTs directly.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

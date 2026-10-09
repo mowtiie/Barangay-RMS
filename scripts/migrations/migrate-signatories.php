@@ -1,34 +1,15 @@
 <?php
 /**
- * =====================================================================
- * SIGNATORIES MIGRATION  scripts/migrations/migrate-signatories.php
- * =====================================================================
- * 2026-10 Barangay Settings revamp: the Punong Barangay's uploaded
- * signature on issued documents, frozen per document at issue time (an
- * old document keeps the signatory it was issued under after an
- * election). See includes/document-signatory.php.
- *
- * NOT IN THE APPROVED DATA DICTIONARY  confirm with the adviser:
- *   - new table document_signatories
- *   - new column document_request.signatory_id (FK)
- *
- * It:
- *   1. creates document_signatories (same DDL as docs/DATABASE_SCHEMA.sql)
- *      and seeds its first, current row from the old barangay_settings
- *      key punong_barangay_name (no signature image yet);
- *   2. adds document_request.signatory_id + its foreign key;
- *   3. backfills signatory_id on every already-issued document to that
- *      first row  the best available answer, since who signed each one
- *      was never recorded before. They keep printing the name they print
- *      today, and never pick up a signature image uploaded later.
- * The old punong_barangay_name row is left in barangay_settings, unused.
- *
- * Run:
- *     php scripts/migrations/migrate-signatories.php           # dry run
- *     php scripts/migrations/migrate-signatories.php --apply
- *
- * Idempotent: each part checks before acting.
- * =====================================================================
+ * The Punong Barangay's uploaded signature on issued documents, frozen per document at issue time (an
+ * old document keeps its signatory after an election; includes/document-signatory.php). Not in the
+ * approved data dictionary; confirm with the adviser: a new table document_signatories and a new
+ * column document_request.signatory_id (FK).
+ * It creates the table and seeds its first, current row from the old barangay_settings key
+ * punong_barangay_name (no signature image yet), adds signatory_id and its FK, and backfills every
+ * already-issued document to that first row, the best available answer since who signed each was never
+ * recorded: they keep printing today's name and never pick up a signature uploaded later. The old
+ * punong_barangay_name row is left in barangay_settings, unused.
+ * Run: php scripts/migrations/migrate-signatories.php [--apply]. Idempotent per part.
  */
 
 if (PHP_SAPI !== 'cli') {

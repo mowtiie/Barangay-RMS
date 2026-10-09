@@ -1,46 +1,23 @@
 <?php
 /**
- * =====================================================================
- * ELECTRONIC PAYMENT ACKNOWLEDGEMENT  includes/payment-acknowledgement.php
- * =====================================================================
- * 2026-10, per adviser: a resident who pays online through PayMongo is
- * emailed an acknowledgement of the payment. PayMongo's own receipt
- * doesn't cover this: our Links checkout collects no email address.
- *
- * Titled "Electronic Payment Acknowledgement", NOT "Official Receipt"
- * (decided 2026-10)  a barangay's Official Receipt is the
- * COA-accountable printed form, which this system does not issue.
- *
- * FLOW (outbox pattern, table `email_log`):
- *   1. QUEUE  modules/webhooks/paymongo-webhook.php calls
- *      payment_ack_queue() right after it inserts the PayMongo
- *      transactions row, inside the same DB transaction. It only writes
- *      a row: SMTP can take seconds, and PayMongo retries slow webhooks.
- *      The row's dedupe_key means a retried delivery can't queue twice.
- *   2. SEND  email_process_queue() claims each due row and sends it.
- *      Triggers, all sharing the same claim, so none can double-send:
- *        - scripts/cron/send-queued-emails.php from cron (every 5 minutes)
- *        - maybe_send_queued_emails(), piggybacked on staff page loads
- *        - maybe_send_resident_emails(), on the paying resident's own
- *          page loads, so the email usually goes out as soon as they
- *          come back from PayMongo
- *   3. RETRY  a failed send is retried up to EMAIL_MAX_ATTEMPTS times,
- *      EMAIL_RETRY_AFTER_MINUTES apart; rows older than
- *      EMAIL_MAX_AGE_DAYS are never sent (e.g. after restoring an old
- *      backup).
- *
- * Recipient: the resident's ACCOUNT email (resident_records.email),
- * falling back to the request's own email field. Neither on file  the
- * row is recorded as Skipped; a payment is never blocked or rolled back
- * over an email.
- *
- * Contents are deliberately minimal (same data-minimisation rule as the
- * QR verification page): acknowledgement number, reference code, what
- * was paid for, amount, method, PayMongo reference, date paid, payer
- * name. No birth date, address, or request purpose. The acknowledgement
- * is rebuilt from the payment record each time, so it stays viewable in
- * the portal after its email_log row is purged by data retention.
- * =====================================================================
+ * Emails a resident an "Electronic Payment Acknowledgement" after an online PayMongo payment
+ * (PayMongo's own receipt does not cover it: our Links checkout collects no email). Not titled
+ * "Official Receipt": the barangay's OR is the COA-accountable printed form, which this system does
+ * not issue.
+ * Outbox pattern (table email_log):
+ * 1. QUEUE: the PayMongo webhook calls payment_ack_queue() inside the same DB transaction as the
+ *    transactions insert. It only writes a row (SMTP is slow and PayMongo retries slow webhooks);
+ *    dedupe_key stops a retried delivery queuing twice.
+ * 2. SEND: email_process_queue() claims each due row. The triggers share the claim, so none can
+ *    double-send: scripts/cron/send-queued-emails.php (every 5 minutes), maybe_send_queued_emails() on
+ *    staff page loads, maybe_send_resident_emails() on the paying resident's page loads.
+ * 3. RETRY: up to EMAIL_MAX_ATTEMPTS, EMAIL_RETRY_AFTER_MINUTES apart; rows older than
+ *    EMAIL_MAX_AGE_DAYS are never sent (e.g. after restoring an old backup).
+ * The recipient is the account email, falling back to the request's own; with neither, the row is
+ * Skipped. A payment is never blocked over an email.
+ * Contents are minimal (acknowledgement number, reference, what was paid, amount, method, PayMongo
+ * reference, date, payer name) and rebuilt from the payment record, so it stays viewable in the portal
+ * after its email_log row is purged.
  */
 
 require_once __DIR__ . '/constants.php';
@@ -625,12 +602,12 @@ function payment_ack_email_status_text(?array $email): string
     $to = $email['recipient'] ? ' to ' . $email['recipient'] : '';
     return match ($email['status']) {
         EMAIL_STATUS_SENT    => 'Emailed' . $to . ' on ' . date('M j, Y g:i A', strtotime($email['date_sent'] ?: $email['date_modified'])) . '.',
-        EMAIL_STATUS_PENDING, EMAIL_STATUS_SENDING => 'Queued — will be emailed' . $to . ' shortly.',
+        EMAIL_STATUS_PENDING, EMAIL_STATUS_SENDING => 'Queued: will be emailed' . $to . ' shortly.',
         EMAIL_STATUS_FAILED  => 'Sending' . $to . ' failed (attempt ' . (int) $email['attempts'] . ' of ' . EMAIL_MAX_ATTEMPTS . '): '
                                 . ($email['last_error'] ?: 'unknown error')
                                 . ((int) $email['attempts'] < EMAIL_MAX_ATTEMPTS ? ' It will be retried automatically.' : ''),
-        EMAIL_STATUS_SKIPPED => 'Not emailed — the resident has no email address on file.',
-        EMAIL_STATUS_LOGGED  => 'Not emailed — email sending isn\'t set up on this server, so a preview copy was saved instead.',
+        EMAIL_STATUS_SKIPPED => 'Not emailed: the resident has no email address on file.',
+        EMAIL_STATUS_LOGGED  => 'Not emailed: email sending isn\'t set up on this server, so a preview copy was saved instead.',
         default              => 'Status: ' . $email['status'],
     };
 }

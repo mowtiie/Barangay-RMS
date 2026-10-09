@@ -1,26 +1,14 @@
 <?php
 /**
- * =====================================================================
- * BARANGAY SETTINGS CONTROLLER  modules/admin/barangay-settings/controller.php
- * =====================================================================
- * One POST action: ?action=save. Validates each posted value against
- * its catalog type (barangay_settings_catalog()), upserts changed keys,
- * and writes one Audit Trail row per change  same convention as the
- * Role Permissions and Document Fee Settings controllers.
- *
- * Two permissions (2026-10 revamp), each checked for its own part:
- *   - barangay_settings.edit       contact info, court rules, letterhead seals
- *   - barangay_settings.signature  the Punong Barangay name + signature
- *     (versioned, includes/document-signatory.php: a change makes a new
- *     current signatory; issued documents keep theirs)
- * A part the user can't change is ignored even if posted.
- *
- * Any invalid value saves nothing: the typed values are flashed back
- * (flash_form_errors(), errors keyed by field) so the page can re-show
- * them with the field marked. Uploaded files are validated BEFORE the
- * transaction and only then written; a file stored for a save that then
- * fails is left orphaned on disk (harmless: random name, deny-all folder).
- * =====================================================================
+ * One POST action, ?action=save. Validates each value against its catalog type
+ * (barangay_settings_catalog()), upserts changed keys and writes one Audit Trail row per change.
+ * Two permissions, each checked for its own part: barangay_settings.edit (contact info, court rules,
+ * CBMR deadline, seals) and barangay_settings.signature (the Punong Barangay name and signature,
+ * versioned in includes/document-signatory.php). A part the user cannot change is ignored even if
+ * posted.
+ * Any invalid value saves nothing: the typed values are flashed back with errors keyed by field.
+ * Uploads are validated before the transaction; a file stored for a save that then fails is left
+ * orphaned on disk (harmless: random name, deny-all folder).
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

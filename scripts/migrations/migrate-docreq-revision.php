@@ -1,49 +1,25 @@
 <?php
 /**
- * =====================================================================
- * DOCUMENT REQUEST REVISION MIGRATION  scripts/migrations/migrate-docreq-revision.php
- * =====================================================================
- * 2026-10, per adviser: Phase 1 (schema + foundations) of
- * docs/plans/DOCREQ_REVISION_PLAN.md, items S1–S12 of its §11. None of this is
- * in the original data dictionary  confirm with the adviser (the plan's
- * §15 sign-off list). S13 (the online copy limit) is a barangay_settings
- * key with a catalog default, so it needs no DDL here.
- *
- *   S1  document_request.channel ('online' | 'walkin'), backfilled
- *       'walkin' where resident_id IS NULL. Walk-ins will link to the
- *       resident they were autofilled from, so "no resident" can no
- *       longer mean "walk-in".
- *   S2  document_request.purpose_id  FK -> document_purpose (NULL = Other)
- *   S3  document_request.issued_at, backfilled for Completed rows from
- *       COALESCE(date_modified, date_added)  validity used to be counted
- *       from date_modified, which any later UPDATE would shift.
- *   S4  document_request.copies_allowed / copies_granted
- *   S5  document_request.issued_by  FK -> users
- *   S6  document_request.revoked_at / revoked_by (FK -> users) / revoke_reason
- *   S7  document_request.fee_note
- *   S8  new table document_copies (one row per numbered printed copy)
- *   S9  new table document_purpose (+ seed list, plan §8)
- *   S10 document_request_status rows 'Awaiting Payment', 'Revoked'
- *   S11 payment_type row 'Cash'
- *   S12 user_logs.user_id NULL + resident_id (FK -> resident_records,
- *       ON DELETE SET NULL) + CHECK at most one actor
- *   C   (Phase 5) closes requests still in the retired Submitted /
- *       Evaluation flow: status Revoked with a reason, logged as `system`
- *   R   deletes role_permissions rows of permission keys later phases
- *       retired from the catalog (RETIRED_PERMISSION_KEYS, near the end)
- *
- * Re-run it after pulling each later phase. Apart from C and R it is
- * purely additive.
- *
- * Run:
- *     php scripts/migrations/migrate-docreq-revision.php           # dry run
- *     php scripts/migrations/migrate-docreq-revision.php --apply
- *
- * Idempotent: every step checks before acting, so a re-run reports
- * "already migrated" for whatever is already in place. MariaDB commits
- * DDL implicitly, so steps are applied one by one rather than in a single
- * transaction; a failed run can simply be re-run after fixing the cause.
- * =====================================================================
+ * Phase 1 of docs/plans/DOCREQ_REVISION_PLAN.md (steps S1 to S12 of its section 11). None of it is in
+ * the original data dictionary; confirm with the adviser (plan section 15). S13 (the online copy
+ * limit) is a barangay_settings key with a catalog default, so it needs no DDL.
+ * - S1 document_request.channel ('online' | 'walkin'), backfilled 'walkin' where resident_id IS NULL
+ *   (walk-ins now link to a resident, so "no resident" no longer means walk-in).
+ * - S2 purpose_id (FK; NULL = Other). S3 issued_at, backfilled from COALESCE(date_modified,
+ *   date_added) because validity used to count from date_modified, which any later UPDATE shifts.
+ * - S4 copies_allowed / copies_granted. S5 issued_by. S6 revoked_at / revoked_by / revoke_reason. S7
+ *   fee_note.
+ * - S8 table document_copies. S9 table document_purpose plus its seed list. S10 statuses 'Awaiting
+ *   Payment' and 'Revoked'. S11 payment_type 'Cash'.
+ * - S12 user_logs.user_id NULL plus resident_id (FK, ON DELETE SET NULL) and a CHECK of at most one
+ *   actor.
+ * - C closes requests still in the retired Submitted / Evaluation flow (status Revoked with a reason,
+ *   logged as `system`). R deletes role_permissions rows of permission keys later phases retired
+ *   (RETIRED_PERMISSION_KEYS near the end).
+ * Re-run it after pulling each later phase; apart from C and R it is purely additive and idempotent.
+ * MariaDB commits DDL implicitly, so steps apply one by one, and a failed run can simply be re-run
+ * after fixing the cause.
+ * Run: php scripts/migrations/migrate-docreq-revision.php [--apply].
  */
 
 if (PHP_SAPI !== 'cli') {

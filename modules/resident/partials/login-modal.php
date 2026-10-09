@@ -1,31 +1,11 @@
 <?php
 /**
- * =====================================================================
- * LOGIN MODAL  modules/resident/partials/login-modal.php
- * =====================================================================
- * Floating login dialog for the resident portal, triggered by the
- * data-login-modal-trigger button in the navbar (partials/header.php).
- * Included once by partials/footer.php so it appears on every resident-
- * facing page.
- *
- * Login is modal-ONLY (2026-09 revision)  there is no standalone login
- * page to fall back to. The form submits via fetch() to login.php, which
- * always responds with JSON now instead of re-rendering a page:
- * {ok:true, redirect:<url>} on success (initLoginModal() navigates
- * there), or {ok:false, error:<message>} on failure (shown in
- * #login-modal-error, right here in the modal  the browser never
- * navigates away). See assets/js/ui.js's initLoginModal().
- *
- * Behaviour (open/close/Escape/submit) all wired by initLoginModal(),
- * which also handles focus management, backdrop clicks, and auto-opening
- * this modal when the page loads with ?login=1 (require_resident_login()
- * and destroy_session() redirect here when a resident-only page needs a
- * session that isn't there).
- *
- * $portal and BASE_URL are already defined by init.php / header.php by
- * the time footer.php pulls this in; the ?? fallback keeps it safe if
- * something includes it standalone.
- * =====================================================================
+ * The resident login dialog, opened by the data-login-modal-trigger button in partials/header.php and
+ * included once by partials/footer.php. Login is modal-only: the form submits by fetch() to login.php,
+ * which answers JSON ({ok:true, redirect} or {ok:false, error}, shown in #login-modal-error), so the
+ * browser never navigates away. initLoginModal() in assets/js/ui.js handles open/close, focus,
+ * backdrop clicks and auto-opening on ?login=1 (where require_resident_login() and destroy_session()
+ * redirect).
  */
 
 $modal_portal = $portal ?? (BASE_URL . '/modules/resident');

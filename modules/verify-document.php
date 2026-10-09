@@ -1,44 +1,21 @@
 <?php
 /**
- * =====================================================================
- * PUBLIC DOCUMENT VERIFICATION  modules/verify-document.php
- * =====================================================================
- * The page a released document's QR code points at (MODULE_SPEC.md 2.3).
- * Anyone  a bank teller, an employer, another office  can open this
- * with the code from the QR and confirm the document is genuine and see
- * its issuance details. Also reachable by typing in the short reference
- * code printed on the document (Phase 14) for anyone without a working
- * scanner  same `?code=` param either way, disambiguated by length:
- *   - 32 lowercase hex chars -> document_request.qr_code_value (what the
- *     QR encodes; a 128-bit random token  see includes/qr.php)
- *   - 6 chars -> document_request.ref_code (the short code residents
- *     already see everywhere else  tracker, Revenue Records, etc.)
- * Anything else can't be either, so it's treated as a miss without
- * touching the database.
- *
- * PUBLIC: no login. The QR path's token is unguessable, so it carries no
- * meaningful enumeration risk on its own  but ref_code is only 6 chars
- * from a 32-symbol alphabet, guessable at scale, which is what
- * document_verify_is_locked_out() (includes/document-requests.php) exists
- * to bound. We still keep the response minimal either way (RA 10173, data
- * minimisation): document type, reference code, the name it was issued
- * to, its purpose, the release date and validity. Purpose stays because
- * a verifier needs to know what the document was issued FOR (e.g. a
- * clearance for employment, presented for something else). No contact
- * details, no address, no DOB.
- *
- * Every lookup  hit or miss  is written to error_log() (see the note
- * below on why not user_logs), and every MISS also writes a row to
- * document_verify_attempts so a burst of wrong guesses from one IP gets
- * throttled before it can enumerate real documents.
- *
- * UI (2026-10 revamp): uses the public portal's top bar + footer. With
- * no code it's a form-first landing page (it used to open on a red "No
- * code provided" error); with a code it shows one clear result state
- * genuine / genuine but expired / not found / too many attempts  plus a
- * "Checked on" time (people screenshot it as proof) and a way to check
- * another document.
- * =====================================================================
+ * The page a document's QR code points at (MODULE_SPEC 2.3): anyone can confirm a document is genuine
+ * and see its issuance details, using the QR token or the short printed reference code. Both arrive as
+ * ?code= and are told apart by length: 32 lowercase hex characters = document_request.qr_code_value (a
+ * 128-bit random token), 6 characters = ref_code. Anything else is a miss without touching the
+ * database.
+ * Public, no login. The QR token is unguessable, but ref_code is only 6 characters from a 32-symbol
+ * alphabet and guessable at scale, which document_verify_is_locked_out()
+ * (includes/document-requests.php) bounds: every MISS writes a document_verify_attempts row so a burst
+ * of wrong guesses from one IP is throttled. Every lookup, hit or miss, goes to error_log() (user_logs
+ * needs a staff user).
+ * The response stays minimal (RA 10173): document type, reference code, the name it was issued to, the
+ * purpose (a verifier must know what it was issued FOR), release date and validity. No contact
+ * details, address or birth date.
+ * With no code it is a form-first landing page; with a code it shows one result state (genuine,
+ * genuine but expired, not found, too many attempts) and a "Checked on" time, since people screenshot
+ * it as proof.
  */
 
 require_once __DIR__ . '/../includes/init.php';

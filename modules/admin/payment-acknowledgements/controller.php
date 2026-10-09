@@ -1,18 +1,10 @@
 <?php
 /**
- * =====================================================================
- * PAYMENT ACKNOWLEDGEMENT CONTROLLER  modules/admin/payment-acknowledgements/controller.php
- * =====================================================================
- * action=resend  email a resident's Electronic Payment Acknowledgement
- * again (includes/payment-acknowledgement.php). Always to the resident's
- * CURRENT account email, never an address typed in here, so this can't
- * be used to send a resident's payment details elsewhere. Sent right
- * away (staff are waiting for the result); if that fails, the queue
- * retries it like any other email. Logged to the Audit Trail.
- *
- * Gated by the parent record's own permission (payment_ack_permission()):
- * document_requests.view or court_reservations.manage.
- * =====================================================================
+ * action=resend emails a resident's Electronic Payment Acknowledgement again, ALWAYS to the resident's
+ * CURRENT account email, never an address typed here, so it cannot be used to send payment details
+ * elsewhere. Sent right away (staff are waiting); on failure the queue retries it. Logged to the Audit
+ * Trail.
+ * Gated by the parent record's own permission (payment_ack_permission()).
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

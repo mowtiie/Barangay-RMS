@@ -1,12 +1,4 @@
 <?php
-/**
- * =====================================================================
- * VOTER STATUS REPORT  modules/admin/reports/voter-status.php
- * =====================================================================
- * Residents filtered by voter registration status (Registered / Not Registered),
- * with subtotals for each. Follows the Population Report pattern.
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/census-fields.php';   // employment / education / sector filters

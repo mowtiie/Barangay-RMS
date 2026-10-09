@@ -1,19 +1,9 @@
 <?php
 /**
- * =====================================================================
- * RESIDENTS PORTAL  ANNOUNCEMENTS  modules/resident/announcements.php
- * =====================================================================
- * Public grid of posted announcements (MODULE_SPEC.md 1.3). No login
- * required to view. Posting/editing is staff-side (modules/admin/
- * announcements/)  this page only reads. Each card links through to
- * announcements-view.php for the full text + full-size infographic.
- *
- * Image note: announcements.file_name holds one path relative to /uploads/
- * (e.g. 'announcements/ab12cd.jpg') or, with several images, a JSON array
- * of them; see includes/announcement-images.php. The grid card shows the
- * first (the cover) cropped to a 16:9 thumbnail, with a "N photos" badge
- * when there are more; announcements-view.php shows them all, whole.
- * =====================================================================
+ * Public grid of posted announcements (MODULE_SPEC 1.3), read-only; each card links to
+ * announcements-view.php. file_name is one path under /uploads/ or a JSON array of them
+ * (includes/announcement-images.php): the card shows the first (the cover) cropped to 16:9, with an "N
+ * photos" badge when there are more.
  */
 
 require_once __DIR__ . '/../../includes/init.php';

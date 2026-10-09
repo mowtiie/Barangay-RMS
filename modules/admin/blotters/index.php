@@ -1,13 +1,4 @@
 <?php
-/**
- * =====================================================================
- * BLOTTER RECORDS  modules/admin/blotters/index.php
- * =====================================================================
- * Lists blotters with search by complainant/complainee/title.
- * Status filter dropdown for quick filtering.
- * Status badges: Scheduled (gray), Active (red), Settled (green).
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 

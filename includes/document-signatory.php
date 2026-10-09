@@ -1,34 +1,16 @@
 <?php
 /**
- * =====================================================================
- * DOCUMENT SIGNATORY + LETTERHEAD IMAGES  includes/document-signatory.php
- * =====================================================================
- * 2026-10 Barangay Settings revamp.
- *
- * SIGNATORY: the Punong Barangay name + uploaded signature image printed
- * on all four documents (online copies and walk-in printouts). Versioned
- * in document_signatories: the row with archive IS NULL is the current
- * one; changing either the name or the signature archives it and adds a
- * new row, and every issued document records the row it was issued
- * under (document_request.signatory_id, set by docreq_issue_online() and
- * the walk-in controller). So a document issued before an election
- * keeps its own signatory forever. Not in the approved data dictionary
- * (scripts/migrations/migrate-signatories.php)  confirm with the adviser.
- *
- * LETTERHEAD SEALS: the barangay seal (left) and municipal seal (right)
- * of the document letterhead, barangay_settings keys seal_barangay /
- * seal_municipal (relative upload paths, '' = none). Not frozen per
- * document: a seal isn't tied to a person or a term.
- *
- * FILES: uploads/document-images/, which has a deny-all .htaccess (a
- * signature image must not be fetchable by URL). Pages never link to
- * the files; they embed them as data: URIs read off disk
- * (document_image_data_uri()), so the only way to see one is through a
- * page that already passed its own access check: the document printout
- * or the Barangay Settings page. Uploads reuse handle_image_upload()
- * (random filename, MIME sniffed from the bytes) with a smaller size cap.
- * Files are never deleted: an old document still needs its signature.
- * =====================================================================
+ * The Punong Barangay's name and uploaded signature printed on every document, plus the letterhead
+ * seals.
+ * - Versioned in document_signatories: the row with archive IS NULL is current. Changing the name or
+ *   signature archives it and adds a row, and each issued document records the row it was issued under
+ *   (document_request.signatory_id), so an old document keeps its own signatory. Not in the approved
+ *   data dictionary (scripts/migrations/migrate-signatories.php); confirm with the adviser.
+ * - Seals are barangay_settings keys seal_barangay / seal_municipal (relative paths, '' = none) and
+ *   are not frozen per document.
+ * - Files live in uploads/document-images/ behind a deny-all .htaccess and are embedded as data: URIs
+ *   (document_image_data_uri()), never linked, so they are only visible through a page that passed its
+ *   own access check. Files are never deleted: an old document still needs its signature.
  */
 
 require_once __DIR__ . '/barangay-settings.php';

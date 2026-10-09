@@ -1,49 +1,15 @@
 <?php
 /**
- * =====================================================================
- * DATABASE SETUP  scripts/setup/setup-database.php
- * =====================================================================
- * One-command version of docs/guides/SETUP.md §4 ("Create the database and
- * import the schema" + "Seed the role-permissions matrix"), for anyone
- * who'd rather run one CLI command than click through phpMyAdmin:
- *
- *     php scripts/setup/setup-database.php            # dry run  reports only
- *     php scripts/setup/setup-database.php --apply    # create + import + seed
- *     php scripts/setup/setup-database.php --apply --drop
- *                                                # DROP the existing
- *                                                # database first, then
- *                                                # recreate it  DESTROYS
- *                                                # everything currently
- *                                                # in it
- *
- * It:
- *   1. connects to the MySQL/MariaDB SERVER named by .env (DB_HOST/
- *      DB_USER/DB_PASS)  deliberately WITHOUT selecting DB_NAME yet,
- *      since the whole point is that database might not exist,
- *   2. creates DB_NAME (utf8mb4) if it doesn't already exist,
- *   3. imports docs/DATABASE_SCHEMA.sql into it  reusing the same
- *      quote/comment-aware statement splitter and PDO-exec loop the
- *      Backup & Restore module (2.8.3) already uses for restoring a
- *      .sql dump (includes/backup-helper.php's
- *      backup_restore_php_native()), so this doesn't reinvent that
- *      parsing, and
- *   4. seeds the role-permissions matrix by running
- *      `php scripts/migrations/migrate-permissions.php --apply` as a subprocess
- *      (module 2.8.4 Phase A)  required, or every Chairman/Secretary/
- *      BHW is locked out of every module (has_permission() fails closed
- *      on an empty role_permissions table).
- *
- * Deliberately does NOT run scripts/seed/seed-demo-data.php  that's a
- * separate, opt-in step (docs/guides/SETUP.md "Optional: seed the first accounts"),
- * and this script's job stops at "an empty, usable database".
- *
- * SAFETY: without --apply this only reports what it would do. With
- * --apply but no --drop, it REFUSES to touch a database that already
- * has tables in it (same "don't half-run into existing data" posture
- * as seed-demo-data.php's existing-account check)  pass --drop as well to
- * explicitly wipe and recreate it. There is no in-between "keep some
- * tables" mode; --drop nukes the whole database.
- * =====================================================================
+ * One-command version of docs/guides/SETUP.md section 4, for anyone who prefers it to phpMyAdmin. It
+ * connects to the server in .env WITHOUT selecting DB_NAME (it may not exist), creates it (utf8mb4),
+ * imports docs/DATABASE_SCHEMA.sql with the same quote/comment-aware splitter Backup & Restore uses
+ * (backup_restore_php_native()), and seeds the role permissions by running
+ * scripts/migrations/migrate-permissions.php --apply as a subprocess. That last step is required:
+ * has_permission() fails closed on an empty role_permissions table, so every Chairman, Secretary and
+ * BHW would be locked out.
+ * It does NOT seed accounts or demo data; that is the separate opt-in seed-demo-data.php.
+ * Safety: without --apply it only reports. With --apply and no --drop it REFUSES a database that
+ * already has tables; --drop wipes and recreates the whole database (there is no in-between mode).
  */
 
 if (PHP_SAPI !== 'cli') {

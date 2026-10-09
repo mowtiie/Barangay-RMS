@@ -1,14 +1,4 @@
 <?php
-/**
- * =====================================================================
- * OFFICIALS/STAFF CONTROLLER  modules/admin/officials/controller.php
- * =====================================================================
- * Same pattern as Resident Records controller: all database writes for
- * this module go through this one file, dispatched by ?action=add/edit/
- * archive. See residents/controller.php for detailed explanation of
- * why this pattern exists.
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/input-validation.php'; // shared name / contact rules (2026-10)

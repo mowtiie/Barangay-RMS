@@ -1,12 +1,4 @@
 <?php
-/**
- * =====================================================================
- * VIEW HOUSEHOLD MEMBERS  modules/admin/households/view-members.php
- * =====================================================================
- * READ-ONLY page: shows all residents assigned to a household.
- * No adding/removing from here  that's done in Resident Records.
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 

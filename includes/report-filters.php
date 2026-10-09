@@ -1,51 +1,14 @@
 <?php
 /**
- * =====================================================================
- * REPORT FILTERS  includes/report-filters.php
- * =====================================================================
- * Shared filter engine for the operational reports (modules/admin/
- * reports/). Before this, every report hand-rolled the same four things:
- * read $_GET, build the WHERE fragment + params, render the <select>s,
- * and hand the applied filters to report_meta(). Now a report declares a
- * spec and gets all of that back.
- *
- *   $filters = report_filters([
- *       'sitio' => ['type' => 'select', 'label' => 'Sitio / Purok',
- *                   'options' => $sitio_options],
- *       'age'   => ['type' => 'range', 'label' => 'Age',
- *                   'column' => 'TIMESTAMPDIFF(YEAR, dob, CURDATE())'],
- *   ]);
- *
- *   $where  = "archive IS NULL AND residency_status = 'Active'" . $filters['sql'];
- *   $params = $filters['params'];
- *   ... run the query ...
- *   $meta = report_meta('Population Report', $filters['meta'], count($rows));
- *   ... in the page body ...
- *   render_report_filters('population.php', $filters);
- *
- * FILTER TYPES
- *   select     exact match on a column.
- *              ['options' => list|assoc, 'column' => sql col (default: key)]
- *              GET: <key>
- *   range      numeric min / max over an expression.
- *              ['column' => 'expr']              GET: <key>_min, <key>_max
- *   daterange  from / to over a DATE column.
- *              ['column' => 'col']               GET: <key>_from, <key>_to
- *   search     case-insensitive LIKE across one or more columns.
- *              ['columns' => ['a', 'b']]         GET: <key>
- *   choice     dropdown where each option carries a canned SQL predicate.
- *              ['map' => ['65-69' => 'age BETWEEN 65 AND 69', ...],
- *               'labels' => ['65-69' => '65 to 69']]   GET: <key>
- *   flag       checkbox that appends a canned SQL predicate when ticked.
- *              ['sql' => 'expr']                 GET: <key>=1
- *
- * SAFETY  the same rule as includes/list-controls.php's ORDER BY builder:
- * `column`, `columns`, and the `map` / `sql` predicates are COMPILE-TIME
- * strings written in a report's own spec array, never user input, so they
- * are interpolated directly. Only the VALUES a user types or picks go
- * through `?` placeholders (select / range / daterange / search) or are
- * checked against the option whitelist (choice / flag).
- * =====================================================================
+ * Declarative filter engine for the reports: a page declares a spec, report_filters() reads $_GET and
+ * returns the WHERE fragment, params, meta, chips and errors, and render_report_filters() draws the
+ * form.
+ * Types and their GET keys: select (<key>), range (<key>_min, <key>_max), daterange (<key>_from,
+ * <key>_to), search (<key>), choice (<key>; each option carries a canned predicate via 'map' and
+ * 'labels'), flag (<key>=1).
+ * SAFETY: `column`, `columns` and the `map` / `sql` predicates are compile-time strings written in a
+ * report's own spec, never user input, so they are interpolated. Only user VALUES go through ?
+ * placeholders or are checked against the option whitelist. Never build a spec from request data.
  */
 
 /**

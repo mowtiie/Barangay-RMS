@@ -1,39 +1,13 @@
 <?php
 /**
- * =====================================================================
- * REPORT METADATA + CSV / PDF EXPORT  includes/report-export.php
- * =====================================================================
- * Shared by the report pages in modules/admin/reports/ (Population,
- * Gender List, Voter Status, Senior Citizen, Deceased Residents, Blotter,
- * Audit Trail).
- *
- * Each report page, after it has run its query, builds two plain arrays:
- *   $columns   string[] of column headings
- *   $rows      array of rows, each row a flat array of already-formatted
- *               string cells in the same order as $columns
- * then calls, in this order:
- *
- *   $meta = report_meta('Population Report', ['Sitio' => $sitio], count($rows));
- *   handle_report_export('population-report', $meta, $columns, $rows);
- *   ... render the on-screen page (the table only) ...
- *
- * The on-screen letterhead/metadata panel was removed 2026-09-10  the
- * barangay letterhead + who/when/filters/totals block now lives only in
- * the CSV and PDF exports (still built from $meta). $meta is therefore
- * still required on every report page even though nothing prints it
- * inline any more.
- *
- * handle_report_export() is a no-op unless ?export=csv|pdf is on the URL,
- * in which case it logs the export to the Audit Trail and then streams a
- * CSV download or a print-optimised HTML page (choose "Save as PDF" in
- * the browser dialog  same approach as includes/document-print.php) and
- * exit()s. So it MUST be called before any output is sent.
- *
- * PDF METHOD (confirmed with the team 2026-09-07): browser "Save as PDF"
- * from an auto-opened print dialog  no PDF library is bundled, matching
- * the project's "no third-party stack" rule and the existing document
- * printout.
- * =====================================================================
+ * Metadata and CSV / PDF export shared by the report pages in modules/admin/reports/. After its query
+ * a report builds $columns (headings) and $rows (flat arrays of already-formatted string cells), then
+ * calls report_meta() and handle_report_export() in that order, then renders the screen.
+ * handle_report_export() is a no-op unless ?export=csv|csvdata|pdf, in which case it logs the export
+ * to the Audit Trail, streams the file or a print-optimised page ("Save as PDF" from the browser, no
+ * PDF library by design) and exits, so it MUST run before any output.
+ * The letterhead and the who/when/filters block live only in the exports, but $meta is still required
+ * on every report page.
  */
 
 /**

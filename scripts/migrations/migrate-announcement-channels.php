@@ -1,32 +1,12 @@
 <?php
 /**
- * =====================================================================
- * ANNOUNCEMENT CHANNELS MIGRATION  scripts/migrations/migrate-announcement-channels.php
- * =====================================================================
- * 2026-10: staff choose, per announcement, whether to also alert residents
- * by email and/or SMS (portal bell/page is always on), and each resident
- * chooses which of those channels they accept. Two additions, neither in
- * the approved data dictionary  confirm with the adviser:
- *
- *   1. resident_records.notify_announcements_email  TINYINT(1) DEFAULT 0
- *      The email counterpart of the existing notify_announcements (which
- *      stays as the SMS flag, so nothing that reads it changes). Opt-IN,
- *      like the SMS flag: a resident only gets announcement emails after
- *      turning them on in My Profile. (It briefly defaulted to 1 during
- *      development; a database created that way is flipped to 0 and its
- *      residents back-filled once, keyed on the column default so a
- *      resident's own choice afterwards is never reset.)
- *   2. email_log.announcement_id  INT NULL  + FK to announcements(id)
- *      An announcement email is queued in the same outbox as the payment
- *      acknowledgements (email_type 'announcement'); this links the row to
- *      its announcement so the sender can build the message.
- *
- * Run:
- *     php scripts/migrations/migrate-announcement-channels.php            # dry run
- *     php scripts/migrations/migrate-announcement-channels.php --apply    # apply
- *
- * Idempotent: checks each change first, so re-running is a no-op.
- * =====================================================================
+ * Adds two things not in the approved data dictionary (confirm with the adviser):
+ * resident_records.notify_announcements_email TINYINT(1) DEFAULT 0 (opt-IN; the email counterpart of
+ * notify_announcements, which stays the SMS flag) and email_log.announcement_id INT NULL with an FK to
+ * announcements(id), linking an announcement email to its announcement. A database created while the
+ * email flag briefly defaulted to 1 is flipped to 0 and back-filled once, keyed on the column default
+ * so a resident's own later choice is never reset.
+ * Run: php scripts/migrations/migrate-announcement-channels.php [--apply]. Idempotent.
  */
 
 if (PHP_SAPI !== 'cli') {

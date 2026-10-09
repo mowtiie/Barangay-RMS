@@ -1,16 +1,8 @@
 <?php
 /**
- * =====================================================================
- * DOWNLOAD DOCUMENT (resident side)  modules/resident/document-request/download.php
- * =====================================================================
- * The resident's own copy of a released document  same printable
- * sheet the staff side prints from (includes/document-print.php), just
- * gated by ownership instead of a staff role. "Download" here means a
- * browser print-to-PDF of this page (window.print() fires automatically,
- * see the shared template) rather than a server-generated PDF file 
- * no PDF library is part of this stack (CLAUDE.md: no framework/
- * Composer-heavy stack).
- * =====================================================================
+ * The resident's own copy of an issued document: the same printable sheet as the staff side
+ * (includes/document-print.php), gated by ownership instead of a role. "Download" is the browser's
+ * print-to-PDF (the shared template fires window.print()); there is no PDF library (CLAUDE.md).
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

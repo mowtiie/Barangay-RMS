@@ -1,38 +1,17 @@
 <?php
 /**
- * =====================================================================
- * DOCUMENT REQUESTS CONTROLLER  modules/admin/document-requests/controller.php
- * =====================================================================
- * The ONLY staff-side file in this module that writes to the database.
- * Same shape as the Resident Records reference controller: POST-only,
- * CSRF-checked, permission-checked per action, dispatched by ?action=.
- * Every branch calls log_activity() after a successful write (Audit Trail).
- *
- * Since the 2026-10 revision (docs/plans/DOCREQ_REVISION_PLAN.md) staff no
- * longer review requests: online requests are issued automatically
- * (modules/resident/document-request/controller.php and the PayMongo
- * webhook), walk-ins are issued on the spot here. The old edit / advance /
- * reject actions were removed in Phase 5.
- *
- * Actions:
- *   issue_walkin  (Phase 3) Walk-in Issuance: issue a document on the
- *              spot  Completed immediately, QR + validity + N numbered
- *              copies + the Revenue row for the amount actually collected,
- *              in one transaction  then print.
- *   reprint   (Phase 3) one more numbered copy of an issued walk-in.
- *   revoke    (Phase 4) cancel an issued document, with a reason: status
- *              Revoked, its QR codes show REVOKED, no more copies, the
- *              resident is told. With `reissue`, then opens Walk-in
- *              Issuance prefilled with the same person/document/purpose.
- *   grant_copy (Phase 4) one more printable copy on an online document.
- *   archive   soft-delete a request that was never issued (e.g. an online
- *              one left Awaiting Payment); an issued one is revoked instead.
- *
- * NOTIFICATION: revoking calls notify_resident_of_docreq()
- * (includes/document-online.php): SMS via send_sms_notification() (logs to
- * `sms_log`, a real text only if Semaphore is configured) plus the portal
- * bell's unseen flag.
- * =====================================================================
+ * The only staff-side writer for document requests, by ?action=:
+ * - issue_walkin: issue on the spot. Completed immediately, with QR, validity, N numbered copies and
+ *   the Revenue row for the amount actually collected, in one transaction; then print.
+ * - reprint: one more numbered copy of an issued walk-in.
+ * - revoke: with a reason. Status Revoked, its QR codes show REVOKED, no more copies, the resident is
+ *   told. With `reissue` it opens Walk-in Issuance prefilled.
+ * - grant_copy: one more printable copy on an online document.
+ * - archive: soft-delete a request that was never issued; an issued one is revoked instead.
+ * Staff no longer review requests (docs/plans/DOCREQ_REVISION_PLAN.md): online requests are issued
+ * automatically by the resident controller and the PayMongo webhook.
+ * Revoking calls notify_resident_of_docreq() (includes/document-online.php): SMS through
+ * send_sms_notification() plus the portal bell's unseen flag.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

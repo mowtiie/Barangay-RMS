@@ -1,24 +1,11 @@
 <?php
 /**
- * =====================================================================
- * SEO HELPERS  includes/seo.php
- * =====================================================================
- * Used by the public portal header (modules/resident/partials/header.php)
- * to build the meta description, canonical address and the Open Graph /
- * Twitter tags that give a shared link (Facebook, Messenger, Viber) a
- * proper preview card. All absolute URLs come from APP_BASE_URL (.env).
- *
- * A page sets any of these BEFORE including the header; all optional:
- *   $page_title        <title> and the preview title
- *   $meta_description  one or two sentences, ~150 characters
- *   $meta_image        absolute URL of the preview picture
- *   $meta_type         'website' (default) or 'article'
- *   $canonical         absolute URL if it differs from the page's own
- *                      address (e.g. a list page keeps ?page=2)
- *   $robots            'noindex, nofollow' for a page that must stay out
- *                      of search results (then no canonical is printed)
- *   $json_ld          structured data array (see seo_office_json_ld())
- * =====================================================================
+ * Builds the meta description, canonical address and Open Graph / Twitter tags for the public portal
+ * header, so a shared link gets a proper preview card. Absolute URLs come from APP_BASE_URL (.env).
+ * A page sets any of these before including the header (all optional): $page_title, $meta_description
+ * (about 150 characters), $meta_image, $meta_type ('website' or 'article'), $canonical, $robots
+ * ('noindex, nofollow' for a page that must stay out of search; then no canonical is printed),
+ * $json_ld (see seo_office_json_ld()).
  */
 
 require_once __DIR__ . '/constants.php'; // BARANGAY_NAME

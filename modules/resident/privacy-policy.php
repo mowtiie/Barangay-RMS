@@ -1,27 +1,8 @@
 <?php
 /**
- * =====================================================================
- * RESIDENTS PORTAL  PRIVACY POLICY  modules/resident/privacy-policy.php
- * =====================================================================
- * Public, no login required. Added so registration (and every other
- * PII-collecting form: document requests, blotter, survey, court
- * reservation) can point to a real disclosure instead of none, per
- * RA 10173 (Data Privacy Act of 2012)  see CLAUDE.md "Security &
- * compliance". This is a legal/compliance document, not a UI mock:
- * the specifics below (what's collected, who can see it, retention)
- * are drawn from docs/DATABASE_SCHEMA.sql and the role table in
- * CLAUDE.md, not invented copy  keep it in sync if either changes.
- *
- * PLACEHOLDERS  flagged for the adviser/panel, same convention as
- * about.php's history section:
- *   - No Data Protection Officer has been designated yet (RA 10173
- *     Sec. 21 requires one for entities processing personal data at
- *     this scale). Contact routes to the barangay hall in the
- *     meantime.
- *   - Retention periods are stated in general terms (LGU records
- *     retention practice)  confirm exact schedules with the adviser
- *     / barangay records officer before defense.
- * =====================================================================
+ * Public Privacy Policy page (RA 10173); the text is in partials/privacy-content.php. Placeholder to
+ * flag for the adviser: check whether a Data Protection Officer has been designated (RA 10173 Sec. 21
+ * requires one at this scale). Until one is, contact routes to the barangay hall.
  */
 
 require_once __DIR__ . '/../../includes/init.php';

@@ -1,17 +1,9 @@
 <?php
 /**
- * =====================================================================
- * WALK-IN ISSUANCE HELPERS  includes/document-walkin.php
- * =====================================================================
- * 2026-10 document request revision, Phase 3 (docs/plans/DOCREQ_REVISION_PLAN.md
- * §3.2, §5.2). Shared by the Walk-in Issuance tab
- * (modules/admin/document-requests/walkin.php), its resident search
- * endpoint (resident-search.php) and the controller's issue_walkin /
- * reprint actions, so "who can be autofilled", "which payment methods
- * the counter takes" and "how many copies" are decided in one place.
- *
- * Loaded by includes/document-requests.php.
- * =====================================================================
+ * Walk-in Issuance helpers (docs/plans/DOCREQ_REVISION_PLAN.md 3.2, 5.2): who can be autofilled, which
+ * payment methods the counter takes, how many copies. Shared by the Walk-in tab, its resident search
+ * endpoint and the controller's issue_walkin / reprint actions. Loaded by
+ * includes/document-requests.php.
  */
 
 const DOCREQ_WALKIN_MAX_COPIES = 10;

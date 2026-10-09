@@ -1,39 +1,15 @@
 <?php
 /**
- * =====================================================================
- * SMS NOTIFICATION HELPER  includes/sms-helper.php
- * =====================================================================
- * MODULE_SPEC.md 1.2 / 1.3: residents get an "SMS fallback" when they're
- * offline / not logged in  for new announcements, and for court
- * reservation approve/reject (MODULE_SPEC.md 1.1.4).
- *
- * Real integration: Semaphore (semaphore.co), the usual pick for PH
- * mobile numbers  peso-priced, a single REST call, no SDK/Composer
- * needed, same shape as includes/paymongo-helper.php (env-driven
- * configured/not-configured switch, one low-level request function).
- *
- * send_sms_notification() ALWAYS records one row in `sms_log` per
- * message (contact_no, message, date_sent)  that row is the app's own
- * notification-attempt record, independent of whether Semaphore is
- * configured or the API call actually succeeded. If SEMAPHORE_API_KEY
- * is blank, or the API call fails, the row still gets written (so the
- * notification hooks stay testable end to end) but no SMS goes out;
- * failures are written to the PHP error log, never thrown  a
- * notification failure must not break the action that triggered it
- * (approving a reservation, posting an announcement). sms_log has no
- * delivery-status column (see docs/DATABASE_SCHEMA.sql) so a failed
- * send and a successful one look the same in the table  only the
- * error log tells them apart.
- *
- * .env SMS_ENABLED=0 switches SMS off entirely (blank/missing = on, the
- * same rule as OTP_ENABLED): nothing is sent, nothing is written to
- * sms_log, announcements skip the broadcast, and the OTP screen stops
- * offering "Send by SMS instead". For a demo or when Semaphore credit
- * runs out; SEMAPHORE_API_KEY blank is the softer "log only" mode.
- *
- * NOT auto-loaded by includes/init.php  require_once this only on the
- * controllers that actually send notifications.
- * =====================================================================
+ * SMS notifications through Semaphore (one REST call, no SDK), the same shape as paymongo-helper.php.
+ * Used for announcements and court reservation notices (MODULE_SPEC 1.2, 1.3, 1.1.4).
+ * - send_sms_notification() ALWAYS writes one sms_log row per message, whether or not Semaphore is
+ *   configured or the call succeeds. sms_log has no delivery status, so only the PHP error log tells a
+ *   failed send from a good one.
+ * - A failure is logged, never thrown: a notification must not break the action that triggered it.
+ * - SMS_ENABLED=0 in .env switches SMS off entirely (blank = on): nothing is sent or logged,
+ *   announcements skip the broadcast, and the OTP screen stops offering SMS. A blank SEMAPHORE_API_KEY
+ *   is the softer log-only mode.
+ * Not auto-loaded; require_once it in controllers that send notifications.
  */
 
 require_once __DIR__ . '/../config/db.php';

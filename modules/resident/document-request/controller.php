@@ -1,29 +1,17 @@
 <?php
 /**
- * =====================================================================
- * DOCUMENT REQUEST CONTROLLER (resident side)  modules/resident/document-request/controller.php
- * =====================================================================
- * The only resident-side file that writes to document_request. POST-only,
- * CSRF-checked, resident-gated, verification re-checked against the live
- * row. 2026-10 revision, Phase 5 (docs/plans/DOCREQ_REVISION_PLAN.md §3.1, §6, §7):
- * no staff review, the document is issued instantly.
- *
- * Actions (?action=):
- *   (none)      submit a request. Applicant details are copied from the
- *               resident's own verified record (plan D2); anything posted
- *               for them is ignored. Refused if the same document +
- *               purpose is still valid with copies left, or awaiting
- *               payment (plan §7). A free document is issued on the spot;
- *               a paid one is saved as Awaiting Payment with a PayMongo
- *               link, and the webhook issues it once payment is confirmed.
- *               PayMongo only (plan D1): if the link can't be created the
- *               request is deleted again, never left unpaid.
- *   print_copy  print one numbered copy (counts against the limit; row
- *               locked so a double-click can't spend two)
- *   cancel      withdraw a request still Awaiting Payment
- *
- * Every action is logged with log_resident_activity() (plan §10).
- * =====================================================================
+ * The only resident-side writer for document_request. POST-only, CSRF-checked, resident-gated,
+ * verification re-checked against the live row. No staff review: the document is issued instantly
+ * (docs/plans/DOCREQ_REVISION_PLAN.md 3.1, 6, 7). Actions (?action=):
+ * - (none): submit. Applicant details are copied from the resident's own verified record; anything
+ *   posted for them is ignored. Refused if the same document and purpose is still valid with copies
+ *   left, or is awaiting payment. A free document is issued on the spot; a paid one is saved as Awaiting
+ *   Payment with a PayMongo link, and the webhook issues it once paid. PayMongo only: if the link cannot
+ *   be created, the request is deleted again, never left unpaid.
+ * - print_copy: print one numbered copy (counts against the limit; the row is locked so a double-click
+ *   cannot spend two).
+ * - cancel: withdraw a request still Awaiting Payment.
+ * Every action is logged with log_resident_activity().
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

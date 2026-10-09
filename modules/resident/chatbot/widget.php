@@ -1,19 +1,8 @@
 <?php
 /**
- * =====================================================================
- * FAQ CHATBOT WIDGET  modules/resident/chatbot/widget.php
- * =====================================================================
- * The floating chat bubble + expandable window. Included once by
- * modules/resident/partials/footer.php, so it appears on every
- * resident-facing page. No login required (MODULE_SPEC.md 1.2).
- *
- * Behaviour lives in assets/js/ui.js -> initChatbot(); styling in
- * assets/css/components.css (.chatbot*). This file only renders markup.
- *
- * $portal and BASE_URL are already defined by init.php / header.php by
- * the time footer.php pulls this in; the ?? fallback keeps it safe if
- * something includes it standalone.
- * =====================================================================
+ * The floating chat bubble and window, included once by modules/resident/partials/footer.php so it
+ * appears on every resident page. No login. Behaviour is initChatbot() in assets/js/ui.js and styling
+ * is .chatbot* in components.css; this file only renders markup.
  */
 
 $chatbot_portal = $portal ?? (BASE_URL . '/modules/resident');

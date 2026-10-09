@@ -1,18 +1,9 @@
 <?php
 /**
- * =====================================================================
- * ROLE PERMISSIONS  modules/admin/permissions/index.php
- * =====================================================================
- * Module 2.8.4. The System Administrator toggles, per staff role, which
- * module/action each may perform  plus on/off switches for the three
- * resident e-services.
- *
- * System Administrator ONLY, and deliberately on require_role() (NOT
- * require_permission()) so this screen can never be granted away or
- * revoked. The Administrator's own access is fixed in code
- * (includes/permissions.php ADMIN_FIXED_PERMISSIONS) and has no column
- * here.
- * =====================================================================
+ * The System Administrator toggles, per staff role, which module/action each may perform, plus on/off
+ * switches for the three resident e-services. Deliberately on require_role() so this screen can never
+ * be granted away or revoked. The Administrator's own access is fixed in code (ADMIN_FIXED_PERMISSIONS
+ * in includes/permissions.php) and has no column here.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

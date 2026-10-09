@@ -1,16 +1,9 @@
 <?php
 /**
- * =====================================================================
- * ROLE PERMISSIONS CONTROLLER  modules/admin/permissions/controller.php
- * =====================================================================
- * Module 2.8.4. Two POST actions:
- *   ?action=save    apply the checkbox matrix + e-service flags
- *   ?action=reset   restore permission_default_grants() + all flags on
- *
- * System Administrator ONLY (require_role, never require_permission 
- * this screen governs the permission system and must not be part of it).
- * Every grant/revoke is written to user_logs.
- * =====================================================================
+ * Two POST actions: save (the checkbox matrix and the e-service flags) and reset
+ * (permission_default_grants() and all flags on). System Administrator only, via require_role (never
+ * require_permission): this screen governs the permission system and must not be part of it. Every
+ * grant or revoke is written to user_logs.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

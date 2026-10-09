@@ -1,18 +1,10 @@
 <?php
 /**
- * =====================================================================
- * sitemap.xml  sitemap.php  (served as /sitemap.xml by .htaccess)
- * =====================================================================
- * Lists only the public pages a search engine should index: Home,
- * Announcements, every published (not archived) announcement, the
- * Privacy Policy and the Terms. Same visibility rule as the public
- * Announcements page (archive IS NULL), so an archived announcement
- * drops out of the sitemap by itself. Absolute URLs come from
- * APP_BASE_URL (.env), the same address the QR codes use.
- *
- * Public, no login; it contains nothing the public pages don't show.
- * Submit it in Google Search Console once the live domain is set.
- * =====================================================================
+ * Served as /sitemap.xml by .htaccess. Lists only the public pages a search engine should index: Home,
+ * Announcements, every published announcement, the Privacy Policy and the Terms. An archived
+ * announcement drops out by the same archive IS NULL rule as the public page. Absolute URLs come from
+ * APP_BASE_URL, the same address the QR codes use. Public, no login, and nothing here that the public
+ * pages do not show. Submit it in Google Search Console once the live domain is set.
  */
 
 require_once __DIR__ . '/includes/init.php';

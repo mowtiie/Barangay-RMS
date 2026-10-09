@@ -1,43 +1,16 @@
 <?php
 /**
- * =====================================================================
- * PRINTABLE DOCUMENT TEMPLATES  includes/document-print.php
- * =====================================================================
- * The barangay's issued copies of a Completed document request, with
- * the verification QR (MODULE_SPEC.md 2.3). Shared by:
- *   - modules/admin/document-requests/print.php   (staff)
- *   - modules/resident/document-request/download.php (the resident who
- *     owns the request)
- * so the letterhead / wording / layout lives in exactly one place.
- *
- * 2026-10 redesign (two layouts):
- *   - CERTIFICATES (Barangay Clearance, Certificate of Indigency,
- *     Certificate of Residency): an A4 page with the formal letterhead,
- *     "TO WHOM IT MAY CONCERN", wording written per document
- *     (docreq_certificate_paragraphs()), the issue line, the Punong
- *     Barangay's signature, and a slim bottom strip with a ~2 cm QR, the
- *     reference, copy number and validity. Optional faint seal watermark.
- *   - BARANGAY ID: an ID card at true size (85.6 x 54 mm), front and back
- *     side by side on an A4 page with cut lines, one copy per page. The
- *     front carries the Resident Records photo saved with the request,
- *     or an "affix 1x1 photo" box when there is none (only a photo staff
- *     put in Resident Records is trusted: uploaded there, or a survey photo
- *     a reviewer approved, includes/survey.php).
- * The QR was made smaller per the adviser (the full verify URL is no
- * longer printed; "scan to verify" + the reference code are).
- *
- * The wording only certifies what the system can back up: a Clearance's
- * "no pending case" is checked against Blotter Records before issue
- * (includes/document-details.php), and an Indigency says "as declared by
- * the applicant and per the records of this office".
- *
- * Callers are responsible for their own access control (role guard /
- * ownership check) and for confirming the request is actually
- * Completed with a qr_code_value before calling this.
- *
- * Requires includes/qr.php (qr_svg) and includes/document-requests.php
- * (docreq_verify_url) to have been loaded, plus the global esc() /
- * format_date() helpers.
+ * Printable templates for an issued document (MODULE_SPEC 2.3), shared by the staff print page and the
+ * resident download page so the letterhead, wording and layout live in one place.
+ * - Certificates (Clearance, Indigency, Residency): A4 with letterhead, per-document wording
+ *   (docreq_certificate_paragraphs()), the Punong Barangay's signature and a small QR strip.
+ * - Barangay ID: a true-size card (85.6 x 54 mm), front and back with cut lines. The photo is only the
+ *   one saved in Resident Records (uploaded there, or an approved survey photo); otherwise an "affix 1x1
+ *   photo" box.
+ * - The wording only certifies what the system can back up (Clearance: blotter checked before issue;
+ *   Indigency: "as declared by the applicant").
+ * Callers do their own access control and confirm the request is Completed with a qr_code_value. Needs
+ * includes/qr.php, includes/document-requests.php, esc() and format_date().
  */
 
 require_once __DIR__ . '/barangay-settings.php'; // seal_barangay / seal_municipal

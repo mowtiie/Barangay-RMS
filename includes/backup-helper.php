@@ -1,50 +1,17 @@
 <?php
 /**
- * =====================================================================
- * BACKUP & RESTORE HELPERS  includes/backup-helper.php
- * =====================================================================
- * Module 2.8.3 (MODULE_SPEC.md: "Administrator triggers a database
- * export ... and can restore from a backup file if needed"). Phase
- * 12B adds a second backend because shell_exec() is routinely disabled
- * on shared PHP hosting (exactly the deployment target in CLAUDE.md's
- * "Deployment target: shared PHP/MySQL hosting")  a module that only
- * works when shell_exec() is available would silently be unusable on
- * the very hosting this app is meant to ship to.
- *
- * TWO BACKENDS, chosen automatically by backup_method():
- *   'mysqldump'   shells out to the mysqldump/mysql client binaries.
- *                  Preferred wherever it works: faster, and its output
- *                  is the standard tool everyone already trusts.
- *   'PHP-native'  pure PDO. Backup: walks every table with
- *                  SHOW CREATE TABLE + SELECT *, writes a plain .sql
- *                  file by hand. Restore: splits that file back into
- *                  individual statements (a small quote/comment-aware
- *                  parser, NOT a full SQL lexer  see
- *                  backup_split_sql_statements()) and runs each one
- *                  through PDO. No stored routines/triggers/views in
- *                  this schema, so that's the only real gap versus a
- *                  real mysqldump, and it doesn't apply here.
- *
- * backup_method() is the ONE place that decides which backend is
- * active  the UI badge, backup_logs.method, and backup_run()/
- * backup_restore()'s own dispatch all call it, so there is never a
- * chance of the UI claiming one backend while another actually ran.
- *
- * Detection is real, not just "does the function exist": some hosts
- * leave shell_exec() defined but neutered (disable_functions, or a
- * sandboxed/jailed shell that returns nothing)  see
- * backup_shell_exec_available(). Even when shell_exec() genuinely
- * works, the mysqldump/mysql BINARIES might not be on PATH (true of a
- * bare XAMPP install on Windows unless MYSQLDUMP_PATH/MYSQL_CLI_PATH
- * are set in .env)  see backup_binary_runs(). Either failure falls
- * back to PHP-native automatically.
- *
- * Not auto-loaded by includes/init.php  require_once this only on the
- * files that need it: backup-restore.php, backup-controller.php,
- * backup-download.php, role-guard.php (require_login()'s login-piggyback
- * trigger, see AUTOMATIC BACKUPS below), and the standalone CLI entry
- * point scripts/cron/run-scheduled-backup.php (cron's trigger, same section).
- * =====================================================================
+ * Backup and restore (module 2.8.3) with two backends chosen by backup_method(): 'mysqldump' (the
+ * client binaries) when they work, otherwise 'PHP-native' (pure PDO). Shared hosting often disables
+ * shell_exec(), so the module must not depend on it.
+ * - backup_method() is the one place that decides; the UI badge, backup_logs.method and the dispatch
+ *   all call it.
+ * - Detection is real: shell_exec() can exist but be neutered (backup_shell_exec_available()), and the
+ *   binaries can be off PATH, as on a bare XAMPP install unless MYSQLDUMP_PATH / MYSQL_CLI_PATH are set
+ *   in .env (backup_binary_runs()).
+ * - The PHP-native restore splits statements with a small quote/comment-aware parser, not a full SQL
+ *   lexer. That is enough because this schema has no routines, triggers or views.
+ * Not auto-loaded: require_once it where needed (the backup pages, role-guard.php's login-piggyback
+ * trigger, scripts/cron/run-scheduled-backup.php).
  */
 
 const BACKUP_MAX_UPLOAD_SIZE = 20 * 1024 * 1024; // 20MB  a census DB dump is small; raise if you outgrow it.

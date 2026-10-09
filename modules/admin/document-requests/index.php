@@ -1,26 +1,11 @@
 <?php
 /**
- * =====================================================================
- * ISSUED DOCUMENTS  modules/admin/document-requests/index.php
- * =====================================================================
- * Module 2.3, the "Issued Documents" tab of Document Requests (2026-10
- * revision, Phase 4  docs/plans/DOCREQ_REVISION_PLAN.md §5.3). A read-only log
- * of every document issued online or at the counter, with search and
- * Status / Channel / Document filters. No Add (walk-ins are issued from
- * the Walk-in Issuance tab) and no Edit: an issued document is corrected
- * by Revoke & Re-issue from its detail page (view.php). Every write goes
- * through controller.php.
- *
- * Status filter:
- *   Issued (default)  issued and still within its validity period
- *   Expired           issued, past its valid-until date (computed)
- *   Revoked           cancelled after issue
- *   Awaiting payment  online requests not paid yet (issued automatically
- *                     by the PayMongo webhook once they are)
- *   All
- *
- * Access: document_requests.view (Chairman + Secretary by default).
- * =====================================================================
+ * The "Issued Documents" tab (docs/plans/DOCREQ_REVISION_PLAN.md 5.3): a read-only log of every
+ * document issued online or at the counter, with search and Status / Channel / Document filters. No
+ * Add (walk-ins are issued from the Walk-in tab) and no Edit: an issued document is corrected by
+ * Revoke & Re-issue from view.php.
+ * Status filter: Issued (default, still within validity), Expired (past valid-until, computed),
+ * Revoked, Awaiting payment (online, issued automatically once PayMongo confirms), All.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

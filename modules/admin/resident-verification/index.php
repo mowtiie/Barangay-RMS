@@ -1,24 +1,11 @@
 <?php
 /**
- * =====================================================================
- * RESIDENT VERIFICATION QUEUE  modules/admin/resident-verification/index.php
- * =====================================================================
- * Lists resident self-registrations awaiting review (Phase 6B,
- * MODULE_SPEC.md Registration section). This page only READS  Approve/
- * Reject go through controller.php, viewing one registration's ID/GPS
- * goes through review.php.
- *
- * Role check: System Administrator + Barangay Secretary ONLY (narrower
- * than most of the RMS  this handles a resident's government ID scan,
- * sensitive PII under RA 10173, so Chairman/BHW don't get a pass here
- * the way they might elsewhere).
- *
- * WHY "AND username IS NOT NULL": verification_status is only
- * meaningful for a self-registered portal account. A BHW/Secretary-
- * encoded offline resident has no username and never went through
- * register.php, but got the same schema-level default when the Phase
- * 6B ALTER TABLE ran  this filter keeps those out of the queue.
- * =====================================================================
+ * Self-registrations awaiting review. Read-only: Approve / Reject go through controller.php, one
+ * registration's ID and location through review.php. Narrow on purpose, since it exposes a government
+ * ID scan (sensitive PII, RA 10173).
+ * The filter `username IS NOT NULL` matters: verification_status only means something for a
+ * self-registered portal account. A staff-encoded resident has no username but got the same schema
+ * default, so this keeps them out of the queue.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

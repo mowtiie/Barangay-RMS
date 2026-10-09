@@ -1,25 +1,9 @@
 <?php
 /**
- * =====================================================================
- * CBMR MIGRATION  scripts/migrations/migrate-cbmr.php
- * =====================================================================
- * 2026-10-09: the quarterly Community Based Monitoring Report
- * (docs/plans/CENSUS_FIELDS_PLAN.md section 7.5, includes/cbmr.php). One table,
- * `cbmr_reports`: one row per quarter, the BHW-typed totals (typed_data),
- * and, once submitted, the frozen figures (frozen_data).
- *
- * Health items are TOTALS ONLY (RA 10173): no resident is named against a
- * health condition anywhere in this table.
- *
- * Not in the approved data dictionary  confirm with adviser (the user
- * reported on 2026-10-09 that the adviser approved the new tables).
- *
- * Run:
- *     php scripts/migrations/migrate-cbmr.php            # dry run
- *     php scripts/migrations/migrate-cbmr.php --apply
- *
- * Idempotent: skipped if the table already exists.
- * =====================================================================
+ * Creates cbmr_reports (docs/plans/CENSUS_FIELDS_PLAN.md 7.5, includes/cbmr.php): one row per quarter,
+ * the BHW-typed totals (typed_data) and, once submitted, the frozen figures (frozen_data). Health
+ * items are totals only (RA 10173). Not in the approved data dictionary; confirm with the adviser.
+ * Run: php scripts/migrations/migrate-cbmr.php [--apply]. Idempotent: skipped if the table exists.
  */
 
 if (PHP_SAPI !== 'cli') {

@@ -1,21 +1,10 @@
 <?php
 /**
- * =====================================================================
- * COURT RESERVATION DOMAIN HELPERS  includes/court-reservations.php
- * =====================================================================
- * Shared logic for MODULE_SPEC.md 1.1.4 (Court Reservation). Used by:
- *   - modules/resident/court-reservation/  (Phase 8A  calendar + booking)
- *   - modules/admin/court-reservations/    (Phase 8B  approve/reject queue,
- *     read-only calendar overview, court_blocked_dates CRUD)
- *
- * NOT auto-loaded by includes/init.php  require_once this only on the
- * pages that deal with court reservations.
- *
- * STATUS VALUES: 'Pending Payment' | 'Confirmed' | 'Cancelled' | 'Expired',
- * plus legacy 'Pending' / 'Rejected' (2026-10 revision, see the
- * COURT_STATUS_* constants in includes/constants.php and
- * docs/plans/COURT_REVISION_PLAN.md). This file adds the behaviour around them.
- * =====================================================================
+ * Shared logic for Court Reservation (MODULE_SPEC 1.1.4), used by the resident booking pages and the
+ * staff pages.
+ * Status values: 'Pending Payment' | 'Confirmed' | 'Cancelled' | 'Expired', plus legacy 'Pending' /
+ * 'Rejected' (COURT_STATUS_* in includes/constants.php; docs/plans/COURT_REVISION_PLAN.md).
+ * Not auto-loaded by init.php.
  */
 
 require_once __DIR__ . '/constants.php';

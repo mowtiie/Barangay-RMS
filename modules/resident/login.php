@@ -1,27 +1,11 @@
 <?php
 /**
- * =====================================================================
- * RESIDENT LOGIN  modules/resident/login.php
- * =====================================================================
- * Auth endpoint for resident portal accounts (resident_records)  no
- * page of its own anymore (2026-09 revision: login is modal-only, see
- * partials/login-modal.php). This file now only does two things:
- *
- *   - GET  ?logout=1  : destroy the session, same as before.
- *   - GET  (anything else) : a bookmark/old link/require_resident_login()
- *     redirect landed here directly  bounce to Home with ?login=1,
- *     which assets/js/ui.js's initLoginModal() auto-opens the modal for.
- *   - POST : the modal's form target. Always responds with JSON 
- *     {ok:true, redirect:<url>} or {ok:false, error:<message>}  so the
- *     modal can show a failure inline without ever navigating the
- *     browser to a full page.
- *
- * PHASE 6B GATE (unchanged): a resident account only logs in successfully
- * once verification_status = 'Verified' (MODULE_SPEC.md's Registration
- * section: "Only after verification does the resident get full
- * e-services access."). Pending/Rejected accounts get a specific message
- * instead of a session.
- * =====================================================================
+ * Auth endpoint for resident accounts, with no page of its own (login is modal-only,
+ * partials/login-modal.php). GET ?logout=1 destroys the session; any other GET bounces to Home with
+ * ?login=1, which opens the modal; POST is the modal's target and always answers JSON, {ok:true,
+ * redirect} or {ok:false, error}, so the modal shows failures inline.
+ * Gate: an account only gets a session once verification_status = 'Verified'; Pending and Rejected
+ * accounts get a specific message instead.
  */
 
 require_once __DIR__ . '/../../includes/init.php';

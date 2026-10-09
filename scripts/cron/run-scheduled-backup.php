@@ -1,39 +1,16 @@
 <?php
 /**
- * =====================================================================
- * SCHEDULED BACKUP (CRON ENTRY POINT)  scripts/cron/run-scheduled-backup.php
- * =====================================================================
- * The primary trigger for automatic backups (module 2.8.3), meant to be
- * run on a real schedule via the host's cron  e.g. Namecheap Stellar /
- * Stellar Plus expose this as cPanel's Cron Jobs UI. See
- * docs/guides/DEPLOYMENT_GUIDE.md for the exact setup. Typical cPanel command:
- *
- *     php /home/USERNAME/public_html/scripts/cron/run-scheduled-backup.php
- *
- * Run it daily (or however often makes sense); it's a cheap no-op if a
- * backup isn't due yet. It shares its due-check/run/log/prune logic
- * with the login-piggyback fallback (maybe_run_automatic_backup() in
- * includes/backup-helper.php, called from require_login() for hosts
- * where cron isn't set up)  both call run_scheduled_backup_if_due(),
- * so running this AND leaving the login fallback active is safe and
- * never produces duplicate backups.
- *
- * Does nothing unless .env's BACKUP_AUTO_INTERVAL_HOURS is set (same
- * "blank = off" switch the login fallback uses)  set that first.
- *
- * user_logs.user_id and backup_logs.created_by are both NOT NULL with a
- * foreign key to `users` (docs/DATABASE_SCHEMA.sql)  there's no logged-
- * in staff member during a cron run to attribute the action to, so this
- * script attributes it to the lowest-id active (archive IS NULL) System
- * Administrator account. If none exists, it refuses to run rather than
- * guess  see find_backup_actor_user_id() below.
- *
- * Exit codes: 0 = ran successfully, or nothing was due (the common
- * case); 1 = automatic backups aren't configured / no actor account
- * found / the backup itself failed. cPanel cron emails stdout+stderr on
- * most setups regardless of exit code unless output is redirected in
- * the cron command, so keep this script's output short.
- * =====================================================================
+ * Cron entry point for automatic backups (module 2.8.3; docs/guides/DEPLOYMENT_GUIDE.md). Typical
+ * cPanel command: php /home/USERNAME/public_html/scripts/cron/run-scheduled-backup.php
+ * Run it daily; it is a cheap no-op if no backup is due. It shares its due-check, run, log and prune
+ * logic with the login-piggyback fallback (maybe_run_automatic_backup() in includes/backup-helper.php,
+ * called from require_login()), so running both never produces duplicate backups. Does nothing unless
+ * .env's BACKUP_AUTO_INTERVAL_HOURS is set.
+ * user_logs.user_id and backup_logs.created_by are NOT NULL FKs to `users`, and no staff member is
+ * logged in during a cron run, so the action is attributed to the lowest-id active System
+ * Administrator; with none, it refuses to run rather than guess (find_backup_actor_user_id()).
+ * Exit 0 = ran, or nothing due; 1 = not configured, no actor account, or the backup failed. Keep the
+ * output short: cPanel emails cron output.
  */
 
 if (PHP_SAPI !== 'cli') {

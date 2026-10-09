@@ -1,39 +1,12 @@
 <?php
 /**
- * =====================================================================
- * ANNOUNCEMENT SMS OPT-OUT DEFAULT -- scripts/migrations/migrate-announcements-optout-default.php
- * =====================================================================
- * Flips resident_records.notify_announcements from opt-IN (DEFAULT 1) to
- * opt-OUT (DEFAULT 0) -- 2026-09 SMS-credit instruction. An announcement
- * broadcasts to every opted-in resident at once
- * (includes/sms-helper.php's send_sms_broadcast_to_residents()), by far
- * the biggest driver of SMS spend, unlike notify_document_requests /
- * notify_court_reservations, which only ever send to one resident about
- * their own request -- those two stay opt-in (DEFAULT 1), unchanged.
- *
- * Two things, applied together:
- *   1. ALTER the column's DEFAULT so every future registration starts
- *      opted OUT of announcement texts (register.php never sets these
- *      columns explicitly, so a new row just inherits whatever the
- *      schema default is).
- *   2. Back-fill every CURRENT resident to notify_announcements = 0 too
- *      -- changing only the column default has no effect on rows that
- *      already exist, and the point here is reducing SMS spend now, not
- *      just for residents who haven't signed up yet.
- *
- * ONE-TIME, not "keep resetting everyone to 0 forever": a resident can
- * still turn this back on for themselves in My Profile -- that toggle
- * is the entire reason this is a per-resident column and not a global
- * switch -- and re-running this script must never silently undo that
- * choice. So idempotency is keyed on the column's DEFAULT alone: once
- * it's already 0, the whole migration (including the back-fill) is
- * considered done, and this script never touches notify_announcements
- * on any row again, no matter how many times it's re-run.
- *
- * Run:
- *     php scripts/migrations/migrate-announcements-optout-default.php            # dry run
- *     php scripts/migrations/migrate-announcements-optout-default.php --apply    # apply
- * =====================================================================
+ * ONE-TIME. Flips resident_records.notify_announcements from opt-IN (DEFAULT 1) to opt-OUT (DEFAULT 0)
+ * to cut SMS spend, since an announcement broadcasts to every opted-in resident (the other two
+ * notify_* flags stay opt-in). It alters the column default AND back-fills every current resident to
+ * 0, because a default change alone does not touch existing rows.
+ * Idempotency is keyed on the column default alone: once it is 0 the whole migration, including the
+ * back-fill, counts as done, so re-running never undoes a resident's own choice to turn it back on.
+ * Run: php scripts/migrations/migrate-announcements-optout-default.php [--apply].
  */
 
 if (PHP_SAPI !== 'cli') {

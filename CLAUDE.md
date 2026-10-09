@@ -234,3 +234,17 @@ work here; the System Administrator does NOT (see the role table above).
   directories, `docs/MODULE_SPEC.md`'s numbering) rather than trusting
   either doc blindly  this file's own module map has gone stale before
   too (missing 2.6.1 and 2.8.5 until this same pass caught it).
+- **Comments only when really needed** (2026-10-09 instruction). Write code
+  that explains itself. Keep a comment only for what the code cannot say: a
+  non-obvious reason, a hidden constraint or gotcha (a one-time migration, why
+  a check exists, a security or RA 10173 rule), or a pointer to the plan in
+  `docs/plans/`. No file-header essays (at most one to five lines), no comment
+  that restates the code, no dated changelog or "what changed in revision X"
+  narration (that belongs in `docs/plans/` and `git log`), no docblock that
+  only repeats a function's signature. Fix or delete a comment you find
+  stale. This overrides the usual "match the surrounding comment density".
+- **No em-dashes** (2026-10-09 instruction). Do not use the em-dash character
+  in anything you write: chat replies, code, comments, commit messages, docs,
+  or text users read (chatbot answers, flash messages, e-mails, page copy).
+  Use a comma, colon, period or parentheses, or split the sentence. The one
+  exception is a lone `—` standing for an empty value in a table cell.

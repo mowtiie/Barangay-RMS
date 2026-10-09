@@ -1,34 +1,18 @@
 <?php
 /**
- * =====================================================================
- * PLACE-OF-BIRTH SPLIT MIGRATION  scripts/migrations/migrate-split-place-of-birth.php
- * =====================================================================
- * 2026-10, per adviser: replaces the single free-text `pob` column with
- * `pob_city` (VARCHAR 100) + `pob_province` (VARCHAR 100, one of
- * PH_PROVINCES) on:
- *     resident_records, document_request, officials_staffs
- * and rewrites survey_submissions.submitted_data JSON from the `pob` key
- * to `pob_city` / `pob_province`. See includes/place-of-birth.php.
- *
- * Run:
- *     php scripts/migrations/migrate-split-place-of-birth.php           # dry run: shows how every distinct value would split
- *     php scripts/migrations/migrate-split-place-of-birth.php --apply   # add columns, backfill, drop `pob`, rewrite surveys
- *
- * BACKFILL: pob_split_legacy(): split on commas, drop a trailing
- * "Philippines", match the last part against the province list
- * (so "Batangas, Philippines" -> province Batangas, city blank;
- * "Lian, Batangas" -> Lian / Batangas). Anything it can't place goes
- * into the city field for staff to correct, never discarded. The dry run
- * prints every distinct value's result so it can be checked first.
- *
- * Idempotent and resumable: each step checks the columns first, so a
- * re-run after --apply reports "already migrated", and a run interrupted
- * between ADD and DROP picks up where it left off.
- *
- * All SQL is literal per table (CLAUDE.md: no string-built queries), so the
- * three tables are listed out in MIGRATIONS below rather than interpolated.
- * Back up the database first (Backup & Restore) on a real deployment.
- * =====================================================================
+ * Replaces the free-text `pob` column with pob_city (VARCHAR 100) and pob_province (VARCHAR 100, one
+ * of PH_PROVINCES) on resident_records, document_request and officials_staffs, and rewrites
+ * survey_submissions.submitted_data JSON from the `pob` key to pob_city / pob_province
+ * (includes/place-of-birth.php). The dry run shows how every distinct value would split; --apply adds
+ * the columns, backfills, DROPS `pob` and rewrites the surveys.
+ * Backfill (pob_split_legacy()): split on commas, drop a trailing "Philippines", match the last part
+ * against the province list ("Batangas, Philippines" -> province Batangas, city blank; "Lian,
+ * Batangas" -> Lian / Batangas). Anything it cannot place goes into the city field for staff to
+ * correct, never discarded.
+ * Idempotent and resumable (a run interrupted between ADD and DROP picks up where it left off). The
+ * SQL is literal per table, listed in MIGRATIONS below, because CLAUDE.md forbids string-built
+ * queries. Back up first on a real deployment.
+ * Run: php scripts/migrations/migrate-split-place-of-birth.php [--apply].
  */
 
 if (PHP_SAPI !== 'cli') {

@@ -1,24 +1,11 @@
 <?php
 /**
- * =====================================================================
- * ANNOUNCEMENTS CONTROLLER  modules/admin/announcements/controller.php
- * =====================================================================
- * MODULE_SPEC.md 1.3  "Barangay Chairman/Secretary post announcements,
- * shown on the resident page." Same CRUD shape as Residents / Officials
- * / Households / Blotters: this is the ONLY file that writes to the
- * `announcements` table, dispatched by ?action= (add / edit / archive),
- * POST-only, CSRF-checked, role-guarded, soft-delete via `archive`.
- *
- * Role: System Administrator (everything), Barangay Chairman, Barangay
- * Secretary. Not BHW (data-collection only).
- *
- * ALERT CHANNELS (2026-10): a new announcement always shows on the portal.
- * The staff member can also tick "Email residents" and/or "SMS residents"
- * on the form; each only reaches residents who turned that channel on
- * in My Profile. Email is queued (includes/announcement-notify.php),
- * SMS goes through send_sms_broadcast_to_residents() in
- * includes/sms-helper.php (logs to `sms_log`). Editing never re-alerts.
- * =====================================================================
+ * The only writer of `announcements` (MODULE_SPEC 1.3): ?action= add / edit / archive, POST-only,
+ * CSRF-checked, permission-gated, soft delete via archive.
+ * A new announcement always shows on the portal. Staff can also tick Email and/or SMS residents; each
+ * only reaches residents who enabled that channel in My Profile. Email is queued
+ * (includes/announcement-notify.php), SMS goes through send_sms_broadcast_to_residents(). Editing
+ * never re-alerts.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

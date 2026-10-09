@@ -1,12 +1,4 @@
 <?php
-/**
- * =====================================================================
- * OFFICIALS & STAFF RECORDS  modules/admin/officials/index.php
- * =====================================================================
- * Lists active officials/staff (archive IS NULL) with search + pagination.
- * Same pattern as Resident Records.
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 

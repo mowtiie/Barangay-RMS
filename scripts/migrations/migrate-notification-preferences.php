@@ -1,39 +1,15 @@
 <?php
 /**
- * =====================================================================
- * NOTIFICATION PREFERENCES MIGRATION  scripts/migrations/migrate-notification-preferences.php
- * =====================================================================
- * Adds three per-resident SMS opt-out flags to resident_records (Phase
- * 17  the new resident Profile page's "Notification Preferences"
- * section, includes/sms-helper.php's resident_wants_sms()). Not in the
- * original data dictionary  flagging this per CLAUDE.md's "confirm
- * schema deviations with the adviser" convention, same as
- * households/survey_submissions/the email UNIQUE migration.
- *
- * notify_document_requests / notify_court_reservations default to 1
- * (opted in) so every EXISTING resident keeps getting notified exactly
- * as before this migration ran -- this only adds an opt-OUT, it never
- * silently opts anyone out.
- *
- * notify_announcements defaults to 0 (2026-09, SMS-credit instruction)
- * -- unlike the other two, this one only ever fires as a broadcast to
- * every opted-in resident at once, by far the biggest driver of SMS
- * spend, so it's opt-IN instead. This only matters if this script is
- * ever run against a database from before Phase 17 that's missing the
- * column entirely (a fresh install already gets DEFAULT 0 straight from
- * docs/DATABASE_SCHEMA.sql) -- an already-migrated database that still
- * has the old DEFAULT 1 needs
- * scripts/migrations/migrate-announcements-optout-default.php --apply instead,
- * which also back-fills existing residents (a plain ADD COLUMN default
- * only affects future rows).
- *
- * Run:
- *     php scripts/migrations/migrate-notification-preferences.php            # dry run
- *     php scripts/migrations/migrate-notification-preferences.php --apply    # add them
- *
- * Idempotent: checks for each column before adding it, so re-running
- * after a successful --apply is a no-op (reports "already migrated").
- * =====================================================================
+ * Adds three per-resident SMS flags to resident_records (Notification Preferences on My Profile;
+ * resident_wants_sms() in includes/sms-helper.php). Not in the original data dictionary; confirm with
+ * the adviser.
+ * notify_document_requests and notify_court_reservations default to 1 (opted in), so every existing
+ * resident keeps getting notified exactly as before: this only adds an opt-OUT. notify_announcements
+ * defaults to 0 (opt-IN, an SMS-credit instruction), because an announcement broadcasts to every
+ * opted-in resident at once. That default only matters on a database from before this phase; one that
+ * already has the old DEFAULT 1 needs scripts/migrations/migrate-announcements-optout-default.php
+ * --apply instead, which also back-fills existing residents.
+ * Run: php scripts/migrations/migrate-notification-preferences.php [--apply]. Idempotent per column.
  */
 
 if (PHP_SAPI !== 'cli') {

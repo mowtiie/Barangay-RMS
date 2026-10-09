@@ -1,34 +1,13 @@
 <?php
 /**
- * =====================================================================
- * CBMR  includes/cbmr.php
- * =====================================================================
- * The quarterly Community Based Monitoring Report the BHWs submit
- * (docs/plans/CENSUS_FIELDS_PLAN.md section 7.5; the barangay's own form is
- * docs/thesis/forms/CBMR Report.jpg). One report per calendar quarter,
- * barangay-wide (the form has no sitio breakdown, and small health counts
- * by sitio could identify a person).
- *
- * Three kinds of line, all laid out in cbmr_layout() in the form's order:
- *
- *   derived  counted from the roster when the report is viewed, and FROZEN
- *            into frozen_data when it is submitted: population, houses,
- *            families, the household facilities (toilet, water, garbage),
- *            and the age / sex / civil-status counts. Never typed.
- *   typed    totals the BHW types: pregnancy, family planning, nutrition,
- *            immunization, deaths, TB.
- *
- * PRIVACY (RA 10173): the typed health items are TOTALS ONLY. The system
- * never stores a named person's pregnancy, contraception, nutrition,
- * immunization or TB status; the BHW's own logbook and the health center
- * stay the source records.
- *
- * Quarters follow the calendar year (Q1 Jan-Mar ... Q4 Oct-Dec). The
- * report is due `cbmr_due_days` (Barangay Settings, default 10) days after
- * its quarter ends; a later submission is flagged late, not blocked.
- *
- * Needs includes/barangay-settings.php for the due-days setting.
- * =====================================================================
+ * The quarterly Community Based Monitoring Report (docs/plans/CENSUS_FIELDS_PLAN.md 7.5): one per
+ * calendar quarter, barangay-wide (no sitio breakdown, since small health counts by sitio could
+ * identify a person). cbmr_layout() lays it out in the paper form's order.
+ * - 'derived' lines are counted from the roster and FROZEN into frozen_data on submit. Never typed.
+ * - 'typed' lines are totals the BHW enters.
+ * - PRIVACY (RA 10173): health items are totals only. No named person's health data is ever stored.
+ * Due cbmr_due_days (Barangay Settings) after the quarter ends; a later submission is flagged late,
+ * not blocked.
  */
 
 require_once __DIR__ . '/barangay-settings.php';

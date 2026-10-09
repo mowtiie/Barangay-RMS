@@ -1,20 +1,10 @@
 <?php
 /**
- * =====================================================================
- * REGISTRATION LOCATION CHECK  includes/location-check.php
- * =====================================================================
- * 2026-10. A resident registers with their browser's location; this file
- * answers "is that point inside Barangay Balibago?" against the real
- * barangay boundary (assets/data/balibago-boundary.geojson, from
- * OpenStreetMap relation 17369238, ODbL), not a circle around a center.
- *
- * A screening aid, not proof: a browser can be told to report any
- * location. Staff still approve or reject by hand, with the government ID.
- *
- * The same boundary file is drawn on the maps (register.php and the
- * staff review page, assets/js/location-map.js), so what staff see is
- * what was checked.
- * =====================================================================
+ * Answers "is this browser location inside Barangay Balibago?" against the real boundary
+ * (assets/data/balibago-boundary.geojson, OpenStreetMap relation 17369238, ODbL), not a circle.
+ * A screening aid, not proof: a browser can report any location, so staff still approve or reject by
+ * hand with the government ID. The same boundary file is drawn on the maps
+ * (assets/js/location-map.js), so staff see what was checked.
  */
 
 const LOCATION_BOUNDARY_FILE = __DIR__ . '/../assets/data/balibago-boundary.geojson';

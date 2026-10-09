@@ -1,27 +1,13 @@
 <?php
 /**
- * =====================================================================
- * QUEUED EMAIL SENDER (CRON ENTRY POINT)  scripts/cron/send-queued-emails.php
- * =====================================================================
- * Sends the emails waiting in `email_log` (today: Electronic Payment
- * Acknowledgements queued by the PayMongo webhook  see
- * includes/payment-acknowledgement.php). Primary trigger; staff and
- * resident page loads are the fallback. Run it often, e.g. a cPanel
- * Cron Job every 5 minutes:
- *
- *     php /home/USERNAME/public_html/scripts/cron/send-queued-emails.php
- *
- * A cheap no-op when nothing is queued. Safe alongside the page-load
- * triggers: each email is claimed before sending, so none goes twice.
- *
- * USAGE
- *   php scripts/cron/send-queued-emails.php                    send what's due
- *   php scripts/cron/send-queued-emails.php --test you@example.com
- *        send one test email to check the MAIL_* settings in .env
- *        (nothing is written to email_log)
- *
- * Exit codes: 0 = OK / nothing due; 1 = a send failed.
- * =====================================================================
+ * Sends the emails waiting in email_log (payment acknowledgements and announcements). The primary
+ * trigger; staff and resident page loads are the fallback. Run it often, e.g. a cPanel Cron Job every
+ * 5 minutes: php /home/USERNAME/public_html/scripts/cron/send-queued-emails.php
+ * A cheap no-op when nothing is queued, and safe alongside the page-load triggers: each email is
+ * claimed before sending, so none goes twice.
+ *   --test you@example.com  send one test email to check the MAIL_* settings (nothing is written to
+ * email_log)
+ * Exit 0 = OK or nothing due; 1 = a send failed.
  */
 
 if (PHP_SAPI !== 'cli') {

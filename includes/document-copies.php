@@ -1,21 +1,10 @@
 <?php
 /**
- * =====================================================================
- * NUMBERED DOCUMENT COPIES  includes/document-copies.php
- * =====================================================================
- * 2026-10 document request revision (docs/plans/DOCREQ_REVISION_PLAN.md §6).
- * Every printed copy the system produces is a `document_copies` row:
- * a copy number, its own QR token (so the verify page can say "Copy 2
- * of 3, printed ..."), and who printed it. Pre-revision documents have
- * no rows and verify by document_request.qr_code_value.
- *
- *   kind 'original'  copies made when the document was issued
- *                    (walk-in: the N printed at the counter)
- *   kind 'reprint'   a walk-in reprinted later
- *   kind 'granted'   an extra online copy staff granted (Phase 4/5)
- *
- * Loaded by includes/document-requests.php.
- * =====================================================================
+ * Every printed copy is a `document_copies` row: copy number, its own QR token (so the verify page can
+ * say "Copy 2 of 3") and who printed it. Kinds: 'original', 'reprint' (walk-in) and 'granted' (an
+ * extra online copy).
+ * Pre-revision documents have no rows and verify by document_request.qr_code_value.
+ * Loaded by includes/document-requests.php (docs/plans/DOCREQ_REVISION_PLAN.md section 6).
  */
 
 /**

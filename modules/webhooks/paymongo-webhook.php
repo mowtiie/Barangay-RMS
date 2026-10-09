@@ -1,64 +1,24 @@
 <?php
 /**
- * =====================================================================
- * PAYMONGO WEBHOOK ENDPOINT  modules/webhooks/paymongo-webhook.php
- * =====================================================================
- * Phase 10. PayMongo calls this URL directly (server-to-server) after a
- * payment on one of our links succeeds. It is PUBLIC  no login, no
- * CSRF token (the caller is PayMongo, not a browser)  so its ONLY
- * defence against a spoofed "mark this request paid" request is the
- * signature check, which runs first and rejects anything that doesn't
- * verify against PAYMONGO_WEBHOOK_SECRET.
- *
- * Register this URL in the PayMongo dashboard:
- *   {APP_BASE_URL from .env}/modules/webhooks/paymongo-webhook.php
- * e.g. https://xxxx.ngrok-free.app/Barangay-RMS/modules/webhooks/paymongo-webhook.php
- * while tunnelling, or https://yourdomain.com/modules/webhooks/paymongo-webhook.php
- * once deployed  see .env.example's APP_BASE_URL comment (Phase 12A).
- * PayMongo's Links API has no field to pass this per-link; it's wired
- * up out-of-band in the dashboard, once, and re-registered by hand
- * whenever APP_BASE_URL changes (ngrok restart, going live).
- *
- * Subscribe it to  link.payment.paid   that's the only event PayMongo
- * Links actually emits (confirmed against PayMongo's docs 2026-09;
- * there is no "link.payment.failed"  that name doesn't exist for the
- * Links product, so the dashboard correctly won't offer it as an
- * option). This isn't a gap: a Payment Link stays open/reusable until
- * paid rather than expiring after one failed attempt, and a request
- * that hasn't been paid just sits at transac_status = 'Pending', which
- * the resident's "Complete Payment" button already treats as
- * retryable  nothing needs to actively transition it to a "Failed"
- * state for a retry to work.
- *
+ * PayMongo calls this URL server-to-server after a payment on one of our links succeeds. It is PUBLIC
+ * (no login, no CSRF token: the caller is PayMongo), so its ONLY defence against a spoofed "mark this
+ * paid" request is the signature check, which runs first and rejects anything that does not verify
+ * against PAYMONGO_WEBHOOK_SECRET.
+ * Register {APP_BASE_URL}/modules/webhooks/paymongo-webhook.php in the PayMongo dashboard once, and
+ * again by hand whenever APP_BASE_URL changes (ngrok restart, going live); Links has no per-link field
+ * for it. Subscribe to link.payment.paid, the only event Links emits (there is no
+ * link.payment.failed). A Payment Link stays reusable until paid, so an unpaid request just stays
+ * Pending and "Complete Payment" retries it.
  * Flow:
- *   1. Read the raw body + Paymongo-Signature header.
- *   2. verify_webhook_signature()  reject (HTTP 400) if it fails.
- *   3. link.payment.paid  -> find the request by its stored link id,
- *                            set transac_status = 'Success', write the
- *                            transactions (Revenue Records) row using the
- *                            REAL amount from PayMongo. Phase 5A's
- *                            release flow then sees a transaction already
- *                            exists and won't insert a duplicate.
- *                            Also queues the resident's Electronic Payment
- *                            Acknowledgement email (email_log row, same DB
- *                            transaction). Sending happens elsewhere, see
- *                            includes/payment-acknowledgement.php.
- *   4. payment.failed / link.payment.failed -> handled below too, defensively,
- *                            in case PayMongo ever sends one for a link-
- *                            originated payment (it currently doesn't) or
- *                            adds the event type later: sets
- *                            transac_status = 'Failed'. Not required to be
- *                            subscribed in the dashboard for the app to work.
- *   5. Respond HTTP 200 for anything handled (or safely ignored) so
- *      PayMongo marks the delivery successful and doesn't keep retrying.
- *
- * NO log_activity() here: user_logs.user_id is NOT NULL with an FK to
- * the staff `users` table, and a webhook has no staff user  same wall
- * modules/verify-document.php and the resident-side controllers hit. We
- * fall back to error_log(); the transactions row itself is the durable
- * record of the payment, and it shows up in Revenue Records + on the
- * request's staff detail page.
- * =====================================================================
+ * 1. Read the raw body and the Paymongo-Signature header; verify_webhook_signature() or reject with
+ *    HTTP 400.
+ * 2. link.payment.paid: find the request by its stored link id, set transac_status = 'Success', write
+ *    the transactions (Revenue) row with the REAL amount from PayMongo, and queue the resident's
+ *    Electronic Payment Acknowledgement (email_log row, same DB transaction; sending happens elsewhere).
+ * 3. payment.failed / link.payment.failed are handled defensively too (transac_status = 'Failed').
+ * 4. Answer HTTP 200 for anything handled or safely ignored, so PayMongo stops retrying.
+ * No log_activity(): user_logs.user_id needs a staff user and a webhook has none. error_log() instead;
+ * the transactions row is the durable record of the payment.
  */
 
 require_once __DIR__ . '/../../config/db.php';           // $pdo

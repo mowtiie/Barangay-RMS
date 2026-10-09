@@ -1,40 +1,16 @@
 <?php
 /**
- * =====================================================================
- * BACKUP & RESTORE CONTROLLER  modules/admin/utilities/backup-controller.php
- * =====================================================================
- * Module 2.8.3 (Phase 12B). POST-only, CSRF-checked, Admin-only  same
- * shape as every other admin controller (dispatch on ?action=, one
- * handler function per action).
- *
- * Two actions:
- *   backup   create a fresh dump using whichever backend
- *             includes/backup-helper.php's backup_method() picked.
- *   restore  take an uploaded .sql file, first back up the CURRENT
- *             database as a safety net (so a bad restore is always
- *             recoverable), then overwrite the live database with it.
- *             This is by far the most destructive action anywhere in
- *             this app, so it requires an explicit confirmation
- *             checkbox on top of the usual CSRF+POST+role gate, and
- *             refuses to proceed at all if the safety backup fails.
- *
- * Every run of either action gets a row in backup_logs (file_name,
- * action, method) AND the usual log_activity() row in user_logs 
- * backup_logs is the purpose-built "backup/restore history" view,
- * user_logs is the general audit trail (surfaced through the Audit
- * Trail report) that every state-changing action already writes to.
- *
- * GOTCHA (verified while testing this phase, not a bug): backup_logs is
- * itself a table IN the database being backed up/restored. A backup can
- * never contain the log row describing itself (that row is written
- * AFTER the dump file is already closed), and a restore replaces
- * backup_logs' own contents with whatever the restored snapshot had 
- * so after a restore, the visible history can jump backward to match
- * that snapshot. The restore action's own log row is always inserted
- * fresh immediately after, and every backup FILE stays on disk exactly
- * where it was regardless of what backup_logs currently shows  see the
- * note rendered on backup-restore.php above the history table.
- * =====================================================================
+ * Module 2.8.3. POST-only, CSRF-checked, System Administrator only (require_role). Two actions: backup
+ * (a fresh dump using the backend backup_method() picked) and restore (an uploaded .sql file: it first
+ * backs up the CURRENT database as a safety net and refuses to proceed if that fails, then overwrites
+ * the live database). Restore is the most destructive action in the app, so it also needs an explicit
+ * confirmation checkbox.
+ * Each run gets a backup_logs row (file_name, action, method) and the usual log_activity() row.
+ * GOTCHA (expected, not a bug): backup_logs is itself a table in the database being backed up or
+ * restored. A backup can never contain its own log row (written after the dump closes), and a restore
+ * replaces backup_logs with the snapshot's, so after a restore the visible history can jump backward.
+ * The restore's own row is inserted fresh right after, and every backup FILE stays on disk regardless;
+ * backup-restore.php renders a note about this.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

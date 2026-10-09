@@ -1,15 +1,8 @@
 <?php
 /**
- * =====================================================================
- * CBMR VIEW / PRINT  modules/admin/cbmr/view.php
- * =====================================================================
- * Read-only page for a quarterly report, laid out like the barangay's form
- * (barangay, municipality, province, quarter, submitted by, then the
- * lines). A submitted report shows the figures frozen at submit; a draft
- * shows the counted lines as they stand today. ?print=1 logs the print
- * and opens the print dialog. A Chairman or Secretary (cbmr.reopen) can
- * reopen a submitted report with a reason.
- * =====================================================================
+ * Read-only and printable, laid out like the barangay's form. A submitted report shows the figures
+ * frozen at submit; a draft shows the counted lines as of today. ?print=1 logs the print and opens the
+ * print dialog. cbmr.reopen can reopen a submitted report with a reason.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

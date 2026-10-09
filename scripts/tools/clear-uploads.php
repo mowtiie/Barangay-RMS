@@ -1,43 +1,15 @@
 <?php
 /**
- * =====================================================================
- * CLEAR UPLOADS  scripts/tools/clear-uploads.php
- * =====================================================================
- * Deletes every UPLOADED FILE under /uploads/  resident photos, gov-ID
- * verification scans, staff/official profile pictures, announcement
- * images, and (opt-in, see --include-backups) Backup & Restore dumps.
- * Companion to scripts/setup/setup-database.php for a full fresh-start reset:
- * that empties the database, this empties the file uploads that go with
- * it, since resident/official/announcement records reference files here
- * by path.
- *
- *     php scripts/tools/clear-uploads.php                        # dry run
- *     php scripts/tools/clear-uploads.php --apply                # delete
- *     php scripts/tools/clear-uploads.php --apply --include-backups
- *                                                            # also wipe
- *                                                            # uploads/backups
- *
- * RA 10173 (Data Privacy Act) note: resident-ids/ and id-verification/
- * hold actual gov-ID scans and photos. This script exists so that data
- * CAN be purged (data minimisation), but that also means running --apply
- * is irreversible and destroys real evidence a resident submitted
- * confirm this is actually wanted (e.g. resetting a demo/no-longer-live
- * deployment) before running it against anything with real resident data.
- *
- * What it does NOT touch:
- *   - Each folder's own .htaccess (the deny-all/no-script-execution
- *     protection  never deleted, only files inside).
- *   - uploads/backups/, UNLESS --include-backups is passed  a backup
- *     dump is deliberately kept out of the default sweep since deleting
- *     it destroys your recovery history, a different kind of "real
- *     data" than resident-submitted PII.
- *   - Anything outside /uploads/ (the database itself  see
- *     scripts/setup/setup-database.php  and everything else in the repo).
- *
- * Directories are left in place (just emptied), so handle_image_upload()/
- * handle_id_document_upload() in includes/helpers.php don't need to
- * recreate them on the next upload.
- * =====================================================================
+ * Deletes every UPLOADED FILE under /uploads/ (resident photos, gov-ID scans, profile pictures,
+ * announcement images and, with --include-backups, the Backup & Restore dumps). The companion to
+ * setup-database.php --drop for a full fresh-start reset, since records reference these files by path.
+ * Dry run by default; --apply deletes.
+ * RA 10173: resident-ids/ and id-verification/ hold real ID scans, so this exists so such data CAN be
+ * purged, but --apply is irreversible. Only run it on a demo or no-longer-live deployment.
+ * Never touched: each folder's own .htaccess (the deny-all / no-script-execution protection);
+ * directories (left in place, emptied, so the upload helpers need not recreate them); anything outside
+ * /uploads/; and uploads/backups/ unless --include-backups is passed, since deleting it destroys your
+ * recovery history.
  */
 
 if (PHP_SAPI !== 'cli') {

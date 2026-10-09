@@ -1,56 +1,21 @@
 <?php
 /**
- * =====================================================================
- * DATA RETENTION  includes/data-retention.php
- * =====================================================================
- * 2026-10, per adviser: personal data that has served its purpose is
- * permanently deleted after a fixed period ("insuring security and less
- * storage management"), and the periods are published to residents in
- * the Terms of Service / Privacy Policy for transparency.
- *
- * ONE SOURCE OF TRUTH: retention_rules() below is read by BOTH the
- * cleanup job (run_data_retention()) AND the published policy text
- * (modules/resident/partials/retention-policy.php). Change a period
- * here and the Terms/Privacy pages change with it  they can't drift.
- *
- * AUDITABILITY (the design rule): erase the personal details, keep the
- * fact that something happened, who did it and when.
- *   - Document requests that WERE issued are never deleted, only
- *     stripped of personal details  the QR verification page and
- *     Revenue Records (transactions.docreq_id FK) keep working.
- *   - Anything with a payment attached is never deleted (COA).
- *   - Every erasure/deletion writes its own user_logs row (action +
- *     record #id only, no PII  same convention as every other log row),
- *     inside the same DB transaction as the change itself: if the log
- *     row can't be written, the change is rolled back. The pure
- *     security/notification logs (login attempts, sms_log, email_log)
- *     get one count-only row instead  per-row entries there would be noise.
- *   - Each run ends with a "Data retention run" summary row, so an
- *     auditor can see the job ran even on days nothing was due.
- *   - All of it is attributed to the System account
- *     (includes/system-actor.php), never to a person.
- *   - user_logs itself is NEVER purged here.
- *   - There is no "purge now" button  only this schedule deletes, with
- *     rules fixed in code, so it can't be used to quietly remove a record.
- *
- * TRIGGERS (same two-trigger design as scheduled backups):
- *   1. scripts/cron/run-data-retention.php from the host's cron, daily.
- *   2. Fallback: maybe_run_data_retention(), piggybacked on staff
- *      requests by require_login() (includes/role-guard.php).
- * Both call run_data_retention(), which skips unless
- * RETENTION_RUN_INTERVAL_HOURS have passed since the last run, and holds
- * a MySQL named lock so two triggers can't run it at the same time.
- *
- * .env DATA_RETENTION_ENABLED=0 turns it off (blank/missing = ON, since
- * the published policy promises it). Turn it off on a demo database
- * whose seeded records are old enough to be purged on first login.
- *
- * No schema change: a document's release date is COALESCE(date_modified,
- * date_added) on a Completed request  safe because a Completed request
- * can't be edited (document-requests/controller.php handle_edit()), and
- * this job deliberately never touches date_modified (the QR verification
- * page shows it as "Date released").
- * =====================================================================
+ * Automatic deletion of personal data after fixed periods, published to residents in the Terms and
+ * Privacy Policy. retention_rules() is the single source for BOTH the cleanup job and the published
+ * text (modules/resident/partials/retention-policy.php), so they cannot drift.
+ * Rule: erase the personal details, keep the fact that something happened, who and when.
+ * - Issued document requests are never deleted, only stripped of personal details (the QR verify page
+ *   and Revenue Records still work). Anything with a payment is never deleted.
+ * - Every deletion writes its own user_logs row (action and record #id only, no PII) in the same
+ *   transaction, attributed to the `system` account (includes/system-actor.php). user_logs itself is
+ *   never purged. There is no "purge now" button.
+ * - Two triggers: scripts/cron/run-data-retention.php daily, and maybe_run_data_retention()
+ *   piggybacked on staff requests by require_login(). run_data_retention() skips until
+ *   RETENTION_RUN_INTERVAL_HOURS have passed and holds a MySQL named lock.
+ * - DATA_RETENTION_ENABLED=0 in .env turns it off (blank means ON, since the policy promises it). Turn
+ *   it off on a demo database whose old seeded records would be purged at first login.
+ * - A document's release date is COALESCE(date_modified, date_added) on a Completed request. This job
+ *   never touches date_modified, which the QR verify page shows as "Date released".
  */
 
 require_once __DIR__ . '/constants.php';
@@ -94,8 +59,8 @@ function retention_rule_catalog(): array
             'short'  => 'issued document requests erased',
             'data'   => 'Personal details on an issued (or later revoked) document request: date and place of birth, address, sex, civil status, email, contact number, the Barangay ID\'s photo link and emergency contact, the purpose as written, and the payment link',
             'starts' => 'after the document was issued',
-            'action' => 'Erased. No more copies can be printed after this point — request a new one if you need the document again.',
-            'kept'   => 'Reference code, document type, the name it was issued to, issue date, the purpose category, its printed copies\' numbers, and fee/payment status — so every copy\'s QR code can still be verified and the barangay\'s revenue records stay complete.',
+            'action' => 'Erased. No more copies can be printed after this point. Request a new one if you need the document again.',
+            'kept'   => 'Reference code, document type, the name it was issued to, issue date, the purpose category, its printed copies\' numbers, and fee/payment status, so every copy\'s QR code can still be verified and the barangay\'s revenue records stay complete.',
         ],
         'resident_rejected' => [
             'label'  => 'Rejected registrations',
@@ -338,7 +303,7 @@ function maybe_run_data_retention(PDO $pdo): void
  */
 function run_data_retention(PDO $pdo, string $trigger, bool $dry_run = false, ?string $uploads_dir = null, bool $force = false): array
 {
-    // A dry run only reads, so it's allowed while disabled — that's how you
+    // A dry run only reads, so it's allowed while disabled, which is how you
     // preview what turning it on would do.
     if (!$dry_run && !retention_enabled()) {
         return ['ran' => false, 'ok' => true, 'reason' => 'Data retention is off (DATA_RETENTION_ENABLED=0 in .env).'];
@@ -486,7 +451,7 @@ function retention_rule_docreq_unissued(PDO $pdo, int $actor, string $uploads_di
                     ]);
                     return $d->rowCount();
                 },
-                "Data retention: deleted unissued document request {$r['ref_code']} (#{$r['id']}) — {$days} days after it was cancelled or left unpaid."
+                "Data retention: deleted unissued document request {$r['ref_code']} (#{$r['id']}), {$days} days after it was cancelled or left unpaid."
             );
         }
     );
@@ -526,7 +491,7 @@ function retention_rule_docreq_released(PDO $pdo, int $actor, string $uploads_di
                     $u->execute([$r['id']]);
                     return $u->rowCount();
                 },
-                "Data retention: erased personal details of document request {$r['ref_code']} (#{$r['id']}) — {$days} days after it was issued."
+                "Data retention: erased personal details of document request {$r['ref_code']} (#{$r['id']}), {$days} days after it was issued."
             );
         }
     );
@@ -554,7 +519,7 @@ function retention_rule_resident_rejected(PDO $pdo, int $actor, string $uploads_
                     $d->execute([$r['id'], VERIFICATION_REJECTED]);
                     return $d->rowCount();
                 },
-                "Data retention: deleted rejected registration of resident #{$r['id']} (account, ID photo, location) — {$days} days after rejection."
+                "Data retention: deleted rejected registration of resident #{$r['id']} (account, ID photo, location), {$days} days after rejection."
             );
             if ($ok) {
                 retention_unlink_id_file($uploads_dir, $r['id_document_path']); // only after the commit
@@ -580,7 +545,7 @@ function retention_rule_resident_id_evidence(PDO $pdo, int $actor, string $uploa
                     $u->execute([$r['id']]);
                     return $u->rowCount();
                 },
-                "Data retention: erased government ID photo and registration location of resident #{$r['id']} — {$days} days after the verification decision."
+                "Data retention: erased government ID photo and registration location of resident #{$r['id']}, {$days} days after the verification decision."
             );
             if ($ok) {
                 retention_unlink_id_file($uploads_dir, $r['id_document_path']);
@@ -612,7 +577,7 @@ function retention_rule_survey_reviewed(PDO $pdo, int $actor, string $uploads_di
                     }
                     return $d->rowCount();
                 },
-                "Data retention: deleted reviewed survey submission #{$r['id']} — {$days} days after review."
+                "Data retention: deleted reviewed survey submission #{$r['id']}, {$days} days after review."
             );
         }
     );
@@ -637,7 +602,7 @@ function retention_rule_court_unapproved(PDO $pdo, int $actor, string $uploads_d
                     $d->execute([$r['id'], $r['id']]);
                     return $d->rowCount();
                 },
-                "Data retention: deleted unpaid court reservation {$ref}(#{$r['id']}) — {$days} days after the reserved date."
+                "Data retention: deleted unpaid court reservation {$ref}(#{$r['id']}), {$days} days after the reserved date."
             );
         }
     );

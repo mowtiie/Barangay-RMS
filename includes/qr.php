@@ -1,28 +1,11 @@
 <?php
 /**
- * =====================================================================
- * QR CODE HELPERS  includes/qr.php
- * =====================================================================
- * Two things:
- *   1. qr_code_token()   a random value to store in
- *      document_request.qr_code_value. This is what the printed
- *      document's QR encodes (as part of a verify URL); the public
- *      verification page (modules/verify-document.php) looks a request
- *      up by it. Opaque and unguessable so the QR can't be forged by
- *      incrementing an ID.
- *   2. qr_svg()   render any string as an inline <svg> QR code.
- *
- * WHY SVG (not a PNG): this XAMPP build ships with ext/gd disabled
- * (php.ini has ';extension=gd'), and the vendored library's only image
- * output path needs GD. SVG needs no extension at all, stays crisp at
- * any print size, and drops straight into the page markup with no
- * separate image request. We reuse the vendored encoder for the hard
- * part (mode/version selection, Reed-Solomon EC, data masking) via its
- * matrix() method and just draw the squares ourselves.
- *
- * Not auto-loaded by includes/init.php  require_once this only on the
- * pages that actually show a QR (document release, print, verify).
- * =====================================================================
+ * qr_code_token() makes the opaque random value stored in document_request.qr_code_value; the printed
+ * QR encodes a verify URL containing it. It is unguessable, so a QR cannot be forged by incrementing
+ * an id. qr_svg() renders any string as an inline SVG.
+ * SVG, not PNG, because this XAMPP build ships with ext/gd disabled and the vendored encoder's image
+ * output needs GD; we use its matrix() and draw the squares ourselves.
+ * Not auto-loaded: require_once it on pages that show a QR (release, print, verify).
  */
 
 require_once __DIR__ . '/lib/qrcode.php';

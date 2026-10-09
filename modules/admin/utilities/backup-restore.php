@@ -1,20 +1,8 @@
 <?php
 /**
- * =====================================================================
- * BACKUP & RESTORE  modules/admin/utilities/backup-restore.php
- * =====================================================================
- * Module 2.8.3 (Phase 12B). MODULE_SPEC.md: "Administrator triggers a
- * database export ... and can restore from a backup file if needed.
- * Record each backup event in backup_logs." Both actions POST to
- * backup-controller.php?action=backup|restore, same shape as every
- * other admin module. Admin only, per CLAUDE.md's role table.
- *
- * The one thing this page has that no other admin page needs: a
- * visible "Using: X" badge (includes/backup-helper.php's
- * backup_method()) so it's obvious at a glance which backend  real
- * mysqldump, or the pure-PHP fallback  is actually going to run,
- * without digging into logs or .env.
- * =====================================================================
+ * Module 2.8.3, Administrator only. Both actions POST to backup-controller.php. The one thing special
+ * here is the visible "Using: X" badge from backup_method(), so it is obvious whether real mysqldump
+ * or the PHP fallback will run.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

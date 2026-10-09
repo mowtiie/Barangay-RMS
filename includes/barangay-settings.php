@@ -1,27 +1,10 @@
 <?php
 /**
- * =====================================================================
- * BARANGAY SETTINGS  includes/barangay-settings.php
- * =====================================================================
- * Module 2.8.5 (docs/MODULE_SPEC.md). A small, FIXED list of
- * barangay-wide values  the public contact block and the court
- * reservation booking window  that used to be hardcoded PHP constants
- * copy-pasted across several files. Backed by the `barangay_settings`
- * key/value table.
- *
- * This is NOT a generic settings framework: barangay_settings_catalog()
- * below is the whole list of keys that exist  except the
- * `retention_days_<rule>` keys, which share this table but are cataloged
- * (with defaults and min/max bounds) by retention_rule_catalog() in
- * includes/data-retention.php and edited on their own page,
- * modules/admin/data-retention/. Adding a new one means
- * adding a catalog entry here (with a sane default)  same discipline
- * as includes/permissions-catalog.php's permission_modules().
- *
- * NOT auto-loaded by includes/init.php  require_once this only on the
- * pages that actually read/write a setting, same convention as
- * includes/court-reservations.php.
- * =====================================================================
+ * Module 2.8.5: a small, fixed list of barangay-wide settings in the barangay_settings key/value
+ * table. Not a generic settings framework: barangay_settings_catalog() is the whole list, so a new
+ * setting means a catalog entry with a default.
+ * The retention_days_<rule> keys share the table but are cataloged in includes/data-retention.php.
+ * Not auto-loaded by init.php; require_once it where a setting is read or written.
  */
 
 /**

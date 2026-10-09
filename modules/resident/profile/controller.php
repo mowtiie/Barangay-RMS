@@ -1,21 +1,10 @@
 <?php
 /**
- * =====================================================================
- * PROFILE CONTROLLER (resident side)  modules/resident/profile/controller.php
- * =====================================================================
- * One action only: save the "Notification Preferences" checkboxes
- * (resident_records.notify_document_requests / notify_court_reservations
- * / notify_announcements  Phase 17, see includes/sms-helper.php's
- * resident_wants_sms()). Profile info itself (name/DOB/etc.) is
- * READ-ONLY on this page  it's the verified identity behind the
- * account, not something to self-edit here; see index.php's header
- * comment.
- *
- * GOTCHA  no log_activity() here: same wall every other resident-side
- * controller hits (see modules/resident/survey/controller.php's
- * comment)  user_logs.user_id is NOT NULL, FK'd to the STAFF `users`
- * table, and a resident has no row there.
- * =====================================================================
+ * One action: save the Notification Preferences checkboxes (notify_document_requests,
+ * notify_court_reservations, notify_announcements; see resident_wants_sms() in
+ * includes/sms-helper.php). The profile info itself is read-only (see index.php).
+ * No log_activity() here: user_logs.user_id is NOT NULL with an FK to staff `users`, and a resident
+ * has no row there.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

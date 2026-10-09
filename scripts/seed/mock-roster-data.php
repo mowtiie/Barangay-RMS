@@ -1,36 +1,18 @@
 <?php
 /**
- * =====================================================================
- * MOCK ROSTER DATA  scripts/seed/mock-roster-data.php
- * =====================================================================
- * Used by scripts/seed/mock-bulk-data.php (MOCK mode only) for the household
- * roster work of 2026-10-09 (docs/plans/CENSUS_FIELDS_PLAN.md section 7), so the
- * new screens have something real to show:
- *
- *   mock_roster_regroup()  puts the mock residents into real families
- *                          (a Head, usually a Spouse, children, the odd
- *                          Partner, Parent or second family) with a
- *                          position in the family and a family number.
- *                          A few households have no mother or female
- *                          guardian, with and without a male companion,
- *                          and a couple are left with no positions
- *                          recorded, so every column of the Household
- *                          Composition report has numbers and the "not
- *                          yet classified" case shows up too.
- *   mock_roster_extras()   household facilities (toilet, water, garbage),
- *                          a family for the mock portal account, one
- *                          closed and one open survey round, three CBMR
- *                          reports (a draft for the last finished quarter,
- *                          one on time, one late) and household reports
- *                          from the mock portal account in the review
- *                          queue.
- *
- * Everything is fake, deterministic (the caller seeds mt_srand) and made
- * only of counts and made-up names; CBMR health items are totals, never a
- * person. This file only defines functions; it must be called inside the
- * caller's transaction, after scripts/migrations/migrate-roster-fields.php,
- * migrate-cbmr.php and migrate-survey-rounds.php (or a schema import).
- * =====================================================================
+ * Used by mock-bulk-data.php (MOCK mode only) so the roster, the Household Composition report, survey
+ * rounds and the CBMR have something real to show.
+ * - mock_roster_regroup() puts the mock residents into real families (a Head, usually a Spouse,
+ *   children, the odd Partner, Parent or second family). The mock people are random, so the interesting
+ *   cases are placed on purpose: a few households without a mother or female guardian (some with a male
+ *   companion), second families, and one household with no positions recorded, so every column of the
+ *   composition report has numbers and "not yet classified" shows.
+ * - mock_roster_extras() adds household facilities, a family for the mock portal account, a closed and
+ *   an open survey round, three CBMR reports (a draft for the last finished quarter, one on time, one
+ *   late) and household reports from the mock account.
+ * Deterministic (the caller seeds mt_srand); counts and made-up names only, and the CBMR health items
+ * are totals. Only defines functions; call it inside the caller's transaction, after the roster, CBMR
+ * and survey-round tables exist.
  */
 
 require_once __DIR__ . '/../../includes/survey-rounds.php';   // household_composition_*(), survey_round_*()

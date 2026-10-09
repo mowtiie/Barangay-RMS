@@ -1,21 +1,11 @@
 <?php
 /**
- * =====================================================================
- * SURVEY CONTROLLER (resident side)  modules/resident/survey/controller.php
- * =====================================================================
- * The only file here that writes to survey_submissions. Validates,
- * runs the duplicate/fraud check (includes/survey.php), stores the raw
- * answers as JSON, and stops  resident_records is NOT touched here.
- * See modules/admin/survey-review/ for the human-review step that
- * actually merges a submission in.
- *
- * GOTCHA  no log_activity() here: same wall Document Request's
- * resident-side controller hit (see that file's comment). user_logs.
- * user_id is NOT NULL, FK'd to the STAFF `users` table; a resident has
- * no row there. error_log() instead  the submission still gets logged
- * for real once a Secretary/BHW verifies or rejects it, since that side
- * IS staff-initiated.
- * =====================================================================
+ * The resident side's only writer to survey_submissions. Validates, runs the duplicate/fraud check
+ * (includes/survey.php), stores the raw answers as JSON and stops: resident_records is NOT touched
+ * here (modules/admin/survey-review/ merges after human review). One pending online survey per
+ * resident: a resubmit replaces it.
+ * No log_activity(): user_logs.user_id is NOT NULL with an FK to staff `users`, and a resident has no
+ * row there. error_log() instead; the survey is logged for real when staff verify or reject it.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

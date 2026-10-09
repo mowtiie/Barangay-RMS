@@ -1,11 +1,11 @@
-# One-Time Code (OTP) Verification — Implementation Plan
+# One-Time Code (OTP) Verification: Implementation Plan
 
 **Status:** BUILT (2026-10-04), except the optional fresh code before
 Restore (§8a). Code: `includes/otp.php`, `includes/trusted-devices.php`,
 `modules/resident/otp.php`, `modules/admin/verify-otp.php`; migration
 `scripts/migrations/migrate-otp.php`; test steps in `docs/testing/REGRESSION_CHECKLIST.md`
 Part I. Deviations from this plan are noted inline as "Built:".
-**Requested by:** the adviser — OTP when residents register and log in.
+**Requested by:** the adviser, OTP when residents register and log in.
 **Supersedes:** `docs/plans/superseded/2FA_PLAN.md` (staff-only authenticator-app plan,
 written before the system could send email). That approach stays a
 possible later upgrade for staff; this plan covers staff with the same
@@ -16,9 +16,9 @@ email/SMS codes as residents instead.
 | Question | Decision |
 |---|---|
 | Who | **Residents and staff** (all four staff roles). |
-| Channel | **Email always first** (the PHPMailer setup from the payment acknowledgements). **SMS (Semaphore) only as a fallback** ("Send by SMS instead") when the email doesn't arrive — saves SMS credits. No per-account "preferred channel". |
+| Channel | **Email always first** (the PHPMailer setup from the payment acknowledgements). **SMS (Semaphore) only as a fallback** ("Send by SMS instead") when the email doesn't arrive, saves SMS credits. No per-account "preferred channel". |
 | Registration | **Email verification only.** The mobile number is not verified at registration (SMS credits). |
-| Every login? | **No — "Remember this device" for 30 days**, residents and staff alike. |
+| Every login? | **No, "Remember this device" for 30 days**, residents and staff alike. |
 | System Administrator | Gets OTP like all staff, plus the safeguards in section 8a. |
 | Demo accounts | The old seeded accounts (`@demo-*.invalid`, could never receive codes) were **deleted 2026-10-04**. New seeds are the user's own plan, and must use reachable emails/numbers. |
 
@@ -29,12 +29,12 @@ Order: **consent → email + "Send code" → enter code → rest of the form unl
 - Mirrors the existing consent gate (the form is `inert` until accepted).
   Done by AJAX, so the long form (ID upload, GPS) never has to be refilled.
 - Nothing is stored for an unproven address: no account, ID photo or
-  location — RA 10173 data minimisation, and fake sign-ups never reach the
+  location, RA 10173 data minimisation, and fake sign-ups never reach the
   Secretary's verification queue.
 - Server-side: a correct code marks "this session verified this address"
   for 30 minutes; submit is refused unless the submitted email matches.
 - Saved with `resident_records.email_verified_at`.
-- Email only — no SMS at registration (decided 2026-10-04, saves credits).
+- Email only, no SMS at registration (decided 2026-10-04, saves credits).
 - Staff verification of the ID + GPS afterwards is unchanged.
 
 ## 2. Login (residents and staff)
@@ -51,8 +51,8 @@ Order: **consent → email + "Send code" → enter code → rest of the form unl
 4. Pending/Rejected residents get today's messages, no code sent.
 
 Until step 3 the session only holds a pending marker
-(`pending_otp_account`, expires in 10 minutes) — never `user_id` /
-`user_access` — so a half-finished login fails every `require_login()` /
+(`pending_otp_account`, expires in 10 minutes), never `user_id` /
+`user_access`, so a half-finished login fails every `require_login()` /
 `require_permission()` check.
 
 **Channel at login:** the code always goes to the account's email first.
@@ -73,7 +73,7 @@ SMS fallback counts toward the same rate limits.
   My Profile / a staff equivalent); by the System Administrator for staff
   (System Users, next to the account); by the Secretary for a resident
   (Resident Records), e.g. a lost phone.
-- The password is still required on a trusted device — only the code is skipped.
+- The password is still required on a trusted device, only the code is skipped.
 
 ## 4. Code rules (registration and login)
 
@@ -82,7 +82,7 @@ SMS fallback counts toward the same rate limits.
 - Resend: once per 60 s; at most 5 codes per destination and per IP per
   hour (stops inbox/SMS flooding, and caps SMS cost).
 - Wrong codes count toward the existing `login_attempts` lockout.
-- Sent immediately (not via the email_log queue — the person is waiting);
+- Sent immediately (not via the email_log queue, the person is waiting);
   a send failure shows "couldn't send the code, try again / use the other
   channel".
 - Message: the code, its purpose ("to finish registering" / "to log in"),
@@ -92,17 +92,17 @@ SMS fallback counts toward the same rate limits.
 ## 5. SMS specifics (fallback only)
 
 - Uses `includes/sms-helper.php`'s Semaphore setup. Semaphore also has a
-  dedicated OTP endpoint with priority routing — check it during the build
+  dedicated OTP endpoint with priority routing, check it during the build
   (not confirmed yet) rather than the regular messages endpoint.
 - OTP texts must **not** be written to `sms_log` with the code in them;
   log "OTP sent" without the code, or skip the log.
-- Costs money per message (check current Semaphore pricing) — one reason
+- Costs money per message (check current Semaphore pricing), one reason
   email stays the default.
 - Contact numbers aren't unique today; codes go to the account's own
   number, so that's fine for login, but it matters if SMS ever becomes a
   way to *look up* an account (it won't, in this plan).
 
-## 6. Schema changes (not in the approved data dictionary — confirm with adviser)
+## 6. Schema changes (not in the approved data dictionary: confirm with adviser)
 
 - **`otp_codes`**: purpose (`register` | `login`), `user_id` NULL FK,
   `resident_id` NULL FK, channel, destination (for registration, before
@@ -121,7 +121,7 @@ SMS fallback counts toward the same rate limits.
 - Staff events go to the Audit Trail via `log_activity()` (action only, no
   codes/PII): "OTP sent", "OTP verified", "Failed OTP attempt",
   "Remembered devices cleared for user #id".
-- Residents can't write `user_logs` (its FK points at staff `users` — the
+- Residents can't write `user_logs` (its FK points at staff `users`, the
   existing limitation); resident OTP events go to `error_log` like resident
   logins do today. Staff actions *on* a resident (clearing their devices)
   are logged normally.
@@ -137,7 +137,7 @@ SMS fallback counts toward the same rate limits.
 - System Administrator locked out → `scripts/setup/create-admin.php` (CLI) or a
   new CLI option to reset an account's channel.
 - Log-only mail mode (`MAIL_HOST` blank) writes codes to
-  `uploads/mail-preview/` — usable for local testing only.
+  `uploads/mail-preview/`, usable for local testing only.
 
 ## 8a. The System Administrator
 
@@ -146,7 +146,7 @@ Gets OTP like every staff account. Two extra issues:
 1. **The Administrator can get around OTP for other staff.** System Users
    lets the Administrator change any staff member's email, contact number
    and password, so they could redirect, e.g., the Chairman's codes to
-   themselves and log in as the Chairman — undoing the "Administrator is
+   themselves and log in as the Chairman, undoing the "Administrator is
    IT-only, no resident data" revision (2026-09). Safeguards:
    - Changing a staff member's email, number or password emails the
      **old** address: "Your login details were changed by the System
@@ -157,7 +157,7 @@ Gets OTP like every staff account. Two extra issues:
      the Chairman reviews.
 2. **Recovering the Administrator.** Nobody in the app is above them, so
    it goes through the server: `scripts/setup/create-admin.php` or a new CLI
-   option to reset an account's email — documented in the deployment guide.
+   option to reset an account's email, documented in the deployment guide.
 
 **Optional, for the adviser:** require a fresh code before Backup &
 Restore's Restore (it replaces the whole database), even on a remembered
@@ -185,7 +185,7 @@ device. Not built by default.
   on a shared or public computer."
 - **Dead end:** no email and no contact number on file → "Still no code?
   Visit the Barangay Hall to update your email."
-- **Errors:** specific and recoverable: "That code is incorrect — 3 tries
+- **Errors:** specific and recoverable: "That code is incorrect, 3 tries
   left", "This code expired. [Send a new one]", "Too many codes
   requested. Try again in 12 minutes."
 - **Defense day:** remember the demo laptop beforehand; show one live

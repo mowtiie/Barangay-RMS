@@ -1,19 +1,9 @@
 <?php
 /**
- * =====================================================================
- * DOWNLOAD A BACKUP FILE  modules/admin/utilities/backup-download.php
- * =====================================================================
- * The only way to ever read a file back out of /uploads/backups/ 
- * that folder's own .htaccess denies ALL direct access (see its
- * comment), same wall serve-id.php works around for government ID
- * scans. This endpoint reads the file straight off disk (a filesystem
- * read, not an HTTP request) AFTER its own Admin role check.
- *
- * RA 10173  a full database dump is far more sensitive than any single
- * uploaded document (it's every resident's record at once), so every
- * successful download writes a user_logs row, same as serve-id.php
- * does for a single ID view.
- * =====================================================================
+ * The only way to read a file back out of /uploads/backups/ (its .htaccess denies all direct access).
+ * It reads the file off disk after its own Administrator role check.
+ * RA 10173: a dump is every resident's record at once, so every successful download writes a user_logs
+ * row.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

@@ -1,26 +1,10 @@
 <?php
 /**
- * =====================================================================
- * ANNOUNCEMENT IMAGES  includes/announcement-images.php
- * =====================================================================
- * 2026-10: an announcement can carry several images (up to
- * ANNOUNCEMENT_IMAGE_MAX), the first being the cover shown on the
- * announcements grid.
- *
- * NO SCHEMA CHANGE. `announcements.file_name` is a LONGTEXT in the
- * approved data dictionary, so it holds either
- *   - a single relative path ('announcements/ab12cd.jpg')  exactly what
- *     it always held, so every existing row and any code reading it
- *     directly keeps working; or
- *   - a JSON array of such paths, in display order, when there are two or
- *     more (['announcements/a.jpg','announcements/b.png']).
- * announcement_image_paths() reads both; announcement_images_encode()
- * writes the single-path form for one image and JSON for several.
- *
- * Files live in uploads/announcements/ (random names, MIME sniffed from
- * the bytes by handle_image_upload(), /uploads blocks script execution).
- * Every path read from the column is re-validated before it is used.
- * =====================================================================
+ * An announcement can carry several images, the first being the cover.
+ * No schema change: announcements.file_name holds either one relative path or, for two or more, a JSON
+ * array of paths in display order. announcement_image_paths() reads both and
+ * announcement_images_encode() writes them.
+ * Every path read from the column is re-validated before use.
  */
 
 const ANNOUNCEMENT_IMAGE_MAX = 6;

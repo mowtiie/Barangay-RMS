@@ -1,60 +1,18 @@
 <?php
 /**
- * =====================================================================
- * STAFF NOTIFICATION BELL  includes/staff-notifications.php
- * =====================================================================
- * A navbar bell for the Barangay Chairman / Secretary showing how many
- * items are currently awaiting staff action across three queues:
- * Document Requests, Court Reservations, Resident Verification.
- *
- * This is a QUEUE-DEPTH indicator, not a "new since you last looked"
- * feed  the count always reflects what's outstanding right now,
- * computed with the exact same WHERE clause each module's own list page
- * already uses as its default filter (see the comment on each query
- * below), so the badge and the page it links to can never disagree. No
- * new tables, no per-user "seen" tracking, no schema changes.
- *
- * COUNTS ONLY, no individual entries: the dropdown used to list up to 5
- * residents by name per section, which put PII (names) in a UI surface
- * that didn't need it  the same reasoning that took names out of the
- * Audit Trail's log text. "View all" takes staff straight to the real
- * queue page, which already shows full detail with its own permission
- * gate.
- *
- * Reuses the resident portal's notification-bell markup/CSS/JS
- * (assets/css/components.css, initNotificationBell() in assets/js/ui.js)
- * completely unchanged  same .notification-bell / .bell-toggle /
- * .notification-dropdown / .badge-count classes, so the existing
- * open/close toggle just works with zero new JS. That JS also clears
- * the little badge number the moment the dropdown is opened (it was
- * written for the announcements "mark as seen" bell)  harmless here:
- * it only fades the red dot for the rest of THIS page view, not the
- * underlying count, and it comes back on the very next page load since
- * this is a live query, not a stored "seen" flag.
- *
- * AUTO-OPEN ONCE PER LOGIN: the first time this renders in a session
- * with something to show, the dropdown starts already `open`  the
- * closest thing to a pop-up without building a second component.
- * $_SESSION['staff_notif_popup_shown'] suppresses it for the rest of
- * the session; a fresh login clears the session, so it fires again next
- * time.
- *
- * Visibility per section mirrors the SAME require_permission() keys
- * that already gate each module's own index.php (document_requests.view
- * / court_reservations.view / resident_verification.view)  an Admin or
- * BHW, who can't open any of these three pages, gets no section for it,
- * and if that leaves nothing at all (true for both of those roles today)
- * the bell prints nothing. No role check is duplicated here; if the
- * 2.8.4 permission matrix changes who can see a module, this follows
- * automatically.
- *
- * Required centrally from includes/init.php (next to admin-sidebar.php),
- * so every page  admin or resident  can call
- * render_staff_notification_bell() with no extra require_once.
- * Blotters are deliberately NOT a section here: they're filed BY staff,
- * not submitted by residents, and there's no agreed notification need
- * for them yet (confirm before adding one).
- * =====================================================================
+ * The staff navbar bell: a QUEUE-DEPTH indicator (what is outstanding right now), not a "new since you
+ * looked" feed. Each count uses the same WHERE as the module's own list page, so the badge and the
+ * page it links to cannot disagree. No tables and no per-user "seen" tracking.
+ * - Counts only, never names (no PII on this surface); "View all" goes to the queue page, which has
+ *   its own permission gate.
+ * - Reuses the resident bell's markup, CSS and JS (initNotificationBell() in assets/js/ui.js). That JS
+ *   hides the badge number when opened; harmless here because the count is live and returns on the next
+ *   page load.
+ * - Opens once per login when something is pending ($_SESSION['staff_notif_popup_shown']).
+ * - A section appears only if the user has the permission that gates its page; with none, the bell
+ *   prints nothing. Sections: court refunds owed, resident registrations, the CBMR still to submit.
+ *   Blotters are deliberately not one.
+ * Required by init.php, so any page can call render_staff_notification_bell().
  */
 
 require_once __DIR__ . '/permissions.php';

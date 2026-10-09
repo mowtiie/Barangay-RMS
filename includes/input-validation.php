@@ -1,24 +1,11 @@
 <?php
 /**
- * =====================================================================
- * INPUT VALIDATION  includes/input-validation.php
- * =====================================================================
- * 2026-10: shared server-side checks for the personal details the census
- * collects, so the online survey, BHW intake, Resident Records and
- * registration all apply the SAME rules instead of four slightly
- * different ones (or none).
- *
- * Why the limits matter: resident_records has VARCHAR(50) names, a
- * VARCHAR(50) email, a VARCHAR(20) contact number and so on. The survey
- * keeps its answers as JSON until a Secretary verifies it, so an
- * over-long value used to sail through submission and only break (or,
- * when MySQL isn't in strict mode, be silently TRUNCATED) at the merge.
- * These checks refuse it up front with a clear message.
- *
- * Each helper returns an error string (or null / [] when fine) so a
- * caller decides how to collect them. Browser-side maxlength / pattern
+ * Shared server-side checks for census personal details, so the survey, BHW intake, Resident Records
+ * and registration apply the same rules. The limits mirror the column sizes (names and email
+ * VARCHAR(50), contact number VARCHAR(20), ...): the survey keeps answers as JSON until verified, so
+ * an over-long value would otherwise break, or be silently truncated, at the merge.
+ * Each helper returns an error string (or null / [] when fine). Browser maxlength and pattern
  * attributes are only a convenience; these are the real checks.
- * =====================================================================
  */
 
 const INPUT_NAME_MAX = 50;       // resident_records.firstname / midname / lastname

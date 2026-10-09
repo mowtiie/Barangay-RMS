@@ -1,29 +1,15 @@
 <?php
 /**
- * =====================================================================
- * DOCUMENT DETAILS + BLOTTER CHECK  includes/document-details.php
- * =====================================================================
- * 2026-10 printed-document redesign.
- *
- * DETAILS: the address, sex, civil status, photo and (Barangay ID only)
- * emergency contact a document prints, saved on document_request when
- * the request is made (scripts/migrations/migrate-document-details.php), from
- * Resident Records for an online or picked walk-in request, or as typed
- * for a walk-in not in the census.
- *
- * BLOTTER CHECK: a Barangay Clearance says the person "has no pending
- * case filed against them in this barangay, based on the records of this
- * office". Online requests are issued without staff review, so the
- * system checks first: an open (not Settled, not archived) blotter whose
- * respondent has the same first and last name blocks an online request
- * ("please visit the barangay hall"). At Walk-in Issuance it blocks too,
- * unless staff confirm the applicant is a different person (audit-logged
- * with the case numbers). Rule from the Punong Barangay (2026-10-05
- * interview): a respondent in an unsettled case can't get a Clearance;
- * a Settled case doesn't block. Blotter parties are stored by name only,
- * so a match can be someone else with the same name, hence the
- * different-person confirmation.
- * =====================================================================
+ * Details printed on a document (address, sex, civil status, photo and, for the Barangay ID, the
+ * emergency contact), saved on document_request when the request is made
+ * (scripts/migrations/migrate-document-details.php): from Resident Records, or as typed for a walk-in
+ * who is not in the census.
+ * Blotter check for a Barangay Clearance: an open (not Settled, not archived) blotter whose respondent
+ * has the same first and last name blocks an online request ("please visit the barangay hall"). At
+ * Walk-in Issuance it blocks too unless staff confirm the applicant is a different person
+ * (audit-logged with the case numbers). Rule from the Punong Barangay (2026-10-05): an unsettled case
+ * blocks a Clearance, a Settled one does not. Blotter parties are stored by name only, so a match can
+ * be a different person with the same name.
  */
 
 const DOCREQ_DOCTYPE_CLEARANCE = 'Barangay Clearance';

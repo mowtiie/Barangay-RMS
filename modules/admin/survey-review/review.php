@@ -1,22 +1,12 @@
 <?php
 /**
- * =====================================================================
- * REVIEW ONE SURVEY SUBMISSION  modules/admin/survey-review/review.php
- * =====================================================================
- * Side-by-side: what was submitted vs. the existing resident_records
- * row the duplicate check matched (if any), so a reviewer can tell
- * "same person updating their info" from "genuine duplicate/fraud
- * attempt" (MODULE_SPEC.md 1.1.3). The candidate match is RE-DERIVED
- * here via find_matching_resident() rather than trusted from the
- * stored duplicate_flag  same inputs, same function, so it can't drift
- * from what index.php's badge showed, and it's what "Verify & Merge as
+ * Side-by-side: what was submitted vs the existing resident_records row the duplicate check matched,
+ * so a reviewer can tell "same person updating their info" from a genuine duplicate or fraud attempt.
+ * The candidate is RE-DERIVED here with find_matching_resident(), not trusted from the stored
+ * duplicate_flag, so it cannot drift from index.php's badge, and it is what "Verify & Merge as
  * existing resident" actually targets (never a client-supplied id).
- *
- * Role check: Admin / Secretary / BHW can VIEW a submission here, but
- * only Admin / Secretary see the Decision form  a BHW collects survey
- * data, the Secretary finalizes it (CLAUDE.md role table). The
- * controller enforces the same split on ?action=decide.
- * =====================================================================
+ * survey_review.view opens the page; only survey_review.decide sees the Decision form, and the
+ * controller enforces the same split.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

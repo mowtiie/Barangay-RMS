@@ -1,31 +1,13 @@
 <?php
 /**
- * =====================================================================
- * EMAIL SENDING HELPER  includes/mail-helper.php
- * =====================================================================
- * 2026-10, per adviser: the system can send email (today only the
- * Electronic Payment Acknowledgement, includes/payment-acknowledgement.php).
- *
- * Sends over SMTP with PHPMailer, vendored into includes/lib/phpmailer/
- * (three files + LICENSE, LGPL-2.1) the same way includes/lib/qrcode.php
- * is: no Composer, no build step. Works with any SMTP mailbox, so moving
- * between accounts is an .env change, not a code change:
- *   - deployment: a cPanel mailbox on the barangay's domain
- *     (noreply@yourdomain, Namecheap hosting)
- *   - development/demo: the same mailbox from local XAMPP, or a Gmail
- *     account with an app password
- *
- * Same shape as sms-helper.php / paymongo-helper.php: settings from .env,
- * a configured/not-configured switch, and a send function that NEVER
- * throws. Not configured (MAIL_HOST blank) = "log-only" mode: the
- * rendered email is written to uploads/mail-preview/ instead of being
- * sent, so the whole flow is testable with no mailbox at all.
- *
- * Replies: every email sets Reply-To to the barangay's public contact
- * email (Barangay Settings), since the sending mailbox isn't read.
- *
- * NOT auto-loaded by includes/init.php  only the email sender needs it.
- * =====================================================================
+ * Sends email over SMTP with PHPMailer, vendored in includes/lib/phpmailer/ (no Composer). Works with
+ * any SMTP mailbox, so changing accounts is an .env change.
+ * Same shape as sms-helper.php / paymongo-helper.php: settings from .env and a send function that
+ * NEVER throws. MAIL_HOST blank means log-only mode: the rendered email is written to
+ * uploads/mail-preview/ instead of sent, so flows are testable without a mailbox.
+ * Every email sets Reply-To to the barangay's public contact email (Barangay Settings), since the
+ * sending mailbox is not read.
+ * Not auto-loaded; only the email sender needs it.
  */
 
 require_once __DIR__ . '/../config/db.php';

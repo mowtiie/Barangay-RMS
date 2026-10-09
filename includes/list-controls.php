@@ -1,28 +1,11 @@
 <?php
 /**
- * =====================================================================
- * ADMIN LIST CONTROLS  includes/list-controls.php
- * =====================================================================
- * Every admin list page (Resident Records, Households, Blotters, the
- * e-service queues, …) used to drop an Edit / Archive / View button into
- * every single table row. They now share ONE pattern instead:
- *
- *   - a checkbox in the first column of each row, plus a "select all on
- *     this page" checkbox in the header  (render_select_th / _td)
- *   - a toolbar ABOVE the table whose buttons light up by how many rows
- *     are ticked:
- *         0 selected  → only "+ Add" is active
- *         1 selected  → single-row actions (Edit, View, Review…) active
- *         2+ selected → only bulk actions (Archive / Remove) active
- *   - a bulk action opens a confirmation modal before it posts
- *
- * The behaviour is initTableSelection() in assets/js/ui.js  this file
- * only renders the markup it keys off (the data-* attributes).
- *
- * render_list_toolbar() emits: the toolbar, one hidden <form> per bulk
- * action (JS injects an <input name="ids[]"> per selected row and
- * submits it), and  once  the confirm modal.
- * =====================================================================
+ * The shared admin list pattern: a checkbox column plus a toolbar ABOVE the table whose buttons depend
+ * on how many rows are ticked (0: Add only; 1: single-row actions; 2 or more: bulk actions only), and
+ * a confirmation modal for bulk actions.
+ * The behaviour is initTableSelection() in assets/js/ui.js; this file only renders the markup it keys
+ * off (data-* attributes). render_list_toolbar() emits the toolbar, one hidden <form> per bulk action
+ * (JS injects ids[]) and, once, the modal.
  */
 
 /**

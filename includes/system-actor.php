@@ -1,37 +1,14 @@
 <?php
 /**
- * =====================================================================
- * SYSTEM ACTOR  includes/system-actor.php
- * =====================================================================
- * The "System (automatic)" account that unattended jobs (the daily
- * data-retention cleanup in includes/data-retention.php, and scheduled
- * backups in includes/backup-helper.php) attribute their Audit Trail
- * entries to.
- *
- * WHY AN ACCOUNT AT ALL: user_logs.user_id is NOT NULL with a foreign
- * key to `users`, so every Audit Trail row needs some account behind it.
- * Before this, scheduled backups borrowed the first System Administrator
- * (or whoever's login triggered them)  which reads in the Audit Trail as
- * if that PERSON did it. An auditor looking at "admin: Data retention:
- * deleted ..." would reasonably ask that admin why they deleted records.
- * A dedicated account makes "nobody clicked this, a schedule did" explicit.
- *
- * HOW IT'S KEPT HARMLESS: it's an ordinary `users` row (no schema change,
- * no new role) created lazily on first use, and it is created ARCHIVED:
- *   - logins only match archive IS NULL (includes/auth-helpers.php), so it
- *     can never log in  and its password is a random hash nobody knows;
- *   - System Users (2.8.1) only lists archive IS NULL and has no
- *     un-archive action, so it can't be edited or reactivated from the UI;
- *   - every "active staff" query (notifications, create-admin.php's
- *     "an Administrator already exists" check, find_backup_actor_user_id())
- *     already filters archive IS NULL, so it never counts as staff.
- * The Audit Trail joins users without an archive filter, so its entries
- * still show the username `system`.
- *
- * The role is System Administrator purely because user_access is NOT
- * NULL; the role grants nothing to an account that can't log in.
- * Flag for the adviser: one non-person row in the staff accounts table.
- * =====================================================================
+ * The "System (automatic)" account that unattended jobs (daily data retention, scheduled backups)
+ * attribute their Audit Trail rows to. user_logs.user_id is NOT NULL with an FK to users, so every row
+ * needs an account, and borrowing an administrator would read as if that person did it.
+ * It is an ordinary users row, created lazily and ARCHIVED, which keeps it harmless: logins only match
+ * archive IS NULL (and its password is a random unknown hash), System Users lists only archive IS NULL
+ * and has no un-archive, and every active-staff query filters archive IS NULL. The Audit Trail joins
+ * users without an archive filter, so entries still show the username `system`.
+ * Its role is System Administrator only because user_access is NOT NULL. Flag for the adviser: one
+ * non-person row in the staff accounts table.
  */
 
 const SYSTEM_ACTOR_USERNAME = 'system';

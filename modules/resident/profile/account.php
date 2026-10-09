@@ -1,18 +1,10 @@
 <?php
 /**
- * =====================================================================
- * SIGN-IN DETAILS CONTROLLER (resident)  modules/resident/profile/account.php
- * =====================================================================
- * 2026-10. POST-only, CSRF-checked, resident-only. The "Sign-in details"
- * section of My Profile posts here:
- *   change_password   current password + new password
- *   email_send        current password + new email  -> code emailed to the NEW address
- *   email_verify      the code                      -> the email changes
- *   email_cancel      drop a half-finished email change
- * Every action redirects back to My Profile with a message; the logic and
- * its security rules are in includes/account-recovery.php. (Separate from
- * controller.php, which only saves notification preferences.)
- * =====================================================================
+ * POST-only, CSRF-checked, resident-only. The "Sign-in details" section of My Profile posts here:
+ * change_password, email_send (current password + new email; the code goes to the NEW address),
+ * email_verify (the code) and email_cancel. Every action redirects back to My Profile with a message;
+ * the logic and its security rules are in includes/account-recovery.php. (controller.php only saves
+ * notification preferences.)
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

@@ -1,31 +1,7 @@
 <?php
 /**
- * =====================================================================
- * DATABASE CONNECTION  config/db.php
- * =====================================================================
- * This file's ONE job: give the rest of the app a ready-to-use PDO
- * connection object called $pdo. Any page that needs the database does:
- *
- *     require_once __DIR__ . '/../config/db.php';
- *     $stmt = $pdo->prepare('SELECT * FROM resident_records WHERE id = ?');
- *     $stmt->execute([$id]);
- *
- * ---------------------------------------------------------------------
- * WHY PDO (and not mysqli or raw queries)?
- * ---------------------------------------------------------------------
- * PDO (PHP Data Objects) is a database-access layer that supports
- * PREPARED STATEMENTS. A prepared statement separates your SQL
- * structure from user-supplied data  the driver sends the query and
- * the values as two separate things, so a malicious value like
- * `' OR '1'='1` can never be interpreted as SQL. This is what stops
- * SQL injection. CLAUDE.md requires prepared statements for every
- * query in this project, no exceptions  this file is what makes that
- * possible everywhere else.
- *
- * If you ever see a query built with string concatenation
- * (e.g. "SELECT * FROM users WHERE id = " . $_GET['id']), that's a
- * bug  fix it to use $pdo->prepare() + ->execute([...]) instead.
- * =====================================================================
+ * Gives every page the PDO connection `$pdo`, using the DB_* settings in .env (docs/guides/ENV.md).
+ * All SQL in the project goes through prepared statements on this connection (CLAUDE.md).
  */
 
 // ---------------------------------------------------------------------

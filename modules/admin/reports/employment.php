@@ -1,19 +1,8 @@
 <?php
 /**
- * =====================================================================
- * EMPLOYMENT REPORT  modules/admin/reports/employment.php
- * =====================================================================
- * Active residents by employment status, with a count for each status.
- * Opens on the Unemployed list (the actionable subset, same convention as
- * the other list pages); choose "All" to see everybody. 2026-10: the
- * unemployed list the paper promised. Follows the Voter Status Report
- * pattern.
- *
- * employment_status is the column added by scripts/migrations/migrate-census-fields.php
- * (option list: EMPLOYMENT_STATUSES in includes/census-fields.php). Students,
- * retirees and homemakers are NOT counted as unemployed; residents whose
- * status was never recorded are shown as "Not recorded".
- * =====================================================================
+ * Opens on the Unemployed list (the actionable subset); "All" shows everybody. Students, retirees and
+ * homemakers are NOT counted as unemployed, and residents with no status recorded show as "Not
+ * recorded". Option list: EMPLOYMENT_STATUSES in includes/census-fields.php.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
