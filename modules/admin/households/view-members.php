@@ -28,10 +28,10 @@ if (!$household) {
 }
 
 $stmt = $pdo->prepare(
-    'SELECT id, firstname, midname, lastname, dob, gender, contact_no, occupation
+    "SELECT id, firstname, midname, lastname, dob, gender, contact_no, occupation, position_in_family, family_no
      FROM resident_records
      WHERE household_id = ? AND archive IS NULL
-     ORDER BY lastname, firstname'
+     ORDER BY family_no, (position_in_family = 'Head') DESC, lastname, firstname"
 );
 $stmt->execute([$id]);
 $members = $stmt->fetchAll();
@@ -73,6 +73,8 @@ $members = $stmt->fetchAll();
                                 <th>First Name</th>
                                 <th>Middle Name</th>
                                 <th>Last Name</th>
+                                <th>Position</th>
+                                <th>Family</th>
                                 <th>DOB</th>
                                 <th>Gender</th>
                                 <th>Contact</th>
@@ -81,7 +83,7 @@ $members = $stmt->fetchAll();
                         </thead>
                         <tbody>
                             <?php if (empty($members)): ?>
-                                <tr><td colspan="8" class="text-center">No members in this household.</td></tr>
+                                <tr><td colspan="10" class="text-center">No members in this household.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($members as $m): ?>
                                 <tr>
@@ -89,6 +91,8 @@ $members = $stmt->fetchAll();
                                     <td><?= esc($m['firstname']) ?></td>
                                     <td><?= esc($m['midname'] ?? '') ?></td>
                                     <td><?= esc($m['lastname']) ?></td>
+                                    <td><?= esc($m['position_in_family'] ?? '') ?></td>
+                                    <td><?= (int)$m['family_no'] ?></td>
                                     <td><?= esc(format_date($m['dob'])) ?></td>
                                     <td><?= esc($m['gender'] ?? '') ?></td>
                                     <td><?= esc($m['contact_no'] ?? '') ?></td>

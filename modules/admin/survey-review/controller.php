@@ -130,6 +130,11 @@ function handle_decide(): void
         redirect('review.php?id=' . $id, 'No matching resident record could be found  choose "genuinely new resident" instead.', 'error');
     }
 
+    // One Head per household: refuse before anything is written.
+    if (($head_error = survey_head_conflict($pdo, $data, $match)) !== null) {
+        redirect('review.php?id=' . $id, $head_error, 'error');
+    }
+
     $fields = array_keys(survey_field_labels());
 
     // ID photo (2026-10): only used when the reviewer ticked that they
@@ -271,8 +276,8 @@ function handle_bulk_verify(): void
         }
 
         $data = json_decode($row['submitted_data'], true) ?: [];
-        if ((int) $row['duplicate_flag'] === 1 || find_matching_resident($pdo, $data)) {
-            $skipped['flagged']++;
+        if ((int) $row['duplicate_flag'] === 1 || find_matching_resident($pdo, $data) || survey_head_conflict($pdo, $data) !== null) {
+            $skipped['flagged']++; // a second Head for the household needs a person to look at it too
             continue;
         }
         if (!empty($data['_photo'])) {
@@ -396,6 +401,13 @@ function handle_intake(): void
         }
     } else {
         $household_id = 0;
+    }
+
+    // One Head per household: say so now, while the BHW is still at the door.
+    if (($head_error = survey_head_conflict($pdo, $data)) !== null) {
+        survey_photo_delete($data['_photo'] ?? null);
+        flash_form_errors([$head_error], $_POST);
+        redirect('bhw-intake.php');
     }
 
     try {

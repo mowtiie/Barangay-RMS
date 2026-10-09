@@ -107,6 +107,27 @@ function survey_update_fields(array $data): array
 }
 
 /**
+ * One Head per household, for a survey about to land on a resident record
+ * (includes/census-fields.php household_head_conflict()). The household is
+ * the one the BHW pinned at intake, else the matched resident's own.
+ *
+ * @param array|null $match the existing resident the survey would update, or null for a new one
+ * @return string|null an error message, or null when there is no conflict
+ */
+function survey_head_conflict(PDO $pdo, array $data, ?array $match = null): ?string
+{
+    $position = $data['position_in_family'] ?? null;
+    if ($position !== 'Head') {
+        return null;
+    }
+    $household_id = (int) ($data['_household_id'] ?? 0);
+    if ($household_id <= 0 && $match !== null) {
+        $household_id = (int) ($match['household_id'] ?? 0);
+    }
+    return household_head_conflict($pdo, $household_id ?: null, $position, $match ? (int) $match['id'] : null);
+}
+
+/**
  * Validates a raw $_POST against the survey's field rules. Shared by
  * modules/resident/survey/controller.php (Online) and
  * modules/admin/survey-review/controller.php's intake action
