@@ -115,6 +115,19 @@ function permission_modules(): array
                 'decide' => 'Verify & merge / reject a submission',
             ],
         ],
+        // 2026-10-09: the one-time household sweep a DILG request triggers
+        // (includes/survey-rounds.php). The BHW marks households surveyed;
+        // opening and closing a round is for the Chairman and Secretary.
+        'survey_rounds' => [
+            'label'   => 'Survey Rounds',
+            'group'   => 'Services',
+            'route'   => '/modules/admin/survey-rounds/index.php',
+            'actions' => [
+                'view'   => 'View rounds and household coverage',
+                'mark'   => 'Mark households surveyed in an open round',
+                'manage' => 'Open and close a round',
+            ],
+        ],
         'court_reservations' => [
             'label'   => 'Court Reservations',
             'group'   => 'Services',
@@ -314,6 +327,7 @@ function permission_default_grants(): array
         // review, print and can reopen a submitted one (the Secretary can
         // also enter). The System Administrator has none.
         ['cbmr.view', 'cbmr.edit', 'cbmr.submit', 'cbmr.reopen'],
+        ['survey_rounds.view', 'survey_rounds.mark', 'survey_rounds.manage'],
         ['court_reservations.view', 'court_reservations.manage', 'court_reservations.blocked_dates'],
         $reports
     );
@@ -338,6 +352,8 @@ function permission_default_grants(): array
             'report_education.view',   // the ALS list; same sign-off note as above
             // 2026-10-09: the BHW fills in and submits the quarterly CBMR (not reopen).
             'cbmr.view', 'cbmr.edit', 'cbmr.submit',
+            // 2026-10-09: the BHW does the door-to-door sweep, so sees coverage and marks households (not open / close).
+            'survey_rounds.view', 'survey_rounds.mark',
         ],
     ];
 }

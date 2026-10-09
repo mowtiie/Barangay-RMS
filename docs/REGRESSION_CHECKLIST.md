@@ -708,6 +708,19 @@ scripts, not by clicking, so this is the real click-through.
 - [ ] Barangay Settings > **Quarterly Report (CBMR)** changes the due days and the list/bell follow it.
 - [ ] The System Administrator cannot open the CBMR pages.
 
+### M4. Survey rounds
+Run `php scripts/migrate-survey-rounds.php --apply` and `php scripts/migrate-permissions.php --apply` first.
+- [ ] As Secretary, **E-Services > Survey Rounds** > open a round with a name and dates; opening a second
+      one while it is open is refused. The BHW has no Open form.
+- [ ] On the round page the household list opens on **Not yet surveyed**. Tick households and **Mark selected as
+      surveyed**: the progress bar, the per-sitio table and the household's "Surveyed" column update. **Remove mark** undoes it.
+- [ ] A household with no Head, or with members whose position is blank, shows that in the list.
+- [ ] The BHW can mark but has no **Close round** button; the Chairman or Secretary does, and its confirmation
+      names how many households are not yet surveyed.
+- [ ] After closing, the round is read-only (no checklist, no mark buttons), shows "totals as of", and **Print** works.
+      Edit a resident afterwards: the closed round's numbers do not move.
+- [ ] The System Administrator cannot open Survey Rounds.
+
 ## What changed since `docs/PROTOTYPE_STATUS.md` (2026-09-04)  why this
 ## checklist doesn't match that doc exactly
 

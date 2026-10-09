@@ -56,6 +56,7 @@ function household_composition_households(PDO $pdo, string $where = '', array $p
                 COUNT(r.id) AS members,
                 COUNT(DISTINCT r.family_no) AS families,
                 SUM(r.position_in_family IS NOT NULL) AS positioned,
+                SUM(r.position_in_family = 'Head') AS heads,
                 SUM(r.gender = 'Female' AND r.position_in_family IN ($guardians)) AS female_guardians,
                 SUM(r.position_in_family = 'Daughter') AS daughters,
                 SUM(r.position_in_family = 'Son') AS sons,

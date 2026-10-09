@@ -67,6 +67,7 @@ function admin_nav_items(): array
             // user can use, Walk-in Issuance before the request list.
             ['key' => 'document_requests',  'label' => 'Document Requests',  'path' => docreq_first_tab_url(),  'visible' => has_any_permission(['document_requests.view', 'document_walkin.issue'])],
             ['key' => 'survey_review',      'label' => 'Survey Review',      'path' => '/modules/admin/survey-review/index.php',      'visible' => has_permission('survey_review.view')],
+            ['key' => 'survey_rounds',      'label' => 'Survey Rounds',      'path' => '/modules/admin/survey-rounds/index.php',      'visible' => has_permission('survey_rounds.view')],
         ]],
 
         ['key' => 'records', 'label' => 'Records', 'children' => [

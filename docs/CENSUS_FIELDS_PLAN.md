@@ -412,6 +412,16 @@ of those households; the rest of the data is not available.
 
 #### Households: a survey round (one-time, on a DILG request)
 
+**Built 2026-10-09** (`modules/admin/survey-rounds/`, `includes/survey-rounds.php`,
+`scripts/migrate-survey-rounds.php`, tables `survey_rounds` and
+`survey_round_households`). Choices made while building: coverage is an
+**explicit "mark surveyed"** per household (a household whose roster did not
+change files no survey, so coverage cannot be inferred from submissions);
+only households with at least one active member count, matching the
+composition report and the CBMR; one round open at a time; closing freezes
+aggregates only (counts and sitio names). Permissions `survey_rounds.view /
+mark / manage`: BHW view and mark, Chairman and Secretary all.
+
 The roster itself lives permanently in the household and resident records. A
 **survey round** is a wrapper around a campaign: a name, start and target end
 dates, a status.
