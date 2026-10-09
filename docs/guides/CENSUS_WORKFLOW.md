@@ -94,7 +94,11 @@ The rest of this document is the step-by-step for each role, then the edge cases
    one round can be open at a time).
 4. Fill in the **Open a round** form: a name such as "DILG request 2026", a start date and a
    target end date. Press **Open round**.
-5. Tell the Health Workers the round is open and which sitios to start with.
+5. **Give out the households.** On the round page press **Give out households**. For each Health Worker
+   enter a range of household numbers (for example Maria 1 to 50, Teresita 51 to 100). Add a sitio only
+   if household numbers start again in each sitio. Overlapping ranges are refused. Check the box at the
+   bottom, "Nobody covers these households", and add a range for any that are listed.
+6. Tell the Health Workers the round is open.
 
 **B. During the round, every day**
 1. Open **E-Services, Survey Review**. The newest items are Health Worker proposals and resident
@@ -138,8 +142,9 @@ The Chairman cannot propose member changes in Field Work (that is the Health Wor
 
 **A. Plan the day**
 1. Log in. Open **E-Services, Survey Rounds** and press **Start field work**.
-2. Choose your sitio in the **Sitio / Purok** filter. The list shows only households still to
-   visit, with what is missing in each ("No head set", "3 of 5 have a role").
+2. The list opens on **Whose: Mine**, your own range of households. Change it to **Everyone's** or
+   **Nobody's yet** when you need to. It shows only households still to visit, with what is missing in
+   each ("No head set", "3 of 5 have a role"). Narrow it further with the **Sitio / Purok** filter.
 3. Use the search box for a house number or address.
 
 **B. Visit a household**
@@ -242,7 +247,12 @@ The Administrator has no role in collecting or reporting census data.
 | Roster edited after the household was marked | The mark stays. | Revisit if the change matters. |
 | Round closed too early | A closed round cannot be reopened. Its totals are frozen. | Open a new round. Marks do not carry over. |
 | Households were never visited | They count as not surveyed in the closing totals. | Accept this in the report, or visit and re-run in a new round. |
-| Two Health Workers on one household | A second proposal for the same person is skipped while the first waits. Facilities: the last save wins. | Divide households by sitio before the round. |
+| Two Health Workers on one household | Each household belongs to whoever's range covers it. Opening someone else's household shows a warning with their name. A second proposal for the same person is skipped while the first waits. If both change the toilet, water or garbage, changes to different lines are combined and a clash on the same line saves nothing and shows both answers. | Give out the households before the round (**Give out households**), including when two Health Workers share a big sitio. |
+| A household number has no digits at the end (for example "HH-DEMO") | It cannot fall inside any range, so it shows under "Nobody covers these households". | Rename it in Household Records so it ends in a number, or agree who visits it. |
+| A household is renumbered | It moves to whoever's range now covers the new number. | Check the "Nobody covers" box after renumbering. |
+| Household numbers start again in each sitio | A range without a sitio would cover the same number in every sitio. | Add the sitio to the range (Maria, Sitio Aplaya, 1 to 50). |
+| A Health Worker is away | Their households stay theirs, so nobody else sees them in "Mine". | Edit their range, or give the households to someone else, under **Give out households**. |
+| A new household is added during the round | If its number is inside a range it joins that person automatically. | Otherwise it appears under "Nobody covers these households". |
 | Someone opens Field Work on a closed round | They are sent to the round's results page. | Nothing needed. |
 
 ### 5.3 Review (Survey Review)

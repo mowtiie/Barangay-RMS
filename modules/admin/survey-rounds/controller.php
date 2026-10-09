@@ -42,6 +42,14 @@ switch ($_GET['action'] ?? '') {
         require_permission('survey_rounds.manage');
         handle_close();
         break;
+    case 'range_add':
+        require_permission('survey_rounds.manage');
+        handle_range_add();
+        break;
+    case 'range_delete':
+        require_permission('survey_rounds.manage');
+        handle_range_delete();
+        break;
     case 'fw_save':
         require_permission('survey_rounds.view');
         handle_fieldwork_save();
@@ -207,6 +215,26 @@ function handle_fieldwork_save(): void
         ];
     }
 
+    // Facilities changed by someone else while this form was open: merge by field, stop on a real clash.
+    $old_for_form = $_POST;
+    $fac_merged = false;
+    if ($facilities !== null) {
+        $base_fac = isset($_POST['base_fac']) && is_string($_POST['base_fac']) ? json_decode($_POST['base_fac'], true) : null;
+        $current_fac = array_intersect_key($household, FIELDWORK_FACILITY_COLUMNS);
+        if (is_array($base_fac) && $base_fac != $current_fac) {
+            [$facilities, $fac_conflicts] = fieldwork_merge_facilities($base_fac, $current_fac, $facilities);
+            $old_for_form = array_merge($_POST, array_map(static fn ($v) => $v ?? '', $facilities));
+            $fac_merged = true;
+            if ($fac_conflicts) {
+                $errors[] = 'Nothing was saved. Someone else changed the toilet, water or garbage of this household while you were filling it in, and you chose different answers:';
+                foreach ($fac_conflicts as $c) {
+                    $errors[] = $c['label'] . ': saved answer is ' . ($c['saved'] ?? 'not recorded') . ', you chose ' . ($c['mine'] ?? 'not recorded') . '.';
+                }
+                $errors[] = 'The boxes now show your choice for those lines. Check them, then save again.';
+            }
+        }
+    }
+
     $members = fieldwork_members($pdo, $household_id);
     $changes = [];
     if ($can_members) {
@@ -215,7 +243,7 @@ function handle_fieldwork_save(): void
     }
 
     if ($errors) {
-        flash_form_errors($errors, $_POST);
+        flash_form_errors($errors, $old_for_form);
         redirect($visit);
     }
 
@@ -235,7 +263,7 @@ function handle_fieldwork_save(): void
                 $pdo->prepare('UPDATE households SET toilet_type = ?, water_source = ?, garbage_disposal = ?, facilities_updated_at = NOW(), date_modified = NOW() WHERE id = ?')
                     ->execute([$merged['toilet_type'], $merged['water_source'], $merged['garbage_disposal'], $household_id]);
                 log_activity($staff_id, "Field work: updated facilities of household #$household_id");
-                $notes[] = 'facilities saved';
+                $notes[] = $fac_merged ? 'facilities saved and combined with the changes someone else had just made' : 'facilities saved';
             }
         }
 
@@ -287,8 +315,71 @@ function handle_fieldwork_save(): void
 
     $text = $notes ? ucfirst(implode('; ', $notes)) . '.' : 'Nothing needed saving.';
     if ($mark) {
-        $next = fieldwork_next_pending($pdo, $round_id, $household_id, (string) ($_POST['sitio'] ?? ''));
+        $mine_only = array_filter(round_ranges($pdo, $round_id), static fn ($r) => (int) $r['user_id'] === $staff_id) ? $staff_id : null;
+        $next = fieldwork_next_pending($pdo, $round_id, $household_id, (string) ($_POST['sitio'] ?? ''), $mine_only);
         redirect(fieldwork_page($round_id, $next ?? 0), $text . ($next ? ' Here is the next household.' : ' No households are left to visit.'), 'success');
     }
     redirect($visit, $text, $notes ? 'success' : 'info');
+}
+
+function assign_page(int $round_id): string
+{
+    return BASE_URL . '/modules/admin/survey-rounds/assign.php?id=' . $round_id;
+}
+
+/** Give a staff member a range of household numbers (optionally within one sitio) in an open round. */
+function handle_range_add(): void
+{
+    global $pdo;
+
+    $round = survey_round_find($pdo, (int) ($_GET['id'] ?? 0));
+    if (!$round) {
+        http_response_code(404);
+        die('Round not found.');
+    }
+    $id = (int) $round['id'];
+    if ($round['status'] !== SURVEY_ROUND_OPEN) {
+        redirect(assign_page($id), 'This round is closed, so its households can no longer be given out.', 'error');
+    }
+
+    $user_id = (int) ($_POST['user_id'] ?? 0);
+    if (!isset(assignable_staff($pdo)[$user_id])) {
+        flash_form_errors(['Please choose who will cover these households.'], $_POST);
+        redirect(assign_page($id));
+    }
+    [$sitio, $sitio_error] = sitio_resolve($pdo, $_POST['sitio'] ?? '', null);
+    $from_raw = trim((string) ($_POST['number_from'] ?? ''));
+    $to_raw = trim((string) ($_POST['number_to'] ?? ''));
+    if (!ctype_digit($from_raw) || !ctype_digit($to_raw)) {
+        $problem = 'Household numbers must be whole numbers from 1 to 999999.';
+    } else {
+        $problem = $sitio_error ?? range_error(round_ranges($pdo, $id), $sitio, (int) $from_raw, (int) $to_raw);
+    }
+    if ($problem) {
+        flash_form_errors([$problem], $_POST);
+        redirect(assign_page($id));
+    }
+
+    $pdo->prepare('INSERT INTO survey_round_ranges (round_id, user_id, sitio, number_from, number_to, created_by) VALUES (?, ?, ?, ?, ?, ?)')
+        ->execute([$id, $user_id, $sitio, (int) $from_raw, (int) $to_raw, (int) $_SESSION['user_id']]);
+    log_activity((int) $_SESSION['user_id'], 'Gave out household range #' . (int) $pdo->lastInsertId() . " in round #$id");
+    redirect(assign_page($id), 'Households given out.', 'success');
+}
+
+function handle_range_delete(): void
+{
+    global $pdo;
+
+    $round = survey_round_find($pdo, (int) ($_GET['id'] ?? 0));
+    if (!$round || $round['status'] !== SURVEY_ROUND_OPEN) {
+        redirect(BASE_URL . '/modules/admin/survey-rounds/index.php', 'That round is closed or could not be found.', 'error');
+    }
+    $id = (int) $round['id'];
+    $range_id = (int) ($_POST['range_id'] ?? 0);
+    $stmt = $pdo->prepare('DELETE FROM survey_round_ranges WHERE id = ? AND round_id = ?');
+    $stmt->execute([$range_id, $id]);
+    if ($stmt->rowCount() > 0) {
+        log_activity((int) $_SESSION['user_id'], "Removed household range #$range_id from round #$id");
+    }
+    redirect(assign_page($id), $stmt->rowCount() > 0 ? 'Range removed.' : 'That range could not be found.', $stmt->rowCount() > 0 ? 'success' : 'info');
 }

@@ -349,6 +349,13 @@ function mock_roster_extras(PDO $pdo, array $open_households, array $staff, int 
     }
     $out['survey rounds'] = 2;
 
+    // Who covers what in the open round: the Health Worker has 1 to 70, the Secretary 71 to 85, and 86 up (plus any
+    // household number without digits) is left for the "Nobody yet" list to show.
+    $range = $pdo->prepare('INSERT INTO survey_round_ranges (round_id, user_id, sitio, number_from, number_to, created_by) VALUES (?, ?, NULL, ?, ?, ?)');
+    $range->execute([$open_id, $bhw, 1, 70, $sec]);
+    $range->execute([$open_id, $sec, 71, 85, $sec]);
+    $out['household ranges'] = 2;
+
     // ---- CBMR: a draft for the last finished quarter (so the reminder shows), then one on time and one late
     [$y, $q] = cbmr_previous_period(...cbmr_period_of());
     $derived = cbmr_derived($pdo);
@@ -383,7 +390,7 @@ function mock_roster_extras(PDO $pdo, array $open_households, array $staff, int 
 function mock_demo_household(PDO $pdo, array $staff): array
 {
     $pdo->prepare('INSERT INTO households (household_number, address, sitio, date_added) VALUES (?, ?, ?, ?)')
-        ->execute(['HH-DEMO-AP', 'House 14, Sitio Aplaya, Balibago, Lian, Batangas', 'Sitio Aplaya', mk_ago(30, 60)]);
+        ->execute(['HH-AP-014', 'House 14, Sitio Aplaya, Balibago, Lian, Batangas', 'Sitio Aplaya', mk_ago(30, 60)]);
     $household_id = (int) $pdo->lastInsertId();
 
     $ins = $pdo->prepare(

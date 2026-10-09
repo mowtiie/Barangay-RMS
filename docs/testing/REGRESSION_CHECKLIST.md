@@ -736,6 +736,18 @@ Run `php scripts/migrations/migrate-survey-rounds.php --apply` and `php scripts/
       Edit a resident afterwards: the closed round's numbers do not move.
 - [ ] The System Administrator cannot open Survey Rounds.
 
+### M4d. Giving out households
+Run `php scripts/migrations/migrate-round-ranges.php --apply` first on an existing database.
+- [ ] As Secretary, **Survey Rounds**, the open round, **Give out households**: add a range (for example Health Worker, 1 to 50).
+      An overlapping range, a first number bigger than the last, or an unknown person is refused. A range with a sitio
+      does not overlap the same numbers in another sitio. The page lists households nobody covers.
+- [ ] As that Health Worker, **Start field work** opens on **Whose: Mine**. **Everyone's** shows the others' households with
+      their owner's name; opening one shows a warning but still lets you edit.
+- [ ] After **Save and mark surveyed**, the next household offered is one of your own.
+- [ ] Open the same household as two people, change different facilities and save both: the second says the changes were
+      combined. Choose different answers for the same one: nothing is saved and both answers are shown.
+- [ ] Round page: a **Covered by** column. The Health Worker cannot open Give out households (403).
+
 ### M4c. Near-duplicates and CBMR draft clashes
 - [ ] In BHW Intake, enter someone whose name is spelled slightly differently from a resident with the same birth date.
       The save message notes that someone similar is on file, the Survey Review row shows **Possible Duplicate**, the review page

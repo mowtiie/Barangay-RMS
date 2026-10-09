@@ -897,6 +897,25 @@ CREATE TABLE survey_round_households (
   CONSTRAINT fk_srh_user FOREIGN KEY (surveyed_by) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
+-- PROPOSED ADDITION (2026-10, not in the approved data dictionary, confirm with the adviser): which staff
+-- member covers which range of household numbers in a round, with an optional sitio (includes/round-assignments.php).
+-- A household belongs to whoever's range covers the number at the end of its household_number.
+-- Applied via scripts/migrations/migrate-round-ranges.php --apply.
+CREATE TABLE survey_round_ranges (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  round_id INT NOT NULL,
+  user_id INT NOT NULL,
+  sitio VARCHAR(50) NULL,
+  number_from INT UNSIGNED NOT NULL,
+  number_to INT UNSIGNED NOT NULL,
+  created_by INT NOT NULL,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_range_round (round_id),
+  CONSTRAINT fk_range_round FOREIGN KEY (round_id) REFERENCES survey_rounds(id),
+  CONSTRAINT fk_range_user FOREIGN KEY (user_id) REFERENCES users(id),
+  CONSTRAINT fk_range_creator FOREIGN KEY (created_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
 -- ---------------------------------------------------------------------
 -- court_blocked_dates -- PROPOSED ADDITION
 -- MODULE_SPEC.md 1.1.4 distinguishes THREE calendar states: open,
