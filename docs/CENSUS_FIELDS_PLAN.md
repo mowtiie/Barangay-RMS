@@ -229,6 +229,11 @@ comes first.
 Counted per household (decided 2026-10-09). A per-family breakdown is
 possible later, since each member has a family number.
 
+Layout (from the filled sample): **one row per household** in a sitio, with a
+count in each guardian / children / companion column, then a total row for the
+sitio (and the barangay). Page 2 is therefore a list of households, not only a
+set of totals.
+
 ### 7.3a Educational Attainment report (for ALS)
 
 A list report on the Reports filter engine, with CSV and print and the usual
@@ -360,8 +365,9 @@ per-sitio summary. So the roster is gathered and printed sitio by sitio
 (`sitio` already exists on `households` and `resident_records`). The CBMR
 header has only barangay / municipality / province, so it is **barangay-wide**,
 which also fits the privacy rule of no sitio breakdown for health totals
-(7.5). Not sure from the scan whether page 2's rows 1-19 are 19 households or
-mirror the 19 roster rows; confirm with the barangay.
+(7.5). Page 2's numbered rows (1-19) are **19 households** (user,
+2026-10-09): one row per household. The filled roster sample covers only some
+of those households; the rest of the data is not available.
 
 #### Households: a survey round (one-time, on a DILG request)
 
@@ -385,7 +391,9 @@ dates, a status.
 
 Between rounds the roster stays editable (portal, BHW), so data stays
 current; a round is only the time of a full sweep. Portal submissions stay
-open at all times, not only during a round (recommended; see 7.9).
+open at all times, not only during a round (decided 2026-10-09). A round
+covers **every household** (decided 2026-10-09), so coverage means "all
+households surveyed".
 
 #### CBMR: quarterly, always
 
@@ -400,6 +408,15 @@ open at all times, not only during a round (recommended; see 7.9).
 5. Chairman and Secretary review and print. A staff notification-bell alert
    (queue-depth style, like the existing ones) flags a quarter whose report is
    not submitted.
+
+**Deadlines (proposed default; the barangay named the reports Q1-Q4 but gave
+no dates, and these dates are not from a source).** Quarters follow the
+calendar year (Q1 Jan-Mar, Q2 Apr-Jun, Q3 Jul-Sep, Q4 Oct-Dec). The draft
+opens on the quarter's first day. The report is due **10 days after the
+quarter ends**. A reminder shows from 7 days before the due date. A report
+submitted after the due date is **flagged late, not blocked**. The 10 days
+should be a Barangay Settings value (2.8.5), so the barangay can change it
+without code.
 
 #### Keeping the quarterly numbers fresh between rounds
 
@@ -420,13 +437,15 @@ open at all times, not only during a round (recommended; see 7.9).
 
 ### 7.9 Open questions for the gathering plan
 
-1. Portal submissions always open, or only while a round is open?
-   (Recommended: always.)
-2. Does DILG ask for every household or a subset? Do they hand over a form
-   (RBI Form A / B) or only ask for the roster and totals? If a form, the
-   round's output should match it.
-3. Is there a due date after each quarter ends, and should a late CBMR be
-   flagged?
-4. Page 2's numbered rows: households, or roster rows (see 7.8)?
-5. Are BHWs assigned to particular sitios (so the round shows each BHW only
-   their own)?
+Settled (user, 2026-10-09): the portal is always open; a round covers every
+household; page 2's rows are households; the CBMR is barangay-wide; BHWs are
+not assigned to sitios (so a round shows every BHW all sitios); quarterly
+deadlines use the proposed default in 7.8 (10 days after quarter end,
+adjustable in settings).
+
+Still open:
+
+1. Does DILG hand over a form (RBI Form A / B) or only ask for the roster
+   and totals? If a form, the round's output should match it.
+2. The 10-day deadline is my default; replace it with the barangay's real one
+   if they have one.
