@@ -190,6 +190,10 @@ CREATE TABLE households (
   household_number VARCHAR(20) NOT NULL UNIQUE,
   address VARCHAR(150),
   sitio VARCHAR(50),
+  toilet_type VARCHAR(30) NULL,              -- PROPOSED ADDITION (2026-10-09, docs/CENSUS_FIELDS_PLAN.md 7.5): CBMR household facts.
+  water_source VARCHAR(30) NULL,             --   Option lists live in PHP, so they can change without a migration.
+  garbage_disposal VARCHAR(30) NULL,         --   Applied via scripts/migrate-roster-fields.php --apply.
+  facilities_updated_at DATETIME NULL,       --   When a BHW last confirmed the three facts above.
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
   archive DATETIME NULL
@@ -306,11 +310,14 @@ CREATE TABLE resident_records (
   vaccination_status INT,
   occupation LONGTEXT,
   employment_status VARCHAR(20) NULL,        -- PROPOSED ADDITION (2026-10, not in the approved data dictionary: confirm with adviser).
-  educational_attainment VARCHAR(30) NULL,   --   Census details the paper promises (unemployed list, education, sectors); option lists in includes/census-fields.php.
+  educational_attainment VARCHAR(40) NULL,   --   Census details the paper promises (unemployed list, education, sectors); option lists in includes/census-fields.php. Widened 30 -> 40 on 2026-10-09 for the refined levels.
   is_pwd TINYINT(1) NOT NULL DEFAULT 0,      --   Sector flags are yes/no markers only. is_pwd is sensitive personal information (RA 10173):
   is_solo_parent TINYINT(1) NOT NULL DEFAULT 0,  -- staff-only, never printed or shown on the resident portal.
   is_ofw TINYINT(1) NOT NULL DEFAULT 0,
   is_osy TINYINT(1) NOT NULL DEFAULT 0,      --   Applied via scripts/migrate-census-fields.php --apply.
+  position_in_family VARCHAR(20) NULL,       -- PROPOSED ADDITION (2026-10-09, docs/CENSUS_FIELDS_PLAN.md 7.2): Head / Spouse / Partner / Son / Daughter /
+  family_no TINYINT UNSIGNED NOT NULL DEFAULT 1, --   Parent / Other relative / Other. One Head per household (checked in PHP). family_no = which family in the
+                                             --   household (2 = a second family); families are counted from it. scripts/migrate-roster-fields.php --apply.
   house_no VARCHAR(50),
   image LONGTEXT,
   voter_status VARCHAR(20),
