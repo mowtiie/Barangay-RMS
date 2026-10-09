@@ -55,6 +55,11 @@
 # (docs/thesis/references-new/): other people's work, never committed.
 /docs/thesis/references-new/
 
+# The user acceptance answers (docs/thesis/uat/) are the participants' own; only the tool and the blank templates are committed.
+/docs/thesis/uat/ratings.csv
+/docs/thesis/uat/tasks.csv
+/docs/thesis/uat/results.md
+
 # Word's temporary lock files (created while a .docx is open) and Python caches.
 ~$*
 __pycache__/
