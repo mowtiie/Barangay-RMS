@@ -112,7 +112,7 @@ $message = get_message();
                 <div class="card" style="margin-bottom:var(--spacing-24);">
                     <div class="card-header">
                         <h2>
-                            Submitted <?= esc($submission['submitted_via']) ?> &bull;
+                            Submitted <?= esc(survey_via_label((string) $submission['submitted_via'])) ?> &bull;
                             <?= esc(format_date($submission['date_added'], 'M d, Y h:i A')) ?>
                             <?php if ((int) $submission['duplicate_flag'] === 1): ?>
                                 <span class="badge" style="background-color:var(--color-danger);">Possible Duplicate</span>
@@ -134,9 +134,19 @@ $message = get_message();
                             <p class="text-muted">No existing resident record matched this submission's name+date of birth or government ID number.</p>
                         <?php endif; ?>
 
+                        <?php if (survey_is_roster($data)): ?>
+                            <div class="alert alert-info">
+                                <strong>Reported by a household member from the resident portal</strong>
+                                (<?= ($data['_reported_by'] ?? '') === 'Head' ? 'the recorded head of the household' : 'no head is recorded for the household yet' ?>),
+                                not by this person. Check it with the household before you approve.
+                                Only the details shown here were reported; everything else on an existing record is left as it is.
+                                Approving puts the person in the household shown below.
+                            </div>
+                        <?php endif; ?>
+
                         <?php if ($review_household): ?>
                             <p class="text-muted">
-                                <strong>Household set by the BHW:</strong>
+                                <strong>Household <?= survey_is_roster($data) ? 'of the person who reported them' : 'set by the BHW' ?>:</strong>
                                 <?= esc($review_household['household_number'] . ($review_household['sitio'] ? ' · ' . $review_household['sitio'] : '') . ($review_household['address'] ? ' · ' . $review_household['address'] : '')) ?>.
                                 The resident is placed in it when you verify.
                             </p>

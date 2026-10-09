@@ -54,6 +54,19 @@ Pending` until a Secretary/BHW verifies it; only then merge into
 in person by a BHW, who encodes on their behalf (`submitted_via =
 'BHW-Assisted'`).
 
+> ADDITION (2026-10-09): **My Household.** A verified resident whose
+> record is linked to a household can report the people in that household
+> from the portal (`modules/resident/household/`, `submitted_via =
+> 'Household'`). Only the recorded Head may, or any verified member while no
+> Head is recorded. Only a minimal set of fields is asked (name, date of
+> birth, gender, civil status, position in the family, family number,
+> occupation, employment, education, optional mobile number): never an ID
+> number, photo, voter or sector / disability information. It is stored as a
+> Pending submission like any other; staff review it, a report about
+> someone already on file is a proposed edit that writes only the filled-in
+> fields, and "Verify clean ones" never approves it in bulk. See
+> `docs/CENSUS_FIELDS_PLAN.md` 7.6.
+
 > ADDITION (2026-10): **ID photo.** A survey can carry an optional
 > 1×1-style photo (the resident uploads it online, or the BHW takes it
 > at the visit). It stays unreviewed in `uploads/survey-photos/`

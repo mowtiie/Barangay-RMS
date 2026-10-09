@@ -34,6 +34,31 @@ require_once __DIR__ . '/census-fields.php';    // employment, education and sec
 /** survey_submissions.submitted_via values (schema comment + CHECK-by-convention). */
 const SURVEY_VIA_ONLINE = 'Online';
 const SURVEY_VIA_BHW    = 'BHW-Assisted';
+/** 2026-10-09: a verified resident reports someone in their own household from the portal (includes/household-roster.php). */
+const SURVEY_VIA_HOUSEHOLD = 'Household';
+
+/**
+ * The only fields a household report carries. A report about a person
+ * already on file must never blank what the head did not give (religion,
+ * voter status, the sector flags ...), so survey_update_fields() writes just
+ * these, and only the ones that were actually filled in.
+ */
+const SURVEY_ROSTER_FIELDS = [
+    'firstname', 'midname', 'lastname', 'dob', 'gender', 'civil_status', 'contact_no', 'occupation',
+    'employment_status', 'educational_attainment', 'position_in_family', 'family_no', 'sitio', 'house_no',
+];
+
+/** Is this submission a household report (someone else reporting a member), rather than the person's own survey? */
+function survey_is_roster(array $data): bool
+{
+    return !empty($data['_reported_by']);
+}
+
+/** Staff-facing name for submitted_via. */
+function survey_via_label(string $via): string
+{
+    return $via === SURVEY_VIA_HOUSEHOLD ? 'Household report' : $via;
+}
 
 /** Option lists shared by both survey forms (resident + BHW intake) and
  *  by residents/_form.php's equivalents  kept here rather than
@@ -99,6 +124,13 @@ function survey_save_value(array $data, string $f)
  */
 function survey_update_fields(array $data): array
 {
+    if (survey_is_roster($data)) {
+        // A household report writes only what it actually carries: never a blank over what is on file.
+        return array_values(array_filter(
+            SURVEY_ROSTER_FIELDS,
+            static fn (string $f) => array_key_exists($f, $data) && $data[$f] !== null && $data[$f] !== ''
+        ));
+    }
     $extras = census_extra_labels();
     return array_values(array_filter(
         array_keys(survey_field_labels()),

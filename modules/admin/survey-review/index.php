@@ -206,7 +206,7 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                                     <td><?= esc($data['midname'] ?? '') ?></td>
                                     <td><?= esc($data['lastname'] ?? '') ?></td>
                                     <td><?= esc(!empty($data['dob']) ? format_date($data['dob']) : '') ?></td>
-                                    <td><?= esc($row['submitted_via']) ?></td>
+                                    <td><?= esc(survey_via_label((string) $row['submitted_via'])) ?></td>
                                     <td>
                                         <?php if ((int) $row['duplicate_flag'] === 1): ?>
                                             <span class="badge" style="background-color:var(--color-danger);">Possible Duplicate</span>

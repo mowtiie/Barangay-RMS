@@ -375,6 +375,35 @@ ID numbers, no sensitive flags unless the person provides them. Adults with
 their own account register themselves. A head cannot edit a verified record
 directly; an edit is a proposal that goes through review.
 
+**Built 2026-10-09** (`modules/resident/household/`, `includes/household-roster.php`,
+sidebar link "My Household", same e-service switch as the survey). How the
+points above were settled while building:
+
+- **Who may report.** A verified resident whose record is linked to an
+  active household. If the household has a recorded, active Head, only that
+  Head may; if no Head is recorded yet, any verified member may and the report
+  says so ("no head is recorded") so the reviewer can check. The household,
+  sitio and house number come from the reporter's own record, never the form.
+- **Stored as** a Pending survey submission with `submitted_via = 'Household'`
+  (so it cannot collide with the resident's own survey), with `_household_id`,
+  `_reported_by` (Head / Member) and `_reporter_id` kept in its JSON.
+- **A report about someone already on file is a proposed edit**: the existing
+  duplicate check flags it, and on approval **only the filled-in fields are
+  written** (`survey_update_fields()`), never a blank over religion, voter
+  details, the sector markers or an ID number the head was never asked for.
+- **Review.** The queue labels it "Household report"; the review page says it
+  was reported by someone else and to check it with the household; "Verify
+  clean ones" never approves a household report in bulk.
+- **Limits.** At most 20 reports waiting per resident; one Head per household
+  is checked when sending and again at review; a second pending survey for the
+  same name and date of birth is refused.
+- **Privacy.** Not asked: ID number, photo, voter details, sector or health
+  markers. The Privacy Policy lists it, the retention rule for reviewed survey
+  submissions now names it, and the resident's own action is logged under
+  their resident id.
+- **Not built:** the Head does not see the other members' details back (only
+  the status of their own reports), by design.
+
 Still open:
 
 1. Dates / records for the adviser's approval, if the panel asks for them.

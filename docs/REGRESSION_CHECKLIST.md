@@ -708,6 +708,21 @@ scripts, not by clicking, so this is the real click-through.
 - [ ] Barangay Settings > **Quarterly Report (CBMR)** changes the due days and the list/bell follow it.
 - [ ] The System Administrator cannot open the CBMR pages.
 
+### M5. Portal roster: My Household (resident side)
+- [ ] As a verified resident linked to a household, the sidebar has **My Household**; the page names your household and
+      offers the form. A resident who is not verified, or has no household, sees a clear message instead.
+- [ ] If the household has a recorded Head who is someone else, you are told only the head can add members.
+- [ ] Send a member: it appears under "Reports you have sent" as **Waiting for review**. Sending the same name and
+      date of birth again is refused. A second Head is refused when one is already recorded.
+- [ ] The form never asks for an ID number, photo, voter details or any disability / health marker.
+- [ ] As Secretary or BHW, the survey queue shows the report as **Household report**; its review page says it was
+      reported by a household member, and **Verify clean ones** leaves it in the queue.
+- [ ] Approving it as an update to someone already on file changes only what was reported: religion, voter details,
+      ID number and the sector markers are unchanged. Approving as a new resident adds them to the household with the
+      right position and sitio.
+- [ ] After review, the resident's list shows **Approved** or **Not accepted** with the reviewer's reason.
+- [ ] Switching off the Survey e-service (Role Permissions) hides My Household too.
+
 ### M4. Survey rounds
 Run `php scripts/migrate-survey-rounds.php --apply` and `php scripts/migrate-permissions.php --apply` first.
 - [ ] As Secretary, **E-Services > Survey Rounds** > open a round with a name and dates; opening a second
