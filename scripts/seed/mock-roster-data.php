@@ -367,5 +367,39 @@ function mock_roster_extras(PDO $pdo, array $open_households, array $staff, int 
     $cbmr->execute([$y2, $q2, 'Submitted', json_encode(mock_cbmr_typed($derived)), json_encode(['as_of' => substr($sent, 0, 10), 'derived' => $derived]), $bhw, $sent, 1, $bhw, $sent]);
     $out['CBMR reports'] = 3;
 
+    $out = array_merge($out, mock_demo_household($pdo, $staff));
+
     return $out;
+}
+
+/**
+ * The household the defense guide visits in Field Work (docs/guides/DEFENSE_DEMO_GUIDE.md): a family in
+ * Sitio Aplaya with no head set, two members without a role, two without education and no facilities, so
+ * the checklist has things to show. It is created after the survey rounds, so it is not yet surveyed.
+ *
+ * @param array $staff role name => users.id
+ * @return array<string,int>
+ */
+function mock_demo_household(PDO $pdo, array $staff): array
+{
+    $pdo->prepare('INSERT INTO households (household_number, address, sitio, date_added) VALUES (?, ?, ?, ?)')
+        ->execute(['HH-DEMO-AP', 'House 14, Sitio Aplaya, Balibago, Lian, Batangas', 'Sitio Aplaya', mk_ago(30, 60)]);
+    $household_id = (int) $pdo->lastInsertId();
+
+    $ins = $pdo->prepare(
+        "INSERT INTO resident_records (household_id, firstname, midname, lastname, dob, gender, civil_status, religion, nationality, sitio, house_no,
+            occupation, employment_status, educational_attainment, position_in_family, family_no, residency_status,
+            verification_status, verified_by, verified_date, date_added)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'Roman Catholic', 'Filipino', 'Sitio Aplaya', '14', ?, ?, ?, ?, 1, 'Active', 'Verified', ?, NOW(), ?)"
+    );
+    $members = [
+        ['Pedro', 'Villanueva', 'Cruz', 56, 'Male', 'Married', 'Farmer', 'Self-employed', null, null],
+        ['Luz', 'Mendoza', 'Cruz', 53, 'Female', 'Married', 'Housewife', 'Homemaker', 'Elementary graduate', null],
+        ['Carlo', 'Mendoza', 'Cruz', 24, 'Male', 'Single', 'Tricycle driver', 'Employed', null, 'Son'],
+        ['Bea', 'Mendoza', 'Cruz', 14, 'Female', 'Single', null, 'Student', 'High school undergraduate', 'Daughter'],
+    ];
+    foreach ($members as [$first, $mid, $last, $age, $sex, $civil, $job, $emp, $edu, $position]) {
+        $ins->execute([$household_id, $first, $mid, $last, mk_dob_for_age($age), $sex, $civil, $job, $emp, $edu, $position, $staff[ROLE_SECRETARY], mk_ago(20, 60)]);
+    }
+    return ['demo household members' => count($members)];
 }
