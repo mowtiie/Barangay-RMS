@@ -348,3 +348,85 @@ Still open:
    workflow and print layout.
 5. Privacy Policy "what we collect", `README.md` module tables, and the
    regression checklist.
+
+### 7.8 Data gathering: household rounds and the quarterly CBMR (draft 2026-10-09)
+
+**Two different rhythms.** Per the barangay: the household survey is done
+**once, when DILG requests it**; the CBMR is done **every quarter, always**.
+
+**Sitio.** In both filled samples the sheets are **per sitio** ("Sitio
+Aplaya" written at the top, Balibago in the Barangay column), and page 2 is a
+per-sitio summary. So the roster is gathered and printed sitio by sitio
+(`sitio` already exists on `households` and `resident_records`). The CBMR
+header has only barangay / municipality / province, so it is **barangay-wide**,
+which also fits the privacy rule of no sitio breakdown for health totals
+(7.5). Not sure from the scan whether page 2's rows 1-19 are 19 households or
+mirror the 19 roster rows; confirm with the barangay.
+
+#### Households: a survey round (one-time, on a DILG request)
+
+The roster itself lives permanently in the household and resident records. A
+**survey round** is a wrapper around a campaign: a name, start and target end
+dates, a status.
+
+1. **Open a round** (Chairman or Secretary), e.g. "DILG request 2026".
+2. **Gather.** BHWs go door to door with the roster form (one household,
+   members, one head, family numbers, household facilities). Residents may
+   also submit their household on the portal; those enter the same review
+   queue as pending (7.6, "Portal roster").
+3. **Track coverage per sitio:** each household shows "surveyed in this
+   round" or "not yet", so a BHW sees which households and sitios are left.
+   Households not visited keep their existing data.
+4. **Verify** with the existing survey review and merge (BHW or Secretary).
+5. **Close the round.** The household-composition report (7.3) is produced
+   per sitio and for the barangay, and its **totals are frozen** (aggregates
+   only, no personal data) so the DILG submission cannot change when
+   residents are edited later.
+
+Between rounds the roster stays editable (portal, BHW), so data stays
+current; a round is only the time of a full sweep. Portal submissions stay
+open at all times, not only during a round (recommended; see 7.9).
+
+#### CBMR: quarterly, always
+
+1. One report per quarter (Q1 to Q4 of each year), one per quarter allowed.
+2. The BHW starts a draft; the system fills the **derived** items (population,
+   houses, families, age / sex / civil-status counts, children 0-6 by band)
+   from the roster, and the **household facts** (toilet, water source,
+   garbage disposal) from the households.
+3. The BHW types the **health totals** (7.5, totals only).
+4. **Submit and lock:** derived and typed figures are frozen together; a
+   correction is a logged amendment.
+5. Chairman and Secretary review and print. A staff notification-bell alert
+   (queue-depth style, like the existing ones) flags a quarter whose report is
+   not submitted.
+
+#### Keeping the quarterly numbers fresh between rounds
+
+- BHWs can edit household facilities **at any time**, not only in a round
+  (they already have household view / add / edit).
+- Day-to-day upkeep drives accuracy: approving registrations and survey
+  submissions, and marking deceased / moved-out residents (already excluded
+  from counts).
+- Show "facilities last updated" on each household, so a stale household is
+  visible before a quarter's report is built.
+
+#### New items (not in the approved data dictionary)
+
+- `survey_rounds`: name, dates, status, frozen per-sitio totals.
+- Per-household "surveyed in round" coverage (link to the round).
+- `cbmr_reports`: one row per quarter, status, typed totals, frozen figures.
+- Household facility fields and their "last updated" date.
+
+### 7.9 Open questions for the gathering plan
+
+1. Portal submissions always open, or only while a round is open?
+   (Recommended: always.)
+2. Does DILG ask for every household or a subset? Do they hand over a form
+   (RBI Form A / B) or only ask for the roster and totals? If a form, the
+   round's output should match it.
+3. Is there a due date after each quarter ends, and should a late CBMR be
+   flagged?
+4. Page 2's numbered rows: households, or roster rows (see 7.8)?
+5. Are BHWs assigned to particular sitios (so the round shows each BHW only
+   their own)?
