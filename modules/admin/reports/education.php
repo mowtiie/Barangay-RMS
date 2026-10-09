@@ -6,7 +6,7 @@
  * Active residents with their highest educational attainment, the list the
  * barangay hands to ALS (the Alternative Learning System, DepEd) so its
  * teachers can decide who to enrol. The barangay does NOT decide who is
- * out of school (docs/CENSUS_FIELDS_PLAN.md 7.2): it supplies accurate
+ * out of school (docs/plans/CENSUS_FIELDS_PLAN.md 7.2): it supplies accurate
  * attainment, and ALS takes it from there.
  *
  * Deliberately minimal columns (RA 10173, data minimisation): name, age,

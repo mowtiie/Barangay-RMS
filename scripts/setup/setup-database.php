@@ -3,7 +3,7 @@
  * =====================================================================
  * DATABASE SETUP  scripts/setup/setup-database.php
  * =====================================================================
- * One-command version of docs/SETUP.md §4 ("Create the database and
+ * One-command version of docs/guides/SETUP.md §4 ("Create the database and
  * import the schema" + "Seed the role-permissions matrix"), for anyone
  * who'd rather run one CLI command than click through phpMyAdmin:
  *
@@ -34,7 +34,7 @@
  *      on an empty role_permissions table).
  *
  * Deliberately does NOT run scripts/seed/seed-demo-data.php  that's a
- * separate, opt-in step (docs/SETUP.md "Optional: seed the first accounts"),
+ * separate, opt-in step (docs/guides/SETUP.md "Optional: seed the first accounts"),
  * and this script's job stops at "an empty, usable database".
  *
  * SAFETY: without --apply this only reports what it would do. With

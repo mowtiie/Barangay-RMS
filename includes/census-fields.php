@@ -15,7 +15,7 @@
  * confirm with the adviser; scripts/migrations/migrate-census-fields.php):
  *   employment_status, educational_attainment, is_pwd, is_solo_parent,
  *   is_ofw, is_osy.
- * 2026-10-09 roster fields (docs/CENSUS_FIELDS_PLAN.md section 7;
+ * 2026-10-09 roster fields (docs/plans/CENSUS_FIELDS_PLAN.md section 7;
  * scripts/migrations/migrate-roster-fields.php): resident_records.position_in_family and
  * family_no (one Head per household, household_head_conflict()), the finer
  * EDUCATION_LEVELS, and the CBMR household facts on households (toilet_type,
@@ -63,7 +63,7 @@ const POSITION_LEVELS = ['Head', 'Spouse', 'Partner', 'Son', 'Daughter', 'Parent
 /** Most families counted inside one household (resident_records.family_no, 1 = the first family). */
 const FAMILY_NO_MAX = 9;
 
-/** households.toilet_type / water_source / garbage_disposal: the CBMR household facts (docs/CENSUS_FIELDS_PLAN.md 7.5). */
+/** households.toilet_type / water_source / garbage_disposal: the CBMR household facts (docs/plans/CENSUS_FIELDS_PLAN.md 7.5). */
 const HOUSEHOLD_TOILET_TYPES = ['Sanitary', 'Unsanitary', 'No toilet'];
 const HOUSEHOLD_WATER_SOURCES = ['Safe', 'For follow-up', 'Danger'];
 const HOUSEHOLD_GARBAGE_DISPOSALS = ['With cover', 'Without cover', 'Burning', 'Garbage truck', 'No garbage'];

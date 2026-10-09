@@ -8,7 +8,7 @@
  * CSRF-checked, permission-checked per action, dispatched by ?action=.
  * Every branch calls log_activity() after a successful write (Audit Trail).
  *
- * Since the 2026-10 revision (docs/DOCREQ_REVISION_PLAN.md) staff no
+ * Since the 2026-10 revision (docs/plans/DOCREQ_REVISION_PLAN.md) staff no
  * longer review requests: online requests are issued automatically
  * (modules/resident/document-request/controller.php and the PayMongo
  * webhook), walk-ins are issued on the spot here. The old edit / advance /
@@ -134,7 +134,7 @@ function handle_archive(): void
 }
 
 /**
- * Walk-in Issuance (2026-10 revision, docs/DOCREQ_REVISION_PLAN.md §3.2).
+ * Walk-in Issuance (2026-10 revision, docs/plans/DOCREQ_REVISION_PLAN.md §3.2).
  * The document is issued on the spot: no Submitted/Evaluation steps.
  *
  * Applicant details: when a resident was picked in the autofill search
@@ -424,7 +424,7 @@ function handle_reprint(): void
 }
 
 /**
- * Revoke an issued document (2026-10 revision, docs/DOCREQ_REVISION_PLAN.md
+ * Revoke an issued document (2026-10 revision, docs/plans/DOCREQ_REVISION_PLAN.md
  * §9): a walk-in typo, a verification later found fake, or a document
  * issued by mistake. Status -> Revoked with who/when/why. Its QR codes
  * then show REVOKED on the verify page (every copy, printed or not), no

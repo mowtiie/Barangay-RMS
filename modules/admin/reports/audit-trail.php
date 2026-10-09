@@ -22,7 +22,7 @@ require_once __DIR__ . '/../../../includes/system-actor.php'; // SYSTEM_ACTOR_US
 // report is Chairman + Secretary and does NOT include the Admin).
 require_role([ROLE_ADMIN, ROLE_CHAIRMAN]);
 
-// Actor types (2026-10, docs/DOCREQ_REVISION_PLAN.md §10): a row is a
+// Actor types (2026-10, docs/plans/DOCREQ_REVISION_PLAN.md §10): a row is a
 // staff action (user_id), a resident action (resident_id, written by
 // log_resident_activity()), or an automatic action under the archived
 // `system` account. Both ids NULL = a resident since deleted by data

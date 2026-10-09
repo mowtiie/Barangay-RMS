@@ -62,7 +62,7 @@ if (docreq_is_expired($r)) {
     die('The download period for this document has ended and its details were erased under the data retention policy. Please file a new request if you need another copy.');
 }
 
-// Numbered copies (2026-10 revision, Phase 5  docs/DOCREQ_REVISION_PLAN.md
+// Numbered copies (2026-10 revision, Phase 5  docs/plans/DOCREQ_REVISION_PLAN.md
 // §6). A request issued under the revision has a copy limit; each print is
 // a copy made by controller.php?action=print_copy, and this page only
 // shows that copy. It can be reopened for DOCREQ_COPY_REOPEN_MINUTES (a

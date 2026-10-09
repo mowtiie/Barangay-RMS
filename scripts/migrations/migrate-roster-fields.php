@@ -4,7 +4,7 @@
  * HOUSEHOLD ROSTER FIELDS MIGRATION  scripts/migrations/migrate-roster-fields.php
  * =====================================================================
  * 2026-10-09: the columns behind the household-roster survey and the
- * quarterly CBMR (docs/CENSUS_FIELDS_PLAN.md, section 7), taken from the
+ * quarterly CBMR (docs/plans/CENSUS_FIELDS_PLAN.md, section 7), taken from the
  * barangay's own "Data of Household" form (docs/thesis/forms/):
  *
  *   resident_records.position_in_family   VARCHAR(20) NULL

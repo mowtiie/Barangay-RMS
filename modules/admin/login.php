@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user = get_user_from_db($identifier);
 
         if ($user && verify_password($password, $user['password'])) {
-            // 2026-10 (docs/OTP_PLAN.md): every staff role, System
+            // 2026-10 (docs/plans/OTP_PLAN.md): every staff role, System
             // Administrator included, enters a one-time code next, unless
             // this browser is a remembered device or OTP_ENABLED=0. The
             // failure counter is only cleared once the code is right, so

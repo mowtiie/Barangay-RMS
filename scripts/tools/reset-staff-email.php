@@ -5,7 +5,7 @@
  * =====================================================================
  * Recovery path for a staff member who can't receive login codes and
  * can't be fixed from System Users, above all the System Administrator,
- * since nobody in the app is above them (docs/OTP_PLAN.md §8a). Needs
+ * since nobody in the app is above them (docs/plans/OTP_PLAN.md §8a). Needs
  * server access (cPanel Terminal / SSH), which is the point: it can't
  * be done from a browser.
  *

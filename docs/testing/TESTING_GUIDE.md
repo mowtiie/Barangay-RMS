@@ -8,7 +8,7 @@ end-to-end through ngrok, and Semaphore's real SMS sending for the
 notification hooks both modules share.
 
 Full architecture notes live in `docs/PROTOTYPE_STATUS.md` (§1 "WORKING"
-tables); every `.env` setting is in `docs/ENV.md`. This doc is the
+tables); every `.env` setting is in `docs/guides/ENV.md`. This doc is the
 day-of-testing checklist, including the ngrok setup in §3.
 
 ---
@@ -121,7 +121,7 @@ INSERT INTO barangay_settings (setting_key, setting_value) VALUES
 ## 2. `.env`  PayMongo keys
 
 Put the PayMongo **test-mode** keys in `.env` as shown in
-[`docs/ENV.md` §5.2, Local + tunnel](ENV.md#52-local--tunnel-paymongo-testing)
+[`docs/guides/ENV.md` §5.2, Local + tunnel](../guides/ENV.md#52-local--tunnel-paymongo-testing)
 (`PAYMONGO_WEBHOOK_SECRET` comes later, in §4 below). Leaving all three
 `PAYMONGO_*` blank is a valid way to test everything *except* the
 PayMongo checkout itself, if you want to skip §4–5 below.
@@ -133,7 +133,7 @@ PayMongo checkout itself, if you want to skip §4–5 below.
 PayMongo sends its webhook to a **public HTTPS URL**, which can't be
 `localhost`. ngrok gives your XAMPP a temporary public address while you
 test. Local development only: a live site registers its real domain
-instead (`docs/DEPLOYMENT_GUIDE.md` Step 11).
+instead (`docs/guides/DEPLOYMENT_GUIDE.md` Step 11).
 
 **First time only:**
 - Download ngrok for Windows from
@@ -213,7 +213,7 @@ otherwise the attempt is only logged to `sms_log`, no message goes out.
    testing pass plus the defense demo.
 4. Put the key in `.env`'s `SEMAPHORE_API_KEY` and leave
    `SEMAPHORE_SENDER_NAME` blank for now, see
-   [`docs/ENV.md` §4.4](ENV.md#44-sms-semaphore).
+   [`docs/guides/ENV.md` §4.4](../guides/ENV.md#44-sms-semaphore).
 5. **Use a real phone number on the test data.** The seeded accounts use
    the real contact numbers in `scripts/seed/seed-demo-data.php`; any
    resident you create by hand with a made-up number wastes a credit and
@@ -232,7 +232,7 @@ Accounts come from `scripts/seed/seed-demo-data.php` (usernames there; only
 password hashes, so use the passwords from your own notes), see
 `docs/PROTOTYPE_STATUS.md` §0. Every
 login sends a code to the account's email, so keep that mailbox open
-(`docs/OTP_PLAN.md`).
+(`docs/plans/OTP_PLAN.md`).
 
 | Role | Login | Account |
 |---|---|---|
@@ -262,7 +262,7 @@ PayMongo test cards (test mode only, never real cards):
 
 ## Part A  Document Request
 
-Since the 2026-10 adviser revision (`docs/DOCREQ_REVISION_PLAN.md`) there
+Since the 2026-10 adviser revision (`docs/plans/DOCREQ_REVISION_PLAN.md`) there
 is **no staff review**: an online request is issued instantly (free
 documents on submit, paid ones the moment PayMongo confirms payment), and
 a walk-in is issued on the spot from **Walk-in Issuance**. The resident
@@ -338,7 +338,7 @@ request stays Awaiting Payment with the same Complete Payment link.
 **If the webhook never fires:** check `127.0.0.1:4040` first. No request
 at all means ngrok / dashboard URL mismatch (§3–4); a 400 means the
 signature check failed (wrong `PAYMONGO_WEBHOOK_SECRET`, see
-[`docs/ENV.md` §9](ENV.md#9-troubleshooting)).
+[`docs/guides/ENV.md` §9](../guides/ENV.md#9-troubleshooting)).
 
 ### A4. Walk-in Issuance
 

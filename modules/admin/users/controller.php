@@ -300,7 +300,7 @@ function handle_edit(): void {
             "Edited user #$id"
         );
 
-        // docs/OTP_PLAN.md §8a: changing someone's email / number /
+        // docs/plans/OTP_PLAN.md §8a: changing someone's email / number /
         // password would otherwise let the System Administrator redirect
         // that person's login codes to themselves. So: tell the OLD email,
         // sign out their remembered devices, and log it plainly for the
@@ -339,7 +339,7 @@ function handle_edit(): void {
     }
 }
 
-/** Sign out every remembered device of a staff account (docs/OTP_PLAN.md). */
+/** Sign out every remembered device of a staff account (docs/plans/OTP_PLAN.md). */
 function handle_revoke_devices(): void {
     global $pdo;
 

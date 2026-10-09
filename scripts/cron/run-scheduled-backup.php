@@ -6,7 +6,7 @@
  * The primary trigger for automatic backups (module 2.8.3), meant to be
  * run on a real schedule via the host's cron  e.g. Namecheap Stellar /
  * Stellar Plus expose this as cPanel's Cron Jobs UI. See
- * docs/DEPLOYMENT_GUIDE.md for the exact setup. Typical cPanel command:
+ * docs/guides/DEPLOYMENT_GUIDE.md for the exact setup. Typical cPanel command:
  *
  *     php /home/USERNAME/public_html/scripts/cron/run-scheduled-backup.php
  *

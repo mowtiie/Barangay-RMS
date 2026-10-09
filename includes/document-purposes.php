@@ -3,7 +3,7 @@
  * =====================================================================
  * DOCUMENT PURPOSES  includes/document-purposes.php
  * =====================================================================
- * 2026-10 document request revision (docs/DOCREQ_REVISION_PLAN.md §8).
+ * 2026-10 document request revision (docs/plans/DOCREQ_REVISION_PLAN.md §8).
  * The predefined purposes offered for each document, read from
  * `document_purpose` (edited by Chairman/Secretary on Settings ->
  * Document Purposes, modules/admin/document-purposes/), plus "Other".

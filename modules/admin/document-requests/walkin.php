@@ -3,7 +3,7 @@
  * =====================================================================
  * WALK-IN ISSUANCE  modules/admin/document-requests/walkin.php
  * =====================================================================
- * 2026-10 document request revision, Phase 3 (docs/DOCREQ_REVISION_PLAN.md
+ * 2026-10 document request revision, Phase 3 (docs/plans/DOCREQ_REVISION_PLAN.md
  * §3.2, §5.2). Someone is at the counter: look them up, pick the
  * document and purpose, record copies and payment, Issue & Print. No
  * Submitted/Evaluation steps  the document is issued on the spot.

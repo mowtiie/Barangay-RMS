@@ -6,9 +6,9 @@ tested for real on Namecheap Stellar Plus (cPanel). Other cPanel hosts
 (Hostinger, HostGator, ...) follow the same steps with slightly
 different menu names.
 
-- Running it on your own PC instead: [`SETUP.md`](SETUP.md).
-- Every `.env` setting: [`ENV.md`](ENV.md).
-- Testing PayMongo locally with ngrok: [`TESTING_GUIDE.md`](TESTING_GUIDE.md).
+- Running it on your own PC instead: [`docs/guides/SETUP.md`](SETUP.md).
+- Every `.env` setting: [`docs/guides/ENV.md`](ENV.md).
+- Testing PayMongo locally with ngrok: [`docs/testing/TESTING_GUIDE.md`](../testing/TESTING_GUIDE.md).
 
 ## Contents
 
@@ -177,7 +177,7 @@ Shared hosting won't let a script create databases, so use cPanel:
 ## Step 6. Write the production `.env`
 
 1. Create `~/public_html/.env` with the production values from
-   [`ENV.md` §5.4](ENV.md#54-live-server-production): the database from
+   [`docs/guides/ENV.md` §5.4](ENV.md#54-live-server-production): the database from
    Step 5, `BASE_URL` blank, `APP_BASE_URL=http://yourdomain.com` for
    now, and a new `BACKUP_ENCRYPTION_KEY`
    ([keep an offline copy](ENV.md#63-backup_encryption_key-is-special)).
@@ -189,7 +189,7 @@ Shared hosting won't let a script create databases, so use cPanel:
    php -r "require 'config/db.php'; echo test_db_connection(\$pdo)['message'], PHP_EOL;"
    ```
    Don't continue until it prints `Database connection OK.` Anything
-   else: [`ENV.md` §9](ENV.md#9-troubleshooting).
+   else: [`docs/guides/ENV.md` §9](ENV.md#9-troubleshooting).
 
 ---
 
@@ -239,7 +239,7 @@ Payment acknowledgements and every one-time login code go by email, so
    DKIM must show valid (click "Repair" if not), or Gmail sends the
    emails to spam.
 3. **Fill in the `MAIL_*` block** in `.env`, see
-   [`ENV.md` §4.5](ENV.md#45-email-smtp). cPanel → Email Accounts →
+   [`docs/guides/ENV.md` §4.5](ENV.md#45-email-smtp). cPanel → Email Accounts →
    Connect Devices shows the server name and port (usually
    `mail.yourdomain.com`, 465, SSL).
 4. **Send a test:**
@@ -282,7 +282,7 @@ and use its full path instead of `php` below, e.g.
 ### 10.2 Turn on scheduled backups
 
 In `.env`: `BACKUP_AUTO_INTERVAL_HOURS=24` (and `BACKUP_ENCRYPTION_KEY`,
-set in Step 6). See [`ENV.md` §4.7](ENV.md#47-backup--restore).
+set in Step 6). See [`docs/guides/ENV.md` §4.7](ENV.md#47-backup--restore).
 
 ### 10.3 Run each one by hand first
 
@@ -342,7 +342,7 @@ Skip this if residents will pay at the counter.
 
 1. PayMongo Dashboard, **test mode on** (keep test mode for the defense)
    → Developers → API Keys: put the keys in `.env`, see
-   [`ENV.md` §4.3](ENV.md#43-paymongo-online-payment).
+   [`docs/guides/ENV.md` §4.3](ENV.md#43-paymongo-online-payment).
 2. Developers → Webhooks → **Add endpoint**:
    ```
    https://yourdomain.com/modules/webhooks/paymongo-webhook.php
@@ -387,7 +387,7 @@ laptop on Wi-Fi often is).
 - [ ] Backup Now, then download it
 - [ ] Next day: the automatic backup and retention run appear (10.5)
 
-Full click-through: [`REGRESSION_CHECKLIST.md`](REGRESSION_CHECKLIST.md).
+Full click-through: [`docs/testing/REGRESSION_CHECKLIST.md`](../testing/REGRESSION_CHECKLIST.md).
 
 ---
 
@@ -397,7 +397,7 @@ Full click-through: [`REGRESSION_CHECKLIST.md`](REGRESSION_CHECKLIST.md).
 |---|---|
 | Every page gives **500** right after cloning | The host lacks `mod_headers` / `mod_rewrite`. Ask support to enable them, or wrap the `Header set` and `RewriteEngine` blocks in `.htaccess` in `<IfModule mod_headers.c>` / `<IfModule mod_rewrite.c>`. |
 | Any other 500 | cPanel → **Errors** (or `error_log` in `public_html`) shows the PHP error. Usually PHP version or a missing extension (Step 1). |
-| Any `.env` problem | [`ENV.md` §9](ENV.md#9-troubleshooting). |
+| Any `.env` problem | [`docs/guides/ENV.md` §9](ENV.md#9-troubleshooting). |
 | `git clone` rejects your password | Use a personal access token as the password (Step 4). |
 | Site lives at `/Barangay-RMS/` inside `public_html` | The clone ran without the final `.`. Fix (keeps hidden files): `cd ~/public_html && shopt -s dotglob nullglob && mv Barangay-RMS/* . && shopt -u dotglob nullglob && rmdir Barangay-RMS` |
 | Chairman/Secretary/BHW get "access denied" everywhere | Permissions weren't seeded: Step 7.1. |
@@ -414,7 +414,7 @@ Full click-through: [`REGRESSION_CHECKLIST.md`](REGRESSION_CHECKLIST.md).
 
 1. cPanel → *Databases* → **Remote MySQL**: add your current public IP.
 2. Point a **local copy** of `.env` at the live database (see
-   [`ENV.md` §5.4](ENV.md#54-live-server-production), "No shell on the
+   [`docs/guides/ENV.md` §5.4](ENV.md#54-live-server-production), "No shell on the
    host?").
 3. From your own PC, run Step 7's two commands. For the admin account
    without `create-admin.php`, make a password hash locally and insert
@@ -451,7 +451,7 @@ Full click-through: [`REGRESSION_CHECKLIST.md`](REGRESSION_CHECKLIST.md).
    (adds permissions for new modules, keeps existing grants). The code
    expects the new columns, so pull and migrate together.
 4. New `.env` settings? Compare with `.env.example` and
-   [`ENV.md` §4](ENV.md#4-every-setting).
+   [`docs/guides/ENV.md` §4](ENV.md#4-every-setting).
 
 **A test site becomes the real one:** in System Users make sure every
 staff email is real, and archive the seeded sample resident, household
@@ -467,10 +467,10 @@ empty the database in phpMyAdmin and re-import the schema instead.)
 
 1. **Now:** buy the domain and hosting so DNS starts propagating.
 2. **During development:** keep building on XAMPP; test PayMongo locally
-   through ngrok ([`TESTING_GUIDE.md`](TESTING_GUIDE.md)).
+   through ngrok ([`docs/testing/TESTING_GUIDE.md`](../testing/TESTING_GUIDE.md)).
 3. **2 to 3 weeks before:** Steps 3 to 13, end to end.
 4. **Before the defense:** no real resident data yet. On the demo
    laptop, log in once with "Remember this device" ticked, then show one
    fresh code login live. If email fails on the day, `OTP_ENABLED=0` is
-   the emergency switch ([`ENV.md` §4.6](ENV.md#46-one-time-login-codes-otp)).
+   the emergency switch ([`docs/guides/ENV.md` §4.6](ENV.md#46-one-time-login-codes-otp)).
 5. Keep XAMPP as the development copy; the live site is for demoing.

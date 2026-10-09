@@ -4,7 +4,7 @@
  * SURVEY ROUNDS MIGRATION  scripts/migrations/migrate-survey-rounds.php
  * =====================================================================
  * 2026-10-09: the one-time household sweep the DILG asks for
- * (docs/CENSUS_FIELDS_PLAN.md section 7.8, includes/survey-rounds.php).
+ * (docs/plans/CENSUS_FIELDS_PLAN.md section 7.8, includes/survey-rounds.php).
  * Two tables:
  *
  *   survey_rounds            one row per round: name, dates, Open / Closed,

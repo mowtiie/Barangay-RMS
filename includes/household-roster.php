@@ -4,7 +4,7 @@
  * HOUSEHOLD ROSTER (portal)  includes/household-roster.php
  * =====================================================================
  * A verified resident reports the people in THEIR OWN household from the
- * resident portal (docs/CENSUS_FIELDS_PLAN.md 7.6, "Portal roster"), so the
+ * resident portal (docs/plans/CENSUS_FIELDS_PLAN.md 7.6, "Portal roster"), so the
  * barangay's roster stays current between survey rounds.
  *
  * Rules, all enforced here or in the controller, never only in the page:

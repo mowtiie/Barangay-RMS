@@ -22,7 +22,7 @@
  * future changes to it, e.g. adding an IP column) lives in exactly one
  * place. See CLAUDE.md "Database conventions".
  *
- * TWO ACTORS (2026-10, docs/DOCREQ_REVISION_PLAN.md §10): user_logs
+ * TWO ACTORS (2026-10, docs/plans/DOCREQ_REVISION_PLAN.md §10): user_logs
  * has a user_id (FK -> the STAFF `users` table) and a resident_id (FK ->
  * resident_records), at most one set per row.
  *   - log_activity()           staff, including the archived `system`
@@ -60,7 +60,7 @@ function log_activity(int $user_id, string $description, ?PDO $db_override = nul
 
 /**
  * Same as log_activity(), for an action a RESIDENT performed in the
- * portal (2026-10, docs/DOCREQ_REVISION_PLAN.md §10). Writes the same
+ * portal (2026-10, docs/plans/DOCREQ_REVISION_PLAN.md §10). Writes the same
  * user_logs table with resident_id set and user_id NULL; the Audit Trail
  * report shows the actor as "Resident #id". Same message rule as staff
  * rows: action + record #id, no names or other personal data.

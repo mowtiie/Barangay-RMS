@@ -4,7 +4,7 @@
  * HOUSEHOLD COMPOSITION  includes/household-composition.php
  * =====================================================================
  * The numbers behind the Household Composition report (page 2 of the
- * barangay's "Data of Household" form, docs/CENSUS_FIELDS_PLAN.md 7.3):
+ * barangay's "Data of Household" form, docs/plans/CENSUS_FIELDS_PLAN.md 7.3):
  * households WITHOUT a mother or female guardian, split by the children
  * living there and by a male companion. They are COUNTED from the roster
  * (resident_records.position_in_family, gender, household_id), never typed,

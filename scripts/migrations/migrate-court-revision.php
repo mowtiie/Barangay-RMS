@@ -3,7 +3,7 @@
  * =====================================================================
  * COURT RESERVATION REVISION MIGRATION  scripts/migrations/migrate-court-revision.php
  * =====================================================================
- * 2026-10 adviser revision (docs/COURT_REVISION_PLAN.md, Phase 1): the
+ * 2026-10 adviser revision (docs/plans/COURT_REVISION_PLAN.md, Phase 1): the
  * staff approval step is removed  a paid reservation is Confirmed  and
  * staff can cancel / reschedule / track manual refunds. Brings an
  * EXISTING database up to date; a fresh install via

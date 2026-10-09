@@ -231,7 +231,7 @@ if ($request !== null) {
         );
         $stmt->execute([DOCREQ_TRANSAC_SUCCESS, $request_id]);
 
-        // 2026-10 revision, Phase 5 (docs/DOCREQ_REVISION_PLAN.md §3.1): the
+        // 2026-10 revision, Phase 5 (docs/plans/DOCREQ_REVISION_PLAN.md §3.1): the
         // payment IS the go-ahead  an online request still Awaiting Payment
         // (and not cancelled by the resident) is issued right here, in the
         // same transaction as its Revenue row. docreq_issue_online() is
@@ -336,7 +336,7 @@ if (isset($resource_attr['amount']) && is_numeric($resource_attr['amount'])) {
 }
 $amount_pesos = $amount_centavos !== null ? $amount_centavos / 100 : court_reservation_fee();
 
-// 2026-10 revision (docs/COURT_REVISION_PLAN.md §7): payment confirms the
+// 2026-10 revision (docs/plans/COURT_REVISION_PLAN.md §7): payment confirms the
 // reservation; there is no staff approval. Everything below runs under the
 // per-date lock the booking and reschedule steps also take, so the
 // confirm-time overlap check can't race them.

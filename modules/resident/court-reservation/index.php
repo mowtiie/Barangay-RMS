@@ -6,7 +6,7 @@
  * MODULE_SPEC.md 1.1.4  a month calendar of court availability plus a
  * booking form. Feeds `court_reservations` as status='Pending Payment';
  * the PayMongo webhook makes it 'Confirmed' once paid  no staff approval
- * (2026-10 revision, docs/COURT_REVISION_PLAN.md). The resident must tick
+ * (2026-10 revision, docs/plans/COURT_REVISION_PLAN.md). The resident must tick
  * the reservation policy (court_policy_items()) before paying.
  *
  * ACCESS: 'Resident' role AND verification_status = 'Verified'  the

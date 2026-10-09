@@ -3,7 +3,7 @@
  * =====================================================================
  * RESIDENT ONE-TIME CODES  modules/resident/otp.php   (JSON, POST only)
  * =====================================================================
- * 2026-10 (docs/OTP_PLAN.md). Two jobs, both CSRF-checked:
+ * 2026-10 (docs/plans/OTP_PLAN.md). Two jobs, both CSRF-checked:
  *   - LOGIN code step (after login.php accepted the password):
  *       action=verify  code, remember   -> {ok, redirect} | {ok:false, error, ...}
  *       action=resend  channel=email|sms -> {ok, message, resend_in} | {ok:false, error}

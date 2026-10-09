@@ -3,7 +3,7 @@
  * =====================================================================
  * REMEMBERED DEVICES  includes/trusted-devices.php
  * =====================================================================
- * 2026-10 (docs/OTP_PLAN.md): after a correct login code, the person may
+ * 2026-10 (docs/plans/OTP_PLAN.md): after a correct login code, the person may
  * tick "Remember this device" and skip the code on that browser for
  * TRUSTED_DEVICE_DAYS. The password is still required every time.
  *

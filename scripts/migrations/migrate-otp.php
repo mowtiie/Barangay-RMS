@@ -4,7 +4,7 @@
  * OTP MIGRATION  scripts/migrations/migrate-otp.php
  * =====================================================================
  * 2026-10, per adviser: one-time codes at resident registration and at
- * resident + staff login, with "Remember this device" (docs/OTP_PLAN.md).
+ * resident + staff login, with "Remember this device" (docs/plans/OTP_PLAN.md).
  *
  *   - otp_codes          one row per code sent (hash only)
  *   - trusted_devices    remembered browsers (token hash only)

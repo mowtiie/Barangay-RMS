@@ -386,7 +386,7 @@ function handle_edit(): void {
             "Edited resident #$id"
         );
 
-        // Portal account's login details (docs/OTP_PLAN.md): an email or
+        // Portal account's login details (docs/plans/OTP_PLAN.md): an email or
         // mobile number corrected by staff (e.g. the resident lost access
         // to the old one) signs out their remembered devices, needs the
         // new email confirmed by the next login code, and tells the old
@@ -414,7 +414,7 @@ function handle_edit(): void {
     }
 }
 
-/** Sign out every remembered device of a resident's portal account (docs/OTP_PLAN.md). */
+/** Sign out every remembered device of a resident's portal account (docs/plans/OTP_PLAN.md). */
 function handle_revoke_devices(): void {
     global $pdo;
 

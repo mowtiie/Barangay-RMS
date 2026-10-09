@@ -4,7 +4,7 @@
  * SURVEY ROUNDS  includes/survey-rounds.php
  * =====================================================================
  * The one-time household sweep a DILG request triggers
- * (docs/CENSUS_FIELDS_PLAN.md section 7.8). The roster itself lives
+ * (docs/plans/CENSUS_FIELDS_PLAN.md section 7.8). The roster itself lives
  * permanently in the household and resident records; a ROUND is only a
  * wrapper around a campaign: a name, dates, Open / Closed, and which
  * households have been confirmed so far.

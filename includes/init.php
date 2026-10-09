@@ -23,7 +23,7 @@ require_once __DIR__ . '/auth-helpers.php';
 require_once __DIR__ . '/permissions.php';
 require_once __DIR__ . '/role-guard.php';
 require_once __DIR__ . '/csrf-token.php';
-require_once __DIR__ . '/otp.php';             // login codes + "remember this device" (docs/OTP_PLAN.md, 2026-10)
+require_once __DIR__ . '/otp.php';             // login codes + "remember this device" (docs/plans/OTP_PLAN.md, 2026-10)
 require_once __DIR__ . '/admin-sidebar.php';  // render_admin_sidebar()  the one admin nav (module 2.8.4 Phase C)
 require_once __DIR__ . '/admin-navbar.php';    // render_admin_navbar()  the one admin topbar (same consolidation, applied later)
 require_once __DIR__ . '/staff-notifications.php'; // render_staff_notification_bell()  navbar queue-depth bell

@@ -99,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($email_problem = input_email_error($email)) {
         $errors[] = $email_problem;
     } elseif (otp_enabled() && !otp_register_email_confirmed($email)) {
-        // 2026-10 (docs/OTP_PLAN.md): the "Confirm your email" code must
+        // 2026-10 (docs/plans/OTP_PLAN.md): the "Confirm your email" code must
         // have been entered for THIS address in this session. The
         // disabled Register button is only UX; this is the real check.
         $errors[] = 'Please confirm your email address with the code we send you before registering.';
@@ -250,7 +250,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $success = isset($_GET['success']);
 
-// "Confirm your email" box (docs/OTP_PLAN.md). Already confirmed in this
+// "Confirm your email" box (docs/plans/OTP_PLAN.md). Already confirmed in this
 // session (a submit that came back with another error) = keep it confirmed.
 $otp_on = otp_enabled();
 $email_confirmed = $otp_on && $old['email'] !== '' && otp_register_email_confirmed($old['email']);
@@ -556,7 +556,7 @@ require __DIR__ . '/partials/header.php';
                     <label for="email">Email *</label>
                     <input type="email" id="email" name="email" class="form-input" value="<?= esc($old['email']) ?>" required>
                     <?php if ($otp_on): ?>
-                        <!-- Confirm your email (docs/OTP_PLAN.md): a code is emailed, and
+                        <!-- Confirm your email (docs/plans/OTP_PLAN.md): a code is emailed, and
                              Register stays disabled until it's entered. register.php
                              re-checks on submit; this box is only the UX. -->
                         <div class="email-confirm" id="email-confirm">
@@ -785,7 +785,7 @@ require __DIR__ . '/partials/header.php';
             );
         });
 
-        // "Confirm your email" (docs/OTP_PLAN.md): Send code -> enter it
+        // "Confirm your email" (docs/plans/OTP_PLAN.md): Send code -> enter it
         // (auto-checks at 6 digits) -> Register unlocks. Changing the
         // email afterwards locks it again. modules/resident/otp.php does
         // the work; register.php re-checks the confirmation on submit.

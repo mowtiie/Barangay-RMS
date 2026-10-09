@@ -81,7 +81,7 @@ $old = $flash['old'];
                 <?php require __DIR__ . '/_form.php'; ?>
 
                 <?php if ($editing && $resident['username'] !== null): $device_count = count(trusted_devices_list($pdo, 'resident', $id)); ?>
-                    <!-- docs/OTP_PLAN.md: a resident who lost their phone. Saving a new
+                    <!-- docs/plans/OTP_PLAN.md: a resident who lost their phone. Saving a new
                          email or mobile number above signs them out too. -->
                     <div class="section mt-24">
                         <h2>Portal Login: Remembered Devices</h2>

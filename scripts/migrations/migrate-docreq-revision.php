@@ -4,7 +4,7 @@
  * DOCUMENT REQUEST REVISION MIGRATION  scripts/migrations/migrate-docreq-revision.php
  * =====================================================================
  * 2026-10, per adviser: Phase 1 (schema + foundations) of
- * docs/DOCREQ_REVISION_PLAN.md, items S1–S12 of its §11. None of this is
+ * docs/plans/DOCREQ_REVISION_PLAN.md, items S1–S12 of its §11. None of this is
  * in the original data dictionary  confirm with the adviser (the plan's
  * §15 sign-off list). S13 (the online copy limit) is a barangay_settings
  * key with a catalog default, so it needs no DDL here.

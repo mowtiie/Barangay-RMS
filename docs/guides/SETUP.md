@@ -108,7 +108,7 @@ It creates, in one transaction:
 The accounts (names, usernames, emails, contact numbers and password
 hashes) are written in the script; the plain passwords are not stored
 anywhere in the repo. The emails must be **real and reachable**  every
-login asks for a code sent there (`docs/OTP_PLAN.md`).
+login asks for a code sent there (`docs/plans/OTP_PLAN.md`).
 
 **Mock accounts** (`--mode=mock`) are made-up logins for demos and testing,
 one per role: System Administrator, Barangay Chairman, Barangay Secretary,
@@ -156,7 +156,7 @@ just set up. An existing System Administrator doesn't block it; the seeded
 accounts are recorded as added by that Administrator.
 
 > For a **real deployment** (an actual barangay database, not a demo),
-> don't run the seeder at all  see [`DEPLOYMENT_GUIDE.md` Step 12](DEPLOYMENT_GUIDE.md#step-12-staff-accounts).
+> don't run the seeder at all  see [`docs/guides/DEPLOYMENT_GUIDE.md` Step 12](DEPLOYMENT_GUIDE.md#step-12-staff-accounts).
 > Use `scripts/setup/create-admin.php` to make the one real System
 > Administrator, then build the rest of the staff accounts in the app.
 
@@ -194,7 +194,7 @@ anything holding real resident data.
 
 The app reads its database credentials, URLs and API keys from a
 git-ignored `.env` file at the project root. Follow
-**[`docs/ENV.md` §2, Create your local `.env`](ENV.md#2-create-your-local-env)**:
+**[`docs/guides/ENV.md` §2, Create your local `.env`](ENV.md#2-create-your-local-env)**:
 copy `.env.example` to `.env`; the defaults already fit a stock XAMPP
 install in `htdocs/Barangay-RMS`. That doc covers every setting, the
 values for each environment, and keeping the file safe.
@@ -219,11 +219,11 @@ lockout, enumeration-safe errors, Argon2id, session-role revalidation).
 
 If you see a "Database config error" message, `.env` is missing, has a
 syntax error, or its DB credentials don't match your MySQL: see
-[`docs/ENV.md` §9](ENV.md#9-troubleshooting).
+[`docs/guides/ENV.md` §9](ENV.md#9-troubleshooting).
 
 ## 7. Deploying to production (live domain)
 
-Moved to **[`DEPLOYMENT_GUIDE.md`](DEPLOYMENT_GUIDE.md)**: one
+Moved to **[`docs/guides/DEPLOYMENT_GUIDE.md`](DEPLOYMENT_GUIDE.md)**: one
 step-by-step flow from buying hosting to a tested live site, including
 the database, the production `.env`, HTTPS, email and the cron jobs.
 
@@ -231,9 +231,9 @@ the database, the production `.env`, HTTPS, email and the cron jobs.
 
 | Symptom | Likely cause |
 |---|---|
-| Any `.env` error ("file not found", "could not parse", wrong URLs, a setting that seems ignored) | See [`docs/ENV.md` §9](ENV.md#9-troubleshooting). |
-| Blank page / 500 error | Check Apache's error log (`xampp/apache/logs/error.log`)  usually a PHP version mismatch or missing extension. On a live host: [`DEPLOYMENT_GUIDE.md` Appendix A](DEPLOYMENT_GUIDE.md#appendix-a-troubleshooting). |
-| Logged in as chairman/secretary/bhw but every menu item 403s | `role_permissions` is empty  run `php scripts/migrations/migrate-permissions.php --apply` (§4 locally; on a live site, `DEPLOYMENT_GUIDE.md` Step 7). |
+| Any `.env` error ("file not found", "could not parse", wrong URLs, a setting that seems ignored) | See [`docs/guides/ENV.md` §9](ENV.md#9-troubleshooting). |
+| Blank page / 500 error | Check Apache's error log (`xampp/apache/logs/error.log`)  usually a PHP version mismatch or missing extension. On a live host: [`docs/guides/DEPLOYMENT_GUIDE.md` Appendix A](DEPLOYMENT_GUIDE.md#appendix-a-troubleshooting). |
+| Logged in as chairman/secretary/bhw but every menu item 403s | `role_permissions` is empty  run `php scripts/migrations/migrate-permissions.php --apply` (§4 locally; on a live site, `docs/guides/DEPLOYMENT_GUIDE.md` Step 7). |
 | Can't log in to admin side | No staff account exists yet  run `php scripts/setup/create-admin.php` for the System Administrator, then optionally `php scripts/seed/seed-demo-data.php --yes` for the other staff (it prints the usernames). |
 | MySQL won't start in XAMPP | Port 3306 conflict (another MySQL/MariaDB instance running)  stop the other service or change the port in XAMPP's `my.ini`. |
 | `/staff` gives a 404 | `mod_rewrite` isn't enabled, or `AllowOverride` is `None` for this folder. Use the full path `…/modules/admin/login.php`, or enable `mod_rewrite`. The `staff.php` URL works without rewrite. |

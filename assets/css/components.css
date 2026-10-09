@@ -4055,7 +4055,7 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 /* =====================================================================
- * One-time login codes (docs/OTP_PLAN.md, 2026-10): the code screen
+ * One-time login codes (docs/plans/OTP_PLAN.md, 2026-10): the code screen
  * rendered by render_otp_step() (includes/otp.php) in the resident
  * login modal, the mobile login page and modules/admin/verify-otp.php,
  * plus the "Confirm your email" box on modules/resident/register.php.

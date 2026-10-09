@@ -76,7 +76,7 @@ function retention_rule_catalog(): array
 {
     return [
         'docreq_unissued' => [
-            // 2026-10 revision (docs/DOCREQ_REVISION_PLAN.md §13): also covers
+            // 2026-10 revision (docs/plans/DOCREQ_REVISION_PLAN.md §13): also covers
             // online requests left Awaiting Payment and never paid.
             'label'  => 'Unpaid, cancelled or rejected document requests',
             'from'   => 'the cancellation date, or the filing date if never paid', // staff-facing (settings page)

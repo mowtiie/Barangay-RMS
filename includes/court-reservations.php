@@ -14,7 +14,7 @@
  * STATUS VALUES: 'Pending Payment' | 'Confirmed' | 'Cancelled' | 'Expired',
  * plus legacy 'Pending' / 'Rejected' (2026-10 revision, see the
  * COURT_STATUS_* constants in includes/constants.php and
- * docs/COURT_REVISION_PLAN.md). This file adds the behaviour around them.
+ * docs/plans/COURT_REVISION_PLAN.md). This file adds the behaviour around them.
  * =====================================================================
  */
 
@@ -186,7 +186,7 @@ function court_overlap_exists(
 }
 
 /* ---------------------------------------------------------------------
- * 2026-10 revision (docs/COURT_REVISION_PLAN.md §6): there is no staff
+ * 2026-10 revision (docs/plans/COURT_REVISION_PLAN.md §6): there is no staff
  * approval step any more, so the partial-overlap check that approval used
  * to do now happens when a slot is booked, confirmed or rescheduled. All
  * three take the same per-date named lock first, so two requests for the
@@ -291,7 +291,7 @@ function court_notify_resident(PDO $pdo, array $reservation, string $message): v
 }
 
 /* ---------------------------------------------------------------------
- * Reservation policy (docs/COURT_REVISION_PLAN.md §4, balanced version,
+ * Reservation policy (docs/plans/COURT_REVISION_PLAN.md §4, balanced version,
  * pending adviser approval). One source for the booking form, the
  * confirmation and Terms of Service, reading the same settings staff are
  * warned against when they reschedule.

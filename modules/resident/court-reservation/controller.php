@@ -20,7 +20,7 @@
  * =====================================================================
  * CONCURRENCY  how a double-booking is prevented (2026-10 revision)
  * =====================================================================
- * There is no staff approval any more (docs/COURT_REVISION_PLAN.md §6),
+ * There is no staff approval any more (docs/plans/COURT_REVISION_PLAN.md §6),
  * so this booking step is what keeps two reservations from overlapping:
  *
  *   1. court_date_lock() takes a per-date named lock (GET_LOCK), so two
