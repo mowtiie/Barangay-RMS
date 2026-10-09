@@ -439,10 +439,15 @@ function handle_intake(): void
                 'house_no'     => $data['house_no'] ?? '',
                 'added'        => ($same_household ? (int) $prev['added'] : 0) + 1,
                 'last'         => $full_name,
+                'fw_round'     => (int) ($prev['fw_round'] ?? 0),
             ];
             redirect('bhw-intake.php', "Saved $full_name. Add the next member below.", 'success');
         }
+        $back_round = (int) ($_SESSION['intake_ctx']['fw_round'] ?? 0);
         unset($_SESSION['intake_ctx']);
+        if ($back_round > 0 && $household_id > 0) {
+            redirect(BASE_URL . '/modules/admin/survey-rounds/fieldwork.php?id=' . $back_round . '&household=' . $household_id, "Saved $full_name. It goes to the Secretary for review.", 'success');
+        }
 
         redirect('index.php', "Survey recorded for $full_name. It will still go through the same review as an online submission.", 'success');
     } catch (PDOException $e) {

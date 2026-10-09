@@ -292,6 +292,10 @@ and resident records; a **round** is a wrapper around a campaign.
   change files no survey. The round page shows overall and per-sitio progress
   and a household list that opens on **Not yet surveyed**, with whether a Head
   and every member's position are recorded.
+- **Field Work** (`fieldwork.php`, `includes/field-work.php`) is the BHW's way through a round: household cards by sitio,
+  then one screen per visit with a "what is left" checklist, facilities (saved directly), members' role, family,
+  education and work (each change becomes a Pending BHW-Assisted submission for the Secretary, never a direct edit),
+  and **Save and mark surveyed**, which opens the next household.
 - A round covers **every household** that counts: non-archived, with at least
   one active resident (the same households the Household Composition report
   and the CBMR count). Households not visited keep their existing data.

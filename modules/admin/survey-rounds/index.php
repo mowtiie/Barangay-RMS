@@ -57,7 +57,7 @@ $message = get_message();
                     <div class="alert alert-info">
                         <strong><?= esc($open['name']) ?></strong> is open:
                         <?= esc(survey_round_progress_text((int) $open_progress['surveyed'], (int) $open_progress['households'])) ?> surveyed.
-                        <a href="round.php?id=<?= (int) $open['id'] ?>">Open the round</a>
+                        <a class="btn btn-primary" href="fieldwork.php?id=<?= (int) $open['id'] ?>">Start field work</a> <a href="round.php?id=<?= (int) $open['id'] ?>">Round totals</a>
                     </div>
                 <?php elseif ($can_manage): ?>
                     <form method="post" action="controller.php?action=open" class="settings-card" style="max-width:560px; margin-bottom:var(--spacing-24);">

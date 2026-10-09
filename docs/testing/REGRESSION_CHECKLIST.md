@@ -736,6 +736,20 @@ Run `php scripts/migrations/migrate-survey-rounds.php --apply` and `php scripts/
       Edit a resident afterwards: the closed round's numbers do not move.
 - [ ] The System Administrator cannot open Survey Rounds.
 
+### M4a. Field Work (BHW household visit)
+- [ ] With a round open, **Survey Rounds** shows **Start field work**. As BHW, the list shows cards grouped by sitio,
+      opens on **Still to visit**, and a house number or address search narrows it. Each card says what is missing.
+- [ ] **Visit** opens one household: a "things left to fill in" checklist, toilet/water/garbage, and every active member
+      with role, which family, highest education and work. On a phone width the fields stack in one column.
+- [ ] Change a facility and press **Save**: it is saved at once. Change a member's education and press **Save**: the record
+      does not change; one Pending BHW-Assisted submission per changed member appears in **Survey Review**
+      ("Proposed by a health worker during a household visit"), and approving it changes only the fields that were edited.
+- [ ] Set a second **Head**: refused with a message, nothing saved. Saving the same member again while a change is waiting
+      skips them and says so.
+- [ ] **Save and mark surveyed** marks the household and opens the next one still to visit (a confirmation asks first
+      if items are still open). **Add a member who is not listed** opens BHW intake with the household pinned and returns here.
+- [ ] A closed round redirects to its results. The System Administrator gets a 403.
+
 ## What changed since `docs/PROTOTYPE_STATUS.md` (2026-09-04)  why this
 ## checklist doesn't match that doc exactly
 

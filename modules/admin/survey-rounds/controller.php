@@ -9,6 +9,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/survey-rounds.php';
+require_once __DIR__ . '/../../../includes/field-work.php';
 
 require_login();
 
@@ -40,6 +41,10 @@ switch ($_GET['action'] ?? '') {
     case 'close':
         require_permission('survey_rounds.manage');
         handle_close();
+        break;
+    case 'fw_save':
+        require_permission('survey_rounds.view');
+        handle_fieldwork_save();
         break;
     default:
         http_response_code(400);
@@ -155,4 +160,135 @@ function handle_close(): void
     $t = $snapshot['total'];
     log_activity((int) $_SESSION['user_id'], "Closed survey round #$id (" . $t['surveyed'] . ' of ' . $t['households'] . ' households surveyed)');
     redirect(round_page($id), 'Round closed. The totals are now fixed.', 'success');
+}
+
+function fieldwork_page(int $round_id, int $household_id = 0): string
+{
+    return BASE_URL . '/modules/admin/survey-rounds/fieldwork.php?id=' . $round_id . ($household_id > 0 ? '&household=' . $household_id : '');
+}
+
+/**
+ * One household visit: facilities (households.edit), member changes as Pending roster submissions
+ * (survey_review.intake) and, if asked, the surveyed mark (survey_rounds.mark). Each part is checked
+ * on its own, so a role that lacks one still saves the others.
+ */
+function handle_fieldwork_save(): void
+{
+    global $pdo;
+
+    $round = survey_round_find($pdo, (int) ($_GET['id'] ?? 0));
+    if (!$round) {
+        http_response_code(404);
+        die('Round not found.');
+    }
+    $round_id = (int) $round['id'];
+    $household_id = (int) ($_POST['household_id'] ?? 0);
+    $visit = fieldwork_page($round_id, $household_id);
+
+    if ($round['status'] !== SURVEY_ROUND_OPEN) {
+        redirect(fieldwork_page($round_id), 'This round is closed, so it can no longer be changed.', 'error');
+    }
+    $household = fieldwork_household($pdo, $household_id);
+    if (!$household) {
+        redirect(fieldwork_page($round_id), 'That household is not part of this round.', 'error');
+    }
+
+    $can_facilities = has_permission('households.edit');
+    $can_members = has_permission('survey_review.intake');
+    $mark = !empty($_POST['mark']) && has_permission('survey_rounds.mark');
+
+    $errors = [];
+    $facilities = null;
+    if ($can_facilities) {
+        $facilities = [
+            'toilet_type'      => household_facility_value($_POST['toilet_type'] ?? '', HOUSEHOLD_TOILET_TYPES, 'toilet type', $errors),
+            'water_source'     => household_facility_value($_POST['water_source'] ?? '', HOUSEHOLD_WATER_SOURCES, 'water source', $errors),
+            'garbage_disposal' => household_facility_value($_POST['garbage_disposal'] ?? '', HOUSEHOLD_GARBAGE_DISPOSALS, 'garbage disposal', $errors),
+        ];
+    }
+
+    $members = fieldwork_members($pdo, $household_id);
+    $changes = [];
+    if ($can_members) {
+        [$member_errors, $changes] = fieldwork_member_changes($members, (array) ($_POST['m'] ?? []));
+        $errors = array_merge($errors, $member_errors);
+    }
+
+    if ($errors) {
+        flash_form_errors($errors, $_POST);
+        redirect($visit);
+    }
+
+    $staff_id = (int) $_SESSION['user_id'];
+    $notes = [];
+
+    try {
+        if ($facilities !== null) {
+            // A blank choice never erases a fact already on file.
+            $merged = [];
+            $changed = false;
+            foreach ($facilities as $col => $value) {
+                $merged[$col] = $value ?? $household[$col];
+                $changed = $changed || ($value !== null && $value !== $household[$col]);
+            }
+            if ($changed) {
+                $pdo->prepare('UPDATE households SET toilet_type = ?, water_source = ?, garbage_disposal = ?, facilities_updated_at = NOW(), date_modified = NOW() WHERE id = ?')
+                    ->execute([$merged['toilet_type'], $merged['water_source'], $merged['garbage_disposal'], $household_id]);
+                log_activity($staff_id, "Field work: updated facilities of household #$household_id");
+                $notes[] = 'facilities saved';
+            }
+        }
+
+        $sent = 0;
+        $skipped = [];
+        $by_id = [];
+        foreach ($members as $m) {
+            $by_id[(int) $m['id']] = $m;
+        }
+        $ins = $pdo->prepare(
+            'INSERT INTO survey_submissions (resident_id, submitted_via, submitted_data, duplicate_flag, verification_status, date_added)
+             VALUES (NULL, ?, ?, 1, ?, NOW())'
+        );
+        foreach ($changes as $rid => $diff) {
+            $m = $by_id[$rid];
+            $data = [
+                'firstname' => $m['firstname'], 'midname' => $m['midname'], 'lastname' => $m['lastname'],
+                'dob' => $m['dob'], 'gender' => $m['gender'],
+            ] + $diff + ['_household_id' => $household_id, '_reported_by' => FIELDWORK_REPORTED_BY];
+
+            if (find_pending_survey_duplicate($pdo, $data)) {
+                $skipped[] = trim($m['firstname'] . ' ' . $m['lastname']);
+                continue;
+            }
+            $ins->execute([SURVEY_VIA_BHW, json_encode($data, JSON_UNESCAPED_UNICODE), VERIFICATION_PENDING]);
+            $sent++;
+            log_activity($staff_id, 'Field work: proposed a change for resident #' . $rid . ' (survey submission #' . $pdo->lastInsertId() . ')');
+        }
+        if ($sent > 0) {
+            $notes[] = $sent . ' member change' . ($sent === 1 ? '' : 's') . ' sent to the Secretary for review';
+        }
+        if ($skipped) {
+            $notes[] = 'not sent because a change is already waiting: ' . implode(', ', $skipped);
+        }
+
+        if ($mark) {
+            $stmt = $pdo->prepare('INSERT IGNORE INTO survey_round_households (round_id, household_id, surveyed_by, surveyed_at) VALUES (?, ?, ?, NOW())');
+            $stmt->execute([$round_id, $household_id, $staff_id]);
+            if ($stmt->rowCount() > 0) {
+                log_activity($staff_id, "Marked 1 household(s) surveyed in round #$round_id");
+            }
+            $notes[] = 'household ' . $household['household_number'] . ' marked surveyed';
+        }
+    } catch (PDOException $e) {
+        error_log('Field work save failed: ' . $e->getMessage());
+        flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
+        redirect($visit);
+    }
+
+    $text = $notes ? ucfirst(implode('; ', $notes)) . '.' : 'Nothing needed saving.';
+    if ($mark) {
+        $next = fieldwork_next_pending($pdo, $round_id, $household_id, (string) ($_POST['sitio'] ?? ''));
+        redirect(fieldwork_page($round_id, $next ?? 0), $text . ($next ? ' Here is the next household.' : ' No households are left to visit.'), 'success');
+    }
+    redirect($visit, $text, $notes ? 'success' : 'info');
 }

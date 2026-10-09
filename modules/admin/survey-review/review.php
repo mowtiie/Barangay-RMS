@@ -126,9 +126,14 @@ $message = get_message();
 
                         <?php if (survey_is_roster($data)): ?>
                             <div class="alert alert-info">
+                                <?php if (($data['_reported_by'] ?? '') === 'BHW'): ?>
+                                <strong>Proposed by a health worker during a household visit.</strong>
+                                Check it with the household if you are unsure before you approve.
+                            <?php else: ?>
                                 <strong>Reported by a household member from the resident portal</strong>
                                 (<?= ($data['_reported_by'] ?? '') === 'Head' ? 'the recorded head of the household' : 'no head is recorded for the household yet' ?>),
                                 not by this person. Check it with the household before you approve.
+                            <?php endif; ?>
                                 Only the details shown here were reported; everything else on an existing record is left as it is.
                                 Approving puts the person in the household shown below.
                             </div>

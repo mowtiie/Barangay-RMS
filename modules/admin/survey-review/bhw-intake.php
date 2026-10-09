@@ -20,6 +20,13 @@ if (isset($_GET['finish'])) {
     unset($_SESSION['intake_ctx']);
     redirect('index.php');
 }
+if (!isset($_SESSION['intake_ctx']) && (int) ($_GET['household_id'] ?? 0) > 0 && has_permission('households.view')) {
+    $pin = $pdo->prepare('SELECT id, sitio FROM households WHERE id = ? AND archive IS NULL');
+    $pin->execute([(int) $_GET['household_id']]);
+    if ($h = $pin->fetch()) {
+        $_SESSION['intake_ctx'] = ['household_id' => (int) $h['id'], 'sitio' => $h['sitio'] ?? '', 'house_no' => '', 'added' => 0, 'last' => '', 'fw_round' => (int) ($_GET['round'] ?? 0)];
+    }
+}
 $ctx = $_SESSION['intake_ctx'] ?? null;
 
 $flash = get_form_errors();
