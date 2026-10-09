@@ -20,6 +20,7 @@ database holds. Everything else is grouped by what you are trying to do.
 | [`DEPLOYMENT_GUIDE.md`](guides/DEPLOYMENT_GUIDE.md) | Put it on shared hosting with a domain and HTTPS, including the cron jobs. |
 | [`ENV.md`](guides/ENV.md) | Every `.env` setting, what it does and a safe default. |
 | [`DEFENSE_DEMO_GUIDE.md`](guides/DEFENSE_DEMO_GUIDE.md) | Step-by-step script for presenting the system at the defense, one chapter per role, with a real-world scenario, panel Q&A and honest limits. |
+| [`CENSUS_WORKFLOW.md`](guides/CENSUS_WORKFLOW.md) | How the census is run: rounds, field work, review, the quarterly CBMR and reports, with a procedure per role and the edge cases. |
 
 ## [`testing/`](testing/): checking that it works
 
