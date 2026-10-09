@@ -120,11 +120,12 @@ function fieldwork_open_items(array $checklist): int
  * The next household still to visit in the same round, after $after_id, wrapping to the first.
  * Stays in the same sitio when one is given.
  */
-function fieldwork_next_pending(PDO $pdo, int $round_id, int $after_id, string $sitio = ''): ?int
+function fieldwork_next_pending(PDO $pdo, int $round_id, int $after_id, string $sitio = '', ?int $only_owner = null): ?int
 {
     $pending = array_values(array_filter(
         survey_round_households($pdo, $round_id, $sitio),
         static fn ($h) => $h['surveyed_at'] === null && (int) $h['id'] !== $after_id
+            && ($only_owner === null || (int) $h['owner_user_id'] === $only_owner)
     ));
     foreach ($pending as $h) {
         if ((int) $h['id'] > $after_id) {
@@ -269,4 +270,33 @@ function fieldwork_pending_households(PDO $pdo): array
         }
     }
     return $out;
+}
+
+/** The household facility columns the visit screen edits. */
+const FIELDWORK_FACILITY_COLUMNS = ['toilet_type' => 'Toilet', 'water_source' => 'Water source', 'garbage_disposal' => 'Garbage disposal'];
+
+/**
+ * Combine facilities that were changed by someone else while this form was open (a three-way merge by field).
+ * $base is what the form showed, $current what is saved now, $mine what was posted (null = left as "Not recorded").
+ *
+ * @return array{0: array<string,?string>, 1: array<int,array{label:string,saved:?string,mine:?string}>} [merged, conflicts]
+ */
+function fieldwork_merge_facilities(array $base, array $current, array $mine): array
+{
+    $merged = [];
+    $conflicts = [];
+    foreach (FIELDWORK_FACILITY_COLUMNS as $col => $label) {
+        $b = $base[$col] ?? null;
+        $c = $current[$col] ?? null;
+        $m = $mine[$col] ?? null;
+        if ($m === null || $m === $b) {
+            $merged[$col] = $c;             // you did not change it: keep what is saved now
+        } elseif ($c === $b || $c === $m) {
+            $merged[$col] = $m;             // only you changed it (or you both chose the same)
+        } else {
+            $merged[$col] = $m;             // both changed it differently
+            $conflicts[] = ['label' => $label, 'saved' => $c, 'mine' => $m];
+        }
+    }
+    return [$merged, $conflicts];
 }

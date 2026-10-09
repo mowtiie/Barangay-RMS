@@ -118,7 +118,8 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                 <?php endif; ?>
 
                 <p><strong><?= esc(survey_round_progress_text((int) ($total['surveyed'] ?? 0), (int) ($total['households'] ?? 0))) ?></strong> surveyed.
-                    <?php if ($is_open): ?><a class="btn btn-primary no-print" href="fieldwork.php?id=<?= $id ?>">Go to field work</a><?php endif; ?></p>
+                    <?php if ($is_open): ?><a class="btn btn-primary no-print" href="fieldwork.php?id=<?= $id ?>">Go to field work</a>
+                    <?php if ($can_manage): ?><a class="btn btn-secondary no-print" href="assign.php?id=<?= $id ?>">Give out households</a><?php endif; ?><?php endif; ?></p>
                 <?php $pct = ($total['households'] ?? 0) > 0 ? (int) round($total['surveyed'] * 100 / $total['households']) : 0; ?>
                 <div class="round-meter" role="img" aria-label="<?= $pct ?> percent of households surveyed"><span style="width:<?= $pct ?>%"></span></div>
 
@@ -233,12 +234,13 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                                         <th scope="col">Members</th>
                                         <th scope="col">Head recorded</th>
                                         <th scope="col">Positions recorded</th>
+                                        <th scope="col">Covered by</th>
                                         <th scope="col">Surveyed</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <?php if (!$pagination['rows']): ?>
-                                        <tr><td colspan="8" class="text-center"><?= $status_filter === 'pending' ? 'Every household here has been surveyed.' : 'No households match.' ?></td></tr>
+                                        <tr><td colspan="9" class="text-center"><?= $status_filter === 'pending' ? 'Every household here has been surveyed.' : 'No households match.' ?></td></tr>
                                     <?php endif; ?>
                                     <?php foreach ($pagination['rows'] as $h): ?>
                                         <tr>
@@ -249,6 +251,7 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                                             <td><?= (int) $h['members'] ?></td>
                                             <td><?= $h['has_head'] ? 'Yes' : '<span class="text-muted">No</span>' ?></td>
                                             <td><?= $h['positions_complete'] ? 'Yes' : '<span class="text-muted">' . (int) $h['positioned'] . ' of ' . (int) $h['members'] . '</span>' ?></td>
+                                            <td><?= $h['owner_name'] ? esc($h['owner_name']) : '<span class="text-muted">Nobody</span>' ?></td>
                                             <td><?= $h['surveyed_at'] !== null
                                                 ? esc(format_date($h['surveyed_at'], 'M j') . ($h['surveyed_by_name'] ? ' by ' . $h['surveyed_by_name'] : ''))
                                                 : '<span class="text-muted">Not yet</span>' ?></td>

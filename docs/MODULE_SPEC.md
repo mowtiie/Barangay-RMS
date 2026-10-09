@@ -292,6 +292,14 @@ and resident records; a **round** is a wrapper around a campaign.
   change files no survey. The round page shows overall and per-sitio progress
   and a household list that opens on **Not yet surveyed**, with whether a Head
   and every member's position are recorded.
+- **Give out households** (`assign.php`, `includes/round-assignments.php`, table `survey_round_ranges`,
+  not in the approved data dictionary): the Chairman or Secretary gives each person one or more ranges of
+  household numbers (the number at the end of `household_number`), with an optional sitio for barangays whose
+  numbering restarts in each sitio. A household belongs to whoever's range covers it, so new households inside
+  a range join automatically. It guides and does not block: Field Work opens on "Mine", marks others'
+  households with their owner and warns before editing one. Overlapping ranges are refused, and households
+  nobody covers are listed. Facilities edited by two people at once are merged by field, and a clash on the
+  same field saves nothing.
 - **Field Work** (`fieldwork.php`, `includes/field-work.php`) is the BHW's way through a round: household cards by sitio,
   then one screen per visit with a "what is left" checklist, facilities (saved directly), members' role, family,
   education and work (each change becomes a Pending BHW-Assisted submission for the Secretary, never a direct edit),

@@ -37,6 +37,14 @@ $all = survey_round_households($pdo, $round_id);
 $done_count = count(array_filter($all, static fn ($h) => $h['surveyed_at'] !== null));
 $pct = $all ? (int) round($done_count * 100 / count($all)) : 0;
 
+// ---- Who covers what --------------------------------------------------------
+$me = (int) $_SESSION['user_id'];
+$round_ranges = round_ranges($pdo, $round_id);
+$my_ranges = array_values(array_filter($round_ranges, static fn ($r) => (int) $r['user_id'] === $me));
+$whose = in_array(($_GET['whose'] ?? ''), ['mine', 'all', 'none'], true) ? $_GET['whose'] : ($my_ranges ? 'mine' : 'all');
+$whose_q = ($round_ranges && isset($_GET['whose'])) ? '&whose=' . $whose : '';
+$has_manage = has_permission('survey_rounds.manage');
+
 // ---- The list ---------------------------------------------------------------
 $sitio = trim((string) ($_GET['sitio'] ?? ''));
 $show = in_array(($_GET['show'] ?? ''), ['pending', 'done', 'all'], true) ? $_GET['show'] : 'pending';
@@ -49,6 +57,7 @@ if (!$household) {
     foreach ($all as $h) {
         if ($sitio !== '' && (string) $h['sitio'] !== $sitio) { continue; }
         $is_done = $h['surveyed_at'] !== null;
+        if (($whose === 'mine' && (int) $h['owner_user_id'] !== $me) || ($whose === 'none' && $h['owner_user_id'] !== null)) { continue; }
         if (($show === 'pending' && $is_done) || ($show === 'done' && !$is_done)) { continue; }
         if ($q !== '' && stripos($h['household_number'] . ' ' . $h['address'], $q) === false) { continue; }
         $cards[(string) ($h['sitio'] ?: 'No sitio')][] = $h;
@@ -116,7 +125,7 @@ $self = 'fieldwork.php?id=' . $round_id;
 
             <div class="main-content">
                 <?php if ($household): ?>
-                    <p><a href="<?= esc($self . ($sitio !== '' ? '&sitio=' . urlencode($sitio) : '')) ?>" class="back-link">&larr; Back to the household list</a></p>
+                    <p><a href="<?= esc($self . ($sitio !== '' ? '&sitio=' . urlencode($sitio) : '') . $whose_q) ?>" class="back-link">&larr; Back to the household list</a></p>
                 <?php else: ?>
                     <p><a href="round.php?id=<?= $round_id ?>" class="back-link">&larr; Round totals and results</a></p>
                 <?php endif; ?>
@@ -139,8 +148,25 @@ $self = 'fieldwork.php?id=' . $round_id;
                     <p><strong><?= esc(survey_round_progress_text($done_count, count($all))) ?></strong> visited.</p>
                     <div class="fw-meter" role="img" aria-label="<?= $pct ?> percent visited"><span style="width:<?= $pct ?>%"></span></div>
 
+                    <?php if ($round_ranges): ?>
+                        <p class="text-muted">
+                            <?php if ($my_ranges): ?>You cover: <strong><?= esc(implode('; ', array_map('range_label', $my_ranges))) ?></strong>.<?php else: ?>You have no households of your own in this round.<?php endif; ?>
+                            <?php if ($has_manage): ?><a href="assign.php?id=<?= $round_id ?>">Give out households</a><?php endif; ?>
+                        </p>
+                    <?php endif; ?>
+
                     <form method="get" class="report-toolbar" data-autosubmit>
                         <input type="hidden" name="id" value="<?= $round_id ?>">
+                        <?php if ($round_ranges): ?>
+                            <div class="form-group">
+                                <label for="whose">Whose</label>
+                                <select id="whose" name="whose" class="form-select">
+                                    <option value="mine" <?= $whose === 'mine' ? 'selected' : '' ?>>Mine</option>
+                                    <option value="all" <?= $whose === 'all' ? 'selected' : '' ?>>Everyone's</option>
+                                    <option value="none" <?= $whose === 'none' ? 'selected' : '' ?>>Nobody's yet</option>
+                                </select>
+                            </div>
+                        <?php endif; ?>
                         <div class="form-group">
                             <label for="show">Show</label>
                             <select id="show" name="show" class="form-select">
@@ -175,14 +201,15 @@ $self = 'fieldwork.php?id=' . $round_id;
                                 <div class="fw-card">
                                     <h3><?= esc($h['household_number']) ?></h3>
                                     <span class="text-muted"><?= esc($h['address'] ?? '') ?></span>
-                                    <span><?= (int) $h['members'] ?> member<?= (int) $h['members'] === 1 ? '' : 's' ?></span>
+                                    <span><?= (int) $h['members'] ?> member<?= (int) $h['members'] === 1 ? '' : 's' ?>
+                                        <?php if ($round_ranges): ?><span class="fw-badge"><?= $h['owner_user_id'] === null ? 'Nobody yet' : ((int) $h['owner_user_id'] === $me ? 'Mine' : esc($h['owner_name'])) ?></span><?php endif; ?></span>
                                     <?php if ($h['surveyed_at'] !== null): ?>
                                         <span class="fw-done">Done <?= esc(format_date($h['surveyed_at'], 'M j') . ($h['surveyed_by_name'] ? ' by ' . $h['surveyed_by_name'] : '')) ?></span>
                                     <?php else: ?>
                                         <span class="text-muted"><?= esc(fieldwork_card_hint($h)) ?></span>
                                     <?php endif; ?>
                                     <a class="btn <?= $h['surveyed_at'] !== null ? 'btn-secondary' : 'btn-primary' ?>"
-                                       href="<?= esc($self . '&household=' . (int) $h['id'] . ($sitio !== '' ? '&sitio=' . urlencode($sitio) : '')) ?>">
+                                       href="<?= esc($self . '&household=' . (int) $h['id'] . ($sitio !== '' ? '&sitio=' . urlencode($sitio) : '') . $whose_q) ?>">
                                         <?= $h['surveyed_at'] !== null ? 'Open again' : 'Visit' ?>
                                     </a>
                                 </div>
@@ -191,6 +218,12 @@ $self = 'fieldwork.php?id=' . $round_id;
                     <?php endforeach; ?>
 
                 <?php else: ?>
+                    <?php $owner_id = null; $owner_name = null; foreach ($all as $one) { if ((int) $one['id'] === $household_id) { $owner_id = $one['owner_user_id']; $owner_name = $one['owner_name']; $owner_range = $one['owner_range']; } } ?>
+                    <?php if ($owner_id !== null && (int) $owner_id !== $me): ?>
+                        <div class="alert alert-info">This household is in <strong><?= esc($owner_name) ?></strong>'s range (<?= esc($owner_range) ?>). Check with them before you change it, so two people do not fill it in.</div>
+                    <?php elseif ($owner_id === null && $round_ranges): ?>
+                        <div class="alert alert-info">Nobody has been given this household yet.</div>
+                    <?php endif; ?>
                     <?php if ($already_done): ?>
                         <div class="alert alert-info">This household is already marked as surveyed. You can still update it.</div>
                     <?php endif; ?>
@@ -229,6 +262,7 @@ $self = 'fieldwork.php?id=' . $round_id;
                         <?= csrf_input() ?>
                         <input type="hidden" name="household_id" value="<?= $household_id ?>">
                         <input type="hidden" name="sitio" value="<?= esc($sitio) ?>">
+                        <input type="hidden" name="base_fac" value="<?= esc(json_encode(array_intersect_key($household, FIELDWORK_FACILITY_COLUMNS))) ?>">
 
                         <div class="fw-box">
                             <h2>Toilet, water and garbage</h2>

@@ -203,7 +203,7 @@ Use the incognito window. Log in at `<site>/staff` as `mock.secretary`.
 - **Do:** Point at **DILG request 2026**. It is open with several households already marked.
 - **Say:** "When DILG asks for household data, the barangay opens a round. It covers every
   household and shows what is done and what is left."
-- **Expect:** The round with a **Start field work** button and its progress.
+- **Expect:** The round with a **Start field work** button and its progress. Press **Give out households** to show how the work is divided: Teresita has household numbers 1 to 70, the Secretary has 71 to 85, and a list at the bottom shows the households nobody covers yet.
 
 ### 2.7 Fees and revenue
 - **Where:** **Settings**, **Fees & Validity**, then **Records**, **Revenue**.
@@ -221,13 +221,13 @@ Log out and log in as `mock.bhw`.
 
 ### 3.1 The household visit list
 - **Where:** **E-Services**, **Survey Rounds**, then **Start field work**.
-- **Do:** Choose **Sitio Aplaya** in the Sitio filter.
-- **Say:** "Teresita is going door to door. This list shows only the houses she still has to
-  visit, and tells her what is missing in each."
-- **Expect:** Cards for the households. Find **HH-DEMO-AP** (House 14).
+- **Do:** Leave **Whose** on **Mine** (the seeded data gives Teresita household numbers 1 to 70, so HH-AP-014 is hers), then choose **Sitio Aplaya** in the Sitio filter.
+- **Say:** "Teresita is going door to door. The Secretary gave her a range of household numbers, so this
+  list shows only her own houses that she still has to visit, and tells her what is missing in each."
+- **Expect:** Cards for the households. Find **HH-AP-014** (House 14).
 
 ### 3.2 One visit, one screen
-- **Where:** The card for **HH-DEMO-AP**, press **Visit**.
+- **Where:** The card for **HH-AP-014**, press **Visit**.
 - **Do:** Read the checklist at the top.
 - **Say:** "Everything about this house is on one screen: what is left to fill in, the toilet,
   water and garbage, and each member."
@@ -252,7 +252,7 @@ Log out and log in as `mock.bhw`.
 - **Where:** The bar at the bottom of the screen.
 - **Do:** Press **Save and mark surveyed**.
 - **Say:** "Saved and marked as surveyed in one step, and the next house opens automatically."
-- **Expect:** A message such as "Facilities saved; 3 member changes sent to the Secretary for review; household HH-DEMO-AP marked surveyed. Here is the next household."
+- **Expect:** A message such as "Facilities saved; 3 member changes sent to the Secretary for review; household HH-AP-014 marked surveyed. Here is the next household."
 
 ### 3.6 The quarterly report (CBMR)
 - **Where:** **Reports**, **CBMR (Quarterly)**.
@@ -265,7 +265,7 @@ Log out and log in as `mock.bhw`.
 
 ### 3.7 Back to the Secretary (60 seconds)
 - **Where:** Log out, log in as `mock.secretary`, open **Survey Review**.
-- **Do:** Press the **HH-DEMO-AP** link in the blue banner ("Changes from household visits are waiting"), then **Approve the changes that are ready**.
+- **Do:** Press the **HH-AP-014** link in the blue banner ("Changes from household visits are waiting"), then **Approve the changes that are ready**.
 - **Say:** "The Secretary sees the old and new value of every change from the visit and approves
   them in one click. Anything unusual, for example two heads, stays for a closer look."
 - **Expect:** "3 changes approved". Pedro is now recorded as Head. The checklist on that screen now shows fewer open items.
