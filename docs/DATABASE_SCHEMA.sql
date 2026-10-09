@@ -815,6 +815,34 @@ CREATE TABLE survey_submissions (
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
+-- cbmr_reports -- PROPOSED ADDITION (2026-10-09, not in the approved data
+-- dictionary: confirm with adviser). The quarterly Community Based
+-- Monitoring Report (docs/CENSUS_FIELDS_PLAN.md 7.5, includes/cbmr.php):
+-- one row per quarter. typed_data = the totals the BHW types; frozen_data =
+-- the figures counted from the roster plus the typed ones, fixed at submit.
+-- Health items are TOTALS ONLY: no resident is named against a health
+-- condition (RA 10173). Applied via scripts/migrate-cbmr.php --apply.
+-- ---------------------------------------------------------------------
+CREATE TABLE cbmr_reports (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  report_year SMALLINT UNSIGNED NOT NULL,
+  report_quarter TINYINT UNSIGNED NOT NULL,           -- 1..4 (Q1 Jan-Mar ... Q4 Oct-Dec)
+  status VARCHAR(20) NOT NULL DEFAULT 'Draft',        -- Draft | Submitted
+  typed_data JSON NULL,
+  frozen_data JSON NULL,
+  submitted_by INT NULL,
+  submitted_at DATETIME NULL,
+  was_late TINYINT(1) NOT NULL DEFAULT 0,
+  created_by INT NOT NULL,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  date_modified DATETIME NULL,
+  archive DATETIME NULL,
+  UNIQUE KEY uq_cbmr_period (report_year, report_quarter),
+  CONSTRAINT fk_cbmr_submitter FOREIGN KEY (submitted_by) REFERENCES users(id),
+  CONSTRAINT fk_cbmr_creator FOREIGN KEY (created_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
 -- court_blocked_dates -- PROPOSED ADDITION
 -- MODULE_SPEC.md 1.1.4 distinguishes THREE calendar states: open,
 -- already-booked (a court_reservations row), and "blocked for barangay

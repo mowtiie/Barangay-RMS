@@ -669,6 +669,45 @@ Needs a phone with GPS (or Chrome DevTools → Sensors → Location to fake one)
 - [ ] **Review** shows the same badge and an embedded map; there is no
       Google Maps link anywhere on the page.
 
+## Part M — Household roster, reports and the quarterly CBMR (`docs/CENSUS_FIELDS_PLAN.md` section 7)
+
+Run `php scripts/migrate-roster-fields.php --apply`, `php scripts/migrate-cbmr.php --apply` and
+`php scripts/migrate-permissions.php --apply` first. The save actions below were tested with
+scripts, not by clicking, so this is the real click-through.
+
+### M1. Roster fields
+- [ ] Resident Records add/edit shows **Position in the Family** and **Family Number**, and the
+      education list has undergraduate/graduate levels.
+- [ ] Give a household a **Head**, then make a second resident of the same household a Head
+      → blocked with "already has a head". Set the first one Deceased or archive them → now allowed.
+- [ ] A resident whose education was saved before the split shows it as "(older entry: please update)" and
+      saving the form without touching it keeps it.
+- [ ] BHW intake with a household pinned and position **Head**, when it already has a head → blocked
+      at intake; "Verify clean ones" leaves such a submission in the queue.
+- [ ] Households add/edit has **Toilet / Water source / Garbage disposal**; the "last updated" date
+      only changes when one of them changes. Members page shows Position and Family.
+
+### M2. Household Composition and Educational Attainment reports
+- [ ] As Secretary, BHW and Chairman both appear under **Reports**; the System Administrator gets a 403.
+- [ ] Household Composition: **By sitio** has a Total row; **Each household** lists households and a household with
+      nobody's position recorded shows "No" and is counted under Not Yet Classified, not as "without a mother".
+- [ ] Print shows the total row; **Export CSV, data only** does not.
+- [ ] Educational Attainment: columns are only name, age, education, sitio, contact; the education, age and sitio
+      filters work; an export appears in the Audit Trail.
+
+### M3. CBMR (quarterly)
+- [ ] As BHW, **Reports > CBMR (Quarterly)**: start the current quarter; the bell shows a CBMR item when the
+      last finished quarter is not submitted.
+- [ ] Counted lines (population, houses, toilet/water/garbage, age and sex) are not editable; typed totals are.
+- [ ] **Save draft** keeps the numbers; **Submit report** with a blank total lists what is missing and keeps what you typed.
+- [ ] Submit with every total filled: the report locks, is marked **Late** if past the due date; **Enter totals**
+      is gone; the BHW sees no Reopen box.
+- [ ] As Chairman or Secretary, **Reopen** needs a reason (5+ characters), returns it to a draft, and the
+      Audit Trail shows the reason. Submitting again freezes new counted figures.
+- [ ] **Print** opens the print dialog with the letterhead; the Audit Trail logs it.
+- [ ] Barangay Settings > **Quarterly Report (CBMR)** changes the due days and the list/bell follow it.
+- [ ] The System Administrator cannot open the CBMR pages.
+
 ## What changed since `docs/PROTOTYPE_STATUS.md` (2026-09-04)  why this
 ## checklist doesn't match that doc exactly
 

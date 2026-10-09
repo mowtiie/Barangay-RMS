@@ -107,6 +107,21 @@ function render_staff_notification_bell(): void
         ];
     }
 
+    // --- CBMR: the most recently ended quarter has no submitted report
+    // (includes/cbmr.php). Only for staff who can enter it. ----------------
+    if (has_permission('cbmr.edit')) {
+        require_once __DIR__ . '/cbmr.php';
+        $pending = cbmr_pending_report($pdo);
+        $sections[] = [
+            'label' => 'CBMR (Quarterly)',
+            'href'  => '/modules/admin/cbmr/index.php',
+            'noun'  => $pending && $pending['overdue']
+                ? ['quarterly report overdue', 'quarterly reports overdue']
+                : ['quarterly report to submit', 'quarterly reports to submit'],
+            'count' => $pending ? 1 : 0,
+        ];
+    }
+
     if (!$sections) {
         return;
     }
@@ -147,6 +162,7 @@ function render_staff_notification_bell(): void
             'Document Requests'     => 'document_requests',
             'Court Reservations'    => 'court_reservations',
             'Resident Registrations' => 'resident_verification',
+            'CBMR (Quarterly)'      => 'reports',
             default                 => '',
         };
         if ($icon_key) {

@@ -288,6 +288,17 @@ adviser (as with the other BHW additions).
 
 ### 7.5 CBMR (quarterly, BHW)
 
+**Built 2026-10-09** (`modules/admin/cbmr/`, `includes/cbmr.php`,
+`scripts/migrate-cbmr.php`, table `cbmr_reports`). Differences from the sketch
+below: one `typed_data` JSON column instead of one column per total; every
+total must be entered (0 allowed) before submit; "Reopen" is a separate
+permission (`cbmr.reopen`) with a required, logged reason; derived "houses"
+counts only households with an active member. Typed health items follow the
+totals-only decision. The bell reminds about the most recent finished quarter
+only, so a skipped old quarter does not nag forever. Sub-total checks (for
+example prenatal check-up counts vs pregnant women) are reminders, never
+blocks.
+
 Header: barangay, municipality, province, quarter, submitted by. Items on the
 page supplied:
 

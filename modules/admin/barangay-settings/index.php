@@ -45,7 +45,7 @@ $can_sign = has_permission('barangay_settings.signature');
 // shares this same barangay_settings-backed catalog but saves it through
 // its own controller. Keep this constant in sync with its twin in
 // controller.php.
-const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Letterhead', 'Court Reservation'];
+const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Letterhead', 'Court Reservation', 'CBMR'];
 $catalog = array_filter(
     barangay_settings_catalog(),
     fn (array $meta): bool => in_array($meta['group'], BARANGAY_SETTINGS_PAGE_GROUPS, true)
@@ -350,6 +350,14 @@ $image_field = function (string $key) use ($catalog, $saved, $errors): void {
                             <div class="settings-fields">
                                 <?php $preset_field('court_reschedule_notice_days'); ?>
                                 <?php $preset_field('court_resident_reschedule_limit'); ?>
+                            </div>
+                        </section>
+
+                        <section class="settings-card">
+                            <h2>Quarterly Report (CBMR)</h2>
+                            <p class="settings-card__where">Used by: the CBMR page and the notification bell. A report is marked late, never blocked, after this deadline.</p>
+                            <div class="settings-fields">
+                                <?php $preset_field('cbmr_due_days'); ?>
                             </div>
                         </section>
                     <?php endif; ?>

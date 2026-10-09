@@ -402,6 +402,23 @@ leaving the system is logged).
   count per status; opens on the **Unemployed** list, "All" shows
   everybody. Students, retirees and homemakers are not counted as
   unemployed. Uses `employment_status` (see 2.2).
+- **CBMR (Quarterly Report)** (2026-10-09)  the barangay's Community Based
+  Monitoring Report, one per calendar quarter for the whole barangay (no sitio
+  breakdown). Lines are of two kinds, in the paper form's order: **counted**
+  from the roster (population, houses, families, toilet / water / garbage
+  facilities per household, women of reproductive age, adolescents, children
+  0 to 6) and **typed totals** the BHW enters (pregnancy, family planning,
+  nutrition, immunization, maternal / infant deaths, TB). Typed health items
+  are **totals only**: no resident is named against a health condition
+  (RA 10173). A report is a Draft until submitted; submitting needs every
+  total entered, freezes the counted figures next to the typed ones and locks
+  it. A Chairman or Secretary can reopen it with a logged reason. Due 10 days
+  after the quarter ends (Barangay Settings, `cbmr_due_days`); a later one is
+  marked late, not blocked; the staff bell reminds when the last finished
+  quarter is not submitted. Permissions `cbmr.view / edit / submit / reopen`
+  (BHW: view, edit, submit; Chairman and Secretary: all four; not the System
+  Administrator). Table `cbmr_reports` (not in the approved data
+  dictionary). `modules/admin/cbmr/`, `includes/cbmr.php`.
 - **Educational Attainment Report** (2026-10-09)  active residents with
   their highest educational attainment: the list the barangay gives ALS
   (Alternative Learning System, DepEd), whose teachers decide who to enrol.
