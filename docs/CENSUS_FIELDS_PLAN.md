@@ -265,6 +265,13 @@ export logging. Filters: education level (reuse
 Columns: name, age, highest educational attainment, sitio, contact number;
 nothing more.
 
+**Built 2026-10-09:** `modules/admin/reports/education.php`, permission
+`report_education.view` (Chairman, Secretary, BHW), sidebar entry. Filters:
+education (every level, the older unsplit values, or Not recorded), age
+range and age group, sitio, name. Ordered least schooling first, not recorded
+last; older unsplit values sort after the current levels because they do not
+say whether the person finished.
+
 Privacy: handing the list to ALS / DepEd is sharing personal data with a
 third party under RA 10173. Keep it to those columns, let the Chairman or
 Secretary decide who receives it, and rely on the export being logged to
