@@ -27,6 +27,14 @@ Table 73 (checklist tasks) and the values for the brackets in Implementation Res
 Rows with a missing or invalid rating, a repeated respondent or an unknown task are listed at the top
 of the output and left out, so check that list before you use the numbers.
 
+## Try it first
+
+`ratings.sample.csv` and `tasks.sample.csv` hold **made-up** answers (respondents FAKE01 to FAKE15), only
+to show what the tool prints. Never use them in the paper.
+```
+php uat-tabulate.php ratings.sample.csv tasks.sample.csv
+```
+
 ## Notes
 
 - The Health Workers are counted with the officials and staff in Table 72 because the table has two

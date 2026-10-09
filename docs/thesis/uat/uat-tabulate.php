@@ -32,7 +32,11 @@ const TASKS = [
 function read_csv(string $path): array
 {
     if (!is_readable($path)) {
+        $template = preg_replace('/\.csv$/', '.template.csv', $path);
         fwrite(STDERR, "Cannot read $path\n");
+        if (is_readable($template)) {
+            fwrite(STDERR, 'That file is made by you, not by the tool. Copy ' . basename($template) . ' to ' . basename($path) . ", type the answers into it, then run this again.\n");
+        }
         exit(1);
     }
     $fh = fopen($path, 'r');
