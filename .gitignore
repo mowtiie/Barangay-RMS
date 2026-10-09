@@ -51,6 +51,10 @@
 # (docs/thesis/references/): third-party content with other people's names.
 /docs/thesis/references/
 
+# More photos of past capstones, kept locally as references for the paper
+# (docs/thesis/references-new/): other people's work, never committed.
+/docs/thesis/references-new/
+
 # Word's temporary lock files (created while a .docx is open) and Python caches.
 ~$*
 __pycache__/
