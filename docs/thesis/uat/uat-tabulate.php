@@ -24,6 +24,8 @@ const TASKS = [
     'S7' => 'Approve or reject a resident registration', 'S8' => 'Review and verify a survey submission',
     'S9' => 'Generate the Population Report and export it', 'S10' => 'Post an announcement',
     'S11' => 'Reschedule or cancel a paid court reservation', 'S12' => 'Make a backup and download it',
+    'S13' => 'Give a range of households to a Health Worker in a survey round', 'S14' => 'Do a house visit in Field Work and save it as surveyed',
+    'S15' => 'Approve the changes from a house visit', 'S16' => 'Fill in and submit the quarterly CBMR',
     'R1' => 'Register an account with the email code, ID photo and location', 'R2' => 'Log in with the password and the one-time code',
     'R3' => 'Request a document and pay', 'R4' => 'Print a numbered copy of the document',
     'R5' => 'Reserve the court and pay', 'R6' => 'Take the survey', 'R7' => 'Read the announcements', 'R8' => 'Ask the chatbot a question',
@@ -141,7 +143,7 @@ foreach ($tasks as $t) {
     $task = strtoupper($t['task'] ?? '');
     $res = strtolower($t['result'] ?? '');
     if (!isset(TASKS[$task]) || !in_array($res, ['pass', 'fail', 'help'], true) || !isset($people[$id])) {
-        $problems[] = "tasks line {$t['_line']}: respondent \"$id\" must be in the ratings file, the task S1 to S12 or R1 to R8, and the result pass, fail or help.";
+        $problems[] = "tasks line {$t['_line']}: respondent \"$id\" must be in the ratings file, the task S1 to S16 or R1 to R8, and the result pass, fail or help.";
         continue;
     }
     $task_rows[$task][$id] = $res;

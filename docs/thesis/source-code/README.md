@@ -25,6 +25,14 @@ layout matches the project: `config/`, `includes/`, `modules/`.
 | B.10 | Data retention | `includes/data-retention.php` |
 | B.11 | Backup and restore | `includes/backup-helper.php` |
 | B.12 | Management module: Resident Records | `modules/admin/residents/index.php`, `form.php`, `_form.php`, `controller.php`, `status.php` |
+| B.13 | Survey rounds and household ranges | `includes/survey-rounds.php`, `includes/round-assignments.php` |
+| B.14 | Field Work house visit | `includes/field-work.php` |
+| B.15 | Near-duplicate check | `includes/duplicate-check.php` |
+| B.16 | Quarterly CBMR | `includes/cbmr.php` |
+| B.17 | Sitios list | `includes/sitios.php` |
 
 No keys, passwords or `.env` values are in these files; the database
 settings are read from `.env` at run time.
+
+The census files (B.13 to B.17) were made with `strip-comments.php` (usage in the file), which removes
+every PHP comment with the tokenizer and nothing else.

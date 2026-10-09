@@ -1,0 +1,108 @@
+<?php
+
+require_once __DIR__ . '/household-composition.php';
+require_once __DIR__ . '/round-assignments.php';
+
+const SURVEY_ROUND_OPEN = 'Open';
+const SURVEY_ROUND_CLOSED = 'Closed';
+
+function survey_round_open(PDO $pdo): ?array
+{
+    $row = $pdo->query("SELECT * FROM survey_rounds WHERE status = 'Open' AND archive IS NULL ORDER BY id DESC LIMIT 1")->fetch();
+    return $row ?: null;
+}
+
+function survey_round_find(PDO $pdo, int $id): ?array
+{
+    $stmt = $pdo->prepare('SELECT * FROM survey_rounds WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$id]);
+    return $stmt->fetch() ?: null;
+}
+
+function survey_round_households(PDO $pdo, int $round_id, string $sitio = ''): array
+{
+    $where = '';
+    $params = [];
+    if ($sitio !== '') {
+        $where = ' AND h.sitio = ?';
+        $params[] = $sitio;
+    }
+    $rows = household_composition_households($pdo, $where, $params);
+
+    $marks = [];
+    $stmt = $pdo->prepare(
+        "SELECT m.household_id, m.surveyed_at, CONCAT_WS(' ', u.fname, u.lname) AS by_name
+         FROM survey_round_households m JOIN users u ON u.id = m.surveyed_by
+         WHERE m.round_id = ?"
+    );
+    $stmt->execute([$round_id]);
+    foreach ($stmt as $m) {
+        $marks[(int) $m['household_id']] = $m;
+    }
+
+    $ranges = round_ranges($pdo, $round_id);
+    foreach ($rows as &$r) {
+        $owner = range_owner($ranges, $r);
+        $r['owner_user_id'] = $owner ? (int) $owner['user_id'] : null;
+        $r['owner_name'] = $owner['name'] ?? null;
+        $r['owner_range'] = $owner ? range_label($owner) : null;
+        $m = $marks[(int) $r['id']] ?? null;
+        $r['surveyed_at'] = $m['surveyed_at'] ?? null;
+        $r['surveyed_by_name'] = $m['by_name'] ?? null;
+        $r['has_head'] = (int) $r['heads'] > 0;
+        $r['positions_complete'] = (int) $r['positioned'] === (int) $r['members'];
+    }
+    unset($r);
+    return $rows;
+}
+
+function survey_round_universe_ids(PDO $pdo): array
+{
+    return array_map(fn ($h) => (int) $h['id'], household_composition_households($pdo));
+}
+
+function survey_round_tally(array $tally, array $h): array
+{
+    $tally = household_composition_add($tally, $h);
+    $tally['surveyed'] += $h['surveyed_at'] !== null ? 1 : 0;
+    $tally['members'] += (int) $h['members'];
+    return $tally;
+}
+
+function survey_round_snapshot(PDO $pdo, int $round_id): array
+{
+    $keys = array_keys(household_composition_columns());
+    $zero = array_fill_keys(array_merge($keys, ['surveyed', 'members']), 0);
+
+    $sitios = [];
+    $total = $zero;
+    foreach (survey_round_households($pdo, $round_id) as $h) {
+        $name = $h['sitio'] !== null && $h['sitio'] !== '' ? $h['sitio'] : '(No sitio)';
+        $sitios[$name] = survey_round_tally($sitios[$name] ?? $zero, $h);
+        $total = survey_round_tally($total, $h);
+    }
+    ksort($sitios, SORT_NATURAL | SORT_FLAG_CASE);
+    return ['as_of' => date('Y-m-d'), 'total' => $total, 'sitios' => $sitios];
+}
+
+function survey_round_progress_text(int $surveyed, int $households): string
+{
+    $pct = $households > 0 ? (int) round($surveyed * 100 / $households) : 0;
+    return number_format($surveyed) . ' of ' . number_format($households) . ' household' . ($households === 1 ? '' : 's') . ' (' . $pct . '%)';
+}
+
+function survey_round_validate(string $name, string $start, string $end): ?string
+{
+    if (mb_strlen($name) < 3 || mb_strlen($name) > 100) {
+        return 'Please give the round a name between 3 and 100 characters, for example "DILG request 2026".';
+    }
+    $s = DateTime::createFromFormat('Y-m-d', $start);
+    $e = DateTime::createFromFormat('Y-m-d', $end);
+    if (!$s || $s->format('Y-m-d') !== $start || !$e || $e->format('Y-m-d') !== $end) {
+        return 'Please choose a start date and a target end date.';
+    }
+    if ($e < $s) {
+        return 'The target end date cannot be before the start date.';
+    }
+    return null;
+}

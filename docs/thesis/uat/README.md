@@ -13,7 +13,7 @@ Table 73 (checklist tasks) and the values for the brackets in Implementation Res
    questionnaire. Statements 1 to 3 are Functional suitability, 4 to 6 Performance efficiency,
    7 to 9 Compatibility, 10 to 12 Usability, 13 to 15 Reliability, 16 to 18 Security,
    19 to 21 Maintainability and 22 to 24 Portability (the ranges in Table 72).
-3. **tasks.csv**: one row per task a participant tried. `task` is `S1` to `S12` (staff) or `R1` to `R8`
+3. **tasks.csv**: one row per task a participant tried. `task` is `S1` to `S16` (staff) or `R1` to `R8`
    (residents), and `result` is `pass` (done without help), `fail` or `help` (needed help). Fail and
    help are both counted as Fail in Table 73.
 4. Run, from this folder:
@@ -39,7 +39,7 @@ php uat-tabulate.php ratings.sample.csv tasks.sample.csv
 
 - The Health Workers are counted with the officials and staff in Table 72 because the table has two
   groups. Use `--separate-bhw` if the panel wants them apart.
-- The checklist (S1 to S12, R1 to R8) does not yet have tasks for the census work (house visit, survey
-  round, CBMR). Add them to Appendix C, and to `TASKS` in `uat-tabulate.php`, if you want them tested.
+- The checklist is S1 to S16 and R1 to R8. S13 to S16 are the census tasks (survey round ranges, house visit,
+  approve visit changes, CBMR). They are in `docs/thesis/extracts/Appendix-Updates-DRAFT.md` for Appendix C.
 - `ratings.csv`, `tasks.csv` and `results.md` are git-ignored because they are the participants'
   answers. Keep a copy with the signed forms.
