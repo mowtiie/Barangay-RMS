@@ -13,6 +13,9 @@
  *   transactions, QR copies and revoked ones), court reservations (with
  *   payments, cancellations, refunds and blocked dates), survey
  *   submissions (pending / verified / rejected) and audit-trail entries.
+ *   2026-10-09: also real families with a position in the family, household
+ *   facilities, survey rounds, CBMR reports and household reports
+ *   (scripts/mock-roster-data.php).
  *
  * Everything is fake: names are drawn from common-name lists, emails end
  * in @example.invalid (a reserved TLD that never resolves), phone numbers
@@ -25,6 +28,8 @@
  * must be called inside the caller's transaction.
  * =====================================================================
  */
+
+require_once __DIR__ . '/mock-roster-data.php';   // 2026-10-09: families, facilities, survey rounds, CBMR, household reports
 
 function mk_rnd(int $a, int $b): int { return mt_rand($a, $b); }
 function mk_pick(array $a) { return $a[mt_rand(0, count($a) - 1)]; }
@@ -113,7 +118,13 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
 
     // ================================================================ residents
     $employment_jobs = ['Factory worker', 'Teacher', 'Tricycle driver', 'Farmer', 'Sari-sari store owner', 'Carpenter', 'Nurse aide', 'Fisherman', 'Security guard', 'Electrician', 'Seamstress', 'Barangay staff', 'Construction worker', 'Market vendor', 'Call center agent'];
-    $edu_by_age = fn (int $age) => $age < 6 ? null : ($age < 12 ? 'Elementary' : ($age < 16 ? 'High school' : ($age < 18 ? 'Senior high school' : mk_pick(['Elementary', 'High school', 'High school', 'Senior high school', 'Vocational / technical', 'College', 'College', 'Postgraduate', 'No formal education']))));
+    // 2026-10-09: the finer levels (undergraduate / graduate), so the Educational Attainment report can tell a dropout from a graduate.
+    $edu_by_age = fn (int $age) => $age < 6 ? null
+        : ($age < 12 ? mk_pick(['Elementary undergraduate', 'Elementary undergraduate', 'Elementary graduate'])
+        : ($age < 16 ? mk_pick(['High school undergraduate', 'High school undergraduate', 'Elementary graduate'])
+        : ($age < 18 ? mk_pick(['Senior high school undergraduate', 'High school graduate'])
+        : mk_pick(['No formal education', 'Elementary undergraduate', 'Elementary graduate', 'High school undergraduate', 'High school undergraduate', 'High school graduate', 'High school graduate',
+                   'Senior high school undergraduate', 'Senior high school graduate', 'Vocational / technical', 'College undergraduate', 'College graduate', 'College graduate', 'Postgraduate']))));
 
     $ins_res = $pdo->prepare(
         'INSERT INTO resident_records
@@ -223,6 +234,12 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
                             'hh' => $h['id'], 'emp' => $emp, 'edu' => $edu];
     }
     $out['residents'] = $n;
+
+    // 2026-10-09: put them into real families (Head, Spouse, children ...) BEFORE the modules below use their
+    // household, sitio and house number. See scripts/mock-roster-data.php.
+    $roster = mock_roster_regroup($pdo, $residents, $open_households);
+    $out['families (with positions)'] = $roster['families'];
+
     // residents that can have documents / reservations / verified surveys
     $active = array_values(array_filter($residents, fn ($r) => in_array($r['kind'], ['normal'], true) && $r['age'] >= 14));
     $adult = array_values(array_filter($residents, fn ($r) => in_array($r['kind'], ['normal'], true) && $r['age'] >= 18));
@@ -235,7 +252,7 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
     $mrow->execute([$mock_res]);
     if ($m = $mrow->fetch()) {
         $mock = ['id' => (int) $m['id'], 'first' => $m['firstname'], 'mid' => $m['midname'] ?? '', 'last' => $m['lastname'], 'dob' => $m['dob'], 'sex' => $m['gender'], 'civil' => $m['civil_status'],
-                 'sitio' => $m['sitio'], 'house' => $m['house_no'], 'age' => 31, 'kind' => 'normal', 'email' => $m['email'], 'phone' => $m['contact_no'], 'hh' => (int) $m['household_id'], 'emp' => 'Employed', 'edu' => 'College'];
+                 'sitio' => $m['sitio'], 'house' => $m['house_no'], 'age' => 31, 'kind' => 'normal', 'email' => $m['email'], 'phone' => $m['contact_no'], 'hh' => (int) $m['household_id'], 'emp' => 'Employed', 'edu' => 'College graduate'];
         $pdo->prepare('UPDATE resident_records SET last_seen_announcements = ? WHERE id = ?')->execute([date('Y-m-d H:i:s', $now - 20 * 86400), $mock_res]);
     }
     if (!$adult) { $adult = $active; }
@@ -469,7 +486,7 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
             else {                    // a new person, not in the records
                 [$f, $m, $l] = mk_person(mk_pick(['male', 'female']), $used_people);
                 $fake = ['first' => $f, 'mid' => $m, 'last' => $l, 'dob' => mk_dob_for_age(mk_rnd(2, 80)), 'sex' => mk_pick(['Male', 'Female']), 'civil' => 'Single', 'phone' => sprintf('0900%07d', 3000 + $i),
-                         'sitio' => mk_pick($sitios), 'house' => (string) mk_rnd(1, 99), 'emp' => mk_pick(['Employed', 'Unemployed', 'Student', null]), 'edu' => mk_pick(['High school', 'College', null])];
+                         'sitio' => mk_pick($sitios), 'house' => (string) mk_rnd(1, 99), 'emp' => mk_pick(['Employed', 'Unemployed', 'Student', null]), 'edu' => mk_pick(['High school graduate', 'College graduate', null])];
                 $data = $survey_data($fake); $res_id = null;
             }
             if ($via === 'BHW-Assisted') { $d = json_decode($data, true); $d['_household_id'] = $households[($i * 3) % count($households)]['id']; $data = json_encode($d, JSON_UNESCAPED_UNICODE); }
@@ -483,6 +500,10 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
         }
     }
     $out['survey submissions'] = $n;
+
+    // ================================================================ roster extras (2026-10-09)
+    // Household facilities, the mock account's family and household reports, survey rounds and CBMR reports.
+    $out = array_merge($out, mock_roster_extras($pdo, $open_households, $staff, $mock_res, $used_people));
 
     // ================================================================ audit trail
     $ins = $pdo->prepare('INSERT INTO user_logs (user_id, resident_id, description, log_date) VALUES (?, ?, ?, ?)');

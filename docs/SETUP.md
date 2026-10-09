@@ -131,6 +131,15 @@ cancelled, refunded, plus blocked dates), survey submissions (pending, verified,
 as possible duplicates) and audit-trail entries. The mock resident account also owns a few documents,
 reservations and surveys, and has unread announcements, so the portal side has data too.
 
+Since 2026-10-09 the mock records also include the household roster work (`scripts/mock-roster-data.php`):
+residents grouped into real families (a Head, Spouse, children, the odd Partner, Parent or second family) with a
+position in the family, a few households without a mother or female guardian (so every column of the Household
+Composition report has numbers) and one with no positions recorded, household toilet / water / garbage facilities (a
+few left blank), the current education levels, a closed and an open survey round, three quarterly CBMR reports (a
+draft for the last finished quarter so the reminder shows, one on time, one late), and four household reports from
+`mock.resident`, who is the Head of their own household. The database needs the roster, CBMR and survey-round tables
+first (a fresh `setup-database.php` import has them; otherwise run the three `migrate-*.php` scripts).
+
 ```
 php scripts/seed-demo-data.php --mode=mock --yes                # accounts + 50 of each
 php scripts/seed-demo-data.php --mode=mock --bulk=100 --yes     # 100 of each (at most 500)
