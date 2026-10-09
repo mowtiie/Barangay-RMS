@@ -117,6 +117,16 @@ function barangay_settings_catalog(): array
             'presets' => ['0' => 'None', '1' => 'Once', '2' => 'Twice'],
             'unit' => 'times',
         ],
+        // 2026-10-09: the quarterly CBMR (includes/cbmr.php). The barangay
+        // named the reports Q1 to Q4 but gave no deadline, so this default is
+        // ours, not from a source: change it to the barangay's real one.
+        'cbmr_due_days' => [
+            'label' => 'Days After a Quarter Ends to Submit the CBMR', 'group' => 'CBMR',
+            'default' => '10', 'type' => 'number', 'min' => 1, 'max' => 60,
+            'help' => 'The report is due this many days after the quarter ends. A later one is marked late, not blocked.',
+            'presets' => ['5' => '5 days', '10' => '10 days', '15' => '15 days', '30' => '30 days'],
+            'unit' => 'days',
+        ],
         // Phase 13 (mandatory court reservation payment). Deliberately a
         // DIFFERENT group ('Fees') than the two settings above  group
         // name is how modules/admin/barangay-settings/ and

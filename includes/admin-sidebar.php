@@ -80,7 +80,8 @@ function admin_nav_items(): array
 
         ['key' => 'reports', 'label' => 'Reports', 'children' => [
             ['key' => 'audit_trail',       'label' => 'Audit Trail',        'path' => '/modules/admin/reports/audit-trail.php',    'visible' => in_array($role, [ROLE_ADMIN, ROLE_CHAIRMAN], true)],
-            ['key' => 'report_blotter',    'label' => 'Blotter',            'path' => '/modules/admin/reports/blotter.php',        'visible' => has_permission('report_blotter.view')],
+            ['key' => 'cbmr',              'label' => 'CBMR (Quarterly)',   'path' => '/modules/admin/cbmr/index.php',             'visible' => has_permission('cbmr.view')],
+            ['key' => 'report_blotter',    'label' => 'Blotter',           'path' => '/modules/admin/reports/blotter.php',        'visible' => has_permission('report_blotter.view')],
             ['key' => 'report_deceased',   'label' => 'Deceased Residents', 'path' => '/modules/admin/reports/deceased.php',       'visible' => has_permission('report_deceased.view')],
             ['key' => 'report_education',  'label' => 'Educational Attainment', 'path' => '/modules/admin/reports/education.php', 'visible' => has_permission('report_education.view')],
             ['key' => 'report_employment', 'label' => 'Employment',        'path' => '/modules/admin/reports/employment.php',     'visible' => has_permission('report_employment.view')],

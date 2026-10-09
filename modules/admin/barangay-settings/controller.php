@@ -52,7 +52,7 @@ if (($_GET['action'] ?? '') !== 'save') {
 // 'Fees' group (court reservation fee, printable copies) is saved by the
 // Fees & Validity page's own controller, not this one, so it must never
 // end up in this loop's "every catalog key is required" validation below.
-const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Letterhead', 'Court Reservation'];
+const BARANGAY_SETTINGS_PAGE_GROUPS = ['Contact Info', 'Letterhead', 'Court Reservation', 'CBMR'];
 $catalog = $can_edit ? array_filter(
     barangay_settings_catalog(),
     fn (array $meta): bool => in_array($meta['group'], BARANGAY_SETTINGS_PAGE_GROUPS, true)

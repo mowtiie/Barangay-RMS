@@ -176,6 +176,20 @@ function permission_modules(): array
             'actions' => ['edit' => 'Change data retention periods'],
         ],
 
+        // ---- CBMR: the quarterly report the BHWs submit (2026-10-09) ----
+        // Totals only, no per-person health data (includes/cbmr.php).
+        'cbmr' => [
+            'label'   => 'CBMR (Quarterly Report)',
+            'group'   => 'Reports',
+            'route'   => '/modules/admin/cbmr/index.php',
+            'actions' => [
+                'view'   => 'View & print',
+                'edit'   => 'Start a quarter and enter its totals',
+                'submit' => 'Submit a quarter (locks it)',
+                'reopen' => 'Reopen a submitted quarter to correct it',
+            ],
+        ],
+
         // ---- Reports (each individually toggleable) ---------------
         'report_population' => [
             'label'   => 'Population Report',
@@ -296,6 +310,10 @@ function permission_default_grants(): array
         ['barangay_settings.edit', 'data_retention.edit'],
         ['resident_verification.view', 'resident_verification.decide'],
         ['survey_review.view', 'survey_review.decide'],
+        // CBMR: the BHW enters and submits it; the Chairman and Secretary
+        // review, print and can reopen a submitted one (the Secretary can
+        // also enter). The System Administrator has none.
+        ['cbmr.view', 'cbmr.edit', 'cbmr.submit', 'cbmr.reopen'],
         ['court_reservations.view', 'court_reservations.manage', 'court_reservations.blocked_dates'],
         $reports
     );
@@ -318,6 +336,8 @@ function permission_default_grants(): array
             // NOT in the approved role table; confirmed by the user, adviser sign-off noted in the plan.
             'report_household_composition.view',
             'report_education.view',   // the ALS list; same sign-off note as above
+            // 2026-10-09: the BHW fills in and submits the quarterly CBMR (not reopen).
+            'cbmr.view', 'cbmr.edit', 'cbmr.submit',
         ],
     ];
 }
