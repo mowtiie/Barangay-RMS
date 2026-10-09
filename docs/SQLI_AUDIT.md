@@ -183,10 +183,10 @@ Status updates (157, 198), the duplicate-transaction check (206) and the transac
 
 | File | Queries | Notes |
 |---|---|---|
-| `scripts/seed-demo-data.php` | 16 | CLI-guarded (76) + `scripts/.htaccess`; all inserts prepared; refuses a non-empty `users` table |
-| `scripts/create-admin.php` | 5 | CLI-guarded (42); all bound; `hash_password()` at 212 |
-| `scripts/migrate-permissions.php` | 5 | CLI-guarded (34); `table_exists()` binds the name (48–52); the two `exec()`ed heredocs (57, 71) are compile-time DDL constants |
-| `scripts/migrate-name-split.php` ◆ L1 | 6 | Interpolated identifiers, unreachable from the web  see L1 |
+| `scripts/seed/seed-demo-data.php` | 16 | CLI-guarded (76) + `scripts/.htaccess`; all inserts prepared; refuses a non-empty `users` table |
+| `scripts/setup/create-admin.php` | 5 | CLI-guarded (42); all bound; `hash_password()` at 212 |
+| `scripts/migrations/migrate-permissions.php` | 5 | CLI-guarded (34); `table_exists()` binds the name (48–52); the two `exec()`ed heredocs (57, 71) are compile-time DDL constants |
+| `scripts/migrations/migrate-name-split.php` ◆ L1 | 6 | Interpolated identifiers, unreachable from the web  see L1 |
 | `staff.php`, `404.php` | 0 |  |
 
 ---
@@ -226,7 +226,7 @@ it is the sole identifier interpolation in web-reachable code.
 
 ### L1  Migration script interpolates table and column names · *cosmetic*
 
-`scripts/migrate-name-split.php:101, 110, 116, 125`
+`scripts/migrations/migrate-name-split.php:101, 110, 116, 125`
 
 `{$table}` / `{$old_column}` / `{$prefix}` go into `SELECT` / `ALTER` / `DROP COLUMN`. These
 come exclusively from the three literal call sites at `131–133`
@@ -267,7 +267,7 @@ result. `includes/report-filters.php` already solves this with `report_filter_da
 2. **Turn PHP `display_errors` ON for this session.** `config/db.php:96` sets
    `ERRMODE_EXCEPTION`, so a genuinely broken query throws. With errors hidden you would see a
    blank page and might miss it. You *want* to see the error if one occurs.
-3. **Seed a fresh database**  `php scripts/seed-demo-data.php --yes` against an empty DB.
+3. **Seed a fresh database**  `php scripts/seed/seed-demo-data.php --yes` against an empty DB.
 4. **Run the Payload 4 tests last.** If `users` ever disappears you have to re-seed.
 
 Seeded logins: `admin / Admin@123` · `chairman / Chairman@123` · `secretary / Secretary@123` ·

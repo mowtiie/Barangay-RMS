@@ -62,7 +62,7 @@ function permission_exists(string $key): bool
  *   - Chairman/Secretary/BHW -> role_permissions WHERE can_access = 1
  *
  * Returns [] (fail-closed) if the role_permissions table doesn't exist
- * yet  i.e. scripts/migrate-permissions.php hasn't been run. Phase A
+ * yet  i.e. scripts/migrations/migrate-permissions.php hasn't been run. Phase A
  * ships this file but leaves every require_role() in place, so a missing
  * table changes nothing until Phase B.
  *
@@ -184,7 +184,7 @@ function session_permission_snapshot(?string $role): array
 /**
  * Is a resident e-service currently enabled? Unknown / not-yet-migrated
  * flags default to ON (true), so the portal keeps working before
- * scripts/migrate-permissions.php runs. Cached per request.
+ * scripts/migrations/migrate-permissions.php runs. Cached per request.
  */
 function feature_enabled(string $flag): bool
 {

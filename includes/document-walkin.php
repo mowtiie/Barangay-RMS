@@ -16,7 +16,7 @@
 
 const DOCREQ_WALKIN_MAX_COPIES = 10;
 const DOCREQ_WALKIN_RECENT_LIMIT = 10;   // the "Issued today" strip
-const DOCREQ_PAYMENT_CASH = 'Cash';      // payment_type row added by scripts/migrate-docreq-revision.php
+const DOCREQ_PAYMENT_CASH = 'Cash';      // payment_type row added by scripts/migrations/migrate-docreq-revision.php
 
 /**
  * SQL condition (alias `rr`) for a resident the walk-in search may offer

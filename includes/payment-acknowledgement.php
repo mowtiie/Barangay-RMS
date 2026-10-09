@@ -19,7 +19,7 @@
  *      The row's dedupe_key means a retried delivery can't queue twice.
  *   2. SEND  email_process_queue() claims each due row and sends it.
  *      Triggers, all sharing the same claim, so none can double-send:
- *        - scripts/send-queued-emails.php from cron (every 5 minutes)
+ *        - scripts/cron/send-queued-emails.php from cron (every 5 minutes)
  *        - maybe_send_queued_emails(), piggybacked on staff page loads
  *        - maybe_send_resident_emails(), on the paying resident's own
  *          page loads, so the email usually goes out as soon as they

@@ -11,7 +11,7 @@
  * includes/admin-sidebar.php already did for the sidebar (that file's
  * own header comment: "used to live in ~40 files"), just applied here
  * later. Landed together with a batch of dedicated QA test accounts
- * (scripts/create-qa-accounts.php) after a session where testing a
+ * (a QA-accounts script, since removed) after a session where testing a
  * mobile navbar change needed a JS runtime workaround specifically
  * because this markup wasn't centralized  see that fix's own commit
  * for the story.

@@ -17,7 +17,7 @@
  *
  * $notify_* below are resident_records.notify_document_requests /
  * notify_court_reservations / notify_announcements (Phase 17 migration
- *  scripts/migrate-notification-preferences.php)  each gates one of
+ *  scripts/migrations/migrate-notification-preferences.php)  each gates one of
  * the app's three SMS triggers via includes/sms-helper.php's
  * resident_wants_sms() / the notify_announcements filter in
  * send_sms_broadcast_to_residents(). All default to 1 (opted in).

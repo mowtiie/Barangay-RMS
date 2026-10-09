@@ -33,7 +33,7 @@ define('DOC_STATUS_REJECTED', 'Rejected');
 // §5). A reservation is created as PENDING_PAYMENT; once PayMongo confirms
 // payment it is CONFIRMED (no staff approval). Staff can CANCEL a confirmed
 // one. EXPIRED is an unpaid PENDING_PAYMENT row whose payment window lapsed.
-// 'Approved' was migrated to CONFIRMED (scripts/migrate-court-revision.php).
+// 'Approved' was migrated to CONFIRMED (scripts/migrations/migrate-court-revision.php).
 // PENDING (paid, awaiting staff) and REJECTED are legacy: PENDING is retired
 // in Phase 2 when the webhook confirms directly; REJECTED stays only on
 // rows from before the revision.

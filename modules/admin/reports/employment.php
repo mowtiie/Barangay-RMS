@@ -9,7 +9,7 @@
  * unemployed list the paper promised. Follows the Voter Status Report
  * pattern.
  *
- * employment_status is the column added by scripts/migrate-census-fields.php
+ * employment_status is the column added by scripts/migrations/migrate-census-fields.php
  * (option list: EMPLOYMENT_STATUSES in includes/census-fields.php). Students,
  * retirees and homemakers are NOT counted as unemployed; residents whose
  * status was never recorded are shown as "Not recorded".

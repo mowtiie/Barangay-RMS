@@ -13,7 +13,7 @@
  * under (document_request.signatory_id, set by docreq_issue_online() and
  * the walk-in controller). So a document issued before an election
  * keeps its own signatory forever. Not in the approved data dictionary
- * (scripts/migrate-signatories.php)  confirm with the adviser.
+ * (scripts/migrations/migrate-signatories.php)  confirm with the adviser.
  *
  * LETTERHEAD SEALS: the barangay seal (left) and municipal seal (right)
  * of the document letterhead, barangay_settings keys seal_barangay /

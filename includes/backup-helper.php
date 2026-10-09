@@ -43,7 +43,7 @@
  * files that need it: backup-restore.php, backup-controller.php,
  * backup-download.php, role-guard.php (require_login()'s login-piggyback
  * trigger, see AUTOMATIC BACKUPS below), and the standalone CLI entry
- * point scripts/run-scheduled-backup.php (cron's trigger, same section).
+ * point scripts/cron/run-scheduled-backup.php (cron's trigger, same section).
  * =====================================================================
  */
 
@@ -753,7 +753,7 @@ function backup_split_sql_statements(string $sql): array
 // the same due-check/run/log/prune core (run_scheduled_backup_if_due()
 // below):
 //
-//   1. Real cron (PRIMARY)  scripts/run-scheduled-backup.php, run on a
+//   1. Real cron (PRIMARY)  scripts/cron/run-scheduled-backup.php, run on a
 //      schedule via the host's cron (Namecheap Stellar/Stellar Plus and
 //      similar shared plans expose this through cPanel  see
 //      docs/DEPLOYMENT_GUIDE.md). Reliable: runs on schedule regardless

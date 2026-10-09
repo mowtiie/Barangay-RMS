@@ -13,14 +13,14 @@
  *
  * Email goes through the same outbox as the payment acknowledgements
  * (email_log, email_type 'announcement', one row per resident): the post
- * only QUEUES rows, and the sender (scripts/send-queued-emails.php from
+ * only QUEUES rows, and the sender (scripts/cron/send-queued-emails.php from
  * cron, plus page loads as a fallback; see includes/payment-
  * acknowledgement.php's email_send_row()) does the slow SMTP work, so
  * posting never waits on the mail server and a large barangay is paced
  * by the sender's batch size instead of one request.
  * SMS stays in includes/sms-helper.php (send_sms_broadcast_to_residents()).
  * Not in the approved data dictionary (the two columns are added by
- * scripts/migrate-announcement-channels.php)  confirm with the adviser.
+ * scripts/migrations/migrate-announcement-channels.php)  confirm with the adviser.
  * =====================================================================
  */
 

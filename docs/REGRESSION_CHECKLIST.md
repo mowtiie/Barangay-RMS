@@ -66,7 +66,7 @@ steps 2–4 actually happens live.
 
 ### A3. Admin approves
 - [ ] Staff login (`/staff` or `modules/admin/login.php`) as the Secretary
-      (see `scripts/seed-demo-data.php`) → sidebar → **Resident Verification** → find
+      (see `scripts/seed/seed-demo-data.php`) → sidebar → **Resident Verification** → find
       `qatest1` in the Pending queue → open it (**Review Registration**)
       → confirm the uploaded ID photo actually displays → click
       **Approve** → back on the queue, the account is no longer listed
@@ -483,9 +483,9 @@ then import into e.g. `census_retention_test`), point `.env`'s `DB_NAME`
 at the copy, and set `DATA_RETENTION_ENABLED=1` there. Point it back
 when done.
 
-- [ ] `php scripts/run-data-retention.php --dry-run` lists a count per
+- [ ] `php scripts/cron/run-data-retention.php --dry-run` lists a count per
       rule and changes nothing (re-run: same counts).
-- [ ] `php scripts/run-data-retention.php` → "run complete" with the
+- [ ] `php scripts/cron/run-data-retention.php` → "run complete" with the
       same counts; running it again says "Not due yet"; `--force`
       again → all zeros.
 - [ ] Audit Trail (as `chairman`): one "Data retention: ..." row per
@@ -517,7 +517,7 @@ when done.
 - [ ] Shorten a period (e.g. released documents 30 → 10) → NOT saved
       yet; a red "Confirm" panel shows "N existing records would be
       permanently erased..."; that N matches
-      `php scripts/run-data-retention.php --dry-run` after confirming.
+      `php scripts/cron/run-data-retention.php --dry-run` after confirming.
       **Cancel** → nothing saved. Repeat and **Confirm & save** → saved.
 - [ ] After the change, Terms §6, the Privacy Policy, the resident's
       "Print by ..." date and the staff "Reprintable until ..." date all
@@ -616,7 +616,7 @@ addresses. Use your own inbox.
 - [ ] Resident Records: changing a portal account's email/mobile number
       → same notice to the old email + devices signed out; the
       "Portal Login: Remembered Devices" box shows the confirmed date.
-- [ ] `php scripts/reset-staff-email.php --username=<u> --email=<new>`
+- [ ] `php scripts/tools/reset-staff-email.php --username=<u> --email=<new>`
       → email changed, old address notified, Audit Trail row under `system`.
 
 **Resident account recovery (2026-10, `includes/account-recovery.php`)**
@@ -671,8 +671,8 @@ Needs a phone with GPS (or Chrome DevTools → Sensors → Location to fake one)
 
 ## Part M — Household roster, reports and the quarterly CBMR (`docs/CENSUS_FIELDS_PLAN.md` section 7)
 
-Run `php scripts/migrate-roster-fields.php --apply`, `php scripts/migrate-cbmr.php --apply` and
-`php scripts/migrate-permissions.php --apply` first. The save actions below were tested with
+Run `php scripts/migrations/migrate-roster-fields.php --apply`, `php scripts/migrations/migrate-cbmr.php --apply` and
+`php scripts/migrations/migrate-permissions.php --apply` first. The save actions below were tested with
 scripts, not by clicking, so this is the real click-through.
 
 ### M1. Roster fields
@@ -724,7 +724,7 @@ scripts, not by clicking, so this is the real click-through.
 - [ ] Switching off the Survey e-service (Role Permissions) hides My Household too.
 
 ### M4. Survey rounds
-Run `php scripts/migrate-survey-rounds.php --apply` and `php scripts/migrate-permissions.php --apply` first.
+Run `php scripts/migrations/migrate-survey-rounds.php --apply` and `php scripts/migrations/migrate-permissions.php --apply` first.
 - [ ] As Secretary, **E-Services > Survey Rounds** > open a round with a name and dates; opening a second
       one while it is open is refused. The BHW has no Open form.
 - [ ] On the round page the household list opens on **Not yet surveyed**. Tick households and **Mark selected as

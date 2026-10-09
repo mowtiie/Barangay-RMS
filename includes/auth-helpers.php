@@ -126,7 +126,7 @@ function get_user_from_db(string $identifier) {
  * version.
  *
  * The OR only became safe to add once resident_records.email carried a
- * UNIQUE constraint too (2026-09, scripts/migrate-resident-email-unique.php)
+ * UNIQUE constraint too (2026-09, scripts/migrations/migrate-resident-email-unique.php)
  *  before that, two residents could share an email and this query could
  * match either one of them depending on row order. Don't remove the
  * `email` side of the OR without confirming that migration has actually

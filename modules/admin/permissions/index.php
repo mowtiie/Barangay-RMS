@@ -102,7 +102,7 @@ function granted(array $grants, string $roleName, string $key): bool
                 <?php if (!$migrated): ?>
                     <div class="alert alert-error">
                         The permissions tables don't exist yet. Run
-                        <code>php scripts/migrate-permissions.php --apply</code> from the project
+                        <code>php scripts/migrations/migrate-permissions.php --apply</code> from the project
                         root, then reload this page.
                     </div>
                 <?php else: ?>
