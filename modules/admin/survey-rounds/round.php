@@ -74,6 +74,10 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
         .round-badge { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 600; border: 1px solid currentColor; }
         .round-badge--late { color: var(--color-danger, #b91c1c); }
         .round-badge--ok { color: var(--color-success, #15803d); }
+        .round-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 0 0 1.25rem; }
+        .round-actions .btn { min-height: 44px; }
+        .round-actions__end { margin-left: auto; }
+        @media (max-width: 520px) { .round-actions .btn, .round-actions__end { width: 100%; text-align: center; } .round-actions__end { margin-left: 0; } }
         .round-meter { height: .6rem; border-radius: 999px; background: rgba(127,127,127,.25); overflow: hidden; max-width: 420px; margin: .4rem 0 1rem; }
         .round-meter > span { display: block; height: 100%; background: var(--color-success, #15803d); }
         .round-table tfoot th { text-align: left; font-weight: 700; border-top: 2px solid currentColor; }
@@ -117,11 +121,25 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                     <div class="alert alert-<?= esc($message['type'] === 'error' ? 'error' : ($message['type'] === 'success' ? 'success' : 'info')) ?> no-print"><?= esc($message['text']) ?></div>
                 <?php endif; ?>
 
-                <p><strong><?= esc(survey_round_progress_text((int) ($total['surveyed'] ?? 0), (int) ($total['households'] ?? 0))) ?></strong> surveyed.
-                    <?php if ($is_open): ?><a class="btn btn-primary no-print" href="fieldwork.php?id=<?= $id ?>">Go to field work</a>
-                    <?php if ($can_manage): ?><a class="btn btn-secondary no-print" href="assign.php?id=<?= $id ?>">Give out households</a><?php endif; ?><?php endif; ?></p>
+                <p><strong><?= esc(survey_round_progress_text((int) ($total['surveyed'] ?? 0), (int) ($total['households'] ?? 0))) ?></strong> surveyed.</p>
                 <?php $pct = ($total['households'] ?? 0) > 0 ? (int) round($total['surveyed'] * 100 / $total['households']) : 0; ?>
                 <div class="round-meter" role="img" aria-label="<?= $pct ?> percent of households surveyed"><span style="width:<?= $pct ?>%"></span></div>
+
+                <?php if ($is_open): ?>
+                    <div class="round-actions no-print">
+                        <a class="btn btn-primary" href="fieldwork.php?id=<?= $id ?>">Go to field work</a>
+                        <?php if ($can_manage): ?><a class="btn btn-secondary" href="assign.php?id=<?= $id ?>">Give out households</a><?php endif; ?>
+                        <?php if ($can_manage): ?>
+                            <form method="post" action="controller.php?action=close&amp;id=<?= $id ?>" class="round-actions__end">
+                            <?= csrf_input() ?>
+                            <button type="submit" class="btn btn-secondary"
+                                    data-confirm="Close this round? The totals are fixed as of today and cannot be changed afterwards.<?= $not_yet > 0 ? ' ' . $not_yet . ' household' . ($not_yet === 1 ? ' has' : 's have') . ' not been marked surveyed and will be counted as not surveyed.' : '' ?>">
+                                Close round
+                            </button>
+                        </form>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
 
                 <h2>Coverage and household composition by sitio</h2>
                 <div class="table-container">
@@ -171,20 +189,11 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                     <?= $is_open ? 'These figures are live and become fixed when the round is closed.' : 'These figures were fixed when the round was closed and no longer change.' ?>
                 </small></p>
 
-                <div class="report-actions no-print" style="margin:var(--spacing-16) 0;">
-                    <?php if (!$is_open): ?>
+                <?php if (!$is_open): ?>
+                    <div class="report-actions no-print" style="margin:var(--spacing-16) 0;">
                         <button type="button" class="btn btn-primary" onclick="window.print()">Print</button>
-                    <?php endif; ?>
-                    <?php if ($can_manage): ?>
-                        <form method="post" action="controller.php?action=close&amp;id=<?= $id ?>" style="display:inline;">
-                            <?= csrf_input() ?>
-                            <button type="submit" class="btn btn-primary"
-                                    data-confirm="Close this round? The totals are fixed as of today and cannot be changed afterwards.<?= $not_yet > 0 ? ' ' . $not_yet . ' household' . ($not_yet === 1 ? ' has' : 's have') . ' not been marked surveyed and will be counted as not surveyed.' : '' ?>">
-                                Close round
-                            </button>
-                        </form>
-                    <?php endif; ?>
-                </div>
+                    </div>
+                <?php endif; ?>
 
                 <?php if ($is_open): ?>
                     <h2 class="no-print">Households</h2>

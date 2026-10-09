@@ -34,6 +34,9 @@ $message = get_message();
     <style>
         .round-badge { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 600; border: 1px solid currentColor; }
         .round-badge--late { color: var(--color-danger, #b91c1c); }
+        .sr-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .75rem; }
+        .sr-actions .btn { min-height: 44px; }
+        @media (max-width: 520px) { .sr-actions .btn { width: 100%; text-align: center; } }
     </style>
 </head>
 <body>
@@ -57,7 +60,11 @@ $message = get_message();
                     <div class="alert alert-info">
                         <strong><?= esc($open['name']) ?></strong> is open:
                         <?= esc(survey_round_progress_text((int) $open_progress['surveyed'], (int) $open_progress['households'])) ?> surveyed.
-                        <a class="btn btn-primary" href="fieldwork.php?id=<?= (int) $open['id'] ?>">Start field work</a> <a href="round.php?id=<?= (int) $open['id'] ?>">Round totals</a>
+                        <div class="sr-actions">
+                            <a class="btn btn-primary" href="fieldwork.php?id=<?= (int) $open['id'] ?>">Start field work</a>
+                            <a class="btn btn-secondary" href="round.php?id=<?= (int) $open['id'] ?>">Round totals</a>
+                            <?php if ($can_manage): ?><a class="btn btn-secondary" href="assign.php?id=<?= (int) $open['id'] ?>">Give out households</a><?php endif; ?>
+                        </div>
                     </div>
                 <?php elseif ($can_manage): ?>
                     <form method="post" action="controller.php?action=open" class="settings-card" style="max-width:560px; margin-bottom:var(--spacing-24);">
