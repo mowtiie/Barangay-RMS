@@ -106,9 +106,8 @@ resident). Put the figure number under each picture.
 - Audit Trail report: `fig-66-audit-trail.jpg`
 - Revenue Records: `fig-ug-revenue.jpg`
 
-**Still missing, add by hand:** the printed Barangay Clearance with its QR code and the Population
-report with the print header. Open them as the Secretary (Document Requests, Print; Reports,
-Population, Print) and take the picture; the browser tool stopped on the print dialog.
+- Printed Certificate of Indigency with its QR code and reference number: `fig-ug-printed-certificate.jpg` (D.2)
+- Population Report as printed, with the letterhead and the generated-by header: `fig-ug-population-report-print.jpg` (D.3)
 
 ---
 
