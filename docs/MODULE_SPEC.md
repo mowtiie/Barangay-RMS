@@ -259,6 +259,37 @@ Lists households and their members. Each household has a household
 number; selecting one shows its resident list. Includes a search
 function. **Does not** absorb revenue/transaction data (see 2.6).
 
+**Household roster fields (2026-10-09).** Each member has a **position in
+the family** (Head, Spouse, Partner, Son, Daughter, Parent, Other relative,
+Other) and a **family number** (1, or 2 for a second family in the same
+household); a household has **one Head**. A household also records its
+toilet, water source and garbage disposal, with the date they were last
+updated (the CBMR counts them). See `docs/CENSUS_FIELDS_PLAN.md` section 7.
+
+### 2.5.1 Survey Rounds *(new, 2026-10-09; not in the approved data dictionary)*
+The one-time household sweep a DILG request triggers (`includes/survey-rounds.php`,
+`modules/admin/survey-rounds/`). The roster lives permanently in the household
+and resident records; a **round** is a wrapper around a campaign.
+
+- The **Chairman or Secretary opens** a round (name, start date, target end
+  date). Only one round is open at a time.
+- BHWs gather as always (BHW intake, and the resident portal stays open all the
+  time). A household is **marked surveyed** once its roster is confirmed as
+  complete. Marking is explicit because a household whose roster did not
+  change files no survey. The round page shows overall and per-sitio progress
+  and a household list that opens on **Not yet surveyed**, with whether a Head
+  and every member's position are recorded.
+- A round covers **every household** that counts: non-archived, with at least
+  one active resident (the same households the Household Composition report
+  and the CBMR count). Households not visited keep their existing data.
+- **Closing** the round freezes the totals (aggregates and sitio names only, no
+  personal data): coverage and the household-composition counts per sitio and
+  for the barangay, so the submission to DILG cannot change when residents are
+  edited later. A closed round is read-only and printable.
+- Permissions `survey_rounds.view / mark / manage`: BHW view and mark;
+  Chairman and Secretary all three; not the System Administrator (the BHW
+  having this is outside the approved role table).
+
 ### 2.6 Revenue Records  *separate module (post-revision)*
 Tracks transactions tied to document-request fees: transaction number,
 resident name, amount paid  giving the barangay an organized
