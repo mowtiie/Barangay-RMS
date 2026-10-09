@@ -801,7 +801,7 @@ CREATE TABLE survey_submissions (
   id INT AUTO_INCREMENT PRIMARY KEY,
   resident_id INT NULL,                 -- filled once matched/merged
   submitted_by_resident_id INT NULL,    -- 2026-10: who filed an online survey (see above)
-  submitted_via VARCHAR(20) NOT NULL DEFAULT 'Online',  -- 'Online' | 'BHW-Assisted'
+  submitted_via VARCHAR(20) NOT NULL DEFAULT 'Online',  -- 'Online' | 'BHW-Assisted' | 'Household' (2026-10-09: a verified resident reporting a member of their own household)
   submitted_data JSON NOT NULL,          -- raw survey answers pre-verification
   duplicate_flag TINYINT(1) DEFAULT 0,
   verification_status VARCHAR(20) DEFAULT 'Pending',    -- Pending | Verified | Rejected

@@ -264,7 +264,7 @@ function handle_bulk_verify(): void
     $placeholders = implode(', ', array_fill(0, count($fields), '?'));
 
     $verified = 0;
-    $skipped = ['flagged' => 0, 'photo' => 0, 'incomplete' => 0, 'decided' => 0];
+    $skipped = ['flagged' => 0, 'household' => 0, 'photo' => 0, 'incomplete' => 0, 'decided' => 0];
 
     foreach ($ids as $id) {
         $stmt = $pdo->prepare('SELECT * FROM survey_submissions WHERE id = ?');
@@ -276,6 +276,10 @@ function handle_bulk_verify(): void
         }
 
         $data = json_decode($row['submitted_data'], true) ?: [];
+        if (survey_is_roster($data)) {
+            $skipped['household']++; // reported by someone else (household report): a person looks at it first
+            continue;
+        }
         if ((int) $row['duplicate_flag'] === 1 || find_matching_resident($pdo, $data) || survey_head_conflict($pdo, $data) !== null) {
             $skipped['flagged']++; // a second Head for the household needs a person to look at it too
             continue;
@@ -331,7 +335,7 @@ function handle_bulk_verify(): void
     }
 
     $notes = [];
-    foreach (['flagged' => 'possible duplicates', 'photo' => 'with an ID photo', 'incomplete' => 'incomplete or failed', 'decided' => 'already decided'] as $key => $label) {
+    foreach (['flagged' => 'possible duplicates', 'household' => 'reported by a household member', 'photo' => 'with an ID photo', 'incomplete' => 'incomplete or failed', 'decided' => 'already decided'] as $key => $label) {
         if ($skipped[$key] > 0) {
             $notes[] = "{$skipped[$key]} {$label}";
         }
