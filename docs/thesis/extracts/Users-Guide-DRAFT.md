@@ -6,8 +6,7 @@ already taken for the Description of Prototype (`docs/thesis/figures/`), so the 
 Description show the same screens. The step names and button names are copied from the real pages.
 
 **Where it goes:** in `... Contents v9.docx`, under "APPENDIX E. USER'S GUIDE". Insert each picture
-from `docs/thesis/figures/` in Word. A few staff modules have no screenshot yet; those sections say
-`[Insert the picture here: ...]`.
+from `docs/thesis/figures/` in Word.
 
 ---
 
@@ -351,12 +350,13 @@ as described in the next pages. Each user sees only the modules of the role.
 
 # Part 3. Other staff modules
 
-These modules are older and have no picture in this draft. Take a screenshot of each page and insert it
-under the title, as in the sections above.
+These modules are older than the census work; each shows the main page of the module.
 
 ## Blotter Records Instruction (Chairman and Secretary)
 
-[Insert the picture here: the Blotter Records list and the Add Blotter Record form]
+![Blotter Records list](../figures/fig-ug-blotter-list.jpg)
+
+![Add Blotter Record form](../figures/fig-ug-blotter-form.jpg)
 
 **How to Use:**
 
@@ -366,7 +366,9 @@ under the title, as in the sections above.
 
 ## Officials and Staff Records Instruction (Chairman)
 
-[Insert the picture here: the Officials & Staff Records list and the Add Official/Staff form]
+![Officials and Staff Records list](../figures/fig-ug-officials-list.jpg)
+
+![Add Official/Staff form](../figures/fig-ug-officials-form.jpg)
 
 **How to Use:**
 
@@ -376,7 +378,7 @@ under the title, as in the sections above.
 
 ## Revenue Records Instruction (Chairman and Secretary)
 
-[Insert the picture here: the Revenue Records list]
+![Revenue Records list](../figures/fig-ug-revenue.jpg)
 
 **How to Use:**
 
@@ -385,7 +387,7 @@ under the title, as in the sections above.
 
 ## Announcements Instruction (Chairman and Secretary)
 
-[Insert the picture here: the New Announcement form]
+![New Announcement form](../figures/fig-ug-announcement-form.jpg)
 
 **How to Use:**
 
@@ -396,7 +398,7 @@ under the title, as in the sections above.
 
 ## Court Reservations Instruction (Chairman and Secretary)
 
-[Insert the picture here: the Court Reservations list and a reservation]
+![Court Reservations list](../figures/fig-ug-court-reservations.jpg)
 
 **How to Use:**
 
@@ -410,9 +412,8 @@ under the title, as in the sections above.
 ## Notes for you (not part of the paper)
 
 1. **Match your live address.** Replace `[address of the live site]` after the installation.
-2. **Five sections have no picture** (Blotter, Officials, Revenue, staff Announcements and staff Court
-   Reservations). Capture them the same way as the other figures, or leave them as a text list.
-3. **Chairman login:** the screenshots were taken as the Secretary, Health Worker and Administrator.
+2. **Pictures:** all sections have one. The Part 3 pictures (`fig-ug-*.jpg`) were taken as the Chairman.
+3. **Roles:** the other screenshots were taken as the Secretary, Health Worker and Administrator.
    The Chairman has the Secretary's screens plus Officials and the Audit Trail.
 4. **The references** show one screenshot per page. This draft uses one or two per module, and the
    list of steps is 3 to 7 lines each, like theirs.
