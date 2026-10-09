@@ -5,6 +5,11 @@ Resident Records, the survey and BHW intake, with a Vaccination and an Employmen
 `scripts/migrate-census-fields.php`). Still parked: indigenous / 4Ps, relationship to the household head, and anything else
 that waits for the real census form.
 
+**Update (2026-10-09):** the barangay's real forms arrived (`docs/thesis/forms/`).
+They change the plan: see **section 7** (survey revamp into a household roster,
+household-composition report, quarterly CBMR). Draft for documentation only;
+nothing in section 7 is built or approved.
+
 **Original status:** PARKED (2026-10-07). Waiting for a sample of the barangay's
 actual census form (the DILG **RBI** Form A / Form B, plus whatever the
 adviser expects). **Nothing here is built.** Resume by comparing that form
@@ -123,3 +128,223 @@ household head's.
    adviser.
 4. Then build section 5 in one pass (migration, survey, intake, Resident
    Records, validation), with checklist steps.
+
+## 7. Revision 2026-10-09: the barangay's real forms (DRAFT, not built)
+
+Source files, in `docs/thesis/forms/` (scans, rotated, handwriting is hard
+to read in places):
+
+| File | What it is |
+|---|---|
+| `Survey Template.pdf` p.1 | "Data of Household" roster, one row per person: household number, barangay, complete address, number of households (families), name, position in family, age, civil status, occupation, contact number. Prepared by the Barangay Secretary, noted by the Captain. |
+| `Survey Template.pdf` p.2 | Per-sitio household-composition summary: households without a mother / female guardian, without a father / male guardian, each with female children, male children, or a male / female companion, plus a total. |
+| `Survey 1 - Filled.pdf` | Roster filled in for Sitio Aplaya: 19 people in about 7 households. |
+| `Survey 2 - Filled.pdf` | The p.2 summary for Aplaya (all guardian-type counts 0). |
+| `CBMR Report.jpg` | Quarterly Community Based Monitoring Report (health and sanitation tally). Only the first page was supplied; it ends at TB cured, so there may be more. |
+
+### 7.1 Decisions (user, 2026-10-09)
+
+1. Scope: both the roster survey and the CBMR.
+2. The survey becomes a **household roster** (one household, many members),
+   not one person per submission.
+3. Filled in **both** door to door (BHW) and on the resident portal, to keep
+   data current.
+4. **One head per household**, marked on the roster.
+5. The page-2 summary is a **report computed from the roster**, visible to all
+   staff (see 7.4 for the role conflict).
+6. The CBMR is **filled in by BHWs, quarterly**.
+7. Keep the existing extras (employment, education, sector flags) where they
+   help the reports, and make **highest educational attainment** solid: the
+   barangay reports on ALS (Alternative Learning System) for out-of-school
+   youth and adults (OSYA).
+8. Store **date of birth**, compute age (the form's "age" column).
+
+Follow-up decisions (user, 2026-10-09):
+
+9. **One head per household** (not per family). A household can hold two
+   families, so each member also carries a **family number** (see 7.2).
+10. **Companion = live-in partner** (provisional).
+11. Report access is **Chairman, Secretary and BHW**; the System Administrator
+    stays excluded (still needs adviser confirmation for the BHW).
+12. CBMR health items are **totals only**, no per-person health records,
+    for Data Privacy Act (RA 10173) compliance (see 7.5).
+
+### 7.2 Roster survey: what changes
+
+- New per-member field: **position in the family** (Head, Spouse, Partner,
+  Son, Daughter, Parent, Other relative, Other). A fixed list, with exactly
+  one Head per household (validated).
+- New per-member field: **family number** within the household (default 1;
+  2 for a second family living in the same house, and so on). Not in the
+  approved data dictionary.
+- Household grouping becomes the main survey flow. BHW intake already pins a
+  household and adds members in a row ("Save and add another member"), so
+  extend that; the resident portal submits the household once and adds
+  members.
+- **Name clash to resolve.** On the paper form, "household number" means *how
+  many families live in the house*. In our schema `households.household_number`
+  is a unique ID string. Keep ours as the ID. The **number of families** is
+  *calculated* from the members' family numbers, never typed, so it cannot
+  disagree with the roster. The barangay says two families sometimes share
+  a household; the sample shows "1" per row, i.e. one family per house.
+- Already built and kept: employment status, educational attainment, PWD /
+  solo parent / OFW / OSY flags (`includes/census-fields.php`).
+- **ALS (decided 2026-10-09).** The barangay does not decide who is
+  out of school; it gives the ALS (DepEd) teachers a report with **highest
+  educational attainment** and they handle the rest. So: no ALS flag, no
+  computed out-of-school status, no "currently attending school" field.
+  Instead:
+  - Refine `EDUCATION_LEVELS` so a dropout is distinguishable from a
+    graduate: Elementary, High school (junior) and Senior high school each
+    split into undergraduate / graduate; keep No formal education,
+    Vocational / technical, College (undergraduate / graduate) and
+    Postgraduate. Existing values need mapping in the migration (an old
+    "High school" has no undergraduate / graduate information).
+  - An **Educational Attainment report** (7.3a). The existing `is_osy` flag
+    stays as is, optional, and is not extended.
+  - Research (2026-10-09): DepEd's ALS serves out-of-school youth and
+    adults (RA 11510 defines adult as 18+; DepEd Order 001 s.2026 also names
+    out-of-school children in special cases). PSA's out-of-school youth is
+    15-24, not attending school, no college or post-secondary course, not
+    working. No ALS age range was confirmed, so the report filters by a
+    chosen age range instead of hardcoding one.
+- Duplicate / fraud check and the staff review-and-merge keep working per
+  member, since they loop over `survey_field_labels()`.
+
+### 7.3 Household-composition report (form page 2)
+
+A computed report (Reports filter engine, with CSV and print like the other
+reports), per sitio and overall, from the roster. It needs to know who the
+head, spouse / partner and children are, which is why the position field
+comes first.
+
+| Form column | Derived from the roster |
+|---|---|
+| Total number of households | count of households in the sitio |
+| Without mother / female guardian | no female Head or Spouse |
+| Without father / male guardian | no male Head or Spouse |
+| ... with female children / male children | members in the Son / Daughter positions, by gender |
+| ... with male / female companion | members whose position is **Partner**, by gender. Provisional (2026-10-09): companion is read as a live-in partner; confirm with the barangay. |
+
+Counted per household (decided 2026-10-09). A per-family breakdown is
+possible later, since each member has a family number.
+
+### 7.3a Educational Attainment report (for ALS)
+
+A list report on the Reports filter engine, with CSV and print and the usual
+export logging. Filters: education level (reuse
+`census_education_filter()`), age range (from date of birth), sitio.
+Columns: name, age, highest educational attainment, sitio, contact number;
+nothing more.
+
+Privacy: handing the list to ALS / DepEd is sharing personal data with a
+third party under RA 10173. Keep it to those columns, let the Chairman or
+Secretary decide who receives it, and rely on the export being logged to
+`user_logs`. Same access as the other new reports (7.4).
+
+### 7.4 Permissions
+
+Decided: Chairman, Secretary and BHW. "All staff" was clarified as these
+three; the System Administrator is IT-only with **no** access to resident or
+household data and stays excluded. New `permission_modules()` entry (report
+access via `require_permission()`), default Chairman + Secretary + BHW. The
+BHW having reports is **not in the approved role table**: confirm with the
+adviser (as with the other BHW additions).
+
+### 7.5 CBMR (quarterly, BHW)
+
+Header: barangay, municipality, province, quarter, submitted by. Items on the
+page supplied:
+
+- Population, houses, families, houses with toilet (sanitary / unsanitary),
+  houses without toilet.
+- Water supply source: safe, for follow-up, danger.
+- Married women of reproductive age (15-49) and adolescents (10-25), by sex
+  and civil status.
+- Pregnant women (prenatal check-up, TT doses), high-risk women, post-partum
+  mothers, breastfeeding mothers.
+- Family planning acceptors by method, and current users / drop-outs.
+- Children 0-6 by age band and sex, nutritional status, fully immunized
+  children.
+- Maternal and infant deaths.
+- Garbage disposal (with cover, without cover, burning / garbage truck,
+  none).
+- Communicable disease control: TB patients, TB cured (more may follow).
+
+Roughly three kinds of item:
+
+1. **Derivable from the roster** (population, families, age / sex / civil
+   status counts, children by age band). Computed, never typed.
+2. **Household facts** (toilet, water source, garbage disposal). Collect once
+   per household on the roster, then count.
+3. **Health items about individuals** (pregnancy, family planning, nutrition,
+   immunization, deaths, TB). The open design question.
+
+**Decision for item 3 (2026-10-09): totals only.** The BHW types the
+quarterly totals; the system stores no named person's pregnancy,
+contraception, nutrition, immunization or TB status. That is health data,
+which RA 10173 treats as sensitive personal information; per-person storage
+would need a legal basis or consent, access limits and a retention rule.
+Aggregates give the barangay the report it actually submits with far less
+exposure. The BHW's own logbook and the health center stay the source
+records.
+
+Safeguards:
+
+- Own permission (e.g. `cbmr.view` / `cbmr.edit` / `cbmr.submit`): BHW
+  enters, Chairman and Secretary view and finalize, Administrator none.
+- Status draft, then submitted. A submitted report is locked; a later
+  correction is a logged amendment.
+- Every create, edit, submit, print and export is logged with
+  `log_activity()` (Audit Trail).
+- Report at barangay level only. Do **not** break health totals down by
+  sitio or household: a count of 1 in a small area identifies a person.
+- Derived items (roster) are read-only; the typed items are separate.
+- Add the CBMR to the Privacy Policy's "what we collect". Aggregate totals
+  are not personal data, so no retention rule is needed.
+- Per-person health tracking, if ever wanted, is a separate feature that
+  needs the adviser's approval first.
+
+Build sketch: a `cbmr_reports` table (one row per quarter, status draft /
+submitted, `submitted_by`) with typed totals, the derived items filled in
+automatically, printable in the barangay's layout. Not in the approved data
+dictionary.
+
+### 7.6 Open questions
+
+Settled 2026-10-09: head per household, family number per member, totals-only
+CBMR (and it is a single page), Chairman + Secretary + BHW access, companion
+means live-in partner (confirmed), page 2 counted per household, ALS handled
+by an Educational Attainment report only, and the adviser has approved the BHW
+access and the new columns and tables (user's word; no date or document
+recorded here).
+
+Portal roster (decided): a **verified** resident may add members of **their
+own household** only; nothing goes live, each member enters the existing
+survey review queue as pending, marked "reported by the household head", and a
+BHW or the Secretary verifies it (the duplicate / fraud checks and the merge
+already apply). Minimal fields for others (name, date of birth, sex, civil
+status, position, family number, occupation, education, optional contact), no
+ID numbers, no sensitive flags unless the person provides them. Adults with
+their own account register themselves. A head cannot edit a verified record
+directly; an edit is a proposal that goes through review.
+
+Still open:
+
+1. Dates / records for the adviser's approval, if the panel asks for them.
+2. A stable ALS definition of age, only if the barangay wants one fixed in
+   the report instead of a filter.
+
+### 7.7 Suggested build order, once approved
+
+1. Migration: position in family, family number, household facility fields
+   (toilet, water source, garbage disposal), finer education levels (7.2); `docs/DATABASE_SCHEMA.sql` update; flag every
+   addition as "not in the approved data dictionary".
+2. Roster survey (BHW intake first, then the portal), validation, review and
+   merge.
+3. Household-composition report and Educational Attainment report (7.3,
+   7.3a), plus their permission.
+4. CBMR: derived items, household facts, BHW-entered totals, quarterly
+   workflow and print layout.
+5. Privacy Policy "what we collect", `README.md` module tables, and the
+   regression checklist.
