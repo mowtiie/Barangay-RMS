@@ -749,6 +749,13 @@ Run `php scripts/migrations/migrate-survey-rounds.php --apply` and `php scripts/
 - [ ] **Save and mark surveyed** marks the household and opens the next one still to visit (a confirmation asks first
       if items are still open). **Add a member who is not listed** opens BHW intake with the household pinned and returns here.
 - [ ] A closed round redirects to its results. The System Administrator gets a 403.
+- [ ] As Secretary, a household with waiting visit changes shows them on its Field Work screen (old to new value) with
+      **Approve the changes that are ready**; Survey Review lists those households in a banner. A head swap proposed
+      in one visit is approved together; a change that would leave two heads stays in Survey Review. The BHW cannot approve.
+- [ ] The CBMR draft shows "N of 35 totals still need a number" (it updates as you type) and "last quarter: N" under each box.
+- [ ] Leaving the Field Work, CBMR, Household or BHW intake form after changing a field asks before discarding; saving does not.
+- [ ] Hover a Reports menu item: a one-line description. Each report page shows the same line under its title.
+- [ ] Forms say "Role in the family" and "Which family in the house" (Residents, BHW intake, My Household), not "Position" / "Family number".
 
 ## What changed since `docs/PROTOTYPE_STATUS.md` (2026-09-04)  why this
 ## checklist doesn't match that doc exactly

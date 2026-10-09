@@ -169,6 +169,7 @@ function render_report_header(array $meta, array $filters, array $opts = []): vo
     <header class="report-head">
         <nav class="report-crumb no-print" aria-label="Breadcrumb">Reports <span aria-hidden="true">&rsaquo;</span> <span aria-current="page"><?= esc($meta['title']) ?></span></nav>
         <h1 class="report-title"><?= esc($meta['title']) ?></h1>
+        <?php if ($about = report_hint($meta['title'])): ?><p class="report-about text-muted no-print"><?= esc($about) ?></p><?php endif; ?>
         <p class="report-total" role="status" aria-live="polite"><strong><?= number_format($total) ?></strong> <?= esc($total === 1 ? $one : $many) ?></p>
         <?php if (!empty($meta['summary'])): ?>
             <p class="report-summary text-muted"><?= esc($meta['summary']) ?></p>

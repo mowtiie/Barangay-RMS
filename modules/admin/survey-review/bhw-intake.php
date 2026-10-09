@@ -88,7 +88,7 @@ $households = $can_pick_household
 
                 <div class="card">
                     <div class="card-body">
-                        <form method="post" action="controller.php?action=intake" id="intake-form" enctype="multipart/form-data">
+                        <form method="post" action="controller.php?action=intake" id="intake-form" enctype="multipart/form-data" data-warn-unsaved>
                             <?= csrf_input() ?>
 
                             <?php if ($can_pick_household): ?>

@@ -350,8 +350,9 @@ function cbmr_pending_report(PDO $pdo, ?string $today = null): ?array
  * @param array<string,int>      $derived  counted figures (live, or the frozen ones of a submitted report)
  * @param array<string,int|null> $typed    saved totals
  * @param array<string,mixed>    $old      raw posted 'typed' values after a failed save (win over $typed)
+ * @param array<string,int|null> $previous last quarter's totals, shown as a hint under each box
  */
-function render_cbmr_table(array $derived, array $typed, bool $editable, array $old = []): void
+function render_cbmr_table(array $derived, array $typed, bool $editable, array $old = [], array $previous = []): void
 {
     $e = static fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
     ?>
@@ -377,6 +378,7 @@ function render_cbmr_table(array $derived, array $typed, bool $editable, array $
                         <?php $shown = array_key_exists($key, $old) ? (string) $old[$key] : (isset($typed[$key]) ? (string) $typed[$key] : ''); ?>
                         <input type="number" class="form-input cbmr-input" id="typed_<?= $e($key) ?>" name="typed[<?= $e($key) ?>]"
                                min="0" max="<?= CBMR_TYPED_MAX ?>" step="1" inputmode="numeric" value="<?= $e($shown) ?>">
+                        <?php if (isset($previous[$key])): ?><small class="cbmr-hint">last quarter: <?= number_format((int) $previous[$key]) ?></small><?php endif; ?>
                     <?php else: ?>
                         <?= isset($typed[$key]) ? number_format((int) $typed[$key]) : '<span class="text-muted">not entered</span>' ?>
                     <?php endif; ?>
@@ -388,6 +390,15 @@ function render_cbmr_table(array $derived, array $typed, bool $editable, array $
     <?php
 }
 
+/** Last quarter's typed totals, or [] when there is no earlier report. @return array<string,int|null> */
+function cbmr_previous_typed(PDO $pdo, int $year, int $quarter): array
+{
+    [$py, $pq] = cbmr_previous_period($year, $quarter);
+    $stmt = $pdo->prepare('SELECT typed_data FROM cbmr_reports WHERE report_year = ? AND report_quarter = ? AND archive IS NULL');
+    $stmt->execute([$py, $pq]);
+    return json_decode((string) $stmt->fetchColumn(), true) ?: [];
+}
+
 /** The few styles the CBMR pages share. */
 function cbmr_page_styles(): string
 {
@@ -397,6 +408,9 @@ function cbmr_page_styles(): string
 .cbmr-indent { padding-left: 2rem; }
 .cbmr-value { text-align: right; white-space: nowrap; width: 9rem; }
 .cbmr-input { width: 7rem; text-align: right; }
+.cbmr-hint { display: block; font-size: .75rem; opacity: .7; }
+.cbmr-ready { border: 1px solid rgba(127,127,127,.4); border-radius: 10px; padding: .6rem .9rem; margin: 0 0 1rem; max-width: 720px; }
+.cbmr-ready.is-ready { border-color: var(--color-success, #15803d); }
 .cbmr-head { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .25rem 1.5rem; margin: 0 0 1rem; max-width: 720px; }
 .cbmr-head dt { font-size: .8rem; opacity: .7; margin: 0; }
 .cbmr-head dd { margin: 0 0 .5rem; font-weight: 600; }
