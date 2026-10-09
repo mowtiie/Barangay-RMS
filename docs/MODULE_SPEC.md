@@ -402,6 +402,15 @@ leaving the system is logged).
   count per status; opens on the **Unemployed** list, "All" shows
   everybody. Students, retirees and homemakers are not counted as
   unemployed. Uses `employment_status` (see 2.2).
+- **Educational Attainment Report** (2026-10-09)  active residents with
+  their highest educational attainment: the list the barangay gives ALS
+  (Alternative Learning System, DepEd), whose teachers decide who to enrol.
+  Filters: education level (or Not recorded), age range and age group, sitio,
+  name. Least schooling first. Columns are kept to name, age, education,
+  sitio and contact number (no date of birth, address or ID), and every
+  export is logged. Chairman, Secretary and BHW (permission
+  `report_education.view`); not the System Administrator. See
+  `docs/CENSUS_FIELDS_PLAN.md` 7.2 and 7.3a.
 - **Household Composition Report** (2026-10-09)  page 2 of the barangay's
   "Data of Household" form, counted from the roster (position in the family,
   gender, household): households **without a mother or female guardian**,
