@@ -736,6 +736,15 @@ Run `php scripts/migrations/migrate-survey-rounds.php --apply` and `php scripts/
       Edit a resident afterwards: the closed round's numbers do not move.
 - [ ] The System Administrator cannot open Survey Rounds.
 
+### M4c. Near-duplicates and CBMR draft clashes
+- [ ] In BHW Intake, enter someone whose name is spelled slightly differently from a resident with the same birth date.
+      The save message notes that someone similar is on file, the Survey Review row shows **Possible Duplicate**, the review page
+      lists the similar person, and **Verify clean ones** skips it.
+- [ ] Entering the exact same person twice is still refused while the first is waiting.
+- [ ] In Resident Records, add a person who looks like an existing one: refused with the names listed until you tick "This is a different person".
+- [ ] Open the same CBMR draft in two browsers. Save a different line in each: the second save says the changes were combined.
+      Type different numbers for the same line: nothing is saved and both numbers are shown. The draft shows who saved last.
+
 ### M4b. Sitios (managed list)
 Run `php scripts/migrations/migrate-sitios.php --apply` first on an existing database.
 - [ ] As Secretary, **Settings, Sitios** lists the seven sitios with household and resident counts. Adding a duplicate or a

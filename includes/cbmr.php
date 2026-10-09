@@ -390,6 +390,55 @@ function render_cbmr_table(array $derived, array $typed, bool $editable, array $
     <?php
 }
 
+/**
+ * Combine a draft that was saved by someone else while you were editing it (a three-way merge by line).
+ * $base is what your form showed when you opened it, $saved is what is saved now, $mine is what you
+ * posted. A line only you changed keeps yours, a line only they changed keeps theirs, and a line both
+ * changed differently is a conflict (your number is kept in the result, so you can decide).
+ *
+ * @param array<string,int|null> $base
+ * @param array<string,int|null> $saved
+ * @param array<string,int|null> $mine
+ * @return array{0: array<string,int|null>, 1: array<int,array{label:string,saved:?int,mine:?int}>} [merged, conflicts]
+ */
+function cbmr_merge_typed(array $base, array $saved, array $mine): array
+{
+    $labels = [];
+    foreach (cbmr_layout() as $item) {
+        if (($item['type'] ?? '') === 't') {
+            $labels[$item['key']] = $item['label'];
+        }
+    }
+    $merged = [];
+    $conflicts = [];
+    foreach ($labels as $key => $label) {
+        $b = $base[$key] ?? null;
+        $s = $saved[$key] ?? null;
+        $m = $mine[$key] ?? null;
+        if ($m === $b) {
+            $merged[$key] = $s;              // you did not touch it: keep what is saved now
+        } elseif ($s === $b || $s === $m) {
+            $merged[$key] = $m;              // only you changed it (or you both typed the same)
+        } else {
+            $merged[$key] = $m;              // both changed it differently
+            $conflicts[] = ['label' => $label, 'saved' => $s, 'mine' => $m];
+        }
+    }
+    return [$merged, $conflicts];
+}
+
+/** Who last saved this draft, and when: ['name' => ..., 'when' => ...], or null when it was never saved. */
+function cbmr_last_saver(PDO $pdo, int $report_id): ?array
+{
+    $stmt = $pdo->prepare(
+        "SELECT CONCAT_WS(' ', u.fname, u.lname) AS name, l.log_date AS `when`
+         FROM user_logs l JOIN users u ON u.id = l.user_id
+         WHERE l.description LIKE ? ORDER BY l.id DESC LIMIT 1"
+    );
+    $stmt->execute(['Saved CBMR #' . $report_id . ' draft%']);
+    return $stmt->fetch() ?: null;
+}
+
 /** Last quarter's typed totals, or [] when there is no earlier report. @return array<string,int|null> */
 function cbmr_previous_typed(PDO $pdo, int $year, int $quarter): array
 {

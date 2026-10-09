@@ -278,6 +278,15 @@ foreach ($households as $h) {
         </div>
     </fieldset>
 
+    <?php if (!empty($old['dup_found']) || !empty($old['confirm_new'])): ?>
+        <div class="form-group">
+            <label class="check-row" style="display:flex; gap:var(--spacing-8); align-items:flex-start; font-weight:normal; cursor:pointer;">
+                <input type="checkbox" name="confirm_new" value="1" <?= !empty($old['confirm_new']) ? 'checked' : '' ?> style="margin-top:4px;">
+                <span>This is a different person from the one(s) named above</span>
+            </label>
+        </div>
+    <?php endif; ?>
+
     <div class="form-actions">
         <button type="submit" class="btn btn-primary">Save</button>
         <a href="index.php" class="btn btn-secondary">Cancel</a>

@@ -115,18 +115,38 @@ function handle_save(bool $submit): void
         redirect($form);
     }
 
+    // Someone else saved this draft after the form was opened? Merge line by line; stop on a real clash.
+    $merge_note = '';
+    $base = isset($_POST['base_json']) && is_string($_POST['base_json']) ? json_decode($_POST['base_json'], true) : null;
+    $saved_now = json_decode((string) $report['typed_data'], true) ?: [];
+    if (is_array($base) && $base != $saved_now) {
+        [$typed, $conflicts] = cbmr_merge_typed($base, $saved_now, $typed);
+        $saver = cbmr_last_saver($pdo, $id);
+        $who = $saver ? $saver['name'] . ' at ' . format_date($saver['when'], 'M j, g:i A') : 'someone else';
+        if ($conflicts) {
+            $errors = ['Nothing was saved. ' . ucfirst($who) . ' saved this draft while you were editing it, and you both typed different numbers for:'];
+            foreach ($conflicts as $c) {
+                $errors[] = '"' . $c['label'] . '": saved total is ' . ($c['saved'] ?? 'empty') . ', you typed ' . ($c['mine'] ?? 'empty') . '.';
+            }
+            $errors[] = 'The boxes below show your number for those lines and the saved numbers for everything else. Check them, then press Save draft again.';
+            flash_form_errors($errors, ['typed' => $typed]);
+            redirect($form);
+        }
+        $merge_note = ' Your changes were combined with those saved by ' . $who . '.';
+    }
+
     $json = json_encode($typed);
     $pdo->prepare("UPDATE cbmr_reports SET typed_data = ?, date_modified = NOW() WHERE id = ? AND status = ?")
         ->execute([$json, $id, CBMR_STATUS_DRAFT]);
 
     if (!$submit) {
         log_activity((int) $_SESSION['user_id'], "Saved CBMR #$id draft ($label)");
-        redirect($form, 'Draft saved.', 'success');
+        redirect($form, 'Draft saved.' . $merge_note, 'success');
     }
 
-    [$missing] = cbmr_validate_typed($_POST, true);
+    [$missing] = cbmr_validate_typed(['typed' => $typed], true);
     if ($missing) {
-        flash_form_errors(array_merge(['Your totals were saved, but the report cannot be submitted yet:'], $missing), $_POST);
+        flash_form_errors(array_merge(['Your totals were saved, but the report cannot be submitted yet:'], $missing), ['typed' => $typed]);
         redirect($form);
     }
 
@@ -145,7 +165,7 @@ function handle_save(bool $submit): void
     }
 
     log_activity((int) $_SESSION['user_id'], "Submitted CBMR #$id ($label)" . ($late ? ', late' : ''));
-    redirect(BASE_URL . '/modules/admin/cbmr/view.php?id=' . $id, 'Report submitted and locked.', 'success');
+    redirect(BASE_URL . '/modules/admin/cbmr/view.php?id=' . $id, 'Report submitted and locked.' . $merge_note, 'success');
 }
 
 function handle_reopen(): void

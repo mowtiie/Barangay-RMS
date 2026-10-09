@@ -251,6 +251,7 @@ The Administrator has no role in collecting or reporting census data.
 |---|---|---|
 | The same person is already on file | The submission is flagged as a possible duplicate (same name and birth date, or the same ID number). | Choose **Update to an existing resident**. |
 | Same name and birth date but a different person | The system still flags a match. | Choose **Genuinely new resident**. |
+| A near-duplicate: a spelling variation ("Jon" and "John", "Dela Cruz" and "Delacruz"), a typo in the birth date, or an abbreviation ("Ma." for "Maria") | The submission gets the **Possible Duplicate** flag, is left out of bulk approval, and the review page lists the similar people already on file or waiting. The BHW sees a note when saving. Resident Records asks you to tick "This is a different person" before adding someone who looks like an existing record. | If it is the same person, reject with the reason "duplicate". The system never merges or blocks on its own. |
 | Two submissions for one person | The second is refused while the first waits. | Approve or reject the first. |
 | A change would give a household two heads | It is not approved in bulk and stays in Survey Review. | Review it, fix the current head first. |
 | The person moved to another household | A bulk approval skips it. | Review it individually or fix the household in Resident Records. |
@@ -269,6 +270,7 @@ The Administrator has no role in collecting or reporting census data.
 | A figure is wrong after submit | The report is locked. | Secretary or Chairman presses **Reopen report** with a reason. The counted figures are recalculated when it is submitted again. |
 | Roster changes after submit | The submitted counts do not change. | Nothing needed. They describe the day it was submitted. |
 | Totals that do not add up | A "Please recheck" note appears. It never blocks. | Recheck the logbook. |
+| Two people edit the same draft | If you save after someone else did, your changes are merged line by line. If you both typed different numbers for the same line, nothing is saved and both numbers are shown. The form says who saved last and when. | Agree on the number, then save again. Still best to have one owner for the CBMR. |
 | Households without facilities recorded | They are counted under "no information yet". | Record facilities in the next visit. |
 | People with no household | They are counted in the population but not in the houses count. | Link them to a household. |
 | Burning vs garbage truck | They are counted together on the paper form's line. | Record the real choice anyway. |

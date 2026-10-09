@@ -273,7 +273,7 @@ function handle_bulk_verify(): void
             $skipped['household']++; // reported by someone else (household report): a person looks at it first
             continue;
         }
-        if ((int) $row['duplicate_flag'] === 1 || find_matching_resident($pdo, $data) || survey_head_conflict($pdo, $data) !== null) {
+        if ((int) $row['duplicate_flag'] === 1 || find_matching_resident($pdo, $data) || find_similar_residents($pdo, $data, null, false, 1) || survey_head_conflict($pdo, $data) !== null) {
             $skipped['flagged']++; // a second Head for the household needs a person to look at it too
             continue;
         }
@@ -409,6 +409,8 @@ function handle_intake(): void
 
     try {
         $match = find_matching_resident($pdo, $data);
+        $similar = find_similar_residents($pdo, $data, null, false, 1);
+        $dup_flag = survey_duplicate_flag($pdo, $data);
 
         $stmt = $pdo->prepare(
             'INSERT INTO survey_submissions
@@ -418,7 +420,7 @@ function handle_intake(): void
         $stmt->execute([
             SURVEY_VIA_BHW,
             json_encode($data, JSON_UNESCAPED_UNICODE),
-            $match ? 1 : 0,
+            $dup_flag,
             VERIFICATION_PENDING,
         ]);
 
@@ -430,7 +432,7 @@ function handle_intake(): void
         // normally.
         log_activity(
             (int) $_SESSION['user_id'],
-            "BHW intake: submitted survey #$new_id" . ($match ? '  possible duplicate flagged' : '') . (isset($data['_photo']) ? ' (with ID photo)' : '')
+            "BHW intake: submitted survey #$new_id" . ($dup_flag ? '  possible duplicate flagged' : '') . (isset($data['_photo']) ? ' (with ID photo)' : '')
         );
 
         // "Save and add another member": keep the household / sitio / house
@@ -446,7 +448,7 @@ function handle_intake(): void
                 'last'         => $full_name,
                 'fw_round'     => (int) ($prev['fw_round'] ?? 0),
             ];
-            redirect('bhw-intake.php', "Saved $full_name. Add the next member below.", 'success');
+            redirect('bhw-intake.php', "Saved $full_name. Add the next member below." . ($similar || $match ? ' Note: someone similar is already on file, so the Secretary will compare them.' : ''), 'success');
         }
         $back_round = (int) ($_SESSION['intake_ctx']['fw_round'] ?? 0);
         unset($_SESSION['intake_ctx']);
@@ -454,7 +456,7 @@ function handle_intake(): void
             redirect(BASE_URL . '/modules/admin/survey-rounds/fieldwork.php?id=' . $back_round . '&household=' . $household_id, "Saved $full_name. It goes to the Secretary for review.", 'success');
         }
 
-        redirect('index.php', "Survey recorded for $full_name. It will still go through the same review as an online submission.", 'success');
+        redirect('index.php', "Survey recorded for $full_name. It will still go through the same review as an online submission." . ($similar || $match ? ' Note: someone similar is already on file, so the Secretary will compare them.' : ''), 'success');
     } catch (PDOException $e) {
         survey_photo_delete($data['_photo'] ?? null);
         error_log('BHW survey intake failed: ' . $e->getMessage());

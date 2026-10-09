@@ -34,6 +34,8 @@ if (!$submission) {
 
 $data = json_decode($submission['submitted_data'], true) ?: [];
 $match = find_matching_resident($pdo, $data);
+$similar = find_similar_residents($pdo, $data, $match ? (int) $match['id'] : null);
+$similar_pending = find_similar_pending($pdo, $data, (int) $submission['id']);
 $is_pending = $submission['verification_status'] === VERIFICATION_PENDING;
 // BHW can review the comparison but not act on it  see the header note.
 // Permission-driven now (module 2.8.4): the form shows only for a role
@@ -122,6 +124,27 @@ $message = get_message();
                             </p>
                         <?php else: ?>
                             <p class="text-muted">No existing resident record matched this submission's name+date of birth or government ID number.</p>
+                        <?php endif; ?>
+
+                        <?php if ($similar || $similar_pending): ?>
+                            <div class="alert alert-info">
+                                <strong>Someone similar is already on file or waiting.</strong>
+                                The names or the birth date are close but not identical (a spelling variation or a typing mistake?).
+                                If it is the same person, reject this one with the reason "duplicate" instead of adding them again.
+                                <ul>
+                                    <?php foreach ($similar as $s): ?>
+                                        <li>
+                                            <?php if (has_permission('residents.edit')): ?><a href="../residents/form.php?id=<?= (int) $s['id'] ?>" target="_blank" rel="noopener"><?= esc(dup_person_label($s)) ?></a><?php else: ?><?= esc(dup_person_label($s)) ?><?php endif; ?>
+                                            <?= $s['household_number'] ? ' &middot; household ' . esc($s['household_number']) : '' ?>
+                                            <?= $s['sitio'] ? ' &middot; ' . esc($s['sitio']) : '' ?>
+                                            <?= $s['residency_status'] !== 'Active' ? ' &middot; ' . esc($s['residency_status']) : '' ?>
+                                        </li>
+                                    <?php endforeach; ?>
+                                    <?php foreach ($similar_pending as $p): ?>
+                                        <li>Another survey still waiting: <a href="review.php?id=<?= (int) $p['id'] ?>"><?= esc($p['name']) ?> (born <?= esc(format_date($p['dob'], 'M j, Y')) ?>)</a> via <?= esc(survey_via_label($p['via'])) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
                         <?php endif; ?>
 
                         <?php if (survey_is_roster($data)): ?>
