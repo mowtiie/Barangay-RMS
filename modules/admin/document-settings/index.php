@@ -1,52 +1,18 @@
 <?php
 /**
- * =====================================================================
- * FEES & VALIDITY  modules/admin/document-settings/index.php
- * =====================================================================
- * Module 2.6.1 (docs/MODULE_SPEC.md), now also covering Phase 13's court
- * reservation fee. Displayed to staff as "Fees & Validity"  the one
- * place they set what residents pay for anything  but the folder path
- * and the `document_settings.edit` permission key are left unchanged to
- * avoid an unnecessary rename cascade through permissions-catalog.php,
- * the sidebar, and Audit Trail text; only the user-facing label changed.
- *
- * Independent things on one form/one save:
- *   - the peso fee for each of the 4 canonical documents  previously a
- *     hardcoded constant (includes/document-fees.php) nobody could
- *     change without a code deploy. Not a CRUD module: the four document
- *     TYPES themselves are fixed by the approved revisions (CLAUDE.md:
- *     "do not add a 5th"), so this only edits `fee_amount`  no
- *     add/archive.
- *   - (2026-10, per adviser) each document's VALIDITY period in months
- *     (how long the ISSUED document stays good for its purpose, not how
- *     long we keep its data  see includes/document-validity.php's file
- *     header), same `document_type` row: 0 means "never expires", bounded
- *     by DOCREQ_VALIDITY_MIN/MAX_MONTHS. Picked from a preset dropdown
- *     (docreq_validity_presets()) with a "Custom" number for
- *     anything else.
- *   - the printable copies per online document (barangay_settings
- *     'docreq_online_copies', moved here from Barangay Settings in the
- *     2026-10 UX pass so every per-document rule sits on one page).
- *   - the flat court reservation fee (Phase 13), stored in
- *     `barangay_settings` under the 'Fees' catalog group (see
- *     includes/barangay-settings.php)  the two barangay_settings keys
- *     here are both in that group, which is how this page and Barangay
- *     Settings split one catalog without either touching the other's.
- *
- * 2026-10 UX pass: each row shows, live as you type (initFeeSettings()
- * in ui.js), what the value means for residents (free online / paid via
- * PayMongo / walk-in only), changed fields are highlighted, a sticky bar
- * counts unsaved changes, leaving with unsaved edits warns, and Save
- * shows an old → new summary to confirm first.
- *
- * require_permission(), not require_role()  this is an ordinary
- * operational module gated through role_permissions like any other
- * (default: Chairman + Secretary, see includes/permissions-catalog.php).
- * Deliberately NOT System Administrator: fee-setting is a barangay
- * revenue/policy decision, the same category of thing the 2026-09
- * "not a super-user" revision already excluded the Administrator from
- * (CLAUDE.md role table).
- * =====================================================================
+ * Fees & Validity (module 2.6.1): the one place staff set what residents pay, on one form and one
+ * save: the fee and the validity of each of the 4 canonical documents (months; 0 = never expires,
+ * bounded by DOCREQ_VALIDITY_MIN/MAX_MONTHS), the printable copies per online document
+ * (barangay_settings 'docreq_online_copies') and the flat court reservation fee. The 4 document types
+ * are fixed (CLAUDE.md), so this edits values only: no add or archive. Validity is about the issued
+ * document, not data retention (includes/document-validity.php).
+ * The folder name and the `document_settings.edit` key predate the label "Fees & Validity" and were
+ * left unchanged to avoid a rename cascade. The two barangay_settings keys are in the 'Fees' catalog
+ * group, which is how this page and Barangay Settings split one catalog.
+ * Gated by require_permission() (default Chairman + Secretary), deliberately NOT the System
+ * Administrator: fees are a barangay policy and revenue decision (CLAUDE.md role table).
+ * initFeeSettings() in ui.js shows what each value means for residents, highlights changes and
+ * confirms old -> new.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

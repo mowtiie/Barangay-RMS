@@ -1,12 +1,4 @@
 <?php
-/**
- * =====================================================================
- * BLOTTER REPORT  modules/admin/reports/blotter.php
- * =====================================================================
- * Cases (blotters) with status breakdown and date filed.
- * Filter: status dropdown (Scheduled / Active / Settled / All)
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 

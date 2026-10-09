@@ -1,24 +1,11 @@
 <?php
 /**
- * =====================================================================
- * EDUCATIONAL ATTAINMENT REPORT  modules/admin/reports/education.php
- * =====================================================================
- * Active residents with their highest educational attainment, the list the
- * barangay hands to ALS (the Alternative Learning System, DepEd) so its
- * teachers can decide who to enrol. The barangay does NOT decide who is
- * out of school (docs/plans/CENSUS_FIELDS_PLAN.md 7.2): it supplies accurate
- * attainment, and ALS takes it from there.
- *
- * Deliberately minimal columns (RA 10173, data minimisation): name, age,
- * education, sitio and contact number. No date of birth, address or ID.
- * Sharing the list with ALS / DepEd is sharing personal data with a third
- * party: the Chairman or Secretary decides who receives it, and every export
- * is logged to the Audit Trail by handle_report_export().
- *
- * Option list: EDUCATION_LEVELS (and the older, unsplit EDUCATION_LEGACY
- * values) in includes/census-fields.php. Permission:
- * report_education.view (Chairman, Secretary, BHW; not the Administrator).
- * =====================================================================
+ * The list the barangay hands ALS (DepEd's Alternative Learning System): active residents with their
+ * highest educational attainment. The barangay does NOT decide who is out of school
+ * (docs/plans/CENSUS_FIELDS_PLAN.md 7.2); ALS does.
+ * Deliberately minimal columns (RA 10173): name, age, education, sitio, contact number. Sharing the
+ * list with ALS / DepEd is sharing personal data with a third party: the Chairman or Secretary decides
+ * who receives it, and every export is logged by handle_report_export().
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

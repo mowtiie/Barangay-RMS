@@ -1,15 +1,7 @@
 <?php
 /**
- * =====================================================================
- * SYSTEM USERS CONTROLLER  modules/admin/users/controller.php
- * =====================================================================
- * Same dispatch pattern as Residents/Officials/Households/Blotters:
- * add/edit/archive via ?action=. This module manages the STAFF `users`
- * table only (System Administrator, Barangay Chairman, Barangay
- * Secretary, Barangay Health Worker)  Resident accounts live in
- * resident_records and are NOT managed here (see validate_user_input()
- * below for why "Resident" isn't a selectable role in this form).
- * =====================================================================
+ * Manages the STAFF `users` table only. Resident accounts live in resident_records and are not managed
+ * here, which is why "Resident" is not a selectable role (see validate_user_input()).
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

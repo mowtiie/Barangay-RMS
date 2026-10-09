@@ -1,27 +1,8 @@
 <?php
 /**
- * =====================================================================
- * SURVEY REVIEW QUEUE  modules/admin/survey-review/index.php
- * =====================================================================
- * Defaults to the Pending queue (MODULE_SPEC.md 1.1.3), oldest first 
- * same as Resident Verification, so nothing sits ignored at the bottom.
- * A Status filter (Pending/Verified/Rejected/All) and a Flag filter
- * uncover the decision history one dropdown away, same pattern as Court
- * Reservations / Document Requests. duplicate_flag=1 rows get a visible
- * warning badge so reviewers know to look closer at review.php's
- * side-by-side comparison before deciding.
- *
- * Role check: System Administrator, Barangay Secretary, Barangay
- * Health Worker. Deliberately NOT Chairman, even though CLAUDE.md's
- * role table normally gives Chairman everything Secretary can do 
- * this queue exists to compare a submission against another resident's
- * PII to decide if it's a duplicate, the same category of sensitive
- * lookup Resident Verification narrows to Admin+Secretary only (see
- * that module's index.php comment). BHW is admitted specifically
- * because MODULE_SPEC.md 1.1.3 names BHW as one of the two roles who
- * can verify survey data  this is BHW's one and only admin-side module
- * (CLAUDE.md: BHW gets "data-collection modules only").
- * =====================================================================
+ * The review queue (survey_review.view). Defaults to Pending, oldest first, so nothing sits ignored;
+ * the Status and Flag filters show the decision history. duplicate_flag=1 rows get a warning badge so
+ * reviewers look closer at review.php's side-by-side comparison.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

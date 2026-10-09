@@ -1,23 +1,11 @@
 <?php
 /**
- * =====================================================================
- * DATA RETENTION PERIODS  modules/admin/data-retention/index.php
- * =====================================================================
- * Settings → Data Retention. Lets staff with data_retention.edit
- * (default: Chairman + Secretary; adjustable in Role Permissions 2.8.4)
- * set how many days each kind of personal data is kept before the daily
- * retention job (includes/data-retention.php) deletes or erases it
- * within fixed min/max bounds per rule. The published Privacy Policy /
- * Terms render from the same values, so they update automatically.
- *
- * Shortening a period applies to existing records, so a shortening goes
- * through a preview (?confirm=1): a dry run of the job with the new
- * values, showing how many records would be erased at the next run
- * BECAUSE of the change, before anything is saved. See controller.php.
- *
- * Not the System Administrator  same reasoning as 2.6.1 / 2.8.5: this
- * governs resident data, not IT infrastructure.
- * =====================================================================
+ * Settings > Data Retention: staff with data_retention.edit (default Chairman + Secretary) set how
+ * many days each kind of personal data is kept, within each rule's min/max. The published Privacy
+ * Policy and Terms render from the same values.
+ * A SHORTENING goes through a preview (?confirm=1): a dry run of the job with the new values, showing
+ * how many records would be erased because of it, before anything is saved (controller.php). Not the
+ * System Administrator: this governs resident data, not IT.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

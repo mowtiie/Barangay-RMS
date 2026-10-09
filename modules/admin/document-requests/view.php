@@ -1,23 +1,12 @@
 <?php
 /**
- * =====================================================================
- * DOCUMENT REQUEST DETAIL  modules/admin/document-requests/view.php
- * =====================================================================
- * One request in full, with the controls for its current state. All
- * state changes POST to controller.php; this page only reads and renders.
- *
- *   Awaiting Payment → nothing to do (issued automatically when the
- *                resident pays); [Archive] to clear an abandoned one
- *   Issued     → copy history; [Reprint] (walk-in) · [Grant extra copy]
- *                (online) · [Revoke] / [Revoke & re-issue] (walk-in);
- *                a pre-revision document with no copy rows keeps its
- *                single QR + [Print Document]
- *   Revoked    → who / when / why; nothing else to do
- *
- * Each button shows only with its permission (document_walkin.issue,
- * document_requests.grant_copy / .revoke); the controller re-checks.
- * 2026-10 revision, Phase 4 (docs/plans/DOCREQ_REVISION_PLAN.md §5.3, §9).
- * =====================================================================
+ * One request with the controls for its state; every change POSTs to controller.php.
+ * - Awaiting Payment: nothing to do (issued when the resident pays); Archive clears an abandoned one.
+ * - Issued: copy history, Reprint (walk-in), Grant extra copy (online), Revoke / Revoke & re-issue
+ *   (walk-in). A pre-revision document with no copy rows keeps its single QR and Print.
+ * - Revoked: who, when, why.
+ * Each button shows only with its permission (document_walkin.issue, document_requests.grant_copy /
+ * .revoke); the controller re-checks.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
@@ -195,7 +184,7 @@ $message = get_message();
                             <span class="text-muted">Filed under the old review flow, which was retired. It isn't issued; the resident can file a new request.</span>
                         <?php elseif ($is_issued): ?>
                             <?php if ($expired): ?>
-                                <span class="text-muted">Issued over <?= docreq_retention_days() ?> days ago — personal details erased under the data retention policy, so it can't be reprinted.</span>
+                                <span class="text-muted">Issued over <?= docreq_retention_days() ?> days ago. Personal details were erased under the data retention policy, so it can't be reprinted.</span>
                             <?php elseif ($can_reprint): ?>
                                 <form method="post" action="controller.php?action=reprint&amp;id=<?= $id ?>" style="display:inline">
                                     <?= csrf_input() ?>

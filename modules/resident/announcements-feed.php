@@ -1,16 +1,8 @@
 <?php
 /**
- * =====================================================================
- * RESIDENTS PORTAL  ANNOUNCEMENTS RSS FEED  announcements-feed.php
- * =====================================================================
- * RSS 2.0 version of announcements.php (MODULE_SPEC.md 1.3), same query
- * and archive/visibility rules, just XML instead of the HTML grid. No
- * login required  RSS readers can't carry a session, and this exposes
- * nothing the public announcements page doesn't already show.
- *
- * Not paginated  a feed reader wants "what's new," not a page browser,
- * so this just returns the most recent ANNOUNCEMENTS_FEED_LIMIT items.
- * =====================================================================
+ * RSS 2.0 version of announcements.php with the same query and visibility rules. No login: RSS readers
+ * cannot carry a session, and it exposes nothing the public page does not. Not paginated: it returns
+ * the latest ANNOUNCEMENTS_FEED_LIMIT items.
  */
 
 require_once __DIR__ . '/../../includes/init.php';

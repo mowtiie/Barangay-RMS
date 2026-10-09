@@ -1,31 +1,11 @@
 <?php
 /**
- * =====================================================================
- * COURT RESERVATION  ONE RESERVATION  modules/admin/court-reservations/view.php
- * =====================================================================
- * The detail page for a single reservation, opened from the list's
- * "Manage" toolbar button.
- *
- * 2026-10 revision (docs/plans/COURT_REVISION_PLAN.md §3.2): no approve /
- * reject. When the court can't be used, staff contact the resident, agree
- * on a new time or a cancellation, then carry it out here:
- *   - Reschedule  (upcoming Confirmed only) new date + time within court
- *     hours, who asked, and why. A resident request outside the policy
- *     shows the reasons and needs "exception for a valid reason".
- *   - Cancel  (upcoming Confirmed only) with a reason the resident sees;
- *     a paid reservation becomes Refund due.
- *   - Mark refunded  (Refund due only) date + how it was paid back.
- * All three POST to controller.php, which re-checks everything.
- *
- * Layout (2026-10 revamp, so staff aren't overwhelmed): the title names the
- * resident, with status / refund badges beside it; the reservation summary
- * sits on the left, one Actions card on the right with each action
- * collapsed (Record refund first and open when a refund is due, Cancel
- * last and red). History and the payment acknowledgement are collapsed.
- *
- * Access: court_reservations.view to open it, court_reservations.manage
- * (checked again in the controller) to act.
- * =====================================================================
+ * One reservation. When the court cannot be used, staff agree a new time or a cancellation with the
+ * resident, then carry it out here: Reschedule and Cancel (upcoming Confirmed only) and Mark refunded
+ * (Refund due only). A resident-requested reschedule outside the policy shows the reasons and needs
+ * "exception for a valid reason". A cancelled paid reservation becomes Refund due.
+ * All three actions POST to controller.php, which re-checks everything. court_reservations.view opens
+ * the page; court_reservations.manage acts.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

@@ -1,15 +1,8 @@
 <?php
 /**
- * =====================================================================
- * RESIDENT RESIDENCY STATUS ("weeding")  modules/admin/residents/status.php
- * =====================================================================
- * Records a real-world life event on a resident: Deceased or Moved Out
- * (or a restore back to Active). Renders the form only  the write goes
- * through controller.php?action=set_status, same render/controller split
- * as form.php. See controller.php's handle_set_status() for the logic
- * and why this is a separate audited action instead of a field on the
- * edit form.
- * =====================================================================
+ * Records a Deceased or Moved Out life event (or a restore to Active): "weeding". Renders the form
+ * only; controller.php?action=set_status writes. It is its own audited action rather than a field on
+ * the edit form (see handle_set_status()).
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

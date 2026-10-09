@@ -1,17 +1,8 @@
 <?php
 /**
- * =====================================================================
- * SHARED HOUSEHOLD FORM  modules/admin/households/_form.php
- * =====================================================================
- * Shared by form.php (add + edit modes). Same pattern as Resident/Officials.
- * Simple form: household_number, address, sitio, plus the optional CBMR facilities (2026-10-09).
- *
- * Expects these variables to already be set by the including page:
- *   $household   assoc array of current DB values (empty [] when adding)
- *   $old         assoc array of resubmitted $_POST values after failed validation
- *   $errors      string[] of validation error messages to display
- *   $form_action where the form POSTs to, e.g. 'controller.php?action=add'
- * =====================================================================
+ * Shared by form.php (add and edit). Expects $household (current values, [] when adding), $old (the
+ * resubmitted POST after a failed validation), $errors and $form_action. Besides household_number,
+ * address and sitio it holds the optional CBMR facilities (toilet, water, garbage).
  */
 
 require_once __DIR__ . '/../../../includes/census-fields.php'; // CBMR household facility option lists (2026-10-09)
@@ -43,7 +34,7 @@ function field_value(string $name, array $old, array $household, string $default
     <div class="form-group">
         <label for="household_number">Household Number *</label>
         <input type="text" id="household_number" name="household_number" class="form-input" value="<?= esc(field_value('household_number', $old, $household)) ?>" required>
-        <small class="text-muted">The number or code you use to identify this household — residents get assigned to it below.</small>
+        <small class="text-muted">The number or code you use to identify this household. Residents get assigned to it below.</small>
     </div>
 
     <div class="form-group">

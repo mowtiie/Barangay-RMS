@@ -1,22 +1,11 @@
 <?php
 /**
- * =====================================================================
- * PERMISSIONS  includes/permissions.php
- * =====================================================================
- * The read side of the data-driven RBAC (module 2.8.4). Answers "may
- * this role do X?" against the `role_permissions` table, with a fixed
- * hardcoded answer for the System Administrator.
- *
- * The GATE functions  require_permission(), and the session cache
- * refresh  live in includes/role-guard.php next to require_role()
- * (that file already owns require_login() and the H3 session
- * revalidation this hooks into). This file is pure lookup + caching and
- * has no dependency on role-guard, so the load order stays clean:
- *   constants -> db -> ... -> permissions.php -> role-guard.php
- *
- * Catalog (the list of modules/actions + per-role defaults) is in
+ * The read side of the data-driven RBAC (module 2.8.4): "may this role do X?" against the
+ * role_permissions table, with a fixed hardcoded answer for the System Administrator. Pure lookup and
+ * caching.
+ * The gates (require_permission() and friends) live in includes/role-guard.php. Load order matters:
+ * constants -> db -> ... -> permissions.php -> role-guard.php. Catalog and defaults:
  * includes/permissions-catalog.php.
- * =====================================================================
  */
 
 require_once __DIR__ . '/constants.php';

@@ -1,12 +1,4 @@
 <?php
-/**
- * =====================================================================
- * BLOTTERS CONTROLLER  modules/admin/blotters/controller.php
- * =====================================================================
- * Same pattern as Residents/Officials/Households: all writes dispatch
- * via ?action= (add/edit/archive).
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 

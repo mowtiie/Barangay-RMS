@@ -1,23 +1,11 @@
 <?php
 /**
- * =====================================================================
- * WALK-IN ISSUANCE  modules/admin/document-requests/walkin.php
- * =====================================================================
- * 2026-10 document request revision, Phase 3 (docs/plans/DOCREQ_REVISION_PLAN.md
- * §3.2, §5.2). Someone is at the counter: look them up, pick the
- * document and purpose, record copies and payment, Issue & Print. No
- * Submitted/Evaluation steps  the document is issued on the spot.
- *
- * The default tab of Document Requests (includes/docreq-tabs.php).
- * Renders only; controller.php?action=issue_walkin does the write and
- * redirects to print.php with the new copies.
- *
- * Autofill: initResidentSearch() (assets/js/ui.js) queries
- * resident-search.php; picking someone fills and locks the applicant
- * fields and sets resident_id. The controller then re-reads those details
- * from Resident Records itself, so the locked fields are a convenience,
- * not the trust boundary.
- * =====================================================================
+ * Walk-in Issuance, the default Document Requests tab: look the person up, pick the document and
+ * purpose, record copies and payment, Issue & Print. There are no review steps; the document is issued
+ * on the spot. Renders only: controller.php?action=issue_walkin writes and redirects to print.php.
+ * Autofill (initResidentSearch() querying resident-search.php) fills and locks the applicant fields
+ * and sets resident_id, but the controller re-reads those details from Resident Records itself, so the
+ * locked fields are a convenience, not the trust boundary.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

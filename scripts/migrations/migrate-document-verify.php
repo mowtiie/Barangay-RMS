@@ -1,22 +1,9 @@
 <?php
 /**
- * =====================================================================
- * DOCUMENT VERIFY RATE-LIMIT MIGRATION  scripts/migrations/migrate-document-verify.php
- * =====================================================================
- * Creates document_verify_attempts, which rate-limits the manual
- * reference-code lookup added to modules/verify-document.php (see that
- * file and docs/DATABASE_SCHEMA.sql's comment on the table). Brings an
- * EXISTING database up to date; a fresh install via
- * scripts/setup/setup-database.php already gets this from
- * docs/DATABASE_SCHEMA.sql directly.
- *
- * Run:
- *     php scripts/migrations/migrate-document-verify.php            # dry run
- *     php scripts/migrations/migrate-document-verify.php --apply     # apply
- *
- * Idempotent: checks the table exists before creating it, so a re-run
- * after a successful --apply is a no-op ("already migrated").
- * =====================================================================
+ * Creates document_verify_attempts, which rate-limits the manual reference-code lookup in
+ * modules/verify-document.php (see the table's comment in docs/DATABASE_SCHEMA.sql). Brings an
+ * EXISTING database up to date; a fresh install gets it from the schema file.
+ * Run: php scripts/migrations/migrate-document-verify.php [--apply]. Idempotent.
  */
 
 if (PHP_SAPI !== 'cli') {

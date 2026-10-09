@@ -1,15 +1,9 @@
 <?php
 /**
- * =====================================================================
- * ANNOUNCEMENT FORM PARTIAL  modules/admin/announcements/_form.php
- * =====================================================================
- * Shared by form.php (add + edit modes). Fields: announcement_title,
- * announcement_desc, and up to 6 optional JPG/PNG/WebP images (images[]),
- * stored in announcements.file_name  see includes/announcement-images.php.
- * On edit, existing images can be removed or made the cover; the page's
- * own script previews the newly picked files. New announcements (not
- * edits) also get the "Alert residents" email / SMS checkboxes.
- * =====================================================================
+ * Shared by form.php (add and edit). Up to 6 optional JPG/PNG/WebP images, stored in
+ * announcements.file_name (includes/announcement-images.php). On edit, existing images can be removed
+ * or made the cover. A new announcement also gets the "Alert residents" email / SMS checkboxes;
+ * editing never re-alerts.
  */
 
 require_once __DIR__ . '/../../../includes/html-sanitizer.php';

@@ -1,45 +1,12 @@
 <?php
 /**
- * =====================================================================
- * ACTIVITY LOGGER  includes/activity-logger.php
- * =====================================================================
- * Writes one row to user_logs  the system's audit log. Staff view it
- * through the Audit Trail report (modules/admin/reports/audit-trail.php,
- * System Administrator + Barangay Chairman only). The separate Utilities
- * "Activity Logs" viewer was removed in the 2026-09 revision (it read
- * the same table)  see docs/MODULE_SPEC.md; the write side here is
- * unchanged.
- *
- * Call log_activity() EVERY TIME a staff user:
- *   - Adds, edits, or archives a record (resident, official, household,
- *     blotter, document request, revenue transaction, etc.)
- *   - Logs in or out
- *   - Approves/releases a document request or court reservation
- *   - Creates or restores a backup
- *
- * Every module in this codebase should call THIS function instead of
- * inserting into user_logs directly, so the logging behavior (and any
- * future changes to it, e.g. adding an IP column) lives in exactly one
- * place. See CLAUDE.md "Database conventions".
- *
- * TWO ACTORS (2026-10, docs/plans/DOCREQ_REVISION_PLAN.md §10): user_logs
- * has a user_id (FK -> the STAFF `users` table) and a resident_id (FK ->
- * resident_records), at most one set per row.
- *   - log_activity()           staff, including the archived `system`
- *                              account (includes/system-actor.php)
- *   - log_resident_activity()  a resident acting in the portal
- * Never pass a resident_records.id to log_activity(): it would point at
- * whatever staff account happens to share that id, or fail the FK.
- * Resident-side modules that still use error_log() (registration, court
- * reservations, survey) can move to log_resident_activity() later; the
- * 2026-10 revision only switches document requests.
- *
- * @param int $user_id staff user's id (users.id) who performed the action
- * @param string $description human-readable summary, e.g. "Added resident: Juan Dela Cruz (#42)"
- * @param PDO|null $db_override pass a specific PDO instance in tests; normal
- *        callers can omit this and the global $pdo (from config/db.php) is used
- * @return bool true if the log row was written, false if logging itself failed
- *         (a logging failure must never crash or block the action being logged)
+ * Writes user_logs, the audit log behind the Audit Trail report. Modules call log_activity() instead
+ * of inserting into user_logs.
+ * user_logs has user_id (staff) and resident_id (resident), at most one set: log_activity() for staff
+ * (including the archived `system` account), log_resident_activity() for a resident.
+ * Never pass a resident_records.id to log_activity(): it would point at an unrelated staff account or
+ * fail the FK.
+ * A logging failure returns false and must never block the action being logged.
  */
 function log_activity(int $user_id, string $description, ?PDO $db_override = null): bool {
     global $pdo;

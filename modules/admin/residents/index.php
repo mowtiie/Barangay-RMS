@@ -1,14 +1,4 @@
 <?php
-/**
- * =====================================================================
- * RESIDENT RECORDS  modules/admin/residents/index.php
- * =====================================================================
- * Lists active residents (archive IS NULL) with search + pagination.
- * This page only READS from the database  every write (add/edit/
- * archive) goes through controller.php. See controller.php's top
- * comment block for the full explanation of this module's pattern.
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 

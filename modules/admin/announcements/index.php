@@ -1,12 +1,4 @@
 <?php
-/**
- * =====================================================================
- * ANNOUNCEMENTS  LIST  modules/admin/announcements/index.php
- * =====================================================================
- * MODULE_SPEC.md 1.3, staff side. Same list/CRUD shape as Blotters etc.
- * Role: System Administrator, Barangay Chairman, Barangay Secretary.
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 

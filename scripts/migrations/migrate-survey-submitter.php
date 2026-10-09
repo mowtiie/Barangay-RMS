@@ -1,30 +1,13 @@
 <?php
 /**
- * =====================================================================
- * SURVEY SUBMITTER MIGRATION  scripts/migrations/migrate-survey-submitter.php
- * =====================================================================
- * 2026-10: a resident can see where their online survey stands (waiting
- * for review / applied / not accepted), and a second submission while one
- * is still pending updates it instead of filing a duplicate. Both need to
- * know WHO submitted a survey, which nothing stored.
- *
- * Adds survey_submissions.submitted_by_resident_id (INT NULL, FK to
- * resident_records). Not in the approved data dictionary  confirm with
- * the adviser.
- *
- * Why a new column and not survey_submissions.resident_id: that one means
- * "the resident record this survey was merged into", is filled only by a
- * reviewer's Verify & Merge, and the duplicate check and merge depend on
- * it staying empty until then. The submitter and the merge target can even
- * differ (a reviewer merging into another record). BHW-assisted surveys
- * leave the new column NULL: there is no submitting resident.
- *
- * Run:
- *     php scripts/migrations/migrate-survey-submitter.php            # dry run
- *     php scripts/migrations/migrate-survey-submitter.php --apply    # apply
- *
- * Idempotent: checks first, so re-running is a no-op.
- * =====================================================================
+ * Adds survey_submissions.submitted_by_resident_id (INT NULL, FK to resident_records) so a resident
+ * can see where their online survey stands, and a second submission while one is pending updates it
+ * instead of filing a duplicate. Not in the approved data dictionary; confirm with the adviser.
+ * It is a new column, not resident_id, because resident_id means "the record this survey was merged
+ * into": it is filled only by a reviewer's Verify & Merge, and the duplicate check and merge depend on
+ * it staying empty until then (the submitter and the merge target can even differ). BHW-assisted
+ * surveys leave the new column NULL.
+ * Run: php scripts/migrations/migrate-survey-submitter.php [--apply]. Idempotent.
  */
 
 if (PHP_SAPI !== 'cli') {

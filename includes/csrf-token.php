@@ -1,33 +1,9 @@
 <?php
 /**
- * =====================================================================
- * CSRF PROTECTION  includes/csrf-token.php
- * =====================================================================
- * CSRF (Cross-Site Request Forgery) is an attack where a page on some
- * OTHER website tricks a logged-in user's browser into submitting a
- * request to THIS app  e.g. a hidden auto-submitting form on evil.com
- * that POSTs to our /modules/admin/archive-resident.php. The browser
- * happily attaches the user's real session cookie to that request,
- * because cookies are sent automatically to whatever domain they belong
- * to, regardless of which page triggered the request. Without a
- * defense, our server would process that request as if the real logged
- * -in user meant to do it.
- *
- * A CSRF token defeats this because it's a per-session secret value
- * that evil.com's page has no way to know or guess  it's not stored in
- * a cookie (which gets sent automatically), it has to be read out of
- * OUR page's HTML and included as a normal form field. A third-party
- * site can make the browser send a request, but it can't read the
- * token out of a page it doesn't control, so its forged request arrives
- * without a valid token and gets rejected.
- *
- * RULE: every form that changes state (login, register, add/update/
- * archive a record, approve a request, etc.) must include csrf_input()
- * in the form, and the handler that processes the POST must call
- * verify_csrf_token() before doing anything else. Plain GET requests
- * that only read data don't need this  CSRF only matters for actions
- * that change something.
- * =====================================================================
+ * Every form that changes state must include csrf_input(), and its POST handler must call
+ * verify_csrf_token() before doing anything else. Plain GET reads do not need it.
+ * The token is a per-session secret read out of our own page's HTML, so a forged cross-site request
+ * arrives without it and is rejected.
  */
 
 /**

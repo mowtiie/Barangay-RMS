@@ -1,32 +1,15 @@
 <?php
 /**
- * =====================================================================
- * MOCK BULK DATA  scripts/seed/mock-bulk-data.php
- * =====================================================================
- * Used by scripts/seed/seed-demo-data.php in MOCK mode only: fills the whole
- * system with made-up records (50 of each by default) so every list,
- * report, queue and calendar has something to show while you test the UI.
- *
- *   households, residents (with pending / rejected registrations,
- *   deceased, moved out and archived ones), officials & staff, blotters,
- *   announcements, document requests (online + walk-in, with revenue
- *   transactions, QR copies and revoked ones), court reservations (with
- *   payments, cancellations, refunds and blocked dates), survey
- *   submissions (pending / verified / rejected) and audit-trail entries.
- *   2026-10-09: also real families with a position in the family, household
- *   facilities, survey rounds, CBMR reports and household reports
- *   (scripts/seed/mock-roster-data.php).
- *
- * Everything is fake: names are drawn from common-name lists, emails end
- * in @example.invalid (a reserved TLD that never resolves), phone numbers
- * are 0900-000-xxxx. The random generator is seeded, so the same count
- * always produces the same data. The portal accounts of the pending and
- * rejected registrations have a random password nobody knows (they cannot
- * log in, which is the point: they are waiting for the Secretary).
- *
- * This file only defines functions; it does nothing when included. It
- * must be called inside the caller's transaction.
- * =====================================================================
+ * Used by seed-demo-data.php in MOCK mode only: fills the system with made-up records (50 of each by
+ * default) so every list, report, queue and calendar has data while you test. Households and residents
+ * (including pending and rejected registrations, deceased, moved-out and archived ones), officials,
+ * blotters, announcements, document requests, court reservations, survey submissions and audit-trail
+ * entries, plus the roster work in mock-roster-data.php.
+ * Everything is fake: emails end in @example.invalid (a reserved TLD that never resolves) and phone
+ * numbers are 0900-000-xxxx. The random generator is seeded, so the same count always gives the same
+ * data. The pending and rejected registrations have a random unknown password: they cannot log in,
+ * which is the point, since they are waiting for the Secretary.
+ * Only defines functions; it must be called inside the caller's transaction.
  */
 
 require_once __DIR__ . '/mock-roster-data.php';   // 2026-10-09: families, facilities, survey rounds, CBMR, household reports

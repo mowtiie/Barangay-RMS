@@ -1,17 +1,7 @@
 <?php
 /**
- * =====================================================================
- * BLOCKED COURT DATES  modules/admin/court-reservations/blocked-dates.php
- * =====================================================================
- * MODULE_SPEC.md 1.1.4  the "dates blocked for barangay events/
- * holidays" the calendar shows as unavailable, separate from dates that
- * simply have a booking. Small add/remove CRUD over court_blocked_dates
- * (added in Phase 8A). Add + remove both POST to
- * controller.php?action=block|unblock, same as every other admin module.
- *
- * Access: require_permission('court_reservations.blocked_dates'); by default
- * Barangay Chairman + Barangay Secretary (the System Administrator has no access).
- * =====================================================================
+ * Dates closed for barangay events or holidays (MODULE_SPEC 1.1.4), as opposed to dates that simply
+ * have a booking. Add and remove both POST to controller.php.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

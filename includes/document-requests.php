@@ -1,24 +1,10 @@
 <?php
 /**
- * =====================================================================
- * DOCUMENT REQUEST DOMAIN HELPERS  includes/document-requests.php
- * =====================================================================
- * Shared logic for the Document Request workflow (Module 2.3 staff side,
- * and the resident-facing side in a later phase). This file is the ONE
- * place that knows:
- *   - how a ref_code is generated and kept unique
- *   - the status names (Awaiting Payment -> Completed "Issued" -> Revoked
- *     since the 2026-10 revision) and how they are labelled and coloured
- *   - what each of the 4 canonical documents costs
- *   - the badge colour for each status (matches the palette already used
- *     by Blotter Records / Revenue Records / System Users)
- *
- * NOT auto-loaded by includes/init.php  pull it in with require_once
- * only on the pages that deal with document requests, so the rest of
- * the app doesn't carry it. QR rendering lives separately in
- * includes/qr.php (it drags in a ~1300-line vendored library and is
- * only needed on the release/print/verify pages).
- * =====================================================================
+ * Shared logic for the document request workflow: ref_code generation, the status names with their
+ * labels and badge colours (Awaiting Payment, Completed "Issued", Revoked), and the 4 canonical
+ * documents.
+ * Not auto-loaded by init.php. QR rendering is separate (includes/qr.php, a large vendored library
+ * only needed on the print and verify pages).
  */
 
 require_once __DIR__ . '/constants.php';

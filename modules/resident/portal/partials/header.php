@@ -1,37 +1,12 @@
 <?php
 /**
- * =====================================================================
- * RESIDENT PORTAL HEADER  modules/resident/portal/partials/header.php
- * =====================================================================
- * The login-gated counterpart to modules/resident/partials/header.php.
- * Reuses the STAFF layout wholesale  same .admin-container / .navbar /
- * .admin-layout / .sidebar / .main-content classes and the same
- * assets/js/ui.js behaviour (initMobileMenu/initSidebarCollapse/
- * initNavGroups all target those classes generically, not admin-only 
- * see includes/resident-sidebar.php's header comment)  instead of
- * building a second dashboard layout from scratch.
- *
- * Every page requiring this MUST have already called
- * require_resident_login() (and require_feature() where relevant)
- * before requiring this file  this header does not gate access itself,
- * same convention as the admin side.
- *
- * The announcements notification bell lives here now (moved out of the
- * public modules/resident/partials/header.php  Phase 16): a resident
- * is logged in on every page that includes this file, so the "is this
- * resident logged in" branch that used to wrap the bell there is gone.
- *
- * No hub/dashboard page requires this with a blank $active  every
- * caller is one of the six service pages, each setting its own key (see
- * includes/resident-sidebar.php's resident_nav_items()). modules/resident/
- * portal/index.php itself is just a redirect to resident_landing_url()
- * now, not a page that renders this header.
- *
- * Expects (all optional):
- *   $page_title  string   shown in <title>; defaults below
- *   $active      string   resident_nav_items() key to highlight in the
- *                          sidebar; '' (default) highlights nothing.
- * =====================================================================
+ * The login-gated counterpart to modules/resident/partials/header.php. It reuses the staff layout
+ * classes (.admin-container, .navbar, .admin-layout, .sidebar, .main-content) and the generic ui.js
+ * behaviours instead of a second layout.
+ * Every page that requires this MUST already have called require_resident_login() (and
+ * require_feature() where relevant); the header does not gate access. The announcements notification
+ * bell lives here. Expects (optional) $page_title and $active (the resident_nav_items() key to
+ * highlight; '' highlights nothing).
  */
 
 $page_title = $page_title ?? ('My Portal | ' . BARANGAY_NAME);

@@ -1,17 +1,4 @@
 <?php
-/**
- * =====================================================================
- * ADD / EDIT RESIDENT  modules/admin/residents/form.php
- * =====================================================================
- * One page for both modes:
- *   - no ?id      → add a resident (blank form, POSTs action=add)
- *   - ?id=N       → edit resident N (pre-filled, POSTs action=edit&id=N)
- *
- * This page only RENDERS the form  every write goes through
- * controller.php (see its top comment for why the two are split). The
- * fields themselves live in the shared _form.php partial.
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 

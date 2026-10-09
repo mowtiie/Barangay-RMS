@@ -1,15 +1,7 @@
 <?php
 /**
- * =====================================================================
- * SESSION BOOTSTRAP  includes/session.php
- * =====================================================================
- * This file runs on EVERY protected page (it's required first thing in
- * includes/init.php). Its only job is to start the PHP session with
- * secure cookie settings and enforce an inactivity timeout. It does NOT
- * decide who is allowed where  that's includes/role-guard.php's job.
- * Keeping "start the session safely" separate from "check permissions"
- * makes each file easier to reason about on its own.
- * =====================================================================
+ * Starts the PHP session with secure cookie settings and enforces the inactivity timeout; required
+ * first by init.php. It does not decide who may go where: that is includes/role-guard.php.
  */
 
 // ---------------------------------------------------------------------

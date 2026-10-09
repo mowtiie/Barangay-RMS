@@ -1,16 +1,9 @@
 <?php
 /**
- * =====================================================================
- * MARK ANNOUNCEMENTS SEEN  modules/resident/announcements-seen.php
- * =====================================================================
- * Tiny JSON endpoint the notification bell POSTs to when a resident
- * opens it (see assets/js/ui.js). Sets resident_records
- * .last_seen_announcements = NOW() so the unread badge clears (Phase
- * 9A). POST-only, CSRF-checked, resident session required.
- *
- * announcements.php calls the same UPDATE when a resident opens the full
- * list  either path marks everything posted so far as seen.
- * =====================================================================
+ * JSON endpoint the notification bell POSTs to when a resident opens it: sets
+ * resident_records.last_seen_announcements = NOW() so the unread badge clears. POST-only,
+ * CSRF-checked, resident session required. announcements.php runs the same UPDATE when the full list
+ * is opened.
  */
 
 require_once __DIR__ . '/../../includes/init.php';

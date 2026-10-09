@@ -1,103 +1,18 @@
 <?php
 /**
- * =====================================================================
- * RESIDENT RECORDS CONTROLLER  modules/admin/residents/controller.php
- * =====================================================================
- * THIS IS THE REFERENCE PATTERN. Officials & Staff, Household Records,
- * and Blotter Records (built next) copy this exact file structure and
- * logic: index.php / form.php / controller.php, with controller.php as
- * the ONLY file that ever writes to the database for that module. Read
- * this whole comment block before replicating it.
- *
- * -----------------------------------------------------------------
- * WHY A SEPARATE CONTROLLER FILE, INSTEAD OF EACH FORM HANDLING ITS
- * OWN POST?
- * -----------------------------------------------------------------
- * form.php only ever RENDERS a form (GET) or bounces straight back here
- * (its <form action="controller.php?..."> points here, not at itself).
- * Every actual database write for this module goes through this one
- * file, dispatched by a `?action=` query param (add / edit / archive).
- * That means:
- *   - There's exactly ONE place to check "is this method POST", "is
- *     the CSRF token valid", and "is this role allowed" for every
- *     write this module can make  not one copy per form.
- *   - form.php stays pure display logic, easy to read top to bottom
- *     without hunting for where the INSERT happens.
- *   - When something goes wrong, "check controller.php" is always the
- *     right first move, for any module built this way.
- *
- * -----------------------------------------------------------------
- * WHY PREPARED STATEMENTS FOR EVERY QUERY BELOW
- * -----------------------------------------------------------------
- * Every SQL statement here uses $pdo->prepare(...) with `?`
- * placeholders, then passes actual values separately via ->execute([...]).
- * The placeholder and the value are sent to MySQL as two independent
- * things  MySQL is told "here is the query SHAPE" first, then
- * separately "here are the values to plug in," so a value can never be
- * reinterpreted as SQL syntax no matter what a user types into a form
- * field (e.g. a lastname of `'; DROP TABLE resident_records; --`
- * is just treated as a literal, harmless string). Building a query by
- * concatenating strings together  "...WHERE id = " . $_GET['id']  is
- * exactly what makes SQL injection possible, and CLAUDE.md requires
- * prepared statements everywhere in this project with no exceptions.
- *
- * -----------------------------------------------------------------
- * WHY SOFT-DELETE (archive) INSTEAD OF ACTUALLY DELETING THE ROW
- * -----------------------------------------------------------------
- * "Archiving" a resident sets the `archive` column to the current
- * timestamp instead of running DELETE FROM resident_records. A row is
- * considered active when `archive IS NULL`; every SELECT elsewhere in
- * this module filters on that. We never hard-delete a record table row
- * because:
- *   - Census/resident data has real legal and record-keeping weight 
- *     a resident record referenced by past document requests, blotter
- *     entries, or transactions shouldn't just vanish, or those other
- *     records would point at nothing.
- *   - Mistakes happen. Soft-delete means an accidental archive can be
- *     undone (by setting archive back to NULL)  a real DELETE cannot.
- *   - The archive TIMESTAMP itself is useful data: it tells you WHEN a
- *     record was retired, not just that it was.
- *
- * -----------------------------------------------------------------
- * HOW THE ACCESS CHECK WORKS HERE (module 2.8.4)
- * -----------------------------------------------------------------
- * require_login() at the top only proves "some staff member is signed
- * in" (and runs the H3 session revalidation). The REAL gate is
- * per-action: each switch case below calls
- * require_permission('residents.<action>') before doing anything, and
- * the System Administrator can turn those on/off per role in the Role
- * Permissions matrix. The seeded default is Chairman + Secretary for
- * every residents.* action; the Administrator is never granted any of
- * them (an IT role has no reason to touch resident PII  2026-09
- * adviser revision); a BHW encodes residents through the survey path,
- * not here. A failed check 403s (and logs to the audit trail) before
- * any query runs. "Hide the menu link" is never enough  a disallowed
- * request can still POST straight to this URL.
- *
- * -----------------------------------------------------------------
- * WHY WE LOG EVERY ACTION
- * -----------------------------------------------------------------
- * Every branch below calls log_activity() after a successful write.
- * That feeds the Audit Trail report (2.7)  CLAUDE.md requires every
- * state-changing action to leave a trail, and the Barangay Chairman's
- * role exists partly to review that trail. Logging
- * happens AFTER the write succeeds (not before), so a failed save
- * never produces a misleading "Added resident" log entry for a
- * resident that isn't actually in the database.
- *
- * -----------------------------------------------------------------
- * WHY VALIDATE ON BOTH THE CLIENT AND THE SERVER
- * -----------------------------------------------------------------
- * _form.php's <script> checks required fields/email format/date
- * validity in the browser, for instant feedback without a round trip.
- * validate_resident_input() below checks the EXACT SAME rules again,
- * because client-side JS can always be bypassed  disabled JS, a
- * hand-crafted POST via curl, or the browser's dev tools editing the
- * DOM before submit. The server is the only copy of this logic we
- * actually control, so it's the only copy that can be trusted; the
- * client-side check exists purely for a nicer user experience, not as
- * real enforcement.
- * =====================================================================
+ * Reference pattern for the CRUD modules (Officials, Households and Blotters copy it): index.php /
+ * form.php / _form.php only render, and this controller is the ONLY writer, dispatched by ?action=
+ * (add, edit, archive, set_status, ...).
+ * - POST-only and CSRF-checked first. Each case calls require_permission('residents.<action>') before
+ *   any query; require_login() at the top only proves someone is signed in. Hiding a menu link is never
+ *   enough, since a request can POST straight here.
+ * - Prepared statements only (CLAUDE.md).
+ * - Archive is a soft delete (`archive` = NOW(); active means archive IS NULL): past documents,
+ *   blotters and transactions still point at the resident, and an accidental archive can be undone.
+ * - Every case logs with log_activity() AFTER the write succeeds, so a failed save never leaves a
+ *   misleading entry.
+ * - validate_resident_input() repeats the browser's checks on purpose: client-side JS can be bypassed,
+ *   so the server is the only enforcement.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

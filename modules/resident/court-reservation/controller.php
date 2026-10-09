@@ -1,46 +1,21 @@
 <?php
 /**
- * =====================================================================
- * COURT RESERVATION CONTROLLER (resident side)  modules/resident/court-reservation/controller.php
- * =====================================================================
- * Validates a booking request and inserts it as status='Pending Payment',
- * then starts a PayMongo checkout (Phase 13  mandatory payment, see
- * docs/DATABASE_SCHEMA.sql's court_reservations comment and
- * includes/court-reservations.php's court_expire_stale_pending_payments()).
- * POST-only, CSRF-checked, resident-gated, verification re-checked.
- *
- * UNLIKE modules/resident/document-request/controller.php, there is NO
- * offline fallback here  court reservations are PayMongo-only (the
- * whole point is stopping free spam bookings; a "pay at the counter"
- * option would just reopen that hole). So if create_payment_link() fails,
- * this DELETEs the just-inserted row instead of leaving an unpaid request
- * behind, and sends the resident back to try again rather than to a
- * tracker page with nothing on it.
- *
- * =====================================================================
- * CONCURRENCY  how a double-booking is prevented (2026-10 revision)
- * =====================================================================
- * There is no staff approval any more (docs/plans/COURT_REVISION_PLAN.md §6),
- * so this booking step is what keeps two reservations from overlapping:
- *
- *   1. court_date_lock() takes a per-date named lock (GET_LOCK), so two
- *      bookings for the same day run one after the other. The webhook's
- *      confirm and the staff reschedule take the same lock.
- *   2. court_slot_conflict() then refuses the slot if the date is blocked
- *      or the time overlaps a Confirmed booking OR an unpaid Pending
- *      Payment hold that hasn't expired. Counting unpaid holds is what
- *      stops two residents from both paying for overlapping times.
- *   3. The INSERT (as Pending Payment, which holds the slot) happens
- *      before the lock is released.
- *
- * court_reservations.slot_lock's UNIQUE index (identical date+start+end
- * while active) stays as a second, database-level guard; a duplicate-key
- * error (SQLSTATE 23000) is turned into the "just booked" message below.
- *
- * Audit: the booking (and the resident's acceptance of the reservation
- * policy, stored in policy_accepted_at) is logged with
- * log_resident_activity(). Confirmation is logged by the webhook.
- * =====================================================================
+ * Validates a booking and inserts it as 'Pending Payment', then starts a PayMongo checkout (payment is
+ * mandatory). POST-only, CSRF-checked, resident-gated, verification re-checked. Unlike the
+ * document-request controller there is NO offline fallback (it would reopen free spam bookings): if
+ * create_payment_link() fails, the just-inserted row is DELETED and the resident retries.
+ * Double-booking prevention (there is no staff approval any more; docs/plans/COURT_REVISION_PLAN.md
+ * section 6):
+ * 1. court_date_lock() takes a per-date named lock (GET_LOCK), so bookings for one day run in turn.
+ *    The webhook's confirm and the staff reschedule take the same lock.
+ * 2. court_slot_conflict() refuses the slot if the date is blocked or the time overlaps a Confirmed
+ *    booking OR an unexpired unpaid Pending Payment hold. Counting unpaid holds stops two residents both
+ *    paying for overlapping times.
+ * 3. The INSERT (Pending Payment, which holds the slot) happens before the lock is released.
+ * court_reservations.slot_lock's UNIQUE index stays as a database-level backstop; a duplicate-key
+ * error (SQLSTATE 23000) becomes the "just booked" message.
+ * Audit: the booking and the resident's acceptance of the reservation policy (policy_accepted_at) are
+ * logged with log_resident_activity(); confirmation is logged by the webhook.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

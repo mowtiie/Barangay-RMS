@@ -1,21 +1,12 @@
 <?php
 /**
- * =====================================================================
- * RESET A STAFF ACCOUNT'S EMAIL  scripts/tools/reset-staff-email.php
- * =====================================================================
- * Recovery path for a staff member who can't receive login codes and
- * can't be fixed from System Users, above all the System Administrator,
- * since nobody in the app is above them (docs/plans/OTP_PLAN.md §8a). Needs
- * server access (cPanel Terminal / SSH), which is the point: it can't
- * be done from a browser.
- *
- * Sets the new email, clears email_verified_at, signs out every
- * remembered device, emails the OLD address (same notice as System
- * Users), and writes an Audit Trail row under the `system` account.
- *
- * USAGE
- *   php scripts/tools/reset-staff-email.php --username=admin --email=new@yourdomain.com
- * =====================================================================
+ * Recovery for a staff member who cannot receive login codes and cannot be fixed from System Users,
+ * above all the System Administrator, since nobody in the app is above them (docs/plans/OTP_PLAN.md
+ * 8a). It needs server access (cPanel Terminal / SSH), which is the point: it cannot be done from a
+ * browser.
+ * Sets the new email, clears email_verified_at, signs out every remembered device, emails the OLD
+ * address a notice (as System Users does) and writes an Audit Trail row under the `system` account.
+ * Usage: php scripts/tools/reset-staff-email.php --username=admin --email=new@yourdomain.com
  */
 
 if (PHP_SAPI !== 'cli') {

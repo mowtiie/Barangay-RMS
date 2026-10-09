@@ -1,16 +1,6 @@
 <?php
 /**
- * =====================================================================
- * ADD / EDIT DOCUMENT PURPOSE  modules/admin/document-purposes/form.php
- * =====================================================================
- * One page for both modes, same as Resident Records:
- *   - no ?id   → add a purpose (POSTs action=add); ?doc=N preselects
- *                the document (the list's Document filter passes it)
- *   - ?id=N    → edit purpose N (POSTs action=edit&id=N)
- *
- * Renders only; every write goes through controller.php. Fields live in
- * _form.php.
- * =====================================================================
+ * Add (no ?id; ?doc=N preselects the document) or edit (?id=N). Writes go through controller.php.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

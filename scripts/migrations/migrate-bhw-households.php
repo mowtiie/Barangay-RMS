@@ -1,24 +1,10 @@
 <?php
 /**
- * =====================================================================
- * BHW HOUSEHOLD ACCESS  scripts/migrations/migrate-bhw-households.php
- * =====================================================================
- * 2026-10: the Barangay Health Worker can view, add and edit households
- * (not archive), because house-to-house census work includes setting up a
- * household and adding its members (BHW intake). The new defaults are in
- * includes/permissions-catalog.php, but scripts/migrations/migrate-permissions.php
- * never overwrites a role_permissions row that already exists, so a
- * database seeded earlier keeps its old 0s. This turns the three on for
- * the BHW role.
- *
- * ONE-TIME. Re-running re-grants them, which would undo an Administrator
- * who later turned one off in Role Permissions, so only run it when you
- * mean to. (Fresh installs need nothing: they seed the new defaults.)
- *
- * Run:
- *     php scripts/migrations/migrate-bhw-households.php            # dry run
- *     php scripts/migrations/migrate-bhw-households.php --apply    # grant them
- * =====================================================================
+ * ONE-TIME. Turns on households.view / add / edit for the BHW role in an existing database: the new
+ * defaults are in includes/permissions-catalog.php, but migrate-permissions.php never overwrites an
+ * existing role_permissions row. Re-running re-grants them and would undo an Administrator who later
+ * turned one off, so only run it when you mean to. Fresh installs need nothing.
+ * Run: php scripts/migrations/migrate-bhw-households.php [--apply].
  */
 
 if (PHP_SAPI !== 'cli') {

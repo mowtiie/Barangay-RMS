@@ -1,26 +1,11 @@
 <?php
 /**
- * =====================================================================
- * REVIEW ONE REGISTRATION  modules/admin/resident-verification/review.php
- * =====================================================================
- * Shows a single resident's uploaded government ID (rendered inline via
- * serve-id.php, never a direct /uploads/ link  see that file's own
- * comment for why) and the reported location on an embedded map with the
- * Barangay Balibago boundary (includes/location-check.php), so staff can
- * visually confirm the account before Approve/Reject. The map is drawn on
- * this page, so the coordinates are not sent to Google (RA 10173).
- *
- * Role check: System Administrator + Barangay Secretary ONLY (same as
- * index.php  this page renders a resident's government ID).
- *
- * SECURITY REMINDER (CLAUDE.md): the GPS coordinates below are exactly
- * what the resident's browser reported at registration  a screening
- * AID, not proof. A determined person can spoof geolocation. This page
- * hands staff a map so a human can sanity-check "is this roughly
- * in Barangay Balibago," it does not (and cannot) verify authenticity
- * on its own. Approve/Reject is a human judgment call, not this page
- * running an automated check.
- * =====================================================================
+ * One registration: the uploaded government ID (rendered through serve-id.php, never a direct
+ * /uploads/ link) and the reported location on an embedded map with the Barangay Balibago boundary
+ * (includes/location-check.php). The map is drawn here, so the coordinates are not sent to Google (RA
+ * 10173).
+ * The location is a screening AID, not proof: a browser can report any position. Approve / Reject is a
+ * human judgment call, not an automated check.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

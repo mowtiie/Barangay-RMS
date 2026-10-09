@@ -1,44 +1,10 @@
 <?php
 /**
- * =====================================================================
- * ADMIN SIDEBAR  includes/admin-sidebar.php
- * =====================================================================
- * The ONE source of the Record Management System's left-hand nav, and
- * the "where does a staff member land after login" logic.
- *
- * Every admin page calls  render_admin_sidebar('<key>')  where the
- * current page's item should be highlighted, in place of the
- * copy-pasted `<nav class="sidebar">` block that used to live in ~40
- * files (Phase C of module 2.8.4).
- *
- * NAV SHAPE: a flat list mixing groups and flat leaf items, ordered
- * alphabetically by label (case-insensitive). Groups are collapsible
- * <details>/<summary> blocks (E-Services, Records, Reports, Settings);
- * flat leaves include three Admin-only items (Backup & Restore, Role
- * Permissions, System Users) interspersed in alphabetical order (2026-09
- * sidebar reorganization). A group has no page of its own; clicking its
- * summary just expands/collapses it (state persists via localStorage 
- * see initNavGroups() in assets/js/ui.js). It auto-expands when one of
- * its children is the active page.
- *
- * AUTO-FLATTEN: render_admin_sidebar() shows a group as a single plain
- * link (no dropdown) when only one of its children is visible for the
- * current role  e.g. a BHW, whose only permission is Survey Review,
- * sees a flat "Survey Review" link rather than a one-item "E-Services"
- * dropdown they'd have to open every time.
- *
- * There is no "Dashboard" (removed 2026-09)  after login, and anywhere
- * else that used to point at the dashboard, staff go to
- * admin_landing_url(): the FIRST leaf their role can open, EXCEPT the
- * System Administrator, who always lands on My Profile (see that
- * function's own comment  Admin has no operational nav item that reads
- * as a "home").
- *
- * Visibility mirrors the require_role()/require_permission() guards on
- * the pages themselves  the sidebar only ever HIDES a link, it is
- * never the access control. If a link shows but the page 403s, the two
- * lists have drifted  fix them here and on the page.
- * =====================================================================
+ * The single source of the staff nav and of admin_landing_url() (where staff land after login: the
+ * first item their role can open; the System Administrator always lands on My Profile).
+ * A group with only one visible child renders as a plain link.
+ * The sidebar only hides links; access control is each page's own require_permission(). A link that
+ * shows but 403s means the two have drifted.
  */
 
 require_once __DIR__ . '/constants.php';

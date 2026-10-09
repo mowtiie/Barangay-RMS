@@ -1,35 +1,15 @@
 <?php
 /**
- * =====================================================================
- * DOCUMENT DETAILS MIGRATION  scripts/migrations/migrate-document-details.php
- * =====================================================================
- * 2026-10 printed-document redesign: the details the new certificate
- * wording and the Barangay ID card print, saved on the request at the
- * time it's made (like docreq_purpose / dob / pob), not read live from
- * Resident Records, so a later edit to the record can't change a
- * document already issued, and a typed-in walk-in has them too.
- *
- * NOT IN THE APPROVED DATA DICTIONARY  confirm with the adviser. Six
- * nullable columns on document_request:
- *   address            house no. + sitio, e.g. "House No. 12, Sitio Ibaba"
- *   sex                as in Resident Records (gender)
- *   civil_status       as in Resident Records
- *   photo_path         the Resident Records photo (uploads/resident-ids/...)
- *                      at the time; Barangay ID only. The file belongs to
- *                      the resident record and is never deleted from here.
- *   emergency_name     Barangay ID only: who to contact in an emergency
- *   emergency_contact  their number
- * All six are erased by the docreq_released retention rule along with
- * the other personal details (includes/data-retention.php).
- *
- * Already-issued documents are left NULL: their printouts fall back to
+ * Adds six nullable columns to document_request for the printed-document redesign: address, sex,
+ * civil_status, photo_path (the Resident Records photo, Barangay ID only; the file belongs to the
+ * resident record and is never deleted from here), emergency_name and emergency_contact (Barangay ID
+ * only). They are saved on the request when it is made, not read live, so a later edit to the record
+ * cannot change an issued document and a typed-in walk-in has them too. Not in the approved data
+ * dictionary; confirm with the adviser.
+ * All six are erased by the docreq_released retention rule with the other personal details
+ * (includes/data-retention.php). Already-issued documents stay NULL and their printouts fall back to
  * wording without those details.
- *
- * Run:
- *     php scripts/migrations/migrate-document-details.php           # dry run
- *     php scripts/migrations/migrate-document-details.php --apply
- * Idempotent.
- * =====================================================================
+ * Run: php scripts/migrations/migrate-document-details.php [--apply]. Idempotent.
  */
 
 if (PHP_SAPI !== 'cli') {

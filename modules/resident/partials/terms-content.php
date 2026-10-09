@@ -1,14 +1,7 @@
 <?php
 /**
- * =====================================================================
- * TERMS OF SERVICE BODY  modules/resident/partials/terms-content.php
- * =====================================================================
- * The policy text itself, with no page chrome. Single source of truth,
- * included by:
- *   - terms-of-service.php (the standalone public page, footer link)
- *   - register.php (the read-before-you-register consent modal)
- * Edit the wording HERE  both places update together.
- * =====================================================================
+ * The Terms of Service text without page chrome: the single source for terms-of-service.php and the
+ * consent modal in register.php. Edit the wording here.
  */
 
 require_once __DIR__ . '/../../../includes/data-retention.php'; // section 6's periods
@@ -112,7 +105,7 @@ require_once __DIR__ . '/../../../includes/court-reservations.php'; // section 3
             <strong><?= docreq_retention_days() ?> days</strong>. After that,
             the personal details on the request (date and place of birth,
             email, contact number, and purpose) are permanently erased and
-            no more copies can be printed — print your copies within that time.
+            no more copies can be printed, so print your copies within that time.
             A minimal record (reference code, document type, your name, the
             release date, and the fee) is kept so the document's QR code can
             still be verified and barangay transactions remain auditable.
@@ -129,8 +122,8 @@ require_once __DIR__ . '/../../../includes/court-reservations.php'; // section 3
         </li>
     </ul>
     <p>
-        Deleted data cannot be recovered. The full schedule — what is
-        deleted, when, what is kept, and how backups are handled — is in
+        Deleted data cannot be recovered. The full schedule (what is
+        deleted, when, what is kept, and how backups are handled) is in
         the <a href="<?= esc(BASE_URL) ?>/modules/resident/privacy-policy.php#retention" target="_blank" rel="noopener">Privacy Policy</a>.
         Official census, blotter, and financial records are kept as required
         by law.

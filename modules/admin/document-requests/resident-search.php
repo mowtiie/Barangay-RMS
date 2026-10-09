@@ -1,23 +1,13 @@
 <?php
 /**
- * =====================================================================
- * WALK-IN RESIDENT SEARCH  modules/admin/document-requests/resident-search.php
- * =====================================================================
- * JSON endpoint behind Walk-in Issuance's autofill (2026-10 revision,
- * docs/plans/DOCREQ_REVISION_PLAN.md §5.2; initResidentSearch() in
- * assets/js/ui.js). Read-only, GET, same permission as the tab itself.
- *
- *   ?q=dela cr  up to 10 matches on first/last name (min 2 characters):
- *               [{id, name, age, sitio}]  only enough to tell people
- *               with the same name apart (RA 10173 data minimisation:
- *               no birthday, contact or address in the list)
- *   ?id=42      the picked resident's details for the form, plus their
- *               still-valid documents for the "already has this" warning
- *
- * Who can appear: DOCREQ_WALKIN_RESIDENT_WHERE (includes/document-walkin.php).
- * Not logged per lookup (it changes nothing, and would flood the Audit
- * Trail at every keystroke); the issuance it leads to is logged.
- * =====================================================================
+ * JSON endpoint behind the Walk-in Issuance autofill (initResidentSearch() in assets/js/ui.js). GET,
+ * read-only, same permission as the tab.
+ * - ?q= returns up to 10 name matches (min 2 characters) as [{id, name, age, sitio}]: only enough to
+ *   tell same-named people apart (RA 10173 data minimisation: no birthday, contact or address).
+ * - ?id= returns the picked resident's details, plus their still-valid documents for the "already has
+ *   this" warning.
+ * Who can appear: DOCREQ_WALKIN_RESIDENT_WHERE (includes/document-walkin.php). Lookups are not logged
+ * (read-only, and it would flood the Audit Trail per keystroke); the issuance they lead to is.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

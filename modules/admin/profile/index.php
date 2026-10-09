@@ -1,31 +1,12 @@
 <?php
 /**
- * =====================================================================
- * MY PROFILE (staff side)  modules/admin/profile/index.php
- * =====================================================================
- * Phase 17. Read-only account info for the logged-in staff member 
- * name, email, username, contact number, role. No edit form: this
- * mirrors modules/resident/profile/index.php's choice to keep identity
- * fields read-only (staff account edits already have a dedicated,
- * audited flow  modules/admin/users/, Admin-only, logged via
- * log_activity()  a self-service edit here would bypass that).
- *
- * No Notification Preferences section here  unlike the resident
- * profile page, staff have no SMS notification channel today (only
- * residents do; see includes/sms-helper.php). Staff notifications are
- * the in-app queue-depth bell (includes/staff-notifications.php),
- * which isn't a per-user opt-in/out setting.
- *
- * ACCESS: require_login() only, not require_role()/require_permission()
- *  every staff role (Admin/Chairman/Secretary/BHW) can see their own
- * profile; this is the "rare page every logged-in role can see" case
- * that function's own doc comment calls out (includes/role-guard.php).
- *
- * Reached from the navbar's username link (now a real link on every
- * admin page  see components.css's .navbar-identity), not the
- * sidebar: this isn't an operational module, so it doesn't belong in
- * admin_nav_items().
- * =====================================================================
+ * Read-only account info for the logged-in staff member. No edit form: staff account changes have
+ * their own audited flow (modules/admin/users/, Administrator only) and a self-service edit here would
+ * bypass it. No notification preferences either: staff have no SMS channel, their notifications are
+ * the queue-depth bell (includes/staff-notifications.php).
+ * require_login() only: every staff role sees its own profile (the rare page every logged-in role can
+ * open; see includes/role-guard.php). Reached from the navbar username link, not the sidebar, since it
+ * is not an operational module.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

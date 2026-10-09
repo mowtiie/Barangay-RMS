@@ -1,29 +1,14 @@
 <?php
 /**
- * =====================================================================
- * SURVEY ROUNDS  includes/survey-rounds.php
- * =====================================================================
- * The one-time household sweep a DILG request triggers
- * (docs/plans/CENSUS_FIELDS_PLAN.md section 7.8). The roster itself lives
- * permanently in the household and resident records; a ROUND is only a
- * wrapper around a campaign: a name, dates, Open / Closed, and which
- * households have been confirmed so far.
- *
- *   open     the Chairman or Secretary opens a round (one at a time)
- *   gather   BHWs survey door to door (BHW intake) and residents may submit
- *            on the portal as always; nothing about gathering changes
- *   mark     a household is MARKED surveyed once its roster has been
- *            confirmed as complete. Marking is explicit because a household
- *            whose roster did not change produces no survey submission
- *   close    the totals are FROZEN (aggregates only, no personal data) so
- *            the submission to DILG cannot change when residents are edited
- *            afterwards
- *
- * A round covers EVERY household. The households that count are the same
- * ones the Household Composition report and the CBMR count: non-archived
- * households with at least one active resident (includes/household-
- * composition.php). Households not visited keep their existing data.
- * =====================================================================
+ * The one-time household sweep a DILG request triggers (docs/plans/CENSUS_FIELDS_PLAN.md 7.8). The
+ * roster lives permanently in the household and resident records; a round is only a wrapper: a name,
+ * dates, Open / Closed, and which households were confirmed.
+ * - A household is MARKED surveyed explicitly, because one whose roster did not change files no
+ *   survey.
+ * - Closing FREEZES the totals (aggregates only, no personal data), so the DILG submission cannot
+ *   change when residents are edited later.
+ * - A round covers every household that counts: non-archived with at least one active resident, the
+ *   same set the Household Composition report and the CBMR use (includes/household-composition.php).
  */
 
 require_once __DIR__ . '/household-composition.php';

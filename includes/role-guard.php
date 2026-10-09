@@ -1,45 +1,11 @@
 <?php
 /**
- * =====================================================================
- * ROLE-BASED ACCESS CONTROL (RBAC)  includes/role-guard.php
- * =====================================================================
- * Every protected page should call require_login() or require_role([...])
- * as the FIRST thing it does, before any other logic runs. Never rely on
- * just hiding a menu link  if the URL is reachable, it must be guarded
- * here too, since a user can always type/bookmark the URL directly.
- *
- * -----------------------------------------------------------------
- * THE 5 ROLES (per CLAUDE.md) AND WHAT EACH ONE CAN ACCESS
- * -----------------------------------------------------------------
- * 1. System Administrator  IT role, NOT a super-user (adviser revision
- *    2026-09). ONLY: staff user accounts (2.8.1), Backup & Restore
- *    (2.8.3), and reading the Audit Trail report. NO access to any
- *    resident/household/blotter/document/revenue/officials record,
- *    resident verification, survey review, announcements, or the
- *    operational reports  an IT admin has no reason to see resident PII
- *    or financial records (least privilege / RA 10173).
- * 2. Barangay Chairman  Everything the Secretary can do, PLUS Officials
- *    & Staff records and the Audit Trail report. NO user accounts, NO
- *    backup/restore.
- * 3. Barangay Secretary  Resident/household/blotter/document/revenue
- *    records, resident verification, survey review, the five operational
- *    reports, announcements, court reservations. NO Officials records,
- *    NO Audit Trail, NO system config. Verifies and finalizes resident
- *    data that BHWs collect.
- * 4. Barangay Health Worker (BHW)  Data-collection modules only:
- *    Survey intake + review. NO document processing, reports, system
- *    config, or audit trail.
- * 5. Resident  Public portal only: register, request documents, track
- *    requests, reserve the court, take the survey, view announcements,
- *    use the chatbot. (Resident accounts live in resident_records, not
- *    `users`  see the schema note there. This file's require_role()
- *    still works for a Resident session, as long as whatever sets up
- *    that session also sets $_SESSION['user_access'] = 'Resident'.)
- *
- * When you add a new page, ask "which of these 5 roles should reach
- * this?" and call require_role([...]) with exactly that list  don't
- * default to "any logged-in user."
- * =====================================================================
+ * Access gates. Call require_login() or require_permission('module.action') as the FIRST thing a
+ * protected page does, and again at the top of each controller case. Never rely on hiding a menu link:
+ * the URL must be guarded too. require_role([...]) is only for the Administrator-fixed pages (System
+ * Users, Backup & Restore, Role Permissions, Audit Trail).
+ * Who may do what is in CLAUDE.md ("Roles & access") and includes/permissions-catalog.php; it is not
+ * repeated here.
  */
 
 // require_role() calls log_activity() on a denied attempt, which lives

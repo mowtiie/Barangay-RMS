@@ -1,29 +1,10 @@
 <?php
 /**
- * =====================================================================
- * REPORT VIEW  includes/report-view.php
- * =====================================================================
- * The on-screen side of the 2.7 reports (modules/admin/reports/), shared
- * so every report looks and behaves the same (2026-10 UI/UX pass):
- *
- *   report_view()                 builds the compact on-screen table from
- *                                 the full export columns (names merged to
- *                                 "Last, First M.", optional columns hidden)
- *                                 and applies ?sort=&dir= to everything
- *   render_report_header()        the page title, the total, an optional
- *                                 breakdown line and the active-filter chips
- *   render_report_table()         the table: caption, scope="col" headers,
- *                                 clickable sorting, nowrap / clamped cells
- *   render_report_columns_picker() the "Columns" box for optional columns
- *
- * CSV and PDF exports keep EVERY column (separate first / middle / last
- * names, email, ...): the view only changes what the screen shows. The sort
- * order chosen on screen is applied to the exports as well, so what you
- * see is what you download.
- *
- * Sorting is done here in PHP on the full (already filtered) row set,
- * before pagination, so it orders the whole report and not just one page.
- * =====================================================================
+ * The on-screen side of the reports: report_view() builds the compact table from the full export
+ * columns (names merged, optional columns hidden) and applies ?sort and ?dir; render_report_header(),
+ * render_report_table() and render_report_columns_picker() draw it.
+ * Exports keep EVERY column and use the chosen sort order. Sorting runs in PHP on the whole filtered
+ * set before pagination, so it orders the entire report.
  */
 
 /** Columns that should never wrap (dates, codes, short labels). */

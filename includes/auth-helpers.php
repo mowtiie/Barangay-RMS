@@ -1,21 +1,8 @@
 <?php
 /**
- * =====================================================================
- * AUTHENTICATION HELPERS  includes/auth-helpers.php
- * =====================================================================
- * Password hashing/verification and session-creation/destruction for
- * STAFF logins (the `users` table  System Administrator, Barangay
- * Secretary, Barangay Chairman, Barangay Health Worker). Resident
- * accounts live in resident_records instead (see the schema comment on
- * that table) and will get their own login flow later, but the same
- * hash_password()/verify_password() functions apply to both, since
- * password hashing has nothing to do with which table a user lives in.
- *
- * Assumes includes/session.php and config/db.php have already been
- * required (init.php does this in the right order)  get_user_from_db()
- * needs the global $pdo, and create_session()/destroy_session() need an
- * active session.
- * =====================================================================
+ * Password hashing and verification (shared by staff `users` and resident `resident_records`) and
+ * session create/destroy.
+ * Needs includes/session.php and config/db.php loaded first; init.php does that.
  */
 
 // ---------------------------------------------------------------------

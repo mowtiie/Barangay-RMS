@@ -1,22 +1,11 @@
 <?php
 /**
- * =====================================================================
- * SURVEY ROUND  modules/admin/survey-rounds/round.php
- * =====================================================================
- * One round.
- *
- * OPEN    household coverage: overall and per-sitio progress, and the list of
- *         households to tick and mark surveyed (opens on "Not yet surveyed",
- *         the actionable subset). Each household shows its member count and
- *         whether a Head and everyone's position are recorded, so the BHW
- *         sees what is still missing before the household-composition report
- *         can count it. The Chairman or Secretary can close the round.
- * CLOSED  the totals frozen at close (aggregates only): coverage and the
- *         household-composition counts per sitio and for the barangay,
- *         printable. Editing residents afterwards cannot change them.
- *
- * Writes go through controller.php. See includes/survey-rounds.php.
- * =====================================================================
+ * One round. Open: overall and per-sitio progress and the household list to tick and mark (opens on
+ * "Not yet surveyed"); each row shows the member count and whether a Head and everyone's position are
+ * recorded, so the BHW sees what is missing before the composition report can count it. Closed: the
+ * totals frozen at close (aggregates only), printable; editing residents afterwards cannot change
+ * them.
+ * Writes go through controller.php.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

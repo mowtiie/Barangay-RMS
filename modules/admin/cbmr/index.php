@@ -1,13 +1,4 @@
 <?php
-/**
- * =====================================================================
- * CBMR (QUARTERLY REPORT)  modules/admin/cbmr/index.php
- * =====================================================================
- * Every quarter's report with its status and due date, and a box to start
- * the next one. The report itself: form.php (enter totals while it is a
- * draft) and view.php (read and print). See includes/cbmr.php.
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/cbmr.php';

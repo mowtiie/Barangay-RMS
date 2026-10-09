@@ -1,24 +1,12 @@
 <?php
 /**
- * =====================================================================
- * REMEMBERED DEVICES  includes/trusted-devices.php
- * =====================================================================
- * 2026-10 (docs/plans/OTP_PLAN.md): after a correct login code, the person may
- * tick "Remember this device" and skip the code on that browser for
- * TRUSTED_DEVICE_DAYS. The password is still required every time.
- *
- * The browser keeps a random token in a cookie (Secure on HTTPS,
- * HttpOnly, SameSite=Lax); the database keeps only its SHA-256, so a
- * leaked database can't be turned into working cookies. One cookie per
- * side (staff / resident) holds up to TRUSTED_DEVICE_COOKIE_MAX tokens,
- * so a shared office PC can remember several staff accounts.
- *
- * Signing a device out sets expires_at = NOW() (not a delete); the data
- * retention schedule removes expired rows (includes/data-retention.php).
- *
- * $type is 'staff' (users.id) or 'resident' (resident_records.id)
- * everywhere in this file.
- * =====================================================================
+ * "Remember this device": after a correct login code the person may skip the code on that browser for
+ * TRUSTED_DEVICE_DAYS (the password is still required; docs/plans/OTP_PLAN.md). The browser holds a
+ * random token in a cookie (Secure on HTTPS, HttpOnly, SameSite=Lax); the database keeps only its
+ * SHA-256, so a leaked database cannot become working cookies. One cookie per side holds up to
+ * TRUSTED_DEVICE_COOKIE_MAX tokens, so a shared office PC can remember several staff.
+ * Signing a device out sets expires_at = NOW() (not a delete); data retention removes expired rows.
+ * $type is 'staff' (users.id) or 'resident' (resident_records.id) throughout.
  */
 
 const TRUSTED_DEVICE_DAYS = 30;

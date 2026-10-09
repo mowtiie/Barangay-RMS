@@ -1,12 +1,4 @@
 <?php
-/**
- * =====================================================================
- * SYSTEM USERS  modules/admin/users/index.php
- * =====================================================================
- * Lists staff accounts (the `users` table) with role and status badges.
- * System Administrator only  see docs/MODULE_SPEC.md 2.8.1.
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 

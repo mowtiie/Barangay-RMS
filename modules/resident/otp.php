@@ -1,17 +1,9 @@
 <?php
 /**
- * =====================================================================
- * RESIDENT ONE-TIME CODES  modules/resident/otp.php   (JSON, POST only)
- * =====================================================================
- * 2026-10 (docs/plans/OTP_PLAN.md). Two jobs, both CSRF-checked:
- *   - LOGIN code step (after login.php accepted the password):
- *       action=verify  code, remember   -> {ok, redirect} | {ok:false, error, ...}
- *       action=resend  channel=email|sms -> {ok, message, resend_in} | {ok:false, error}
- *   - REGISTRATION "Confirm your email" box (register.php):
- *       action=register_send    email       -> {ok, message, resend_in} | {ok:false, error}
- *       action=register_verify  email, code -> {ok} | {ok:false, error, expired?}
- * All the logic lives in includes/otp.php.
- * =====================================================================
+ * JSON, POST-only, CSRF-checked. The login code step (after login.php accepts the password):
+ * action=verify (code, remember) and action=resend (channel=email|sms). The registration email box in
+ * register.php: action=register_send (email) and action=register_verify (email, code). All logic is in
+ * includes/otp.php.
  */
 
 require_once __DIR__ . '/../../includes/init.php';

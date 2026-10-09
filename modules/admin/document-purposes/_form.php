@@ -1,18 +1,8 @@
 <?php
 /**
- * =====================================================================
- * DOCUMENT PURPOSE FORM PARTIAL  modules/admin/document-purposes/_form.php
- * =====================================================================
- * Shared by form.php (add + edit). Fields: doc_type, label, sort_order.
- *
- * The document is fixed once a purpose exists (shown read-only on edit):
- * requests already filed under it point at this row, and moving it to
- * another document would pair those requests with the wrong document.
- * To offer the same wording for another document, add a new purpose.
- *
- * Expects: $form_action, $doc_types (id => name), $purpose (row or
- * prefill), $editing, $old, $errors.
- * =====================================================================
+ * The document is fixed once a purpose exists (read-only on edit): requests already filed under it
+ * point at this row, and moving it to another document would pair those requests with the wrong
+ * document. To offer the same wording for another document, add a new purpose.
  */
 
 $old = $old ?? [];

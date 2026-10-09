@@ -1,24 +1,12 @@
 <?php
 /**
- * =====================================================================
- * SURVEY REVIEW CONTROLLER  modules/admin/survey-review/controller.php
- * =====================================================================
- * Every write for this module goes through here, dispatched by
- * ?action= the way every other module in this codebase does (see
- * modules/admin/residents/controller.php's reference comment):
- *   verify   approve a Pending submission, merge into resident_records
- *             (INSERT a new row, or UPDATE the matched one  reviewer's
- *             explicit choice, never guessed)
- *   reject   decline it; resident_records is never touched
- *   intake   BHW (or Admin) submitting a survey ON BEHALF of a
- *             resident visited in person (submitted_via='BHW-Assisted')
- *
- * The 'decide' action (verify/reject) is POST-only and reachable by
- * Admin/Secretary ONLY  CLAUDE.md: "Barangay Secretary ... Verifies
- * and finalizes resident data that BHWs collect." A BHW must not be
- * able to approve their own intake straight into resident_records.
- * 'intake' is BHW/Admin only  see its own role check below.
- * =====================================================================
+ * All writes for the survey review, by ?action=: decide (verify or reject), bulk_verify and intake.
+ * - verify merges a Pending submission into resident_records: INSERT a new row or UPDATE the matched
+ *   one, the reviewer's explicit choice, never guessed. reject never touches resident_records.
+ * - intake is a BHW submitting ON BEHALF of a resident visited in person (submitted_via
+ *   'BHW-Assisted').
+ * - decide needs survey_review.decide (the Secretary): a BHW must not approve their own intake
+ *   straight into resident_records. intake needs survey_review.intake.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

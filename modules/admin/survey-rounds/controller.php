@@ -1,21 +1,10 @@
 <?php
 /**
- * =====================================================================
- * SURVEY ROUNDS CONTROLLER  modules/admin/survey-rounds/controller.php
- * =====================================================================
- * All writes for survey rounds (includes/survey-rounds.php), dispatched by
- * ?action=:
- *
- *   open    start a round (one at a time)                    survey_rounds.manage
- *   mark    mark the ticked households surveyed              survey_rounds.mark
- *   unmark  take the mark off (a mistake)                    survey_rounds.mark
- *   close   freeze the totals and close the round            survey_rounds.manage
- *
- * Each case re-checks its own permission after CSRF. Marks can only be
- * made or removed while the round is Open, and only for households that
- * count (an active member and not archived). Audit Trail rows carry round
- * and household COUNTS and ids only: no resident names.
- * =====================================================================
+ * All writes for survey rounds (includes/survey-rounds.php), by ?action=: open and close
+ * (survey_rounds.manage), mark and unmark (survey_rounds.mark). Each case re-checks its permission
+ * after CSRF.
+ * Marks can only change while the round is Open, and only for households that count (an active member,
+ * not archived). Audit rows carry round and household counts and ids only, no names.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

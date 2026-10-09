@@ -1,18 +1,9 @@
 <?php
 /**
- * =====================================================================
- * AUDIT TRAIL REPORT  modules/admin/reports/audit-trail.php
- * =====================================================================
- * Activity logs: login activity, data changes, document processing.
- * STRICT role check: System Administrator and Barangay Chairman ONLY.
- * Follows the Population Report pattern (print-friendly, filters, sidebar).
- *
- * This is the ONE operational-side screen the System Administrator can
- * still reach after the 2026-09 revision (adviser: the Administrator is
- * an IT role and must not have full system access). The Administrator
- * keeps it for troubleshooting; the Chairman keeps it for independent
- * oversight  including of the Administrator's own actions.
- * =====================================================================
+ * The activity log: logins, data changes, document processing. STRICT role check (require_role):
+ * System Administrator and Chairman only. It is the one screen of this kind the Administrator keeps
+ * after the 2026-09 "not a super-user" revision (for troubleshooting); the Chairman keeps it for
+ * independent oversight, including of the Administrator's own actions.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

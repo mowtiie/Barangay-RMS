@@ -1,18 +1,8 @@
 <?php
 /**
- * =====================================================================
- * BLOTTER FORM PARTIAL  modules/admin/blotters/_form.php
- * =====================================================================
- * Shared form for add + edit. Rendered by form.php.
- * Fields: blotter_owner_firstname/_midname/_lastname,
- * blotter_to_firstname/_midname/_lastname, blotter_title, blotter_desc,
- * status, date_filed
- *
- * Only *_firstname is required  neither party is a resident_records FK
- * (a blotter can name someone outside the system entirely), so a
- * non-person entry (a business, "unknown person") just goes in
- * *_firstname with middle/last left blank.
- * =====================================================================
+ * Only *_firstname is required: neither party is a resident_records FK (a blotter can name someone
+ * outside the system), so a non-person entry (a business, "unknown person") goes in *_firstname with
+ * the rest blank.
  */
 
 $old = $old ?? [];

@@ -1,19 +1,11 @@
 <?php
 /**
- * =====================================================================
- * HOUSEHOLD REPORT CONTROLLER  modules/resident/household/controller.php
- * =====================================================================
- * The only file here that writes. A verified resident reports one person in
- * THEIR OWN household; the report is stored as a Pending survey submission
- * (submitted_via 'Household') and nothing in resident_records changes until
- * staff review it (modules/admin/survey-review/). The rules live in
- * includes/household-roster.php; this file enforces them on every request,
+ * The only writer here. A verified resident reports one person in THEIR OWN household as a Pending
+ * survey submission (submitted_via 'Household'); nothing in resident_records changes until staff
+ * review it. The rules are in includes/household-roster.php and are enforced here on every request,
  * whatever the page showed.
- *
- * The household, sitio and house number come from the REPORTER'S record,
- * never from the form. The reporter's own action is logged under their
- * resident id (log_resident_activity()).
- * =====================================================================
+ * The household, sitio and house number come from the REPORTER'S record, never the form. Logged with
+ * log_resident_activity().
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

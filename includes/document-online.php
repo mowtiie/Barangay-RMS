@@ -1,20 +1,10 @@
 <?php
 /**
- * =====================================================================
- * ONLINE DOCUMENT ISSUANCE  includes/document-online.php
- * =====================================================================
- * 2026-10 document request revision, Phase 5 (docs/plans/DOCREQ_REVISION_PLAN.md
- * §3.1, §6, §7). A verified resident's online request is issued instantly:
- * on submit when the document is free, or the moment PayMongo confirms
- * payment (the webhook). No staff review. The resident then prints up to
- * N numbered copies themselves.
- *
- * Shared by the resident controller and pages
- * (modules/resident/document-request/), the PayMongo webhook
- * (modules/webhooks/paymongo-webhook.php) and the staff controller
- * (notify_resident_of_docreq() for revokes). Loaded explicitly, not by
- * init.php: the webhook doesn't use init.php.
- * =====================================================================
+ * Instant issuance of a verified resident's online request (docs/plans/DOCREQ_REVISION_PLAN.md
+ * sections 3.1, 6, 7): on submit when the document is free, otherwise the moment PayMongo confirms
+ * payment (the webhook). No staff review. The resident then prints their numbered copies.
+ * Shared by the resident document-request pages, the PayMongo webhook and the staff controller. Loaded
+ * explicitly, not by init.php: the webhook does not use init.php.
  */
 
 require_once __DIR__ . '/document-requests.php';

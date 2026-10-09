@@ -1,25 +1,10 @@
 <?php
 /**
- * =====================================================================
- * PWA MANIFEST  manifest.php
- * =====================================================================
- * Web app manifest for the RESIDENT PORTAL only (scope/start_url below
- * are both under modules/resident/)  the staff Record Management
- * System is login-gated and always needs a live DB session, so there's
- * no case for installing it as a standalone app the way the public
- * portal is.
- *
- * A .php file, not a static manifest.json, because every other link in
- * this app is built from BASE_URL (see includes/init.php's doc
- * comment)  the app's path prefix differs between local XAMPP
- * ('/Barangay-RMS') and a production domain root (''), and a static
- * JSON file can't express that.
- *
- * Icons are PLACEHOLDERS drawn from assets/images/seal-placeholder.svg
- * (icon-192/512 = "any", *-maskable = seal padded on navy). Swap the
- * seal for the real Barangay Balibago seal and re-render all four PNGs
- * (headless Chrome screenshot of the SVG) before deployment/defense.
- * =====================================================================
+ * Web app manifest for the RESIDENT PORTAL only (the staff system needs a live session, so there is no
+ * case for installing it). A .php file so it can build paths from BASE_URL, which differs between
+ * local XAMPP ('/Barangay-RMS') and a production domain root (''); a static JSON cannot.
+ * The icons are PLACEHOLDERS from assets/images/seal-placeholder.svg: swap in the real Barangay
+ * Balibago seal and re-render the four PNGs before deployment or the defense.
  */
 
 require_once __DIR__ . '/includes/init.php';

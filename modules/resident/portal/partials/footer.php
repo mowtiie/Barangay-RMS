@@ -1,13 +1,7 @@
 <?php
 /**
- * =====================================================================
- * RESIDENT PORTAL FOOTER  modules/resident/portal/partials/footer.php
- * =====================================================================
- * Closes out what partials/header.php opened (.main-content,
- * .admin-layout, .admin-container). No login modal here (the portal is
- * login-gated by definition)  the floating FAQ chatbot still renders,
- * same as every other resident-facing page (MODULE_SPEC.md 1.2).
- * =====================================================================
+ * Closes what partials/header.php opened. No login modal (the portal is login-gated); the FAQ chatbot
+ * still renders.
  */
 ?>
             </div>

@@ -1,23 +1,8 @@
 <?php
 /**
- * =====================================================================
- * HOUSEHOLD RECORDS  modules/admin/households/index.php
- * =====================================================================
- * Lists households with member count. Includes "View Members" action.
- *
- * Search matches household_number, address, OR a member's full name
- * (firstname+midname+lastname)  added because two residents can share
- * a first name but not a last name, so searching "juan" alone isn't
- * precise but "juan cruz" should still find the right household.
- *
- * Filters: Sitio (built from DISTINCT values actually on file, not a
- * fixed list), Household Size (bucketed member count  Empty/Small/
- * Medium/Large), and Status (Active/Archived/All, same convention as
- * every other module). Member count is computed in the main query (a
- * LEFT JOIN + GROUP BY) instead of the old per-row COUNT(*) query in a
- * loop, which also makes the Members column sortable and the size
- * filter possible via HAVING.
- * =====================================================================
+ * Search matches the household number, the address or a member's full name (so "juan cruz" finds the
+ * right household). The member count comes from the main query (LEFT JOIN + GROUP BY), which makes the
+ * Members column sortable and the size filter possible via HAVING.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

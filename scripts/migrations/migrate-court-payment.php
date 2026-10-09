@@ -1,33 +1,13 @@
 <?php
 /**
- * =====================================================================
- * COURT RESERVATION PAYMENT MIGRATION  scripts/migrations/migrate-court-payment.php
- * =====================================================================
- * Phase 13 (mandatory PayMongo payment on court reservations  see
- * docs/DATABASE_SCHEMA.sql's court_reservations / court_reservation_transactions
- * comments). Brings an EXISTING database up to date with the new schema;
- * a fresh install via scripts/setup/setup-database.php already gets this from
- * docs/DATABASE_SCHEMA.sql directly.
- *
- * Run:
- *     php scripts/migrations/migrate-court-payment.php            # dry run
- *     php scripts/migrations/migrate-court-payment.php --apply     # apply
- *
- * Five independently idempotent steps  each checks its own "already
- * done?" condition first, so a second run (or a re-run after a partial
- * failure) reports "already migrated  skipping" and touches nothing:
- *   1. Add 4 nullable columns to court_reservations (no backfill needed 
- *      NULL is the correct value for every row that predates this
- *      feature).
- *   2. Add the uq_court_ref_code UNIQUE key (MySQL/MariaDB UNIQUE indexes
- *      allow unlimited NULLs, so no duplicate-check needed first).
- *   3. Widen the slot_lock generated column's expression so 'Expired'
- *      also frees a slot (not just 'Rejected').
- *   4. Create court_reservation_transactions if missing.
- *   5. Seed the court_reservation_fee barangay_settings row if missing
- *      (not load-bearing  barangay_setting() falls back to the catalog
- *      default  just fresh-install clarity carried over to existing DBs).
- * =====================================================================
+ * Brings an EXISTING database up to the mandatory-PayMongo court reservation schema (see the
+ * court_reservations and court_reservation_transactions comments in docs/DATABASE_SCHEMA.sql); a fresh
+ * install gets it from the schema file. Five independently idempotent steps: 4 nullable columns on
+ * court_reservations (NULL is right for older rows), the uq_court_ref_code UNIQUE key, widening the
+ * slot_lock generated column so 'Expired' also frees a slot, creating court_reservation_transactions,
+ * and seeding the court_reservation_fee setting (not load-bearing: barangay_setting() falls back to
+ * the catalog default).
+ * Run: php scripts/migrations/migrate-court-payment.php [--apply].
  */
 
 if (PHP_SAPI !== 'cli') {

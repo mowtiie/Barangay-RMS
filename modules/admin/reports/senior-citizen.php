@@ -1,12 +1,4 @@
 <?php
-/**
- * =====================================================================
- * SENIOR CITIZEN REPORT  modules/admin/reports/senior-citizen.php
- * =====================================================================
- * Residents aged 60 and above (calculated from dob).
- * Follows the Population Report pattern (print-friendly, filters, sidebar).
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/census-fields.php';   // employment / education / sector filters

@@ -1,21 +1,11 @@
 <?php
 /**
- * =====================================================================
- * STAFF LOGIN CODE  modules/admin/verify-otp.php
- * =====================================================================
- * Step 2 of staff login (docs/plans/OTP_PLAN.md, 2026-10): login.php checked
- * the password and emailed a code; this page takes the code. Every staff
- * role, System Administrator included.
- *
- *   GET   the code screen (render_otp_step()), or back to login.php if
- *         there's no pending login (expired, or never started).
- *   POST  JSON for the screen's script (assets/js/ui.js showOtpStep()):
- *         action=verify (code, remember) / action=resend (channel).
- *
- * The pending login lives in $_SESSION['otp_pending'] only, never as a
- * real session, so nothing behind require_login() opens until the code
- * is right. All logic: includes/otp.php.
- * =====================================================================
+ * Step 2 of staff login (docs/plans/OTP_PLAN.md): login.php checked the password and emailed a code;
+ * this page takes it. GET shows the code screen (render_otp_step()), or goes back to login.php if
+ * there is no pending login. POST returns JSON for showOtpStep() in assets/js/ui.js: action=verify
+ * (code, remember) or action=resend (channel).
+ * The pending login lives only in $_SESSION['otp_pending'], never a real session, so nothing behind
+ * require_login() opens until the code is right. Logic: includes/otp.php.
  */
 
 require_once __DIR__ . '/../../includes/init.php';

@@ -1,20 +1,10 @@
 <?php
 /**
- * =====================================================================
- * DOCUMENT PURPOSES  modules/admin/document-purposes/index.php
- * =====================================================================
- * Settings -> Document Purposes (2026-10 document request revision,
- * docs/plans/DOCREQ_REVISION_PLAN.md §8). Lists the active predefined
- * purposes offered for each document, with search, a Document filter
- * and pagination. Same index / form / controller / _form layout as
- * Resident Records (the reference module); this page only READS  every
- * write goes through controller.php.
- *
- * One permission for every action, document_settings.edit (the same
- * people who set Fees & Validity: Chairman + Secretary by default), not
- * the usual view/add/edit/archive set: it's a small settings list, not a
- * record module.
- * =====================================================================
+ * Settings > Document Purposes (docs/plans/DOCREQ_REVISION_PLAN.md section 8): the predefined purposes
+ * offered for each document.
+ * One permission for every action, document_settings.edit (the people who set Fees & Validity:
+ * Chairman + Secretary), rather than the usual view/add/edit/archive set, because this is a small
+ * settings list, not a record module.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

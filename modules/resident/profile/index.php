@@ -1,27 +1,10 @@
 <?php
 /**
- * =====================================================================
- * MY PROFILE (resident side)  modules/resident/profile/index.php
- * =====================================================================
- * Phase 17. Two sections: read-only account info, and the Notification
- * Preferences form (POSTs to controller.php).
- *
- * Info is READ-ONLY deliberately  these are the same fields verified
- * against the resident's uploaded government ID during registration
- * (see MODULE_SPEC.md's Registration section); letting a resident
- * silently edit their own name/DOB/etc. here would undermine that
- * verification without a re-review step. If self-service edits are
- * wanted later, that's a new, separate change-request flow (through
- * staff review, like Document Request/Survey already are), not a plain
- * form on this page.
- *
- * $notify_* below are resident_records.notify_document_requests /
- * notify_court_reservations / notify_announcements (Phase 17 migration
- *  scripts/migrations/migrate-notification-preferences.php)  each gates one of
- * the app's three SMS triggers via includes/sms-helper.php's
- * resident_wants_sms() / the notify_announcements filter in
- * send_sms_broadcast_to_residents(). All default to 1 (opted in).
- * =====================================================================
+ * Two sections: read-only account info and the Notification Preferences form (POSTs to
+ * controller.php). The info is read-only on purpose: it is the identity verified against the uploaded
+ * government ID, and a silent self-edit would undermine that. If self-service edits are wanted, make
+ * them a change request that goes through staff review, like Document Request and Survey.
+ * All notify_* preferences default to 1 (opted in) and each gates one SMS trigger.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

@@ -1,17 +1,4 @@
 <?php
-/**
- * =====================================================================
- * DECEASED RESIDENTS REPORT  modules/admin/reports/deceased.php
- * =====================================================================
- * Residents marked Deceased through Resident Records "weeding"
- * (residency_status = 'Deceased'). A barangay mortality list.
- * Follows the Senior Citizen / Population Report pattern exactly
- * (filters -> single SELECT -> $columns/$rows -> report_meta ->
- * handle_report_export -> on-screen table). Filter: date-of-death range.
- * Role: Barangay Chairman + Barangay Secretary (2.7 operational reports;
- * NOT the Administrator  IT role, no resident PII).
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/census-fields.php';   // employment / education / sector filters

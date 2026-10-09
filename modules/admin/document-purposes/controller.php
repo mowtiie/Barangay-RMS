@@ -1,27 +1,10 @@
 <?php
 /**
- * =====================================================================
- * DOCUMENT PURPOSES CONTROLLER  modules/admin/document-purposes/controller.php
- * =====================================================================
- * The ONLY file in this module that writes to the database. Same shape
- * as the Resident Records reference controller (modules/admin/residents/
- * controller.php  read its top comment for the why): POST-only,
- * CSRF-checked first, permission-checked per action, dispatched by
- * ?action=, every successful write logged with log_activity().
- *
- * Actions:
- *   add           new purpose for a document
- *   edit          rename / reorder (the document itself is fixed, see _form.php)
- *   archive       soft-delete one (archive = NOW())
- *   bulk_archive  the list toolbar's Archive button
- *
- * Archiving never touches requests: each keeps its purpose_id and its
- * docreq_purpose label snapshot (docs/plans/DOCREQ_REVISION_PLAN.md §8). An
- * archived purpose just stops being offered on new requests.
- *
- * Every action uses document_settings.edit (see index.php's header for
- * why this module has one permission, not four).
- * =====================================================================
+ * The only writer of document purposes: add, edit (rename / reorder; the document itself is fixed, see
+ * _form.php), archive and bulk_archive. All use document_settings.edit (see index.php).
+ * Archiving never touches existing requests: each keeps its purpose_id and its docreq_purpose label
+ * snapshot (docs/plans/DOCREQ_REVISION_PLAN.md section 8). An archived purpose just stops being
+ * offered.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

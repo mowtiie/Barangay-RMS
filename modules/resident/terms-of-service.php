@@ -1,12 +1,7 @@
 <?php
 /**
- * =====================================================================
- * RESIDENTS PORTAL  TERMS OF SERVICE  modules/resident/terms-of-service.php
- * =====================================================================
- * Public, no login required. Companion to privacy-policy.php  see
- * that file's header comment for why these exist and what's still a
- * placeholder pending adviser sign-off.
- * =====================================================================
+ * Public Terms of Service page; the text is in partials/terms-content.php. See privacy-policy.php for
+ * what is still a placeholder pending adviser sign-off.
  */
 
 require_once __DIR__ . '/../../includes/init.php';

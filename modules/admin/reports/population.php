@@ -1,27 +1,10 @@
 <?php
 /**
- * =====================================================================
- * POPULATION REPORT  modules/admin/reports/population.php
- * =====================================================================
- * REFERENCE PATTERN for every report in module 2.7. Later reports
- * (Gender List, Voter Status, Senior Citizen, Blotter, Audit Trail) copy
- * this file's structure: role check -> read filters from GET -> single
- * SELECT with archive IS NULL -> build $columns + $rows (flat, formatted)
- * -> report_meta() -> handle_report_export() (CSV / print-to-PDF, no-op
- * unless ?export=) -> the on-screen table (driven by the same
- * $columns/$rows). Export lives in includes/report-export.php.
- *
- * The on-screen letterhead/metadata panel was removed 2026-09-10; the
- * letterhead + who/when/filters/totals block is now export-only.
- * $meta is still built on every report page for those exports.
- *
- * READ-ONLY. No add/edit/archive. Filters are GET parameters so a
- * filtered view is a shareable, bookmarkable, printable URL  and the
- * CSV / PDF export links just carry those same GET params.
- *
- * Role check: System Administrator, Barangay Secretary, Barangay
- * Chairman (MODULE_SPEC.md 2.7  all reports except Audit Trail).
- * =====================================================================
+ * Reference pattern for the 2.7 reports: permission check -> filters from GET -> one SELECT with
+ * archive IS NULL -> $columns + $rows (flat, formatted strings) -> report_meta() ->
+ * handle_report_export() -> the on-screen table.
+ * Read-only. Filters are GET parameters, so a filtered view is a shareable, bookmarkable URL and the
+ * export links carry the same params.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

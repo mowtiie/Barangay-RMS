@@ -1,12 +1,4 @@
 <?php
-/**
- * =====================================================================
- * GENDER LIST REPORT  modules/admin/reports/gender.php
- * =====================================================================
- * Residents filtered by gender (Male / Female), with subtotals for each.
- * Follows the Population Report pattern exactly (same filters/layout/print).
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/census-fields.php';   // employment / education / sector filters

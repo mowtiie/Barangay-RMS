@@ -1,28 +1,10 @@
 <?php
 /**
- * =====================================================================
- * VERIFICATION-REQUIRED NOTICE  modules/resident/partials/verification-notice.php
- * =====================================================================
- * Shared "you need a Verified account for this" block. Document Request
- * and Court Reservation each gate on verification_status = 'Verified'
- * and used to hand-copy this markup with near-identical wording  this
- * partial is the single source instead.
- *
- * In practice a Pending/Rejected resident can't reach this at all:
- * login.php only grants a session once Verified (see its header
- * comment). The only way to land here is a Verified resident whose
- * status gets revoked mid-session, before the next 60s
- * revalidate_resident_session() re-check logs them out  a real but
- * rare edge case, not a routine "browsing while unverified" path.
- *
- * Expects, set by the including page before requiring this file:
- *   $resident        array|false  the live resident_records row (or
- *                                 false/null if it couldn't be loaded)
- *   $notice_service  string       plural noun phrase, e.g. "Document
- *                                 requests" / "Court reservations"
- *   $notice_verb     string       base-form verb, e.g. "apply" / "book"
- *                                 (gerund is built by appending "ing")
- * =====================================================================
+ * Shared "you need a Verified account" block for Document Request and Court Reservation. In practice
+ * only a Verified resident whose status is revoked mid-session sees it, before the next
+ * revalidate_resident_session() check logs them out.
+ * Expects $resident (the live row, or false), $notice_service (plural noun phrase, e.g. "Document
+ * requests") and $notice_verb (base-form verb, e.g. "apply"; the gerund is built by appending "ing").
  */
 ?>
 <div class="section text-center" style="max-width:560px;margin:0 auto;">

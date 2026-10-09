@@ -1,14 +1,7 @@
 <?php
 /**
- * =====================================================================
- * PRIVACY POLICY BODY  modules/resident/partials/privacy-content.php
- * =====================================================================
- * The policy text itself, with no page chrome. Single source of truth,
- * included by:
- *   - privacy-policy.php (the standalone public page, footer link)
- *   - register.php (the read-before-you-register consent modal)
- * Edit the wording HERE  both places update together.
- * =====================================================================
+ * The Privacy Policy text without page chrome: the single source for privacy-policy.php and the
+ * consent modal in register.php. Edit the wording here.
  */
 ?>
 <div class="section">

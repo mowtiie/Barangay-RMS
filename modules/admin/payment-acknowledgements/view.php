@@ -1,14 +1,8 @@
 <?php
 /**
- * =====================================================================
- * PAYMENT ACKNOWLEDGEMENT (staff side)
- * modules/admin/payment-acknowledgements/view.php?type=docreq|court&id=
- * =====================================================================
- * Printable copy of a resident's Electronic Payment Acknowledgement
- * (includes/payment-acknowledgement.php). Opened from the "Payment
- * acknowledgement" panel on a document request / court reservation.
- * Gated by the parent record's own view permission.
- * =====================================================================
+ * Printable staff copy of the Electronic Payment Acknowledgement
+ * (includes/payment-acknowledgement.php), opened from the panel on a document request or court
+ * reservation (?type=docreq|court&id=). Gated by the parent record's own view permission.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

@@ -1,75 +1,23 @@
 <?php
 /**
- * =====================================================================
- * SEED ACCOUNTS  scripts/seed/seed-demo-data.php
- * =====================================================================
- * Adds accounts to a database that was just set up (import
- * docs/DATABASE_SCHEMA.sql first, point .env at it). The script asks
- * which set to add (or pass --mode=live / --mode=mock):
- *
- *   LIVE  the real barangay accounts
- *     3  staff accounts   Barangay Chairman, Barangay Secretary, Barangay
- *                         Health Worker
- *     1  resident account a Verified portal login, in its own household
- *     The System Administrator is NOT part of this set: create it with
- *     scripts/setup/create-admin.php (interactive, password never stored in the
- *     repo). Run that first, so the seeded accounts are recorded as added
- *     by the Administrator; the order isn't enforced.
- *
- *   MOCK  made-up accounts for demos and testing, one per role
- *     4  staff accounts   System Administrator, Barangay Chairman,
- *                         Barangay Secretary, Barangay Health Worker
- *     1  resident account a Verified portal login, in its own household
- *     Names are obviously fake ("Demo ..."), emails end in
- *     @example.invalid (a reserved TLD that can never resolve) and phone
- *     numbers are 0900-000-000x. Passwords are random, generated when you
- *     run the script, printed ONCE at the end and stored only as hashes.
- *     Don't seed mock accounts on a deployed database.
- *
- *     MOCK also fills the WHOLE system with made-up sample records so every
- *     list, report, queue and calendar has data to look at while you test
- *     the UI (scripts/seed/mock-bulk-data.php): by default 50 each of households,
- *     residents (including pending / rejected registrations, deceased and
- *     moved-out ones), officials & staff, blotters, announcements, document
- *     requests (online + walk-in, with revenue and QR copies), court
- *     reservations (with payments, cancellations and refunds), survey
- *     submissions and audit-trail entries, plus 8 blocked court dates.
- *       --bulk=N    how many of each (default 50, at most 500)
- *       --no-bulk   only the five accounts, no sample records
- *     The sample data is fake and deterministic (same N, same data). It is
- *     for a development or demo database only.
- *
- *   Both sets also get 4 generic announcements posted by the Chairman.
- *
- * LIVE emails and contact numbers are REAL and reachable on purpose: every
- * staff and resident login asks for a one-time code sent by email (SMS as
- * the fallback), so an unreachable address would lock the account out
- * (docs/plans/OTP_PLAN.md). The MOCK addresses can't receive that code, so to
- * log in as a mock account either set OTP_ENABLED=0 in .env, or leave
- * MAIL_HOST blank so the code email is saved to uploads/mail-preview/
- * instead of sent (open the newest file there to read the code).
- *
- * Passwords are stored as hashes only; the plain LIVE passwords are kept
- * outside the repo. email_verified_at is left empty; the first successful
- * code login sets it.
- *
- * The LIVE set seeds no other residents, households, blotters, surveys or
- * fake audit trail  the census data is entered through the app.
- *
- * Run once from the command line:
- *
- *     php scripts/setup/create-admin.php                    # live set only
- *     php scripts/seed/seed-demo-data.php                  # asks live or mock
- *     php scripts/seed/seed-demo-data.php --mode=mock --yes
- *     php scripts/seed/seed-demo-data.php --mode=mock --bulk=100 --yes
- *     php scripts/seed/seed-demo-data.php --mode=mock --no-bulk --yes
- *
- * Without --yes it only reports the target database and what it would add.
- * It refuses to run if any of its usernames or emails already exist, and
- * everything is inserted in one transaction, so a failure leaves the
- * database untouched. The two sets use different usernames, emails and
- * households, so they can both be seeded into one database.
- * =====================================================================
+ * Adds accounts to a freshly set-up database (import docs/DATABASE_SCHEMA.sql first). Choose with
+ * --mode=live|mock, or it asks.
+ * - LIVE: the real barangay accounts (Chairman, Secretary, Health Worker and a Verified resident in
+ *   their own household). Emails and numbers are REAL and reachable on purpose: every login asks for a
+ *   one-time code by email, so an unreachable address would lock the account out
+ *   (docs/plans/OTP_PLAN.md). The System Administrator comes only from scripts/setup/create-admin.php,
+ *   never from here.
+ * - MOCK: made-up accounts, one per role, with fake names, @example.invalid emails (they cannot
+ *   receive the login code: set OTP_ENABLED=0 in .env, or leave MAIL_HOST blank and read the code in
+ *   uploads/mail-preview/) and random passwords printed ONCE at the end and stored only as hashes. It
+ *   also fills the whole system with sample records (scripts/seed/mock-bulk-data.php); --bulk=N (default
+ *   50, at most 500) sets how many of each and --no-bulk adds only the accounts. Never seed mock data on
+ *   a deployed database.
+ * Without --yes it only reports what it would add. It refuses if any of its usernames or emails
+ * already exist and inserts everything in one transaction, so a failure leaves the database untouched.
+ * The two sets use different usernames, emails and households, so both can go into one database. Both
+ * also post 4 generic announcements. email_verified_at is left empty; the first successful code login
+ * sets it.
  */
 
 if (PHP_SAPI !== 'cli') {

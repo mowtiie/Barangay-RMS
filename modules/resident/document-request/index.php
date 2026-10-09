@@ -1,42 +1,17 @@
 <?php
 /**
- * =====================================================================
- * DOCUMENT REQUEST (resident side)  modules/resident/document-request/index.php
- * =====================================================================
- * MODULE_SPEC.md 1.1.1. Feeds the exact same `document_request` table
- * and status flow as the staff side (modules/admin/document-requests/,
- * Phase 5A)  this just sets resident_id instead of leaving it NULL.
- *
- * ACCESS: only role 'Resident', and only once verification_status =
- * 'Verified' (Phase 6B). A resident account only gets a session at all
- * once Verified (see modules/resident/login.php), so an unverified
- * visitor here would have to be a Pending/Rejected account whose status
- * changed mid-session  re-checked against the live row below rather
- * than trusted from login time.
- *
- * A resident's portal account IS their resident_records row (there is
- * no separate accounts table for residents  see the schema comment on
- * resident_records.username/password, and modules/resident/login.php,
- * which sets $_SESSION['user_id'] = resident_records.id). So "pre-fill
- * from the resident's own resident_records row" and "the logged-in
- * resident" are the same lookup: WHERE id = $_SESSION['user_id'].
- *
- * 2026-10 revision, Phase 5 (docs/plans/DOCREQ_REVISION_PLAN.md §5.4): the
- * applicant details are shown read-only (the controller copies them from
- * this record, plan D2); no payment-method choice (PayMongo only, or free);
- * documents that can't be requested online are listed but disabled; the
- * duplicate rule (plan §7) warns before submitting (initDocreqForm() in
- * ui.js; the controller enforces it). "My Requests" is now "My Documents".
- *
- * TWO TABS (2026-10 UX pass), same .page-tabs bar as the staff side's
- * Document Requests (includes/docreq-tabs.php), but one page:
- *   ?tab=request    the request form
- *   ?tab=documents  My Documents (?show=history for revoked/expired ones)
- * With no ?tab, a resident with something to act on (a document ready to
- * print, or a request awaiting payment) lands on My Documents; everyone
- * else, and any failed submit, lands on the form. Old #my-requests links
- * are forwarded to ?tab=documents by the small script below.
- * =====================================================================
+ * Resident document request (MODULE_SPEC 1.1.1), the same document_request table as the staff side
+ * with resident_id set. Access: Resident with verification_status = 'Verified', re-checked against the
+ * live row rather than trusted from login. A resident's portal account IS their resident_records row,
+ * so "the logged-in resident" is WHERE id = $_SESSION['user_id'].
+ * Applicant details are shown read-only (the controller copies them from the record); there is no
+ * payment-method choice (PayMongo only, or free); documents that cannot be requested online are listed
+ * but disabled; the duplicate rule warns before submitting (initDocreqForm() in ui.js; the controller
+ * enforces it).
+ * Two tabs on one page: ?tab=request (the form) and ?tab=documents (My Documents; ?show=history for
+ * revoked or expired ones). With no ?tab, a resident with something to act on (a document ready to
+ * print, a request awaiting payment) lands on My Documents; everyone else, and any failed submit,
+ * lands on the form. Old #my-requests links are forwarded to ?tab=documents by the script below.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

@@ -1,25 +1,13 @@
 <?php
 /**
- * =====================================================================
- * DOCUMENT PURPOSES  includes/document-purposes.php
- * =====================================================================
- * 2026-10 document request revision (docs/plans/DOCREQ_REVISION_PLAN.md §8).
- * The predefined purposes offered for each document, read from
- * `document_purpose` (edited by Chairman/Secretary on Settings ->
- * Document Purposes, modules/admin/document-purposes/), plus "Other".
- *
- * "Other" is NOT a row: it's purpose_id NULL + the typed text. A request
- * stores both purpose_id and a SNAPSHOT of the label in docreq_purpose,
- * so renaming or archiving a purpose later never changes what an issued
- * document says. Printouts and the verify page read docreq_purpose only.
- *
- * Form fields, shared by every request form:
- *   purpose_choice  a document_purpose.id, or DOCREQ_PURPOSE_OTHER
- *   purpose_other   the custom text when purpose_choice is "other"
- * render_purpose_fields() draws them; docreq_purpose_validate() checks
- * them server-side; initPurposeSelect() in assets/js/ui.js narrows the
- * list to the chosen document and shows the text box for "Other".
- * =====================================================================
+ * The predefined purposes offered per document (table document_purpose, edited under Settings >
+ * Document Purposes) plus "Other". "Other" is not a row: it is purpose_id NULL plus the typed text.
+ * A request stores purpose_id AND a snapshot of the label in docreq_purpose, so renaming or archiving
+ * a purpose later never changes what an issued document says. Printouts and the verify page read
+ * docreq_purpose only.
+ * Form fields: purpose_choice (a document_purpose.id or DOCREQ_PURPOSE_OTHER) and purpose_other.
+ * render_purpose_fields() draws them, docreq_purpose_validate() checks them server-side,
+ * initPurposeSelect() in assets/js/ui.js narrows the list.
  */
 
 const DOCREQ_PURPOSE_OTHER = 'other';

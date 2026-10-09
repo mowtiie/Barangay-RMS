@@ -1,39 +1,17 @@
 <?php
 /**
- * =====================================================================
- * COURT RESERVATION REVISION MIGRATION  scripts/migrations/migrate-court-revision.php
- * =====================================================================
- * 2026-10 adviser revision (docs/plans/COURT_REVISION_PLAN.md, Phase 1): the
- * staff approval step is removed  a paid reservation is Confirmed  and
- * staff can cancel / reschedule / track manual refunds. Brings an
- * EXISTING database up to date; a fresh install via
- * scripts/setup/setup-database.php already gets the schema from
- * docs/DATABASE_SCHEMA.sql directly.
- *
- * Run:
- *     php scripts/migrations/migrate-court-revision.php            # dry run
- *     php scripts/migrations/migrate-court-revision.php --apply     # apply
- *
- * Every step checks its own "already done?" condition, so a re-run (or a
- * re-run after a partial failure) skips what's done:
- *   1. Add the new nullable columns to court_reservations (confirmed_at,
- *      policy_accepted_at, cancel_*, refund_*) and their FKs.
- *   2. status DEFAULT 'Pending'  'Pending Payment' (every insert sets it
- *      explicitly; this is just so the default isn't a retired value).
- *   3. Widen slot_lock so 'Cancelled' also frees a slot.
- *   4. Create court_reservation_reschedules.
- *   5. Data: 'Approved'  'Confirmed'.
- *   6. Data: legacy 'Pending' (paid, waiting for staff), oldest first
- *      'Confirmed' unless it overlaps a Confirmed row, in which case
- *      'Cancelled' + refund due (printed so staff can call the resident).
- *   7. Data: paid Rejected / Expired rows  refund_status 'Due' (what the
- *      old "Refund due" badge was computing on the fly).
- *   8. Permission key court_reservations.decide  court_reservations.manage.
- *
- * Steps 5-7 run in one transaction.
- *
- * NOT IN THE APPROVED DATA DICTIONARY  confirm with adviser (plan §9).
- * =====================================================================
+ * The 2026-10 adviser revision (docs/plans/COURT_REVISION_PLAN.md): the staff approval step is gone (a
+ * paid reservation is Confirmed) and staff can cancel, reschedule and track manual refunds. Brings an
+ * EXISTING database up to date; a fresh install gets the schema from docs/DATABASE_SCHEMA.sql. Not in
+ * the approved data dictionary; confirm with the adviser (plan section 9).
+ * Each step checks its own "already done?" first, so a re-run skips what is done: new nullable
+ * court_reservations columns and FKs; status default 'Pending Payment'; slot_lock widened so
+ * 'Cancelled' frees a slot; table court_reservation_reschedules. Then data: 'Approved' -> 'Confirmed';
+ * a legacy paid 'Pending' (oldest first) -> 'Confirmed' unless it overlaps a Confirmed row, in which
+ * case 'Cancelled' + refund due (printed so staff can call the resident); paid Rejected / Expired rows
+ * -> refund_status 'Due'; permission key court_reservations.decide -> court_reservations.manage. The
+ * data steps run in one transaction.
+ * Run: php scripts/migrations/migrate-court-revision.php [--apply].
  */
 
 if (PHP_SAPI !== 'cli') {

@@ -1,19 +1,9 @@
 <?php
 /**
- * =====================================================================
- * RESIDENTS PORTAL  HOME  modules/resident/index.php
- * =====================================================================
- * Public landing page (MODULE_SPEC.md 1.0/1.1/1.4). No login required to
- * view. One scrolling page (Phase 15): hero, then <section id="services">
- * (formerly its own services.php) and <section id="about"> (formerly
- * about.php) further down  the nav's Services/About links now point at
- * index.php#services / index.php#about instead of separate pages (see
- * partials/header.php's header comment for the full rationale, and
- * services.php/about.php, now thin redirects to those anchors for
- * anything still linking to the old URLs). Announcements and Register
- * stay separate pages; Login is a modal (partials/login-modal.php,
- * included by footer.php) instead of a page nav would otherwise link to.
- * =====================================================================
+ * Public home page (MODULE_SPEC 1.0, 1.1, 1.4), no login: one scrolling page with the hero, <section
+ * id="services"> and <section id="about"> (services.php and about.php are thin redirects to those
+ * anchors). Announcements and Register stay separate pages; Login is a modal
+ * (partials/login-modal.php, included by footer.php).
  */
 
 require_once __DIR__ . '/../../includes/init.php';

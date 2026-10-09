@@ -1,37 +1,15 @@
 <?php
 /**
- * =====================================================================
- * RESIDENT EMAIL UNIQUENESS MIGRATION  scripts/migrations/migrate-resident-email-unique.php
- * =====================================================================
- * Adds a UNIQUE constraint to resident_records.email (2026-09, prerequisite
- * for resident portal login accepting email as an alternative to username
- *  see includes/auth-helpers.php's get_resident_from_db()). The column
- * was never unique in docs/DATABASE_SCHEMA.sql/the original data
- * dictionary  flagging this per CLAUDE.md's "confirm schema deviations
- * with the adviser" convention, same as households/survey_submissions.
- *
- * Run:
- *     php scripts/migrations/migrate-resident-email-unique.php            # dry run
- *     php scripts/migrations/migrate-resident-email-unique.php --apply    # add it
- *
- * WHY THIS CAN'T BE FULLY AUTOMATIC (unlike migrate-name-split.php):
- * A duplicate email is two DIFFERENT people's real contact information,
- * not a free-text field we can losslessly re-split. We can't guess which
- * of two residents should keep an email and which should lose it  that
- * needs a human (Secretary/Chairman) to look at the two records and
- * decide. So if duplicates exist, this script lists them and REFUSES to
- * add the constraint, on both dry run and --apply, until they're
- * resolved by hand in phpMyAdmin (or via Resident Records edit).
- *
- * Also normalizes '' -> NULL on --apply first: register.php and the
- * admin Resident Records form both already coerce a blank email to NULL
- * before saving (MySQL UNIQUE allows many NULLs but treats '' as a real,
- * colliding value), but this is belt-and-braces in case any other write
- * path ever left a stray ''.
- *
- * Idempotent: checks for the index before adding it, so re-running after
- * a successful --apply is a no-op (reports "already migrated").
- * =====================================================================
+ * Adds a UNIQUE constraint to resident_records.email, the prerequisite for resident login accepting an
+ * email as well as a username (get_resident_from_db() in includes/auth-helpers.php). The column was
+ * never unique in the original data dictionary; confirm with the adviser.
+ * It cannot be fully automatic: a duplicate email is two different people's real contact information,
+ * and only a human can decide which resident keeps it. If duplicates exist, the script lists them and
+ * REFUSES to add the constraint, on a dry run and on --apply, until they are fixed by hand (phpMyAdmin
+ * or Resident Records). --apply also normalizes '' to NULL first (UNIQUE allows many NULLs but treats
+ * '' as a colliding value; the forms already coerce a blank email to NULL).
+ * Run: php scripts/migrations/migrate-resident-email-unique.php [--apply]. Idempotent (it checks for
+ * the index).
  */
 
 if (PHP_SAPI !== 'cli') {

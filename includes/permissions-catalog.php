@@ -1,31 +1,15 @@
 <?php
 /**
- * =====================================================================
- * PERMISSION CATALOG  includes/permissions-catalog.php
- * =====================================================================
- * The canonical list of every access-controlled thing in the Record
- * Management System, and the DEFAULT grant for each staff role.
- *
- * This is CODE, not data. The list of modules/actions only changes when
- * a developer adds a module  at which point this file and the module's
- * require_permission() calls change together. What the System
- * Administrator edits at runtime (module 2.8.4 Role Permissions) is the
- * `role_permissions` TABLE, which is seeded from permission_default_grants()
- * below by scripts/migrations/migrate-permissions.php.
- *
- * PERMISSION KEY FORMAT:  "<module>.<action>"   e.g. "residents.edit"
- *
- * WHAT'S NOT IN HERE (deliberately  see includes/permissions.php):
- *   - System Users (2.8.1), Backup & Restore (2.8.3), Role Permissions
- *     (2.8.4 itself), and the Audit Trail report. Those stay guarded by
- *     require_role([ROLE_ADMIN]) / require_role([ROLE_ADMIN, ROLE_CHAIRMAN])
- *     and can NEVER be granted to another role or revoked from the
- *     Administrator through the UI. That is what keeps the 2026-09
- *     "System Administrator is not a super-user" rule enforceable.
- *   - The System Administrator itself. Its access is the fixed set in
- *     includes/permissions.php (ADMIN_FIXED_PERMISSIONS); it has no row
- *     in role_permissions and no column in the permissions matrix.
- * =====================================================================
+ * The list of every access-controlled module and action, and each staff role's DEFAULT grants. This is
+ * code: it changes when a developer adds a module, together with that module's require_permission()
+ * calls. The Administrator edits the role_permissions TABLE at runtime, seeded from
+ * permission_default_grants() by scripts/migrations/migrate-permissions.php (re-run it after changing
+ * this file; it only adds missing rows).
+ * Key format: "<module>.<action>", e.g. "residents.edit".
+ * Not in here on purpose: System Users, Backup & Restore, Role Permissions and the Audit Trail stay
+ * behind require_role() and can never be granted or revoked through the UI (that keeps "the System
+ * Administrator is not a super-user" enforceable). The Administrator's own fixed access
+ * (ADMIN_FIXED_PERMISSIONS in includes/permissions.php) has no role_permissions row.
  */
 
 require_once __DIR__ . '/constants.php';

@@ -1,23 +1,12 @@
 <?php
 /**
- * =====================================================================
- * robots.txt  robots.php  (served as /robots.txt by .htaccess)
- * =====================================================================
- * Tells search engines to index only the public pages: Home,
- * Announcements, the Privacy Policy and the Terms. Everything else
- * (staff pages, resident accounts and services, uploads, webhooks) is
- * disallowed. Written as PHP so the paths follow BASE_URL and the
- * Sitemap line follows APP_BASE_URL, instead of being typed by hand.
- *
- * robots.txt only asks crawlers to stay away; it is not access control
- * (every page still gates itself) and a disallowed URL can still be
- * listed without a snippet if another site links to it. Pages that show
- * personal data therefore also send noindex (see .htaccess and
- * modules/verify-document.php), and the QR verify page is deliberately
- * NOT disallowed here so crawlers can read its noindex.
- *
- * Public, no login. Never lists anything private: it only names paths.
- * =====================================================================
+ * Served as /robots.txt by .htaccess. Asks crawlers to index only the public pages (Home,
+ * Announcements, Privacy Policy, Terms) and disallows everything else; written as PHP so paths follow
+ * BASE_URL and the Sitemap line follows APP_BASE_URL.
+ * robots.txt is not access control (every page still gates itself), and a disallowed URL can still be
+ * listed without a snippet if another site links to it, so pages with personal data also send noindex
+ * (.htaccess, modules/verify-document.php). The QR verify page is deliberately NOT disallowed here so
+ * crawlers can read its noindex.
  */
 
 require_once __DIR__ . '/includes/init.php';

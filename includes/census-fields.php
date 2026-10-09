@@ -1,31 +1,13 @@
 <?php
 /**
- * =====================================================================
- * CENSUS FIELDS  includes/census-fields.php
- * =====================================================================
- * 2026-10: the extra census details the paper promised and the system
- * lacked (docs/thesis/notes/PAPER_VS_SYSTEM.md, section 5). One place for the
- * option lists, the validation and the shared form block, used by:
- *   - Resident Records (modules/admin/residents/)
- *   - the online survey and BHW intake (modules/resident/survey/,
- *     modules/admin/survey-review/), through includes/survey.php
- *   - the Vaccination and Employment reports (modules/admin/reports/)
- *
- * Columns on resident_records (NOT in the approved data dictionary
- * confirm with the adviser; scripts/migrations/migrate-census-fields.php):
- *   employment_status, educational_attainment, is_pwd, is_solo_parent,
- *   is_ofw, is_osy.
- * 2026-10-09 roster fields (docs/plans/CENSUS_FIELDS_PLAN.md section 7;
- * scripts/migrations/migrate-roster-fields.php): resident_records.position_in_family and
- * family_no (one Head per household, household_head_conflict()), the finer
- * EDUCATION_LEVELS, and the CBMR household facts on households (toilet_type,
- * water_source, garbage_disposal).
- *
- * PRIVACY (RA 10173): disability is sensitive personal information. The
- * PWD flag is a yes/no marker only (no disability type, no ID number),
- * is shown only to staff who can open Resident Records, and is never
- * printed on a document or shown on the resident portal.
- * =====================================================================
+ * Option lists, validation and the shared form block for the census details: employment, education,
+ * position in the family, family number, the sector flags and the CBMR household facilities. Used by
+ * Resident Records, the survey and BHW intake (through includes/survey.php) and the reports.
+ * - The columns are not in the approved data dictionary (scripts/migrations/migrate-census-fields.php,
+ *   migrate-roster-fields.php); confirm with the adviser.
+ * - One Head per household: household_head_conflict().
+ * - PRIVACY (RA 10173): disability is sensitive. The PWD flag is a yes/no marker only, shown only to
+ *   staff who can open Resident Records, and never printed on a document or shown on the portal.
  */
 
 /** resident_records.employment_status values. "Unemployed" means without work; students, retirees and homemakers are counted separately, not as unemployed. */

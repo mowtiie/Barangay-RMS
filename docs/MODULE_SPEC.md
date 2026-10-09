@@ -586,7 +586,7 @@ leaving the system is logged).
 
 ---
 
-## Data retention & automatic deletion *(new, 2026-10, per adviser — cross-cutting)*
+## Data retention & automatic deletion *(new, 2026-10, per adviser: cross-cutting)*
 Personal data that has served its purpose is permanently deleted or
 erased on a fixed schedule ("insuring security and less storage
 management"), and the schedule is published to residents in the Terms
@@ -628,14 +628,14 @@ deletion writes its own `user_logs` row (record #id, no PII) in the same
 DB transaction as the change, so nothing is erased without a trace; each
 run ends with a "Data retention run" summary row; anything with a
 payment is never deleted. All of it is attributed to an archived
-`system` account (`includes/system-actor.php`), never to a person —
+`system` account (`includes/system-actor.php`), never to a person,
 scheduled backups now use it too. There is no staff "purge now" button.
 
 No schema change (a Completed request's release date is its
 `date_modified`, which can't change after completion and which the job
 never touches). Confirm with the adviser: the periods above, and the
 one non-person `system` row in `users`. `.env` `DATA_RETENTION_ENABLED=0`
-turns it off — for demo databases only.
+turns it off, for demo databases only.
 
 ---
 

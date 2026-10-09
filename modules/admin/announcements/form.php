@@ -1,12 +1,4 @@
 <?php
-/**
- * =====================================================================
- * NEW / EDIT ANNOUNCEMENT  modules/admin/announcements/form.php
- * =====================================================================
- * One page for both: no ?id → new announcement; ?id=N → edit N. Only
- * displays the form; every write goes through controller.php.
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/announcement-notify.php'; // recipient counts for the alert-channel picker

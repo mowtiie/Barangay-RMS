@@ -1,12 +1,4 @@
 <?php
-/**
- * =====================================================================
- * HOUSEHOLDS CONTROLLER  modules/admin/households/controller.php
- * =====================================================================
- * Same pattern as Residents/Officials: all writes dispatch via ?action=
- * add/edit/archive. Much simpler form (just 3 fields).
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/census-fields.php'; // CBMR household facility option lists (2026-10-09)

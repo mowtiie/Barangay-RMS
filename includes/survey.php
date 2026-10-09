@@ -1,29 +1,12 @@
 <?php
 /**
- * =====================================================================
- * SURVEY DOMAIN HELPERS  includes/survey.php
- * =====================================================================
- * Shared logic for Module 1.1.3 (MODULE_SPEC.md)  the survey a
- * resident fills out online, or a BHW fills out on their behalf during
- * a house visit  and its duplicate-check/verification workflow before
- * anything touches `resident_records`. Used by:
- *   - modules/resident/survey/controller.php   (Online submissions)
- *   - modules/admin/survey-review/controller.php (BHW intake + verify/reject)
- *   - modules/admin/survey-review/index.php + review.php (display)
- *
- * NOT auto-loaded by includes/init.php  require_once this only on the
- * pages that deal with surveys.
- *
- * STATUS VALUES: survey_submissions.verification_status is seeded with
- * the exact same three strings as resident_records.verification_status
- * (docs/DATABASE_SCHEMA.sql: DEFAULT 'Pending', values Pending/Verified/
- * Rejected)  so this reuses the VERIFICATION_PENDING/VERIFIED/REJECTED
- * constants already defined in includes/constants.php for that column,
- * rather than inventing a second set of the same three strings.
- * (includes/constants.php also has SURVEY_STATUS_* constants left over
- * from an earlier draft  'Pending Verification' etc.  that do NOT
- * match what's actually seeded in the DB; those are unused here.)
- * =====================================================================
+ * Shared logic for the survey (MODULE_SPEC 1.1.3): resident online submissions, BHW intake and
+ * household reports, with the duplicate/fraud check and the verification workflow before anything
+ * touches resident_records. Used by modules/resident/survey/, modules/resident/household/ and
+ * modules/admin/survey-review/. Not auto-loaded by init.php.
+ * survey_submissions.verification_status reuses the VERIFICATION_PENDING / VERIFIED / REJECTED
+ * constants of resident_records. The SURVEY_STATUS_* constants in includes/constants.php are unused
+ * leftovers and do NOT match what the database holds.
  */
 
 require_once __DIR__ . '/constants.php';

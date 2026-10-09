@@ -1,42 +1,21 @@
 <?php
 /**
- * =====================================================================
- * ONE-TIME CODES (OTP)  includes/otp.php
- * =====================================================================
- * 2026-10, per adviser (docs/plans/OTP_PLAN.md):
- *   - REGISTRATION: a resident confirms their email with a code before
- *     the registration form can be submitted.
- *   - LOGIN: after a correct password, residents and ALL staff roles
- *     (System Administrator included) enter a code, unless the browser
- *     is a remembered device (includes/trusted-devices.php).
- *
- * Channel: the code always goes by EMAIL first (includes/mail-helper.php).
- * SMS (Semaphore) is only a fallback the person asks for on the code
- * screen ("Send by SMS instead") when the email doesn't arrive, to save
- * SMS credits. Registration is email-only.
- *
- * Codes: 6 digits from random_int(), stored as password_hash() only,
- * never logged; expire after OTP_TTL_MINUTES; OTP_MAX_ATTEMPTS wrong
- * tries close a code; a new code closes the previous one. Rate limits:
- * one code per OTP_RESEND_SECONDS, OTP_HOURLY_LIMIT per account and
- * OTP_IP_HOURLY_LIMIT per IP per hour (stops inbox/SMS flooding and caps
- * SMS cost). Wrong login codes also count toward the existing
- * login_attempts lockout (includes/auth-helpers.php).
- *
- * Half-finished logins: between the password and the code, the session
- * only holds $_SESSION['otp_pending'], never user_id / user_access, so
- * every require_login() / require_permission() check still fails. It
- * expires after OTP_PENDING_SECONDS. create_session() (which regenerates
- * the session id) runs only once the code is right.
- *
- * .env OTP_ENABLED=0 switches all of this off (blank = on): an emergency
- * switch if mail/SMS fails during the defense. Deliberately not an admin
- * page toggle.
- *
- * Staff events go to the Audit Trail; residents can't write user_logs
- * (its FK points at staff `users`), so their events go to error_log,
- * like resident logins already do.
- * =====================================================================
+ * One-time codes (docs/plans/OTP_PLAN.md): a resident confirms their email at registration, and after
+ * a correct password both residents and ALL staff roles enter a code unless the browser is a
+ * remembered device (includes/trusted-devices.php).
+ * - The code goes by email first; SMS is a fallback the person asks for ("Send by SMS instead"), to
+ *   save credits. Registration is email-only.
+ * - 6 digits from random_int(), stored only as password_hash(), never logged; expires after
+ *   OTP_TTL_MINUTES; OTP_MAX_ATTEMPTS wrong tries close it; a new code closes the previous one. Rate
+ *   limits: OTP_RESEND_SECONDS between codes, OTP_HOURLY_LIMIT per account and OTP_IP_HOURLY_LIMIT per
+ *   IP per hour. Wrong login codes also count toward the login_attempts lockout.
+ * - Between password and code the session holds only $_SESSION['otp_pending'], never user_id /
+ *   user_access, so every access check still fails. create_session() (which regenerates the id) runs
+ *   only after the code is right.
+ * - OTP_ENABLED=0 in .env switches it all off (blank = on), an emergency switch if mail or SMS fails
+ *   during the defense. Deliberately not an admin toggle.
+ * - Staff events go to the Audit Trail; residents cannot write user_logs (its FK points at staff
+ *   users), so theirs go to error_log.
  */
 
 require_once __DIR__ . '/constants.php';

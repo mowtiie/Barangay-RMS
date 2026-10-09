@@ -1,17 +1,7 @@
 <?php
 /**
- * =====================================================================
- * VACCINATION REPORT  modules/admin/reports/vaccination.php
- * =====================================================================
- * Active residents by vaccination status (vaccinated / partially /
- * not vaccinated / not recorded), with a count for each. Follows the
- * Voter Status Report pattern. 2026-10: the vaccinated / unvaccinated list
- * the paper promised the DILG, PNP and DSWD could ask for.
- *
- * vaccination_status is the INT already on resident_records (0 none,
- * 1 partial, 2 full, 3 full + booster, NULL not recorded), see
- * VACCINATION_LABELS in includes/census-fields.php.
- * =====================================================================
+ * vaccination_status is the INT already on resident_records (0 none, 1 partial, 2 full, 3 full +
+ * booster, NULL not recorded); see VACCINATION_LABELS in includes/census-fields.php.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

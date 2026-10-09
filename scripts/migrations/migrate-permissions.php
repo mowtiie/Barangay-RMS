@@ -1,34 +1,14 @@
 <?php
 /**
- * =====================================================================
- * PERMISSIONS MIGRATION  scripts/migrations/migrate-permissions.php
- * =====================================================================
- * Phase A of module 2.8.4 (Role Permissions). Run this once per database
- * (local and, later, the deployed one):
- *
- *     php scripts/migrations/migrate-permissions.php            # dry run  reports only
- *     php scripts/migrations/migrate-permissions.php --apply    # create + seed
- *     php scripts/migrations/migrate-permissions.php --apply --reset
- *                                                    # also reset existing
- *                                                    # grants to defaults
- *
- * It:
- *   1. creates the `role_permissions` and `feature_flags` tables if they
- *      don't exist (same DDL as docs/DATABASE_SCHEMA.sql), and
- *   2. seeds `role_permissions` from permission_default_grants()  one
- *      row per (staff role x permission key), can_access reflecting the
- *      hardcoded require_role() matrix as of the 2026-09 RBAC revision,
- *      and `feature_flags` with every e-service enabled.
- *
- * WITHOUT --reset, existing rows are left ALONE (so an Admin's later
- * matrix edits survive a re-run); only missing (role, key) pairs and
- * missing flags are added. WITH --reset, every seeded row is forced
- * back to its default  this is what the 2.8.4 UI's "Reset to defaults"
- * button will call.
- *
- * Safe to run against a live database: it only touches these two tables.
- * Idempotent.
- * =====================================================================
+ * Module 2.8.4 Phase A. Run once per database, and again after adding a module to
+ * includes/permissions-catalog.php. It creates role_permissions and feature_flags if missing (same DDL
+ * as docs/DATABASE_SCHEMA.sql), seeds role_permissions from permission_default_grants() (one row per
+ * staff role x permission key) and enables every e-service flag.
+ * WITHOUT --reset existing rows are left alone (so an Administrator's later matrix edits survive a
+ * re-run) and only missing (role, key) pairs and flags are added; WITH --reset every seeded row is
+ * forced back to its default (what the UI's "Reset to defaults" does). It touches only these two
+ * tables, so it is safe on a live database. Idempotent.
+ * Run: php scripts/migrations/migrate-permissions.php [--apply [--reset]].
  */
 
 if (PHP_SAPI !== 'cli') {

@@ -1,47 +1,16 @@
 <?php
 /**
- * =====================================================================
- * SURVEY (resident side)  modules/resident/survey/index.php
- * =====================================================================
- * MODULE_SPEC.md 1.1.3  the same census survey a BHW would normally
- * collect house-to-house, available online. Feeds `survey_submissions`,
- * NOT `resident_records` directly  every submission sits as
- * verification_status='Pending' until a Secretary/BHW reviews it
- * (modules/admin/survey-review/), checks it against existing records
- * for duplicates/fraud, and merges it in.
- *
- * ACCESS: 'Resident' role only  deliberately NOT gated on
- * verification_status = 'Verified' the way Document Request is
- * (modules/resident/document-request/). Document requests need a
- * trusted, already-confirmed identity because they release an official
- * document; the survey is the OPPOSITE direction  it's how a resident
- * (including one still Pending, or even one the portal never finished
- * verifying) helps get their own census record accurate/complete in
- * the first place. Gating it behind verification would make it
- * useless for exactly the residents it's most likely to help. The
- * duplicate/fraud check + human review before anything touches
- * resident_records is what keeps this safe to leave open.
- *
- * Pre-fills from the resident's own resident_records row (same lookup
- * as Document Request  see that module's header comment: a resident's
- * portal account IS their resident_records row, there's no separate
- * link to chase). Purely a convenience default; every field stays
- * editable, and the duplicate check re-derives its own match from
- * whatever was actually submitted, not from this pre-fill.
- *
- * Layout (2026-10 revamp): the form is split into short sections
- * (Personal, Background, Contact & address, Voter info & ID photo), fields
- * that came from the resident's own record are marked with a blue edge so
- * they know what to check, and a successful submit shows a confirmation
- * card (?submitted=1) instead of the form again. The submit button
- * disables itself on click so a double-click can't file two surveys.
- *
- * Status + one pending survey (2026-10): the resident's latest online
- * submission (survey_submissions.submitted_by_resident_id) shows as a status
- * card (waiting / approved / not accepted, with the reviewer's reason). While
- * one is pending, the form is pre-filled from it and saving UPDATES that
- * submission instead of filing a second (see controller.php).
- * =====================================================================
+ * The online census survey (MODULE_SPEC 1.1.3). It feeds survey_submissions, NOT resident_records:
+ * every submission stays Pending until staff review it, check it against existing records for
+ * duplicates and fraud, and merge it.
+ * Access: Resident role only, deliberately NOT gated on verification_status = 'Verified' (unlike
+ * Document Request): the survey is how a resident, even a Pending one, helps make their own record
+ * accurate. The duplicate/fraud check plus human review before anything touches resident_records is
+ * what keeps it safe to leave open.
+ * The form pre-fills from the resident's own resident_records row as a convenience only; the duplicate
+ * check re-derives its own match from what was submitted. The latest online submission shows as a
+ * status card (waiting / approved / not accepted, with the reviewer's reason); while one is pending,
+ * the form is pre-filled from it and saving UPDATES it instead of filing a second (controller.php).
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

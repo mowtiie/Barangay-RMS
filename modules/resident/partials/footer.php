@@ -1,21 +1,9 @@
 <?php
 /**
- * =====================================================================
- * RESIDENT PORTAL FOOTER  modules/resident/partials/footer.php
- * =====================================================================
- * Closes out whatever partials/header.php opened (.resident-content-
- * inner, .resident-content, .resident-container), then renders the
- * footer and shared scripts. Include this as the last thing on every
- * public-facing page.
- *
- * Address/hours/phone/email, each with an inline SVG icon in a soft
- * round chip, then a copyright + Terms/Privacy row. No wordmark or
- * tagline: the navbar brand sits right above on every page. The icons
- * are aria-hidden, so each item carries an .sr-only label instead. All
- * contact data comes from Barangay Settings (2.8.5), never hardcoded.
- * The staff login is deliberately NOT linked here; it is linked only from
- * the resident login modal (see /staff, partials/login-modal.php).
- * =====================================================================
+ * Closes what partials/header.php opened, then renders the footer and shared scripts; the last thing
+ * on every public-facing page. Contact data comes from Barangay Settings (2.8.5), never hardcoded. The
+ * staff login is deliberately NOT linked here: it is linked only from the resident login modal (and
+ * /staff).
  */
 require_once __DIR__ . '/../../../includes/barangay-settings.php';
 

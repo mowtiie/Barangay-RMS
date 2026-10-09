@@ -1,43 +1,21 @@
 <?php
 /**
- * =====================================================================
- * FAQ CHATBOT CONTROLLER  modules/resident/chatbot/controller.php
- * =====================================================================
- * AJAX endpoint for the floating chat widget (partials/footer.php ->
- * chatbot/widget.php). Takes the visitor's message, runs it through
- * includes/chatbot-rules.php, returns the matched reply as JSON.
- *
- * MODULE_SPEC.md 1.2  NO LOGIN REQUIRED: a resident should be able to
- * ask questions before registering. So there's no require_login() here.
- *
- * CSRF is still checked: the widget is server-rendered on every resident
- * page and every visitor (anonymous included) has a session, so the
- * token is always available  this just keeps the endpoint consistent
- * with every other POST in the app.
- *
- * REF-CODE STATUS LOOKUP (2026-09, revised 2026-10): before falling
- * through to the keyword matcher, this checks whether the message
- * contains something shaped like a document_request.ref_code (6 chars
- * from generate_ref_code()'s alphabet, includes/document-requests.php).
- *
- *   - With a digit: certainly meant as a code. Looked up; a miss gets
- *     "couldn't find that code" and counts toward the lockout below.
- *   - Letters only: could be an ordinary word ("STREET"), but codes
- *     issued before 2026-10 can be letters only (new codes always have a
- *     digit). Looked up quietly: answered as a code only if it exists,
- *     otherwise the message goes to the keyword matcher as usual, and the
- *     miss doesn't count toward the lockout.
- *
- * Public/no-login/rate-limited, sharing modules/verify-document.php's
- * lockout table and functions (in includes/document-requests.php).
- * UNLIKE that page, status is reported for a request in ANY state
- * (Submitted/Evaluation/Completed), plus archived ones (a rejected request
- * is archived): those get "closed, no longer being processed" instead of
- * "not found". Only the document type and status are revealed, never a
- * name. Otherwise this is still the original pure keyword lookup: no DB
- * writes besides the lockout counter, no session changes, nothing
- * reflected back from the message except a validated, escaped ref_code.
- * =====================================================================
+ * AJAX endpoint for the floating chat widget: runs the visitor's message through
+ * includes/chatbot-rules.php and returns the reply as JSON. No login (MODULE_SPEC 1.2: a resident can
+ * ask before registering). CSRF is still checked, since every visitor has a session and the widget is
+ * server-rendered.
+ * Before the keyword matcher it looks for something shaped like a document_request.ref_code (6
+ * characters from generate_ref_code()'s alphabet):
+ * - With a digit: certainly a code. A miss answers "couldn't find that code" and counts toward the
+ *   lockout.
+ * - Letters only: could be an ordinary word ("STREET"), but codes issued before 2026-10 can be letters
+ *   only. Looked up quietly: answered as a code only if it exists; otherwise the message goes to the
+ *   keyword matcher and the miss does not count toward the lockout.
+ * Public and rate-limited, sharing modules/verify-document.php's lockout table and functions
+ * (includes/document-requests.php). Unlike that page it reports a request in any state, with archived
+ * ones answered "closed, no longer being processed". Only the document type and status are revealed,
+ * never a name. No DB writes besides the lockout counter, and nothing is reflected from the message
+ * except a validated, escaped ref_code.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

@@ -1,44 +1,15 @@
 <?php
 /**
- * =====================================================================
- * RESIDENT ACCOUNT RECOVERY  includes/account-recovery.php
- * =====================================================================
- * 2026-10: three self-service flows for a resident's own login details,
- * all built on the one-time codes in includes/otp.php (no new tables):
- *
- *   1. FORGOT PASSWORD (logged out)   modules/resident/forgot-password.php
- *      identifier -> 6-digit code emailed to the account -> new password.
- *   2. CHANGE PASSWORD (logged in)    modules/resident/profile/account.php
- *      current password + new password.
- *   3. CHANGE EMAIL (logged in)       modules/resident/profile/account.php
- *      current password + new address -> code emailed to the NEW address
- *      -> the address changes only once the code is entered.
- *
- * Rules shared by all three:
- *   - Codes use purposes 'reset' and 'email' (otp_codes.purpose is
- *     VARCHAR(10)), with the same expiry, attempt cap and resend / hourly
- *     limits as login codes. Email first; for FORGOT PASSWORD only, the
- *     resident can ask for the code by SMS to the mobile number on the
- *     account ("Didn't get the email?"), so a lost or unreachable email
- *     doesn't force a trip to the Barangay Hall. SMS costs credits, so it
- *     is only sent on request (and never when SMS_ENABLED=0). Change email
- *     always goes to the NEW address, so it has no SMS option. The number
- *     on file isn't itself verified, which is why a reset by SMS still
- *     signs out remembered devices and emails the old address a notice.
- *   - Wrong codes and wrong current passwords count toward the existing
- *     login_attempts lockout, so guessing is capped like at login.
- *   - Forgot password never says whether an account exists: the reply is
- *     the same for a known and an unknown identifier, and a wrong code is
- *     always "incorrect or expired".
- *   - A successful change signs out the account's remembered devices and
- *     emails the OLD address a security notice
- *     (otp_login_details_changed()), so a takeover can't go unnoticed.
- *   - Residents can't write user_logs (its FK points at staff `users`),
- *     so these events go to error_log, like resident logins already do.
- *
- * Staff accounts are NOT covered: the System Administrator resets those
- * (separation of duties; see CLAUDE.md).
- * =====================================================================
+ * Resident self-service: forgot password, change password, change email, all on the one-time codes in
+ * includes/otp.php.
+ * - Forgot password answers the same for a known and an unknown account, and a wrong code is always
+ *   "incorrect or expired".
+ * - Wrong codes and passwords count toward the login_attempts lockout.
+ * - A successful change signs out remembered devices and emails the OLD address a notice.
+ * - Change email sends the code to the NEW address. SMS is only an option for forgot password, only on
+ *   request, never when SMS_ENABLED=0.
+ * - Residents cannot write user_logs (its FK points at staff users), so these events go to error_log.
+ * Staff accounts are not covered: the System Administrator resets those.
  */
 
 require_once __DIR__ . '/otp.php';

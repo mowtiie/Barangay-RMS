@@ -1,17 +1,7 @@
 <?php
 /**
- * =====================================================================
- * SHARED OFFICIAL/STAFF FORM  modules/admin/officials/_form.php
- * =====================================================================
- * Shared by form.php (add + edit modes). Same pattern as Resident Records.
- *
- * Expects these variables to already be set by the including page:
- *   $official   assoc array of current DB values (empty [] when adding)
- *   $old        assoc array of resubmitted $_POST values after a failed
- *                validation attempt (empty [] on a normal, first page load)
- *   $errors     string[] of validation error messages to display
- *   $form_action where the form POSTs to, e.g. 'controller.php?action=add'
- * =====================================================================
+ * Shared by form.php (add and edit). Expects $official (current values, [] when adding), $old (the
+ * resubmitted POST after a failed validation), $errors and $form_action.
  */
 
 function field_value(string $name, array $old, array $official, string $default = ''): string {

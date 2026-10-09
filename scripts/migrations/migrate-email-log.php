@@ -1,21 +1,9 @@
 <?php
 /**
- * =====================================================================
- * EMAIL LOG MIGRATION  scripts/migrations/migrate-email-log.php
- * =====================================================================
- * 2026-10, per adviser: residents are emailed an Electronic Payment
- * Acknowledgement after paying online through PayMongo. This creates the
- * `email_log` outbox/history table those emails go through  see
- * docs/DATABASE_SCHEMA.sql's email_log comment and
- * includes/payment-acknowledgement.php. Not in the approved data
- * dictionary (confirm with the adviser).
- *
- * Run:
- *     php scripts/migrations/migrate-email-log.php           # dry run
- *     php scripts/migrations/migrate-email-log.php --apply
- *
- * Idempotent: reports "already migrated" if the table exists.
- * =====================================================================
+ * Creates the email_log outbox/history table behind the Electronic Payment Acknowledgement and
+ * announcement emails (includes/payment-acknowledgement.php). Not in the approved data dictionary;
+ * confirm with the adviser.
+ * Run: php scripts/migrations/migrate-email-log.php [--apply]. Idempotent.
  */
 
 if (PHP_SAPI !== 'cli') {

@@ -1,41 +1,17 @@
 <?php
 /**
- * =====================================================================
- * HOUSEHOLD COMPOSITION  includes/household-composition.php
- * =====================================================================
- * The numbers behind the Household Composition report (page 2 of the
- * barangay's "Data of Household" form, docs/plans/CENSUS_FIELDS_PLAN.md 7.3):
- * households WITHOUT a mother or female guardian, split by the children
- * living there and by a male companion. They are COUNTED from the roster
- * (resident_records.position_in_family, gender, household_id), never typed,
- * so they cannot disagree with the household records.
- *
- * The six columns on the paper form are all about households without a
- * mother / female guardian:
- *
- *   households                                   every household with an active member
- *   no_female_guardian                           no mother / female guardian
- *   no_female_guardian_girls                     ... with female children
- *   no_female_guardian_girls_companion           ... with female children, with a male companion
- *   no_female_guardian_boys                      ... with male children
- *   no_female_guardian_boys_companion            ... with male children, with a male companion
- *
- * DEFINITIONS (provisional, settle with the barangay):
- *   - A "mother or female guardian" is a female member whose position is
- *     Head, Spouse or Partner. A grandmother (position Parent) is not.
- *   - "Female / male children" are the Daughter / Son members.
- *   - A "male companion" is a male member whose position is Partner.
- *   - Only ACTIVE residents count: archived, deceased and moved-out
- *     residents are left out, so a household where the mother died shows up.
- *
- * GUARD: a household where nobody has a position recorded yet cannot be
- * classified (it would wrongly look like it has no mother). Such households
- * count in "households" but in none of the other columns, and are reported
- * in `unclassified` instead.
- *
- * Counts are per household, so a household with both daughters and sons is
- * counted in both the "girls" and the "boys" columns, as the form implies.
- * =====================================================================
+ * The numbers behind the Household Composition report (page 2 of the barangay's "Data of Household"
+ * form, docs/plans/CENSUS_FIELDS_PLAN.md 7.3): households WITHOUT a mother or female guardian, split
+ * by the children living there and by a male companion. COUNTED from the roster, never typed, so they
+ * cannot disagree with the household records.
+ * Definitions (provisional, confirm with the barangay):
+ * - A mother or female guardian is a female member whose position is Head, Spouse or Partner. A
+ *   grandmother (Parent) is not.
+ * - Female / male children are the Daughter / Son members. A male companion is a male Partner.
+ * - Only ACTIVE residents count, so a household where the mother died or moved out shows up.
+ * Guard: a household where nobody has a position recorded cannot be classified (it would wrongly look
+ * motherless). It counts in "households" and is reported in `unclassified` instead.
+ * A household with both sons and daughters counts in both children columns, as the form implies.
  */
 
 /** Position values that make a female member the household's mother / female guardian. */

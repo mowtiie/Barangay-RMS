@@ -1,41 +1,16 @@
 <?php
 /**
- * =====================================================================
- * NAME-SPLIT MIGRATION  scripts/migrations/migrate-name-split.php
- * =====================================================================
- * Splits the two remaining single-field person names in the schema into
- * firstname/midname/lastname, matching resident_records/document_request/
- * officials_staffs (2026-09, confirm with adviser  see the comments on
- * both tables in docs/DATABASE_SCHEMA.sql):
- *
- *   - transactions.resident_name          -> firstname/midname/lastname
- *   - blotters.blotter_owner (complainant) -> blotter_owner_firstname/
- *                                              _midname/_lastname
- *   - blotters.blotter_to    (complainee)  -> blotter_to_firstname/
- *                                              _midname/_lastname
- *
- * Run:
- *     php scripts/migrations/migrate-name-split.php            # dry run  reports only
- *     php scripts/migrations/migrate-name-split.php --apply     # add columns, backfill,
- *                                                     # drop the old columns
- *
- * BACKFILL HEURISTIC (best-effort  these were free-text fields, there's
- * no reliable delimiter between a middle name and a compound surname):
- *   1 word  -> firstname = that word, midname/lastname = NULL
- *              (a non-person entry like a business/group name)
- *   2 words -> firstname = word 1, lastname = word 2, midname = NULL
- *   3+ words -> firstname = first word, lastname = LAST word, midname =
- *              everything in between. For a compound surname like
- *              "Angel Del Rosario" this puts "Del" in midname and
- *              "Rosario" in lastname  WRONG as a semantic split, but it
- *              round-trips back to the same displayed full name, and the
- *              existing rows are demo data (18 blotters, 1 transaction
- *              locally), not real records. Re-encode by hand afterward if
- *              a real compound surname needs correcting.
- *
- * Idempotent: checks the OLD column before doing anything, so re-running
- * after a successful --apply is a no-op (reports "already migrated").
- * =====================================================================
+ * Splits the remaining single-field person names into firstname/midname/lastname to match
+ * resident_records and officials_staffs (confirm with the adviser; see the table comments in
+ * docs/DATABASE_SCHEMA.sql): transactions.resident_name, blotters.blotter_owner (complainant) and
+ * blotters.blotter_to (complainee, as blotter_to_*). --apply adds the columns, backfills and DROPS the
+ * old columns.
+ * The backfill is a best-effort heuristic, since these were free text with no delimiter between a
+ * middle name and a compound surname: 1 word -> firstname only (a business or group name); 2 words ->
+ * firstname + lastname; 3 or more -> first word, last word as lastname and everything between as
+ * midname. A compound surname like "Angel Del Rosario" therefore puts "Del" in midname, which is wrong
+ * as a split but round-trips to the same displayed name; re-encode such rows by hand if needed.
+ * Run: php scripts/migrations/migrate-name-split.php [--apply]. Idempotent (keyed on the OLD column).
  */
 
 if (PHP_SAPI !== 'cli') {

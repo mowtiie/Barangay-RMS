@@ -1,37 +1,13 @@
 <?php
 /**
- * =====================================================================
- * RESIDENT REGISTRATION  modules/resident/register.php
- * =====================================================================
- * Creates a resident's portal account (name/contact/email/username/
- * password land in resident_records  see the schema comment on that
- * table for why residents aren't in the staff `users` table).
- *
- * PHASE 6B: extends the Phase 2 account-creation form with the
- * verification step MODULE_SPEC.md's Registration section requires
- * before a resident gets full e-services access:
- *   1. A government ID upload (image or PDF).
- *   2. A browser geolocation capture (GPS lat/lng).
- * The account is created with verification_status = 'Pending' and is
- * NOT logged in  modules/admin/resident-verification/ is where an
- * Admin/Secretary reviews the ID + GPS and approves or rejects it.
- * Only a 'Verified' account can log in (modules/resident/login.php).
- *
- * DESIGN CHOICE  GPS is required, no manual-address fallback: MODULE_SPEC.md
- * treats the GPS check as one of the two required verification steps, and
- * a typed address is trivial to fake in a way a device's actual location
- * isn't. So if geolocation is denied/unavailable, submission is blocked
- * with the message the phase spec asked for, both client-side (JS, for
- * immediate feedback) and server-side (the real enforcement  see below).
- *
- * LOGGING NOTE: this does NOT call log_activity() for the registration
- * itself. user_logs.user_id is NOT NULL with a foreign key to the STAFF
- * `users` table (see includes/activity-logger.php's GOTCHA comment) 
- * a brand-new resident_records row has no users.id to attach a log row
- * to, so calling log_activity() here would throw a foreign key
- * violation. Falls back to error_log(), same as the original Phase 2
- * version of this file did.
- * =====================================================================
+ * Creates a resident's portal account in resident_records (residents are not in the staff `users`
+ * table). The account starts verification_status = 'Pending' and is NOT logged in; staff approve or
+ * reject in modules/admin/resident-verification/, and only a 'Verified' account can log in.
+ * Verification needs a government ID upload and a browser GPS capture. GPS is required with no
+ * manual-address fallback (a typed address is trivial to fake); if geolocation is denied, the submit
+ * is blocked client-side for feedback and server-side as the real enforcement.
+ * No log_activity() for registration: user_logs.user_id is NOT NULL with an FK to staff `users`, so a
+ * brand-new resident has no id to attach; it uses error_log().
  */
 
 require_once __DIR__ . '/../../includes/init.php';
@@ -1005,7 +981,7 @@ require __DIR__ . '/partials/header.php';
             stepEl.textContent = 'Step ' + (i + 1) + ' of 2';
             titleEl.textContent = docs[i].el.getAttribute('data-title');
             backBtn.hidden = i === 0;
-            agreeBtn.textContent = i === 0 ? 'I Agree — Next' : 'I Agree';
+            agreeBtn.textContent = i === 0 ? 'I Agree and Continue' : 'I Agree';
             docs[i].el.scrollTop = 0;
             refresh();
             docs[i].el.focus();

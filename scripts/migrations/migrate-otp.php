@@ -1,24 +1,9 @@
 <?php
 /**
- * =====================================================================
- * OTP MIGRATION  scripts/migrations/migrate-otp.php
- * =====================================================================
- * 2026-10, per adviser: one-time codes at resident registration and at
- * resident + staff login, with "Remember this device" (docs/plans/OTP_PLAN.md).
- *
- *   - otp_codes          one row per code sent (hash only)
- *   - trusted_devices    remembered browsers (token hash only)
- *   - resident_records.email_verified_at
- *   - users.email_verified_at
- *
- * Not in the approved data dictionary  confirm with the adviser.
- *
- * Run:
- *     php scripts/migrations/migrate-otp.php           # dry run
- *     php scripts/migrations/migrate-otp.php --apply
- *
- * Idempotent: each part is checked first and skipped if already there.
- * =====================================================================
+ * Creates otp_codes (one row per code sent, hash only) and trusted_devices (remembered browsers, token
+ * hash only), and adds resident_records.email_verified_at and users.email_verified_at
+ * (docs/plans/OTP_PLAN.md). Not in the approved data dictionary; confirm with the adviser.
+ * Run: php scripts/migrations/migrate-otp.php [--apply]. Idempotent per part.
  */
 
 if (PHP_SAPI !== 'cli') {

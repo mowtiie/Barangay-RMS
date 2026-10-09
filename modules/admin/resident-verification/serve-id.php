@@ -1,22 +1,9 @@
 <?php
 /**
- * =====================================================================
- * SERVE GOVERNMENT ID  modules/admin/resident-verification/serve-id.php
- * =====================================================================
- * The ONLY way to ever read a resident's uploaded government ID back
- * out. Not one of the 3 files the phase spec named (index/review/
- * controller)  added because review.php needs some way to actually
- * display the ID, and /uploads/id-verification/ is deliberately walled
- * off by its own .htaccess (Deny from all) so nothing can reach these
- * files by a direct URL. This endpoint bypasses that wall on purpose:
- * it reads the file straight off disk with PHP (a filesystem read, not
- * an HTTP request), AFTER checking the role itself  Apache's .htaccess
- * rule never even applies to this code path.
- *
- * RA 10173 (CLAUDE.md: "log access to sensitive records")  a
- * government ID scan is sensitive PII, so every successful read here
- * writes a user_logs row, same as an approve/reject decision would.
- * =====================================================================
+ * The ONLY way to read a resident's uploaded government ID back. /uploads/id-verification/ is walled
+ * off by its own .htaccess (deny all), so this endpoint reads the file off disk with PHP after
+ * checking the permission itself.
+ * RA 10173: every successful read writes a user_logs row, as a decision would.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

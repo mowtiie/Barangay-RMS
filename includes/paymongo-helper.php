@@ -1,32 +1,11 @@
 <?php
 /**
- * =====================================================================
- * PAYMONGO HELPER (test mode)  includes/paymongo-helper.php
- * =====================================================================
- * Phase 10. Everything that talks to the PayMongo REST API lives here,
- * so the rest of the app never sees an API key or a curl handle.
- *
- * Two public jobs:
- *   1. create_payment_link()       POST /v1/links, hand the resident a
- *                                   hosted checkout page for a document
- *                                   fee.
- *   2. verify_webhook_signature()  prove an incoming webhook really
- *                                   came from PayMongo before we act on
- *                                   it, so modules/webhooks/paymongo-webhook.php
- *                                   can't be spoofed into marking a
- *                                   request paid.
- *
- * MODE: test mode only for the capstone demo (docs/MODULE_SPEC.md
- * "Deployment notes"). The keys below come from .env  never hardcoded,
- * never committed (CLAUDE.md "Security & compliance"). Test keys look
- * like  sk_test_xxx / pk_test_xxx ; the webhook signing secret looks
- * like  whsk_xxx  and is shown once when you create the webhook in the
- * PayMongo dashboard (or via their API).
- *
- * NOT auto-loaded by includes/init.php  require_once this only on the
- * two files that need it (the resident document-request controller and
- * the webhook endpoint).
- * =====================================================================
+ * Everything that talks to the PayMongo REST API, so the rest of the app never sees a key or a curl
+ * handle. create_payment_link() makes a hosted checkout for a fee; verify_webhook_signature() proves a
+ * webhook came from PayMongo before we act on it.
+ * Test mode only for the capstone demo. Keys come from .env, never hardcoded or committed (CLAUDE.md);
+ * test keys are sk_test_ / pk_test_, the webhook secret is whsk_.
+ * Not auto-loaded: only the resident document-request controller and the webhook endpoint need it.
  */
 
 require_once __DIR__ . '/../config/db.php'; // not strictly needed, but keeps the include style consistent with sms-helper.php

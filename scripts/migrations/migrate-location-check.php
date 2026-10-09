@@ -1,22 +1,9 @@
 <?php
 /**
- * =====================================================================
- * LOCATION CHECK MIGRATION  scripts/migrations/migrate-location-check.php
- * =====================================================================
- * 2026-10: registration location check (includes/location-check.php).
- *
- *   - resident_records.gps_accuracy_m   the device's reported accuracy (metres)
- *   - resident_records.gps_in_boundary  1 inside the Balibago boundary,
- *                                       0 outside, NULL not checked
- *
- * Not in the approved data dictionary  confirm with the adviser.
- *
- * Run:
- *     php scripts/migrations/migrate-location-check.php           # dry run
- *     php scripts/migrations/migrate-location-check.php --apply
- *
- * Idempotent: each column is checked first and skipped if already there.
- * =====================================================================
+ * Adds resident_records.gps_accuracy_m (the device's reported accuracy in metres) and gps_in_boundary
+ * (1 inside the Balibago boundary, 0 outside, NULL not checked) for the registration location check
+ * (includes/location-check.php). Not in the approved data dictionary; confirm with the adviser.
+ * Run: php scripts/migrations/migrate-location-check.php [--apply]. Idempotent per column.
  */
 
 if (PHP_SAPI !== 'cli') {

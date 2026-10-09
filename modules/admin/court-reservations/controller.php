@@ -1,38 +1,20 @@
 <?php
 /**
- * =====================================================================
- * COURT RESERVATIONS CONTROLLER  modules/admin/court-reservations/controller.php
- * =====================================================================
- * Every write for the staff side of Court Reservation. POST-only,
- * CSRF-checked, permission-guarded, dispatched by ?action= like every
- * other controller in this codebase:
- *   reschedule     move a Confirmed reservation to a new date/time
- *   cancel         cancel a Confirmed reservation (barangay-initiated)
- *   mark_refunded  record that a refund owed was paid back
- *   block / unblock / bulk_unblock  close or reopen dates
- *
- * 2026-10 REVISION (docs/plans/COURT_REVISION_PLAN.md): there is no approve /
- * reject any more  payment confirms a reservation (the webhook). Staff
- * act only when the court can't be used: after talking with the resident
- * they reschedule or cancel here. Refunds happen outside the system; a
- * cancelled paid reservation is marked refund_status 'Due' and staff mark
- * it 'Refunded' once paid back.
- *
- * Reschedule uses the same per-date lock + conflict check as booking and
- * the webhook (court_date_lock() / court_slot_conflict()), so it can't
- * double-book. It may go beyond the resident booking window but must stay
- * within court hours (plan C5). A reschedule the RESIDENT asked for is
- * checked against the reservation policy (court_reschedule_policy_issues());
- * outside it, staff must tick "exception for a valid reason" (recorded).
- *
- * Access: court_reservations.manage (reschedule / cancel / refunds),
- * court_reservations.blocked_dates (dates); by default Barangay Chairman +
- * Barangay Secretary (the System Administrator is IT-only).
- *
- * Notifications: every change calls court_notify_resident() (portal bell +
- * SMS if the resident opted in). Audit lines are action + record #id only;
- * reschedule details are in court_reservation_reschedules.
- * =====================================================================
+ * Every write for the staff side of Court Reservation, by ?action=: reschedule, cancel, mark_refunded,
+ * block / unblock / bulk_unblock. Permissions: court_reservations.manage and
+ * court_reservations.blocked_dates.
+ * There is no approve or reject (docs/plans/COURT_REVISION_PLAN.md): payment confirms a reservation
+ * (the webhook). Staff act only when the court cannot be used, by rescheduling or cancelling after
+ * talking with the resident. Refunds happen outside the system: a cancelled paid reservation is marked
+ * refund_status 'Due' and staff mark it 'Refunded' once paid back.
+ * - Reschedule uses the same per-date lock and conflict check as booking and the webhook
+ *   (court_date_lock(), court_slot_conflict()), so it cannot double-book. It may go beyond the resident
+ *   booking window but must stay within court hours.
+ * - A reschedule the RESIDENT asked for is checked against the reservation policy
+ *   (court_reschedule_policy_issues()); outside it, staff must tick "exception for a valid reason"
+ *   (recorded).
+ * - Every change calls court_notify_resident() (portal bell, plus SMS if opted in). Audit lines are
+ *   action and record #id only; reschedule details live in court_reservation_reschedules.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

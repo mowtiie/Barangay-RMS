@@ -1,14 +1,7 @@
 <?php
 /**
- * =====================================================================
- * REQUEST DETAIL (resident side)  modules/resident/document-request/view.php
- * =====================================================================
- * One of the logged-in resident's OWN requests, in full. Ownership is
- * enforced in the query itself (resident_id = session user)  a
- * mismatched id behaves exactly like a nonexistent one (404), so
- * guessing another resident's request id can't distinguish "not yours"
- * from "doesn't exist."
- * =====================================================================
+ * One of the logged-in resident's OWN requests. Ownership is enforced in the query itself, so another
+ * resident's id behaves exactly like a nonexistent one (404) and cannot be told apart from it.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

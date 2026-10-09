@@ -1,17 +1,8 @@
 <?php
 /**
- * =====================================================================
- * PRINT RELEASED DOCUMENT  modules/admin/document-requests/print.php
- * =====================================================================
- * A print-ready sheet for a Completed request, carrying the QR code
- * that links to the public verification page (MODULE_SPEC.md 2.3).
- * The actual sheet markup lives in includes/document-print.php  shared
- * with the resident's own download.php (Phase 7A) so the letterhead
- * only exists in one place.
- *
- * Access: document_requests.view (the request list) OR
- * document_walkin.issue (Walk-in Issuance prints straight here).
- * =====================================================================
+ * Print-ready sheet for a Completed request, with the QR to the public verify page. The markup lives
+ * in includes/document-print.php, shared with the resident's download.php.
+ * Access: document_requests.view or document_walkin.issue (Walk-in Issuance prints straight here).
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

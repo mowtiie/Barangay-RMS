@@ -1,18 +1,8 @@
 <?php
 /**
- * =====================================================================
- * RESIDENT VERIFICATION CONTROLLER  modules/admin/resident-verification/controller.php
- * =====================================================================
- * Handles Approve/Reject from review.php. No page renders here  every
- * path ends in a redirect (back to review.php on a validation problem,
- * back to index.php once the decision is recorded).
- *
- * "Notify resident" (per the phase spec): no email/SMS infrastructure
- * exists yet, so for now this is just the flash message shown to the
- * STAFF member confirming the decision was recorded  the resident
- * finds out by trying to log in (modules/resident/login.php reads
- * verification_status directly and gives a specific message either way).
- * =====================================================================
+ * Approve / Reject from review.php. No page renders here: every path ends in a redirect. The resident
+ * is not notified; they find out when they try to log in (modules/resident/login.php reads
+ * verification_status).
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

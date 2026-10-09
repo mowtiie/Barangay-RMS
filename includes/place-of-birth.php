@@ -1,27 +1,13 @@
 <?php
 /**
- * =====================================================================
- * PLACE OF BIRTH  includes/place-of-birth.php
- * =====================================================================
- * 2026-10, per adviser: the single free-text "Place of birth" field is
- * split into two  City/Municipality (free text) and Province (picked
- * from PH_PROVINCES in includes/constants.php)  on every record that
- * had it: resident_records, document_request, officials_staffs (columns
- * pob_city / pob_province, replacing `pob`), plus the survey's
- * submitted_data JSON (keys pob_city / pob_province).
- *
- * One helper set for all six forms (Resident Records, Officials, staff
- * + resident Document Request, resident Survey, BHW intake) so the
- * rules and the markup can't drift between them. Both fields stay
- * optional, as the old one was.
- *
- * Picking a province suggests its cities/municipalities in the City field
- * (initPlaceOfBirth() in assets/js/ui.js, data in assets/data/ph-cities.json,
- * built from the PSGC 2023 list). The City stays free text: the suggestions
- * are a convenience, so a place missing from the list can still be typed.
- *
- * Auto-loaded by includes/init.php.
- * =====================================================================
+ * Place of birth is two fields everywhere it appears: City/Municipality (free text) and Province (a
+ * pick from PH_PROVINCES), on resident_records, document_request and officials_staffs (pob_city /
+ * pob_province) and in the survey JSON. One helper set serves all six forms so the rules and markup
+ * cannot drift. Both stay optional.
+ * Picking a province suggests its cities (initPlaceOfBirth() in assets/js/ui.js, data in
+ * assets/data/ph-cities.json from PSGC 2023); the City stays free text so a place missing from the
+ * list can still be typed.
+ * Auto-loaded by init.php.
  */
 
 require_once __DIR__ . '/constants.php';
@@ -98,7 +84,7 @@ function render_pob_fields(?string $city, ?string $province, string $group_attrs
         <select id="pob_province" name="pob_province" class="form-select">
             <option value="">Select province...</option>
             <?php if ($legacy): ?>
-                <option value="<?= esc($province) ?>" selected><?= esc($province) ?> (not in list — please re-select)</option>
+                <option value="<?= esc($province) ?>" selected><?= esc($province) ?> (not in list, please re-select)</option>
             <?php endif; ?>
             <?php foreach (PH_PROVINCES as $p): ?>
                 <option value="<?= esc($p) ?>" <?= $p === $province ? 'selected' : '' ?>><?= esc($p) ?></option>

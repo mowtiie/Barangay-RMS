@@ -1,23 +1,8 @@
 <?php
 /**
- * =====================================================================
- * 404  PAGE NOT FOUND  404.php
- * =====================================================================
- * Site-wide "not found" page, wired in via .htaccess's ErrorDocument 404
- * directive so it covers EVERY missing URL  mistyped links and any
- * sidebar link that points at a page not built yet.
- *
- * Deliberately public: reachable whether or not anyone is logged in
- * (a broken link can happen to a resident, staff, or a guest), so this
- * does NOT use require_role()/require_login(). It only reads $_SESSION
- * to decide which links make sense.
- *
- * 2026-10 revamp: barangay-branded card that follows the light/dark
- * theme tokens, shows the address that wasn't found, and offers a
- * "Go back" plus links that fit who is looking. Guests get the portal
- * and the resident login only: the staff login is not linked here (it is
- * linked from the resident login modal; staff also use /staff).
- * =====================================================================
+ * Site-wide "not found" page, set as the ErrorDocument in .htaccess.
+ * Deliberately public (no login check): it only reads $_SESSION to pick sensible links. The staff
+ * login is intentionally not linked for guests.
  */
 
 require_once __DIR__ . '/includes/init.php';

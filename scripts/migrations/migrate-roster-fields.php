@@ -1,44 +1,23 @@
 <?php
 /**
- * =====================================================================
- * HOUSEHOLD ROSTER FIELDS MIGRATION  scripts/migrations/migrate-roster-fields.php
- * =====================================================================
- * 2026-10-09: the columns behind the household-roster survey and the
- * quarterly CBMR (docs/plans/CENSUS_FIELDS_PLAN.md, section 7), taken from the
- * barangay's own "Data of Household" form (docs/thesis/forms/):
- *
- *   resident_records.position_in_family   VARCHAR(20) NULL
- *       Head / Spouse / Partner / Son / Daughter / Parent / Other relative
- *       / Other. One Head per household is enforced in PHP, not here.
- *   resident_records.family_no            TINYINT UNSIGNED NOT NULL DEFAULT 1
- *       Which family inside the household (2 = a second family in the same
- *       house). The number of families is counted from this, never typed.
- *   households.toilet_type                VARCHAR(30) NULL
- *   households.water_source               VARCHAR(30) NULL
- *   households.garbage_disposal           VARCHAR(30) NULL
- *       CBMR household facts. Plain VARCHAR so the option lists (in PHP) can
- *       change without another migration.
- *   households.facilities_updated_at      DATETIME NULL
- *       When a BHW last confirmed the three facts above (shown so a stale
- *       household is visible before a quarter's CBMR is built).
- *   resident_records.educational_attainment  widened VARCHAR(30) -> (40)
- *       The refined levels ("Senior high school undergraduate") are longer
- *       than 30. Existing values are NOT rewritten: an old "High school"
- *       does not say whether the person finished, so remapping is a
- *       decision for the code change that introduces the new list.
- *
- * survey_submissions needs nothing: answers are stored as JSON.
- *
- * Not in the approved data dictionary  confirm with adviser (the user
- * reported on 2026-10-09 that the adviser approved these additions).
- *
- * Run:
- *     php scripts/migrations/migrate-roster-fields.php           # dry run
- *     php scripts/migrations/migrate-roster-fields.php --apply
- *
- * Idempotent: every change is checked first and skipped if already done.
- * Existing rows get NULL (unknown) and family 1; nothing is guessed.
- * =====================================================================
+ * Adds the columns behind the household roster survey and the quarterly CBMR
+ * (docs/plans/CENSUS_FIELDS_PLAN.md section 7), taken from the barangay's "Data of Household" form.
+ * Not in the approved data dictionary; confirm with the adviser (the user reported the adviser
+ * approved these on 2026-10-09).
+ * - resident_records.position_in_family VARCHAR(20) NULL (Head, Spouse, Partner, Son, Daughter,
+ *   Parent, Other relative, Other; one Head per household is enforced in PHP, not here) and family_no
+ *   TINYINT UNSIGNED DEFAULT 1 (2 = a second family in the same house; the number of families is counted
+ *   from it).
+ * - households.toilet_type, water_source and garbage_disposal VARCHAR(30) NULL: the CBMR facts, plain
+ *   VARCHAR so the option lists in PHP can change without another migration. facilities_updated_at
+ *   DATETIME NULL shows when a BHW last confirmed them, so a stale household is visible before a
+ *   quarter's CBMR is built.
+ * - resident_records.educational_attainment widened from VARCHAR(30) to (40) for the refined levels.
+ *   Existing values are NOT rewritten: an old "High school" does not say whether the person finished, so
+ *   remapping is a decision for the code that introduces the new list.
+ * survey_submissions needs nothing (its answers are JSON). Existing rows get NULL and family 1;
+ * nothing is guessed.
+ * Run: php scripts/migrations/migrate-roster-fields.php [--apply]. Idempotent.
  */
 
 if (PHP_SAPI !== 'cli') {

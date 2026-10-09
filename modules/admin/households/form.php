@@ -1,13 +1,4 @@
 <?php
-/**
- * =====================================================================
- * ADD / EDIT HOUSEHOLD  modules/admin/households/form.php
- * =====================================================================
- * One page for both: no ?id → add; ?id=N → edit household N. Only
- * displays the form; every write goes through controller.php. Same
- * pattern as Resident Records (see residents/controller.php).
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 

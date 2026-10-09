@@ -1,33 +1,11 @@
 <?php
 /**
- * =====================================================================
- * RESIDENT PORTAL SIDEBAR  includes/resident-sidebar.php
- * =====================================================================
- * The resident-side counterpart to includes/admin-sidebar.php  same
- * CSS (.sidebar / .nav-group__* / .sidebar-collapsed, assets/css/
- * layout.css + components.css) and the same assets/js/ui.js behaviour
- * (initSidebarCollapse(), collapse-state persistence), reused as-is so
- * the login-gated resident portal (modules/resident/portal/) doesn't
- * need its own layout system. See modules/resident/portal/partials/
- * header.php for where this is rendered.
- *
- * Deliberately flatter than the admin sidebar: one resident role, no
- * permission matrix, so no groups/divider/collapse-by-role logic  just
- * a fixed list of links, each optionally hidden when the Administrator
- * has switched that e-service off (module 2.8.4, feature_enabled()).
- * "Announcements" stays visible even when other e-services are off  a
- * resident can always see what they already filed (same reasoning as
- * require_feature()'s doc comment in includes/role-guard.php).
- *
- * Neither "My Reservations" nor "My Requests" (formerly Track Request)
- * has a sidebar entry of its own, or a separate page  both are
- * sections (#my-reservations / #my-requests) below their booking form
- * on the same page (court-reservation/index.php,
- * document-request/index.php); each toolbar link is a same-page anchor
- * scroll, not a navigation. my-reservations.php / tracker.php are now
- * just redirects there, kept for old links/bookmarks. (2026-10: My
- * Documents became a tab instead, document-request/index.php?tab=documents.)
- * =====================================================================
+ * The resident portal's sidebar: a flat list of links that reuses the admin sidebar's CSS and JS. A
+ * link is hidden when the Administrator switched that e-service off (feature_enabled()); Announcements
+ * always stays visible.
+ * "My Reservations" and "My Requests" have no entry of their own: they are sections on the booking
+ * pages (my-reservations.php and tracker.php only redirect there). My Documents is a tab of
+ * document-request/index.php.
  */
 
 require_once __DIR__ . '/permissions.php'; // feature_enabled()

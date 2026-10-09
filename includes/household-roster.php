@@ -1,30 +1,17 @@
 <?php
 /**
- * =====================================================================
- * HOUSEHOLD ROSTER (portal)  includes/household-roster.php
- * =====================================================================
- * A verified resident reports the people in THEIR OWN household from the
- * resident portal (docs/plans/CENSUS_FIELDS_PLAN.md 7.6, "Portal roster"), so the
- * barangay's roster stays current between survey rounds.
- *
- * Rules, all enforced here or in the controller, never only in the page:
- *   - the reporter is a VERIFIED resident whose record is linked to a
- *     household; the household is taken from THEIR record, never from the
- *     form, so nobody can report into someone else's household
- *   - if the household already has a recorded Head, only that Head may
- *     report; if no Head is recorded yet, any verified member may (the
- *     reviewer settles it)
- *   - NOTHING goes live: each report is a Pending survey submission
- *     (submitted_via 'Household') that staff review and merge; a report about
- *     someone already on file is therefore a PROPOSED edit, merged only on
- *     approval, and only the fields that were filled in (survey_update_fields)
- *   - minimal fields for another person: name, date of birth, sex, civil
- *     status, position, family number, occupation, employment, education,
- *     optional contact. No ID number, photo, voter details or sector flags
- *     (disability, solo parent, ...): those stay with the person or staff
- *   - an adult with their own portal account registers themself; the head
- *     does not enter their details
- * =====================================================================
+ * A verified resident reports the people in their own household from the portal
+ * (docs/plans/CENSUS_FIELDS_PLAN.md 7.6). Rules, enforced here or in the controller, never only in the
+ * page:
+ * - The reporter is verified and linked to a household; the household comes from THEIR record, never
+ *   the form.
+ * - If the household has a recorded Head, only that Head may report; if none is recorded, any verified
+ *   member may.
+ * - Nothing goes live: each report is a Pending survey submission (submitted_via 'Household'). A
+ *   report about someone already on file is a proposed edit, merged only on approval and only the fields
+ *   filled in (survey_update_fields).
+ * - Minimal fields only: no ID number, photo, voter details or sector flags (disability etc.).
+ * - An adult with their own account registers themself.
  */
 
 require_once __DIR__ . '/survey.php';

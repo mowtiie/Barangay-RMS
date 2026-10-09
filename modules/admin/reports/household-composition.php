@@ -1,23 +1,10 @@
 <?php
 /**
- * =====================================================================
- * HOUSEHOLD COMPOSITION REPORT  modules/admin/reports/household-composition.php
- * =====================================================================
- * Page 2 of the barangay's "Data of Household" form: households without a
- * mother or female guardian, split by children and a male companion. It is
- * COUNTED from the roster (position in the family, gender, household), see
- * includes/household-composition.php for the exact definitions.
- *
- * Two layouts of the same numbers:
- *   By sitio        one row per sitio plus a barangay total (the form)
- *   Each household  one row per household, so staff can see WHICH
- *                   households make up each count
- *
- * Opens on "By sitio". The total row shows on screen and on the printout; the
- * "data only" CSV stays free of it so it opens cleanly in a spreadsheet.
- * Permission: report_household_composition.view (Chairman, Secretary and BHW
- * by default; not the System Administrator).
- * =====================================================================
+ * Page 2 of the "Data of Household" form, counted from the roster (definitions in
+ * includes/household-composition.php). Two layouts: By sitio (the default; one row per sitio plus a
+ * barangay total) and Each household (shows WHICH households make up each count).
+ * The total row shows on screen and in print but not in the data-only CSV, so that opens cleanly in a
+ * spreadsheet.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

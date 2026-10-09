@@ -1,34 +1,13 @@
 <?php
 /**
- * =====================================================================
- * DOCUMENT VALIDITY MIGRATION  scripts/migrations/migrate-document-validity.php
- * =====================================================================
- * 2026-10, per adviser: adds document validity periods, distinct from
- * data retention (how long WE keep a request's personal data;
- * includes/data-retention.php)  this is about how long the ISSUED
- * document stays valid for its purpose. See includes/document-validity.php.
- *
- * Two columns:
- *   - document_type.validity_months  the CURRENT policy (months),
- *     editable by Chairman/Secretary (Fees & Validity page). 0 = never
- *     expires. Seeded: Barangay Clearance/Indigency/Residency = 6,
- *     Barangay ID = 36.
- *   - document_request.validity_months_at_release  FROZEN at release
- *     time (set by handle_advance() going forward), so a later policy
- *     change only affects documents released after it, never ones
- *     already issued (decided 2026-10). This migration backfills it for
- *     every ALREADY-Completed request using TODAY's document_type
- *     setting  the best available approximation, since what the
- *     setting actually was on each request's own release date was never
- *     recorded before this feature existed.
- *
- * Run:
- *     php scripts/migrations/migrate-document-validity.php           # dry run
- *     php scripts/migrations/migrate-document-validity.php --apply
- *
- * Idempotent: each column is checked before being added/backfilled, so
- * a re-run after --apply reports "already migrated" for that part.
- * =====================================================================
+ * Adds document validity (how long an ISSUED document stays valid; not data retention, see
+ * includes/document-validity.php): document_type.validity_months (the current policy; 0 = never
+ * expires; seeded Clearance / Indigency / Residency = 6, Barangay ID = 36) and
+ * document_request.validity_months_at_release (FROZEN at release, so a later policy change only
+ * affects later documents).
+ * The migration backfills the frozen column for already-Completed requests with TODAY's policy, the
+ * best available approximation, since the setting on each release date was never recorded.
+ * Run: php scripts/migrations/migrate-document-validity.php [--apply]. Idempotent per column.
  */
 
 if (PHP_SAPI !== 'cli') {

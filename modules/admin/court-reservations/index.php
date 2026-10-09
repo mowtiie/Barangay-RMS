@@ -1,19 +1,8 @@
 <?php
 /**
- * =====================================================================
- * COURT RESERVATIONS  STAFF LIST  modules/admin/court-reservations/index.php
- * =====================================================================
- * MODULE_SPEC.md 1.1.4, staff side. Two things on one page:
- *   1. The reservation list, upcoming confirmed first (2026-10 revision:
- *      no approval queue; open one in view.php to reschedule / cancel /
- *      record a refund  docs/plans/COURT_REVISION_PLAN.md).
- *   2. A READ-ONLY month calendar (same colour coding as the resident
- *      booking view  shared via court_render_calendar()).
- *
- * Access: require_permission('court_reservations.view'); by default
- * Barangay Chairman + Barangay Secretary (the System Administrator is
- * IT-only and has no access). Not BHW.
- * =====================================================================
+ * Staff list of court reservations, upcoming confirmed first (there is no approval queue; open one in
+ * view.php to reschedule, cancel or record a refund), plus a read-only month calendar shared with the
+ * resident view (court_render_calendar()).
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

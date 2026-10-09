@@ -1,18 +1,9 @@
 <?php
 /**
- * =====================================================================
- * RESIDENTS PORTAL  ANNOUNCEMENT DETAIL  announcements-view.php
- * =====================================================================
- * Full view of a single announcement, reached from the grid on
- * announcements.php (MODULE_SPEC.md 1.3). No login required to view.
- *
- * Infographic note: announcements increasingly carry full infographic
- * images (several, since 2026-10). The grid card crops the cover to a 16:9
- * thumbnail; this page shows each image at its real aspect ratio (never
- * cropped), with Previous / Next and a thumbnail strip when there is more
- * than one, and lets the reader click it to zoom (assets/js/ui.js
- * initLightbox()). Path convention: includes/announcement-images.php.
- * =====================================================================
+ * One announcement (public, no login). Each image is shown at its real aspect ratio, never cropped,
+ * with Previous / Next and a thumbnail strip when there are several, and click-to-zoom (initLightbox()
+ * in assets/js/ui.js); the grid card, by contrast, crops the cover to 16:9. Path convention:
+ * includes/announcement-images.php.
  */
 
 require_once __DIR__ . '/../../includes/init.php';

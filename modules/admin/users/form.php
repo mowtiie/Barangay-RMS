@@ -1,13 +1,4 @@
 <?php
-/**
- * =====================================================================
- * ADD / EDIT SYSTEM USER  modules/admin/users/form.php
- * =====================================================================
- * One page for both: no ?id → add a staff account; ?id=N → edit user N.
- * Only displays the form; every write goes through controller.php.
- * System Administrator only (CLAUDE.md role table, module 2.8.1).
- * =====================================================================
- */
 
 require_once __DIR__ . '/../../../includes/init.php';
 

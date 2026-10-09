@@ -1,35 +1,13 @@
 <?php
 /**
- * =====================================================================
- * ANNOUNCEMENT HTML SANITIZER  includes/html-sanitizer.php
- * =====================================================================
- * docs/ANNOUNCEMENTS_FORMATTING_PLAN.md. The rich-text editor on
- * modules/admin/announcements/_form.php lets Chairman/Secretary format
- * announcement_desc with a toolbar (bold/italic/underline/lists/
- * link/heading) instead of plain text. Whatever HTML the browser sends
- * is re-parsed and whitelisted HERE, server-side, before it ever reaches
- * the database  announcements are the one place a staff account's
- * input becomes every resident's raw HTML (see
- * modules/resident/announcements-view.php, which prints this column
- * WITHOUT esc() specifically because this function already made it
- * safe). A modified POST body  not even a compromised account, just
- * someone editing the request with devtools  could send anything here
- * regardless of what the editor's toolbar allows in the UI, so this
- * function, not the editor, is the actual security boundary.
- *
- * Built on PHP's built-in DOMDocument  not a Composer package like
- * HTML Purifier (CLAUDE.md: no Composer-heavy stack).
- *
- * Whitelist is deliberately exactly what the editor's toolbar can
- * produce, nothing more: p, br, strong, em, u, ol, ul, li, h3,
- * blockquote, a (href only, scheme-checked). Everything else is either
- * unwrapped (keep the text, drop the tag  e.g. a stray <span>) or, for
- * tags that are dangerous even as a wrapper (script/style/iframe/img/
- * svg/object/form/...), dropped ENTIRELY including their contents.
- * HTML comments are dropped outright too (a comment's inner text is
- * never parsed as markup by DOMDocument, but there's no reason to keep
- * it either).
- * =====================================================================
+ * Re-parses and whitelists the HTML the announcement editor sends, before it reaches the database.
+ * This is the real security boundary, not the editor's toolbar: a staff account's input becomes every
+ * resident's raw HTML (modules/resident/announcements-view.php prints the column WITHOUT esc() because
+ * of this), and a modified POST can send anything.
+ * Built on DOMDocument, not a Composer package (CLAUDE.md). Whitelist: p, br, strong, em, u, ol, ul,
+ * li, h3, blockquote, a (href only, scheme-checked). Other tags are unwrapped (text kept); dangerous
+ * ones (script, style, iframe, img, svg, object, form, ...) are dropped with their contents. HTML
+ * comments are dropped.
  */
 
 require_once __DIR__ . '/helpers.php'; // esc(), used by render_announcement_body()

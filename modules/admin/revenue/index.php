@@ -1,40 +1,14 @@
 <?php
 /**
- * =====================================================================
- * REVENUE RECORDS  modules/admin/revenue/index.php
- * =====================================================================
- * READ-ONLY view of collected fees. No add/edit/archive  rows are
- * created automatically by Phase 5A's document release flow, and (Phase
- * 13) by the PayMongo webhook on a paid court reservation.
- *
- * Two sources, UNIONed into one normalized shape (REVENUE_UNION_SQL
- * below) so search/date-range/pagination/totals stay one set of logic
- * instead of two:
- *   - `transactions` (document fees, FROM THESIS) joined to
- *     document_request/document_type/payment_type/document_request_status
- *   - `court_reservation_transactions` (Phase 13, PROPOSED ADDITION 
- *     see docs/DATABASE_SCHEMA.sql) joined to court_reservations/payment_type
- * Each side already produces the same columns (source_type, txn_id,
- * ref_code, name parts, a "detail" column, payment_type_name, amount,
- * transac_date, status_label), so the UNION needs no reshaping outside
- * itself  the existing search/filter/pagination logic below just reads
- * from the derived table `u` instead of `transactions t` directly.
- *
- * Role check: System Administrator, Barangay Chairman, and Barangay
- * Secretary (Chairman gets everything Secretary can do, per CLAUDE.md's
- * role table).
- * Features:
- *   - Search by resident name or ref_code  matches firstname/midname/
- *     lastname the same two-concatenation way as Household Records (full
- *     name, and first+last skipping the middle name), so "juan dela
- *     cruz" still finds someone whose middle name sits in between.
- *   - Date range filter (from/to date pickers)
- *   - One table: Source, Transaction ID, Ref Code, First/Middle/Last
- *     Name, Detail, Payment Type, Amount, Transaction Date  with a
- *     totals row (transaction count + total revenue) integrated as the
- *     table's <tfoot>, computed over the full filtered set (both
- *     sources), not just the current page
- * =====================================================================
+ * Read-only view of collected fees; rows are created by the document release flow and, for court
+ * reservations, by the PayMongo webhook.
+ * Two sources are UNIONed into one normalized shape (REVENUE_UNION_SQL) so search, date range,
+ * pagination and totals stay one set of logic: `transactions` (document fees) and
+ * `court_reservation_transactions` (court fees; a proposed addition, see docs/DATABASE_SCHEMA.sql).
+ * The filters read from the derived table `u`.
+ * Search matches the full name and also first + last without the middle name, so "juan dela cruz"
+ * finds someone whose middle name sits between. The totals row (count and total revenue) is the
+ * table's <tfoot>, computed over the full filtered set, not just the page.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';

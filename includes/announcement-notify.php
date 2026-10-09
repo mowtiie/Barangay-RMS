@@ -1,27 +1,11 @@
 <?php
 /**
- * =====================================================================
- * ANNOUNCEMENT ALERTS  includes/announcement-notify.php
- * =====================================================================
- * 2026-10: posting an announcement always shows it on the portal (the bell,
- * the announcements page). Staff may ALSO alert residents by email and/or
- * SMS, chosen per announcement on the form; a resident only receives a
- * channel they have turned on in My Profile:
- *
- *   email -> resident_records.notify_announcements_email (default off)
- *   SMS   -> resident_records.notify_announcements       (default off)
- *
- * Email goes through the same outbox as the payment acknowledgements
- * (email_log, email_type 'announcement', one row per resident): the post
- * only QUEUES rows, and the sender (scripts/cron/send-queued-emails.php from
- * cron, plus page loads as a fallback; see includes/payment-
- * acknowledgement.php's email_send_row()) does the slow SMTP work, so
- * posting never waits on the mail server and a large barangay is paced
- * by the sender's batch size instead of one request.
- * SMS stays in includes/sms-helper.php (send_sms_broadcast_to_residents()).
- * Not in the approved data dictionary (the two columns are added by
- * scripts/migrations/migrate-announcement-channels.php)  confirm with the adviser.
- * =====================================================================
+ * Optional email/SMS alerts when an announcement is posted. A resident only gets a channel they turned
+ * on in My Profile (notify_announcements_email, notify_announcements; both default off).
+ * Email only QUEUES rows in email_log; scripts/cron/send-queued-emails.php sends them, so posting
+ * never waits on SMTP. SMS goes through includes/sms-helper.php.
+ * The two columns are not in the approved data dictionary
+ * (scripts/migrations/migrate-announcement-channels.php); confirm with the adviser.
  */
 
 require_once __DIR__ . '/sms-helper.php';
