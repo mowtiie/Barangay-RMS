@@ -163,6 +163,16 @@ function handle_add(): void {
 
     [$errors, $data] = validate_resident_input($_POST);
 
+    // A person who looks like someone already on file: say so, and let the Secretary confirm it is a different person.
+    if (empty($errors) && empty($_POST['confirm_new'])) {
+        $like = find_similar_residents($pdo, $data, null, true);
+        if ($like) {
+            $names = implode('; ', array_map('dup_person_label', $like));
+            flash_form_errors(['This person looks like someone already on file: ' . $names . '. If it is a different person, tick "This is a different person" and save again.'], $_POST + ['dup_found' => 1]);
+            redirect(BASE_URL . '/modules/admin/residents/form.php');
+        }
+    }
+
     $image_path = null;
     if (!empty($_FILES['image']['name'])) {
         // Only JPG/PNG for resident ID photos (spec is explicitly

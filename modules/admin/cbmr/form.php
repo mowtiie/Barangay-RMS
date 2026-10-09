@@ -32,6 +32,7 @@ $derived = cbmr_derived($pdo);
 $notes = cbmr_consistency_notes($typed, $derived);
 $previous = cbmr_previous_typed($pdo, $year, $quarter);
 $total_typed = count(cbmr_typed_keys());
+$last_saver = $report['typed_data'] !== null ? cbmr_last_saver($pdo, $id) : null;
 $missing = $total_typed - count(array_filter($typed, static fn ($v) => $v !== null));
 
 $flash = get_form_errors();
@@ -64,7 +65,8 @@ $can_submit = has_permission('cbmr.submit');
 
                 <div class="page-header">
                     <h1><?= esc($title) ?></h1>
-                    <p class="text-muted">Draft. Due <?= esc(format_date($due, 'M j, Y')) ?><?= date('Y-m-d') > $due ? ' (overdue)' : '' ?>.</p>
+                    <p class="text-muted">Draft. Due <?= esc(format_date($due, 'M j, Y')) ?><?= date('Y-m-d') > $due ? ' (overdue)' : '' ?>.
+                        <?php if ($last_saver): ?>Last saved by <?= esc($last_saver['name']) ?> on <?= esc(format_date($last_saver['when'], 'M j, g:i A')) ?>.<?php endif; ?></p>
                 </div>
 
                 <?php if ($message): ?>
@@ -91,6 +93,7 @@ $can_submit = has_permission('cbmr.submit');
 
                 <form method="post" action="controller.php?action=save&amp;id=<?= $id ?>" data-warn-unsaved>
                     <?= csrf_input() ?>
+                    <input type="hidden" name="base_json" value="<?= esc(json_encode($typed ?: new stdClass())) ?>">
                     <div class="cbmr-ready <?= $missing === 0 ? 'is-ready' : '' ?>" id="cbmr-ready" data-total="<?= $total_typed ?>" role="status">
                         <?= $missing === 0 ? 'All ' . $total_typed . ' totals are saved. Ready to submit.' : $missing . ' of ' . $total_typed . ' totals still need a number (enter 0 if there are none).' ?>
                     </div>

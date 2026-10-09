@@ -57,6 +57,7 @@ if ($photo['path']) {
 
 try {
     $match = find_matching_resident($pdo, $data);
+    $dup_flag = survey_duplicate_flag($pdo, $data);
     $resident_id = (int) $_SESSION['user_id'];
 
     // One pending online survey per resident (2026-10): if they already
@@ -86,7 +87,7 @@ try {
             "UPDATE survey_submissions SET submitted_data = ?, duplicate_flag = ?
              WHERE id = ? AND verification_status = 'Pending'"
         );
-        $upd->execute([json_encode($data, JSON_UNESCAPED_UNICODE), $match ? 1 : 0, (int) $existing['id']]);
+        $upd->execute([json_encode($data, JSON_UNESCAPED_UNICODE), $dup_flag, (int) $existing['id']]);
         // The FOR UPDATE above holds the row, so a reviewer can't decide it
         // under us. (Don't trust rowCount(): identical answers change 0 rows.)
         $updated = true;
@@ -110,7 +111,7 @@ try {
             $resident_id,
             SURVEY_VIA_ONLINE,
             json_encode($data, JSON_UNESCAPED_UNICODE),
-            $match ? 1 : 0,
+            $dup_flag,
             VERIFICATION_PENDING,
         ]);
         $new_id = (int) $pdo->lastInsertId();
@@ -122,7 +123,7 @@ try {
 
     error_log(sprintf(
         'Resident survey %s: resident_records.id=%d survey #%d (duplicate_flag=%d)',
-        $updated ? 'update' : 'submission', $resident_id, $new_id, $match ? 1 : 0
+        $updated ? 'update' : 'submission', $resident_id, $new_id, $dup_flag
     ));
 
     // index.php shows a confirmation card for ?submitted=1 / =updated (no flash needed).

@@ -539,6 +539,12 @@ leaving the system is logged).
   > "My Reservations" pages stay open so a resident can still check
   > something they already filed.
 
+- **Near-duplicate check** (`includes/duplicate-check.php`, 2026-10). Besides the exact match on name and birth
+  date or ID number, a survey, BHW intake or household report is flagged when a person on file or a waiting
+  submission has a similar last name, a similar first name and a close birth date (typo, swapped day and month,
+  one day or one year off, abbreviation). It only warns: the flag keeps it out of bulk approval and the review page
+  lists the similar people. Resident Records asks for confirmation before adding a look-alike.
+
 - **2.8.6 Sitios** *(new, 2026-10; not in the approved data dictionary, confirm with the adviser)*
   The barangay's list of sitios (`sitios` table, `includes/sitios.php`,
   `modules/admin/sitios/`), managed by the Chairman and Secretary

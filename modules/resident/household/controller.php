@@ -76,6 +76,7 @@ $data['_reporter_id'] = $reporter_id;
 
 try {
     $match = find_matching_resident($pdo, $data);
+    $dup_flag = survey_duplicate_flag($pdo, $data);
     $ins = $pdo->prepare(
         'INSERT INTO survey_submissions
             (resident_id, submitted_by_resident_id, submitted_via, submitted_data, duplicate_flag, verification_status, date_added)
@@ -85,7 +86,7 @@ try {
         $reporter_id,
         SURVEY_VIA_HOUSEHOLD,
         json_encode($data, JSON_UNESCAPED_UNICODE),
-        $match ? 1 : 0,
+        $dup_flag,
         VERIFICATION_PENDING,
     ]);
     $new_id = (int) $pdo->lastInsertId();
