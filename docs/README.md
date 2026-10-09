@@ -19,6 +19,7 @@ database holds. Everything else is grouped by what you are trying to do.
 | [`SETUP.md`](guides/SETUP.md) | Run it on your own PC with XAMPP. |
 | [`DEPLOYMENT_GUIDE.md`](guides/DEPLOYMENT_GUIDE.md) | Put it on shared hosting with a domain and HTTPS, including the cron jobs. |
 | [`ENV.md`](guides/ENV.md) | Every `.env` setting, what it does and a safe default. |
+| [`DEFENSE_DEMO_GUIDE.md`](guides/DEFENSE_DEMO_GUIDE.md) | Step-by-step script for presenting the system at the defense, one chapter per role, with a real-world scenario, panel Q&A and honest limits. |
 
 ## [`testing/`](testing/): checking that it works
 

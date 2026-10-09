@@ -101,23 +101,27 @@ if ($mode === 'live') {
 
     $household_number = 'HH-0001';
     $household_address = 'House 1, Balibago, Lian, Batangas';
+    $household_sitio = 'Sitio Halimbawa';
+    $household_house_no = '1';
 } else {
     // Same shapes; the password slot is null until --yes (then a random
     // password is generated, hashed and shown once).
     // example.invalid: ".invalid" is reserved (RFC 2606) and never resolves.
     // 0900-000-000x: made-up numbers in the 09XXXXXXXXX shape.
     $staff_plan = [
-        [ROLE_ADMIN,     'Demo', 'Mock', 'Administrator', 'mock.admin',     null, 'mock.admin@example.invalid',     '09000000001'],
-        [ROLE_CHAIRMAN,  'Demo', 'Mock', 'Chairman',      'mock.chairman',  null, 'mock.chairman@example.invalid',  '09000000002'],
-        [ROLE_SECRETARY, 'Demo', 'Mock', 'Secretary',     'mock.secretary', null, 'mock.secretary@example.invalid', '09000000003'],
-        [ROLE_BHW,       'Demo', 'Mock', 'Health Worker', 'mock.bhw',       null, 'mock.bhw@example.invalid',       '09000000004'],
+        [ROLE_ADMIN,     'Marvin', 'Aguila', 'Ilagan', 'mock.admin',     null, 'mock.admin@example.invalid',     '09000000001'],
+        [ROLE_CHAIRMAN,  'Ernesto', 'Dimacuha', 'Magnaye', 'mock.chairman',  null, 'mock.chairman@example.invalid',  '09000000002'],
+        [ROLE_SECRETARY, 'Rosalie', 'Atienza', 'Maranan', 'mock.secretary', null, 'mock.secretary@example.invalid', '09000000003'],
+        [ROLE_BHW,       'Teresita', 'Landicho', 'Mendoza', 'mock.bhw',       null, 'mock.bhw@example.invalid',       '09000000004'],
     ];
     $resident_plan = [
-        ['Demo', 'Mock', 'Resident', 'mock.resident', null, 'mock.resident@example.invalid', '09000000005'],
+        ['Juan', 'Landicho', 'Dimaano', 'mock.resident', null, 'mock.resident@example.invalid', '09000000005'],
     ];
 
     $household_number = 'HH-MOCK';
-    $household_address = 'House 1, Mock Street, Balibago, Lian, Batangas';
+    $household_address = 'House 12, Sitio Aplaya, Balibago, Lian, Batangas';
+    $household_sitio = 'Sitio Aplaya';
+    $household_house_no = '12';
 }
 
 $announcements = [
@@ -277,7 +281,7 @@ try {
     // Placeholders (not in the account list) so the records are complete.
     // Edit them in Household Records / Resident Records.
     $pdo->prepare('INSERT INTO households (household_number, address, sitio) VALUES (?, ?, ?)')
-        ->execute([$household_number, $household_address, 'Sitio Halimbawa']);
+        ->execute([$household_number, $household_address, $household_sitio]);
     $household_id = (int) $pdo->lastInsertId();
 
     $ins_resident = $pdo->prepare(
@@ -291,7 +295,7 @@ try {
     foreach ($resident_plan as [$first, $middle, $last, $username, $password, $email, $contact]) {
         $ins_resident->execute([
             $household_id, $first, $middle, $last, '1995-01-01', 'Male', 'Single', 'Filipino',
-            'Sitio Halimbawa', '1', $email, $contact, 'Registered', $username, $password,
+            $household_sitio, $household_house_no, $email, $contact, 'Registered', $username, $password,
             VERIFICATION_VERIFIED, $staff_ids[ROLE_SECRETARY],
         ]);
         $first_resident_id ??= (int) $pdo->lastInsertId();
