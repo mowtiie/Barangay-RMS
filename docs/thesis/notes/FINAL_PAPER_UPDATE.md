@@ -1,6 +1,6 @@
 # Final paper update (2026-10-10)
 
-New file: `paper/Web-Based Census Record Management with E-Services Portal Final.docx`.
+New file: `paper/Web-Based Census Record Management with E-Services Portal Final v2.docx` (the first `Final.docx` was open in Word and could not be replaced; v2 supersedes it).
 The file it was made from (`... Updated.docx`) is in `paper/archive/`.
 
 ## What changed
@@ -20,17 +20,20 @@ Page numbers are typed in, not fields. If you edit the paper, re-check them (or 
 The pictures of the new diagrams are my own renders; to get the draw.io look, open the `.drawio`,
 export PNG, then right-click the picture in Word and choose Change Picture.
 
-## Testing numbers (all real, from the 2026-10-08/09 automated run)
+## Testing numbers (all real, one clean run on 2026-10-10)
 
 | Level | Functions | Runs | Pass |
 |---|---|---|---|
-| Unit | 175 | 1292 | 1292 |
+| Unit | 266 | 1712 | 1712 |
 | Integration | 6 | 18 | 18 |
 | System (access control, security, performance, backup and restore, payment webhook) | 25 | 180 | 180 |
-| Total | 206 | 1490 | 1490 |
+| Total | 297 | 1910 | 1910 |
 
-Correction: the old text said "226 functions". The tables only ever held 206 rows (some groups were
-merged into one table). The 1490 runs are unchanged.
+Every table is generated from `testing/results.json`. The run now includes the census functions (sitios,
+survey rounds, field work, quarterly CBMR) and the four newer reports (`testing/suite_census.py`).
+Several older tests had gone stale after later code changes and were updated, not the system: forms now
+accept only listed sitios, Revenue now includes court fees, voter status has two spellings, the intake form pins
+a household, and the seeded data issues documents to the test resident. No defect in the system was found.
 
 ## What goes in the `[ ]`
 
@@ -52,16 +55,12 @@ put them in `uat/ratings.csv` and `uat/tasks.csv` (delete the made-up FAKE rows 
 
 ## Still open (not done)
 
-- **The census functions and the four newer reports have no automated test results.** The suites in
-  `testing/` do not cover them, and I could not run new ones: the local MariaDB hung while I started a
-  baseline run and is stopped (see below). Until they are run, Conclusion 8 and 9 say they are not part of the
-  automated run. If you want them in Unit Testing,
-  say so after MariaDB is back.
 - The objectives (Chapter 1) have no census objective, and Scope and Limitations does not describe the
   survey round, field work, CBMR or the two newer reports. Conclusion 9 has no matching objective.
-- The questionnaire and the task checklist have no appendix in the list (A to I). The paper mentions them
-  without a letter. `appendices/build-appendices.php` can build it (Appendix C text is there).
-- Table 44's title still says "the six operational reports".
+- The questionnaire and the task checklist have no appendix in the list (A to I).
 - Figures 76 and 78 (Appendix samples) have the same title, "Resident Registration Form".
 - Comment 54 says the automated tests were run by Claude, not by hand. Keep that statement if the school
   requires it, and keep the scripts and `results.json` as evidence.
+- The local MariaDB crashed during this work because three system tables were corrupt. They were restored
+  from XAMPP's clean copies (backups in `C:\xampp\mysql_backup_2026-10-10`). Stop MySQL from the XAMPP panel,
+  not by ending the process, so it does not happen again.

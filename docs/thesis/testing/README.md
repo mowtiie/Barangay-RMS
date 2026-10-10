@@ -1,9 +1,8 @@
 # Automated tests used for Chapter 4
 
 These scripts produced the test results in the manuscript (Testing section,
-Tables 32 onward). They were written and run on 8 October 2026 by an AI
-assistant (Claude) for the group. `results.json` is the output of the last
-full run: 226 functions and scenarios, 1,490 runs, 1,490 passed.
+Tables 32 onward). They were written by an AI assistant (Claude) for the group and last run on 10 October 2026.
+`results.json` is the output of that run: 297 functions and scenarios, 1,910 runs, 1,910 passed.
 
 ## What they do
 
@@ -24,6 +23,7 @@ database, seeds the five mock accounts, starts PHP's built-in server on port
 | `suite_register.py` | resident registration, email code, ID upload, location, staff verification |
 | `suite_resident_extra.py` | validation, weeding, sorting, paging, bulk archive, role checks |
 | `suite_system.py` | announcements, permissions, e-service switches, fees, settings, purposes, chatbot, password reset, data retention, backup and restore |
+| `suite_census.py` | sitios, survey rounds, field work, quarterly CBMR, vaccination, employment, educational attainment and household composition reports |
 | `suite_integration.py` | six start-to-finish scenarios |
 | `suite_perf.py` | page speed with about 3,000 residents |
 
