@@ -14,6 +14,7 @@ The file it was made from (`... Updated.docx`) is in `paper/archive/`.
 | Data dictionary | `resident_records` (+2 columns), `households` (+4 columns), and 5 new tables, Tables 32 to 36: `sitios`, `survey_rounds`, `survey_round_households`, `survey_round_ranges`, `cbmr_reports`. The database now has 36 tables. |
 | Diagrams | New and changed draw.io files in `diagrams/`, with PNG previews in `diagrams/previews/`. All are in the paper (Figures 10, 17, 19 to 23, 31 to 33). `Full-ERD-All-Tables.drawio` now has 36 tables (it is not a paper figure). |
 | Testing | Rewritten as Unit, Integration and System Testing, every table in the school template format (Functionality, Expected Outcome, No. of times tested, Result: Pass/Fail). User Acceptance is a short section: it reports the approval letter (Appendix F) and the automated results, with no ratings. |
+| Objectives and scope | New objective for census recording, a Census Recording Module in Scope, the household facts and family roles in Household Records, and the Household Composition and Educational Attainment reports in the reports list. |
 | Conclusions | Checked against the system and the tests; items 8 to 10 changed (see below). |
 
 Page numbers are typed in, not fields. If you edit the paper, re-check them (or ask for a re-run).
@@ -55,8 +56,6 @@ put them in `uat/ratings.csv` and `uat/tasks.csv` (delete the made-up FAKE rows 
 
 ## Still open (not done)
 
-- The objectives (Chapter 1) have no census objective, and Scope and Limitations does not describe the
-  survey round, field work, CBMR or the two newer reports. Conclusion 9 has no matching objective.
 - The questionnaire and the task checklist have no appendix in the list (A to I).
 - Figures 76 and 78 (Appendix samples) have the same title, "Resident Registration Form".
 - Comment 54 says the automated tests were run by Claude, not by hand. Keep that statement if the school
