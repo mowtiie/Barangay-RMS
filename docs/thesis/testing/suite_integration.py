@@ -327,7 +327,7 @@ def i6(i):
         sec = login('mock.secretary')
         r = sec.get('/modules/admin/households/form.php')
         fm = find_form(r.text, 'action=add')
-        sec.post('/modules/admin/households/' + fm['action'], form_data(fm, household_number=marker, address='x', sitio='x'), follow=False)
+        sec.post('/modules/admin/households/' + fm['action'], form_data(fm, household_number=marker, address='x', sitio=SITIOS[0]), follow=False)
         return sql1("select count(*) from households where household_number='%s'" % marker) == '1'
 
     def restore():

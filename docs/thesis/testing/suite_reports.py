@@ -18,7 +18,7 @@ def seed_residents(sec, count=16):
         ln = letters(8)
         dob = '1950-05-1%d' % (i % 9) if i < 4 else '19%02d-0%d-15' % (70 + i, i % 9 + 1)       # first four are seniors
         d = form_data(form, firstname=letters(5), lastname=ln, midname='M', dob=dob, gender=genders[i % len(genders)], voter_status=voters[i % len(voters)], religion='Catholic', nationality='Filipino',
-                      pob_city='Lian', occupation='Worker', email=ln.lower() + '@example.com', contact_no='0917%07d' % random.randint(0, 9999999), sitio='Sitio %d' % (i % 3 + 1), house_no=str(i + 1))
+                      pob_city='Lian', occupation='Worker', email=ln.lower() + '@example.com', contact_no='0917%07d' % random.randint(0, 9999999), sitio=SITIOS[i % 3], house_no=str(i + 1))
         sec.post('/modules/admin/residents/' + form['action'], d, follow=False)
         rid = sql1("select id from resident_records where lastname='%s'" % ln)
         made.append((int(rid), ln))
@@ -120,7 +120,8 @@ def run():
         def f():
             v = vopts[i % len(vopts)]
             t, h, data = csv_rows(sec.get('/modules/admin/reports/voter-status.php?export=csv&voter_status=%s' % urllib.parse.quote(v)).text)
-            db = int(sql1("select count(*) from resident_records where %s and voter_status='%s'" % (active, v)))
+            vals = "('Voter','Registered')" if v == 'Voter' else "('Non-Voter','Not Registered')"
+            db = int(sql1("select count(*) from resident_records where %s and voter_status in %s" % (active, vals)))
             return t == db, 'voter %s: report %s database %s' % (v, t, db)
         return f
     n, p, notes = check([voter_filter(i) for i in range(N)])
@@ -128,7 +129,7 @@ def run():
 
     def pop_filter(i):
         def f():
-            sitio = 'Sitio %d' % (i % 3 + 1)
+            sitio = SITIOS[i % 3]
             t, h, data = csv_rows(sec.get('/modules/admin/reports/population.php?export=csv&sitio=%s' % urllib.parse.quote(sitio)).text)
             db = int(sql1("select count(*) from resident_records where %s and sitio='%s'" % (active, sitio)))
             return t == db, 'sitio %s: report %s database %s' % (sitio, t, db)
@@ -150,11 +151,11 @@ def run():
         def f():
             t, h, data = csv_rows(sec.get('/modules/admin/reports/population.php?export=csv').text)
             hdr = list(csv.reader(io.StringIO(sec.get('/modules/admin/reports/population.php?export=csv').text.lstrip('﻿'))))[h]
-            ai, li = hdr.index('Age'), hdr.index('Last Name')
+            ai, li, fi = hdr.index('Age'), hdr.index('Last Name'), hdr.index('First Name')
             bad = 0
             for row in data:
-                db_age = sql1("select timestampdiff(year,dob,curdate()) from resident_records where lastname='%s' limit 1" % row[li].replace("'", "''"))
-                if db_age is not None and str(db_age) != row[ai]:
+                ages = [x[0] for x in sql("select timestampdiff(year,dob,curdate()) from resident_records where lastname='%s' and firstname='%s'" % (row[li].replace("'", "''"), row[fi].replace("'", "''")))]
+                if ages and row[ai] not in ages:
                     bad += 1
             return bad == 0, '%d rows with a wrong age' % bad
         return f
@@ -214,7 +215,7 @@ def run():
             ln = letters(8)
             r = sec.get('/modules/admin/households/form.php')
             fm = find_form(r.text, 'action=add')
-            sec.post('/modules/admin/households/' + fm['action'], form_data(fm, household_number=ln, address='Audit test', sitio='Sitio 1'), follow=False)
+            sec.post('/modules/admin/households/' + fm['action'], form_data(fm, household_number=ln, address='Audit test', sitio=SITIOS[0]), follow=False)
             hid = sql1("select id from households where household_number='%s'" % ln)
             last = sql("select user_id, description from user_logs order by id desc limit 1")[0]
             sid = sql1("select id from users where username='mock.secretary'")

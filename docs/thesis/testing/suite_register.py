@@ -187,8 +187,13 @@ def run():
 
     def queue(i):
         def f():
-            r = sec.get('/modules/admin/resident-verification/index.php')
-            return r.status == 200 and made[i]['last'] in r.text, 'registration not in the queue'
+            found = False
+            for pg in range(1, 8):
+                r = sec.get('/modules/admin/resident-verification/index.php?page=%d' % pg)
+                if r.status == 200 and made[i]['last'] in r.text:
+                    found = True
+                    break
+            return found, 'registration not in the queue'
         return f
     n, p, notes = check([queue(i) for i in range(10)])
     RES.record(VMOD, 'Pending queue', 'Every new registration is listed', n, p, notes)

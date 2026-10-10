@@ -125,14 +125,14 @@ if __name__ == '__main__':
     if 'residents' in which:
         def add_over(key, i):
             return dict(firstname=letters(6), lastname=key, midname='M', dob='1985-0%d-15' % (i % 9 + 1), religion='Catholic', nationality='Filipino',
-                        pob_city='Lian', occupation='Teacher', email=key.lower() + '@example.com', contact_no='0917%07d' % random.randint(0, 9999999), sitio='Sitio 1', house_no=str(i + 1))
+                        pob_city='Lian', occupation='Teacher', email=key.lower() + '@example.com', contact_no='0917%07d' % random.randint(0, 9999999), sitio=SITIOS[0], house_no=str(i + 1))
         def edit_over(key, i):
             return dict(occupation='Farmer%s' % letters(3))
         def edit_check(rid, i):
             return 'Farmer' in (sql1('select occupation from resident_records where id=%d' % rid) or '')
         crud('Resident Records', sec, '/modules/admin/residents/', 'resident_records', 'lastname', add_over, edit_over, edit_check)
     if 'households' in which:
-        def a(key, i): return dict(household_number=key, address='House %d Street' % (i + 1), sitio='Sitio %d' % (i % 4 + 1))
+        def a(key, i): return dict(household_number=key, address='House %d Street' % (i + 1), sitio=SITIOS[i % 4])
         def e(key, i): return dict(address='Updated Address ' + letters(4))
         def c(rid, i): return 'Updated Address' in (sql1('select address from households where id=%d' % rid) or '')
         def extra(made):
@@ -152,7 +152,7 @@ if __name__ == '__main__':
                 r = bhw.get('/modules/admin/households/form.php')
                 form = find_form(r.text, 'action=add')
                 if not form: return False, 'no add form for BHW'
-                bhw.post('/modules/admin/households/' + form['action'], form_data(form, household_number='BH' + key, address='BHW house', sitio='Sitio 2'), follow=False)
+                bhw.post('/modules/admin/households/' + form['action'], form_data(form, household_number='BH' + key, address='BHW house', sitio=SITIOS[1]), follow=False)
                 return sql1("select count(*) from households where household_number='BH%s'" % key) == '1', 'BHW add failed'
             return g
         n, p, notes = check([bhw_run(i) for i in range(5)])
@@ -167,7 +167,7 @@ if __name__ == '__main__':
 
     if 'officials' in which:
         def a(key, i): return dict(firstname=letters(6), lastname=key, midname='M', position='Barangay Kagawad', start_term='2023', end_term='2026', dob='1980-04-1%d' % (i % 9), religion='Catholic', nationality='Filipino',
-                                   pob_city='Lian', occupation='Farmer', email=key.lower() + '@example.com', contact_no='0918%07d' % random.randint(0, 9999999), sitio='Sitio 1', house_no=str(i + 1))
+                                   pob_city='Lian', occupation='Farmer', email=key.lower() + '@example.com', contact_no='0918%07d' % random.randint(0, 9999999), sitio=SITIOS[0], house_no=str(i + 1))
         def e(key, i): return dict(position='Barangay Treasurer')
         def c(rid, i): return sql1('select position from officials_staffs where id=%d' % rid) == 'Barangay Treasurer'
         crud('Officials and Staff Records', cha, '/modules/admin/officials/', 'officials_staffs', 'lastname', a, e, c)

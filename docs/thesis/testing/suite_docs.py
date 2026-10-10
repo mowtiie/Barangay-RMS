@@ -14,7 +14,7 @@ def issue(sec, doc_type=None, last=None, copies='1', waive=False, expect_ok=True
     r = sec.get('/modules/admin/document-requests/walkin.php')
     f = find_form(r.text, 'issue_walkin')
     over = dict(firstname=letters(5), lastname=last, midname='M', dob='1992-03-04', pob_city='Lian', contactno='0917%07d' % random.randint(0, 9999999),
-                email=last.lower() + '@example.com', house_no='5', sitio='Sitio 1', doc_type=str(dt), purpose_choice=str(purpose), copies=copies,
+                email=last.lower() + '@example.com', house_no='5', sitio=SITIOS[0], doc_type=str(dt), purpose_choice=str(purpose), copies=copies,
                 amount=str(fee), payment_type='4', emergency_name=letters(5) + ' ' + letters(5), emergency_contact='09181234567')
     if waive:
         over.update(fee_waived='1', amount='0', fee_note='Indigent, waived by the Barangay Captain')
@@ -164,7 +164,7 @@ def run():
             tag = letters(8)
             r = sec.get('/modules/admin/document-requests/walkin.php')
             f_ = find_form(r.text, 'issue_walkin')
-            base = dict(firstname=letters(5), lastname=tag, dob='1992-03-04', pob_city='Lian', contactno='09171234567', house_no='5', sitio='Sitio 1', doc_type='2', purpose_choice='8', copies='1', amount='100',
+            base = dict(firstname=letters(5), lastname=tag, dob='1992-03-04', pob_city='Lian', contactno='09171234567', house_no='5', sitio=SITIOS[0], doc_type='2', purpose_choice='8', copies='1', amount='100',
                         payment_type='4', emergency_name='A B', emergency_contact='09181234567')
             kind = i % 4
             if kind == 0:
@@ -193,7 +193,7 @@ def run():
                                                                                  blotter_title='Dispute ' + letters(4), blotter_desc='Test dispute', date_filed='2026-10-01'), follow=False)
             r = sec.get('/modules/admin/document-requests/walkin.php')
             f_ = find_form(r.text, 'issue_walkin')
-            d = form_data(f_, firstname=fn, lastname=ln, midname='', dob='1990-01-01', pob_city='Lian', contactno='09171234567', house_no='1', sitio='Sitio 1', doc_type='1', purpose_choice='1', copies='1', amount='150',
+            d = form_data(f_, firstname=fn, lastname=ln, midname='', dob='1990-01-01', pob_city='Lian', contactno='09171234567', house_no='1', sitio=SITIOS[0], doc_type='1', purpose_choice='1', copies='1', amount='150',
                           payment_type='4', emergency_name='A B', emergency_contact='09181234567')
             res = sec.post('/modules/admin/document-requests/' + f_['action'], d, follow=False)
             issued = sql1("select count(*) from document_request where lastname='%s'" % ln)
@@ -225,7 +225,7 @@ def run():
         def f():
             r = sec.get('/modules/admin/revenue/index.php?from=2026-01-01&to=2026-12-31')
             t = html.unescape(re.sub(r'<[^>]+>', ' ', r.text))
-            db_total = float(sql1('select coalesce(sum(amount),0) from transactions') or 0)
+            db_total = float(sql1('select coalesce(sum(amount),0) from transactions') or 0) + float(sql1('select coalesce(sum(amount),0) from court_reservation_transactions') or 0)
             m = re.findall(r'Total \([^)]*\)\s*₱([\d,]+\.\d{2})', t)
             shown = [float(x.replace(',', '')) for x in m]
             return any(abs(s - db_total) < 0.01 for s in shown), 'total shown %s, database %s' % (shown, db_total)

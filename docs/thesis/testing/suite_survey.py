@@ -14,7 +14,7 @@ def intake(bhw, first, last, dob='1991-07-07', **extra):
     if not f:
         return None
     d = form_data(f, firstname=first, lastname=last, midname='M', dob=dob, religion='Catholic', nationality='Filipino', pob_city='Lian', occupation='Farmer',
-                  contact_no='0917%07d' % random.randint(0, 9999999), sitio='Sitio 1', house_no='7', **extra)
+                  contact_no='0917%07d' % random.randint(0, 9999999), sitio=SITIOS[0], house_no='7', **{'position_in_family': 'Son', **extra})
     return bhw.post('/modules/admin/survey-review/' + f['action'], d, follow=False)
 
 
@@ -53,7 +53,7 @@ def run():
             r = sec.get('/modules/admin/residents/form.php')
             fm = find_form(r.text, 'action=add')
             sec.post('/modules/admin/residents/' + fm['action'], form_data(fm, firstname=first, lastname=last, midname='M', dob='1988-02-03', religion='Catholic', nationality='Filipino', pob_city='Lian',
-                     occupation='Clerk', email=last.lower() + '@example.com', contact_no='09171234567', sitio='Sitio 1', house_no='3'), follow=False)
+                     occupation='Clerk', email=last.lower() + '@example.com', contact_no='09171234567', sitio=SITIOS[0], house_no='3'), follow=False)
             rid = sql1("select id from resident_records where lastname='%s'" % last)
             intake(bhw, first, last, dob='1988-02-03')
             s = sub_of(last)
@@ -91,7 +91,7 @@ def run():
             d = form_data(fm, occupation='Vendor%s' % letters(3))
             c.post('/modules/resident/survey/' + fm['action'], d, follow=False)
             after = int(sql1("select count(*) from survey_submissions where (submitted_by_resident_id=1 or resident_id=1)"))
-            pend = int(sql1("select count(*) from survey_submissions where (submitted_by_resident_id=1 or resident_id=1) and verification_status='Pending'"))
+            pend = int(sql1("select count(*) from survey_submissions where submitted_by_resident_id=1 and submitted_via='Online' and verification_status='Pending'"))
             return pend == 1 and after >= 1, 'pending submissions: %d' % pend
         return f
     n, p, notes = check([online(i) for i in range(3)])

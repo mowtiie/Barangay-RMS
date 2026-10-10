@@ -13,7 +13,7 @@ def add_resident(sec, **over):
     if last is None:
         last = letters(8)
     base = dict(firstname=letters(6), lastname=last, midname='M', dob='1990-05-15', religion='Catholic', nationality='Filipino', pob_city='Lian', occupation='Teacher',
-                email=(last.lower() or letters(6).lower()) + '@example.com', contact_no='0917%07d' % random.randint(0, 9999999), sitio='Sitio 1', house_no='1')
+                email=(last.lower() or letters(6).lower()) + '@example.com', contact_no='0917%07d' % random.randint(0, 9999999), sitio=SITIOS[0], house_no='1')
     base.update(over)
     sec.post('/modules/admin/residents/' + form['action'], form_data(form, **base), follow=False)
     row = sql("select id from resident_records where lastname='%s' and archive is null" % base['lastname'])
@@ -139,8 +139,14 @@ def run():
             names = re.findall(r'<td[^>]*>\s*([A-Za-z\-\' ]+?)\s*</td>', r.text)
             # last-name column values: take the cells that match known last names in the page order
             db = [x[0] for x in sql("select lastname from resident_records where archive is null and residency_status='Active' order by lastname %s limit 10" % d)]
-            pos = [r.text.find('>' + n_ + '<') for n_ in db]
-            ok = all(p_ >= 0 for p_ in pos[:5]) and pos[:5] == sorted(pos[:5])
+            heads = [re.sub(r'<[^>]+>|\s+', ' ', h).strip() for h in re.findall(r'<th[^>]*>(.*?)</th>', r.text, flags=re.S)]
+            li = next(k for k, h in enumerate(heads) if h.startswith('Last Name'))
+            shown = []
+            for row in re.findall(r'<tr[^>]*>(.*?)</tr>', r.text, flags=re.S):
+                tds = re.findall(r'<td[^>]*>(.*?)</td>', row, flags=re.S)
+                if len(tds) > li:
+                    shown.append(re.sub(r'<[^>]+>|\s+', ' ', html.unescape(tds[li])).strip())
+            ok = shown[:10] == db
             return ok, 'rows not in %s order by last name' % d
         return f
     n, p, notes = check([sort_run(i) for i in range(6)])

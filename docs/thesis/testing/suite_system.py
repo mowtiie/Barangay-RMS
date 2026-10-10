@@ -640,7 +640,7 @@ def run_retention():
     # rejected registrations
     def rej(i):
         def f():
-            row = sql("select id,id_document_path from resident_records where verification_status='Rejected' order by id limit 1")
+            row = sql("select r.id,r.id_document_path from resident_records r where r.verification_status='Rejected' and not exists (select 1 from document_request d where d.resident_id=r.id) and not exists (select 1 from court_reservations c where c.resident_id=r.id) and not exists (select 1 from survey_submissions s where s.submitted_by_resident_id=r.id) order by r.id desc limit 1")
             if not row:
                 return False, 'no rejected registration to test'
             rid = row[0][0]

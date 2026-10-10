@@ -255,6 +255,7 @@ def flash(text):
     return out
 
 
+SITIOS = ['Sitio Aplaya', 'Sitio Centro', 'Sitio Looban', 'Sitio Riverside']   # the seeded sitio list; forms accept only listed sitios
 import hmac, hashlib
 
 

@@ -1781,6 +1781,590 @@
    "notes": ""
   }
  ],
+ "Sitios (list of sitios)": [
+  {
+   "f": "Add a sitio",
+   "e": "The sitio is saved and shown in the list",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Add a sitio that is already in the list",
+   "e": "Refused; the list keeps one copy",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Add a sitio with an invalid name",
+   "e": "Refused with a message; nothing saved",
+   "n": 6,
+   "p": 6,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Rename a sitio",
+   "e": "The sitio and every household using it show the new name",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Hide a sitio nobody uses",
+   "e": "The sitio leaves the drop-downs",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Hide a sitio that households still use",
+   "e": "Refused; move the households first",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Save a household with a sitio that is not in the list",
+   "e": "Refused; only listed sitios are accepted",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Health worker or administrator posts directly to add a sitio",
+   "e": "Refused (no permission)",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Survey Rounds Module": [
+  {
+   "f": "Open a survey round",
+   "e": "The round is saved as Open",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Close a survey round",
+   "e": "The round is Closed and its totals are frozen",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Open a round with invalid dates",
+   "e": "Refused; nothing saved",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Open a second round while one is open",
+   "e": "Refused; only one round can be open",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Health worker or administrator posts directly to open a round",
+   "e": "Refused (no permission)",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Mark a household as surveyed",
+   "e": "The household is marked once, with who marked it and when",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Mark a household that is already marked",
+   "e": "No second mark is made",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Remove the mark of a household",
+   "e": "The household is no longer marked",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Mark a household that is not part of the round",
+   "e": "Refused; nothing is marked",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Give a range of household numbers to a staff member",
+   "e": "The range is saved for the round",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Give a range that overlaps another range",
+   "e": "Refused with a message",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Give a range with invalid numbers",
+   "e": "Refused; nothing saved",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Remove a range",
+   "e": "The range is removed",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "View the coverage of a round (secretary, chairman, health worker)",
+   "e": "The page lists the households and who is covering them",
+   "n": 6,
+   "p": 6,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "System Administrator opens the survey rounds page",
+   "e": "Refused (IT-only role)",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Change the marks or a visit in a closed round",
+   "e": "Refused; the totals stay fixed",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Field Work (house visit)": [
+  {
+   "f": "Save the toilet, water and garbage of a household",
+   "e": "The three facts and the date they were confirmed are saved",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Save a toilet type that is not on the list",
+   "e": "Refused; the old answer stays",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Save a visit and mark the household surveyed",
+   "e": "The household is marked surveyed in the round",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Change a member in a visit",
+   "e": "The change goes to the Secretary as a pending review, not straight into the record",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Resident record after a visit change",
+   "e": "The record stays as it was until the Secretary verifies the change",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Set a second head for one household",
+   "e": "Refused; a household has one head",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Secretary sees the change waiting for review",
+   "e": "The change is listed in Survey Review",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Quarterly CBMR Module": [
+  {
+   "f": "Start a report for a quarter",
+   "e": "A Draft report is saved for that quarter",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Start a second report for the same quarter",
+   "e": "Refused; one report per quarter",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Start a report for a quarter that has not started or is invalid",
+   "e": "Refused with a message",
+   "n": 4,
+   "p": 4,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Save the typed totals as a draft",
+   "e": "The totals are saved and the report stays a Draft",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Save a total that is not a whole number from 0 to 99999",
+   "e": "Refused; the saved totals stay",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Submit with a total missing",
+   "e": "Refused; the typed totals are kept as a draft",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Submit a complete report",
+   "e": "The report is Submitted and locked with the counted figures",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Change a report after it was submitted",
+   "e": "Refused; it must be reopened first",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Reopen a report without a reason",
+   "e": "Refused; a reason of 5 to 200 characters is required",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Reopen a submitted report with a reason",
+   "e": "The report goes back to Draft and the reason is logged",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Health worker posts directly to reopen a report",
+   "e": "Refused (no permission)",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "System Administrator opens the CBMR page",
+   "e": "Refused (IT-only role)",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Population counted into a submitted report",
+   "e": "The counted population equals the active residents in the database",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Vaccination Report": [
+  {
+   "f": "View report",
+   "e": "The report page opens with the filter bar and the table",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Export (CSV)",
+   "e": "A CSV file with the letterhead, who generated it and the data",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Print / save as PDF",
+   "e": "A print-ready page with the letterhead",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Generate report (accurate, no missing data)",
+   "e": "The total equals the matching records in the database",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "System Administrator opens the report",
+   "e": "Refused (IT-only role)",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Health worker opens the report",
+   "e": "Allowed for Educational Attainment and Household Composition, refused for the others",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Filter by vaccination status",
+   "e": "Only residents with the chosen status are listed",
+   "n": 6,
+   "p": 6,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Employment Report": [
+  {
+   "f": "View report",
+   "e": "The report page opens with the filter bar and the table",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Export (CSV)",
+   "e": "A CSV file with the letterhead, who generated it and the data",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Print / save as PDF",
+   "e": "A print-ready page with the letterhead",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Generate report (accurate, no missing data)",
+   "e": "The total equals the matching records in the database",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "System Administrator opens the report",
+   "e": "Refused (IT-only role)",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Health worker opens the report",
+   "e": "Allowed for Educational Attainment and Household Composition, refused for the others",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Filter by employment status",
+   "e": "Only residents with the chosen status are listed",
+   "n": 8,
+   "p": 8,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Educational Attainment Report": [
+  {
+   "f": "View report",
+   "e": "The report page opens with the filter bar and the table",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Export (CSV)",
+   "e": "A CSV file with the letterhead, who generated it and the data",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Print / save as PDF",
+   "e": "A print-ready page with the letterhead",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "System Administrator opens the report",
+   "e": "Refused (IT-only role)",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Health worker opens the report",
+   "e": "Allowed for Educational Attainment and Household Composition, refused for the others",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Health worker exports the list for the ALS",
+   "e": "The CSV opens with a total",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Household Composition Report": [
+  {
+   "f": "View report",
+   "e": "The report page opens with the filter bar and the table",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Export (CSV)",
+   "e": "A CSV file with the letterhead, who generated it and the data",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Print / save as PDF",
+   "e": "A print-ready page with the letterhead",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "System Administrator opens the report",
+   "e": "Refused (IT-only role)",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Health worker opens the report",
+   "e": "Allowed for Educational Attainment and Household Composition, refused for the others",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Switch between By sitio and Each household",
+   "e": "Both layouts open with a total row",
+   "n": 6,
+   "p": 6,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Count households (each household layout)",
+   "e": "The number of households equals the households with an active member",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  }
+ ],
  "Integration Testing": [
   {
    "f": "Online document: register, verify, log in, pay, print, verify QR",
@@ -1838,7 +2422,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.07 s"
+   "notes": "average 0.05 s, slowest 0.06 s"
   },
   {
    "f": "Resident search",
@@ -1846,7 +2430,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.07 s"
+   "notes": "average 0.05 s, slowest 0.06 s"
   },
   {
    "f": "Population report",
@@ -1854,7 +2438,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.08 s, slowest 0.10 s"
+   "notes": "average 0.06 s, slowest 0.07 s"
   },
   {
    "f": "Population report export (CSV, all residents)",
@@ -1862,7 +2446,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.08 s, slowest 0.10 s"
+   "notes": "average 0.05 s, slowest 0.07 s"
   },
   {
    "f": "Senior citizen report",
@@ -1870,7 +2454,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.06 s, slowest 0.07 s"
+   "notes": "average 0.05 s, slowest 0.07 s"
   },
   {
    "f": "Audit trail",
@@ -1878,7 +2462,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.06 s"
+   "notes": "average 0.05 s, slowest 0.07 s"
   },
   {
    "f": "Document request form (resident side)",
@@ -1886,7 +2470,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.08 s"
+   "notes": "average 0.04 s, slowest 0.07 s"
   },
   {
    "f": "Public document verification page",

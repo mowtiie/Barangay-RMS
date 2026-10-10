@@ -26,6 +26,7 @@ def run():
     set_env(OTP_ENABLED=0)
     # fees back to the defaults used in the test database
     adm_sec = login('mock.secretary')
+    sql('update document_request set archive=now() where resident_id=1 and archive is null')   # the seeded issued documents would block the duplicate control
 
     # ------------------------------------------------ resident login / logout
     def rl(i):
