@@ -880,14 +880,6 @@ table[data-selectable] tbody tr td.text-center {
     text-align: center;
 }
 
-.login-brand-seal {
-    display: block;
-    width: 72px;
-    height: 72px;
-    object-fit: contain;
-    margin: 0 auto var(--spacing-12);
-}
-
 .login-page-header h1 {
     font-size: 36px;
     font-weight: var(--font-weight-bold);
@@ -1710,6 +1702,15 @@ table[data-selectable] tbody tr td.text-center {
 .resident-portal-brand {
     flex: 1 1 0;
     min-width: 0;
+}
+
+.resident-portal-brand::before {
+    display: none;
+}
+
+.resident-portal-brand .navbar-logo {
+    width: 32px;
+    height: 32px;
 }
 
 .resident-portal-brand span {
@@ -2564,9 +2565,25 @@ table[data-selectable] tbody tr td.text-center {
 /* Brand: name, plus a "Lian, Batangas" line from tablet up (see the
    768px block near the end of this file). margin-right:auto pushes the
    phone Login button + hamburger to the right edge as one group. */
-.resident-navbar-brand {
+/* The seal beside the name; also used by the logged-in portal bar. */
+.navbar-logo {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.resident-navbar-brand-text {
     display: flex;
     flex-direction: column;
+    min-width: 0;
+}
+
+.resident-navbar-brand {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-8);
     /* Basis 0 + grow, not auto: in a wrapping flex row the line break is
        decided from each item's full content width BEFORE anything
        shrinks, so on a 320px phone the hamburger wrapped to a second

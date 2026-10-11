@@ -74,6 +74,8 @@ $unread_count += count($unseen_docreqs) + count($unseen_reservations);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($page_title) ?></title>
+    <link rel="icon" type="image/png" href="<?= esc(BASE_URL) ?>/assets/images/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="<?= esc(BASE_URL) ?>/assets/images/icons/icon-192-maskable.png">
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -82,7 +84,7 @@ $unread_count += count($unseen_docreqs) + count($unseen_reservations);
 <body>
     <div class="admin-container">
         <header class="navbar">
-            <a href="<?= esc($portal) ?>/index.php" class="navbar-brand resident-portal-brand"><span>Barangay Balibago Lian</span></a>
+            <a href="<?= esc($portal) ?>/index.php" class="navbar-brand resident-portal-brand"><img class="navbar-logo" src="<?= esc(BASE_URL) ?>/assets/images/icons/icon-192.png" alt="" width="40" height="40"><span>Barangay Balibago Lian</span></a>
             <?php /* Kept OUTSIDE .resident-portal-menu on purpose: it opens its
                      own popup and should stay reachable even while the mobile
                      hamburger menu is collapsed, instead of being hidden away

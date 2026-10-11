@@ -75,7 +75,7 @@ $nav_attr = static fn (string $key): string =>
     <link rel="manifest" href="<?= esc(BASE_URL) ?>/manifest.php">
     <meta name="theme-color" content="#1e3a8a">
     <link rel="icon" type="image/png" href="<?= esc(BASE_URL) ?>/assets/images/icons/icon-192.png">
-    <link rel="apple-touch-icon" href="<?= esc(BASE_URL) ?>/assets/images/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="<?= esc(BASE_URL) ?>/assets/images/icons/icon-192-maskable.png">
     <?php theme_boot(); // dark/light before the CSS paints  no flash on navigation ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -90,8 +90,11 @@ $nav_attr = static fn (string $key): string =>
                          resident. The "Province of Batangas" line shows from
                          tablet up only (components.css). */ ?>
                 <a href="<?= esc($portal) ?>/index.php" class="resident-navbar-brand">
-                    <span class="resident-navbar-brand-name"><?= esc(BARANGAY_NAME) ?></span>
-                    <span class="resident-navbar-brand-sub">Province of Batangas</span>
+                    <img class="navbar-logo" src="<?= esc(BASE_URL) ?>/assets/images/icons/icon-192.png" alt="" width="40" height="40">
+                    <span class="resident-navbar-brand-text">
+                        <span class="resident-navbar-brand-name"><?= esc(BARANGAY_NAME) ?></span>
+                        <span class="resident-navbar-brand-sub">Province of Batangas</span>
+                    </span>
                 </a>
                 <button type="button" class="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="resident-nav-menu">
                     <span></span>

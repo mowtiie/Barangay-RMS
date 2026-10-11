@@ -8,14 +8,12 @@
  * redirect).
  */
 
-require_once __DIR__ . '/../../../includes/document-signatory.php';
 $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
 ?>
 <div class="modal-overlay" id="login-modal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
         <div class="login-modal-header">
             <button type="button" class="login-modal-close" aria-label="Close login" data-login-modal-close>&times;</button>
-            <img class="login-brand-seal" src="<?= esc(barangay_seal_src()) ?>" alt="<?= esc(BARANGAY_NAME) ?> seal">
             <h2 id="login-modal-title" class="modal-title">Login</h2>
         </div>
 
