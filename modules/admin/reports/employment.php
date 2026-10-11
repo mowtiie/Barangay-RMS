@@ -105,9 +105,9 @@ foreach ($residents as $r) {
     ];
 }
 
-// On-screen view: names merged, optional columns hidden, ?sort applied (includes/report-view.php).
+// On-screen view: optional columns hidden, ?sort applied (includes/report-view.php).
 // $view['rows'] keeps every export column in the chosen sort order.
-$view = report_view($columns, $rows, ['merge' => ['Name' => ['Last Name', 'First Name', 'Middle Name']], 'optional' => ['Civil Status', 'Occupation'], 'ids' => $ids]);
+$view = report_view($columns, $rows, ['optional' => ['Civil Status', 'Occupation'], 'ids' => $ids]);
 
 $meta = report_meta('Employment Report', $filters['meta'], count($rows), $summary);
 

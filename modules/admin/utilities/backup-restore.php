@@ -19,7 +19,7 @@ $page = min($page, $total_pages);
 $offset = ($page - 1) * $per_page;
 
 $stmt = $pdo->prepare(
-    "SELECT b.id, b.file_name, b.action, b.method, b.date_created, u.fname, u.lname
+    "SELECT b.id, b.file_name, b.action, b.method, b.date_created, u.fname, u.mname, u.lname
      FROM backup_logs b
      LEFT JOIN users u ON b.created_by = u.id
      ORDER BY b.date_created DESC, b.id DESC
@@ -192,12 +192,14 @@ $message = get_message();
                                 <th>Method</th>
                                 <th>Key</th>
                                 <th>File</th>
-                                <th>By</th>
+                                <th>By First</th>
+                                <th>By Middle</th>
+                                <th>By Last</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($history)): ?>
-                                <tr><td colspan="7" class="text-center">No backups yet  click "Backup Now" above to create the first one.</td></tr>
+                                <tr><td colspan="9" class="text-center">No backups yet  click "Backup Now" above to create the first one.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($history as $h): ?>
                                 <?php
@@ -222,7 +224,9 @@ $message = get_message();
                                         <code><?= esc($h['file_name']) ?></code>
                                         <?php if (!$file_on_disk): ?><span class="text-muted">  file removed</span><?php endif; ?>
                                     </td>
-                                    <td><?= esc(trim(($h['fname'] ?? '') . ' ' . ($h['lname'] ?? '')) ?: 'Unknown') ?></td>
+                                    <td><?= esc($h['fname'] ?? 'Unknown') ?></td>
+                                    <td><?= esc($h['mname'] ?? '') ?></td>
+                                    <td><?= esc($h['lname'] ?? '') ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

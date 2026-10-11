@@ -83,9 +83,9 @@ foreach ($blotters as $b) {
     ];
 }
 
-// On-screen view: names merged, optional columns hidden, ?sort applied (includes/report-view.php).
+// On-screen view: optional columns hidden, ?sort applied (includes/report-view.php).
 // $view['rows'] keeps every export column in the chosen sort order.
-$view = report_view($columns, $rows, ['merge' => ['Complainant' => ['Complainant Last Name', 'Complainant First Name', 'Complainant Middle Name'], 'Complainee' => ['Complainee Last Name', 'Complainee First Name', 'Complainee Middle Name']], 'optional' => []]);
+$view = report_view($columns, $rows, ['optional' => []]);
 
 $meta = report_meta(
     'Blotter Report',

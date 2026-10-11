@@ -92,7 +92,9 @@ $total_pages = max(1, (int) ceil($total / $per_page));
 
 $sort = resolve_sort([
     'ref'      => 'dr.ref_code',
-    'name'     => ['dr.lastname', 'dr.firstname'],
+    'first'    => ['dr.firstname', 'dr.lastname'],
+    'middle'   => ['dr.midname', 'dr.lastname'],
+    'last'     => ['dr.lastname', 'dr.firstname'],
     'document' => 'dr.doc_type',
     'channel'  => 'dr.channel',
     'amount'   => 'amount',
@@ -239,7 +241,9 @@ function issued_copies_cell(array $r): string
                             <tr>
                                 <?= render_select_th() ?>
                                 <?= sort_th('ref', 'Ref Code', $sort) ?>
-                                <?= sort_th('name', 'Name', $sort) ?>
+                                <?= sort_th('first', 'First Name', $sort) ?>
+                                <?= sort_th('middle', 'Middle Name', $sort) ?>
+                                <?= sort_th('last', 'Last Name', $sort) ?>
                                 <?= sort_th('document', 'Document', $sort) ?>
                                 <th>Purpose</th>
                                 <?= sort_th('channel', 'Channel', $sort) ?>
@@ -252,14 +256,16 @@ function issued_copies_cell(array $r): string
                         </thead>
                         <tbody>
                             <?php if (empty($requests)): ?>
-                                <tr><td colspan="11" class="text-center">No documents found.</td></tr>
+                                <tr><td colspan="13" class="text-center">No documents found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($requests as $r): ?>
                                 <?php $past = $r['status_name'] === DOCREQ_STATUS_COMPLETED && docreq_is_past_validity($r['valid_until']); ?>
                                 <tr>
                                     <?= render_select_td((int) $r['id']) ?>
                                     <td><strong><?= esc($r['ref_code']) ?></strong></td>
-                                    <td><?= esc(trim($r['firstname'] . ' ' . ($r['midname'] ? $r['midname'] . ' ' : '') . $r['lastname'])) ?></td>
+                                    <td><?= esc($r['firstname']) ?></td>
+                                    <td><?= esc($r['midname'] ?? '') ?></td>
+                                    <td><?= esc($r['lastname']) ?></td>
                                     <td><?= esc($r['doctype_name'] ?? 'Unknown') ?></td>
                                     <td class="purpose-cell"><?= esc((string) $r['docreq_purpose']) ?></td>
                                     <td><span class="channel-tag"><?= $r['channel'] === DOCREQ_CHANNEL_WALKIN ? 'Walk-in' : 'Online' ?></span></td>

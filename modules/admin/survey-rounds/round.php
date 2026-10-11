@@ -243,13 +243,15 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                                         <th scope="col">Members</th>
                                         <th scope="col">Head recorded</th>
                                         <th scope="col">Positions recorded</th>
-                                        <th scope="col">Covered by</th>
+                                        <th scope="col">Covered By First</th>
+                                        <th scope="col">Covered By Middle</th>
+                                        <th scope="col">Covered By Last</th>
                                         <th scope="col">Counted</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <?php if (!$pagination['rows']): ?>
-                                        <tr><td colspan="9" class="text-center"><?= $status_filter === 'pending' ? 'Every household here has been counted.' : 'No households match.' ?></td></tr>
+                                        <tr><td colspan="11" class="text-center"><?= $status_filter === 'pending' ? 'Every household here has been counted.' : 'No households match.' ?></td></tr>
                                     <?php endif; ?>
                                     <?php foreach ($pagination['rows'] as $h): ?>
                                         <tr>
@@ -260,7 +262,9 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                                             <td><?= (int) $h['members'] ?></td>
                                             <td><?= $h['has_head'] ? 'Yes' : '<span class="text-muted">No</span>' ?></td>
                                             <td><?= $h['positions_complete'] ? 'Yes' : '<span class="text-muted">' . (int) $h['positioned'] . ' of ' . (int) $h['members'] . '</span>' ?></td>
-                                            <td><?= $h['owner_name'] ? esc($h['owner_name']) : '<span class="text-muted">Nobody</span>' ?></td>
+                                            <td><?= $h['owner_name'] ? esc($h['owner_first']) : '<span class="text-muted">Nobody</span>' ?></td>
+                                            <td><?= esc($h['owner_middle'] ?? '') ?></td>
+                                            <td><?= esc($h['owner_last'] ?? '') ?></td>
                                             <td><?= $h['surveyed_at'] !== null
                                                 ? esc(format_date($h['surveyed_at'], 'M j') . ($h['surveyed_by_name'] ? ' by ' . $h['surveyed_by_name'] : ''))
                                                 : '<span class="text-muted">Not yet</span>' ?></td>

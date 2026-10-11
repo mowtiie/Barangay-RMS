@@ -104,3 +104,10 @@ Both are in the code and the guides. The paper and the extracts need these edits
 - Paper: add it to the scope and the modules list, the Records menu in the Users Guide, the Description of the
   Prototype, and a system test. Research notes on the blotter versus Katarungang Pambarangay (RA 7160 Sec. 399 to
   422) are in the chat history; cite the primary text, not the commentary sites.
+
+### 4. Names split into First, Middle and Last in every table (2026-10-12)
+- Issued Documents, the Walk-in "Issued today" table, all report screens (Population, Gender, Voter Status, Senior
+  Citizen, Vaccination, Employment, Education, Deceased, Blotter), and the staff-name columns (Announcements "Posted By",
+  Court blocked dates "Blocked By", reschedule history "Staff", Backup history "By", Census Rounds "Covered By" and the
+  assignment list) now show separate name columns.
+- Paper: retake the screenshots of these pages and update any table that lists a single "Name" column.
