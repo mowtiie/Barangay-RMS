@@ -8,8 +8,12 @@ Everything for the written paper (documentation research paper) lives here.
 docs/thesis/
   paper/            the current manuscript (latest version only)
   paper/archive/    the original and earlier versions
-  extracts/         parts pulled out of the paper: Implementation Plan, Test Tables,
-                    Development and Dates text, User Acceptance Letter
+  extracts/         parts pulled out of the paper, as Word files and as markdown drafts:
+                      Implementation-Plan-and-Results-FINAL-DRAFT.md, Development-DRAFT.md,
+                      Description-of-Prototype-DRAFT.md, Users-Guide-DRAFT.md,
+                      Appendix-Updates-DRAFT.md (kept in step with the system, see
+                      notes/FINAL_PAPER_UPDATE.md), plus the Implementation Plan, Test Tables,
+                      Development and Dates text and User Acceptance Letter .docx files
   template/         Manuscript.docx, the school template the paper follows
   notes/            working notes (tracked):
                       TODO.md                          the checklist: what to gather, edit and prove
@@ -17,15 +21,25 @@ docs/thesis/
                                                        disagree, with a status
                       REFERENCE_AUDIT.md               check of every citation
                       DICTIONARIES_AND_DIAGRAMS.txt    data dictionaries and the plan for every figure
+                      FINAL_PAPER_UPDATE.md            running list of what changed in the system and
+                                                       the paper, newest items last: edit the .docx from it
   diagrams/         draw.io sources for every figure
-  source-code/      comment-free code copies for Appendix B
-  testing/          automated test tooling that produced the Chapter 4 results
+  figures/          screenshots used in the Users Guide and the prototype description. Some
+                    show the old labels (survey, Officials & Staff, the old menu): retake them
+  appendices/       the build script and staging for the code and sample-output appendices
+  source-code/      comment-free code copies for Appendix B (regenerate with strip-comments.php
+                    after the code changes)
+  testing/          automated test tooling that produced the Chapter 4 results (see the note
+                    on its results below)
+  uat/              tabulation of the user acceptance test answers (ratings.csv and tasks.csv
+                    are filled in locally from the templates)
   forms/            the barangay's own paper forms: the Data of Household roster (blank and
                     filled samples) and the CBMR report. They are the source for the household
                     roster, the Household Composition report and the CBMR
   planning/         Gantt chart workbooks
   ACR/              the group's ACR PDFs, by date range (git-ignored, kept locally)
   references/       photos of another group's capstone, kept as a reference only (git-ignored, kept locally)
+  references-new/   reference material per chapter (git-ignored, kept locally)
 ```
 
 ## Rules for this folder
@@ -46,10 +60,20 @@ docs/thesis/
 5. Raw interview recordings, signed forms, panel comments and survey results
    go in `_private/` or, better, outside the project folder.
 
+## Test results are older than the system
+
+`testing/results.json` and the Chapter 4 tables come from the run of 10 October 2026. Since then the
+system changed in ways that touch the tests: online documents have no print limit, the survey became
+the census, names are split in the tables, the chatbot no longer checks status, the verification page
+no longer shows a name, Officials & Staff became Barangay Employee, and Dispute Settlement was
+added. Re-run `testing/run_all.py` and update the tables before quoting the old pass counts.
+
 ## Where the facts come from
 
 - `CLAUDE.md`: current rules, roles and every revision with its date.
-- `docs/MODULE_SPEC.md`: module-by-module description.
+- `README.md` and `docs/MODULE_SPEC.md`: the module list and the module-by-module description
+  (numbered submodules, the staff menu).
+- `docs/guides/`: setup, deployment, `.env` settings, the census workflow and the defense demo script.
 - `docs/DATABASE_SCHEMA.sql`: the data dictionary and ERD source.
 - `docs/ROADMAP.md`, `docs/PROTOTYPE_STATUS.md`: build progress.
 - `docs/testing/REGRESSION_CHECKLIST.md`, `docs/testing/TESTING_GUIDE.md`: test cases.
