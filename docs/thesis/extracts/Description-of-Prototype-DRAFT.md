@@ -174,8 +174,6 @@ The figure above displays the sign-in of the staff, which is separate from the l
 
 **Log In**: Checks the account and asks for the login code sent to the email of the staff member.
 
-**Resident? Sign in to the portal**: A link back to the portal.
-
 **Figure 52: Resident Records Interface**
 
 ![Figure 52](../figures/fig-52-resident-records.jpg)
