@@ -404,3 +404,23 @@ households, blotters, document-requests, revenue, officials, resident-verificati
 survey-review, announcements, and all five operational reports  while System Users, Backup &
 Restore, and the Audit Trail still open. Log in as `bhw` and confirm only survey-review and
 bhw-intake open.
+
+---
+
+## Addendum, 2026-10-12 (not a re-audit)
+
+This audit is dated 2026-09-14 and has not been repeated. Code added since then includes Census Rounds and Field Work,
+the CBMR, Sitios, Dispute Settlement, Data Retention, the name-split table changes and the staff host split. What was
+checked in this addendum:
+
+- **Dispute Settlement** (`modules/admin/dispute-settlements/`): every query is a PDO prepared statement; the one dynamic
+  piece is the table and column names passed to `bulk_archive_records()`, which that helper validates against a plain
+  identifier pattern. Add, edit and archive are POST-only with a CSRF token and a permission check. Tested locally: the
+  Secretary and Chairman can use it; the BHW and the System Administrator get 403; a POST without a token gets 403.
+- **Host split** (`includes/host-split.php`): no SQL. It reads the host name and path only, and answers 404 on the wrong host.
+- **A search of `->query()` and `->exec()`:** 59 calls. The ones that build SQL by concatenation use fixed constants or
+  integer-cast ids (for example `announcement-notify.php` and `survey-review/index.php`), or table and column names taken from
+  the code's own filter specs (`report-filters.php`). They were listed but not reviewed line by line.
+
+A fresh full pass (SQL injection and the general Phase 11 checks) is recommended before the defense, covering the modules
+added after 2026-09-14.

@@ -1,74 +1,87 @@
-# Prototype Status  Consultation Reference
-Barangay Balibago, Lian RMS  as of 2026-09-04
+# Prototype Status: Consultation Reference
+Barangay Balibago, Lian RMS, current as of 2026-10-12
 
-This is a snapshot of what actually runs in the prototype right now,
-for walking the adviser/panel through a live demo. Cross-check against
-`docs/ROADMAP.md` (build order) and `docs/MODULE_SPEC.md` (full scope)
-if something here looks out of date by the time of the consultation.
+A snapshot of what runs in the system today, for walking the adviser and panel through a live demo.
+`docs/MODULE_SPEC.md` has the full scope and `docs/guides/DEFENSE_DEMO_GUIDE.md` the demo script.
+Sections 4 to 7 below were written for the 2026-09 consultation and are kept as they were; the
+regression checklist (`docs/testing/REGRESSION_CHECKLIST.md`) is the current click-through.
 
-**Accounts are not listed here.** On a fresh database (see `docs/guides/SETUP.md`),
-`php scripts/setup/create-admin.php` creates the System Administrator, then
-`php scripts/seed/seed-demo-data.php --yes` creates the Barangay Chairman,
-Secretary and Health Worker logins and one Verified resident, with the usernames, emails, contact numbers
-and password hashes written in the script (plain passwords are kept outside the repo). Every login
-asks for a one-time code sent to that account's email (`docs/plans/OTP_PLAN.md`).
-The Pending and Rejected residents that older notes mention no longer
-exist; register a new resident through the portal to see those states.
+Accounts are not listed here. On a fresh database follow `docs/guides/SETUP.md`: `create-admin.php`
+makes the System Administrator and `seed-demo-data.php --yes` makes the other staff logins and sample
+residents. Every login asks for a one-time code sent to the account's email (`docs/plans/OTP_PLAN.md`).
+
+Role summary (`CLAUDE.md` has the full matrix): the System Administrator is an IT role (System Users,
+Role Permissions, Backup & Restore, reads the Audit Trail) with no access to resident records. The
+Chairman and Secretary do the records work (the Chairman also manages Officials & Staff and reads the
+Audit Trail). The Health Worker (BHW) collects census data.
 
 ---
 
-## 1. WORKING  Record Management System (staff side)
+## 1. WORKING: Record Management System (staff side)
 
-> **RBAC revision (2026-09, per adviser):** the "Admin + …" role notes in
-> the rows below are **stale**. The System Administrator is now an IT
-> role only  System Users, Backup & Restore, and reading the Audit Trail
->  and is **403'd on every record module and operational report**. The
-> records work is Chairman + Secretary. `CLAUDE.md` has the current
-> matrix; the code (`require_role()` + sidebars) matches it.
+Menu groups: Requests & Services, Census, Records, Reports, Settings, Administration. Items are
+alphabetical inside each group, and a group shows only when a role may open at least one item.
 
 | Module | Status | Notes |
 |---|---|---|
-| **Login & RBAC** | ✅ Working | `modules/admin/login.php`. Session-based, role guard on every page. All 5 roles enforced. Hardened in Phase 11 (see §4): failed logins are rate-limited per username+IP, and a live session re-checks its role against the DB every 60s so an archived or demoted account loses access almost immediately. **2026-09:** System Administrator narrowed to an IT role (no record-module access)  see the note above. |
-| **2.1 Officials & Staff Records** | ✅ Working | Full CRUD (add/edit/archive/search), Active/Inactive shown as a colored badge. Admin + Chairman only. |
-| **2.2 Resident Records** | ✅ Working | Full CRUD  this is the reference pattern all other CRUD modules copy. Admin/Chairman/Secretary. |
-| **2.5 Household Records** | ✅ Working | Full CRUD + view household members. Admin/Chairman/Secretary. |
-| **2.4 Blotter Records** | ✅ Working | Full CRUD. Admin + Secretary. |
-| **2.8.1 System Users** | ✅ Working | Admin-only CRUD for staff login accounts (`users` table, `user_access` roles). |
-| **2.8.3 Backup & Restore** | ✅ Working | `modules/admin/utilities/backup-restore.php` (Phase 12B). Export the whole database to a `.sql` file, or restore from one  `includes/backup-helper.php` picks between a real `mysqldump`/`mysql` shell-out and a pure-PHP fallback (`SHOW CREATE TABLE` + `SELECT *`, hand-written `INSERT`s / a quote-aware statement splitter for restore) depending on whether `shell_exec()` actually works on the host, not just whether the function exists  verified with a real `disable_functions=shell_exec` test, not just the `.env` override used to demo the fallback. A visible "Using: mysqldump" / "Using: PHP-native backup" badge shows which one is active. Every backup/restore is logged to `backup_logs` (file, action, method) and `user_logs`; restoring ALWAYS takes an automatic safety backup of the current database first and refuses to proceed if that fails. Verified round-trip with full-database checksums (not just row counts) on both backends. Files live in `uploads/backups/` (deny-all `.htaccess`, same treatment as gov-ID scans) and are only ever reachable through the role-gated `backup-download.php`. Admin only. |
-| **2.3 Document Request (staff side)** | ✅ Working | `modules/admin/document-requests/`. Queue with status/channel filters + search, walk-in intake, edit-before-release, and the forward-only workflow **Submitted → Evaluation → Completed**. Completing a request auto-generates its QR verification token, marks the fee **Paid**, and writes the `transactions` row (feeds Revenue Records). Reject archives with the reason logged. Printable issued document (`print.php`) carries the QR. Admin / Chairman / Secretary. |
-| **Public document verification** | ✅ Working | `modules/verify-document.php?code=…`  no login. The page a released document's QR points at; shows document type, ref code, name issued to, purpose, release date for a genuine document, or a clear "no match" otherwise. QR codes render as inline SVG (vendored `includes/lib/qrcode.php`, MIT)  no GD extension needed. |
-| **2.6 Revenue Records** | ✅ Working | Read-only view of `transactions`  search, date-range filter, summary cards, per-document breakdown, a colored "Request Status" badge column, pagination all functional. Seeded with 4 sample transactions (₱100 total); **the app now also creates these automatically** when staff release a document via 2.3. Admin + Secretary. |
-| **2.7 Reports (all six)** | ✅ Working | Population, Gender List, Voter Status, Senior Citizen, Blotter, and Audit Trail reports  all built, filterable, printable. Audit Trail is Admin/Chairman only; the other five also open to Secretary. |
-| **Resident Verification queue** | ✅ Working | `modules/admin/resident-verification/`  staff review list, approve/reject with reason, view uploaded gov-ID. This is how a public registration (§2) gets turned into a usable resident login. |
-| **1.1.3 Census Review** | ✅ Working | `modules/admin/survey-review/`. Pending-queue + side-by-side comparison against any existing resident the duplicate/fraud check matched (name+DOB or gov-ID number), with an explicit "genuinely new resident" vs. "update to resident #N" radio  never auto-merged. Reject requires a reason (logged, no dedicated column  same pattern as Document Request's reject). `bhw-intake.php` lets a BHW encode the same census for someone visited in person (`submitted_via = 'BHW-Assisted'`). Queue is Admin / Secretary / BHW (deliberately not Chairman  same PII-narrowing rationale as Resident Verification); BHW intake itself is Admin/BHW only. **Finalizing (Verify & Merge / Reject) is Admin + Secretary only**  a BHW sees the review page read-only, since the Secretary is the one who verifies what BHWs collect (tightened in Phase 11, audit finding H1  see §4). **This is still BHW's first real admin-side module**  previously BHW had a dashboard and nothing else. |
+| **Login, OTP, RBAC** | Working | Staff login (on the private `STAFF_HOST` when set), one-time code by email, lockout, role re-check every 60 seconds, permission matrix. |
+| **2.1 Officials & Staff Records** | Working | CRUD with search. Chairman. |
+| **2.2 Resident Records** | Working | CRUD, weeding (deceased or moved out), the reference pattern for the other CRUD modules. |
+| **2.2.1 Resident Verification** | Working | Registration queue: ID image, GPS map with boundary tag, approve or reject with a reason. |
+| **2.2.2 Census Review & BHW Intake** | Working | One queue for online, BHW and household-report submissions, duplicate and near-duplicate flags, Verify & Merge or Reject. |
+| **2.3 Document Request** | Working | Walk-in Issuance and Issued Documents. No staff review: online requests issue instantly, numbered copies with no print limit, QR per copy, revoke. |
+| **2.3.1 Court Reservations** | Working | List, calendar, reschedule, cancel, tracked manual refunds, blocked dates. No approval step. |
+| **2.3.2 Announcements** | Working | CRUD with images, optional email and SMS alerts. |
+| **2.3.3 Payment Acknowledgements** | Working | Staff view, print and resend. |
+| **2.4 Blotter Records** | Working | CRUD. |
+| **2.4.1 Dispute Settlement** | Working | Same format as Blotter Records; shown as Dispute Records in the menu. |
+| **2.5 Household Records** | Working | CRUD plus members; the BHW can view, add and edit. |
+| **2.5.1 Census Rounds** | Working | Open and close a round, give households to BHWs, field work visits, per-sitio progress. |
+| **2.5.2 CBMR (Quarterly Report)** | Working | Counted figures plus typed totals, submit and reopen. |
+| **2.6 Revenue Records** | Working | Read-only transactions with filters and totals. |
+| **2.6.1 Fees & Validity** | Working | Peso fee and validity per document, court fee. |
+| **2.6.2 Document Purposes** | Working | Predefined purposes per document. |
+| **2.7 Reports** | Working | Ten reports plus the Audit Trail. Filterable, printable, CSV export, names in First, Middle and Last columns. |
+| **2.8.1 System Users** | Working | Administrator. |
+| **2.8.3 Backup & Restore** | Working | Encrypted backups (AES-256-GCM), automatic backups, restore. Administrator. |
+| **2.8.4 Role Permissions** | Working | Matrix of module actions per role, plus the three resident e-service switches. Administrator. |
+| **2.8.5 Barangay Settings** | Working | Shown as Barangay Information: contact block, court rules, letterhead seals, Punong Barangay signature. |
+| **2.8.6 Sitios** | Working | The managed sitio list that every sitio field uses. |
+| **2.8.7 Data Retention Periods** | Working | Retention days per kind of personal data, with a preview before shortening. |
+| **Public document verification** | Working | `modules/verify-document.php`: the page a copy's QR opens; shows which copy was scanned and whether it is valid or revoked. |
 
-## 2. WORKING  Residents Portal (public side)
+---
+
+## 2. WORKING: Residents Portal (public side)
 
 | Feature | Status | Notes |
 |---|---|---|
-| **Home / Services / About / Announcements pages** | ✅ Working | Public, no login required. Services page lists the 4 e-services as cards. Announcements list is fed by the staff CRUD (§1). Logged-in residents also get an unread-count notification bell in the top bar (see below). |
-| **Registration** | ✅ Working | `register.php`  GPS capture + government-ID upload, creates a `resident_records` row with `verification_status = Pending`. |
-| **Resident Login** | ✅ Working, gated | Logs in against `resident_records`. Blocked with a specific message unless staff has approved the account in the Verification queue above (Pending → "check back later", Rejected → shows reason). |
-| **1.1.1 Document Request (resident side)** | ✅ Working | `modules/resident/document-request/`. Verified residents only (a clear "pending verification" / "not approved" message replaces the form otherwise). Pre-fills from the resident's own `resident_records` row (same row as their login  see the module's header comment), submits into the exact same `document_request` table and `Submitted` status the staff queue (2.3) reads. |
-| **1.1.2 Request Tracker** | ✅ Working | `tracker.php`  the resident's own requests, newest first, with a status badge; click through to `view.php` for full detail + a live progress indicator. Once **Completed**: QR code (their own reference copy) + a **Download Document** button (`download.php`, browser print-to-PDF of the same letterhead sheet staff print from). Ownership is enforced in the SQL `WHERE` clause, not just hidden UI  verified via a direct URL-guessing test. |
-| **1.1.3 Census** | ✅ Working | `modules/resident/survey/`. Any logged-in Resident, Verified or not (deliberately not gated the way Document Request is  see the module's header comment). Pre-fills from the resident's own record but stays fully editable. Submits into `survey_submissions` as `Pending`  never touches `resident_records` directly; a Secretary/BHW has to review it first (see §1's Census Review). |
-| **1.1.4 Court Reservation (resident side)** | ✅ Working | `modules/resident/court-reservation/`. Verified residents only (same gate as Document Request). Month calendar colour-codes each day  red for barangay-blocked (event/holiday) or already-Approved, blue for has-Pending-request, green for open  then a booking form for date + time range + purpose, saved as `Pending`. **Double-booking is stopped at the database**, not in PHP: `court_reservations` got a generated `slot_lock` column + UNIQUE index so two residents racing the identical slot can't both win (the loser's INSERT fails with a duplicate-key error → "just booked, pick another"); time-range *overlap* against an Approved reservation is checked in the same transaction. Verified with a true 3-way parallel race  only one row survived. My Reservations shows Pending/Approved/Rejected + the rejection reason once staff decide. |
-| **1.1.4 Court Reservation  staff side** | ✅ Working | `modules/admin/court-reservations/`. Admin + Secretary. Pending queue with inline Approve / Reject-with-reason, plus a read-only month calendar (the *same* `court_render_calendar()` the resident view uses). **Approve does a transaction-safe conflict re-check**  `SELECT … FOR UPDATE` on all of that date's rows, so two staff approving overlapping requests at the same instant serialise: the second blocks, re-reads, and is refused with a clear message. Verified with a true 3-way parallel approve race  one approved, two blocked. `blocked-dates.php` is a small add/remove CRUD over `court_blocked_dates`. Approving/rejecting sends the resident an SMS via `send_sms_notification()` (Phase 9A  logged to `sms_log`, see §1's Announcements row). |
-| **1.2 Chatbot** | ✅ Working | `modules/resident/chatbot/`  a floating "Barangay Assistant" bubble on every resident-facing page (added via `partials/footer.php`), no login required. Rule-based keyword matcher (`includes/chatbot-rules.php`) covering greetings, document requests, request tracking, court reservation, census, registration/verification, announcements, and hall contact info  each response links to the relevant page; anything unmatched gets a "visit the barangay hall" fallback. AJAX POST to `chatbot/controller.php` returns the reply as JSON (CSRF-checked, but a pure lookup  no DB, no login). Matches the thesis's "rule-based/keyword matching is sufficient; no external LLM" note. |
-| **1.3 Announcements  staff-side CRUD** | ✅ Working | `modules/admin/announcements/` (Phase 9A). Same list/create/edit/archive shape as Blotters  Admin / Chairman / Secretary, PDO prepared statements, CSRF, `log_activity()`, soft-delete via `archive`, optional JPG/PNG image (MIME-sniffed by the shared `handle_image_upload()`). Posts show on the public page immediately. Posting also fires an **SMS fallback** to every verified resident with a number on file  `includes/sms-helper.php`'s `send_sms_notification()` sends via **Semaphore** (real API call, `.env` `SEMAPHORE_API_KEY`/`SEMAPHORE_SENDER_NAME`; blank key = logged but not actually sent) and always writes one row per message to `sms_log` regardless of send outcome (no delivery-status column yet  see the module's own notes). Court Reservation approve/reject uses the same helper. |
-| **Notification bell (resident-facing)** | ✅ Working | Bell in the resident portal top bar (was a Phase-6A shell, now wired up in Phase 9A). Unread badge = announcements posted after `resident_records.last_seen_announcements` (new column  persists across devices, replacing the old session-only timestamp). Opening the bell POSTs to `announcements-seen.php` (CSRF-checked) which bumps that column to `NOW()`, so the count clears; visiting the full announcements list does the same. In-app notifications beyond announcements (e.g. a dedicated feed for reservation decisions) aren't built  that status is on My Reservations. |
+| **Home, Services, About, Announcements** | Working | Public. Service cards follow the e-service switches. Logged-in residents get a notification bell. |
+| **Registration and verification** | Working | GPS check against the real barangay boundary, government ID upload, email code, consent modal for the Terms and Privacy Policy. |
+| **Login, forgot password** | Working | Username or email, one-time code, remembered devices, password reset by emailed code. |
+| **1.1.1 Document Request** | Working | Four documents, predefined purposes, instant issue (free or after PayMongo payment), duplicate rule while a document is still valid. |
+| **1.1.2 My Documents** | Working | Active and history, "Print a copy" with no limit, payment acknowledgement. |
+| **1.1.3 Census** | Working | The resident census form with status tracking, plus My Household for reporting household members. |
+| **1.1.4 Court Reservation** | Working | Calendar, reservation policy, PayMongo payment, confirmed on payment. Residents cannot cancel. |
+| **1.2 Chatbot** | Working | Rule-based FAQ assistant on every portal page. |
+| **My Profile** | Working | Account details, notification choices, password and email change, remembered devices. |
+| **Privacy Policy and Terms** | Working | Rendered from the same retention values as the staff setting. |
+| **Installable app** | Working | Web manifest and offline page. |
 
 ---
 
-## 3. PARTIAL / NOT BUILT  the remaining gaps
+## 3. Open items and adviser sign-offs
 
 | Item | Status | Notes |
 |---|---|---|
-| **PayMongo payment integration (test mode)** | ✅ Working (build), ⚠️ demo-blocked by fee amounts | Phase 10. Resident picks "PayMongo (Test Mode)" on a document request → lands back on their own request page (not sent to PayMongo directly  Links has no redirect-back), which offers a **Complete Payment** button opening the real PayMongo test checkout in a new tab; `includes/paymongo-helper.php` creates the payment link (Links API, keys from `.env`). `modules/webhooks/paymongo-webhook.php` (public, signature-verified) marks `transac_status = Success` and writes the `transactions` row on `link.payment.paid`  the only event PayMongo Links emits; there's no `link.payment.failed`, so an abandoned/declined attempt just leaves the request at `Pending`, which the same "Complete Payment" button already treats as retryable (the link stays reusable, unlike a single-use Checkout Session). Staff can't move a PayMongo request to Evaluation until payment is confirmed ("Awaiting payment confirmation"). Phase 5A's release flow skips inserting a second `transactions` row when the webhook already made one. **Demo caveat:** the demo fees (₱50/₱30/₱0) are below PayMongo's ₱100 Links minimum, so a real test checkout only completes once `DOCREQ_FEES` in `includes/document-fees.php` is bumped to ≥₱100. Needs a public HTTPS webhook URL (ngrok) + `PAYMONGO_*` keys in `.env`. |
-| **BHW-specific data-collection views** | ⚠️ Partial | BHW now has one real screen  **Census Review** + **BHW Intake** (Phase 7B). No other BHW-specific data-collection views yet. |
-| **2.8.2 Activity Logs viewer** | ✂️ Withdrawn (2026-09) | The separate Utilities viewer was dropped  it duplicated the **Audit Trail report** (2.7), which reads the same `user_logs` table and is fully built (filter by user + date, printable, Admin/Chairman only). The write side (`includes/activity-logger.php`, `log_activity()`) is unchanged and still wired into every module. Module numbering is left as-is (Backup & Restore stays 2.8.3). Flagged for adviser confirmation  the written spec still lists a standalone Activity Logs module. |
+| PayMongo | Test mode | Real keys only on the live site; demo fees below the ₱100 minimum are walk-in only. |
+| Staff host split | Built, needs live setup | `STAFF_HOST` in `.env` plus the subdomain and certificate (deployment guide, Step 8a). Not in the approved proposal. |
+| Adviser sign-offs pending | Open | Administrator as IT role only; Activity Logs withdrawn; new tables (`households`, `survey_submissions`, `sitios`, `survey_rounds`, `cbmr_reports`, `dispute_settlements`, `document_signatories`, and others listed in `CLAUDE.md`); the BHW role additions; the submodule numbers 2.2.1 to 2.3.3, 2.5.2, 2.6.2, 2.8.7; the census rename; consent storage. |
+| Security audit | Needs a fresh run | Audits below predate the census rounds, CBMR, Dispute Settlement and host-split code. |
+| Withdrawn | n/a | 2.8.2 Activity Logs (the Audit Trail report reads the same `user_logs`). |
 
 ---
+> Sections 4 to 7 are as written for the 2026-09 consultation (see the top of this file).
 
 ## 4. Security hardening (Phase 11  post-audit)
 

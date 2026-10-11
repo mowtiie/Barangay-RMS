@@ -138,6 +138,19 @@ Only after verification does the resident get full e-services access.
 > earlier written spec treats the Administrator as a full super-user;
 > confirm this narrowing with the adviser.
 
+#### Staff menu (2026-10-12)
+The sidebar is permission-driven: a group shows only when at least one of its items is allowed for the signed-in
+role, and items inside a group are alphabetical. "Dispute Records" is module 2.4.1 Dispute Settlement.
+- **Requests & Services:** Announcements (2.3.2), Court Reservations (2.3.1), Document Requests (2.3)
+- **Census:** CBMR (2.5.2), Census Review (2.2.2), Census Rounds (2.5.1)
+- **Records:** Blotter Records (2.4), Dispute Records (2.4.1), Households (2.5), Officials & Staff (2.1), Resident Verification (2.2.1), Residents (2.2), Revenue (2.6)
+- **Reports:** Audit Trail, Blotter, Deceased Residents, Educational Attainment, Employment, Gender List, Household Composition, Population, Senior Citizen, Vaccination, Voter Status (2.7)
+- **Settings:** Barangay Information (2.8.5), Data Retention (2.8.7), Document Purposes (2.6.2), Fees & Validity (2.6.1), Sitios (2.8.6)
+- **Administration** (System Administrator only): Backup & Restore (2.8.3), Role Permissions (2.8.4), System Users (2.8.1)
+
+The submodule numbers 2.2.1, 2.2.2, 2.3.1 to 2.3.3, 2.5.2, 2.6.2 and 2.8.7 are new in this document; they are not in the
+approved written spec, so confirm the numbering with the adviser.
+
 ### 2.1 Administrative (Officials & Staff) Records
 Barangay Chairman can add/update/archive officials & staff (past and
 present), with name, position, active/inactive status.
@@ -186,6 +199,22 @@ Moved Out / All filter (defaults to Active). A weeded resident with a
 portal account loses portal access. Every status change is written to
 the Audit Trail. Permission key `residents.weed` (default: Chairman +
 Secretary).
+
+### 2.2.1 Resident Verification *(staff queue)*
+Staff review of public registrations (`modules/admin/resident-verification/`; permissions `resident_verification.view` and
+`.decide`, default Chairman and Secretary). The list shows residents whose `verification_status` is Pending. The review page
+shows the registration details, the government ID image (served only through `serve-id.php` after a permission check; the
+upload folder is deny-all), and the GPS location on a map with an **Inside / Near the boundary / Outside** tag for the real
+Barangay Balibago, Lian boundary. **Approve** gives the resident full e-services; **Reject** needs a reason, which the
+resident sees on their next login attempt. The resident is not otherwise notified. Every decision goes to the Audit Trail.
+
+### 2.2.2 Census Review and BHW Intake *(staff)*
+The staff side of the resident census (1.1.3) at `modules/admin/survey-review/` (permissions `survey_review.view`, `.intake`,
+`.decide`). Online submissions, BHW-assisted ones and household reports from residents wait in one queue with a duplicate and
+near-duplicate flag. **Review** compares a submission side by side with the matching resident; **Verify & Merge** adds a new
+resident or updates the existing one, and **Reject** needs a reason shown to an online submitter. The BHW can encode a
+household's members one after another from **BHW Census Intake** ("Save and add another member"). The Chairman and Secretary
+decide; the BHW collects but does not merge. Reviewed submissions are erased on the retention schedule.
 
 ### 2.3 Document Request (staff side)
 Secretary reviews incoming requests, approves/rejects, and releases
@@ -261,6 +290,25 @@ issuance details.
 > erased with the other personal details by the `docreq_released`
 > retention rule.
 
+### 2.3.1 Court Reservations *(staff side)*
+`modules/admin/court-reservations/` (permissions `court_reservations.view`, `.manage`, `.blocked_dates`, default Chairman and
+Secretary). A list and calendar of reservations. There is no approve or reject: a paid reservation is Confirmed when PayMongo
+confirms payment (`docs/plans/COURT_REVISION_PLAN.md`). Staff can **reschedule** (same date lock and conflict check as booking),
+**cancel** after talking with the resident, and mark a cancelled paid reservation **Refunded** once it is paid back outside the
+system (`refund_status` Due, then Refunded). **Blocked dates** lets staff close the court for events and holidays. Each change is
+logged, and the reschedule history is kept on the reservation.
+
+### 2.3.2 Announcements *(staff side)*
+`modules/admin/announcements/` (permissions `announcements.view/add/edit/archive`, default Chairman and Secretary). Add, edit and
+archive announcements with up to 6 images. A new announcement always shows on the portal; staff can also tick **Email** and/or
+**SMS**, which reaches only residents who enabled that channel in My Profile. Editing never re-alerts. Archive is a soft delete.
+
+### 2.3.3 Payment Acknowledgements *(staff view)*
+A panel on a document request or court reservation (`modules/admin/payment-acknowledgements/`) shows the Electronic Payment
+Acknowledgement (not an Official Receipt), its email delivery status, a printable copy, and **Resend**. A resend always goes to the
+resident's current account email, never an address typed by staff, and is logged. It follows the permission of the record it
+belongs to.
+
 ### 2.4 Blotter Records
 Secretary manages blotter/complaint records: active, settled, and
 scheduled cases.
@@ -322,6 +370,12 @@ and resident records; a **round** is a wrapper around a campaign.
 - Permissions `survey_rounds.view / mark / manage`: BHW view and mark;
   Chairman and Secretary all three; not the System Administrator (the BHW
   having this is outside the approved role table).
+
+### 2.5.2 CBMR (Quarterly Report) *(Census menu)*
+The quarterly Community Based Monitoring Report (`modules/admin/cbmr/`; permissions `cbmr.view`, `.edit`, `.submit`, `.reopen`).
+It is listed under **Census** in the sidebar and is not one of the operational reports. The full description of its lines is in
+2.7. In short: the BHW or Secretary starts a quarter and enters the typed totals, then **Submit** freezes the counted figures and
+locks it; the Chairman or Secretary can **Reopen** with a logged reason. Totals only, with no per-person health data.
 
 ### 2.6 Revenue Records  *separate module (post-revision)*
 Tracks transactions tied to document-request fees: transaction number,
@@ -409,6 +463,11 @@ document "Genuine, but expired" past its validity date  distinct from
 "not found" (not genuine) and unaffected by data retention having
 already scrubbed the request's other personal fields. See
 `includes/document-validity.php`.
+
+### 2.6.2 Document Purposes
+`modules/admin/document-purposes/` (permission `document_settings.edit`, default Chairman and Secretary). The predefined purposes
+offered for each of the four documents, plus "Other" with typed text. Add, rename, reorder and archive. Archiving never changes
+existing requests: each keeps its purpose id and a snapshot of its wording; an archived purpose is just no longer offered.
 
 ### 2.7 Reports
 Generated from stored data, filterable, printable, and exportable to
@@ -561,6 +620,11 @@ leaving the system is logged).
   one day or one year off, abbreviation). It only warns: the flag keeps it out of bulk approval and the review page
   lists the similar people. Resident Records asks for confirmation before adding a look-alike.
 
+- **2.8.7 Data Retention Periods** *(new, 2026-10, per adviser)*  Settings, Data Retention
+  (`modules/admin/data-retention/`, permission `data_retention.edit`, default Chairman and Secretary; not the System
+  Administrator). Sets how many days each kind of personal data is kept, within each rule's minimum and maximum. Shortening a period
+  shows a preview of how many existing records the new value would erase before it is saved. The published Privacy Policy and Terms
+  read the same values. The rules and the daily job are described under *Data retention & automatic deletion* below.
 - **2.8.6 Sitios** *(new, 2026-10; not in the approved data dictionary, confirm with the adviser)*
   The barangay's list of sitios (`sitios` table, `includes/sitios.php`,
   `modules/admin/sitios/`), managed by the Chairman and Secretary

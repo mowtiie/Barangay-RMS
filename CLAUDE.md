@@ -80,6 +80,8 @@ documents, that's stale  the four above are canonical.
 work here; the System Administrator does NOT (see the role table above).
 - 2.1 Officials & Staff Records  Chairman only
 - 2.2 Resident Records  Chairman + Secretary
+  - 2.2.1 Resident Verification (staff queue: ID + GPS review, approve/reject)
+  - 2.2.2 Census Review & BHW Intake (staff review, Verify & Merge)
 - 2.3 Document Request (Walk-in Issuance + Issued Documents, QR generation)  Chairman + Secretary
   > REVISION (2026-10, per adviser): no staff review  online requests
   > issue instantly (free, or when PayMongo confirms payment), walk-ins
@@ -91,12 +93,14 @@ work here; the System Administrator does NOT (see the role table above).
   > phases: `docs/plans/DOCREQ_REVISION_PLAN.md` (all phases done 2026-10-05; adviser sign-offs in its §15). Walk-in vs
   > online is `document_request.channel`, NOT `resident_id IS NULL`;
   > release date is `docreq_issued_on()`, NOT `date_modified`.
+- 2.3.1 Court Reservations (staff) · 2.3.2 Announcements (staff) · 2.3.3 Payment Acknowledgements (staff view)
 - 2.4 Blotter Records  Chairman + Secretary
 - 2.4.1 Dispute Settlement *(new, 2026-10, per adviser)*  disputes recorded
   without becoming a full blotter; same format as Blotter Records; Chairman +
   Secretary (`dispute_settlements.*`). `dispute_settlements` table is not in
   the approved data dictionary, confirm with adviser.
 - 2.5 Household Records  **separate module**, do not re-merge with Revenue  Chairman + Secretary (+ BHW view/add/edit, 2026-10)
+- 2.5.2 CBMR (Quarterly Report), under Census in the menu
 - 2.6 Revenue Records  **separate module**, transactions tied to document fees  Chairman + Secretary
 - 2.6.1 Document Fee Settings *(new, 2026-09)*  Chairman/Secretary set the
   peso fee for each of the four documents and the court reservation fee,
@@ -122,8 +126,10 @@ work here; the System Administrator does NOT (see the role table above).
   admin sidebar is one permission-driven function (`render_admin_sidebar()`
   in `includes/admin-sidebar.php`, driven by `admin_nav_items()`  a flat
   list where an item with `children` is a collapsible `<details>` group;
-  **Reports** is one, holding the six report pages + Audit Trail, and
-  there is no longer a `reports/index.php` menu page);
+  **Reports** is one, holding the ten report pages + Audit Trail, and
+  there is no longer a `reports/index.php` menu page). Menu groups
+  (2026-10-12): Requests & Services, Census, Records, Reports, Settings,
+  Administration; items alphabetical; CBMR sits under Census;
   the matrix UI is `modules/admin/permissions/` (Admin-only via
   `require_role`, logs every toggle); and the three resident e-service
   pages (document-request / court-reservation / census  the `index.php`
@@ -151,6 +157,7 @@ work here; the System Administrator does NOT (see the role table above).
   host name and the public host 404s `modules/admin/` and `/staff`
   (`includes/host-split.php`). Blank = one host (local dev). Not in the
   approved proposal, confirm with adviser.
+- 2.8.7 Data Retention Periods and 2.6.2 Document Purposes are Settings pages (see MODULE_SPEC); the 2.2.1 to 2.3.3, 2.5.2, 2.6.2, 2.8.7 numbers are not in the approved spec, confirm with the adviser.
 - 2.8.6 Sitios *(new, 2026-10)*  Chairman/Secretary manage the barangay's
   list of sitios (`barangay_settings.edit`); every sitio field is a drop-down
   of it (`includes/sitios.php`, `sitio_resolve()` validates). The `sitios`
