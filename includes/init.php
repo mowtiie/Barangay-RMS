@@ -69,6 +69,9 @@ define('APP_BASE_URL', rtrim($env['APP_BASE_URL'] ?? '', '/') ?: (
     . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL
 ));
 
+require_once __DIR__ . '/host-split.php';
+host_split_enforce($env['STAFF_HOST'] ?? '');
+
 // Error reporting
 if (getenv('ENVIRONMENT') === 'development') {
     error_reporting(E_ALL);

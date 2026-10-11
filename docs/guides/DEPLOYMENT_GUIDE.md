@@ -209,7 +209,8 @@ Shared hosting won't let a script create databases, so use cPanel:
    you can open**: every login asks for a code sent there.
 3. **Quick check** (once DNS has resolved):
    - `http://yourdomain.com/` shows the Residents Portal home page.
-   - `http://yourdomain.com/staff` shows the staff login. Log in as the
+   - `https://yourdomain.com/staff` shows the staff login until you set
+     up the private staff host (Step 3a). Log in as the
      admin (the one-time code needs email, Step 9: until then the code
      is saved to `uploads/mail-preview/` on the server).
 
@@ -224,6 +225,36 @@ Shared hosting won't let a script create databases, so use cPanel:
 3. Open `http://yourdomain.com`: it should jump to `https://`.
    `.htaccess` does this already for everything except `localhost`.
 4. Open `https://yourdomain.com/.env`: it must show **403 Forbidden**.
+
+### Step 8a. Private staff address
+
+No resident page links to the staff login. The staff system lives on
+its own host name that only staff are given.
+
+1. cPanel → *Domains* → **Create A New Domain** (or *Subdomains*), e.g.
+   `staff.yourdomain.com`. Set its **document root to the same folder as
+   the main site** (`public_html`), not a new empty one. Let it share
+   the main site's code; there is still one database.
+2. Wait for its SSL certificate (SSL/TLS Status, as above).
+3. In `.env` add `STAFF_HOST=staff.yourdomain.com` (host name only).
+   Leave `APP_BASE_URL` as the main site: QR links, emails and the
+   PayMongo webhook must stay on the public host.
+4. Check:
+   - `https://staff.yourdomain.com/` goes to the staff login.
+   - `https://staff.yourdomain.com/modules/resident/index.php` shows
+     "Not found."
+   - `https://yourdomain.com/staff` and
+     `https://yourdomain.com/modules/admin/login.php` show "Not found."
+   - Resident login, the QR verify page and the webhook still work on
+     `https://yourdomain.com`.
+5. Optional second lock: cPanel → *Directory Privacy* can put a
+   username and password in front of the folder. Note it covers the
+   whole shared folder, so it needs a rule limited to the staff host
+   before it is useful; skip it unless the panel asks.
+
+The host name is unlisted, not secret (SSL certificates are public), so
+the real protection is still the login: lockout, Argon2id and the
+emailed one-time code.
 
 ---
 
@@ -401,7 +432,7 @@ Full click-through: [`docs/testing/REGRESSION_CHECKLIST.md`](../testing/REGRESSI
 | `git clone` rejects your password | Use a personal access token as the password (Step 4). |
 | Site lives at `/Barangay-RMS/` inside `public_html` | The clone ran without the final `.`. Fix (keeps hidden files): `cd ~/public_html && shopt -s dotglob nullglob && mv Barangay-RMS/* . && shopt -u dotglob nullglob && rmdir Barangay-RMS` |
 | Chairman/Secretary/BHW get "access denied" everywhere | Permissions weren't seeded: Step 7.1. |
-| `/staff` gives 404 | `mod_rewrite` is off. Use `/modules/admin/login.php`, or enable it. |
+| `/staff` gives 404 | Either `mod_rewrite` is off (use `/modules/admin/login.php`), or `STAFF_HOST` is set and you are on the public host: use the staff host. |
 | Logins never get a code | Email isn't working: Step 9, test command. |
 | Cron job does nothing | Run its command by hand (10.3) to see the error; check the PHP path (10.1) and the home folder. |
 | Automatic backup never appears | `BACKUP_AUTO_INTERVAL_HOURS` or `BACKUP_ENCRYPTION_KEY` blank, or no active System Administrator account. |

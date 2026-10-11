@@ -278,7 +278,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <!-- Cross-link to the separate resident login (2026-10): the portal
              home opens the resident login modal via ?login=1. -->
         <p class="login-switch">
-            Resident? <a href="<?= esc(BASE_URL) ?>/modules/resident/index.php?login=1">Sign in to the portal</a>
+            Resident? <a href="<?= esc(APP_BASE_URL) ?>/modules/resident/index.php?login=1">Sign in to the portal</a>
         </p>
     </div>
 
