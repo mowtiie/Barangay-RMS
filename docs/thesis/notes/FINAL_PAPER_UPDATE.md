@@ -111,3 +111,11 @@ Both are in the code and the guides. The paper and the extracts need these edits
   Court blocked dates "Blocked By", reschedule history "Staff", Backup history "By", Census Rounds "Covered By" and the
   assignment list) now show separate name columns.
 - Paper: retake the screenshots of these pages and update any table that lists a single "Name" column.
+
+### 5. Side menu reorganized (2026-10-12)
+- Staff menu groups: Requests & Services, Census, Records, Reports, Settings, Administration (System Administrator).
+  Items inside each group are alphabetical. CBMR moved from Reports to Census and is now just "CBMR". Blotter Records and
+  Dispute Records (the Dispute Settlement module) sit in Records with Revenue. "Barangay" in Settings is now
+  "Barangay Information". Labels are plural (Residents, Households).
+- Paper: update the side-menu descriptions and retake the screenshots that show the menu. Menu paths in the
+  Users Guide draft were updated.

@@ -88,9 +88,9 @@ The rest of this document is the step-by-step for each role, then the edge cases
 
 **A. Before the round**
 1. Open **Settings, Sitios** and check the list matches the barangay's sitios (add, rename or hide as needed). Every sitio field is a drop-down of this list.
-2. Open **Records, Household** and **Records, Resident**. Look for households with no residents,
+2. Open **Records, Households** and **Records, Residents**. Look for households with no residents,
    households with no sitio, and obvious duplicate people. Fix what you can now.
-3. Open **E-Services, Census Rounds**. If a round is already open, finish or close it first (only
+3. Open **Census, Census Rounds**. If a round is already open, finish or close it first (only
    one round can be open at a time).
 4. Fill in the **Open a round** form: a name such as "DILG request 2026", a start date and a
    target end date. Press **Open round**.
@@ -101,7 +101,7 @@ The rest of this document is the step-by-step for each role, then the edge cases
 6. Tell the Health Workers the round is open.
 
 **B. During the round, every day**
-1. Open **E-Services, Census Review**. The newest items are Health Worker proposals and resident
+1. Open **Census, Census Review**. The newest items are Health Worker proposals and resident
    reports.
 2. A blue banner lists households with visit changes waiting. Press a household link, read the
    old and new value of each change and press **Approve the changes that are ready**.
@@ -141,7 +141,7 @@ The Chairman cannot propose member changes in Field Work (that is the Health Wor
 ### 4.3 Barangay Health Worker
 
 **A. Plan the day**
-1. Log in. Open **E-Services, Census Rounds** and press **Start field work**.
+1. Log in. Open **Census, Census Rounds** and press **Start field work**.
 2. The list opens on **Whose: Mine**, your own range of households. Change it to **Everyone's** or
    **Nobody's yet** when you need to. It shows only households still to visit, with what is missing in
    each ("No head set", "3 of 5 have a role"). Narrow it further with the **Sitio / Purok** filter.
@@ -172,7 +172,7 @@ The Chairman cannot propose member changes in Field Work (that is the Health Wor
   visit again.
 
 **E. The quarterly CBMR**
-1. Open **Reports, CBMR (Quarterly)**. The bell shows a reminder when the last quarter has not
+1. Open **Census, CBMR**. The bell shows a reminder when the last quarter has not
    been handed in.
 2. Under **Start a report for**, choose the quarter and press **Start report**. (A quarter cannot
    be started before it begins, and a quarter can only have one report.)
@@ -276,7 +276,7 @@ The Administrator has no role in collecting or reporting census data.
 | Quarter has not started | The report cannot be started. | Wait for its first day. |
 | A report for the quarter already exists | A second is refused. | Open the existing one. |
 | Missing totals | The draft saves, but submit lists what is missing. Nothing typed is lost. | Enter 0 for none, then submit. |
-| Submitted after the due date | It is accepted and marked **late**. The default due date is 10 days after the quarter ends. | Submit anyway. The due days can be changed in **Settings, Barangay**. |
+| Submitted after the due date | It is accepted and marked **late**. The default due date is 10 days after the quarter ends. | Submit anyway. The due days can be changed in **Settings, Barangay Information**. |
 | A figure is wrong after submit | The report is locked. | Secretary or Chairman presses **Reopen report** with a reason. The counted figures are recalculated when it is submitted again. |
 | Roster changes after submit | The submitted counts do not change. | Nothing needed. They describe the day it was submitted. |
 | Totals that do not add up | A "Please recheck" note appears. It never blocks. | Recheck the logbook. |
@@ -324,7 +324,7 @@ The Administrator has no role in collecting or reporting census data.
 2. **Companion.** The system treats a male live-in partner as a companion. Confirm this
    definition.
 3. **Due date.** The CBMR due date defaults to 10 days after the quarter ends. Replace it with
-   the barangay's real deadline in **Settings, Barangay**.
+   the barangay's real deadline in **Settings, Barangay Information**.
 4. **Garbage options.** "Burning" and "Garbage truck" are included; confirm they match the CBMR
    form the barangay uses.
 5. **Role approval.** Get written adviser approval for the Health Worker role additions.

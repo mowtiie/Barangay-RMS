@@ -167,7 +167,7 @@ Use the incognito window. Log in at `<site>/staff` as `mock.secretary`.
   `maribel.aguilar` to show it now works. Log out again.
 
 ### 2.2 Issued documents
-- **Where:** **E-Services**, **Document Requests**, tab **Issued Documents**.
+- **Where:** **Requests & Services**, **Document Requests**, tab **Issued Documents**.
 - **Do:** Find Juan's Barangay Clearance (Channel: online).
 - **Say:** "Every issued document is listed with its channel, amount, validity and status. Staff
   can revoke one."
@@ -190,7 +190,7 @@ Use the incognito window. Log in at `<site>/staff` as `mock.secretary`.
 - **Expect:** A printable certificate with a small QR code, and the entry in **Issued today**.
 
 ### 2.5 Review what residents sent
-- **Where:** **E-Services**, **Census Review**.
+- **Where:** **Census**, **Census Review**.
 - **Do:** Open the household report for "Baby Dimaano" (Submitted Via: Household) with **Review**.
   Choose **Genuinely new resident** and press **Verify & Merge**.
 - **Say:** "Reports from residents and from health workers all arrive here. The system flags
@@ -199,7 +199,7 @@ Use the incognito window. Log in at `<site>/staff` as `mock.secretary`.
 - **Expect:** The submitted details next to the matching record (none here, it is a new person), then a success message after verifying.
 
 ### 2.6 The DILG census round
-- **Where:** **E-Services**, **Census Rounds**.
+- **Where:** **Census**, **Census Rounds**.
 - **Do:** Point at **DILG request 2026**. It is open with several households already marked.
 - **Say:** "When DILG asks for household data, the barangay opens a round. It covers every
   household and shows what is done and what is left."
@@ -220,7 +220,7 @@ Use the incognito window. Log in at `<site>/staff` as `mock.secretary`.
 Log out and log in as `mock.bhw`.
 
 ### 3.1 The household visit list
-- **Where:** **E-Services**, **Census Rounds**, then **Start field work**.
+- **Where:** **Census**, **Census Rounds**, then **Start field work**.
 - **Do:** Leave **Whose** on **Mine** (the seeded data gives Teresita household numbers 1 to 70, so HH-AP-014 is hers), then choose **Sitio Aplaya** in the Sitio filter.
 - **Say:** "Teresita is going door to door. The Secretary gave her a range of household numbers, so this
   list shows only her own houses that she still has to visit, and tells her what is missing in each."
@@ -255,7 +255,7 @@ Log out and log in as `mock.bhw`.
 - **Expect:** A message such as "Facilities saved; 3 member changes sent to the Secretary for review; household HH-AP-014 marked counted. Here is the next household."
 
 ### 3.6 The quarterly report (CBMR)
-- **Where:** **Reports**, **CBMR (Quarterly)**.
+- **Where:** **Reports**, **CBMR**.
 - **Do:** Press **Enter totals** on the draft for the last quarter. Point at the "N of 35 totals
   still need a number" summary and at "last quarter" under each box. Type a few numbers. Press
   **Save draft**. Do not submit.

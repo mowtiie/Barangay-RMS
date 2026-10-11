@@ -159,7 +159,7 @@ as described in the next pages. Each user sees only the modules of the role.
 
 **How to Use:**
 
-1. Open **Records, Resident**. Type a name in the search box and press **Search**, or choose a **Status** and press **Apply filters**.
+1. Open **Records, Residents**. Type a name in the search box and press **Search**, or choose a **Status** and press **Apply filters**.
 2. Press a column heading to sort the list.
 3. Press **+ Add Resident** to open the form. Fill in **Personal Information**, **Contact Information**, **Address & Household** (the Sitio is a list), **Civic & Health Records** and **Employment, Education & Sectors**, then press **Save**.
 4. If the system finds someone who looks like a person already on file, it shows their names. Tick **This is a different person** only if they are not the same, then save again.
@@ -182,7 +182,7 @@ as described in the next pages. Each user sees only the modules of the role.
 
 **How to Use:**
 
-1. Open **E-Services, Document Requests** and the **Walk-in Issuance** tab.
+1. Open **Requests & Services, Document Requests** and the **Walk-in Issuance** tab.
 2. Type a name in **Search Resident Records** and pick the person. If they are not on record, type their details.
 3. Choose the **Document**, the **Purpose** and the number of **Copies**. Type the emergency contact.
 4. Type the **Amount collected** and **Paid by**. To waive a fee, tick the waiver and give the reason.
@@ -195,7 +195,7 @@ as described in the next pages. Each user sees only the modules of the role.
 
 **How to Use:**
 
-1. Open **E-Services, Census Review**. Pending submissions are listed. **Submitted Via** shows whether it came online, from a health worker or from a household report. **Flag** shows a possible duplicate.
+1. Open **Census, Census Review**. Pending submissions are listed. **Submitted Via** shows whether it came online, from a health worker or from a household report. **Flag** shows a possible duplicate.
 2. Tick a row and press **Review**. The submitted details are shown next to the matching record, with a note about people on file or waiting who look similar.
 3. Choose **Genuinely new resident** or **Update to an existing resident**, then press **Verify & Merge**. To decline it, type the reason and press **Reject**.
 4. Press **Verify clean ones** to approve in one click only the submissions that have no flag and no problem.
@@ -207,7 +207,7 @@ as described in the next pages. Each user sees only the modules of the role.
 
 **How to Use:**
 
-1. Open **E-Services, Census Rounds**. The Chairman or Secretary types a **Name**, a **Start date** and a **Target end date**, and presses **Open round**. Only one round is open at a time.
+1. Open **Census, Census Rounds**. The Chairman or Secretary types a **Name**, a **Start date** and a **Target end date**, and presses **Open round**. Only one round is open at a time.
 2. On the round page, the progress bar and the table show how many households are counted in each sitio and the household composition counts.
 3. Press **Go to field work** to open the visit list, or **Give out households** to divide the work.
 4. In the **Households** list, tick households and press **Mark selected as counted**, or **Remove mark** to undo it.
@@ -231,7 +231,7 @@ as described in the next pages. Each user sees only the modules of the role.
 
 **How to Use:**
 
-1. Open **E-Services, Census Rounds** and press **Start field work**.
+1. Open **Census, Census Rounds** and press **Start field work**.
 2. The list opens on **Whose: Mine** and **Show: Still to visit**. Change **Whose** to Everyone's or Nobody's yet, and use **Sitio / Purok** or the search box to narrow the list.
 3. Each card shows the household number, the address, the members, who covers it and what is missing.
 4. Press **Visit** to open a household.
@@ -259,7 +259,7 @@ as described in the next pages. Each user sees only the modules of the role.
 
 **How to Use:**
 
-1. Open **Reports, CBMR (Quarterly)**. A note shows the quarter that has not been submitted and its due date.
+1. Open **Census, CBMR**. A note shows the quarter that has not been submitted and its due date.
 2. Under **Start a report for**, choose the quarter and press **Start report**.
 3. Press **Enter totals**. The lines with a number (population, houses, families, toilets, water and the age groups) are counted from the household records.
 4. Type the other totals from your logbook. Enter 0 where there are none. The counter shows how many totals are still missing, and a note under each box shows last quarter's total. Never write a name or a condition of a person.
@@ -274,7 +274,7 @@ as described in the next pages. Each user sees only the modules of the role.
 
 **How to Use:**
 
-1. Open **Records, Household**. Search by number, address or member name, or filter by **Sitio**, **Household Size** and **Status**.
+1. Open **Records, Households**. Search by number, address or member name, or filter by **Sitio**, **Household Size** and **Status**.
 2. Press **+ Add Household**. Type the **Household Number** and **Address**, choose the **Sitio**, and choose the **Toilet**, **Water source** and **Garbage disposal**. Press **Save**.
 3. Tick a household and press **Edit** to change it, **Members** to see its people, or **Archive** (Chairman and Secretary only) to hide it.
 
@@ -302,7 +302,7 @@ as described in the next pages. Each user sees only the modules of the role.
 
 1. Open **Settings, Sitios**. Type a name under **Add a sitio** and press **Add**. Press **Rename** to change a name everywhere it is used, or **Hide** to remove a sitio nobody lives in from the lists.
 2. Open **Settings, Fees & Validity**. Type the fee of each document, and choose how long it stays valid. Press **Save changes**.
-3. Open **Settings, Barangay** to change the contact details, the opening hours and booking rules of the court, the days to submit the quarterly report, the Punong Barangay's signature (Chairman only) and the letterhead seals. Press **Save changes**.
+3. Open **Settings, Barangay Information** to change the contact details, the opening hours and booking rules of the court, the days to submit the quarterly report, the Punong Barangay's signature (Chairman only) and the letterhead seals. Press **Save changes**.
 
 ## Role Permissions Instruction (System Administrator)
 
@@ -360,7 +360,7 @@ These modules are older than the census work; each shows the main page of the mo
 
 **How to Use:**
 
-1. Open **Records, Blotter**. Search and filter by **Status**.
+1. Open **Records, Blotter Records**. Search and filter by **Status**.
 2. Press **+ Add Blotter**. Type the **Complainant First Name** and Last Name, the **Complainee First Name** and Last Name, the **Case Title/Subject** and the **Case Description**. Choose the **Status** and the **Date Filed**, then press **Save Blotter**.
 3. Tick a row and press **Edit** to update the case or **Archive** to hide it.
 
@@ -391,7 +391,7 @@ These modules are older than the census work; each shows the main page of the mo
 
 **How to Use:**
 
-1. Open **E-Services, Announcements** and press **+ New Announcement**.
+1. Open **Requests & Services, Announcements** and press **+ New Announcement**.
 2. Type the **Title** and the **Details**, and add **Images / infographics** if you want.
 3. Under **Alert residents**, tick **Email** (free) or **SMS** to also notify the residents who agreed to be notified.
 4. Press **Save Announcement**. Residents see it under Announcements and on the notification bell.
@@ -402,7 +402,7 @@ These modules are older than the census work; each shows the main page of the mo
 
 **How to Use:**
 
-1. Open **E-Services, Court Reservations**. Filter by **Status**, **Refund** or **Date**.
+1. Open **Requests & Services, Court Reservations**. Filter by **Status**, **Refund** or **Date**.
 2. Tick a reservation and press **Manage** to see it. A paid reservation is already confirmed.
 3. Use **Reschedule** or **Cancel** for an upcoming reservation. A cancelled paid reservation becomes **Refund due**. After the refund is given outside the system, press **Mark refunded**.
 4. Press **Manage Blocked Dates** to close dates when the court cannot be reserved.

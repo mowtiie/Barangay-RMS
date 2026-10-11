@@ -24,54 +24,56 @@ function admin_nav_items(): array
     $role = $_SESSION['user_access'] ?? '';
 
     return [
-        ['key' => 'backup_restore',   'label' => 'Backup & Restore', 'path' => '/modules/admin/utilities/backup-restore.php', 'visible' => $role === ROLE_ADMIN],
-
-        ['key' => 'eservices', 'label' => 'E-Services', 'children' => [
-            ['key' => 'announcements',      'label' => 'Announcements',      'path' => '/modules/admin/announcements/index.php',      'visible' => has_permission('announcements.view')],
+        ['key' => 'requests_services', 'label' => 'Requests & Services', 'children' => [
+            ['key' => 'announcements', 'label' => 'Announcements', 'path' => '/modules/admin/announcements/index.php', 'visible' => has_permission('announcements.view')],
             ['key' => 'court_reservations', 'label' => 'Court Reservations', 'path' => '/modules/admin/court-reservations/index.php', 'visible' => has_permission('court_reservations.view')],
-            // Two tabs (includes/docreq-tabs.php): opens the first one the
-            // user can use, Walk-in Issuance before the request list.
-            ['key' => 'document_requests',  'label' => 'Document Requests',  'path' => docreq_first_tab_url(),  'visible' => has_any_permission(['document_requests.view', 'document_walkin.issue'])],
-            ['key' => 'survey_review',      'label' => 'Census Review',      'path' => '/modules/admin/survey-review/index.php',      'visible' => has_permission('survey_review.view')],
-            ['key' => 'survey_rounds',      'label' => 'Census Rounds',      'path' => '/modules/admin/survey-rounds/index.php',      'visible' => has_permission('survey_rounds.view')],
+            // Two tabs (includes/docreq-tabs.php): opens the first one the user can use, Walk-in Issuance first.
+            ['key' => 'document_requests', 'label' => 'Document Requests', 'path' => docreq_first_tab_url(), 'visible' => has_any_permission(['document_requests.view', 'document_walkin.issue'])],
+        ]],
+
+        ['key' => 'census', 'label' => 'Census', 'children' => [
+            ['key' => 'cbmr', 'label' => 'CBMR', 'path' => '/modules/admin/cbmr/index.php', 'visible' => has_permission('cbmr.view')],
+            ['key' => 'survey_review', 'label' => 'Census Review', 'path' => '/modules/admin/survey-review/index.php', 'visible' => has_permission('survey_review.view')],
+            ['key' => 'survey_rounds', 'label' => 'Census Rounds', 'path' => '/modules/admin/survey-rounds/index.php', 'visible' => has_permission('survey_rounds.view')],
         ]],
 
         ['key' => 'records', 'label' => 'Records', 'children' => [
-            ['key' => 'blotters',              'label' => 'Blotter',               'path' => '/modules/admin/blotters/index.php',              'visible' => has_permission('blotters.view')],
-            ['key' => 'dispute_settlements',   'label' => 'Dispute Settlement',    'path' => '/modules/admin/dispute-settlements/index.php',   'visible' => has_permission('dispute_settlements.view')],
-            ['key' => 'households',            'label' => 'Household',             'path' => '/modules/admin/households/index.php',            'visible' => has_permission('households.view')],
-            ['key' => 'officials',             'label' => 'Officials & Staff',     'path' => '/modules/admin/officials/index.php',             'visible' => has_permission('officials.view')],
-            ['key' => 'residents',             'label' => 'Resident',              'path' => '/modules/admin/residents/index.php',             'visible' => has_permission('residents.view')],
+            ['key' => 'blotters', 'label' => 'Blotter Records', 'path' => '/modules/admin/blotters/index.php', 'visible' => has_permission('blotters.view')],
+            ['key' => 'dispute_settlements', 'label' => 'Dispute Records', 'path' => '/modules/admin/dispute-settlements/index.php', 'visible' => has_permission('dispute_settlements.view')],
+            ['key' => 'households', 'label' => 'Households', 'path' => '/modules/admin/households/index.php', 'visible' => has_permission('households.view')],
+            ['key' => 'officials', 'label' => 'Officials & Staff', 'path' => '/modules/admin/officials/index.php', 'visible' => has_permission('officials.view')],
             ['key' => 'resident_verification', 'label' => 'Resident Verification', 'path' => '/modules/admin/resident-verification/index.php', 'visible' => has_permission('resident_verification.view')],
-            ['key' => 'revenue',               'label' => 'Revenue',               'path' => '/modules/admin/revenue/index.php',               'visible' => has_permission('revenue.view')],
+            ['key' => 'residents', 'label' => 'Residents', 'path' => '/modules/admin/residents/index.php', 'visible' => has_permission('residents.view')],
+            ['key' => 'revenue', 'label' => 'Revenue', 'path' => '/modules/admin/revenue/index.php', 'visible' => has_permission('revenue.view')],
         ]],
 
         ['key' => 'reports', 'label' => 'Reports', 'children' => [
-            ['key' => 'audit_trail',       'label' => 'Audit Trail',        'path' => '/modules/admin/reports/audit-trail.php',    'visible' => in_array($role, [ROLE_ADMIN, ROLE_CHAIRMAN], true)],
-            ['key' => 'cbmr',              'label' => 'CBMR (Quarterly)',   'path' => '/modules/admin/cbmr/index.php',             'visible' => has_permission('cbmr.view')],
-            ['key' => 'report_blotter',    'label' => 'Blotter',           'path' => '/modules/admin/reports/blotter.php',        'visible' => has_permission('report_blotter.view')],
-            ['key' => 'report_deceased',   'label' => 'Deceased Residents', 'path' => '/modules/admin/reports/deceased.php',       'visible' => has_permission('report_deceased.view')],
-            ['key' => 'report_education',  'label' => 'Educational Attainment', 'path' => '/modules/admin/reports/education.php', 'visible' => has_permission('report_education.view')],
-            ['key' => 'report_employment', 'label' => 'Employment',        'path' => '/modules/admin/reports/employment.php',     'visible' => has_permission('report_employment.view')],
-            ['key' => 'report_gender',     'label' => 'Gender List',        'path' => '/modules/admin/reports/gender.php',         'visible' => has_permission('report_gender.view')],
+            ['key' => 'audit_trail', 'label' => 'Audit Trail', 'path' => '/modules/admin/reports/audit-trail.php', 'visible' => in_array($role, [ROLE_ADMIN, ROLE_CHAIRMAN], true)],
+            ['key' => 'report_blotter', 'label' => 'Blotter', 'path' => '/modules/admin/reports/blotter.php', 'visible' => has_permission('report_blotter.view')],
+            ['key' => 'report_deceased', 'label' => 'Deceased Residents', 'path' => '/modules/admin/reports/deceased.php', 'visible' => has_permission('report_deceased.view')],
+            ['key' => 'report_education', 'label' => 'Educational Attainment', 'path' => '/modules/admin/reports/education.php', 'visible' => has_permission('report_education.view')],
+            ['key' => 'report_employment', 'label' => 'Employment', 'path' => '/modules/admin/reports/employment.php', 'visible' => has_permission('report_employment.view')],
+            ['key' => 'report_gender', 'label' => 'Gender List', 'path' => '/modules/admin/reports/gender.php', 'visible' => has_permission('report_gender.view')],
             ['key' => 'report_household_composition', 'label' => 'Household Composition', 'path' => '/modules/admin/reports/household-composition.php', 'visible' => has_permission('report_household_composition.view')],
-            ['key' => 'report_population', 'label' => 'Population',        'path' => '/modules/admin/reports/population.php',     'visible' => has_permission('report_population.view')],
-            ['key' => 'report_senior',     'label' => 'Senior Citizen',     'path' => '/modules/admin/reports/senior-citizen.php', 'visible' => has_permission('report_senior.view')],
-            ['key' => 'report_vaccination','label' => 'Vaccination',        'path' => '/modules/admin/reports/vaccination.php',    'visible' => has_permission('report_vaccination.view')],
-            ['key' => 'report_voter',      'label' => 'Voter Status',       'path' => '/modules/admin/reports/voter-status.php',   'visible' => has_permission('report_voter.view')],
+            ['key' => 'report_population', 'label' => 'Population', 'path' => '/modules/admin/reports/population.php', 'visible' => has_permission('report_population.view')],
+            ['key' => 'report_senior', 'label' => 'Senior Citizen', 'path' => '/modules/admin/reports/senior-citizen.php', 'visible' => has_permission('report_senior.view')],
+            ['key' => 'report_vaccination', 'label' => 'Vaccination', 'path' => '/modules/admin/reports/vaccination.php', 'visible' => has_permission('report_vaccination.view')],
+            ['key' => 'report_voter', 'label' => 'Voter Status', 'path' => '/modules/admin/reports/voter-status.php', 'visible' => has_permission('report_voter.view')],
         ]],
-
-        ['key' => 'role_permissions', 'label' => 'Role Permissions', 'path' => '/modules/admin/permissions/index.php', 'visible' => $role === ROLE_ADMIN],
 
         ['key' => 'settings', 'label' => 'Settings', 'children' => [
-            ['key' => 'sitios', 'label' => 'Sitios', 'path' => '/modules/admin/sitios/index.php', 'visible' => has_permission('barangay_settings.edit')],
-            ['key' => 'barangay_settings', 'label' => 'Barangay',      'path' => '/modules/admin/barangay-settings/index.php', 'visible' => has_any_permission(['barangay_settings.edit', 'barangay_settings.signature'])],
+            ['key' => 'barangay_settings', 'label' => 'Barangay Information', 'path' => '/modules/admin/barangay-settings/index.php', 'visible' => has_any_permission(['barangay_settings.edit', 'barangay_settings.signature'])],
+            ['key' => 'data_retention', 'label' => 'Data Retention', 'path' => '/modules/admin/data-retention/index.php', 'visible' => has_permission('data_retention.edit')],
             ['key' => 'document_purposes', 'label' => 'Document Purposes', 'path' => '/modules/admin/document-purposes/index.php', 'visible' => has_permission('document_settings.edit')],
             ['key' => 'document_settings', 'label' => 'Fees & Validity', 'path' => '/modules/admin/document-settings/index.php', 'visible' => has_permission('document_settings.edit')],
-            ['key' => 'data_retention',    'label' => 'Data Retention', 'path' => '/modules/admin/data-retention/index.php',  'visible' => has_permission('data_retention.edit')],
+            ['key' => 'sitios', 'label' => 'Sitios', 'path' => '/modules/admin/sitios/index.php', 'visible' => has_permission('barangay_settings.edit')],
         ]],
 
-        ['key' => 'system_users', 'label' => 'System Users', 'path' => '/modules/admin/users/index.php', 'visible' => $role === ROLE_ADMIN],
+        ['key' => 'administration', 'label' => 'Administration', 'children' => [
+            ['key' => 'backup_restore', 'label' => 'Backup & Restore', 'path' => '/modules/admin/utilities/backup-restore.php', 'visible' => $role === ROLE_ADMIN],
+            ['key' => 'role_permissions', 'label' => 'Role Permissions', 'path' => '/modules/admin/permissions/index.php', 'visible' => $role === ROLE_ADMIN],
+            ['key' => 'system_users', 'label' => 'System Users', 'path' => '/modules/admin/users/index.php', 'visible' => $role === ROLE_ADMIN],
+        ]],
     ];
 }
 
@@ -99,7 +101,9 @@ function nav_icon(string $key): string
         'data_retention'       => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
         'barangay_settings'    => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
         'records'             => '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
-        'eservices'           => '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+        'requests_services'   => '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+        'census'              => '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+        'administration'      => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
         'reports'             => '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
         'settings'            => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
         'system_users'       => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',

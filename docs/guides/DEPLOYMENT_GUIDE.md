@@ -278,7 +278,7 @@ Payment acknowledgements and every one-time login code go by email, so
    php scripts/cron/send-queued-emails.php --test you@example.com
    ```
    Check the inbox **and** the spam folder.
-5. In the app, **Settings → Barangay** (contact email) must be a real,
+5. In the app, **Settings → Barangay Information** (contact email) must be a real,
    monitored address: residents' replies go there.
 
 ---
