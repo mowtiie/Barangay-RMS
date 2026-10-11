@@ -28,7 +28,7 @@ scope from memory or ask to have the thesis re-pasted.
 | **System Administrator** | **IT role only, NOT a super-user** (adviser revision 2026-09): staff user accounts (2.8.1), Backup & Restore (2.8.3), and the Audit Trail report (read  for troubleshooting). **No** access to any resident / household / blotter / document / revenue / officials record, resident verification, census review, announcements, or the operational reports. |
 | **Barangay Chairman** | Everything the Secretary can do, **plus** Barangay Employee records and the Audit Trail report. **No** user accounts, **no** backup/restore. |
 | **Barangay Secretary** | Resident/household/blotter/document/revenue records, resident verification, census review, the five operational reports, announcements, court reservations. **No** Officials records, **no** Audit Trail, **no** system config. Verifies and finalizes resident data that BHWs collect. |
-| **Barangay Health Worker (BHW)** | Data-collection modules only (and, 2026-10-12, a read-only full resident record, `residents.detail`, for residents who belong to a household, opened from a household's member list; not in the approved role table, confirm with the adviser): Census intake + review, and (2026-10, to take work off the Secretary) **Household Records view/add/edit** (not archive). Intake can pin a household and add its members in a row ("Save and add another member"). Also (2026-10-09, household roster work): marks households counted in a **Census Round** (`survey_rounds.view/mark`; opening and closing a round is Chairman/Secretary), enters and submits the quarterly **CBMR** (`cbmr.view/edit/submit`; totals only, no per-person health data), and can open two reports, **Household Composition** and **Educational Attainment** (the ALS list). **No** document processing, the other operational reports, system config, or audit trail. *None of this is in the approved role table: the user reported on 2026-10-09 that the adviser approved it, but no document is on file, so confirm before defense.* |
+| **Barangay Health Worker (BHW)** | Data-collection modules only (and, 2026-10-12, a read-only resident record, `residents.detail`, limited to the roster fields (no contact details, ID number, voter or health records) and to residents of the households the BHW covers in the open round, opened from a household's member list; not in the approved role table, confirm with the adviser): Census intake + review, and (2026-10, to take work off the Secretary) **Household Records view/add/edit** (not archive). Intake can pin a household and add its members in a row ("Save and add another member"). Also (2026-10-09, household roster work): marks households counted in a **Census Round** (`survey_rounds.view/mark`; opening and closing a round is Chairman/Secretary), enters and submits the quarterly **CBMR** (`cbmr.view/edit/submit`; totals only, no per-person health data), and can open two reports, **Household Composition** and **Educational Attainment** (the ALS list). **No** document processing, the other operational reports, system config, or audit trail. *None of this is in the approved role table: the user reported on 2026-10-09 that the adviser approved it, but no document is on file, so confirm before defense.* |
 | **Resident** | Public portal: register (GPS + gov-ID verification), request documents, track requests, reserve the court, take the census, view announcements, use the chatbot. |
 
 Every new endpoint/page: gate it explicitly, never rely on hiding a menu
@@ -104,7 +104,8 @@ work here; the System Administrator does NOT (see the role table above).
 - 2.5 Household Records  **separate module**, do not re-merge with Revenue  Chairman + Secretary (+ BHW view/add/edit, 2026-10)
 - 2.5.2 CBMR (Quarterly Report), under Census in the menu
 - 2.6 Revenue Records  **separate module**, transactions tied to document fees  Chairman + Secretary
-- 2.6.1 Document Fee Settings *(new, 2026-09)*  Chairman/Secretary set the
+- 2.6.1 Document Fee Settings *(new, 2026-09)*  the **Chairman** (`document_settings.fees`,
+  2026-10-12 least-privilege review; the Secretary keeps Document Purposes) sets the
   peso fee for each of the four documents and the court reservation fee,
   previously hardcoded constants. Shown to staff as "Fees". Not the
   System Administrator  resident-facing service content, not IT config.
@@ -218,7 +219,7 @@ work here; the System Administrator does NOT (see the role table above).
   via `archive`. New kind of personal data → add a rule there.
   Periods are configurable (Settings → Data Retention,
   `modules/admin/data-retention/`, permission `data_retention.edit`,
-  default Chairman + Secretary) within each rule's min/max; shortening
+  default Chairman only since the 2026-10-12 least-privilege review) within each rule's min/max; shortening
   applies to existing records, so it previews the effect before saving.- PayMongo: test-mode keys only during development/demo; real keys
   never committed  use a `.env` file and add it to `.gitignore`.
 - `.env`: every setting is documented in `docs/guides/ENV.md`. A new setting

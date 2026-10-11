@@ -45,6 +45,31 @@ function range_covers(array $range, array $household): bool
         || mb_strtolower(trim((string) ($household['sitio'] ?? ''))) === mb_strtolower(trim((string) $range['sitio']));
 }
 
+/**
+ * May this staff member open a resident of this household? Where the open round has given out household ranges, only the
+ * households the person covers; with no open round or no ranges nothing narrows it (everyone sees every household, as for the
+ * rest of field work).
+ *
+ * @param array $household a row with household_number and sitio
+ */
+function staff_covers_household(PDO $pdo, int $user_id, array $household): bool
+{
+    $round = survey_round_open($pdo);
+    if (!$round) {
+        return true;
+    }
+    $ranges = round_ranges($pdo, (int) $round['id']);
+    if (!$ranges) {
+        return true;
+    }
+    foreach ($ranges as $r) {
+        if ((int) $r['user_id'] === $user_id && range_covers($r, $household)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 /** The range that covers a household, or null. */
 function range_owner(array $ranges, array $household): ?array
 {

@@ -1,6 +1,8 @@
 <?php
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/survey-rounds.php';
+require_once __DIR__ . '/../../../includes/round-assignments.php';
 
 if (!has_permission('residents.view')) {
     require_permission('residents.detail');
@@ -13,7 +15,7 @@ if ($id <= 0) {
 }
 
 $stmt = $pdo->prepare(
-    'SELECT r.*, h.household_number
+    'SELECT r.*, h.household_number, h.sitio AS household_sitio
        FROM resident_records r
        LEFT JOIN households h ON h.id = r.household_id
       WHERE r.id = ? AND r.archive IS NULL'
@@ -21,8 +23,11 @@ $stmt = $pdo->prepare(
 $stmt->execute([$id]);
 $r = $stmt->fetch();
 
-// A role that can open a record only through a household roster (the Health Worker) cannot reach a resident with no household.
-if (!$r || (!has_permission('residents.view') && $r['household_id'] === null)) {
+// A role without the Residents list (the Health Worker) opens only a resident of a household it covers, and sees the roster
+// fields only: no contact details, ID number, voter or health records.
+$full_view = has_permission('residents.view');
+if (!$r || (!$full_view && ($r['household_id'] === null
+    || !staff_covers_household($pdo, (int) $_SESSION['user_id'], ['household_number' => $r['household_number'], 'sitio' => $r['household_sitio']])))) {
     http_response_code(404);
     die('Resident not found.');
 }
@@ -72,6 +77,19 @@ if ($r['residency_status'] === 'Deceased') {
 }
 $sections[] = ['Record', ['Added' => record_view_date($r['date_added'], 'F j, Y g:i A'), 'Last updated' => record_view_date($r['date_modified'], 'F j, Y g:i A')]];
 
+// The roster fields only for a role without the Residents list.
+if (!$full_view) {
+    $roster_rows = ['Personal Information' => ['First name', 'Middle name', 'Last name', 'Date of birth', 'Gender', 'Civil status', 'Occupation']];
+    $whole_sections = ['Address & Household', 'Employment, Education & Sectors'];
+    $sections = array_values(array_filter(array_map(function (array $section) use ($roster_rows, $whole_sections) {
+        [$legend, $rows] = $section;
+        if (isset($roster_rows[$legend])) {
+            return [$legend, array_intersect_key($rows, array_flip($roster_rows[$legend]))];
+        }
+        return in_array($legend, $whole_sections, true) ? $section : null;
+    }, $sections)));
+}
+
 $actions = [];
 if (has_permission('residents.edit')) {
     $actions[] = ['label' => 'Edit', 'href' => 'form.php?id=' . $id, 'class' => 'btn-primary'];
@@ -84,10 +102,10 @@ render_record_view([
     'title'      => 'Resident Record',
     'sidebar'    => 'residents',
     'heading'    => trim($r['firstname'] . ' ' . ($r['midname'] ? $r['midname'] . ' ' : '') . $r['lastname']),
-    'sub'        => 'Read-only record',
+    'sub'        => $full_view ? 'Read-only record' : 'Read-only roster details',
     'back_href'  => has_permission('residents.view') ? 'index.php' : '../households/index.php',
     'back_label' => has_permission('residents.view') ? 'Back to residents' : 'Back to households',
-    'photo'      => $r['image'] ? BASE_URL . '/uploads/' . $r['image'] : '',
+    'photo'      => $full_view && $r['image'] ? BASE_URL . '/uploads/' . $r['image'] : '',
     'actions'    => $actions,
     'sections'   => $sections,
 ]);

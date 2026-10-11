@@ -13,7 +13,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/barangay-settings.php'; // barangay_setting()
 require_once __DIR__ . '/../../../includes/document-validity.php'; // DOCREQ_VALIDITY_MIN/MAX_MONTHS
 
-require_permission('document_settings.edit');
+require_permission('document_settings.fees');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . BASE_URL . '/modules/admin/document-settings/index.php');

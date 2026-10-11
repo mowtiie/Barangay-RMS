@@ -1,7 +1,8 @@
 
-### 13. Predefined blotter reasons (adviser, 2026-10-12)
-- The blotter's free-text title is replaced by a **Reason** drop-down of predefined reasons (plus Other). Staff edit the list under Settings,
-  Blotter Reasons (add, rename, reorder, archive). New table `blotter_reasons` (39 tables now) and column `blotters.reason_id`; a blotter keeps
-  the wording in `blotter_title`, so archiving or renaming a reason changes no filed blotter.
-- Paper: add `blotter_reasons` to the data dictionary and ERD, the Reason field to the blotter table (Table for `blotters`), the Settings group in
-  the hierarchy diagram (Blotter Reasons, 2.4.2), the Users Guide step, and the Blotter screenshots.
+### 14. Least-privilege review of the four roles (2026-10-12)
+- Changes: (1) the BHW's read-only resident record shows the roster fields only and only for households the BHW covers in the open round;
+  (2) data retention periods are Chairman only (the Secretary lost `data_retention.edit`); (3) fees, validity and the court fee need the new
+  `document_settings.fees` (Chairman only), the Secretary keeps Document Purposes.
+- Paper: update the role and access table (BHW, Secretary, Chairman), the Role Permissions text, and say these are design choices pending the adviser's
+  sign-off. Findings and reasoning are in the chat review of 2026-10-12: Chairman and Secretary acceptable by design; BHW tightened; Resident reads
+  only their own records and the verified-only gates hold.

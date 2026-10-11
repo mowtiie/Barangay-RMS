@@ -485,6 +485,8 @@ Full click-through: [`docs/testing/REGRESSION_CHECKLIST.md`](../testing/REGRESSI
    ```
    The 2026-10 census fields (employment, education, sector flags) need
    `php scripts/migrations/migrate-census-fields.php --apply`.
+   After the 2026-10-12 least-privilege review also run
+   `php scripts/migrations/migrate-tighten-roles.php --apply` once (takes the Secretary's data-retention grant away on an existing database).
    Always finish with `php scripts/migrations/migrate-permissions.php --apply`
    (adds permissions for new modules, keeps existing grants). The code
    expects the new columns, so pull and migrate together.

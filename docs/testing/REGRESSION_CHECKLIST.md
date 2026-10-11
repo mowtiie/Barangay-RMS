@@ -529,8 +529,12 @@ when done.
       anything with a payment still present.
 - [ ] Privacy Policy → "How Long We Keep It" lists the same periods;
       Terms of Service section 6 links to it.
-- [ ] **Settings → Data Retention** as `secretary` and `chairman` opens;
-      as `bhw` and `admin` → 403, and the menu item isn't shown.
+- [ ] **Settings → Data Retention** as `chairman` opens;
+      as `secretary`, `bhw` and `admin` → 403, and the menu item isn't shown (2026-10-12 least-privilege review).
+- [ ] **Fees & Validity** opens for the `chairman` only; the `secretary` gets 403 and no menu item but keeps **Document Purposes**.
+- [ ] BHW resident page: shows only name, date of birth, gender, civil status, occupation, address, household, family role and employment/education/sectors,
+      with no contact, email, ID number, voter, vaccination or photo; with an open round whose ranges give a household to someone else, a resident of that
+      household gives 404 and the Members page shows no link.
 - [ ] Enter a value outside the allowed range (e.g. 3 for released
       documents) → rejected with the range in the message; nothing saved.
 - [ ] Lengthen a period (e.g. SMS log 90 → 120) → saved straight away,
