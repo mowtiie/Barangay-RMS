@@ -60,7 +60,7 @@ alphabetical inside each group, and a group shows only when a role may open at l
 |---|---|---|
 | **Home, Services, About, Announcements** | Working | Public. Service cards follow the e-service switches. Logged-in residents get a notification bell. |
 | **Registration and verification** | Working | GPS check against the real barangay boundary, government ID upload, email code, consent modal for the Terms and Privacy Policy. |
-| **Login, forgot password** | Working | Username or email, one-time code, remembered devices, password reset by emailed code. |
+| **Login, forgot password** | Working | Username or email, one-time code, remembered devices, password reset by emailed code. A weeded (deceased or moved out) resident cannot authenticate; the login says "User not found or incorrect password." like for any bad login. |
 | **1.1.1 Document Request** | Working | Four documents, predefined purposes, instant issue (free or after PayMongo payment), duplicate rule while a document is still valid. |
 | **1.1.2 My Documents** | Working | Active and history, "Print a copy" with no limit, payment acknowledgement. |
 | **1.1.3 Census** | Working | The resident census form with status tracking, plus My Household for reporting household members. |

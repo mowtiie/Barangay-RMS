@@ -477,6 +477,16 @@ function handle_set_status(): void {
             (int)$_SESSION['user_id'], $id,
         ]);
 
+        // A weeded resident can no longer sign in: forget their remembered devices and unused login codes too, so nothing is left over.
+        if ($new_status !== 'Active') {
+            $devices = trusted_devices_revoke_all($pdo, 'resident', $id);
+            $codes = $pdo->prepare('DELETE FROM otp_codes WHERE resident_id = ? AND consumed_at IS NULL');
+            $codes->execute([$id]);
+            if ($devices + $codes->rowCount() > 0) {
+                log_activity((int)$_SESSION['user_id'], "Signed out {$devices} remembered device(s) and cleared {$codes->rowCount()} login code(s) of weeded resident #$id");
+            }
+        }
+
         if ($new_status === 'Active') {
             $log = "Restored resident #$id to Active";
         } elseif ($new_status === 'Deceased') {

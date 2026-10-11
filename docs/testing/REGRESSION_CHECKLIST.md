@@ -227,6 +227,11 @@ to keep one continuous story. What's left:
       saved employment/education/flags are NOT blanked.
       A BHW gets 403 on both new reports (not granted by default).
 - [ ] Reports → **Senior Citizen Report** → loads with data.
+- [ ] **Weeded accounts cannot sign in**: mark a resident with a portal account **Deceased** (or Moved Out) → the resident login shows "User not found or incorrect
+      password." with the right password too, by username and by email, the same message as for an unknown account or a wrong password; **Forgot password** gives
+      the usual reply and sends no code; a session already open is cut off within a minute; remembered devices are signed out and unused codes cleared (Audit Trail: "Signed
+      out ... remembered device(s)"); the Audit Trail shows "Failed sign-in on a Deceased account (refused)" for the attempt (Exports and views / sign-ins filter). **Restore to Active**
+      → the resident can sign in again.
 - [ ] Reports → **Deceased Residents Report** → loads (may be empty if
       no seeded weeded residents  that's a valid pass, not a bug).
 - [ ] Reports → **Blotter Report** → loads with data.

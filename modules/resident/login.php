@@ -32,8 +32,11 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
 $identifier = trim($_POST['username'] ?? '');
 $password = $_POST['password'] ?? '';
 
+// One message for a wrong password, an unknown account and a weeded (deceased or moved out) account, so nobody can tell which it is.
+$not_found = 'User not found or incorrect password.';
+
 if ($identifier === '' || $password === '') {
-    echo json_encode(['ok' => false, 'error' => 'Invalid username or password.']);
+    echo json_encode(['ok' => false, 'error' => $not_found]);
     exit;
 }
 
@@ -90,4 +93,9 @@ if ($resident && verify_password($password, (string) $resident['password'])) {
 // comment for why (avoids username/email enumeration).
 record_failed_login($identifier);
 error_log('Failed resident login attempt for identifier: ' . $identifier);
-echo json_encode(['ok' => false, 'error' => 'Invalid username or password.']);
+
+// A weeded account cannot sign in. The person trying sees the same message as for an unknown account; staff see it in the Audit Trail.
+if ($weeded = resident_weeded_account($identifier)) {
+    log_resident_activity($weeded['id'], 'Failed sign-in on a ' . $weeded['residency_status'] . ' account (refused)');
+}
+echo json_encode(['ok' => false, 'error' => $not_found]);

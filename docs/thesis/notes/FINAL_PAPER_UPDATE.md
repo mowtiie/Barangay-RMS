@@ -1,6 +1,6 @@
 
-### 15. Report printouts reviewed and improved (2026-10-12)
-- The report print page now opens with the seal(s), a details box (printed by with name and username, role, date and time, total records, filters, sort, breakdown, data source on a
-  downtime copy), a confidentiality note, a No. column, right-aligned numbers, one-line dates, a bold Total row, and Prepared by / Noted by, Punong Barangay signature lines. The Household
-  Composition column headings were reworded.
-- Paper: replace the report screenshots (Reports figures and Appendix D sample outputs) with the new printouts.
+### 16. Weeded residents cannot authenticate (adviser, 2026-10-12)
+- A resident marked Deceased or Moved Out cannot sign in, reset a password or receive a code, and the resident login says "User not found or incorrect password." for
+  a wrong password, an unknown account and a weeded account alike (no account enumeration). Weeding signs out remembered devices and clears unused codes; a refused
+  sign-in on a weeded account is recorded in the Audit Trail for staff. Restoring to Active gives access back.
+- Paper: add to the security and access-control description, and update the login failure message in the Users Guide.
