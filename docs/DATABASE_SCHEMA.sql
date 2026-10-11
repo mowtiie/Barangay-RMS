@@ -397,8 +397,25 @@ CREATE TABLE blotters (
   blotter_owner_lastname VARCHAR(50),
   blotter_title VARCHAR(255),
   blotter_desc LONGTEXT,
+  reason_id INT NULL,                       -- 2026-10-12: the chosen blotter_reasons row (NULL = "Other" or an older blotter); blotter_title keeps the wording
   status VARCHAR(20) DEFAULT 'Scheduled',   -- Active / Settled / Scheduled
   date_filed DATE,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  date_modified DATETIME NULL,
+  archive DATETIME NULL
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- blotter_reasons -- PROPOSED ADDITION (2026-10-12, per adviser; not in the
+-- approved data dictionary -- confirm with the adviser). The predefined reasons a
+-- blotter is filed under, edited under Settings > Blotter Reasons. "Other" is not a
+-- row (blotters.reason_id NULL plus the typed wording in blotter_title).
+-- scripts/migrations/migrate-blotter-reasons.php (also seeds twelve reasons).
+-- ---------------------------------------------------------------------
+CREATE TABLE blotter_reasons (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  label VARCHAR(100) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
   archive DATETIME NULL

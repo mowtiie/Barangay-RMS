@@ -155,6 +155,12 @@ function permission_modules(): array
         ],
 
         // ---- Settings -----------------------------------------------
+        'blotter_reasons' => [
+            'label'   => 'Blotter Reasons',
+            'group'   => 'Settings',
+            'route'   => '/modules/admin/blotter-reasons/index.php',
+            'actions' => ['edit' => 'Add, rename, reorder and archive blotter reasons'],
+        ],
         'barangay_settings' => [
             'label'   => 'Barangay Settings',
             'group'   => 'Settings',
@@ -309,7 +315,7 @@ function permission_default_grants(): array
         $crud('announcements'),
         $docreq,
         ['revenue.view', 'document_settings.edit'],
-        ['barangay_settings.edit', 'data_retention.edit'],
+        ['barangay_settings.edit', 'data_retention.edit', 'blotter_reasons.edit'],
         ['resident_verification.view', 'resident_verification.decide'],
         ['survey_review.view', 'survey_review.decide'],
         // CBMR: the BHW enters and submits it; the Chairman and Secretary

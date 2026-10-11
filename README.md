@@ -56,6 +56,7 @@ manage those records and process the requests.
 | 2.3.2 Announcements *(staff)* | Add, edit and archive announcements with images; optionally email and/or SMS residents who accept that channel. Chairman + Secretary. |
 | 2.3.3 Payment Acknowledgements *(staff view)* | The Electronic Payment Acknowledgement on a request or reservation: delivery status, printable copy, and resend to the resident's current email. |
 | 2.4 Blotter Records | Barangay blotter / incident reports. |
+| 2.4.2 Blotter Reasons *(new, 2026-10)* | Settings, Blotter Reasons: the predefined reasons a blotter is filed under (add, rename, reorder, archive), plus "Other". The blotter form picks a reason from this list instead of free text. Chairman + Secretary. |
 | 2.4.1 Dispute Settlement | Disputes recorded without opening a full blotter case (2026-10, per adviser). Same format as Blotter Records: list with search and status filter, add/edit, archive. Chairman + Secretary. |
 | 2.5 Household Records | Households and their members. The BHW can view, add and edit households (not archive); `scripts/migrations/migrate-bhw-households.php` grants this on an existing database. |
 | 2.5.1 Census Rounds *(new, 2026-10)* | The one-time household sweep a DILG request triggers: the Chairman or Secretary opens a round, BHWs mark each household counted as its roster is confirmed, and closing the round freezes the per-sitio household totals. Households without a mother or female guardian are counted from the roster (position in the family). Needs `migrate-survey-rounds.php`. |

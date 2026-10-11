@@ -65,7 +65,7 @@ foreach ($blotters as $b) {
 $columns = [
     'Complainant First Name', 'Complainant Middle Name', 'Complainant Last Name',
     'Complainee First Name', 'Complainee Middle Name', 'Complainee Last Name',
-    'Title', 'Description', 'Status', 'Date Filed',
+    'Reason', 'Description', 'Status', 'Date Filed',
 ];
 $rows = [];
 foreach ($blotters as $b) {

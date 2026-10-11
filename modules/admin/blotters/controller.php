@@ -45,6 +45,7 @@ switch ($action) {
 }
 
 function validate_blotter_input(array $post): array {
+    global $pdo;
     $errors = [];
     $data = [];
 
@@ -54,7 +55,8 @@ function validate_blotter_input(array $post): array {
     $data['blotter_to_firstname'] = trim($post['blotter_to_firstname'] ?? '');
     $data['blotter_to_midname'] = trim($post['blotter_to_midname'] ?? '') ?: null;
     $data['blotter_to_lastname'] = trim($post['blotter_to_lastname'] ?? '') ?: null;
-    $data['blotter_title'] = trim($post['blotter_title'] ?? '');
+    [$reason_errors, $data['reason_id'], $data['blotter_title']] = blotter_reason_validate($pdo, $post);
+    $errors = array_merge($errors, $reason_errors);
     $data['blotter_desc'] = trim($post['blotter_desc'] ?? '');
     $data['status'] = trim($post['status'] ?? '');
     $data['date_filed'] = trim($post['date_filed'] ?? '');
@@ -65,10 +67,6 @@ function validate_blotter_input(array $post): array {
 
     if ($data['blotter_to_firstname'] === '') {
         $errors[] = 'Complainee first name is required.';
-    }
-
-    if ($data['blotter_title'] === '') {
-        $errors[] = 'Case title is required.';
     }
 
     if ($data['blotter_desc'] === '') {
@@ -101,8 +99,8 @@ function handle_add(): void {
             'INSERT INTO blotters (
                 blotter_owner_firstname, blotter_owner_midname, blotter_owner_lastname,
                 blotter_to_firstname, blotter_to_midname, blotter_to_lastname,
-                blotter_title, blotter_desc, status, date_filed, date_added
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+                blotter_title, reason_id, blotter_desc, status, date_filed, date_added
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
             $data['blotter_owner_firstname'],
@@ -112,6 +110,7 @@ function handle_add(): void {
             $data['blotter_to_midname'],
             $data['blotter_to_lastname'],
             $data['blotter_title'],
+            $data['reason_id'],
             $data['blotter_desc'],
             $data['status'],
             $data['date_filed'],
@@ -162,7 +161,7 @@ function handle_edit(): void {
             'UPDATE blotters SET
                 blotter_owner_firstname = ?, blotter_owner_midname = ?, blotter_owner_lastname = ?,
                 blotter_to_firstname = ?, blotter_to_midname = ?, blotter_to_lastname = ?,
-                blotter_title = ?, blotter_desc = ?, status = ?, date_filed = ?, date_modified = NOW()
+                blotter_title = ?, reason_id = ?, blotter_desc = ?, status = ?, date_filed = ?, date_modified = NOW()
              WHERE id = ?'
         );
         $stmt->execute([
@@ -173,6 +172,7 @@ function handle_edit(): void {
             $data['blotter_to_midname'],
             $data['blotter_to_lastname'],
             $data['blotter_title'],
+            $data['reason_id'],
             $data['blotter_desc'],
             $data['status'],
             $data['date_filed'],
