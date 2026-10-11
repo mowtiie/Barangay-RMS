@@ -63,3 +63,34 @@ put them in `uat/ratings.csv` and `uat/tasks.csv` (delete the made-up FAKE rows 
 - The local MariaDB crashed during this work because three system tables were corrupt. They were restored
   from XAMPP's clean copies (backups in `C:\xampp\mysql_backup_2026-10-10`). Stop MySQL from the XAMPP panel,
   not by ending the process, so it does not happen again.
+
+## Changes after 2026-10-10 (adviser, 2026-10-11 and 12)
+
+Both are in the code and the guides. The paper and the extracts need these edits (the extracts under
+`extracts/` are already updated; the .docx is not).
+
+### 1. No print limit for online documents
+- Online copies stay numbered, each with its own QR, but are unlimited. The setting "Printable copies per online
+  document" and the staff action "Grant an extra copy" (permission `document_requests.grant_copy`) were removed.
+- The duplicate rule no longer lifts when copies run out; a new request for the same document and purpose still
+  waits until the first one is past its validity.
+- Paper: wherever it says "copies allowed", "copies left", "Copy 2 of 3" or "extra copy" (Description of the
+  Prototype, Users Guide, the document request tests), say there is no limit. Walk-in issuance keeps its limit of 10.
+- Data dictionary, Table 5 `document_request`: `copies_allowed` is now a marker (0 = numbered copies, no limit; NULL =
+  old single download). `copies_granted` is no longer used. No column was added or dropped.
+- Tests: any test that expects the limit message or the Grant action will now fail; update or retire them.
+
+### 2. Staff login is private
+- No resident page links to the staff login. The "Barangay staff? Sign in here" line is gone from the login
+  modal and login page (Description of the Prototype: removed).
+- New `.env` setting `STAFF_HOST` (e.g. `staff.yourdomain.com`): the staff system answers only on that host and the
+  public host returns 404 for `modules/admin/` and `/staff`. The webhook and QR verify page stay public. New file
+  `includes/host-split.php` (listed under B.3). Blank = one host (local).
+- Paper: Users Guide step 2 and the login steps no longer say `/staff`. In the security discussion add that the
+  staff address is unlisted (not secret, since SSL certificates are public) and that the real protection is the
+  login lockout, Argon2id, and the emailed one-time code.
+- Not in the approved proposal: say so, and get the adviser's sign-off on the written note.
+- Check live: the staff host reaches the login, the public host returns 404 for it, and resident login, QR verify
+  and the PayMongo webhook still work (deployment guide, Step 8a).
+- Appendix B: `source-code/` copies of `document-online.php`, `verify-document.php`, `admin/login.php` were
+  refreshed and `host-split.php` added; re-paste them.

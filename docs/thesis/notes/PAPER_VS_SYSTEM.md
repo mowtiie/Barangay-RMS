@@ -37,7 +37,7 @@ Source of truth for the system: `CLAUDE.md`, `docs/MODULE_SPEC.md`,
 | Area | Paper says | System now | Status |
 |---|---|---|---|
 | Documents | 3 in the scope, 5 in 1.1.1 (incl. Certificate to File Action) | 4: Clearance, Indigency, Residency, Barangay ID | done (revised copy) |
-| Document request | Staff review, then release; tracker "submission / evaluation / completed" | No staff review. Online: instant if free, or when PayMongo confirms. Walk-in issued on the spot. Numbered copies, validity, revoke, QR verification page. | todo, adviser |
+| Document request | Staff review, then release; tracker "submission / evaluation / completed" | No staff review. Online: instant if free, or when PayMongo confirms. Walk-in issued on the spot. Numbered copies with no print limit (adviser, 2026-10-11), validity, revoke, QR verification page. | todo, adviser |
 | Payment | Pay, then wait for an email to claim | Digital copy right after payment; Electronic Payment Acknowledgement email (not an Official Receipt) | todo |
 | Court reservation | Staff approve/reject; red = booked, blue = event/holiday | No approval: paid = Confirmed. Staff cancel or reschedule; refunds are manual and tracked; reservation policy shown and accepted. Calendar colours differ. | todo, adviser |
 | Registration | GPS + government ID | Plus email confirmation code, real OpenStreetMap boundary check, scroll-to-accept terms | todo |

@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/../includes/init.php';
 require_once __DIR__ . '/../includes/document-requests.php';
 
@@ -121,7 +122,9 @@ require __DIR__ . '/resident/partials/header.php';
 ?>
 
 <style>
-
+    /* Page-local, like the hero styles on index.php: nothing else uses
+       these. Card look matches the Home page's .service-card/.about-card
+       (surface, 12px radius, border, soft shadow). */
     .verify {
         max-width: 560px;
         margin: 0 auto;
@@ -176,6 +179,8 @@ require __DIR__ . '/resident/partials/header.php';
         padding: var(--spacing-24);
     }
 
+    /* --- The code form ------------------------------------------------ */
+
     .verify-form label {
         display: block;
         font-weight: 600;
@@ -187,6 +192,8 @@ require __DIR__ . '/resident/partials/header.php';
         gap: var(--spacing-8);
     }
 
+    /* Big, monospaced, spaced-out: easy to compare character by
+       character against the printout. */
     .verify-form input {
         flex: 1;
         min-width: 0;
@@ -236,6 +243,11 @@ require __DIR__ . '/resident/partials/header.php';
         color: var(--color-accent);
     }
 
+    /* --- Result band -------------------------------------------------- */
+
+    /* One-second read: big icon + headline on a solid colour. The white
+       text on these four fills is the same pairing the app's buttons and
+       badges already use. */
     .verify-result {
         display: flex;
         align-items: center;
@@ -282,6 +294,8 @@ require __DIR__ . '/resident/partials/header.php';
         margin: 0 0 var(--spacing-16);
         line-height: 1.6;
     }
+
+    /* --- Details list ------------------------------------------------- */
 
     .verify-details {
         margin: 0;
@@ -364,6 +378,7 @@ require __DIR__ . '/resident/partials/header.php';
             column-gap: var(--spacing-24);
         }
 
+        /* Name and purpose can be long: give them the full row. */
         .verify-details .verify-details-wide {
             grid-column: 1 / -1;
         }
@@ -464,15 +479,9 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
                     <dd class="verify-code"><?= esc($record['ref_code']) ?></dd>
                 </div>
                 <?php if (!empty($record['copy_no'])): ?>
-                    <?php
-
-                    $copy_allowed = $record['channel'] === DOCREQ_CHANNEL_ONLINE && $record['copies_allowed'] !== null
-                        ? (int) $record['copies_allowed']
-                        : null;
-                    ?>
                     <div class="verify-details-wide">
                         <dt>Copy</dt>
-                        <dd><?= esc(docreq_copy_label($record, $copy_allowed)) ?>, printed <?= esc(format_date($record['printed_at'], 'F d, Y g:i A')) ?></dd>
+                        <dd><?= esc(docreq_copy_label($record)) ?>, printed <?= esc(format_date($record['printed_at'], 'F d, Y g:i A')) ?></dd>
                     </div>
                 <?php endif; ?>
                 <div class="verify-details-wide">
@@ -561,6 +570,10 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
 </div>
 
 <script>
+    // Smart code box: as the person types or pastes, keep just the code.
+    // A pasted verify link becomes its code; spaces and dashes go;
+    // letters go uppercase. The server does the same cleanup, so this is
+    // only so what they see matches what gets checked.
     document.querySelectorAll('[data-verify-form] input[name="code"]').forEach(function (input) {
         input.addEventListener('input', function () {
             var v = input.value;
@@ -569,6 +582,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
                 v = m[1];
             }
             v = v.replace(/[\s-]+/g, '');
+            // 32-character QR tokens are lowercase hex: leave those alone.
             if (v.length <= 6) {
                 v = v.toUpperCase();
             }

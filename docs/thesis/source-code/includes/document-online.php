@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/document-requests.php';
 require_once __DIR__ . '/barangay-settings.php';
 require_once __DIR__ . '/paymongo-helper.php';
@@ -7,11 +8,6 @@ require_once __DIR__ . '/data-retention.php';
 require_once __DIR__ . '/document-signatory.php';
 
 const DOCREQ_COPY_REOPEN_MINUTES = 15;
-
-function docreq_online_copy_limit(): int
-{
-    return max(1, (int) barangay_setting('docreq_online_copies'));
-}
 
 function docreq_online_availability(int $docTypeId): array
 {
@@ -38,7 +34,7 @@ function docreq_issue_online(PDO $pdo, int $id, int $docTypeId, string $transacS
     );
     $stmt->execute([
         docreq_status_id($pdo, DOCREQ_STATUS_COMPLETED), $transacStatus, bin2hex(random_bytes(16)),
-        docreq_validity_months($docTypeId), docreq_online_copy_limit(), current_signatory_id($pdo),
+        docreq_validity_months($docTypeId), 0, current_signatory_id($pdo),
         $id, docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT),
     ]);
     return $stmt->rowCount() > 0;
@@ -64,10 +60,6 @@ function docreq_blocking_requests(PDO $pdo, int $residentId): array
     foreach ($stmt as $r) {
         if ($r['status_name'] === DOCREQ_STATUS_COMPLETED) {
             if (docreq_is_past_validity(docreq_valid_until($r)) || docreq_is_expired($r)) {
-                continue;
-            }
-            if ($r['channel'] === DOCREQ_CHANNEL_ONLINE && $r['copies_allowed'] !== null
-                && (int) $r['used'] >= (int) $r['copies_allowed'] + (int) $r['copies_granted']) {
                 continue;
             }
         }
@@ -100,10 +92,8 @@ function docreq_duplicate_block(PDO $pdo, int $residentId, int $docTypeId, ?int 
     return null;
 }
 
-function docreq_print_state(array $r, int $used): array
+function docreq_print_state(array $r): array
 {
-    $allowed = (int) $r['copies_allowed'] + (int) $r['copies_granted'];
-    $left = max(0, $allowed - $used);
     $reason = '';
     if (($r['status_name'] ?? '') !== DOCREQ_STATUS_COMPLETED || $r['channel'] !== DOCREQ_CHANNEL_ONLINE || $r['copies_allowed'] === null) {
         $reason = 'This document can\'t be printed here.';
@@ -111,10 +101,8 @@ function docreq_print_state(array $r, int $used): array
         $reason = 'This document has passed its validity period. File a new request for a fresh one.';
     } elseif (docreq_is_expired($r)) {
         $reason = 'The printing period for this document has ended and its details were erased under the data retention policy. File a new request if you need it again.';
-    } elseif ($left <= 0) {
-        $reason = 'You have printed all ' . $allowed . ' copies. File a new request if you need more.';
     }
-    return ['can' => $reason === '', 'allowed' => $allowed, 'left' => $left, 'reason' => $reason];
+    return ['can' => $reason === '', 'reason' => $reason];
 }
 
 function docreq_resident_summary(array $r, int $used): array
@@ -144,12 +132,11 @@ function docreq_resident_summary(array $r, int $used): array
         return $out('issued', 'Issued', 'var(--color-success)', 'Issued at the barangay hall on ' . $issued . ' · ' . $valid, true);
     }
     if ($r['copies_allowed'] !== null) {
-        $print = docreq_print_state($r, $used);
-        if ($print['can']) {
-            return $out('ready', 'Ready to print', 'var(--color-success)', $print['left'] . ' of ' . $print['allowed'] . ' ' . ($print['allowed'] === 1 ? 'copy' : 'copies') . ' left · ' . $valid, true);
+        if (docreq_print_state($r)['can']) {
+            $n = $used === 0 ? 'Not printed yet' : 'Printed ' . $used . ($used === 1 ? ' time' : ' times');
+            return $out('ready', 'Ready to print', 'var(--color-success)', $n . ' · ' . $valid, true);
         }
-        $why = $print['left'] <= 0 ? 'All copies printed' : 'Printing period ended';
-        return $out('issued', 'Issued', 'var(--color-success)', $why . ' · ' . $valid, true);
+        return $out('issued', 'Issued', 'var(--color-success)', 'Printing period ended · ' . $valid, true);
     }
 
     if (!docreq_is_expired($r)) {

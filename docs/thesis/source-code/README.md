@@ -15,7 +15,7 @@ layout matches the project: `config/`, `includes/`, `modules/`.
 |---|---|---|
 | B.1 | Database connection | `config/db.php` |
 | B.2 | Login with a one-time code | `modules/admin/login.php`, `modules/admin/verify-otp.php`, `includes/otp.php` |
-| B.3 | Access control by role and permission | `includes/role-guard.php`, `includes/permissions.php` |
+| B.3 | Access control by role and permission | `includes/role-guard.php`, `includes/permissions.php`, `includes/host-split.php` |
 | B.4 | CSRF protection and the audit trail | `includes/csrf-token.php`, `includes/activity-logger.php` |
 | B.5 | Document request, payment and issuance | `includes/document-online.php`, `includes/paymongo-helper.php`, `modules/webhooks/paymongo-webhook.php` |
 | B.6 | QR code and document verification | `includes/qr.php`, `modules/verify-document.php` |

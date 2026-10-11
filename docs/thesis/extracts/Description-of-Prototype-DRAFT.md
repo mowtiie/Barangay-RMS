@@ -39,8 +39,6 @@ The figure above displays the login of a resident. On a phone it opens as a full
 
 **Create an Account**: Takes a new resident to the registration page.
 
-**Barangay staff? Sign in here**: A link to the separate staff login.
-
 **Figure 43: Registration Interface**
 
 ![Figure 43](../figures/fig-43-registration.jpg)
@@ -100,7 +98,7 @@ The figure above displays the documents of the resident.
 
 **View details**: Opens a document with its reference code, its QR code and its validity.
 
-**Print a copy and Download Document**: Open a numbered copy for printing or save it as a file. Each copy counts against the number of copies allowed for the document.
+**Print a copy and Download Document**: Open a numbered copy for printing or save it as a file. There is no limit on the number of copies.
 
 **Figure 47: Court Reservation Interface**
 

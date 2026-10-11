@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/../../includes/init.php';
 require_once __DIR__ . '/../../includes/document-signatory.php';
 
@@ -64,7 +65,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <!-- Keep the staff login out of search-engine results. Not a security
+         control (the path is guessable)  just keeps the administrative
+         subsystem off the public web's index. -->
     <meta name="robots" content="noindex, nofollow">
     <title>Staff Login | <?= esc(BARANGAY_NAME) ?> RMS</title>
     <?php theme_boot(); ?>
@@ -79,11 +82,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             min-height: 100vh;
         }
 
+        /* Same blurred-photo-backdrop treatment as the resident portal's
+           hero (modules/resident/index.php .hero), adapted for a
+           full-viewport page instead of a bounded section: position:fixed
+           + inset:0 pins each layer to the viewport directly, so unlike
+           .hero there's no need to oversize by 10px and clip via
+           overflow:hidden on the container  body's own overflow:hidden
+           doesn't reliably clip an absolutely-positioned overflowing
+           child anyway (a body/html "propagate overflow to the viewport"
+           quirk silently turns body's own used overflow back to visible,
+           independent of what getComputedStyle reports), which is what
+           happened here before this was switched to fixed positioning. */
         body::before {
             content: '';
             position: fixed;
             inset: 0;
-            background-image: url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.jpg');
+            background-image: url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.jpg'); /* fallback */
             background-image: image-set(url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.webp') type('image/webp'), url('<?= esc(BASE_URL) ?>/assets/images/hero-photo.jpg') type('image/jpeg'));
             background-size: cover;
             background-position: center;
@@ -154,6 +168,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             color: var(--color-text-light);
         }
 
+        /* Mobile: drop the boxed-card look  fields sit directly on the
+           page instead of a second box floating over the blurred photo
+           backdrop. That backdrop stays (same treatment as the resident
+           portal's hero, see the comment on body::before above), so the
+           heading/labels switch to white here for contrast against it
+           the .form-input fields themselves keep their own white
+           background regardless, so they're unaffected. */
         @media (max-width: 767.98px) {
             .login-card {
                 background: none;
@@ -214,8 +235,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <p class="login-notice">Authorized barangay personnel only. Sign-in activity is logged.</p>
 
+        <!-- Cross-link to the separate resident login (2026-10): the portal
+             home opens the resident login modal via ?login=1. -->
         <p class="login-switch">
-            Resident? <a href="<?= esc(BASE_URL) ?>/modules/resident/index.php?login=1">Sign in to the portal</a>
+            Resident? <a href="<?= esc(APP_BASE_URL) ?>/modules/resident/index.php?login=1">Sign in to the portal</a>
         </p>
     </div>
 
@@ -227,11 +250,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             var password = document.getElementById('password');
             var hint = document.getElementById('login-capslock');
 
+            // Block double-submits (each POST counts toward the lockout).
             form.addEventListener('submit', function () {
                 button.disabled = true;
                 button.textContent = 'Signing in…';
             });
 
+            // Caps Lock hint while typing in the password field.
             function checkCaps(e) {
                 if (typeof e.getModifierState === 'function') {
                     hint.hidden = !e.getModifierState('CapsLock');
@@ -241,6 +266,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             password.addEventListener('keyup', checkCaps);
             password.addEventListener('blur', function () { hint.hidden = true; });
 
+            // Back/forward cache can restore the page with the button still disabled.
             window.addEventListener('pageshow', function () {
                 button.disabled = false;
                 button.textContent = 'Log In';

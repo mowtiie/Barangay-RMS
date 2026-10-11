@@ -17,7 +17,7 @@ The system is a web application, so nothing is installed on the phone or the com
 **Step 1:** Open a current web browser (Chrome, Firefox or Edge) on a phone or a computer with an internet connection.
 
 **Step 2:** Type the address of the system: [address of the live site]. Residents use the address
-as it is. Barangay staff use the address followed by `/staff`, for example [address of the live site]/staff.
+as it is. Barangay staff do not use this address. They use the private staff address given to them by the barangay, for example [staff address of the live site].
 
 **Step 3:** Residents see the home page of the Residents Portal. Staff see the Staff Sign-in page. Sign in
 as described in the next pages. Each user sees only the modules of the role.
@@ -83,8 +83,8 @@ as described in the next pages. Each user sees only the modules of the role.
 **How to Use:**
 
 1. Open the **My Documents** tab. **Active** lists your documents, and **Expired & revoked** lists the others.
-2. Press **View details** to see the reference code, the QR code, how long the document is valid and how many copies are left.
-3. Press **Print a copy** to open a numbered copy for printing, or **Download Document** to save it. Each copy counts against the number of copies allowed.
+2. Press **View details** to see the reference code, the QR code, how long the document is valid and how many copies were printed.
+3. Press **Print a copy** to open a numbered copy for printing, or **Download Document** to save it. There is no limit on the number of copies.
 4. If a request is still waiting for payment, press the payment button on its card to finish paying.
 
 ## Court Reservation Instruction
@@ -147,7 +147,7 @@ as described in the next pages. Each user sees only the modules of the role.
 
 **How to Use:**
 
-1. Open the address of the system followed by `/staff`.
+1. Open the private staff address of the system, which only barangay staff are given.
 2. Type your **Username or Email** and **Password**, then press **Log In**.
 3. If a login code is asked, type the six-digit code sent to your email. You can choose to remember the device for 30 days.
 4. After login you land on the first module that your role can open. Use the side menu to move between modules.
@@ -301,7 +301,7 @@ as described in the next pages. Each user sees only the modules of the role.
 **How to Use:**
 
 1. Open **Settings, Sitios**. Type a name under **Add a sitio** and press **Add**. Press **Rename** to change a name everywhere it is used, or **Hide** to remove a sitio nobody lives in from the lists.
-2. Open **Settings, Fees & Validity**. Type the fee of each document, choose how long it stays valid, and choose the number of printable copies. Press **Save changes**.
+2. Open **Settings, Fees & Validity**. Type the fee of each document, and choose how long it stays valid. Press **Save changes**.
 3. Open **Settings, Barangay** to change the contact details, the opening hours and booking rules of the court, the days to submit the quarterly report, the Punong Barangay's signature (Chairman only) and the letterhead seals. Press **Save changes**.
 
 ## Role Permissions Instruction (System Administrator)
