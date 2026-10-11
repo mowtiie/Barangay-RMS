@@ -93,8 +93,8 @@ foreach ($residents as $r) {
     ];
 }
 
-// On-screen view: names merged, ?sort applied (includes/report-view.php).
-$view = report_view($columns, $rows, ['merge' => ['Name' => ['Last Name', 'First Name', 'Middle Name']], 'ids' => $ids]);
+// On-screen view: ?sort applied (includes/report-view.php).
+$view = report_view($columns, $rows, ['ids' => $ids]);
 
 $meta = report_meta('Educational Attainment Report', $filters['meta'], count($rows), $summary);
 

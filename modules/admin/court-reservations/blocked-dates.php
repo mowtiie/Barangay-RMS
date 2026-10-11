@@ -11,7 +11,7 @@ require_permission('court_reservations.blocked_dates');
 
 $blocked = $pdo->query(
     "SELECT b.id, b.blocked_date, b.reason, b.date_added,
-            u.fname, u.lname,
+            u.fname, u.mname, u.lname,
             (SELECT COUNT(*) FROM court_reservations cr
               WHERE cr.reservation_date = b.blocked_date AND cr.status = 'Confirmed') AS reservation_count
      FROM court_blocked_dates b
@@ -104,12 +104,14 @@ $old = $flash['old'];
                                 <th>Date</th>
                                 <th>Reason</th>
                                 <th>Reservations that day</th>
-                                <th>Blocked by</th>
+                                <th>Blocked By First</th>
+                                <th>Blocked By Middle</th>
+                                <th>Blocked By Last</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($blocked)): ?>
-                                <tr><td colspan="5" class="text-center">No blocked dates. The calendar is open except where residents have bookings.</td></tr>
+                                <tr><td colspan="7" class="text-center">No blocked dates. The calendar is open except where residents have bookings.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($blocked as $b): ?>
                                 <?php $isPast = $b['blocked_date'] < $today; ?>
@@ -124,7 +126,9 @@ $old = $flash['old'];
                                     <td><?php if ((int) $b['reservation_count'] > 0): ?>
                                             <a href="index.php?<?= esc(http_build_query(['status' => 'Confirmed', 'date' => $b['blocked_date']])) ?>"><strong><?= (int) $b['reservation_count'] ?></strong> confirmed &mdash; review</a>
                                         <?php else: ?>0<?php endif; ?></td>
-                                    <td><?= esc(trim(($b['fname'] ?? '') . ' ' . ($b['lname'] ?? '')) ?: 'Unknown') ?></td>
+                                    <td><?= esc($b['fname'] ?? 'Unknown') ?></td>
+                                    <td><?= esc($b['mname'] ?? '') ?></td>
+                                    <td><?= esc($b['lname'] ?? '') ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

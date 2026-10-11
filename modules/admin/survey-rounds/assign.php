@@ -107,7 +107,9 @@ $old = $flash['old'];
                         <table class="table-striped">
                             <thead>
                                 <tr>
-                                    <th scope="col">Person</th>
+                                    <th scope="col">First Name</th>
+                                    <th scope="col">Middle Name</th>
+                                    <th scope="col">Last Name</th>
                                     <th scope="col">Range</th>
                                     <th scope="col">Households</th>
                                     <th scope="col"></th>
@@ -115,11 +117,13 @@ $old = $flash['old'];
                             </thead>
                             <tbody>
                                 <?php if (!$ranges): ?>
-                                    <tr><td colspan="4" class="text-center">Nobody has been given households yet. Until then everyone sees every household.</td></tr>
+                                    <tr><td colspan="6" class="text-center">Nobody has been given households yet. Until then everyone sees every household.</td></tr>
                                 <?php endif; ?>
                                 <?php foreach ($ranges as $r): ?>
                                     <tr>
-                                        <td><?= esc($r['name']) ?></td>
+                                        <td><?= esc($r['first_name']) ?></td>
+                                        <td><?= esc($r['middle_name'] ?? '') ?></td>
+                                        <td><?= esc($r['last_name']) ?></td>
                                         <td><?= esc(range_label($r)) ?></td>
                                         <td><?= (int) $counts[(int) $r['id']] ?></td>
                                         <td>

@@ -42,7 +42,7 @@ $payment_val = (string) ($old['payment_type'] ?? ($cash_id !== false ? $cash_id 
 
 // "Issued today": this counter's quick reprint list.
 $recent = $pdo->prepare(
-    "SELECT dr.id, dr.ref_code, dr.firstname, dr.lastname, dr.issued_at, dr.docreq_purpose, dt.doctype_name,
+    "SELECT dr.id, dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.issued_at, dr.docreq_purpose, dt.doctype_name,
             (SELECT COUNT(*) FROM document_copies dc WHERE dc.docreq_id = dr.id) AS copies,
             (SELECT t.amount FROM transactions t WHERE t.docreq_id = dr.id ORDER BY t.id LIMIT 1) AS amount
        FROM document_request dr
@@ -292,14 +292,16 @@ $recent = $recent->fetchAll();
                         <div class="table-container">
                             <table class="table-striped">
                                 <thead>
-                                    <tr><th>Time</th><th>Ref</th><th>Name</th><th>Document</th><th>Purpose</th><th>Copies</th><th>Amount</th><th></th></tr>
+                                    <tr><th>Time</th><th>Ref</th><th>First Name</th><th>Middle Name</th><th>Last Name</th><th>Document</th><th>Purpose</th><th>Copies</th><th>Amount</th><th></th></tr>
                                 </thead>
                                 <tbody>
                                     <?php foreach ($recent as $r): ?>
                                         <tr>
                                             <td><?= esc(format_date($r['issued_at'], 'g:i A')) ?></td>
                                             <td><a href="view.php?id=<?= (int) $r['id'] ?>"><?= esc($r['ref_code']) ?></a></td>
-                                            <td><?= esc(trim($r['firstname'] . ' ' . $r['lastname'])) ?></td>
+                                            <td><?= esc($r['firstname']) ?></td>
+                                            <td><?= esc($r['midname'] ?? '') ?></td>
+                                            <td><?= esc($r['lastname']) ?></td>
                                             <td><?= esc($r['doctype_name']) ?></td>
                                             <td><?= esc((string) $r['docreq_purpose']) ?></td>
                                             <td><?= (int) $r['copies'] ?></td>

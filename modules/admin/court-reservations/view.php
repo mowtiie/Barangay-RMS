@@ -38,7 +38,7 @@ if (!$res) {
 }
 
 $history = $pdo->prepare(
-    'SELECT h.*, u.fname, u.lname
+    'SELECT h.*, u.fname, u.mname, u.lname
      FROM court_reservation_reschedules h
      LEFT JOIN users u ON u.id = h.staff_id
      WHERE h.reservation_id = ?
@@ -211,7 +211,7 @@ $has_actions = $can_manage && ($is_upcoming_confirmed || $refund_due);
                                     <div class="table-container">
                                         <table class="table-striped">
                                             <thead>
-                                                <tr><th>When</th><th>From</th><th>To</th><th>Asked by</th><th>Reason</th><th>Staff</th></tr>
+                                                <tr><th>When</th><th>From</th><th>To</th><th>Asked by</th><th>Reason</th><th>Staff First</th><th>Staff Middle</th><th>Staff Last</th></tr>
                                             </thead>
                                             <tbody>
                                                 <?php foreach ($history as $h): ?>
@@ -221,7 +221,9 @@ $has_actions = $can_manage && ($is_upcoming_confirmed || $refund_due);
                                                         <td><?= esc(format_date($h['new_time_start'], 'M j, Y')) ?><br><span class="text-muted"><?= esc($time_range($h['new_time_start'], $h['new_time_end'])) ?></span></td>
                                                         <td><?= esc($h['requested_by']) ?><?= $h['is_exception'] ? '<br><span class="text-muted">exception</span>' : '' ?></td>
                                                         <td><?= nl2br(esc($h['reason'])) ?></td>
-                                                        <td><?= esc(trim(($h['fname'] ?? '') . ' ' . ($h['lname'] ?? '')) ?: 'Unknown') ?></td>
+                                                        <td><?= esc($h['fname'] ?? 'Unknown') ?></td>
+                                                        <td><?= esc($h['mname'] ?? '') ?></td>
+                                                        <td><?= esc($h['lname'] ?? '') ?></td>
                                                     </tr>
                                                 <?php endforeach; ?>
                                             </tbody>

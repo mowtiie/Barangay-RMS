@@ -16,14 +16,16 @@ $offset = ($page - 1) * $per_page;
 // also has an `id`). See resolve_sort() / sort_th().
 $sort = resolve_sort([
     'title'     => 'a.announcement_title',
-    'posted_by' => ['u.lname', 'u.fname'],
+    'posted_first'  => ['u.fname', 'u.lname'],
+    'posted_middle' => ['u.mname', 'u.lname'],
+    'posted_last'   => ['u.lname', 'u.fname'],
     'posted'    => 'a.date_added',
     'edited'    => 'a.date_modified',
 ], 'posted', 'desc', 'a.id');
 
 $stmt = $pdo->prepare(
     "SELECT a.id, a.announcement_title, a.date_added, a.date_modified,
-            u.fname, u.lname
+            u.fname, u.mname, u.lname
      FROM announcements a
      LEFT JOIN users u ON a.posted_by = u.id
      WHERE a.archive IS NULL
@@ -85,20 +87,24 @@ $message = get_message();
                             <tr>
                                 <?= render_select_th() ?>
                                 <?= sort_th('title', 'Title', $sort) ?>
-                                <?= sort_th('posted_by', 'Posted by', $sort) ?>
+                                <?= sort_th('posted_first', 'Posted By First', $sort) ?>
+                                <?= sort_th('posted_middle', 'Posted By Middle', $sort) ?>
+                                <?= sort_th('posted_last', 'Posted By Last', $sort) ?>
                                 <?= sort_th('posted', 'Posted', $sort, 'desc') ?>
                                 <?= sort_th('edited', 'Last edited', $sort, 'desc') ?>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($announcements)): ?>
-                                <tr><td colspan="5" class="text-center">No announcements yet.</td></tr>
+                                <tr><td colspan="7" class="text-center">No announcements yet.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($announcements as $a): ?>
                                 <tr>
                                     <?= render_select_td((int)$a['id']) ?>
                                     <td><?= esc($a['announcement_title']) ?></td>
-                                    <td><?= esc(trim(($a['fname'] ?? '') . ' ' . ($a['lname'] ?? '')) ?: 'Unknown') ?></td>
+                                    <td><?= esc($a['fname'] ?? 'Unknown') ?></td>
+                                    <td><?= esc($a['mname'] ?? '') ?></td>
+                                    <td><?= esc($a['lname'] ?? '') ?></td>
                                     <td><?= esc(format_date($a['date_added'], 'M d, Y h:i A')) ?></td>
                                     <td><?= $a['date_modified'] ? esc(format_date($a['date_modified'], 'M d, Y h:i A')) : '&mdash;' ?></td>
                                 </tr>

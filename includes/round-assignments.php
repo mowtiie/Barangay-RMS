@@ -22,7 +22,7 @@ function round_ranges(PDO $pdo, int $round_id): array
 {
     try {
         $stmt = $pdo->prepare(
-            "SELECT g.id, g.user_id, g.sitio, g.number_from, g.number_to, CONCAT_WS(' ', u.fname, u.lname) AS name
+            "SELECT g.id, g.user_id, g.sitio, g.number_from, g.number_to, CONCAT_WS(' ', u.fname, u.lname) AS name, u.fname AS first_name, u.mname AS middle_name, u.lname AS last_name
              FROM survey_round_ranges g JOIN users u ON u.id = g.user_id
              WHERE g.round_id = ?
              ORDER BY u.lname, u.fname, g.number_from"
