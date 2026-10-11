@@ -73,6 +73,9 @@ define('APP_BASE_URL', rtrim($env['APP_BASE_URL'] ?? '', '/') ?: (
 require_once __DIR__ . '/host-split.php';
 host_split_enforce($env['STAFF_HOST'] ?? '');
 
+require_once __DIR__ . '/read-only.php';
+read_only_guard();
+
 // Error reporting
 if (getenv('ENVIRONMENT') === 'development') {
     error_reporting(E_ALL);

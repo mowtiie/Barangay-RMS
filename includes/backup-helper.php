@@ -753,6 +753,9 @@ const BACKUP_AUTO_CHECK_THROTTLE_SECONDS = 600; // 10 min between even the cheap
 /** .env's BACKUP_AUTO_INTERVAL_HOURS, or null if automatic backups are off. */
 function backup_auto_interval_hours(): ?float
 {
+    if (function_exists('app_read_only') && app_read_only()) {
+        return null; // a downtime copy takes no backups of itself
+    }
     $val = backup_env('BACKUP_AUTO_INTERVAL_HOURS', '');
     if ($val === '' || !is_numeric($val) || (float) $val <= 0) {
         return null;

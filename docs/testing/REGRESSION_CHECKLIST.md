@@ -226,6 +226,10 @@ to keep one continuous story. What's left:
 - [ ] Reports → **Deceased Residents Report** → loads (may be empty if
       no seeded weeded residents  that's a valid pass, not a bug).
 - [ ] Reports → **Blotter Report** → loads with data.
+- [ ] **Downtime copy** (on a test install, not live): with `READ_ONLY_MODE=1` the staff pages show the yellow banner; Residents, Blotter, reports
+      and View pages open; any Save returns "This is the downtime copy" and nothing is written; staff login works with no emailed code;
+      `php scripts/tools/downtime-restore.php <backup.sql.enc>` refuses without the mode on, with a non-local `DB_HOST`, with a wrong passphrase
+      and with a file that is not a backup, and restores a good backup (the banner then shows its date).
 - [ ] **View pages**: on Residents, Blotter Records, Dispute Records, Barangay Employee, Households and Announcements, tick a row → **View** → the whole
       record shows read-only, with **Edit** only for roles that may edit. A report's first-name cell and a household's member names open the
       resident's View page. Audit Trail (filter Exports and views) shows "Viewed ... record #id" for residents, blotters, disputes and employees.

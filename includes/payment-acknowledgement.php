@@ -539,6 +539,9 @@ function email_process_queue(PDO $pdo, int $limit = 20, ?int $resident_id = null
 /** Staff page-load fallback trigger (require_login()), throttled per session. */
 function maybe_send_queued_emails(PDO $pdo): void
 {
+    if (app_read_only()) {
+        return;
+    }
     if ((time() - ($_SESSION['email_queue_checked_at'] ?? 0)) < EMAIL_STAFF_CHECK_THROTTLE_SECONDS) {
         return;
     }
@@ -549,6 +552,9 @@ function maybe_send_queued_emails(PDO $pdo): void
 /** Resident page-load trigger (require_resident_login()): only their own emails. */
 function maybe_send_resident_emails(PDO $pdo, int $resident_id): void
 {
+    if (app_read_only()) {
+        return;
+    }
     if ((time() - ($_SESSION['email_queue_checked_at'] ?? 0)) < EMAIL_RESIDENT_CHECK_THROTTLE_SECONDS) {
         return;
     }

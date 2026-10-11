@@ -75,3 +75,5 @@ __pycache__/
 # Weekly accomplishment reports (signatures and personal details)
 /docs/thesis/ACR/
 /docs/thesis/appendices/stage/
+
+/config/downtime.json

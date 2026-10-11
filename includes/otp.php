@@ -33,6 +33,9 @@ const OTP_REGISTER_CONFIRM_SECONDS = 1800; // a confirmed email stays confirmed 
 function otp_enabled(): bool
 {
     global $env;
+    if (function_exists('app_read_only') && app_read_only()) {
+        return false; // a downtime copy is offline, so no code can be emailed
+    }
     $val = strtolower(trim((string) ($env['OTP_ENABLED'] ?? '')));
     return !in_array($val, ['0', 'false', 'off', 'no'], true);
 }

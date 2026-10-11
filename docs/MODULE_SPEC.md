@@ -632,6 +632,11 @@ leaving the system is logged).
 - **2.8.3 Backup and Restore**  Administrator triggers a database
   export (`mysqldump` or a phpMyAdmin export) and can restore from a
   backup file if needed. Record each backup event in `backup_logs`.
+- **Downtime copy** *(2026-10, per adviser)*  for a hall with power but no internet: a laptop runs this system on XAMPP from a
+  downloaded backup, with `.env` `READ_ONLY_MODE=1`. Every save is refused (the staff login stays open), a banner shows the
+  backup's date, and the emailed login code, automatic backups, data retention and queued email switch off
+  (`includes/read-only.php`). `scripts/tools/downtime-restore.php` loads a backup and refuses to run unless the mode is on and the
+  database is local. Lookups only: nothing recorded there reaches the live system. See `docs/guides/DOWNTIME_COPY.md`.
 - **2.8.4 Role Permissions** *(new, 2026-09  confirm with adviser)* 
   the Administrator manages, in a matrix, which staff role (Chairman /
   Secretary / BHW) may perform which action (view / add / edit / archive

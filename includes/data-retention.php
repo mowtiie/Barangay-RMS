@@ -244,6 +244,9 @@ function retention_kept_records(): array
 function retention_enabled(): bool
 {
     global $env;
+    if (function_exists('app_read_only') && app_read_only()) {
+        return false; // a downtime copy must not erase anything
+    }
     $val = strtolower(trim((string) ($env['DATA_RETENTION_ENABLED'] ?? '')));
     return !in_array($val, ['0', 'false', 'off', 'no'], true);
 }

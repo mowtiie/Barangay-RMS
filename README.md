@@ -99,6 +99,7 @@ only the staff side, and the public host returns 404 for `modules/admin/` and
 
 ## Documentation
 
+- `docs/guides/DOWNTIME_COPY.md`  a lookups-only copy on a laptop for when the internet is down
 - `docs/guides/SETUP.md`  local XAMPP setup
 - `docs/guides/ENV.md`  the `.env` file: every setting, values per environment, keeping it safe
 - `docs/guides/DEPLOYMENT_GUIDE.md`  step-by-step deployment to a live domain: hosting, DNS, database, HTTPS, email, cron jobs
