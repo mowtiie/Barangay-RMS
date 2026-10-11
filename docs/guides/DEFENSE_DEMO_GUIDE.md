@@ -46,7 +46,7 @@ Fill in the passwords from the seeder output (see Chapter 0). The seeder prints 
 | System Administrator | Marvin Aguila Ilagan | `mock.admin` | |
 | New resident (registers live) | Maribel Torres Aguilar | `maribel.aguilar` | `Demo-Pass-2026` |
 
-Staff log in at `<site>/staff`. Residents log in from the **Login** button on the Home page.
+Staff log in at `<site>/staff` (or the private staff host when `STAFF_HOST` is set). Residents log in from the **Login** button on the Home page.
 `<site>` is `http://localhost/Barangay-RMS`, or your ngrok address when PayMongo is used.
 
 ---

@@ -54,10 +54,6 @@ $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
 
         <a href="<?= esc($modal_portal) ?>/register.php" class="btn btn-secondary" style="display: block; text-align: center; width: 100%;">Create an Account</a>
 
-        <?php // Cross-link to the separate staff login (2026-10). Only here, not on the home page or footer. ?>
-        <p class="text-muted" style="text-align: center; margin: var(--spacing-16) 0 0; font-size: var(--font-size-small);">
-            Barangay staff? <a href="<?= esc(BASE_URL) ?>/modules/admin/login.php">Sign in here</a>
-        </p>
         </div>
 
         <?php // One-time code step (docs/plans/OTP_PLAN.md): hidden until login.php answers otp_required.

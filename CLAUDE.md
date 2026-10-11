@@ -142,6 +142,11 @@ work here; the System Administrator does NOT (see the role table above).
   > and frozen per document (`document_request.signatory_id`), like
   > validity; helpers in `includes/document-signatory.php`. New table +
   > column are not in the approved data dictionary, confirm with adviser.
+- Staff host (2026-10, per adviser): no resident page links to the staff login.
+  With `.env` `STAFF_HOST` set, the staff system answers only on that private
+  host name and the public host 404s `modules/admin/` and `/staff`
+  (`includes/host-split.php`). Blank = one host (local dev). Not in the
+  approved proposal, confirm with adviser.
 - 2.8.6 Sitios *(new, 2026-10)*  Chairman/Secretary manage the barangay's
   list of sitios (`barangay_settings.edit`); every sitio field is a drop-down
   of it (`includes/sitios.php`, `sitio_resolve()` validates). The `sitios`

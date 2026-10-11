@@ -56,8 +56,8 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 # Short staff entry point: <site>/staff -> staff.php, which redirects to
 # the Record Management System login. Just a convenience address to hand
-# staff; the only public link is in the resident login modal. The ".php" URL
-# works on its own without this rule.
+# staff; no public page links to it. The ".php" URL works on its own without
+# this rule. With STAFF_HOST set in .env it exists on the staff host only.
 RewriteRule ^staff/?$ staff.php [L]
 
 # robots.txt and sitemap.xml are generated (robots.php / sitemap.php) so

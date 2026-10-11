@@ -27,7 +27,6 @@ $lines = [
     // Staff side and machine endpoints.
     "Disallow: {$b}/modules/admin/",
     "Disallow: {$b}/modules/webhooks/",
-    "Disallow: {$b}/staff",
     // Uploads hold IDs, photos and backups; only announcement images are public.
     "Disallow: {$b}/uploads/",
     "Allow: {$b}/uploads/announcements/",
