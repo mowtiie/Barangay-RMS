@@ -174,35 +174,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             margin-bottom: 4px;
             color: var(--color-accent-strong);
         }
-        .login-subtitle {
-            margin: 0;
-            font-size: var(--font-size-small);
-            color: var(--color-text-light);
-        }
         .login-capslock {
             margin: 6px 0 0;
             font-size: var(--font-size-small);
             color: var(--color-danger);
-        }
-        .login-notice {
-            margin: 20px 0 0;
-            padding-top: 16px;
-            border-top: 1px solid var(--color-border);
-            text-align: center;
-            font-size: var(--font-size-small);
-            color: var(--color-text-light);
         }
         .login-card .form-group {
             margin-bottom: 20px;
         }
         .login-card button {
             width: 100%;
-        }
-        .login-switch {
-            margin: 20px 0 0;
-            text-align: center;
-            font-size: var(--font-size-small);
-            color: var(--color-text-light);
         }
 
         /* Mobile: drop the boxed-card look  fields sit directly on the
@@ -223,18 +204,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             .login-card h1,
-            .login-card label,
-            .login-subtitle,
-            .login-notice,
-            .login-switch {
+            .login-card label {
                 color: var(--color-white);
-            }
-            .login-notice {
-                border-top-color: rgba(255, 255, 255, 0.35);
-            }
-            .login-switch a {
-                color: var(--color-white);
-                text-decoration: underline;
             }
         }
     </style>
@@ -246,7 +217,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <img class="login-seal" src="<?= $login_seal ?>" alt="<?= esc(BARANGAY_NAME) ?> seal">
             <?php endif; ?>
             <h1>Login</h1>
-            <p class="login-subtitle">Record Management System &middot; <?= esc(BARANGAY_NAME) ?></p>
         </div>
 
         <?php if ($error): ?>
@@ -269,14 +239,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <button type="submit" class="btn btn-primary" id="staff-login-submit">Log In</button>
         </form>
-
-        <p class="login-notice">Authorized barangay personnel only. Sign-in activity is logged.</p>
-
-        <!-- Cross-link to the separate resident login (2026-10): the portal
-             home opens the resident login modal via ?login=1. -->
-        <p class="login-switch">
-            Resident? <a href="<?= esc(APP_BASE_URL) ?>/modules/resident/index.php?login=1">Sign in to the portal</a>
-        </p>
     </div>
 
     <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
