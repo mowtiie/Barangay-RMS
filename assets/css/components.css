@@ -880,6 +880,14 @@ table[data-selectable] tbody tr td.text-center {
     text-align: center;
 }
 
+.login-brand-seal {
+    display: block;
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    margin: 0 auto var(--spacing-12);
+}
+
 .login-page-header h1 {
     font-size: 36px;
     font-weight: var(--font-weight-bold);

@@ -81,6 +81,13 @@ function handle_document_image_upload(array $file): array
  * A stored document image as a data: URI for an <img src>, or null if
  * there's none or the path isn't one of ours.
  */
+/** The barangay seal for login screens: the uploaded letterhead seal, else the bundled placeholder. */
+function barangay_seal_src(): string
+{
+    return document_image_data_uri(barangay_setting('seal_barangay'))
+        ?? (BASE_URL . '/assets/images/seal-placeholder.svg');
+}
+
 function document_image_data_uri(?string $relativePath): ?string
 {
     if (!$relativePath || str_contains($relativePath, '..') || !str_starts_with($relativePath, DOCUMENT_IMAGES_DIR . '/')) {

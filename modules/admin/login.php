@@ -3,10 +3,7 @@
 require_once __DIR__ . '/../../includes/init.php';
 require_once __DIR__ . '/../../includes/document-signatory.php'; // document_image_data_uri() + barangay settings
 
-// Barangay seal for the header (Barangay Settings, letterhead). Falls back
-// to the bundled placeholder seal until a real one is uploaded.
-$login_seal = document_image_data_uri(barangay_setting('seal_barangay'))
-    ?? (BASE_URL . '/assets/images/seal-placeholder.svg');
+$login_seal = barangay_seal_src();
 
 // Support ?logout=1 (e.g. a "Logout" link elsewhere pointing here) by
 // destroying the session before anything else runs. destroy_session()
@@ -109,7 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
          control (the path is guessable)  just keeps the administrative
          subsystem off the public web's index. -->
     <meta name="robots" content="noindex, nofollow">
-    <title>Staff Login | <?= esc(BARANGAY_NAME) ?> RMS</title>
+    <title>Login | <?= esc(BARANGAY_NAME) ?> RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -248,7 +245,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php if ($login_seal): ?>
                 <img class="login-seal" src="<?= $login_seal ?>" alt="<?= esc(BARANGAY_NAME) ?> seal">
             <?php endif; ?>
-            <h1>Staff Sign-in</h1>
+            <h1>Login</h1>
             <p class="login-subtitle">Record Management System &middot; <?= esc(BARANGAY_NAME) ?></p>
         </div>
 
