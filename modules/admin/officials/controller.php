@@ -35,8 +35,8 @@ switch ($action) {
         bulk_archive_records(
             'officials_staffs',
             ['position'],
-            static fn (array $r) => 'Archived official #' . $r['id'] . ', Position: ' . $r['position'],
-            'official',
+            static fn (array $r) => 'Archived barangay employee #' . $r['id'] . ', Position: ' . $r['position'],
+            'barangay employee',
             BASE_URL . '/modules/admin/officials/index.php'
         );
         break;
@@ -161,12 +161,12 @@ function handle_add(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            "Added official #$new_id, Position: " . $data['position']
+            "Added barangay employee #$new_id, Position: " . $data['position']
         );
 
-        redirect(BASE_URL . '/modules/admin/officials/index.php', 'Official/Staff added successfully.', 'success');
+        redirect(BASE_URL . '/modules/admin/officials/index.php', 'Barangay employee added successfully.', 'success');
     } catch (PDOException $e) {
-        error_log('Add official failed: ' . $e->getMessage());
+        error_log('Add barangay employee failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
         redirect(BASE_URL . '/modules/admin/officials/form.php');
     }
@@ -178,7 +178,7 @@ function handle_edit(): void {
     $id = (int)($_GET['id'] ?? 0);
     if ($id <= 0) {
         http_response_code(400);
-        die('Missing official id.');
+        die('Missing barangay employee id.');
     }
 
     $stmt = $pdo->prepare('SELECT * FROM officials_staffs WHERE id = ? AND archive IS NULL');
@@ -187,7 +187,7 @@ function handle_edit(): void {
 
     if (!$existing) {
         http_response_code(404);
-        die('Official/Staff not found or already archived.');
+        die('Barangay employee not found or already archived.');
     }
 
     [$errors, $data] = validate_official_input($_POST, $existing['sitio'] ?? null);
@@ -228,12 +228,12 @@ function handle_edit(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            "Edited official #$id, Position: " . $data['position']
+            "Edited barangay employee #$id, Position: " . $data['position']
         );
 
-        redirect(BASE_URL . '/modules/admin/officials/index.php', 'Official/Staff updated successfully.', 'success');
+        redirect(BASE_URL . '/modules/admin/officials/index.php', 'Barangay employee updated successfully.', 'success');
     } catch (PDOException $e) {
-        error_log('Edit official failed: ' . $e->getMessage());
+        error_log('Edit barangay employee failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
         redirect(BASE_URL . '/modules/admin/officials/form.php?id=' . $id);
     }
@@ -245,7 +245,7 @@ function handle_archive(): void {
     $id = (int)($_GET['id'] ?? 0);
     if ($id <= 0) {
         http_response_code(400);
-        die('Missing official id.');
+        die('Missing barangay employee id.');
     }
 
     $stmt = $pdo->prepare('SELECT firstname, lastname, position FROM officials_staffs WHERE id = ? AND archive IS NULL');
@@ -254,7 +254,7 @@ function handle_archive(): void {
 
     if (!$official) {
         http_response_code(404);
-        die('Official/Staff not found or already archived.');
+        die('Barangay employee not found or already archived.');
     }
 
     $stmt = $pdo->prepare('UPDATE officials_staffs SET archive = NOW() WHERE id = ?');
@@ -262,8 +262,8 @@ function handle_archive(): void {
 
     log_activity(
         (int)$_SESSION['user_id'],
-        "Archived official #$id, Position: " . $official['position']
+        "Archived barangay employee #$id, Position: " . $official['position']
     );
 
-    redirect(BASE_URL . '/modules/admin/officials/index.php', 'Official/Staff archived.', 'success');
+    redirect(BASE_URL . '/modules/admin/officials/index.php', 'Barangay employee archived.', 'success');
 }

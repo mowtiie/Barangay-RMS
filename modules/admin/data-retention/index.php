@@ -167,7 +167,7 @@ $total_extra = array_sum(array_column($preview, 'extra'));
                         </table>
                     </div>
                     <p class="form-help">
-                        Census, household, blotter, revenue and officials records, and the
+                        Census, household, blotter, revenue and barangay employee records, and the
                         Audit Trail itself, are never deleted automatically and aren't listed here.
                     </p>
                     <div class="form-actions">

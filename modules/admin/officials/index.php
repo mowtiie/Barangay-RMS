@@ -87,7 +87,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Officials & Staff Records | <?= esc(BARANGAY_NAME) ?> RMS</title>
+    <title>Barangay Employee Records | <?= esc(BARANGAY_NAME) ?> RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -102,7 +102,7 @@ $message = get_message();
 
             <div class="main-content">
                 <div class="page-header">
-                    <h1>Officials & Staff Records</h1>
+                    <h1>Barangay Employee Records</h1>
                 </div>
 
                 <?php if ($message): ?>
@@ -115,7 +115,7 @@ $message = get_message();
                     'search'  => [
                         'value'       => $search,
                         'placeholder' => 'Search by name…',
-                        'label'       => 'Search officials and staff',
+                        'label'       => 'Search barangay employees',
                     ],
                     'filters' => [
                         [
@@ -133,7 +133,7 @@ $message = get_message();
                 ]); ?>
 
                 <?php render_list_toolbar([
-                    'add'    => ['label' => '+ Add Official/Staff', 'href' => 'form.php'],
+                    'add'    => ['label' => '+ Add Barangay Employee', 'href' => 'form.php'],
                     'single' => [
                         ['label' => 'Edit', 'href' => 'form.php?id={id}'],
                     ],
@@ -141,7 +141,7 @@ $message = get_message();
                         [
                             'label'       => 'Archive',
                             'form_action' => 'controller.php?action=bulk_archive',
-                            'noun'        => 'official',
+                            'noun'        => 'barangay employee',
                             'verb'        => 'Archive',
                         ],
                     ],
@@ -164,7 +164,7 @@ $message = get_message();
                         </thead>
                         <tbody>
                             <?php if (empty($officials)): ?>
-                                <tr><td colspan="<?= $show_status_col ? 9 : 8 ?>" class="text-center">No officials found.</td></tr>
+                                <tr><td colspan="<?= $show_status_col ? 9 : 8 ?>" class="text-center">No barangay employees found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($officials as $o): ?>
                                 <tr>

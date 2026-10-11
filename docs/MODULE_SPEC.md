@@ -150,7 +150,7 @@ The sidebar is permission-driven: a group shows only when at least one of its it
 role, and items inside a group are alphabetical. "Dispute Records" is module 2.4.1 Dispute Settlement.
 - **Requests & Services:** Announcements (2.3.2), Court Reservations (2.3.1), Document Requests (2.3)
 - **Census:** CBMR (2.5.2), Census Review (2.2.2), Census Rounds (2.5.1)
-- **Records:** Blotter Records (2.4), Dispute Records (2.4.1), Households (2.5), Officials & Staff (2.1), Resident Verification (2.2.1), Residents (2.2), Revenue (2.6)
+- **Records:** Blotter Records (2.4), Dispute Records (2.4.1), Households (2.5), Barangay Employee (2.1), Resident Verification (2.2.1), Residents (2.2), Revenue (2.6)
 - **Reports:** Audit Trail, Blotter, Deceased Residents, Educational Attainment, Employment, Gender List, Household Composition, Population, Senior Citizen, Vaccination, Voter Status (2.7)
 - **Settings:** Barangay Information (2.8.5), Data Retention (2.8.7), Document Purposes (2.6.2), Fees & Validity (2.6.1), Sitios (2.8.6)
 - **Administration** (System Administrator only): Backup & Restore (2.8.3), Role Permissions (2.8.4), System Users (2.8.1)
@@ -158,7 +158,9 @@ role, and items inside a group are alphabetical. "Dispute Records" is module 2.4
 The submodule numbers 2.2.1, 2.2.2, 2.3.1 to 2.3.3, 2.5.2, 2.6.2 and 2.8.7 are new in this document; they are not in the
 approved written spec, so confirm the numbering with the adviser.
 
-### 2.1 Administrative (Officials & Staff) Records
+### 2.1 Barangay Employee Records *(renamed 2026-10, per adviser)*
+Shown as **Barangay Employee** in the menu. Formerly called Officials & Staff (and Administrative Records in the written
+spec). The table and URLs keep the old names (`officials_staffs`, `modules/admin/officials/`).
 Barangay Chairman can add/update/archive officials & staff (past and
 present), with name, position, active/inactive status.
 
@@ -189,7 +191,7 @@ who can open Resident Records, never printed or shown on the portal.
 **City/Municipality** (free text) and **Province** (a fixed list of the
 Philippine provinces plus Metro Manila and "Outside the Philippines"),
 instead of one free-text field, everywhere it appears: Resident Records,
-Officials & Staff, both Document Request forms, the online census and
+Barangay Employee, both Document Request forms, the online census and
 BHW intake. Columns `pob_city` / `pob_province` replace `pob` on
 `resident_records`, `document_request` and `officials_staffs` (schema
 change, adviser-requested); shared helpers in

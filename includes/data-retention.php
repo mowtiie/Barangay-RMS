@@ -235,7 +235,7 @@ function retention_kept_records(): array
         'Resident and household census records'            => 'official records of the Barangay as a local government unit; corrected or marked inactive (e.g. moved out, deceased) rather than deleted.',
         'Blotter records'                                  => 'legal records that may be needed as evidence.',
         'Revenue transactions'                             => 'government financial and audit requirements.',
-        'Barangay officials and staff records'             => 'public office records.',
+        'Barangay employee records'                        => 'public office records.',
         'The activity log (audit trail)'                   => 'accountability: it records who did what and when, but by record number only, without your personal details.',
     ];
 }

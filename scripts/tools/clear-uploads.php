@@ -26,7 +26,7 @@ $targets = [
     'resident-ids'    => 'Resident photos (Resident Records)',
     'id-verification' => 'Resident self-registration gov-ID scans',
     'user-pics'       => 'Staff account profile pictures',
-    'official-pics'   => 'Officials & Staff record photos',
+    'official-pics'   => 'Barangay Employee record photos',
     'announcements'   => 'Announcement images',
 ];
 if ($include_backups) {

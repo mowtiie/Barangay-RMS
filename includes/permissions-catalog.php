@@ -55,7 +55,7 @@ function permission_modules(): array
             'actions' => $crud,
         ],
         'officials' => [
-            'label'   => 'Officials & Staff Records',
+            'label'   => 'Barangay Employee Records',
             'group'   => 'Records',
             'route'   => '/modules/admin/officials/index.php',
             'actions' => $crud,
@@ -300,7 +300,7 @@ function permission_default_grants(): array
     ];
 
     // Per CLAUDE.md's role table, the Chairman gets "everything the
-    // Secretary can do, plus Officials & Staff records"  so build
+    // Secretary can do, plus Barangay Employee records"  so build
     // Chairman's grant FROM Secretary's instead of maintaining two lists
     // that can drift apart (see 2026-09-19 RBAC review).
     $secretary_grants = array_merge(
