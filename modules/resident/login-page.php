@@ -9,14 +9,12 @@
  */
 
 require_once __DIR__ . '/../../includes/init.php';
-require_once __DIR__ . '/../../includes/document-signatory.php';
 
 $page_title = 'Resident Login | Barangay Balibago, Lian, Batangas';
 require __DIR__ . '/partials/header.php';
 ?>
 
 <div class="page-header login-page-header">
-    <img class="login-brand-seal" src="<?= esc(barangay_seal_src()) ?>" alt="<?= esc(BARANGAY_NAME) ?> seal">
     <h1>Welcome back</h1>
     <p class="text-muted">Login to your barangay account</p>
 </div>
