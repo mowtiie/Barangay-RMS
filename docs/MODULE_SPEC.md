@@ -205,7 +205,11 @@ A weeded record is kept and stays linked to its household and past
 documents, but is excluded from the current population, every resident
 report, and household member counts. The list has an Active / Deceased /
 Moved Out / All filter (defaults to Active). A weeded resident with a
-portal account loses portal access. Every status change is written to
+portal account **cannot authenticate** (2026-10-12, per adviser): the account is skipped by the login, the forgot-password reset, the one-time
+code step and the live session check, so it behaves exactly like an account that does not exist. The portal login answers "User not found or
+incorrect password." for a wrong password, an unknown account and a weeded account alike, so nobody can tell them apart. Weeding also signs out the
+resident's remembered devices and clears their unused login codes, and a sign-in attempt on a weeded account writes "Failed sign-in on a Deceased
+(or Moved Out) account (refused)" to the Audit Trail (a resident actor), visible to staff only. Restoring to Active gives access back. Every status change is written to
 the Audit Trail. Permission key `residents.weed` (default: Chairman +
 Secretary).
 

@@ -106,6 +106,28 @@ function get_user_from_db(string $identifier) {
 }
 
 /**
+ * A portal account that exists but was weeded (marked Deceased or Moved Out): id and status, or null. Used only to write the
+ * staff-visible Audit Trail line for a sign-in attempt on it. The person trying is never told: the login answers exactly as for an
+ * account that does not exist.
+ *
+ * @return array{id:int, residency_status:string}|null
+ */
+function resident_weeded_account(string $identifier): ?array {
+    global $pdo;
+
+    $stmt = $pdo->prepare(
+        "SELECT id, residency_status FROM resident_records
+         WHERE (username = ? OR email = ?) AND username IS NOT NULL AND archive IS NULL
+           AND residency_status <> 'Active'
+         LIMIT 1"
+    );
+    $stmt->execute([$identifier, $identifier]);
+    $row = $stmt->fetch();
+
+    return $row ? ['id' => (int) $row['id'], 'residency_status' => (string) $row['residency_status']] : null;
+}
+
+/**
  * Resident-side counterpart to get_user_from_db() (Phase 6B)  looks up
  * a resident's PORTAL account by username OR email. Residents aren't in
  * `users` (see the schema note on resident_records), so this is a
