@@ -97,20 +97,17 @@ $sort = resolve_sort([
     'last'     => ['dr.lastname', 'dr.firstname'],
     'document' => 'dr.doc_type',
     'channel'  => 'dr.channel',
-    'amount'   => 'amount',
     'issued'   => ['issued_on'],
     'valid'    => 'valid_until',
     'status'   => 'drs.status_name',
 ], 'issued', 'desc', 'dr.id');
 
 $stmt = $pdo->prepare(
-    "SELECT dr.id, dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.channel, dr.docreq_purpose,
+    "SELECT dr.id, dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.channel,
             dr.date_added,
             COALESCE(dr.issued_at, IF(drs.status_name IN ('Completed', 'Revoked'), dr.date_modified, NULL)) AS issued_on,
             IF(" . DOCREQ_SQL_NEVER_EXPIRES . ", NULL, " . DOCREQ_SQL_VALID_UNTIL . ") AS valid_until,
-            dt.doctype_name, drs.status_name,
-            (SELECT COUNT(*) FROM document_copies dc WHERE dc.docreq_id = dr.id) AS copies,
-            (SELECT SUM(t.amount) FROM transactions t WHERE t.docreq_id = dr.id) AS amount
+            dt.doctype_name, drs.status_name
      FROM document_request dr
      LEFT JOIN document_type dt ON dr.doc_type = dt.id
      LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
@@ -146,10 +143,6 @@ function dr_query(array $overrides = []): string
     return http_build_query(array_filter($merged, fn ($v) => $v !== '' && $v !== null && $v !== '0'));
 }
 
-function issued_copies_cell(array $r): string
-{
-    return (int) $r['copies'] > 0 ? (string) (int) $r['copies'] : '';
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -245,10 +238,7 @@ function issued_copies_cell(array $r): string
                                 <?= sort_th('middle', 'Middle Name', $sort) ?>
                                 <?= sort_th('last', 'Last Name', $sort) ?>
                                 <?= sort_th('document', 'Document', $sort) ?>
-                                <th>Purpose</th>
                                 <?= sort_th('channel', 'Channel', $sort) ?>
-                                <th>Copies</th>
-                                <?= sort_th('amount', 'Amount', $sort, 'desc') ?>
                                 <?= sort_th('issued', 'Issued', $sort, 'desc') ?>
                                 <?= sort_th('valid', 'Valid Until', $sort) ?>
                                 <?= sort_th('status', 'Status', $sort) ?>
@@ -256,7 +246,7 @@ function issued_copies_cell(array $r): string
                         </thead>
                         <tbody>
                             <?php if (empty($requests)): ?>
-                                <tr><td colspan="13" class="text-center">No documents found.</td></tr>
+                                <tr><td colspan="10" class="text-center">No documents found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($requests as $r): ?>
                                 <?php $past = $r['status_name'] === DOCREQ_STATUS_COMPLETED && docreq_is_past_validity($r['valid_until']); ?>
@@ -267,10 +257,7 @@ function issued_copies_cell(array $r): string
                                     <td><?= esc($r['midname'] ?? '') ?></td>
                                     <td><?= esc($r['lastname']) ?></td>
                                     <td><?= esc($r['doctype_name'] ?? 'Unknown') ?></td>
-                                    <td class="purpose-cell"><?= esc((string) $r['docreq_purpose']) ?></td>
                                     <td><span class="channel-tag"><?= $r['channel'] === DOCREQ_CHANNEL_WALKIN ? 'Walk-in' : 'Online' ?></span></td>
-                                    <td><?= esc(issued_copies_cell($r)) ?></td>
-                                    <td><?= $r['amount'] !== null ? '₱' . number_format((float) $r['amount'], 2) : '' ?></td>
                                     <td><?= $r['issued_on'] ? esc(format_date($r['issued_on'], 'M d, Y')) : '' ?></td>
                                     <td><?= $r['issued_on'] ? ($r['valid_until'] ? esc(format_date($r['valid_until'], 'M d, Y')) : 'No expiry') : '' ?></td>
                                     <td>

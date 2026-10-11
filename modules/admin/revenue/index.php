@@ -23,7 +23,6 @@ const REVENUE_UNION_SQL = "
         'Document' AS source_type,
         t.id AS txn_id,
         dr.ref_code AS ref_code,
-        t.firstname, t.midname, t.lastname,
         dt.doctype_name AS detail,
         pt.type_name AS payment_type_name,
         t.amount, t.transac_date,
@@ -41,7 +40,6 @@ const REVENUE_UNION_SQL = "
         'Court Reservation' AS source_type,
         crt.id AS txn_id,
         cr.ref_code AS ref_code,
-        crt.firstname, crt.midname, crt.lastname,
         CONCAT(DATE_FORMAT(cr.reservation_date, '%b %e, %Y'), ' ',
                TIME_FORMAT(cr.time_start, '%h:%i %p'), '–', TIME_FORMAT(cr.time_end, '%h:%i %p')) AS detail,
         pt.type_name AS payment_type_name,
@@ -69,14 +67,9 @@ $params = [];
 
 if ($search !== '') {
     $where .= ' AND (
-        CONCAT_WS(\' \', u.firstname, u.midname, u.lastname) LIKE ?
-        OR CONCAT_WS(\' \', u.firstname, u.lastname) LIKE ?
-        OR u.ref_code LIKE ?
+        u.ref_code LIKE ?
     )';
-    $like = '%' . $search . '%';
-    $params[] = $like;
-    $params[] = $like;
-    $params[] = $like;
+    $params[] = '%' . $search . '%';
 }
 
 if ($from_date !== '') {
@@ -193,7 +186,7 @@ $message = get_message();
                 <!-- FILTERS -->
                 <div class="toolbar">
                     <form method="get" action="index.php" class="toolbar-search">
-                        <input type="text" name="q" placeholder="Search by resident name or ref code..." value="<?= esc($search) ?>">
+                        <input type="text" name="q" placeholder="Search by ref code..." value="<?= esc($search) ?>">
                         <button type="submit" class="btn btn-secondary">Search</button>
                         <?php if ($search !== ''): ?>
                             <a href="index.php" class="btn btn-secondary">Clear</a>
@@ -228,9 +221,6 @@ $message = get_message();
                                 <th>Source</th>
                                 <th>Transaction ID</th>
                                 <th>Ref Code</th>
-                                <th>First Name</th>
-                                <th>Middle Name</th>
-                                <th>Last Name</th>
                                 <th>Detail</th>
                                 <th>Payment Type</th>
                                 <th>Amount</th>
@@ -240,16 +230,13 @@ $message = get_message();
                         </thead>
                         <tbody>
                             <?php if (empty($transactions)): ?>
-                                <tr><td colspan="11" class="text-center">No transactions found.</td></tr>
+                                <tr><td colspan="8" class="text-center">No transactions found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($transactions as $t): ?>
                                 <tr>
                                     <td><?= esc($t['source_type']) ?></td>
                                     <td><?= (int)$t['txn_id'] ?></td>
                                     <td><strong><?= esc($t['ref_code']) ?></strong></td>
-                                    <td><?= esc($t['firstname']) ?></td>
-                                    <td><?= esc($t['midname'] ?? '') ?></td>
-                                    <td><?= esc($t['lastname']) ?></td>
                                     <td><?= esc($t['detail'] ?? 'Unknown') ?></td>
                                     <td><?= esc($t['payment_type_name'] ?? '') ?></td>
                                     <td style="text-align: right;">₱<?= number_format($t['amount'] ?? 0, 2) ?></td>
@@ -261,7 +248,7 @@ $message = get_message();
                         <?php if (!empty($transactions)): ?>
                             <tfoot>
                                 <tr class="revenue-total-row">
-                                    <td colspan="8" style="text-align: left;">
+                                    <td colspan="5" style="text-align: left;">
                                         Total (<?= (int)$total ?> transaction<?= $total === 1 ? '' : 's' ?><?= ($search !== '' || $from_date !== '' || $to_date !== '') ? ', filtered' : '' ?>)
                                     </td>
                                     <td colspan="3" class="revenue-total-amount" style="text-align: right;">₱<?= number_format($total_revenue, 2) ?></td>

@@ -90,7 +90,7 @@ $total_deceased = count($rows);
 
 // On-screen view: optional columns hidden, ?sort applied (includes/report-view.php).
 // $view['rows'] keeps every export column in the chosen sort order.
-$view = report_view($columns, $rows, ['optional' => [], 'ids' => $ids]);
+$view = report_view($columns, $rows, ['optional' => ['Place of Death', 'Cause of Death', 'Remarks'], 'ids' => $ids]);
 
 $meta = report_meta(
     'Deceased Residents Report',

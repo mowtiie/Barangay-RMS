@@ -83,7 +83,7 @@ foreach ($residents as $r) {
 
 // On-screen view: optional columns hidden, ?sort applied (includes/report-view.php).
 // $view['rows'] keeps every export column in the chosen sort order.
-$view = report_view($columns, $rows, ['optional' => ['Email'], 'ids' => $ids]);
+$view = report_view($columns, $rows, ['optional' => ['Civil Status', 'Email', 'Contact Number', 'House No.', 'Voter Status'], 'ids' => $ids]);
 
 $meta = report_meta(
     'Gender List Report',

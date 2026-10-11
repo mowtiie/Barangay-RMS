@@ -226,6 +226,16 @@ to keep one continuous story. What's left:
 - [ ] Reports → **Deceased Residents Report** → loads (may be empty if
       no seeded weeded residents  that's a valid pass, not a bug).
 - [ ] Reports → **Blotter Report** → loads with data.
+- [ ] **View pages**: on Residents, Blotter Records, Dispute Records, Barangay Employee, Households and Announcements, tick a row → **View** → the whole
+      record shows read-only, with **Edit** only for roles that may edit. A report's first-name cell and a household's member names open the
+      resident's View page. Audit Trail (filter Exports and views) shows "Viewed ... record #id" for residents, blotters, disputes and employees.
+      As the BHW: a household's Members page links to the resident's View page; the Residents list, Blotter and Barangay Employee stay 403. The
+      System Administrator gets 403 on every View page.
+- [ ] Report columns (data minimisation): Gender List shows only name, DOB, age and gender; Voter Status shows name, DOB, age, precinct and
+      voter status; Senior Citizen no civil status or voter status; Deceased Residents no cause or place of death; Blotter Report no
+      description. Open the column picker → tick one → it appears. **Export CSV** still has every column.
+- [ ] Revenue shows no payer name and searches by ref code; Issued Documents no purpose, copies or amount; Resident Verification no email;
+      a household's member list no contact or occupation; Court Reservations no purpose; Residents no contact.
 - [ ] **Dispute Settlement** (Records menu), as the Secretary: **+ Add** with the complainant, complainee, title, description, status and date → saved and listed; **Edit** it to Settled → it leaves the default Open list and shows under Settled; search by name or title; **Archive** it. The Chairman has the same access; the BHW and the System Administrator get 403. A Barangay Clearance is NOT blocked by an open dispute settlement.
 
 - [ ] **Report layout (2026-10)**, on any report: the page shows its title and total; a filter shows a

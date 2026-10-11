@@ -297,22 +297,22 @@ function report_print_view(array $view): array
 }
 
 /**
- * Link one column of the report to the Resident Records form of the resident
- * behind each row, for staff who may edit residents (the form needs
- * residents.edit; without it the cell stays plain text, so a report never
- * hands out a link the person could not open). Pass the result to
+ * Link one column of the report to the read-only Resident Record behind each
+ * row, for staff who may open it (residents.view or residents.detail; without
+ * either the cell stays plain text, so a report never hands out a link the
+ * person could not open). Pass the result to
  * render_report_table() as its last argument.
  *
  * @param int $col which screen column holds the name (0 = the merged Name column)
  */
 function report_resident_link(array $view, array $pagination, int $col = 0): array
 {
-    if (empty($view['ids']) || !has_permission('residents.edit')) {
+    if (empty($view['ids']) || !has_any_permission(['residents.view', 'residents.detail'])) {
         return [];
     }
     return [
         'col'  => $col,
         'ids'  => array_slice($view['ids'], ($pagination['page'] - 1) * $pagination['per_page'], $pagination['per_page']),
-        'base' => BASE_URL . '/modules/admin/residents/form.php?id=',
+        'base' => BASE_URL . '/modules/admin/residents/view.php?id=',
     ];
 }

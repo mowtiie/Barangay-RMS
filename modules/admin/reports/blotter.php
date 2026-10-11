@@ -85,7 +85,7 @@ foreach ($blotters as $b) {
 
 // On-screen view: optional columns hidden, ?sort applied (includes/report-view.php).
 // $view['rows'] keeps every export column in the chosen sort order.
-$view = report_view($columns, $rows, ['optional' => []]);
+$view = report_view($columns, $rows, ['optional' => ['Description']]);
 
 $meta = report_meta(
     'Blotter Report',

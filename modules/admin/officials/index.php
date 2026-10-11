@@ -135,6 +135,7 @@ $message = get_message();
                 <?php render_list_toolbar([
                     'add'    => ['label' => '+ Add Barangay Employee', 'href' => 'form.php'],
                     'single' => [
+                        ['label' => 'View', 'href' => 'view.php?id={id}'],
                         ['label' => 'Edit', 'href' => 'form.php?id={id}'],
                     ],
                     'bulk'   => [

@@ -150,6 +150,7 @@ function get_status_badge_color(string $status): string {
                 <?php render_list_toolbar([
                     'add'    => ['label' => '+ Add Dispute Settlement', 'href' => 'form.php'],
                     'single' => [
+                        ['label' => 'View', 'href' => 'view.php?id={id}'],
                         ['label' => 'Edit', 'href' => 'form.php?id={id}'],
                     ],
                     'bulk'   => [
