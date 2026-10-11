@@ -246,13 +246,8 @@ function docreq_verify_url(string $qrToken, bool $absolute = true): string
  * =====================================================================
  * ref_code is only 6 chars from a 32-symbol alphabet (generate_ref_code()
  * above)  guessable at scale  so every public entry point that accepts
- * one (modules/verify-document.php's form, and the chatbot's "check my
- * request" code lookup in modules/resident/chatbot/controller.php) has
- * to bound how many an IP can try. Originally kept local to
- * verify-document.php ("the only page that will ever need it"), moved
- * here once the chatbot needed the exact same protection  both features
- * now share one `document_verify_attempts` bucket per IP, so an attacker
- * can't reset the clock by switching entry points.
+ * one (modules/verify-document.php's form) has
+ * to bound how many an IP can try, one `document_verify_attempts` bucket per IP.
  *
  * Same shape as the login throttle in includes/auth-helpers.php
  * (login_is_locked_out() / record_failed_login() / clear_login_attempts()),

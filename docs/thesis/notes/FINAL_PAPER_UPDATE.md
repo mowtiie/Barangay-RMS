@@ -1,8 +1,8 @@
 
-### 6. Chatbot no longer checks status (adviser, 2026-10-12)
-- The chatbot cannot look up the status of a document request or a court reservation. The reference-code lookup was
-  removed from `modules/resident/chatbot/controller.php`; a status question gets a reply pointing to My Documents and the
-  Barangay Hall. The chatbot now reads no request data (only the public contact block).
-- Paper: the chatbot description and the test row "how do I track my request" no longer expect a reference-code answer.
-  The test script `testing/suite_system.py` was changed to expect "My Documents" and, for the census question, "census";
-  re-run it before quoting the old pass counts for the Chatbot Module.
+### 7. Verification page shows the minimum (adviser, 2026-10-12)
+- Modeled on DTI's business name search: exact lookup, status first, no personal details (DTI releases personal details only
+  with the owner's consent or a subpoena). Our page now shows the status banner, document type, reference code, copy,
+  release date and validity. The person's name and the purpose were removed, along with the print time; the page no
+  longer reads those columns.
+- Paper: update the verification page description and its screenshot (it showed "Issued to" and "Purpose"). Mention in
+  the privacy discussion (RA 10173 data minimisation) that anyone who scans a QR sees no personal data.

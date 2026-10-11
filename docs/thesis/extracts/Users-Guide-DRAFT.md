@@ -61,7 +61,7 @@ as described in the next pages. Each user sees only the modules of the role.
 1. Scroll to **Our E-Services** to see the services: Document Request, Census, Court Reservation and Verify a Document.
 2. A card marked **Login required** needs you to log in first. A card marked **Temporarily unavailable** has been switched off by the barangay.
 3. Press **Get started** on a card to open that service.
-4. Press **Verify a document** to check a document with its QR code or reference code. This needs no login.
+4. Press **Verify a document** to check a document with its QR code or reference code. This needs no login. The page shows only whether the document is genuine, its type, reference code, release date and validity. It does not show the name of the person.
 5. Use **Announcements** and **About** in the top bar to read the news and the information of the barangay.
 
 ## Document Request Instruction

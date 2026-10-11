@@ -48,7 +48,7 @@ alphabetical inside each group, and a group shows only when a role may open at l
 | **2.8.5 Barangay Settings** | Working | Shown as Barangay Information: contact block, court rules, letterhead seals, Punong Barangay signature. |
 | **2.8.6 Sitios** | Working | The managed sitio list that every sitio field uses. |
 | **2.8.7 Data Retention Periods** | Working | Retention days per kind of personal data, with a preview before shortening. |
-| **Public document verification** | Working | `modules/verify-document.php`: the page a copy's QR opens; shows which copy was scanned and whether it is valid or revoked. |
+| **Public document verification** | Working | `modules/verify-document.php`: the page a copy's QR opens; shows only the status, document type, reference code, copy, release date and validity (no name, no purpose). |
 
 ---
 
