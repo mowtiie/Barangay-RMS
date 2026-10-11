@@ -450,8 +450,12 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
 
     // ================================================================ survey submissions
     $ins = $pdo->prepare(
-        'INSERT INTO survey_submissions (resident_id, submitted_by_resident_id, submitted_via, submitted_data, duplicate_flag, verification_status, verified_by, verified_date, date_added)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        'INSERT INTO survey_submissions (resident_id, submitted_by_resident_id, submitted_via, submitted_data, verification_status, verified_by, verified_date, date_added)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    );
+    $dup_ins = $pdo->prepare(
+        'INSERT INTO survey_duplicates (submitted_by_resident_id, submitted_via, submitted_data, match_kind, match_resident_id, match_note, status, date_added)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
     );
     $survey_data = function (array $p, array $extra = []): string {
         return json_encode(array_merge([
@@ -478,13 +482,17 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
                 $data = $survey_data($fake); $res_id = null;
             }
             if ($via === 'BHW-Assisted') { $d = json_decode($data, true); $d['_household_id'] = $households[($i * 3) % count($households)]['id']; $data = json_encode($d, JSON_UNESCAPED_UNICODE); }
-            $ins->execute([$res_id, $via === 'Online' ? $p['id'] : null, $via, $data, $dup, 'Pending', null, null, $when]);
+            if ($dup) {              // held in the temporary table until the Secretary decides
+                $dup_ins->execute([$via === 'Online' ? $p['id'] : null, $via, $data, 'Exact', $p['id'], 'Same name and birth date, or the same ID number, as a resident on file.', 'Waiting', $when]);
+            } else {
+                $ins->execute([$res_id, $via === 'Online' ? $p['id'] : null, $via, $data, 'Pending', null, null, $when]);
+            }
         } elseif ($roll <= 8) {      // verified (merged into an existing record)
-            $ins->execute([$p['id'], $via === 'Online' ? $p['id'] : null, $via, $survey_data($p), 0, 'Verified', $sec, date('Y-m-d H:i:s', strtotime($when) + 7200), $when]);
+            $ins->execute([$p['id'], $via === 'Online' ? $p['id'] : null, $via, $survey_data($p), 'Verified', $sec, date('Y-m-d H:i:s', strtotime($when) + 7200), $when]);
         } else {                     // rejected
             $ins->execute([null, $via === 'Online' ? $p['id'] : null, $via,
                 $survey_data($p, ['_review_note' => mk_pick(['Please fill in your date of birth correctly.', 'This looks like a duplicate of an existing record.', 'The household number does not exist.'])]),
-                0, 'Rejected', $sec, date('Y-m-d H:i:s', strtotime($when) + 7200), $when]);
+                'Rejected', $sec, date('Y-m-d H:i:s', strtotime($when) + 7200), $when]);
         }
     }
     $out['survey submissions'] = $n;

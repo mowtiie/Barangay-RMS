@@ -1,8 +1,8 @@
 <?php
 /**
  * The review queue (survey_review.view). Defaults to Pending, oldest first, so nothing sits ignored;
- * the Status and Flag filters show the decision history. duplicate_flag=1 rows get a warning badge so
- * reviewers look closer at review.php's side-by-side comparison.
+ * the Status filter shows the decision history. A suspected duplicate does not appear here: it waits in
+ * survey_duplicates (duplicates.php) until the Secretary decides.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
@@ -24,13 +24,6 @@ if (!in_array($status_filter, $status_options, true)) {
     $status_filter = 'Pending';
 }
 
-// Flag filter  narrow to (or exclude) submissions the duplicate check
-// flagged, independent of status.
-$flag_filter = $_GET['flag'] ?? '';
-if (!in_array($flag_filter, ['1', '0'], true)) {
-    $flag_filter = '';
-}
-
 // The Status column only matters once the list mixes statuses. In the
 // default "Pending" queue every row is Pending, so drop the column there.
 $show_status_col = $status_filter !== 'Pending';
@@ -44,10 +37,6 @@ $params = [];
 if ($status_filter !== 'All') {
     $where .= ' AND verification_status = ?';
     $params[] = $status_filter;
-}
-if ($flag_filter !== '') {
-    $where .= ' AND duplicate_flag = ?';
-    $params[] = $flag_filter;
 }
 
 $count_stmt = $pdo->prepare("SELECT COUNT(*) FROM survey_submissions WHERE $where");
@@ -63,13 +52,12 @@ $total_pages = max(1, (int) ceil($total / $per_page));
 // See resolve_sort() / sort_th().
 $sort = resolve_sort([
     'via'    => 'submitted_via',
-    'flag'   => 'duplicate_flag',
     'status' => 'verification_status',
     'date'   => 'date_added',
 ], 'date', $status_filter === 'Pending' ? 'asc' : 'desc');
 
 $stmt = $pdo->prepare(
-    "SELECT id, submitted_data, submitted_via, duplicate_flag, verification_status, date_added
+    "SELECT id, submitted_data, submitted_via, verification_status, date_added
      FROM survey_submissions
      WHERE $where
      {$sort['sql']}
@@ -111,12 +99,21 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
             <div class="main-content">
                 <div class="page-header">
                     <h1>Census Review</h1>
-                    <p class="text-muted">Census submissions awaiting duplicate-check review before they're added to Resident Records.</p>
+                    <p class="text-muted">Census submissions awaiting review before they're added to Resident Records.</p>
                 </div>
 
                 <?php if ($message): ?>
                     <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>">
                         <?= esc($message['text']) ?>
+                    </div>
+                <?php endif; ?>
+
+                <?php $dup_waiting = (int) $pdo->query("SELECT COUNT(*) FROM survey_duplicates WHERE status = 'Waiting'")->fetchColumn(); ?>
+                <?php if ($dup_waiting > 0): ?>
+                    <div class="alert alert-info">
+                        <strong><?= $dup_waiting ?> possible duplicate<?= $dup_waiting === 1 ? '' : 's' ?> waiting.</strong>
+                        They are held apart from this queue until the Secretary decides.
+                        <a href="duplicates.php">Open Possible Duplicates</a>
                     </div>
                 <?php endif; ?>
 
@@ -144,17 +141,6 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                                 'All'                  => 'All statuses',
                             ],
                         ],
-                        [
-                            'name'    => 'flag',
-                            'chip'    => 'Flag',
-                            'value'   => $flag_filter,
-                            'default' => '',
-                            'options' => [
-                                ''  => 'All',
-                                '1' => 'Possible duplicate',
-                                '0' => 'No match found',
-                            ],
-                        ],
                     ],
                 ]); ?>
 
@@ -163,7 +149,7 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                     'single' => [
                         ['label' => 'Review', 'href' => 'review.php?id={id}', 'class' => 'btn-primary'],
                     ],
-                    // Clean ones only (no duplicate flag, no ID photo): the
+                    // Clean ones only (no match on file, no ID photo): the
                     // controller re-checks every selected row and skips the rest.
                     'bulk' => has_permission('survey_review.decide') ? [[
                         'label'       => 'Verify clean ones',
@@ -185,14 +171,13 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                                 <th>Last Name</th>
                                 <th>Date of Birth</th>
                                 <?= sort_th('via', 'Submitted Via', $sort) ?>
-                                <?= sort_th('flag', 'Flag', $sort, 'desc') ?>
                                 <?php if ($show_status_col): ?><?= sort_th('status', 'Status', $sort) ?><?php endif; ?>
                                 <?= sort_th('date', 'Date Submitted', $sort, 'desc') ?>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($pending)): ?>
-                                <tr><td colspan="<?= $show_status_col ? 9 : 8 ?>" class="text-center">No <?= $status_filter === 'All' ? '' : strtolower($status_filter) . ' ' ?>census submissions found.</td></tr>
+                                <tr><td colspan="<?= $show_status_col ? 8 : 7 ?>" class="text-center">No <?= $status_filter === 'All' ? '' : strtolower($status_filter) . ' ' ?>census submissions found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($pending as $row): ?>
                                 <?php $data = json_decode($row['submitted_data'], true) ?: []; ?>
@@ -203,13 +188,6 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                                     <td><?= esc($data['lastname'] ?? '') ?></td>
                                     <td><?= esc(!empty($data['dob']) ? format_date($data['dob']) : '') ?></td>
                                     <td><?= esc(survey_via_label((string) $row['submitted_via'])) ?></td>
-                                    <td>
-                                        <?php if ((int) $row['duplicate_flag'] === 1): ?>
-                                            <span class="badge" style="background-color:var(--color-danger);">Possible Duplicate</span>
-                                        <?php else: ?>
-                                            <span class="badge" style="background-color:var(--color-success);">No Match Found</span>
-                                        <?php endif; ?>
-                                    </td>
                                     <?php if ($show_status_col): ?>
                                         <td><span class="badge" style="background-color:<?= survey_status_badge_color($row['verification_status']) ?>;"><?= esc($row['verification_status']) ?></span></td>
                                     <?php endif; ?>
@@ -227,9 +205,6 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                             $query = ['page' => $p];
                             if ($status_filter !== 'Pending') {
                                 $query['status'] = $status_filter;
-                            }
-                            if ($flag_filter !== '') {
-                                $query['flag'] = $flag_filter;
                             }
                             if (isset($_GET['sort'])) {
                                 $query['sort'] = $sort['key'];

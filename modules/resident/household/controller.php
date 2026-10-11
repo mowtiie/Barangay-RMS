@@ -41,11 +41,7 @@ $household_id = (int) $household['id'];
 [$errors, $data] = validate_household_member($_POST);
 
 // Stop a flood: only so many reports waiting at once.
-$waiting = $pdo->prepare(
-    "SELECT COUNT(*) FROM survey_submissions WHERE submitted_by_resident_id = ? AND submitted_via = ? AND verification_status = ?"
-);
-$waiting->execute([$reporter_id, SURVEY_VIA_HOUSEHOLD, VERIFICATION_PENDING]);
-if ((int) $waiting->fetchColumn() >= HOUSEHOLD_ROSTER_PENDING_MAX) {
+if (survey_resident_waiting_count($pdo, $reporter_id, SURVEY_VIA_HOUSEHOLD) >= HOUSEHOLD_ROSTER_PENDING_MAX) {
     $errors[] = 'You already have ' . HOUSEHOLD_ROSTER_PENDING_MAX . ' reports waiting for review. Please wait for the barangay to review them, or visit the barangay hall.';
 }
 
@@ -75,21 +71,8 @@ $data['_reported_by'] = $check['reported_by'];   // 'Head' or 'Member' (no head 
 $data['_reporter_id'] = $reporter_id;
 
 try {
-    $match = find_matching_resident($pdo, $data);
-    $dup_flag = survey_duplicate_flag($pdo, $data);
-    $ins = $pdo->prepare(
-        'INSERT INTO survey_submissions
-            (resident_id, submitted_by_resident_id, submitted_via, submitted_data, duplicate_flag, verification_status, date_added)
-         VALUES (NULL, ?, ?, ?, ?, ?, NOW())'
-    );
-    $ins->execute([
-        $reporter_id,
-        SURVEY_VIA_HOUSEHOLD,
-        json_encode($data, JSON_UNESCAPED_UNICODE),
-        $dup_flag,
-        VERIFICATION_PENDING,
-    ]);
-    $new_id = (int) $pdo->lastInsertId();
+    $stored = survey_store_submission($pdo, $data, SURVEY_VIA_HOUSEHOLD, $reporter_id);
+    $new_id = $stored['id'];
 } catch (PDOException $e) {
     error_log('Household report failed: ' . $e->getMessage());
     flash_form_errors(['Something went wrong while sending this. Please try again.'], $_POST);

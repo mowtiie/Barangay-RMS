@@ -155,36 +155,43 @@ function find_similar_residents(PDO $pdo, array $data, ?int $exclude_id = null, 
 }
 
 /**
- * Pending survey submissions that look like $data but are not an exact copy (an exact copy is refused elsewhere).
+ * Census entries already waiting that look like $data but are not an exact copy (an exact copy is refused elsewhere): the
+ * normal queue (Pending) and the temporary duplicates table (Waiting).
  *
- * @return array<int,array{id:int,name:string,dob:string,via:string}>
+ * @return array<int,array{id:int,name:string,dob:string,via:string,source:string}> source: 'queue' or 'duplicates'
  */
-function find_similar_pending(PDO $pdo, array $data, ?int $exclude_submission_id = null, int $limit = 5): array
+function find_similar_pending(PDO $pdo, array $data, ?int $exclude_submission_id = null, int $limit = 5, ?int $exclude_dup_id = null): array
 {
     if (empty($data['firstname']) || empty($data['lastname']) || empty($data['dob']) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $data['dob'])) {
         return [];
     }
     $year = (int) substr((string) $data['dob'], 0, 4);
-    $stmt = $pdo->prepare(
-        "SELECT id, submitted_data, submitted_via FROM survey_submissions
-         WHERE verification_status = 'Pending' AND (? IS NULL OR id <> ?)
-           AND ABS(CAST(SUBSTRING(JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.dob')), 1, 4) AS UNSIGNED) - ?) <= 1
-         LIMIT 400"
-    );
-    $stmt->execute([$exclude_submission_id, $exclude_submission_id, $year]);
+    $year_sql = "ABS(CAST(SUBSTRING(JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.dob')), 1, 4) AS UNSIGNED) - ?) <= 1";
+
+    $sources = [
+        'queue' => ["SELECT id, submitted_data, submitted_via FROM survey_submissions
+                     WHERE verification_status = 'Pending' AND (? IS NULL OR id <> ?) AND $year_sql LIMIT 400", $exclude_submission_id],
+        'duplicates' => ["SELECT id, submitted_data, submitted_via FROM survey_duplicates
+                          WHERE status = 'Waiting' AND (? IS NULL OR id <> ?) AND $year_sql LIMIT 400", $exclude_dup_id],
+    ];
 
     $out = [];
-    foreach ($stmt->fetchAll() as $row) {
-        $other = json_decode((string) $row['submitted_data'], true) ?: [];
-        if (!dup_is_exact($other + ['firstname' => '', 'lastname' => '', 'dob' => ''], $data) && dup_people_similar($other, $data)) {
-            $out[] = [
-                'id'   => (int) $row['id'],
-                'name' => trim(($other['firstname'] ?? '') . ' ' . ($other['lastname'] ?? '')),
-                'dob'  => (string) ($other['dob'] ?? ''),
-                'via'  => (string) $row['submitted_via'],
-            ];
-            if (count($out) >= $limit) {
-                break;
+    foreach ($sources as $source => [$sql, $exclude]) {
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$exclude, $exclude, $year]);
+        foreach ($stmt->fetchAll() as $row) {
+            $other = json_decode((string) $row['submitted_data'], true) ?: [];
+            if (!dup_is_exact($other + ['firstname' => '', 'lastname' => '', 'dob' => ''], $data) && dup_people_similar($other, $data)) {
+                $out[] = [
+                    'id'     => (int) $row['id'],
+                    'name'   => trim(($other['firstname'] ?? '') . ' ' . ($other['lastname'] ?? '')),
+                    'dob'    => (string) ($other['dob'] ?? ''),
+                    'via'    => (string) $row['submitted_via'],
+                    'source' => $source,
+                ];
+                if (count($out) >= $limit) {
+                    return $out;
+                }
             }
         }
     }
@@ -192,14 +199,31 @@ function find_similar_pending(PDO $pdo, array $data, ?int $exclude_submission_id
 }
 
 /**
- * 1 when a submission should carry the "possible duplicate" flag: an exact match on file, a similar
- * person on file, or a similar submission already waiting.
+ * Why a new census entry looks like a duplicate, or null when it does not. The entry then waits in survey_duplicates for the
+ * Secretary instead of going straight to the review queue.
+ *   Exact: the same name and birth date, or the same ID number, as a resident on file.
+ *   Similar: a spelling variation, a birth date with a typo or a nickname of a resident on file.
+ *   Similar waiting: close to another census entry that is still waiting.
+ * A resident's own entry about themselves is an update, not a duplicate, so $self_resident_id is skipped.
+ *
+ * @return array{kind:string, resident_id:?int, note:string}|null
  */
-function survey_duplicate_flag(PDO $pdo, array $data, ?int $exclude_submission_id = null): int
+function survey_duplicate_check(PDO $pdo, array $data, ?int $self_resident_id = null, ?int $exclude_submission_id = null, ?int $exclude_dup_id = null): ?array
 {
-    return (find_matching_resident($pdo, $data) || find_similar_residents($pdo, $data, null, false, 1) || find_similar_pending($pdo, $data, $exclude_submission_id, 1)) ? 1 : 0;
+    $match = find_matching_resident($pdo, $data);
+    if ($match && (int) $match['id'] !== $self_resident_id) {
+        return ['kind' => 'Exact', 'resident_id' => (int) $match['id'], 'note' => 'Same name and birth date, or the same ID number, as a resident on file.'];
+    }
+    $similar = find_similar_residents($pdo, $data, $self_resident_id, false, 1);
+    if ($similar) {
+        return ['kind' => 'Similar', 'resident_id' => (int) $similar[0]['id'], 'note' => 'Looks like ' . dup_person_label($similar[0]) . ' on file.'];
+    }
+    $pending = find_similar_pending($pdo, $data, $exclude_submission_id, 1, $exclude_dup_id);
+    if ($pending) {
+        return ['kind' => 'Similar waiting', 'resident_id' => null, 'note' => 'Looks like a census entry already waiting (' . $pending[0]['name'] . ').'];
+    }
+    return null;
 }
-
 /** "Maria Cruz (born Jan 5, 2001)" for a message. */
 function dup_person_label(array $r): string
 {

@@ -3,7 +3,7 @@
  * Side-by-side: what was submitted vs the existing resident_records row the duplicate check matched,
  * so a reviewer can tell "same person updating their info" from a genuine duplicate or fraud attempt.
  * The candidate is RE-DERIVED here with find_matching_resident(), not trusted from the stored
- * duplicate_flag, so it cannot drift from index.php's badge, and it is what "Verify & Merge as
+ * the entry, and it is what "Verify & Merge as
  * existing resident" actually targets (never a client-supplied id).
  * survey_review.view opens the page; only survey_review.decide sees the Decision form, and the
  * controller enforces the same split.
@@ -106,11 +106,6 @@ $message = get_message();
                         <h2>
                             Submitted <?= esc(survey_via_label((string) $submission['submitted_via'])) ?> &bull;
                             <?= esc(format_date($submission['date_added'], 'M d, Y h:i A')) ?>
-                            <?php if ((int) $submission['duplicate_flag'] === 1): ?>
-                                <span class="badge" style="background-color:var(--color-danger);">Possible Duplicate</span>
-                            <?php else: ?>
-                                <span class="badge" style="background-color:var(--color-success);">No Match Found</span>
-                            <?php endif; ?>
                             <?php if (!$is_pending): ?>
                                 <span class="badge" style="background-color:<?= survey_status_badge_color($submission['verification_status']) ?>;"><?= esc($submission['verification_status']) ?></span>
                             <?php endif; ?>
@@ -141,7 +136,7 @@ $message = get_message();
                                         </li>
                                     <?php endforeach; ?>
                                     <?php foreach ($similar_pending as $p): ?>
-                                        <li>Another census still waiting: <a href="review.php?id=<?= (int) $p['id'] ?>"><?= esc($p['name']) ?> (born <?= esc(format_date($p['dob'], 'M j, Y')) ?>)</a> via <?= esc(survey_via_label($p['via'])) ?></li>
+                                        <li>Another census still waiting: <a href="<?= $p['source'] === 'duplicates' ? 'duplicate.php' : 'review.php' ?>?id=<?= (int) $p['id'] ?>"><?= esc($p['name']) ?> (born <?= esc(format_date($p['dob'], 'M j, Y')) ?>)</a> via <?= esc(survey_via_label($p['via'])) ?></li>
                                     <?php endforeach; ?>
                                 </ul>
                             </div>

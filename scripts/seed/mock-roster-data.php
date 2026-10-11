@@ -289,8 +289,8 @@ function mock_roster_extras(PDO $pdo, array $open_households, array $staff, int 
         // Household reports from the mock account, in every state, for the My Household page and the review queue.
         $dob = fn (string $position): string => (string) $pdo->query('SELECT dob FROM resident_records WHERE id = ' . (int) $report_ids[$position]['id'])->fetchColumn();
         $sub = $pdo->prepare(
-            "INSERT INTO survey_submissions (resident_id, submitted_by_resident_id, submitted_via, submitted_data, duplicate_flag, verification_status, verified_by, verified_date, date_added)
-             VALUES (?, ?, 'Household', ?, ?, ?, ?, ?, ?)"
+            "INSERT INTO survey_submissions (resident_id, submitted_by_resident_id, submitted_via, submitted_data, verification_status, verified_by, verified_date, date_added)
+             VALUES (?, ?, 'Household', ?, ?, ?, ?, ?)"
         );
         $base = ['sitio' => $mock['sitio'], 'house_no' => $mock['house_no'], '_household_id' => (int) $mock['household_id'], '_reported_by' => 'Head', '_reporter_id' => $mock_res];
         $json = fn (array $d) => json_encode(array_merge([
@@ -300,22 +300,22 @@ function mock_roster_extras(PDO $pdo, array $open_households, array $staff, int 
 
         [$nf, $nm, $nl] = mk_person('female', $used_people);
         $new_person = ['firstname' => $nf, 'lastname' => $nl, 'dob' => mk_dob_for_age(2), 'gender' => 'Female', 'position_in_family' => 'Daughter'];
-        $sub->execute([null, $mock_res, $json($new_person), 0, 'Pending', null, null, mk_ago(0, 3)]);   // a new person
+        $sub->execute([null, $mock_res, $json($new_person), 'Pending', null, null, mk_ago(0, 3)]);   // a new person
 
         $d = $report_ids['Daughter'];   // the same person again: staff compare it with the record (a proposed edit)
         $sub->execute([null, $mock_res, $json(['firstname' => $d['first'], 'lastname' => $d['last'], 'dob' => $dob('Daughter'), 'gender' => 'Female',
-            'position_in_family' => 'Daughter', 'occupation' => 'Student', 'employment_status' => 'Student', 'educational_attainment' => 'Elementary graduate']), 1, 'Pending', null, null, mk_ago(0, 2)]);
+            'position_in_family' => 'Daughter', 'occupation' => 'Student', 'employment_status' => 'Student', 'educational_attainment' => 'Elementary graduate']), 'Pending', null, null, mk_ago(0, 2)]);
 
         $s = $report_ids['Spouse'];     // already reviewed and approved
         $when = mk_ago(15, 40);
         $sub->execute([$s['id'], $mock_res, $json(['firstname' => $s['first'], 'lastname' => $s['last'], 'dob' => $dob('Spouse'), 'gender' => $s['sex'], 'position_in_family' => 'Spouse', 'civil_status' => 'Married']),
-            0, 'Verified', $sec, date('Y-m-d H:i:s', strtotime($when) + 7200), $when]);
+            'Verified', $sec, date('Y-m-d H:i:s', strtotime($when) + 7200), $when]);
 
         [$rf, $rm, $rl] = mk_person('male', $used_people);   // reviewed and not accepted, with a reason
         $when = mk_ago(8, 14);
         $sub->execute([null, $mock_res, $json(['firstname' => $rf, 'lastname' => $rl, 'dob' => mk_dob_for_age(34), 'gender' => 'Male', 'position_in_family' => 'Head',
             '_review_note' => 'This household already has a head. If the recorded head has changed, please visit the barangay hall.']),
-            0, 'Rejected', $sec, date('Y-m-d H:i:s', strtotime($when) + 7200), $when]);
+            'Rejected', $sec, date('Y-m-d H:i:s', strtotime($when) + 7200), $when]);
         $out['household reports'] = 4;
     }
 

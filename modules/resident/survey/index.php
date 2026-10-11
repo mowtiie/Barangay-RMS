@@ -28,13 +28,7 @@ $errors = $flash['errors'];
 $old = $flash['old'];
 
 // Latest online survey this resident filed, if any (older ones are deleted by the retention schedule).
-$sub_stmt = $pdo->prepare(
-    'SELECT id, verification_status, submitted_data, verified_date, date_added
-     FROM survey_submissions WHERE submitted_by_resident_id = ? AND submitted_via = ?
-     ORDER BY id DESC LIMIT 1'
-);
-$sub_stmt->execute([(int) $_SESSION['user_id'], SURVEY_VIA_ONLINE]);
-$my_sub = $sub_stmt->fetch() ?: null;
+$my_sub = survey_resident_submissions($pdo, (int) $_SESSION['user_id'], SURVEY_VIA_ONLINE, 1)[0] ?? null;
 $my_sub_data = $my_sub ? (json_decode((string) $my_sub['submitted_data'], true) ?: []) : [];
 $is_pending = $my_sub && $my_sub['verification_status'] === VERIFICATION_PENDING;
 

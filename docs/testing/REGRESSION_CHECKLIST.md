@@ -181,7 +181,7 @@ to keep one continuous story. What's left:
       **Verify & Merge** (update existing) → submission leaves the queue.
 - [ ] **Input validation (2026-10, `includes/input-validation.php`)**: on the resident Census, BHW Intake, Resident Records add/edit and Register, each refuses with a clear message: a name with digits or symbols or over 50 characters; a date of birth before 1900 or in the future; a contact number that isn't a Philippine mobile (e.g. `abc`, `12345`) or landline; a government ID number with odd symbols; religion/sitio/house/precinct over 50 characters; occupation over 255; a Register email over 50 characters or a username over 30 / with spaces. A mobile typed as `+63 917 123 4567` is saved as `09171234567`. Submitting a census for a person who already has one waiting (same name + date of birth) is refused, for the BHW and for a resident (a resident's own pending census is simply updated).
 - [ ] **BHW household intake**: as `bhw` (Households now in the sidebar, view/add/edit but no archive) → Census Review → **+ BHW Intake** → pick a household → fill a member → **Save and add another member** → the form returns with the household, sitio and house number kept and "N added so far"; a second member → **Submit Census** (ends the household). As the Secretary, **Review** shows "Household set by the BHW"; **Verify & Merge** puts the resident in that household (Household Records → members).
-- [ ] **Bulk verify clean ones**: as the Secretary, tick several Pending submissions (some flagged "Possible Duplicate", some with an ID photo, some clean) → **Verify clean ones** → only the clean ones become new residents; the message lists what was left for a normal review; Audit Trail rows end with "(bulk)".
+- [ ] **Bulk verify clean ones**: as the Secretary, tick several Pending submissions (some with an ID photo, some clean; a possible duplicate is not in this queue) → **Verify clean ones** → only the clean ones become new residents; the message lists what was left for a normal review; Audit Trail rows end with "(bulk)".
 - [ ] **Approve & review next**: Resident Verification → open a registration → **Approve & review next** → lands on the next waiting registration (the ID photo is still opened and checked each time).
 - [ ] **Census status**: submit another census as the resident, then **Reject** it as staff with a plain reason → the resident's **Census** page shows **Not accepted** with "Reason from the barangay"; Verify one instead → **Approved**.
 - [ ] **Census ID photo**: submit a census with a photo (resident online,
@@ -763,8 +763,10 @@ Run `php scripts/migrations/migrate-round-ranges.php --apply` first on an existi
 
 ### M4c. Near-duplicates and CBMR draft clashes
 - [ ] In BHW Intake, enter someone whose name is spelled slightly differently from a resident with the same birth date.
-      The save message notes that someone similar is on file, the Census Review row shows **Possible Duplicate**, the review page
-      lists the similar person, and **Verify clean ones** skips it.
+      The entry does NOT appear in the Census Review queue: it appears under **Possible Duplicates** (the blue banner shows the count) with
+      match **Similar**. Open it → **Not a duplicate** moves it to the queue; **Merge into the existing resident** (exact matches only)
+      updates the resident; **Reject** needs a reason and the resident sees it. As the BHW the decision form is not shown. A resident editing
+      their own census does not make it a duplicate of themselves. A decided entry's answers are cleared and it is deleted after the retention days.
 - [ ] Entering the exact same person twice is still refused while the first is waiting.
 - [ ] In Resident Records, add a person who looks like an existing one: refused with the names listed until you tick "This is a different person".
 - [ ] Open the same CBMR draft in two browsers. Save a different line in each: the second save says the changes were combined.

@@ -510,7 +510,8 @@ function retention_rule_resident_rejected(PDO $pdo, int $actor, string $uploads_
            AND r.verified_date IS NOT NULL AND r.verified_date < NOW() - INTERVAL ? DAY
            AND NOT EXISTS (SELECT 1 FROM document_request x WHERE x.resident_id = r.id)
            AND NOT EXISTS (SELECT 1 FROM court_reservations x WHERE x.resident_id = r.id)
-           AND NOT EXISTS (SELECT 1 FROM survey_submissions x WHERE x.resident_id = r.id OR x.submitted_by_resident_id = r.id)',
+           AND NOT EXISTS (SELECT 1 FROM survey_submissions x WHERE x.resident_id = r.id OR x.submitted_by_resident_id = r.id)
+           AND NOT EXISTS (SELECT 1 FROM survey_duplicates x WHERE x.submitted_by_resident_id = r.id OR x.match_resident_id = r.id)',
         [VERIFICATION_REJECTED, $days], $dry_run,
         function (array $r) use ($pdo, $actor, $days, $uploads_dir): bool {
             $ok = retention_apply($pdo, $actor,
@@ -558,7 +559,22 @@ function retention_rule_resident_id_evidence(PDO $pdo, int $actor, string $uploa
 function retention_rule_survey_reviewed(PDO $pdo, int $actor, string $uploads_dir, bool $dry_run): int
 {
     $days = retention_days('survey_reviewed', $pdo);
-    return retention_each($pdo,
+    // A decided possible duplicate (survey_duplicates) keeps no answers; the empty row goes on the same schedule.
+    $removed = retention_each($pdo,
+        "SELECT id FROM survey_duplicates WHERE status = 'Resolved' AND resolved_date IS NOT NULL AND resolved_date < NOW() - INTERVAL ? DAY",
+        [$days], $dry_run,
+        function (array $r) use ($pdo, $actor, $days): bool {
+            return retention_apply($pdo, $actor,
+                function () use ($pdo, $r): int {
+                    $d = $pdo->prepare('DELETE FROM survey_duplicates WHERE id = ?');
+                    $d->execute([$r['id']]);
+                    return $d->rowCount();
+                },
+                "Data retention: deleted decided possible duplicate #{$r['id']}, {$days} days after the decision."
+            );
+        }
+    );
+    return $removed + retention_each($pdo,
         'SELECT id, submitted_data FROM survey_submissions
          WHERE verification_status IN (?, ?)
            AND verified_date IS NOT NULL AND verified_date < NOW() - INTERVAL ? DAY',
