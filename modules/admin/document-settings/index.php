@@ -2,8 +2,7 @@
 /**
  * Fees & Validity (module 2.6.1): the one place staff set what residents pay, on one form and one
  * save: the fee and the validity of each of the 4 canonical documents (months; 0 = never expires,
- * bounded by DOCREQ_VALIDITY_MIN/MAX_MONTHS), the printable copies per online document
- * (barangay_settings 'docreq_online_copies') and the flat court reservation fee. The 4 document types
+ * bounded by DOCREQ_VALIDITY_MIN/MAX_MONTHS), and the flat court reservation fee. The 4 document types
  * are fixed (CLAUDE.md), so this edits values only: no add or archive. Validity is about the issued
  * document, not data retention (includes/document-validity.php).
  * The folder name and the `document_settings.edit` key predate the label "Fees & Validity" and were
@@ -25,8 +24,6 @@ require_permission('document_settings.edit');
 
 $doc_types = $pdo->query('SELECT id, doctype_name, fee_amount, validity_months FROM document_type ORDER BY id')->fetchAll();
 $court_fee = court_reservation_fee();
-$copies = (int) barangay_setting('docreq_online_copies');
-$copies_meta = barangay_settings_catalog()['docreq_online_copies'];
 
 $paymongo_min = PAYMONGO_MIN_AMOUNT_CENTAVOS / 100;
 $paymongo_ready = paymongo_is_configured();
@@ -81,10 +78,6 @@ $peso = fn (float $n): string => number_format($n, 2, '.', '');
 
         /* Changed but not yet saved. */
         .is-changed { outline: 2px solid var(--color-accent); outline-offset: 1px; }
-
-        .copies-row { display: flex; gap: var(--spacing-12); align-items: center; flex-wrap: wrap; margin-top: var(--spacing-16); }
-        .copies-row label { font-weight: var(--font-weight-bold); margin: 0; }
-        .copies-row select { width: auto; }
 
         .fees-help { max-width: 860px; margin-bottom: var(--spacing-24); }
         .fees-help summary { cursor: pointer; font-weight: var(--font-weight-bold); }
@@ -210,17 +203,6 @@ $peso = fn (float $n): string => number_format($n, 2, '.', '');
                                     <?php endforeach; ?>
                                 </tbody>
                             </table>
-                        </div>
-
-                        <div class="copies-row">
-                            <label for="docreq_online_copies">Printable copies per online document</label>
-                            <select id="docreq_online_copies" name="docreq_online_copies" class="form-select"
-                                    data-copies data-initial="<?= $copies ?>">
-                                <?php for ($n = (int) $copies_meta['min']; $n <= (int) $copies_meta['max']; $n++): ?>
-                                    <option value="<?= $n ?>" <?= $n === $copies ? 'selected' : '' ?>><?= $n ?> <?= $n === 1 ? 'copy' : 'copies' ?></option>
-                                <?php endfor; ?>
-                            </select>
-                            <span class="text-muted" style="font-size:var(--font-size-small);">Same for all four documents.</span>
                         </div>
                     </section>
 

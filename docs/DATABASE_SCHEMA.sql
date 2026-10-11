@@ -491,8 +491,8 @@ CREATE TABLE document_request (
   -- 2026-10 PROPOSED ADDITIONS (adviser, not in the original data
   -- dictionary -- confirm). docs/plans/DOCREQ_REVISION_PLAN.md S3-S7.
   issued_at DATETIME NULL,             -- when the document was issued; validity counts from here (not date_modified, which later updates would shift)
-  copies_allowed INT NULL,             -- online: printable-copy limit frozen at issue (Barangay Setting docreq_online_copies)
-  copies_granted INT NOT NULL DEFAULT 0,  -- online: extra copies granted by staff
+  copies_allowed INT NULL,             -- online: 0 = numbered-copy printing with no limit; NULL = pre-revision single download
+  copies_granted INT NOT NULL DEFAULT 0,  -- unused since the print limit was removed
   issued_by INT NULL,                  -- staff who issued a walk-in
   revoked_at DATETIME NULL,
   revoked_by INT NULL,

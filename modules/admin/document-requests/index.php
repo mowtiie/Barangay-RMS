@@ -103,7 +103,7 @@ $sort = resolve_sort([
 
 $stmt = $pdo->prepare(
     "SELECT dr.id, dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.channel, dr.docreq_purpose,
-            dr.copies_allowed, dr.copies_granted, dr.date_added,
+            dr.date_added,
             COALESCE(dr.issued_at, IF(drs.status_name IN ('Completed', 'Revoked'), dr.date_modified, NULL)) AS issued_on,
             IF(" . DOCREQ_SQL_NEVER_EXPIRES . ", NULL, " . DOCREQ_SQL_VALID_UNTIL . ") AS valid_until,
             dt.doctype_name, drs.status_name,
@@ -144,12 +144,8 @@ function dr_query(array $overrides = []): string
     return http_build_query(array_filter($merged, fn ($v) => $v !== '' && $v !== null && $v !== '0'));
 }
 
-/** "2 / 3" for an online document's copies against its limit; the count for a walk-in. */
 function issued_copies_cell(array $r): string
 {
-    if ($r['channel'] === DOCREQ_CHANNEL_ONLINE && $r['copies_allowed'] !== null) {
-        return (int) $r['copies'] . ' / ' . ((int) $r['copies_allowed'] + (int) $r['copies_granted']);
-    }
     return (int) $r['copies'] > 0 ? (string) (int) $r['copies'] : '';
 }
 ?>

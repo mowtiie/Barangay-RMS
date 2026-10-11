@@ -121,19 +121,6 @@ function barangay_settings_catalog(): array
             'label' => 'Court Reservation Fee', 'group' => 'Fees',
             'default' => '300.00', 'type' => 'number',
         ],
-        // 2026-10 document request revision (docs/plans/DOCREQ_REVISION_PLAN.md
-        // D5b): how many numbered copies a resident can print of one
-        // online document. Frozen onto each request at issue
-        // (document_request.copies_allowed), so a change only affects
-        // documents issued afterwards. Moved from the Barangay Settings
-        // page to Fees & Validity (group 'Fees') in the 2026-10 UX pass, so
-        // every per-document rule is on one page; saved by that page's
-        // controller (modules/admin/document-settings/).
-        'docreq_online_copies' => [
-            'label' => 'Printable Copies per Online Document', 'group' => 'Fees',
-            'default' => '3', 'type' => 'number', 'min' => 1, 'max' => 10,
-            'help' => 'A resident who uses them all, or needs it for a different purpose, files a new request. Between 1 and 10.',
-        ],
     ];
 }
 

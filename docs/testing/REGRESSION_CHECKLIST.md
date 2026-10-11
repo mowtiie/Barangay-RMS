@@ -364,14 +364,12 @@ use that one as `resident2` below, or register another and verify it.
       verify page; no Reprint; no Archive button on issued documents.
       **Revoke & re-issue** on another one opens Walk-in Issuance with the
       details filled in.
-- [ ] Open an online document → **Grant an extra copy** → the resident can
-      print one more, labelled "Extra copy".
+- [ ] As a resident, print an issued online document 4 or more times →
+      no limit message, copies read "Copy 1", "Copy 2", ...; staff see
+      the count on the document's detail page.
 - [ ] **Settings → Document Purposes**: add, rename, reorder, archive; an
       archived purpose disappears from both request forms; issued
       documents keep their wording.
-- [ ] **Fees & Validity** → **Printable copies per online document** →
-      set to 2 → a newly issued online document allows 2 (earlier ones
-      keep theirs). (Moved here from Barangay Settings, 2026-10.)
 - [ ] **Fees & Validity**: type ₱50 for a document → its tag turns
       **Walk-in only** before saving; set the court fee under ₱100 → **Booking
       off**; pick a validity preset and **Custom…** → the save bar counts

@@ -2176,7 +2176,6 @@ function initFeeSettings() {
     }
     var min = parseFloat(form.dataset.paymongoMin) || 0;
     var ready = form.dataset.paymongoReady === '1';
-    var copiesSel = form.querySelector('[data-copies]');
 
     function peso(n) { return '₱' + n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     function fee(v) { var n = parseFloat(v); return isNaN(n) ? null : Math.round(n * 100) / 100; }
@@ -2259,12 +2258,6 @@ function initFeeSettings() {
             }
         });
 
-        var oldC = parseInt(copiesSel.dataset.initial, 10);
-        var newC = parseInt(copiesSel.value, 10);
-        mark(copiesSel, oldC !== newC);
-        if (oldC !== newC) {
-            changes.push('Printable copies per online document: ' + oldC + ' → ' + newC + ' (documents issued from now on)');
-        }
         return changes;
     }
 

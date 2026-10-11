@@ -42,8 +42,8 @@ function docreq_add_copies(PDO $pdo, int $docreqId, int $count, string $kind, ?i
  */
 function docreq_copies(PDO $pdo, int $docreqId, ?int $from = null, ?int $to = null): array
 {
-    $sql = 'SELECT dc.*, (SELECT COUNT(*) FROM document_copies o WHERE o.docreq_id = dc.docreq_id AND o.kind = \'original\') AS originals
-              FROM document_copies dc WHERE dc.docreq_id = ?';
+    $sql = 'SELECT dc.*, dr.channel, (SELECT COUNT(*) FROM document_copies o WHERE o.docreq_id = dc.docreq_id AND o.kind = \'original\') AS originals
+              FROM document_copies dc JOIN document_request dr ON dr.id = dc.docreq_id WHERE dc.docreq_id = ?';
     $params = [$docreqId];
     if ($from !== null && $to !== null) {
         $sql .= ' AND dc.copy_no BETWEEN ? AND ?';
@@ -58,20 +58,18 @@ function docreq_copies(PDO $pdo, int $docreqId, ?int $from = null, ?int $to = nu
 /**
  * What a copy says about itself on the printout and the verify page.
  *
- * @param array $copy a docreq_copies() row (needs kind, copy_no, originals)
- * @param int|null $allowed online requests: copies_allowed, the limit frozen
- *        at issue, so an online copy reads "Copy 2 of 3" against the limit,
- *        not against how many happen to exist yet. NOT + copies_granted:
- *        what's printed on the paper must still match the verify page after
- *        staff grant an extra copy (those are 'granted', labelled
- *        "Extra copy"). NULL for walk-ins.
+ * @param array $copy a docreq_copies() row (needs kind, copy_no, originals,
+ *        channel). Online copies have no limit, so they read "Copy 2".
  */
-function docreq_copy_label(array $copy, ?int $allowed = null): string
+function docreq_copy_label(array $copy): string
 {
     $n = (int) $copy['copy_no'];
+    if (($copy['channel'] ?? '') === DOCREQ_CHANNEL_ONLINE) {
+        return "Copy $n";
+    }
     return match ($copy['kind']) {
         'reprint' => "Reprint, Copy $n",
         'granted' => "Extra copy (Copy $n)",
-        default   => "Copy $n of " . ($allowed ?? (int) $copy['originals']),
+        default   => "Copy $n of " . (int) $copy['originals'],
     };
 }

@@ -2,11 +2,10 @@
 /**
  * One request with the controls for its state; every change POSTs to controller.php.
  * - Awaiting Payment: nothing to do (issued when the resident pays); Archive clears an abandoned one.
- * - Issued: copy history, Reprint (walk-in), Grant extra copy (online), Revoke / Revoke & re-issue
+ * - Issued: copy history, Reprint (walk-in), Revoke / Revoke & re-issue
  *   (walk-in). A pre-revision document with no copy rows keeps its single QR and Print.
  * - Revoked: who, when, why.
- * Each button shows only with its permission (document_walkin.issue, document_requests.grant_copy /
- * .revoke); the controller re-checks.
+ * Each button shows only with its permission (document_walkin.issue, document_requests.revoke); the controller re-checks.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
@@ -81,9 +80,6 @@ if ($staff_ids) {
     }
 }
 $staff_name = fn ($uid) => $uid ? ($staff_names[(int) $uid] ?? 'Staff #' . (int) $uid) : '';
-$copy_allowed = $r['channel'] === DOCREQ_CHANNEL_ONLINE && $r['copies_allowed'] !== null
-    ? (int) $r['copies_allowed'] + (int) $r['copies_granted']
-    : null;
 
 // Data retention (includes/data-retention.php): docreq_retention_days() after
 // release the applicant's personal details are erased, so the document can no
@@ -103,7 +99,6 @@ $past_validity = docreq_is_past_validity($valid_until);
 $is_walkin = $r['channel'] === DOCREQ_CHANNEL_WALKIN;
 $fee = docreq_effective_fee($r['channel'], (int) $r['doc_type']);
 $can_reprint = $is_issued && $is_walkin && $copies && !$expired && !$past_validity && has_permission('document_walkin.issue');
-$can_grant = $is_issued && !$is_walkin && has_permission('document_requests.grant_copy');
 $can_revoke = $is_issued && has_permission('document_requests.revoke');
 $can_reissue = $can_revoke && $is_walkin && has_permission('document_walkin.issue');
 
@@ -139,7 +134,6 @@ $message = get_message();
         .action-bar { display:flex; gap:var(--spacing-8); flex-wrap:wrap; align-items:center; }
         .reject-box { margin-top:var(--spacing-16); }
         .reject-box summary { cursor:pointer; color:var(--color-danger); font-weight:var(--font-weight-medium); }
-        .grant-box summary { color:var(--color-accent); }
         .copy-kind { font-size:12px; color:var(--color-text-light); }
     </style>
 </head>
@@ -206,20 +200,6 @@ $message = get_message();
                         <?php endif; ?>
                     </div>
 
-                    <?php if ($can_grant): ?>
-                        <details class="reject-box grant-box">
-                            <summary>Grant an extra copy</summary>
-                            <form method="post" action="controller.php?action=grant_copy&amp;id=<?= $id ?>" style="margin-top:var(--spacing-8)">
-                                <?= csrf_input() ?>
-                                <div class="form-group">
-                                    <label for="grant_reason">Reason *</label>
-                                    <p class="text-muted"><small>e.g. the resident's print failed or the copy was spoiled. Recorded in the Audit Trail. Copies so far: <?= count($copies) ?><?= $copy_allowed !== null ? ' of ' . $copy_allowed : '' ?>.</small></p>
-                                    <input type="text" id="grant_reason" name="reason" class="form-input" maxlength="255" required>
-                                </div>
-                                <button type="submit" class="btn btn-secondary">Grant one extra copy</button>
-                            </form>
-                        </details>
-                    <?php endif; ?>
 
                     <?php if ($can_revoke): ?>
                         <details class="reject-box">
@@ -285,8 +265,8 @@ $message = get_message();
                         <?php if ($r['issued_by'] !== null): ?>
                             <div><dt>Issued by</dt><dd><?= esc($staff_name($r['issued_by'])) ?></dd></div>
                         <?php endif; ?>
-                        <?php if ($copy_allowed !== null): ?>
-                            <div><dt>Copies printed</dt><dd><?= count($copies) ?> of <?= $copy_allowed ?><?= (int) $r['copies_granted'] > 0 ? ' (incl. ' . (int) $r['copies_granted'] . ' granted)' : '' ?></dd></div>
+                        <?php if ($r['channel'] === DOCREQ_CHANNEL_ONLINE && $r['copies_allowed'] !== null): ?>
+                            <div><dt>Copies printed</dt><dd><?= count($copies) ?></dd></div>
                         <?php endif; ?>
                         <div><dt>Last updated</dt><dd><?= $r['date_modified'] ? esc(format_date($r['date_modified'], 'M d, Y g:i A')) : '' ?></dd></div>
                         <?php if ($is_issued || $is_revoked): ?>
@@ -317,7 +297,7 @@ $message = get_message();
                                 <tbody>
                                     <?php foreach ($copies as $c): ?>
                                         <tr>
-                                            <td><?= esc(docreq_copy_label($c, $copy_allowed !== null ? (int) $r['copies_allowed'] : null)) ?> <span class="copy-kind">(<?= esc($c['kind']) ?>)</span></td>
+                                            <td><?= esc(docreq_copy_label($c)) ?> <span class="copy-kind">(<?= esc($c['kind']) ?>)</span></td>
                                             <td><?= esc(format_date($c['printed_at'], 'M d, Y g:i A')) ?></td>
                                             <td><?= $c['printed_by_user'] ? esc($staff_name($c['printed_by_user'])) : ($c['printed_by_resident'] ? 'Resident #' . (int) $c['printed_by_resident'] : '') ?></td>
                                             <td><a href="<?= esc(docreq_verify_url($c['qr_token'], false)) ?>" target="_blank">Open</a></td>
