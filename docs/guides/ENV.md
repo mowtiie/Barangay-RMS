@@ -116,6 +116,7 @@ without it.
 | Key | Req. | Blank means | Notes |
 |---|---|---|---|
 | `BASE_URL` | ✅ | site at the domain root | Path the app is served under, no trailing slash. `/Barangay-RMS` under XAMPP; **blank** on the live domain. Every link and redirect is built from it. |
+| `READ_ONLY_MODE` | | blank (off) | `1` makes this install a lookups-only **downtime copy** for a laptop at the hall when the internet is down: every save (POST, except the staff login) is refused, a banner shows the backup's date, and the emailed login code, automatic backups, data retention and queued email switch off. Never set it on the live site. See `docs/guides/DOWNTIME_COPY.md`. |
 | `STAFF_HOST` | prod | blank (no split) | Host name of the private staff site, e.g. `staff.yourdomain.com`, no scheme or slash. Set: that host serves only `modules/admin/` (its home page goes to the staff login) and the public host returns 404 for `modules/admin/`, `/staff` and `staff.php`. Webhooks and the QR verify page stay on the public host. Blank = one host for everything. |
 | `APP_BASE_URL` | prod | guessed from the current request | Full public address: scheme + host + `BASE_URL`, no trailing slash. Used for the QR verification link on released documents and the PayMongo webhook address, which must be right no matter which host staff are on. Always set it outside solo local dev. |
 

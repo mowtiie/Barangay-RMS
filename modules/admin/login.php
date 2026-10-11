@@ -211,6 +211,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </style>
 </head>
 <body>
+    <?php render_read_only_banner(); ?>
     <div class="login-card">
         <div class="login-head">
             <?php if ($login_seal): ?>

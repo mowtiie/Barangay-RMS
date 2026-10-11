@@ -1,9 +1,6 @@
 
-### 11. Possible duplicates move to a temporary table (adviser, 2026-10-12)
-- A census entry that looks like a duplicate is no longer marked with `duplicate_flag` in `survey_submissions` (the column was
-  dropped). It is held in a new table `survey_duplicates` (38 tables now) until the Secretary decides on the Possible Duplicates page: not a
-  duplicate (moves to the review queue), merge into the existing resident, or reject. A resident updating their own record is not a duplicate.
-  Decided rows keep no answers and are deleted on the retention schedule.
-- Paper: add `survey_duplicates` to the data dictionary and the full ERD, remove `duplicate_flag` from the survey_submissions dictionary, update
-  the census data flow diagram (a branch to the temporary table) and the Census Review screenshots; the thesis test `suite_survey.py` expected a flag
-  and needs a test for the temporary table.
+### 12. Downtime copy for a hall with power but no internet (adviser, 2026-10-12)
+- A laptop at the hall runs the system on XAMPP from a downloaded backup, set to lookups only (`.env` `READ_ONLY_MODE=1`): saves are refused,
+  a banner shows the backup's date, and the emailed login code, automatic backups and data retention are off. `scripts/tools/downtime-restore.php`
+  loads the backup and refuses to run on a live database. Guide: `docs/guides/DOWNTIME_COPY.md`. Photos are not in a backup, so they do not show.
+- Paper: add to the Recommendations or Limitations (offline entry for the BHW was considered and not built) and to the deployment steps.

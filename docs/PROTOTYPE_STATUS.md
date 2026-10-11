@@ -47,6 +47,7 @@ alphabetical inside each group, and a group shows only when a role may open at l
 | **2.8.4 Role Permissions** | Working | Matrix of module actions per role, plus the three resident e-service switches. Administrator. |
 | **2.8.5 Barangay Settings** | Working | Shown as Barangay Information: contact block, court rules, letterhead seals, Punong Barangay signature. |
 | **2.8.6 Sitios** | Working | The managed sitio list that every sitio field uses. |
+| **Downtime copy** | Working | Lookups-only copy on a laptop from a downloaded backup for when the internet is down (`READ_ONLY_MODE=1`, restore script, banner). |
 | **2.8.7 Data Retention Periods** | Working | Retention days per kind of personal data, with a preview before shortening. |
 | **Public document verification** | Working | `modules/verify-document.php`: the page a copy's QR opens; shows only the status, document type, reference code, copy, release date and validity (no name, no purpose). |
 
