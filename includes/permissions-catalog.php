@@ -48,6 +48,12 @@ function permission_modules(): array
             'route'   => '/modules/admin/blotters/index.php',
             'actions' => $crud,
         ],
+        'dispute_settlements' => [
+            'label'   => 'Dispute Settlement',
+            'group'   => 'Records',
+            'route'   => '/modules/admin/dispute-settlements/index.php',
+            'actions' => $crud,
+        ],
         'officials' => [
             'label'   => 'Officials & Staff Records',
             'group'   => 'Records',
@@ -299,7 +305,7 @@ function permission_default_grants(): array
     // that can drift apart (see 2026-09-19 RBAC review).
     $secretary_grants = array_merge(
         $crud('residents'), ['residents.weed'],
-        $crud('households'), $crud('blotters'),
+        $crud('households'), $crud('blotters'), $crud('dispute_settlements'),
         $crud('announcements'),
         $docreq,
         ['revenue.view', 'document_settings.edit'],
