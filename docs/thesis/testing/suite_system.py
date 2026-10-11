@@ -369,7 +369,7 @@ def run_chatbot_forgot():
     c = Client()
     tok = c.csrf('/modules/resident/index.php')
     qs = [('how do I request a barangay clearance', 'Barangay Clearance'), ('what documents can I get online', 'Certificate of Indigency'), ('how can I reserve the basketball court', 'court'),
-          ('how do I register an account', 'regist'), ('how do I track my request', 'reference code'), ('what are the office hours', ''), ('how do I take the survey', 'survey'),
+          ('how do I register an account', 'regist'), ('how do I track my request', 'My Documents'), ('what are the office hours', ''), ('how do I take the survey', 'census'),
           ('can I pay by gcash', 'pay'), ('where is the barangay hall', ''), ('what is the fee for a certificate', '')]
     def ask(q, kw):
         def f():

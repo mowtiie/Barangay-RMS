@@ -91,6 +91,7 @@ Do this the day before and again one hour before.
 - **Say:** "A rule-based FAQ assistant. It answers common questions and links to the right page.
   It does not use an AI service, so it never makes up an answer."
 - **Expect:** A reply listing the four documents, then the barangay contact block.
+- **If asked:** "The chatbot cannot check the status of a document or a court reservation, by design. It reads no resident data. Residents see their own status in My Documents."
 
 ### 1.3 Register a new resident (Maribel)
 - **Where:** Home page, **Register** (or **Create an Account**).

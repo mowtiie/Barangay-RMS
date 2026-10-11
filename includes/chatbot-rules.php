@@ -42,11 +42,27 @@ function chatbot_rules(): array
             ],
             'response' =>
                 "Hi! I'm the " . BARANGAY_NAME . " assistant. I can help you with:<br>"
-                . "&bull; Requesting a document (clearance, certificates, Barangay ID) or tracking one you already submitted<br>"
+                . "&bull; Requesting a document (clearance, certificates, Barangay ID)<br>"
                 . "&bull; Reserving the barangay court<br>"
                 . "&bull; The resident census<br>"
                 . "&bull; Registering and verifying your account<br>"
                 . "Type a keyword for any of those and I'll point you the right way.",
+        ],
+
+        // --- Status questions: the chatbot does not look anything up (adviser, 2026-10) ---
+        [
+            'triggers' => [
+                'status', 'track', 'tracker', 'follow up', 'followup',
+                'where is my', 'is it ready', 'is my request', 'is my reservation',
+                'check my request', 'check my reservation', 'my reservation', 'my request',
+                'my document', 'is my document',
+            ],
+            'response' =>
+                "I can't check the status of a document request or a court reservation. "
+                . "If you're logged in, open "
+                . chatbot_link('/modules/resident/document-request/index.php?tab=documents', 'My Documents')
+                . " to see your documents. For anything else about your request or reservation, please contact "
+                . "the Barangay Hall (type <strong>contact</strong> for the phone number and email).",
         ],
 
         // --- Document requests ---------------------------------------
@@ -77,21 +93,6 @@ function chatbot_rules(): array
                 . "and the fee for each document is shown on the request form before you pay. "
                 . "Once the payment goes through, your document is issued right away. A free document needs no payment. "
                 . "Start here: " . chatbot_link('/modules/resident/document-request/index.php', 'Document Request') . ".",
-        ],
-
-        // --- Tracking an existing request ---------------------------
-        [
-            'triggers' => [
-                'track', 'tracker', 'follow up', 'followup',
-                'status of my', 'check the status', 'check status', 'check my request',
-                'where is my', 'is it ready', 'is my request',
-            ],
-            'response' =>
-                "Just type your 6-character reference code (e.g. A1B2C3) and I'll look up its status "
-                . "right here &mdash; no login needed. Or open "
-                . chatbot_link('/modules/resident/document-request/index.php?tab=documents', 'My Documents')
-                . " if you're signed in. There's no waiting for staff review: once it's issued, print your "
-                . "copies there, each with its own QR verification code.",
         ],
 
         // --- Court reservation --------------------------------------

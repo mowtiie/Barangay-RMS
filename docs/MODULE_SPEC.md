@@ -101,6 +101,13 @@ reduces direct staff contact for basic inquiries. (Scope-appropriate
 implementation: rule-based/keyword matching is sufficient; no external
 LLM API is assumed by the thesis.)
 
+> REVISION (2026-10, per adviser): the chatbot **cannot check the status** of a
+> document request or a court reservation. The reference-code lookup that used to
+> answer "Your Barangay Clearance request is ..." was removed, so the chatbot reads no
+> request or reservation data (it only reads the public contact block from Barangay
+> Settings). A status question gets a short reply pointing to My Documents and the
+> Barangay Hall.
+
 ### 1.3 Announcements
 Barangay Chairman/Secretary post announcements, shown on the resident
 page. Residents get a drop-down notification in the top bar when

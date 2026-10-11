@@ -24,11 +24,11 @@ $chatbot_portal = $portal ?? (BASE_URL . '/modules/resident');
         <div class="chatbot-messages" id="chatbot-messages" aria-live="polite">
             <div class="chatbot-msg chatbot-msg--bot">
                 Hi! I'm the <?= esc(BARANGAY_NAME) ?> assistant. Ask me about requesting a document,
-                tracking a request, reserving the court, the census, or registering your account.
+                reserving the court, the census, or registering your account.
             </div>
             <div class="chatbot-suggestions" id="chatbot-suggestions">
                 <button type="button" class="chatbot-suggestion" data-q="I want to request a document">Request a document</button>
-                <button type="button" class="chatbot-suggestion" data-q="Track my document request">Track my request</button>
+                <button type="button" class="chatbot-suggestion" data-q="I want to reserve the court">Reserve the court</button>
             </div>
         </div>
 
