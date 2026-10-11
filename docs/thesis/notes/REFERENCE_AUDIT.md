@@ -71,8 +71,8 @@ A panelist will likely ask how this system differs from BIMS. A short
 paragraph in the Related Literature and a line in the Scope should answer
 that. What this system has that BIMS (as described in these summaries) is not
 reported to have: resident self-service (online documents with payment,
-court reservation, survey, chatbot), the resident portal with GPS and ID
-verification, and a BHW-assisted survey review workflow. Check BIMS's actual
+court reservation, census, chatbot), the resident portal with GPS and ID
+verification, and a BHW-assisted census review workflow. Check BIMS's actual
 feature list before claiming any difference.
 
 ## 5. Not checked

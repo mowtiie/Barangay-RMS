@@ -28,7 +28,7 @@ Source of truth for the system: `CLAUDE.md`, `docs/MODULE_SPEC.md`,
 | Administrator has full control | IT only: users, backup/restore, role permissions, audit trail. No resident, household, blotter, document, revenue or officials records. | done (revised copy) |
 | Security objective lists Administrator, Secretary, Chairman only | Plus the BHW | done (revised copy) |
 | Secretary does backup (objectives) / Administrator (scope) | Administrator only | done (revised copy) |
-| BHW inputs and updates resident information in their "purok" | BHW: survey intake and household view/add/edit. Cannot edit resident records. "Sitio", not purok. | done (revised copy) |
+| BHW inputs and updates resident information in their "purok" | BHW: census intake and household view/add/edit. Cannot edit resident records. "Sitio", not purok. | done (revised copy) |
 | Chairman monitors "activity logs" | Audit Trail report (Chairman and Administrator) | done (revised copy) |
 | (no role matrix) | Administrator sets each staff role's permissions in Role Permissions (2.8.4) | todo |
 
@@ -42,7 +42,7 @@ Source of truth for the system: `CLAUDE.md`, `docs/MODULE_SPEC.md`,
 | Court reservation | Staff approve/reject; red = booked, blue = event/holiday | No approval: paid = Confirmed. Staff cancel or reschedule; refunds are manual and tracked; reservation policy shown and accepted. Calendar colours differ. | todo, adviser |
 | Registration | GPS + government ID | Plus email confirmation code, real OpenStreetMap boundary check, scroll-to-accept terms | todo |
 | Login | Username and password | Plus one-time login codes, lockout, remembered devices, forgot password, change password/email | todo |
-| Survey | Saved straight to the profile | Goes to a review queue with a duplicate check; the Secretary verifies and merges. Optional ID photo. BHW intake links a household. Status card for residents. | todo, adviser |
+| Census | Saved straight to the profile | Goes to a review queue with a duplicate check; the Secretary verifies and merges. Optional ID photo. BHW intake links a household. Status card for residents. | todo, adviser |
 | Announcements | SMS when offline | Staff choose email and/or SMS per post; residents opt in per channel; up to 6 images | todo |
 | Utilities | System Users, Activity Logs, Backup | Activity Logs withdrawn (Audit Trail instead). The paper's Figure 5 already shows only System Users 2.8.1 and Backup and Restore 2.8.2, so the paper keeps 2.8.2 (the system numbers it 2.8.3) | done (revised copy) |
 | Household and Revenue | One module in the scope | Two separate modules (2.5, 2.6) | done (revised copy) |
@@ -71,7 +71,7 @@ Source of truth for the system: `CLAUDE.md`, `docs/MODULE_SPEC.md`,
 
 ## 6. Interview versus the paper (defense risks)
 
-- Only one interview (the Barangay Captain). Court reservation conflicts, the chatbot and BHW survey workload were not asked about.
+- Only one interview (the Barangay Captain). Court reservation conflicts, the chatbot and BHW census workload were not asked about.
 - He said no records were lost and he is not worried about digital privacy.
 - He prefers walk-in because staff can question the person; his main problem is people who lie about living in the barangay.
 - He said the barangay pays by check and holds no cash.
@@ -104,7 +104,7 @@ Style: Chen entity diagrams (box plus attribute ovals), tiny ERDs (two boxes, a 
 | 23 (Online document request) | Secretary views, approves or rejects, generates and releases | Outdated: there is no staff review now. Resident, payment through PayMongo and instant issue are missing. |
 | 25 (Reports DFD) | Starts with Add New Resident Record | Odd for a reports flow; should start at Select Type of Report. |
 | 26 (Resident document DFD) | Send application, Track, Print/Save | The text describes QR verification, which the picture does not show. |
-| Missing entirely | | No DFD for registration and verification, login and codes, court reservation, survey or BHW intake, chatbot, payment, or backup. |
+| Missing entirely | | No DFD for registration and verification, login and codes, court reservation, census or BHW intake, chatbot, payment, or backup. |
 | Gantt chart | Proposal-phase rows only (February to June) | No rows for development, testing or deployment, although the paper uses RAD. The "15th week of February" text does not match the chart. |
 
 

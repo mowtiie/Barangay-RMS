@@ -12,7 +12,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/household-roster.php';
 
 require_resident_login();
-require_feature('eservice.survey');  // the same e-service switch as the survey (module 2.8.4)
+require_feature('eservice.survey');  // the same e-service switch as the census (module 2.8.4)
 
 $page = BASE_URL . '/modules/resident/household/index.php';
 
@@ -53,7 +53,7 @@ if (empty($errors)) {
     // The same person already waiting for review (someone else's survey, a BHW's, or an earlier report).
     $dup = find_pending_survey_duplicate($pdo, $data);
     if ($dup) {
-        $errors[] = 'A survey for this person (same name and date of birth) has already been submitted on '
+        $errors[] = 'A census for this person (same name and date of birth) has already been submitted on '
             . format_date($dup['date_added'], 'M j, Y') . ' and is waiting for review.';
     }
     // One Head per household: say so now, not at review.
@@ -96,6 +96,6 @@ try {
     redirect($page);
 }
 
-log_resident_activity($reporter_id, "Reported a household member (survey submission #$new_id)");
+log_resident_activity($reporter_id, "Reported a household member (census submission #$new_id)");
 
 redirect($page, 'Thank you. The barangay will review this before anything in the record changes.', 'success');

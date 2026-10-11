@@ -8,7 +8,7 @@ require_once __DIR__ . '/../../includes/init.php';
 require_once __DIR__ . '/../../includes/barangay-settings.php';
 
 $page_title = 'Terms of Service | Barangay Balibago, Lian, Batangas';
-$meta_description = 'The terms for using the Barangay Balibago, Lian online portal: document requests, court reservations, the community survey and announcements.';
+$meta_description = 'The terms for using the Barangay Balibago, Lian online portal: document requests, court reservations, the community census and announcements.';
 require __DIR__ . '/partials/header.php';
 ?>
 

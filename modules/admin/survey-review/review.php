@@ -29,7 +29,7 @@ $stmt->execute([$id]);
 $submission = $stmt->fetch();
 
 if (!$submission) {
-    redirect('index.php', 'Survey submission not found.', 'error');
+    redirect('index.php', 'Census submission not found.', 'error');
 }
 
 $data = json_decode($submission['submitted_data'], true) ?: [];
@@ -61,7 +61,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Review Survey Submission | <?= esc(BARANGAY_NAME) ?> RMS</title>
+    <title>Review Census Submission | <?= esc(BARANGAY_NAME) ?> RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -92,7 +92,7 @@ $message = get_message();
             <div class="main-content">
                 <p><a href="index.php" class="back-link">&larr; Back to queue</a></p>
                 <div class="page-header">
-                    <h1>Review Survey Submission</h1>
+                    <h1>Review Census Submission</h1>
                 </div>
 
                 <?php if ($message): ?>
@@ -141,7 +141,7 @@ $message = get_message();
                                         </li>
                                     <?php endforeach; ?>
                                     <?php foreach ($similar_pending as $p): ?>
-                                        <li>Another survey still waiting: <a href="review.php?id=<?= (int) $p['id'] ?>"><?= esc($p['name']) ?> (born <?= esc(format_date($p['dob'], 'M j, Y')) ?>)</a> via <?= esc(survey_via_label($p['via'])) ?></li>
+                                        <li>Another census still waiting: <a href="review.php?id=<?= (int) $p['id'] ?>"><?= esc($p['name']) ?> (born <?= esc(format_date($p['dob'], 'M j, Y')) ?>)</a> via <?= esc(survey_via_label($p['via'])) ?></li>
                                     <?php endforeach; ?>
                                 </ul>
                             </div>
@@ -205,7 +205,7 @@ $message = get_message();
                         <div class="card-header"><h2>ID photo</h2></div>
                         <div class="card-body">
                             <div class="photo-compare">
-                                <figure><img src="<?= $photo_uri ?>" alt="Submitted photo"><figcaption>Submitted with this survey</figcaption></figure>
+                                <figure><img src="<?= $photo_uri ?>" alt="Submitted photo"><figcaption>Submitted with this census</figcaption></figure>
                                 <?php if ($match): ?>
                                     <figure>
                                         <?php if ($current_photo): ?><img src="<?= esc($current_photo) ?>" alt="Current photo"><?php else: ?><div class="none">No photo</div><?php endif; ?>
@@ -225,8 +225,8 @@ $message = get_message();
                 <?php if ($is_pending && !$can_decide): ?>
                     <div class="alert alert-info">
                         This submission is still pending. A Barangay Secretary or the
-                        System Administrator reviews and finalizes survey submissions 
-                        your role collects survey data but does not merge it into
+                        System Administrator reviews and finalizes census submissions 
+                        your role collects census data but does not merge it into
                         Resident Records.
                     </div>
                 <?php elseif ($is_pending): ?>
@@ -259,7 +259,7 @@ $message = get_message();
 
                                 <div class="form-group" style="margin-top:var(--spacing-16);">
                                     <label for="reason">Rejection reason</label>
-                                    <p class="text-muted"><small>Required only if rejecting. An online submitter will see this reason on their Survey page, so write it plainly.</small></p>
+                                    <p class="text-muted"><small>Required only if rejecting. An online submitter will see this reason on their Census page, so write it plainly.</small></p>
                                     <textarea id="reason" name="reason" class="form-textarea" rows="3" maxlength="500" placeholder="e.g. The ID number doesn't match the name given. Please check it and submit again."></textarea>
                                 </div>
 

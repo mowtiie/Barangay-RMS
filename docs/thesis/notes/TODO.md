@@ -56,7 +56,7 @@ change (Accept / Reject) and answer the 7 comments. The original is untouched.
       with `docs/plans/CENSUS_FIELDS_PLAN.md` and settle the field list.
 - [ ] More interviews. The paper rests on one (the Barangay Captain). Add the
       **Secretary**, the **BHW president**, the **treasurer**, and a few
-      **residents** (court reservation, chatbot, online requests, survey).
+      **residents** (court reservation, chatbot, online requests, census).
 - [ ] Adviser sign-offs (every item flagged "confirm with adviser" in
       `CLAUDE.md` and `docs/DATABASE_SCHEMA.sql`; list them in one email):
   - [ ] Administrator is IT-only (not a super-user).
@@ -92,7 +92,7 @@ differences.
 - [ ] Add the missing sources cited in the text: UN E-Government Survey (2022),
       World Bank (2023), Luna & Reyes (2024).
 - [x] Objectives updated to the built system (security, backup, court, e-services, reports) in the revised copy.
-- [x] Scope and Limitations updated in the revised copy (document request and tracker, survey, court,
+- [x] Scope and Limitations updated in the revised copy (document request and tracker, census, court,
       announcements, registration, login, user roles, records, Deceased Residents Report, one
       "Additional Features" block, new limitations: offline, test payments / hosting).
       Still open: the vaccinated / unemployed reports (you will build them; then add them to the
@@ -112,7 +112,7 @@ differences.
 - [x] Hierarchy diagrams (Figures 1 to 5 + a new Reports figure) drawn as draw.io files in `diagrams/`; the text
       under them is updated in the revised copy. Still to do: replace the five pictures, insert the Reports picture
       (caption is "Figure 5A" for now), and renumber every figure caption once all the new figures are placed.
-- [ ] Decide where the staff-side Announcements, Court Reservations and Survey Review sit in the Record Management
+- [ ] Decide where the staff-side Announcements, Court Reservations and Census Review sit in the Record Management
       System tree (they are not in Figures 1 / 4; they have no module number in the spec).
 - [x] RAD section: four phases rewritten from the commit history (comment 19: confirm events, fill in [dates] and other interviews).
 - [ ] Add data gathering and sampling (who was interviewed, how, when).

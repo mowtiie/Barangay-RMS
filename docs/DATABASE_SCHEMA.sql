@@ -808,13 +808,13 @@ CREATE TABLE court_reservation_reschedules (
 
 -- ---------------------------------------------------------------------
 -- survey_submissions -- PROPOSED ADDITION
--- Needed for revision #8: online survey answers must be checked for
+-- Needed for revision #8: online census answers must be checked for
 -- duplicates/fraud against resident_records, then reviewed and
 -- verified by the Secretary or an assigned BHW before being finalized.
 --
 -- submitted_by_resident_id -- PROPOSED ADDITION (2026-10, confirm with
--- adviser): the resident who filed an ONLINE survey (NULL for
--- BHW-assisted ones). Lets the resident see where their survey stands and
+-- adviser): the resident who filed an ONLINE census (NULL for
+-- BHW-assisted ones). Lets the resident see where their census stands and
 -- makes a second submission while one is pending update it instead of
 -- filing a duplicate. Kept separate from resident_id on purpose: that is
 -- the record it was MERGED into, set only by a reviewer. Applied via
@@ -823,9 +823,9 @@ CREATE TABLE court_reservation_reschedules (
 CREATE TABLE survey_submissions (
   id INT AUTO_INCREMENT PRIMARY KEY,
   resident_id INT NULL,                 -- filled once matched/merged
-  submitted_by_resident_id INT NULL,    -- 2026-10: who filed an online survey (see above)
+  submitted_by_resident_id INT NULL,    -- 2026-10: who filed an online census (see above)
   submitted_via VARCHAR(20) NOT NULL DEFAULT 'Online',  -- 'Online' | 'BHW-Assisted' | 'Household' (2026-10-09: a verified resident reporting a member of their own household)
-  submitted_data JSON NOT NULL,          -- raw survey answers pre-verification
+  submitted_data JSON NOT NULL,          -- raw census answers pre-verification
   duplicate_flag TINYINT(1) DEFAULT 0,
   verification_status VARCHAR(20) DEFAULT 'Pending',    -- Pending | Verified | Rejected
   verified_by INT NULL,
@@ -887,7 +887,7 @@ CREATE TABLE cbmr_reports (
 -- The one-time household sweep a DILG request triggers
 -- (docs/plans/CENSUS_FIELDS_PLAN.md 7.8, includes/survey-rounds.php). A round has
 -- a name, dates and Open / Closed; while open, households are MARKED
--- surveyed one by one (survey_round_households); closing freezes the
+-- counted one by one (survey_round_households); closing freezes the
 -- per-sitio totals into frozen_data (aggregates only, no personal data).
 -- Applied via scripts/migrations/migrate-survey-rounds.php --apply.
 -- ---------------------------------------------------------------------
@@ -1188,7 +1188,7 @@ CREATE TABLE role_permissions (
 -- ---------------------------------------------------------------------
 -- feature_flags -- PROPOSED ADDITION
 -- Module 2.8.4, 2026-09. Global on/off switches for the resident-facing
--- e-services (Document Request, Court Reservation, Survey), toggled by
+-- e-services (Document Request, Court Reservation, Census), toggled by
 -- the System Administrator. This is a feature flag, not RBAC -- a
 -- disabled service is off for every resident. Unknown / missing flags
 -- default to ON in includes/permissions.php so the portal works before

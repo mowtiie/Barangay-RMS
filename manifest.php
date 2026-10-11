@@ -16,7 +16,7 @@ echo json_encode([
     'lang' => 'en-PH',
     'name' => 'Barangay Balibago, Lian Portal',
     'short_name' => 'Barangay Balibago Lian',
-    'description' => 'Resident e-services for Barangay Balibago, Lian, Batangas: document requests, court reservation, survey, and announcements.',
+    'description' => 'Resident e-services for Barangay Balibago, Lian, Batangas: document requests, court reservation, census, and announcements.',
     'start_url' => BASE_URL . '/modules/resident/index.php',
     'scope' => BASE_URL . '/modules/resident/',
     'display' => 'standalone',

@@ -23,7 +23,7 @@ domain with an SSL certificate.
 
 The system has two parts that run from one installation. The Residents Portal lets residents
 register, request and pay for the four barangay documents, reserve the barangay court, take the
-census survey, read announcements and ask the chatbot. The Record Management System lets the
+census, read announcements and ask the chatbot. The Record Management System lets the
 Barangay Chairman and the Barangay Secretary keep the resident, household, blotter, officials,
 document and revenue records, the Barangay Health Workers collect the household data and prepare
 the quarterly report, and the System Administrator manage the accounts and the backups. Each user
@@ -41,7 +41,7 @@ The implementation of the system yielded positive results from the barangay offi
 health workers and residents who evaluated it. The officials and staff confirmed that the records
 were complete and that the reports gave the figures they need, including the household composition
 report and the quarterly report. The health workers reported that [summary of their answers on the
-house visit and the survey], and the residents reported that [summary of their answers on
+house visit and the census], and the residents reported that [summary of their answers on
 registering, requesting a document and reserving the court]. [n] participants rated most of the
 characteristics of the system with a mean of [mean], except [characteristic], which received a mean
 of [mean], still indicating [interpretation] (see Appendix C and Tables 70 to 73). They particularly
@@ -64,7 +64,7 @@ the system was installed on [domain] and opened on [date].
    `f7de65e`. The rollout steps are also in `docs/guides/DEPLOYMENT_GUIDE.md` and the census flow
    in `docs/guides/CENSUS_WORKFLOW.md`, and they fit better in the Description of Prototype.
 2. **The output counts** (documents issued, payments and so on) belong to Chapter 4, where the
-   test tables already are. Add the new modules (survey rounds, house visits, quarterly report,
+   test tables already are. Add the new modules (census rounds, house visits, quarterly report,
    the two new reports) to those tables.
 3. **v9 does not mention the later census work yet.** The scope and Table 2, Chapter 4, the
    Description of Prototype, the Conclusion and the user's guide should match.

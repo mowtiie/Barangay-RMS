@@ -95,12 +95,12 @@ function permission_modules(): array
             ],
         ],
         'survey_review' => [
-            'label'   => 'Survey Review',
+            'label'   => 'Census Review',
             'group'   => 'Services',
             'route'   => '/modules/admin/survey-review/index.php',
             'actions' => [
                 'view'   => 'View submission queue',
-                'intake' => 'Encode a BHW-assisted survey',
+                'intake' => 'Encode a BHW-assisted census',
                 'decide' => 'Verify & merge / reject a submission',
             ],
         ],
@@ -108,12 +108,12 @@ function permission_modules(): array
         // (includes/survey-rounds.php). The BHW marks households surveyed;
         // opening and closing a round is for the Chairman and Secretary.
         'survey_rounds' => [
-            'label'   => 'Survey Rounds',
+            'label'   => 'Census Rounds',
             'group'   => 'Services',
             'route'   => '/modules/admin/survey-rounds/index.php',
             'actions' => [
                 'view'   => 'View rounds and household coverage',
-                'mark'   => 'Mark households surveyed in an open round',
+                'mark'   => 'Mark households counted in an open round',
                 'manage' => 'Open and close a round',
             ],
         ],
@@ -357,6 +357,6 @@ function feature_flag_catalog(): array
     return [
         'eservice.document_request' => 'Document Request',
         'eservice.court_reservation' => 'Court Reservation',
-        'eservice.survey'            => 'Census Survey',
+        'eservice.survey'            => 'Census',
     ];
 }

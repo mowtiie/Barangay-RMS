@@ -14,7 +14,7 @@ The census is three jobs that share one set of records:
 
 | Job | When | Who does the work | What comes out |
 |---|---|---|---|
-| **Household roster** | Once, when DILG or the barangay asks (a *survey round*), then kept up to date | Health Worker visits, Secretary checks | Every household with its members, who is the head, which family, education, work, toilet, water and garbage |
+| **Household roster** | Once, when DILG or the barangay asks (a *census round*), then kept up to date | Health Worker visits, Secretary checks | Every household with its members, who is the head, which family, education, work, toilet, water and garbage |
 | **Quarterly CBMR** | Every quarter, always | Health Worker | The Community Based Monitoring Report for the whole barangay |
 | **Reports** | Whenever someone asks | Secretary, Chairman, Health Worker | Household Composition (DILG), Educational Attainment (ALS list), and the other operational reports |
 
@@ -25,7 +25,7 @@ less anyone types in the CBMR.
 
 1. **One head per household.** Not one per family. A household can hold two families (family 1,
    family 2, and so on).
-2. **Nothing a Health Worker or resident reports goes live by itself.** It waits in Survey Review
+2. **Nothing a Health Worker or resident reports goes live by itself.** It waits in Census Review
    until the Secretary or Chairman approves it. Reports therefore only change after approval.
 3. **A household counts** only when it is not archived and has at least one *active* resident.
    Deceased, moved-out and archived residents do not count anywhere.
@@ -40,13 +40,13 @@ less anyone types in the CBMR.
 
 | Action | Health Worker | Secretary | Chairman | Administrator |
 |---|---|---|---|---|
-| Open or close a survey round | No | Yes | Yes | No |
-| See round progress, mark a household surveyed | Yes | Yes | Yes | No |
+| Open or close a census round | No | Yes | Yes | No |
+| See round progress, mark a household counted | Yes | Yes | Yes | No |
 | Use **Field Work**: change facilities | Yes | Yes | Yes | No |
 | Use **Field Work**: propose member changes | **Yes (only this role)** | No | No | No |
 | Add a person through BHW Intake | Yes | No | No | No |
 | Add or edit a household | Yes (not archive) | Yes | Yes | No |
-| Approve or reject what was reported (Survey Review) | **No** | Yes | Yes | No |
+| Approve or reject what was reported (Census Review) | **No** | Yes | Yes | No |
 | Edit a resident record directly, mark deceased or moved out | No | Yes | Yes | No |
 | Enter and submit the CBMR | Yes | Yes | Yes | No |
 | Reopen a submitted CBMR | No | Yes | Yes | No |
@@ -70,7 +70,7 @@ two Health Workers.
 
 | When | What happens | Who |
 |---|---|---|
-| Oct 1 | The letter arrives. Secretary opens a survey round called "DILG request 2026", start today, target end Nov 25. | Secretary |
+| Oct 1 | The letter arrives. Secretary opens a census round called "DILG request 2026", start today, target end Nov 25. | Secretary |
 | Oct 1 to 3 | Secretary fixes known gaps first (missing sitios, households with no residents, obvious duplicates). | Secretary |
 | Oct 4 to Nov 15 | Health Workers visit house by house in the field. Residents who are heads of households also report changes from their phone. Secretary reviews every day. | Health Worker, residents, Secretary |
 | Oct 10 | The Q3 CBMR is due (10 days after the quarter ends). Health Worker enters and submits it. | Health Worker |
@@ -90,7 +90,7 @@ The rest of this document is the step-by-step for each role, then the edge cases
 1. Open **Settings, Sitios** and check the list matches the barangay's sitios (add, rename or hide as needed). Every sitio field is a drop-down of this list.
 2. Open **Records, Household** and **Records, Resident**. Look for households with no residents,
    households with no sitio, and obvious duplicate people. Fix what you can now.
-3. Open **E-Services, Survey Rounds**. If a round is already open, finish or close it first (only
+3. Open **E-Services, Census Rounds**. If a round is already open, finish or close it first (only
    one round can be open at a time).
 4. Fill in the **Open a round** form: a name such as "DILG request 2026", a start date and a
    target end date. Press **Open round**.
@@ -101,7 +101,7 @@ The rest of this document is the step-by-step for each role, then the edge cases
 6. Tell the Health Workers the round is open.
 
 **B. During the round, every day**
-1. Open **E-Services, Survey Review**. The newest items are Health Worker proposals and resident
+1. Open **E-Services, Census Review**. The newest items are Health Worker proposals and resident
    reports.
 2. A blue banner lists households with visit changes waiting. Press a household link, read the
    old and new value of each change and press **Approve the changes that are ready**.
@@ -113,9 +113,9 @@ The rest of this document is the step-by-step for each role, then the edge cases
    the member count are the ones that still need attention.
 
 **C. Closing**
-1. Check the list on the round page, filter **Not yet surveyed**. Decide whether to chase them or
-   accept them as not surveyed.
-2. Press **Close round**. The confirmation tells you how many households were not surveyed.
+1. Check the list on the round page, filter **Not yet counted**. Decide whether to chase them or
+   accept them as not counted.
+2. Press **Close round**. The confirmation tells you how many households were not counted.
 3. Print the round results. These totals will not change.
 
 **D. Reports and the CBMR**
@@ -129,7 +129,7 @@ The rest of this document is the step-by-step for each role, then the edge cases
 
 Everything the Secretary can do, plus the Officials records and the Audit Trail.
 
-1. Approve or reject Survey Review items when the Secretary is away.
+1. Approve or reject Census Review items when the Secretary is away.
 2. Watch the round: coverage by sitio, past-target-date warning.
 3. **Close the round** and sign off the DILG report (print from **Reports, Household Composition**).
 4. Review the submitted CBMR. Reopen it if a figure is wrong.
@@ -141,7 +141,7 @@ The Chairman cannot propose member changes in Field Work (that is the Health Wor
 ### 4.3 Barangay Health Worker
 
 **A. Plan the day**
-1. Log in. Open **E-Services, Survey Rounds** and press **Start field work**.
+1. Log in. Open **E-Services, Census Rounds** and press **Start field work**.
 2. The list opens on **Whose: Mine**, your own range of households. Change it to **Everyone's** or
    **Nobody's yet** when you need to. It shows only households still to visit, with what is missing in
    each ("No head set", "3 of 5 have a role"). Narrow it further with the **Sitio / Purok** filter.
@@ -157,8 +157,8 @@ The Chairman cannot propose member changes in Field Work (that is the Health Wor
      not finished.
 4. Someone missing from the list? Press **Add a member who is not listed**. The household is
    already pinned. Fill in the person and press **Save and add another member** for each, then
-   **Submit Survey** for the last one. You return to the visit screen.
-5. Press **Save and mark surveyed**. The next household opens.
+   **Submit Census** for the last one. You return to the visit screen.
+5. Press **Save and mark counted**. The next household opens.
    - If items are still open the system asks you to confirm.
    - Use **Save** alone to keep working on the same household.
 
@@ -207,7 +207,7 @@ The Administrator has no role in collecting or reporting census data.
 
 1. Keeps the accounts (System Users) and the permissions (Role Permissions) correct, for example
    a new Health Worker account before a round starts.
-2. Switches the **Census Survey** e-service on or off for residents.
+2. Switches the **census** e-service on or off for residents.
 3. Makes backups (Backup & Restore). A restore brings back any data that the retention job had
    already erased, so avoid restoring during a round.
 4. Reads the Audit Trail only for troubleshooting.
@@ -222,11 +222,11 @@ The Administrator has no role in collecting or reporting census data.
 |---|---|---|
 | Two families share one house | One head per household. Each person has a family number, so the families are counted separately. | Give the second family "Family 2". Record roles for everyone. Confirm with the barangay how a second family's mother should be recorded (see section 7). |
 | Nobody in the house is the head yet | The Field Work checklist says "No head of the household yet". The composition report still classifies the household from the other roles. If **nobody** has any role recorded, it is counted as "Not Yet Classified". | Set one person as Head in Field Work or Resident Records, and give everyone a role. |
-| Two people marked Head | Field Work refuses to save. Survey Review refuses to approve the second head. | Change the current head's role first, then set the new head. In one visit, a swap approves together. |
+| Two people marked Head | Field Work refuses to save. Census Review refuses to approve the second head. | Change the current head's role first, then set the new head. In one visit, a swap approves together. |
 | The head died or moved away | Deceased and moved-out people do not count as the head. | Secretary marks them with **Weed / change status** in Resident Records, then sets a new head. |
 | Person is in the wrong household | The household's counts are wrong. | Secretary changes the household in the resident's record. |
 | A brand-new household | A household with no residents is not part of a round. | Add the household, then add its first person (BHW Intake). It joins the round when that person is approved. |
-| Person has no date of birth | Age cannot be worked out. They count in the CBMR population but not in age-based lines. Field Work still asks for their education. | Ask for the date. A survey requires it for new people. |
+| Person has no date of birth | Age cannot be worked out. They count in the CBMR population but not in age-based lines. Field Work still asks for their education. | Ask for the date. A census requires it for new people. |
 | Child under 5 | Education is not counted as missing for them in the checklist. | Leave it blank. |
 | Older education value (for example "High school") | It does not say whether the level was finished. The form marks it "older entry: please update". | Choose the exact level when you next visit. |
 | Boarders or non-relatives | There is no "boarder" role. | Use **Other** and a separate family number if they form their own unit. |
@@ -246,7 +246,7 @@ The Administrator has no role in collecting or reporting census data.
 | A household was marked by mistake | Its card shows Done. | **Remove mark** on the round page, then visit again. |
 | Roster edited after the household was marked | The mark stays. | Revisit if the change matters. |
 | Round closed too early | A closed round cannot be reopened. Its totals are frozen. | Open a new round. Marks do not carry over. |
-| Households were never visited | They count as not surveyed in the closing totals. | Accept this in the report, or visit and re-run in a new round. |
+| Households were never visited | They count as not counted in the closing totals. | Accept this in the report, or visit and re-run in a new round. |
 | Two Health Workers on one household | Each household belongs to whoever's range covers it. Opening someone else's household shows a warning with their name. A second proposal for the same person is skipped while the first waits. If both change the toilet, water or garbage, changes to different lines are combined and a clash on the same line saves nothing and shows both answers. | Give out the households before the round (**Give out households**), including when two Health Workers share a big sitio. |
 | A household number has no digits at the end (for example "HH-DEMO") | It cannot fall inside any range, so it shows under "Nobody covers these households". | Rename it in Household Records so it ends in a number, or agree who visits it. |
 | A household is renumbered | It moves to whoever's range now covers the new number. | Check the "Nobody covers" box after renumbering. |
@@ -255,7 +255,7 @@ The Administrator has no role in collecting or reporting census data.
 | A new household is added during the round | If its number is inside a range it joins that person automatically. | Otherwise it appears under "Nobody covers these households". |
 | Someone opens Field Work on a closed round | They are sent to the round's results page. | Nothing needed. |
 
-### 5.3 Review (Survey Review)
+### 5.3 Review (Census Review)
 
 | Situation | What the system does | What to do |
 |---|---|---|
@@ -263,11 +263,11 @@ The Administrator has no role in collecting or reporting census data.
 | Same name and birth date but a different person | The system still flags a match. | Choose **Genuinely new resident**. |
 | A near-duplicate: a spelling variation ("Jon" and "John", "Dela Cruz" and "Delacruz"), a typo in the birth date, or an abbreviation ("Ma." for "Maria") | The submission gets the **Possible Duplicate** flag, is left out of bulk approval, and the review page lists the similar people already on file or waiting. The BHW sees a note when saving. Resident Records asks you to tick "This is a different person" before adding someone who looks like an existing record. | If it is the same person, reject with the reason "duplicate". The system never merges or blocks on its own. |
 | Two submissions for one person | The second is refused while the first waits. | Approve or reject the first. |
-| A change would give a household two heads | It is not approved in bulk and stays in Survey Review. | Review it, fix the current head first. |
+| A change would give a household two heads | It is not approved in bulk and stays in Census Review. | Review it, fix the current head first. |
 | The person moved to another household | A bulk approval skips it. | Review it individually or fix the household in Resident Records. |
 | A resident sends many reports | Up to 20 can wait at once. | Review them, or ask the resident to visit the hall. |
 | A report was wrong | Rejecting needs a written reason, which the resident sees. | Reject with a clear reason. For an approved mistake, correct it in Resident Records. |
-| Reports look out of date | Reports only change after approval. | Clear the Survey Review queue before printing. |
+| Reports look out of date | Reports only change after approval. | Clear the Census Review queue before printing. |
 
 ### 5.4 The CBMR
 
@@ -303,13 +303,13 @@ The Administrator has no role in collecting or reporting census data.
 - [ ] No other round is open.
 - [ ] Every Health Worker has an account and the right permissions.
 - [ ] Households and sitios in Household Records are clean.
-- [ ] Survey Review queue is empty or understood.
+- [ ] Census Review queue is empty or understood.
 
 **Before closing a round**
 - [ ] Every household is either Done or consciously left.
-- [ ] Survey Review queue is cleared (so the reports include the latest changes).
+- [ ] Census Review queue is cleared (so the reports include the latest changes).
 - [ ] "Not Yet Classified" households in the composition report are checked.
-- [ ] The Chairman has been told how many households were not surveyed.
+- [ ] The Chairman has been told how many households were not counted.
 
 **Before submitting the CBMR**
 - [ ] The roster is up to date (the counted lines come from it).

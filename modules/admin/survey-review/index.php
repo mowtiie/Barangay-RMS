@@ -92,7 +92,7 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Survey Review | <?= esc(BARANGAY_NAME) ?> RMS</title>
+    <title>Census Review | <?= esc(BARANGAY_NAME) ?> RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -110,8 +110,8 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
 
             <div class="main-content">
                 <div class="page-header">
-                    <h1>Survey Review</h1>
-                    <p class="text-muted">Survey submissions awaiting duplicate-check review before they're added to Resident Records.</p>
+                    <h1>Census Review</h1>
+                    <p class="text-muted">Census submissions awaiting duplicate-check review before they're added to Resident Records.</p>
                 </div>
 
                 <?php if ($message): ?>
@@ -192,7 +192,7 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                         </thead>
                         <tbody>
                             <?php if (empty($pending)): ?>
-                                <tr><td colspan="<?= $show_status_col ? 9 : 8 ?>" class="text-center">No <?= $status_filter === 'All' ? '' : strtolower($status_filter) . ' ' ?>survey submissions found.</td></tr>
+                                <tr><td colspan="<?= $show_status_col ? 9 : 8 ?>" class="text-center">No <?= $status_filter === 'All' ? '' : strtolower($status_filter) . ' ' ?>census submissions found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($pending as $row): ?>
                                 <?php $data = json_decode($row['submitted_data'], true) ?: []; ?>

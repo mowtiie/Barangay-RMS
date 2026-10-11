@@ -4,7 +4,7 @@ Barangay Balibago, Lian, Batangas  BSIT Capstone (STI College Balayan)
 ## What this is
 A two-subsystem web app: a public **Residents Portal** and a staff-facing
 **Record Management System**, digitizing barangay census records and
-offering e-services (document requests, court reservations, online survey,
+offering e-services (document requests, court reservations, online census,
 announcements, chatbot). Full functional spec lives in
 `docs/MODULE_SPEC.md`; the database lives in `docs/DATABASE_SCHEMA.sql`.
 **Read both before building or changing any module**  don't re-derive
@@ -25,11 +25,11 @@ scope from memory or ask to have the thesis re-pasted.
 ## Roles & access (this gates almost every feature  check it first)
 | Role | Can access |
 |---|---|
-| **System Administrator** | **IT role only, NOT a super-user** (adviser revision 2026-09): staff user accounts (2.8.1), Backup & Restore (2.8.3), and the Audit Trail report (read  for troubleshooting). **No** access to any resident / household / blotter / document / revenue / officials record, resident verification, survey review, announcements, or the operational reports. |
+| **System Administrator** | **IT role only, NOT a super-user** (adviser revision 2026-09): staff user accounts (2.8.1), Backup & Restore (2.8.3), and the Audit Trail report (read  for troubleshooting). **No** access to any resident / household / blotter / document / revenue / officials record, resident verification, census review, announcements, or the operational reports. |
 | **Barangay Chairman** | Everything the Secretary can do, **plus** Officials & Staff records and the Audit Trail report. **No** user accounts, **no** backup/restore. |
-| **Barangay Secretary** | Resident/household/blotter/document/revenue records, resident verification, survey review, the five operational reports, announcements, court reservations. **No** Officials records, **no** Audit Trail, **no** system config. Verifies and finalizes resident data that BHWs collect. |
-| **Barangay Health Worker (BHW)** | Data-collection modules only: Survey intake + review, and (2026-10, to take work off the Secretary) **Household Records view/add/edit** (not archive). Intake can pin a household and add its members in a row ("Save and add another member"). Also (2026-10-09, household roster work): marks households surveyed in a **Survey Round** (`survey_rounds.view/mark`; opening and closing a round is Chairman/Secretary), enters and submits the quarterly **CBMR** (`cbmr.view/edit/submit`; totals only, no per-person health data), and can open two reports, **Household Composition** and **Educational Attainment** (the ALS list). **No** document processing, the other operational reports, system config, or audit trail. *None of this is in the approved role table: the user reported on 2026-10-09 that the adviser approved it, but no document is on file, so confirm before defense.* |
-| **Resident** | Public portal: register (GPS + gov-ID verification), request documents, track requests, reserve the court, take the survey, view announcements, use the chatbot. |
+| **Barangay Secretary** | Resident/household/blotter/document/revenue records, resident verification, census review, the five operational reports, announcements, court reservations. **No** Officials records, **no** Audit Trail, **no** system config. Verifies and finalizes resident data that BHWs collect. |
+| **Barangay Health Worker (BHW)** | Data-collection modules only: Census intake + review, and (2026-10, to take work off the Secretary) **Household Records view/add/edit** (not archive). Intake can pin a household and add its members in a row ("Save and add another member"). Also (2026-10-09, household roster work): marks households counted in a **Census Round** (`survey_rounds.view/mark`; opening and closing a round is Chairman/Secretary), enters and submits the quarterly **CBMR** (`cbmr.view/edit/submit`; totals only, no per-person health data), and can open two reports, **Household Composition** and **Educational Attainment** (the ALS list). **No** document processing, the other operational reports, system config, or audit trail. *None of this is in the approved role table: the user reported on 2026-10-09 that the adviser approved it, but no document is on file, so confirm before defense.* |
+| **Resident** | Public portal: register (GPS + gov-ID verification), request documents, track requests, reserve the court, take the census, view announcements, use the chatbot. |
 
 Every new endpoint/page: gate it explicitly, never rely on hiding a menu
 link. For an **operational module** (records, services, reports), add a
@@ -64,7 +64,7 @@ documents, that's stale  the four above are canonical.
 
 ## Module map (post-revision  see docs/MODULE_SPEC.md for full detail)
 **1.0 Residents Portal**
-- 1.1 Services → Document Request · Request Tracker · Survey · Court Reservation
+- 1.1 Services → Document Request · Request Tracker · Census · Court Reservation
   > REVISION (2026-10, per adviser): no staff approval for court
   > reservations  paid = `Confirmed`; staff cancel or reschedule, refunds
   > are manual and tracked (`refund_status`); residents can't cancel, with
@@ -126,7 +126,7 @@ work here; the System Administrator does NOT (see the role table above).
   there is no longer a `reports/index.php` menu page);
   the matrix UI is `modules/admin/permissions/` (Admin-only via
   `require_role`, logs every toggle); and the three resident e-service
-  pages (document-request / court-reservation / survey  the `index.php`
+  pages (document-request / court-reservation / census  the `index.php`
   form and `controller.php` submit of each) call
   `require_feature('eservice.*')`, with `services.php` showing a disabled
   "Temporarily unavailable" card when a flag is off. Tracker / view /
@@ -176,12 +176,12 @@ work here; the System Administrator does NOT (see the role table above).
   file (2026-10): `user_logs` has `user_id` (staff, incl. the `system`
   account) and `resident_id` (resident), at most one set. Never pass a
   `resident_records.id` to `log_activity()`. Only document requests use
-  it so far; registration / court / survey still `error_log()`.
+  it so far; registration / court / census still `error_log()`.
 - Two tables in the schema are **proposed additions**, not in the
   original data dictionary: `households` and `survey_submissions`
   (plus small lookup tables: `user_access`, `payment_type`,
   `document_request_status`, `backup_logs`). They're needed to satisfy
-  the revisions (Household split out, BHW-verified survey workflow).
+  the revisions (Household split out, BHW-verified census workflow).
   Confirm with the adviser before defense if the panel expects the ERD
   to match 1:1; the SQL comments flag each one.
 

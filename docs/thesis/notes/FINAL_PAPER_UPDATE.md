@@ -31,7 +31,7 @@ export PNG, then right-click the picture in Word and choose Change Picture.
 | Total | 297 | 1910 | 1910 |
 
 Every table is generated from `testing/results.json`. The run now includes the census functions (sitios,
-survey rounds, field work, quarterly CBMR) and the four newer reports (`testing/suite_census.py`).
+census rounds, field work, quarterly CBMR) and the four newer reports (`testing/suite_census.py`).
 Several older tests had gone stale after later code changes and were updated, not the system: forms now
 accept only listed sitios, Revenue now includes court fees, voter status has two spellings, the intake form pins
 a household, and the seeded data issues documents to the test resident. No defect in the system was found.
@@ -49,7 +49,7 @@ put them in `uat/ratings.csv` and `uat/tasks.csv` (delete the made-up FAKE rows 
 - Items 1 to 7 match the system and the test tables. No change.
 - Item 8 listed six reports. The system has ten (vaccination, employment, household composition and
   educational attainment were missing). It now lists all of them and says which were tested.
-- New item 9: census recording (survey rounds, field work, CBMR, sitios). It had no conclusion.
+- New item 9: census recording (census rounds, field work, CBMR, sitios). It had no conclusion.
 - Item 9 became 10. The test count now says unit, integration and system, and the last sentence cites the approval letter.
 - Recommendations: the bullet "add the vaccinated and unemployed reports" was wrong (they exist). It now
   asks for automated tests of the census functions and the four newer reports.

@@ -190,7 +190,7 @@ Use the incognito window. Log in at `<site>/staff` as `mock.secretary`.
 - **Expect:** A printable certificate with a small QR code, and the entry in **Issued today**.
 
 ### 2.5 Review what residents sent
-- **Where:** **E-Services**, **Survey Review**.
+- **Where:** **E-Services**, **Census Review**.
 - **Do:** Open the household report for "Baby Dimaano" (Submitted Via: Household) with **Review**.
   Choose **Genuinely new resident** and press **Verify & Merge**.
 - **Say:** "Reports from residents and from health workers all arrive here. The system flags
@@ -198,8 +198,8 @@ Use the incognito window. Log in at `<site>/staff` as `mock.secretary`.
   twice."
 - **Expect:** The submitted details next to the matching record (none here, it is a new person), then a success message after verifying.
 
-### 2.6 The DILG survey round
-- **Where:** **E-Services**, **Survey Rounds**.
+### 2.6 The DILG census round
+- **Where:** **E-Services**, **Census Rounds**.
 - **Do:** Point at **DILG request 2026**. It is open with several households already marked.
 - **Say:** "When DILG asks for household data, the barangay opens a round. It covers every
   household and shows what is done and what is left."
@@ -220,7 +220,7 @@ Use the incognito window. Log in at `<site>/staff` as `mock.secretary`.
 Log out and log in as `mock.bhw`.
 
 ### 3.1 The household visit list
-- **Where:** **E-Services**, **Survey Rounds**, then **Start field work**.
+- **Where:** **E-Services**, **Census Rounds**, then **Start field work**.
 - **Do:** Leave **Whose** on **Mine** (the seeded data gives Teresita household numbers 1 to 70, so HH-AP-014 is hers), then choose **Sitio Aplaya** in the Sitio filter.
 - **Say:** "Teresita is going door to door. The Secretary gave her a range of household numbers, so this
   list shows only her own houses that she still has to visit, and tells her what is missing in each."
@@ -250,9 +250,9 @@ Log out and log in as `mock.bhw`.
 
 ### 3.5 Save and mark the house done
 - **Where:** The bar at the bottom of the screen.
-- **Do:** Press **Save and mark surveyed**.
-- **Say:** "Saved and marked as surveyed in one step, and the next house opens automatically."
-- **Expect:** A message such as "Facilities saved; 3 member changes sent to the Secretary for review; household HH-AP-014 marked surveyed. Here is the next household."
+- **Do:** Press **Save and mark counted**.
+- **Say:** "Saved and marked as counted in one step, and the next house opens automatically."
+- **Expect:** A message such as "Facilities saved; 3 member changes sent to the Secretary for review; household HH-AP-014 marked counted. Here is the next household."
 
 ### 3.6 The quarterly report (CBMR)
 - **Where:** **Reports**, **CBMR (Quarterly)**.
@@ -264,7 +264,7 @@ Log out and log in as `mock.bhw`.
 - **Expect:** The counter drops as you type.
 
 ### 3.7 Back to the Secretary (60 seconds)
-- **Where:** Log out, log in as `mock.secretary`, open **Survey Review**.
+- **Where:** Log out, log in as `mock.secretary`, open **Census Review**.
 - **Do:** Press the **HH-AP-014** link in the blue banner ("Changes from household visits are waiting"), then **Approve the changes that are ready**.
 - **Say:** "The Secretary sees the old and new value of every change from the visit and approves
   them in one click. Anything unusual, for example two heads, stays for a closer look."
@@ -308,11 +308,11 @@ Log out and log in as `mock.chairman`.
 - **Do:** Show the latest rows: Maribel's approval, the field-work changes, the issued document.
 - **Say:** "Every important action is recorded with who did it and when, and the log holds no
   personal details. The Chairman reviews this, including what the Administrator does."
-- **Expect:** Rows such as "Verified survey submission" and "Field work: updated facilities of
+- **Expect:** Rows such as "Verified census submission" and "Field work: updated facilities of
   household".
 
 ### 4.6 Closing the round (do not click during the defense)
-- **Where:** **Survey Rounds**, the open round.
+- **Where:** **Census Rounds**, the open round.
 - **Say:** "At the end of the sweep the Chairman or Secretary closes the round, which freezes the
   totals so the figures sent to DILG cannot change later." Describe it; do not press it, or the
   demo data must be reseeded.
@@ -339,9 +339,9 @@ Log out and log in as `mock.admin`.
 
 ### 5.3 Role permissions
 - **Where:** **Role Permissions**.
-- **Do:** Show the matrix for Chairman, Secretary and Health Worker. Turn **Census Survey**
+- **Do:** Show the matrix for Chairman, Secretary and Health Worker. Turn **census**
   off under **Resident e-services**, **Save changes**, then show the resident Home page (the
-  Survey card reads "Temporarily unavailable"), then turn it back on.
+  Census card reads "Temporarily unavailable"), then turn it back on.
 - **Say:** "The Administrator decides which role can do what, and can switch a resident e-service
   on or off, without touching any code."
 - **Expect:** The toggle is saved and logged in the Audit Trail.
@@ -376,7 +376,7 @@ residents accept the privacy terms before registering.
 duties. An IT account has no reason to see a resident's details or a financial record. The
 Chairman reviews the Administrator's actions in the Audit Trail.
 
-**How do you stop duplicate residents?** Each survey is compared with existing records by name and
+**How do you stop duplicate residents?** Each census is compared with existing records by name and
 birth date, and by ID number. A match is flagged and a person decides before anything is merged.
 
 **How do payments work?** PayMongo creates a payment link per request. When it is paid, PayMongo
@@ -407,7 +407,7 @@ not deleted. They drop out of the active reports and the household counts, but t
   approved role table. The adviser's approval was reported verbally; no written record is on file.
 - The written proposal still says the Administrator has full access. The IT-only revision came
   later from the adviser.
-- The **household** and **survey** tables, the survey rounds, CBMR and signatory tables are not in
+- The **household** and **census** tables, the census rounds, CBMR and signatory tables are not in
   the original data dictionary and are flagged for the adviser.
 - The 2026-10 document-request and court-reservation revisions have adviser sign-offs recorded in
   their plan files. Check them before the defense.
@@ -418,7 +418,7 @@ not deleted. They drop out of the active reports and the household counts, but t
   date-range total and the purge of rejected registrations. Avoid filtering Revenue by date on
   stage.
 - The sample data is made up. Names, houses and numbers do not belong to real people. Sitio Aplaya
-  comes from the barangay's own survey sample; the other sitio names are placeholders.
+  comes from the barangay's own census sample; the other sitio names are placeholders.
 
 ## If something goes wrong
 

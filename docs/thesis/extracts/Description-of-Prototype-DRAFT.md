@@ -66,7 +66,7 @@ Barangay Secretary verifies it.
 
 The figure above displays the home page, which lists the e-services as cards.
 
-**Service cards**: Document Request, Court Reservation and the Survey. A visitor who is not logged in sees a "Login required" tag on each card.
+**Service cards**: Document Request, Court Reservation and the Census. A visitor who is not logged in sees a "Login required" tag on each card.
 
 **Temporarily unavailable**: A tag that replaces the link when the System Administrator has switched a service off.
 
@@ -118,11 +118,11 @@ The figure above displays the reservation of the barangay court.
 
 **My Reservations**: Lists the reservations of the resident with their status.
 
-**Figure 48: Survey Interface**
+**Figure 48: Census Interface**
 
 ![Figure 48](../figures/fig-48-survey.jpg)
 
-The figure above displays the census survey, which is filled in by the resident.
+The figure above displays the census, which is filled in by the resident.
 
 **Personal details**: Name, date of birth, gender, civil status, religion, nationality, place of birth, occupation and contact number, filled in from the record of the resident.
 
@@ -134,7 +134,7 @@ The figure above displays the census survey, which is filled in by the resident.
 
 **Voter status and Precinct number**: The voter details.
 
-**Submit**: Sends the survey for review. It changes no record until the Secretary approves it. A waiting survey is updated and not duplicated when the resident saves again.
+**Submit**: Sends the census for review. It changes no record until the Secretary approves it. A waiting census is updated and not duplicated when the resident saves again.
 
 **Figure 49: My Household Interface**
 
@@ -160,7 +160,7 @@ The figure above displays the announcements and the chatbot.
 
 **Chat button**: Opens the chatbot at the bottom right of every page.
 
-**Chatbot**: A rule-based assistant that answers common questions about the documents, the court, the survey, the registration and the contact details of the barangay, and links to the right page.
+**Chatbot**: A rule-based assistant that answers common questions about the documents, the court, the census, the registration and the contact details of the barangay, and links to the right page.
 
 ## Record Management System
 
@@ -220,11 +220,11 @@ The figure above displays the issuing of documents by staff.
 
 **Issued Documents**: Lists every document with its reference code, channel (walk-in or online), amount, date, validity and status, with filters. A document can be viewed, reprinted or revoked.
 
-**Figure 55: Survey Review Interface**
+**Figure 55: Census Review Interface**
 
 ![Figure 55](../figures/fig-55-survey-review.jpg)
 
-The figure above displays the surveys and reports that wait for review.
+The figure above displays the censuses and reports that wait for review.
 
 **Submitted Via and Flag**: Show where a submission came from (online, health worker or household) and whether it may be a duplicate.
 
@@ -238,19 +238,19 @@ The figure above displays the surveys and reports that wait for review.
 
 **Verify clean ones**: Approves, in one click, only the submissions that have no duplicate flag and no problem.
 
-**Figure 56: Survey Rounds Interface**
+**Figure 56: Census Rounds Interface**
 
 ![Figure 56](../figures/fig-56-survey-round.jpg)
 
-The figure above displays the survey rounds, the household sweeps that the DILG asks for.
+The figure above displays the census rounds, the household sweeps that the DILG asks for.
 
 **Open a round**: A name, a start date and a target end date. Only one round is open at a time.
 
 **Start field work and Round totals**: Open the visit list for the health workers and the totals of the round.
 
-**Households**: Lists every household with its members, the sitio, whether a head and the roles are recorded, who covers it and when it was surveyed.
+**Households**: Lists every household with its members, the sitio, whether a head and the roles are recorded, who covers it and when it was counted.
 
-**Mark selected as surveyed and Remove mark**: Record which households are done.
+**Mark selected as counted and Remove mark**: Record which households are done.
 
 **Close round**: Fixes the totals so that they cannot change when residents are edited later.
 
@@ -302,7 +302,7 @@ The figure above displays one household on one screen.
 
 **Add a member who is not listed**: Opens the intake form with the household already chosen.
 
-**Save and Save and mark surveyed**: The second saves, marks the household as surveyed and opens the next one.
+**Save and Save and mark counted**: The second saves, marks the household as counted and opens the next one.
 
 **Approve the changes that are ready**: Shown to the Secretary. Approves the changes of the visit in one click, except those that need a closer look.
 
@@ -384,7 +384,7 @@ The figure above displays what each staff role can do. Only the System Administr
 
 **Role columns and permission rows**: A switch for each action of each module, grouped as Records, Services, Revenue, Settings and Reports.
 
-**Resident e-services**: Switches that turn the document request, the court reservation and the survey on or off for residents.
+**Resident e-services**: Switches that turn the document request, the court reservation and the census on or off for residents.
 
 **Save changes, Discard changes and Reset to defaults**: Apply, cancel or restore the standard permissions. Every change is recorded in the Audit Trail.
 
@@ -435,6 +435,6 @@ The figure above displays the staff accounts, which the System Administrator kee
    described here.** They are older modules already shown in the sample screens. Add a figure for
    each if the panel expects every module.
 4. **v9 also says** "main parts of the prototype" in Table 77 without the census work. Add rows for
-   the survey rounds, house visits, quarterly report and sitios there.
+   the census rounds, house visits, quarterly report and sitios there.
 5. **Control names** were copied from the pages as built on 2026-10-10. If a label changes in the
    system, change it here too.

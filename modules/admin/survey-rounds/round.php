@@ -65,7 +65,7 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= esc($round['name']) ?> | Survey Rounds | <?= esc(BARANGAY_NAME) ?> RMS</title>
+    <title><?= esc($round['name']) ?> | Census Rounds | <?= esc(BARANGAY_NAME) ?> RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -101,7 +101,7 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
             <?php render_admin_sidebar('survey_rounds'); ?>
 
             <div class="main-content">
-                <p class="no-print"><a href="index.php" class="back-link">&larr; Back to survey rounds</a></p>
+                <p class="no-print"><a href="index.php" class="back-link">&larr; Back to census rounds</a></p>
 
                 <div class="round-letterhead">
                     <?php foreach (report_org_lines() as $line): ?><div><?= esc($line) ?></div><?php endforeach; ?>
@@ -121,9 +121,9 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                     <div class="alert alert-<?= esc($message['type'] === 'error' ? 'error' : ($message['type'] === 'success' ? 'success' : 'info')) ?> no-print"><?= esc($message['text']) ?></div>
                 <?php endif; ?>
 
-                <p><strong><?= esc(survey_round_progress_text((int) ($total['surveyed'] ?? 0), (int) ($total['households'] ?? 0))) ?></strong> surveyed.</p>
+                <p><strong><?= esc(survey_round_progress_text((int) ($total['surveyed'] ?? 0), (int) ($total['households'] ?? 0))) ?></strong> counted.</p>
                 <?php $pct = ($total['households'] ?? 0) > 0 ? (int) round($total['surveyed'] * 100 / $total['households']) : 0; ?>
-                <div class="round-meter" role="img" aria-label="<?= $pct ?> percent of households surveyed"><span style="width:<?= $pct ?>%"></span></div>
+                <div class="round-meter" role="img" aria-label="<?= $pct ?> percent of households counted"><span style="width:<?= $pct ?>%"></span></div>
 
                 <?php if ($is_open): ?>
                     <div class="round-actions no-print">
@@ -133,7 +133,7 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                             <form method="post" action="controller.php?action=close&amp;id=<?= $id ?>" class="round-actions__end">
                             <?= csrf_input() ?>
                             <button type="submit" class="btn btn-secondary"
-                                    data-confirm="Close this round? The totals are fixed as of today and cannot be changed afterwards.<?= $not_yet > 0 ? ' ' . $not_yet . ' household' . ($not_yet === 1 ? ' has' : 's have') . ' not been marked surveyed and will be counted as not surveyed.' : '' ?>">
+                                    data-confirm="Close this round? The totals are fixed as of today and cannot be changed afterwards.<?= $not_yet > 0 ? ' ' . $not_yet . ' household' . ($not_yet === 1 ? ' has' : 's have') . ' not been marked counted and will be counted as not counted.' : '' ?>">
                                 Close round
                             </button>
                         </form>
@@ -148,7 +148,7 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                             <tr>
                                 <th scope="col">Sitio / Purok</th>
                                 <th scope="col">Households</th>
-                                <th scope="col">Surveyed</th>
+                                <th scope="col">Counted</th>
                                 <?php foreach ($category_keys as $k): ?><th scope="col"><?= esc($cols[$k]) ?></th><?php endforeach; ?>
                                 <th scope="col">Families</th>
                                 <th scope="col">Not Yet Classified</th>
@@ -203,8 +203,8 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                         <div class="form-group">
                             <label for="status">Show</label>
                             <select id="status" name="status" class="form-select">
-                                <option value="pending" <?= $status_filter === 'pending' ? 'selected' : '' ?>>Not yet surveyed</option>
-                                <option value="surveyed" <?= $status_filter === 'surveyed' ? 'selected' : '' ?>>Surveyed</option>
+                                <option value="pending" <?= $status_filter === 'pending' ? 'selected' : '' ?>>Not yet counted</option>
+                                <option value="surveyed" <?= $status_filter === 'surveyed' ? 'selected' : '' ?>>Counted</option>
                                 <option value="all" <?= $status_filter === 'all' ? 'selected' : '' ?>>All</option>
                             </select>
                         </div>
@@ -227,7 +227,7 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
 
                         <?php if ($can_mark): ?>
                             <div class="report-actions" style="margin-bottom:var(--spacing-8);">
-                                <button type="submit" class="btn btn-primary" formaction="controller.php?action=mark&amp;id=<?= $id ?>">Mark selected as surveyed</button>
+                                <button type="submit" class="btn btn-primary" formaction="controller.php?action=mark&amp;id=<?= $id ?>">Mark selected as counted</button>
                                 <button type="submit" class="btn btn-secondary" formaction="controller.php?action=unmark&amp;id=<?= $id ?>">Remove mark</button>
                             </div>
                         <?php endif; ?>
@@ -244,12 +244,12 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                                         <th scope="col">Head recorded</th>
                                         <th scope="col">Positions recorded</th>
                                         <th scope="col">Covered by</th>
-                                        <th scope="col">Surveyed</th>
+                                        <th scope="col">Counted</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <?php if (!$pagination['rows']): ?>
-                                        <tr><td colspan="9" class="text-center"><?= $status_filter === 'pending' ? 'Every household here has been surveyed.' : 'No households match.' ?></td></tr>
+                                        <tr><td colspan="9" class="text-center"><?= $status_filter === 'pending' ? 'Every household here has been counted.' : 'No households match.' ?></td></tr>
                                     <?php endif; ?>
                                     <?php foreach ($pagination['rows'] as $h): ?>
                                         <tr>

@@ -31,7 +31,7 @@ require_once __DIR__ . '/../../../includes/court-reservations.php'; // section 3
     <ul>
         <li><strong>Document Request</strong>  Barangay Clearance, Certificate of Indigency, Certificate of Residency, and Barangay ID. Online requests from verified residents are issued right away (free documents immediately, others once payment is confirmed), with a set number of printable copies; some documents carry a fee. The Barangay may revoke a document issued in error.</li>
         <li><strong>Court Reservation</strong>  booking the barangay court for a date/time, subject to availability. A reservation is confirmed as soon as its fee is paid; see the reservation policy in section 3. The barangay may block dates for its own use.</li>
-        <li><strong>Survey</strong>  voluntary participation in the community survey; submissions are reviewed and may be merged with your existing resident record by a Barangay Health Worker or the Secretary.</li>
+        <li><strong>Census</strong>  voluntary participation in the community census; submissions are reviewed and may be merged with your existing resident record by a Barangay Health Worker or the Secretary.</li>
         <li><strong>Announcements &amp; Chatbot</strong>  informational only; the chatbot answers common questions with pre-set rules and is not a substitute for official confirmation from barangay staff.</li>
     </ul>
     <p class="form-help">
@@ -117,7 +117,7 @@ require_once __DIR__ . '/../../../includes/court-reservations.php'; // section 3
         </li>
         <li>
             Rejected or withdrawn requests, rejected registrations, reviewed
-            survey forms, and unpaid court reservations are also deleted
+            census forms, and unpaid court reservations are also deleted
             after a set period.
         </li>
     </ul>

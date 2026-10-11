@@ -225,7 +225,7 @@ $self = 'fieldwork.php?id=' . $round_id;
                         <div class="alert alert-info">Nobody has been given this household yet.</div>
                     <?php endif; ?>
                     <?php if ($already_done): ?>
-                        <div class="alert alert-info">This household is already marked as surveyed. You can still update it.</div>
+                        <div class="alert alert-info">This household is already marked as counted. You can still update it.</div>
                     <?php endif; ?>
 
                     <div class="fw-box">
@@ -245,7 +245,7 @@ $self = 'fieldwork.php?id=' . $round_id;
                                     <li class="<?= $c['safe'] ? 'ok' : 'todo' ?>"><span class="mark" aria-hidden="true"><?= $c['safe'] ? '✓' : '•' ?></span><span>
                                         <strong><?= esc($c['name']) ?></strong>:
                                         <?php $parts = []; foreach ($c['changes'] as $label => [$from, $to]) { $parts[] = esc($label) . ': ' . ($from !== '' ? esc($from) . ' to ' : '') . '<strong>' . esc($to) . '</strong>'; } echo implode('; ', $parts); ?>
-                                        <?php if (!$c['safe']): ?><br><small class="text-muted"><?= esc($c['problem']) ?> Review it in Survey Review.</small><?php endif; ?>
+                                        <?php if (!$c['safe']): ?><br><small class="text-muted"><?= esc($c['problem']) ?> Review it in Census Review.</small><?php endif; ?>
                                     </span></li>
                                 <?php endforeach; ?>
                             </ul>
@@ -353,9 +353,9 @@ $self = 'fieldwork.php?id=' . $round_id;
                         <div class="fw-bar">
                             <button type="submit" class="btn btn-secondary">Save</button>
                             <?php if ($can_mark): ?>
-                                <?php $confirm = $open_items . ' thing' . ($open_items === 1 ? ' is' : 's are') . ' still not filled in. Mark this household as surveyed anyway?'; ?>
+                                <?php $confirm = $open_items . ' thing' . ($open_items === 1 ? ' is' : 's are') . ' still not filled in. Mark this household as counted anyway?'; ?>
                                 <button type="submit" class="btn btn-primary" name="mark" value="1"<?= $open_items > 0 ? ' data-confirm="' . esc($confirm) . '"' : '' ?>>
-                                    Save and mark surveyed
+                                    Save and mark counted
                                 </button>
                             <?php endif; ?>
                         </div>

@@ -1,7 +1,7 @@
 # Census updates for four parts of the paper (draft)
 
 The paper (v9) already has these four parts, but they do not yet cover the census work
-(survey rounds, house visits, the CBMR, sitios, the near-duplicate check). Appendix D is empty.
+(census rounds, house visits, the CBMR, sitios, the near-duplicate check). Appendix D is empty.
 Each part below says where it goes and what to paste.
 
 ---
@@ -12,7 +12,7 @@ Each part below says where it goes and what to paste.
 
 After the records, e-services and reports were working, the developers added the census work that
 the barangay does by hand: the household roster visit and the quarterly Community-Based Monitoring
-System (CBMR) report. They built it in four steps. First, a Survey Round, which the Chairman or the
+System (CBMR) report. They built it in four steps. First, a Census Round, which the Chairman or the
 Secretary opens for a period and in which each Barangay Health Worker is given a range of household
 numbers, with an optional sitio. Second, Field Work, a page where the Health Worker opens a household,
 goes through a checklist, records the facilities, and sends changes to the members for review instead
@@ -33,7 +33,7 @@ barangay are spelled the same everywhere. The relevant code is in Appendix B.13 
 Comment-free copies are in `docs/thesis/source-code/includes/`. Paste each file under its heading, as
 in B.1 to B.12.
 
-**B.13 Survey rounds and household ranges.** A survey round lists the households to visit, and each
+**B.13 Census rounds and household ranges.** A census round lists the households to visit, and each
 Health Worker gets a range of household numbers so that two workers do not visit the same house.
 Files: `includes/survey-rounds.php`, `includes/round-assignments.php`.
 
@@ -59,8 +59,8 @@ Also: B.1 still has its comments in v9. Replace it with `docs/thesis/source-code
 
 | No. | Task | Expected result |
 |---|---|---|
-| S13 | Give a range of households to a Health Worker in a survey round | The range is saved and the worker sees only those households under My households |
-| S14 | Do a house visit in Field Work and save it as surveyed | The household is marked surveyed and the visit is saved |
+| S13 | Give a range of households to a Health Worker in a census round | The range is saved and the worker sees only those households under My households |
+| S14 | Do a house visit in Field Work and save it as counted | The household is marked counted and the visit is saved |
 | S15 | Approve the changes from a house visit | The member changes appear in the resident records |
 | S16 | Fill in and submit the quarterly CBMR | The totals are saved and the report is marked submitted |
 
@@ -93,7 +93,7 @@ resident). Put the figure number under each picture.
 
 **D.2 Sample Output**
 
-- List of households to visit in a survey round: `fig-58-field-work-list.jpg`
+- List of households to visit in a census round: `fig-58-field-work-list.jpg`
 - Quarterly CBMR list: `fig-60a-cbmr-list.jpg`
 - Resident records list: `fig-52-resident-records.jpg`
 - Issued documents and their numbered copies: `fig-46-my-documents.jpg`

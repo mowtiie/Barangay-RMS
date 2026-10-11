@@ -58,7 +58,7 @@ as described in the next pages. Each user sees only the modules of the role.
 
 **How to Use:**
 
-1. Scroll to **Our E-Services** to see the services: Document Request, Survey, Court Reservation and Verify a Document.
+1. Scroll to **Our E-Services** to see the services: Document Request, Census, Court Reservation and Verify a Document.
 2. A card marked **Login required** needs you to log in first. A card marked **Temporarily unavailable** has been switched off by the barangay.
 3. Press **Get started** on a card to open that service.
 4. Press **Verify a document** to check a document with its QR code or reference code. This needs no login.
@@ -100,18 +100,18 @@ as described in the next pages. Each user sees only the modules of the role.
 5. Press **Proceed to Payment** and pay on the PayMongo page. The reservation is confirmed as soon as the payment goes through.
 6. Press **My Reservations** to see your bookings and their status.
 
-## Survey Instruction
+## Census Instruction
 
-![Survey](../figures/fig-48-survey.jpg)
+![Census](../figures/fig-48-survey.jpg)
 
 **How to Use:**
 
-1. Open **Survey** in the side menu. If you already sent one, its status is shown at the top.
+1. Open **Census** in the side menu. If you already sent one, its status is shown at the top.
 2. Check **Personal information**, **Background**, **Contact and address**, **Work, education and sectors** and **Voter information and ID photo**. Your record fills in what the barangay already has.
 3. Choose your **Sitio** from the list and type your **House number**.
 4. Choose your **Employment status**, **Highest education reached**, **Role in the family** and **Which family in the house**.
 5. Tick any box that applies: person with disability, solo parent, overseas Filipino worker or out-of-school youth.
-6. Press **Submit Survey** (or **Update My Survey** if you already sent one). The barangay staff review it before anything in your record changes. If you save again while it waits, it replaces the first one.
+6. Press **Submit Census** (or **Update My Census** if you already sent one). The barangay staff review it before anything in your record changes. If you save again while it waits, it replaces the first one.
 
 ## My Household Instruction
 
@@ -124,7 +124,7 @@ as described in the next pages. Each user sees only the modules of the role.
 3. Choose the **Role in the family** and, only when a second family lives in the house, **Which family in the house**.
 4. Add the occupation, employment status, highest education and a mobile number if you know them.
 5. Press **Send for review**. Under **Reports you have sent** you can see whether each report is Pending, Approved or Declined, with the reason when it is declined.
-6. A person who has their own account should register and answer the survey themselves.
+6. A person who has their own account should register and answer the census themselves.
 
 ## Announcements and Chatbot Instruction
 
@@ -189,28 +189,28 @@ as described in the next pages. Each user sees only the modules of the role.
 5. Press **Issue & Print**. The document is issued with its QR code and the payment goes to the Revenue Records.
 6. Open the **Issued Documents** tab to see every document by reference code, channel, amount, date and status. Open one with **View** to reprint it or revoke it.
 
-## Survey Review Instruction (Chairman and Secretary)
+## Census Review Instruction (Chairman and Secretary)
 
-![Survey review](../figures/fig-55-survey-review.jpg)
+![Census review](../figures/fig-55-survey-review.jpg)
 
 **How to Use:**
 
-1. Open **E-Services, Survey Review**. Pending submissions are listed. **Submitted Via** shows whether it came online, from a health worker or from a household report. **Flag** shows a possible duplicate.
+1. Open **E-Services, Census Review**. Pending submissions are listed. **Submitted Via** shows whether it came online, from a health worker or from a household report. **Flag** shows a possible duplicate.
 2. Tick a row and press **Review**. The submitted details are shown next to the matching record, with a note about people on file or waiting who look similar.
 3. Choose **Genuinely new resident** or **Update to an existing resident**, then press **Verify & Merge**. To decline it, type the reason and press **Reject**.
 4. Press **Verify clean ones** to approve in one click only the submissions that have no flag and no problem.
 5. When a blue banner says that changes from household visits are waiting, press the household link. Check the changes and press **Approve the changes that are ready**.
 
-## Survey Rounds Instruction
+## Census Rounds Instruction
 
-![Survey round](../figures/fig-56-survey-round.jpg)
+![Census round](../figures/fig-56-survey-round.jpg)
 
 **How to Use:**
 
-1. Open **E-Services, Survey Rounds**. The Chairman or Secretary types a **Name**, a **Start date** and a **Target end date**, and presses **Open round**. Only one round is open at a time.
-2. On the round page, the progress bar and the table show how many households are surveyed in each sitio and the household composition counts.
+1. Open **E-Services, Census Rounds**. The Chairman or Secretary types a **Name**, a **Start date** and a **Target end date**, and presses **Open round**. Only one round is open at a time.
+2. On the round page, the progress bar and the table show how many households are counted in each sitio and the household composition counts.
 3. Press **Go to field work** to open the visit list, or **Give out households** to divide the work.
-4. In the **Households** list, tick households and press **Mark selected as surveyed**, or **Remove mark** to undo it.
+4. In the **Households** list, tick households and press **Mark selected as counted**, or **Remove mark** to undo it.
 5. When the sweep is finished, the Chairman or Secretary presses **Close round**. The totals are fixed and cannot change afterwards.
 
 ## Give Out Households Instruction (Chairman and Secretary)
@@ -231,7 +231,7 @@ as described in the next pages. Each user sees only the modules of the role.
 
 **How to Use:**
 
-1. Open **E-Services, Survey Rounds** and press **Start field work**.
+1. Open **E-Services, Census Rounds** and press **Start field work**.
 2. The list opens on **Whose: Mine** and **Show: Still to visit**. Change **Whose** to Everyone's or Nobody's yet, and use **Sitio / Purok** or the search box to narrow the list.
 3. Each card shows the household number, the address, the members, who covers it and what is missing.
 4. Press **Visit** to open a household.
@@ -249,7 +249,7 @@ as described in the next pages. Each user sees only the modules of the role.
 3. Choose the **Toilet**, **Water source** and **Garbage disposal** of the house. Leave **Not recorded** if you could not check.
 4. For each member, choose the **Role in the family**, **Which family** (Family 1 unless a second family lives in the house), the **Highest education** and the **Work**. Choose "undergraduate" if the level was not finished.
 5. Press **Add a member who is not listed** for a person who is missing.
-6. Press **Save**, or **Save and mark surveyed** to save, mark the household as done and open the next one. The changes to people go to the Secretary for approval.
+6. Press **Save**, or **Save and mark counted** to save, mark the household as done and open the next one. The changes to people go to the Secretary for approval.
 
 ## Quarterly Report (CBMR) Instruction
 
@@ -312,7 +312,7 @@ as described in the next pages. Each user sees only the modules of the role.
 
 1. Open **Role Permissions**. Each row is an action of a module and each column is a role.
 2. Press a switch to turn an action on or off for a role. The Administrator's own access cannot be changed here.
-3. Under **Resident e-services**, turn the document request, the court reservation or the survey on or off for all residents.
+3. Under **Resident e-services**, turn the document request, the court reservation or the census on or off for all residents.
 4. Press **Save changes**, or **Discard changes** to cancel. **Reset to defaults** brings back the standard permissions. Every change is written to the Audit Trail.
 
 ## Backup and Restore Instruction (System Administrator)

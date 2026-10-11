@@ -74,7 +74,7 @@ function handle_decide(): void
     $submission = $stmt->fetch();
 
     if (!$submission) {
-        redirect('index.php', 'Survey submission not found.', 'error');
+        redirect('index.php', 'Census submission not found.', 'error');
     }
     if ($submission['verification_status'] !== VERIFICATION_PENDING) {
         redirect('index.php', 'This submission was already decided.', 'error');
@@ -102,7 +102,7 @@ function handle_decide(): void
 
         if ($update->rowCount() > 0) {
             survey_photo_delete($data['_photo'] ?? null); // a rejected submission's photo is never used
-            log_activity($staff_id, "Rejected survey submission #$id  reason: $reason");
+            log_activity($staff_id, "Rejected census submission #$id  reason: $reason");
             redirect('index.php', 'Submission rejected.', 'success');
         }
         redirect('index.php', 'This submission was already decided by someone else.', 'error');
@@ -212,7 +212,7 @@ function handle_decide(): void
         if ($new_photo !== null) {
             @unlink(dirname(__DIR__, 3) . '/uploads/' . $new_photo);
         }
-        error_log('Survey verify/merge failed: ' . $e->getMessage());
+        error_log('Census verify/merge failed: ' . $e->getMessage());
         redirect('review.php?id=' . $id, 'Something went wrong while merging this submission. Please try again.', 'error');
     }
 
@@ -225,7 +225,7 @@ function handle_decide(): void
     } elseif ($survey_photo) {
         $verb .= ', submitted photo not used';
     }
-    log_activity($staff_id, "Verified survey submission #$id  $verb");
+    log_activity($staff_id, "Verified census submission #$id  $verb");
     redirect('index.php', "Submission verified and $verb.", 'success');
 }
 
@@ -318,12 +318,12 @@ function handle_bulk_verify(): void
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
-            error_log("Bulk survey verify #$id failed: " . $e->getMessage());
+            error_log("Bulk census verify #$id failed: " . $e->getMessage());
             $skipped['incomplete']++;
             continue;
         }
 
-        log_activity($staff_id, "Verified survey submission #$id  added as new resident #$target_id (bulk)");
+        log_activity($staff_id, "Verified census submission #$id  added as new resident #$target_id (bulk)");
         $verified++;
     }
 
@@ -360,7 +360,7 @@ function handle_intake(): void
     if (empty($errors)) {
         $waiting = find_pending_survey_duplicate($pdo, $data);
         if ($waiting) {
-            $errors[] = 'A survey for this person (same name and date of birth) is already waiting for review since '
+            $errors[] = 'A census for this person (same name and date of birth) is already waiting for review since '
                 . format_date($waiting['date_added'], 'M j, Y') . '. Ask the Secretary to review or reject it first.';
         }
     }
@@ -432,7 +432,7 @@ function handle_intake(): void
         // normally.
         log_activity(
             (int) $_SESSION['user_id'],
-            "BHW intake: submitted survey #$new_id" . ($dup_flag ? '  possible duplicate flagged' : '') . (isset($data['_photo']) ? ' (with ID photo)' : '')
+            "BHW intake: submitted census #$new_id" . ($dup_flag ? '  possible duplicate flagged' : '') . (isset($data['_photo']) ? ' (with ID photo)' : '')
         );
 
         // "Save and add another member": keep the household / sitio / house
@@ -456,10 +456,10 @@ function handle_intake(): void
             redirect(BASE_URL . '/modules/admin/survey-rounds/fieldwork.php?id=' . $back_round . '&household=' . $household_id, "Saved $full_name. It goes to the Secretary for review.", 'success');
         }
 
-        redirect('index.php', "Survey recorded for $full_name. It will still go through the same review as an online submission." . ($similar || $match ? ' Note: someone similar is already on file, so the Secretary will compare them.' : ''), 'success');
+        redirect('index.php', "Census recorded for $full_name. It will still go through the same review as an online submission." . ($similar || $match ? ' Note: someone similar is already on file, so the Secretary will compare them.' : ''), 'success');
     } catch (PDOException $e) {
         survey_photo_delete($data['_photo'] ?? null);
-        error_log('BHW survey intake failed: ' . $e->getMessage());
+        error_log('BHW census intake failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
         redirect('bhw-intake.php');
     }
@@ -514,7 +514,7 @@ function handle_approve_visit(): void
                 }
                 $pdo->commit();
                 $approved++;
-                log_activity($staff_id, 'Verified survey submission #' . $c['id'] . ' from a field work visit, updated resident #' . (int) $c['match']['id']);
+                log_activity($staff_id, 'Verified census submission #' . $c['id'] . ' from a field work visit, updated resident #' . (int) $c['match']['id']);
             } catch (PDOException $e) {
                 if ($pdo->inTransaction()) {
                     $pdo->rollBack();
@@ -528,6 +528,6 @@ function handle_approve_visit(): void
     }
 
     $text = $approved . ' change' . ($approved === 1 ? '' : 's') . ' approved.'
-        . ($left > 0 ? ' ' . $left . ' could not be approved in bulk and are still in Survey Review for a closer look.' : '');
+        . ($left > 0 ? ' ' . $left . ' could not be approved in bulk and are still in Census Review for a closer look.' : '');
     redirect($back, $text, $approved > 0 ? 'success' : 'info');
 }

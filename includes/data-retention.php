@@ -83,11 +83,11 @@ function retention_rule_catalog(): array
             'kept'   => 'Which type of ID you used, who reviewed your registration, and when.',
         ],
         'survey_reviewed' => [
-            'label'  => 'Reviewed survey submissions',
+            'label'  => 'Reviewed census submissions',
             'from'   => 'the review date', // staff-facing (settings page)
             'default_days' => 30, 'min_days' => 7, 'max_days' => 365,
-            'short'  => 'reviewed survey submissions deleted',
-            'data'   => 'Census survey submissions (online, BHW-assisted, or a household member reporting another member), including any ID photo attached to one',
+            'short'  => 'reviewed census submissions deleted',
+            'data'   => 'Census submissions (online, BHW-assisted, or a household member reporting another member), including any ID photo attached to one',
             'starts' => 'after barangay staff reviewed them',
             'action' => 'Deleted. An attached ID photo is deleted as soon as staff review the submission.',
             'kept'   => 'Approved answers are already part of your resident record, which is an official census record and is kept, together with the ID photo if staff approved it for your Barangay ID.',
@@ -577,7 +577,7 @@ function retention_rule_survey_reviewed(PDO $pdo, int $actor, string $uploads_di
                     }
                     return $d->rowCount();
                 },
-                "Data retention: deleted reviewed survey submission #{$r['id']}, {$days} days after review."
+                "Data retention: deleted reviewed census submission #{$r['id']}, {$days} days after review."
             );
         }
     );
