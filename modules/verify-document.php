@@ -10,9 +10,10 @@
  * (includes/document-requests.php) bounds: every MISS writes a document_verify_attempts row so a burst
  * of wrong guesses from one IP is throttled. Every lookup, hit or miss, goes to error_log() (user_logs
  * needs a staff user).
- * The response stays minimal (RA 10173): document type, reference code, the name it was issued to, the
- * purpose (a verifier must know what it was issued FOR), release date and validity. No contact
- * details, address or birth date.
+ * The response shows only what proves the document is genuine (RA 10173, adviser 2026-10): status,
+ * document type, reference code, which numbered copy, release date and validity. It never shows the
+ * name of the person, the purpose, or any contact detail; the person checking compares the code and
+ * dates with the paper in their hand.
  * With no code it is a form-first landing page; with a code it shows one result state (genuine,
  * genuine but expired, not found, too many attempts) and a "Checked on" time, since people screenshot
  * it as proof.
@@ -20,12 +21,6 @@
 
 require_once __DIR__ . '/../includes/init.php';
 require_once __DIR__ . '/../includes/document-requests.php';
-
-// Rate limiting (document_verify_is_locked_out() / record_failed_document_verify() /
-// clear_document_verify_attempts(), DOCUMENT_VERIFY_LOCKOUT_*) now lives in
-// includes/document-requests.php, shared with the chatbot's code lookup
-// (modules/resident/chatbot/controller.php)  see that file's own doc
-// comment for why.
 
 $code = trim($_GET['code'] ?? '');
 
@@ -60,10 +55,10 @@ if ($code !== '') {
         // scan can say WHICH copy this is. Tried first; a pre-revision
         // document's QR carries the request-level qr_code_value below.
         $stmt = $pdo->prepare(
-            "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.docreq_purpose,
+            "SELECT dr.ref_code,
                     dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name, dr.revoked_at,
                     dr.channel, dr.copies_allowed, dr.copies_granted,
-                    dc.copy_no, dc.kind, dc.printed_at,
+                    dc.copy_no, dc.kind,
                     (SELECT COUNT(*) FROM document_copies o WHERE o.docreq_id = dr.id AND o.kind = 'original') AS originals
              FROM document_copies dc
              JOIN document_request dr ON dr.id = dc.docreq_id
@@ -78,7 +73,7 @@ if ($code !== '') {
     }
     if (!$locked_out && $record === null && strlen($code) === 32 && ctype_xdigit($code)) {
         $stmt = $pdo->prepare(
-            "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.docreq_purpose,
+            "SELECT dr.ref_code,
                     dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name, dr.revoked_at
              FROM document_request dr
              LEFT JOIN document_type dt ON dr.doc_type = dt.id
@@ -91,7 +86,7 @@ if ($code !== '') {
         $record = $stmt->fetch() ?: null;
     } elseif (!$locked_out && strlen($code) === 6) {
         $stmt = $pdo->prepare(
-            "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.docreq_purpose,
+            "SELECT dr.ref_code,
                     dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name, dr.revoked_at
              FROM document_request dr
              LEFT JOIN document_type dt ON dr.doc_type = dt.id
@@ -126,9 +121,6 @@ if ($code !== '') {
     }
 }
 
-$full_name = $record
-    ? trim($record['firstname'] . ' ' . ($record['midname'] ? $record['midname'] . ' ' : '') . $record['lastname'])
-    : '';
 $released_on = $record ? docreq_issued_on($record) : null;
 
 // Document validity (includes/document-validity.php): whether this
@@ -173,7 +165,7 @@ $verify_url = BASE_URL . '/modules/verify-document.php';
 $retry_value = strlen($code) === 6 ? strtoupper($code) : '';
 
 $page_title = 'Verify a Document | Barangay Balibago, Lian, Batangas';
-// Shows a resident's name and document details: never list it in search
+// Shows document details: never list it in search
 // results (RA 10173). Deliberately NOT disallowed in robots.txt, so a
 // crawler can read this noindex instead of listing the bare URL.
 $robots = 'noindex, nofollow';
@@ -437,7 +429,7 @@ require __DIR__ . '/resident/partials/header.php';
             column-gap: var(--spacing-24);
         }
 
-        /* Name and purpose can be long: give them the full row. */
+        /* The copy line can be long: give it the full row. */
         .verify-details .verify-details-wide {
             grid-column: 1 / -1;
         }
@@ -528,10 +520,6 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
             <?php endif; ?>
 
             <dl class="verify-details">
-                <div class="verify-details-wide">
-                    <dt>Issued to</dt>
-                    <dd><?= esc($full_name) ?></dd>
-                </div>
                 <div>
                     <dt>Document</dt>
                     <dd><?= esc($record['doctype_name'] ?? 'Barangay document') ?></dd>
@@ -543,13 +531,9 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
                 <?php if (!empty($record['copy_no'])): ?>
                     <div class="verify-details-wide">
                         <dt>Copy</dt>
-                        <dd><?= esc(docreq_copy_label($record)) ?>, printed <?= esc(format_date($record['printed_at'], 'F d, Y g:i A')) ?></dd>
+                        <dd><?= esc(docreq_copy_label($record)) ?></dd>
                     </div>
                 <?php endif; ?>
-                <div class="verify-details-wide">
-                    <dt>Purpose</dt>
-                    <dd><?= esc($record['docreq_purpose'] ?: 'Not recorded') ?></dd>
-                </div>
                 <div>
                     <dt>Date released</dt>
                     <dd><?= esc(format_date($released_on, 'F d, Y')) ?></dd>
@@ -565,7 +549,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
 
             <div class="verify-warning">
                 <?= $svg('alert') ?>
-                <span>If any detail here differs from the printout in front of you, don't accept the document, and contact the barangay hall.</span>
+                <span>If the reference code, document or dates here differ from the printout in front of you, don't accept the document, and contact the barangay hall.</span>
             </div>
 
             <p class="verify-checked">Checked on <?= esc($checked_at) ?></p>

@@ -106,9 +106,10 @@ steps 2–4 actually happens live.
       all 3 copies"). **Reopen** shows only for copies printed in the last
       15 minutes.
 - [ ] Scan a copy's QR (or open its URL) in a new **incognito/no-login**
-      tab → `modules/verify-document.php?code=...` shows the document
-      type, ref code, name, purpose, issue date, **Valid until** and the
-      **Copy** line ("Copy 1 of 3, printed ...").
+      tab → `modules/verify-document.php?code=...` shows the status banner,
+      document type, ref code, release date, **Valid until** and the
+      **Copy** line ("Copy 1"). It must NOT show the person's name, the purpose
+      or the print time.
 
 ### A8. Submit a census
 - [ ] Services → **Census** → the four sections (Personal, Background,

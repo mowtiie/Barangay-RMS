@@ -227,8 +227,16 @@ decide; the BHW collects but does not merge. Reviewed submissions are erased on 
 Secretary reviews incoming requests, approves/rejects, and releases
 documents. Walk-in requests can be added manually by the Secretary and
 printed directly. **Every released document gets a unique QR code**
-that links to a verification page confirming authenticity and
-issuance details.
+that links to a verification page confirming authenticity.
+
+> REVISION (2026-10, per adviser): the public verification page shows only what
+> proves the document is genuine, in the manner of DTI's business name search: a
+> status banner (Genuine, Genuine but expired, or Revoked), the document type, the
+> reference code, which numbered copy was scanned, the release date and the
+> validity date. It never shows the name of the person, the purpose or any contact
+> detail, and those columns are no longer even read by the page. Whoever checks
+> compares the code and dates with the paper in hand. The rate limit on guessed
+> reference codes is unchanged.
 
 > REVISION IN PROGRESS (2026-10, per adviser  confirm;
 > `docs/plans/DOCREQ_REVISION_PLAN.md`). Document Requests is now two tabs:
