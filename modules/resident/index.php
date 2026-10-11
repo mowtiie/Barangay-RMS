@@ -55,8 +55,8 @@ $services = [
     ],
     [
         'icon'  => '<rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 3h6v3H9z"></path><path d="m9 13 2 2 4-4"></path>',
-        'title' => 'Survey',
-        'desc'  => 'Help us keep barangay records accurate and up to date by answering the resident survey.',
+        'title' => 'Census',
+        'desc'  => 'Help us keep barangay records accurate and up to date by answering the resident census.',
         'href'  => BASE_URL . '/modules/resident/survey/index.php',
         'flag'  => 'eservice.survey',
         'login' => true,
@@ -411,7 +411,7 @@ require __DIR__ . '/partials/header.php';
             <p>
                 This E-Services Portal was built to bring the census records and everyday transactions of <?= esc(BARANGAY_NAME) ?> online &mdash; so residents
                 can request documents, track applications, take part in the
-                community survey, reserve the barangay court, and stay informed
+                community census, reserve the barangay court, and stay informed
                 through announcements, without needing to make a trip to the
                 barangay hall for every step.
             </p>

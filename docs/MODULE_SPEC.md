@@ -41,15 +41,15 @@ digital copy of the released document.
 > is revoked. Walk-in documents issued to
 > the resident are listed read-only.
 
-### 1.1.3 Survey
-Resident answers the same survey a BHW would normally collect
+### 1.1.3 Census
+Resident answers the same census a BHW would normally collect
 house-to-house. **New requirement:** before being finalized into
 `resident_records`, every submission must:
 1. Be checked against existing resident records for duplicate/fraudulent entries.
 2. Be reviewed and verified by the Barangay Secretary or an assigned BHW.
 Store raw answers in `survey_submissions` with `verification_status =
 Pending` until a Secretary/BHW verifies it; only then merge into
-`resident_records`. Seniors / non-tech residents can still be surveyed
+`resident_records`. Seniors / non-tech residents can still be counted
 in person by a BHW, who encodes on their behalf (`submitted_via =
 'BHW-Assisted'`).
 
@@ -66,7 +66,7 @@ in person by a BHW, who encodes on their behalf (`submitted_via =
 > fields, and "Verify clean ones" never approves it in bulk. See
 > `docs/plans/CENSUS_FIELDS_PLAN.md` 7.6.
 
-> ADDITION (2026-10): **ID photo.** A survey can carry an optional
+> ADDITION (2026-10): **ID photo.** A census can carry an optional
 > 1×1-style photo (the resident uploads it online, or the BHW takes it
 > at the visit). It stays unreviewed in `uploads/survey-photos/`
 > (deny-all; staff see it embedded) and is used only if the reviewer
@@ -156,9 +156,9 @@ a resident record now holds **employment status** (Employed,
 Self-employed, Unemployed, Student, Retired, Homemaker), **highest
 education reached** and four yes/no **sector flags** (person with
 disability, solo parent, overseas Filipino worker, out-of-school youth).
-They are entered in Resident Records and collected by the online survey
-and BHW intake (the review/merge loops them like every other survey
-field; a survey filed before they existed never blanks them on an
+They are entered in Resident Records and collected by the online census
+and BHW intake (the review/merge loops them like every other census
+field; a census filed before they existed never blanks them on an
 existing record). Option lists and validation: `includes/census-fields.php`.
 Columns are **not in the approved data dictionary, confirm with the
 adviser** (`scripts/migrations/migrate-census-fields.php`). Disability is sensitive
@@ -169,7 +169,7 @@ who can open Resident Records, never printed or shown on the portal.
 **City/Municipality** (free text) and **Province** (a fixed list of the
 Philippine provinces plus Metro Manila and "Outside the Philippines"),
 instead of one free-text field, everywhere it appears: Resident Records,
-Officials & Staff, both Document Request forms, the online survey and
+Officials & Staff, both Document Request forms, the online census and
 BHW intake. Columns `pob_city` / `pob_province` replace `pob` on
 `resident_records`, `document_request` and `officials_staffs` (schema
 change, adviser-requested); shared helpers in
@@ -287,7 +287,7 @@ household); a household has **one Head**. A household also records its
 toilet, water source and garbage disposal, with the date they were last
 updated (the CBMR counts them). See `docs/plans/CENSUS_FIELDS_PLAN.md` section 7.
 
-### 2.5.1 Survey Rounds *(new, 2026-10-09; not in the approved data dictionary)*
+### 2.5.1 Census Rounds *(new, 2026-10-09; not in the approved data dictionary)*
 The one-time household sweep a DILG request triggers (`includes/survey-rounds.php`,
 `modules/admin/survey-rounds/`). The roster lives permanently in the household
 and resident records; a **round** is a wrapper around a campaign.
@@ -295,10 +295,10 @@ and resident records; a **round** is a wrapper around a campaign.
 - The **Chairman or Secretary opens** a round (name, start date, target end
   date). Only one round is open at a time.
 - BHWs gather as always (BHW intake, and the resident portal stays open all the
-  time). A household is **marked surveyed** once its roster is confirmed as
+  time). A household is **marked counted** once its roster is confirmed as
   complete. Marking is explicit because a household whose roster did not
-  change files no survey. The round page shows overall and per-sitio progress
-  and a household list that opens on **Not yet surveyed**, with whether a Head
+  change files no census. The round page shows overall and per-sitio progress
+  and a household list that opens on **Not yet counted**, with whether a Head
   and every member's position are recorded.
 - **Give out households** (`assign.php`, `includes/round-assignments.php`, table `survey_round_ranges`,
   not in the approved data dictionary): the Chairman or Secretary gives each person one or more ranges of
@@ -311,7 +311,7 @@ and resident records; a **round** is a wrapper around a campaign.
 - **Field Work** (`fieldwork.php`, `includes/field-work.php`) is the BHW's way through a round: household cards by sitio,
   then one screen per visit with a "what is left" checklist, facilities (saved directly), members' role, family,
   education and work (each change becomes a Pending BHW-Assisted submission for the Secretary, never a direct edit),
-  and **Save and mark surveyed**, which opens the next household.
+  and **Save and mark counted**, which opens the next household.
 - A round covers **every household** that counts: non-archived, with at least
   one active resident (the same households the Household Composition report
   and the CBMR count). Households not visited keep their existing data.
@@ -537,7 +537,7 @@ leaving the system is logged).
   Secretary / BHW) may perform which action (view / add / edit / archive
   / process / decide / …) on which module, plus global on/off flags for
   the three resident e-services (Document Request, Court Reservation,
-  Survey). The System Administrator row is NOT in the matrix  its
+  Census). The System Administrator row is NOT in the matrix  its
   access is fixed in code (System Users, Backup & Restore, this module,
   and reading the Audit Trail), which is what keeps the "Administrator
   is not a super-user" rule from being editable away. Every change is
@@ -550,13 +550,13 @@ leaving the system is logged).
   > permission-driven sidebar, the matrix UI
   > (`modules/admin/permissions/`), and the resident e-service flags 
   > `require_feature('eservice.*')` gates the document-request /
-  > court-reservation / survey forms + submits, `services.php` shows a
+  > court-reservation / census forms + submits, `services.php` shows a
   > disabled card when a service is off, and the "Request Tracker" and
   > "My Reservations" pages stay open so a resident can still check
   > something they already filed.
 
 - **Near-duplicate check** (`includes/duplicate-check.php`, 2026-10). Besides the exact match on name and birth
-  date or ID number, a survey, BHW intake or household report is flagged when a person on file or a waiting
+  date or ID number, a census, BHW intake or household report is flagged when a person on file or a waiting
   submission has a similar last name, a similar first name and a close birth date (typo, swapped day and month,
   one day or one year off, abbreviation). It only warns: the flag keeps it out of bulk approval and the review page
   lists the similar people. Resident Records asks for confirmation before adding a look-alike.
@@ -639,7 +639,7 @@ cron, with a staff-login fallback) driven by `retention_rules()` in
 | Released document requests | 30 days after release | DOB/POB/email/contact/purpose/payment link erased; download + reprint expire. Ref code, type, name, release date, fee kept (QR verification + Revenue Records keep working). |
 | Rejected registrations | 30 days | Deleted (account + ID photo + location). |
 | ID photo + GPS of reviewed registrations | 30 days after the decision | Erased; ID type, verifier and date kept. |
-| Reviewed survey submissions | 30 days | Deleted (approved answers already merged into the resident record). |
+| Reviewed census submissions | 30 days | Deleted (approved answers already merged into the resident record). |
 | Unpaid court reservations (expired, or cancelled/rejected before payment) | 30 days after the reserved date | Deleted. Any reservation with a payment, including cancelled and refunded ones, is kept. |
 | `sms_log` | 90 days | Deleted. |
 | `login_attempts`, `document_verify_attempts` | 7 days | Deleted. |

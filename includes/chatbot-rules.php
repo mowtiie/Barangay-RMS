@@ -44,7 +44,7 @@ function chatbot_rules(): array
                 "Hi! I'm the " . BARANGAY_NAME . " assistant. I can help you with:<br>"
                 . "&bull; Requesting a document (clearance, certificates, Barangay ID) or tracking one you already submitted<br>"
                 . "&bull; Reserving the barangay court<br>"
-                . "&bull; The resident survey<br>"
+                . "&bull; The resident census<br>"
                 . "&bull; Registering and verifying your account<br>"
                 . "Type a keyword for any of those and I'll point you the right way.",
         ],
@@ -114,9 +114,9 @@ function chatbot_rules(): array
         [
             'triggers' => ['survey', 'census'],
             'response' =>
-                "The resident survey helps keep the barangay census accurate. Any logged-in "
+                "The resident census helps keep the barangay census accurate. Any logged-in "
                 . "resident can take it &mdash; open "
-                . chatbot_link('/modules/resident/survey/index.php', 'Resident Survey')
+                . chatbot_link('/modules/resident/survey/index.php', 'Resident Census')
                 . ". Your answers are reviewed by a barangay secretary or health worker before "
                 . "they're added to your record.",
         ],

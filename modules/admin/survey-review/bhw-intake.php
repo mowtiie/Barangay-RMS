@@ -47,7 +47,7 @@ $households = $can_pick_household
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BHW Survey Intake | <?= esc(BARANGAY_NAME) ?> RMS</title>
+    <title>BHW Census Intake | <?= esc(BARANGAY_NAME) ?> RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -61,10 +61,10 @@ $households = $can_pick_household
             <?php render_admin_sidebar('survey_review'); ?>
 
             <div class="main-content">
-                <p><a href="index.php" class="back-link">&larr; Back to survey review</a></p>
+                <p><a href="index.php" class="back-link">&larr; Back to census review</a></p>
                 <div class="page-header">
-                    <h1>BHW Survey Intake</h1>
-                    <p class="text-muted">Encode a survey for a resident you visited in person who can't submit it online themselves.</p>
+                    <h1>BHW Census Intake</h1>
+                    <p class="text-muted">Encode a census for a resident you visited in person who can't submit it online themselves.</p>
                 </div>
 
                 <?php if (!empty($errors)): ?>
@@ -103,7 +103,7 @@ $households = $can_pick_household
                                         <?php endforeach; ?>
                                     </select>
                                     <span class="form-help">
-                                        The resident is added to this household when the Secretary approves the survey.
+                                        The resident is added to this household when the Secretary approves the census.
                                         <?php if (has_permission('households.add')): ?>
                                             Not listed? <a href="../households/form.php" target="_blank" rel="noopener">Create the household</a> (opens a new tab), then reload this page.
                                         <?php endif; ?>
@@ -211,7 +211,7 @@ $households = $can_pick_household
 
                             <?php render_survey_photo_field("the resident's"); // optional, checked by the Secretary on review (includes/survey.php) ?>
                             <div class="form-actions">
-                                <button type="submit" class="btn btn-primary" name="then" value="done">Submit Survey</button>
+                                <button type="submit" class="btn btn-primary" name="then" value="done">Submit Census</button>
                                 <button type="submit" class="btn btn-secondary" name="then" value="another">Save and add another member</button>
                                 <a href="index.php" class="btn btn-secondary">Cancel</a>
                             </div>

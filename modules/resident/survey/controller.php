@@ -34,7 +34,7 @@ $own->execute([(int) $_SESSION['user_id']]);
 if (empty($errors)) {
     $waiting = find_pending_survey_duplicate($pdo, $data, (int) $_SESSION['user_id']);
     if ($waiting) {
-        $errors[] = 'A survey for this person was already submitted on ' . format_date($waiting['date_added'], 'M j, Y')
+        $errors[] = 'A census for this person was already submitted on ' . format_date($waiting['date_added'], 'M j, Y')
             . ' and is waiting for review. You don\'t need to submit another one.';
     }
 }
@@ -122,7 +122,7 @@ try {
     survey_photo_delete($old_photo);
 
     error_log(sprintf(
-        'Resident survey %s: resident_records.id=%d survey #%d (duplicate_flag=%d)',
+        'Resident census %s: resident_records.id=%d census #%d (duplicate_flag=%d)',
         $updated ? 'update' : 'submission', $resident_id, $new_id, $dup_flag
     ));
 
@@ -137,7 +137,7 @@ try {
     if (isset($photo['path']) && $photo['path']) {
         survey_photo_delete($photo['path']);
     }
-    error_log('Resident survey submission failed: ' . $e->getMessage());
-    flash_form_errors(['Something went wrong while submitting your survey. Please try again.'], $_POST);
+    error_log('Resident census submission failed: ' . $e->getMessage());
+    flash_form_errors(['Something went wrong while submitting your census. Please try again.'], $_POST);
     redirect(BASE_URL . '/modules/resident/survey/index.php');
 }

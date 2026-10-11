@@ -57,7 +57,7 @@ $pf = function (string $key) use ($old, $resident, $is_pending): string {
 $submitted = isset($_GET['submitted']);
 $has_prefill = !$is_pending && !array_key_exists('firstname', $old) && trim((string) ($resident['firstname'] ?? '')) !== '';
 
-$page_title = 'Resident Survey | ' . BARANGAY_NAME;
+$page_title = 'Resident Census | ' . BARANGAY_NAME;
 $active = 'survey';
 require __DIR__ . '/../portal/partials/header.php';
 ?>
@@ -88,7 +88,7 @@ require __DIR__ . '/../portal/partials/header.php';
 </style>
 
 <div class="page-header">
-    <h1>Resident Survey</h1>
+    <h1>Resident Census</h1>
     <?php if (!$submitted): ?>
         <p class="text-muted">
             Takes about 3 minutes. It keeps your barangay record accurate and up to date.
@@ -103,7 +103,7 @@ require __DIR__ . '/../portal/partials/header.php';
 <?php if ($submitted): ?>
     <div class="section survey-done">
         <div class="survey-done-icon" aria-hidden="true">&#9989;</div>
-        <h2><?= $_GET['submitted'] === 'updated' ? 'Survey updated' : 'Survey submitted' ?></h2>
+        <h2><?= $_GET['submitted'] === 'updated' ? 'Census updated' : 'Census submitted' ?></h2>
         <p class="text-muted"><?= $_GET['submitted'] === 'updated' ? 'Your changes replaced your earlier answers, which were still waiting for review.' : 'Thank you.' ?> Here's what happens next:</p>
         <ol>
             <li>Barangay staff check your answers against the existing records.</li>
@@ -134,12 +134,12 @@ require __DIR__ . '/../portal/partials/header.php';
         ?>
         <div class="survey-status survey-status--<?= $sub_class ?>">
             <div class="survey-status-head">
-                <strong>Your survey</strong>
+                <strong>Your census</strong>
                 <span class="badge" style="background-color:<?= survey_status_badge_color($sub_status) ?>;"><?= esc($sub_label) ?></span>
             </div>
             <?php if ($is_pending): ?>
                 <p>We received it on <?= esc(format_date($my_sub['date_added'], 'M j, Y')) ?>. Barangay staff will review it soon.</p>
-                <p class="text-muted">Need to change something? Edit the answers below and save: it replaces this survey, so you won't file a second one.</p>
+                <p class="text-muted">Need to change something? Edit the answers below and save: it replaces this census, so you won't file a second one.</p>
             <?php elseif ($sub_status === VERIFICATION_VERIFIED): ?>
                 <p>Approved on <?= esc(format_date($my_sub['verified_date'] ?? $my_sub['date_added'], 'M j, Y')) ?>. Your barangay record has been updated.</p>
                 <p class="text-muted">Submit again below only if your details change.</p>
@@ -274,7 +274,7 @@ require __DIR__ . '/../portal/partials/header.php';
         </fieldset>
 
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary" id="survey-submit"><?= $is_pending ? 'Update My Survey' : 'Submit Survey' ?></button>
+            <button type="submit" class="btn btn-primary" id="survey-submit"><?= $is_pending ? 'Update My Census' : 'Submit Census' ?></button>
             <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-secondary">Cancel</a>
         </div>
     </form>
@@ -291,7 +291,7 @@ require __DIR__ . '/../portal/partials/header.php';
             // Back/forward cache can restore the page with the button still disabled.
             window.addEventListener('pageshow', function () {
                 button.disabled = false;
-                button.textContent = <?= json_encode($is_pending ? 'Update My Survey' : 'Submit Survey') ?>;
+                button.textContent = <?= json_encode($is_pending ? 'Update My Census' : 'Submit Census') ?>;
             });
         })();
     </script>

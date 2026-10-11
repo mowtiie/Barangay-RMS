@@ -11,7 +11,7 @@
 require_once __DIR__ . '/constants.php'; // BARANGAY_NAME
 
 const SEO_SITE_NAME = BARANGAY_NAME;
-const SEO_DEFAULT_DESCRIPTION = 'Request barangay documents, reserve the court, take the community survey and read announcements online. Barangay Balibago, Lian, Batangas.';
+const SEO_DEFAULT_DESCRIPTION = 'Request barangay documents, reserve the court, take the community census and read announcements online. Barangay Balibago, Lian, Batangas.';
 const SEO_DEFAULT_IMAGE_PATH = '/assets/images/og-default.png'; // 1200x630
 const SEO_DEFAULT_IMAGE_SIZE = [1200, 630];
 

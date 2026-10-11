@@ -9,7 +9,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/household-roster.php';
 
 require_resident_login();
-require_feature('eservice.survey');  // the same e-service switch as the survey (module 2.8.4)
+require_feature('eservice.survey');  // the same e-service switch as the census (module 2.8.4)
 
 $stmt = $pdo->prepare('SELECT * FROM resident_records WHERE id = ? AND archive IS NULL');
 $stmt->execute([(int) $_SESSION['user_id']]);
@@ -83,7 +83,7 @@ require __DIR__ . '/../portal/partials/header.php';
         <div class="alert alert-info">
             Reporting for household <strong><?= esc($check['household']['household_number']) ?></strong><?= $check['household']['address'] ? ' (' . esc($check['household']['address']) . ')' : '' ?>.
             Only give details of people who live with you. A person with their own account registers and answers the
-            <a href="<?= esc(BASE_URL) ?>/modules/resident/survey/index.php">survey</a> themselves. To correct someone already on file,
+            <a href="<?= esc(BASE_URL) ?>/modules/resident/survey/index.php">census</a> themselves. To correct someone already on file,
             send their details again here: staff compare them with the record and update it if they agree.
         </div>
 

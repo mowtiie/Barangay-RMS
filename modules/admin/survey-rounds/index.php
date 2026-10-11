@@ -26,7 +26,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Survey Rounds | <?= esc(BARANGAY_NAME) ?> RMS</title>
+    <title>Census Rounds | <?= esc(BARANGAY_NAME) ?> RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -48,7 +48,7 @@ $message = get_message();
 
             <div class="main-content">
                 <div class="page-header">
-                    <h1>Survey Rounds</h1>
+                    <h1>Census Rounds</h1>
                     <p class="text-muted">The one-time household sweep, opened when DILG asks for it. A round covers every household; mark each one as its roster is confirmed, then close the round to fix the totals.</p>
                 </div>
 
@@ -59,7 +59,7 @@ $message = get_message();
                 <?php if ($open): ?>
                     <div class="alert alert-info">
                         <strong><?= esc($open['name']) ?></strong> is open:
-                        <?= esc(survey_round_progress_text((int) $open_progress['surveyed'], (int) $open_progress['households'])) ?> surveyed.
+                        <?= esc(survey_round_progress_text((int) $open_progress['surveyed'], (int) $open_progress['households'])) ?> counted.
                         <div class="sr-actions">
                             <a class="btn btn-primary" href="fieldwork.php?id=<?= (int) $open['id'] ?>">Start field work</a>
                             <a class="btn btn-secondary" href="round.php?id=<?= (int) $open['id'] ?>">Round totals</a>
@@ -93,7 +93,7 @@ $message = get_message();
                                 <th scope="col">Round</th>
                                 <th scope="col">Dates</th>
                                 <th scope="col">Status</th>
-                                <th scope="col">Households surveyed</th>
+                                <th scope="col">Households counted</th>
                                 <th scope="col"></th>
                             </tr>
                         </thead>

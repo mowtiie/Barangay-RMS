@@ -143,7 +143,7 @@ function household_composition_layout_href(string $layout): string
                     <div class="alert alert-info no-print">
                         <?= (int) $total['unclassified'] ?> household<?= $total['unclassified'] === 1 ? ' has' : 's have' ?> no one with a
                         role in the family recorded yet, so <?= $total['unclassified'] === 1 ? 'it is' : 'they are' ?> counted in the total
-                        but not in the other columns. Set the role in the family in Resident Records or when surveying; choose
+                        but not in the other columns. Set the role in the family in Resident Records or when counting; choose
                         &ldquo;Each household&rdquo; to see which ones.
                     </div>
                 <?php endif; ?>

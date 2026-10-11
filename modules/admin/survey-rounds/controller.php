@@ -83,8 +83,8 @@ function handle_open(): void
         ->execute([$name, $start, $end, SURVEY_ROUND_OPEN, (int) $_SESSION['user_id']]);
     $id = (int) $pdo->lastInsertId();
 
-    log_activity((int) $_SESSION['user_id'], "Opened survey round #$id: $name");
-    redirect(round_page($id), 'Round opened. Mark each household as it is surveyed.', 'success');
+    log_activity((int) $_SESSION['user_id'], "Opened census round #$id: $name");
+    redirect(round_page($id), 'Round opened. Mark each household as it is counted.', 'success');
 }
 
 function handle_mark(bool $mark): void
@@ -133,7 +133,7 @@ function handle_mark(bool $mark): void
     }
 
     if ($changed > 0) {
-        log_activity((int) $_SESSION['user_id'], ($mark ? 'Marked ' : 'Unmarked ') . $changed . ' household(s) surveyed in round #' . $id);
+        log_activity((int) $_SESSION['user_id'], ($mark ? 'Marked ' : 'Unmarked ') . $changed . ' household(s) counted in round #' . $id);
     }
     $skipped = count($ids) - $changed;
     $text = ($mark ? 'Marked ' : 'Unmarked ') . $changed . ' household' . ($changed === 1 ? '' : 's') . '.'
@@ -166,7 +166,7 @@ function handle_close(): void
     }
 
     $t = $snapshot['total'];
-    log_activity((int) $_SESSION['user_id'], "Closed survey round #$id (" . $t['surveyed'] . ' of ' . $t['households'] . ' households surveyed)');
+    log_activity((int) $_SESSION['user_id'], "Closed census round #$id (" . $t['surveyed'] . ' of ' . $t['households'] . ' households counted)');
     redirect(round_page($id), 'Round closed. The totals are now fixed.', 'success');
 }
 
@@ -290,7 +290,7 @@ function handle_fieldwork_save(): void
             }
             $ins->execute([SURVEY_VIA_BHW, json_encode($data, JSON_UNESCAPED_UNICODE), VERIFICATION_PENDING]);
             $sent++;
-            log_activity($staff_id, 'Field work: proposed a change for resident #' . $rid . ' (survey submission #' . $pdo->lastInsertId() . ')');
+            log_activity($staff_id, 'Field work: proposed a change for resident #' . $rid . ' (census submission #' . $pdo->lastInsertId() . ')');
         }
         if ($sent > 0) {
             $notes[] = $sent . ' member change' . ($sent === 1 ? '' : 's') . ' sent to the Secretary for review';
@@ -303,9 +303,9 @@ function handle_fieldwork_save(): void
             $stmt = $pdo->prepare('INSERT IGNORE INTO survey_round_households (round_id, household_id, surveyed_by, surveyed_at) VALUES (?, ?, ?, NOW())');
             $stmt->execute([$round_id, $household_id, $staff_id]);
             if ($stmt->rowCount() > 0) {
-                log_activity($staff_id, "Marked 1 household(s) surveyed in round #$round_id");
+                log_activity($staff_id, "Marked 1 household(s) counted in round #$round_id");
             }
-            $notes[] = 'household ' . $household['household_number'] . ' marked surveyed';
+            $notes[] = 'household ' . $household['household_number'] . ' marked counted';
         }
     } catch (PDOException $e) {
         error_log('Field work save failed: ' . $e->getMessage());

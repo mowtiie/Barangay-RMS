@@ -10,7 +10,7 @@ at the very bottom about what changed since `docs/PROTOTYPE_STATUS.md`
 was last written).
 
 **Order matters.** Part A and Part B share one continuous set of test
-data (one resident, one document request, one survey, one court
+data (one resident, one document request, one census, one court
 reservation)  do them in order, not in isolation. Parts C–F are
 independent and can run any time after A+B. **Backup/Restore (Part F)
 must run LAST**  see its warning below.
@@ -110,12 +110,12 @@ steps 2–4 actually happens live.
       type, ref code, name, purpose, issue date, **Valid until** and the
       **Copy** line ("Copy 1 of 3, printed ...").
 
-### A8. Submit a survey
-- [ ] Services → **Survey** → the four sections (Personal, Background,
+### A8. Submit a census
+- [ ] Services → **Census** → the four sections (Personal, Background,
       Contact and address, Voter information and ID photo) are pre-filled
       from `qatest1`'s profile (filled fields have a blue edge) → submit →
-      the button shows "Submitting…" and a **Survey submitted**
-      confirmation card replaces the form. Open **Survey** again: a **Waiting for review** status card shows, the form is pre-filled with what you submitted, and saving **Update My Survey** replaces it (staff queue still shows one row, not two). (Not verification-gated by
+      the button shows "Submitting…" and a **Census submitted**
+      confirmation card replaces the form. Open **Census** again: a **Waiting for review** status card shows, the form is pre-filled with what you submitted, and saving **Update My Census** replaces it (staff queue still shows one row, not two). (Not verification-gated by
       design  this would work even on a Pending account, but `qatest1`
       is already Verified at this point.)
 
@@ -170,17 +170,17 @@ steps 2–4 actually happens live.
 Already partly done inline above (A6 doc request, A10 court reservation)
 to keep one continuous story. What's left:
 
-### B1. Verify the survey submission
-- [ ] As `secretary`: **Survey Review** → find `qatest1`'s submission →
+### B1. Verify the census submission
+- [ ] As `secretary`: **Census Review** → find `qatest1`'s submission →
       open it → since it matches `qatest1`'s own existing record, confirm
       the side-by-side comparison shows against that record → choose
       **Verify & Merge** (update existing) → submission leaves the queue.
-- [ ] **Input validation (2026-10, `includes/input-validation.php`)**: on the resident Survey, BHW Intake, Resident Records add/edit and Register, each refuses with a clear message: a name with digits or symbols or over 50 characters; a date of birth before 1900 or in the future; a contact number that isn't a Philippine mobile (e.g. `abc`, `12345`) or landline; a government ID number with odd symbols; religion/sitio/house/precinct over 50 characters; occupation over 255; a Register email over 50 characters or a username over 30 / with spaces. A mobile typed as `+63 917 123 4567` is saved as `09171234567`. Submitting a survey for a person who already has one waiting (same name + date of birth) is refused, for the BHW and for a resident (a resident's own pending survey is simply updated).
-- [ ] **BHW household intake**: as `bhw` (Households now in the sidebar, view/add/edit but no archive) → Survey Review → **+ BHW Intake** → pick a household → fill a member → **Save and add another member** → the form returns with the household, sitio and house number kept and "N added so far"; a second member → **Submit Survey** (ends the household). As the Secretary, **Review** shows "Household set by the BHW"; **Verify & Merge** puts the resident in that household (Household Records → members).
+- [ ] **Input validation (2026-10, `includes/input-validation.php`)**: on the resident Census, BHW Intake, Resident Records add/edit and Register, each refuses with a clear message: a name with digits or symbols or over 50 characters; a date of birth before 1900 or in the future; a contact number that isn't a Philippine mobile (e.g. `abc`, `12345`) or landline; a government ID number with odd symbols; religion/sitio/house/precinct over 50 characters; occupation over 255; a Register email over 50 characters or a username over 30 / with spaces. A mobile typed as `+63 917 123 4567` is saved as `09171234567`. Submitting a census for a person who already has one waiting (same name + date of birth) is refused, for the BHW and for a resident (a resident's own pending census is simply updated).
+- [ ] **BHW household intake**: as `bhw` (Households now in the sidebar, view/add/edit but no archive) → Census Review → **+ BHW Intake** → pick a household → fill a member → **Save and add another member** → the form returns with the household, sitio and house number kept and "N added so far"; a second member → **Submit Census** (ends the household). As the Secretary, **Review** shows "Household set by the BHW"; **Verify & Merge** puts the resident in that household (Household Records → members).
 - [ ] **Bulk verify clean ones**: as the Secretary, tick several Pending submissions (some flagged "Possible Duplicate", some with an ID photo, some clean) → **Verify clean ones** → only the clean ones become new residents; the message lists what was left for a normal review; Audit Trail rows end with "(bulk)".
 - [ ] **Approve & review next**: Resident Verification → open a registration → **Approve & review next** → lands on the next waiting registration (the ID photo is still opened and checked each time).
-- [ ] **Survey status**: submit another survey as the resident, then **Reject** it as staff with a plain reason → the resident's **Survey** page shows **Not accepted** with "Reason from the barangay"; Verify one instead → **Approved**.
-- [ ] **Survey ID photo**: submit a survey with a photo (resident online,
+- [ ] **Census status**: submit another census as the resident, then **Reject** it as staff with a plain reason → the resident's **Census** page shows **Not accepted** with "Reason from the barangay"; Verify one instead → **Approved**.
+- [ ] **Census ID photo**: submit a census with a photo (resident online,
       and once as BHW intake) → the review page shows it next to the current
       photo → Verify **with** "I checked the ID photo" ticked → Resident
       Records shows the new photo and a new Barangay ID prints it. Repeat
@@ -212,9 +212,9 @@ to keep one continuous story. What's left:
 - [ ] **Census details (2026-10)**: Resident Records add + edit: set
       Employment Status, Highest Education and tick/untick each sector
       box → Save → reopen: the saved values show and an unticked box
-      stays unticked. A BHW intake and an online survey carry the same
-      fields; on the survey review page the sector flags read Yes/No.
-      Verify a survey **into an existing resident** that was filed
+      stays unticked. A BHW intake and an online census carry the same
+      fields; on the census review page the sector flags read Yes/No.
+      Verify a census **into an existing resident** that was filed
       before these fields existed (or leave them blank): the resident's
       saved employment/education/flags are NOT blanked.
       A BHW gets 403 on both new reports (not granted by default).
@@ -249,7 +249,7 @@ to keep one continuous story. What's left:
       exist for: resident approval (A3), the document request (A5:
       "Submitted ..." by **Resident #n**, "Payment confirmed; issued ..."
       by **System**, each "Printed copy ..." by the resident), court
-      reservation Approve (A10), survey Verify & Merge (B1), and the
+      reservation Approve (A10), census Verify & Merge (B1), and the
       announcement post (A11). The **Actor type** filter separates
       Staff / Resident / System.
 
@@ -257,7 +257,7 @@ to keep one continuous story. What's left:
 
 ## Part C  BHW boundary check
 
-- [ ] Log in as the seeded BHW → sidebar shows **only Survey Review**
+- [ ] Log in as the seeded BHW → sidebar shows **only Census Review**
       (no dashboard, no other items).
 - [ ] Direct-URL test  while logged in as `bhw`, manually navigate to
       each of these; every one must **403**, not silently show data:
@@ -271,7 +271,7 @@ to keep one continuous story. What's left:
   - [ ] `modules/admin/utilities/backup-restore.php`
   - [ ] `modules/admin/document-settings/index.php`
   - [ ] `modules/admin/barangay-settings/index.php`
-- [ ] Open `qatest1`'s survey submission from B1 (now merged, so open any
+- [ ] Open `qatest1`'s census submission from B1 (now merged, so open any
       *other* Pending one, or a fresh test submission) as `bhw`  the
       page loads read-only, **no Verify & Merge / Reject buttons** (a BHW
       collects, only Secretary/Admin finalize  this is the Phase 11 H1
@@ -294,7 +294,7 @@ use that one as `resident2` below, or register another and verify it.
 - [ ] Log in as `resident2`, edit the URL to that same
       `document-request/view.php?id=N` → blocked (404-style  must NOT
       show `qatest1`'s request details).
-- [ ] Same test on `qatest1`'s survey submission's implicit id  as
+- [ ] Same test on `qatest1`'s census submission's implicit id  as
       `resident2`, check the "My Reservations" section at the bottom of
       `court-reservation/index.php` and confirm it only ever lists
       `resident2`'s own reservations, never `qatest1`'s confirmed one from
@@ -311,7 +311,7 @@ use that one as `resident2` below, or register another and verify it.
 - [ ] **Place of birth is two fields** (City/Municipality text + Province
       dropdown) on: Resident Records add/edit, Officials add/edit (as
       `chairman`), Walk-in Issuance (when typing someone in by hand),
-      the resident Survey, and BHW intake. (The resident Document Request
+      the resident Census, and BHW intake. (The resident Document Request
       form shows place of birth read-only from the verified record.) Save one with "Tuy" / "Cavite" → My Profile shows
       "Tuy, Cavite"; a released document prints "Place of birth: Tuy,
       Cavite"; choosing "Outside the Philippines" prints "City (outside
@@ -714,42 +714,42 @@ scripts, not by clicking, so this is the real click-through.
 - [ ] Send a member: it appears under "Reports you have sent" as **Waiting for review**. Sending the same name and
       date of birth again is refused. A second Head is refused when one is already recorded.
 - [ ] The form never asks for an ID number, photo, voter details or any disability / health marker.
-- [ ] As Secretary or BHW, the survey queue shows the report as **Household report**; its review page says it was
+- [ ] As Secretary or BHW, the census queue shows the report as **Household report**; its review page says it was
       reported by a household member, and **Verify clean ones** leaves it in the queue.
 - [ ] Approving it as an update to someone already on file changes only what was reported: religion, voter details,
       ID number and the sector markers are unchanged. Approving as a new resident adds them to the household with the
       right position and sitio.
 - [ ] After review, the resident's list shows **Approved** or **Not accepted** with the reviewer's reason.
-- [ ] Switching off the Survey e-service (Role Permissions) hides My Household too.
+- [ ] Switching off the Census e-service (Role Permissions) hides My Household too.
 
-### M4. Survey rounds
+### M4. Census rounds
 Run `php scripts/migrations/migrate-survey-rounds.php --apply` and `php scripts/migrations/migrate-permissions.php --apply` first.
-- [ ] As Secretary, **E-Services > Survey Rounds** > open a round with a name and dates; opening a second
+- [ ] As Secretary, **E-Services > Census Rounds** > open a round with a name and dates; opening a second
       one while it is open is refused. The BHW has no Open form.
-- [ ] On the round page the household list opens on **Not yet surveyed**. Tick households and **Mark selected as
-      surveyed**: the progress bar, the per-sitio table and the household's "Surveyed" column update. **Remove mark** undoes it.
+- [ ] On the round page the household list opens on **Not yet counted**. Tick households and **Mark selected as
+      counted**: the progress bar, the per-sitio table and the household's "Counted" column update. **Remove mark** undoes it.
 - [ ] A household with no Head, or with members whose position is blank, shows that in the list.
 - [ ] The BHW can mark but has no **Close round** button; the Chairman or Secretary does, and its confirmation
-      names how many households are not yet surveyed.
+      names how many households are not yet counted.
 - [ ] After closing, the round is read-only (no checklist, no mark buttons), shows "totals as of", and **Print** works.
       Edit a resident afterwards: the closed round's numbers do not move.
-- [ ] The System Administrator cannot open Survey Rounds.
+- [ ] The System Administrator cannot open Census Rounds.
 
 ### M4d. Giving out households
 Run `php scripts/migrations/migrate-round-ranges.php --apply` first on an existing database.
-- [ ] As Secretary, **Survey Rounds**, the open round, **Give out households**: add a range (for example Health Worker, 1 to 50).
+- [ ] As Secretary, **Census Rounds**, the open round, **Give out households**: add a range (for example Health Worker, 1 to 50).
       An overlapping range, a first number bigger than the last, or an unknown person is refused. A range with a sitio
       does not overlap the same numbers in another sitio. The page lists households nobody covers.
 - [ ] As that Health Worker, **Start field work** opens on **Whose: Mine**. **Everyone's** shows the others' households with
       their owner's name; opening one shows a warning but still lets you edit.
-- [ ] After **Save and mark surveyed**, the next household offered is one of your own.
+- [ ] After **Save and mark counted**, the next household offered is one of your own.
 - [ ] Open the same household as two people, change different facilities and save both: the second says the changes were
       combined. Choose different answers for the same one: nothing is saved and both answers are shown.
 - [ ] Round page: a **Covered by** column. The Health Worker cannot open Give out households (403).
 
 ### M4c. Near-duplicates and CBMR draft clashes
 - [ ] In BHW Intake, enter someone whose name is spelled slightly differently from a resident with the same birth date.
-      The save message notes that someone similar is on file, the Survey Review row shows **Possible Duplicate**, the review page
+      The save message notes that someone similar is on file, the Census Review row shows **Possible Duplicate**, the review page
       lists the similar person, and **Verify clean ones** skips it.
 - [ ] Entering the exact same person twice is still refused while the first is waiting.
 - [ ] In Resident Records, add a person who looks like an existing one: refused with the names listed until you tick "This is a different person".
@@ -762,25 +762,25 @@ Run `php scripts/migrations/migrate-sitios.php --apply` first on an existing dat
       too-short name is refused. The BHW and the System Administrator get a 403.
 - [ ] **Rename** a sitio: the message says how many records were updated, and Household Records shows the new name.
 - [ ] **Hide** a sitio that people still use is refused; an unused one hides and **Show again** brings it back.
-- [ ] Household, Resident, Officials, BHW Intake, Walk-in Issuance and the resident Survey show Sitio as a drop-down.
+- [ ] Household, Resident, Officials, BHW Intake, Walk-in Issuance and the resident Census show Sitio as a drop-down.
       A record that holds an older name keeps it, shown as "(not in the list)".
 
 ### M4a. Field Work (BHW household visit)
-- [ ] With a round open, **Survey Rounds** shows **Start field work**. As BHW, the list shows cards grouped by sitio,
+- [ ] With a round open, **Census Rounds** shows **Start field work**. As BHW, the list shows cards grouped by sitio,
       opens on **Still to visit**, and a house number or address search narrows it. Each card says what is missing.
 - [ ] **Visit** opens one household: a "things left to fill in" checklist, toilet/water/garbage, and every active member
       with role, which family, highest education and work. On a phone width the fields stack in one column.
 - [ ] Change a facility and press **Save**: it is saved at once. Change a member's education and press **Save**: the record
-      does not change; one Pending BHW-Assisted submission per changed member appears in **Survey Review**
+      does not change; one Pending BHW-Assisted submission per changed member appears in **Census Review**
       ("Proposed by a health worker during a household visit"), and approving it changes only the fields that were edited.
 - [ ] Set a second **Head**: refused with a message, nothing saved. Saving the same member again while a change is waiting
       skips them and says so.
-- [ ] **Save and mark surveyed** marks the household and opens the next one still to visit (a confirmation asks first
+- [ ] **Save and mark counted** marks the household and opens the next one still to visit (a confirmation asks first
       if items are still open). **Add a member who is not listed** opens BHW intake with the household pinned and returns here.
 - [ ] A closed round redirects to its results. The System Administrator gets a 403.
 - [ ] As Secretary, a household with waiting visit changes shows them on its Field Work screen (old to new value) with
-      **Approve the changes that are ready**; Survey Review lists those households in a banner. A head swap proposed
-      in one visit is approved together; a change that would leave two heads stays in Survey Review. The BHW cannot approve.
+      **Approve the changes that are ready**; Census Review lists those households in a banner. A head swap proposed
+      in one visit is approved together; a change that would leave two heads stays in Census Review. The BHW cannot approve.
 - [ ] The CBMR draft shows "N of 35 totals still need a number" (it updates as you type) and "last quarter: N" under each box.
 - [ ] Leaving the Field Work, CBMR, Household or BHW intake form after changing a field asks before discarding; saving does not.
 - [ ] Hover a Reports menu item: a one-line description. Each report page shows the same line under its title.

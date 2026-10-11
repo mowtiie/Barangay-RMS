@@ -26,7 +26,7 @@ function resident_nav_items(): array
         ['key' => 'court_reservation','label' => 'Court Reservation', 'path' => '/modules/resident/court-reservation/index.php',       'visible' => feature_enabled('eservice.court_reservation')],
         ['key' => 'document_request', 'label' => 'Document Request',  'path' => '/modules/resident/document-request/index.php',        'visible' => feature_enabled('eservice.document_request')],
         ['key' => 'profile',          'label' => 'My Profile',        'path' => '/modules/resident/profile/index.php',                 'visible' => true],
-        ['key' => 'survey',           'label' => 'Survey',            'path' => '/modules/resident/survey/index.php',                  'visible' => feature_enabled('eservice.survey')],
+        ['key' => 'survey',           'label' => 'Census',            'path' => '/modules/resident/survey/index.php',                  'visible' => feature_enabled('eservice.survey')],
         // 2026-10-09: report the people in your own household (the same survey e-service switch).
         ['key' => 'household',        'label' => 'My Household',      'path' => '/modules/resident/household/index.php',               'visible' => feature_enabled('eservice.survey')],
     ];
