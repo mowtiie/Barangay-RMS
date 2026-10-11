@@ -339,7 +339,6 @@ Description: Online and BHW-assisted survey answers awaiting review
   submitted_by_resident_id  int(11)      YES   FK      Resident who filed an online survey (empty for BHW-assisted)
   submitted_via             varchar(20)  NO            Online or BHW-Assisted
   submitted_data            longtext     NO            The survey answers (stored until reviewed)
-  duplicate_flag            tinyint(1)   YES           1 if a possible duplicate was found
   verification_status       varchar(20)  YES           Pending, Verified or Rejected
   verified_by               int(11)      YES   FK      Staff user who decided it
   verified_date             datetime     YES           Date and time of the decision

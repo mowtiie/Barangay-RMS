@@ -237,6 +237,8 @@ function validate_survey_input(array $post, ?string $current_sitio = null): arra
  *
  * @param int|null $ignore_submitter_resident_id an online resident's OWN pending
  *        survey is not a duplicate of itself (resubmitting updates it)
+ * Also looks in the temporary duplicates table (survey_duplicates).
+ *
  * @return array|null the waiting submission's id + date_added, or null
  */
 function find_pending_survey_duplicate(PDO $pdo, array $data, ?int $ignore_submitter_resident_id = null): ?array
@@ -244,23 +246,110 @@ function find_pending_survey_duplicate(PDO $pdo, array $data, ?int $ignore_submi
     if (empty($data['firstname']) || empty($data['lastname']) || empty($data['dob'])) {
         return null;
     }
-    $stmt = $pdo->prepare(
-        "SELECT id, date_added FROM survey_submissions
-         WHERE verification_status = 'Pending'
-           AND LOWER(TRIM(JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.firstname')))) = ?
-           AND LOWER(TRIM(JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.lastname')))) = ?
-           AND JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.dob')) = ?
-           AND (? IS NULL OR submitted_by_resident_id IS NULL OR submitted_by_resident_id <> ?)
-         ORDER BY id LIMIT 1"
-    );
-    $stmt->execute([
+    $params = [
         mb_strtolower(trim($data['firstname'])),
         mb_strtolower(trim($data['lastname'])),
         $data['dob'],
         $ignore_submitter_resident_id,
         $ignore_submitter_resident_id,
-    ]);
-    return $stmt->fetch() ?: null;
+    ];
+    $match = "LOWER(TRIM(JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.firstname')))) = ?
+           AND LOWER(TRIM(JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.lastname')))) = ?
+           AND JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.dob')) = ?
+           AND (? IS NULL OR submitted_by_resident_id IS NULL OR submitted_by_resident_id <> ?)";
+    foreach (["SELECT id, date_added FROM survey_submissions WHERE verification_status = 'Pending' AND $match ORDER BY id LIMIT 1",
+              "SELECT id, date_added FROM survey_duplicates WHERE status = 'Waiting' AND $match ORDER BY id LIMIT 1"] as $sql) {
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        if ($row = $stmt->fetch()) {
+            return $row;
+        }
+    }
+    return null;
+}
+
+/**
+ * Save a new census entry. A possible duplicate (survey_duplicate_check()) goes to survey_duplicates and waits for the
+ * Secretary there; anything else goes to the normal review queue. $self_resident_id is the resident who is filing about
+ * themselves, whose own record is not a duplicate.
+ *
+ * @return array{table:string, id:int, check:?array} table: 'submissions' or 'duplicates'
+ */
+function survey_store_submission(PDO $pdo, array $data, string $via, ?int $submitted_by_resident_id, ?int $self_resident_id = null): array
+{
+    $json = json_encode($data, JSON_UNESCAPED_UNICODE);
+    $check = survey_duplicate_check($pdo, $data, $self_resident_id);
+    if ($check) {
+        $pdo->prepare(
+            'INSERT INTO survey_duplicates
+                (submitted_by_resident_id, submitted_via, submitted_data, match_kind, match_resident_id, match_note, status, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, NOW())'
+        )->execute([$submitted_by_resident_id, $via, $json, $check['kind'], $check['resident_id'], $check['note'], 'Waiting']);
+        return ['table' => 'duplicates', 'id' => (int) $pdo->lastInsertId(), 'check' => $check];
+    }
+    $pdo->prepare(
+        'INSERT INTO survey_submissions (resident_id, submitted_by_resident_id, submitted_via, submitted_data, verification_status, date_added)
+         VALUES (NULL, ?, ?, ?, ?, NOW())'
+    )->execute([$submitted_by_resident_id, $via, $json, VERIFICATION_PENDING]);
+    return ['table' => 'submissions', 'id' => (int) $pdo->lastInsertId(), 'check' => null];
+}
+
+/**
+ * The Secretary's decision on a waiting duplicate: move the entry into the normal review queue (as Pending, with its original
+ * date) and close the temporary row, whose copy of the answers is cleared. Run inside the caller's transaction. The
+ * Secretary's actual verdict (new resident, merge, reject) is then made on the released submission like any other.
+ *
+ * @return int|null the new survey_submissions id, or null when the entry was not waiting any more
+ */
+function survey_release_duplicate(PDO $pdo, int $dup_id, int $staff_id, string $resolution): ?int
+{
+    $stmt = $pdo->prepare("SELECT * FROM survey_duplicates WHERE id = ? AND status = 'Waiting' FOR UPDATE");
+    $stmt->execute([$dup_id]);
+    $dup = $stmt->fetch();
+    if (!$dup) {
+        return null;
+    }
+    $pdo->prepare(
+        'INSERT INTO survey_submissions (resident_id, submitted_by_resident_id, submitted_via, submitted_data, verification_status, date_added)
+         VALUES (NULL, ?, ?, ?, ?, ?)'
+    )->execute([$dup['submitted_by_resident_id'], $dup['submitted_via'], $dup['submitted_data'], VERIFICATION_PENDING, $dup['date_added']]);
+    $new_id = (int) $pdo->lastInsertId();
+    $pdo->prepare(
+        "UPDATE survey_duplicates SET status = 'Resolved', resolution = ?, resolved_by = ?, resolved_date = NOW(),
+                released_submission_id = ?, submitted_data = '{}' WHERE id = ?"
+    )->execute([$resolution, $staff_id, $new_id, $dup_id]);
+    return $new_id;
+}
+
+/**
+ * A resident's own census entries for one channel, newest first, as the resident should see them: an entry still waiting in
+ * the duplicates table reads as Pending, like any entry waiting for review.
+ *
+ * @return array<int,array{id:int,verification_status:string,submitted_data:string,verified_date:?string,date_added:string}>
+ */
+function survey_resident_submissions(PDO $pdo, int $resident_id, string $via, int $limit): array
+{
+    $stmt = $pdo->prepare(
+        "(SELECT id, verification_status, submitted_data, verified_date, date_added
+            FROM survey_submissions WHERE submitted_by_resident_id = ? AND submitted_via = ?)
+         UNION ALL
+         (SELECT id, 'Pending', submitted_data, NULL, date_added
+            FROM survey_duplicates WHERE submitted_by_resident_id = ? AND submitted_via = ? AND status = 'Waiting')
+         ORDER BY date_added DESC, id DESC LIMIT " . (int) $limit
+    );
+    $stmt->execute([$resident_id, $via, $resident_id, $via]);
+    return $stmt->fetchAll();
+}
+
+/** How many entries this resident has waiting through one channel (review queue and duplicates). */
+function survey_resident_waiting_count(PDO $pdo, int $resident_id, string $via): int
+{
+    $stmt = $pdo->prepare(
+        "SELECT (SELECT COUNT(*) FROM survey_submissions WHERE submitted_by_resident_id = ? AND submitted_via = ? AND verification_status = ?)
+              + (SELECT COUNT(*) FROM survey_duplicates WHERE submitted_by_resident_id = ? AND submitted_via = ? AND status = 'Waiting')"
+    );
+    $stmt->execute([$resident_id, $via, VERIFICATION_PENDING, $resident_id, $via]);
+    return (int) $stmt->fetchColumn();
 }
 /**
  * THE DUPLICATE/FRAUD CHECK (MODULE_SPEC.md 1.1.3): looks for an
@@ -277,11 +366,10 @@ function find_pending_survey_duplicate(PDO $pdo, array $data, ?int $ignore_submi
  * Neither signal fires on incomplete data (missing dob, or no ID
  * number given) rather than guessing from a partial match.
  *
- * Used BOTH at submission time (to set duplicate_flag) and again in
- * review.php (survey_submissions doesn't store which resident it
- * matched until a reviewer actually merges it, so the candidate is
- * re-derived from the same submitted_data each time  same inputs,
- * same result).
+ * Used BOTH at submission time (survey_duplicate_check() decides whether the
+ * entry waits in survey_duplicates) and again in review.php and duplicate.php
+ * (the candidate is re-derived from the same submitted_data each time: same
+ * inputs, same result).
  *
  * @param array $data cleaned survey data, as returned by validate_survey_input()
  * @return array|null the first matching resident_records row, or null

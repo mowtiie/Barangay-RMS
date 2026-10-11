@@ -236,7 +236,7 @@ The figure above displays the censuses and reports that wait for review.
 
 **Reject**: Declines the submission with a reason, which the resident can read.
 
-**Verify clean ones**: Approves, in one click, only the submissions that have no duplicate flag and no problem.
+**Verify clean ones**: Approves, in one click, only the submissions that have no match on file and no problem. A possible duplicate waits on its own **Possible Duplicates** page.
 
 **Figure 56: Census Rounds Interface**
 

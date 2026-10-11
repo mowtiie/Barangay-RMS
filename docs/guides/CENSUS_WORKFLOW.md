@@ -105,7 +105,9 @@ The rest of this document is the step-by-step for each role, then the edge cases
    reports.
 2. A blue banner lists households with visit changes waiting. Press a household link, read the
    old and new value of each change and press **Approve the changes that are ready**.
-3. For anything else (a new person, a possible duplicate, a second head), open it with **Review**:
+3. A possible duplicate is not in this queue: open **Possible Duplicates** (the blue banner links to it), press **Review**, and
+   choose **Not a duplicate** (it moves to the queue), **Merge into the existing resident** or **Reject** with a reason.
+   For anything else (a new person, a second head), open it with **Review**:
    - Choose **Genuinely new resident** or **Update to an existing resident** (only available when
      the system found a likely match).
    - Press **Verify & Merge**, or **Reject** with a reason. The reason is shown to the resident.
@@ -259,8 +261,8 @@ The Administrator has no role in collecting or reporting census data.
 
 | Situation | What the system does | What to do |
 |---|---|---|
-| The same person is already on file | The submission is flagged as a possible duplicate (same name and birth date, or the same ID number). | Choose **Update to an existing resident**. |
-| Same name and birth date but a different person | The system still flags a match. | Choose **Genuinely new resident**. |
+| The same person is already on file | The entry is held under **Possible Duplicates** (same name and birth date, or the same ID number). | Choose **Merge into the existing resident**. |
+| Same name and birth date but a different person | The system still holds it as a possible duplicate. | Choose **Not a duplicate**, then add it as a new resident in the queue. |
 | A near-duplicate: a spelling variation ("Jon" and "John", "Dela Cruz" and "Delacruz"), a typo in the birth date, or an abbreviation ("Ma." for "Maria") | The submission gets the **Possible Duplicate** flag, is left out of bulk approval, and the review page lists the similar people already on file or waiting. The BHW sees a note when saving. Resident Records asks you to tick "This is a different person" before adding someone who looks like an existing record. | If it is the same person, reject with the reason "duplicate". The system never merges or blocks on its own. |
 | Two submissions for one person | The second is refused while the first waits. | Approve or reject the first. |
 | A change would give a household two heads | It is not approved in bulk and stays in Census Review. | Review it, fix the current head first. |

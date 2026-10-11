@@ -274,8 +274,8 @@ function handle_fieldwork_save(): void
             $by_id[(int) $m['id']] = $m;
         }
         $ins = $pdo->prepare(
-            'INSERT INTO survey_submissions (resident_id, submitted_via, submitted_data, duplicate_flag, verification_status, date_added)
-             VALUES (NULL, ?, ?, 1, ?, NOW())'
+            'INSERT INTO survey_submissions (resident_id, submitted_via, submitted_data, verification_status, date_added)
+             VALUES (NULL, ?, ?, ?, NOW())'
         );
         foreach ($changes as $rid => $diff) {
             $m = $by_id[$rid];

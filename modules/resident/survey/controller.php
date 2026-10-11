@@ -1,7 +1,7 @@
 <?php
 /**
- * The resident side's only writer to survey_submissions. Validates, runs the duplicate/fraud check
- * (includes/survey.php), stores the raw answers as JSON and stops: resident_records is NOT touched
+ * The resident side's only writer to survey_submissions and survey_duplicates. Validates, runs the duplicate/fraud check
+ * (includes/survey.php), stores the raw answers as JSON (a possible duplicate waits in survey_duplicates) and stops: resident_records is NOT touched
  * here (modules/admin/survey-review/ merges after human review). One pending online survey per
  * resident: a resubmit replaces it.
  * No log_activity(): user_logs.user_id is NOT NULL with an FK to staff `users`, and a resident has no
@@ -56,24 +56,31 @@ if ($photo['path']) {
 }
 
 try {
-    $match = find_matching_resident($pdo, $data);
-    $dup_flag = survey_duplicate_flag($pdo, $data);
     $resident_id = (int) $_SESSION['user_id'];
 
-    // One pending online survey per resident (2026-10): if they already
-    // have one waiting for review, this submission REPLACES its answers
-    // instead of adding a second row for staff to sort out. The row keeps
-    // its place in the review queue (date_added unchanged).
+    // One pending online census per resident: if they already have one waiting (in the review queue or held as a possible
+    // duplicate), this submission REPLACES its answers instead of adding a second entry for staff to sort out. It keeps its
+    // original date. Editing can also move it between the queue and the duplicates table, when the new answers do or no longer
+    // look like a duplicate.
     $pdo->beginTransaction();
-    $pending = $pdo->prepare(
-        "SELECT id, submitted_data FROM survey_submissions
+    $in_queue = $pdo->prepare(
+        "SELECT id, submitted_data, date_added FROM survey_submissions
          WHERE submitted_by_resident_id = ? AND submitted_via = ? AND verification_status = ?
          ORDER BY id DESC LIMIT 1 FOR UPDATE"
     );
-    $pending->execute([$resident_id, SURVEY_VIA_ONLINE, VERIFICATION_PENDING]);
-    $existing = $pending->fetch();
+    $in_queue->execute([$resident_id, SURVEY_VIA_ONLINE, VERIFICATION_PENDING]);
+    $queued = $in_queue->fetch() ?: null;
 
-    $updated = false;
+    $held_stmt = $pdo->prepare(
+        "SELECT id, submitted_data, date_added FROM survey_duplicates
+         WHERE submitted_by_resident_id = ? AND submitted_via = ? AND status = 'Waiting'
+         ORDER BY id DESC LIMIT 1 FOR UPDATE"
+    );
+    $held_stmt->execute([$resident_id, SURVEY_VIA_ONLINE]);
+    $held = $held_stmt->fetch() ?: null;
+
+    $existing = $queued ?: $held;
+    $updated = $existing !== null;
     $old_photo = null;
     if ($existing) {
         // Keep the photo they already attached unless they chose a new one.
@@ -82,39 +89,39 @@ try {
             $data['_photo'] = $old_photo;
             $old_photo = null; // still in use: don't delete it below
         }
-
-        $upd = $pdo->prepare(
-            "UPDATE survey_submissions SET submitted_data = ?, duplicate_flag = ?
-             WHERE id = ? AND verification_status = 'Pending'"
-        );
-        $upd->execute([json_encode($data, JSON_UNESCAPED_UNICODE), $dup_flag, (int) $existing['id']]);
-        // The FOR UPDATE above holds the row, so a reviewer can't decide it
-        // under us. (Don't trust rowCount(): identical answers change 0 rows.)
-        $updated = true;
-        $new_id = (int) $existing['id'];
     }
+    $json = json_encode($data, JSON_UNESCAPED_UNICODE);
 
-    if (!$updated) {
-        $stmt = $pdo->prepare(
-            'INSERT INTO survey_submissions
-                (resident_id, submitted_by_resident_id, submitted_via, submitted_data, duplicate_flag, verification_status, date_added)
-             VALUES (NULL, ?, ?, ?, ?, ?, NOW())'
-        );
-        // resident_id stays NULL here on purpose  it's "filled once
-        // matched/merged" per the schema comment, i.e. by the reviewer's
-        // Verify & Merge decision, not by this duplicate-check hint. The
-        // hint itself (which record, if any, looked like a match) lives in
-        // duplicate_flag and gets re-derived from submitted_data again in
-        // review.php, not stored as a resident_id guess here. WHO
-        // submitted it is the separate submitted_by_resident_id.
-        $stmt->execute([
-            $resident_id,
-            SURVEY_VIA_ONLINE,
-            json_encode($data, JSON_UNESCAPED_UNICODE),
-            $dup_flag,
-            VERIFICATION_PENDING,
-        ]);
+    $check = survey_duplicate_check($pdo, $data, $resident_id, $queued ? (int) $queued['id'] : null, $held ? (int) $held['id'] : null);
+
+    if (!$existing) {
+        $stored = survey_store_submission($pdo, $data, SURVEY_VIA_ONLINE, $resident_id, $resident_id);
+        $new_id = $stored['id'];
+    } elseif ($queued && !$check) {
+        $pdo->prepare("UPDATE survey_submissions SET submitted_data = ? WHERE id = ? AND verification_status = 'Pending'")
+            ->execute([$json, (int) $queued['id']]);
+        $new_id = (int) $queued['id'];
+    } elseif ($held && $check) {
+        $pdo->prepare('UPDATE survey_duplicates SET submitted_data = ?, match_kind = ?, match_resident_id = ?, match_note = ? WHERE id = ?')
+            ->execute([$json, $check['kind'], $check['resident_id'], $check['note'], (int) $held['id']]);
+        $new_id = (int) $held['id'];
+    } elseif ($queued) {
+        // The edited answers now look like a duplicate: hold the entry instead of leaving it in the queue.
+        $pdo->prepare('DELETE FROM survey_submissions WHERE id = ?')->execute([(int) $queued['id']]);
+        $pdo->prepare(
+            'INSERT INTO survey_duplicates (submitted_by_resident_id, submitted_via, submitted_data, match_kind, match_resident_id, match_note, status, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        )->execute([$resident_id, SURVEY_VIA_ONLINE, $json, $check['kind'], $check['resident_id'], $check['note'], 'Waiting', $queued['date_added']]);
         $new_id = (int) $pdo->lastInsertId();
+    } else {
+        // Held as a possible duplicate, but the edited answers no longer look like one: back to the normal queue.
+        $pdo->prepare(
+            'INSERT INTO survey_submissions (resident_id, submitted_by_resident_id, submitted_via, submitted_data, verification_status, date_added)
+             VALUES (NULL, ?, ?, ?, ?, ?)'
+        )->execute([$resident_id, SURVEY_VIA_ONLINE, $json, VERIFICATION_PENDING, $held['date_added']]);
+        $new_id = (int) $pdo->lastInsertId();
+        $pdo->prepare("UPDATE survey_duplicates SET status = 'Resolved', resolution = 'Edited, no longer a duplicate', resolved_date = NOW(), released_submission_id = ?, submitted_data = '{}' WHERE id = ?")
+            ->execute([$new_id, (int) $held['id']]);
     }
     $pdo->commit();
 
@@ -122,8 +129,8 @@ try {
     survey_photo_delete($old_photo);
 
     error_log(sprintf(
-        'Resident census %s: resident_records.id=%d census #%d (duplicate_flag=%d)',
-        $updated ? 'update' : 'submission', $resident_id, $new_id, $dup_flag
+        'Resident census %s: resident_records.id=%d census #%d (%s)',
+        $updated ? 'update' : 'submission', $resident_id, $new_id, $check ? 'held as a possible duplicate: ' . $check['kind'] : 'review queue'
     ));
 
     // index.php shows a confirmation card for ?submitted=1 / =updated (no flash needed).

@@ -195,8 +195,8 @@ Use the incognito window. Log in at `<site>/staff` as `mock.secretary`.
 - **Where:** **Census**, **Census Review**.
 - **Do:** Open the household report for "Baby Dimaano" (Submitted Via: Household) with **Review**.
   Choose **Genuinely new resident** and press **Verify & Merge**.
-- **Say:** "Reports from residents and from health workers all arrive here. The system flags
-  possible duplicates by name and birth date or by ID number, so the same person is never added
+- **Say:** "Reports from residents and from health workers all arrive here. The system holds
+  possible duplicates in a separate table, by name and birth date or by ID number, so the same person is never added
   twice."
 - **Expect:** The submitted details next to the matching record (none here, it is a new person), then a success message after verifying.
 
@@ -379,7 +379,7 @@ duties. An IT account has no reason to see a resident's details or a financial r
 Chairman reviews the Administrator's actions in the Audit Trail.
 
 **How do you stop duplicate residents?** Each census is compared with existing records by name and
-birth date, and by ID number. A match is flagged and a person decides before anything is merged.
+birth date, and by ID number. A suspected duplicate is held in its own table, apart from the review queue, and a person decides before anything is merged.
 
 **How do payments work?** PayMongo creates a payment link per request. When it is paid, PayMongo
 calls our webhook, which verifies its signature, marks the request paid and issues the document.

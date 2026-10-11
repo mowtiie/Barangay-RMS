@@ -195,7 +195,7 @@ as described in the next pages. Each user sees only the modules of the role.
 
 **How to Use:**
 
-1. Open **Census, Census Review**. Pending submissions are listed. **Submitted Via** shows whether it came online, from a health worker or from a household report. **Flag** shows a possible duplicate.
+1. Open **Census, Census Review**. Pending submissions are listed. **Submitted Via** shows whether it came online, from a health worker or from a household report. A banner above the list links to **Possible Duplicates**, where an entry that looks like a resident already on file waits until you decide: **Not a duplicate**, **Merge into the existing resident** or **Reject** with a reason.
 2. Tick a row and press **Review**. The submitted details are shown next to the matching record, with a note about people on file or waiting who look similar.
 3. Choose **Genuinely new resident** or **Update to an existing resident**, then press **Verify & Merge**. To decline it, type the reason and press **Reject**.
 4. Press **Verify clean ones** to approve in one click only the submissions that have no flag and no problem.

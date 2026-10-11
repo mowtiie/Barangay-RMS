@@ -230,8 +230,12 @@ resident sees on their next login attempt. The resident is not otherwise notifie
 
 ### 2.2.2 Census Review and BHW Intake *(staff)*
 The staff side of the resident census (1.1.3) at `modules/admin/survey-review/` (permissions `survey_review.view`, `.intake`,
-`.decide`). Online submissions, BHW-assisted ones and household reports from residents wait in one queue with a duplicate and
-near-duplicate flag. **Review** compares a submission side by side with the matching resident; **Verify & Merge** adds a new
+`.decide`). Online submissions, BHW-assisted ones and household reports from residents wait in one queue. An entry that looks like
+a resident already on file, or like an entry already waiting, does not enter that queue: it is held in a temporary table,
+`survey_duplicates`, and listed under **Possible Duplicates** (`duplicates.php`, `duplicate.php`) until the Secretary decides:
+**Not a duplicate** (it moves to the review queue), **Merge into the existing resident**, or **Reject** with a reason. A
+resident's own update of their own record is not a duplicate. A decided entry keeps no answers and is deleted on the
+retention schedule. `survey_duplicates` is not in the approved data dictionary; confirm with the adviser. **Review** compares a submission side by side with the matching resident; **Verify & Merge** adds a new
 resident or updates the existing one, and **Reject** needs a reason shown to an online submitter. The BHW can encode a
 household's members one after another from **BHW Census Intake** ("Save and add another member"). The Chairman and Secretary
 decide; the BHW collects but does not merge. Reviewed submissions are erased on the retention schedule.
@@ -652,10 +656,10 @@ leaving the system is logged).
   > something they already filed.
 
 - **Near-duplicate check** (`includes/duplicate-check.php`, 2026-10). Besides the exact match on name and birth
-  date or ID number, a census, BHW intake or household report is flagged when a person on file or a waiting
-  submission has a similar last name, a similar first name and a close birth date (typo, swapped day and month,
-  one day or one year off, abbreviation). It only warns: the flag keeps it out of bulk approval and the review page
-  lists the similar people. Resident Records asks for confirmation before adding a look-alike.
+  date or ID number, a census, BHW intake or household report is treated as a possible duplicate when a person on file or a waiting
+  entry has a similar last name, a similar first name and a close birth date (typo, swapped day and month,
+  one day or one year off, abbreviation). It never blocks anything: the entry is moved to the `survey_duplicates`
+  holding table (replacing the old `duplicate_flag` column) and the Secretary decides on the Possible Duplicates page. Resident Records asks for confirmation before adding a look-alike.
 
 - **2.8.7 Data Retention Periods** *(new, 2026-10, per adviser)*  Settings, Data Retention
   (`modules/admin/data-retention/`, permission `data_retention.edit`, default Chairman and Secretary; not the System

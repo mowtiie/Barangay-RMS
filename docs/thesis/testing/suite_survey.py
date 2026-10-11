@@ -19,7 +19,7 @@ def intake(bhw, first, last, dob='1991-07-07', **extra):
 
 
 def sub_of(last):
-    row = sql("select id,verification_status,duplicate_flag,submitted_via from survey_submissions where submitted_data like '%%%s%%' order by id desc limit 1" % last)
+    row = sql("select id,verification_status,0,submitted_via from survey_submissions where submitted_data like '%%%s%%' order by id desc limit 1" % last)
     return row[0] if row else None
 
 

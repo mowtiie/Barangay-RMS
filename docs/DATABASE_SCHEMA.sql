@@ -826,7 +826,6 @@ CREATE TABLE survey_submissions (
   submitted_by_resident_id INT NULL,    -- 2026-10: who filed an online census (see above)
   submitted_via VARCHAR(20) NOT NULL DEFAULT 'Online',  -- 'Online' | 'BHW-Assisted' | 'Household' (2026-10-09: a verified resident reporting a member of their own household)
   submitted_data JSON NOT NULL,          -- raw census answers pre-verification
-  duplicate_flag TINYINT(1) DEFAULT 0,
   verification_status VARCHAR(20) DEFAULT 'Pending',    -- Pending | Verified | Rejected
   verified_by INT NULL,
   verified_date DATETIME NULL,
@@ -835,6 +834,36 @@ CREATE TABLE survey_submissions (
   CONSTRAINT fk_survey_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id),
   CONSTRAINT fk_survey_submitter FOREIGN KEY (submitted_by_resident_id) REFERENCES resident_records(id),
   CONSTRAINT fk_survey_verifier FOREIGN KEY (verified_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- survey_duplicates -- PROPOSED ADDITION (2026-10-12, per adviser; not in the
+-- approved data dictionary -- confirm with the adviser). The temporary table that holds a
+-- census entry that looks like a duplicate (same name and birth date or ID as a resident,
+-- a close match, or close to an entry already waiting) until the Secretary decides. It
+-- replaces survey_submissions.duplicate_flag, which was dropped. A decided row keeps no
+-- answers (submitted_data is cleared) and is deleted on the retention schedule.
+-- scripts/migrations/migrate-survey-duplicates.php.
+-- ---------------------------------------------------------------------
+CREATE TABLE survey_duplicates (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  submitted_by_resident_id INT NULL,
+  submitted_via VARCHAR(20) NOT NULL DEFAULT 'Online',
+  submitted_data LONGTEXT NOT NULL,
+  match_kind VARCHAR(20) NOT NULL,           -- Exact | Similar | Similar waiting
+  match_resident_id INT NULL,                -- the resident it looks like
+  match_note VARCHAR(255) NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'Waiting',   -- Waiting | Resolved
+  resolution VARCHAR(60) NULL,               -- Not a duplicate | Merged into an existing resident | Rejected as a duplicate
+  resolved_by INT NULL,
+  resolved_date DATETIME NULL,
+  released_submission_id INT NULL,           -- the survey_submissions row it became
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_dup_status (status),
+  INDEX idx_dup_submitter (submitted_by_resident_id),
+  CONSTRAINT fk_dup_submitter FOREIGN KEY (submitted_by_resident_id) REFERENCES resident_records(id),
+  CONSTRAINT fk_dup_match FOREIGN KEY (match_resident_id) REFERENCES resident_records(id),
+  CONSTRAINT fk_dup_resolver FOREIGN KEY (resolved_by) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------

@@ -1,7 +1,9 @@
 
-### 10. Read-only View pages (adviser, 2026-10-12)
-- Residents, Blotter Records, Dispute Records, Barangay Employee, Households and Announcements each have a **View** button opening the full
-  record read-only. Opening a resident, blotter, dispute or employee record is logged in the Audit Trail. New permission
-  `residents.detail`; the BHW has it (a widening of the approved role table, so get the adviser's sign-off).
-- Paper: add the View page to the module descriptions, a screenshot of a resident View page, and a row to the access-control table
-  for the BHW.
+### 11. Possible duplicates move to a temporary table (adviser, 2026-10-12)
+- A census entry that looks like a duplicate is no longer marked with `duplicate_flag` in `survey_submissions` (the column was
+  dropped). It is held in a new table `survey_duplicates` (38 tables now) until the Secretary decides on the Possible Duplicates page: not a
+  duplicate (moves to the review queue), merge into the existing resident, or reject. A resident updating their own record is not a duplicate.
+  Decided rows keep no answers and are deleted on the retention schedule.
+- Paper: add `survey_duplicates` to the data dictionary and the full ERD, remove `duplicate_flag` from the survey_submissions dictionary, update
+  the census data flow diagram (a branch to the temporary table) and the Census Review screenshots; the thesis test `suite_survey.py` expected a flag
+  and needs a test for the temporary table.

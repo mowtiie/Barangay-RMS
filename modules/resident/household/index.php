@@ -27,13 +27,7 @@ $val = static fn (string $k): string => (string) ($old[$k] ?? '');
 // The reports this resident has sent (older reviewed ones are deleted by the retention schedule).
 $reports = [];
 if ($resident) {
-    $r = $pdo->prepare(
-        'SELECT id, verification_status, submitted_data, verified_date, date_added
-         FROM survey_submissions WHERE submitted_by_resident_id = ? AND submitted_via = ?
-         ORDER BY id DESC LIMIT 30'
-    );
-    $r->execute([(int) $_SESSION['user_id'], SURVEY_VIA_HOUSEHOLD]);
-    $reports = $r->fetchAll();
+    $reports = survey_resident_submissions($pdo, (int) $_SESSION['user_id'], SURVEY_VIA_HOUSEHOLD, 30);
 }
 
 $page_title = 'My Household | ' . BARANGAY_NAME;

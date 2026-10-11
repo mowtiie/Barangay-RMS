@@ -127,7 +127,7 @@ report, queue and calendar has something to show while you test the UI: househol
 six pending and three rejected registrations for Resident Verification, deceased and moved-out residents, and
 some archived ones), officials & staff, blotters, announcements, document requests (online and walk-in, with
 revenue, QR copies, awaiting-payment and revoked ones), court reservations (paid, pending payment, expired,
-cancelled, refunded, plus blocked dates), census submissions (pending, verified, rejected, and some flagged
+cancelled, refunded, plus blocked dates), census submissions (pending, verified, rejected, and some held
 as possible duplicates) and audit-trail entries. The mock resident account also owns a few documents,
 reservations and censuses, and has unread announcements, so the portal side has data too.
 

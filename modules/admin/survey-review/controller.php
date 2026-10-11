@@ -1,6 +1,8 @@
 <?php
 /**
- * All writes for the survey review, by ?action=: decide (verify or reject), bulk_verify and intake.
+ * All writes for the survey review, by ?action=: decide (verify or reject), bulk_verify, intake and the three decisions on a
+ * possible duplicate held in survey_duplicates (dup_release, dup_merge, dup_reject; each first moves the entry into the review
+ * queue, then merges or rejects it through handle_decide()).
  * - verify merges a Pending submission into resident_records: INSERT a new row or UPDATE the matched
  *   one, the reviewer's explicit choice, never guessed. reject never touches resident_records.
  * - intake is a BHW submitting ON BEHALF of a resident visited in person (submitted_via
@@ -40,6 +42,12 @@ switch ($action) {
         require_permission('survey_review.decide');
         handle_bulk_verify();
         break;
+    case 'dup_release':
+    case 'dup_merge':
+    case 'dup_reject':
+        require_permission('survey_review.decide');
+        handle_duplicate(substr($action, 4));
+        break;
     case 'approve_visit':
         require_permission('survey_review.decide');
         handle_approve_visit();
@@ -53,6 +61,67 @@ switch ($action) {
         die('Unknown action.');
 }
 
+/**
+ * A decision on a waiting possible duplicate. All three first move the entry into the normal review queue
+ * (survey_release_duplicate(): Pending, original date, the temporary row closed). "release" stops there; "merge" then
+ * verifies it into the matching resident and "reject" rejects it with the reason, both through handle_decide().
+ */
+function handle_duplicate(string $how): void
+{
+    global $pdo;
+
+    $dup_id = (int) ($_POST['id'] ?? 0);
+    $staff_id = (int) $_SESSION['user_id'];
+    $back = 'duplicate.php?id=' . $dup_id;
+
+    $stmt = $pdo->prepare("SELECT submitted_data FROM survey_duplicates WHERE id = ? AND status = 'Waiting'");
+    $stmt->execute([$dup_id]);
+    $row = $stmt->fetch();
+    if (!$row) {
+        redirect('duplicates.php', 'This entry was already decided.', 'error');
+    }
+    $data = json_decode((string) $row['submitted_data'], true) ?: [];
+
+    if ($how === 'reject' && trim((string) ($_POST['reason'] ?? '')) === '') {
+        redirect($back, 'Please provide a reason for rejecting this entry.', 'error');
+    }
+    if ($how === 'merge' && !find_matching_resident($pdo, $data)) {
+        redirect($back, 'No matching resident record could be found. Send it to the review queue instead.', 'error');
+    }
+
+    $resolution = match ($how) {
+        'merge'  => 'Merged into an existing resident',
+        'reject' => 'Rejected as a duplicate',
+        default  => 'Not a duplicate',
+    };
+
+    try {
+        $pdo->beginTransaction();
+        $new_id = survey_release_duplicate($pdo, $dup_id, $staff_id, $resolution);
+        if ($new_id === null) {
+            $pdo->rollBack();
+            redirect('duplicates.php', 'This entry was already decided by someone else.', 'error');
+        }
+        $pdo->commit();
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('Possible duplicate decision failed: ' . $e->getMessage());
+        redirect($back, 'Something went wrong. Please try again.', 'error');
+    }
+
+    log_activity($staff_id, "Possible duplicate #$dup_id: $resolution (census submission #$new_id)");
+
+    if ($how === 'release') {
+        redirect('review.php?id=' . $new_id, 'Moved to the review queue. Decide it here like any other entry.', 'success');
+    }
+
+    $_POST['id'] = $new_id;
+    $_POST['decision'] = $how === 'merge' ? 'verify' : 'reject';
+    $_POST['merge_mode'] = 'existing';
+    handle_decide();
+}
 function handle_decide(): void
 {
     global $pdo;
@@ -273,7 +342,7 @@ function handle_bulk_verify(): void
             $skipped['household']++; // reported by someone else (household report): a person looks at it first
             continue;
         }
-        if ((int) $row['duplicate_flag'] === 1 || find_matching_resident($pdo, $data) || find_similar_residents($pdo, $data, null, false, 1) || survey_head_conflict($pdo, $data) !== null) {
+        if (find_matching_resident($pdo, $data) || find_similar_residents($pdo, $data, null, false, 1) || survey_head_conflict($pdo, $data) !== null) {
             $skipped['flagged']++; // a second Head for the household needs a person to look at it too
             continue;
         }
@@ -410,21 +479,10 @@ function handle_intake(): void
     try {
         $match = find_matching_resident($pdo, $data);
         $similar = find_similar_residents($pdo, $data, null, false, 1);
-        $dup_flag = survey_duplicate_flag($pdo, $data);
 
-        $stmt = $pdo->prepare(
-            'INSERT INTO survey_submissions
-                (resident_id, submitted_via, submitted_data, duplicate_flag, verification_status, date_added)
-             VALUES (NULL, ?, ?, ?, ?, NOW())'
-        );
-        $stmt->execute([
-            SURVEY_VIA_BHW,
-            json_encode($data, JSON_UNESCAPED_UNICODE),
-            $dup_flag,
-            VERIFICATION_PENDING,
-        ]);
-
-        $new_id = (int) $pdo->lastInsertId();
+        $stored = survey_store_submission($pdo, $data, SURVEY_VIA_BHW, null);
+        $dup_flag = $stored['table'] === 'duplicates';
+        $new_id = $stored['id'];
         $full_name = trim($data['firstname'] . ' ' . $data['lastname']);
 
         // Unlike the resident-facing controller, this IS a staff-
@@ -432,7 +490,7 @@ function handle_intake(): void
         // normally.
         log_activity(
             (int) $_SESSION['user_id'],
-            "BHW intake: submitted census #$new_id" . ($dup_flag ? '  possible duplicate flagged' : '') . (isset($data['_photo']) ? ' (with ID photo)' : '')
+            'BHW intake: submitted census ' . ($dup_flag ? 'possible duplicate #' : '#') . $new_id . ($dup_flag ? ' (held for the Secretary)' : '') . (isset($data['_photo']) ? ' (with ID photo)' : '')
         );
 
         // "Save and add another member": keep the household / sitio / house
