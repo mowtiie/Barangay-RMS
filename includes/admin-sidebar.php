@@ -41,7 +41,7 @@ function admin_nav_items(): array
             ['key' => 'blotters', 'label' => 'Blotter Records', 'path' => '/modules/admin/blotters/index.php', 'visible' => has_permission('blotters.view')],
             ['key' => 'dispute_settlements', 'label' => 'Dispute Records', 'path' => '/modules/admin/dispute-settlements/index.php', 'visible' => has_permission('dispute_settlements.view')],
             ['key' => 'households', 'label' => 'Households', 'path' => '/modules/admin/households/index.php', 'visible' => has_permission('households.view')],
-            ['key' => 'officials', 'label' => 'Officials & Staff', 'path' => '/modules/admin/officials/index.php', 'visible' => has_permission('officials.view')],
+            ['key' => 'officials', 'label' => 'Barangay Employee', 'path' => '/modules/admin/officials/index.php', 'visible' => has_permission('officials.view')],
             ['key' => 'resident_verification', 'label' => 'Resident Verification', 'path' => '/modules/admin/resident-verification/index.php', 'visible' => has_permission('resident_verification.view')],
             ['key' => 'residents', 'label' => 'Residents', 'path' => '/modules/admin/residents/index.php', 'visible' => has_permission('residents.view')],
             ['key' => 'revenue', 'label' => 'Revenue', 'path' => '/modules/admin/revenue/index.php', 'visible' => has_permission('revenue.view')],

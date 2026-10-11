@@ -364,16 +364,16 @@ These modules are older than the census work; each shows the main page of the mo
 2. Press **+ Add Blotter**. Type the **Complainant First Name** and Last Name, the **Complainee First Name** and Last Name, the **Case Title/Subject** and the **Case Description**. Choose the **Status** and the **Date Filed**, then press **Save Blotter**.
 3. Tick a row and press **Edit** to update the case or **Archive** to hide it.
 
-## Officials and Staff Records Instruction (Chairman)
+## Barangay Employee Records Instruction (Chairman)
 
-![Officials and Staff Records list](../figures/fig-ug-officials-list.jpg)
+![Barangay Employee Records list](../figures/fig-ug-officials-list.jpg)
 
-![Add Official/Staff form](../figures/fig-ug-officials-form.jpg)
+![Add Barangay Employee form](../figures/fig-ug-officials-form.jpg)
 
 **How to Use:**
 
-1. Open **Records, Officials & Staff**.
-2. Press **+ Add Official/Staff**. Type the name, choose the **Position** and **Status**, and type the **Start Term (Year)** and **End Term (Year)**. Fill in the personal details and add the **Photo** if you have one, then press **Save**.
+1. Open **Records, Barangay Employee**.
+2. Press **+ Add Barangay Employee**. Type the name, choose the **Position** and **Status**, and type the **Start Term (Year)** and **End Term (Year)**. Fill in the personal details and add the **Photo** if you have one, then press **Save**.
 3. Tick a row and press **Edit** or **Archive**.
 
 ## Revenue Records Instruction (Chairman and Secretary)

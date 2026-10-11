@@ -12,7 +12,7 @@ residents. Every login asks for a one-time code sent to the account's email (`do
 
 Role summary (`CLAUDE.md` has the full matrix): the System Administrator is an IT role (System Users,
 Role Permissions, Backup & Restore, reads the Audit Trail) with no access to resident records. The
-Chairman and Secretary do the records work (the Chairman also manages Officials & Staff and reads the
+Chairman and Secretary do the records work (the Chairman also manages Barangay Employee records and reads the
 Audit Trail). The Health Worker (BHW) collects census data.
 
 ---
@@ -25,7 +25,7 @@ alphabetical inside each group, and a group shows only when a role may open at l
 | Module | Status | Notes |
 |---|---|---|
 | **Login, OTP, RBAC** | Working | Staff login (on the private `STAFF_HOST` when set), one-time code by email, lockout, role re-check every 60 seconds, permission matrix. |
-| **2.1 Officials & Staff Records** | Working | CRUD with search. Chairman. |
+| **2.1 Barangay Employee Records** | Working | CRUD with search. Chairman. |
 | **2.2 Resident Records** | Working | CRUD, weeding (deceased or moved out), the reference pattern for the other CRUD modules. |
 | **2.2.1 Resident Verification** | Working | Registration queue: ID image, GPS map with boundary tag, approve or reject with a reason. |
 | **2.2.2 Census Review & BHW Intake** | Working | One queue for online, BHW and household-report submissions, duplicate and near-duplicate flags, Verify & Merge or Reject. |
@@ -225,7 +225,7 @@ pages, nicer to actually use in front of the panel):
 | **Password show/hide toggle** (eye icon) | Every password field on every page  staff login, resident login, any future "add user" form. Applied automatically by `assets/js/ui.js`, no per-page markup needed. |
 | **Double-submit protection** | Every state-changing (POST) form. The Save button disables itself and shows a small spinner the instant it submits, so an impatient double-click can't create the same record twice. |
 | **Auto-dismissing success messages** | Green "✓ added/updated/archived successfully" banners now fade out after ~4 seconds instead of sitting on screen until you navigate away. Error banners are left alone  those still need to be read and dealt with. |
-| **Status badges** | Officials & Staff (Active/Inactive) and Revenue Records (new "Request Status" column) now use the same colored pill-badge style Blotter Records and System Users already had, instead of plain text. |
+| **Status badges** | Barangay Employee (Active/Inactive) and Revenue Records (new "Request Status" column) now use the same colored pill-badge style Blotter Records and System Users already had, instead of plain text. |
 | **Sidebar navigation consistency** | Every admin page shows the same sidebar in the same order. **Document Requests**, **Census Review**, **Court Reservations**, and **Announcements** were each added to every page's sidebar in the pass that built their module (Announcements after Court Reservations, for Admin/Chairman/Secretary). No more dead-end pages where a link you'd expect just isn't there. |
 | **Contrast fix** | The "Scheduled" blotter status badge was white text on a near-white background (illegible)  recolored for readability. |
 | **Chairman role-gating fix** | Blotter Records and Revenue Records were coded as Admin+Secretary only, silently excluding Chairman  a real bug against CLAUDE.md's role table ("Chairman = everything Secretary can do, plus the Audit Trail"). Fixed in both the `require_role()` guard and the sidebar link, everywhere both appear. (Resident Verification has an identical-looking restriction, but its own code comment explains that one is a deliberate RA 10173/PII-privacy narrowing, not a bug  left as-is.) |

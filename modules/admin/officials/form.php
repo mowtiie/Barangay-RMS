@@ -14,14 +14,14 @@ if ($editing) {
     $official = $stmt->fetch();
     if (!$official) {
         http_response_code(404);
-        die('Official/Staff not found or already archived.');
+        die('Barangay employee not found or already archived.');
     }
     $form_action = 'controller.php?action=edit&id=' . $id;
-    $heading = 'Edit Official/Staff: ' . $official['firstname'] . ' ' . $official['lastname'];
+    $heading = 'Edit Barangay Employee: ' . $official['firstname'] . ' ' . $official['lastname'];
 } else {
     $official = [];
     $form_action = 'controller.php?action=add';
-    $heading = 'Add Official/Staff';
+    $heading = 'Add Barangay Employee';
 }
 
 $flash = get_form_errors();

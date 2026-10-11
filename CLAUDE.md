@@ -26,7 +26,7 @@ scope from memory or ask to have the thesis re-pasted.
 | Role | Can access |
 |---|---|
 | **System Administrator** | **IT role only, NOT a super-user** (adviser revision 2026-09): staff user accounts (2.8.1), Backup & Restore (2.8.3), and the Audit Trail report (read  for troubleshooting). **No** access to any resident / household / blotter / document / revenue / officials record, resident verification, census review, announcements, or the operational reports. |
-| **Barangay Chairman** | Everything the Secretary can do, **plus** Officials & Staff records and the Audit Trail report. **No** user accounts, **no** backup/restore. |
+| **Barangay Chairman** | Everything the Secretary can do, **plus** Barangay Employee records and the Audit Trail report. **No** user accounts, **no** backup/restore. |
 | **Barangay Secretary** | Resident/household/blotter/document/revenue records, resident verification, census review, the five operational reports, announcements, court reservations. **No** Officials records, **no** Audit Trail, **no** system config. Verifies and finalizes resident data that BHWs collect. |
 | **Barangay Health Worker (BHW)** | Data-collection modules only: Census intake + review, and (2026-10, to take work off the Secretary) **Household Records view/add/edit** (not archive). Intake can pin a household and add its members in a row ("Save and add another member"). Also (2026-10-09, household roster work): marks households counted in a **Census Round** (`survey_rounds.view/mark`; opening and closing a round is Chairman/Secretary), enters and submits the quarterly **CBMR** (`cbmr.view/edit/submit`; totals only, no per-person health data), and can open two reports, **Household Composition** and **Educational Attainment** (the ALS list). **No** document processing, the other operational reports, system config, or audit trail. *None of this is in the approved role table: the user reported on 2026-10-09 that the adviser approved it, but no document is on file, so confirm before defense.* |
 | **Resident** | Public portal: register (GPS + gov-ID verification), request documents, track requests, reserve the court, take the census, view announcements, use the chatbot. |
@@ -78,7 +78,7 @@ documents, that's stale  the four above are canonical.
 
 **2.0 Record Management System**  Chairman + Secretary do the records
 work here; the System Administrator does NOT (see the role table above).
-- 2.1 Officials & Staff Records  Chairman only
+- 2.1 Barangay Employee Records (formerly Officials & Staff, renamed 2026-10 per adviser)  Chairman only
 - 2.2 Resident Records  Chairman + Secretary
   - 2.2.1 Resident Verification (staff queue: ID + GPS review, approve/reject)
   - 2.2.2 Census Review & BHW Intake (staff review, Verify & Merge)

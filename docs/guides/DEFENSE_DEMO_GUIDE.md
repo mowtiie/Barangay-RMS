@@ -279,7 +279,7 @@ Log out and log in as `mock.bhw`.
 Log out and log in as `mock.chairman`.
 
 ### 4.1 Officials and blotter
-- **Where:** **Records**, **Officials & Staff**, then **Blotter**.
+- **Where:** **Records**, **Barangay Employee**, then **Blotter**.
 - **Do:** Show both lists, open one blotter case.
 - **Say:** "Only the Chairman manages the officials. Blotter cases are shared with the Secretary."
 - **Expect:** The two tables.

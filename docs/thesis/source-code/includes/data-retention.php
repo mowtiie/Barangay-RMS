@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/activity-logger.php';
 require_once __DIR__ . '/document-requests.php';
@@ -30,8 +31,8 @@ function retention_rule_catalog(): array
             'short'  => 'issued document requests erased',
             'data'   => 'Personal details on an issued (or later revoked) document request: date and place of birth, address, sex, civil status, email, contact number, the Barangay ID\'s photo link and emergency contact, the purpose as written, and the payment link',
             'starts' => 'after the document was issued',
-            'action' => 'Erased. No more copies can be printed after this point — request a new one if you need the document again.',
-            'kept'   => 'Reference code, document type, the name it was issued to, issue date, the purpose category, its printed copies\' numbers, and fee/payment status — so every copy\'s QR code can still be verified and the barangay\'s revenue records stay complete.',
+            'action' => 'Erased. No more copies can be printed after this point. Request a new one if you need the document again.',
+            'kept'   => 'Reference code, document type, the name it was issued to, issue date, the purpose category, its printed copies\' numbers, and fee/payment status, so every copy\'s QR code can still be verified and the barangay\'s revenue records stay complete.',
         ],
         'resident_rejected' => [
             'label'  => 'Rejected registrations',
@@ -54,11 +55,11 @@ function retention_rule_catalog(): array
             'kept'   => 'Which type of ID you used, who reviewed your registration, and when.',
         ],
         'survey_reviewed' => [
-            'label'  => 'Reviewed survey submissions',
+            'label'  => 'Reviewed census submissions',
             'from'   => 'the review date',
             'default_days' => 30, 'min_days' => 7, 'max_days' => 365,
-            'short'  => 'reviewed survey submissions deleted',
-            'data'   => 'Census survey submissions (online or BHW-assisted), including any ID photo attached to one',
+            'short'  => 'reviewed census submissions deleted',
+            'data'   => 'Census submissions (online, BHW-assisted, or a household member reporting another member), including any ID photo attached to one',
             'starts' => 'after barangay staff reviewed them',
             'action' => 'Deleted. An attached ID photo is deleted as soon as staff review the submission.',
             'kept'   => 'Approved answers are already part of your resident record, which is an official census record and is kept, together with the ID photo if staff approved it for your Barangay ID.',
@@ -187,7 +188,7 @@ function retention_kept_records(): array
         'Resident and household census records'            => 'official records of the Barangay as a local government unit; corrected or marked inactive (e.g. moved out, deceased) rather than deleted.',
         'Blotter records'                                  => 'legal records that may be needed as evidence.',
         'Revenue transactions'                             => 'government financial and audit requirements.',
-        'Barangay officials and staff records'             => 'public office records.',
+        'Barangay employee records'                        => 'public office records.',
         'The activity log (audit trail)'                   => 'accountability: it records who did what and when, but by record number only, without your personal details.',
     ];
 }
@@ -368,7 +369,7 @@ function retention_rule_docreq_unissued(PDO $pdo, int $actor, string $uploads_di
                     ]);
                     return $d->rowCount();
                 },
-                "Data retention: deleted unissued document request {$r['ref_code']} (#{$r['id']}) — {$days} days after it was cancelled or left unpaid."
+                "Data retention: deleted unissued document request {$r['ref_code']} (#{$r['id']}), {$days} days after it was cancelled or left unpaid."
             );
         }
     );
@@ -403,7 +404,7 @@ function retention_rule_docreq_released(PDO $pdo, int $actor, string $uploads_di
                     $u->execute([$r['id']]);
                     return $u->rowCount();
                 },
-                "Data retention: erased personal details of document request {$r['ref_code']} (#{$r['id']}) — {$days} days after it was issued."
+                "Data retention: erased personal details of document request {$r['ref_code']} (#{$r['id']}), {$days} days after it was issued."
             );
         }
     );
@@ -428,7 +429,7 @@ function retention_rule_resident_rejected(PDO $pdo, int $actor, string $uploads_
                     $d->execute([$r['id'], VERIFICATION_REJECTED]);
                     return $d->rowCount();
                 },
-                "Data retention: deleted rejected registration of resident #{$r['id']} (account, ID photo, location) — {$days} days after rejection."
+                "Data retention: deleted rejected registration of resident #{$r['id']} (account, ID photo, location), {$days} days after rejection."
             );
             if ($ok) {
                 retention_unlink_id_file($uploads_dir, $r['id_document_path']);
@@ -454,7 +455,7 @@ function retention_rule_resident_id_evidence(PDO $pdo, int $actor, string $uploa
                     $u->execute([$r['id']]);
                     return $u->rowCount();
                 },
-                "Data retention: erased government ID photo and registration location of resident #{$r['id']} — {$days} days after the verification decision."
+                "Data retention: erased government ID photo and registration location of resident #{$r['id']}, {$days} days after the verification decision."
             );
             if ($ok) {
                 retention_unlink_id_file($uploads_dir, $r['id_document_path']);
@@ -484,7 +485,7 @@ function retention_rule_survey_reviewed(PDO $pdo, int $actor, string $uploads_di
                     }
                     return $d->rowCount();
                 },
-                "Data retention: deleted reviewed survey submission #{$r['id']} — {$days} days after review."
+                "Data retention: deleted reviewed census submission #{$r['id']}, {$days} days after review."
             );
         }
     );
@@ -509,7 +510,7 @@ function retention_rule_court_unapproved(PDO $pdo, int $actor, string $uploads_d
                     $d->execute([$r['id'], $r['id']]);
                     return $d->rowCount();
                 },
-                "Data retention: deleted unpaid court reservation {$ref}(#{$r['id']}) — {$days} days after the reserved date."
+                "Data retention: deleted unpaid court reservation {$ref}(#{$r['id']}), {$days} days after the reserved date."
             );
         }
     );
