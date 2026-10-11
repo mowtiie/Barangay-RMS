@@ -85,10 +85,10 @@ function household_composition_columns(): array
     return [
         'households'                         => 'Total Number of Households',
         'no_female_guardian'                 => 'Households Without Mother or Female Guardian',
-        'no_female_guardian_girls'           => '... With Female Children',
-        'no_female_guardian_girls_companion' => '... With Female Children, With Male Companion',
-        'no_female_guardian_boys'            => '... With Male Children',
-        'no_female_guardian_boys_companion'  => '... With Male Children, With Male Companion',
+        'no_female_guardian_girls'           => 'Without Mother or Female Guardian, With Female Children',
+        'no_female_guardian_girls_companion' => 'Without Mother or Female Guardian, With Female Children and a Male Companion',
+        'no_female_guardian_boys'            => 'Without Mother or Female Guardian, With Male Children',
+        'no_female_guardian_boys_companion'  => 'Without Mother or Female Guardian, With Male Children and a Male Companion',
         'families'                           => 'Families',
         'unclassified'                       => 'Not Yet Classified (no positions recorded)',
     ];

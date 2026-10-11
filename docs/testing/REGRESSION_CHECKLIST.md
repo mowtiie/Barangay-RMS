@@ -200,6 +200,10 @@ to keep one continuous story. What's left:
       the peso total.
 
 ### B3. Generate each of the 8 reports
+- [ ] **Report printout layout**: **Print / Save as PDF** on Population, Blotter and Household Composition shows the seal(s), a box with **Printed by** (name and
+      username), **Role**, **Date and time**, **Total records**, **Filters applied** and **Breakdown**, the confidentiality note, a **No.** column, right-aligned numbers,
+      one-line dates, a bold Total row (Household Composition), and **Prepared by** / **Noted by, Punong Barangay** lines at the end. More than 8 columns prints in
+      landscape. Household Composition headers read "Without Mother or Female Guardian, With ..." (no "..." prefixes). Check page numbers in your own browser.
 - [ ] Reports → **Population Report** → loads with data. **Print / Save as PDF** opens the letterhead page in
       a new tab (compact columns, "Sorted by" line after you sort, no Email column); **Export CSV** offers
       **Data only** (first line is the column headings, opens cleanly in Excel) and **With report details**

@@ -1,8 +1,6 @@
 
-### 14. Least-privilege review of the four roles (2026-10-12)
-- Changes: (1) the BHW's read-only resident record shows the roster fields only and only for households the BHW covers in the open round;
-  (2) data retention periods are Chairman only (the Secretary lost `data_retention.edit`); (3) fees, validity and the court fee need the new
-  `document_settings.fees` (Chairman only), the Secretary keeps Document Purposes.
-- Paper: update the role and access table (BHW, Secretary, Chairman), the Role Permissions text, and say these are design choices pending the adviser's
-  sign-off. Findings and reasoning are in the chat review of 2026-10-12: Chairman and Secretary acceptable by design; BHW tightened; Resident reads
-  only their own records and the verified-only gates hold.
+### 15. Report printouts reviewed and improved (2026-10-12)
+- The report print page now opens with the seal(s), a details box (printed by with name and username, role, date and time, total records, filters, sort, breakdown, data source on a
+  downtime copy), a confidentiality note, a No. column, right-aligned numbers, one-line dates, a bold Total row, and Prepared by / Noted by, Punong Barangay signature lines. The Household
+  Composition column headings were reworded.
+- Paper: replace the report screenshots (Reports figures and Appendix D sample outputs) with the new printouts.
