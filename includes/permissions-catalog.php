@@ -151,7 +151,10 @@ function permission_modules(): array
             // Also gates Settings -> Document Purposes (2026-10 revision,
             // docs/plans/DOCREQ_REVISION_PLAN.md §8): same people, same kind of
             // resident-facing service content.
-            'actions' => ['edit' => 'Edit document fees, validity periods & purposes'],
+            'actions' => [
+                'edit' => 'Edit document purposes',
+                'fees' => 'Change document fees, validity periods and the court fee',
+            ],
         ],
 
         // ---- Settings -----------------------------------------------
@@ -315,7 +318,7 @@ function permission_default_grants(): array
         $crud('announcements'),
         $docreq,
         ['revenue.view', 'document_settings.edit'],
-        ['barangay_settings.edit', 'data_retention.edit', 'blotter_reasons.edit'],
+        ['barangay_settings.edit', 'blotter_reasons.edit'],
         ['resident_verification.view', 'resident_verification.decide'],
         ['survey_review.view', 'survey_review.decide'],
         // CBMR: the BHW enters and submits it; the Chairman and Secretary
@@ -328,7 +331,9 @@ function permission_default_grants(): array
     );
 
     return [
-        ROLE_CHAIRMAN => array_merge($secretary_grants, $crud('officials'), ['barangay_settings.signature']),
+        // 2026-10-12 least-privilege review: money values (fees, validity, court fee) and how long personal data is kept are
+        // the Chairman's; the Secretary keeps document purposes.
+        ROLE_CHAIRMAN => array_merge($secretary_grants, $crud('officials'), ['barangay_settings.signature', 'document_settings.fees', 'data_retention.edit']),
         ROLE_SECRETARY => $secretary_grants,
         ROLE_BHW => [
             'survey_review.view',

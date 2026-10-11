@@ -216,8 +216,9 @@ View page needs the module's `view` permission and offers Edit only to those who
 blotter, dispute or barangay employee record writes a "Viewed ... record #id" line to the Audit Trail (ids only, no names;
 the "Exports and views" action filter). Reports link the name to the resident's View page for anyone allowed to open it, and a
 household's member list links each name the same way. New permission `residents.detail` ("Open a resident's full record,
-read-only"), default Chairman, Secretary and **Health Worker**: the BHW can open a resident only if the resident belongs to a
-household, normally from the household's Members page, and still has no access to the Residents list. This widens the BHW role
+read-only"), default Chairman, Secretary and **Health Worker**. The BHW sees the roster fields only (no contact details, ID number,
+voter or health records) and only residents of the households it covers in the open round (with no round or no ranges, every
+household), normally from the household's Members page, and still has no access to the Residents list. This widens the BHW role
 beyond the approved role table; confirm with the adviser.
 
 ### 2.2.1 Resident Verification *(staff queue)*
@@ -452,7 +453,7 @@ staff pick from a predefined list for the chosen document, or **Other**
 and type it. Chairman/Secretary maintain the list on **Settings →
 Document Purposes** (`modules/admin/document-purposes/`, standard
 index/form/controller/_form CRUD; add, rename, reorder, archive), under
-the same `document_settings.edit` permission as this page. Table
+`document_settings.edit` (the Secretary keeps this one; changing fees is the separate `document_settings.fees`). Table
 `document_purpose` (proposed addition, seeded with the list in
 `docs/plans/DOCREQ_REVISION_PLAN.md` §8). A request stores `purpose_id`
 (NULL = Other) **and** a snapshot of the label in `docreq_purpose`, so
@@ -461,8 +462,8 @@ purpose's document is fixed once created. Shared helpers:
 `includes/document-purposes.php`; dropdown behaviour: `initPurposeSelect()`
 in `assets/js/ui.js`.
 
-Permission key `document_settings.edit`, default: **Chairman +
-Secretary**  deliberately **not** the System Administrator. Document
+Permission key `document_settings.fees` (2026-10-12 least-privilege review; before that `document_settings.edit`), default: **Chairman
+only**, the Secretary keeps Document Purposes  deliberately **not** the System Administrator. Document
 pricing is a barangay revenue/policy decision, the same category of
 thing the 2026-09 "not a super-user" revision already excludes the
 Administrator from (see the role table at the top of this file); giving
@@ -676,7 +677,7 @@ leaving the system is logged).
   holding table (replacing the old `duplicate_flag` column) and the Secretary decides on the Possible Duplicates page. Resident Records asks for confirmation before adding a look-alike.
 
 - **2.8.7 Data Retention Periods** *(new, 2026-10, per adviser)*  Settings, Data Retention
-  (`modules/admin/data-retention/`, permission `data_retention.edit`, default Chairman and Secretary; not the System
+  (`modules/admin/data-retention/`, permission `data_retention.edit`, default Chairman only since the 2026-10-12 review; not the System
   Administrator). Sets how many days each kind of personal data is kept, within each rule's minimum and maximum. Shortening a period
   shows a preview of how many existing records the new value would erase before it is saved. The published Privacy Policy and Terms
   read the same values. The rules and the daily job are described under *Data retention & automatic deletion* below.
@@ -767,7 +768,7 @@ Never on the schedule: census/household records, blotters, revenue
 transactions, officials, and `user_logs` itself.
 
 The periods in the table are the **defaults**. Staff with
-`data_retention.edit` (default **Chairman + Secretary**, adjustable in
+`data_retention.edit` (default **Chairman only** since the 2026-10-12 least-privilege review, adjustable in
 the 2.8.4 matrix; not the System Administrator) change them under
 **Settings → Data Retention** (`modules/admin/data-retention/`), within
 fixed per-rule bounds (7–365 days for most rules, 30–365 for the SMS

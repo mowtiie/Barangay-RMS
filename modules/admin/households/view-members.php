@@ -27,7 +27,10 @@ $stmt = $pdo->prepare(
 );
 $stmt->execute([$id]);
 $members = $stmt->fetchAll();
-$can_open_resident = has_any_permission(['residents.view', 'residents.detail']);
+require_once __DIR__ . '/../../../includes/survey-rounds.php';
+require_once __DIR__ . '/../../../includes/round-assignments.php';
+$can_open_resident = has_permission('residents.view')
+    || (has_permission('residents.detail') && staff_covers_household($pdo, (int) $_SESSION['user_id'], $household));
 ?>
 <!DOCTYPE html>
 <html lang="en">

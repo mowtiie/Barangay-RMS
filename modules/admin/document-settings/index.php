@@ -5,7 +5,7 @@
  * bounded by DOCREQ_VALIDITY_MIN/MAX_MONTHS), and the flat court reservation fee. The 4 document types
  * are fixed (CLAUDE.md), so this edits values only: no add or archive. Validity is about the issued
  * document, not data retention (includes/document-validity.php).
- * The folder name and the `document_settings.edit` key predate the label "Fees & Validity" and were
+ * The folder name and the `document_settings` key predate the label "Fees & Validity" and were
  * left unchanged to avoid a rename cascade. The two barangay_settings keys are in the 'Fees' catalog
  * group, which is how this page and Barangay Settings split one catalog.
  * Gated by require_permission() (default Chairman + Secretary), deliberately NOT the System
@@ -20,7 +20,7 @@ require_once __DIR__ . '/../../../includes/barangay-settings.php'; // barangay_s
 require_once __DIR__ . '/../../../includes/court-reservations.php'; // court_reservation_fee()
 require_once __DIR__ . '/../../../includes/document-validity.php'; // DOCREQ_VALIDITY_MAX_MONTHS, docreq_validity_presets()
 
-require_permission('document_settings.edit');
+require_permission('document_settings.fees');
 
 $doc_types = $pdo->query('SELECT id, doctype_name, fee_amount, validity_months FROM document_type ORDER BY id')->fetchAll();
 $court_fee = court_reservation_fee();
@@ -140,7 +140,6 @@ $peso = fn (float $n): string => number_format($n, 2, '.', '');
                             <?= has_permission('data_retention.edit')
                                 ? '<a href="' . esc(BASE_URL) . '/modules/admin/data-retention/index.php">Data Retention</a>'
                                 : 'Data Retention' ?>.</li>
-                        <li><strong>Printable copies</strong> is how many numbered copies a resident can print of one online document. It's fixed on each document when it's issued, so a change only affects documents issued afterwards.</li>
                     </ul>
                 </details>
 

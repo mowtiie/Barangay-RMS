@@ -1,6 +1,6 @@
 <?php
 /**
- * Settings > Data Retention: staff with data_retention.edit (default Chairman + Secretary) set how
+ * Settings > Data Retention: staff with data_retention.edit (default Chairman only) set how
  * many days each kind of personal data is kept, within each rule's min/max. The published Privacy
  * Policy and Terms render from the same values.
  * A SHORTENING goes through a preview (?confirm=1): a dry run of the job with the new values, showing

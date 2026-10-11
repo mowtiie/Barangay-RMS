@@ -66,7 +66,7 @@ function admin_nav_items(): array
             ['key' => 'blotter_reasons', 'label' => 'Blotter Reasons', 'path' => '/modules/admin/blotter-reasons/index.php', 'visible' => has_permission('blotter_reasons.edit')],
             ['key' => 'data_retention', 'label' => 'Data Retention', 'path' => '/modules/admin/data-retention/index.php', 'visible' => has_permission('data_retention.edit')],
             ['key' => 'document_purposes', 'label' => 'Document Purposes', 'path' => '/modules/admin/document-purposes/index.php', 'visible' => has_permission('document_settings.edit')],
-            ['key' => 'document_settings', 'label' => 'Fees & Validity', 'path' => '/modules/admin/document-settings/index.php', 'visible' => has_permission('document_settings.edit')],
+            ['key' => 'document_settings', 'label' => 'Fees & Validity', 'path' => '/modules/admin/document-settings/index.php', 'visible' => has_permission('document_settings.fees')],
             ['key' => 'sitios', 'label' => 'Sitios', 'path' => '/modules/admin/sitios/index.php', 'visible' => has_permission('barangay_settings.edit')],
         ]],
 

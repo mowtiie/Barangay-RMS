@@ -2,8 +2,8 @@
 /**
  * Settings > Document Purposes (docs/plans/DOCREQ_REVISION_PLAN.md section 8): the predefined purposes
  * offered for each document.
- * One permission for every action, document_settings.edit (the people who set Fees & Validity:
- * Chairman + Secretary), rather than the usual view/add/edit/archive set, because this is a small
+ * One permission for every action, document_settings.edit (Chairman + Secretary; changing fees is the
+ * separate document_settings.fees, Chairman only), rather than the usual view/add/edit/archive set, because this is a small
  * settings list, not a record module.
  */
 
