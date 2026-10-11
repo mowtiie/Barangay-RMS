@@ -100,7 +100,6 @@ $message = get_message();
                                 <?= sort_th('first', 'First Name', $sort) ?>
                                 <?= sort_th('middle', 'Middle Name', $sort) ?>
                                 <?= sort_th('last', 'Last Name', $sort) ?>
-                                <?= sort_th('email', 'Email', $sort) ?>
                                 <?= sort_th('id_type', 'ID Type', $sort) ?>
                                 <?= sort_th('registered', 'Date Registered', $sort, 'desc') ?>
                                 <?= sort_th('location', 'Location', $sort) ?>
@@ -108,7 +107,7 @@ $message = get_message();
                         </thead>
                         <tbody>
                             <?php if (empty($pending)): ?>
-                                <tr><td colspan="8" class="text-center">No pending registrations. All caught up.</td></tr>
+                                <tr><td colspan="7" class="text-center">No pending registrations. All caught up.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($pending as $r): ?>
                                 <tr>
@@ -116,7 +115,6 @@ $message = get_message();
                                     <td><?= esc($r['firstname']) ?></td>
                                     <td><?= esc($r['midname'] ?? '') ?></td>
                                     <td><?= esc($r['lastname']) ?></td>
-                                    <td><?= esc($r['email'] ?? '') ?></td>
                                     <td><?= esc($r['id_document_type'] ?? '') ?></td>
                                     <td><?= esc(format_date($r['date_added'], 'M d, Y h:i A')) ?></td>
                                     <?php $loc = location_assessment(

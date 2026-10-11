@@ -105,13 +105,12 @@ $sort = resolve_sort([
     'last'      => 'rr.lastname',
     'date'      => ['cr.reservation_date', 'cr.time_start'],
     'time'      => 'cr.time_start',
-    'purpose'   => 'cr.purpose',
     'status'    => 'cr.status',
     'requested' => 'cr.date_created',
 ], 'date', $status_filter === 'Upcoming' ? 'asc' : 'desc', 'cr.id');
 
 $list_stmt = $pdo->prepare(
-    "SELECT cr.id, cr.resident_id, cr.purpose, cr.reservation_date, cr.time_start, cr.time_end,
+    "SELECT cr.id, cr.resident_id, cr.reservation_date, cr.time_start, cr.time_end,
             cr.date_created, cr.status, cr.rejection_reason, cr.refund_status,
             rr.firstname, rr.midname, rr.lastname,
             EXISTS(SELECT 1 FROM court_reservation_transactions crt WHERE crt.reservation_id = cr.id) AS is_paid
@@ -258,14 +257,13 @@ $errors = $flash['errors'];
                                 <?= sort_th('last', 'Last Name', $sort) ?>
                                 <?= sort_th('date', 'Date', $sort) ?>
                                 <?= sort_th('time', 'Time', $sort) ?>
-                                <?= sort_th('purpose', 'Purpose', $sort) ?>
                                 <?php if ($show_status_col): ?><?= sort_th('status', 'Status', $sort) ?><?php endif; ?>
                                 <?= sort_th('requested', 'Requested', $sort, 'desc') ?>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($reservations)): ?>
-                                <tr><td colspan="<?= $show_status_col ? 9 : 8 ?>" class="text-center">No reservations found.</td></tr>
+                                <tr><td colspan="<?= $show_status_col ? 8 : 7 ?>" class="text-center">No reservations found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($reservations as $r): ?>
                                 <tr>
@@ -275,7 +273,6 @@ $errors = $flash['errors'];
                                     <td><?= esc($r['lastname']) ?></td>
                                     <td><?= esc(format_date($r['reservation_date'], 'M d, Y')) ?><br><span class="text-muted"><?= esc(format_date($r['reservation_date'], 'l')) ?></span></td>
                                     <td><?= esc(date('g:i A', strtotime($r['time_start']))) ?> &ndash; <?= esc(date('g:i A', strtotime($r['time_end']))) ?></td>
-                                    <td><?= nl2br(esc(mb_strimwidth((string) $r['purpose'], 0, 140, '…'))) ?></td>
                                     <?php if ($show_status_col): ?>
                                         <td>
                                             <span class="badge" style="background-color:<?= court_status_badge_color($r['status']) ?>;"><?= esc($r['status']) ?></span>

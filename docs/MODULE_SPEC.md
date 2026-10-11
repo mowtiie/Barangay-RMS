@@ -209,6 +209,17 @@ portal account loses portal access. Every status change is written to
 the Audit Trail. Permission key `residents.weed` (default: Chairman +
 Secretary).
 
+#### Read-only View pages *(2026-10-12, per adviser)*
+The lists show a trimmed set of columns, so each main list now has a **View** button that opens the whole record read-only
+(`includes/record-view.php`): Residents, Blotter Records, Dispute Records, Barangay Employee, Households and Announcements. A
+View page needs the module's `view` permission and offers Edit only to those who also have `edit`. Opening a resident,
+blotter, dispute or barangay employee record writes a "Viewed ... record #id" line to the Audit Trail (ids only, no names;
+the "Exports and views" action filter). Reports link the name to the resident's View page for anyone allowed to open it, and a
+household's member list links each name the same way. New permission `residents.detail` ("Open a resident's full record,
+read-only"), default Chairman, Secretary and **Health Worker**: the BHW can open a resident only if the resident belongs to a
+household, normally from the household's Members page, and still has no access to the Residents list. This widens the BHW role
+beyond the approved role table; confirm with the adviser.
+
 ### 2.2.1 Resident Verification *(staff queue)*
 Staff review of public registrations (`modules/admin/resident-verification/`; permissions `resident_verification.view` and
 `.decide`, default Chairman and Secretary). The list shows residents whose `verification_status` is Pending. The review page
@@ -491,6 +502,15 @@ Generated from stored data, filterable, printable, and exportable to
 **CSV** and **PDF**. Reached from the **Reports** group in the sidebar
 (a collapsible list  there is no separate Reports landing page); each
 report is a page of its own and is individually permissioned (2.8.4).
+
+**Columns on screen (2026-10-12, data minimisation, per adviser).** Each report shows only the columns its
+purpose needs; the others are optional and hidden until picked from the column picker. Hidden by default: Gender List
+(Civil Status, Email, Contact Number, House No., Voter Status), Voter Status (Civil Status, Email, Contact Number, Gender),
+Senior Citizen (Civil Status, House No., Voter Status), Population (Email, House No., Voter Status), Employment (Civil Status,
+Occupation, Education), Vaccination (Contact Number), Deceased Residents (Place of Death, Cause of Death, Remarks) and the
+Blotter Report (Description). The CSV export keeps every column. The same pass trimmed the lists: Revenue shows no payer name
+(search is by reference code), Issued Documents no purpose, copies or amount, Resident Verification no email, Household
+members no contact or occupation, Court Reservations no purpose, and Residents no contact column.
 
 **Filters (2026-10).** A filter applies as soon as you change it (dropdowns, tick boxes and dates at once; the name
 and age boxes after a short pause); the Apply Filters button stays for the keyboard. The chosen sort and optional

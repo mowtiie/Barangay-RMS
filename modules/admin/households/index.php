@@ -206,6 +206,7 @@ $message = get_message();
                 <?php render_list_toolbar([
                     'add'    => ['label' => '+ Add Household', 'href' => 'form.php'],
                     'single' => [
+                        ['label' => 'View', 'href' => 'view.php?id={id}'],
                         ['label' => 'Edit', 'href' => 'form.php?id={id}'],
                         ['label' => 'Members', 'href' => 'view-members.php?id={id}'],
                     ],

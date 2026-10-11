@@ -152,6 +152,7 @@ $message = get_message();
                 <?php render_list_toolbar([
                     'add'    => ['label' => '+ Add Resident', 'href' => 'form.php'],
                     'single' => [
+                        ['label' => 'View', 'href' => 'view.php?id={id}'],
                         ['label' => 'Edit', 'href' => 'form.php?id={id}'],
                         ['label' => 'Weed / change status', 'href' => 'status.php?id={id}'],
                     ],
@@ -177,13 +178,12 @@ $message = get_message();
                                 <?= sort_th('last', 'Last Name', $sort) ?>
                                 <?= sort_th('dob', 'DOB', $sort, 'desc') ?>
                                 <?= sort_th('gender', 'Gender', $sort) ?>
-                                <?= sort_th('contact', 'Contact', $sort) ?>
                                 <?php if ($show_status_col): ?><?= sort_th('status', 'Status', $sort) ?><?php endif; ?>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($residents)): ?>
-                                <tr><td colspan="<?= $show_status_col ? 9 : 8 ?>" class="text-center">No residents found.</td></tr>
+                                <tr><td colspan="<?= $show_status_col ? 8 : 7 ?>" class="text-center">No residents found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($residents as $r): ?>
                                 <?php $rstatus = $r['residency_status'] ?: 'Active'; ?>
@@ -195,7 +195,6 @@ $message = get_message();
                                     <td><?= esc($r['lastname']) ?></td>
                                     <td><?= esc(format_date($r['dob'])) ?></td>
                                     <td><?= esc($r['gender'] ?? '') ?></td>
-                                    <td><?= esc($r['contact_no'] ?? '') ?></td>
                                     <?php if ($show_status_col): ?>
                                         <td>
                                             <span class="badge" style="background-color:<?= residency_status_badge_color($rstatus) ?>;">

@@ -34,7 +34,7 @@ function permission_modules(): array
             'label'   => 'Resident Records',
             'group'   => 'Records',
             'route'   => '/modules/admin/residents/index.php',
-            'actions' => $crud + ['weed' => 'Weed out (mark deceased / moved-out)'],
+            'actions' => $crud + ['weed' => 'Weed out (mark deceased / moved-out)', 'detail' => "Open a resident's full record (read-only)"],
         ],
         'households' => [
             'label'   => 'Household Records',
@@ -304,7 +304,7 @@ function permission_default_grants(): array
     // Chairman's grant FROM Secretary's instead of maintaining two lists
     // that can drift apart (see 2026-09-19 RBAC review).
     $secretary_grants = array_merge(
-        $crud('residents'), ['residents.weed'],
+        $crud('residents'), ['residents.weed', 'residents.detail'],
         $crud('households'), $crud('blotters'), $crud('dispute_settlements'),
         $crud('announcements'),
         $docreq,
@@ -327,6 +327,8 @@ function permission_default_grants(): array
         ROLE_BHW => [
             'survey_review.view',
             'survey_review.intake',
+            // 2026-10-12: the full resident record, read-only, reached from a household's member list.
+            'residents.detail',
             // 2026-10: house-to-house encoding includes setting up a
             // household and adding to it. Archiving stays with the
             // Secretary/Chairman. Existing databases get these through

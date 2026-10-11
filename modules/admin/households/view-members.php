@@ -20,13 +20,14 @@ if (!$household) {
 }
 
 $stmt = $pdo->prepare(
-    "SELECT id, firstname, midname, lastname, dob, gender, contact_no, occupation, position_in_family, family_no
+    "SELECT id, firstname, midname, lastname, dob, gender, position_in_family, family_no
      FROM resident_records
      WHERE household_id = ? AND archive IS NULL
      ORDER BY family_no, (position_in_family = 'Head') DESC, lastname, firstname"
 );
 $stmt->execute([$id]);
 $members = $stmt->fetchAll();
+$can_open_resident = has_any_permission(['residents.view', 'residents.detail']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -69,26 +70,22 @@ $members = $stmt->fetchAll();
                                 <th>Family</th>
                                 <th>DOB</th>
                                 <th>Gender</th>
-                                <th>Contact</th>
-                                <th>Occupation</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($members)): ?>
-                                <tr><td colspan="10" class="text-center">No members in this household.</td></tr>
+                                <tr><td colspan="8" class="text-center">No members in this household.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($members as $m): ?>
                                 <tr>
                                     <td><?= (int)$m['id'] ?></td>
-                                    <td><?= esc($m['firstname']) ?></td>
+                                    <td><?php if ($can_open_resident): ?><a href="../residents/view.php?id=<?= (int) $m['id'] ?>"><?= esc($m['firstname']) ?></a><?php else: ?><?= esc($m['firstname']) ?><?php endif; ?></td>
                                     <td><?= esc($m['midname'] ?? '') ?></td>
                                     <td><?= esc($m['lastname']) ?></td>
                                     <td><?= esc($m['position_in_family'] ?? '') ?></td>
                                     <td><?= (int)$m['family_no'] ?></td>
                                     <td><?= esc(format_date($m['dob'])) ?></td>
                                     <td><?= esc($m['gender'] ?? '') ?></td>
-                                    <td><?= esc($m['contact_no'] ?? '') ?></td>
-                                    <td><?= esc($m['occupation'] ?? '') ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
