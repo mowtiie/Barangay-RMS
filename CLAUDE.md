@@ -92,6 +92,10 @@ work here; the System Administrator does NOT (see the role table above).
   > online is `document_request.channel`, NOT `resident_id IS NULL`;
   > release date is `docreq_issued_on()`, NOT `date_modified`.
 - 2.4 Blotter Records  Chairman + Secretary
+- 2.4.1 Dispute Settlement *(new, 2026-10, per adviser)*  disputes recorded
+  without becoming a full blotter; same format as Blotter Records; Chairman +
+  Secretary (`dispute_settlements.*`). `dispute_settlements` table is not in
+  the approved data dictionary, confirm with adviser.
 - 2.5 Household Records  **separate module**, do not re-merge with Revenue  Chairman + Secretary (+ BHW view/add/edit, 2026-10)
 - 2.6 Revenue Records  **separate module**, transactions tied to document fees  Chairman + Secretary
 - 2.6.1 Document Fee Settings *(new, 2026-09)*  Chairman/Secretary set the

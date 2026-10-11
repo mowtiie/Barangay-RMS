@@ -1,0 +1,62 @@
+<?php
+
+require_once __DIR__ . '/../../../includes/init.php';
+
+$id = (int) ($_GET['id'] ?? 0);
+$editing = $id > 0;
+
+require_permission($editing ? 'dispute_settlements.edit' : 'dispute_settlements.add');
+
+if ($editing) {
+    $stmt = $pdo->prepare('SELECT * FROM dispute_settlements WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$id]);
+    $dispute = $stmt->fetch();
+    if (!$dispute) {
+        http_response_code(404);
+        die('Dispute settlement not found or already archived.');
+    }
+    $form_action = 'controller.php?action=edit&id=' . $id;
+    $heading = 'Edit Dispute Settlement: ' . $dispute['dispute_title'];
+} else {
+    $dispute = [];
+    $form_action = 'controller.php?action=add';
+    $heading = 'Add Dispute Settlement';
+}
+
+$flash = get_form_errors();
+$errors = $flash['errors'];
+$old = $flash['old'];
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= esc($heading) ?> | <?= esc(BARANGAY_NAME) ?> RMS</title>
+    <?php theme_boot(); ?>
+    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
+    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
+    <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
+</head>
+<body>
+    <div class="admin-container">
+        <?php render_admin_navbar(); ?>
+
+        <div class="admin-layout">
+            <?php render_admin_sidebar('dispute_settlements'); ?>
+
+            <div class="main-content">
+                <p><a href="index.php" class="back-link">&larr; Back to list</a></p>
+
+                <div class="page-header">
+                    <h1><?= esc($heading) ?></h1>
+                </div>
+
+                <?php require __DIR__ . '/_form.php'; ?>
+            </div>
+        </div>
+    </div>
+
+    <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
+</body>
+</html>

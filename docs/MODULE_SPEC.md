@@ -265,6 +265,16 @@ issuance details.
 Secretary manages blotter/complaint records: active, settled, and
 scheduled cases.
 
+### 2.4.1 Dispute Settlement *(new, 2026-10, per adviser)*
+A record of disputes that are written down without becoming a full blotter
+case. Same format as Blotter Records (complainant, complainee, title,
+description, status Scheduled / Active / Settled, date filed), same list,
+search, add/edit and archive (soft delete), Chairman + Secretary
+(`dispute_settlements.*`). It is not read by the Barangay Clearance blotter
+check, and the Blotter Report does not include it. Table
+`dispute_settlements` is not in the approved data dictionary, confirm with
+the adviser. Migration: `scripts/migrations/migrate-dispute-settlements.php`.
+
 ### 2.5 Household Records  *separate module (post-revision)*
 Lists households and their members. Each household has a household
 number; selecting one shows its resident list. Includes a search

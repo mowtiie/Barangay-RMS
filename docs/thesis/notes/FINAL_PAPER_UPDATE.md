@@ -94,3 +94,13 @@ Both are in the code and the guides. The paper and the extracts need these edits
   and the PayMongo webhook still work (deployment guide, Step 8a).
 - Appendix B: `source-code/` copies of `document-online.php`, `verify-document.php`, `admin/login.php` were
   refreshed and `host-split.php` added; re-paste them.
+
+### 3. Dispute Settlement module (adviser, 2026-10-12)
+- New module 2.4.1, same format as Blotter Records, for disputes recorded without a full blotter case. New table
+  `dispute_settlements` (37 tables now): complainant and complainee names, title, description, status (Scheduled,
+  Active, Settled), date filed, and the standard `date_added`, `date_modified`, `archive`. Not in the approved data
+  dictionary: add as a new table (Tables 32 to 36 list the newer ones) and to the full ERD.
+- Access: Chairman and Secretary. It is not part of the Blotter Report or the Barangay Clearance blotter check.
+- Paper: add it to the scope and the modules list, the Records menu in the Users Guide, the Description of the
+  Prototype, and a system test. Research notes on the blotter versus Katarungang Pambarangay (RA 7160 Sec. 399 to
+  422) are in the chat history; cite the primary text, not the commentary sites.

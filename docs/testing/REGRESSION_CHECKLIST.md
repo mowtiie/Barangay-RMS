@@ -222,6 +222,7 @@ to keep one continuous story. What's left:
 - [ ] Reports → **Deceased Residents Report** → loads (may be empty if
       no seeded weeded residents  that's a valid pass, not a bug).
 - [ ] Reports → **Blotter Report** → loads with data.
+- [ ] **Dispute Settlement** (Records menu), as the Secretary: **+ Add** with the complainant, complainee, title, description, status and date → saved and listed; **Edit** it to Settled → it leaves the default Open list and shows under Settled; search by name or title; **Archive** it. The Chairman has the same access; the BHW and the System Administrator get 403. A Barangay Clearance is NOT blocked by an open dispute settlement.
 
 - [ ] **Report layout (2026-10)**, on any report: the page shows its title and total; a filter shows a
       removable chip (click the x: the filter drops); a column header sorts the whole report (try Age, DOB,

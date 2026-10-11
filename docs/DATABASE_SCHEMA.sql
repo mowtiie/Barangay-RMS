@@ -405,6 +405,29 @@ CREATE TABLE blotters (
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
+-- dispute_settlements -- 2026-10 PROPOSED ADDITION (not in the approved
+-- data dictionary -- confirm with the adviser). Disputes recorded without
+-- a full blotter case (module 2.4.1), same layout as blotters.
+-- scripts/migrations/migrate-dispute-settlements.php.
+-- ---------------------------------------------------------------------
+CREATE TABLE dispute_settlements (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  complainee_firstname VARCHAR(50),
+  complainee_midname VARCHAR(50),
+  complainee_lastname VARCHAR(50),
+  complainant_firstname VARCHAR(50),
+  complainant_midname VARCHAR(50),
+  complainant_lastname VARCHAR(50),
+  dispute_title VARCHAR(255),
+  dispute_desc LONGTEXT,
+  status VARCHAR(20) DEFAULT 'Scheduled',   -- Scheduled / Active / Settled
+  date_filed DATE,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  date_modified DATETIME NULL,
+  archive DATETIME NULL
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
 -- document_signatories -- 2026-10 PROPOSED ADDITION (not in the approved
 -- data dictionary -- confirm with the adviser). Every Punong Barangay
 -- name + uploaded signature image ever used on issued documents, so a
