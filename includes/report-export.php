@@ -69,11 +69,21 @@ function report_meta(string $title, array $filters, int $total, string $summary 
     }
     $filter_text = $parts ? implode('; ', $parts) : 'None (all records)';
 
+    $data_source = '';
+    if (function_exists('app_read_only') && app_read_only()) {
+        $info = downtime_info();
+        $data_source = 'Downtime copy, data as of ' . (!empty($info['backup_date']) ? date('F d, Y g:i A', strtotime((string) $info['backup_date'])) : 'the last backup');
+    }
+
     return [
         'title'        => $title,
         'org_lines'    => report_org_lines(),
         'generated_by' => $by,
         'generated_at' => date('F d, Y g:i A'),
+        'printed_name' => $full_name !== '' ? $full_name : $username,
+        'printed_user' => $username,
+        'printed_role' => $role,
+        'data_source'  => $data_source,
         'filters'      => $filter_text,
         'summary'      => trim($summary),
         'total'        => $total,
@@ -321,12 +331,31 @@ function stream_report_csv(string $slug, array $meta, array $columns, array $row
 }
 
 /**
- * Echo a standalone, print-optimised HTML page for the report and open
- * the browser print dialog (choose "Save as PDF"). Deliberately its own
- * minimal page  no app chrome  like includes/document-print.php.
+ * Echo a standalone, print-optimised HTML page for the report and open the browser print dialog (choose "Save as PDF").
+ * Deliberately its own minimal page, no app chrome, like includes/document-print.php. At the top: the letterhead with the
+ * seals, the title and a block of who printed it, in what role, when, from which data, the filters, sort and totals. At the
+ * end: Prepared by / Noted by signature lines, a confidentiality note and a footer that repeats where the browser allows.
  */
 function render_report_printout(array $meta, array $columns, array $rows): void
 {
+    global $pdo;
+    require_once __DIR__ . '/document-signatory.php';
+
+    $seal_left = document_image_data_uri(barangay_setting('seal_barangay')) ?? (BASE_URL . '/assets/images/seal-placeholder.svg');
+    $seal_right = document_image_data_uri(barangay_setting('seal_municipal'));
+    $punong = trim((string) (current_signatory($pdo)['signatory_name'] ?? ''));
+
+    $numbered = !empty($rows);
+    $nowrap = array_flip(REPORT_NOWRAP_COLUMNS);
+    $col_class = [];
+    foreach ($columns as $i => $name) {
+        $cells = array_filter(array_map(fn ($r) => trim((string) ($r[$i] ?? '')), $rows), fn ($v) => $v !== '');
+        $numeric = $cells && count(array_filter($cells, fn ($v) => !preg_match('/^-?[\d,]+(\.\d+)?$/', $v))) === 0;
+        $col_class[$i] = trim(($numeric ? 'num ' : '') . (isset($nowrap[$name]) ? 'nw' : ''));
+    }
+    $summary_lines = $meta['summary'] !== '' ? array_values(array_filter(array_map('trim', explode('  |  ', $meta['summary'])))) : [];
+    $landscape = count($columns) > 8;
+    $small = count($columns) > 9;
     ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -340,22 +369,37 @@ function render_report_printout(array $meta, array $columns, array $rows): void
         .sheet { max-width: 1000px; margin: 0 auto; }
         .toolbar { text-align: center; margin-bottom: 24px; font-family: Arial, sans-serif; }
         .toolbar button, .toolbar a { font-size: 13px; padding: 8px 16px; margin: 0 4px; cursor: pointer; }
-        .letterhead { text-align: center; border-bottom: 3px double #111; padding-bottom: 12px; margin-bottom: 16px; }
+        .letterhead { display: flex; align-items: center; justify-content: center; gap: 18px; border-bottom: 3px double #111; padding-bottom: 12px; margin-bottom: 16px; }
+        .letterhead .seal { width: 72px; height: 72px; object-fit: contain; flex-shrink: 0; }
+        .letterhead .seal.blank { visibility: hidden; }
+        .letterhead .lines { text-align: center; }
         .letterhead .rep { text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
         .letterhead .brgy { font-size: 20px; font-weight: bold; margin-top: 2px; }
-        h2.report-title { text-align: center; text-transform: uppercase; letter-spacing: 2px; margin: 18px 0; font-size: 16px; }
-        .meta-fields { font-size: 12px; margin-bottom: 16px; }
-        .meta-fields div { margin-bottom: 3px; }
-        .meta-fields .label { display: inline-block; width: 130px; color: #555; }
-        table { width: 100%; border-collapse: collapse; font-size: 11px; }
-        th, td { border: 1px solid #333; padding: 5px 7px; text-align: left; vertical-align: top; }
-        thead th { background: #e5e7eb; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        tbody tr:nth-child(even) { background: #f5f5f5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        h2.report-title { text-align: center; text-transform: uppercase; letter-spacing: 2px; margin: 14px 0; font-size: 16px; }
+        .meta { width: 100%; border: 1px solid #999; border-collapse: collapse; font-size: 12px; margin-bottom: 14px; }
+        .meta td { border: 0; padding: 3px 8px; vertical-align: top; }
+        .meta .label { width: 15%; color: #555; white-space: nowrap; }
+        .meta .value { width: 35%; }
+        .meta .full { width: 85%; }
+        .confidential { font-size: 11px; font-style: italic; margin: 0 0 12px; }
+        table.data { width: 100%; border-collapse: collapse; font-size: <?= $small ? '10px' : '11px' ?>; }
+        table.data th, table.data td { border: 1px solid #333; padding: 4px 6px; text-align: left; vertical-align: top; }
+        table.data thead th { background: #e5e7eb; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        table.data tbody tr:nth-child(even) { background: #f5f5f5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        table.data .num { text-align: right; }
+        table.data .nw { white-space: nowrap; }
+        table.data tr.total td { font-weight: bold; border-top: 2px solid #111; background: #e5e7eb; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .empty { text-align: center; font-style: italic; }
+        .signatures { display: flex; justify-content: space-between; gap: 48px; margin-top: 44px; font-size: 12px; page-break-inside: avoid; break-inside: avoid; }
+        .signatures .sig { flex: 1; text-align: center; }
+        .signatures .line { border-top: 1px solid #111; margin-top: 38px; padding-top: 4px; font-weight: bold; }
+        .signatures .role { color: #444; }
         .foot { margin-top: 24px; font-size: 10px; color: #666; border-top: 1px solid #ccc; padding-top: 6px; }
         tr { page-break-inside: avoid; break-inside: avoid; }
         thead { display: table-header-group; }
-        @page { margin: 1.4cm;<?= count($columns) > 8 ? ' size: A4 landscape;' : '' ?> @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 9px; color: #666; } }
+        @page { margin: 1.4cm 1.4cm 1.8cm;<?= $landscape ? ' size: A4 landscape;' : '' ?>
+            @bottom-left { content: "<?= str_replace(["\"", "\\", "<", ">"], "", $meta["title"] . " | Printed " . $meta["generated_at"] . " by " . $meta["printed_user"]) ?>"; font-size: 9px; color: #666; }
+            @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 9px; color: #666; } }
         @media print { .toolbar { display: none; } body { padding: 0; } }
     </style>
 </head>
@@ -367,39 +411,77 @@ function render_report_printout(array $meta, array $columns, array $rows): void
 
     <div class="sheet">
         <div class="letterhead">
-            <?php foreach ($meta['org_lines'] as $i => $line): ?>
-                <div class="<?= $i === count($meta['org_lines']) - 1 ? 'brgy' : 'rep' ?>"><?= esc($line) ?></div>
-            <?php endforeach; ?>
+            <img class="seal" src="<?= esc($seal_left) ?>" alt="">
+            <div class="lines">
+                <?php foreach ($meta['org_lines'] as $i => $line): ?>
+                    <div class="<?= $i === count($meta['org_lines']) - 1 ? 'brgy' : 'rep' ?>"><?= esc($line) ?></div>
+                <?php endforeach; ?>
+            </div>
+            <?php if ($seal_right): ?>
+                <img class="seal" src="<?= esc($seal_right) ?>" alt="">
+            <?php else: ?>
+                <span class="seal blank"></span>
+            <?php endif; ?>
         </div>
 
         <h2 class="report-title"><?= esc($meta['title']) ?></h2>
 
-        <div class="meta-fields">
-            <div><span class="label">Generated by:</span><?= esc($meta['generated_by']) ?></div>
-            <div><span class="label">Generated on:</span><?= esc($meta['generated_at']) ?></div>
-            <div><span class="label">Filters applied:</span><?= esc($meta['filters']) ?></div>
-            <?php if (!empty($meta['sorted_by'])): ?>
-                <div><span class="label">Sorted by:</span><?= esc($meta['sorted_by']) ?></div>
+        <table class="meta">
+            <tr>
+                <td class="label">Printed by:</td><td class="value"><?= esc($meta['printed_name']) ?> (<?= esc($meta['printed_user']) ?>)</td>
+                <td class="label">Date and time:</td><td class="value"><?= esc($meta['generated_at']) ?></td>
+            </tr>
+            <tr>
+                <td class="label">Role:</td><td class="value"><?= esc($meta['printed_role']) ?></td>
+                <td class="label">Total records:</td><td class="value"><?= (int) $meta['total'] ?></td>
+            </tr>
+            <?php if ($meta['data_source'] !== ''): ?>
+                <tr><td class="label">Data source:</td><td class="full" colspan="3"><?= esc($meta['data_source']) ?></td></tr>
             <?php endif; ?>
-            <div><span class="label">Total records:</span><?= (int) $meta['total'] ?><?= $meta['summary'] !== '' ? ' (' . esc($meta['summary']) . ')' : '' ?></div>
-        </div>
+            <tr><td class="label">Filters applied:</td><td class="full" colspan="3"><?= esc($meta['filters']) ?></td></tr>
+            <?php if (!empty($meta['sorted_by'])): ?>
+                <tr><td class="label">Sorted by:</td><td class="full" colspan="3"><?= esc($meta['sorted_by']) ?></td></tr>
+            <?php endif; ?>
+            <?php foreach ($summary_lines as $i => $line): ?>
+                <tr><td class="label"><?= $i === 0 ? 'Breakdown:' : '' ?></td><td class="full" colspan="3"><?= esc($line) ?></td></tr>
+            <?php endforeach; ?>
+        </table>
+        <p class="confidential">Contains personal information. For official barangay use only (Data Privacy Act of 2012, RA 10173).</p>
 
-        <table>
+        <table class="data">
             <thead>
-                <tr><?php foreach ($columns as $c): ?><th><?= esc($c) ?></th><?php endforeach; ?></tr>
+                <tr>
+                    <?php if ($numbered): ?><th class="num nw">No.</th><?php endif; ?>
+                    <?php foreach ($columns as $i => $c): ?><th class="<?= esc($col_class[$i]) ?>"><?= esc($c) ?></th><?php endforeach; ?>
+                </tr>
             </thead>
             <tbody>
                 <?php if (empty($rows)): ?>
                     <tr><td class="empty" colspan="<?= count($columns) ?>">No records match the current filters.</td></tr>
                 <?php endif; ?>
-                <?php foreach ($rows as $row): ?>
-                    <tr><?php foreach ($row as $cell): ?><td><?= esc((string) $cell) ?></td><?php endforeach; ?></tr>
+                <?php $n = 0; foreach ($rows as $row): ?>
+                    <?php $is_total = isset($row[0]) && trim((string) $row[0]) === 'Total'; ?>
+                    <tr<?= $is_total ? ' class="total"' : '' ?>>
+                        <?php if ($numbered): ?><td class="num nw"><?= $is_total ? '' : ++$n ?></td><?php endif; ?>
+                        <?php foreach ($row as $i => $cell): ?><td class="<?= esc($col_class[$i] ?? '') ?>"><?= esc((string) $cell) ?></td><?php endforeach; ?>
+                    </tr>
                 <?php endforeach; ?>
             </tbody>
         </table>
 
+        <div class="signatures">
+            <div class="sig">
+                <div class="line"><?= esc($meta['printed_name']) ?></div>
+                <div class="role">Prepared by<?= $meta['printed_role'] !== '' ? ', ' . esc($meta['printed_role']) : '' ?></div>
+            </div>
+            <div class="sig">
+                <div class="line"><?= $punong !== '' ? esc($punong) : '&nbsp;' ?></div>
+                <div class="role">Noted by, Punong Barangay</div>
+            </div>
+        </div>
+
         <div class="foot">
-            <?= esc(BARANGAY_NAME) ?> Record Management System &bull; Generated <?= esc($meta['generated_at']) ?> by <?= esc($meta['generated_by']) ?>.
+            <?= esc(BARANGAY_NAME) ?> Record Management System &bull; <?= esc($meta['title']) ?> &bull; Printed <?= esc($meta['generated_at']) ?> by <?= esc($meta['printed_name']) ?> (<?= esc($meta['printed_role']) ?>).
         </div>
     </div>
 

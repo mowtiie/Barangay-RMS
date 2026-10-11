@@ -543,8 +543,14 @@ Audit Trail a resident actor ("Resident #13") does too, but only for staff who m
 (`residents.edit`). Without that permission (the System Administrator, for one) the names stay plain text.
 
 **Print and export (2026-10).** One **Print / Save as PDF** button opens the letterhead printout in the same
-compact columns the screen shows (names merged, optional columns as chosen), with a "Sorted by" line, in landscape
-when the table is wide, with page numbers. **Export CSV** is a small menu: **Data only** (column headings and rows,
+compact columns the screen shows (names in First, Middle and Last columns, optional columns as chosen), in landscape
+when the table is wide. **Printout layout (2026-10-12):** the letterhead has the barangay seal (and the municipal seal when
+uploaded); a details box under the title says **who printed it** (name and username), their **role**, the **date and time**, the
+Total records, the Filters applied, the Sorted by line and the Breakdown, one line each (and, on a downtime copy, "Data source:
+Downtime copy, data as of ..."); a confidentiality note (RA 10173) follows. The table has a **No.** column, numbers right-aligned,
+dates on one line, a bold Total row and the header repeating on every page. The end has **Prepared by** (the person who printed it)
+and **Noted by, Punong Barangay** (the current name from Settings) signature lines, left blank to sign by hand, and a footer line;
+page numbers and a running footer show where the browser supports print margin boxes. **Export CSV** is a small menu: **Data only** (column headings and rows,
 ready for Excel or a pivot table) or **With report details** (letterhead, filters and totals above the data). Both
 CSVs carry every column in the on-screen sort order. Each export is logged to the Audit Trail with its kind.
 
