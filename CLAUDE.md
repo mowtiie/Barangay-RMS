@@ -87,7 +87,7 @@ work here; the System Administrator does NOT (see the role table above).
   > redesign: certificates vs a real ID card, small QR, Clearance blotter
   > check, saved address/sex/civil status/photo/emergency contact; see
   > MODULE_SPEC 2.3), with numbered
-  > copies + copy limits, predefined purposes, and revoke. Decisions, schema and
+  > copies (online: no print limit, adviser 2026-10), predefined purposes, and revoke. Decisions, schema and
   > phases: `docs/plans/DOCREQ_REVISION_PLAN.md` (all phases done 2026-10-05; adviser sign-offs in its §15). Walk-in vs
   > online is `document_request.channel`, NOT `resident_id IS NULL`;
   > release date is `docreq_issued_on()`, NOT `date_modified`.

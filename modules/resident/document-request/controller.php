@@ -210,10 +210,8 @@ function handle_submit(array $resident): void
 }
 
 /**
- * One numbered copy (plan D5a): checked and counted under a row lock, so
- * two clicks can't both pass the "copies left" check. Copies within the
- * frozen limit are 'original' ("Copy 2 of 3"); ones staff granted beyond
- * it are 'granted'. Then opens the printout for that copy.
+ * One numbered copy, no limit. The row lock keeps two clicks from taking
+ * the same copy number. Then opens the printout for that copy.
  */
 function handle_print_copy(int $resident_id): void
 {
@@ -241,14 +239,13 @@ function handle_print_copy(int $resident_id): void
         $cnt = $pdo->prepare('SELECT COUNT(*) FROM document_copies WHERE docreq_id = ?');
         $cnt->execute([$id]);
         $used = (int) $cnt->fetchColumn();
-        $state = docreq_print_state($r, $used);
+        $state = docreq_print_state($r);
         if (!$state['can']) {
             $pdo->rollBack();
             redirect($view, $state['reason'], 'error');
         }
 
-        $kind = $used < (int) $r['copies_allowed'] ? 'original' : 'granted';
-        [$copy_no] = docreq_add_copies($pdo, $id, 1, $kind, null, $resident_id);
+        [$copy_no] = docreq_add_copies($pdo, $id, 1, 'original', null, $resident_id);
         $pdo->commit();
     } catch (PDOException $e) {
         if ($pdo->inTransaction()) {
@@ -258,7 +255,7 @@ function handle_print_copy(int $resident_id): void
         redirect($view, 'Something went wrong. Please try again; no copy was used.', 'error');
     }
 
-    log_resident_activity($resident_id, "Printed copy {$copy_no}" . ($kind === 'granted' ? ' (extra, granted by staff)' : '') . " of document request {$r['ref_code']} (#{$id})");
+    log_resident_activity($resident_id, "Printed copy {$copy_no} of document request {$r['ref_code']} (#{$id})");
 
     redirect(BASE_URL . '/modules/resident/document-request/download.php?id=' . $id . '&copy=' . $copy_no);
 }

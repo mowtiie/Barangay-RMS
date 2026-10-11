@@ -74,8 +74,7 @@ $payment_ack = $is_paymongo ? payment_ack_load($pdo, 'docreq', $id) : null;
 // a time; a pre-revision one (copies_allowed NULL) keeps its download.
 $copies = docreq_copies($pdo, $id);
 $copy_mode = $status === DOCREQ_STATUS_COMPLETED && $r['channel'] === DOCREQ_CHANNEL_ONLINE && $r['copies_allowed'] !== null;
-$print = $copy_mode ? docreq_print_state($r, count($copies)) : null;
-$copy_limit = $copy_mode ? (int) $r['copies_allowed'] + (int) $r['copies_granted'] : null;
+$print = $copy_mode ? docreq_print_state($r) : null;
 // Same badge + colour as this request's card on My Documents.
 $summary = docreq_resident_summary($r, count($copies));
 $retention_link = '<a href="' . esc(BASE_URL) . '/modules/resident/privacy-policy.php#retention">data retention policy</a>';
@@ -95,7 +94,6 @@ require __DIR__ . '/../portal/partials/header.php';
     .detail-grid dt { font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase; margin-bottom:2px; }
     .detail-grid dd { margin:0; font-weight:var(--font-weight-medium); }
     .detail-grid .detail-wide { grid-column: 1 / -1; }
-    .print-meter { font-size: var(--font-size-large); margin: 0 0 var(--spacing-16); }
     .good-to-know { margin: 0; padding-left: var(--spacing-24); color: var(--color-text-light); font-size: var(--font-size-small); }
     .good-to-know li + li { margin-top: var(--spacing-8); }
     .qr-box { display:flex; gap:var(--spacing-24); flex-wrap:wrap; align-items:flex-start; }
@@ -133,13 +131,9 @@ require __DIR__ . '/../portal/partials/header.php';
         </p>
     <?php elseif ($copy_mode): ?>
         <?php if ($print['can']): ?>
-            <p class="print-meter">
-                <strong><?= $print['left'] ?> of <?= $copy_limit ?></strong> <?= $copy_limit === 1 ? 'copy' : 'copies' ?> left to print
-            </p>
             <form method="post" action="controller.php?action=print_copy&amp;id=<?= $id ?>" style="margin:0 0 var(--spacing-12);">
                 <?= csrf_input() ?>
-                <button type="submit" class="btn btn-primary"
-                        data-confirm="This uses 1 of your <?= $print['left'] ?> remaining <?= $print['left'] === 1 ? 'copy' : 'copies' ?>. Print it now?">&#128424;&#65039; Print a copy</button>
+                <button type="submit" class="btn btn-primary">&#128424;&#65039; Print a copy</button>
             </form>
             <p class="text-muted">
                 Print by <strong><?= esc(date('F j, Y', min($expires_at, $valid_until ? strtotime($valid_until) : PHP_INT_MAX))) ?></strong>.
@@ -154,7 +148,7 @@ require __DIR__ . '/../portal/partials/header.php';
                     <?php foreach ($copies as $c): ?>
                         <?php $reopen = strtotime($c['printed_at']) >= time() - DOCREQ_COPY_REOPEN_MINUTES * 60; ?>
                         <tr>
-                            <td><?= esc(docreq_copy_label($c, (int) $r['copies_allowed'])) ?></td>
+                            <td><?= esc(docreq_copy_label($c)) ?></td>
                             <td><?= esc(format_date($c['printed_at'], 'M d, Y g:i A')) ?></td>
                             <td><?php if ($reopen): ?><a href="download.php?id=<?= $id ?>&amp;copy=<?= (int) $c['copy_no'] ?>" target="_blank">Reopen</a><?php endif; ?></td>
                         </tr>

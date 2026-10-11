@@ -100,7 +100,6 @@ foreach ($doc_types as $id => $name) {
         $availability[$id] = ['ok' => false, 'fee' => $availability[$id]['fee'], 'message' => 'Please request it at the barangay hall, where staff will check your records and issue it there.'];
     }
 }
-$copy_limit = docreq_online_copy_limit();
 // For the inline duplicate-rule warning; the controller re-checks.
 $blocking = $is_verified ? docreq_blocking_requests($pdo, $resident_id) : [];
 
@@ -299,7 +298,6 @@ require __DIR__ . '/../portal/partials/header.php';
                 <?php // Filled by initDocreqForm() (ui.js) once a document is picked. ?>
                 <dl class="docreq-summary" data-summary hidden>
                     <div><dt>Fee</dt><dd data-summary-fee></dd></div>
-                    <div><dt>Printable copies</dt><dd><?= $copy_limit ?></dd></div>
                     <div><dt>Valid for</dt><dd data-summary-validity></dd></div>
                 </dl>
                 <script type="application/json" id="docreq-blocking"><?= json_encode($blocking, JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
@@ -373,11 +371,9 @@ require __DIR__ . '/../portal/partials/header.php';
                             <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Retry payment' : 'Pay' ?> ₱<?= number_format(docreq_fee((int) $r['doc_type']), 2) ?>
                         </a>
                     <?php elseif ($s['state'] === 'ready' && $r['copies_allowed'] !== null): ?>
-                        <?php $left = (int) $r['copies_allowed'] + (int) $r['copies_granted'] - (int) $r['used']; ?>
                         <form method="post" action="controller.php?action=print_copy&amp;id=<?= (int) $r['id'] ?>">
                             <?= csrf_input() ?>
-                            <button type="submit" class="btn btn-primary btn-sm"
-                                    data-confirm="This uses 1 of your <?= $left ?> remaining <?= $left === 1 ? 'copy' : 'copies' ?>. Print it now?">Print a copy</button>
+                            <button type="submit" class="btn btn-primary btn-sm">Print a copy</button>
                         </form>
                     <?php elseif ($s['state'] === 'ready'): ?>
                         <a href="download.php?id=<?= (int) $r['id'] ?>" target="_blank" class="btn btn-primary btn-sm">Download</a>

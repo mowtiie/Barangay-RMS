@@ -6,7 +6,6 @@
  * - reprint: one more numbered copy of an issued walk-in.
  * - revoke: with a reason. Status Revoked, its QR codes show REVOKED, no more copies, the resident is
  *   told. With `reissue` it opens Walk-in Issuance prefilled.
- * - grant_copy: one more printable copy on an online document.
  * - archive: soft-delete a request that was never issued; an issued one is revoked instead.
  * Staff no longer review requests (docs/plans/DOCREQ_REVISION_PLAN.md): online requests are issued
  * automatically by the resident controller and the PayMongo webhook.
@@ -54,10 +53,6 @@ switch ($action) {
             require_permission('document_walkin.issue');
         }
         handle_revoke();
-        break;
-    case 'grant_copy':
-        require_permission('document_requests.grant_copy');
-        handle_grant_copy();
         break;
     default:
         http_response_code(400);
@@ -500,38 +495,3 @@ function handle_revoke(): void
     );
 }
 
-/**
- * One more printable copy on an online document (plan §6): a resident's
- * print failed or a copy was spoiled. copies_granted + 1, with the reason
- * logged. The resident prints it from the portal like any other copy.
- */
-function handle_grant_copy(): void
-{
-    global $pdo;
-
-    $id = (int) ($_GET['id'] ?? 0);
-    $view = BASE_URL . '/modules/admin/document-requests/view.php?id=' . $id;
-    $reason = trim((string) ($_POST['reason'] ?? ''));
-
-    $stmt = $pdo->prepare(
-        'SELECT dr.ref_code, dr.channel, drs.status_name FROM document_request dr
-           JOIN document_request_status drs ON drs.id = dr.docreq_status
-          WHERE dr.id = ? AND dr.archive IS NULL'
-    );
-    $stmt->execute([$id]);
-    $r = $stmt->fetch();
-
-    if (!$r || $r['channel'] !== DOCREQ_CHANNEL_ONLINE || $r['status_name'] !== DOCREQ_STATUS_COMPLETED) {
-        redirect($view, 'Extra copies can only be granted on an issued online document.', 'error');
-    }
-    if ($reason === '' || mb_strlen($reason) > 255) {
-        redirect($view, 'Give a short reason (up to 255 characters) for the extra copy.', 'error');
-    }
-
-    $pdo->prepare('UPDATE document_request SET copies_granted = copies_granted + 1, date_modified = NOW() WHERE id = ?')
-        ->execute([$id]);
-
-    log_activity((int) $_SESSION['user_id'], "Granted extra copy on document request {$r['ref_code']} (#{$id})  reason: {$reason}");
-
-    redirect($view, "Granted one extra copy on {$r['ref_code']}.", 'success');
-}

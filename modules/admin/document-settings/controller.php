@@ -1,8 +1,7 @@
 <?php
 /**
  * One POST action, ?action=save, in one transaction: document_type.fee_amount and validity_months for
- * each canonical document, plus the barangay_settings rows court_reservation_fee and
- * docreq_online_copies. Any invalid value rejects the whole save. document_settings.edit
+ * each canonical document, plus the barangay_settings rows court_reservation_fee. Any invalid value rejects the whole save. document_settings.edit
  * (Chairman/Secretary). Every change goes to the Audit Trail; the court fee uses the same phrasing as
  * the Barangay Settings controller since it is a barangay_settings change.
  * validity_months is the CURRENT policy and applies only to documents released from now on: a released
@@ -103,22 +102,6 @@ if ($court_fee_posted !== null) {
             $setting_changes['court_reservation_fee'] = [
                 'value' => number_format($new_court_fee, 2, '.', ''),
                 'log'   => sprintf('Court Reservation Fee: "₱%.2f" -> "₱%.2f"', $old_court_fee, $new_court_fee),
-            ];
-        }
-    }
-}
-
-$copies_posted = $_POST['docreq_online_copies'] ?? null;
-if ($copies_posted !== null) {
-    $meta = $catalog['docreq_online_copies'];
-    if (!ctype_digit((string) $copies_posted) || (int) $copies_posted < $meta['min'] || (int) $copies_posted > $meta['max']) {
-        $errors[] = $meta['label'] . ' must be from ' . $meta['min'] . ' to ' . $meta['max'] . '.';
-    } else {
-        $old_copies = (int) barangay_setting('docreq_online_copies');
-        if ((int) $copies_posted !== $old_copies) {
-            $setting_changes['docreq_online_copies'] = [
-                'value' => (string) (int) $copies_posted,
-                'log'   => $meta['label'] . ': "' . $old_copies . '" -> "' . (int) $copies_posted . '" (applies to documents issued from now on only)',
             ];
         }
     }

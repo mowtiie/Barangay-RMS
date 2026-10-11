@@ -55,11 +55,11 @@ if (docreq_is_expired($r)) {
 }
 
 // Numbered copies (2026-10 revision, Phase 5  docs/plans/DOCREQ_REVISION_PLAN.md
-// §6). A request issued under the revision has a copy limit; each print is
-// a copy made by controller.php?action=print_copy, and this page only
-// shows that copy. It can be reopened for DOCREQ_COPY_REOPEN_MINUTES (a
-// cancelled print dialog, a jammed printer); after that, another print is
-// another copy. A pre-revision request (no limit) keeps its single sheet.
+// §6). Each print is a numbered copy made by controller.php?action=print_copy
+// (no limit), and this page only shows that copy. It can be reopened for
+// DOCREQ_COPY_REOPEN_MINUTES (a cancelled print dialog, a jammed printer);
+// after that, another print is another copy. A pre-revision request
+// (copies_allowed NULL) keeps its single sheet.
 if ($r['copies_allowed'] !== null) {
     require_once __DIR__ . '/../../../includes/document-online.php';
 
@@ -83,7 +83,8 @@ if ($r['copies_allowed'] !== null) {
         );
     }
 
-    render_document_printout($r, 'view.php?id=' . $id, [$copy], (int) $r['copies_allowed']);
+    $copy['channel'] = $r['channel'];
+    render_document_printout($r, 'view.php?id=' . $id, [$copy]);
     exit;
 }
 

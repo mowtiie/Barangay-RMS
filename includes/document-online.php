@@ -17,11 +17,6 @@ require_once __DIR__ . '/document-signatory.php'; // current_signatory_id(): fro
 /** How long a just-printed copy can be reopened (a cancelled print dialog, a jammed printer) before it counts as handed out. */
 const DOCREQ_COPY_REOPEN_MINUTES = 15;
 
-/** Printable copies per online document (Barangay Settings, plan D5b). Frozen onto each request at issue. */
-function docreq_online_copy_limit(): int
-{
-    return max(1, (int) barangay_setting('docreq_online_copies'));
-}
 
 /**
  * Can this document be requested online right now? Free documents always
@@ -64,7 +59,7 @@ function docreq_issue_online(PDO $pdo, int $id, int $docTypeId, string $transacS
     );
     $stmt->execute([
         docreq_status_id($pdo, DOCREQ_STATUS_COMPLETED), $transacStatus, bin2hex(random_bytes(16)),
-        docreq_validity_months($docTypeId), docreq_online_copy_limit(), current_signatory_id($pdo),
+        docreq_validity_months($docTypeId), 0, current_signatory_id($pdo),
         $id, docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT),
     ]);
     return $stmt->rowCount() > 0;
@@ -100,10 +95,6 @@ function docreq_blocking_requests(PDO $pdo, int $residentId): array
         if ($r['status_name'] === DOCREQ_STATUS_COMPLETED) {
             if (docreq_is_past_validity(docreq_valid_until($r)) || docreq_is_expired($r)) {
                 continue;
-            }
-            if ($r['channel'] === DOCREQ_CHANNEL_ONLINE && $r['copies_allowed'] !== null
-                && (int) $r['used'] >= (int) $r['copies_allowed'] + (int) $r['copies_granted']) {
-                continue; // all copies used: a new request is the way to get more
             }
         }
         $out[] = [
@@ -142,16 +133,15 @@ function docreq_duplicate_block(PDO $pdo, int $residentId, int $docTypeId, ?int 
 
 /**
  * Whether the resident can print another copy of their issued online
- * document, and why not.
+ * document, and why not. No copy limit (adviser, 2026-10); each print is
+ * still a numbered copy with its own QR. copies_allowed is only a marker:
+ * NULL = pre-revision download, not NULL = counted-copy printing.
  *
  * @param array $r   document_request row with status_name
- * @param int $used  copies printed so far
- * @return array{can: bool, allowed: int, left: int, reason: string}
+ * @return array{can: bool, reason: string}
  */
-function docreq_print_state(array $r, int $used): array
+function docreq_print_state(array $r): array
 {
-    $allowed = (int) $r['copies_allowed'] + (int) $r['copies_granted'];
-    $left = max(0, $allowed - $used);
     $reason = '';
     if (($r['status_name'] ?? '') !== DOCREQ_STATUS_COMPLETED || $r['channel'] !== DOCREQ_CHANNEL_ONLINE || $r['copies_allowed'] === null) {
         $reason = 'This document can\'t be printed here.';
@@ -159,10 +149,8 @@ function docreq_print_state(array $r, int $used): array
         $reason = 'This document has passed its validity period. File a new request for a fresh one.';
     } elseif (docreq_is_expired($r)) {
         $reason = 'The printing period for this document has ended and its details were erased under the data retention policy. File a new request if you need it again.';
-    } elseif ($left <= 0) {
-        $reason = 'You have printed all ' . $allowed . ' copies. File a new request if you need more.';
     }
-    return ['can' => $reason === '', 'allowed' => $allowed, 'left' => $left, 'reason' => $reason];
+    return ['can' => $reason === '', 'reason' => $reason];
 }
 
 /**
@@ -204,12 +192,11 @@ function docreq_resident_summary(array $r, int $used): array
         return $out('issued', 'Issued', 'var(--color-success)', 'Issued at the barangay hall on ' . $issued . ' · ' . $valid, true);
     }
     if ($r['copies_allowed'] !== null) {
-        $print = docreq_print_state($r, $used);
-        if ($print['can']) {
-            return $out('ready', 'Ready to print', 'var(--color-success)', $print['left'] . ' of ' . $print['allowed'] . ' ' . ($print['allowed'] === 1 ? 'copy' : 'copies') . ' left · ' . $valid, true);
+        if (docreq_print_state($r)['can']) {
+            $n = $used === 0 ? 'Not printed yet' : 'Printed ' . $used . ($used === 1 ? ' time' : ' times');
+            return $out('ready', 'Ready to print', 'var(--color-success)', $n . ' · ' . $valid, true);
         }
-        $why = $print['left'] <= 0 ? 'All copies printed' : 'Printing period ended';
-        return $out('issued', 'Issued', 'var(--color-success)', $why . ' · ' . $valid, true);
+        return $out('issued', 'Issued', 'var(--color-success)', 'Printing period ended · ' . $valid, true);
     }
     // Pre-revision online document: one downloadable copy until its data is erased.
     if (!docreq_is_expired($r)) {

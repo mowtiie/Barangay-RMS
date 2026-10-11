@@ -73,9 +73,8 @@ function docreq_certificate_paragraphs(array $r): array
  * @param array    $r        a document_request row (dr.*) joined with doctype_name
  * @param string   $back_url where the on-screen "Back" link points (not shown when printed)
  * @param array    $copies   docreq_copies() rows to print, or [] for the legacy single sheet
- * @param int|null $allowed  online copy limit for docreq_copy_label(); NULL for walk-ins
  */
-function render_document_printout(array $r, string $back_url, array $copies = [], ?int $allowed = null): void
+function render_document_printout(array $r, string $back_url, array $copies = []): void
 {
     global $pdo;
 
@@ -98,7 +97,7 @@ function render_document_printout(array $r, string $back_url, array $copies = []
     // One entry per sheet: [verify token, copy line or null].
     $sheets = [];
     foreach ($copies as $c) {
-        $sheets[] = [$c['qr_token'], docreq_copy_label($c, $allowed)];
+        $sheets[] = [$c['qr_token'], docreq_copy_label($c)];
     }
     if (!$sheets) {
         $sheets[] = [$r['qr_code_value'], null];

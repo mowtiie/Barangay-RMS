@@ -66,7 +66,6 @@ function permission_modules(): array
             'actions' => [
                 'view'       => 'View issued documents & detail',
                 'revoke'     => 'Revoke an issued document / archive an unpaid request',
-                'grant_copy' => 'Grant an extra printable copy',
             ],
         ],
         // 2026-10 revision: walk-ins are issued on the spot from their own
@@ -291,7 +290,7 @@ function permission_default_grants(): array
     $reports = ['report_population.view', 'report_gender.view', 'report_voter.view', 'report_senior.view', 'report_blotter.view', 'report_deceased.view', 'report_vaccination.view', 'report_employment.view', 'report_household_composition.view', 'report_education.view'];
     $docreq = [
         'document_requests.view',
-        'document_requests.revoke', 'document_requests.grant_copy', 'document_walkin.issue',
+        'document_requests.revoke', 'document_walkin.issue',
     ];
 
     // Per CLAUDE.md's role table, the Chairman gets "everything the

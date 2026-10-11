@@ -541,17 +541,9 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
                     <dd class="verify-code"><?= esc($record['ref_code']) ?></dd>
                 </div>
                 <?php if (!empty($record['copy_no'])): ?>
-                    <?php
-                    // Which numbered copy this QR belongs to (2026-10
-                    // revision). An online copy counts against its limit;
-                    // a walk-in against how many were printed at issue.
-                    $copy_allowed = $record['channel'] === DOCREQ_CHANNEL_ONLINE && $record['copies_allowed'] !== null
-                        ? (int) $record['copies_allowed'] // the limit printed on the copy; grants are labelled "Extra copy"
-                        : null;
-                    ?>
                     <div class="verify-details-wide">
                         <dt>Copy</dt>
-                        <dd><?= esc(docreq_copy_label($record, $copy_allowed)) ?>, printed <?= esc(format_date($record['printed_at'], 'F d, Y g:i A')) ?></dd>
+                        <dd><?= esc(docreq_copy_label($record)) ?>, printed <?= esc(format_date($record['printed_at'], 'F d, Y g:i A')) ?></dd>
                     </div>
                 <?php endif; ?>
                 <div class="verify-details-wide">

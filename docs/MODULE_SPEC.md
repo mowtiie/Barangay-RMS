@@ -33,13 +33,12 @@ Evaluation → Completed**. Once "Completed," resident can download a
 digital copy of the released document.
 
 > REVISION (2026-10, Phase 5): now **My Documents**, at the bottom of the
-> Document Request page. Each issued online document includes N printable
-> copies (Fees & Validity, default 3, frozen at issue). **Print a copy**
-> (confirmed, counted under a row lock) makes a numbered copy ("Copy 2 of
-> 3") with its own QR code; it can be reopened for 15 minutes, after that
-> another print is another copy. Printing stops when the copies are used,
-> the document expires, its details are erased (data retention), or it
-> is revoked; staff can grant an extra copy. Walk-in documents issued to
+> Document Request page. Each issued online document can be printed as
+> many times as needed. **Print a copy** (counted under a row lock) makes a numbered copy ("Copy 2")
+> with its own QR code; it can be reopened for 15 minutes, after that
+> another print is another copy. There is no copy limit (adviser, 2026-10).
+> Printing stops when the document expires, its details are erased (data retention), or it
+> is revoked. Walk-in documents issued to
 > the resident are listed read-only.
 
 ### 1.1.3 Survey
@@ -201,8 +200,7 @@ issuance details.
 > `document_walkin.issue`) and **Issued Documents** (`index.php`, a log
 > of every issued document, online and walk-in: Issued / Expired /
 > Revoked / Awaiting review filters, copies, amount, valid-until). From a
-> document's detail page staff can **Reprint** a walk-in, **Grant an extra
-> copy** on an online one (`document_requests.grant_copy`), and **Revoke**
+> document's detail page staff can **Reprint** a walk-in and **Revoke**
 > it with a reason (`document_requests.revoke`): its QR codes then show
 > "Revoked: not valid", no more copies print, the resident is told, and
 > it's not a refund. **Revoke & re-issue** reopens Walk-in Issuance with
@@ -612,8 +610,7 @@ leaving the system is logged).
   > Legal basis to confirm: RA 8792 recognises electronic signatures;
   > whether a printed signature image is acceptable on barangay
   > certificates is the LGU's call. The page now also has live previews,
-  > preset dropdowns for the court numbers, and the shared save bar. The
-  > printable-copies limit moved to 2.6.1 Fees & Validity.
+  > preset dropdowns for the court numbers, and the shared save bar. 
 
 ---
 
