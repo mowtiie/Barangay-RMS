@@ -695,7 +695,7 @@ scripts, not by clicking, so this is the real click-through.
       filters work; an export appears in the Audit Trail.
 
 ### M3. CBMR (quarterly)
-- [ ] As BHW, **Reports > CBMR (Quarterly)**: start the current quarter; the bell shows a CBMR item when the
+- [ ] As BHW, **Census > CBMR**: start the current quarter; the bell shows a CBMR item when the
       last finished quarter is not submitted.
 - [ ] Counted lines (population, houses, toilet/water/garbage, age and sex) are not editable; typed totals are.
 - [ ] **Save draft** keeps the numbers; **Submit report** with a blank total lists what is missing and keeps what you typed.
@@ -724,7 +724,7 @@ scripts, not by clicking, so this is the real click-through.
 
 ### M4. Census rounds
 Run `php scripts/migrations/migrate-survey-rounds.php --apply` and `php scripts/migrations/migrate-permissions.php --apply` first.
-- [ ] As Secretary, **E-Services > Census Rounds** > open a round with a name and dates; opening a second
+- [ ] As Secretary, **Census > Census Rounds** > open a round with a name and dates; opening a second
       one while it is open is refused. The BHW has no Open form.
 - [ ] On the round page the household list opens on **Not yet counted**. Tick households and **Mark selected as
       counted**: the progress bar, the per-sitio table and the household's "Counted" column update. **Remove mark** undoes it.
