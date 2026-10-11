@@ -158,8 +158,11 @@ steps 2–4 actually happens live.
 ### A12. Chatbot
 - [ ] Click the floating chat bubble (bottom-right, any resident page,
       works while logged out too) → greeting appears with two suggestion
-      chips: **Request a document** / **Track my request** → click one →
+      chips: **Request a document** / **Reserve the court** → click one →
       a relevant reply with a working link appears, chips disappear.
+- [ ] Type "track my request" or "status of my reservation" → the reply says the
+      chatbot cannot check status and points to My Documents and the Barangay Hall.
+      Type a real reference code → it does NOT reveal any request (normal fallback).
 - [ ] Type "asdkjfh" (gibberish) → fallback response, not a crash/blank
       reply.
 
