@@ -230,6 +230,10 @@ to keep one continuous story. What's left:
       and View pages open; any Save returns "This is the downtime copy" and nothing is written; staff login works with no emailed code;
       `php scripts/tools/downtime-restore.php <backup.sql.enc>` refuses without the mode on, with a non-local `DB_HOST`, with a wrong passphrase
       and with a file that is not a backup, and restores a good backup (the banner then shows its date).
+- [ ] **Blotter reasons**: Settings → **Blotter Reasons** → add "Loud karaoke", rename it, reorder it; adding "Other" or a duplicate is refused. **Blotter Records → + Add** shows a
+      required **Reason** drop-down (the active reasons plus Other); choosing Other shows a text box. Saving with no reason is refused. The Blotter list
+      and report show a **Reason** column. Rename or archive a reason → blotters already filed keep their wording; an older blotter opens with "Other" and its
+      old title. The BHW and System Administrator get 403 on the settings page.
 - [ ] **View pages**: on Residents, Blotter Records, Dispute Records, Barangay Employee, Households and Announcements, tick a row → **View** → the whole
       record shows read-only, with **Edit** only for roles that may edit. A report's first-name cell and a household's member names open the
       resident's View page. Audit Trail (filter Exports and views) shows "Viewed ... record #id" for residents, blotters, disputes and employees.

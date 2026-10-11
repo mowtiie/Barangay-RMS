@@ -33,6 +33,7 @@ require_once __DIR__ . '/resident-sidebar.php'; // render_resident_sidebar()  th
 require_once __DIR__ . '/list-controls.php';   // render_list_toolbar()  checkbox-select + above-table actions on list pages
 require_once __DIR__ . '/report-export.php';   // report_meta() / handle_report_export()  CSV + print-to-PDF for modules/admin/reports/
 require_once __DIR__ . '/report-filters.php';  // report_filters() / render_report_filters()  shared filter engine for modules/admin/reports/
+require_once __DIR__ . '/blotter-reasons.php';   // blotter_reasons() / blotter_reason_validate() / render_blotter_reason_fields(): the predefined blotter reasons (2026-10)
 require_once __DIR__ . '/record-view.php';     // render_record_view() / log_record_view(): read-only record pages (the View button on a list)
 require_once __DIR__ . '/report-view.php';     // report_view() / render_report_table()  the shared on-screen side of the reports (2026-10 UI pass)
 

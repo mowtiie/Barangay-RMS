@@ -95,6 +95,8 @@ work here; the System Administrator does NOT (see the role table above).
   > release date is `docreq_issued_on()`, NOT `date_modified`.
 - 2.3.1 Court Reservations (staff) · 2.3.2 Announcements (staff) · 2.3.3 Payment Acknowledgements (staff view)
 - 2.4 Blotter Records  Chairman + Secretary
+- 2.4.2 Blotter Reasons *(new, 2026-10-12, per adviser)*  predefined, staff-editable reasons for blotters (Settings,
+  `blotter_reasons.edit`); `blotter_reasons` table + `blotters.reason_id` are not in the approved data dictionary, confirm with adviser.
 - 2.4.1 Dispute Settlement *(new, 2026-10, per adviser)*  disputes recorded
   without becoming a full blotter; same format as Blotter Records; Chairman +
   Secretary (`dispute_settlements.*`). `dispute_settlements` table is not in

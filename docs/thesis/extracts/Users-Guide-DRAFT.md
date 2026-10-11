@@ -361,7 +361,7 @@ These modules are older than the census work; each shows the main page of the mo
 **How to Use:**
 
 1. Open **Records, Blotter Records**. Search and filter by **Status**.
-2. Press **+ Add Blotter**. Type the **Complainant First Name** and Last Name, the **Complainee First Name** and Last Name, the **Case Title/Subject** and the **Case Description**. Choose the **Status** and the **Date Filed**, then press **Save Blotter**.
+2. Press **+ Add Blotter**. Type the **Complainant First Name** and Last Name, the **Complainee First Name** and Last Name, the **Reason** (choose one from the list, or choose **Other** and type it) and the **Case Description**. Choose the **Status** and the **Date Filed**, then press **Save Blotter**.
 3. Tick a row and press **Edit** to update the case or **Archive** to hide it.
 
 ## Barangay Employee Records Instruction (Chairman)

@@ -152,7 +152,7 @@ role, and items inside a group are alphabetical. "Dispute Records" is module 2.4
 - **Census:** CBMR (2.5.2), Census Review (2.2.2), Census Rounds (2.5.1)
 - **Records:** Blotter Records (2.4), Dispute Records (2.4.1), Households (2.5), Barangay Employee (2.1), Resident Verification (2.2.1), Residents (2.2), Revenue (2.6)
 - **Reports:** Audit Trail, Blotter, Deceased Residents, Educational Attainment, Employment, Gender List, Household Composition, Population, Senior Citizen, Vaccination, Voter Status (2.7)
-- **Settings:** Barangay Information (2.8.5), Data Retention (2.8.7), Document Purposes (2.6.2), Fees & Validity (2.6.1), Sitios (2.8.6)
+- **Settings:** Barangay Information (2.8.5), Blotter Reasons (2.4.2), Data Retention (2.8.7), Document Purposes (2.6.2), Fees & Validity (2.6.1), Sitios (2.8.6)
 - **Administration** (System Administrator only): Backup & Restore (2.8.3), Role Permissions (2.8.4), System Users (2.8.1)
 
 The submodule numbers 2.2.1, 2.2.2, 2.3.1 to 2.3.3, 2.5.2, 2.6.2 and 2.8.7 are new in this document; they are not in the
@@ -495,6 +495,15 @@ document "Genuine, but expired" past its validity date  distinct from
 "not found" (not genuine) and unaffected by data retention having
 already scrubbed the request's other personal fields. See
 `includes/document-validity.php`.
+
+### 2.4.2 Blotter Reasons *(new, 2026-10-12, per adviser)*
+The predefined reasons a blotter is filed under, edited under **Settings, Blotter Reasons** (`modules/admin/blotter-reasons/`, permission
+`blotter_reasons.edit`, default Chairman and Secretary). Add, rename, reorder and archive, like Document Purposes. The blotter form now has a
+required **Reason** drop-down of the active reasons plus **Other** (the reason is typed), replacing the free-text case title. A blotter stores
+the chosen `reason_id` and the wording in `blotter_title`, so renaming or archiving a reason never changes a blotter already filed; an
+older blotter shows its title as an "Other" reason when edited. The Blotter list and report show the column as **Reason**. A starting list
+of twelve reasons is seeded (noise, physical altercation, threats, theft, boundary dispute and so on). New table `blotter_reasons` and
+column `blotters.reason_id` are not in the approved data dictionary; confirm with the adviser. Dispute Records still use a free-text title.
 
 ### 2.6.2 Document Purposes
 `modules/admin/document-purposes/` (permission `document_settings.edit`, default Chairman and Secretary). The predefined purposes

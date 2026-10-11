@@ -34,6 +34,7 @@ alphabetical inside each group, and a group shows only when a role may open at l
 | **2.3.2 Announcements** | Working | CRUD with images, optional email and SMS alerts. |
 | **2.3.3 Payment Acknowledgements** | Working | Staff view, print and resend. |
 | **2.4 Blotter Records** | Working | CRUD. |
+| **2.4.2 Blotter Reasons** | Working | Predefined reasons for blotters, editable under Settings (add, rename, reorder, archive), plus Other. |
 | **2.4.1 Dispute Settlement** | Working | Same format as Blotter Records; shown as Dispute Records in the menu. |
 | **2.5 Household Records** | Working | CRUD plus members; the BHW can view, add and edit. |
 | **2.5.1 Census Rounds** | Working | Open and close a round, give households to BHWs, field work visits, per-sitio progress. |

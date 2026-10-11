@@ -90,17 +90,7 @@ $blotter = $blotter ?? [];
         >
     </div>
 
-    <div class="form-group">
-        <label for="blotter_title">Case Title/Subject *</label>
-        <input
-            type="text"
-            id="blotter_title"
-            name="blotter_title"
-            class="form-input"
-            value="<?= esc($old['blotter_title'] ?? $blotter['blotter_title'] ?? '') ?>"
-            required
-        >
-    </div>
+    <?php render_blotter_reason_fields($pdo, $old, $blotter); ?>
 
     <div class="form-group">
         <label for="blotter_desc">Case Description *</label>

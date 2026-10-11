@@ -127,7 +127,7 @@ function get_status_badge_color(string $status): string {
                 <?php render_filter_bar([
                     'search'  => [
                         'value'       => $search,
-                        'placeholder' => 'Search by complainant, complainee, or title…',
+                        'placeholder' => 'Search by complainant, complainee, or reason…',
                         'label'       => 'Search blotters',
                     ],
                     'filters' => [
@@ -176,7 +176,7 @@ function get_status_badge_color(string $status): string {
                                 <?= sort_th('to_first', 'Complainee First', $sort) ?>
                                 <?= sort_th('to_middle', 'Complainee Middle', $sort) ?>
                                 <?= sort_th('to_last', 'Complainee Last', $sort) ?>
-                                <?= sort_th('title', 'Title', $sort) ?>
+                                <?= sort_th('title', 'Reason', $sort) ?>
                                 <?= sort_th('status', 'Status', $sort) ?>
                             </tr>
                         </thead>
