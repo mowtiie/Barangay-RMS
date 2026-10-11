@@ -28,8 +28,8 @@ manage those records and process the requests.
 
 | Module | Description |
 |---|---|
-| 1.1.1 Document Request | Get a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID online, issued instantly (free documents) or as soon as the PayMongo payment is confirmed; no staff review (2026-10 revision). Details come from the resident's verified record; purpose from a list or "Other"; no duplicate while the same document + purpose is still valid with copies left. |
-| 1.1.2 Request Tracker | Now **My Documents** (2026-10 revision): each issued document includes a set number of printable copies (default 3); "Print a copy" makes a numbered copy with its own QR code. Walk-in documents are listed read-only. |
+| 1.1.1 Document Request | Get a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID online, issued instantly (free documents) or as soon as the PayMongo payment is confirmed; no staff review (2026-10 revision). Details come from the resident's verified record; purpose from a list or "Other"; no duplicate while the same document + purpose is still valid. |
+| 1.1.2 Request Tracker | Now **My Documents** (2026-10 revision): "Print a copy" makes a numbered copy with its own QR code; there is no limit on how many copies a resident prints (2026-10, per adviser). Walk-in documents are listed read-only. |
 | 1.1.3 Survey | Resident census survey (plus **My Household**, 2026-10: a verified resident can report the people in their own household, reviewed by staff before anything changes); answers are reviewed by staff before being merged into the resident's record. Can include an optional ID photo (2026-10), used for the Barangay ID only after the reviewer approves it. Residents see their survey's status (waiting / approved / not accepted, with the reviewer's reason), and saving again while one is pending updates it instead of filing a duplicate (2026-10). |
 | 1.1.4 Court Reservation | Calendar of open / booked / blocked dates; residents pick a date, time, and purpose, agree to the reservation policy, and pay online. The reservation is confirmed as soon as payment goes through (2026-10 revision: no staff approval; see `docs/plans/COURT_REVISION_PLAN.md`). |
 | 1.2 Chatbot | Rule-based FAQ assistant that answers common questions and points residents to the right e-service. |
@@ -49,12 +49,12 @@ manage those records and process the requests.
 |---|---|
 | 2.1 Officials & Staff Records | Directory of barangay officials and staff, past and present. |
 | 2.2 Resident Records | The core census record for every resident, with search, employment, education and sector details. |
-| 2.3 Document Request | Staff queue to review, approve, and release document requests; generates the verification QR code. A released document carries a "valid until" date (its document type's validity period, frozen at release); the public QR verification page marks an expired-but-genuine document accordingly. **2026-10 revision:** staff no longer review online requests (they're issued automatically). A second tab, **Walk-in Issuance**, issues a walk-in on the spot (Resident Records autofill, predefined purpose, numbered copies each with its own QR code, amount collected recorded in Revenue, reprint), and the list became **Issued Documents** (Issued / Expired / Revoked filters; revoke with a reason, so the QR shows it as revoked; grant an extra online copy; revoke & re-issue); see `docs/plans/DOCREQ_REVISION_PLAN.md`. **Printouts (2026-10):** the three certificates print as formal A4 certificates with per-document wording and a small QR; the Barangay ID prints as a real front-and-back ID card (staff photo or a paste-photo box, emergency contact). A Barangay Clearance can't be issued to a respondent in an unsettled blotter case (Punong Barangay's rule): online it's unavailable, and at walk-in staff can only proceed by confirming a different person with the same name (audit-logged). |
+| 2.3 Document Request | Staff queue to review, approve, and release document requests; generates the verification QR code. A released document carries a "valid until" date (its document type's validity period, frozen at release); the public QR verification page marks an expired-but-genuine document accordingly. **2026-10 revision:** staff no longer review online requests (they're issued automatically). A second tab, **Walk-in Issuance**, issues a walk-in on the spot (Resident Records autofill, predefined purpose, numbered copies each with its own QR code, amount collected recorded in Revenue, reprint), and the list became **Issued Documents** (Issued / Expired / Revoked filters; revoke with a reason, so the QR shows it as revoked; revoke & re-issue); see `docs/plans/DOCREQ_REVISION_PLAN.md`. **Printouts (2026-10):** the three certificates print as formal A4 certificates with per-document wording and a small QR; the Barangay ID prints as a real front-and-back ID card (staff photo or a paste-photo box, emergency contact). A Barangay Clearance can't be issued to a respondent in an unsettled blotter case (Punong Barangay's rule): online it's unavailable, and at walk-in staff can only proceed by confirming a different person with the same name (audit-logged). |
 | 2.4 Blotter Records | Barangay blotter / incident reports. |
 | 2.5 Household Records | Households and their members. The BHW can view, add and edit households (not archive); `scripts/migrations/migrate-bhw-households.php` grants this on an existing database. |
 | 2.5.1 Survey Rounds *(new, 2026-10)* | The one-time household sweep a DILG request triggers: the Chairman or Secretary opens a round, BHWs mark each household surveyed as its roster is confirmed, and closing the round freezes the per-sitio household totals. Households without a mother or female guardian are counted from the roster (position in the family). Needs `migrate-survey-rounds.php`. |
 | 2.6 Revenue Records | Transactions tied to document fees. |
-| 2.6.1 Document Fee & Validity Settings | Chairman/Secretary set the peso fee and the validity period (months; 0 = never expires) for each of the four documents, plus the court reservation fee and how many printable copies an online document includes  previously hardcoded constants. Shown to staff as "Fees & Validity". A document's validity is frozen at release, so changing the period only affects documents released afterward. Also covers **Settings → Document Purposes** (2026-10): the predefined purposes offered per document, plus "Other" with typed text. |
+| 2.6.1 Document Fee & Validity Settings | Chairman/Secretary set the peso fee and the validity period (months; 0 = never expires) for each of the four documents, plus the court reservation fee  previously hardcoded constants. Shown to staff as "Fees & Validity". A document's validity is frozen at release, so changing the period only affects documents released afterward. Also covers **Settings → Document Purposes** (2026-10): the predefined purposes offered per document, plus "Other" with typed text. |
 | 2.7 Reports | Population, Gender List, Voter Status, Vaccination, Employment (unemployed list), Educational Attainment (the ALS list), Household Composition, Senior Citizen, Deceased Residents, Blotter, and Audit Trail reports, plus the quarterly CBMR (BHW-submitted, totals only)  each filterable, printable, and exportable to CSV/PDF. The **Audit Trail** report is the audit log of every state-changing action (login, add/edit/archive, document release, …)  filterable by user and date, Admin/Chairman only. |
 | 2.8.1 System Users | Manage staff accounts and roles. |
 | ~~2.8.2 Activity Logs~~ | Withdrawn (2026-09)  the Audit Trail report (2.7) is the audit-log viewer; a separate Utilities screen over the same `user_logs` table was redundant. Logging itself is unchanged. |
@@ -80,10 +80,13 @@ matrix.
 ### Access
 
 The Residents Portal is the site root. Staff reach the Record Management
-System login at **`/staff`** (a redirect to `modules/admin/login.php`) 
-a short address to hand staff. The only public link to it is "Barangay
-staff? Sign in here" in the resident login modal (2026-10); the staff login
-links back to the portal. See `docs/guides/SETUP.md` for details.
+System login at **`/staff`** (a redirect to `modules/admin/login.php`), a
+short address to hand staff. No resident page links to it (2026-10, per
+adviser). On the live site, `.env` `STAFF_HOST` puts the staff system on its
+own private host name (for example `staff.yourdomain.com`): that host serves
+only the staff side, and the public host returns 404 for `modules/admin/` and
+`/staff`. See `docs/guides/SETUP.md` and Step 8a of
+`docs/guides/DEPLOYMENT_GUIDE.md`.
 
 ## Documentation
 
