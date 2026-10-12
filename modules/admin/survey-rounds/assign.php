@@ -2,13 +2,14 @@
 /**
  * Give out the households of an open round: each person gets one or more ranges of household numbers,
  * optionally within one sitio (includes/round-assignments.php). Shows each person's progress and the
- * households nobody covers yet. Writes go through controller.php (survey_rounds.manage).
+ * households nobody covers yet. Head BHW only; writes go through controller.php.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/survey-rounds.php';
 
-require_permission('survey_rounds.manage');
+require_permission('survey_rounds.view');
+require_head_bhw($pdo);
 
 $round = survey_round_find($pdo, (int) ($_GET['id'] ?? 0));
 if (!$round) {

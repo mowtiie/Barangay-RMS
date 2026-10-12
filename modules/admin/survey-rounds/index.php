@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../../includes/survey-rounds.php';
 require_permission('survey_rounds.view');
 
 $can_manage = has_permission('survey_rounds.manage');
+$can_assign = is_head_bhw($pdo, (int) $_SESSION['user_id']);
 
 $rounds = $pdo->query(
     "SELECT r.*, CONCAT_WS(' ', u.fname, u.lname) AS closer
@@ -63,7 +64,7 @@ $message = get_message();
                         <div class="sr-actions">
                             <a class="btn btn-primary" href="fieldwork.php?id=<?= (int) $open['id'] ?>">Start field work</a>
                             <a class="btn btn-secondary" href="round.php?id=<?= (int) $open['id'] ?>">Round totals</a>
-                            <?php if ($can_manage): ?><a class="btn btn-secondary" href="assign.php?id=<?= (int) $open['id'] ?>">Give out households</a><?php endif; ?>
+                            <?php if ($can_assign): ?><a class="btn btn-secondary" href="assign.php?id=<?= (int) $open['id'] ?>">Give out households</a><?php endif; ?>
                         </div>
                     </div>
                 <?php elseif ($can_manage): ?>

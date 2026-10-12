@@ -386,7 +386,7 @@ and resident records; a **round** is a wrapper around a campaign.
   and a household list that opens on **Not yet counted**, with whether a Head
   and every member's position are recorded.
 - **Give out households** (`assign.php`, `includes/round-assignments.php`, table `survey_round_ranges`,
-  not in the approved data dictionary): the Chairman or Secretary gives each person one or more ranges of
+  not in the approved data dictionary): the **Head BHW** (not the Chairman or Secretary, 2026-10-12) gives each person one or more ranges of
   household numbers (the number at the end of `household_number`), with an optional sitio for barangays whose
   numbering restarts in each sitio. A household belongs to whoever's range covers it, so new households inside
   a range join automatically. It guides and does not block: Field Work opens on "Mine", marks others'
