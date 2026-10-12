@@ -712,7 +712,10 @@ leaving the system is logged).
   block (phone/email/address shown on About, Privacy Policy, Terms of
   Service, and the chatbot's "contact" answer) and the court
   reservation booking window (opening/closing time, replacing
-  `COURT_HOUR_OPEN`/`COURT_HOUR_CLOSE`). Backed by the `barangay_settings`
+  `COURT_HOUR_OPEN`/`COURT_HOUR_CLOSE`). Also (2026-10-12) an optional
+  privacy contact person and number (`privacy_contact_name`,
+  `privacy_contact_phone`), named in the Privacy Policy as who to write to
+  about personal data; blank sends residents to the Barangay Hall. Backed by the `barangay_settings`
   key/value table (a proposed addition, like `role_permissions` and
   `feature_flags`); the catalog of keys/defaults lives in
   `includes/barangay-settings.php`. Every change is written to

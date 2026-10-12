@@ -3,6 +3,9 @@
  * The Privacy Policy text without page chrome: the single source for privacy-policy.php and the
  * consent modal in register.php. Edit the wording here.
  */
+
+require_once __DIR__ . '/../../../includes/barangay-settings.php';
+require_once __DIR__ . '/../../../includes/trusted-devices.php'; // TRUSTED_DEVICE_DAYS
 ?>
 <div class="section">
     <p>
@@ -26,10 +29,12 @@
     <ul>
         <li><strong>Account &amp; identity:</strong> name, date of birth, gender, civil status, religion, nationality, place of birth, email, contact number, username/password.</li>
         <li><strong>Residency verification:</strong> a photo/scan of one government-issued ID and a one-time GPS location capture at registration (your coordinates and how accurate your device said they were, plus whether that point is inside the <?= esc(BARANGAY_NAME) ?> boundary), reviewed by the Barangay Secretary before your account is activated. The location is shown on a map inside this system; map images are loaded from OpenStreetMap, which sees the general area being viewed but not your exact coordinates.</li>
-        <li><strong>Household &amp; census details:</strong> address (house no., sitio), household membership, occupation, employment status, highest education reached, voter status and precinct, national ID number, vaccination status, and yes/no sector markers (person with disability, solo parent, overseas Filipino worker, out-of-school youth)  where you provide these (e.g. through the census or in-person census). Disability is sensitive personal information: it is only a yes/no marker, it is seen only by authorized barangay staff, and it is never printed on a document or shown on the portal.</li>
+        <li><strong>Household &amp; census details:</strong> address (house no., sitio), household membership, occupation, employment status, highest education reached, voter status and precinct, and yes/no sector markers (solo parent, overseas Filipino worker, out-of-school youth)  where you provide these (e.g. through the census or in-person census). Barangay Health Workers also record facts about a household (for example its toilet, water source and garbage disposal) and each member&rsquo;s position in the family.</li>
+        <li><strong>Sensitive personal information:</strong> RA 10173 gives extra protection to health information, government-issued ID numbers and similar data. We collect only: your government ID number and the photo of your ID; your vaccination status; and a yes/no marker for a person with disability. They are seen only by the staff roles that need them. The disability marker is never printed on a document or shown on the portal. Totals reported to the health office (such as the quarterly community report) are counts only and do not name anyone.</li>
+        <li><strong>Barangay ID:</strong> if you request a Barangay ID we also keep a photo for the card (optional with the census, or taken or uploaded at the Barangay Hall), your address, and an emergency contact (name and number). Give an emergency contact only with that person&rsquo;s knowledge.</li>
         <li><strong>Details of people in your household:</strong> if you are a verified resident you may tell us a household member&rsquo;s name, date of birth, gender, civil status, position in the family, occupation, employment, education and, optionally, mobile number. We never ask for ID numbers, photos, voter or health information this way. Barangay staff review every such report before anything in the official record changes, and the report is deleted from the review queue after the review, like any census submission.</li>
-        <li><strong>Service records:</strong> document requests and released documents, court reservations, blotter entries you file or are named in, census responses, and any payment reference for document fees.</li>
-        <li><strong>Usage &amp; security data:</strong> login timestamps and IP-level login attempts (fraud/abuse prevention), and a system-wide audit trail of actions taken on your record by staff.</li>
+        <li><strong>Service records:</strong> document requests and released documents, court reservations, blotter and dispute-settlement entries you file or are named in, census responses, and any payment reference for document fees.</li>
+        <li><strong>Usage &amp; security data:</strong> login timestamps and IP-level login attempts (fraud/abuse prevention), and a system-wide audit trail of actions taken on your record by staff. The portal uses a session cookie to keep you signed in. If you tick &ldquo;Remember this device&rdquo;, it also keeps a cookie on that browser for <?= (int) TRUSTED_DEVICE_DAYS ?> days so you are not asked for a login code each time. You can remove it by clearing your browser cookies or signing out your devices in My Profile. We use no advertising or tracking cookies.</li>
     </ul>
     <p class="form-help">
         We only ask for what a given service needs  for example, the
@@ -56,10 +61,10 @@
         only see what their role needs, not the whole database:
     </p>
     <ul>
-        <li><strong>Barangay Secretary</strong>  resident, household, blotter, document, and revenue records; resident verification; census review.</li>
+        <li><strong>Barangay Secretary</strong>  resident, household, blotter and dispute records; documents and revenue; court reservations and announcements; resident verification; census review and merging.</li>
         <li><strong>Barangay Chairman</strong>  everything the Secretary can see, plus officials/staff records and the audit trail.</li>
-        <li><strong>Barangay Health Worker (BHW)</strong>  census intake and review only.</li>
-        <li><strong>System Administrator</strong>  <em>cannot</em> view resident, household, blotter, document, or revenue records. This role is IT-support only (staff accounts, backups, and the audit trail for troubleshooting)  see the role table in this project's module specification.</li>
+        <li><strong>Barangay Health Worker (BHW)</strong>  collects census and household information: they can add and edit households and enter census forms, and they open a limited, read-only view of a resident (name, birth date, sex, civil status, address, household, family role, work, education and sector markers) for the households of the sitios they cover. They cannot see contact details, ID numbers, voter or health records, and they cannot approve a registration or merge a census. One BHW is designated the Head BHW, who assigns a Health Worker to each sitio.</li>
+        <li><strong>System Administrator</strong>  <em>cannot</em> view resident, household, blotter, document, or revenue records. This role is IT-support only (staff accounts, backups, and the audit trail for troubleshooting).</li>
     </ul>
     <p>
         We do not sell your data or share it with unrelated third
@@ -107,9 +112,21 @@
         <li>Lodge a complaint with the <strong>National Privacy Commission</strong> if you believe your rights have been violated.</li>
     </ul>
     <?php // The standalone "Contact Us" card was removed (2026-10): the portal footer already carries the address, phone and email. ?>
+    <?php
+    $pc_name  = trim(barangay_setting('privacy_contact_name'));
+    $pc_phone = trim(barangay_setting('privacy_contact_phone'));
+    $pc_email = trim(barangay_setting('contact_email'));
+    ?>
     <p>
-        To exercise any of these rights, contact the Barangay Hall. The
-        address, phone number and email are in the footer of every page of
-        the Portal.
+        To use any of these rights, or to ask how your data is handled, contact
+        <?php if ($pc_name !== ''): ?>
+            <strong><?= esc($pc_name) ?></strong>, the Barangay&rsquo;s contact person for data privacy<?= $pc_phone !== '' ? ', on <strong>' . esc($pc_phone) . '</strong>' : '' ?><?= $pc_email !== '' ? ' or at <strong>' . esc($pc_email) . '</strong>' : '' ?>,
+            or visit the Barangay Hall.
+        <?php else: ?>
+            the Barangay Hall. The address, phone number and email are in the footer of every page of the Portal.
+        <?php endif; ?>
+        Please say which right you want to use and give your full name so we
+        can find your record. We may ask you to prove who you are before we
+        show or change anything.
     </p>
 </div>

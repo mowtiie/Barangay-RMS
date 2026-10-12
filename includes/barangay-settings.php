@@ -34,6 +34,16 @@ function barangay_settings_catalog(): array
             'label' => 'Address', 'group' => 'Contact Info',
             'default' => 'Barangay Hall, Barangay Balibago, Lian, Batangas', 'type' => 'text',
         ],
+        'privacy_contact_name' => [
+            'label' => 'Privacy Contact Person', 'group' => 'Contact Info',
+            'default' => '', 'type' => 'text', 'required' => false,
+            'help' => 'Named in the Privacy Policy as the person residents write to about their personal data. Leave blank to send them to the Barangay Hall.',
+        ],
+        'privacy_contact_phone' => [
+            'label' => 'Privacy Contact Number', 'group' => 'Contact Info',
+            'default' => '', 'type' => 'text', 'required' => false,
+            'help' => 'Shown next to the privacy contact person in the Privacy Policy.',
+        ],
         'office_hours' => [
             'label' => 'Office Hours', 'group' => 'Contact Info',
             'default' => 'Monday to Friday, 8:00 AM to 5:00 PM', 'type' => 'text',

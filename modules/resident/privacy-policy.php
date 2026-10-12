@@ -1,8 +1,8 @@
 <?php
 /**
- * Public Privacy Policy page (RA 10173); the text is in partials/privacy-content.php. Placeholder to
- * flag for the adviser: check whether a Data Protection Officer has been designated (RA 10173 Sec. 21
- * requires one at this scale). Until one is, contact routes to the barangay hall.
+ * Public Privacy Policy page (RA 10173); the text is in partials/privacy-content.php. To flag for the adviser:
+ * check whether a Data Protection Officer has been designated (RA 10173 Sec. 21 requires one at this scale).
+ * The named privacy contact comes from Barangay Settings (privacy_contact_name / _phone); blank routes to the barangay hall.
  */
 
 require_once __DIR__ . '/../../includes/init.php';
@@ -15,7 +15,7 @@ require __DIR__ . '/partials/header.php';
 
 <div class="page-header">
     <h1>Privacy Policy</h1>
-    <p class="text-muted">Last updated: <?= esc(date('F Y')) ?></p>
+    <p class="text-muted">Last updated: <?= esc(POLICY_LAST_UPDATED) ?></p>
 </div>
 
 <?php require __DIR__ . '/partials/privacy-content.php'; ?>
