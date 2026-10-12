@@ -3,6 +3,9 @@ FINAL LIST OF DATA DICTIONARIES AND DATA DIAGRAMS
 Barangay Balibago, Lian, Batangas
 Prepared 2026-10-07. Columns and keys are read from the built database (31 tables, 338 columns).
 
+UPDATE 2026-10-13: this plan is superseded for the data dictionaries, the entity and entity relationship diagrams and the data flow diagrams (now leveled, Gane and Sarson). The schema now has 38 tables
+(see Data-Dictionaries-DRAFT.docx in ../extracts and the tables in ../diagrams/README.md). Part 1 below still describes the 31 tables of 2026-10-07.
+
 Totals: 31 data dictionaries (with every column), 9 entity diagrams, 8 small entity
 relationship diagrams plus 1 full ERD generated from the database, 1 context diagram
 and 14 data flow diagrams, drawn in the style the paper already uses.
