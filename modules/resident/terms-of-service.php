@@ -14,7 +14,7 @@ require __DIR__ . '/partials/header.php';
 
 <div class="page-header">
     <h1>Terms of Service</h1>
-    <p class="text-muted">Last updated: <?= esc(date('F Y')) ?></p>
+    <p class="text-muted">Last updated: <?= esc(POLICY_LAST_UPDATED) ?></p>
 </div>
 
 <?php require __DIR__ . '/partials/terms-content.php'; ?>

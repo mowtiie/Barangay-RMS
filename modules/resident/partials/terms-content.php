@@ -6,6 +6,8 @@
 
 require_once __DIR__ . '/../../../includes/data-retention.php'; // section 6's periods
 require_once __DIR__ . '/../../../includes/court-reservations.php'; // section 3's reservation policy (court_policy_items())
+require_once __DIR__ . '/../../../includes/paymongo-helper.php';   // section 3 mentions test mode only while test keys are in use
+$payments_in_test_mode = str_starts_with(paymongo_config()['secret_key'], 'sk_test_');
 ?>
 <div class="section">
     <p>
@@ -20,7 +22,7 @@ require_once __DIR__ . '/../../../includes/court-reservations.php'; // section 3
     <h2>1. Eligibility &amp; Accounts</h2>
     <ul>
         <li>The Portal is for residents of Barangay Balibago, Lian, Batangas. Registration requires a valid government ID and a one-time device location check to confirm residency.</li>
-        <li>A new account is <strong>pending verification</strong> until an Admin or Secretary reviews and approves it; access to services is granted only once verified. We may reject an account if the ID or location cannot be confirmed.</li>
+        <li>A new account is <strong>pending verification</strong> until the Barangay Chairman or Secretary reviews and approves it; access to services is granted only once verified. We may reject an account if the ID or location cannot be confirmed.</li>
         <li>One account per resident. You're responsible for keeping your username and password confidential and for all activity under your account.</li>
         <li>Information you submit must be true, accurate, and your own  impersonating another resident or submitting a fraudulent ID is grounds for account rejection or termination, and may be reported to barangay officials or the police.</li>
     </ul>
@@ -31,7 +33,7 @@ require_once __DIR__ . '/../../../includes/court-reservations.php'; // section 3
     <ul>
         <li><strong>Document Request</strong>  Barangay Clearance, Certificate of Indigency, Certificate of Residency, and Barangay ID. Online requests from verified residents are issued right away (free documents immediately, others once payment is confirmed), with a set number of printable copies; some documents carry a fee. The Barangay may revoke a document issued in error.</li>
         <li><strong>Court Reservation</strong>  booking the barangay court for a date/time, subject to availability. A reservation is confirmed as soon as its fee is paid; see the reservation policy in section 3. The barangay may block dates for its own use.</li>
-        <li><strong>Census</strong>  voluntary participation in the community census; submissions are reviewed and may be merged with your existing resident record by a Barangay Health Worker or the Secretary.</li>
+        <li><strong>Census</strong>  voluntary participation in the community census; submissions are reviewed by the Barangay Secretary or Chairman and, once verified, may be merged with your existing resident record. A Barangay Health Worker may help you fill in the census in person.</li>
         <li><strong>Announcements &amp; Chatbot</strong>  informational only; the chatbot answers common questions with pre-set rules and is not a substitute for official confirmation from barangay staff.</li>
     </ul>
     <p class="form-help">
@@ -46,9 +48,12 @@ require_once __DIR__ . '/../../../includes/court-reservations.php'; // section 3
     <h2>3. Fees &amp; Payment</h2>
     <p>
         Where a document carries a fee, payment is processed through
-        <strong>PayMongo</strong>. During development and demonstration,
-        payments run in PayMongo's <strong>test mode</strong>  no real
-        money is charged. A paid document is issued only once payment is
+        <strong>PayMongo</strong>.
+        <?php if ($payments_in_test_mode): ?>
+            During development and demonstration, payments run in PayMongo's
+            <strong>test mode</strong>  no real money is charged.
+        <?php endif; ?>
+        A paid document is issued only once payment is
         confirmed, and a request cancelled before paying is never issued.
         The Barangay does not store your card or
         e-wallet details; see our <a href="<?= esc($portal) ?>/privacy-policy.php">Privacy Policy</a>.
