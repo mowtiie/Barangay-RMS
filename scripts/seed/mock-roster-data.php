@@ -349,12 +349,9 @@ function mock_roster_extras(PDO $pdo, array $open_households, array $staff, int 
     }
     $out['survey rounds'] = 2;
 
-    // Who covers what in the open round: the Health Worker has 1 to 70, the Secretary 71 to 85, and 86 up (plus any
-    // household number without digits) is left for the "Nobody yet" list to show.
-    $range = $pdo->prepare('INSERT INTO survey_round_ranges (round_id, user_id, sitio, number_from, number_to, created_by) VALUES (?, ?, NULL, ?, ?, ?)');
-    $range->execute([$open_id, $bhw, 1, 70, $sec]);
-    $range->execute([$open_id, $sec, 71, 85, $sec]);
-    $out['household ranges'] = 2;
+    // The Health Worker covers the first sitio; the others are left without one to show "Nobody yet".
+    $pdo->prepare('UPDATE sitios SET bhw_user_id = ? WHERE archive IS NULL ORDER BY name LIMIT 1')->execute([$bhw]);
+    $out['sitio health workers'] = 1;
 
     // ---- CBMR: a draft for the last finished quarter (so the reminder shows), then one on time and one late
     [$y, $q] = cbmr_previous_period(...cbmr_period_of());

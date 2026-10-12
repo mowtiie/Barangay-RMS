@@ -221,7 +221,7 @@ blotter, dispute or barangay employee record writes a "Viewed ... record #id" li
 the "Exports and views" action filter). Reports link the name to the resident's View page for anyone allowed to open it, and a
 household's member list links each name the same way. New permission `residents.detail` ("Open a resident's full record,
 read-only"), default Chairman, Secretary and **Health Worker**. The BHW sees the roster fields only (no contact details, ID number,
-voter or health records) and only residents of the households it covers in the open round (with no round or no ranges, every
+voter or health records) and only residents of the households of the sitios it covers (with no sitio assigned yet, every
 household), normally from the household's Members page, and still has no access to the Residents list. This widens the BHW role
 beyond the approved role table; confirm with the adviser.
 
@@ -385,22 +385,16 @@ and resident records; a **round** is a wrapper around a campaign.
   change files no census. The round page shows overall and per-sitio progress
   and a household list that opens on **Not yet counted**, with whether a Head
   and every member's position are recorded.
-- **Give out households** (`assign.php`, `includes/round-assignments.php`, table `survey_round_ranges`,
-  not in the approved data dictionary): the **Head BHW** (not the Chairman or Secretary, 2026-10-12) gives each person one or more ranges of
-  household numbers (the number at the end of `household_number`), with an optional sitio for barangays whose
-  numbering restarts in each sitio. A household belongs to whoever's range covers it, so new households inside
-  a range join automatically. It guides and does not block: Field Work opens on "Mine", marks others'
-  households with their owner and warns before editing one. Overlapping ranges are refused, and households
-  nobody covers are listed. Facilities edited by two people at once are merged by field, and a clash on the
-  same field saves nothing.
 - **Sitio Health Workers** (2.5.3, 2026-10-12, per the Chairman; `modules/admin/sitio-bhw/`, column
   `sitios.bhw_user_id`, flag `users.is_head_bhw`, both not in the approved data dictionary): each sitio has one
   Health Worker, chosen by the **Head BHW**, a Health Worker account the **Chairman** names on the same page
   (`sitio_bhw.head`; one at a time). Only the Head BHW can change the sitios; the Secretary and Chairman can
-  view (`sitio_bhw.view`, also the BHW). A household
-  no round range covers belongs to its sitio's Health Worker, in Field Work, the "Nobody covers" list and
-  who may open a resident (read-only resident record), in and outside rounds. Per-round ranges still win.
-  Needs `migrate-sitio-bhw.php` then `migrate-permissions.php --apply`.
+  view (`sitio_bhw.view`, also the BHW). A household belongs to its sitio's Health Worker, which decides "Mine"
+  in Field Work (it guides and does not block: others' households show their owner and warn before editing one)
+  and who may open a resident (read-only resident record), in and outside rounds. Household-number ranges per
+  round were removed (2026-10-12): the sitio is the only rule. Facilities edited by two people at once are
+  merged by field, and a clash on the same field saves nothing.
+  Needs `migrate-sitio-bhw.php` then `migrate-permissions.php --apply`; `drop-round-ranges.php --apply` removes the old table.
 - **Field Work** (`fieldwork.php`, `includes/field-work.php`) is the BHW's way through a round: household cards by sitio,
   then one screen per visit with a "what is left" checklist, facilities (saved directly), members' role, family,
   education and work (each change becomes a Pending BHW-Assisted submission for the Secretary, never a direct edit),

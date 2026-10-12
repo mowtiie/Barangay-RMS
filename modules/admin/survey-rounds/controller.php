@@ -1,7 +1,7 @@
 <?php
 /**
  * All writes for survey rounds (includes/survey-rounds.php), by ?action=: open and close
- * (survey_rounds.manage; close also the Head BHW), mark and unmark (survey_rounds.mark), household ranges (Head BHW only). Each
+ * (survey_rounds.manage; close also the Head BHW), mark and unmark (survey_rounds.mark). Each
  * case re-checks its permission after CSRF.
  * Marks can only change while the round is Open, and only for households that count (an active member,
  * not archived). Audit rows carry round and household counts and ids only, no names.
@@ -44,16 +44,6 @@ switch ($_GET['action'] ?? '') {
             require_head_bhw($pdo);
         }
         handle_close();
-        break;
-    case 'range_add':
-        require_permission('survey_rounds.view');
-        require_head_bhw($pdo);
-        handle_range_add();
-        break;
-    case 'range_delete':
-        require_permission('survey_rounds.view');
-        require_head_bhw($pdo);
-        handle_range_delete();
         break;
     case 'fw_save':
         require_permission('survey_rounds.view');
@@ -320,71 +310,9 @@ function handle_fieldwork_save(): void
 
     $text = $notes ? ucfirst(implode('; ', $notes)) . '.' : 'Nothing needed saving.';
     if ($mark) {
-        $mine_only = array_filter(round_coverage($pdo, $round_id), static fn ($r) => (int) $r['user_id'] === $staff_id) ? $staff_id : null;
+        $mine_only = array_filter(sitio_coverage($pdo), static fn ($r) => (int) $r['user_id'] === $staff_id) ? $staff_id : null;
         $next = fieldwork_next_pending($pdo, $round_id, $household_id, (string) ($_POST['sitio'] ?? ''), $mine_only);
         redirect(fieldwork_page($round_id, $next ?? 0), $text . ($next ? ' Here is the next household.' : ' No households are left to visit.'), 'success');
     }
     redirect($visit, $text, $notes ? 'success' : 'info');
-}
-
-function assign_page(int $round_id): string
-{
-    return BASE_URL . '/modules/admin/survey-rounds/assign.php?id=' . $round_id;
-}
-
-/** Give a staff member a range of household numbers (optionally within one sitio) in an open round. */
-function handle_range_add(): void
-{
-    global $pdo;
-
-    $round = survey_round_find($pdo, (int) ($_GET['id'] ?? 0));
-    if (!$round) {
-        http_response_code(404);
-        die('Round not found.');
-    }
-    $id = (int) $round['id'];
-    if ($round['status'] !== SURVEY_ROUND_OPEN) {
-        redirect(assign_page($id), 'This round is closed, so its households can no longer be given out.', 'error');
-    }
-
-    $user_id = (int) ($_POST['user_id'] ?? 0);
-    if (!isset(assignable_staff($pdo)[$user_id])) {
-        flash_form_errors(['Please choose who will cover these households.'], $_POST);
-        redirect(assign_page($id));
-    }
-    [$sitio, $sitio_error] = sitio_resolve($pdo, $_POST['sitio'] ?? '', null);
-    $from_raw = trim((string) ($_POST['number_from'] ?? ''));
-    $to_raw = trim((string) ($_POST['number_to'] ?? ''));
-    if (!ctype_digit($from_raw) || !ctype_digit($to_raw)) {
-        $problem = 'Household numbers must be whole numbers from 1 to 999999.';
-    } else {
-        $problem = $sitio_error ?? range_error(round_ranges($pdo, $id), $sitio, (int) $from_raw, (int) $to_raw);
-    }
-    if ($problem) {
-        flash_form_errors([$problem], $_POST);
-        redirect(assign_page($id));
-    }
-
-    $pdo->prepare('INSERT INTO survey_round_ranges (round_id, user_id, sitio, number_from, number_to, created_by) VALUES (?, ?, ?, ?, ?, ?)')
-        ->execute([$id, $user_id, $sitio, (int) $from_raw, (int) $to_raw, (int) $_SESSION['user_id']]);
-    log_activity((int) $_SESSION['user_id'], 'Gave out household range #' . (int) $pdo->lastInsertId() . " in round #$id");
-    redirect(assign_page($id), 'Households given out.', 'success');
-}
-
-function handle_range_delete(): void
-{
-    global $pdo;
-
-    $round = survey_round_find($pdo, (int) ($_GET['id'] ?? 0));
-    if (!$round || $round['status'] !== SURVEY_ROUND_OPEN) {
-        redirect(BASE_URL . '/modules/admin/survey-rounds/index.php', 'That round is closed or could not be found.', 'error');
-    }
-    $id = (int) $round['id'];
-    $range_id = (int) ($_POST['range_id'] ?? 0);
-    $stmt = $pdo->prepare('DELETE FROM survey_round_ranges WHERE id = ? AND round_id = ?');
-    $stmt->execute([$range_id, $id]);
-    if ($stmt->rowCount() > 0) {
-        log_activity((int) $_SESSION['user_id'], "Removed household range #$range_id from round #$id");
-    }
-    redirect(assign_page($id), $stmt->rowCount() > 0 ? 'Range removed.' : 'That range could not be found.', $stmt->rowCount() > 0 ? 'success' : 'info');
 }

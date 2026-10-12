@@ -23,7 +23,9 @@ Pass `--apply` (or `--yes` for the seeder) to make changes.
 |---|---|
 | `migrate-survey-rounds.php` | `survey_rounds`, `survey_round_households` (the one-time household sweep) |
 | `migrate-cbmr.php` | `cbmr_reports` (the quarterly report) |
-| `migrate-round-ranges.php` | `survey_round_ranges` (which Health Worker covers which household numbers in a round) |
+| `drop-round-ranges.php` | (drops `survey_round_ranges`: household ranges were removed, a household belongs to its sitio's Health Worker) |
+| `migrate-sitio-bhw.php` | `sitios.bhw_user_id` and `users.is_head_bhw` (one Health Worker per sitio, a Head BHW) |
+| `migrate-rounds-chairman-only.php` | takes `survey_rounds.manage` off the Secretary |
 | `migrate-sitios.php` | `sitios` (the managed list of sitios), filled from the names already in use |
 | `migrate-roster-fields.php` | position in the family, family number, household facilities, wider education column |
 | `migrate-census-fields.php` | employment status, education and the sector flags |

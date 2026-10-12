@@ -39,11 +39,10 @@ $pct = $all ? (int) round($done_count * 100 / count($all)) : 0;
 
 // ---- Who covers what --------------------------------------------------------
 $me = (int) $_SESSION['user_id'];
-$round_ranges = round_coverage($pdo, $round_id);
-$my_ranges = array_values(array_filter($round_ranges, static fn ($r) => (int) $r['user_id'] === $me));
-$whose = in_array(($_GET['whose'] ?? ''), ['mine', 'all', 'none'], true) ? $_GET['whose'] : ($my_ranges ? 'mine' : 'all');
-$whose_q = ($round_ranges && isset($_GET['whose'])) ? '&whose=' . $whose : '';
-$has_manage = is_head_bhw($pdo, $me);
+$coverage = sitio_coverage($pdo);
+$my_sitios = array_values(array_map(static fn ($c) => $c['sitio'], array_filter($coverage, static fn ($c) => (int) $c['user_id'] === $me)));
+$whose = in_array(($_GET['whose'] ?? ''), ['mine', 'all', 'none'], true) ? $_GET['whose'] : ($my_sitios ? 'mine' : 'all');
+$whose_q = ($coverage && isset($_GET['whose'])) ? '&whose=' . $whose : '';
 
 // ---- The list ---------------------------------------------------------------
 $sitio = trim((string) ($_GET['sitio'] ?? ''));
@@ -148,16 +147,15 @@ $self = 'fieldwork.php?id=' . $round_id;
                     <p><strong><?= esc(survey_round_progress_text($done_count, count($all))) ?></strong> visited.</p>
                     <div class="fw-meter" role="img" aria-label="<?= $pct ?> percent visited"><span style="width:<?= $pct ?>%"></span></div>
 
-                    <?php if ($round_ranges): ?>
+                    <?php if ($coverage): ?>
                         <p class="text-muted">
-                            <?php if ($my_ranges): ?>You cover: <strong><?= esc(implode('; ', array_map('range_label', $my_ranges))) ?></strong>.<?php else: ?>You have no households of your own in this round.<?php endif; ?>
-                            <?php if ($has_manage): ?><a href="assign.php?id=<?= $round_id ?>">Give out households</a><?php endif; ?>
+                            <?php if ($my_sitios): ?>You cover: <strong><?= esc(implode('; ', $my_sitios)) ?></strong>.<?php else: ?>You have no sitio of your own.<?php endif; ?>
                         </p>
                     <?php endif; ?>
 
                     <form method="get" class="report-toolbar" data-autosubmit>
                         <input type="hidden" name="id" value="<?= $round_id ?>">
-                        <?php if ($round_ranges): ?>
+                        <?php if ($coverage): ?>
                             <div class="form-group">
                                 <label for="whose">Whose</label>
                                 <select id="whose" name="whose" class="form-select">
@@ -202,7 +200,7 @@ $self = 'fieldwork.php?id=' . $round_id;
                                     <h3><?= esc($h['household_number']) ?></h3>
                                     <span class="text-muted"><?= esc($h['address'] ?? '') ?></span>
                                     <span><?= (int) $h['members'] ?> member<?= (int) $h['members'] === 1 ? '' : 's' ?>
-                                        <?php if ($round_ranges): ?><span class="fw-badge"><?= $h['owner_user_id'] === null ? 'Nobody yet' : ((int) $h['owner_user_id'] === $me ? 'Mine' : esc($h['owner_name'])) ?></span><?php endif; ?></span>
+                                        <?php if ($coverage): ?><span class="fw-badge"><?= $h['owner_user_id'] === null ? 'Nobody yet' : ((int) $h['owner_user_id'] === $me ? 'Mine' : esc($h['owner_name'])) ?></span><?php endif; ?></span>
                                     <?php if ($h['surveyed_at'] !== null): ?>
                                         <span class="fw-done">Done <?= esc(format_date($h['surveyed_at'], 'M j') . ($h['surveyed_by_name'] ? ' by ' . $h['surveyed_by_name'] : '')) ?></span>
                                     <?php else: ?>
@@ -218,11 +216,11 @@ $self = 'fieldwork.php?id=' . $round_id;
                     <?php endforeach; ?>
 
                 <?php else: ?>
-                    <?php $owner_id = null; $owner_name = null; foreach ($all as $one) { if ((int) $one['id'] === $household_id) { $owner_id = $one['owner_user_id']; $owner_name = $one['owner_name']; $owner_range = $one['owner_range']; } } ?>
+                    <?php $owner_id = null; $owner_name = null; foreach ($all as $one) { if ((int) $one['id'] === $household_id) { $owner_id = $one['owner_user_id']; $owner_name = $one['owner_name']; $owner_sitio = $one['owner_sitio']; } } ?>
                     <?php if ($owner_id !== null && (int) $owner_id !== $me): ?>
-                        <div class="alert alert-info">This household is in <strong><?= esc($owner_name) ?></strong>'s range (<?= esc($owner_range) ?>). Check with them before you change it, so two people do not fill it in.</div>
-                    <?php elseif ($owner_id === null && $round_ranges): ?>
-                        <div class="alert alert-info">Nobody has been given this household yet.</div>
+                        <div class="alert alert-info">This household is in <strong><?= esc($owner_name) ?></strong>'s sitio (<?= esc($owner_sitio) ?>). Check with them before you change it, so two people do not fill it in.</div>
+                    <?php elseif ($owner_id === null && $coverage): ?>
+                        <div class="alert alert-info">No Health Worker has been given this household's sitio yet.</div>
                     <?php endif; ?>
                     <?php if ($already_done): ?>
                         <div class="alert alert-info">This household is already marked as counted. You can still update it.</div>
