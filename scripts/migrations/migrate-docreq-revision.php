@@ -260,9 +260,7 @@ step('S12 user_logs.resident_id', column_exists($pdo, 'user_logs', 'resident_id'
 step('S12 FK fk_logs_resident', constraint_exists($pdo, 'user_logs', 'fk_logs_resident'), function () use ($pdo): void {
     $pdo->exec('ALTER TABLE user_logs ADD CONSTRAINT fk_logs_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id) ON DELETE SET NULL');
 });
-step('S12 CHECK chk_logs_one_actor', constraint_exists($pdo, 'user_logs', 'chk_logs_one_actor'), function () use ($pdo): void {
-    $pdo->exec('ALTER TABLE user_logs ADD CONSTRAINT chk_logs_one_actor CHECK (user_id IS NULL OR resident_id IS NULL)');
-});
+// No CHECK on user_logs (user_id / resident_id): MariaDB refuses one on a column with ON DELETE SET NULL; the logger sets one actor.
 
 // --- C: close requests left in the retired review flow (Phase 5) ---------
 // Staff review (Submitted -> Evaluation) is gone, so nothing could ever
