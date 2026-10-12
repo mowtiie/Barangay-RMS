@@ -178,7 +178,7 @@ Shared hosting won't let a script create databases, so use cPanel:
 
 1. Create `~/public_html/.env` with the production values from
    [`docs/guides/ENV.md` §5.4](ENV.md#54-live-server-production): the database from
-   Step 5, `BASE_URL` blank, `APP_BASE_URL=http://yourdomain.com` for
+   Step 5, `BASE_URL` blank, `APP_BASE_URL=http://barangay-rms.online` for
    now, and a new `BACKUP_ENCRYPTION_KEY`
    ([keep an offline copy](ENV.md#63-backup_encryption_key-is-special)).
    Leave the mail and PayMongo blocks for Steps 9 and 11.
@@ -208,8 +208,8 @@ Shared hosting won't let a script create databases, so use cPanel:
    It asks for name, email, username and password. Use a **real email
    you can open**: every login asks for a code sent there.
 3. **Quick check** (once DNS has resolved):
-   - `http://yourdomain.com/` shows the Residents Portal home page.
-   - `https://yourdomain.com/staff` shows the staff login until you set
+   - `http://barangay-rms.online/` shows the Residents Portal home page.
+   - `https://barangay-rms.online/staff` shows the staff login until you set
      up the private staff host (Step 3a). Log in as the
      admin (the one-time code needs email, Step 9: until then the code
      is saved to `uploads/mail-preview/` on the server).
@@ -221,10 +221,10 @@ Shared hosting won't let a script create databases, so use cPanel:
 1. cPanel → *Security* → **SSL/TLS Status** (not "SSL/TLS
    Certificates"). Wait until the domain shows an active certificate. A
    freshly pointed domain can take hours; that's normal.
-2. In `.env`, change `APP_BASE_URL` to `https://yourdomain.com`.
-3. Open `http://yourdomain.com`: it should jump to `https://`.
+2. In `.env`, change `APP_BASE_URL` to `https://barangay-rms.online`.
+3. Open `http://barangay-rms.online`: it should jump to `https://`.
    `.htaccess` does this already for everything except `localhost`.
-4. Open `https://yourdomain.com/.env`: it must show **403 Forbidden**.
+4. Open `https://barangay-rms.online/.env`: it must show **403 Forbidden**.
 
 ### Step 8a. Private staff address
 
@@ -232,21 +232,21 @@ No resident page links to the staff login. The staff system lives on
 its own host name that only staff are given.
 
 1. cPanel → *Domains* → **Create A New Domain** (or *Subdomains*), e.g.
-   `staff.yourdomain.com`. Set its **document root to the same folder as
+   `staff.barangay-rms.online`. Set its **document root to the same folder as
    the main site** (`public_html`), not a new empty one. Let it share
    the main site's code; there is still one database.
 2. Wait for its SSL certificate (SSL/TLS Status, as above).
-3. In `.env` add `STAFF_HOST=staff.yourdomain.com` (host name only).
+3. In `.env` add `STAFF_HOST=staff.barangay-rms.online` (host name only).
    Leave `APP_BASE_URL` as the main site: QR links, emails and the
    PayMongo webhook must stay on the public host.
 4. Check:
-   - `https://staff.yourdomain.com/` goes to the staff login.
-   - `https://staff.yourdomain.com/modules/resident/index.php` shows
+   - `https://staff.barangay-rms.online/` goes to the staff login.
+   - `https://staff.barangay-rms.online/modules/resident/index.php` shows
      "Not found."
-   - `https://yourdomain.com/staff` and
-     `https://yourdomain.com/modules/admin/login.php` show "Not found."
+   - `https://barangay-rms.online/staff` and
+     `https://barangay-rms.online/modules/admin/login.php` show "Not found."
    - Resident login, the QR verify page and the webhook still work on
-     `https://yourdomain.com`.
+     `https://barangay-rms.online`.
 5. Optional second lock: cPanel → *Directory Privacy* can put a
    username and password in front of the folder. Note it covers the
    whole shared folder, so it needs a rule limited to the staff host
@@ -271,7 +271,7 @@ Payment acknowledgements and every one-time login code go by email, so
 **this is required** before anyone else can log in.
 
 1. **Create the mailbox:** cPanel → Email Accounts → Create, e.g.
-   `noreply@yourdomain.com`. The barangay (Chairman/Secretary) should
+   `support@barangay-rms.online`. The barangay (Chairman/Secretary) should
    hold its password and recovery details.
 2. **Fix deliverability:** cPanel → **Email Deliverability**. SPF and
    DKIM must show valid (click "Repair" if not), or Gmail sends the
@@ -279,7 +279,7 @@ Payment acknowledgements and every one-time login code go by email, so
 3. **Fill in the `MAIL_*` block** in `.env`, see
    [`docs/guides/ENV.md` §4.5](ENV.md#45-email-smtp). cPanel → Email Accounts →
    Connect Devices shows the server name and port (usually
-   `mail.yourdomain.com`, 465, SSL).
+   `mail.barangay-rms.online`, 465, SSL).
 4. **Send a test:**
    ```
    php scripts/cron/send-queued-emails.php --test you@example.com
@@ -383,7 +383,7 @@ Skip this if residents will pay at the counter.
    [`docs/guides/ENV.md` §4.3](ENV.md#43-paymongo-online-payment).
 2. Developers → Webhooks → **Add endpoint**:
    ```
-   https://yourdomain.com/modules/webhooks/paymongo-webhook.php
+   https://barangay-rms.online/modules/webhooks/paymongo-webhook.php
    ```
    Event: **`link.payment.paid`** (the only one Links sends). Copy its
    signing secret into `PAYMONGO_WEBHOOK_SECRET`.

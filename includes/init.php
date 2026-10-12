@@ -53,7 +53,7 @@ define('BASE_URL', rtrim($env['BASE_URL'] ?? '', '/'));
 
 // ---------------------------------------------------------------------
 // APP_BASE_URL  full origin + path prefix (scheme + host + BASE_URL),
-// e.g. 'https://yourdomain.com' in production, or a tunnel URL like
+// e.g. 'https://barangay-rms.online' in production, or a tunnel URL like
 // 'https://xxxx.ngrok-free.app/Barangay-RMS' during local PayMongo
 // testing (Phase 12A). Needed anywhere the app builds an ABSOLUTE,
 // publicly-reachable URL that shouldn't depend on which host happened

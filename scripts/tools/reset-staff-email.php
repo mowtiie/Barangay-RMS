@@ -6,7 +6,7 @@
  * browser.
  * Sets the new email, clears email_verified_at, signs out every remembered device, emails the OLD
  * address a notice (as System Users does) and writes an Audit Trail row under the `system` account.
- * Usage: php scripts/tools/reset-staff-email.php --username=admin --email=new@yourdomain.com
+ * Usage: php scripts/tools/reset-staff-email.php --username=admin --email=new@barangay-rms.online
  */
 
 if (PHP_SAPI !== 'cli') {
