@@ -4,8 +4,7 @@ Tick each box as you finish it. This list says **what to check and when**; the d
 guides it links to, so nothing is repeated here. Dates are relative to the defense day (D).
 
 Related: [Deployment Guide](DEPLOYMENT_GUIDE.md) · [Defense Demo Guide](DEFENSE_DEMO_GUIDE.md) ·
-[Regression Checklist](../testing/REGRESSION_CHECKLIST.md) · [ENV settings](ENV.md) ·
-[Prototype status and open items](../PROTOTYPE_STATUS.md)
+[Regression Checklist](../testing/REGRESSION_CHECKLIST.md) · [ENV settings](ENV.md)
 
 ---
 
@@ -101,7 +100,7 @@ write down who said it and when.
 ### Quality
 - [ ] Run the full [Regression Checklist](../testing/REGRESSION_CHECKLIST.md) on the live site. Note every failure.
 - [ ] Run a **fresh security audit**. The earlier audits predate census rounds, CBMR, Dispute Settlement and the
-      host split, and the Medium and Low findings were never triaged ([status](../PROTOTYPE_STATUS.md)).
+      host split, and the Medium and Low findings were never triaged.
 - [ ] Test on a **phone with GPS on**: registration refuses locations less accurate than 500 m. Do one **complete registration on
       the live site** (email code, ID upload, location, consent), then check the review page shows the consent version and date.
       A bug that blocked every registration when email codes were on was fixed on 2026-10-12, so this test matters.

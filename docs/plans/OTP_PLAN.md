@@ -6,7 +6,7 @@ Restore (§8a). Code: `includes/otp.php`, `includes/trusted-devices.php`,
 `scripts/migrations/migrate-otp.php`; test steps in `docs/testing/REGRESSION_CHECKLIST.md`
 Part I. Deviations from this plan are noted inline as "Built:".
 **Requested by:** the adviser, OTP when residents register and log in.
-**Supersedes:** `docs/plans/superseded/2FA_PLAN.md` (staff-only authenticator-app plan,
+**Supersedes:** the earlier staff-only authenticator-app 2FA plan (removed; see git history,
 written before the system could send email). That approach stays a
 possible later upgrade for staff; this plan covers staff with the same
 email/SMS codes as residents instead.

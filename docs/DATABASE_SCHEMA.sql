@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Web-Based Census Record Management System with E-Services Portal
--- Database schema  derived from the approved Data Dictionaries
+-- Database schema, derived from the approved Data Dictionaries
 -- (Tables 1-10 in the proposal) + the Paste-Ready Revisions (BHW role,
 -- 4-document list, Household vs Revenue split, Activity Logs,
 -- Backup & Restore).
@@ -11,7 +11,7 @@
 --   never gave its own table (user_access, payment_type,
 --   document_request_status). CONFIRM these with your adviser before
 --   the defense if the panel expects the ERD/data dictionary to match
---   the code 1:1  you may want to add these tables/figures to the
+--   the code 1:1, you may want to add these tables/figures to the
 --   written proposal too.
 -- =====================================================================
 
@@ -61,7 +61,7 @@ INSERT INTO payment_type (type_name) VALUES
 -- Table 6: document_type -- FROM THESIS
 -- Seeded with the CANONICAL 4-document list (revision #10).
 --
--- fee_amount (2026-09, proposed addition  not in the original data
+-- fee_amount (2026-09, proposed addition, not in the original data
 -- dictionary): the peso fee residents pay for this document, editable
 -- by the Chairman/Secretary through 2.6.1 Document Fee Settings
 -- (docs/MODULE_SPEC.md) instead of the old includes/document-fees.php
@@ -384,13 +384,13 @@ CREATE TABLE announcements (
 -- data dictionary had each party as one free-text VARCHAR(255). Split to
 -- match the firstname/midname/lastname shape used everywhere else a
 -- person's name is stored (resident_records, document_request,
--- officials_staffs). Neither party is a resident_records FK  a blotter
+-- officials_staffs). Neither party is a resident_records FK, a blotter
 -- can name someone outside the system (a visitor, a business, "unknown
--- person")  so only *_firstname is required; *_midname/*_lastname stay
+-- person"), so only *_firstname is required; *_midname/*_lastname stay
 -- nullable and a non-person entry (e.g. "Purok 5 Residents Association")
 -- just goes entirely in *_firstname. scripts/migrations/migrate-name-split.php
 -- migrates an existing database (best-effort word split on the old
--- combined value  see that script's header for the exact heuristic and
+-- combined value, see that script's header for the exact heuristic and
 -- its limits on compound surnames).
 -- ---------------------------------------------------------------------
 CREATE TABLE blotters (
@@ -496,7 +496,7 @@ INSERT INTO document_signatories (signatory_name) VALUES ('');
 --   admin/document-requests/controller.php) on every real status
 --   transition and back to 1 once the resident opens the Request
 --   Tracker or this request's own detail page. Deliberately a plain
---   per-row flag, not a separate notifications table  see
+--   per-row flag, not a separate notifications table, see
 --   scripts/migrations/migrate-request-notifications.php.
 -- ---------------------------------------------------------------------
 CREATE TABLE document_request (

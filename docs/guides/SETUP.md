@@ -4,12 +4,12 @@ Steps to get the project running on a new machine (e.g. a groupmate's PC).
 
 ## 1. Install the required software
 
-- **XAMPP** (Apache + MariaDB + PHP)  https://www.apachefriends.org/
+- **XAMPP** (Apache + MariaDB + PHP), https://www.apachefriends.org/
   During install, keep Apache and MySQL/MariaDB checked.
-- **Git**  https://git-scm.com/
-- A code editor (VS Code, etc.)  optional but recommended.
+- **Git**, https://git-scm.com/
+- A code editor (VS Code, etc.), optional but recommended.
 
-You do **not** need Composer, Node, or any JS build tool  this project
+You do **not** need Composer, Node, or any JS build tool, this project
 has no framework and no build step (see `CLAUDE.md`).
 
 ## 2. Get the code
@@ -34,7 +34,7 @@ Open the **XAMPP Control Panel** and click **Start** on both:
 
 **Faster alternative:** `scripts/setup/setup-database.php` does this whole
 section (create the database, import the schema, seed the
-role-permissions matrix) in one command  but it reads its target from
+role-permissions matrix) in one command, but it reads its target from
 `.env`, so do step 5 first (just the `.env` part; a database doesn't
 need to exist yet for that), then come back here and run:
 
@@ -50,7 +50,7 @@ steps below and go straight to step 6.
 
 Otherwise, the manual phpMyAdmin steps:
 
-1. Open **phpMyAdmin**  http://localhost/phpmyadmin
+1. Open **phpMyAdmin**, http://localhost/phpmyadmin
 2. Click **New** (left sidebar) → database name **`census_db`** → collation
    `utf8mb4_general_ci` (or leave default) → **Create**.
 3. With `census_db` selected, click the **Import** tab.
@@ -58,7 +58,7 @@ Otherwise, the manual phpMyAdmin steps:
 5. You should see all the tables appear on the left (residents, households,
    document_requests, user_logs, etc.).
 
-The schema file only creates tables  it doesn't insert any accounts or
+The schema file only creates tables, it doesn't insert any accounts or
 sample data.
 
 ### Seed the role-permissions matrix (required)
@@ -75,7 +75,7 @@ php scripts/migrations/migrate-permissions.php --apply
 
 This creates `role_permissions` / `feature_flags` if the import didn't,
 and fills them with the default per-role access (which reproduces the
-built-in role rules exactly). Idempotent  safe to re-run; `--reset`
+built-in role rules exactly). Idempotent, safe to re-run; `--reset`
 forces every grant back to the default.
 
 ### Optional: seed the first accounts
@@ -110,7 +110,7 @@ It creates, in one transaction:
 
 The accounts (names, usernames, emails, contact numbers and password
 hashes) are written in the script; the plain passwords are not stored
-anywhere in the repo. The emails must be **real and reachable**  every
+anywhere in the repo. The emails must be **real and reachable**, every
 login asks for a code sent there (`docs/plans/OTP_PLAN.md`).
 
 **Mock accounts** (`--mode=mock`) are made-up logins for demos and testing,
@@ -159,7 +159,7 @@ just set up. An existing System Administrator doesn't block it; the seeded
 accounts are recorded as added by that Administrator.
 
 > For a **real deployment** (an actual barangay database, not a demo),
-> don't run the seeder at all  see [`docs/guides/DEPLOYMENT_GUIDE.md` Step 12](DEPLOYMENT_GUIDE.md#step-12-staff-accounts).
+> don't run the seeder at all, see [`docs/guides/DEPLOYMENT_GUIDE.md` Step 12](DEPLOYMENT_GUIDE.md#step-12-staff-accounts).
 > Use `scripts/setup/create-admin.php` to make the one real System
 > Administrator, then build the rest of the staff accounts in the app.
 
@@ -177,12 +177,12 @@ php scripts/setup/create-admin.php                     # the DB has no logins af
 Optionally follow `create-admin.php` with `php scripts/seed/seed-demo-data.php --mode=live --yes`
 to create the seeded Chairman, Secretary, Health Worker and sample resident.
 
-`setup-database.php` only touches the database  it never deletes files
+`setup-database.php` only touches the database, it never deletes files
 under `/uploads/`, which is why `clear-uploads.php` is a separate step.
 Both are dry-run by default (no flags = report only) and CLI-only, same
 as every other maintenance script under `scripts/`. `clear-uploads.php`
 never deletes a folder's own `.htaccess` (the deny-all/no-script-execution
-protection on `id-verification/` and `backups/`)  only the uploaded files
+protection on `id-verification/` and `backups/`), only the uploaded files
 inside; leave off `--include-backups` if you want to keep your backup
 history. See the script's own header comment for exactly which folders it
 touches.
@@ -213,7 +213,7 @@ http://localhost/Barangay-RMS
 ```
 http://localhost/Barangay-RMS/staff
 ```
-This is just a convenience redirect to `modules/admin/login.php`  hand
+This is just a convenience redirect to `modules/admin/login.php`, hand
 it to staff instead of the long path. No resident page links to it (2026-10, per adviser), and
 the login page is `noindex`. On the live site `.env` `STAFF_HOST` restricts the staff
 system to a private host name (deployment guide, Step 8a). It isn't a secret, so the
@@ -235,9 +235,9 @@ the database, the production `.env`, HTTPS, email and the cron jobs.
 | Symptom | Likely cause |
 |---|---|
 | Any `.env` error ("file not found", "could not parse", wrong URLs, a setting that seems ignored) | See [`docs/guides/ENV.md` §9](ENV.md#9-troubleshooting). |
-| Blank page / 500 error | Check Apache's error log (`xampp/apache/logs/error.log`)  usually a PHP version mismatch or missing extension. On a live host: [`docs/guides/DEPLOYMENT_GUIDE.md` Appendix A](DEPLOYMENT_GUIDE.md#appendix-a-troubleshooting). |
-| Logged in as chairman/secretary/bhw but every menu item 403s | `role_permissions` is empty  run `php scripts/migrations/migrate-permissions.php --apply` (§4 locally; on a live site, `docs/guides/DEPLOYMENT_GUIDE.md` Step 7). |
-| Can't log in to admin side | No staff account exists yet  run `php scripts/setup/create-admin.php` for the System Administrator, then optionally `php scripts/seed/seed-demo-data.php --yes` for the other staff (it prints the usernames). |
-| MySQL won't start in XAMPP | Port 3306 conflict (another MySQL/MariaDB instance running)  stop the other service or change the port in XAMPP's `my.ini`. |
+| Blank page / 500 error | Check Apache's error log (`xampp/apache/logs/error.log`), usually a PHP version mismatch or missing extension. On a live host: [`docs/guides/DEPLOYMENT_GUIDE.md` Appendix A](DEPLOYMENT_GUIDE.md#appendix-a-troubleshooting). |
+| Logged in as chairman/secretary/bhw but every menu item 403s | `role_permissions` is empty, run `php scripts/migrations/migrate-permissions.php --apply` (§4 locally; on a live site, `docs/guides/DEPLOYMENT_GUIDE.md` Step 7). |
+| Can't log in to admin side | No staff account exists yet, run `php scripts/setup/create-admin.php` for the System Administrator, then optionally `php scripts/seed/seed-demo-data.php --yes` for the other staff (it prints the usernames). |
+| MySQL won't start in XAMPP | Port 3306 conflict (another MySQL/MariaDB instance running), stop the other service or change the port in XAMPP's `my.ini`. |
 | `/staff` gives a 404 | `mod_rewrite` isn't enabled, or `AllowOverride` is `None` for this folder. Use the full path `…/modules/admin/login.php`, or enable `mod_rewrite`. The `staff.php` URL works without rewrite. |
 | `curl -I` errors out on Windows | PowerShell aliases `curl` to `Invoke-WebRequest`, which doesn't take the same flags. Use `curl.exe -I ...` (the real curl, bundled with Windows 10/11) or rewrite it as `Invoke-WebRequest` with a `try/catch` (5.1 throws on non-2xx status codes). |

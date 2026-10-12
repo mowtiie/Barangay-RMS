@@ -4,16 +4,13 @@ Click-through checklist for a full manual pass across the system. Written
 2026-09-13; document request steps (A5–A7, B2, B4, D, Part K) rewritten
 2026-10-05 for the document request revision (`docs/plans/DOCREQ_REVISION_PLAN.md`:
 no staff review, instant issuance, numbered copies). Verified against the
-current codebase (post the Privacy
-Policy/Barangay Settings/Document Fee Settings additions  see the note
-at the very bottom about what changed since `docs/PROTOTYPE_STATUS.md`
-was last written).
+current codebase.
 
 **Order matters.** Part A and Part B share one continuous set of test
 data (one resident, one document request, one census, one court
-reservation)  do them in order, not in isolation. Parts C–F are
+reservation), do them in order, not in isolation. Parts C–F are
 independent and can run any time after A+B. **Backup/Restore (Part F)
-must run LAST**  see its warning below.
+must run LAST**, see its warning below.
 
 **Setup** (once, before starting):
 - [ ] XAMPP Apache + MySQL running, `census_db` reachable
@@ -29,10 +26,10 @@ must run LAST**  see its warning below.
 
 ---
 
-## Part A  Resident journey (continuous walkthrough)
+## Part A: Resident journey (continuous walkthrough)
 
-Use a **brand-new** resident account for this whole part  pick any
-unused username, e.g. `qatest1`  so the Pending→Verified transition in
+Use a **brand-new** resident account for this whole part, pick any
+unused username, e.g. `qatest1`, so the Pending→Verified transition in
 steps 2–4 actually happens live.
 
 ### A1. Register
@@ -62,7 +59,7 @@ steps 2–4 actually happens live.
 ### A2. Blocked login while pending
 - [ ] `modules/resident/login.php` → log in with the new account →
       "Your account is pending verification. You'll be notified once
-      approved."  no session, stays on the login page.
+      approved.", no session, stays on the login page.
 
 ### A3. Admin approves
 - [ ] Staff login (`/staff` or `modules/admin/login.php`) as the Secretary
@@ -91,7 +88,7 @@ steps 2–4 actually happens live.
 - [ ] Back on the form, pick the same document + purpose → warning and
       a disabled button ("You already have a valid ... with copies left").
 
-### A6. Staff sees it (bridges into Part B  do this now, not later)
+### A6. Staff sees it (bridges into Part B: do this now, not later)
 - [ ] As `secretary`: **Document Requests** opens on **Walk-in
       Issuance**; switch to **Issued Documents** → `qatest1`'s document is
       listed as Issued with its copies (0 / 3), amount and valid-until. No
@@ -117,7 +114,7 @@ steps 2–4 actually happens live.
       from `qatest1`'s profile (filled fields have a blue edge) → submit →
       the button shows "Submitting…" and a **Census submitted**
       confirmation card replaces the form. Open **Census** again: a **Waiting for review** status card shows, the form is pre-filled with what you submitted, and saving **Update My Census** replaces it (staff queue still shows one row, not two). (Not verification-gated by
-      design  this would work even on a Pending account, but `qatest1`
+      design, this would work even on a Pending account, but `qatest1`
       is already Verified at this point.)
 
 ### A9. Reserve the court (confirmed on payment, 2026-10 revision)
@@ -169,7 +166,7 @@ steps 2–4 actually happens live.
 
 ---
 
-## Part B  Staff journey (continuing Part A's data)
+## Part B: Staff journey (continuing Part A's data)
 
 Already partly done inline above (A6 doc request, A10 court reservation)
 to keep one continuous story. What's left:
@@ -233,7 +230,7 @@ to keep one continuous story. What's left:
       out ... remembered device(s)"); the Audit Trail shows "Failed sign-in on a Deceased account (refused)" for the attempt (Exports and views / sign-ins filter). **Restore to Active**
       → the resident can sign in again.
 - [ ] Reports → **Deceased Residents Report** → loads (may be empty if
-      no seeded weeded residents  that's a valid pass, not a bug).
+      no seeded weeded residents, that's a valid pass, not a bug).
 - [ ] Reports → **Blotter Report** → loads with data.
 - [ ] **Downtime copy** (on a test install, not live): with `READ_ONLY_MODE=1` the staff pages show the yellow banner; Residents, Blotter, reports
       and View pages open; any Save returns "This is the downtime copy" and nothing is written; staff login works with no emailed code;
@@ -275,7 +272,7 @@ to keep one continuous story. What's left:
       matching rows; CSV and PDF exports follow the same filters.
 
 ### B4. Audit Trail shows everything above
-- [ ] Reports → **Audit Trail** (as `secretary` or `chairman`  NOT
+- [ ] Reports → **Audit Trail** (as `secretary` or `chairman`, NOT
       `admin`, see Part C) → filter by date = today → confirm entries
       exist for: resident approval (A3), the document request (A5:
       "Submitted ..." by **Resident #n**, "Payment confirmed; issued ..."
@@ -286,11 +283,11 @@ to keep one continuous story. What's left:
 
 ---
 
-## Part C  BHW boundary check
+## Part C: BHW boundary check
 
 - [ ] Log in as the seeded BHW → sidebar shows **only Census Review**
       (no dashboard, no other items).
-- [ ] Direct-URL test  while logged in as `bhw`, manually navigate to
+- [ ] Direct-URL test, while logged in as `bhw`, manually navigate to
       each of these; every one must **403**, not silently show data:
   - [ ] `modules/admin/residents/index.php`
   - [ ] `modules/admin/document-requests/index.php`
@@ -303,29 +300,29 @@ to keep one continuous story. What's left:
   - [ ] `modules/admin/document-settings/index.php`
   - [ ] `modules/admin/barangay-settings/index.php`
 - [ ] Open `qatest1`'s census submission from B1 (now merged, so open any
-      *other* Pending one, or a fresh test submission) as `bhw`  the
+      *other* Pending one, or a fresh test submission) as `bhw`, the
       page loads read-only, **no Verify & Merge / Reject buttons** (a BHW
-      collects, only Secretary/Admin finalize  this is the Phase 11 H1
+      collects, only Secretary/Admin finalize, this is the Phase 11 H1
       fix, re-confirm it's still true).
 - [ ] Log in as `admin` → confirm 403 on the SAME record-module list
       above (residents, document-requests, revenue, reports except Audit
-      Trail)  the "not a super-user" boundary, separate from BHW's but
+      Trail), the "not a super-user" boundary, separate from BHW's but
       worth re-checking in the same pass. `admin` SHOULD reach System
       Users, Role Permissions, Backup & Restore, and Audit Trail.
 
 ---
 
-## Part D  Cross-resident isolation
+## Part D: Cross-resident isolation
 
-Need a second resident account  only one is seeded, so
+Need a second resident account, only one is seeded, so
 use that one as `resident2` below, or register another and verify it.
 
 - [ ] Note `qatest1`'s document request id from its tracker URL
       (`view.php?id=N`).
 - [ ] Log in as `resident2`, edit the URL to that same
-      `document-request/view.php?id=N` → blocked (404-style  must NOT
+      `document-request/view.php?id=N` → blocked (404-style, must NOT
       show `qatest1`'s request details).
-- [ ] Same test on `qatest1`'s census submission's implicit id  as
+- [ ] Same test on `qatest1`'s census submission's implicit id, as
       `resident2`, check the "My Reservations" section at the bottom of
       `court-reservation/index.php` and confirm it only ever lists
       `resident2`'s own reservations, never `qatest1`'s confirmed one from
@@ -337,7 +334,7 @@ use that one as `resident2` below, or register another and verify it.
 
 ---
 
-## Part E  Newer modules (added after `docs/PROTOTYPE_STATUS.md` was written)
+## Part E: Newer modules
 
 - [ ] **Place of birth is two fields** (City/Municipality text + Province
       dropdown) on: Resident Records add/edit, Officials add/edit (as
@@ -373,15 +370,15 @@ use that one as `resident2` below, or register another and verify it.
 - [ ] Open an announcement posted *before* this feature shipped → confirm
       its line breaks still render correctly (legacy plain-text fallback,
       not raw HTML).
-- [ ] Attempt an XSS payload  either paste `<script>alert(1)</script>`
+- [ ] Attempt an XSS payload, either paste `<script>alert(1)</script>`
       into the editor, or (more thorough) POST it directly to
-      `controller.php?action=add` bypassing the toolbar  confirm the
+      `controller.php?action=add` bypassing the toolbar, confirm the
       saved `announcement_desc` has no `<script>`, no `on*=` attributes,
       and no `javascript:`/`data:` link hrefs.
 
 ---
 
-## Part K  Document request revision, staff side (`docs/plans/DOCREQ_REVISION_PLAN.md`)
+## Part K: Document request revision, staff side (`docs/plans/DOCREQ_REVISION_PLAN.md`)
 
 - [ ] **Walk-in Issuance**: search Resident Records → pick someone →
       details fill and lock → document, purpose, 2 copies → amount =
@@ -440,7 +437,7 @@ use that one as `resident2` below, or register another and verify it.
 
 ---
 
-## Part L  Court reservation revision (`docs/plans/COURT_REVISION_PLAN.md`)
+## Part L: Court reservation revision (`docs/plans/COURT_REVISION_PLAN.md`)
 
 Run after A9/A10 with `qatest1`'s confirmed booking, as `secretary`.
 
@@ -480,15 +477,15 @@ Run after A9/A10 with `qatest1`'s confirmed booking, as `secretary`.
 
 ---
 
-## Part F  Backup & Restore
+## Part F: Backup & Restore
 
-**Run this LAST.** Restoring overwrites the entire database  if you
+**Run this LAST.** Restoring overwrites the entire database, if you
 back up before Parts A–E, restoring later erases all of that test data.
 Do it in this order so only the one throwaway change gets reverted:
 
 - [ ] As `admin`: **Backup & Restore** → **Backup Now** → a new backup
       file appears in the list (note its name/timestamp).
-- [ ] Make one small, obviously-reversible change  e.g. archive a
+- [ ] Make one small, obviously-reversible change, e.g. archive a
       random test blotter entry, or edit Barangay Settings' phone number
       to a junk value.
 - [ ] **Restore from Backup** → pick the backup just created → confirm
@@ -498,7 +495,7 @@ Do it in this order so only the one throwaway change gets reverted:
       (blotter un-archived / phone number back to what it was).
 - [ ] Confirm everything from Parts A–E is still present (residents
       table still has `qatest1`, the document request/survey/reservation
-      are all still there)  restoring the backup taken *after* those
+      are all still there), restoring the backup taken *after* those
       steps should not have touched them.
 - [ ] Check `backup_logs` (via the page itself) shows both the manual
       backup and the automatic pre-restore safety backup Restore always
@@ -587,7 +584,7 @@ valid for its purpose, not how long we keep its data.
       (amber, not red/green) with the same date and an EXPIRED mark, not
       the plain "Genuine document" state and not "No matching document".
 - [ ] A document type set to `0` (e.g. Barangay ID) never shows Expired
-      no matter how old the request  "Does not expire" everywhere instead.
+      no matter how old the request, "Does not expire" everywhere instead.
 - [ ] This is independent of Data Retention (Part G): a request whose
       personal fields were already erased by retention still verifies
       and still shows its correct issue/valid-until dates (only the
@@ -836,28 +833,3 @@ Run `php scripts/migrations/migrate-sitios.php --apply` first on an existing dat
 - [ ] Leaving the Field Work, CBMR, Household or BHW intake form after changing a field asks before discarding; saving does not.
 - [ ] Hover a Reports menu item: a one-line description. Each report page shows the same line under its title.
 - [ ] Forms say "Role in the family" and "Which family in the house" (Residents, BHW intake, My Household), not "Position" / "Family number".
-
-## What changed since `docs/PROTOTYPE_STATUS.md` (2026-09-04)  why this
-## checklist doesn't match that doc exactly
-
-Three commits landed since that doc was last updated, none reflected in
-it yet:
-- **2.6.1 Document Fee Settings**  fees moved from a hardcoded
-  `DOCREQ_FEES` constant into `document_type.fee_amount`, editable by
-  Chairman/Secretary. `includes/document-fees.php`'s `docreq_fee()` now
-  reads the DB.
-- **2.8.5 Barangay Settings**  contact info + court hours moved from
-  hardcoded constants into an editable `barangay_settings` table.
-- **Privacy Policy + Terms of Service** pages, plus required consent on
-  registration (RA 10173)  since 2026-10 a read-before-you-register
-  modal (Terms, then Privacy, each scrolled to the end) instead of a
-  checkbox, per the adviser.
-- The resident **Home page was simplified**  the hero banner and
-  Services/Announcements/About cards were dropped as redundant with the
-  top nav (Home is now just welcome text); the footer was trimmed to a
-  copyright bar + Terms/Privacy links only (contact info moved to
-  About). If you're comparing against old screenshots or
-  `PROTOTYPE_STATUS.md`'s walkthrough, this is why Home looks different.
-
-Worth a follow-up pass to update `docs/PROTOTYPE_STATUS.md` itself 
-out of scope for this checklist.

@@ -1,4 +1,4 @@
-# Testing Guide  Document Request & Court Reservation
+# Testing Guide: Document Request & Court Reservation
 
 Step-by-step functional test pass for **2.3 Document Request** (staff +
 resident + PayMongo payment) and **1.1.4 / 2.4... Court Reservation**
@@ -7,8 +7,7 @@ environment setup needed to test PayMongo's real test-mode checkout
 end-to-end through ngrok, and Semaphore's real SMS sending for the
 notification hooks both modules share.
 
-Full architecture notes live in `docs/PROTOTYPE_STATUS.md` (§1 "WORKING"
-tables); every `.env` setting is in `docs/guides/ENV.md`. This doc is the
+Module descriptions live in `docs/MODULE_SPEC.md`; every `.env` setting is in `docs/guides/ENV.md`. This doc is the
 day-of-testing checklist, including the ngrok setup in §3.
 
 ---
@@ -16,7 +15,7 @@ day-of-testing checklist, including the ngrok setup in §3.
 ## 0. Before you start
 
 **Demo fees were bumped for this test pass.** Originally done by editing
-a hardcoded `DOCREQ_FEES` constant in `includes/document-fees.php`  that
+a hardcoded `DOCREQ_FEES` constant in `includes/document-fees.php`, that
 constant no longer exists. Fees moved into the database (2.6.1 Document
 Fee Settings, added after this guide was first written): `docreq_fee()`
 now reads `document_type.fee_amount` live, editable by Chairman/Secretary
@@ -35,11 +34,11 @@ can't process ₱0 at all. Since the 2026-10 revision a document under
 ₱100 simply can't be requested online (it shows as "request it at the
 barangay hall"), so you'd never see a checkout page. **Revert these via the Document Fee
 Settings page before the defense/demo** (Indigency is free by design per
-barangay ordinance  don't leave it at ₱100).
+barangay ordinance, don't leave it at ₱100).
 
 **Checklist:**
 - [ ] XAMPP Apache + MySQL running (XAMPP Control Panel)
-- [ ] `census_db` reachable  `http://localhost/phpmyadmin`
+- [ ] `census_db` reachable, `http://localhost/phpmyadmin`
 - [ ] PayMongo test-mode account + API keys in hand
 - [ ] ngrok installed + authtoken configured (`ngrok config add-authtoken ...`)
 - [ ] Semaphore account + API key in hand, credits loaded (§5)
@@ -47,7 +46,7 @@ barangay ordinance  don't leave it at ₱100).
 
 ---
 
-## 1. Database  confirm the two Phase-10/11 ALTERs have run
+## 1. Database: confirm the two Phase-10/11 ALTERs have run
 
 **2026-10 document request revision:** on a database created before it,
 also run `php scripts/migrations/migrate-docreq-revision.php --apply`, then
@@ -86,14 +85,14 @@ UPDATE document_type SET fee_amount = 150.00 WHERE id = 3; -- Certificate of Res
 UPDATE document_type SET fee_amount = 100.00 WHERE id = 4; -- Barangay ID
 ```
 
-If `login_attempts` is missing, see `docs/PROTOTYPE_STATUS.md` §4 for the
-`CREATE TABLE`. If `role_permissions` / `feature_flags` are missing, run:
+If `login_attempts` is missing, see its `CREATE TABLE` in
+`docs/DATABASE_SCHEMA.sql`. If `role_permissions` / `feature_flags` are missing, run:
 
 ```
 php scripts/migrations/migrate-permissions.php --apply
 ```
 
-(idempotent  safe to re-run; also seeds any newly-added permission key,
+(idempotent, safe to re-run; also seeds any newly-added permission key,
 such as `document_settings.edit` / `barangay_settings.edit`, without
 touching grants you've already customized).
 
@@ -118,7 +117,7 @@ INSERT INTO barangay_settings (setting_key, setting_value) VALUES
 
 ---
 
-## 2. `.env`  PayMongo keys
+## 2. `.env`: PayMongo keys
 
 Put the PayMongo **test-mode** keys in `.env` as shown in
 [`docs/guides/ENV.md` §5.2, Local + tunnel](../guides/ENV.md#52-local--tunnel-paymongo-testing)
@@ -155,15 +154,15 @@ instead (`docs/guides/DEPLOYMENT_GUIDE.md` Step 11).
    ```
    APP_BASE_URL=https://a1b2c3d4.ngrok-free.app/Barangay-RMS
    ```
-4. **Keep this terminal open for the whole test pass**  closing it kills
+4. **Keep this terminal open for the whole test pass**, closing it kills
    the tunnel and invalidates the URL (free ngrok URLs also change on
    every restart, so if you stop/restart ngrok mid-session, redo this
    step and step 4 below).
-5. Browsing the site itself can stay on `localhost`  PayMongo's Links
+5. Browsing the site itself can stay on `localhost`, PayMongo's Links
    product has no redirect-back to your app after checkout (see §4
    below), so nothing about the resident's own session needs to go
    through ngrok. The **only** thing that needs the public ngrok URL is
-   the webhook registration in §4  that's PayMongo calling *you*,
+   the webhook registration in §4, that's PayMongo calling *you*,
    server-to-server, independent of whatever URL the resident is
    browsing from.
 
@@ -174,16 +173,16 @@ instead (`docs/guides/DEPLOYMENT_GUIDE.md` Step 11).
 1. PayMongo Dashboard (test mode) → **Developers → Webhooks → Add
    endpoint**.
 2. URL: `https://a1b2c3d4.ngrok-free.app/Barangay-RMS/modules/webhooks/paymongo-webhook.php`
-3. Events: subscribe to **`link.payment.paid`**  that's the only event
+3. Events: subscribe to **`link.payment.paid`**, that's the only event
    PayMongo Links emits (there is no `link.payment.failed`; the
    dashboard won't offer it as an option, and that's expected, not a
    missing setting on your end).
 4. Save, then open the new webhook and copy its **Signing secret**
    (`whsk_...`) into `.env`'s `PAYMONGO_WEBHOOK_SECRET`.
 5. Optional sanity check: PayMongo's dashboard has a "Send test event"
-   button  fire one and confirm it shows as delivered (2xx). At this
+   button, fire one and confirm it shows as delivered (2xx). At this
    point your webhook will reject it with 400 (no matching request yet),
-   which is correct  you're just confirming ngrok → Apache → PHP is
+   which is correct, you're just confirming ngrok → Apache → PHP is
    wired, not testing the actual flow yet.
 6. Keep `http://127.0.0.1:4040` (ngrok's local inspector) open in a tab 
    it shows every request PayMongo sends, with headers/payload/response.
@@ -191,24 +190,24 @@ instead (`docs/guides/DEPLOYMENT_GUIDE.md` Step 11).
 
 ---
 
-## 5. Semaphore  SMS setup
+## 5. Semaphore: SMS setup
 
 Announcements broadcasts and Court Reservation approve/reject both send a
 real SMS through **Semaphore** (`includes/sms-helper.php`) if configured;
 otherwise the attempt is only logged to `sms_log`, no message goes out.
 
-1. Sign up at [semaphore.co](https://semaphore.co)  email + password, no
+1. Sign up at [semaphore.co](https://semaphore.co), email + password, no
    business registration needed. The signup form has two required fields
    worth knowing about:
-   - **Company Name**  free text, not verified against any registry.
+   - **Company Name**, free text, not verified against any registry.
      Put something descriptive, e.g. `Barangay Balibago, Lian RMS` or
      `STI College Balayan Capstone Project`.
-   - **Reason For Using Semaphore**  e.g. "SMS notifications for a
-     barangay records management system  a BSIT capstone project
+   - **Reason For Using Semaphore**, e.g. "SMS notifications for a
+     barangay records management system, a BSIT capstone project
      (announcement broadcasts and court reservation approve/reject
      alerts)."
-2. Dashboard → **Account → API Key**  copy it.
-3. **Load credits.** Semaphore is pay-per-SMS, no monthly fee  roughly
+2. Dashboard → **Account → API Key**, copy it.
+3. **Load credits.** Semaphore is pay-per-SMS, no monthly fee, roughly
    ₱0.50–1.00/SMS depending on load size. ₱100–200 is plenty for a full
    testing pass plus the defense demo.
 4. Put the key in `.env`'s `SEMAPHORE_API_KEY` and leave
@@ -221,7 +220,7 @@ otherwise the attempt is only logged to `sms_log`, no message goes out.
    SMS-fallback banner), make sure the resident's contact number is your own
    phone: Resident Records → find/edit that resident → Contact No. → save.
 6. No `SEMAPHORE_API_KEY` set = the feature silently no-ops to
-   logging-only  a valid way to test everything except the actual SMS
+   logging-only, a valid way to test everything except the actual SMS
    arriving, same fallback relationship PayMongo has with manual payment.
 
 ---
@@ -230,7 +229,7 @@ otherwise the attempt is only logged to `sms_log`, no message goes out.
 
 Accounts come from `scripts/seed/seed-demo-data.php` (usernames there; only
 password hashes, so use the passwords from your own notes), see
-`docs/PROTOTYPE_STATUS.md` §0. Every
+`docs/guides/SETUP.md`. Every
 login sends a code to the account's email, so keep that mailbox open
 (`docs/plans/OTP_PLAN.md`).
 
@@ -247,8 +246,8 @@ them.
 
 Document Request + Court Reservation staff side = **Chairman or
 Secretary** (Admin is 403'd on everything operational per the RBAC
-revision  ignore any old text that says Admin can touch it). Court Reservation staff side =
-**Secretary only** (Chairman is 403'd there  different role set from
+revision, ignore any old text that says Admin can touch it). Court Reservation staff side =
+**Secretary only** (Chairman is 403'd there, different role set from
 Document Requests, this is intentional, not a bug).
 
 PayMongo test cards (test mode only, never real cards):
@@ -260,7 +259,7 @@ PayMongo test cards (test mode only, never real cards):
 
 ---
 
-## Part A  Document Request
+## Part A: Document Request
 
 Since the 2026-10 adviser revision (`docs/plans/DOCREQ_REVISION_PLAN.md`) there
 is **no staff review**: an online request is issued instantly (free
@@ -385,7 +384,7 @@ signature check failed (wrong `PAYMONGO_WEBHOOK_SECRET`, see
 
 ---
 
-## Part B  Court Reservation
+## Part B: Court Reservation
 
 ### B1. Resident books a slot
 
@@ -396,7 +395,7 @@ signature check failed (wrong `PAYMONGO_WEBHOOK_SECRET`, see
 4. Pick a time range within court hours (05:00–23:00), enter a purpose,
    submit.
 5. **Expected:** redirected to My Reservations, new row status
-   **Pending**. Recheck the calendar  that day is now **blue** (has a
+   **Pending**. Recheck the calendar, that day is now **blue** (has a
    Pending request), still clickable (another non-overlapping time slot
    on the same day is still bookable).
 
@@ -412,23 +411,23 @@ signature check failed (wrong `PAYMONGO_WEBHOOK_SECRET`, see
    red, though it's still clickable for a genuinely non-overlapping time 
    the real conflict check happens on submit, the colour is just a
    heads-up); resident gets a real SMS via Semaphore (if `SEMAPHORE_API_KEY`
-   is set in `.env`  check the resident's actual phone if you used a real
+   is set in `.env`, check the resident's actual phone if you used a real
    number on that test resident record) and a row is written to `sms_log`
    either way (check via phpMyAdmin). Blank `SEMAPHORE_API_KEY` = row
-   written, no real SMS sent  see `includes/sms-helper.php`.
+   written, no real SMS sent, see `includes/sms-helper.php`.
 3. `juan.delacruz22` → My Reservations. **Expected:** status Approved.
 
 ### B3. Double-booking is refused
 
 1. As `juan.delacruz22` (or a second resident), try to book the **exact same**
    date + start + end time as the request approved in B2.
-   **Expected:** refused at submit  "someone already has this slot" /
+   **Expected:** refused at submit, "someone already has this slot" /
    equivalent message. This is a DB-level UNIQUE-constraint guard
    (`slot_lock` generated column), not just an app-level check.
 2. Try a **different, non-overlapping** time on the same date.
-   **Expected:** allowed  submits as a new Pending request.
+   **Expected:** allowed, submits as a new Pending request.
 3. Try a time range that **overlaps** (but isn't identical to) the
-   Approved slot from B2  e.g. starts 30 min before it ends.
+   Approved slot from B2, e.g. starts 30 min before it ends.
    **Expected:** refused with a clear "conflicts with an approved
    reservation" message (the overlap check, separate from the exact-match
    unique-key check).
@@ -436,13 +435,13 @@ signature check failed (wrong `PAYMONGO_WEBHOOK_SECRET`, see
 ### B4. Staff rejects with reason
 
 1. Submit one more Pending request as a resident.
-2. As `secretary`, open it in the queue and **Reject**  try submitting
+2. As `secretary`, open it in the queue and **Reject**, try submitting
    with an empty reason first.
    **Expected:** refused, reason is required.
 3. Reject with a reason filled in.
    **Expected:** status → Rejected; resident's My Reservations shows the
    rejection reason under the badge; that day's slot is freed (no longer
-   holds a red/blue lock  `slot_lock` goes NULL for Rejected rows) 
+   holds a red/blue lock, `slot_lock` goes NULL for Rejected rows) 
    confirm by re-checking the calendar shows it bookable again if it was
    the only reservation on that day.
 
@@ -469,7 +468,7 @@ signature check failed (wrong `PAYMONGO_WEBHOOK_SECRET`, see
 ### B6. Role gates
 
 - `chairman` → try the Court Reservations URL directly. **Expected:** 403
-  (Court Reservations is Secretary-only on the staff side  deliberately
+  (Court Reservations is Secretary-only on the staff side, deliberately
   a different role set from Document Requests, not a bug).
 - `bhw` → same. **Expected:** 403.
 - Verified-gate: log in as a Pending resident → Services → Court
@@ -477,29 +476,28 @@ signature check failed (wrong `PAYMONGO_WEBHOOK_SECRET`, see
   gate as Document Request (Survey is the only e-service that's *not*
   verified-gated, if you want to cross-check that too while you're here).
 
-### B7. Concurrency (optional  only if you want to re-prove it, not required for a normal pass)
+### B7. Concurrency (optional: only if you want to re-prove it, not required for a normal pass)
 
 Already verified in prior builds with real parallel processes (3-way race
 on identical-slot booking, and a separate 3-way race on staff approving
-overlapping requests)  see `docs/PROTOTYPE_STATUS.md` §2 for what was
-proven. Not necessary to re-run manually through the UI; B3/B4 above
+overlapping requests). Not necessary to re-run manually through the UI; B3/B4 above
 already exercise the same code paths sequentially, which is enough for a
 functional pass.
 
 ---
 
-## 7. After testing  cleanup
+## 7. After testing: cleanup
 
 - [ ] Revert fees via **Document Fee Settings** (admin sidebar) to the
       original schedule (Clearance ₱50 / Indigency ₱0 / Residency ₱50 /
-      Barangay ID ₱30)  **don't defend with the bumped test values.**
+      Barangay ID ₱30), **don't defend with the bumped test values.**
 - [ ] Stop ngrok; set `APP_BASE_URL` back to
       `http://localhost/Barangay-RMS` in `.env`.
 - [ ] Optional: delete the test webhook endpoint in the PayMongo dashboard,
-      or leave it  it only fires on events from your own test-mode links.
+      or leave it, it only fires on events from your own test-mode links.
 - [ ] Check Revenue Records / court_reservations for test data you don't
       want in the next demo; `court-reservation-module` memory notes the
       DB was restored to empty court tables after the last full pass 
       decide if you want the same here, or reset and re-run `scripts/seed/seed-demo-data.php`
-      for a clean baseline (fresh/empty `users` table required  it
+      for a clean baseline (fresh/empty `users` table required, it
       refuses to run otherwise).

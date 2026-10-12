@@ -75,7 +75,7 @@ added. Re-run `testing/run_all.py` and update the tables before quoting the old 
   (numbered submodules, the staff menu).
 - `docs/guides/`: setup, deployment, `.env` settings, the census workflow and the defense demo script.
 - `docs/DATABASE_SCHEMA.sql`: the data dictionary and ERD source.
-- `docs/ROADMAP.md`, `docs/PROTOTYPE_STATUS.md`: build progress.
+- `docs/ROADMAP.md`: build progress.
 - `docs/testing/REGRESSION_CHECKLIST.md`, `docs/testing/TESTING_GUIDE.md`: test cases.
 - `docs/testing/SQLI_AUDIT.md`: security evidence.
 - `docs/plans/OTP_PLAN.md`, `docs/plans/COURT_REVISION_PLAN.md`, `docs/plans/DOCREQ_REVISION_PLAN.md`,
