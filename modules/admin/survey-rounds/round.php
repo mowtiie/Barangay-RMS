@@ -111,7 +111,7 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                     <h1><?= esc($round['name']) ?></h1>
                     <p class="text-muted">
                         <?= esc(format_date($round['start_date'], 'M j, Y')) ?> to <?= esc(format_date($round['target_end_date'], 'M j, Y')) ?>
-                        &middot; <?= esc($round['status']) ?>
+                        &middot; <?= esc(survey_round_status_label($round['status'])) ?>
                         <?php if ($overdue): ?><span class="round-badge round-badge--late">Past target date</span><?php endif; ?>
                         <?php if (!$is_open): ?>&middot; closed <?= esc(format_date($round['closed_at'], 'M j, Y')) ?>; totals as of <?= esc(format_date($snapshot['as_of'], 'M j, Y')) ?><?php endif; ?>
                     </p>

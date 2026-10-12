@@ -76,15 +76,15 @@ function handle_open(): void
         redirect($index, $problem, 'error');
     }
     if (survey_round_open($pdo)) {
-        redirect($index, 'A round is already open. Close it before opening another.', 'error');
+        redirect($index, 'A round is already scheduled. Close it before scheduling another.', 'error');
     }
 
     $pdo->prepare('INSERT INTO survey_rounds (name, start_date, target_end_date, status, created_by, date_added) VALUES (?, ?, ?, ?, ?, NOW())')
         ->execute([$name, $start, $end, SURVEY_ROUND_OPEN, (int) $_SESSION['user_id']]);
     $id = (int) $pdo->lastInsertId();
 
-    log_activity((int) $_SESSION['user_id'], "Opened census round #$id: $name");
-    redirect(round_page($id), 'Round opened. Mark each household as it is counted.', 'success');
+    log_activity((int) $_SESSION['user_id'], "Scheduled census round #$id: $name");
+    redirect(round_page($id), 'Round scheduled. Mark each household as it is counted.', 'success');
 }
 
 function handle_mark(bool $mark): void

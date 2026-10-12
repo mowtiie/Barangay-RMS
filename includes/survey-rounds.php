@@ -15,6 +15,12 @@ require_once __DIR__ . '/household-composition.php';
 require_once __DIR__ . '/round-assignments.php';
 
 const SURVEY_ROUND_OPEN = 'Open';
+
+/** What staff read for a stored round status (the stored value stays Open). */
+function survey_round_status_label(string $status): string
+{
+    return $status === SURVEY_ROUND_OPEN ? 'Scheduled' : $status;
+}
 const SURVEY_ROUND_CLOSED = 'Closed';
 
 /** The round currently open, or null. At most one is open at a time. */
