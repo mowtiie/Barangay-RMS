@@ -96,6 +96,78 @@ function sitio_rows(PDO $pdo): array
     )->fetchAll();
 }
 
+/** Is this staff account the Head BHW (the only person who assigns a Health Worker to each sitio)? */
+function is_head_bhw(PDO $pdo, int $user_id): bool
+{
+    try {
+        $stmt = $pdo->prepare(
+            'SELECT 1 FROM users u JOIN user_access a ON a.id = u.user_access
+             WHERE u.id = ? AND u.is_head_bhw = 1 AND u.archive IS NULL AND a.access_name = ?'
+        );
+        $stmt->execute([$user_id, ROLE_BHW]);
+        return (bool) $stmt->fetchColumn();
+    } catch (PDOException $e) {
+        return false;   // column not created yet (migrate-sitio-bhw.php)
+    }
+}
+
+/** Active Health Workers who can be given a sitio. @return array<int,string> id => name */
+function sitio_bhw_choices(PDO $pdo): array
+{
+    $stmt = $pdo->prepare(
+        "SELECT u.id, CONCAT_WS(' ', u.fname, u.lname) AS name
+         FROM users u JOIN user_access a ON a.id = u.user_access
+         WHERE u.archive IS NULL AND a.access_name = ?
+         ORDER BY u.lname, u.fname"
+    );
+    $stmt->execute([ROLE_BHW]);
+    $out = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $out[(int) $row['id']] = $row['name'];
+    }
+    return $out;
+}
+
+/** Active sitios with their Health Worker (null = nobody yet) and household count, for the assignment page. @return array<int,array<string,mixed>> */
+function sitio_bhw_rows(PDO $pdo): array
+{
+    try {
+        return $pdo->query(
+            "SELECT s.id, s.name, s.bhw_user_id, CONCAT_WS(' ', u.fname, u.lname) AS bhw_name,
+                    (SELECT COUNT(*) FROM households h WHERE h.sitio = s.name AND h.archive IS NULL) AS households
+             FROM sitios s LEFT JOIN users u ON u.id = s.bhw_user_id AND u.archive IS NULL
+             WHERE s.archive IS NULL
+             ORDER BY s.name"
+        )->fetchAll();
+    } catch (PDOException $e) {
+        return [];   // column not created yet (migrate-sitio-bhw.php)
+    }
+}
+
+/**
+ * Each assigned sitio as a "range" over every household number, so it plugs into the same owner lookup as the
+ * per-round household ranges (includes/round-assignments.php), which always win over it.
+ *
+ * @return array<int,array<string,mixed>>
+ */
+function sitio_bhw_ranges(PDO $pdo): array
+{
+    try {
+        $rows = $pdo->query(
+            "SELECT s.id, s.bhw_user_id AS user_id, s.name AS sitio, 1 AS number_from, 999999 AS number_to,
+                    CONCAT_WS(' ', u.fname, u.lname) AS name, u.fname AS first_name, u.mname AS middle_name, u.lname AS last_name
+             FROM sitios s JOIN users u ON u.id = s.bhw_user_id AND u.archive IS NULL
+             WHERE s.archive IS NULL"
+        )->fetchAll();
+    } catch (PDOException $e) {
+        return [];   // column not created yet (migrate-sitio-bhw.php)
+    }
+    foreach ($rows as &$r) {
+        $r['from_sitio'] = true;
+    }
+    return $rows;
+}
+
 /** @return string|null an error message for a sitio name, or null when it is fine */
 function sitio_name_error(string $name): ?string
 {

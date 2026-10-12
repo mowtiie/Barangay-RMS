@@ -175,6 +175,7 @@ CREATE TABLE users (
   modified_by INT NULL,
   archive DATETIME NULL,
   email_verified_at DATETIME NULL,   -- PROPOSED ADDITION (2026-10): email confirmed by a login code (docs/plans/OTP_PLAN.md)
+  is_head_bhw TINYINT(1) NOT NULL DEFAULT 0,   -- PROPOSED ADDITION (2026-10-12): the Head BHW, who assigns a Health Worker to each sitio
   CONSTRAINT fk_users_access FOREIGN KEY (user_access) REFERENCES user_access(id),
   CONSTRAINT fk_users_added_by FOREIGN KEY (added_by) REFERENCES users(id),
   CONSTRAINT fk_users_modified_by FOREIGN KEY (modified_by) REFERENCES users(id)
@@ -902,10 +903,12 @@ CREATE TABLE survey_duplicates (
 CREATE TABLE sitios (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(50) NOT NULL,
+  bhw_user_id INT NULL,   -- PROPOSED ADDITION (2026-10-12): the Health Worker who covers this sitio (scripts/migrations/migrate-sitio-bhw.php)
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
   archive DATETIME NULL,
-  UNIQUE KEY uq_sitio_name (name)
+  UNIQUE KEY uq_sitio_name (name),
+  CONSTRAINT fk_sitios_bhw FOREIGN KEY (bhw_user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE cbmr_reports (

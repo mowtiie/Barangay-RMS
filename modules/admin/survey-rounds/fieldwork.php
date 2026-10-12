@@ -39,7 +39,7 @@ $pct = $all ? (int) round($done_count * 100 / count($all)) : 0;
 
 // ---- Who covers what --------------------------------------------------------
 $me = (int) $_SESSION['user_id'];
-$round_ranges = round_ranges($pdo, $round_id);
+$round_ranges = round_coverage($pdo, $round_id);
 $my_ranges = array_values(array_filter($round_ranges, static fn ($r) => (int) $r['user_id'] === $me));
 $whose = in_array(($_GET['whose'] ?? ''), ['mine', 'all', 'none'], true) ? $_GET['whose'] : ($my_ranges ? 'mine' : 'all');
 $whose_q = ($round_ranges && isset($_GET['whose'])) ? '&whose=' . $whose : '';

@@ -103,6 +103,11 @@ work here; the System Administrator does NOT (see the role table above).
   the approved data dictionary, confirm with adviser.
 - 2.5 Household Records  **separate module**, do not re-merge with Revenue  Chairman + Secretary (+ BHW view/add/edit, 2026-10)
 - 2.5.2 CBMR (Quarterly Report), under Census in the menu
+- 2.5.3 Sitio Health Workers *(new, 2026-10-12, per the Chairman)*  each sitio has one BHW (`sitios.bhw_user_id`), set only by the
+  **Head BHW** (`users.is_head_bhw`, one BHW at a time). Only the **Chairman** names the Head BHW (`sitio_bhw.head`, on that same
+  page, not in System Users). The Secretary and Chairman view only the sitio list (`sitio_bhw.view`). Assigning is not a role
+  permission: gated by `is_head_bhw()` in `includes/sitios.php`. Column and flag are not in the
+  approved data dictionary, confirm with adviser.
 - 2.6 Revenue Records  **separate module**, transactions tied to document fees  Chairman + Secretary
 - 2.6.1 Document Fee Settings *(new, 2026-09)*  the **Chairman** (`document_settings.fees`,
   2026-10-12 least-privilege review; the Secretary keeps Document Purposes) sets the

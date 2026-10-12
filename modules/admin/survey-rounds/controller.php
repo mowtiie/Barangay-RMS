@@ -315,7 +315,7 @@ function handle_fieldwork_save(): void
 
     $text = $notes ? ucfirst(implode('; ', $notes)) . '.' : 'Nothing needed saving.';
     if ($mark) {
-        $mine_only = array_filter(round_ranges($pdo, $round_id), static fn ($r) => (int) $r['user_id'] === $staff_id) ? $staff_id : null;
+        $mine_only = array_filter(round_coverage($pdo, $round_id), static fn ($r) => (int) $r['user_id'] === $staff_id) ? $staff_id : null;
         $next = fieldwork_next_pending($pdo, $round_id, $household_id, (string) ($_POST['sitio'] ?? ''), $mine_only);
         redirect(fieldwork_page($round_id, $next ?? 0), $text . ($next ? ' Here is the next household.' : ' No households are left to visit.'), 'success');
     }
