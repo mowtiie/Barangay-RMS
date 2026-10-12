@@ -455,6 +455,35 @@ require __DIR__ . '/partials/header.php';
         display: none;
     }
 
+    .register-steps {
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--spacing-8) var(--spacing-16);
+        margin: 0 0 var(--spacing-16);
+        padding: 0;
+        font-size: var(--font-size-small);
+    }
+
+    .register-steps li::before {
+        content: 'CB';
+        margin-right: 6px;
+    }
+
+    .register-steps li.is-done {
+        color: var(--color-success);
+        font-weight: var(--font-weight-bold);
+    }
+
+    .register-steps li.is-done::before {
+        content: '¹3';
+    }
+
+    .register-hint {
+        margin-left: var(--spacing-8);
+        color: var(--color-text);
+    }
+
     /* While locked, the form is inert (not focusable/clickable)  dim it
        so that reads visually too, not just as "nothing happens". */
     #register-form[inert] {
@@ -501,6 +530,12 @@ require __DIR__ . '/partials/header.php';
             </div>
         </noscript>
 
+        <ol class="register-steps" id="register-steps" aria-label="What you need before you can register">
+            <li data-step="consent"<?= $consent_given ? ' class="is-done"' : '' ?>>Accept the Terms and Privacy Policy</li>
+            <?php if ($otp_on): ?><li data-step="email"<?= $email_confirmed ? ' class="is-done"' : '' ?>>Confirm your email</li><?php endif; ?>
+            <li data-step="location">Verify your location</li>
+        </ol>
+
         <form method="post" action="register.php" enctype="multipart/form-data" id="register-form"<?= $consent_given ? '' : ' inert' ?>>
             <?= csrf_input() ?>
             <input type="hidden" id="accepted_terms" name="accepted_terms" value="<?= $consent_given ? '1' : '' ?>">
@@ -511,21 +546,6 @@ require __DIR__ . '/partials/header.php';
                 <div class="register-card-header">
                     <div class="register-card-number">1</div>
                     <h2>Account Details</h2>
-                </div>
-
-                <div class="form-row-3">
-                    <div class="form-group">
-                        <label for="firstname">First Name *</label>
-                        <input type="text" id="firstname" name="firstname" class="form-input" value="<?= esc($old['firstname']) ?>" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="midname">Middle Name</label>
-                        <input type="text" id="midname" name="midname" class="form-input" value="<?= esc($old['midname'] ?? '') ?>">
-                    </div>
-                    <div class="form-group">
-                        <label for="lastname">Last Name *</label>
-                        <input type="text" id="lastname" name="lastname" class="form-input" value="<?= esc($old['lastname']) ?>" required>
-                    </div>
                 </div>
 
                 <div class="form-group">
@@ -545,6 +565,22 @@ require __DIR__ . '/partials/header.php';
                         </p>
                     <?php endif; ?>
                 </div>
+
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label for="firstname">First Name *</label>
+                        <input type="text" id="firstname" name="firstname" class="form-input" value="<?= esc($old['firstname']) ?>" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="midname">Middle Name</label>
+                        <input type="text" id="midname" name="midname" class="form-input" value="<?= esc($old['midname'] ?? '') ?>">
+                    </div>
+                    <div class="form-group">
+                        <label for="lastname">Last Name *</label>
+                        <input type="text" id="lastname" name="lastname" class="form-input" value="<?= esc($old['lastname']) ?>" required>
+                    </div>
+                </div>
+
 
                 <div class="form-group">
                     <label for="contact_no">Contact Number *</label>
@@ -635,7 +671,7 @@ require __DIR__ . '/partials/header.php';
                 <div class="form-actions" style="margin-top: var(--spacing-24);">
                     <button type="submit" class="btn btn-primary" id="register-submit"<?= ($otp_on && !$email_confirmed) ? ' disabled' : '' ?>>Register</button>
                     <?php if ($otp_on): ?>
-                        <span class="form-help" id="register-submit-hint"<?= $email_confirmed ? ' hidden' : '' ?>>Confirm your email (step 1) to continue.</span>
+                        <span class="register-hint" id="register-submit-hint" role="status"<?= $email_confirmed ? ' hidden' : '' ?>>Register unlocks after you confirm your email at the top of this form.</span>
                     <?php endif; ?>
                 </div>
             </div>
@@ -691,8 +727,22 @@ require __DIR__ . '/partials/header.php';
         var mapEl = document.getElementById('location-map');
         var confirmBox = document.getElementById('location-confirm');
         var form = document.getElementById('register-form');
+        var stepsEl = document.getElementById('register-steps');
         var REQUIRED_MESSAGE = 'Location access is required to verify residency. Please enable location services.';
         var MAX_ACCURACY_M = <?= (int) GPS_MAX_ACCURACY_M ?>;
+
+        // The checklist above the form mirrors what register.php requires; the server still re-checks every item.
+        function refreshSteps() {
+            if (!stepsEl) { return; }
+            var done = {
+                consent: document.getElementById('accepted_terms').value === '1' && document.getElementById('accepted_privacy').value === '1',
+                email: !document.getElementById('email-confirm') || !document.getElementById('register-submit').disabled,
+                location: latInput.value !== '' && confirmBox.checked
+            };
+            Array.prototype.forEach.call(stepsEl.querySelectorAll('li'), function (li) {
+                li.classList.toggle('is-done', !!done[li.dataset.step]);
+            });
+        }
 
         function setStatus(text, ok) {
             statusEl.textContent = text;
@@ -705,6 +755,7 @@ require __DIR__ . '/partials/header.php';
             accInput.value = '';
             confirmBox.checked = false;
             preview.hidden = true;
+            refreshSteps();
         }
 
         verifyBtn.addEventListener('click', function () {
@@ -735,6 +786,7 @@ require __DIR__ . '/partials/header.php';
                     accInput.value = acc;
                     setStatus('Location captured, accurate to about ' + acc.toLocaleString() + ' m. Please check the map below.', true);
                     preview.hidden = false;
+                    refreshSteps();
                     if (window.LocationMap) {
                         window.LocationMap.show(mapEl, c.latitude, c.longitude, acc);
                     }
@@ -765,8 +817,8 @@ require __DIR__ . '/partials/header.php';
         // (auto-checks at 6 digits) -> Register unlocks. Changing the
         // email afterwards locks it again. modules/resident/otp.php does
         // the work; register.php re-checks the confirmation on submit.
-        var confirmBox = document.getElementById('email-confirm');
-        if (confirmBox) {
+        var emailBox = document.getElementById('email-confirm');
+        if (emailBox) {
             var emailInput = document.getElementById('email');
             var sendBtn = document.getElementById('email-confirm-send');
             var codeInput = document.getElementById('email-confirm-code');
@@ -789,6 +841,7 @@ require __DIR__ . '/partials/header.php';
                 if (yes) {
                     codeInput.hidden = true;
                 }
+                refreshSteps();
             };
             var post = function (fields) {
                 var body = new FormData();
@@ -871,6 +924,9 @@ require __DIR__ . '/partials/header.php';
                             clearInterval(timer);
                             setConfirmed(true);
                             setConfirmStatus('âœ“ Email confirmed.', 'is-ok');
+                            ['firstname', 'lastname', 'contact_no', 'username'].map(function (id) { return document.getElementById(id); })
+                                .filter(function (el) { return el && el.value === ''; }).slice(0, 1)
+                                .forEach(function (el) { el.focus(); });
                         } else {
                             setConfirmStatus(data.error, 'is-error');
                             codeInput.select();
@@ -891,6 +947,10 @@ require __DIR__ . '/partials/header.php';
         // GPS fields) and is the actual source of truth. Never trust
         // this alone; a request built without JS at all still has to
         // pass the server-side checks.
+        confirmBox.addEventListener('change', refreshSteps);
+        document.addEventListener('register:consent', refreshSteps);
+        refreshSteps();
+
         form.addEventListener('submit', function (e) {
             var password = document.getElementById('password').value;
             var confirm = document.getElementById('password_confirm').value;
@@ -1005,6 +1065,7 @@ require __DIR__ . '/partials/header.php';
             form.inert = false;
             form.removeAttribute('inert');
             bar.classList.add('is-accepted');
+            document.dispatchEvent(new Event('register:consent'));
         }
 
         docs.forEach(function (d, j) {
