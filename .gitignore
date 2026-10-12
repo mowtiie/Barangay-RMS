@@ -77,3 +77,6 @@ __pycache__/
 /docs/thesis/appendices/stage/
 
 /config/downtime.json
+
+# Defense demo logins written by scripts/seed/defense-seed.php --save-credentials
+/docs/guides/demo-assets/*.local.txt

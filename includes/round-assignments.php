@@ -4,6 +4,8 @@
  * It guides, it does not block: someone can still open another person's household, with a warning.
  */
 
+require_once __DIR__ . '/sitios.php'; // sitio_coverage(); scripts that load this file do not go through init.php
+
 /** Which sitio's Health Worker covers this household (a row with sitio)? Null when its sitio has none. */
 function coverage_owner(array $coverage, array $household): ?array
 {
