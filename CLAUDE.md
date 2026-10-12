@@ -128,7 +128,8 @@ work here; the System Administrator does NOT (see the role table above).
   the resident e-services.
   Catalog + per-role defaults: `includes/permissions-catalog.php`; lookup +
   `has_permission()`: `includes/permissions.php`; `require_permission()` /
-  `require_feature()`: `includes/role-guard.php`; seed:
+  `require_feature()`: `includes/role-guard.php`; a (role, key) with no stored row
+  takes its default from the catalog (`permission_grants_with_defaults()`), a stored row always wins; optional row seed:
   `scripts/migrations/migrate-permissions.php --apply`.
   **Complete (Phases A–E).** Operational guards are
   `require_permission('module.action')` reading `role_permissions`; the

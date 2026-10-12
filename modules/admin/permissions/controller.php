@@ -53,9 +53,14 @@ function editable_role_ids(PDO $pdo): array
 /** Current grants keyed [access_id][permission_key] => 0|1. */
 function current_grants(PDO $pdo): array
 {
+    $ids = editable_role_ids($pdo);
     $out = [];
-    foreach ($pdo->query('SELECT user_access, permission_key, can_access FROM role_permissions') as $row) {
-        $out[(int) $row['user_access']][$row['permission_key']] = (int) $row['can_access'];
+    foreach (permission_grants_with_defaults($pdo) as $role => $keys) {
+        foreach ($keys as $key => $granted) {
+            if (isset($ids[$role])) {
+                $out[$ids[$role]][$key] = (int) $granted;
+            }
+        }
     }
     return $out;
 }

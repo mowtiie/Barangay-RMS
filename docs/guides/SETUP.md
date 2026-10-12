@@ -64,7 +64,10 @@ sample data.
 ### Seed the role-permissions matrix (required)
 
 The Record Management System's access control is data-driven (module
-2.8.4). After importing the schema, seed the default matrix once:
+2.8.4). A permission with no stored row takes its default from
+`includes/permissions-catalog.php`, so a freshly imported schema already
+works. `setup-database.php` also stores the default rows. To store them
+yourself (the Role Permissions screen then edits them):
 
 ```
 php scripts/migrations/migrate-permissions.php --apply

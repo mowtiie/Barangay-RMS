@@ -24,14 +24,7 @@ $grants = [];
 $flags = [];
 $migrated = true;
 try {
-    $q = $pdo->query(
-        'SELECT ua.access_name, rp.permission_key, rp.can_access
-           FROM role_permissions rp
-           JOIN user_access ua ON rp.user_access = ua.id'
-    );
-    foreach ($q as $row) {
-        $grants[$row['access_name']][$row['permission_key']] = (bool) (int) $row['can_access'];
-    }
+    $grants = permission_grants_with_defaults($pdo);
     foreach ($pdo->query('SELECT flag_key, enabled FROM feature_flags') as $row) {
         $flags[$row['flag_key']] = (bool) (int) $row['enabled'];
     }

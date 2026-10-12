@@ -56,7 +56,7 @@ write down who said it and when.
       - [ ] `migrate-rounds-chairman-only.php --apply` (one time)
       - [ ] `drop-round-ranges.php --apply` (removes the unused old table)
       - [ ] `migrate-tighten-roles.php --apply` (one time)
-      - [ ] `migrate-permissions.php --apply` (always last)
+      - [ ] `migrate-permissions.php --apply` (optional: new permissions take their defaults without it)
 - [ ] The live database matches `docs/DATABASE_SCHEMA.sql` (no missing column errors when you click through).
 
 ### Settings on the live site

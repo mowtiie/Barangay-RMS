@@ -195,12 +195,12 @@ Shared hosting won't let a script create databases, so use cPanel:
 
 ## Step 7. Seed permissions and create the first admin
 
-1. **Seed the role-permissions matrix** (required, or every Chairman /
-   Secretary / BHW gets "access denied" everywhere):
-   ```
-   php scripts/migrations/migrate-permissions.php            # dry run, reports only
-   php scripts/migrations/migrate-permissions.php --apply
-   ```
+1. **Role permissions:** a permission with no stored row takes its default
+   from `includes/permissions-catalog.php`, so a fresh import works with no
+   seeding. `setup-database.php` also writes the default rows for you. Running
+   `php scripts/migrations/migrate-permissions.php --apply` is optional: it
+   only stores those defaults as rows, which the Role Permissions screen then
+   edits.
 2. **Create the System Administrator:**
    ```
    php scripts/setup/create-admin.php
@@ -487,9 +487,10 @@ Full click-through: [`docs/testing/REGRESSION_CHECKLIST.md`](../testing/REGRESSI
    `php scripts/migrations/migrate-census-fields.php --apply`.
    After the 2026-10-12 least-privilege review also run
    `php scripts/migrations/migrate-tighten-roles.php --apply` once (takes the Secretary's data-retention grant away on an existing database).
-   Always finish with `php scripts/migrations/migrate-permissions.php --apply`
-   (adds permissions for new modules, keeps existing grants). The code
-   expects the new columns, so pull and migrate together.
+   New modules need no permission seeding: a permission with no stored row
+   uses its default from the catalog. (`migrate-permissions.php --apply` still
+   stores them as rows if you want.) The code expects the new columns, so
+   pull and migrate together.
 4. New `.env` settings? Compare with `.env.example` and
    [`docs/guides/ENV.md` §4](ENV.md#4-every-setting).
 
