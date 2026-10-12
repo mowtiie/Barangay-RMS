@@ -542,7 +542,7 @@ when done.
       as `secretary`, `bhw` and `admin` → 403, and the menu item isn't shown (2026-10-12 least-privilege review).
 - [ ] **Fees & Validity** opens for the `chairman` only; the `secretary` gets 403 and no menu item but keeps **Document Purposes**.
 - [ ] BHW resident page: shows only name, date of birth, gender, civil status, occupation, address, household, family role and employment/education/sectors,
-      with no contact, email, ID number, voter, vaccination or photo; with an open round whose ranges give a household to someone else, a resident of that
+      with no contact, email, ID number, voter, vaccination or photo; when its sitio belongs to another Health Worker, a resident of that
       household gives 404 and the Members page shows no link.
 - [ ] Enter a value outside the allowed range (e.g. 3 for released
       documents) → rejected with the range in the message; nothing saved.
@@ -770,17 +770,15 @@ Run `php scripts/migrations/migrate-survey-rounds.php --apply` and `php scripts/
       Edit a resident afterwards: the closed round's numbers do not move.
 - [ ] The System Administrator cannot open Census Rounds.
 
-### M4d. Giving out households
-Run `php scripts/migrations/migrate-round-ranges.php --apply` first on an existing database.
-- [ ] As Secretary, **Census Rounds**, the open round, **Give out households**: add a range (for example Health Worker, 1 to 50).
-      An overlapping range, a first number bigger than the last, or an unknown person is refused. A range with a sitio
-      does not overlap the same numbers in another sitio. The page lists households nobody covers.
-- [ ] As that Health Worker, **Start field work** opens on **Whose: Mine**. **Everyone's** shows the others' households with
+### M4d. Sitio Health Workers in field work
+Run `php scripts/migrations/migrate-sitio-bhw.php --apply` first on an existing database.
+- [ ] As the Head BHW, **Census, Sitio Health Workers**: give a sitio to a Health Worker. The Secretary and a plain Health Worker see the list but no controls (403 if they post).
+- [ ] As that Health Worker, **Start field work** opens on **Whose: Mine** (their sitios). **Everyone's** shows the others' households with
       their owner's name; opening one shows a warning but still lets you edit.
 - [ ] After **Save and mark counted**, the next household offered is one of your own.
 - [ ] Open the same household as two people, change different facilities and save both: the second says the changes were
       combined. Choose different answers for the same one: nothing is saved and both answers are shown.
-- [ ] Round page: a **Covered by** column. The Health Worker cannot open Give out households (403).
+- [ ] Round page: a **Covered by** column shows the sitio's Health Worker, or Nobody.
 
 ### M4c. Near-duplicates and CBMR draft clashes
 - [ ] In BHW Intake, enter someone whose name is spelled slightly differently from a resident with the same birth date.

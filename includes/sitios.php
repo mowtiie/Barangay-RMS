@@ -111,7 +111,7 @@ function is_head_bhw(PDO $pdo, int $user_id): bool
     }
 }
 
-/** 403 unless the signed-in staff member is the Head BHW (sitio assignment and census-round household ranges). */
+/** 403 unless the signed-in staff member is the Head BHW. */
 function require_head_bhw(PDO $pdo): void
 {
     if (!is_head_bhw($pdo, (int) ($_SESSION['user_id'] ?? 0))) {
@@ -153,28 +153,19 @@ function sitio_bhw_rows(PDO $pdo): array
     }
 }
 
-/**
- * Each assigned sitio as a "range" over every household number, so it plugs into the same owner lookup as the
- * per-round household ranges (includes/round-assignments.php), which always win over it.
- *
- * @return array<int,array<string,mixed>>
- */
-function sitio_bhw_ranges(PDO $pdo): array
+/** Each sitio that has a Health Worker, with that person's name (includes/round-assignments.php reads it). @return array<int,array<string,mixed>> */
+function sitio_coverage(PDO $pdo): array
 {
     try {
-        $rows = $pdo->query(
-            "SELECT s.id, s.bhw_user_id AS user_id, s.name AS sitio, 1 AS number_from, 999999 AS number_to,
-                    CONCAT_WS(' ', u.fname, u.lname) AS name, u.fname AS first_name, u.mname AS middle_name, u.lname AS last_name
+        return $pdo->query(
+            "SELECT s.id, s.bhw_user_id AS user_id, s.name AS sitio, CONCAT_WS(' ', u.fname, u.lname) AS name,
+                    u.fname AS first_name, u.mname AS middle_name, u.lname AS last_name
              FROM sitios s JOIN users u ON u.id = s.bhw_user_id AND u.archive IS NULL
              WHERE s.archive IS NULL"
         )->fetchAll();
     } catch (PDOException $e) {
         return [];   // column not created yet (migrate-sitio-bhw.php)
     }
-    foreach ($rows as &$r) {
-        $r['from_sitio'] = true;
-    }
-    return $rows;
 }
 
 /** @return string|null an error message for a sitio name, or null when it is fine */

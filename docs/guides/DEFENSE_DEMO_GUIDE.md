@@ -205,7 +205,7 @@ Use the incognito window. Log in at `<site>/staff` as `mock.secretary`.
 - **Do:** Point at **DILG request 2026**. It is open with several households already marked.
 - **Say:** "When DILG asks for household data, the barangay opens a round. It covers every
   household and shows what is done and what is left."
-- **Expect:** The round with a **Start field work** button and its progress. Press **Give out households** to show how the work is divided: Teresita has household numbers 1 to 70, the Secretary has 71 to 85, and a list at the bottom shows the households nobody covers yet.
+- **Expect:** The round with a **Start field work** button and its progress. Open **Sitio Health Workers** to show how the work is divided: each sitio has one Health Worker, set by the Head BHW.
 
 ### 2.7 Fees and revenue
 - **Where:** **Settings**, **Fees & Validity**, then **Records**, **Revenue**.
@@ -223,8 +223,8 @@ Log out and log in as `mock.bhw`.
 
 ### 3.1 The household visit list
 - **Where:** **Census**, **Census Rounds**, then **Start field work**.
-- **Do:** Leave **Whose** on **Mine** (the seeded data gives Teresita household numbers 1 to 70, so HH-AP-014 is hers), then choose **Sitio Aplaya** in the Sitio filter.
-- **Say:** "Teresita is going door to door. The Secretary gave her a range of household numbers, so this
+- **Do:** Leave **Whose** on **Mine** (the seeded data gives Teresita the first sitio), then choose **Sitio Aplaya** in the Sitio filter.
+- **Say:** "Teresita is going door to door. The Head BHW gave her a sitio, so this
   list shows only her own houses that she still has to visit, and tells her what is missing in each."
 - **Expect:** Cards for the households. Find **HH-AP-014** (House 14).
 
