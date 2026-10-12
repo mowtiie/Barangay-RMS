@@ -117,6 +117,18 @@ function permission_modules(): array
                 'manage' => 'Open and close a round',
             ],
         ],
+        // 2026-10-12: which Health Worker covers each sitio. Everyone here may look; only the Head BHW
+        // (users.is_head_bhw, not a role permission) may change it (includes/sitios.php, is_head_bhw()),
+        // and only the Chairman chooses who the Head BHW is.
+        'sitio_bhw' => [
+            'label'   => 'Sitio Health Workers',
+            'group'   => 'Services',
+            'route'   => '/modules/admin/sitio-bhw/index.php',
+            'actions' => [
+                'view' => 'View which Health Worker covers each sitio',
+                'head' => 'Choose the Head BHW',
+            ],
+        ],
         'court_reservations' => [
             'label'   => 'Court Reservations',
             'group'   => 'Services',
@@ -326,6 +338,7 @@ function permission_default_grants(): array
         // also enter). The System Administrator has none.
         ['cbmr.view', 'cbmr.edit', 'cbmr.submit', 'cbmr.reopen'],
         ['survey_rounds.view', 'survey_rounds.mark', 'survey_rounds.manage'],
+        ['sitio_bhw.view'],
         ['court_reservations.view', 'court_reservations.manage', 'court_reservations.blocked_dates'],
         $reports
     );
@@ -333,7 +346,7 @@ function permission_default_grants(): array
     return [
         // 2026-10-12 least-privilege review: money values (fees, validity, court fee) and how long personal data is kept are
         // the Chairman's; the Secretary keeps document purposes.
-        ROLE_CHAIRMAN => array_merge($secretary_grants, $crud('officials'), ['barangay_settings.signature', 'document_settings.fees', 'data_retention.edit']),
+        ROLE_CHAIRMAN => array_merge($secretary_grants, $crud('officials'), ['barangay_settings.signature', 'document_settings.fees', 'data_retention.edit', 'sitio_bhw.head']),
         ROLE_SECRETARY => $secretary_grants,
         ROLE_BHW => [
             'survey_review.view',
@@ -356,6 +369,7 @@ function permission_default_grants(): array
             'cbmr.view', 'cbmr.edit', 'cbmr.submit',
             // 2026-10-09: the BHW does the door-to-door sweep, so sees coverage and marks households (not open / close).
             'survey_rounds.view', 'survey_rounds.mark',
+            'sitio_bhw.view',
         ],
     ];
 }

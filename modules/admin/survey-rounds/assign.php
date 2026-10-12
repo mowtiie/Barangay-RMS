@@ -22,7 +22,7 @@ if ($round['status'] !== SURVEY_ROUND_OPEN) {
 
 $ranges = round_ranges($pdo, $id);
 $households = survey_round_households($pdo, $id);
-$stats = round_assignment_stats($households, $ranges);
+$stats = round_assignment_stats($households, round_coverage($pdo, $id));
 $staff = assignable_staff($pdo);
 $counts = [];
 foreach ($ranges as $r) {
@@ -65,7 +65,8 @@ $old = $flash['old'];
                 <div class="page-header">
                     <h1>Give Out Households</h1>
                     <p class="text-muted"><?= esc($round['name']) ?>. Give each person a range of household numbers, for example 1 to 50.
-                        Add a sitio if household numbers start again in each sitio. It guides who visits which house; nobody is locked out.</p>
+                        Add a sitio if household numbers start again in each sitio. It guides who visits which house; nobody is locked out.
+                        A household no range covers goes to its sitio's Health Worker<?php if (has_permission('sitio_bhw.view')): ?> (see <a href="<?= esc(BASE_URL) ?>/modules/admin/sitio-bhw/index.php">Sitio Health Workers</a>)<?php endif; ?>.</p>
                 </div>
 
                 <?php if ($message): ?>

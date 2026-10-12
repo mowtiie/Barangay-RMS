@@ -4,6 +4,7 @@
  * Chairman gives each Health Worker one or more RANGES of household numbers, for example 1 to 50, with an
  * optional sitio for barangays whose numbering restarts in each sitio. A household belongs to whoever's
  * range covers it, so a new household inside a range joins that person with nothing to maintain.
+ * Households no range covers belong to their sitio's Health Worker (Sitio Health Workers, set by the Head BHW).
  * It guides, it does not block: someone can still open another person's household, with a warning.
  * Not in the approved data dictionary (table survey_round_ranges), confirm with the adviser.
  */
@@ -55,19 +56,18 @@ function range_covers(array $range, array $household): bool
 function staff_covers_household(PDO $pdo, int $user_id, array $household): bool
 {
     $round = survey_round_open($pdo);
-    if (!$round) {
-        return true;
-    }
-    $ranges = round_ranges($pdo, (int) $round['id']);
+    $ranges = $round ? round_coverage($pdo, (int) $round['id']) : sitio_bhw_ranges($pdo);
     if (!$ranges) {
         return true;
     }
-    foreach ($ranges as $r) {
-        if ((int) $r['user_id'] === $user_id && range_covers($r, $household)) {
-            return true;
-        }
-    }
-    return false;
+    $owner = range_owner($ranges, $household);
+    return $owner !== null && (int) $owner['user_id'] === $user_id;
+}
+
+/** Who covers what in a round: the household ranges given out for it, then each sitio's Health Worker for the rest. */
+function round_coverage(PDO $pdo, int $round_id): array
+{
+    return array_merge(round_ranges($pdo, $round_id), sitio_bhw_ranges($pdo));
 }
 
 /** The range that covers a household, or null. */
@@ -112,6 +112,9 @@ function range_error(array $existing, ?string $sitio, int $from, int $to): ?stri
 /** "Sitio Aplaya, 1 to 50" or "1 to 50". */
 function range_label(array $r): string
 {
+    if (!empty($r['from_sitio'])) {
+        return $r['sitio'] . ' (sitio)';
+    }
     return (($r['sitio'] ?? '') !== '' ? $r['sitio'] . ', ' : '') . (int) $r['number_from'] . ' to ' . (int) $r['number_to'];
 }
 

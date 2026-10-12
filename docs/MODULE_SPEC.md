@@ -393,6 +393,14 @@ and resident records; a **round** is a wrapper around a campaign.
   households with their owner and warns before editing one. Overlapping ranges are refused, and households
   nobody covers are listed. Facilities edited by two people at once are merged by field, and a clash on the
   same field saves nothing.
+- **Sitio Health Workers** (2.5.3, 2026-10-12, per the Chairman; `modules/admin/sitio-bhw/`, column
+  `sitios.bhw_user_id`, flag `users.is_head_bhw`, both not in the approved data dictionary): each sitio has one
+  Health Worker, chosen by the **Head BHW**, a Health Worker account the **Chairman** names on the same page
+  (`sitio_bhw.head`; one at a time). Only the Head BHW can change the sitios; the Secretary and Chairman can
+  view (`sitio_bhw.view`, also the BHW). A household
+  no round range covers belongs to its sitio's Health Worker, in Field Work, the "Nobody covers" list and
+  who may open a resident (read-only resident record), in and outside rounds. Per-round ranges still win.
+  Needs `migrate-sitio-bhw.php` then `migrate-permissions.php --apply`.
 - **Field Work** (`fieldwork.php`, `includes/field-work.php`) is the BHW's way through a round: household cards by sitio,
   then one screen per visit with a "what is left" checklist, facilities (saved directly), members' role, family,
   education and work (each change becomes a Pending BHW-Assisted submission for the Secretary, never a direct edit),

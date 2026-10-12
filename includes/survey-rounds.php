@@ -60,7 +60,7 @@ function survey_round_households(PDO $pdo, int $round_id, string $sitio = ''): a
         $marks[(int) $m['household_id']] = $m;
     }
 
-    $ranges = round_ranges($pdo, $round_id);
+    $ranges = round_coverage($pdo, $round_id);
     foreach ($rows as &$r) {
         $owner = range_owner($ranges, $r);
         $r['owner_user_id'] = $owner ? (int) $owner['user_id'] : null;
