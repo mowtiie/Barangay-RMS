@@ -1,0 +1,195 @@
+# Before-Defense Checklist
+
+Tick each box as you finish it. This list says **what to check and when**; the detailed steps live in the
+guides it links to, so nothing is repeated here. Dates are relative to the defense day (D).
+
+Related: [Deployment Guide](DEPLOYMENT_GUIDE.md) · [Defense Demo Guide](DEFENSE_DEMO_GUIDE.md) ·
+[Regression Checklist](../testing/REGRESSION_CHECKLIST.md) · [ENV settings](ENV.md) ·
+[Prototype status and open items](../PROTOTYPE_STATUS.md)
+
+---
+
+## 1. Two to three weeks before (D-21 to D-14)
+
+### Adviser and panel sign-offs
+These are in the code and docs but were never in the approved proposal. Get a yes or a decision on each, and
+write down who said it and when.
+
+- [ ] **System Administrator is an IT role only**, not a super-user (the written proposal still says full access).
+- [ ] **BHW role additions**: Household Records view/add/edit, Census Rounds marking, CBMR, two reports, and the
+      read-only resident record. The notes say the adviser approved them verbally but no document is on file.
+- [ ] **Head BHW and one BHW per sitio** (Chairman's instruction, 2026-10-12). New columns `sitios.bhw_user_id`
+      and `users.is_head_bhw`.
+- [ ] **Census Rounds**: the term "Schedule", and who may schedule and close a round (Chairman only schedules; the
+      Chairman or Head BHW closes).
+- [ ] **New tables not in the approved data dictionary**: `households`, `survey_submissions`, `sitios`,
+      `survey_rounds`, `survey_round_households`, `cbmr_reports`, `dispute_settlements`, `blotter_reasons`,
+      `document_signatories`, `survey_duplicates`, `email_log`, `login_attempts` and the others listed in
+      `CLAUDE.md`. Ask whether the panel expects the ERD to match 1:1.
+- [ ] **Submodule numbers** 2.2.1 to 2.3.3, 2.5.2, 2.5.3, 2.6.2, 2.8.7 are not in the approved spec.
+- [ ] **Activity Logs withdrawn** (2.8.2), because the Audit Trail report reads the same table.
+- [ ] **Court and Document Request revisions**: the sign-off lists in `docs/plans/COURT_REVISION_PLAN.md` §13 and
+      `docs/plans/DOCREQ_REVISION_PLAN.md` §15.
+- [ ] **Consent storage** for the registration consent modal.
+- [ ] **Backup Restore runs SQL by design** (audit item D1 in `docs/testing/SQLI_AUDIT.md`). Decide how to explain
+      it, and do not click Restore during the demo.
+
+### Live site
+- [ ] Follow [Deployment Guide](DEPLOYMENT_GUIDE.md) Steps 3 to 13 end to end on `balibago-rms.online`.
+- [ ] HTTPS works and `http://` redirects to `https://`.
+- [ ] `https://balibago-rms.online/.env` shows **403 Forbidden**.
+- [ ] Private staff address set up if you will use it (`STAFF_HOST`, Step 8a). The public host must 404 the staff
+      pages.
+- [ ] Cron jobs added and each run once by hand (Step 10): scheduled backup, retention job, queued emails.
+- [ ] Next-day check: the automatic backup and retention run appear (Step 10.5).
+
+---
+
+## 2. One to two weeks before (D-14 to D-7)
+
+### Database and code on the live server
+- [ ] Back up first (Backup & Restore, Backup Now, download it).
+- [ ] `git pull` on the server, then run the migrations the live database does not have yet. Each is a dry run
+      without `--apply` and safe to re-run ([Appendix C](DEPLOYMENT_GUIDE.md#appendix-c-updating-an-existing-live-site)).
+      The recent ones to check:
+      - [ ] `migrate-sitio-bhw.php --apply`
+      - [ ] `migrate-rounds-chairman-only.php --apply` (one time)
+      - [ ] `drop-round-ranges.php --apply` (removes the unused old table)
+      - [ ] `migrate-tighten-roles.php --apply` (one time)
+      - [ ] `migrate-permissions.php --apply` (always last)
+- [ ] The live database matches `docs/DATABASE_SCHEMA.sql` (no missing column errors when you click through).
+
+### Settings on the live site
+- [ ] `.env` mail block filled in, with the real `MAIL_PASS`:
+      `MAIL_HOST=premium901.web-hosting.com`, port 587, `tls`, `noreply@balibago-rms.online`.
+- [ ] A test email arrives: `php scripts/cron/send-queued-emails.php --test <your own email>`.
+- [ ] SPF and DKIM show valid in cPanel, Email Deliverability.
+- [ ] The `support@balibago-rms.online` mailbox exists (or another monitored address), and it is entered as the
+      contact email in Settings, Barangay Information. Send it one test message and read it in webmail.
+- [ ] Barangay Settings has the real contact block, court hours, letterhead seals, and the Punong Barangay's name
+      and signature.
+- [ ] Settings, Sitios has the barangay's real sitio names (the seeded names are placeholders).
+- [ ] Settings, Fees and Validity has the real fees. Document Purposes lists the real purposes.
+- [ ] **PayMongo is in test mode** (`sk_test_`, `pk_test_`) and the dashboard webhook points to
+      `https://balibago-rms.online/modules/webhooks/paymongo-webhook.php`. One test card payment completes a
+      request end to end.
+- [ ] `BACKUP_ENCRYPTION_KEY` is set and written down somewhere safe. Without it Restore is disabled.
+- [ ] `OTP_ENABLED` is on for the live site (see section 4 for the demo laptop).
+
+### People and accounts
+- [ ] Every staff account has a real email and a password only its owner knows (System Users).
+- [ ] The **Chairman names the Head BHW** on Census, Sitio Health Workers. The Head BHW then assigns a Health
+      Worker to every sitio. A sitio with no Health Worker shows "Nobody yet" in field work.
+- [ ] Seeded sample residents, households and announcements are archived, or the database was reset
+      ([Appendix C](DEPLOYMENT_GUIDE.md#appendix-c-updating-an-existing-live-site), "A test site becomes the real one").
+
+### Quality
+- [ ] Run the full [Regression Checklist](../testing/REGRESSION_CHECKLIST.md) on the live site. Note every failure.
+- [ ] Run a **fresh security audit**. The earlier audits predate census rounds, CBMR, Dispute Settlement and the
+      host split, and the Medium and Low findings were never triaged ([status](../PROTOTYPE_STATUS.md)).
+- [ ] Test on a **phone with GPS on**: registration refuses locations less accurate than 500 m.
+- [ ] Test the resident, Secretary, BHW, Chairman and Administrator logins, and that each role is refused the pages
+      it should not reach (403).
+
+---
+
+## 3. One week before (D-7 to D-2)
+
+### Documents
+- [ ] `README.md`, `docs/MODULE_SPEC.md`, `CLAUDE.md` and `docs/DATABASE_SCHEMA.sql` agree with the code (module
+      list, numbering, roles, new columns).
+- [ ] The written paper matches the system: the four canonical documents, the module list, the role table with the
+      adviser's revisions. The notes in `docs/thesis/` list the differences from the approved proposal.
+- [ ] Screenshots, diagrams and the ERD in the paper show the current system, including the sitio BHW and Head BHW.
+- [ ] The privacy policy and terms on the site match the real retention periods (they render from the same setting).
+- [ ] Print the questions you expect (data privacy, security, why PHP without a framework, what is not finished) and
+      a one-line answer for each. See `docs/guides/DEFENSE_DEMO_GUIDE.md` for the story.
+
+### Rehearsal
+- [ ] Do a full timed run of the [Defense Demo Guide](DEFENSE_DEMO_GUIDE.md), about 25 minutes, with another person
+      watching the clock.
+- [ ] Rehearse the steps marked **(rehearse)**: location verification and the PayMongo payment.
+- [ ] Rehearse what you will say when something fails (section 7).
+- [ ] Everyone who will speak has logged into every role once and knows which role they present.
+
+### Freeze
+- [ ] Stop adding features. Only fix bugs found in rehearsal.
+- [ ] The working tree is clean, everything is pushed, and the defense version is tagged:
+      `git tag defense-2026` then `git push --tags`.
+
+---
+
+## 4. The day before (D-1)
+
+### Demo laptop
+- [ ] Charger, spare charger, mouse, HDMI or USB-C adapter, and a pointer or clicker if you use one.
+- [ ] XAMPP starts: Apache and MySQL both green.
+- [ ] Reset the demo data and copy the passwords the seeder prints ([Demo Guide](DEFENSE_DEMO_GUIDE.md), Chapter 0):
+      ```
+      php scripts/setup/setup-database.php --apply --drop
+      php scripts/seed/seed-demo-data.php --yes --mode=mock --bulk=100
+      ```
+- [ ] Local `.env`: `OTP_ENABLED=0`, `DATA_RETENTION_ENABLED=0`, PayMongo **test** keys, `APP_BASE_URL` equal to the
+      current ngrok address.
+- [ ] After the reset, the Chairman names a Head BHW on Sitio Health Workers, and the sitios are assigned. The demo
+      seed gives the first sitio (Sitio Aplaya) to the BHW.
+- [ ] Settings, Sitios has the names you want to show.
+- [ ] ngrok runs and the PayMongo webhook matches the current address.
+- [ ] Chrome is signed in only with what you want shown: one normal window for the resident, one private window for
+      staff. Browser zoom 110 to 125 percent. Notifications off.
+- [ ] Sample ID image ready: `docs/guides/demo-assets/sample-gov-id.png`.
+
+### Fallbacks
+- [ ] Prepare the **downtime copy** in case the internet fails: `docs/guides/DOWNTIME_COPY.md`
+      (`READ_ONLY_MODE=1` lookups-only copy). Never set it on the live site.
+- [ ] A phone hotspot is ready, and the live site loads over it.
+- [ ] A recorded video or screenshots of the main flows, in case nothing works.
+- [ ] A printed copy of the Demo Guide, the cast and passwords table, and this checklist.
+- [ ] A recent backup file of the live database and the `BACKUP_ENCRYPTION_KEY`, stored off the laptop.
+
+---
+
+## 5. The morning of the defense
+
+- [ ] Arrive early. Connect to power, projector and Wi-Fi. Check the display resolution and sound.
+- [ ] Run the demo reset once more if you used the system after yesterday's reset.
+- [ ] Open the site and log into each role in the right window. Leave them ready.
+- [ ] Send one test email from the live site and confirm it arrives (only if you will demo email).
+- [ ] Silence phones, close chat apps and mail, hide bookmarks and tabs you do not want shown.
+- [ ] Confirm ngrok and the PayMongo webhook one more time if you will demo a payment.
+- [ ] Do **not** click Backup **Restore**, **Close round** or anything under Data Retention
+      ([Demo Guide](DEFENSE_DEMO_GUIDE.md), Chapter 0).
+
+---
+
+## 6. During the defense
+
+- [ ] Follow the time plan; the Demo Guide lists which steps to skip if you are short.
+- [ ] Keep a second person on the keyboard backup and a third taking notes of every panel comment.
+- [ ] Answer from the system's own rules: least privilege, RA 10173, prepared statements, CSRF, audit trail.
+      If you do not know, say you will check and note it.
+- [ ] Do not promise features. Write down any request and decide later.
+
+---
+
+## 7. If something fails
+
+| What fails | Do this |
+|---|---|
+| Internet or live site is down | Switch to the local XAMPP copy; if there is no network at all, use the downtime copy. |
+| Email never arrives | Set `OTP_ENABLED=0` in `.env` (login codes are the emergency switch), and say the mail provider is the cause. |
+| PayMongo payment stays pending | Check the ngrok address and webhook URL. Without the webhook a payment is taken but the request never completes. Use a free document instead. |
+| Location check refuses | Use the phone with GPS, or show the pre-recorded step. |
+| A page errors | Go back, say it is the first time you have seen it, and continue with the next step. Note it for the fix list. |
+| Wrong data shows | Do not delete anything live. Switch to the freshly reset local copy. |
+| Everything is down | Show the recorded video and screenshots and walk through the code and database instead. |
+
+---
+
+## 8. After the defense
+
+- [ ] Write down every question and requested change, then ask the adviser which are required.
+- [ ] Turn the live site into the real one: archive demo data, put in real fees and staff, switch PayMongo to live
+      keys only when the barangay is ready.
+- [ ] Turn `DATA_RETENTION_ENABLED` and `OTP_ENABLED` back on if you changed them.
+- [ ] Run the migrations and fixes the panel asked for, then a fresh backup.
