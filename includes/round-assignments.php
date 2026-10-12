@@ -1,7 +1,7 @@
 <?php
 /**
- * Who covers which households in a survey round (Survey Rounds, Assign households). The Secretary or
- * Chairman gives each Health Worker one or more RANGES of household numbers, for example 1 to 50, with an
+ * Who covers which households in a survey round (Survey Rounds, Assign households). The Head BHW
+ * (only) gives each Health Worker one or more RANGES of household numbers, for example 1 to 50, with an
  * optional sitio for barangays whose numbering restarts in each sitio. A household belongs to whoever's
  * range covers it, so a new household inside a range joins that person with nothing to maintain.
  * Households no range covers belong to their sitio's Health Worker (Sitio Health Workers, set by the Head BHW).

@@ -106,7 +106,8 @@ work here; the System Administrator does NOT (see the role table above).
 - 2.5.3 Sitio Health Workers *(new, 2026-10-12, per the Chairman)*  each sitio has one BHW (`sitios.bhw_user_id`), set only by the
   **Head BHW** (`users.is_head_bhw`, one BHW at a time). Only the **Chairman** names the Head BHW (`sitio_bhw.head`, on that same
   page, not in System Users). The Secretary and Chairman view only the sitio list (`sitio_bhw.view`). Assigning is not a role
-  permission: gated by `is_head_bhw()` in `includes/sitios.php`. Column and flag are not in the
+  permission: gated by `is_head_bhw()` / `require_head_bhw()` in `includes/sitios.php`. The Head BHW also alone gives out
+  household ranges in a Census Round (`assign.php`); the Chairman and Secretary only schedule and close rounds. Column and flag are not in the
   approved data dictionary, confirm with adviser.
 - 2.6 Revenue Records  **separate module**, transactions tied to document fees  Chairman + Secretary
 - 2.6.1 Document Fee Settings *(new, 2026-09)*  the **Chairman** (`document_settings.fees`,

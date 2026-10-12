@@ -24,6 +24,7 @@ if (!$round) {
 $is_open = $round['status'] === SURVEY_ROUND_OPEN;
 $can_mark = $is_open && has_permission('survey_rounds.mark');
 $can_manage = $is_open && has_permission('survey_rounds.manage');
+$can_assign = $is_open && is_head_bhw($pdo, (int) $_SESSION['user_id']);
 $message = get_message();
 
 if ($is_open) {
@@ -128,7 +129,7 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                 <?php if ($is_open): ?>
                     <div class="round-actions no-print">
                         <a class="btn btn-primary" href="fieldwork.php?id=<?= $id ?>">Go to field work</a>
-                        <?php if ($can_manage): ?><a class="btn btn-secondary" href="assign.php?id=<?= $id ?>">Give out households</a><?php endif; ?>
+                        <?php if ($can_assign): ?><a class="btn btn-secondary" href="assign.php?id=<?= $id ?>">Give out households</a><?php endif; ?>
                         <?php if ($can_manage): ?>
                             <form method="post" action="controller.php?action=close&amp;id=<?= $id ?>" class="round-actions__end">
                             <?= csrf_input() ?>

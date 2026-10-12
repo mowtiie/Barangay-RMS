@@ -111,6 +111,15 @@ function is_head_bhw(PDO $pdo, int $user_id): bool
     }
 }
 
+/** 403 unless the signed-in staff member is the Head BHW (sitio assignment and census-round household ranges). */
+function require_head_bhw(PDO $pdo): void
+{
+    if (!is_head_bhw($pdo, (int) ($_SESSION['user_id'] ?? 0))) {
+        http_response_code(403);
+        die('Only the Head BHW can do this.');
+    }
+}
+
 /** Active Health Workers who can be given a sitio. @return array<int,string> id => name */
 function sitio_bhw_choices(PDO $pdo): array
 {
