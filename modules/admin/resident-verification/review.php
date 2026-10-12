@@ -137,6 +137,12 @@ $message = get_message();
                                     <dd><?= esc(format_date($resident['date_added'], 'F d, Y h:i A')) ?></dd>
                                 </div>
                                 <div class="detail-row">
+                                    <dt>Agreed to Terms and Privacy Policy</dt>
+                                    <dd><?= !empty($resident['consent_at'])
+                                        ? esc('Version ' . (int) $resident['consent_version'] . ', ' . format_date($resident['consent_at'], 'F d, Y h:i A'))
+                                        : 'Before consent tracking' ?></dd>
+                                </div>
+                                <div class="detail-row">
                                     <dt>Current Status</dt>
                                     <dd><?= esc($resident['verification_status'] ?? 'Pending') ?></dd>
                                 </div>

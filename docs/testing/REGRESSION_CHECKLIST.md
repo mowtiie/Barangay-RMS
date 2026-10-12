@@ -654,6 +654,9 @@ addresses. Use your own inbox.
 - [ ] An existing account (before the migration) sees only the responsibilities notice once, no password fields.
 - [ ] Reset a user's password as the administrator: that user must change it at next login. Resetting your own does not.
 - [ ] Raise `STAFF_NOTICE_VERSION`: every staff member sees the notice again once.
+- [ ] **Consent record** (run `migrate-consent.php --apply` first): register a resident; the Resident Verification review page and the
+      resident's record show "Agreed to the Terms and Privacy Policy: Version 1" with the date. A resident registered before the migration shows
+      "Before consent tracking". The Audit Trail has a "Registered and agreed ... (version 1)" line.
 - [ ] Staff login page → "Forgot your password?": an unknown username gets the same answer as a real one; a wrong or replayed code is
       refused; a correct code and a new password work and clear any temporary flag.
 - [ ] Editing your own account: the Role box is disabled with a note; a forged role change is refused. Archiving yourself is refused.
