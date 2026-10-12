@@ -43,15 +43,56 @@ function permission_exists(string $key): bool
 }
 
 /**
+ * Stored grants merged with the catalog defaults, as [role name][key] => bool for the editable roles (or just
+ * $only_role). A (role, key) pair with NO stored row takes its default from permission_default_grants(), so a fresh
+ * import or a module added by a code update works without running migrate-permissions.php. A stored row, on or off,
+ * always wins, which is how an Administrator's matrix edits and the one-time tightening scripts stay in force.
+ * Throws PDOException when role_permissions does not exist.
+ *
+ * @return array<string, array<string, bool>>
+ */
+function permission_grants_with_defaults(PDO $pdo, ?string $only_role = null): array
+{
+    $sql = 'SELECT ua.access_name, rp.permission_key, rp.can_access
+              FROM role_permissions rp
+              JOIN user_access ua ON rp.user_access = ua.id';
+    $params = [];
+    if ($only_role !== null) {
+        $sql .= ' WHERE ua.access_name = ?';
+        $params[] = $only_role;
+    }
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    $stored = [];
+    foreach ($stmt as $row) {
+        $stored[$row['access_name']][$row['permission_key']] = (bool) (int) $row['can_access'];
+    }
+
+    $out = [];
+    foreach (permission_default_grants() as $role => $keys) {
+        if ($only_role !== null && $role !== $only_role) {
+            continue;
+        }
+        $out[$role] = $stored[$role] ?? [];
+        foreach ($keys as $key) {
+            if (!isset($out[$role][$key])) {
+                $out[$role][$key] = true;
+            }
+        }
+    }
+    return $out;
+}
+
+/**
  * Every editable permission key currently granted to $role (a ROLE_*
  * name). Cached per request. Hits the DB once per distinct role.
  *
  *   - System Administrator -> the fixed set above (never the DB)
  *   - Resident             -> [] (not a staff role)
- *   - Chairman/Secretary/BHW -> role_permissions WHERE can_access = 1
+ *   - Chairman/Secretary/BHW -> stored role_permissions rows, plus the catalog default for any key with no row
  *
  * Returns [] (fail-closed) if the role_permissions table doesn't exist
- * yet  i.e. scripts/migrations/migrate-permissions.php hasn't been run. Phase A
+ * yet (the schema was not imported). Phase A
  * ships this file but leaves every require_role() in place, so a missing
  * table changes nothing until Phase B.
  *
@@ -79,14 +120,7 @@ function permissions_for_role(?string $role, bool $fresh = false): array
 
     global $pdo;
     try {
-        $stmt = $pdo->prepare(
-            'SELECT rp.permission_key
-               FROM role_permissions rp
-               JOIN user_access ua ON rp.user_access = ua.id
-              WHERE ua.access_name = ? AND rp.can_access = 1'
-        );
-        $stmt->execute([$role]);
-        $keys = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        $keys = array_keys(array_filter(permission_grants_with_defaults($pdo, $role)[$role] ?? []));
     } catch (PDOException $e) {
         // Table not created yet (pre-migration)  fail closed.
         error_log('permissions_for_role(): ' . $e->getMessage());
