@@ -56,12 +56,17 @@ Staff log in at `<site>/staff` (or the private staff host when `STAFF_HOST` is s
 Do this the day before and again one hour before.
 
 1. Start **Apache** and **MySQL** in XAMPP.
-2. Reset the database to the demo data. This erases everything in `census_db`:
+2. Build the demo with the one seeder script. The first command only reports (it changes nothing); the second erases the
+   whole database named in `.env` and rebuilds it:
    ```
-   php scripts/setup/setup-database.php --apply --drop
-   php scripts/seed/seed-demo-data.php --yes --mode=mock --bulk=100
+   php scripts/seed/defense-seed.php
+   php scripts/seed/defense-seed.php --yes --save-credentials
    ```
-3. Copy the five passwords the seeder prints into the table above.
+   It resets the database and seeds the permissions, empties the uploaded files (`--keep-uploads` keeps them), loads the mock
+   accounts and 100 sample records of each kind, names the Head BHW, checks the result and prints the logins. It checks
+   `.env` for the demo values and refuses a live address.
+3. Copy the passwords it prints into the table above (or read `docs/guides/demo-assets/credentials.local.txt`, which
+   `--save-credentials` writes, and delete it after the defense). They are shown only once.
 4. Check `.env`: `OTP_ENABLED=0` (no login codes), `DATA_RETENTION_ENABLED=0` (so the demo data is
    never purged), PayMongo **test** keys, and `APP_BASE_URL` equal to your current ngrok address.
 5. Start **ngrok**. Check that the PayMongo dashboard webhook points to
