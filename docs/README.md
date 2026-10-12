@@ -10,7 +10,6 @@ database holds. Everything else is grouped by what you are trying to do.
 | [`MODULE_SPEC.md`](MODULE_SPEC.md) | The functional spec, module by module, with every dated revision. Read before building or changing a module. |
 | [`DATABASE_SCHEMA.sql`](DATABASE_SCHEMA.sql) | The data dictionary and ERD source. `scripts/setup/setup-database.php` imports it, and it already contains every migration. Each addition outside the approved dictionary is flagged in a comment. |
 | [`ROADMAP.md`](ROADMAP.md) | Build order, and which model or subagent fits each phase. |
-| [`PROTOTYPE_STATUS.md`](PROTOTYPE_STATUS.md) | A snapshot of the prototype as of 2026-09-04, kept because the testing guide cites its sections. **Out of date**: use `MODULE_SPEC.md` and the regression checklist for the current system. |
 
 ## [`guides/`](guides/): running the system
 
@@ -43,7 +42,6 @@ One document per revision or proposal, with its status at the top.
 | [`CENSUS_FIELDS_PLAN.md`](plans/CENSUS_FIELDS_PLAN.md) | Census fields, the household roster, survey rounds, the CBMR and the new reports (section 7). Built 2026-10-09. |
 | [`SEO_PLAN.md`](plans/SEO_PLAN.md) | Search and share previews. Code done; the off-site steps are pending. |
 | [`ID_BACK_PHOTO_PLAN.md`](plans/ID_BACK_PHOTO_PLAN.md) | Back-of-ID photo at registration. **Proposed, not built**; waiting for the adviser. |
-| [`superseded/2FA_PLAN.md`](plans/superseded/2FA_PLAN.md) | Authenticator-app 2FA for staff. Replaced by the OTP plan; kept as a possible later upgrade. Nothing in it is built. |
 
 ## [`thesis/`](thesis/): the capstone paper
 

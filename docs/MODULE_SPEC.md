@@ -1,5 +1,5 @@
 # Module Spec (post-revision)
-This is the working spec  the thesis text plus every change from
+This is the working spec, the thesis text plus every change from
 `Proposal_Revisions_PasteReady.md` already merged in. Treat this file,
 not the original PDF, as the source of truth while building.
 
@@ -14,9 +14,9 @@ of Residency, Barangay ID. Pays via E-wallet or bank transfer
 (PayMongo, test mode during demo). On submit, creates a
 `document_request` row with status "Submitted."
 
-> REVISION (2026-10, per adviser  confirm; `docs/plans/DOCREQ_REVISION_PLAN.md`
+> REVISION (2026-10, per adviser, confirm; `docs/plans/DOCREQ_REVISION_PLAN.md`
 > Phase 5). No staff review: a verified resident's document is **issued
-> instantly**  on submit when the document is free, or the moment
+> instantly**, on submit when the document is free, or the moment
 > PayMongo confirms payment (the webhook). Details come from the
 > resident's own verified record (read-only on the form). PayMongo is the
 > only online payment; a document whose fee is below PayMongo's ₱100
@@ -95,7 +95,7 @@ in-app notification.
 > sign-offs pending (that plan's §13).
 
 ### 1.2 Chatbot
-Automated FAQ assistant embedded in the resident portal  answers
+Automated FAQ assistant embedded in the resident portal, answers
 common questions, guides users through the document-request flow,
 reduces direct staff contact for basic inquiries. (Scope-appropriate
 implementation: rule-based/keyword matching is sufficient; no external
@@ -125,12 +125,12 @@ Only after verification does the resident get full e-services access.
 
 > REVISION (2026-10, per adviser): consent is no longer a single "I have
 > read and agree" checkbox. Opening the registration page first shows a
-> two-step modal  **Terms of Service**, then **Privacy Policy**  and each
+> two-step modal, **Terms of Service**, then **Privacy Policy**, and each
 > step's "I Agree" only enables once that document has been scrolled to
 > its end. The form stays locked (inert) until both are accepted; "I Do
 > Not Agree" leaves the page. The server independently requires both
 > acceptances (`accepted_terms` + `accepted_privacy`) on submit. Consent
-> is still not stored per account  adding a `terms_accepted_at` column
+> is still not stored per account, adding a `terms_accepted_at` column
 > to `resident_records` is a schema change pending adviser sign-off.
 
 ---
@@ -139,7 +139,7 @@ Only after verification does the resident get full e-services access.
 
 > REVISION (2026-09, per adviser): the **System Administrator does NOT
 > have access to the record modules below** (2.1–2.7 operational
-> reports). The Administrator is an IT role  staff user accounts
+> reports). The Administrator is an IT role, staff user accounts
 > (2.8.1), Backup & Restore (2.8.3), and reading the Audit Trail only.
 > The records work is done by the Barangay Chairman and Secretary. The
 > earlier written spec treats the Administrator as a full super-user;
@@ -260,7 +260,7 @@ that links to a verification page confirming authenticity.
 > compares the code and dates with the paper in hand. The rate limit on guessed
 > reference codes is unchanged.
 
-> REVISION IN PROGRESS (2026-10, per adviser  confirm;
+> REVISION IN PROGRESS (2026-10, per adviser, confirm;
 > `docs/plans/DOCREQ_REVISION_PLAN.md`). Document Requests is now two tabs:
 > **Walk-in Issuance** (default, `walkin.php`, permission
 > `document_walkin.issue`) and **Issued Documents** (`index.php`, a log
@@ -285,7 +285,7 @@ that links to a verification page confirming authenticity.
 > Online requests are issued automatically (Phase 5, see 1.1.1); staff no
 > longer review them, so the old edit / advance / reject actions are gone.
 
-> REVISION (2026-10, printed documents  confirm with adviser;
+> REVISION (2026-10, printed documents, confirm with adviser;
 > `includes/document-print.php`). Two layouts instead of one generic
 > sheet:
 > - **Certificates** (Clearance, Indigency, Residency): A4, formal
@@ -299,7 +299,7 @@ that links to a verification page confirming authenticity.
 > - **Barangay ID**: a real card, 85.6 × 54 mm, front and back side by
 >   side on A4 with cut lines, one copy per page. Front: seals, name,
 >   address, birth date, sex, civil status, ID no. (ref code), valid
->   until, and the **Resident Records photo** (staff-uploaded only)  or
+>   until, and the **Resident Records photo** (staff-uploaded only), or
 >   an "affix 1×1 photo here, stamped by the barangay" box when there is
 >   none. Back: emergency contact, issue date, a ~1.5 cm QR, holder's
 >   signature line, the Punong Barangay's signature, "if found, return".
@@ -360,7 +360,7 @@ check, and the Blotter Report does not include it. Table
 `dispute_settlements` is not in the approved data dictionary, confirm with
 the adviser. Migration: `scripts/migrations/migrate-dispute-settlements.php`.
 
-### 2.5 Household Records  *separate module (post-revision)*
+### 2.5 Household Records: *separate module (post-revision)*
 Lists households and their members. Each household has a household
 number; selecting one shows its resident list. Includes a search
 function. **Does not** absorb revenue/transaction data (see 2.6).
@@ -416,20 +416,20 @@ It is listed under **Census** in the sidebar and is not one of the operational r
 2.7. In short: the BHW or Secretary starts a quarter and enters the typed totals, then **Submit** freezes the counted figures and
 locks it; the Chairman or Secretary can **Reopen** with a logged reason. Totals only, with no per-person health data.
 
-### 2.6 Revenue Records  *separate module (post-revision)*
+### 2.6 Revenue Records: *separate module (post-revision)*
 Tracks transactions tied to document-request fees: transaction number,
-resident name, amount paid  giving the barangay an organized
+resident name, amount paid, giving the barangay an organized
 collections record. Reads from `transactions`, linked to
 `document_request`.
 
-### 2.6.1 Document Fee & Validity Settings *(new, 2026-09/2026-10  confirm with adviser)*
+### 2.6.1 Document Fee & Validity Settings *(new, 2026-09/2026-10: confirm with adviser)*
 Chairman/Secretary edit the peso fee for each of the four canonical
 documents (2.3/1.1.1). Previously a hardcoded constant
 (`includes/document-fees.php`'s `DOCREQ_FEES`) that nobody could change
 without a code deploy; now `document_type.fee_amount` (a proposed
-schema addition, not in the original data dictionary  flagged in
+schema addition, not in the original data dictionary, flagged in
 `docs/DATABASE_SCHEMA.sql`), edited through this one small page instead
-of a full CRUD module  the four document types themselves stay fixed
+of a full CRUD module, the four document types themselves stay fixed
 (CLAUDE.md: "do not add a 5th"), only the fee is editable.
 
 A fee of ₱0 is allowed (free document, still logged in Revenue
@@ -440,20 +440,20 @@ this just makes that threshold something staff can hit on purpose
 instead of by accident). Every change is written to the Audit Trail
 (`log_activity()`), same as a Role Permissions edit.
 
-> REVISION (2026-09, confirmed with barangay officials  further
+> REVISION (2026-09, confirmed with barangay officials, further
 > deviation from the written proposal, on top of the one already
 > pending adviser sign-off above): **a document requested in person at
 > the barangay hall is free.** The fee set on this page only ever
 > applies to an **online** (resident-portal) request; a staff-encoded
 > walk-in (2.3) is always ₱0 regardless of what's set here. Channel was
-> read from `document_request.resident_id` (`NULL` = walk-in)  see
+> read from `document_request.resident_id` (`NULL` = walk-in), see
 > the earlier walk-in-is-free plan (removed 2026-10-09, in git history); since the 2026-10 revision it's
 > the `document_request.channel` column, and the 2026-10 revision's
 > Phase 3 replaces "walk-in is free" with the amount actually collected
 > (`docs/plans/DOCREQ_REVISION_PLAN.md` §5.2). Confirm with the adviser before
 > defense, same as the fee-editing feature itself.
 
-**Document purposes** *(new, 2026-10, per adviser  confirm)*  the
+**Document purposes** *(new, 2026-10, per adviser, confirm)*, the
 purpose on a request is no longer a blank text field: residents and
 staff pick from a predefined list for the chosen document, or **Other**
 and type it. Chairman/Secretary maintain the list on **Settings →
@@ -469,17 +469,17 @@ purpose's document is fixed once created. Shared helpers:
 in `assets/js/ui.js`.
 
 Permission key `document_settings.fees` (2026-10-12 least-privilege review; before that `document_settings.edit`), default: **Chairman
-only**, the Secretary keeps Document Purposes  deliberately **not** the System Administrator. Document
+only**, the Secretary keeps Document Purposes, deliberately **not** the System Administrator. Document
 pricing is a barangay revenue/policy decision, the same category of
 thing the 2026-09 "not a super-user" revision already excludes the
 Administrator from (see the role table at the top of this file); giving
 Admin control here would reopen exactly the access the revision closed.
 Catalog entry lives in `includes/permissions-catalog.php` alongside the
-other operational modules  this is a `require_permission()` module,
+other operational modules, this is a `require_permission()` module,
 not a `require_role()` one, so it's part of the ordinary matrix (2.8.4),
 unlike System Users/Backup/Audit Trail which stay hardcoded.
 
-**Document validity** *(new, 2026-10, per adviser)*  the same page also
+**Document validity** *(new, 2026-10, per adviser)*, the same page also
 sets how many months an **issued** document stays valid for its purpose
 (0 = never expires), in `document_type.validity_months` (another
 proposed schema addition, flagged in `docs/DATABASE_SCHEMA.sql`). This
@@ -492,13 +492,13 @@ Barangay ID = 36 months.
 
 A document's validity is **frozen onto its own row** the moment it's
 released (`document_request.validity_months_at_release`, set in
-`handle_advance()` alongside `qr_code_value`)  changing the setting on
+`handle_advance()` alongside `qr_code_value`), changing the setting on
 this page only applies to documents released **after** the change, a
 document already in someone's hands keeps the period it was promised.
 Shown on the printed/downloaded document, the resident's and staff's
 request detail pages, and checked on the public QR verification page
 (`modules/verify-document.php`), which marks an otherwise-genuine
-document "Genuine, but expired" past its validity date  distinct from
+document "Genuine, but expired" past its validity date, distinct from
 "not found" (not genuine) and unaffected by data retention having
 already scrubbed the request's other personal fields. See
 `includes/document-validity.php`.
@@ -520,7 +520,7 @@ existing requests: each keeps its purpose id and a snapshot of its wording; an a
 ### 2.7 Reports
 Generated from stored data, filterable, printable, and exportable to
 **CSV** and **PDF**. Reached from the **Reports** group in the sidebar
-(a collapsible list  there is no separate Reports landing page); each
+(a collapsible list, there is no separate Reports landing page); each
 report is a page of its own and is individually permissioned (2.8.4).
 
 **Columns on screen (2026-10-12, data minimisation, per adviser).** Each report shows only the columns its
@@ -568,7 +568,7 @@ dates never wrap and long text is clamped to three lines. A reversed range (age 
 after the end date) is reported above the table and not applied. The CSV and PDF exports always carry
 every column (separate first / middle / last names, email) in the sort order chosen on screen.
 
-Every report's CSV and PDF export carries a metadata header  barangay
+Every report's CSV and PDF export carries a metadata header, barangay
 letterhead, report title, who generated it (name + role), when, the
 filters applied, and the record count. (This block used to also show on
 the report page itself; that on-screen panel was removed 2026-09-10 
@@ -578,17 +578,17 @@ export-only.) Export is handled by the shared
 PDF is the browser "Save as PDF" route off an auto-opened print dialog
 (no PDF library bundled, same as the document printout). Each export writes a `user_logs` row (RA 10173: resident PII
 leaving the system is logged).
-- **Population Report**  full resident list + demographics.
-- **Gender List Report**  filtered by Male/Female.
-- **Voter Status Report**  filtered by Voter/Non-Voter.
-- **Vaccination Report** (2026-10)  vaccinated / partially / not
+- **Population Report**, full resident list + demographics.
+- **Gender List Report**, filtered by Male/Female.
+- **Voter Status Report**, filtered by Voter/Non-Voter.
+- **Vaccination Report** (2026-10), vaccinated / partially / not
   vaccinated / not recorded, with a count for each; filter by sitio,
   gender, age. Uses the existing `vaccination_status` column.
-- **Employment Report** (2026-10)  residents by employment status with a
+- **Employment Report** (2026-10), residents by employment status with a
   count per status; opens on the **Unemployed** list, "All" shows
   everybody. Students, retirees and homemakers are not counted as
   unemployed. Uses `employment_status` (see 2.2).
-- **CBMR (Quarterly Report)** (2026-10-09)  the barangay's Community Based
+- **CBMR (Quarterly Report)** (2026-10-09), the barangay's Community Based
   Monitoring Report, one per calendar quarter for the whole barangay (no sitio
   breakdown). Lines are of two kinds, in the paper form's order: **counted**
   from the roster (population, houses, families, toilet / water / garbage
@@ -605,7 +605,7 @@ leaving the system is logged).
   (BHW: view, edit, submit; Chairman and Secretary: all four; not the System
   Administrator). Table `cbmr_reports` (not in the approved data
   dictionary). `modules/admin/cbmr/`, `includes/cbmr.php`.
-- **Educational Attainment Report** (2026-10-09)  active residents with
+- **Educational Attainment Report** (2026-10-09), active residents with
   their highest educational attainment: the list the barangay gives ALS
   (Alternative Learning System, DepEd), whose teachers decide who to enrol.
   Filters: education level (or Not recorded), age range and age group, sitio,
@@ -614,7 +614,7 @@ leaving the system is logged).
   export is logged. Chairman, Secretary and BHW (permission
   `report_education.view`); not the System Administrator. See
   `docs/plans/CENSUS_FIELDS_PLAN.md` 7.2 and 7.3a.
-- **Household Composition Report** (2026-10-09)  page 2 of the barangay's
+- **Household Composition Report** (2026-10-09), page 2 of the barangay's
   "Data of Household" form, counted from the roster (position in the family,
   gender, household): households **without a mother or female guardian**,
   with female children, with female children and a male companion, with male
@@ -626,27 +626,27 @@ leaving the system is logged).
   `report_household_composition.view`); not the System Administrator. The
   BHW having reports is outside the approved role table. See
   `docs/plans/CENSUS_FIELDS_PLAN.md` section 7.3 and `includes/household-composition.php`.
-- **Senior Citizen Report**  senior residents + demographics.
-- **Deceased Residents Report**  residents marked Deceased (2.2 weeding):
+- **Senior Citizen Report**, senior residents + demographics.
+- **Deceased Residents Report**, residents marked Deceased (2.2 weeding):
   name, DOB, age at death, date / place / cause of death, filterable by
   date-of-death range. A barangay mortality list.
-- **Blotter Report**  complainant, complainee, description, status, date filed.
-- **Audit Trail Report**  the audit log itself: login activity, data
-  updates, document processing  every mutating action across every
+- **Blotter Report**, complainant, complainee, description, status, date filed.
+- **Audit Trail Report**, the audit log itself: login activity, data
+  updates, document processing, every mutating action across every
   module. Filterable by user and date range, printable. System
   Administrator + Barangay Chairman only. Implementation: each mutating
   action writes to `user_logs` through **one shared helper function**
   (`log_activity()`), never per-module logging.
 
   > REVISION (2026-09): the revision's separate **2.8.2 Activity Logs**
-  > Utilities viewer has been withdrawn  it read the same `user_logs`
+  > Utilities viewer has been withdrawn, it read the same `user_logs`
   > table as this report and duplicated it. The logging helper and
   > `user_logs` are unchanged; this report is the single viewer.
   > Confirm with the adviser (the earlier written spec lists a
   > standalone Activity Logs module under Utilities).
 
 ### 2.8 Utilities
-- **2.8.1 System Users**  Administrator adds/edits/archives staff
+- **2.8.1 System Users**, Administrator adds/edits/archives staff
   accounts and access rights. **Safeguards (2026-10-12, `docs/plans/STAFF_ACCOUNTS_PLAN.md`):**
   - **Temporary passwords.** The administrator types a temporary password; the account is flagged
     (`users.must_change_password`) and the person must choose their own at first login. A password the administrator
@@ -663,23 +663,23 @@ leaving the system is logged).
   - **Chairman notices:** every active Chairman is emailed when a staff account is created, its role or email changes, a
     temporary password is set, remembered devices are signed out, or accounts are archived (best effort; the action
     never waits on the email). Not in the approved spec, confirm with the adviser.
-- **2.8.2 Activity Logs**  *withdrawn (2026-09), see the Audit Trail
+- **2.8.2 Activity Logs**, *withdrawn (2026-09), see the Audit Trail
   Report note above.* Numbering left as-is so the rest still matches
   the written spec.
-- **2.8.3 Backup and Restore**  Administrator triggers a database
+- **2.8.3 Backup and Restore**, Administrator triggers a database
   export (`mysqldump` or a phpMyAdmin export) and can restore from a
   backup file if needed. Record each backup event in `backup_logs`.
-- **Downtime copy** *(2026-10, per adviser)*  for a hall with power but no internet: a laptop runs this system on XAMPP from a
+- **Downtime copy** *(2026-10, per adviser)*, for a hall with power but no internet: a laptop runs this system on XAMPP from a
   downloaded backup, with `.env` `READ_ONLY_MODE=1`. Every save is refused (the staff login stays open), a banner shows the
   backup's date, and the emailed login code, automatic backups, data retention and queued email switch off
   (`includes/read-only.php`). `scripts/tools/downtime-restore.php` loads a backup and refuses to run unless the mode is on and the
   database is local. Lookups only: nothing recorded there reaches the live system. See `docs/guides/DOWNTIME_COPY.md`.
-- **2.8.4 Role Permissions** *(new, 2026-09  confirm with adviser)* 
+- **2.8.4 Role Permissions** *(new, 2026-09, confirm with adviser)* 
   the Administrator manages, in a matrix, which staff role (Chairman /
   Secretary / BHW) may perform which action (view / add / edit / archive
   / process / decide / …) on which module, plus global on/off flags for
   the three resident e-services (Document Request, Court Reservation,
-  Census). The System Administrator row is NOT in the matrix  its
+  Census). The System Administrator row is NOT in the matrix, its
   access is fixed in code (System Users, Backup & Restore, this module,
   and reading the Audit Trail), which is what keeps the "Administrator
   is not a super-user" rule from being editable away. Every change is
@@ -703,7 +703,7 @@ leaving the system is logged).
   one day or one year off, abbreviation). It never blocks anything: the entry is moved to the `survey_duplicates`
   holding table (replacing the old `duplicate_flag` column) and the Secretary decides on the Possible Duplicates page. Resident Records asks for confirmation before adding a look-alike.
 
-- **2.8.7 Data Retention Periods** *(new, 2026-10, per adviser)*  Settings, Data Retention
+- **2.8.7 Data Retention Periods** *(new, 2026-10, per adviser)*, Settings, Data Retention
   (`modules/admin/data-retention/`, permission `data_retention.edit`, default Chairman only since the 2026-10-12 review; not the System
   Administrator). Sets how many days each kind of personal data is kept, within each rule's minimum and maximum. Shortening a period
   shows a preview of how many existing records the new value would erase before it is saved. The published Privacy Policy and Terms
@@ -721,7 +721,7 @@ leaving the system is logged).
   database with `scripts/migrations/migrate-sitios.php --apply`, which fills the
   list from the names already in use.
 
-- **2.8.5 Barangay Settings** *(new, 2026-09  confirm with adviser)* 
+- **2.8.5 Barangay Settings** *(new, 2026-09, confirm with adviser)* 
   Chairman/Secretary edit a small, fixed list of barangay-wide values
   that were previously hardcoded PHP constants: the public contact
   block (phone/email/address shown on About, Privacy Policy, Terms of
@@ -748,7 +748,7 @@ leaving the system is logged).
   of two hardcoded copies).
 
   Permission key `barangay_settings.edit`, default: **Chairman +
-  Secretary**  deliberately **not** the System Administrator, same
+  Secretary**, deliberately **not** the System Administrator, same
   reasoning as 2.6.1: this is resident-facing service content/rules,
   not IT infrastructure. A `require_permission()` module in the 2.8.4
   matrix, not a `require_role()` one.
@@ -830,11 +830,11 @@ turns it off, for demo databases only.
 ## Deployment notes (from revisions)
 - Shared PHP/MySQL hosting, registered domain, **SSL/HTTPS required**.
 - For the proposal/evaluation demo: deploy publicly using
-  **anonymized sample data**  do not expose real resident PII during
+  **anonymized sample data**, do not expose real resident PII during
   defense (RA 10173 compliance).
 - **PayMongo runs in test mode** during the demo so the full payment
   flow can be shown without moving real money.
 - A true production rollout (real resident data) needs a dedicated,
-  access-controlled hosting environment  call this out explicitly in
+  access-controlled hosting environment, call this out explicitly in
   the Scope and Limitations section of the paper, and don't let the
   demo deployment quietly become "the" deployment.
