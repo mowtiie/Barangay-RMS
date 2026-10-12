@@ -94,7 +94,7 @@ The Residents Portal is the site root. Staff reach the Record Management
 System login at **`/staff`** (a redirect to `modules/admin/login.php`), a
 short address to hand staff. No resident page links to it (2026-10, per
 adviser). On the live site, `.env` `STAFF_HOST` puts the staff system on its
-own private host name (for example `staff.barangay-rms.online`): that host serves
+own private host name (for example `staff.balibago-rms.online`): that host serves
 only the staff side, and the public host returns 404 for `modules/admin/` and
 `/staff`. See `docs/guides/SETUP.md` and Step 8a of
 `docs/guides/DEPLOYMENT_GUIDE.md`.
