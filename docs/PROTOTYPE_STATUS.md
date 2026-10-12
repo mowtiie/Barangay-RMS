@@ -78,7 +78,7 @@ alphabetical inside each group, and a group shows only when a role may open at l
 |---|---|---|
 | PayMongo | Test mode | Real keys only on the live site; demo fees below the ₱100 minimum are walk-in only. |
 | Staff host split | Built, needs live setup | `STAFF_HOST` in `.env` plus the subdomain and certificate (deployment guide, Step 8a). Not in the approved proposal. |
-| Adviser sign-offs pending | Open | Administrator as IT role only; Activity Logs withdrawn; new tables (`households`, `survey_submissions`, `sitios`, `survey_rounds`, `cbmr_reports`, `dispute_settlements`, `document_signatories`, and others listed in `CLAUDE.md`); the BHW role additions; the submodule numbers 2.2.1 to 2.3.3, 2.5.2, 2.6.2, 2.8.7; the census rename; consent storage. |
+| Adviser sign-offs pending | Open | Administrator as IT role only; Activity Logs withdrawn; new tables (`households`, `survey_submissions`, `sitios`, `survey_rounds`, `cbmr_reports`, `dispute_settlements`, `document_signatories`, and others listed in `CLAUDE.md`); the BHW role additions; the submodule numbers 2.2.1 to 2.3.3, 2.5.2, 2.6.2, 2.8.7; the census rename; consent storage (built 2026-10-12: `resident_records.consent_version` and `consent_at`). |
 | Security audit | Needs a fresh run | Audits below predate the census rounds, CBMR, Dispute Settlement and host-split code. |
 | Withdrawn | n/a | 2.8.2 Activity Logs (the Audit Trail report reads the same `user_logs`). |
 

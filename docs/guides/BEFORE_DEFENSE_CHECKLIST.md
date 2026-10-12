@@ -30,7 +30,7 @@ write down who said it and when.
 - [ ] **Activity Logs withdrawn** (2.8.2), because the Audit Trail report reads the same table.
 - [ ] **Court and Document Request revisions**: the sign-off lists in `docs/plans/COURT_REVISION_PLAN.md` §13 and
       `docs/plans/DOCREQ_REVISION_PLAN.md` §15.
-- [ ] **Consent storage** for the registration consent modal.
+- [x] **Consent storage** for the registration consent modal: built 2026-10-12 (`resident_records.consent_version` and `consent_at`). Get the adviser's OK on the two columns.
 - [ ] **Backup Restore runs SQL by design** (audit item D1 in `docs/testing/SQLI_AUDIT.md`). Decide how to explain
       it, and do not click Restore during the demo.
 
@@ -54,6 +54,7 @@ write down who said it and when.
       The recent ones to check:
       - [ ] `migrate-sitio-bhw.php --apply`
       - [ ] `migrate-staff-notice.php --apply` (every staff member then sees the responsibilities notice once)
+      - [ ] `migrate-consent.php --apply` (adds the two consent columns to resident records)
       - [ ] `migrate-rounds-chairman-only.php --apply` (one time)
       - [ ] `drop-round-ranges.php --apply` (removes the unused old table)
       - [ ] `migrate-tighten-roles.php --apply` (one time)

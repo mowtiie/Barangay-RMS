@@ -27,7 +27,7 @@ require_once __DIR__ . '/../../../includes/trusted-devices.php'; // TRUSTED_DEVI
 <div class="section">
     <h2>What We Collect</h2>
     <ul>
-        <li><strong>Account &amp; identity:</strong> name, date of birth, gender, civil status, religion, nationality, place of birth, email, contact number, username/password.</li>
+        <li><strong>Account &amp; identity:</strong> name, date of birth, gender, civil status, religion, nationality, place of birth, email, contact number, username/password, and a record of which version of these Terms and this Privacy Policy you agreed to and when.</li>
         <li><strong>Residency verification:</strong> a photo/scan of one government-issued ID and a one-time GPS location capture at registration (your coordinates and how accurate your device said they were, plus whether that point is inside the <?= esc(BARANGAY_NAME) ?> boundary), reviewed by the Barangay Secretary before your account is activated. The location is shown on a map inside this system; map images are loaded from OpenStreetMap, which sees the general area being viewed but not your exact coordinates.</li>
         <li><strong>Household &amp; census details:</strong> address (house no., sitio), household membership, occupation, employment status, highest education reached, voter status and precinct, and yes/no sector markers (solo parent, overseas Filipino worker, out-of-school youth)  where you provide these (e.g. through the census or in-person census). Barangay Health Workers also record facts about a household (for example its toilet, water source and garbage disposal) and each member&rsquo;s position in the family.</li>
         <li><strong>Sensitive personal information:</strong> RA 10173 gives extra protection to health information, government-issued ID numbers and similar data. We collect only: your government ID number and the photo of your ID; your vaccination status; and a yes/no marker for a person with disability. They are seen only by the staff roles that need them. The disability marker is never printed on a document or shown on the portal. Totals reported to the health office (such as the quarterly community report) are counts only and do not name anyone.</li>
@@ -84,10 +84,25 @@ require_once __DIR__ . '/../../../includes/trusted-devices.php'; // TRUSTED_DEVI
     </p>
 </div>
 
+<div class="section" id="staff">
+    <h2>Barangay Staff and Employees</h2>
+    <p>
+        This section is for the Barangay's own staff and employees, who use the Record Management System behind the portal.
+    </p>
+    <ul>
+        <li><strong>Staff accounts:</strong> your name, email, username, contact number, role, an optional photo and a hashed password. We also record when you log in, failed login attempts, and the date you agreed to the staff responsibilities notice.</li>
+        <li><strong>Employee records:</strong> the Chairman keeps a record of barangay officials and employees: name, date and place of birth, sex, civil status, religion, nationality, contact details, address, position and term, occupation, government ID number, voter and vaccination status, and a photo.</li>
+        <li><strong>Your password:</strong> the System Administrator sets a temporary password when your account is created. You must replace it the first time you log in, and after that nobody, including the administrator, knows it. Login codes are sent to your email.</li>
+        <li><strong>Who can see it:</strong> the System Administrator manages staff accounts but cannot see resident records. The Chairman sees employee records, reviews the Audit Trail (including the administrator's own actions), and is emailed whenever a staff account is created, changed or archived.</li>
+        <li><strong>How long we keep it:</strong> when someone leaves, their account is archived, not deleted, so the activity log can still show who did what. Employee records and the activity log are kept as official records; see the schedule below.</li>
+        <li><strong>Your rights:</strong> the rights listed below apply to you as well. Contact the person named in that section.</li>
+    </ul>
+</div>
+
 <div class="section">
     <h2>How We Protect It</h2>
     <ul>
-        <li>Passwords are one-way hashed  never stored in plain text and never visible to staff.</li>
+        <li>Passwords are one-way hashed and never stored in plain text. A resident's password is never visible to staff. Staff accounts are covered in the Barangay Staff and Employees section.</li>
         <li>When you register, we email you a one-time code to confirm your email address. When you log in, we send a one-time code to your email (or, only if you ask, by SMS to your mobile number) unless you chose "Remember this device" on that browser. Codes expire after 10 minutes and are stored only in a form nobody can read back.</li>
         <li>ID photos and other uploads are stored outside the public web folder and cannot be executed as code.</li>
         <li>Every add/update/archive/verification/document-release/reservation decision is written to an audit trail, viewable only by the Chairman and, for troubleshooting, the System Administrator.</li>

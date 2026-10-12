@@ -184,8 +184,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'INSERT INTO resident_records
                     (firstname, midname, lastname, email, contact_no, username, password,
                      id_document_type, id_document_path, gps_lat, gps_lng, gps_accuracy_m, gps_in_boundary,
-                     verification_status, email_verified_at, date_added)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 1, NOW(), NULL), NOW())'
+                     verification_status, email_verified_at, consent_version, consent_at, date_added)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 1, NOW(), NULL), ?, NOW(), NOW())'
             );
             $stmt->execute([
                 $firstname,
@@ -204,12 +204,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 location_in_boundary((float)$gps_lat, (float)$gps_lng),
                 VERIFICATION_PENDING,
                 otp_enabled() ? 1 : 0, // email_verified_at: confirmed by code above (NULL when OTP is switched off)
+                POLICY_VERSION,        // both agreements are required above, so this registration agreed to this version
             ]);
+            $new_resident_id = (int) $pdo->lastInsertId();
             unset($_SESSION['otp_register_email']);
+            log_resident_activity($new_resident_id, 'Registered and agreed to the Terms of Service and Privacy Policy (version ' . POLICY_VERSION . ')');
 
             // See the LOGGING NOTE in this file's top comment for why
             // this is error_log(), not log_activity().
-            error_log('New resident registration (pending verification): username=' . $username . ', resident_records.id=' . $pdo->lastInsertId());
+            error_log('New resident registration (pending verification): username=' . $username . ', resident_records.id=' . $new_resident_id);
 
             header('Location: register.php?success=1');
             exit;
@@ -250,7 +253,7 @@ require __DIR__ . '/partials/header.php';
     <h1>Create Your Resident Account</h1>
     <p class="text-muted">
         Registration has two steps: creating your account, then verification.
-        After you submit, an Admin or Secretary will review your government ID
+        After you submit, the Chairman or Secretary will review your government ID
         and location before your account is activated.
     </p>
 </div>

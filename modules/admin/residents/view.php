@@ -75,7 +75,7 @@ if ($r['residency_status'] === 'Deceased') {
         'Remarks' => $r['status_remarks'],
     ]];
 }
-$sections[] = ['Record', ['Added' => record_view_date($r['date_added'], 'F j, Y g:i A'), 'Last updated' => record_view_date($r['date_modified'], 'F j, Y g:i A')]];
+$sections[] = ['Record', ['Added' => record_view_date($r['date_added'], 'F j, Y g:i A'), 'Agreed to the Terms and Privacy Policy' => !empty($r['consent_at']) ? 'Version ' . (int) $r['consent_version'] . ', ' . record_view_date($r['consent_at'], 'F j, Y g:i A') : ($r['username'] !== null ? 'Before consent tracking' : ''), 'Last updated' => record_view_date($r['date_modified'], 'F j, Y g:i A')]];
 
 // The roster fields only for a role without the Residents list.
 if (!$full_view) {
