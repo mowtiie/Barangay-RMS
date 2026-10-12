@@ -23,8 +23,8 @@ if (!$round) {
 
 $is_open = $round['status'] === SURVEY_ROUND_OPEN;
 $can_mark = $is_open && has_permission('survey_rounds.mark');
-$can_manage = $is_open && has_permission('survey_rounds.manage');
 $can_assign = $is_open && is_head_bhw($pdo, (int) $_SESSION['user_id']);
+$can_manage = $is_open && (has_permission('survey_rounds.manage') || $can_assign);
 $message = get_message();
 
 if ($is_open) {
