@@ -666,8 +666,8 @@ CREATE TABLE transactions (
 -- 2026-10 (adviser, not in the original data dictionary -- confirm):
 -- resident_id added and user_id made nullable, so resident-initiated
 -- actions (written by log_resident_activity()) reach the Audit Trail
--- too. The logger always sets exactly one actor; the CHECK only forbids
--- both. Both NULL happens only when the retention job deletes a
+-- too. The logger always sets exactly one actor (no CHECK: MariaDB refuses a
+-- CHECK on a column with ON DELETE SET NULL). Both NULL happens only when the retention job deletes a
 -- resident (ON DELETE SET NULL) -- the description still names
 -- "Resident #id". This table itself is never purged.
 -- docs/plans/DOCREQ_REVISION_PLAN.md S12, §10.
@@ -679,8 +679,7 @@ CREATE TABLE user_logs (
   description TEXT NOT NULL,
   log_date DATETIME DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_logs_user FOREIGN KEY (user_id) REFERENCES users(id),
-  CONSTRAINT fk_logs_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id) ON DELETE SET NULL,
-  CONSTRAINT chk_logs_one_actor CHECK (user_id IS NULL OR resident_id IS NULL)
+  CONSTRAINT fk_logs_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
