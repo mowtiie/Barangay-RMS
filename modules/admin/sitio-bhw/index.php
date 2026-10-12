@@ -126,7 +126,7 @@ $message = get_message();
                     </form>
                 <?php endif; ?>
                 <?php if ($is_head && !$choices): ?>
-                    <p class="text-muted"><small>No Health Worker accounts exist yet. The System Administrator adds them under System Users.</small></p>
+                    <p class="text-muted"><small>No Health Worker accounts exist yet. The System Administrator adds them under Staff Accounts.</small></p>
                 <?php endif; ?>
             </div>
         </div>

@@ -32,7 +32,7 @@ write down who said it and when.
 - [ ] **Staff account safeguards** (`docs/plans/STAFF_ACCOUNTS_PLAN.md`): temporary passwords that must be changed at first
       login, a staff responsibilities notice at first login, the Chairman emailed on every staff-account change, and the last
       administrator can never be removed. New columns `users.must_change_password`, `notice_version`, `notice_acknowledged_at`.
-      Also ask about renaming System Users to Staff Accounts and about Chairman approval for privileged accounts (proposed, not built).
+      Also ask about the System Users to Staff Accounts rename (done 2026-10-13) and about Chairman approval for privileged accounts (proposed, not built).
 - [ ] **Consent record** for registration (`resident_records.consent_version`, `consent_at`): built; it needs the adviser's OK
       on the two columns.
 - [ ] **Backup Restore runs SQL by design** (audit item D1 in `docs/testing/SQLI_AUDIT.md`). Decide how to explain
@@ -203,7 +203,7 @@ write down who said it and when.
 |---|---|
 | Internet or live site is down | Switch to the local XAMPP copy; if there is no network at all, use the downtime copy. |
 | Email never arrives | Set `OTP_ENABLED=0` in `.env` (login codes are the emergency switch), and say the mail provider is the cause. |
-| A staff member forgot their password | The System Administrator sets a new temporary password in System Users and they must change it at login, or they use "Forgot your password?" if their email works. |
+| A staff member forgot their password | The System Administrator sets a new temporary password in Staff Accounts and they must change it at login, or they use "Forgot your password?" if their email works. |
 | PayMongo payment stays pending | Check the ngrok address and webhook URL. Without the webhook a payment is taken but the request never completes. Use a free document instead. |
 | Location check refuses | Use the phone with GPS, or show the pre-recorded step. |
 | A page errors | Go back, say it is the first time you have seen it, and continue with the next step. Note it for the fix list. |

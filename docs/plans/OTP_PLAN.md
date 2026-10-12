@@ -71,7 +71,7 @@ SMS fallback counts toward the same rate limits.
 - Period: **30 days**, residents and staff (decided 2026-10-04).
 - Revoked: on expiry; by the person ("Sign out of remembered devices" in
   My Profile / a staff equivalent); by the System Administrator for staff
-  (System Users, next to the account); by the Secretary for a resident
+  (Staff Accounts, next to the account); by the Secretary for a resident
   (Resident Records), e.g. a lost phone.
 - The password is still required on a trusted device, only the code is skipped.
 
@@ -133,7 +133,7 @@ SMS fallback counts toward the same rate limits.
   not an admin-page toggle.
 - Lost access to the email/number: residents → barangay hall, Secretary
   corrects it in Resident Records (cleared `*_verified_at`, devices
-  revoked); staff → System Administrator in System Users.
+  revoked); staff → System Administrator in Staff Accounts.
 - System Administrator locked out → `scripts/setup/create-admin.php` (CLI) or a
   new CLI option to reset an account's channel.
 - Log-only mail mode (`MAIL_HOST` blank) writes codes to
@@ -143,7 +143,7 @@ SMS fallback counts toward the same rate limits.
 
 Gets OTP like every staff account. Two extra issues:
 
-1. **The Administrator can get around OTP for other staff.** System Users
+1. **The Administrator can get around OTP for other staff.** Staff Accounts
    lets the Administrator change any staff member's email, contact number
    and password, so they could redirect, e.g., the Chairman's codes to
    themselves and log in as the Chairman, undoing the "Administrator is
@@ -201,7 +201,7 @@ device. Not built by default.
 4. Resident login (modal step) + resident registration (email step).
 5. Staff login (`verify-otp.php`).
 6. Remembered-devices list + "sign out of remembered devices" (resident
-   profile, staff equivalent); revoke actions in System Users / Resident
+   profile, staff equivalent); revoke actions in Staff Accounts / Resident
    Records; the section 8a old-address notice on staff login-detail changes.
 7. Retention rules, Privacy Policy text, `.env.example`, deployment guide,
    README, `docs/testing/REGRESSION_CHECKLIST.md` section.

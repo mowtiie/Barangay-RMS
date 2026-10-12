@@ -3,7 +3,7 @@
  * Creates the FIRST staff account on a fresh database: one System Administrator with an Argon2id hash.
  * The schema creates the roles but no users, so nobody can log in until this runs. It touches no other
  * table, so it is safe on a live database. Afterwards log in at <site>/staff and create the Chairman,
- * Secretary and Health Worker through System Users (2.8.1). The Administrator only ever comes from
+ * Secretary and Health Worker through Staff Accounts (2.8.1). The Administrator only ever comes from
  * this script, never from seed-demo-data.php.
  * Interactive by default (the password prompt is hidden on Linux/macOS, shown on Windows). Any field
  * can be passed as a flag (--fname, --lname, --email, --username; --yes skips the confirmation);
@@ -203,5 +203,5 @@ if ($app_base !== '') {
     echo " Log in at : <your site>/staff   (redirects to modules/admin/login.php)\n";
 }
 echo " Next      : create the Chairman / Secretary / Health Worker accounts\n";
-echo "             under Utilities -> System Users in the admin panel.\n";
+echo "             under Utilities -> Staff Accounts in the admin panel.\n";
 echo "=====================================================================\n";

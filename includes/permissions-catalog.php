@@ -6,7 +6,7 @@
  * permission_default_grants() by scripts/migrations/migrate-permissions.php (re-run it after changing
  * this file; it only adds missing rows).
  * Key format: "<module>.<action>", e.g. "residents.edit".
- * Not in here on purpose: System Users, Backup & Restore, Role Permissions and the Audit Trail stay
+ * Not in here on purpose: Staff Accounts, Backup & Restore, Role Permissions and the Audit Trail stay
  * behind require_role() and can never be granted or revoked through the UI (that keeps "the System
  * Administrator is not a super-user" enforceable). The Administrator's own fixed access
  * (ADMIN_FIXED_PERMISSIONS in includes/permissions.php) has no role_permissions row.

@@ -57,7 +57,7 @@ is set, tell Claude explicitly "follow the exact same
 controller/view/query pattern as Resident Records."
 **Agent:** `backend-dev` + `frontend-ui` for forms/tables.
 
-### Phase 4: Utilities: System Users, activity logging, Backup/Restore
+### Phase 4: Utilities: Staff Accounts, activity logging, Backup/Restore
 **Build:** Admin user management with `user_access`; a single shared
 `log_activity()` helper wired into every mutating action from Phases
 2-3 retroactively (surfaced through the Audit Trail report in Phase 5,

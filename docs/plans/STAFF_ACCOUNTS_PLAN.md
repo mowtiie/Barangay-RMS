@@ -1,4 +1,4 @@
-# Staff Accounts (System Users): Hardening Plan
+# Staff Accounts (formerly System Users): Hardening Plan
 
 **Status:** Phases 1a and 1b BUILT (2026-10-12): the last-administrator guard and the Chairman
 notices (`includes/staff-accounts.php`, `modules/admin/users/`). Phase 2 was BUILT DIFFERENTLY after
@@ -10,7 +10,7 @@ code reset remains (`modules/admin/forgot-password.php`). Columns added to `user
 `must_change_password`, `notice_version`, `notice_acknowledged_at` (`migrate-staff-notice.php`; not in the
 approved data dictionary, confirm with the adviser). Still open: 1c (rename), Phase 3 (Chairman approval,
 adviser sign-off needed) and Phase 4 (policy; the notice wording is a start).
-**Module:** 2.8.1 System Users (`modules/admin/users/`). Today only the System Administrator
+**Module:** 2.8.1 Staff Accounts (`modules/admin/users/`). Today only the System Administrator
 can use it (`require_role([ROLE_ADMIN])`).
 **Why now:** a review of the module on 2026-10-12 against how industry and government
 offices manage privileged accounts found four gaps (section 1). They matter because the
@@ -26,7 +26,7 @@ adviser's 2026-09 revision made the Administrator an IT role that must not see r
 | G2 | **No limit or approval when creating another System Administrator.** | same |
 | G3 | **No guard against losing the last administrator.** You cannot archive yourself, but you can change your own role, and you can archive the only other admin. | `handle_edit()`, `handle_archive()` |
 | G4 | **The admin knows every initial password and nothing forces a change at first login.** | `handle_add()`, `handle_edit()` |
-| G5 | **Naming.** "System Users" suggests every user of the system. The module manages only staff accounts; residents have their own. | menu label and page titles |
+| G5 | **Naming (done 2026-10-13).** "System Users" suggested every user of the system. The module manages only staff accounts; residents have their own. | menu label and page titles |
 
 ## 2. Principles (the industry pattern, scaled to a barangay)
 
@@ -44,7 +44,7 @@ adviser's 2026-09 revision made the Administrator an IT role that must not see r
 | How many administrators? | **At most two, named, designated in writing by the Chairman** (a primary and a backup). Enforced by the policy (Phase 4). The system warns above two and does not block, so the backup is never refused. |
 | How does a new user get a password? | An emailed one-time code sets it (Phase 2). The admin never sees it. |
 | Who approves the very first Chairman account? | The bootstrap script (`scripts/setup/`), run by the developer or administrator at install, the same way `create-admin.php` is today. |
-| Menu label | **Staff Accounts** (module number 2.8.1 stays). Needs the adviser's nod because the approved spec says "System Users". |
+| Menu label | **Staff Accounts** (module number 2.8.1 stays). Needs the adviser's nod because the approved spec says "System Users"; renamed in code and docs 2026-10-13. |
 
 ## 4. Phase 1: safeguards that need no new tables
 
@@ -110,12 +110,12 @@ No new table is expected; the one-time-code table already supports staff account
 - Chairman receives an email for add, role change, archive and device sign-out; admin's action still succeeds when mail is down.
 - New account cannot log in until its owner sets a password by code; wrong or expired codes are refused; the admin's screen never shows a password.
 - Phase 3: Pending accounts cannot log in; admin cannot approve their own request; Chairman approves; rejection needs a reason; the audit log shows each step; the Secretary and BHW get 403 on the approve list.
-- Add the steps to `docs/testing/REGRESSION_CHECKLIST.md` (System Users section) and the Demo Guide.
+- Add the steps to `docs/testing/REGRESSION_CHECKLIST.md` (Staff Accounts section) and the Demo Guide.
 - Regression: existing logins, OTP, remembered devices and the Role Permissions matrix still work.
 
 ## 9. For the adviser (sign-off list)
 
-1. Rename "System Users" to "Staff Accounts" (module number unchanged).
+1. Rename "System Users" to "Staff Accounts" (module number unchanged; already renamed in code and docs, 2026-10-13).
 2. Chairman approval for creating or promoting Administrator, Chairman and Secretary accounts, and the three new columns on `users`.
 3. Staff set their own passwords by emailed code; the Administrator does not know them.
 4. At most two named administrators, designated in writing by the Chairman.

@@ -188,7 +188,7 @@ function get_resident_from_db(string $identifier) {
  *        admin page can render it without a query of its own. Like
  *        $username above, this is a snapshot from login time: if an
  *        Admin uploads a new photo for an already-logged-in account (in
- *        System Users, or their own), the navbar won't pick it up until
+ *        Staff Accounts, or their own), the navbar won't pick it up until
  *        that session's next login  same staleness the username itself
  *        already has, not something new this introduces.
  */

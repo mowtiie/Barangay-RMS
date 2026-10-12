@@ -166,7 +166,7 @@ function require_role(array $allowed_roles): void {
  * ("<module>.<action>", e.g. 'residents.edit') instead of a hardcoded
  * role list. The System Administrator can toggle these per role in the
  * Role Permissions matrix; require_role() stays for the few things that
- * must NOT be toggleable (System Users, Backup & Restore, the matrix
+ * must NOT be toggleable (Staff Accounts, Backup & Restore, the matrix
  * itself, the Audit Trail).
  *
  * Same contract as require_role(): call it at the very top of a

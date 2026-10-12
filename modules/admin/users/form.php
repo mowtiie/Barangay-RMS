@@ -20,7 +20,7 @@ if ($is_edit) {
 } else {
     $user = [];
     $form_action = 'controller.php?action=add';
-    $heading = 'Add System User';
+    $heading = 'Add Staff Account';
 }
 
 $roles = $pdo->query('SELECT id, access_name FROM user_access ORDER BY id')->fetchAll(PDO::FETCH_KEY_PAIR);

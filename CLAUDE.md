@@ -36,7 +36,7 @@ link. For an **operational module** (records, services, reports), add a
 `permission_modules()` entry in `includes/permissions-catalog.php` and
 gate with `require_permission('module.action')` (page top, and the top
 of each controller `case`). Only the Administrator-fixed things
-(System Users, Role Permissions, Backup & Restore, Audit Trail) use
+(Staff Accounts, Role Permissions, Backup & Restore, Audit Trail) use
 `require_role([...])`. There is no dashboard  after login (and anywhere
 that used to point at one) staff go to `admin_landing_url()`, the first
 nav item their role can open (`includes/admin-sidebar.php`).
@@ -47,7 +47,7 @@ nav item their role can open (`includes/admin-sidebar.php`).
 > RA 10173 data minimisation  an IT administrator has no reason to see a
 > resident's PII, a blotter, or a financial record). Every operational
 > module's `require_role([...])` and sidebar had `ROLE_ADMIN` removed;
-> only System Users, Backup & Restore, and the Audit Trail keep it. The
+> only Staff Accounts, Backup & Restore, and the Audit Trail keep it. The
 > Chairman independently reviews the Audit Trail, including the
 > Administrator's own actions. Confirm with the adviser before defense 
 > the written proposal still says Admin = full access.
@@ -105,7 +105,7 @@ work here; the System Administrator does NOT (see the role table above).
 - 2.5.2 CBMR (Quarterly Report), under Census in the menu
 - 2.5.3 Sitio Health Workers *(new, 2026-10-12, per the Chairman)*  each sitio has one BHW (`sitios.bhw_user_id`), set only by the
   **Head BHW** (`users.is_head_bhw`, one BHW at a time). Only the **Chairman** names the Head BHW (`sitio_bhw.head`, on that same
-  page, not in System Users). The Secretary and Chairman view only the sitio list (`sitio_bhw.view`). Assigning is not a role
+  page, not in Staff Accounts). The Secretary and Chairman view only the sitio list (`sitio_bhw.view`). Assigning is not a role
   permission: gated by `is_head_bhw()` / `require_head_bhw()` in `includes/sitios.php`. A household belongs to its sitio's BHW
   (household-number ranges were removed 2026-10-12); only the Chairman schedules a round (the Chairman or the Head BHW closes it). Column and flag are not in the
   approved data dictionary, confirm with adviser.
@@ -117,7 +117,7 @@ work here; the System Administrator does NOT (see the role table above).
   System Administrator  resident-facing service content, not IT config.
 - 2.7 Reports  Population, Gender List, Voter Status, Vaccination, Employment, Senior Citizen, Deceased Residents, Blotter (Chairman + Secretary);
   **Audit Trail** report (the audit-log viewer  filterable + printable) is **Admin + Chairman only**
-- 2.8 Utilities → 2.8.1 System Users · ~~2.8.2 Activity Logs~~ (withdrawn) · 2.8.3 Backup and Restore
+- 2.8 Utilities → 2.8.1 Staff Accounts (renamed from System Users 2026-10-13, confirm with the adviser) · ~~2.8.2 Activity Logs~~ (withdrawn) · 2.8.3 Backup and Restore
   > REVISION (2026-09): the standalone **2.8.2 Activity Logs** viewer was
   > withdrawn  it duplicated the Audit Trail report, which reads the same
   > `user_logs` table. Logging (`log_activity()` / `user_logs`) is unchanged.
@@ -147,7 +147,7 @@ work here; the System Administrator does NOT (see the role table above).
   `require_feature('eservice.*')`, with `services.php` showing a disabled
   "Temporarily unavailable" card when a flag is off. Tracker / view /
   download / my-reservations stay open regardless (a resident can always
-  check what they already filed). Still `require_role`: System Users,
+  check what they already filed). Still `require_role`: Staff Accounts,
   Backup & Restore, the 2.8.4 page itself, and the Audit Trail
   (`[ROLE_ADMIN, ROLE_CHAIRMAN]`).
 - 2.8.5 Barangay Settings *(new, 2026-09)*  Chairman/Secretary edit a

@@ -74,7 +74,7 @@ function admin_nav_items(): array
         ['key' => 'administration', 'label' => 'Administration', 'children' => [
             ['key' => 'backup_restore', 'label' => 'Backup & Restore', 'path' => '/modules/admin/utilities/backup-restore.php', 'visible' => $role === ROLE_ADMIN],
             ['key' => 'role_permissions', 'label' => 'Role Permissions', 'path' => '/modules/admin/permissions/index.php', 'visible' => $role === ROLE_ADMIN],
-            ['key' => 'system_users', 'label' => 'System Users', 'path' => '/modules/admin/users/index.php', 'visible' => $role === ROLE_ADMIN],
+            ['key' => 'system_users', 'label' => 'Staff Accounts', 'path' => '/modules/admin/users/index.php', 'visible' => $role === ROLE_ADMIN],
         ]],
     ];
 }
@@ -138,7 +138,7 @@ function admin_landing_url(): string
 
     // The System Administrator has no operational "home" under the
     // 2026-09 least-privilege revision (RBAC: Admin is IT-only  see
-    // CLAUDE.md's role table)  their only nav items are System Users,
+    // CLAUDE.md's role table)  their only nav items are Staff Accounts,
     // Backup & Restore, and the shared Audit Trail, none of which reads
     // as a natural landing page. Walking the nav below would otherwise
     // land them on Backup & Restore (alphabetically first); send them to

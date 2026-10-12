@@ -24,7 +24,7 @@ function render_select_th(): string
  * string works (Backup & Restore keys its rows by file name).
  *
  * Pass $selectable = false to render an empty cell instead of a checkbox
- * (e.g. System Users renders no checkbox on your own account  you can't
+ * (e.g. Staff Accounts renders no checkbox on your own account  you can't
  * archive yourself; Backup & Restore renders none for a missing file).
  */
 function render_select_td(int|string $id, bool $selectable = true): string
@@ -358,7 +358,7 @@ function sort_th(string $key, string $label, array $sort, string $default_dir = 
  * @param string        $noun        singular noun for the flash ("3 residents archived")
  * @param string        $return_url  absolute URL to redirect back to
  * @param callable|null $skip_id     fn(int $id): bool  true to leave that id alone
- *                                   (System Users passes this to skip your own account)
+ *                                   (Staff Accounts passes this to skip your own account)
  */
 function bulk_archive_records(
     string $table,

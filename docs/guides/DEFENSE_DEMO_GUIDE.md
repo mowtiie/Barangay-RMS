@@ -332,7 +332,7 @@ Log out and log in as `mock.admin`.
 
 ### 5.1 What the Administrator can reach
 - **Where:** The sidebar.
-- **Do:** Point out the short menu: System Users, Role Permissions, Backup & Restore, Audit Trail.
+- **Do:** Point out the short menu: Staff Accounts, Role Permissions, Backup & Restore, Audit Trail.
 - **Say:** "Following the adviser's revision, the Administrator is an IT role. It has no access to
   resident, household, blotter, document or revenue records. This follows least privilege and the
   Data Privacy Act."

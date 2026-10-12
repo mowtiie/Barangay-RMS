@@ -28,7 +28,7 @@ function staff_navbar_avatar_html(): string {
 
 /**
  * Background color for a staff role badge (the `.badge` class  see
- * components.css). One shared mapping so System Users' list and the
+ * components.css). One shared mapping so Staff Accounts' list and the
  * staff profile page's role display can't drift apart.
  */
 function role_badge_color(string $role): string {

@@ -394,7 +394,7 @@ Skip this if residents will pay at the counter.
 
 ## Step 12. Staff accounts
 
-1. Log in as the System Administrator → **System Users** and
+1. Log in as the System Administrator → **Staff Accounts** and
    create the Barangay Chairman, Secretary and Health Worker accounts,
    each with a **real email** (their login codes go there).
 2. **Residents register themselves** through the portal and staff verify
@@ -494,7 +494,7 @@ Full click-through: [`docs/testing/REGRESSION_CHECKLIST.md`](../testing/REGRESSI
 4. New `.env` settings? Compare with `.env.example` and
    [`docs/guides/ENV.md` §4](ENV.md#4-every-setting).
 
-**A test site becomes the real one:** in System Users make sure every
+**A test site becomes the real one:** in Staff Accounts make sure every
 staff email is real, and archive the seeded sample resident, household
 and announcements. Cleaner is a full reset on the server:
 `php scripts/setup/setup-database.php --apply --drop`, then
