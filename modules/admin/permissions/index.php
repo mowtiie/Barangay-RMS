@@ -93,7 +93,7 @@ function granted(array $grants, string $roleName, string $key): bool
 
                 <p class="perm-note">
                     The <strong>System Administrator</strong> is not shown  that role is limited in code
-                    to System Users, Backup &amp; Restore, this page, and the Audit Trail, and cannot be
+                    to Staff Accounts, Backup &amp; Restore, this page, and the Audit Trail, and cannot be
                     changed here. The Audit Trail stays Administrator + Chairman.
                 </p>
 

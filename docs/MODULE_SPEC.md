@@ -153,7 +153,7 @@ role, and items inside a group are alphabetical. "Dispute Records" is module 2.4
 - **Records:** Blotter Records (2.4), Dispute Records (2.4.1), Households (2.5), Barangay Employee (2.1), Resident Verification (2.2.1), Residents (2.2), Revenue (2.6)
 - **Reports:** Audit Trail, Blotter, Deceased Residents, Educational Attainment, Employment, Gender List, Household Composition, Population, Senior Citizen, Vaccination, Voter Status (2.7)
 - **Settings:** Barangay Information (2.8.5), Blotter Reasons (2.4.2), Data Retention (2.8.7), Document Purposes (2.6.2), Fees & Validity (2.6.1), Sitios (2.8.6)
-- **Administration** (System Administrator only): Backup & Restore (2.8.3), Role Permissions (2.8.4), System Users (2.8.1)
+- **Administration** (System Administrator only): Backup & Restore (2.8.3), Role Permissions (2.8.4), Staff Accounts (2.8.1)
 
 The submodule numbers 2.2.1, 2.2.2, 2.3.1 to 2.3.3, 2.5.2, 2.6.2 and 2.8.7 are new in this document; they are not in the
 approved written spec, so confirm the numbering with the adviser.
@@ -477,7 +477,7 @@ Admin control here would reopen exactly the access the revision closed.
 Catalog entry lives in `includes/permissions-catalog.php` alongside the
 other operational modules, this is a `require_permission()` module,
 not a `require_role()` one, so it's part of the ordinary matrix (2.8.4),
-unlike System Users/Backup/Audit Trail which stay hardcoded.
+unlike Staff Accounts/Backup/Audit Trail which stay hardcoded.
 
 **Document validity** *(new, 2026-10, per adviser)*, the same page also
 sets how many months an **issued** document stays valid for its purpose
@@ -646,7 +646,7 @@ leaving the system is logged).
   > standalone Activity Logs module under Utilities).
 
 ### 2.8 Utilities
-- **2.8.1 System Users**, Administrator adds/edits/archives staff
+- **2.8.1 Staff Accounts**, Administrator adds/edits/archives staff
   accounts and access rights. **Safeguards (2026-10-12, `docs/plans/STAFF_ACCOUNTS_PLAN.md`):**
   - **Temporary passwords.** The administrator types a temporary password; the account is flagged
     (`users.must_change_password`) and the person must choose their own at first login. A password the administrator
@@ -680,7 +680,7 @@ leaving the system is logged).
   / process / decide / …) on which module, plus global on/off flags for
   the three resident e-services (Document Request, Court Reservation,
   Census). The System Administrator row is NOT in the matrix, its
-  access is fixed in code (System Users, Backup & Restore, this module,
+  access is fixed in code (Staff Accounts, Backup & Restore, this module,
   and reading the Audit Trail), which is what keeps the "Administrator
   is not a super-user" rule from being editable away. Every change is
   written to `user_logs`. Backed by the `role_permissions` and

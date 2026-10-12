@@ -639,11 +639,11 @@ addresses. Use your own inbox.
 
 **Section 8a: changed login details**
 - [ ] As System Administrator, edit another staff member's email and/or
-      password in System Users → the OLD email receives "Security notice: your
+      password in Staff Accounts → the OLD email receives "Security notice: your
       Barangay Balibago, Lian login details were changed"; that account's remembered
       devices are signed out; Audit Trail: "Changed login details (...)
       of user #N; remembered devices signed out".
-- [ ] System Users edit page → "Sign out remembered devices" works.
+- [ ] Staff Accounts edit page → "Sign out remembered devices" works.
 - [ ] **Add a user with a temporary password** (run `migrate-staff-notice.php --apply` first): at their first login (after the code) they
       land on "Before you continue", not the menu. Every other staff URL sends them back there. A wrong box, a short or mismatched
       password, or the temporary password again is refused; ticking the box and choosing a new password opens their page, and

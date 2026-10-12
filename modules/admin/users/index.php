@@ -62,7 +62,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>System Users | <?= esc(BARANGAY_NAME) ?> RMS</title>
+    <title>Staff Accounts | <?= esc(BARANGAY_NAME) ?> RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -77,7 +77,7 @@ $message = get_message();
 
             <div class="main-content">
                 <div class="page-header">
-                    <h1>System Users</h1>
+                    <h1>Staff Accounts</h1>
                 </div>
 
                 <?php if ($message): ?>

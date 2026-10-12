@@ -4,7 +4,7 @@
  * attribute their Audit Trail rows to. user_logs.user_id is NOT NULL with an FK to users, so every row
  * needs an account, and borrowing an administrator would read as if that person did it.
  * It is an ordinary users row, created lazily and ARCHIVED, which keeps it harmless: logins only match
- * archive IS NULL (and its password is a random unknown hash), System Users lists only archive IS NULL
+ * archive IS NULL (and its password is a random unknown hash), Staff Accounts lists only archive IS NULL
  * and has no un-archive, and every active-staff query filters archive IS NULL. The Audit Trail joins
  * users without an archive filter, so entries still show the username `system`.
  * Its role is System Administrator only because user_access is NOT NULL. Flag for the adviser: one

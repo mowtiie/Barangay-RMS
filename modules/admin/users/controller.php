@@ -373,7 +373,7 @@ function handle_edit(): void {
         if ($changed) {
             $by_self = $id === (int) $_SESSION['user_id'];
             otp_login_details_changed($pdo, 'staff', $id, $existing['email'], $email_changed, $changed,
-                $by_self ? 'you (in System Users)' : 'the System Administrator');
+                $by_self ? 'you (in Staff Accounts)' : 'the System Administrator');
             log_activity(
                 (int)$_SESSION['user_id'],
                 'Changed login details (' . implode(', ', $changed) . ") of user #$id; remembered devices signed out"

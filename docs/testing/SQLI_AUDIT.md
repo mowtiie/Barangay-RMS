@@ -401,7 +401,7 @@ RA 10173 finding, independent of injection.
 
 **Role gates, the 2026-09 revision.** Log in as `admin` and confirm a **403** on residents,
 households, blotters, document-requests, revenue, officials, resident-verification,
-survey-review, announcements, and all five operational reports, while System Users, Backup &
+survey-review, announcements, and all five operational reports, while Staff Accounts, Backup &
 Restore, and the Audit Trail still open. Log in as `bhw` and confirm only survey-review and
 bhw-intake open.
 

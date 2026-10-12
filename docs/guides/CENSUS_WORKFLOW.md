@@ -205,7 +205,7 @@ The Chairman cannot propose member changes in Field Work (that is the Health Wor
 
 The Administrator has no role in collecting or reporting census data.
 
-1. Keeps the accounts (System Users) and the permissions (Role Permissions) correct, for example
+1. Keeps the accounts (Staff Accounts) and the permissions (Role Permissions) correct, for example
    a new Health Worker account before a round starts.
 2. Switches the **census** e-service on or off for residents.
 3. Makes backups (Backup & Restore). A restore brings back any data that the retention job had
