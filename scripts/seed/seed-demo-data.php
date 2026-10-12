@@ -259,8 +259,8 @@ try {
     }
 
     $ins_user = $pdo->prepare(
-        'INSERT INTO users (fname, mname, lname, email, username, contact_no, password, user_access, added_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        'INSERT INTO users (fname, mname, lname, email, username, contact_no, password, user_access, added_by, notice_version, notice_acknowledged_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
     );
     $staff_ids = []; // role => id
     foreach ($staff_plan as [$role, $first, $middle, $last, $username, $password, $email, $contact]) {
@@ -270,7 +270,8 @@ try {
         // A mock Administrator has no one above it (like create-admin.php's);
         // everything after it is recorded as added by it.
         $added_by = $role === ROLE_ADMIN ? null : $admin_id;
-        $ins_user->execute([$first, $middle, $last, $email, $username, $contact, $password, $role_id[$role], $added_by]);
+        // Demo accounts have already agreed to the staff notice, so a demo login is not interrupted by it.
+        $ins_user->execute([$first, $middle, $last, $email, $username, $contact, $password, $role_id[$role], $added_by, STAFF_NOTICE_VERSION]);
         $staff_ids[$role] = (int) $pdo->lastInsertId();
         if ($role === ROLE_ADMIN) {
             $admin_id = $staff_ids[$role];

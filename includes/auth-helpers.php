@@ -218,6 +218,23 @@ function create_session(int $user_id, string $username, string $user_access, ?st
     $_SESSION['permissions'] = function_exists('session_permission_snapshot')
         ? session_permission_snapshot($user_access)
         : [];
+
+    // Staff see the responsibilities notice (and replace a temporary password) before any page opens: require_login() sends
+    // them to modules/admin/first-login.php while this is set.
+    $_SESSION['staff_notice_pending'] = false;
+    global $pdo;
+    if ($user_access !== ROLE_RESIDENT && isset($pdo)) {
+        try {
+            $stmt = $pdo->prepare('SELECT must_change_password, notice_version FROM users WHERE id = ?');
+            $stmt->execute([$user_id]);
+            if ($row = $stmt->fetch()) {
+                $_SESSION['staff_notice_pending'] = (int) $row['must_change_password'] === 1
+                    || (int) $row['notice_version'] < STAFF_NOTICE_VERSION;
+            }
+        } catch (PDOException $e) {
+            // Columns not created yet (migrate-staff-notice.php): no gate.
+        }
+    }
 }
 
 /**

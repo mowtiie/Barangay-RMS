@@ -647,6 +647,19 @@ addresses. Use your own inbox.
       devices are signed out; Audit Trail: "Changed login details (...)
       of user #N; remembered devices signed out".
 - [ ] System Users edit page → "Sign out remembered devices" works.
+- [ ] **Add a user with a temporary password** (run `migrate-staff-notice.php --apply` first): at their first login (after the code) they
+      land on "Before you continue", not the menu. Every other staff URL sends them back there. A wrong box, a short or mismatched
+      password, or the temporary password again is refused; ticking the box and choosing a new password opens their page, and
+      the Audit Trail shows both lines. The next login goes straight in.
+- [ ] An existing account (before the migration) sees only the responsibilities notice once, no password fields.
+- [ ] Reset a user's password as the administrator: that user must change it at next login. Resetting your own does not.
+- [ ] Raise `STAFF_NOTICE_VERSION`: every staff member sees the notice again once.
+- [ ] Staff login page → "Forgot your password?": an unknown username gets the same answer as a real one; a wrong or replayed code is
+      refused; a correct code and a new password work and clear any temporary flag.
+- [ ] Editing your own account: the Role box is disabled with a note; a forged role change is refused. Archiving yourself is refused.
+- [ ] With two administrators, bulk-archive ticking both: you are skipped, the other is archived. The last active administrator can never be archived.
+- [ ] The Chairman receives a "Staff account change" email for: add, role change, email change, password set by the administrator,
+      devices signed out, archive. The person the change is about is not sent that notice.
 - [ ] Resident Records: changing a portal account's email/mobile number
       → same notice to the old email + devices signed out; the
       "Portal Login: Remembered Devices" box shows the confirmed date.

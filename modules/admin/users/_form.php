@@ -104,16 +104,19 @@ $user = $user ?? [];
     </div>
 
     <div class="form-group">
-        <label for="password">Password<?= $is_edit ? '' : ' *' ?></label>
+        <label for="password"><?= $is_edit ? 'Reset password (optional)' : 'Temporary password *' ?></label>
         <input
             type="password"
             id="password"
             name="password"
             class="form-input"
             minlength="8"
+            autocomplete="new-password"
             <?= $is_edit ? '' : 'required' ?>
         >
-        <small class="text-muted"><?= $is_edit ? 'Leave blank to keep the current password. At least 8 characters if you do change it.' : 'At least 8 characters.' ?></small>
+        <small class="text-muted"><?= $is_edit
+            ? 'Leave blank to keep the current password. A new one is temporary: the person must change it at their next login.'
+            : 'At least 8 characters. The person must choose their own at first login. Hand it over privately, never in a group chat.' ?></small>
     </div>
 
     <div class="form-group">
@@ -124,13 +127,18 @@ $user = $user ?? [];
             name="password_confirm"
             class="form-input"
             minlength="8"
+            autocomplete="new-password"
             <?= $is_edit ? '' : 'required' ?>
         >
     </div>
 
+    <?php $is_self = $is_edit && (int) ($user['id'] ?? 0) === (int) $_SESSION['user_id']; ?>
     <div class="form-group">
         <label for="user_access">Role *</label>
-        <select id="user_access" name="user_access" class="form-select" required>
+        <?php if ($is_self): ?>
+            <input type="hidden" name="user_access" value="<?= (int) $user['user_access'] ?>">
+        <?php endif; ?>
+        <select id="user_access" <?= $is_self ? 'disabled' : 'name="user_access"' ?> class="form-select" required>
             <option value="">-- Select Role --</option>
             <?php foreach ($roles as $role_id => $role_name): ?>
                 <option value="<?= (int)$role_id ?>" <?= (string)($old['user_access'] ?? $user['user_access'] ?? '') === (string)$role_id ? 'selected' : '' ?>>
@@ -138,6 +146,9 @@ $user = $user ?? [];
                 </option>
             <?php endforeach; ?>
         </select>
+        <?php if ($is_self): ?>
+            <small class="text-muted">You cannot change your own role. Another System Administrator can.</small>
+        <?php endif; ?>
     </div>
 
     <div class="form-actions">

@@ -56,6 +56,12 @@ function require_login(): void {
     if (($_SESSION['user_access'] ?? null) !== ROLE_RESIDENT) {
         revalidate_staff_session();
 
+        // First login (or a new notice version, or a temporary password): nothing else opens until it is dealt with.
+        if (!empty($_SESSION['staff_notice_pending']) && !defined('STAFF_NOTICE_PAGE')) {
+            header('Location: ' . BASE_URL . '/modules/admin/first-login.php');
+            exit;
+        }
+
         // Piggybacks the "is a scheduled backup overdue" check onto
         // staff traffic only, never resident-facing pages  see
         // includes/backup-helper.php's AUTOMATIC BACKUPS section. A

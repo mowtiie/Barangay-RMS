@@ -185,6 +185,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .login-card button {
             width: 100%;
         }
+        .login-links {
+            text-align: center;
+            margin: 16px 0 0;
+            font-size: var(--font-size-small);
+        }
+        .login-links a {
+            color: var(--color-accent-strong);
+        }
 
         /* Mobile: drop the boxed-card look  fields sit directly on the
            page instead of a second box floating over the blurred photo
@@ -204,7 +212,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             .login-card h1,
-            .login-card label {
+            .login-card label,
+            .login-links a {
                 color: var(--color-white);
             }
         }
@@ -240,6 +249,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <button type="submit" class="btn btn-primary" id="staff-login-submit">Log In</button>
         </form>
+        <p class="login-links"><a href="forgot-password.php">Forgot your password?</a></p>
     </div>
 
     <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>

@@ -647,7 +647,22 @@ leaving the system is logged).
 
 ### 2.8 Utilities
 - **2.8.1 System Users**  Administrator adds/edits/archives staff
-  accounts and access rights.
+  accounts and access rights. **Safeguards (2026-10-12, `docs/plans/STAFF_ACCOUNTS_PLAN.md`):**
+  - **Temporary passwords.** The administrator types a temporary password; the account is flagged
+    (`users.must_change_password`) and the person must choose their own at first login. A password the administrator
+    resets later is temporary too (not on their own account). A staff "Forgot your password?" page
+    (`modules/admin/forgot-password.php`) resets it with an emailed 6-digit code.
+  - **First-login screen** (`modules/admin/first-login.php`): before any page opens, staff agree to the **staff
+    responsibilities notice** (`includes/staff-notice.php`: confidentiality under RA 10173, own account only, role-limited
+    access, Audit Trail, careful handling, report incidents) and, if the password is temporary, replace it. The agreement
+    (version, date) is stored on the account and logged; raising `STAFF_NOTICE_VERSION` shows it again to everyone. The
+    gate is in `require_login()`. Columns `must_change_password`, `notice_version`, `notice_acknowledged_at` are not in the
+    approved data dictionary, confirm with the adviser.
+  - **Last administrator:** nobody can change their own role, and the last active System Administrator cannot be archived or
+    demoted (single and bulk).
+  - **Chairman notices:** every active Chairman is emailed when a staff account is created, its role or email changes, a
+    temporary password is set, remembered devices are signed out, or accounts are archived (best effort; the action
+    never waits on the email). Not in the approved spec, confirm with the adviser.
 - **2.8.2 Activity Logs**  *withdrawn (2026-09), see the Audit Trail
   Report note above.* Numbering left as-is so the rest still matches
   the written spec.
