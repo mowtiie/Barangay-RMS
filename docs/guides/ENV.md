@@ -117,7 +117,7 @@ without it.
 |---|---|---|---|
 | `BASE_URL` | ✅ | site at the domain root | Path the app is served under, no trailing slash. `/Barangay-RMS` under XAMPP; **blank** on the live domain. Every link and redirect is built from it. |
 | `READ_ONLY_MODE` | | blank (off) | `1` makes this install a lookups-only **downtime copy** for a laptop at the hall when the internet is down: every save (POST, except the staff login) is refused, a banner shows the backup's date, and the emailed login code, automatic backups, data retention and queued email switch off. Never set it on the live site. See `docs/guides/DOWNTIME_COPY.md`. |
-| `STAFF_HOST` | prod | blank (no split) | Host name of the private staff site, e.g. `staff.yourdomain.com`, no scheme or slash. Set: that host serves only `modules/admin/` (its home page goes to the staff login) and the public host returns 404 for `modules/admin/`, `/staff` and `staff.php`. Webhooks and the QR verify page stay on the public host. Blank = one host for everything. |
+| `STAFF_HOST` | prod | blank (no split) | Host name of the private staff site, e.g. `staff.barangay-rms.online`, no scheme or slash. Set: that host serves only `modules/admin/` (its home page goes to the staff login) and the public host returns 404 for `modules/admin/`, `/staff` and `staff.php`. Webhooks and the QR verify page stay on the public host. Blank = one host for everything. |
 | `APP_BASE_URL` | prod | guessed from the current request | Full public address: scheme + host + `BASE_URL`, no trailing slash. Used for the QR verification link on released documents and the PayMongo webhook address, which must be right no matter which host staff are on. Always set it outside solo local dev. |
 
 ### 4.3 PayMongo (online payment)
@@ -153,7 +153,7 @@ Accounts → Connect Devices shows the exact server and ports.
 
 | Key | Req. | Blank means | Notes |
 |---|---|---|---|
-| `MAIL_HOST` | prod | **log-only mode** | e.g. `mail.yourdomain.com` (Gmail: `smtp.gmail.com`). Blank: nothing is sent; each email is saved as an `.html` file in `uploads/mail-preview/`. |
+| `MAIL_HOST` | prod | **log-only mode** | e.g. `mail.barangay-rms.online` (Gmail: `smtp.gmail.com`). Blank: nothing is sent; each email is saved as an `.html` file in `uploads/mail-preview/`. |
 | `MAIL_PORT` | | 465 (587 if `tls`) | `465` (SSL) or `587` (STARTTLS). |
 | `MAIL_ENCRYPTION` | | `ssl`, or `tls` on port 587 | `ssl` or `tls`. |
 | `MAIL_USER` | | | Full mailbox address. |
@@ -257,11 +257,11 @@ DB_USER=youraccount_dbuser
 DB_PASS='<db user password>'         ; single-quoted, see §3
 
 BASE_URL=                            ; empty: the app is at the domain root
-APP_BASE_URL=http://yourdomain.com   ; switch to https:// once SSL is live
+APP_BASE_URL=http://barangay-rms.online   ; switch to https:// once SSL is live
 
-MAIL_HOST=mail.yourdomain.com
+MAIL_HOST=mail.barangay-rms.online
 MAIL_PORT=465
-MAIL_USER=noreply@yourdomain.com
+MAIL_USER=support@barangay-rms.online
 MAIL_PASS='mailbox password'
 
 BACKUP_ENCRYPTION_KEY=<64 hex characters, see §4.7>
@@ -304,7 +304,7 @@ PC. Switch that copy back to your local values right after.
 ### 6.2 Keep it off the web
 
 - The root `.htaccess` denies any request for a file ending in `.env`.
-  Check on a live server: opening `https://yourdomain.com/.env` must
+  Check on a live server: opening `https://barangay-rms.online/.env` must
   give **403**, never the file. (`.env.example` isn't blocked, which is
   why it must never hold real values.)
 - On nginx-only hosting `.htaccess` is ignored and `.env` would be
