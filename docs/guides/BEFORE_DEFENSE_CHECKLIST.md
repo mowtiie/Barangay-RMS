@@ -30,7 +30,12 @@ write down who said it and when.
 - [ ] **Activity Logs withdrawn** (2.8.2), because the Audit Trail report reads the same table.
 - [ ] **Court and Document Request revisions**: the sign-off lists in `docs/plans/COURT_REVISION_PLAN.md` §13 and
       `docs/plans/DOCREQ_REVISION_PLAN.md` §15.
-- [x] **Consent storage** for the registration consent modal: built 2026-10-12 (`resident_records.consent_version` and `consent_at`). Get the adviser's OK on the two columns.
+- [ ] **Staff account safeguards** (`docs/plans/STAFF_ACCOUNTS_PLAN.md`): temporary passwords that must be changed at first
+      login, a staff responsibilities notice at first login, the Chairman emailed on every staff-account change, and the last
+      administrator can never be removed. New columns `users.must_change_password`, `notice_version`, `notice_acknowledged_at`.
+      Also ask about renaming System Users to Staff Accounts and about Chairman approval for privileged accounts (proposed, not built).
+- [ ] **Consent record** for registration (`resident_records.consent_version`, `consent_at`): built; it needs the adviser's OK
+      on the two columns.
 - [ ] **Backup Restore runs SQL by design** (audit item D1 in `docs/testing/SQLI_AUDIT.md`). Decide how to explain
       it, and do not click Restore during the demo.
 
@@ -49,9 +54,12 @@ write down who said it and when.
 
 ### Database and code on the live server
 - [ ] Back up first (Backup & Restore, Backup Now, download it).
+- [ ] **Starting from an empty database instead?** `git pull`, then `php scripts/setup/setup-database.php --apply --drop` (recreates
+      the database, imports the schema and seeds the permissions; expect 38 tables), `php scripts/tools/clear-uploads.php --apply`,
+      and `php scripts/setup/create-admin.php`. Then skip the migration list below, because the schema already has everything.
 - [ ] `git pull` on the server, then run the migrations the live database does not have yet. Each is a dry run
       without `--apply` and safe to re-run ([Appendix C](DEPLOYMENT_GUIDE.md#appendix-c-updating-an-existing-live-site)).
-      The recent ones to check:
+      The recent ones to check (only on an older database; a fresh import already has all of them):
       - [ ] `migrate-sitio-bhw.php --apply`
       - [ ] `migrate-staff-notice.php --apply` (every staff member then sees the responsibilities notice once)
       - [ ] `migrate-consent.php --apply` (adds the two consent columns to resident records)
@@ -68,6 +76,8 @@ write down who said it and when.
 - [ ] SPF and DKIM show valid in cPanel, Email Deliverability.
 - [ ] The `support@balibago-rms.online` mailbox exists (or another monitored address), and it is entered as the
       contact email in Settings, Barangay Information. Send it one test message and read it in webmail.
+- [ ] Settings, Barangay Information has the **Privacy Contact Person** and **Privacy Contact Number** filled in, so the Privacy
+      Policy names a real person.
 - [ ] Barangay Settings has the real contact block, court hours, letterhead seals, and the Punong Barangay's name
       and signature.
 - [ ] Settings, Sitios has the barangay's real sitio names (the seeded names are placeholders).
@@ -79,7 +89,10 @@ write down who said it and when.
 - [ ] `OTP_ENABLED` is on for the live site (see section 4 for the demo laptop).
 
 ### People and accounts
-- [ ] Every staff account has a real email and a password only its owner knows (System Users).
+- [ ] Every staff account has a real email (login codes go there). New accounts get a temporary password that the person must
+      change at first login; try one new account end to end, including the responsibilities notice.
+- [ ] Temporary passwords are handed over privately, never in a group chat, and the Chairman has received the "Staff account
+      change" emails.
 - [ ] The **Chairman names the Head BHW** on Census, Sitio Health Workers. The Head BHW then assigns a Health
       Worker to every sitio. A sitio with no Health Worker shows "Nobody yet" in field work.
 - [ ] Seeded sample residents, households and announcements are archived, or the database was reset
@@ -89,7 +102,10 @@ write down who said it and when.
 - [ ] Run the full [Regression Checklist](../testing/REGRESSION_CHECKLIST.md) on the live site. Note every failure.
 - [ ] Run a **fresh security audit**. The earlier audits predate census rounds, CBMR, Dispute Settlement and the
       host split, and the Medium and Low findings were never triaged ([status](../PROTOTYPE_STATUS.md)).
-- [ ] Test on a **phone with GPS on**: registration refuses locations less accurate than 500 m.
+- [ ] Test on a **phone with GPS on**: registration refuses locations less accurate than 500 m. Do one **complete registration on
+      the live site** (email code, ID upload, location, consent), then check the review page shows the consent version and date.
+      A bug that blocked every registration when email codes were on was fixed on 2026-10-12, so this test matters.
+- [ ] Try the staff "Forgot your password?" page once with a real email.
 - [ ] Test the resident, Secretary, BHW, Chairman and Administrator logins, and that each role is refused the pages
       it should not reach (403).
 
@@ -103,6 +119,12 @@ write down who said it and when.
 - [ ] The written paper matches the system: the four canonical documents, the module list, the role table with the
       adviser's revisions. The notes in `docs/thesis/` list the differences from the approved proposal.
 - [ ] Screenshots, diagrams and the ERD in the paper show the current system, including the sitio BHW and Head BHW.
+- [ ] The User's Guide draft (Appendix E, `docs/thesis/extracts/Users-Guide-DRAFT.md`) is updated: remove the Give Out Households
+      instruction, add Sitio Health Workers, the Head BHW, the first-login screen and the Chairman-only scheduling, and retake
+      screenshots with the current labels.
+- [ ] The paper has a separate installation and deployment appendix (from the Deployment Guide), not inside the User's Guide.
+- [ ] The one-page **Staff Account Policy** (plan section 10) is written and signed by the Chairman, and the paper lists
+      Chairman approval of privileged accounts as future work.
 - [ ] The privacy policy and terms on the site match the real retention periods (they render from the same setting).
 - [ ] Print the questions you expect (data privacy, security, why PHP without a framework, what is not finished) and
       a one-line answer for each. See `docs/guides/DEFENSE_DEMO_GUIDE.md` for the story.
@@ -136,6 +158,8 @@ write down who said it and when.
 - [ ] After the reset, the Chairman names a Head BHW on Sitio Health Workers, and the sitios are assigned. The demo
       seed gives the first sitio (Sitio Aplaya) to the BHW.
 - [ ] Settings, Sitios has the names you want to show.
+- [ ] The demo accounts have already agreed to the staff notice. To show the first-login screen, add a new staff account in System
+      Users during the demo.
 - [ ] ngrok runs and the PayMongo webhook matches the current address.
 - [ ] Chrome is signed in only with what you want shown: one normal window for the resident, one private window for
       staff. Browser zoom 110 to 125 percent. Notifications off.
@@ -180,6 +204,7 @@ write down who said it and when.
 |---|---|
 | Internet or live site is down | Switch to the local XAMPP copy; if there is no network at all, use the downtime copy. |
 | Email never arrives | Set `OTP_ENABLED=0` in `.env` (login codes are the emergency switch), and say the mail provider is the cause. |
+| A staff member forgot their password | The System Administrator sets a new temporary password in System Users and they must change it at login, or they use "Forgot your password?" if their email works. |
 | PayMongo payment stays pending | Check the ngrok address and webhook URL. Without the webhook a payment is taken but the request never completes. Use a free document instead. |
 | Location check refuses | Use the phone with GPS, or show the pre-recorded step. |
 | A page errors | Go back, say it is the first time you have seen it, and continue with the next step. Note it for the fix list. |
@@ -191,6 +216,7 @@ write down who said it and when.
 ## 8. After the defense
 
 - [ ] Write down every question and requested change, then ask the adviser which are required.
+- [ ] Record the adviser's decisions on the sign-off list in section 1, and update `CLAUDE.md` and the paper to match.
 - [ ] Turn the live site into the real one: archive demo data, put in real fees and staff, switch PayMongo to live
       keys only when the barangay is ready.
 - [ ] Turn `DATA_RETENTION_ENABLED` and `OTP_ENABLED` back on if you changed them.
