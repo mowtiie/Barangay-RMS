@@ -26,7 +26,7 @@ $filters = report_filters([
     'name' => report_name_search_filter(),
     'sitio' => [
         'type'    => 'select',
-        'label'   => 'Sitio / Purok',
+        'label'   => 'Sitio',
         'options' => $sitio_options,
     ],
     'gender' => [

@@ -173,7 +173,7 @@ $recent = $recent->fetchAll();
                                 <input type="text" id="house_no" name="house_no" class="form-input" maxlength="50" value="<?= esc($val('house_no')) ?>">
                             </div>
                             <div class="form-group">
-                                <label for="sitio">Sitio / Purok</label>
+                                <label for="sitio">Sitio</label>
                                 <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio')); ?>
                             </div>
                             <div class="form-group">

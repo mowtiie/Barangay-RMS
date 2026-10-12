@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/survey.php';
+require_once __DIR__ . '/../../../includes/report-export.php';   // render_report_pagination()
 
 require_permission('survey_review.view');
 require_once __DIR__ . '/../../../includes/field-work.php';
@@ -103,7 +104,7 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                 </div>
 
                 <?php if ($message): ?>
-                    <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>">
+                    <div class="alert alert-<?= esc($message['type'] === 'error' ? 'error' : ($message['type'] === 'success' ? 'success' : 'info')) ?>">
                         <?= esc($message['text']) ?>
                     </div>
                 <?php endif; ?>
@@ -198,27 +199,7 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                     </table>
                 </div>
 
-                <?php if ($total_pages > 1): ?>
-                    <div class="text-center mt-24">
-                        <?php for ($p = 1; $p <= $total_pages; $p++): ?>
-                            <?php
-                            $query = ['page' => $p];
-                            if ($status_filter !== 'Pending') {
-                                $query['status'] = $status_filter;
-                            }
-                            if (isset($_GET['sort'])) {
-                                $query['sort'] = $sort['key'];
-                                $query['dir'] = $sort['dir'];
-                            }
-                            ?>
-                            <?php if ($p === $page): ?>
-                                <strong class="btn btn-secondary" style="cursor:default;"><?= $p ?></strong>
-                            <?php else: ?>
-                                <a href="index.php?<?= esc(http_build_query($query)) ?>" class="btn btn-secondary"><?= $p ?></a>
-                            <?php endif; ?>
-                        <?php endfor; ?>
-                    </div>
-                <?php endif; ?>
+                <?php render_report_pagination(['page' => min($page, $total_pages), 'total_pages' => $total_pages, 'total' => $total, 'per_page' => $per_page]); ?>
             </div>
         </div>
     </div>

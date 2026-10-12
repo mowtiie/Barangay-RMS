@@ -7,10 +7,11 @@ require_permission('survey_rounds.view');
 
 $can_manage = has_permission('survey_rounds.manage');
 
+$sort = resolve_sort(['name' => 'r.name', 'dates' => 'r.start_date', 'status' => 'r.status'], 'dates', 'desc', 'r.id');
 $rounds = $pdo->query(
     "SELECT r.*, CONCAT_WS(' ', u.fname, u.lname) AS closer
      FROM survey_rounds r LEFT JOIN users u ON u.id = r.closed_by
-     WHERE r.archive IS NULL ORDER BY r.id DESC"
+     WHERE r.archive IS NULL {$sort['sql']}"
 )->fetchAll();
 
 $open = survey_round_open($pdo);
@@ -34,8 +35,6 @@ $message = get_message();
     <style>
         .round-badge { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 600; border: 1px solid currentColor; }
         .round-badge--late { color: var(--color-danger, #b91c1c); }
-        .sr-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .75rem; }
-        .sr-actions .btn { min-height: 44px; }
         @media (max-width: 520px) { .sr-actions .btn { width: 100%; text-align: center; } }
     </style>
 </head>
@@ -55,17 +54,7 @@ $message = get_message();
                 <?php if ($message): ?>
                     <div class="alert alert-<?= esc($message['type'] === 'error' ? 'error' : ($message['type'] === 'success' ? 'success' : 'info')) ?>"><?= esc($message['text']) ?></div>
                 <?php endif; ?>
-
-                <?php if ($open): ?>
-                    <div class="alert alert-info">
-                        <strong><?= esc($open['name']) ?></strong> is scheduled:
-                        <?= esc(survey_round_progress_text((int) $open_progress['surveyed'], (int) $open_progress['households'])) ?> counted.
-                        <div class="sr-actions">
-                            <a class="btn btn-primary" href="fieldwork.php?id=<?= (int) $open['id'] ?>">Start field work</a>
-                            <a class="btn btn-secondary" href="round.php?id=<?= (int) $open['id'] ?>">Round totals</a>
-                        </div>
-                    </div>
-                <?php elseif ($can_manage): ?>
+                <?php if (!$open && $can_manage): ?>
                     <form method="post" action="controller.php?action=open" class="settings-card" style="max-width:560px; margin-bottom:var(--spacing-24);">
                         <?= csrf_input() ?>
                         <h2>Schedule a round</h2>
@@ -89,9 +78,9 @@ $message = get_message();
                     <table class="table-striped">
                         <thead>
                             <tr>
-                                <th scope="col">Round</th>
-                                <th scope="col">Dates</th>
-                                <th scope="col">Status</th>
+                                <?= sort_th('name', 'Round', $sort) ?>
+                                <?= sort_th('dates', 'Dates', $sort, 'desc') ?>
+                                <?= sort_th('status', 'Status', $sort) ?>
                                 <th scope="col">Households counted</th>
                                 <th scope="col"></th>
                             </tr>
@@ -114,7 +103,10 @@ $message = get_message();
                                         <?php if ($is_open && date('Y-m-d') > $r['target_end_date']): ?><span class="round-badge round-badge--late">Past target date</span><?php endif; ?>
                                     </td>
                                     <td><?= $t ? esc(survey_round_progress_text((int) $t['surveyed'], (int) $t['households'])) : '' ?></td>
-                                    <td class="nowrap"><a class="btn btn-secondary" href="round.php?id=<?= (int) $r['id'] ?>"><?= $is_open ? 'View' : 'View results' ?></a></td>
+                                    <td class="nowrap">
+                                        <?php if ($is_open): ?><a class="btn btn-primary" href="fieldwork.php?id=<?= (int) $r['id'] ?>">Start field work</a><?php endif; ?>
+                                        <a class="btn btn-secondary" href="round.php?id=<?= (int) $r['id'] ?>"><?= $is_open ? 'Round totals' : 'View results' ?></a>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

@@ -52,6 +52,33 @@ if ($is_open) {
             return $status_filter === 'all' || ($status_filter === 'surveyed') === ($h['surveyed_at'] !== null);
         }
     ));
+
+    $sort = resolve_sort([
+        'household' => 'household_number',
+        'sitio'     => 'sitio',
+        'address'   => 'address',
+        'members'   => 'members',
+        'head'      => 'has_head',
+        'positions' => 'positions_complete',
+        'owner'     => 'owner_name',
+        'counted'   => 'surveyed_at',
+    ], 'household', 'asc', null);
+    $sort_value = static fn (array $h) => match ($sort['key']) {
+        'household' => (string) $h['household_number'],
+        'sitio'     => mb_strtolower((string) ($h['sitio'] ?? '')),
+        'address'   => mb_strtolower((string) ($h['address'] ?? '')),
+        'members'   => (int) $h['members'],
+        'head'      => (int) $h['has_head'],
+        'positions' => (int) $h['positions_complete'],
+        'owner'     => mb_strtolower((string) ($h['owner_name'] ?? '')),
+        'counted'   => (string) ($h['surveyed_at'] ?? ''),
+    };
+    usort($rows, static function (array $a, array $b) use ($sort, $sort_value): int {
+        $cmp = is_int($sort_value($a)) ? $sort_value($a) <=> $sort_value($b) : strnatcasecmp((string) $sort_value($a), (string) $sort_value($b));
+        $cmp = $cmp ?: strnatcasecmp((string) $a['household_number'], (string) $b['household_number']);
+        return $sort['dir'] === 'desc' ? -$cmp : $cmp;
+    });
+    $without_worker = count(array_filter($rows, static fn ($h) => $h['owner_user_id'] === null));
     $pagination = report_paginate($rows);
 }
 
@@ -127,7 +154,7 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
 
                 <?php if ($is_open): ?>
                     <div class="round-actions no-print">
-                        <a class="btn btn-primary" href="fieldwork.php?id=<?= $id ?>">Go to field work</a>
+                        <a class="btn btn-primary" href="fieldwork.php?id=<?= $id ?>">Start field work</a>
                         <?php if ($can_manage): ?>
                             <form method="post" action="controller.php?action=close&amp;id=<?= $id ?>" class="round-actions__end">
                             <?= csrf_input() ?>
@@ -145,7 +172,7 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                     <table class="table-striped round-table">
                         <thead>
                             <tr>
-                                <th scope="col">Sitio / Purok</th>
+                                <th scope="col">Sitio</th>
                                 <th scope="col">Households</th>
                                 <th scope="col">Counted</th>
                                 <?php foreach ($category_keys as $k): ?><th scope="col"><?= esc($cols[$k]) ?></th><?php endforeach; ?>
@@ -197,82 +224,90 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                 <?php if ($is_open): ?>
                     <h2 class="no-print">Households</h2>
 
-                    <form method="get" class="report-toolbar no-print" data-autosubmit>
-                        <input type="hidden" name="id" value="<?= $id ?>">
-                        <div class="form-group">
-                            <label for="status">Show</label>
-                            <select id="status" name="status" class="form-select">
-                                <option value="pending" <?= $status_filter === 'pending' ? 'selected' : '' ?>>Not yet counted</option>
-                                <option value="surveyed" <?= $status_filter === 'surveyed' ? 'selected' : '' ?>>Counted</option>
-                                <option value="all" <?= $status_filter === 'all' ? 'selected' : '' ?>>All</option>
-                            </select>
+                    <?php if ($without_worker > 0): ?>
+                        <div class="alert alert-info no-print">
+                            <?= $without_worker ?> household<?= $without_worker === 1 ? ' is' : 's are' ?> in a sitio with no Health Worker yet.
+                            <?php if (has_permission('sitio_bhw.view')): ?>The Head BHW assigns one under <a href="../sitio-bhw/index.php">Sitio Health Workers</a>.<?php else: ?>Ask the Head BHW to assign one.<?php endif; ?>
                         </div>
-                        <div class="form-group">
-                            <label for="sitio">Sitio / Purok</label>
-                            <select id="sitio" name="sitio" class="form-select">
-                                <option value="">All</option>
-                                <?php foreach ($sitio_options as $s): ?>
-                                    <option value="<?= esc($s) ?>" <?= $sitio_filter === $s ? 'selected' : '' ?>><?= esc($s) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <noscript><button type="submit" class="btn btn-secondary">Apply</button></noscript>
-                    </form>
+                    <?php endif; ?>
 
-                    <form method="post" id="mark-form" class="no-print">
-                        <?= csrf_input() ?>
-                        <input type="hidden" name="f_sitio" value="<?= esc($sitio_filter) ?>">
-                        <input type="hidden" name="f_status" value="<?= esc($status_filter) ?>">
+                    <?php
+                    $sitio_choices = ['' => 'All sitios'];
+                    foreach ($sitio_options as $s) {
+                        $sitio_choices[$s] = $s;
+                    }
+                    render_filter_bar([
+                        'base'    => 'round.php',
+                        'hidden'  => ['id' => $id],
+                        'filters' => [
+                            [
+                                'name'    => 'status',
+                                'chip'    => 'Show',
+                                'value'   => $status_filter,
+                                'default' => 'pending',
+                                'options' => ['pending' => 'Not yet counted', 'surveyed' => 'Counted', 'all' => 'All'],
+                            ],
+                            [
+                                'name'    => 'sitio',
+                                'chip'    => 'Sitio',
+                                'value'   => $sitio_filter,
+                                'default' => '',
+                                'options' => $sitio_choices,
+                            ],
+                        ],
+                    ]);
 
-                        <?php if ($can_mark): ?>
-                            <div class="report-actions" style="margin-bottom:var(--spacing-8);">
-                                <button type="submit" class="btn btn-primary" formaction="controller.php?action=mark&amp;id=<?= $id ?>">Mark selected as counted</button>
-                                <button type="submit" class="btn btn-secondary" formaction="controller.php?action=unmark&amp;id=<?= $id ?>">Remove mark</button>
-                            </div>
-                        <?php endif; ?>
+                    if ($can_mark) {
+                        $mark_query = '&id=' . $id . '&f_sitio=' . urlencode($sitio_filter) . '&f_status=' . urlencode($status_filter);
+                        render_list_toolbar([
+                            'single' => [
+                                ['label' => 'Visit', 'href' => 'fieldwork.php?id=' . $id . '&household={id}', 'class' => 'btn-primary'],
+                            ],
+                            'bulk' => [
+                                ['label' => 'Mark as counted', 'class' => 'btn-primary', 'verb' => 'Mark', 'noun' => 'household', 'noun_plural' => 'households', 'form_action' => 'controller.php?action=mark' . $mark_query],
+                                ['label' => 'Remove mark', 'class' => 'btn-secondary', 'verb' => 'Remove the counted mark from', 'noun' => 'household', 'noun_plural' => 'households', 'form_action' => 'controller.php?action=unmark' . $mark_query],
+                            ],
+                        ]);
+                    }
+                    ?>
 
-                        <div class="table-container">
-                            <table class="table-striped">
-                                <thead>
+                    <div class="table-container">
+                        <table class="table-striped"<?= $can_mark ? ' data-selectable' : '' ?>>
+                            <thead>
+                                <tr>
+                                    <?php if ($can_mark): ?><?= render_select_th() ?><?php endif; ?>
+                                    <?= sort_th('household', 'Household No.', $sort) ?>
+                                    <?= sort_th('sitio', 'Sitio', $sort) ?>
+                                    <?= sort_th('address', 'Address', $sort) ?>
+                                    <?= sort_th('members', 'Members', $sort, 'desc') ?>
+                                    <?= sort_th('head', 'Head recorded', $sort) ?>
+                                    <?= sort_th('positions', 'Positions recorded', $sort) ?>
+                                    <?= sort_th('owner', 'Health Worker', $sort) ?>
+                                    <?= sort_th('counted', 'Counted', $sort, 'desc') ?>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (!$pagination['rows']): ?>
+                                    <tr><td colspan="<?= $can_mark ? 9 : 8 ?>" class="text-center"><?= $status_filter === 'pending' ? 'Every household here has been counted.' : 'No households match.' ?></td></tr>
+                                <?php endif; ?>
+                                <?php foreach ($pagination['rows'] as $h): ?>
                                     <tr>
-                                        <?php if ($can_mark): ?><th scope="col"><input type="checkbox" id="select-all" aria-label="Select all households on this page"></th><?php endif; ?>
-                                        <th scope="col">Household No.</th>
-                                        <th scope="col">Sitio / Purok</th>
-                                        <th scope="col">Address</th>
-                                        <th scope="col">Members</th>
-                                        <th scope="col">Head recorded</th>
-                                        <th scope="col">Positions recorded</th>
-                                        <th scope="col">Covered By First</th>
-                                        <th scope="col">Covered By Middle</th>
-                                        <th scope="col">Covered By Last</th>
-                                        <th scope="col">Counted</th>
+                                        <?php if ($can_mark): ?><?= render_select_td((int) $h['id']) ?><?php endif; ?>
+                                        <td><?= esc($h['household_number']) ?></td>
+                                        <td><?= esc($h['sitio'] ?? '') ?></td>
+                                        <td><?= esc($h['address'] ?? '') ?></td>
+                                        <td><?= (int) $h['members'] ?></td>
+                                        <td><?= $h['has_head'] ? 'Yes' : '<span class="text-muted">No</span>' ?></td>
+                                        <td><?= $h['positions_complete'] ? 'Yes' : '<span class="text-muted">' . (int) $h['positioned'] . ' of ' . (int) $h['members'] . '</span>' ?></td>
+                                        <td><?= $h['owner_name'] ? esc($h['owner_name']) : '<span class="text-muted">Nobody yet</span>' ?></td>
+                                        <td><?= $h['surveyed_at'] !== null
+                                            ? esc(format_date($h['surveyed_at'], 'M j') . ($h['surveyed_by_name'] ? ' by ' . $h['surveyed_by_name'] : ''))
+                                            : '<span class="text-muted">Not yet</span>' ?></td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    <?php if (!$pagination['rows']): ?>
-                                        <tr><td colspan="11" class="text-center"><?= $status_filter === 'pending' ? 'Every household here has been counted.' : 'No households match.' ?></td></tr>
-                                    <?php endif; ?>
-                                    <?php foreach ($pagination['rows'] as $h): ?>
-                                        <tr>
-                                            <?php if ($can_mark): ?><td><input type="checkbox" class="row-pick" name="ids[]" value="<?= (int) $h['id'] ?>" aria-label="Select household <?= esc($h['household_number']) ?>"></td><?php endif; ?>
-                                            <td><?= esc($h['household_number']) ?></td>
-                                            <td><?= esc($h['sitio'] ?? '') ?></td>
-                                            <td><?= esc($h['address'] ?? '') ?></td>
-                                            <td><?= (int) $h['members'] ?></td>
-                                            <td><?= $h['has_head'] ? 'Yes' : '<span class="text-muted">No</span>' ?></td>
-                                            <td><?= $h['positions_complete'] ? 'Yes' : '<span class="text-muted">' . (int) $h['positioned'] . ' of ' . (int) $h['members'] . '</span>' ?></td>
-                                            <td><?= $h['owner_name'] ? esc($h['owner_first']) : '<span class="text-muted">Nobody</span>' ?></td>
-                                            <td><?= esc($h['owner_middle'] ?? '') ?></td>
-                                            <td><?= esc($h['owner_last'] ?? '') ?></td>
-                                            <td><?= $h['surveyed_at'] !== null
-                                                ? esc(format_date($h['surveyed_at'], 'M j') . ($h['surveyed_by_name'] ? ' by ' . $h['surveyed_by_name'] : ''))
-                                                : '<span class="text-muted">Not yet</span>' ?></td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    </form>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
 
                     <?php render_report_pagination($pagination); ?>
                     <p class="text-muted no-print"><small>Mark a household once its roster is complete and confirmed. Marks only record coverage; the household's records are edited in Household and Resident Records or through BHW intake.</small></p>
@@ -282,16 +317,5 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
     </div>
 
     <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
-    <?php if ($can_mark): ?>
-        <script>
-            (function () {
-                var all = document.getElementById('select-all');
-                if (!all) { return; }
-                all.addEventListener('change', function () {
-                    document.querySelectorAll('.row-pick').forEach(function (b) { b.checked = all.checked; });
-                });
-            })();
-        </script>
-    <?php endif; ?>
 </body>
 </html>

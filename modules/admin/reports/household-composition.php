@@ -19,7 +19,7 @@ $sitio_options = report_distinct_options($pdo, 'households', 'sitio', 'archive I
 $filters = report_filters([
     'sitio' => [
         'type'    => 'select',
-        'label'   => 'Sitio / Purok',
+        'label'   => 'Sitio',
         'options' => $sitio_options,
         'column'  => 'h.sitio',
     ],
@@ -43,7 +43,7 @@ if ($layout === 'sitio') {
         $name = $h['sitio'] !== null && $h['sitio'] !== '' ? $h['sitio'] : '(No sitio)';
         $by_sitio[$name] = household_composition_add($by_sitio[$name] ?? household_composition_empty_tally(), $h);
     }
-    $columns = array_merge(['Sitio / Purok'], array_values($labels));
+    $columns = array_merge(['Sitio'], array_values($labels));
     $rows = [];
     foreach ($by_sitio as $name => $t) {
         $rows[] = array_merge([$name], array_map(fn ($k) => (string) $t[$k], array_keys($labels)));
@@ -52,7 +52,7 @@ if ($layout === 'sitio') {
     $noun = ['sitio', 'sitios'];
 } else {
     $columns = array_merge(
-        ['Household No.', 'Sitio / Purok', 'Address', 'Members', 'Families'],
+        ['Household No.', 'Sitio', 'Address', 'Members', 'Families'],
         array_map(fn ($k) => $labels[$k], $category_keys),
         ['Positions Recorded']
     );

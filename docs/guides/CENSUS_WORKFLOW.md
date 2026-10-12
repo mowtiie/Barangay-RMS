@@ -144,7 +144,7 @@ The Chairman cannot propose member changes in Field Work (that is the Health Wor
 1. Log in. Open **Census, Census Rounds** and press **Start field work**.
 2. The list opens on **Whose: Mine**, the households of your own sitios. Change it to **Everyone's** or
    **Nobody's yet** when you need to. It shows only households still to visit, with what is missing in
-   each ("No head set", "3 of 5 have a role"). Narrow it further with the **Sitio / Purok** filter.
+   each ("No head set", "3 of 5 have a role"). Narrow it further with the **Sitio** filter.
 3. Use the search box for a house number or address.
 
 **B. Visit a household**

@@ -149,7 +149,7 @@ $self = 'fieldwork.php?id=' . $round_id;
 
                     <?php if ($coverage): ?>
                         <p class="text-muted">
-                            <?php if ($my_sitios): ?>You cover: <strong><?= esc(implode('; ', $my_sitios)) ?></strong>.<?php else: ?>You have no sitio of your own.<?php endif; ?>
+                            <?php if ($my_sitios): ?>You cover: <strong><?= esc(implode('; ', $my_sitios)) ?></strong>.<?php else: ?>You have no sitio of your own yet. The Head BHW assigns one<?php if (has_permission('sitio_bhw.view')): ?> under <a href="../sitio-bhw/index.php">Sitio Health Workers</a><?php endif; ?>.<?php endif; ?>
                         </p>
                     <?php endif; ?>
 
@@ -174,7 +174,7 @@ $self = 'fieldwork.php?id=' . $round_id;
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="sitio">Sitio / Purok</label>
+                            <label for="sitio">Sitio</label>
                             <select id="sitio" name="sitio" class="form-select">
                                 <option value="">All</option>
                                 <?php foreach ($sitios as $s): ?>
@@ -208,7 +208,7 @@ $self = 'fieldwork.php?id=' . $round_id;
                                     <?php endif; ?>
                                     <a class="btn <?= $h['surveyed_at'] !== null ? 'btn-secondary' : 'btn-primary' ?>"
                                        href="<?= esc($self . '&household=' . (int) $h['id'] . ($sitio !== '' ? '&sitio=' . urlencode($sitio) : '') . $whose_q) ?>">
-                                        <?= $h['surveyed_at'] !== null ? 'Open again' : 'Visit' ?>
+                                        <?= $h['surveyed_at'] !== null ? 'Visit again' : 'Visit' ?>
                                     </a>
                                 </div>
                             <?php endforeach; ?>
