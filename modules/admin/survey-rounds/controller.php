@@ -1,7 +1,7 @@
 <?php
 /**
  * All writes for survey rounds (includes/survey-rounds.php), by ?action=: open and close
- * (survey_rounds.manage), mark and unmark (survey_rounds.mark), household ranges (Head BHW only). Each
+ * (survey_rounds.manage; close also the Head BHW), mark and unmark (survey_rounds.mark), household ranges (Head BHW only). Each
  * case re-checks its permission after CSRF.
  * Marks can only change while the round is Open, and only for households that count (an active member,
  * not archived). Audit rows carry round and household counts and ids only, no names.
@@ -39,7 +39,10 @@ switch ($_GET['action'] ?? '') {
         handle_mark(false);
         break;
     case 'close':
-        require_permission('survey_rounds.manage');
+        require_permission('survey_rounds.view');
+        if (!has_permission('survey_rounds.manage')) {
+            require_head_bhw($pdo);
+        }
         handle_close();
         break;
     case 'range_add':
