@@ -80,3 +80,19 @@ if (has_column($pdo, 'blotters', 'reason_id')) {
         echo "  blotters.reason_id: added with its index and foreign key.\n";
     }
 }
+
+$has_fk = $pdo->prepare("SELECT 1 FROM information_schema.referential_constraints WHERE constraint_schema = DATABASE() AND table_name = 'blotters' AND referenced_table_name = 'blotter_reasons'");
+$has_fk->execute();
+if ($has_fk->fetchColumn()) {
+    echo "  blotters.reason_id foreign key: already exists, skipping.\n";
+} elseif (has_column($pdo, 'blotters', 'reason_id') && has_table($pdo, 'blotter_reasons')) {
+    echo "  blotters.reason_id foreign key: missing, would be added (a database built from DATABASE_SCHEMA.sql before 2026-10-13 lacks it).\n";
+    if ($apply) {
+        $pdo->exec('UPDATE blotters SET reason_id = NULL WHERE reason_id IS NOT NULL AND reason_id NOT IN (SELECT id FROM blotter_reasons)');
+        $pdo->exec('ALTER TABLE blotters
+            ADD INDEX idx_blotter_reason (reason_id),
+            ADD CONSTRAINT fk_blotter_reason FOREIGN KEY (reason_id) REFERENCES blotter_reasons(id)');
+        echo "  blotters.reason_id foreign key: added.\n";
+    }
+}
+echo "\nDone.\n";

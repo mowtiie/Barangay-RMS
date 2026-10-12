@@ -377,6 +377,23 @@ CREATE TABLE announcements (
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
+-- blotter_reasons -- PROPOSED ADDITION (2026-10-12, per adviser; not in the
+-- approved data dictionary -- confirm with the adviser). The predefined reasons a
+-- blotter is filed under, edited under Settings > Blotter Reasons. "Other" is not a
+-- row (blotters.reason_id NULL plus the typed wording in blotter_title). Created before
+-- blotters because blotters.reason_id references it.
+-- scripts/migrations/migrate-blotter-reasons.php (also seeds twelve reasons).
+-- ---------------------------------------------------------------------
+CREATE TABLE blotter_reasons (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  label VARCHAR(100) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  date_modified DATETIME NULL,
+  archive DATETIME NULL
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
 -- Table 4: blotters -- FROM THESIS
 --
 -- blotter_to / blotter_owner split into *_firstname/*_midname/*_lastname
@@ -408,23 +425,9 @@ CREATE TABLE blotters (
   date_filed DATE,
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
-  archive DATETIME NULL
-) ENGINE=InnoDB;
-
--- ---------------------------------------------------------------------
--- blotter_reasons -- PROPOSED ADDITION (2026-10-12, per adviser; not in the
--- approved data dictionary -- confirm with the adviser). The predefined reasons a
--- blotter is filed under, edited under Settings > Blotter Reasons. "Other" is not a
--- row (blotters.reason_id NULL plus the typed wording in blotter_title).
--- scripts/migrations/migrate-blotter-reasons.php (also seeds twelve reasons).
--- ---------------------------------------------------------------------
-CREATE TABLE blotter_reasons (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  label VARCHAR(100) NOT NULL,
-  sort_order INT NOT NULL DEFAULT 0,
-  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
-  date_modified DATETIME NULL,
-  archive DATETIME NULL
+  archive DATETIME NULL,
+  INDEX idx_blotter_reason (reason_id),
+  CONSTRAINT fk_blotter_reason FOREIGN KEY (reason_id) REFERENCES blotter_reasons(id)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------

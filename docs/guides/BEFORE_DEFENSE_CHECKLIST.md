@@ -59,6 +59,7 @@ write down who said it and when.
 - [ ] `git pull` on the server, then run the migrations the live database does not have yet. Each is a dry run
       without `--apply` and safe to re-run ([Appendix C](DEPLOYMENT_GUIDE.md#appendix-c-updating-an-existing-live-site)).
       The recent ones to check (only on an older database; a fresh import already has all of them):
+      - [ ] `migrate-blotter-reasons.php --apply` (adds the missing foreign key from blotters to blotter reasons if the database was built from the schema file)
       - [ ] `migrate-sitio-bhw.php --apply`
       - [ ] `migrate-staff-notice.php --apply` (every staff member then sees the responsibilities notice once)
       - [ ] `migrate-consent.php --apply` (adds the two consent columns to resident records)
