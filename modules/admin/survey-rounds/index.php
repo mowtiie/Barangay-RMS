@@ -49,7 +49,7 @@ $message = get_message();
             <div class="main-content">
                 <div class="page-header">
                     <h1>Census Rounds</h1>
-                    <p class="text-muted">The one-time household sweep, opened when DILG asks for it. A round covers every household; mark each one as its roster is confirmed, then close the round to fix the totals.</p>
+                    <p class="text-muted">The one-time household sweep, scheduled when DILG asks for it. A round covers every household; mark each one as its roster is confirmed, then close the round to fix the totals.</p>
                 </div>
 
                 <?php if ($message): ?>
@@ -58,7 +58,7 @@ $message = get_message();
 
                 <?php if ($open): ?>
                     <div class="alert alert-info">
-                        <strong><?= esc($open['name']) ?></strong> is open:
+                        <strong><?= esc($open['name']) ?></strong> is scheduled:
                         <?= esc(survey_round_progress_text((int) $open_progress['surveyed'], (int) $open_progress['households'])) ?> counted.
                         <div class="sr-actions">
                             <a class="btn btn-primary" href="fieldwork.php?id=<?= (int) $open['id'] ?>">Start field work</a>
@@ -69,7 +69,7 @@ $message = get_message();
                 <?php elseif ($can_manage): ?>
                     <form method="post" action="controller.php?action=open" class="settings-card" style="max-width:560px; margin-bottom:var(--spacing-24);">
                         <?= csrf_input() ?>
-                        <h2>Open a round</h2>
+                        <h2>Schedule a round</h2>
                         <div class="form-group">
                             <label for="name">Name</label>
                             <input type="text" id="name" name="name" class="form-input" maxlength="100" required placeholder="e.g. DILG request 2026">
@@ -82,7 +82,7 @@ $message = get_message();
                             <label for="target_end_date">Target end date</label>
                             <input type="date" id="target_end_date" name="target_end_date" class="form-input" value="<?= esc(date('Y-m-d', strtotime('+30 days'))) ?>" required>
                         </div>
-                        <button type="submit" class="btn btn-primary">Open round</button>
+                        <button type="submit" class="btn btn-primary">Schedule round</button>
                     </form>
                 <?php endif; ?>
 
@@ -99,7 +99,7 @@ $message = get_message();
                         </thead>
                         <tbody>
                             <?php if (!$rounds): ?>
-                                <tr><td colspan="5" class="text-center">No round has been opened yet.</td></tr>
+                                <tr><td colspan="5" class="text-center">No round has been scheduled yet.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($rounds as $r): ?>
                                 <?php
@@ -111,11 +111,11 @@ $message = get_message();
                                     <td><?= esc($r['name']) ?></td>
                                     <td class="nowrap"><?= esc(format_date($r['start_date'], 'M j, Y')) ?> to <?= esc(format_date($r['target_end_date'], 'M j, Y')) ?></td>
                                     <td>
-                                        <?= esc($r['status']) ?>
+                                        <?= esc(survey_round_status_label($r['status'])) ?>
                                         <?php if ($is_open && date('Y-m-d') > $r['target_end_date']): ?><span class="round-badge round-badge--late">Past target date</span><?php endif; ?>
                                     </td>
                                     <td><?= $t ? esc(survey_round_progress_text((int) $t['surveyed'], (int) $t['households'])) : '' ?></td>
-                                    <td class="nowrap"><a class="btn btn-secondary" href="round.php?id=<?= (int) $r['id'] ?>"><?= $is_open ? 'Open' : 'View results' ?></a></td>
+                                    <td class="nowrap"><a class="btn btn-secondary" href="round.php?id=<?= (int) $r['id'] ?>"><?= $is_open ? 'View' : 'View results' ?></a></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

@@ -113,8 +113,8 @@ function permission_modules(): array
             'route'   => '/modules/admin/survey-rounds/index.php',
             'actions' => [
                 'view'   => 'View rounds and household coverage',
-                'mark'   => 'Mark households counted in an open round',
-                'manage' => 'Open and close a round',
+                'mark'   => 'Mark households counted in a scheduled round',
+                'manage' => 'Schedule and close a round',
             ],
         ],
         // 2026-10-12: which Health Worker covers each sitio. Everyone here may look; only the Head BHW

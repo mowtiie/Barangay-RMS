@@ -378,7 +378,7 @@ The one-time household sweep a DILG request triggers (`includes/survey-rounds.ph
 and resident records; a **round** is a wrapper around a campaign.
 
 - The **Chairman or Secretary opens** a round (name, start date, target end
-  date). Only one round is open at a time.
+  date). Only one round is scheduled (not yet closed) at a time. Staff see "Schedule" and "Scheduled"; the stored status stays Open (adviser, 2026-10-12).
 - BHWs gather as always (BHW intake, and the resident portal stays open all the
   time). A household is **marked counted** once its roster is confirmed as
   complete. Marking is explicit because a household whose roster did not
