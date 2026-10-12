@@ -455,7 +455,7 @@ The roster itself lives permanently in the household and resident records. A
 **survey round** is a wrapper around a campaign: a name, start and target end
 dates, a status.
 
-1. **Schedule a round** (Chairman or Secretary), e.g. "DILG request 2026".
+1. **Schedule a round** (Chairman only), e.g. "DILG request 2026".
 2. **Gather.** BHWs go door to door with the roster form (one household,
    members, one head, family numbers, household facilities). Residents may
    also submit their household on the portal; those enter the same review

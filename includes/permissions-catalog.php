@@ -337,7 +337,7 @@ function permission_default_grants(): array
         // review, print and can reopen a submitted one (the Secretary can
         // also enter). The System Administrator has none.
         ['cbmr.view', 'cbmr.edit', 'cbmr.submit', 'cbmr.reopen'],
-        ['survey_rounds.view', 'survey_rounds.mark', 'survey_rounds.manage'],
+        ['survey_rounds.view', 'survey_rounds.mark'],
         ['sitio_bhw.view'],
         ['court_reservations.view', 'court_reservations.manage', 'court_reservations.blocked_dates'],
         $reports
@@ -346,7 +346,7 @@ function permission_default_grants(): array
     return [
         // 2026-10-12 least-privilege review: money values (fees, validity, court fee) and how long personal data is kept are
         // the Chairman's; the Secretary keeps document purposes.
-        ROLE_CHAIRMAN => array_merge($secretary_grants, $crud('officials'), ['barangay_settings.signature', 'document_settings.fees', 'data_retention.edit', 'sitio_bhw.head']),
+        ROLE_CHAIRMAN => array_merge($secretary_grants, $crud('officials'), ['barangay_settings.signature', 'document_settings.fees', 'data_retention.edit', 'sitio_bhw.head', 'survey_rounds.manage']),
         ROLE_SECRETARY => $secretary_grants,
         ROLE_BHW => [
             'survey_review.view',
