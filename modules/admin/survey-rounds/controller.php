@@ -93,8 +93,8 @@ function handle_mark(bool $mark): void
     }
     $id = (int) $round['id'];
     $back = round_page($id, '&' . http_build_query(array_filter([
-        'sitio'  => (string) ($_POST['f_sitio'] ?? ''),
-        'status' => (string) ($_POST['f_status'] ?? ''),
+        'sitio'  => (string) ($_POST['f_sitio'] ?? $_GET['f_sitio'] ?? ''),
+        'status' => (string) ($_POST['f_status'] ?? $_GET['f_status'] ?? ''),
     ], static fn ($v) => $v !== '')));
 
     if ($round['status'] !== SURVEY_ROUND_OPEN) {

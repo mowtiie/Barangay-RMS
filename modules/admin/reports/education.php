@@ -45,7 +45,7 @@ $filters = report_filters([
     'age_group' => report_age_band_filter($age_expr),
     'sitio' => [
         'type'    => 'select',
-        'label'   => 'Sitio / Purok',
+        'label'   => 'Sitio',
         'options' => $sitio_options,
     ],
 ]);

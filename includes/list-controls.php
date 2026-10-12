@@ -131,6 +131,7 @@ function render_list_toolbar(array $cfg): void
  * the `.filterbar` rules in assets/css/layout.css.
  *
  * @param array $cfg {
+ *   'hidden'  => array<string,scalar>  extra query params every link and the form keep (for example ['id' => 7])
  *   'base'    => string  page URL for chip "remove" links / Clear all
  *                        (default 'index.php').
  *   'search'  => ['value' => string, 'placeholder' => string,
@@ -167,8 +168,9 @@ function render_filter_bar(array $cfg): void
     foreach ($active as $f) {
         $current[$f['name']] = $f['value'];
     }
-    $url = static function (array $params) use ($base): string {
-        $params = array_filter($params, static fn ($v) => $v !== '' && $v !== null);
+    $hidden = $cfg['hidden'] ?? [];
+    $url = static function (array $params) use ($base, $hidden): string {
+        $params = array_filter($hidden + $params, static fn ($v) => $v !== '' && $v !== null);
         return $params === [] ? $base : $base . '?' . http_build_query($params);
     };
 
@@ -187,6 +189,9 @@ function render_filter_bar(array $cfg): void
     ?>
     <div class="toolbar">
         <form method="get" action="<?= esc($base) ?>" class="filterbar">
+            <?php foreach ($hidden as $hk => $hv): ?>
+                <input type="hidden" name="<?= esc((string) $hk) ?>" value="<?= esc((string) $hv) ?>">
+            <?php endforeach; ?>
             <?php /* Keep the active column sort when a search / filter is applied. */ ?>
             <?php if (isset($_GET['sort'], $_GET['dir']) && is_scalar($_GET['sort']) && is_scalar($_GET['dir'])): ?>
                 <input type="hidden" name="sort" value="<?= esc((string) $_GET['sort']) ?>">
@@ -230,7 +235,7 @@ function render_filter_bar(array $cfg): void
                     <?php foreach ($chips as $chip): ?>
                         <span class="chip"><?= esc($chip['label']) ?><a class="chip__x" href="<?= esc($chip['url']) ?>" aria-label="Remove this filter">&times;</a></span>
                     <?php endforeach; ?>
-                    <a class="filterbar__clear" href="<?= esc($base) ?>">Clear all</a>
+                    <a class="filterbar__clear" href="<?= esc($url([])) ?>">Clear all</a>
                 </div>
             <?php endif; ?>
         </form>

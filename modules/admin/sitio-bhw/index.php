@@ -82,6 +82,11 @@ $message = get_message();
                     <div class="alert alert-info"><?= $unassigned ?> sitio<?= $unassigned === 1 ? ' has' : 's have' ?> no Health Worker yet.</div>
                 <?php endif; ?>
 
+                <?php if ($is_head && $rows): ?>
+                    <form method="post" action="controller.php?action=assign" data-warn-unsaved>
+                        <?= csrf_input() ?>
+                        <div class="form-actions"><button type="submit" class="btn btn-primary">Save changes</button></div>
+                <?php endif; ?>
                 <div class="table-container">
                     <table class="table-striped">
                         <thead>
@@ -101,16 +106,12 @@ $message = get_message();
                                     <td><?= (int) $r['households'] ?></td>
                                     <td>
                                         <?php if ($is_head): ?>
-                                            <form method="post" action="controller.php?action=assign&amp;id=<?= (int) $r['id'] ?>" class="sb-assign">
-                                                <?= csrf_input() ?>
-                                                <select name="bhw_user_id" class="form-select" aria-label="Health Worker for <?= esc($r['name']) ?>">
+                                                <select name="bhw[<?= (int) $r['id'] ?>]" class="form-select" aria-label="Health Worker for <?= esc($r['name']) ?>">
                                                     <option value="">-- Nobody --</option>
                                                     <?php foreach ($choices as $uid => $name): ?>
                                                         <option value="<?= (int) $uid ?>" <?= (int) $r['bhw_user_id'] === $uid ? 'selected' : '' ?>><?= esc($name) ?></option>
                                                     <?php endforeach; ?>
                                                 </select>
-                                                <button type="submit" class="btn btn-secondary">Save</button>
-                                            </form>
                                         <?php else: ?>
                                             <?= $r['bhw_name'] !== null ? esc($r['bhw_name']) : '<span class="text-muted">Nobody yet</span>' ?>
                                         <?php endif; ?>
@@ -120,6 +121,10 @@ $message = get_message();
                         </tbody>
                     </table>
                 </div>
+                <?php if ($is_head && $rows): ?>
+                        <div class="form-actions"><button type="submit" class="btn btn-primary">Save changes</button></div>
+                    </form>
+                <?php endif; ?>
                 <?php if ($is_head && !$choices): ?>
                     <p class="text-muted"><small>No Health Worker accounts exist yet. The System Administrator adds them under System Users.</small></p>
                 <?php endif; ?>
