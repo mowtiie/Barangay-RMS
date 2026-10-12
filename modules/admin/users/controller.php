@@ -6,6 +6,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/input-validation.php'; // shared name / contact rules (2026-10)
+require_once __DIR__ . '/../../../includes/staff-accounts.php';  // last-admin count, Chairman notices, password setup (2026-10)
 
 require_role([ROLE_ADMIN]);
 
@@ -35,20 +36,66 @@ switch ($action) {
         handle_revoke_devices();
         break;
     case 'bulk_archive':
-        // Never archive your own account in a bulk sweep  same guard as
-        // handle_archive(), applied by skipping the id before the write.
-        bulk_archive_records(
-            'users',
-            [],
-            static fn (array $r) => 'Archived user #' . $r['id'],
-            'user',
-            BASE_URL . '/modules/admin/users/index.php',
-            static fn (int $id) => $id === (int)$_SESSION['user_id']
-        );
+        handle_bulk_archive();
         break;
     default:
         http_response_code(400);
         die('Unknown action.');
+}
+
+function role_name_of(int $role_id): string {
+    global $pdo;
+    $stmt = $pdo->prepare('SELECT access_name FROM user_access WHERE id = ?');
+    $stmt->execute([$role_id]);
+    return (string) $stmt->fetchColumn();
+}
+
+/**
+ * Archive the ticked accounts, except yourself and the last active administrator, and tell the Chairman.
+ */
+function handle_bulk_archive(): void {
+    global $pdo;
+    $me = (int)$_SESSION['user_id'];
+    $remaining_admins = staff_active_admin_count($pdo);
+    $ids = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['ids'] ?? [])), static fn ($n) => $n > 0)));
+
+    $targets = [];
+    if ($ids) {
+        $stmt = $pdo->prepare(
+            'SELECT u.id, u.fname, u.lname, a.access_name FROM users u JOIN user_access a ON a.id = u.user_access
+             WHERE u.archive IS NULL AND u.id IN (' . implode(',', array_fill(0, count($ids), '?')) . ') ORDER BY u.id'
+        );
+        $stmt->execute($ids);
+        $targets = $stmt->fetchAll();
+    }
+
+    $skip = [];
+    foreach ($targets as $t) {
+        if ((int)$t['id'] === $me) {
+            $skip[(int)$t['id']] = true;
+        } elseif ($t['access_name'] === ROLE_ADMIN) {
+            if ($remaining_admins <= 1) {
+                $skip[(int)$t['id']] = true;
+            } else {
+                $remaining_admins--;
+            }
+        }
+    }
+
+    $archived = array_values(array_filter($targets, static fn ($t) => !isset($skip[(int)$t['id']])));
+    if ($archived) {
+        staff_notify_chairmen($pdo, $me, 'archived ' . count($archived) . ' staff account' . (count($archived) === 1 ? '' : 's'),
+            implode(', ', array_map('staff_account_label', $archived)));
+    }
+
+    bulk_archive_records(
+        'users',
+        [],
+        static fn (array $r) => 'Archived user #' . $r['id'],
+        'user',
+        BASE_URL . '/modules/admin/users/index.php',
+        static fn (int $id) => isset($skip[$id])
+    );
 }
 
 /**
@@ -154,6 +201,7 @@ function handle_add(): void {
 
     $password = $_POST['password'] ?? '';
     $password_confirm = $_POST['password_confirm'] ?? '';
+    // A temporary password: the person must choose their own at their first login (users.must_change_password).
     if (strlen($password) < 8) {
         $errors[] = 'Password must be at least 8 characters.';
     }
@@ -181,8 +229,8 @@ function handle_add(): void {
 
     try {
         $stmt = $pdo->prepare(
-            'INSERT INTO users (fname, lname, mname, email, username, contact_no, password, user_access, profile_pic, added_by, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+            'INSERT INTO users (fname, lname, mname, email, username, contact_no, password, user_access, must_change_password, profile_pic, added_by, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, NOW())'
         );
         $stmt->execute([
             $data['fname'],
@@ -204,7 +252,10 @@ function handle_add(): void {
             "Added user #$new_id"
         );
 
-        redirect(BASE_URL . '/modules/admin/users/index.php', 'User added successfully.', 'success');
+        $new_user = ['fname' => $data['fname'], 'lname' => $data['lname'], 'access_name' => role_name_of((int)$data['user_access'])];
+        staff_notify_chairmen($pdo, (int)$_SESSION['user_id'], 'created a staff account with a temporary password', staff_account_label($new_user), $data['email']);
+
+        redirect(BASE_URL . '/modules/admin/users/index.php', 'User added. They must choose their own password at first login, so hand over the temporary one privately.', 'success');
     } catch (PDOException $e) {
         error_log('Add user failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
@@ -231,6 +282,17 @@ function handle_edit(): void {
     }
 
     [$errors, $data] = validate_user_input($_POST, $id);
+
+    // The system must always keep an administrator, and nobody changes their own role.
+    $old_role_name = role_name_of((int)$existing['user_access']);
+    $new_role_name = role_name_of((int)$data['user_access']);
+    if ($old_role_name !== $new_role_name) {
+        if ($id === (int)$_SESSION['user_id']) {
+            $errors[] = 'You cannot change your own role. Ask another System Administrator.';
+        } elseif ($old_role_name === ROLE_ADMIN && staff_active_admin_count($pdo, $id) === 0) {
+            $errors[] = 'This is the last active System Administrator, so its role cannot be changed. Keep or add another administrator first.';
+        }
+    }
 
     // Password is OPTIONAL on edit: blank means "keep the current hash".
     $password = $_POST['password'] ?? '';
@@ -287,6 +349,11 @@ function handle_edit(): void {
             $id,
         ]);
 
+        // A password the administrator typed is temporary, except on your own account (you chose it).
+        if ($new_hash !== null && $id !== (int)$_SESSION['user_id']) {
+            $pdo->prepare('UPDATE users SET must_change_password = 1 WHERE id = ?')->execute([$id]);
+        }
+
         log_activity(
             (int)$_SESSION['user_id'],
             "Edited user #$id"
@@ -323,6 +390,17 @@ function handle_edit(): void {
             );
         }
 
+        $label = staff_account_label(['fname' => $data['fname'], 'lname' => $data['lname'], 'access_name' => $new_role_name]);
+        if ($role_changed) {
+            staff_notify_chairmen($pdo, (int)$_SESSION['user_id'], 'changed the role of a staff account', $label . ', was ' . $old_role_name, $existing['email']);
+        }
+        if ($new_hash !== null) {
+            staff_notify_chairmen($pdo, (int)$_SESSION['user_id'], 'set a temporary password for a staff account', $label, $existing['email']);
+        }
+        if ($email_changed) {
+            staff_notify_chairmen($pdo, (int)$_SESSION['user_id'], 'changed the email address of a staff account', $label, $existing['email']);
+        }
+
         redirect(BASE_URL . '/modules/admin/users/index.php', 'User updated successfully.', 'success');
     } catch (PDOException $e) {
         error_log('Edit user failed: ' . $e->getMessage());
@@ -336,17 +414,20 @@ function handle_revoke_devices(): void {
     global $pdo;
 
     $id = (int)($_GET['id'] ?? 0);
-    $stmt = $pdo->prepare('SELECT id FROM users WHERE id = ? AND archive IS NULL');
+    $stmt = $pdo->prepare('SELECT u.fname, u.lname, a.access_name FROM users u JOIN user_access a ON a.id = u.user_access WHERE u.id = ? AND u.archive IS NULL');
     $stmt->execute([$id]);
-    if (!$stmt->fetch()) {
+    $account = $stmt->fetch();
+    if (!$account) {
         http_response_code(404);
         die('User not found or already archived.');
     }
 
     $n = trusted_devices_revoke_all($pdo, 'staff', $id);
     log_activity((int)$_SESSION['user_id'], "Signed out {$n} remembered device(s) of user #$id");
+    staff_notify_chairmen($pdo, (int)$_SESSION['user_id'], 'signed out the remembered devices of a staff account', staff_account_label($account));
     redirect(BASE_URL . '/modules/admin/users/index.php', "Signed out {$n} remembered device" . ($n === 1 ? '' : 's') . '.', 'success');
 }
+
 
 function handle_archive(): void {
     global $pdo;
@@ -366,13 +447,16 @@ function handle_archive(): void {
         redirect(BASE_URL . '/modules/admin/users/index.php', 'You cannot archive your own account while logged in.', 'error');
     }
 
-    $stmt = $pdo->prepare('SELECT fname, lname FROM users WHERE id = ? AND archive IS NULL');
+    $stmt = $pdo->prepare('SELECT u.fname, u.lname, a.access_name FROM users u JOIN user_access a ON a.id = u.user_access WHERE u.id = ? AND u.archive IS NULL');
     $stmt->execute([$id]);
     $user = $stmt->fetch();
 
     if (!$user) {
         http_response_code(404);
         die('User not found or already archived.');
+    }
+    if ($user['access_name'] === ROLE_ADMIN && staff_active_admin_count($pdo, $id) === 0) {
+        redirect(BASE_URL . '/modules/admin/users/index.php', 'This is the last active System Administrator, so it cannot be archived. Keep or add another administrator first.', 'error');
     }
 
     $stmt = $pdo->prepare('UPDATE users SET archive = NOW() WHERE id = ?');
@@ -382,6 +466,7 @@ function handle_archive(): void {
         (int)$_SESSION['user_id'],
         "Archived user #$id"
     );
+    staff_notify_chairmen($pdo, (int)$_SESSION['user_id'], 'archived a staff account', staff_account_label($user));
 
     redirect(BASE_URL . '/modules/admin/users/index.php', 'User archived.', 'success');
 }

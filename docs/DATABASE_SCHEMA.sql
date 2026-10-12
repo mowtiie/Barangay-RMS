@@ -176,6 +176,9 @@ CREATE TABLE users (
   archive DATETIME NULL,
   email_verified_at DATETIME NULL,   -- PROPOSED ADDITION (2026-10): email confirmed by a login code (docs/plans/OTP_PLAN.md)
   is_head_bhw TINYINT(1) NOT NULL DEFAULT 0,   -- PROPOSED ADDITION (2026-10-12): the Head BHW, who assigns a Health Worker to each sitio
+  must_change_password TINYINT(1) NOT NULL DEFAULT 0,        -- PROPOSED ADDITION (2026-10-12): a password the administrator set is temporary
+  notice_version SMALLINT UNSIGNED NOT NULL DEFAULT 0,       -- PROPOSED ADDITION (2026-10-12): staff responsibilities notice agreed to
+  notice_acknowledged_at DATETIME NULL,
   CONSTRAINT fk_users_access FOREIGN KEY (user_access) REFERENCES user_access(id),
   CONSTRAINT fk_users_added_by FOREIGN KEY (added_by) REFERENCES users(id),
   CONSTRAINT fk_users_modified_by FOREIGN KEY (modified_by) REFERENCES users(id)

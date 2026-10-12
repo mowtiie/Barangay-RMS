@@ -174,6 +174,7 @@ function otp_deliver(string $channel, string $destination, string $code, string 
         'register' => 'to confirm your email and finish registering',
         'reset'    => 'to reset your password',
         'email'    => 'to confirm your new email address',
+        'staff_pw' => 'to reset your staff password',
         default    => 'to log in',
     };
 
@@ -205,6 +206,8 @@ function otp_email_message(string $code, string $purpose): array
             'We received a request to reset the password of your ' . BARANGAY_NAME . ' Residents Portal account. Enter the code below on the reset page to choose a new password.'],
         'email'    => ['Confirm your new email address',
             'Someone asked to use this email address for a ' . BARANGAY_NAME . ' Residents Portal account. Enter the code below on the My Profile page to confirm it.'],
+        'staff_pw' => ['Reset your staff password',
+            'We received a request to reset the password of your ' . BARANGAY_NAME . ' staff account. Enter the code below on the staff password page to choose a new password.'],
         default    => ['Your login verification code',
             'We received a request to sign in to your ' . BARANGAY_NAME . ' account. Enter the code below to finish logging in.'],
     };

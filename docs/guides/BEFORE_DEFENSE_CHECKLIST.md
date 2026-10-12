@@ -53,6 +53,7 @@ write down who said it and when.
       without `--apply` and safe to re-run ([Appendix C](DEPLOYMENT_GUIDE.md#appendix-c-updating-an-existing-live-site)).
       The recent ones to check:
       - [ ] `migrate-sitio-bhw.php --apply`
+      - [ ] `migrate-staff-notice.php --apply` (every staff member then sees the responsibilities notice once)
       - [ ] `migrate-rounds-chairman-only.php --apply` (one time)
       - [ ] `drop-round-ranges.php --apply` (removes the unused old table)
       - [ ] `migrate-tighten-roles.php --apply` (one time)

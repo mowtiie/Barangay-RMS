@@ -11,6 +11,9 @@ define('BARANGAY_NAME_FULL', 'Barangay Balibago, Lian, Batangas');
 // Shown as "Last updated" on the Privacy Policy and Terms. Change it whenever either text changes.
 define('POLICY_LAST_UPDATED', 'October 12, 2026');
 
+// The staff responsibilities notice (includes/staff-notice.php). Raise it when the wording changes and every staff member sees it again.
+define('STAFF_NOTICE_VERSION', 1);
+
 // User roles
 define('ROLE_ADMIN', 'System Administrator');
 define('ROLE_CHAIRMAN', 'Barangay Chairman');
