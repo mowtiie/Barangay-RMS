@@ -93,20 +93,21 @@ zero-or-many end marks an optional foreign key. Boxes are in rough columns, so
 spend a few minutes in diagrams.net moving them to untangle the lines
 (`users` and `resident_records` have the most).
 
-## Hierarchy diagrams (6 files)
+## Hierarchy diagrams (5 files)
 
-| File | Paper figure | Status |
+| File | Paper figure | Shows |
 |---|---|---|
-| `Fig01-Hierarchy-System` | Figure 1 | redraw (adds 2.2.1, 2.6.1, the four Utilities modules) |
-| `Fig02-Hierarchy-Portal` | Figure 2 | redraw (same content) |
-| `Fig03-Hierarchy-Services` | Figure 3 | redraw (same content) |
-| `Fig04-Hierarchy-Record-Management-System` | Figure 4 | redraw (adds 2.2.1, 2.6.1, Utilities modules) |
-| `Fig05-Hierarchy-Utilities` | Figure 6 | redraw (adds Role Permissions and Settings) |
-| `New-Hierarchy-Reports` | Figure 5 | new (the nine reports) |
+| `Fig01-Hierarchy-System` | Figure 1 | 1.0 and 2.0 with their second level (the four portal modules and the six staff menu groups) |
+| `Fig02-Hierarchy-Portal` | Figure 2 | Residents Portal (unchanged) |
+| `Fig03-Hierarchy-Services` | Figure 3 | Services |
+| `Fig04-Hierarchy-Record-Management-System` | Figure 4 | 2.0, the six groups and each group's modules |
+| `New-Hierarchy-Reports` | Figure 5 | Reports (2.4), 12 reports |
+| `Fig05-Hierarchy-Settings-and-Administration` | Figure 6 | Settings (2.5) and Administration (2.6) |
 
-Utilities numbering follows the paper (2.8.1 System Users, 2.8.2 Backup and
-Restore, 2.8.3 Role Permissions, 2.8.4 Settings), so it differs from the system's
-own docs (2.8.3 / 2.8.4 / 2.8.5).
+2.0 follows the staff menu (2026-10-13), and so does the Scope and Limitations draft: Requests 2.1, Census 2.2, Records 2.3, Reports 2.4,
+Settings 2.5, Administration 2.6. These numbers are new and do not match `docs/MODULE_SPEC.md` (for example CBMR is 2.5.2 there and
+2.4.3 here). `New-Hierarchy-Resident-Records` and `New-Hierarchy-Revenue-Records` were removed: Resident Verification, Fees and Validity
+and Document Purposes are no longer second-level children of those modules.
 
 ## Figure map (draw.io file to the figure number in the revised paper)
 
@@ -114,7 +115,7 @@ own docs (2.8.3 / 2.8.4 / 2.8.5).
 |---|---|
 | 1 to 4 | `Fig01-Hierarchy-System`, `Fig02-Hierarchy-Portal`, `Fig03-Hierarchy-Services`, `Fig04-Hierarchy-Record-Management-System` |
 | 5 | `New-Hierarchy-Reports` |
-| 6 | `Fig05-Hierarchy-Utilities` |
+| 6 | `Fig05-Hierarchy-Settings-and-Administration` |
 | 7 | (Rapid Application Development picture, unchanged) |
 | 8 to 14 | `Fig07-Entity-Resident`, `Fig08-Entity-Document-Request`, `Fig09-Entity-Staff-Account`, `Fig10-Entity-Announcement`, `Fig11-Entity-Court-Reservation`, `Fig12-Entity-Blotter`, `Fig13-Entity-Barangay-Employee` |
 | 15, 16 | `New-Entity-Household`, `New-Entity-Census-Submission` |
@@ -129,24 +130,8 @@ The file names keep the old figure numbers; the paper now uses the numbers in th
 
 ## Hierarchy diagrams updated (2026-10-13)
 
-`Fig01`, `Fig03`, `Fig04`, `Fig05` (Utilities, the paper's Figure 8) and `New-Hierarchy-Reports` (the paper's Figure 7) now show the
-system as it is built. Figure 2 (Portal) needed no change. The paper's Figures 5 and 6 are kept: `New-Hierarchy-Resident-Records` and
-`New-Hierarchy-Revenue-Records` (Figure 4 also shows every second level). The paper's utility numbers are kept (Backup and Restore 2.8.2, Role Permissions
-2.8.3, Settings 2.8.4); the new submodules are numbered after them.
-
-| Diagram number | System document number | Note |
-|---|---|---|
-| 2.3.1 Payment Acknowledgements | 2.3.3 | Staff Court Reservations and Announcements are not drawn here; the paper describes them under the resident modules |
-| 2.5.1 Census Recording | 2.5.1 Census Rounds and 2.5.2 CBMR | One box covers both |
-| 2.5.2 Sitio Health Workers | 2.5.3 | |
-| 2.8.4.1 Barangay Information | 2.8.5 | |
-| 2.8.4.2 Data Retention | 2.8.7 | |
-| 2.8.4.3 Sitios | 2.8.6 | |
-| 2.8.5 Downtime Copy | not numbered | |
-| 2.6.2 Document Purposes | 2.6.2 | Moved out of Settings |
-| 2.7.10, 2.7.11 | | Household Composition and Educational Attainment reports |
-
-These were generated, not hand-drawn, and were checked for overlaps and broken connectors only. Open each in draw.io, nudge anything
+All hierarchy diagrams except Figures 2 and 3 were regenerated from the staff menu structure, in the same order and with the same names as
+the Scope and Limitations draft. They were generated, not hand-drawn, and checked as valid XML only. Open each in draw.io, nudge anything
 that looks off, and export at 200% as described above.
 
 ## Entity diagrams updated (2026-10-13)
