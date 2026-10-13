@@ -117,14 +117,13 @@ and Document Purposes are no longer second-level children of those modules.
 | 5 | `New-Hierarchy-Reports` |
 | 6 | `Fig05-Hierarchy-Settings-and-Administration` |
 | 7 | (Rapid Application Development picture, unchanged) |
-| 8 to 14 | `Fig07-Entity-Resident`, `Fig08-Entity-Document-Request`, `Fig09-Entity-Staff-Account`, `Fig10-Entity-Announcement`, `Fig11-Entity-Court-Reservation`, `Fig12-Entity-Blotter`, `Fig13-Entity-Barangay-Employee` |
-| 15, 16 | `New-Entity-Household`, `New-Entity-Census-Submission` |
-| 17 to 20 | `Fig14-ERD-Resident-Document-Request`, `Fig15-ERD-Resident-Announcement`, `Fig16-ERD-Staff-Resident`, `Fig17-ERD-Staff-Announcement` |
-| 21 to 24 | `New-ERD-Household-Resident`, `New-ERD-Resident-Court-Reservation`, `New-ERD-Survey-Submission`, `New-ERD-Document-Request-Transaction` |
-| 25 | `Full-ERD-All-Tables` |
-| 26 | `Fig18-Context` |
-| 27 to 35 | `Fig19-DFD-Administrator`, `Fig20-DFD-Resident-Records`, `Fig21-DFD-Announcements`, `Fig22-DFD-Blotter`, `Fig23-DFD-Online-Document-Request`, `Fig24-DFD-Walk-In-Document`, `Fig25-DFD-Reports`, `Fig26-DFD-QR-Verification`, `Fig27-DFD-Officials-and-Staff` |
-| 36 to 40 | `New-DFD-Registration-and-Login`, `New-DFD-Court-Reservation`, `New-DFD-Survey-Submission`, `New-DFD-Survey-Review`, `New-DFD-Chatbot` |
+| 8 to 23 | `Fig07-Entity-Resident`, `Fig08-Entity-Document-Request`, `Fig09-Entity-Staff-Account`, `Fig10-Entity-Announcement`, `Fig11-Entity-Court-Reservation`, `Fig12-Entity-Blotter`, `Fig13-Entity-Barangay-Employee`, `New-Entity-Household`, `New-Entity-Census-Submission`, `New-Entity-Census-Round`, `New-Entity-Counted-Household`, `New-Entity-Dispute-Settlement`, `New-Entity-CBMR-Report`, `New-Entity-Sitio`, `New-Entity-Blotter-Reason`, `New-Entity-Possible-Duplicate` |
+| 24 to 36 | `Fig14-ERD-Resident-Document-Request`, `Fig15-ERD-Resident-Announcement`, `Fig16-ERD-Staff-Resident`, `Fig17-ERD-Staff-Announcement`, `New-ERD-Household-Resident`, `New-ERD-Resident-Court-Reservation`, `New-ERD-Census-Submission`, `New-ERD-Document-Request-Transaction`, `New-ERD-Staff-Census-Round-Household`, `New-ERD-Staff-Sitio`, `New-ERD-Staff-CBMR-Report`, `New-ERD-Blotter-Reason-Blotter`, `New-ERD-Possible-Duplicate` |
+| Appendix | `Full-ERD-All-Tables` |
+| 37 to 52 | `Fig35-DFD-Context` to `Fig49a-DFD-Settings-and-Data-Retention` (context, Level 1, and the Level 2 and 3 files in the order of the `Fig` numbers) |
+
+The text for figures 8 to 52 is in `docs/thesis/extracts/` (`Entity-Diagram-Descriptions-FINAL`, `Entity-Relationship-Diagram-Descriptions-FINAL`,
+`DFD-Descriptions-FINAL`). Every figure after 52 moves up by three.
 
 The file names keep the old figure numbers; the paper now uses the numbers in this table.
 
@@ -140,24 +139,24 @@ Regenerated from `docs/DATABASE_SCHEMA.sql` in the paper's Chen style. Entities 
 rectangle so no line crosses another oval. Table names keep `survey_`; the labels say Census. Same checks as the hierarchy diagrams:
 well-formed, no overlaps, nothing off the page; open each in draw.io and export at 200%.
 
-| Paper figure | File | Change |
+| Figure | File | Change |
 |---|---|---|
-| 10 Resident | `Fig07-Entity-Resident` | Added Consent Version and Consent Date |
-| 11 Document Request | `Fig08-Entity-Document-Request` | Added Sex, Civil Status, Emergency Contact, Revoked On, Revoke Reason, Signatory |
-| 12 Staff Account (was System User) | `Fig09-Entity-Staff-Account` | Renamed; added Head BHW, Must Change Password, Notice Version, Notice Agreed On |
-| 13 Announcement | `Fig10-Entity-Announcement` | No change |
-| 14 Court Reservation | `Fig11-Entity-Court-Reservation` | Added Policy Accepted On, Confirmed On, Cancelled On, Refunded On, Refund Note |
-| 15 Blotter | `Fig12-Entity-Blotter` | Title is now Reason |
-| 16 Barangay Employee (was Officials and Staff) | `Fig13-Entity-Barangay-Employee` | Renamed |
-| 17 Household | `New-Entity-Household` | Label tidy only |
-| 18 Census Submission (was Survey Submission) | `New-Entity-Census-Submission` | Renamed; Possible Duplicate removed (now its own table), Resident added |
-| 19 Census Round (was Survey Round) | `New-Entity-Census-Round` | Renamed |
-| 20 Counted Household (was Surveyed Household) | `New-Entity-Counted-Household` | Renamed; Counted By, Date Counted |
-| 21 Dispute Settlement (replaces Household Range) | `New-Entity-Dispute-Settlement` | New; the household range table was dropped 2026-10-12, so its slot is reused and nothing renumbers |
-| 22 Quarterly CBMR Report | `New-Entity-CBMR-Report` | No change |
-| 23 Sitio | `New-Entity-Sitio` | Added Assigned BHW |
-| 23a Blotter Reason | `New-Entity-Blotter-Reason` | New |
-| 23b Possible Duplicate | `New-Entity-Possible-Duplicate` | New (`survey_duplicates`) |
+| 8 Resident | `Fig07-Entity-Resident` | Added Consent Version and Consent Date |
+| 9 Document Request | `Fig08-Entity-Document-Request` | Added Sex, Civil Status, Emergency Contact, Revoked On, Revoke Reason, Signatory |
+| 10 Staff Account (was System User) | `Fig09-Entity-Staff-Account` | Renamed; added Head BHW, Must Change Password, Notice Version, Notice Agreed On |
+| 11 Announcement | `Fig10-Entity-Announcement` | No change |
+| 12 Court Reservation | `Fig11-Entity-Court-Reservation` | Added Policy Accepted On, Confirmed On, Cancelled On, Refunded On, Refund Note |
+| 13 Blotter | `Fig12-Entity-Blotter` | Title is now Reason |
+| 14 Barangay Employee (was Officials and Staff) | `Fig13-Entity-Barangay-Employee` | Renamed |
+| 15 Household | `New-Entity-Household` | Label tidy only |
+| 16 Census Submission (was Survey Submission) | `New-Entity-Census-Submission` | Renamed; Possible Duplicate removed (now its own table), Resident added |
+| 17 Census Round (was Survey Round) | `New-Entity-Census-Round` | Renamed |
+| 18 Counted Household (was Surveyed Household) | `New-Entity-Counted-Household` | Renamed; Counted By, Date Counted |
+| 19 Dispute Settlement (replaces Household Range) | `New-Entity-Dispute-Settlement` | New; the household range table was dropped 2026-10-12, so its slot is reused and nothing renumbers |
+| 20 Quarterly CBMR Report | `New-Entity-CBMR-Report` | No change |
+| 21 Sitio | `New-Entity-Sitio` | Added Assigned BHW |
+| 22 Blotter Reason | `New-Entity-Blotter-Reason` | New |
+| 23 Possible Duplicate | `New-Entity-Possible-Duplicate` | New (`survey_duplicates`) |
 
 To check: Document Request keeps **Copies Allowed** because walk-in issuance still records copies, but online documents have no print
 limit. Delete the oval if the group wants the figure to show only online behaviour.
@@ -168,7 +167,7 @@ Relabelled in place (layout and cardinalities kept), new ones generated from the
 `previews/` pictures were removed because they no longer matched any diagram. Same checks as the other batches: well-formed, no
 overlaps, every line attached to two boxes; nothing viewed in draw.io yet.
 
-| Paper figure | File | Change |
+| Figure | File | Change |
 |---|---|---|
 | 24 Resident, Document Request, Document Type | `Fig14-ERD-Resident-Document-Request` | No change |
 | 25 Resident, Announcement | `Fig15-ERD-Resident-Announcement` | No change (conceptual; no table links them) |
@@ -181,8 +180,8 @@ overlaps, every line attached to two boxes; nothing viewed in draw.io yet.
 | 32 Staff Account, Census Round, Household | `New-ERD-Staff-Census-Round-Household` | Renamed; "Marks As Counted" |
 | 33 Staff Account, Sitio | `New-ERD-Staff-Sitio` | Replaces the household range ERD (that table was dropped) |
 | 34 Staff Account, Quarterly CBMR Report | `New-ERD-Staff-CBMR-Report` | Staff Account |
-| 34a Blotter Reason, Blotter | `New-ERD-Blotter-Reason-Blotter` | New (`blotters.reason_id`) |
-| 34b Resident, Possible Duplicate, Staff Account | `New-ERD-Possible-Duplicate` | New (`match_resident_id`, `resolved_by`) |
+| 35 Blotter Reason, Blotter | `New-ERD-Blotter-Reason-Blotter` | New (`blotters.reason_id`) |
+| 36 Resident, Possible Duplicate, Staff Account | `New-ERD-Possible-Duplicate` | New (`match_resident_id`, `resolved_by`) |
 | Appendix | `Full-ERD-All-Tables` | 38 tables, 60 foreign keys |
 
 `blotters.reason_id` is now a real foreign key in `DATABASE_SCHEMA.sql` (it already was in databases built with
@@ -201,24 +200,24 @@ Level 3 diagram whose inputs and outputs differ from the process it explodes. Pa
 drawn (the adviser said they are not entities): a payment is a flow to a process that confirms it, and codes, acknowledgements and
 alerts are flows from a process to the person who receives them.
 
-| Paper figure | File | Shows |
+| Figure | File | Shows |
 |---|---|---|
-| 35 | `Fig35-DFD-Context` | Level 0, one process and six entities |
-| 36 | `Fig36-DFD-Level1-System` | Level 1, ten processes, entities repeated beside the processes they serve, shared stores only |
-| 37 | `Fig37-DFD-Staff-Accounts-and-Access` | Level 2 of process 1 |
-| 38 | `Fig38-DFD-Registration-and-Verification` | Level 2 of process 2 |
-| 39 | `Fig39-DFD-Resident-and-Household-Records` | Level 2 of process 3 |
-| 40 | `Fig40-DFD-Blotter-and-Employee-Records` | Level 2 of process 4 |
-| 41 | `Fig41-DFD-Document-Requests` | Level 2 of process 5 |
-| 42 | `Fig42-DFD-Online-Document-Request` | Level 3 of 5.1 |
-| 43 | `Fig43-DFD-Walk-In-Document` | Level 3 of 5.2 |
-| 44 | `Fig44-DFD-Court-Reservation` | Level 2 of process 6 |
-| 45 | `Fig45-DFD-Census` | Level 2 of process 7 |
-| 46 | `Fig46-DFD-Census-Submission` | Level 3 of 7.1 |
-| 47 | `Fig47-DFD-Census-Round-and-Field-Work` | Level 3 of 7.3 |
-| 48 | `Fig48-DFD-Announcements-and-Chatbot` | Level 2 of process 8 |
-| 49 | `Fig49-DFD-Reports-and-Audit-Trail` | Level 2 of process 9 |
-| 49a | `Fig49a-DFD-Settings-and-Data-Retention` | Level 2 of process 10 |
+| 37 | `Fig35-DFD-Context` | Level 0, one process and six entities |
+| 38 | `Fig36-DFD-Level1-System` | Level 1, ten processes, entities repeated beside the processes they serve, shared stores only |
+| 39 | `Fig37-DFD-Staff-Accounts-and-Access` | Level 2 of process 1 |
+| 40 | `Fig38-DFD-Registration-and-Verification` | Level 2 of process 2 |
+| 41 | `Fig39-DFD-Resident-and-Household-Records` | Level 2 of process 3 |
+| 42 | `Fig40-DFD-Blotter-and-Employee-Records` | Level 2 of process 4 |
+| 43 | `Fig41-DFD-Document-Requests` | Level 2 of process 5 |
+| 44 | `Fig42-DFD-Online-Document-Request` | Level 3 of 5.1 |
+| 45 | `Fig43-DFD-Walk-In-Document` | Level 3 of 5.2 |
+| 46 | `Fig44-DFD-Court-Reservation` | Level 2 of process 6 |
+| 47 | `Fig45-DFD-Census` | Level 2 of process 7 |
+| 48 | `Fig46-DFD-Census-Submission` | Level 3 of 7.1 |
+| 49 | `Fig47-DFD-Census-Round-and-Field-Work` | Level 3 of 7.3 |
+| 50 | `Fig48-DFD-Announcements-and-Chatbot` | Level 2 of process 8 |
+| 51 | `Fig49-DFD-Reports-and-Audit-Trail` | Level 2 of process 9 |
+| 52 | `Fig49a-DFD-Settings-and-Data-Retention` | Level 2 of process 10 |
 
 Data stores D1 to D14 and the database tables in each are listed in `../extracts/DFD-Descriptions-DRAFT.docx`. Generated, not hand-drawn:
 open each in draw.io, nudge any line that crosses a box, and export at 200%.
