@@ -31,7 +31,7 @@ the backup.
 
 ## Keeping the copy ready
 
-- The **System Administrator** signs in to the live system, opens **Administration, Backup & Restore**, and downloads the newest backup
+- The **System Administrator** signs in to the live system, opens **Utilities, Backup & Restore**, and downloads the newest backup
   (**Download**). Do this **every week** and after big changes.
 - Copy the downloaded `.sql.enc` file to the laptop. The file is encrypted, so a USB stick is fine.
 - Optional: restore it ahead of time (the next section) so the laptop is ready before an outage.
