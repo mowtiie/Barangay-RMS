@@ -11,9 +11,9 @@
  * of wrong guesses from one IP is throttled. Every lookup, hit or miss, goes to error_log() (user_logs
  * needs a staff user).
  * The response shows only what proves the document is genuine (RA 10173, adviser 2026-10): status,
- * document type, reference code, which numbered copy, release date and validity. It never shows the
- * name of the person, the purpose, or any contact detail; the person checking compares the code and
- * dates with the paper in their hand.
+ * who it was issued to (full name), document type, reference code, which numbered copy, release date
+ * and validity. It never shows the purpose or any contact detail; the person checking compares the
+ * name, code and dates with the paper in their hand.
  * With no code it is a form-first landing page; with a code it shows one result state (genuine,
  * genuine but expired, not found, too many attempts) and a "Checked on" time, since people screenshot
  * it as proof.
@@ -55,7 +55,7 @@ if ($code !== '') {
         // scan can say WHICH copy this is. Tried first; a pre-revision
         // document's QR carries the request-level qr_code_value below.
         $stmt = $pdo->prepare(
-            "SELECT dr.ref_code,
+            "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname,
                     dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name, dr.revoked_at,
                     dr.channel, dr.copies_allowed, dr.copies_granted,
                     dc.copy_no, dc.kind,
@@ -73,7 +73,7 @@ if ($code !== '') {
     }
     if (!$locked_out && $record === null && strlen($code) === 32 && ctype_xdigit($code)) {
         $stmt = $pdo->prepare(
-            "SELECT dr.ref_code,
+            "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname,
                     dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name, dr.revoked_at
              FROM document_request dr
              LEFT JOIN document_type dt ON dr.doc_type = dt.id
@@ -86,7 +86,7 @@ if ($code !== '') {
         $record = $stmt->fetch() ?: null;
     } elseif (!$locked_out && strlen($code) === 6) {
         $stmt = $pdo->prepare(
-            "SELECT dr.ref_code,
+            "SELECT dr.ref_code, dr.firstname, dr.midname, dr.lastname,
                     dr.issued_at, dr.date_modified, dr.date_added, dt.doctype_name, dr.validity_months_at_release, drs.status_name, dr.revoked_at
              FROM document_request dr
              LEFT JOIN document_type dt ON dr.doc_type = dt.id
@@ -520,6 +520,10 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
             <?php endif; ?>
 
             <dl class="verify-details">
+                <div class="verify-details-wide">
+                    <dt>Issued to</dt>
+                    <dd><?= esc(trim($record['firstname'] . ' ' . ($record['midname'] ?? '') . ' ' . $record['lastname'])) ?></dd>
+                </div>
                 <div>
                     <dt>Document</dt>
                     <dd><?= esc($record['doctype_name'] ?? 'Barangay document') ?></dd>
@@ -549,7 +553,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
 
             <div class="verify-warning">
                 <?= $svg('alert') ?>
-                <span>If the reference code, document or dates here differ from the printout in front of you, don't accept the document, and contact the barangay hall.</span>
+                <span>If the name, reference code, document or dates here differ from the printout in front of you, don't accept the document, and contact the barangay hall.</span>
             </div>
 
             <p class="verify-checked">Checked on <?= esc($checked_at) ?></p>
