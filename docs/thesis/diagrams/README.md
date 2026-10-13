@@ -193,6 +193,9 @@ The 15 earlier DFD files (`Fig18` to `Fig27` and `New-DFD-*`) were removed. They
 the email server and the SMS gateway as entities, and had data stores without IDs. The new set is leveled and generated from one model
 (`dfd-generator/`: `php dfd-generator/dfd.php check` validates the notation, `build` rewrites the files).
 
+CBMR is process 9.5 (Generate Reports and Audit Trail), matching the menu where it is a report. Conduct Census (7) now has 7.1 to 7.4, with
+Assign Sitio Health Workers as 7.4. D12 is shared by processes 7 and 9, so it is drawn at Level 1, and Fig49 repeats D3, D4, BHW and SEC beside 9.5.
+
 Notation: external entities are shadowed rectangles, processes are rounded rectangles with the number above the line, data stores are
 open-ended rectangles with a D number, every flow is a labelled arrow. The check fails on a flow between two non-processes, a process
 without an input or an output, a store or entity without a flow, an unlabelled flow, a child process not numbered under its parent, and a

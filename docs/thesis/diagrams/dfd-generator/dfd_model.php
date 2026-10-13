@@ -105,15 +105,14 @@ $DG['44'] = ['file' => 'Fig44-DFD-Court-Reservation', 'level' => 2, 'parent' => 
  ]];
 $DG['45'] = ['file' => 'Fig45-DFD-Census', 'level' => 2, 'parent' => '7', 'fig' => '45',
  'title' => 'Level 2 Data Flow Diagram for Conducting the Census',
- 'procs' => ['7.1' => 'Submit Census Entry', '7.2' => 'Review Census Entries', '7.3' => 'Run Census Round and Field Work', '7.4' => 'Prepare Quarterly CBMR', '7.5' => 'Assign Sitio Health Workers'],
- 'pos' => ['RES' => [0, 0], 'BHW' => [0, 2.2], 'SEC' => [0, 4.6], 'CHA' => [0, 6.8], '7.1' => [2, 0], '7.2' => [2, 1.6], '7.3' => [2, 3.2], '7.4' => [2, 4.8], '7.5' => [2, 6.4],
-           'D3' => [4, 0], 'D11' => [4, 1.4], 'D4' => [4, 2.8], 'D12' => [4, 4.2], 'D14' => [4, 5.6], 'D1' => [4, 7]],
+ 'procs' => ['7.1' => 'Submit Census Entry', '7.2' => 'Review Census Entries', '7.3' => 'Run Census Round and Field Work', '7.4' => 'Assign Sitio Health Workers'],
+ 'pos' => ['RES' => [0, 0], 'BHW' => [0, 2.2], 'SEC' => [0, 1.6], 'CHA' => [0, 4.4], '7.1' => [2, 0], '7.2' => [2, 1.6], '7.3' => [2, 3.2], '7.4' => [2, 4.8],
+           'D3' => [4, 0], 'D11' => [4, 1.4], 'D4' => [4, 2.8], 'D12' => [4, 3.9], 'D14' => [4, 4.8], 'D1' => [4, 5.8]],
  'flows' => [
   ['RES', '7.1', 'Census Answers'], ['BHW', '7.1', 'Census Entries'], ['D3', '7.1', 'Matching Residents'], ['D4', '7.1', 'Household List'], ['7.1', 'D11', 'Pending or Held Entries'], ['7.1', 'RES', 'Submission Status'], ['7.1', 'BHW', 'Entry Status'],
   ['SEC', '7.2', 'Review Decisions'], ['D11', '7.2', 'Pending Entries and Duplicates'], ['D3', '7.2', 'Existing Resident'], ['7.2', 'SEC', 'Side-by-side Comparison'], ['7.2', 'D3', 'Verified Resident'], ['7.2', 'D11', 'Decision Result'], ['7.2', 'RES', 'Rejection Reason'],
   ['CHA', '7.3', 'Round Schedule and Closing'], ['BHW', '7.3', 'Household Visit Entries'], ['D4', '7.3', 'Households and Facilities'], ['7.3', 'D4', 'Facility Updates'], ['7.3', 'D11', 'Pending Member Changes'], ['D12', '7.3', 'Round Records'], ['7.3', 'D12', 'Counted Households and Totals'], ['7.3', 'BHW', 'Households to Visit'], ['7.3', 'CHA', 'Round Progress and Totals'],
-  ['BHW', '7.4', 'Typed Totals'], ['SEC', '7.4', 'Reopen Request and Reason'], ['D3', '7.4', 'Resident Counts'], ['D4', '7.4', 'Household Counts'], ['D12', '7.4', 'Report Draft'], ['7.4', 'D12', 'CBMR Report'], ['7.4', 'SEC', 'CBMR Report'],
-  ['CHA', '7.5', 'Head BHW Choice'], ['BHW', '7.5', 'Sitio Assignment'], ['D1', '7.5', 'Health Worker Accounts'], ['7.5', 'D1', 'Head BHW Flag'], ['D14', '7.5', 'Sitio List'], ['7.5', 'D14', 'Sitio Assignment Record'], ['7.5', 'BHW', 'Assigned Sitios'],
+  ['CHA', '7.4', 'Head BHW Choice'], ['BHW', '7.4', 'Sitio Assignment'], ['D1', '7.4', 'Health Worker Accounts'], ['7.4', 'D1', 'Head BHW Flag'], ['D14', '7.4', 'Sitio List'], ['7.4', 'D14', 'Sitio Assignment Record'], ['7.4', 'BHW', 'Assigned Sitios'],
  ]];
 $DG['46'] = ['file' => 'Fig46-DFD-Census-Submission', 'level' => 3, 'parent' => '7.1', 'fig' => '46',
  'title' => 'Level 3 Data Flow Diagram for Submitting a Census Entry',
@@ -148,13 +147,15 @@ $DG['48'] = ['file' => 'Fig48-DFD-Announcements-and-Chatbot', 'level' => 2, 'par
  ]];
 $DG['49'] = ['file' => 'Fig49-DFD-Reports-and-Audit-Trail', 'level' => 2, 'parent' => '9', 'fig' => '49',
  'title' => 'Level 2 Data Flow Diagram for Generating Reports and the Audit Trail',
- 'procs' => ['9.1' => 'Select Report and Filters', '9.2' => 'Generate Report', '9.3' => 'Export or Print Report', '9.4' => 'Read Audit Trail'],
- 'pos' => ['SEC' => [0, 0], 'BHW' => [0, 1.8], '9.1' => [2, 0.9], '9.2' => [4, 0.9], '9.3' => [6, 0.9], 'D3' => [4, -0.9], 'D4' => [2, -0.9], 'D6' => [6, -0.9], 'CHA' => [0, 4], 'ADM' => [0, 5.6], '9.4' => [4, 4.8], 'D2' => [6, 4.8]],
+ 'procs' => ['9.1' => 'Select Report and Filters', '9.2' => 'Generate Report', '9.3' => 'Export or Print Report', '9.4' => 'Read Audit Trail', '9.5' => 'Prepare Quarterly CBMR'],
+ 'pos' => ['SEC' => [0, 0], 'BHW' => [0, 1.8], '9.1' => [2, 0.9], '9.2' => [4, 0.9], '9.3' => [6, 0.9], 'D3' => [4, -0.9], 'D4' => [2, -0.9], 'D6' => [6, -0.9], 'CHA' => [0, 4], 'ADM' => [0, 5.6], '9.4' => [4, 4.8], 'D2' => [6, 4.8],
+           '9.5' => [4, 8], 'D3@9.5' => [4, 6.5], 'D4@9.5' => [2, 6.5], 'D12' => [6, 8], 'BHW@9.5' => [0, 8], 'SEC@9.5' => [0, 9.6]],
  'flows' => [
   ['SEC', '9.1', 'Report Type and Filters'], ['BHW', '9.1', 'Report Type and Filters'], ['9.1', '9.2', 'Report Request'],
   ['D3', '9.2', 'Resident Data'], ['D4', '9.2', 'Household Data'], ['D6', '9.2', 'Blotter Data'], ['9.2', '9.3', 'Report'],
   ['9.3', 'SEC', 'Printed or Exported Report'], ['9.3', 'BHW', 'Printed or Exported Report'], ['9.3', 'D2', 'Export Record'],
   ['CHA', '9.4', 'Audit Filters'], ['ADM', '9.4', 'Audit Filters'], ['D2', '9.4', 'Audit Entries'], ['9.4', 'CHA', 'Audit Trail Report'], ['9.4', 'ADM', 'Audit Trail Report'],
+  ['BHW@9.5', '9.5', 'Typed Totals'], ['SEC@9.5', '9.5', 'Reopen Request and Reason'], ['D3@9.5', '9.5', 'Resident Counts'], ['D4@9.5', '9.5', 'Household Counts'], ['D12', '9.5', 'Report Draft'], ['9.5', 'D12', 'CBMR Report'], ['9.5', 'SEC@9.5', 'CBMR Report'],
  ]];
 $DG['49a'] = ['file' => 'Fig49a-DFD-Settings-and-Data-Retention', 'level' => 2, 'parent' => '10', 'fig' => '49a',
  'title' => 'Level 2 Data Flow Diagram for Managing Settings and Data Retention',

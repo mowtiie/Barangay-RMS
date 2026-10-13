@@ -12,8 +12,8 @@ function boundary($d) { // flows between a process and an entity or store
     $out = [];
     foreach ($d['flows'] as $f) {
         $a = kind($f[0]); $b = kind($f[1]);
-        if ($a === 'P' && $b !== 'P') $out[] = ['p' => $f[0], 'other' => $f[1], 'dir' => 'o', 'label' => $f[2]];
-        elseif ($b === 'P' && $a !== 'P') $out[] = ['p' => $f[1], 'other' => $f[0], 'dir' => 'i', 'label' => $f[2]];
+        if ($a === 'P' && $b !== 'P') $out[] = ['p' => $f[0], 'other' => explode('@', (string) $f[1])[0], 'dir' => 'o', 'label' => $f[2]];
+        elseif ($b === 'P' && $a !== 'P') $out[] = ['p' => $f[1], 'other' => explode('@', (string) $f[0])[0], 'dir' => 'i', 'label' => $f[2]];
     }
     return $out;
 }
@@ -60,7 +60,7 @@ foreach ($ents as $p => $set) {
         $pos[$e . '@' . $p] = [$colx[$p] * 1.5 + $dx, $top ? 1.25 - $rowInBand * 1.0 : 7.15 + $rowInBand * 1.0];
     }
 }
-$SP = ['D3' => [1.0, 3.7], 'D8' => [2.0, 3.7], 'D9' => [2.85, 3.7], 'D10' => [3.7, 3.7], 'D11' => [5.0, 3.7],
+$SP = ['D12' => [6.0, 4.2], 'D3' => [1.0, 3.7], 'D8' => [2.0, 3.7], 'D9' => [2.85, 3.7], 'D10' => [3.7, 3.7], 'D11' => [5.0, 3.7],
        'D6' => [1.5, 4.7], 'D14' => [2.5, 4.7], 'D1' => [3.3, 4.7], 'D4' => [4.1, 4.7], 'D2' => [5.0, 4.7]];
 foreach ($SP as $k => [$c, $r]) $pos[$k] = [$c * 1.5, $r];
 $DG['36'] = ['file' => 'Fig36-DFD-Level1-System', 'level' => 1, 'parent' => '0', 'fig' => '36', 'title' => 'Level 1 Data Flow Diagram of the Web Based Census Record Management System and E-Services Portal',
@@ -171,8 +171,8 @@ function build($d) {
         if ($n['kind'] === 'E') $cells[] = '<mxCell id="' . $ids[$k] . '" value="' . x($GLOBALS['ENT'][explode('@', $k)[0]]) . '" style="rounded=0;whiteSpace=wrap;html=1;shadow=1;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1"><mxGeometry x="' . $n['x'] . '" y="' . $n['y'] . '" width="' . $n['w'] . '" height="' . $n['h'] . '" as="geometry"/></mxCell>';
         elseif ($n['kind'] === 'P') $cells[] = '<mxCell id="' . $ids[$k] . '" value="' . x('<b>' . $k . '</b><hr size="1">' . ($d['procs'][$k] ?? $k)) . '" style="rounded=1;whiteSpace=wrap;html=1;arcSize=22;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1"><mxGeometry x="' . $n['x'] . '" y="' . $n['y'] . '" width="' . $n['w'] . '" height="' . $n['h'] . '" as="geometry"/></mxCell>';
         else {
-            $cells[] = '<mxCell id="' . $ids[$k] . '" value="' . x($GLOBALS['STO'][$k]) . '" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=1;right=0;top=1;bottom=1;align=left;spacingLeft=52;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1"><mxGeometry x="' . $n['x'] . '" y="' . $n['y'] . '" width="' . $n['w'] . '" height="' . $n['h'] . '" as="geometry"/></mxCell>';
-            $cells[] = '<mxCell id="' . $ids[$k] . 'i" value="' . x($k) . '" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1"><mxGeometry x="' . $n['x'] . '" y="' . $n['y'] . '" width="44" height="' . $n['h'] . '" as="geometry"/></mxCell>';
+            $cells[] = '<mxCell id="' . $ids[$k] . '" value="' . x($GLOBALS['STO'][explode('@', $k)[0]]) . '" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=1;right=0;top=1;bottom=1;align=left;spacingLeft=52;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1"><mxGeometry x="' . $n['x'] . '" y="' . $n['y'] . '" width="' . $n['w'] . '" height="' . $n['h'] . '" as="geometry"/></mxCell>';
+            $cells[] = '<mxCell id="' . $ids[$k] . 'i" value="' . x(explode('@', $k)[0]) . '" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1"><mxGeometry x="' . $n['x'] . '" y="' . $n['y'] . '" width="44" height="' . $n['h'] . '" as="geometry"/></mxCell>';
             $cells[] = '<mxCell id="' . $ids[$k] . 'l" value="" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="' . ($n['x'] + 44) . '" y="' . $n['y'] . '" as="sourcePoint"/><mxPoint x="' . ($n['x'] + 44) . '" y="' . ($n['y'] + $n['h']) . '" as="targetPoint"/></mxGeometry></mxCell>';
         }
     }
@@ -185,7 +185,7 @@ function build($d) {
     }
     $W = 0; $H = 0; foreach ($nodes as $n) { $W = max($W, $n['x'] + $n['w']); $H = max($H, $n['y'] + $n['h']); }
     $xml = '<mxfile host="app.diagrams.net"><diagram id="d1" name="' . x('Figure ' . $d['fig'] . ': ' . $d['title']) . '"><mxGraphModel dx="' . ($W + 80) . '" dy="' . ($H + 80) . '" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="' . ($W + 80) . '" pageHeight="' . ($H + 80) . '" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>' . implode('', $cells) . '</root></mxGraphModel></diagram></mxfile>';
-    return [$xml, ['w' => $W + 80, 'h' => $H + 80, 'nodes' => array_values(array_map(fn($n) => $n + ['label' => $n['kind'] === 'E' ? $GLOBALS['ENT'][explode('@', $n['k'])[0]] : ($n['kind'] === 'S' ? $n['k'] . '  ' . $GLOBALS['STO'][$n['k']] : $n['k'] . '  ' . ($d['procs'][$n['k']] ?? ''))], $nodes)), 'flows' => $pre]];
+    return [$xml, ['w' => $W + 80, 'h' => $H + 80, 'nodes' => array_values(array_map(fn($n) => $n + ['label' => $n['kind'] === 'E' ? $GLOBALS['ENT'][explode('@', $n['k'])[0]] : ($n['kind'] === 'S' ? explode('@', $n['k'])[0] . '  ' . $GLOBALS['STO'][explode('@', $n['k'])[0]] : $n['k'] . '  ' . ($d['procs'][$n['k']] ?? ''))], $nodes)), 'flows' => $pre]];
 }
 $prev = [];
 foreach ($DG as $fig => $d) {
