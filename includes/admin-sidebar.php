@@ -32,7 +32,6 @@ function admin_nav_items(): array
         ]],
 
         ['key' => 'census', 'label' => 'Census', 'children' => [
-            ['key' => 'cbmr', 'label' => 'CBMR', 'path' => '/modules/admin/cbmr/index.php', 'visible' => has_permission('cbmr.view')],
             ['key' => 'survey_review', 'label' => 'Census Review', 'path' => '/modules/admin/survey-review/index.php', 'visible' => has_permission('survey_review.view')],
             ['key' => 'survey_rounds', 'label' => 'Census Rounds', 'path' => '/modules/admin/survey-rounds/index.php', 'visible' => has_permission('survey_rounds.view')],
             ['key' => 'sitio_bhw', 'label' => 'Sitio Health Workers', 'path' => '/modules/admin/sitio-bhw/index.php', 'visible' => has_permission('sitio_bhw.view')],
@@ -51,6 +50,7 @@ function admin_nav_items(): array
         ['key' => 'reports', 'label' => 'Reports', 'children' => [
             ['key' => 'audit_trail', 'label' => 'Audit Trail', 'path' => '/modules/admin/reports/audit-trail.php', 'visible' => in_array($role, [ROLE_ADMIN, ROLE_CHAIRMAN], true)],
             ['key' => 'report_blotter', 'label' => 'Blotter', 'path' => '/modules/admin/reports/blotter.php', 'visible' => has_permission('report_blotter.view')],
+            ['key' => 'cbmr', 'label' => 'CBMR', 'path' => '/modules/admin/cbmr/index.php', 'visible' => has_permission('cbmr.view')],
             ['key' => 'report_deceased', 'label' => 'Deceased Residents', 'path' => '/modules/admin/reports/deceased.php', 'visible' => has_permission('report_deceased.view')],
             ['key' => 'report_education', 'label' => 'Educational Attainment', 'path' => '/modules/admin/reports/education.php', 'visible' => has_permission('report_education.view')],
             ['key' => 'report_employment', 'label' => 'Employment', 'path' => '/modules/admin/reports/employment.php', 'visible' => has_permission('report_employment.view')],
@@ -181,7 +181,7 @@ function report_hints(): array
 {
     return [
         'Audit Trail' => 'Who did what and when, for troubleshooting and oversight.',
-        'CBMR (Quarterly)' => 'The quarterly Community Based Monitoring Report for the whole barangay.',
+        'CBMR' => 'The quarterly Community Based Monitoring Report for the whole barangay.',
         'Blotter' => 'Blotter cases by status and date.',
         'Deceased Residents' => 'Residents recorded as deceased, with date and cause.',
         'Educational Attainment' => 'The highest education of residents, for the ALS (Alternative Learning System) list.',

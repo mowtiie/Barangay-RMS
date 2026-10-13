@@ -172,7 +172,7 @@ The Chairman cannot propose member changes in Field Work (that is the Health Wor
   visit again.
 
 **E. The quarterly CBMR**
-1. Open **Census, CBMR**. The bell shows a reminder when the last quarter has not
+1. Open **Reports, CBMR**. The bell shows a reminder when the last quarter has not
    been handed in.
 2. Under **Start a report for**, choose the quarter and press **Start report**. (A quarter cannot
    be started before it begins, and a quarter can only have one report.)

@@ -149,9 +149,9 @@ Only after verification does the resident get full e-services access.
 The sidebar is permission-driven: a group shows only when at least one of its items is allowed for the signed-in
 role, and items inside a group are alphabetical. "Dispute Records" is module 2.4.1 Dispute Settlement.
 - **Requests & Services:** Announcements (2.3.2), Court Reservations (2.3.1), Document Requests (2.3)
-- **Census:** CBMR (2.5.2), Census Review (2.2.2), Census Rounds (2.5.1)
+- **Census:** Census Review (2.2.2), Census Rounds (2.5.1)
 - **Records:** Blotter Records (2.4), Dispute Records (2.4.1), Households (2.5), Barangay Employee (2.1), Resident Verification (2.2.1), Residents (2.2), Revenue (2.6)
-- **Reports:** Audit Trail, Blotter, Deceased Residents, Educational Attainment, Employment, Gender List, Household Composition, Population, Senior Citizen, Vaccination, Voter Status (2.7)
+- **Reports:** Audit Trail, Blotter, CBMR (2.5.2), Deceased Residents, Educational Attainment, Employment, Gender List, Household Composition, Population, Senior Citizen, Vaccination, Voter Status (2.7)
 - **Settings:** Barangay Information (2.8.5), Blotter Reasons (2.4.2), Data Retention (2.8.7), Document Purposes (2.6.2), Fees & Validity (2.6.1), Sitios (2.8.6)
 - **Administration** (System Administrator only): Backup & Restore (2.8.3), Role Permissions (2.8.4), Staff Accounts (2.8.1)
 
@@ -410,7 +410,7 @@ and resident records; a **round** is a wrapper around a campaign.
   Chairman and Secretary all three; not the System Administrator (the BHW
   having this is outside the approved role table).
 
-### 2.5.2 CBMR (Quarterly Report) *(Census menu)*
+### 2.5.2 CBMR (Quarterly Report) *(Reports menu)*
 The quarterly Community Based Monitoring Report (`modules/admin/cbmr/`; permissions `cbmr.view`, `.edit`, `.submit`, `.reopen`).
 It is listed under **Census** in the sidebar and is not one of the operational reports. The full description of its lines is in
 2.7. In short: the BHW or Secretary starts a quarter and enters the typed totals, then **Submit** freezes the counted figures and
