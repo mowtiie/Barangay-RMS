@@ -102,10 +102,10 @@ spend a few minutes in diagrams.net moving them to untangle the lines
 | `Fig03-Hierarchy-Services` | Figure 3 | Services |
 | `Fig04-Hierarchy-Record-Management-System` | Figure 4 | 2.0, the six groups and each group's modules |
 | `New-Hierarchy-Reports` | Figure 5 | Reports (2.4), 12 reports |
-| `Fig05-Hierarchy-Settings-and-Administration` | Figure 6 | Settings (2.5) and Administration (2.6) |
+| `Fig05-Hierarchy-Settings-and-Utilities` | Figure 6 | Settings (2.5) and Utilities (2.6) |
 
 2.0 follows the staff menu (2026-10-13), and so does the Scope and Limitations draft: Requests 2.1, Census 2.2, Records 2.3, Reports 2.4,
-Settings 2.5, Administration 2.6. These numbers are new and do not match `docs/MODULE_SPEC.md` (for example CBMR is 2.5.2 there and
+Settings 2.5, Utilities 2.6. These numbers are new and do not match `docs/MODULE_SPEC.md` (for example CBMR is 2.5.2 there and
 2.4.3 here). `New-Hierarchy-Resident-Records` and `New-Hierarchy-Revenue-Records` were removed: Resident Verification, Fees and Validity
 and Document Purposes are no longer second-level children of those modules.
 
@@ -115,7 +115,7 @@ and Document Purposes are no longer second-level children of those modules.
 |---|---|
 | 1 to 4 | `Fig01-Hierarchy-System`, `Fig02-Hierarchy-Portal`, `Fig03-Hierarchy-Services`, `Fig04-Hierarchy-Record-Management-System` |
 | 5 | `New-Hierarchy-Reports` |
-| 6 | `Fig05-Hierarchy-Settings-and-Administration` |
+| 6 | `Fig05-Hierarchy-Settings-and-Utilities` |
 | 7 | (Rapid Application Development picture, unchanged) |
 | 8 to 23 | `Fig07-Entity-Resident`, `Fig08-Entity-Document-Request`, `Fig09-Entity-Staff-Account`, `Fig10-Entity-Announcement`, `Fig11-Entity-Court-Reservation`, `Fig12-Entity-Blotter`, `Fig13-Entity-Barangay-Employee`, `New-Entity-Household`, `New-Entity-Census-Submission`, `New-Entity-Census-Round`, `New-Entity-Counted-Household`, `New-Entity-Dispute-Settlement`, `New-Entity-CBMR-Report`, `New-Entity-Sitio`, `New-Entity-Blotter-Reason`, `New-Entity-Possible-Duplicate` |
 | 24 to 36 | `Fig14-ERD-Resident-Document-Request`, `Fig15-ERD-Resident-Announcement`, `Fig16-ERD-Staff-Resident`, `Fig17-ERD-Staff-Announcement`, `New-ERD-Household-Resident`, `New-ERD-Resident-Court-Reservation`, `New-ERD-Census-Submission`, `New-ERD-Document-Request-Transaction`, `New-ERD-Staff-Census-Round-Household`, `New-ERD-Staff-Sitio`, `New-ERD-Staff-CBMR-Report`, `New-ERD-Blotter-Reason-Blotter`, `New-ERD-Possible-Duplicate` |

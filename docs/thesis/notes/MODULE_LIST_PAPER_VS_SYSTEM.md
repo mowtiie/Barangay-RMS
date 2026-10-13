@@ -83,7 +83,7 @@ Status: **same** = same module and name; **renamed** = same module, different na
   Staff My Profile; Downtime copy (read-only laptop copy for when the internet is down), not numbered
 ```
 
-Staff menu groups in the system: Requests & Services, Census, Records, Reports, Settings, Administration.
+Staff menu groups in the system: Requests & Services, Census, Records, Reports, Settings, Utilities.
 
 ## 3. Side by side
 

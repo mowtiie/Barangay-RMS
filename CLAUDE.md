@@ -139,7 +139,7 @@ work here; the System Administrator does NOT (see the role table above).
   **Reports** is one, holding the ten report pages + Audit Trail, and
   there is no longer a `reports/index.php` menu page). Menu groups
   (2026-10-12): Requests & Services, Census, Records, Reports, Settings,
-  Administration; items alphabetical; CBMR sits under Reports;
+  Utilities; items alphabetical; CBMR sits under Reports;
   the matrix UI is `modules/admin/permissions/` (Admin-only via
   `require_role`, logs every toggle); and the three resident e-service
   pages (document-request / court-reservation / census  the `index.php`
