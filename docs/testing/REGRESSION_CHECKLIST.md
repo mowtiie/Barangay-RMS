@@ -743,7 +743,7 @@ scripts, not by clicking, so this is the real click-through.
       filters work; an export appears in the Audit Trail.
 
 ### M3. CBMR (quarterly)
-- [ ] As BHW, **Census > CBMR**: start the current quarter; the bell shows a CBMR item when the
+- [ ] As BHW, **Reports > CBMR**: start the current quarter; the bell shows a CBMR item when the
       last finished quarter is not submitted.
 - [ ] Counted lines (population, houses, toilet/water/garbage, age and sex) are not editable; typed totals are.
 - [ ] **Save draft** keeps the numbers; **Submit report** with a blank total lists what is missing and keeps what you typed.
