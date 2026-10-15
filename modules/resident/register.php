@@ -284,18 +284,6 @@ require __DIR__ . '/partials/header.php';
     </div>
 <?php endif; ?>
 
-<?php if (!$success): ?>
-    <section class="register-checklist" aria-labelledby="register-checklist-title">
-        <h2 id="register-checklist-title">Have these ready before you start</h2>
-        <ul>
-            <li>A <strong>valid government ID</strong> (PhilSys, driver's license, passport, UMID, postal, voter's or senior citizen ID), photographed clearly or scanned. JPG, PNG or PDF, up to 5MB.</li>
-            <li>An <strong>email address you can open</strong> and a <strong>mobile number</strong>.</li>
-            <li>A phone or laptop that can <strong>share its location</strong>. You can register from anywhere, even if you are away from the barangay (for example, working in another city).</li>
-            <li>About five minutes. Staff then review your ID and location.</li>
-        </ul>
-    </section>
-<?php endif; ?>
-
 <style>
     .register-form-wrap {
         max-width: 620px;
@@ -446,14 +434,13 @@ require __DIR__ . '/partials/header.php';
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: var(--spacing-12);
-        flex-wrap: wrap;
+        gap: var(--spacing-16);
         border: 1px solid var(--color-border);
         border-left: 4px solid var(--color-primary);
         border-radius: var(--border-radius-md);
         background-color: var(--color-surface);
         padding: var(--spacing-12) var(--spacing-16);
-        margin-bottom: var(--spacing-24);
+        margin-bottom: var(--spacing-16);
     }
 
     .consent-bar.is-accepted {
@@ -462,9 +449,26 @@ require __DIR__ . '/partials/header.php';
 
     .consent-bar-text {
         margin: 0;
-        flex: 1 1 240px;
+        flex: 1 1 auto;
+        min-width: 0;
         font-size: var(--font-size-small);
         color: var(--color-text);
+    }
+
+    .consent-bar .btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .consent-done {
+        display: block;
+        color: var(--color-success);
+    }
+
+    .consent-detail {
+        display: block;
+        margin-top: 2px;
+        color: var(--color-text-light);
     }
 
     .consent-bar [data-consent-state] {
@@ -473,7 +477,18 @@ require __DIR__ . '/partials/header.php';
 
     .consent-bar:not(.is-accepted) [data-consent-state="locked"],
     .consent-bar.is-accepted [data-consent-state="accepted"] {
-        display: inline;
+        display: block;
+    }
+
+    @media (max-width: 480px) {
+        .consent-bar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .consent-bar .btn {
+            width: 100%;
+        }
     }
 
     /* The floating chatbot button shares the overlay's z-index and comes
@@ -530,6 +545,10 @@ require __DIR__ . '/partials/header.php';
         border-top: 0;
     }
 
+    .register-mismatch {
+        color: var(--color-danger);
+    }
+
     .register-section-title {
         margin: 0 0 var(--spacing-12);
         font-size: var(--font-size-small);
@@ -576,12 +595,11 @@ require __DIR__ . '/partials/header.php';
                     <strong>Terms of Service</strong> and <strong>Privacy Policy</strong>.
                 </span>
                 <span data-consent-state="accepted">
-                    &#10003; You agreed to the <strong>Terms of Service</strong> and
-                    <strong>Privacy Policy</strong>, including the collection of your ID
-                    and location for residency verification.
+                    <strong class="consent-done">&#10003; You agreed to the Terms of Service and Privacy Policy.</strong>
+                    <span class="consent-detail">This includes collecting your ID and location to verify that you live here.</span>
                 </span>
             </p>
-            <button type="button" class="btn btn-secondary" id="consent-open">
+            <button type="button" class="btn btn-secondary btn-sm" id="consent-open">
                 <span data-consent-state="locked">Read &amp; Accept</span>
                 <span data-consent-state="accepted">Review again</span>
             </button>
@@ -656,14 +674,14 @@ require __DIR__ . '/partials/header.php';
                 <h3 class="register-section-title" id="rs-login">Contact and login</h3>
                 <div class="form-group">
                     <label for="contact_no">Contact Number *</label>
-                    <input type="text" id="contact_no" name="contact_no" class="form-input" value="<?= esc($old['contact_no']) ?>" required>
-                    <span class="form-help">e.g. 09171234567  used to text you updates on your requests and reservations.</span>
+                    <input type="tel" id="contact_no" name="contact_no" class="form-input" value="<?= esc($old['contact_no']) ?>" inputmode="tel" autocomplete="tel" maxlength="20" pattern="[0-9+ \(\)\.\-]{7,20}" title="Numbers only, for example 09171234567" data-phone-input required>
+                    <span class="form-help">Numbers only, for example 09171234567. We text you updates about your requests and reservations.</span>
                 </div>
 
                 <div class="form-group">
                     <label for="username">Username *</label>
-                    <input type="text" id="username" name="username" class="form-input" value="<?= esc($old['username']) ?>" minlength="4" required>
-                    <span class="form-help">At least 4 characters. You can log in with either your username or email.</span>
+                    <input type="text" id="username" name="username" class="form-input" value="<?= esc($old['username']) ?>" minlength="4" maxlength="30" pattern="[A-Za-z0-9._\-]{4,30}" autocomplete="username" autocapitalize="none" spellcheck="false" title="4 to 30 letters, numbers, dots, hyphens or underscores, no spaces" required>
+                    <span class="form-help">4 to 30 characters: letters, numbers, dot (.), hyphen (-) or underscore (_), no spaces. You can log in with this or your email.</span>
                 </div>
 
                 <div class="form-row">
@@ -675,7 +693,7 @@ require __DIR__ . '/partials/header.php';
                     <div class="form-group">
                         <label for="password_confirm">Confirm Password *</label>
                         <input type="password" id="password_confirm" name="password_confirm" class="form-input" minlength="8" required>
-                        <span class="form-help">Must match the password above.</span>
+                        <span class="form-help register-mismatch" id="password-match-help" role="status" aria-live="polite"></span>
                     </div>
                 </div>
                 </section>
@@ -832,7 +850,10 @@ require __DIR__ . '/partials/header.php';
 
         // Register stays disabled until everything the server requires is in place; register.php re-checks all of it.
         function updateSubmit() {
-            var passwordsMatch = document.getElementById('password').value === document.getElementById('password_confirm').value;
+            var pw = document.getElementById('password').value;
+            var pwConfirm = document.getElementById('password_confirm').value;
+            var passwordsMatch = pw === pwConfirm;
+            document.getElementById('password-match-help').textContent = pwConfirm !== '' && !passwordsMatch ? 'Passwords do not match.' : '';
             var consent = document.getElementById('accepted_terms').value === '1' && document.getElementById('accepted_privacy').value === '1';
             var located = latInput.value !== '' && lngInput.value !== '' && confirmBox.checked;
             registerBtn.disabled = !(consent && emailOk && located && passwordsMatch && form.checkValidity());
