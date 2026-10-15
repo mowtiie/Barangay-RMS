@@ -261,9 +261,7 @@ require __DIR__ . '/partials/header.php';
 <div class="page-header">
     <h1>Create Your Resident Account</h1>
     <p class="text-muted">
-        Registration has two steps: creating your account, then verification.
-        After you submit, the Chairman or Secretary will review your government ID
-        and location before your account is activated.
+        After you submit, the Chairman or Secretary reviews your government ID and location before your account is activated.
     </p>
 </div>
 
@@ -365,24 +363,8 @@ require __DIR__ . '/partials/header.php';
         margin-bottom: var(--spacing-16);
     }
 
-    .location-callout-header {
-        display: flex;
-        align-items: center;
-        gap: var(--spacing-8);
-        margin-bottom: var(--spacing-12);
-    }
 
-    .location-callout-icon {
-        font-size: 20px;
-        flex-shrink: 0;
-    }
 
-    .location-callout-title {
-        margin: 0;
-        font-weight: var(--font-weight-bold);
-        color: var(--color-text);
-        font-size: var(--font-size-base);
-    }
 
     .location-callout-help {
         margin: 0 0 var(--spacing-12) 0;
@@ -465,11 +447,6 @@ require __DIR__ . '/partials/header.php';
         color: var(--color-success);
     }
 
-    .consent-detail {
-        display: block;
-        margin-top: 2px;
-        color: var(--color-text-light);
-    }
 
     .consent-bar [data-consent-state] {
         display: none;
@@ -596,7 +573,6 @@ require __DIR__ . '/partials/header.php';
                 </span>
                 <span data-consent-state="accepted">
                     <strong class="consent-done">&#10003; You agreed to the Terms of Service and Privacy Policy.</strong>
-                    <span class="consent-detail">This includes collecting your ID and location to verify that you live here.</span>
                 </span>
             </p>
             <button type="button" class="btn btn-secondary btn-sm" id="consent-open">
@@ -681,7 +657,7 @@ require __DIR__ . '/partials/header.php';
                 <div class="form-group">
                     <label for="username">Username *</label>
                     <input type="text" id="username" name="username" class="form-input" value="<?= esc($old['username']) ?>" minlength="4" maxlength="30" pattern="[A-Za-z0-9._\-]{4,30}" autocomplete="username" autocapitalize="none" spellcheck="false" title="4 to 30 letters, numbers, dots, hyphens or underscores, no spaces" required>
-                    <span class="form-help">4 to 30 characters: letters, numbers, dot (.), hyphen (-) or underscore (_), no spaces. You can log in with this or your email.</span>
+                    <span class="form-help">4 to 30 characters: letters, numbers, dot (.), hyphen (-) or underscore (_), no spaces.</span>
                 </div>
 
                 <div class="form-row">
@@ -706,14 +682,8 @@ require __DIR__ . '/partials/header.php';
                     <h2>Your ID and Location</h2>
                 </div>
 
-                <p class="form-help" style="margin-bottom: var(--spacing-16);">
-                    Why we ask: so barangay staff can confirm that you really live in <?= esc(BARANGAY_NAME) ?> before you can use the e-services.
-                    Only the staff who review registrations can see your ID and location. See the
-                    <a href="privacy-policy.php" target="_blank" rel="noopener">Privacy Policy</a> for how long we keep them.
-                </p>
-
                 <section class="register-section" aria-labelledby="rs-id">
-                <h3 class="register-section-title" id="rs-id">Valid government ID</h3>
+                <h3 class="register-section-title" id="rs-id">Your ID</h3>
                 <div class="form-group">
                     <label for="id_document_type">Government ID Type *</label>
                     <select id="id_document_type" name="id_document_type" class="form-select" required>
@@ -742,10 +712,6 @@ require __DIR__ . '/partials/header.php';
                 <h3 class="register-section-title" id="rs-loc">Your location</h3>
                 <!-- Location Verification Callout -->
                 <div class="location-callout">
-                    <div class="location-callout-header">
-                        <div class="location-callout-icon">📍</div>
-                        <h3 class="location-callout-title">Location Verification</h3>
-                    </div>
                     <p class="location-callout-help">
                         We read your device's location once, so staff can see where you registered from. It is not continuous tracking.
                         You can register even if you are outside <?= esc(BARANGAY_NAME) ?> (for example, working in another city); staff review it together with your ID.
