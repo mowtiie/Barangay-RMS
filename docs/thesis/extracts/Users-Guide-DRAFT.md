@@ -46,11 +46,12 @@ as described in the next pages. Each user sees only the modules of the role.
 
 1. Press **Register** on the home page.
 2. Read the **Terms of Service** to the end and press **I Agree and Continue**. Then read the **Privacy Policy** to the end and press **I Agree**.
-3. Type your **First Name**, **Middle Name** (if any) and **Last Name**, your **Email** and **Contact Number**.
-4. Choose a **Username** (at least 4 characters) and a **Password** (at least 8 characters), and type the password again in **Confirm Password**.
-5. Choose the **Government ID Type** and **Upload a Photo/Scan of Your ID**.
-6. Press **Verify My Location**, allow the browser to use your location, and check that the point on the map is near your home. Tick the box that confirms it.
-7. Press **Register**. The Barangay Secretary reviews your ID and location. You can use the services after your account is approved.
+3. Type your **Email** and press **Send code**. Type the 6-digit code that is sent to your email to confirm the address. This step appears when email confirmation is turned on.
+4. Type your **First Name**, **Middle Name** (if any) and **Last Name**, and your **Contact Number**. Use numbers only, for example 09171234567.
+5. Choose a **Username** of 4 to 30 characters (letters, numbers, dot, hyphen or underscore, no spaces) and a **Password** of at least 8 characters, and type the password again in **Confirm Password**.
+6. Choose the **Government ID Type**. If you choose **Other**, type the name of your ID. Then press **Upload a Photo/Scan of Your ID** and choose the file.
+7. Press **Verify My Location** and allow the browser to use your location. A map shows the point. If it does not look right, press **Try again**. You can register even if you are away from the barangay, for example while working in another city.
+8. Press **Register**. The button stays grey until every item above is done. The Barangay Secretary or Chairman reviews your ID and location. To find out if you were approved, try to log in: it tells you if the account is still waiting, or shows the reason if it was not approved. You can use the services after your account is approved.
 
 ## Home Module Instruction
 
@@ -63,6 +64,8 @@ as described in the next pages. Each user sees only the modules of the role.
 3. Press **Get started** on a card to open that service.
 4. Press **Verify a document** to check a document with its QR code or reference code. This needs no login. The page shows only whether the document is genuine, its type, reference code, release date and validity. It does not show the name of the person.
 5. Use **Announcements** and **About** in the top bar to read the news and the information of the barangay.
+6. Scroll to **About** to read the history, the mission and the vision, and to see the current barangay officials with their photos.
+7. Press **FAQ** in the footer to read answers to common questions about registering, documents, payment, the court and privacy. Type a word in **Search the questions** to show only the matching questions.
 
 ## Document Request Instruction
 
