@@ -10,6 +10,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/location-check.php';
+require_once __DIR__ . '/../../../includes/registration-check.php';
 
 require_permission('resident_verification.view');
 
@@ -38,12 +39,13 @@ $sort_columns = [
     'id_type'    => 'id_document_type',
     'registered' => 'date_added',
     'location'   => 'gps_in_boundary',
+    'bhw'        => 'bhw_check_result',
 ];
 $sort = resolve_sort($sort_columns, 'registered', 'asc');
 
 $stmt = $pdo->prepare(
     "SELECT id, firstname, midname, lastname, email, id_document_type, date_added,
-            gps_lat, gps_lng, gps_accuracy_m, gps_in_boundary
+            gps_lat, gps_lng, gps_accuracy_m, gps_in_boundary, bhw_check_result
      FROM resident_records
      WHERE verification_status = 'Pending' AND username IS NOT NULL AND archive IS NULL
      {$sort['sql']}
@@ -77,7 +79,13 @@ $message = get_message();
             <div class="main-content">
                 <div class="page-header">
                     <h1>Resident Verification</h1>
-                    <p class="text-muted">Self-registered accounts awaiting ID and location review.</p>
+                    <p class="text-muted">
+                        <?php if (has_permission('resident_verification.decide')): ?>
+                            Self-registered accounts awaiting ID and location review. A BHW may have checked some first.
+                        <?php else: ?>
+                            Self-registered accounts awaiting review. Open one, look at the ID and location, and add your check. The Secretary or Chairman makes the final decision.
+                        <?php endif; ?>
+                    </p>
                 </div>
 
                 <?php if ($message): ?>
@@ -103,11 +111,12 @@ $message = get_message();
                                 <?= sort_th('id_type', 'ID Type', $sort) ?>
                                 <?= sort_th('registered', 'Date Registered', $sort, 'desc') ?>
                                 <?= sort_th('location', 'Location', $sort) ?>
+                                <?= sort_th('bhw', 'BHW Check', $sort) ?>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($pending)): ?>
-                                <tr><td colspan="7" class="text-center">No pending registrations. All caught up.</td></tr>
+                                <tr><td colspan="8" class="text-center">No pending registrations. All caught up.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($pending as $r): ?>
                                 <tr>
@@ -127,6 +136,7 @@ $message = get_message();
                                     <?php else: ?>
                                         <td><?= location_badge($loc) ?><br><small class="text-muted"><?= esc($loc['detail']) ?></small></td>
                                     <?php endif; ?>
+                                    <td><?= registration_check_badge($r['bhw_check_result']) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

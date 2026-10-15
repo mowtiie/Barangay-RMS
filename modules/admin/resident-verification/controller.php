@@ -1,14 +1,15 @@
 <?php
 /**
- * Approve / Reject from review.php. No page renders here: every path ends in a redirect. The resident
- * is not notified; they find out when they try to log in (modules/resident/login.php reads
- * verification_status).
+ * Approve / Reject / Recommend from review.php. No page renders here: every path ends in a redirect. The
+ * resident is not notified; they find out when they try to log in (modules/resident/login.php reads
+ * verification_status). "recommend" is the BHW's check (includes/registration-check.php) and never changes
+ * the status.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/registration-check.php';
 
-// Single action (approve/reject a registration)  module 2.8.4 key.
-require_permission('resident_verification.decide');
+require_permission('resident_verification.view');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('index.php');
@@ -30,9 +31,11 @@ if ($go_next) {
     $decision = 'approve';
 }
 
-if ($id <= 0 || !in_array($decision, ['approve', 'reject'], true)) {
+if ($id <= 0 || !in_array($decision, ['approve', 'reject', 'recommend'], true)) {
     redirect('index.php', 'Invalid request.', 'error');
 }
+
+require_permission($decision === 'recommend' ? 'resident_verification.recommend' : 'resident_verification.decide');
 
 /** Where to go after a decision: the oldest registration still waiting, or the queue. */
 $after_approve = static function (string $message) use ($pdo, $go_next): void {
@@ -71,6 +74,33 @@ if ($resident['verification_status'] !== VERIFICATION_PENDING) {
 
 $full_name = trim($resident['firstname'] . ' ' . ($resident['midname'] ?? '') . ' ' . $resident['lastname']);
 $staff_id = (int)$_SESSION['user_id'];
+
+if ($decision === 'recommend') {
+    $result = $_POST['recommendation'] ?? '';
+    $note = trim($_POST['check_note'] ?? '');
+    if (!in_array($result, [BHW_CHECK_APPROVE, BHW_CHECK_REJECT], true)) {
+        redirect('review.php?id=' . $id, 'Please choose whether the registration looks fine or you recommend rejecting it.', 'error');
+    }
+    if ($result === BHW_CHECK_REJECT && $note === '') {
+        redirect('review.php?id=' . $id, 'Please add a short note saying why you recommend rejecting it.', 'error');
+    }
+    if (mb_strlen($note) > BHW_CHECK_NOTE_MAX) {
+        redirect('review.php?id=' . $id, 'The note can be at most ' . BHW_CHECK_NOTE_MAX . ' characters.', 'error');
+    }
+
+    $update = $pdo->prepare(
+        "UPDATE resident_records
+         SET bhw_check_by = ?, bhw_check_result = ?, bhw_check_note = ?, bhw_check_date = NOW()
+         WHERE id = ? AND verification_status = 'Pending'"
+    );
+    $update->execute([$staff_id, $result, $note !== '' ? $note : null, $id]);
+
+    if ($update->rowCount() > 0) {
+        log_activity($staff_id, "Checked resident registration #$id, recommends " . ($result === BHW_CHECK_APPROVE ? 'approval' : 'rejection'));
+        redirect('index.php', 'Your check was saved. The Secretary or Chairman makes the final decision.', 'success');
+    }
+    redirect('index.php', 'This registration was already decided.', 'error');
+}
 
 if ($decision === 'approve') {
     $update = $pdo->prepare(

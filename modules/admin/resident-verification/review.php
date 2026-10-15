@@ -10,6 +10,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/location-check.php';
+require_once __DIR__ . '/../../../includes/registration-check.php';
 
 require_permission('resident_verification.view');
 
@@ -27,6 +28,18 @@ if (!$resident) {
 }
 
 $is_pending = $resident['verification_status'] === VERIFICATION_PENDING;
+$can_decide = has_permission('resident_verification.decide');
+$can_recommend = has_permission('resident_verification.recommend');
+
+// The BHW's check, if any. Kept after the decision as part of the record.
+$checker_name = null;
+if (!empty($resident['bhw_check_by'])) {
+    $c = $pdo->prepare('SELECT fname, lname FROM users WHERE id = ?');
+    $c->execute([(int) $resident['bhw_check_by']]);
+    if ($u = $c->fetch()) {
+        $checker_name = trim($u['fname'] . ' ' . $u['lname']);
+    }
+}
 
 // Data retention (includes/data-retention.php): the ID photo and GPS
 // coordinates are erased N days after the approve/reject decision  the
@@ -120,18 +133,20 @@ $message = get_message();
                                     <dt>Full Name</dt>
                                     <dd><?= esc(trim($resident['firstname'] . ' ' . ($resident['midname'] ?? '') . ' ' . $resident['lastname'])) ?></dd>
                                 </div>
-                                <div class="detail-row">
-                                    <dt>Email</dt>
-                                    <dd><?= esc($resident['email'] ?? '') ?></dd>
-                                </div>
-                                <div class="detail-row">
-                                    <dt>Contact Number</dt>
-                                    <dd><?= esc($resident['contact_no'] ?? '') ?></dd>
-                                </div>
-                                <div class="detail-row">
-                                    <dt>Username</dt>
-                                    <dd><?= esc($resident['username'] ?? '') ?></dd>
-                                </div>
+                                <?php if ($can_decide): ?>
+                                    <div class="detail-row">
+                                        <dt>Email</dt>
+                                        <dd><?= esc($resident['email'] ?? '') ?></dd>
+                                    </div>
+                                    <div class="detail-row">
+                                        <dt>Contact Number</dt>
+                                        <dd><?= esc($resident['contact_no'] ?? '') ?></dd>
+                                    </div>
+                                    <div class="detail-row">
+                                        <dt>Username</dt>
+                                        <dd><?= esc($resident['username'] ?? '') ?></dd>
+                                    </div>
+                                <?php endif; ?>
                                 <div class="detail-row">
                                     <dt>Date Registered</dt>
                                     <dd><?= esc(format_date($resident['date_added'], 'F d, Y h:i A')) ?></dd>
@@ -215,8 +230,53 @@ $message = get_message();
                     <?= location_map_assets() ?>
                 <?php endif; ?>
 
+                <!-- BHW CHECK -->
+                <?php if ($resident['bhw_check_result'] || ($is_pending && $can_recommend)): ?>
+                    <div class="card">
+                        <div class="card-header"><h2>BHW Check</h2></div>
+                        <div class="card-body">
+                            <?php if ($resident['bhw_check_result']): ?>
+                                <p style="margin-top:0;">
+                                    <?= registration_check_badge($resident['bhw_check_result']) ?>
+                                    <span class="text-muted">
+                                        <?= esc($checker_name ?? 'A health worker') ?>,
+                                        <?= esc(format_date($resident['bhw_check_date'], 'F d, Y h:i A')) ?>
+                                    </span>
+                                </p>
+                                <?php if (!empty($resident['bhw_check_note'])): ?>
+                                    <p><?= esc($resident['bhw_check_note']) ?></p>
+                                <?php endif; ?>
+                            <?php elseif (!$can_decide): ?>
+                                <p class="text-muted" style="margin-top:0;">Nobody has checked this registration yet.</p>
+                            <?php endif; ?>
+
+                            <?php if ($is_pending && $can_recommend): ?>
+                                <form method="post" action="controller.php" id="check-form">
+                                    <?= csrf_input() ?>
+                                    <input type="hidden" name="id" value="<?= (int)$resident['id'] ?>">
+                                    <input type="hidden" name="decision" value="recommend">
+
+                                    <div class="form-group">
+                                        <label>Your check</label>
+                                        <label><input type="radio" name="recommendation" value="<?= BHW_CHECK_APPROVE ?>" <?= $resident['bhw_check_result'] === BHW_CHECK_APPROVE ? 'checked' : '' ?> required> Looks fine: I recognise this person or the ID and location make sense</label>
+                                        <label><input type="radio" name="recommendation" value="<?= BHW_CHECK_REJECT ?>" <?= $resident['bhw_check_result'] === BHW_CHECK_REJECT ? 'checked' : '' ?>> I recommend rejecting it</label>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="check_note">Note <span class="text-muted">(required if you recommend rejecting)</span></label>
+                                        <textarea id="check_note" name="check_note" class="form-textarea" rows="2" maxlength="<?= BHW_CHECK_NOTE_MAX ?>" placeholder="e.g. Known resident of Sitio ...; or ID is unreadable / not a resident"><?= esc($resident['bhw_check_note'] ?? '') ?></textarea>
+                                    </div>
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn btn-primary"><?= $resident['bhw_check_result'] ? 'Update my check' : 'Save my check' ?></button>
+                                    </div>
+                                </form>
+                                <p class="form-help">This does not approve or reject anything. The Secretary or Chairman makes the final decision.</p>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
                 <!-- APPROVE / REJECT -->
-                <?php if ($is_pending): ?>
+                <?php if ($is_pending && $can_decide): ?>
                     <div class="card">
                         <div class="card-header"><h2>Decision</h2></div>
                         <div class="card-body">
@@ -238,7 +298,7 @@ $message = get_message();
                             </form>
                         </div>
                     </div>
-                <?php else: ?>
+                <?php elseif (!$is_pending): ?>
                     <div class="alert alert-info">
                         This registration was already <?= esc(strtolower($resident['verification_status'])) ?>  no further action needed.
                     </div>
