@@ -710,6 +710,11 @@ Needs a phone with GPS (or Chrome DevTools → Sensors → Location to fake one)
       → blocked with a message.
 - [ ] Fake a location with poor accuracy (DevTools: accuracy 2000)
       → "only accurate to about 2,000 m", no map, can't submit.
+- [ ] **BHW check** (run `migrate-bhw-registration-check.php --apply` first): as the BHW, **Resident Verification** lists pending
+      registrations; **Review** shows the ID and map but no email, contact number or username, and a **BHW Check** form instead of
+      Approve/Reject. Save "Recommend rejecting" without a note: refused. Save "Looks fine" with a note: saved, status still Pending.
+      As the Secretary, the queue shows the **BHW Check** badge and Review shows the check above the decision; the BHW cannot
+      approve (403 on a hand-built request).
 - [ ] As the Secretary, **Resident Verification** shows a **Location**
       column: "Inside Balibago, Lian" / "Near the boundary" / "Outside Balibago, Lian"
       with the accuracy; sorting it puts outside/near first.

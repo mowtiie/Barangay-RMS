@@ -92,6 +92,7 @@ function permission_modules(): array
             'actions' => [
                 'view'   => 'View pending registrations',
                 'decide' => 'Approve / reject a registration',
+                'recommend' => 'Check a registration and recommend approve / reject (the BHW)',
             ],
         ],
         'survey_review' => [
@@ -349,6 +350,10 @@ function permission_default_grants(): array
         ROLE_CHAIRMAN => array_merge($secretary_grants, $crud('officials'), ['barangay_settings.signature', 'document_settings.fees', 'data_retention.edit', 'sitio_bhw.head', 'survey_rounds.manage']),
         ROLE_SECRETARY => $secretary_grants,
         ROLE_BHW => [
+            // 2026-10: the BHW checks pending registrations against what they know of the household and recommends;
+            // the Secretary or Chairman still decides (includes/registration-check.php).
+            'resident_verification.view',
+            'resident_verification.recommend',
             'survey_review.view',
             'survey_review.intake',
             // 2026-10-12: the full resident record, read-only, reached from a household's member list.

@@ -336,6 +336,10 @@ CREATE TABLE resident_records (
   verified_by INT NULL,
   verified_date DATETIME NULL,
   rejection_reason TEXT NULL,
+  bhw_check_by INT NULL,                   -- PROPOSED ADDITION (2026-10): the BHW who checked this pending registration (includes/registration-check.php)
+  bhw_check_result ENUM('Approve','Reject') NULL,   --   their recommendation; only the Secretary/Chairman decides
+  bhw_check_note VARCHAR(255) NULL,
+  bhw_check_date DATETIME NULL,
   last_seen_announcements DATETIME NULL,   -- Phase 9A: unread-announcements bell
   residency_status ENUM('Active','Deceased','Moved Out') NOT NULL DEFAULT 'Active',  -- "weeding": orthogonal to archive
   date_of_death DATE NULL,
@@ -358,6 +362,7 @@ CREATE TABLE resident_records (
   archive DATETIME NULL,
   CONSTRAINT fk_resident_household FOREIGN KEY (household_id) REFERENCES households(id),
   CONSTRAINT fk_resident_verified_by FOREIGN KEY (verified_by) REFERENCES users(id),
+  CONSTRAINT fk_resident_bhw_check_by FOREIGN KEY (bhw_check_by) REFERENCES users(id),
   CONSTRAINT fk_resident_status_updated_by FOREIGN KEY (status_updated_by) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
