@@ -4454,63 +4454,6 @@ table[data-selectable] tbody tr td.text-center {
     line-height: 1.6;
 }
 
-/* ======================================================================
- * Documents guide (modules/resident/document-guide.php)
- * ====================================================================== */
-.guide-steps,
-.guide-docs {
-    max-width: 900px;
-    margin-bottom: var(--spacing-24);
-}
-
-.guide-step-list {
-    padding-left: var(--spacing-24);
-    line-height: 1.6;
-}
-
-.guide-step-list li {
-    margin-bottom: var(--spacing-8);
-}
-
-.guide-docs {
-    display: grid;
-    gap: var(--spacing-16);
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-}
-
-.guide-doc {
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-lg);
-    padding: var(--spacing-16) var(--spacing-24);
-}
-
-.guide-doc h2 {
-    font-size: var(--font-size-large);
-    margin-bottom: var(--spacing-8);
-}
-
-.guide-facts {
-    margin: var(--spacing-12) 0;
-}
-
-.guide-facts div {
-    display: flex;
-    gap: var(--spacing-12);
-    padding: var(--spacing-4, 4px) 0;
-    border-top: 1px solid var(--color-border);
-}
-
-.guide-facts dt {
-    flex: 0 0 90px;
-    color: var(--color-text-light);
-}
-
-.guide-facts dd {
-    margin: 0;
-    font-weight: var(--font-weight-bold);
-}
-
 .reg-status-wrap {
     max-width: 480px;
 }

@@ -118,11 +118,9 @@ Static info: barangay history, mission/vision, purpose of the portal. Since 2026
 officials (`includes/public-officials.php`): active, in-term Punong Barangay, Kagawads, SK Chairperson, Secretary and
 Treasurer from `officials_staffs`, showing name, position and photo only. Other staff and SK members are never listed.
 
-### 1.5 Help *(new, 2026-10, not in the approved proposal, confirm with the adviser)*
-Two public pages, no login, no new tables: the **FAQ** (`faq.php`, content in `includes/faq.php`, live search, FAQPage
-structured data) and the **Documents Guide** (`document-guide.php`: per document, its purpose, fee, validity and common
-purposes, read from `document_type` and `document_purpose`). Answers quote live settings (fees, office hours, court
-policy) so they cannot drift. The chatbot points to both.
+### FAQ (supporting public page, no module number; 2026-10, not in the approved proposal, confirm with the adviser)
+`faq.php` (content in `includes/faq.php`): public, no login, no new tables, live search, FAQPage structured data. Answers
+quote live settings (document fees and validity, office hours, court policy) so they cannot drift. The chatbot points to it.
 
 ### Registration (feeds all of the above)
 Resident signs up with name/contact/email/username/password, then must
