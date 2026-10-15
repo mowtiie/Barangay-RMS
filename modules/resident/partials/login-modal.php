@@ -53,6 +53,7 @@ $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
         </div>
 
         <a href="<?= esc($modal_portal) ?>/register.php" class="btn btn-secondary" style="display: block; text-align: center; width: 100%;">Create an Account</a>
+        <p class="text-muted" style="text-align: center; margin: var(--spacing-12) 0 0;"><a href="<?= esc($modal_portal) ?>/registration-status.php">Just registered? Check your status</a></p>
 
         </div>
 

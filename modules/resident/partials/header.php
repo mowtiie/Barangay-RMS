@@ -14,7 +14,8 @@ require_once __DIR__ . '/../../../includes/seo.php';
 $meta_description = $meta_description ?? SEO_DEFAULT_DESCRIPTION;
 $meta_type = $meta_type ?? 'website';
 $canonical = $canonical ?? seo_default_canonical();
-$meta_img = seo_image($meta_image ?? null);
+$meta_img = seo_image($meta_image ?? null, $meta_image_file ?? null);
+$meta_image_alt = $meta_image_alt ?? $page_title;
 
 // Absolute base for every portal link below. Was relative ("index.php",
 // "services.php", ...) which only worked because every page including
@@ -35,6 +36,7 @@ $nav_script  = basename($_SERVER['SCRIPT_NAME'] ?? '');
 $nav_current = match ($nav_script) {
     'index.php'                                    => 'home',
     'announcements.php', 'announcements-view.php' => 'announcements',
+    'faq.php', 'document-guide.php'                => 'faq',
     default                                        => '',
 };
 $nav_attr = static fn (string $key): string =>
@@ -63,7 +65,11 @@ $nav_attr = static fn (string $key): string =>
     <meta property="og:image:width" content="<?= (int) $meta_img['size'][0] ?>">
     <meta property="og:image:height" content="<?= (int) $meta_img['size'][1] ?>">
     <?php endif; ?>
+    <meta property="og:image:alt" content="<?= esc($meta_image_alt) ?>">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?= esc($page_title) ?>">
+    <meta name="twitter:description" content="<?= esc($meta_description) ?>">
+    <meta name="twitter:image" content="<?= esc($meta_img['url']) ?>">
     <?php if ($gsv = seo_google_verification()): ?>
     <meta name="google-site-verification" content="<?= esc($gsv) ?>">
     <?php endif; ?>
@@ -82,6 +88,7 @@ $nav_attr = static fn (string $key): string =>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
 </head>
 <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
     <div class="resident-container">
         <header class="resident-header">
             <div class="resident-navbar">
@@ -106,6 +113,7 @@ $nav_attr = static fn (string $key): string =>
                         <a href="<?= esc($portal) ?>/index.php"<?= $nav_attr('home') ?>>Home</a>
                         <a href="<?= esc($portal) ?>/index.php#services">Services</a>
                         <a href="<?= esc($portal) ?>/announcements.php"<?= $nav_attr('announcements') ?>>Announcements</a>
+                        <a href="<?= esc($portal) ?>/faq.php"<?= $nav_attr('faq') ?>>FAQ</a>
                         <a href="<?= esc($portal) ?>/index.php#about">About</a>
                     </div>
 
@@ -139,11 +147,11 @@ $nav_attr = static fn (string $key): string =>
             </div>
         </header>
 
-        <main class="resident-content">
+        <main class="resident-content" id="main-content" tabindex="-1">
             <div class="resident-content-inner">
                 <?php $portal_flash = get_message(); ?>
                 <?php if ($portal_flash): ?>
-                    <div class="alert alert-<?= esc($portal_flash['type'] ?? 'info') ?>">
+                    <div class="alert alert-<?= esc($portal_flash['type'] ?? 'info') ?>" role="<?= ($portal_flash['type'] ?? '') === 'error' ? 'alert' : 'status' ?>">
                         <?= esc($portal_flash['text']) ?>
                     </div>
                 <?php endif; ?>

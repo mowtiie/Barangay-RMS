@@ -395,43 +395,66 @@ function initFormValidation() {
 
 /**
  * SUBMIT-BUTTON PROTECTION (prevents double-submit)
- * Nothing currently stops a double-click (or an impatient second click
- * while the first request is still in flight) from firing the same
- * add/edit/archive form twice  e.g. two identical resident records.
- * Disables the submit button once a POST form is actually about to
- * submit, and shows a small spinner in its place via the .is-submitting
- * class (see components.css). Only targets method="post" forms  GET
- * forms (search/filter bars, report date-range filters) aren't
- * state-changing, so there's nothing to protect there.
+ * Once a POST form is really about to submit, every submit button of it is disabled with a spinner
+ * (.is-submitting, components.css) and a second submit event is swallowed, so an impatient
+ * double-click cannot file two payments, bookings or records. Buttons come back when the page is
+ * restored from the back/forward cache (e.g. returning from the payment page) and after 15 s, in case
+ * the response was a file download and the page never navigated. Forms that send via fetch() (chatbot,
+ * login) handle their own busy state. data-no-submit-lock on a form opts out.
  */
 function initSubmitProtection() {
-    const forms = document.querySelectorAll('form[method="post"]');
+    const SAFETY_MS = 15000;
+    const forms = document.querySelectorAll('form[method="post"]:not([data-no-submit-lock])');
 
-    forms.forEach(form => {
-        form.addEventListener('submit', function () {
-            // If HTML5 validation is about to block this submit,
-            // initFormValidation()'s own listener calls
-            // preventDefault()  checking checkValidity() again here
-            // (it's a live DOM check, not tied to that other listener)
-            // keeps this one from disabling a button whose form isn't
-            // actually going anywhere.
-            if (!form.checkValidity()) {
-                return;
-            }
+    function buttonsOf(form) {
+        const own = Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]'));
+        const linked = form.id
+            ? Array.from(document.querySelectorAll('[form="' + form.id + '"]')).filter(function (b) { return b.type === 'submit'; })
+            : [];
+        return own.concat(linked);
+    }
 
-            const submitBtn = form.querySelector('button[type="submit"]');
-            if (!submitBtn || submitBtn.disabled) {
-                return;
-            }
-
-            // Deferred one tick: disabling synchronously inside a
-            // submit handler can, in some browsers, suppress the very
-            // submission it was just approved for.
-            setTimeout(() => {
-                submitBtn.disabled = true;
-                submitBtn.classList.add('is-submitting');
-            }, 0);
+    function unlock(form) {
+        form.dataset.submitting = '';
+        buttonsOf(form).forEach(function (btn) {
+            btn.disabled = false;
+            btn.classList.remove('is-submitting');
+            btn.removeAttribute('aria-busy');
         });
+    }
+
+    forms.forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            if (form.dataset.submitting === '1') {
+                e.preventDefault();
+                return;
+            }
+            // initFormValidation()'s listener cancels the submit when HTML5 validation fails; checkValidity()
+            // is a live DOM check, so a form that is not going anywhere keeps its buttons.
+            if (!form.checkValidity() || e.defaultPrevented) {
+                return;
+            }
+
+            form.dataset.submitting = '1';
+            // Deferred one tick: disabling synchronously inside a submit handler can, in some
+            // browsers, drop the clicked button's name/value from the submission.
+            setTimeout(function () {
+                buttonsOf(form).forEach(function (btn) {
+                    btn.disabled = true;
+                    btn.setAttribute('aria-busy', 'true');
+                    if (btn === e.submitter || buttonsOf(form).length === 1) {
+                        btn.classList.add('is-submitting');
+                    }
+                });
+            }, 0);
+            setTimeout(function () { unlock(form); }, SAFETY_MS);
+        });
+    });
+
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted) {
+            forms.forEach(unlock);
+        }
     });
 }
 
@@ -510,11 +533,20 @@ function initResidentNav() {
     });
 
     // Sticky header: tighter + stronger shadow once the page has moved
-    // (.resident-header.is-scrolled in layout.css).
+    // (.resident-header.is-scrolled in layout.css). Shrinking changes the
+    // page height, which shifts scrollY; a single threshold made the bar
+    // flip back and forth near it, so entering and leaving use different
+    // offsets (hysteresis) wider than the height change.
     const header = document.querySelector('.resident-header');
     if (header) {
         const syncScrolled = function () {
-            header.classList.toggle('is-scrolled', window.scrollY > 8);
+            const y = window.scrollY;
+            const scrolled = header.classList.contains('is-scrolled');
+            if (!scrolled && y > 60) {
+                header.classList.add('is-scrolled');
+            } else if (scrolled && y < 8) {
+                header.classList.remove('is-scrolled');
+            }
         };
         syncScrolled();
         window.addEventListener('scroll', syncScrolled, { passive: true });
@@ -2025,6 +2057,7 @@ function initUI() {
     initChatbot();
     initFormValidation();
     initSubmitProtection();
+    initFaqFilter();
     initDestructiveActions();
     initTableSelection();
     initListFilters();
@@ -2915,4 +2948,37 @@ if (document.readyState === 'loading') {
 } else {
     // DOM is already ready (happens if this script is loaded at the end of the body)
     initUI();
+}
+
+
+/**
+ * FAQ page: live filter over the <details> questions (modules/resident/faq.php). Matches question and
+ * answer text; groups with no match are hidden, and the count is announced politely for screen readers.
+ */
+function initFaqFilter() {
+    const root = document.querySelector('[data-faq]');
+    if (!root) {
+        return;
+    }
+    const input = root.querySelector('#faq-filter');
+    const count = root.querySelector('#faq-count');
+    const empty = root.querySelector('[data-faq-empty]');
+    const items = Array.from(root.querySelectorAll('[data-faq-item]'));
+    const groups = Array.from(root.querySelectorAll('[data-faq-group]'));
+
+    input.addEventListener('input', function () {
+        const q = input.value.trim().toLowerCase();
+        let shown = 0;
+        items.forEach(function (item) {
+            const hit = q === '' || item.textContent.toLowerCase().indexOf(q) !== -1;
+            item.hidden = !hit;
+            item.open = q !== '' && hit;
+            if (hit) { shown++; }
+        });
+        groups.forEach(function (g) {
+            g.hidden = !g.querySelector('[data-faq-item]:not([hidden])');
+        });
+        empty.hidden = shown > 0;
+        count.textContent = q === '' ? '' : shown + (shown === 1 ? ' question matches.' : ' questions match.');
+    });
 }

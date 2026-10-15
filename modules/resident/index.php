@@ -7,6 +7,9 @@
  */
 
 require_once __DIR__ . '/../../includes/init.php';
+require_once __DIR__ . '/../../includes/public-officials.php';
+
+$officials = public_officials($pdo);
 
 // Used for the hero's "Welcome back" line below, and to show the
 // services grid's "Login required" tags to guests only.
@@ -371,6 +374,30 @@ require __DIR__ . '/partials/header.php';
                   // actual founding history and milestones. Kept out of the page
                   // so residents don't see a "(Placeholder)" note. ?>
         </article>
+
+        <?php if ($officials): ?>
+        <article class="about-card about-card--wide" aria-labelledby="officials-title">
+            <div class="about-card-header">
+                <span class="about-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </span>
+                <h3 id="officials-title">Your Barangay Officials</h3>
+            </div>
+            <ul class="official-grid">
+                <?php foreach ($officials as $o): ?>
+                    <li class="official-card">
+                        <?php if ($o['image']): ?>
+                            <img class="official-photo" src="<?= esc(BASE_URL . '/uploads/' . $o['image']) ?>" alt="<?= esc($o['name']) ?>" width="96" height="96" loading="lazy">
+                        <?php else: ?>
+                            <span class="official-photo official-photo--initials" aria-hidden="true"><?= esc(mb_strtoupper(mb_substr($o['name'], 0, 1))) ?></span>
+                        <?php endif; ?>
+                        <span class="official-name"><?= esc($o['name']) ?></span>
+                        <span class="official-position"><?= esc($o['position']) ?></span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </article>
+        <?php endif; ?>
 
         <article class="about-card">
             <div class="about-card-header">

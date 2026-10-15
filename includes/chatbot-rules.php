@@ -65,6 +65,16 @@ function chatbot_rules(): array
                 . "the Barangay Hall (type <strong>contact</strong> for the phone number and email).",
         ],
 
+        // --- Guides: FAQ and the documents guide -------------------------
+        [
+            'triggers' => ['faq', 'frequently asked', 'guide', 'requirements', 'requirement', 'how long', 'valid for', 'validity', 'expire'],
+            'response' =>
+                "The " . chatbot_link('/modules/resident/document-guide.php', 'Documents Guide')
+                . " shows what each document is for, its fee and how long it stays valid. "
+                . "Common questions about registering, paying and the court are in the "
+                . chatbot_link('/modules/resident/faq.php', 'FAQ') . ".",
+        ],
+
         // --- Document requests ---------------------------------------
         [
             'triggers' => [
@@ -169,8 +179,8 @@ function chatbot_rules(): array
 /** The no-keyword-matched response (kept separate so it's easy to find). */
 function chatbot_fallback(): string
 {
-    return "I'm not sure about that &mdash; you can visit the barangay hall or contact "
-        . "staff directly for more help.";
+    return "I'm not sure about that. Try the " . chatbot_link('/modules/resident/faq.php', 'FAQ')
+        . ", or visit the barangay hall or contact staff directly for more help.";
 }
 
 /**

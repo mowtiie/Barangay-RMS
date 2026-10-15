@@ -4396,3 +4396,190 @@ table[data-selectable] tbody tr td.text-center {
     text-align: center;
     font-size: var(--font-size-small);
 }
+
+/* ======================================================================
+ * FAQ page (modules/resident/faq.php): grouped <details> list
+ * ====================================================================== */
+.faq-wrap {
+    max-width: 760px;
+}
+
+.faq-group {
+    margin-bottom: var(--spacing-24);
+}
+
+.faq-group h2 {
+    font-size: var(--font-size-large);
+    margin-bottom: var(--spacing-12);
+}
+
+.faq-item {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    margin-bottom: var(--spacing-8);
+}
+
+.faq-item summary {
+    cursor: pointer;
+    padding: var(--spacing-12) var(--spacing-16);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-12);
+}
+
+.faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq-item summary::after {
+    content: "+";
+    font-size: 1.25em;
+    line-height: 1;
+    color: var(--color-text-light);
+    flex-shrink: 0;
+}
+
+.faq-item[open] summary::after {
+    content: "\2212";
+}
+
+.faq-answer {
+    padding: 0 var(--spacing-16) var(--spacing-16);
+    color: var(--color-text);
+    line-height: 1.6;
+}
+
+/* ======================================================================
+ * Documents guide (modules/resident/document-guide.php)
+ * ====================================================================== */
+.guide-steps,
+.guide-docs {
+    max-width: 900px;
+    margin-bottom: var(--spacing-24);
+}
+
+.guide-step-list {
+    padding-left: var(--spacing-24);
+    line-height: 1.6;
+}
+
+.guide-step-list li {
+    margin-bottom: var(--spacing-8);
+}
+
+.guide-docs {
+    display: grid;
+    gap: var(--spacing-16);
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.guide-doc {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-16) var(--spacing-24);
+}
+
+.guide-doc h2 {
+    font-size: var(--font-size-large);
+    margin-bottom: var(--spacing-8);
+}
+
+.guide-facts {
+    margin: var(--spacing-12) 0;
+}
+
+.guide-facts div {
+    display: flex;
+    gap: var(--spacing-12);
+    padding: var(--spacing-4, 4px) 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.guide-facts dt {
+    flex: 0 0 90px;
+    color: var(--color-text-light);
+}
+
+.guide-facts dd {
+    margin: 0;
+    font-weight: var(--font-weight-bold);
+}
+
+.reg-status-wrap {
+    max-width: 480px;
+}
+
+/* ======================================================================
+ * Register page: "what you will need" checklist
+ * ====================================================================== */
+.register-checklist {
+    max-width: 620px;
+    margin: 0 auto var(--spacing-24);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-16) var(--spacing-24);
+}
+
+.register-checklist h2 {
+    font-size: var(--font-size-large);
+    margin-bottom: var(--spacing-8);
+}
+
+.register-checklist ul {
+    margin: 0 0 var(--spacing-8);
+    padding-left: var(--spacing-24);
+    line-height: 1.7;
+}
+
+/* Officials on the Home About section */
+.official-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--spacing-16);
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+
+.official-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--spacing-4, 4px);
+}
+
+.official-photo {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: var(--spacing-8);
+    background-color: var(--color-border);
+}
+
+.official-photo--initials {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+}
+
+.official-name {
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+}
+
+.official-position {
+    color: var(--color-text-light);
+    font-size: var(--font-size-small);
+}
