@@ -2058,6 +2058,7 @@ function initUI() {
     initFormValidation();
     initSubmitProtection();
     initFaqFilter();
+    initPhoneInputs();
     initDestructiveActions();
     initTableSelection();
     initListFilters();
@@ -2980,5 +2981,20 @@ function initFaqFilter() {
         });
         empty.hidden = shown > 0;
         count.textContent = q === '' ? '' : shown + (shown === 1 ? ' question matches.' : ' questions match.');
+    });
+}
+
+/**
+ * Phone fields (data-phone-input): typing or pasting anything but digits and the usual separators
+ * (+ space ( ) . -) is dropped on the spot. The server still validates the number.
+ */
+function initPhoneInputs() {
+    document.querySelectorAll('input[data-phone-input]').forEach(function (input) {
+        input.addEventListener('input', function () {
+            const clean = input.value.replace(/[^0-9+ ().-]/g, '');
+            if (clean !== input.value) {
+                input.value = clean;
+            }
+        });
     });
 }
