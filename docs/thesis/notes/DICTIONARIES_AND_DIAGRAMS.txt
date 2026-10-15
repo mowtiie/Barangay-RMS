@@ -684,7 +684,7 @@ from the foreign keys (1 = one, N = many).
         schema as text for a tool like dbdiagram.io instead.
 
 ==============================================================================
-PART 4. DATA FLOW DIAGRAMS (Yourdon style): context + 14
+PART 4. DATA FLOW DIAGRAMS (Gane and Sarson style): context + 14
 ==============================================================================
 
 The paper has a context diagram and 10 data flow diagrams (Figures 18 to 27),

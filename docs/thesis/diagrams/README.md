@@ -1,7 +1,7 @@
 # Diagrams (draw.io)
 
 Editable draw.io files for the paper, drawn in the paper's own style: Chen
-entity diagrams (box with attribute ovals), Yourdon-style data flow diagrams
+entity diagrams (box with attribute ovals), Gane and Sarson data flow diagrams
 (rounded numbered processes, open-ended data stores, labelled arrows),
 Times New Roman text. File names carry the paper's figure number where the
 figure already exists; "New-" means no figure exists yet.
