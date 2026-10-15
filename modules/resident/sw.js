@@ -17,7 +17,7 @@
  * =====================================================================
  */
 
-const CACHE_NAME = 'barangay-portal-assets-v3';
+const CACHE_NAME = 'barangay-portal-assets-v4';
 
 // Static offline fallback shown when a page navigation can't reach the
 // server. Resolved against this file so it works under any BASE_URL.

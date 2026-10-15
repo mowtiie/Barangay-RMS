@@ -1046,12 +1046,12 @@ table[data-selectable] tbody tr td.text-center {
     color: var(--color-text-light);
 }
 
-/* No app-wide .btn:disabled look exists (only the list toolbar's), and
-   a not-yet-scrolled "I Agree" has to read as unavailable. */
-.modal--document .btn:disabled {
+/* A disabled button must read as unavailable everywhere (Register, I Agree, ...). */
+.btn:disabled:not(.is-submitting) {
     opacity: 0.45;
     cursor: not-allowed;
     box-shadow: none;
+    filter: grayscale(0.4);
 }
 
 .modal-document-body[hidden],
