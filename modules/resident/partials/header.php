@@ -36,7 +36,6 @@ $nav_script  = basename($_SERVER['SCRIPT_NAME'] ?? '');
 $nav_current = match ($nav_script) {
     'index.php'                                    => 'home',
     'announcements.php', 'announcements-view.php' => 'announcements',
-    'faq.php'                                      => 'faq',
     default                                        => '',
 };
 $nav_attr = static fn (string $key): string =>
@@ -113,7 +112,6 @@ $nav_attr = static fn (string $key): string =>
                         <a href="<?= esc($portal) ?>/index.php"<?= $nav_attr('home') ?>>Home</a>
                         <a href="<?= esc($portal) ?>/index.php#services">Services</a>
                         <a href="<?= esc($portal) ?>/announcements.php"<?= $nav_attr('announcements') ?>>Announcements</a>
-                        <a href="<?= esc($portal) ?>/faq.php"<?= $nav_attr('faq') ?>>FAQ</a>
                         <a href="<?= esc($portal) ?>/index.php#about">About</a>
                     </div>
 
