@@ -271,7 +271,6 @@ require __DIR__ . '/partials/header.php';
     <div class="alert alert-success">
         Your account has been created and is <strong>pending verification</strong>.
         You'll be notified once approved  please check back and try logging in later.
-        <a href="registration-status.php">Check my registration</a> any time.
     </div>
 <?php endif; ?>
 
@@ -287,14 +286,13 @@ require __DIR__ . '/partials/header.php';
 
 <?php if (!$success): ?>
     <section class="register-checklist" aria-labelledby="register-checklist-title">
-        <h2 id="register-checklist-title">Before you start, have these ready</h2>
+        <h2 id="register-checklist-title">Have these ready before you start</h2>
         <ul>
             <li>A <strong>valid government ID</strong> (PhilSys, driver's license, passport, UMID, postal, voter's or senior citizen ID), photographed clearly or scanned. JPG, PNG or PDF, up to 5MB.</li>
             <li>An <strong>email address you can open</strong> and a <strong>mobile number</strong>.</li>
-            <li>A phone or laptop that can <strong>share its location</strong>. Do this step while you are in <?= esc(BARANGAY_NAME) ?>.</li>
+            <li>A phone or laptop that can <strong>share its location</strong>. You can register from anywhere, even if you are away from the barangay (for example, working in another city).</li>
             <li>About five minutes. Staff then review your ID and location.</li>
         </ul>
-        <p class="text-muted">Already registered? <a href="registration-status.php">Check my registration</a>.</p>
     </section>
 <?php endif; ?>
 
@@ -306,8 +304,9 @@ require __DIR__ . '/partials/header.php';
 
     .register-card {
         background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: var(--border-radius-lg);
-        box-shadow: var(--shadow-sm);
+        box-shadow: var(--shadow-md);
         padding: var(--spacing-24);
         margin-bottom: var(--spacing-24);
     }
@@ -317,6 +316,8 @@ require __DIR__ . '/partials/header.php';
         align-items: center;
         gap: var(--spacing-12);
         margin-bottom: var(--spacing-24);
+        padding-bottom: var(--spacing-16);
+        border-bottom: 2px solid var(--color-primary);
     }
 
     .register-card-number {
@@ -485,15 +486,27 @@ require __DIR__ . '/partials/header.php';
         list-style: none;
         display: flex;
         flex-wrap: wrap;
-        gap: var(--spacing-8) var(--spacing-16);
-        margin: 0 0 var(--spacing-16);
-        padding: 0;
+        gap: var(--spacing-8);
+        margin: 0 0 var(--spacing-24);
+        padding: var(--spacing-12) var(--spacing-16);
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--border-radius-lg);
         font-size: var(--font-size-small);
+        color: var(--color-text-light);
+    }
+
+    .register-steps li {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background-color: var(--color-surface-2);
     }
 
     .register-steps li::before {
-        content: 'CB';
-        margin-right: 6px;
+        content: '\25CB';
     }
 
     .register-steps li.is-done {
@@ -502,12 +515,38 @@ require __DIR__ . '/partials/header.php';
     }
 
     .register-steps li.is-done::before {
-        content: '¹3';
+        content: '\2713';
     }
 
-    .register-hint {
-        margin-left: var(--spacing-8);
-        color: var(--color-text);
+    .register-section {
+        padding-top: var(--spacing-16);
+        margin-top: var(--spacing-16);
+        border-top: 1px solid var(--color-border);
+    }
+
+    .register-section:first-of-type {
+        padding-top: 0;
+        margin-top: 0;
+        border-top: 0;
+    }
+
+    .register-section-title {
+        margin: 0 0 var(--spacing-12);
+        font-size: var(--font-size-small);
+        font-weight: var(--font-weight-bold);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--color-text-light);
+    }
+
+    .register-actions {
+        margin-top: var(--spacing-24);
+        padding-top: var(--spacing-16);
+        border-top: 1px solid var(--color-border);
+    }
+
+    .register-actions .btn {
+        width: 100%;
     }
 
     /* While locked, the form is inert (not focusable/clickable)  dim it
@@ -574,6 +613,8 @@ require __DIR__ . '/partials/header.php';
                     <h2>Account Details</h2>
                 </div>
 
+                <section class="register-section" aria-labelledby="rs-email">
+                <h3 class="register-section-title" id="rs-email">Your email</h3>
                 <div class="form-group">
                     <label for="email">Email *</label>
                     <input type="email" id="email" name="email" class="form-input" value="<?= esc($old['email']) ?>" required>
@@ -591,7 +632,10 @@ require __DIR__ . '/partials/header.php';
                         </p>
                     <?php endif; ?>
                 </div>
+                </section>
 
+                <section class="register-section" aria-labelledby="rs-name">
+                <h3 class="register-section-title" id="rs-name">Your name</h3>
                 <div class="form-row-3">
                     <div class="form-group">
                         <label for="firstname">First Name *</label>
@@ -606,8 +650,10 @@ require __DIR__ . '/partials/header.php';
                         <input type="text" id="lastname" name="lastname" class="form-input" value="<?= esc($old['lastname']) ?>" required>
                     </div>
                 </div>
+                </section>
 
-
+                <section class="register-section" aria-labelledby="rs-login">
+                <h3 class="register-section-title" id="rs-login">Contact and login</h3>
                 <div class="form-group">
                     <label for="contact_no">Contact Number *</label>
                     <input type="text" id="contact_no" name="contact_no" class="form-input" value="<?= esc($old['contact_no']) ?>" required>
@@ -632,6 +678,7 @@ require __DIR__ . '/partials/header.php';
                         <span class="form-help">Must match the password above.</span>
                     </div>
                 </div>
+                </section>
             </div>
 
             <!-- Identity Verification Card -->
@@ -647,6 +694,8 @@ require __DIR__ . '/partials/header.php';
                     <a href="privacy-policy.php" target="_blank" rel="noopener">Privacy Policy</a> for how long we keep them.
                 </p>
 
+                <section class="register-section" aria-labelledby="rs-id">
+                <h3 class="register-section-title" id="rs-id">Valid government ID</h3>
                 <div class="form-group">
                     <label for="id_document_type">Government ID Type *</label>
                     <select id="id_document_type" name="id_document_type" class="form-select" required>
@@ -669,7 +718,10 @@ require __DIR__ . '/partials/header.php';
                     <input type="file" id="id_document" name="id_document" accept="image/jpeg,image/png,application/pdf" required data-image-preview>
                     <span class="form-help">JPG, PNG, or PDF. Max 5MB.</span>
                 </div>
+                </section>
 
+                <section class="register-section" aria-labelledby="rs-loc">
+                <h3 class="register-section-title" id="rs-loc">Your location</h3>
                 <!-- Location Verification Callout -->
                 <div class="location-callout">
                     <div class="location-callout-header">
@@ -677,7 +729,8 @@ require __DIR__ . '/partials/header.php';
                         <h3 class="location-callout-title">Location Verification</h3>
                     </div>
                     <p class="location-callout-help">
-                        We use your device's location only to confirm you're within <?= esc(BARANGAY_NAME) ?> &mdash; this is a one-time check, not continuous tracking.
+                        We read your device's location once, so staff can see where you registered from. It is not continuous tracking.
+                        You can register even if you are outside <?= esc(BARANGAY_NAME) ?> (for example, working in another city); staff review it together with your ID.
                     </p>
                     <div class="location-button-group">
                         <button type="button" id="verify-location-btn" class="btn btn-secondary">Verify My Location</button>
@@ -692,7 +745,7 @@ require __DIR__ . '/partials/header.php';
                         </p>
                         <label class="location-confirm">
                             <input type="checkbox" id="location-confirm">
-                            Yes, the blue dot is at or near my home. (If not, click "Try again".)
+                            Yes, the blue dot is where I am right now. (If not, click "Try again".)
                         </label>
                     </div>
                     <input type="hidden" id="gps_lat" name="gps_lat" value="">
@@ -700,13 +753,10 @@ require __DIR__ . '/partials/header.php';
                     <input type="hidden" id="gps_accuracy" name="gps_accuracy" value="">
                     <?= location_map_assets() ?>
                 </div>
+                </section>
 
-                <div class="form-actions" style="margin-top: var(--spacing-24);">
-                    <button type="submit" class="btn btn-primary" id="register-submit"<?= ($otp_on && !$email_confirmed) ? ' disabled' : '' ?>>Register</button>
-                    <?php if ($otp_on): ?>
-                        <span class="register-hint" id="register-submit-hint" role="status"<?= $email_confirmed ? ' hidden' : '' ?>>Register unlocks after you confirm your email at the top of this form.</span>
-                    <?php endif; ?>
-                    <span class="register-hint" id="register-missing-hint" role="status"></span>
+                <div class="register-actions">
+                    <button type="submit" class="btn btn-primary" id="register-submit" disabled>Register</button>
                 </div>
             </div>
         </form>
@@ -777,25 +827,29 @@ require __DIR__ . '/partials/header.php';
         var stepsEl = document.getElementById('register-steps');
         var REQUIRED_MESSAGE = 'We could not read your location. Allow location for this website (tap the padlock or settings icon next to the web address, set Location to Allow), turn on Location/GPS in your phone settings, then press "Verify My Location" again.';
         var MAX_ACCURACY_M = <?= (int) GPS_MAX_ACCURACY_M ?>;
+        var registerBtn = document.getElementById('register-submit');
+        var emailOk = <?= (!$otp_on || $email_confirmed) ? 'true' : 'false' ?>;
+
+        // Register stays disabled until everything the server requires is in place; register.php re-checks all of it.
+        function updateSubmit() {
+            var passwordsMatch = document.getElementById('password').value === document.getElementById('password_confirm').value;
+            var consent = document.getElementById('accepted_terms').value === '1' && document.getElementById('accepted_privacy').value === '1';
+            var located = latInput.value !== '' && lngInput.value !== '' && confirmBox.checked;
+            registerBtn.disabled = !(consent && emailOk && located && passwordsMatch && form.checkValidity());
+        }
 
         // The checklist above the form mirrors what register.php requires; the server still re-checks every item.
         function refreshSteps() {
             if (!stepsEl) { return; }
             var done = {
                 consent: document.getElementById('accepted_terms').value === '1' && document.getElementById('accepted_privacy').value === '1',
-                email: !document.getElementById('email-confirm') || !document.getElementById('register-submit').disabled,
+                email: emailOk,
                 location: latInput.value !== '' && confirmBox.checked
             };
-            var missing = [];
             Array.prototype.forEach.call(stepsEl.querySelectorAll('li'), function (li) {
-                var isDone = !!done[li.dataset.step];
-                li.classList.toggle('is-done', isDone);
-                if (!isDone) { missing.push(li.textContent.trim().toLowerCase()); }
+                li.classList.toggle('is-done', !!done[li.dataset.step]);
             });
-            var hint = document.getElementById('register-missing-hint');
-            if (hint) {
-                hint.textContent = missing.length ? 'Before you register: ' + missing.join(', ') + '.' : '';
-            }
+            updateSubmit();
         }
 
         function setStatus(text, ok) {
@@ -877,8 +931,6 @@ require __DIR__ . '/partials/header.php';
             var sendBtn = document.getElementById('email-confirm-send');
             var codeInput = document.getElementById('email-confirm-code');
             var confirmStatus = document.getElementById('email-confirm-status');
-            var submitBtn = document.getElementById('register-submit');
-            var submitHint = document.getElementById('register-submit-hint');
             var csrf = form.querySelector('input[name="csrf_token"]').value;
             var endpoint = '<?= esc(BASE_URL) ?>/modules/resident/otp.php';
             var confirmedEmail = <?= $email_confirmed ? json_encode(mb_strtolower($old['email'])) : 'null' ?>;
@@ -889,8 +941,7 @@ require __DIR__ . '/partials/header.php';
                 confirmStatus.className = 'email-confirm-status' + (cls ? ' ' + cls : '');
             };
             var setConfirmed = function (yes) {
-                submitBtn.disabled = !yes;
-                submitHint.hidden = yes;
+                emailOk = yes;
                 sendBtn.hidden = yes;
                 if (yes) {
                     codeInput.hidden = true;
@@ -1002,6 +1053,8 @@ require __DIR__ . '/partials/header.php';
         // this alone; a request built without JS at all still has to
         // pass the server-side checks.
         confirmBox.addEventListener('change', refreshSteps);
+        form.addEventListener('input', updateSubmit);
+        form.addEventListener('change', updateSubmit);
         document.addEventListener('register:consent', refreshSteps);
         refreshSteps();
 
