@@ -638,11 +638,13 @@ require __DIR__ . '/partials/header.php';
             <div class="register-card">
                 <div class="register-card-header">
                     <div class="register-card-number">2</div>
-                    <h2>Identity Verification</h2>
+                    <h2>Your ID and Location</h2>
                 </div>
 
                 <p class="form-help" style="margin-bottom: var(--spacing-16);">
-                    Required so we can confirm you're a resident of <?= esc(BARANGAY_NAME) ?> before granting access to e-services.
+                    Why we ask: so barangay staff can confirm that you really live in <?= esc(BARANGAY_NAME) ?> before you can use the e-services.
+                    Only the staff who review registrations can see your ID and location. See the
+                    <a href="privacy-policy.php" target="_blank" rel="noopener">Privacy Policy</a> for how long we keep them.
                 </p>
 
                 <div class="form-group">
@@ -704,6 +706,7 @@ require __DIR__ . '/partials/header.php';
                     <?php if ($otp_on): ?>
                         <span class="register-hint" id="register-submit-hint" role="status"<?= $email_confirmed ? ' hidden' : '' ?>>Register unlocks after you confirm your email at the top of this form.</span>
                     <?php endif; ?>
+                    <span class="register-hint" id="register-missing-hint" role="status"></span>
                 </div>
             </div>
         </form>
@@ -772,7 +775,7 @@ require __DIR__ . '/partials/header.php';
         var confirmBox = document.getElementById('location-confirm');
         var form = document.getElementById('register-form');
         var stepsEl = document.getElementById('register-steps');
-        var REQUIRED_MESSAGE = 'Location access is required to verify residency. Please enable location services.';
+        var REQUIRED_MESSAGE = 'We could not read your location. Allow location for this website (tap the padlock or settings icon next to the web address, set Location to Allow), turn on Location/GPS in your phone settings, then press "Verify My Location" again.';
         var MAX_ACCURACY_M = <?= (int) GPS_MAX_ACCURACY_M ?>;
 
         // The checklist above the form mirrors what register.php requires; the server still re-checks every item.
@@ -783,9 +786,16 @@ require __DIR__ . '/partials/header.php';
                 email: !document.getElementById('email-confirm') || !document.getElementById('register-submit').disabled,
                 location: latInput.value !== '' && confirmBox.checked
             };
+            var missing = [];
             Array.prototype.forEach.call(stepsEl.querySelectorAll('li'), function (li) {
-                li.classList.toggle('is-done', !!done[li.dataset.step]);
+                var isDone = !!done[li.dataset.step];
+                li.classList.toggle('is-done', isDone);
+                if (!isDone) { missing.push(li.textContent.trim().toLowerCase()); }
             });
+            var hint = document.getElementById('register-missing-hint');
+            if (hint) {
+                hint.textContent = missing.length ? 'Before you register: ' + missing.join(', ') + '.' : '';
+            }
         }
 
         function setStatus(text, ok) {
@@ -804,7 +814,7 @@ require __DIR__ . '/partials/header.php';
 
         verifyBtn.addEventListener('click', function () {
             if (!('geolocation' in navigator)) {
-                setStatus(REQUIRED_MESSAGE, false);
+                setStatus('This browser cannot share its location. Try another browser (Chrome or Safari) or a phone, or register in person at the Barangay Hall.', false);
                 return;
             }
 
@@ -845,13 +855,13 @@ require __DIR__ . '/partials/header.php';
                     // doesn't work" even though location IS on and allowed.
                     var message = REQUIRED_MESSAGE;
                     if (error && error.code === error.POSITION_UNAVAILABLE) {
-                        message = 'Your device could not get a location fix. Move to an area with a clearer GPS/Wi-Fi signal and try "Verify My Location" again.';
+                        message = 'Your device could not get a location fix. Move near a window or outdoors, make sure Location/GPS is on, and press "Verify My Location" again.';
                     } else if (error && error.code === error.TIMEOUT) {
                         message = 'Getting your location took too long. Please try "Verify My Location" again.';
                     } else if (error && error.code === error.PERMISSION_DENIED) {
                         message = REQUIRED_MESSAGE;
                     }
-                    setStatus(message, false);
+                    setStatus(message + ' Still stuck? Register in person at the Barangay Hall.', false);
                 },
                 { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
             );
@@ -1011,8 +1021,9 @@ require __DIR__ . '/partials/header.php';
             }
             if (!latInput.value || !lngInput.value) {
                 e.preventDefault();
-                setStatus(REQUIRED_MESSAGE, false);
-                alert(REQUIRED_MESSAGE + ' Click "Verify My Location" before submitting.');
+                var NOT_YET = 'Please verify your location first: press "Verify My Location" and choose Allow when your browser asks.';
+                setStatus(NOT_YET, false);
+                alert(NOT_YET);
                 return;
             }
             if (!confirmBox.checked) {
