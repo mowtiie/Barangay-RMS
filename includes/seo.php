@@ -56,11 +56,19 @@ function seo_default_canonical(): string
     return APP_BASE_URL . $path;
 }
 
-/** Absolute URL of the preview picture, plus its size when known. */
-function seo_image(?string $image): array
+/**
+ * Absolute URL of the preview picture, plus its size when known. $localFile is the same picture on
+ * disk: with it the real width and height are read (getimagesize), so Facebook and Messenger lay the
+ * card out on the first share instead of after a second scrape.
+ */
+function seo_image(?string $image, ?string $localFile = null): array
 {
     if ($image) {
-        return ['url' => $image, 'size' => null];
+        $size = null;
+        if ($localFile !== null && is_file($localFile) && ($info = @getimagesize($localFile))) {
+            $size = [(int) $info[0], (int) $info[1]];
+        }
+        return ['url' => $image, 'size' => $size];
     }
     return ['url' => APP_BASE_URL . SEO_DEFAULT_IMAGE_PATH, 'size' => SEO_DEFAULT_IMAGE_SIZE];
 }

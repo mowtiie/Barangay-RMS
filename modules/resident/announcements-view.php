@@ -40,9 +40,11 @@ $meta_description = seo_summary((string) ($ann['announcement_desc'] ?? '')) ?: '
 $meta_type = 'article';
 $canonical = APP_BASE_URL . '/modules/resident/announcements-view.php?id=' . (int) $ann['id'];
 $images = announcement_image_paths($ann['file_name'] ?? null);
-$meta_image = $images && is_file(__DIR__ . '/../../uploads/' . $images[0])
+$meta_image_file = $images ? __DIR__ . '/../../uploads/' . $images[0] : null;
+$meta_image = $meta_image_file && is_file($meta_image_file)
     ? APP_BASE_URL . '/uploads/' . implode('/', array_map('rawurlencode', explode('/', $images[0])))
     : null;
+$meta_image_alt = $ann['announcement_title'];
 $json_ld = seo_article_json_ld(
     (string) $ann['announcement_title'], $meta_description, $canonical, $meta_image,
     $ann['date_added'] ?? null, $ann['date_modified'] ?? null

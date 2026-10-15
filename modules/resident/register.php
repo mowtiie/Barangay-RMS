@@ -28,7 +28,7 @@ if (isset($_GET['declined'])) {
 $errors = [];
 $old = [
     'firstname' => '', 'midname' => '', 'lastname' => '', 'email' => '', 'contact_no' => '',
-    'username' => '', 'id_document_type' => '',
+    'username' => '', 'id_document_type' => '', 'id_document_other' => '',
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -55,11 +55,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $password_confirm = $_POST['password_confirm'] ?? '';
     $id_document_type = trim($_POST['id_document_type'] ?? '');
+    $id_document_other = trim($_POST['id_document_other'] ?? '');
     $gps_lat = trim($_POST['gps_lat'] ?? '');
     $gps_lng = trim($_POST['gps_lng'] ?? '');
     $gps_accuracy = trim($_POST['gps_accuracy'] ?? '');
 
-    $old = compact('firstname', 'midname', 'lastname', 'email', 'contact_no', 'username', 'id_document_type');
+    $old = compact('firstname', 'midname', 'lastname', 'email', 'contact_no', 'username', 'id_document_type', 'id_document_other');
 
     // Shared rules (includes/input-validation.php): name characters and the
     // database's length limits, email length, a Philippine contact number.
@@ -101,6 +102,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // --- Government ID type ------------------------------------------
     if (!in_array($id_document_type, GOV_ID_TYPES, true)) {
         $errors[] = 'Please select a valid government ID type.';
+    } elseif ($id_document_type === 'Other') {
+        if ($id_document_other === '') {
+            $errors[] = 'Please specify the type of ID you are uploading.';
+        } elseif (mb_strlen($id_document_other) > 40 || !preg_match('/^[\p{L}\p{N} .\/,\'()-]+$/u', $id_document_other)) {
+            $errors[] = 'The ID type can be up to 40 characters: letters, numbers and basic punctuation only.';
+        } else {
+            $id_document_type = 'Other: ' . $id_document_other;
+        }
     }
 
     // --- Government ID upload (required; jpg/png/pdf, MIME-sniffed) --
@@ -195,7 +204,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $contact_no,
                 $username,
                 hash_password($password), // never store the plaintext $password itself
-                $id_document_type,
+                $id_document_type, // 'Other: <specified>' when Other was picked (fits the VARCHAR(50))
                 $id_document_path,
                 (float)$gps_lat,
                 (float)$gps_lng,
@@ -262,6 +271,7 @@ require __DIR__ . '/partials/header.php';
     <div class="alert alert-success">
         Your account has been created and is <strong>pending verification</strong>.
         You'll be notified once approved  please check back and try logging in later.
+        <a href="registration-status.php">Check my registration</a> any time.
     </div>
 <?php endif; ?>
 
@@ -273,6 +283,19 @@ require __DIR__ . '/partials/header.php';
             <?php endforeach; ?>
         </ul>
     </div>
+<?php endif; ?>
+
+<?php if (!$success): ?>
+    <section class="register-checklist" aria-labelledby="register-checklist-title">
+        <h2 id="register-checklist-title">Before you start, have these ready</h2>
+        <ul>
+            <li>A <strong>valid government ID</strong> (PhilSys, driver's license, passport, UMID, postal, voter's or senior citizen ID), photographed clearly or scanned. JPG, PNG or PDF, up to 5MB.</li>
+            <li>An <strong>email address you can open</strong> and a <strong>mobile number</strong>.</li>
+            <li>A phone or laptop that can <strong>share its location</strong>. Do this step while you are in <?= esc(BARANGAY_NAME) ?>.</li>
+            <li>About five minutes. Staff then review your ID and location.</li>
+        </ul>
+        <p class="text-muted">Already registered? <a href="registration-status.php">Check my registration</a>.</p>
+    </section>
 <?php endif; ?>
 
 <style>
@@ -634,6 +657,11 @@ require __DIR__ . '/partials/header.php';
                     </select>
                 </div>
 
+                <div class="form-group" id="id-other-group" hidden>
+                    <label for="id_document_other">Specify the ID type *</label>
+                    <input type="text" id="id_document_other" name="id_document_other" class="form-input" maxlength="40" value="<?= esc($old['id_document_other']) ?>" placeholder="e.g. Pag-IBIG ID">
+                </div>
+
                 <div class="form-group">
                     <label for="id_document">Upload a Photo/Scan of Your ID *</label>
                     <input type="file" id="id_document" name="id_document" accept="image/jpeg,image/png,application/pdf" required data-image-preview>
@@ -720,6 +748,19 @@ require __DIR__ . '/partials/header.php';
 </div>
 
 <script>
+    (function () {
+        var idType = document.getElementById('id_document_type');
+        var idOtherGroup = document.getElementById('id-other-group');
+        var idOther = document.getElementById('id_document_other');
+        function toggleIdOther() {
+            var isOther = idType.value === 'Other';
+            idOtherGroup.hidden = !isOther;
+            idOther.required = isOther;
+        }
+        idType.addEventListener('change', toggleIdOther);
+        toggleIdOther();
+    })();
+
     (function () {
         var verifyBtn = document.getElementById('verify-location-btn');
         var statusEl = document.getElementById('location-status');

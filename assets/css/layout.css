@@ -782,3 +782,25 @@ p:has(> .back-link) {
     white-space: nowrap;
     border-width: 0;
 }
+
+/* Skip link: first tab stop on every public page, visible only when focused. */
+.skip-link {
+    position: absolute;
+    left: var(--spacing-16);
+    top: -100px;
+    z-index: 2000;
+    padding: var(--spacing-8) var(--spacing-16);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border-radius: var(--border-radius-md, 6px);
+    font-weight: var(--font-weight-bold);
+    box-shadow: var(--shadow-lg);
+}
+
+.skip-link:focus {
+    top: var(--spacing-8);
+}
+
+.resident-content:focus {
+    outline: none;
+}

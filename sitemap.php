@@ -16,10 +16,13 @@ $portal = APP_BASE_URL . '/modules/resident';
 $pages = [
     ['loc' => APP_BASE_URL . '/',                          'lastmod' => null],
     ['loc' => $portal . '/announcements.php',              'lastmod' => null],
+    ['loc' => $portal . '/faq.php',                       'lastmod' => null],
+    ['loc' => $portal . '/document-guide.php',            'lastmod' => null],
     ['loc' => $portal . '/privacy-policy.php',             'lastmod' => null],
     ['loc' => $portal . '/terms-of-service.php',           'lastmod' => null],
 ];
 
+$static_count = count($pages);
 $stmt = $pdo->prepare(
     'SELECT id, date_added, date_modified FROM announcements
       WHERE archive IS NULL
@@ -36,8 +39,8 @@ foreach ($stmt as $a) {
     ];
 }
 // The announcements list changes whenever the newest announcement does.
-if (count($pages) > 4) {
-    $pages[1]['lastmod'] = $pages[4]['lastmod'];
+if (count($pages) > $static_count) {
+    $pages[1]['lastmod'] = $pages[$static_count]['lastmod'];
 }
 
 header('Content-Type: application/xml; charset=UTF-8');
