@@ -19,6 +19,22 @@ function faq_peso(float $amount): string
     return $amount > 0 ? 'PHP ' . number_format($amount, 2) : 'free';
 }
 
+/** "Fees and validity: Barangay Clearance PHP 150.00, valid 6 months; ..." from the settings tables. */
+function faq_document_facts(): string
+{
+    global $pdo;
+    require_once __DIR__ . '/document-validity.php';
+    $presets = docreq_validity_presets();
+    $parts = [];
+    foreach ($pdo->query('SELECT id, doctype_name FROM document_type ORDER BY id') as $d) {
+        $id = (int) $d['id'];
+        $months = docreq_validity_months($id);
+        $valid = $months > 0 ? 'valid ' . ($presets[$months] ?? $months . ' months') : 'never expires';
+        $parts[] = esc($d['doctype_name']) . ' ' . esc(faq_peso(docreq_fee($id))) . ', ' . esc($valid);
+    }
+    return 'Fee and validity: ' . implode('; ', $parts) . '.';
+}
+
 /**
  * @return array<string, array<int, array{q: string, a: string}>> group heading => questions
  */
@@ -69,7 +85,7 @@ function faq_groups(): array
             [
                 'q' => 'Which documents can I get online?',
                 'a' => 'Barangay Clearance, Certificate of Indigency, Certificate of Residency and Barangay ID. '
-                    . 'The ' . faq_link('/modules/resident/document-guide.php', 'Documents Guide') . ' shows what each one is for, its fee and how long it stays valid.',
+                    . faq_document_facts() . ' ' . faq_link('/modules/resident/document-request/index.php', 'Request a document') . ' after logging in.',
             ],
             [
                 'q' => 'How fast do I get my document?',

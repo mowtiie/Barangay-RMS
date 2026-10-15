@@ -64,8 +64,6 @@ $footer_tel = preg_replace('/(?!^\+)[^0-9]/', '', $footer_phone);
                 <span>&copy; <?= date('Y') ?> Barangay Balibago, Lian, Batangas</span>
                 <nav class="resident-footer-links" aria-label="Legal">
                     <a href="<?= esc($footer_portal) ?>/faq.php">FAQ</a>
-                    <a href="<?= esc($footer_portal) ?>/document-guide.php">Documents Guide</a>
-                    <a href="<?= esc(BASE_URL) ?>/modules/verify-document.php">Verify a Document</a>
                     <a href="<?= esc($footer_portal) ?>/terms-of-service.php">Terms of Service</a>
                     <a href="<?= esc($footer_portal) ?>/privacy-policy.php">Privacy Policy</a>
                 </nav>

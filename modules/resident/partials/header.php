@@ -36,7 +36,7 @@ $nav_script  = basename($_SERVER['SCRIPT_NAME'] ?? '');
 $nav_current = match ($nav_script) {
     'index.php'                                    => 'home',
     'announcements.php', 'announcements-view.php' => 'announcements',
-    'faq.php', 'document-guide.php'                => 'faq',
+    'faq.php'                                      => 'faq',
     default                                        => '',
 };
 $nav_attr = static fn (string $key): string =>

@@ -65,13 +65,11 @@ function chatbot_rules(): array
                 . "the Barangay Hall (type <strong>contact</strong> for the phone number and email).",
         ],
 
-        // --- Guides: FAQ and the documents guide -------------------------
+        // --- FAQ -------------------------------------------------------
         [
             'triggers' => ['faq', 'frequently asked', 'guide', 'requirements', 'requirement', 'how long', 'valid for', 'validity', 'expire'],
             'response' =>
-                "The " . chatbot_link('/modules/resident/document-guide.php', 'Documents Guide')
-                . " shows what each document is for, its fee and how long it stays valid. "
-                . "Common questions about registering, paying and the court are in the "
+                "Common questions about registering, document fees and how long a document stays valid, paying and the court are in the "
                 . chatbot_link('/modules/resident/faq.php', 'FAQ') . ".",
         ],
 

@@ -17,7 +17,6 @@ $pages = [
     ['loc' => APP_BASE_URL . '/',                          'lastmod' => null],
     ['loc' => $portal . '/announcements.php',              'lastmod' => null],
     ['loc' => $portal . '/faq.php',                       'lastmod' => null],
-    ['loc' => $portal . '/document-guide.php',            'lastmod' => null],
     ['loc' => $portal . '/privacy-policy.php',             'lastmod' => null],
     ['loc' => $portal . '/terms-of-service.php',           'lastmod' => null],
 ];
