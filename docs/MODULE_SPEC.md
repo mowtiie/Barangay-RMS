@@ -245,13 +245,6 @@ upload folder is deny-all), and the GPS location on a map with an **Inside / Nea
 Barangay Balibago, Lian boundary. **Approve** gives the resident full e-services; **Reject** needs a reason, which the
 resident sees on their next login attempt. The resident is not otherwise notified. Every decision goes to the Audit Trail.
 
-> 2026-10 (not in the approved role table or data dictionary, confirm with the adviser): the **Barangay Health Worker** holds
-> `resident_verification.view` and `.recommend`, not `.decide`. On the review page the BHW sees the name, ID photo, location and
-> map (not the email, contact number or username) and saves a check: **Looks fine** or **Recommend rejecting** (a note is required
-> for the latter), kept in `resident_records.bhw_check_by / _result / _note / _date`. It never changes the status. The queue shows a
-> **BHW Check** column the Secretary and Chairman can sort by, and the review page shows the check above the decision. The check stays
-> on the record after the decision. Existing databases: `scripts/migrations/migrate-bhw-registration-check.php --apply`.
-
 ### 2.2.2 Census Review and BHW Intake *(staff)*
 The staff side of the resident census (1.1.3) at `modules/admin/survey-review/` (permissions `survey_review.view`, `.intake`,
 `.decide`). Online submissions, BHW-assisted ones and household reports from residents wait in one queue. An entry that looks like
