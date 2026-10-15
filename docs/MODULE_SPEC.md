@@ -114,7 +114,15 @@ page. Residents get a drop-down notification in the top bar when
 logged in; SMS fallback when they're offline/not logged in.
 
 ### 1.4 About
-Static info: barangay history, mission/vision, purpose of the portal.
+Static info: barangay history, mission/vision, purpose of the portal. Since 2026-10 it also lists the public
+officials (`includes/public-officials.php`): active, in-term Punong Barangay, Kagawads, SK Chairperson, Secretary and
+Treasurer from `officials_staffs`, showing name, position and photo only. Other staff and SK members are never listed.
+
+### 1.5 Help *(new, 2026-10, not in the approved proposal, confirm with the adviser)*
+Two public pages, no login, no new tables: the **FAQ** (`faq.php`, content in `includes/faq.php`, live search, FAQPage
+structured data) and the **Documents Guide** (`document-guide.php`: per document, its purpose, fee, validity and common
+purposes, read from `document_type` and `document_purpose`). Answers quote live settings (fees, office hours, court
+policy) so they cannot drift. The chatbot points to both.
 
 ### Registration (feeds all of the above)
 Resident signs up with name/contact/email/username/password, then must
@@ -122,6 +130,11 @@ verify via **GPS location check** + **uploaded valid government ID**
 (PhilSys, Driver's License, Passport, UMID, Postal ID, Voter's
 ID/Certification, Senior Citizen ID, or other recognized gov't ID).
 Only after verification does the resident get full e-services access.
+
+> 2026-10: the Government ID Type list has an **Other** option that asks the resident to specify the ID (stored as
+> `Other: <text>` in the existing `id_document_type` column). A **Check My Registration** page
+> (`registration-status.php`, same credentials and lockout as login) shows Waiting / Approved / Not approved with the
+> staff's reason. The register page opens with a "what you will need" checklist.
 
 > REVISION (2026-10, per adviser): consent is no longer a single "I have
 > read and agree" checkbox. Opening the registration page first shows a

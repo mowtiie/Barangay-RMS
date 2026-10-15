@@ -74,7 +74,9 @@ documents, that's stale  the four above are canonical.
   > `.decide`.
 - 1.2 Chatbot
 - 1.3 Announcements
-- 1.4 About
+- 1.4 About (also lists the public officials, 2026-10)
+- 1.5 Help *(new, 2026-10)*  public **FAQ** + **Documents Guide** (`faq.php`, `document-guide.php`, `includes/faq.php`); no new tables.
+  Not in the approved proposal, confirm with the adviser.
 
 **2.0 Record Management System**  Chairman + Secretary do the records
 work here; the System Administrator does NOT (see the role table above).
