@@ -396,18 +396,6 @@ require __DIR__ . '/partials/header.php';
         color: var(--color-text-light);
     }
 
-    .location-confirm {
-        display: flex;
-        align-items: flex-start;
-        gap: var(--spacing-8);
-        margin-top: var(--spacing-8);
-        font-weight: var(--font-weight-bold);
-    }
-
-    .location-confirm input {
-        margin-top: 3px;
-    }
-
     /* Consent bar  sits ABOVE the form (outside it) because the form is
        `inert` until consent is given, and this bar's button is how the
        resident reopens the modal. Two states, toggled by the script:
@@ -472,42 +460,6 @@ require __DIR__ . '/partials/header.php';
        later in the DOM, so it would sit on top of the consent modal. */
     body:has(#consent-modal:not([hidden])) #chatbot {
         display: none;
-    }
-
-    .register-steps {
-        list-style: none;
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--spacing-8);
-        margin: 0 0 var(--spacing-24);
-        padding: var(--spacing-12) var(--spacing-16);
-        background-color: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--border-radius-lg);
-        font-size: var(--font-size-small);
-        color: var(--color-text-light);
-    }
-
-    .register-steps li {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 4px 12px;
-        border-radius: 999px;
-        background-color: var(--color-surface-2);
-    }
-
-    .register-steps li::before {
-        content: '\25CB';
-    }
-
-    .register-steps li.is-done {
-        color: var(--color-success);
-        font-weight: var(--font-weight-bold);
-    }
-
-    .register-steps li.is-done::before {
-        content: '\2713';
     }
 
     .register-section {
@@ -588,12 +540,6 @@ require __DIR__ . '/partials/header.php';
                 at the Barangay Hall.
             </div>
         </noscript>
-
-        <ol class="register-steps" id="register-steps" aria-label="What you need before you can register">
-            <li data-step="consent"<?= $consent_given ? ' class="is-done"' : '' ?>>Accept the Terms and Privacy Policy</li>
-            <?php if ($otp_on): ?><li data-step="email"<?= $email_confirmed ? ' class="is-done"' : '' ?>>Confirm your email</li><?php endif; ?>
-            <li data-step="location">Verify your location</li>
-        </ol>
 
         <form method="post" action="register.php" enctype="multipart/form-data" id="register-form"<?= $consent_given ? '' : ' inert' ?>>
             <?= csrf_input() ?>
@@ -724,13 +670,8 @@ require __DIR__ . '/partials/header.php';
                         <div id="location-map" class="location-map" data-location-map
                              data-boundary-url="<?= esc(BASE_URL . LOCATION_BOUNDARY_URL_PATH) ?>"></div>
                         <p class="location-status-text location-map-help">
-                            The blue dot is where your device says you are; the shaded circle is how accurate that is.
-                            The green dashed line is the <?= esc(BARANGAY_NAME) ?> boundary.
+                            The blue dot is your device's location and the green dashed line is the <?= esc(BARANGAY_NAME) ?> boundary.
                         </p>
-                        <label class="location-confirm">
-                            <input type="checkbox" id="location-confirm">
-                            Yes, the blue dot is where I am right now. (If not, click "Try again".)
-                        </label>
                     </div>
                     <input type="hidden" id="gps_lat" name="gps_lat" value="">
                     <input type="hidden" id="gps_lng" name="gps_lng" value="">
@@ -806,9 +747,7 @@ require __DIR__ . '/partials/header.php';
         var accInput = document.getElementById('gps_accuracy');
         var preview = document.getElementById('location-preview');
         var mapEl = document.getElementById('location-map');
-        var confirmBox = document.getElementById('location-confirm');
         var form = document.getElementById('register-form');
-        var stepsEl = document.getElementById('register-steps');
         var REQUIRED_MESSAGE = 'We could not read your location. Allow location for this website (tap the padlock or settings icon next to the web address, set Location to Allow), turn on Location/GPS in your phone settings, then press "Verify My Location" again.';
         var MAX_ACCURACY_M = <?= (int) GPS_MAX_ACCURACY_M ?>;
         var registerBtn = document.getElementById('register-submit');
@@ -821,22 +760,8 @@ require __DIR__ . '/partials/header.php';
             var passwordsMatch = pw === pwConfirm;
             document.getElementById('password-match-help').textContent = pwConfirm !== '' && !passwordsMatch ? 'Passwords do not match.' : '';
             var consent = document.getElementById('accepted_terms').value === '1' && document.getElementById('accepted_privacy').value === '1';
-            var located = latInput.value !== '' && lngInput.value !== '' && confirmBox.checked;
+            var located = latInput.value !== '' && lngInput.value !== '';
             registerBtn.disabled = !(consent && emailOk && located && passwordsMatch && form.checkValidity());
-        }
-
-        // The checklist above the form mirrors what register.php requires; the server still re-checks every item.
-        function refreshSteps() {
-            if (!stepsEl) { return; }
-            var done = {
-                consent: document.getElementById('accepted_terms').value === '1' && document.getElementById('accepted_privacy').value === '1',
-                email: emailOk,
-                location: latInput.value !== '' && confirmBox.checked
-            };
-            Array.prototype.forEach.call(stepsEl.querySelectorAll('li'), function (li) {
-                li.classList.toggle('is-done', !!done[li.dataset.step]);
-            });
-            updateSubmit();
         }
 
         function setStatus(text, ok) {
@@ -848,9 +773,8 @@ require __DIR__ . '/partials/header.php';
             latInput.value = '';
             lngInput.value = '';
             accInput.value = '';
-            confirmBox.checked = false;
             preview.hidden = true;
-            refreshSteps();
+            updateSubmit();
         }
 
         verifyBtn.addEventListener('click', function () {
@@ -879,9 +803,9 @@ require __DIR__ . '/partials/header.php';
                     latInput.value = c.latitude;
                     lngInput.value = c.longitude;
                     accInput.value = acc;
-                    setStatus('Location captured, accurate to about ' + acc.toLocaleString() + ' m. Please check the map below.', true);
+                    setStatus('Location captured, accurate to about ' + acc.toLocaleString() + ' m. Not the right spot? Press "Try again".', true);
                     preview.hidden = false;
-                    refreshSteps();
+                    updateSubmit();
                     if (window.LocationMap) {
                         window.LocationMap.show(mapEl, c.latitude, c.longitude, acc);
                     }
@@ -933,7 +857,7 @@ require __DIR__ . '/partials/header.php';
                 if (yes) {
                     codeInput.hidden = true;
                 }
-                refreshSteps();
+                updateSubmit();
             };
             var post = function (fields) {
                 var body = new FormData();
@@ -1039,11 +963,10 @@ require __DIR__ . '/partials/header.php';
         // GPS fields) and is the actual source of truth. Never trust
         // this alone; a request built without JS at all still has to
         // pass the server-side checks.
-        confirmBox.addEventListener('change', refreshSteps);
         form.addEventListener('input', updateSubmit);
         form.addEventListener('change', updateSubmit);
-        document.addEventListener('register:consent', refreshSteps);
-        refreshSteps();
+        document.addEventListener('register:consent', updateSubmit);
+        updateSubmit();
 
         form.addEventListener('submit', function (e) {
             var password = document.getElementById('password').value;
@@ -1064,12 +987,6 @@ require __DIR__ . '/partials/header.php';
                 var NOT_YET = 'Please verify your location first: press "Verify My Location" and choose Allow when your browser asks.';
                 setStatus(NOT_YET, false);
                 alert(NOT_YET);
-                return;
-            }
-            if (!confirmBox.checked) {
-                e.preventDefault();
-                alert('Please check the map and confirm that the blue dot is at or near your home, or click "Try again".');
-                confirmBox.focus();
                 return;
             }
             // Normally unreachable (the form is inert until both are
