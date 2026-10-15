@@ -130,9 +130,10 @@ ID/Certification, Senior Citizen ID, or other recognized gov't ID).
 Only after verification does the resident get full e-services access.
 
 > 2026-10: the Government ID Type list has an **Other** option that asks the resident to specify the ID (stored as
-> `Other: <text>` in the existing `id_document_type` column). A **Check My Registration** page
-> (`registration-status.php`, same credentials and lockout as login) shows Waiting / Approved / Not approved with the
-> staff's reason. The register page opens with a "what you will need" checklist.
+> `Other: <text>` in the existing `id_document_type` column). The register page opens with a "have these ready" checklist,
+> and Register stays disabled until the whole form is complete (consent, email code, ID, location, passwords). A
+> resident outside the barangay (e.g. working in another city) can still register: the location is a staff screening aid.
+> A resident checks an approval by trying to log in (the login already says pending / not approved with the reason).
 
 > REVISION (2026-10, per adviser): consent is no longer a single "I have
 > read and agree" checkbox. Opening the registration page first shows a

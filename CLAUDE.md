@@ -75,8 +75,8 @@ documents, that's stale  the four above are canonical.
 - 1.2 Chatbot
 - 1.3 Announcements
 - 1.4 About (also lists the public officials, 2026-10)
-- Supporting public pages (no module number, like the Privacy Policy and Terms): the **FAQ** (`faq.php`, `includes/faq.php`, 2026-10)
-  and Check My Registration (`registration-status.php`). No new tables; not in the approved proposal, confirm with the adviser.
+- Supporting public page (no module number, like the Privacy Policy and Terms): the **FAQ** (`faq.php`, `includes/faq.php`, 2026-10);
+  No new tables; not in the approved proposal, confirm with the adviser.
 
 **2.0 Record Management System**  Chairman + Secretary do the records
 work here; the System Administrator does NOT (see the role table above).

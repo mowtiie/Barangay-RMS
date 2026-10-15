@@ -48,12 +48,12 @@ function faq_groups(): array
             [
                 'q' => 'Why do I have to register and be verified?',
                 'a' => 'Barangay documents and the court are for residents, so we confirm you live in ' . esc(BARANGAY_NAME)
-                    . ' before you can use them. Browsing announcements, this FAQ and the documents guide needs no account.',
+                    . ' before you can use them. Browsing announcements and this FAQ needs no account.',
             ],
             [
                 'q' => 'What do I need to register?',
                 'a' => 'Your name, a mobile number, an email address you can open (we may send it a confirmation code), a username and password, '
-                    . 'a clear photo or scan of one valid government ID, and a phone or laptop that can share its location while you are in the barangay. '
+                    . 'a clear photo or scan of one valid government ID, and a phone or laptop that can share its location (you can register even if you are away from the barangay, for example working in another city). '
                     . faq_link('/modules/resident/register.php', 'Start registering') . '.',
             ],
             [
@@ -63,17 +63,18 @@ function faq_groups(): array
             ],
             [
                 'q' => 'Why does the site ask for my location?',
-                'a' => 'Only to confirm you are inside ' . esc(BARANGAY_NAME) . '. It is a one-time check when you register, not tracking. '
-                    . 'Staff see the result while reviewing your registration. See the ' . faq_link('/modules/resident/privacy-policy.php', 'Privacy Policy') . ' for how it is kept.',
+                'a' => 'So staff can see where you registered from when they review your registration. It is read once, not tracking. '
+                    . 'You can still register from outside ' . esc(BARANGAY_NAME) . ', for example if you work in another city.'
+                    . ' See the ' . faq_link('/modules/resident/privacy-policy.php', 'Privacy Policy') . ' for how it is kept.',
             ],
             [
-                'q' => 'How long does verification take, and how do I check it?',
-                'a' => 'The Chairman or Secretary reviews each registration. Use '
-                    . faq_link('/modules/resident/registration-status.php', 'Check my registration') . ' with your username (or email) and password to see whether you are still waiting, approved or not approved.',
+                'q' => 'How do I know if my registration was approved?',
+                'a' => 'The Chairman or Secretary reviews each registration. Try logging in with your username (or email) and password: if you get in, you are approved. '
+                    . 'If it is still being reviewed, the login window tells you so, and if it was not approved it shows the reason.',
             ],
             [
                 'q' => 'My registration was not approved. What now?',
-                'a' => 'The reason is shown on the registration status page. Common causes are an ID that is blurry or cut off, or a name that does not match the ID. '
+                'a' => 'The login window shows the reason. Common causes are an ID that is blurry or cut off, or a name that does not match the ID. '
                     . 'Please visit the ' . $hall . ' for assistance. Your username and email stay tied to that registration, so staff will sort it out with you there.',
             ],
             [
