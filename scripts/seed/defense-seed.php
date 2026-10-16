@@ -1,9 +1,11 @@
 <?php
 /**
  * One command that builds the defense demo from nothing: resets the database (setup-database.php --drop, which also
- * seeds the permissions), empties the uploads, loads the mock accounts and sample records (seed-demo-data.php --mode=mock),
+ * seeds the permissions), empties the uploads, loads the demo accounts and sample records (seed-demo-data.php --mode=mock),
  * names the Head BHW, then checks the result and prints the logins. Demo laptop only: it refuses a live address.
- * Run: php scripts/seed/defense-seed.php --yes [--bulk=100] [--keep-uploads] [--save-credentials]
+ * Run: php scripts/seed/defense-seed.php --yes [--bulk=25] [--keep-uploads] [--allow-live]
+ * --allow-live: for a live host that is itself the demo site. It never drops the database: empty the database and import
+ * docs/DATABASE_SCHEMA.sql in phpMyAdmin first (the seeder refuses a database that already has users).
  * Without --yes it only reports what it would do.
  */
 
@@ -15,8 +17,8 @@ if (PHP_SAPI !== 'cli') {
 $root = dirname(__DIR__, 2);
 $yes = in_array('--yes', $argv, true);
 $keep_uploads = in_array('--keep-uploads', $argv, true);
-$save = in_array('--save-credentials', $argv, true);
-$bulk = 100;
+$allow_live = in_array('--allow-live', $argv, true);
+$bulk = 25;
 foreach ($argv as $arg) {
     if (preg_match('/^--bulk=(\d+)$/', $arg, $m)) {
         $bulk = (int) $m[1];
@@ -60,9 +62,9 @@ line('=====================================================================');
 $base = trim((string) ($env['APP_BASE_URL'] ?? ''));
 $host = $base !== '' ? strtolower((string) parse_url($base, PHP_URL_HOST)) : 'localhost';
 $is_demo_host = in_array($host, ['localhost', '127.0.0.1', '::1', '[::1]'], true) || str_contains($host, 'ngrok');
-if (!$is_demo_host || trim((string) ($env['STAFF_HOST'] ?? '')) !== '') {
+if (!$allow_live && (!$is_demo_host || trim((string) ($env['STAFF_HOST'] ?? '')) !== '')) {
     fwrite(STDERR, "REFUSED: .env looks like a live site (APP_BASE_URL host '{$host}' or STAFF_HOST is set).\n");
-    fwrite(STDERR, "This script erases the whole database. Run it only on the demo laptop.\n");
+    fwrite(STDERR, "This script erases the whole database. Run it only on the demo laptop, or add --allow-live for a live demo site.\n");
     exit(1);
 }
 line(' Target database : ' . ($env['DB_NAME'] ?? '(DB_NAME missing)') . ' on ' . ($env['DB_HOST'] ?? 'localhost'));
@@ -74,32 +76,37 @@ line();
 // ---- .env check for the demo -----------------------------------------------------------------------------------
 line('.env check (the demo wants these):');
 $warnings = 0;
-$warnings += status(($env['OTP_ENABLED'] ?? '') === '0' ? 'OK' : 'WARN', 'OTP_ENABLED=0', 'mock emails cannot receive login codes') ? 0 : 1;
+$otp_on = ($env['OTP_ENABLED'] ?? '') !== '0';
+$mail_set = trim((string) ($env['MAIL_HOST'] ?? '')) !== '';
+$warnings += status(!$otp_on || $mail_set ? 'OK' : 'WARN', $otp_on ? 'Login codes on, mail set up' : 'OTP_ENABLED=0', $otp_on && !$mail_set ? 'MAIL_HOST is blank: codes only land in uploads/mail-preview/' : '') ? 0 : 1;
 $warnings += status(($env['DATA_RETENTION_ENABLED'] ?? '') === '0' ? 'OK' : 'WARN', 'DATA_RETENTION_ENABLED=0', 'or the demo data is purged') ? 0 : 1;
 $sk = (string) ($env['PAYMONGO_SECRET_KEY'] ?? '');
 $warnings += status(str_starts_with($sk, 'sk_test_') ? 'OK' : 'WARN', 'PayMongo test keys', $sk === '' ? 'blank: online payment will not work' : '') ? 0 : 1;
-$warnings += status(str_contains($host, 'ngrok') ? 'OK' : 'WARN', 'APP_BASE_URL is the ngrok address', 'needed for the PayMongo webhook and QR codes') ? 0 : 1;
-$warnings += status(trim((string) ($env['MAIL_HOST'] ?? '')) === '' ? 'OK' : 'WARN', 'MAIL_HOST blank', 'otherwise notices to the mock accounts bounce (harmless)') ? 0 : 1;
+$warnings += status(str_contains($host, 'ngrok') || ($allow_live && str_starts_with($base, 'https://')) ? 'OK' : 'WARN', $allow_live ? 'APP_BASE_URL is the https site address' : 'APP_BASE_URL is the ngrok address', 'needed for the PayMongo webhook and QR codes') ? 0 : 1;
 $warnings += status(is_file($root . '/docs/guides/demo-assets/sample-gov-id.png') ? 'OK' : 'WARN', 'Sample ID image present') ? 0 : 1;
 line();
 
 if (!$yes) {
     line('Plan (nothing changed yet):');
-    line('  1. Drop and recreate the database, import the schema, seed the permissions');
+    line($allow_live ? '  1. Keep the database as it is (it must hold the empty schema, no users)' : '  1. Drop and recreate the database, import the schema, seed the permissions');
     line('  2. ' . ($keep_uploads ? 'Keep' : 'Empty') . ' the uploaded files');
-    line('  3. Load the mock accounts and ' . $bulk . ' sample records of each kind');
+    line('  3. Load the demo accounts and ' . $bulk . ' sample records of each kind');
     line('  4. Name the Head BHW, then check the result');
     line();
-    line('Run again with --yes to do it. THIS ERASES THE DATABASE.');
+    line($allow_live ? 'Run again with --yes to load the demo data into this database.' : 'Run again with --yes to do it. THIS ERASES THE DATABASE.');
     exit(0);
 }
 
 // ---- 1. database -----------------------------------------------------------------------------------------------
-line('1. Resetting the database...');
-[$code] = run_script($root, [$root . '/scripts/setup/setup-database.php', '--apply', '--drop']);
-if ($code !== 0) {
-    fwrite(STDERR, "\nFAILED at step 1. Is MySQL running and is .env correct?\n");
-    exit(1);
+if ($allow_live) {
+    line('1. Keeping the database (--allow-live). The seeder stops if it already has users.');
+} else {
+    line('1. Resetting the database...');
+    [$code] = run_script($root, [$root . '/scripts/setup/setup-database.php', '--apply', '--drop']);
+    if ($code !== 0) {
+        fwrite(STDERR, "\nFAILED at step 1. Is MySQL running and is .env correct?\n");
+        exit(1);
+    }
 }
 
 // ---- 2. uploads ------------------------------------------------------------------------------------------------
@@ -112,18 +119,18 @@ if ($keep_uploads) {
 }
 
 // ---- 3. accounts and sample records ----------------------------------------------------------------------------
-line("\n3. Loading the mock accounts and sample records...");
+line("\n3. Loading the demo accounts and sample records...");
 [$code, $seed_out] = run_script($root, [$root . '/scripts/seed/seed-demo-data.php', '--yes', '--mode=mock', '--bulk=' . $bulk], true);
-line(strstr($seed_out, 'Done. Mock accounts created', true) ?: $seed_out);
+line(strstr($seed_out, 'Done. Accounts created', true) ?: $seed_out);
 if ($code !== 0) {
     fwrite(STDERR, "\nFAILED at step 3.\n");
     exit(1);
 }
 $logins = [];
-if (preg_match('/Role\s+Username\s+Password\n(.*?)\n\n/s', $seed_out, $m)) {
+if (preg_match('/Role\s+Username\n(.*?)\n\n/s', $seed_out, $m)) {
     foreach (explode("\n", trim($m[1])) as $row) {
-        if (preg_match('/^\s*(.{1,24}?)\s{2,}(\S+)\s+(\S+)\s*$/', $row, $c)) {
-            $logins[] = [trim($c[1]), $c[2], $c[3]];
+        if (preg_match('/^\s*(.{1,24}?)\s{2,}(\S+)\s*$/', $row, $c)) {
+            $logins[] = [trim($c[1]), $c[2]];
         }
     }
 }
@@ -133,7 +140,7 @@ line("\n4. Final touches and checks...");
 require_once $root . '/config/db.php'; // $pdo, now that the database exists
 
 $pdo->exec("UPDATE users SET is_head_bhw = 0");
-$pdo->exec("UPDATE users SET is_head_bhw = 1 WHERE username = 'mock.bhw' AND archive IS NULL");
+$pdo->exec("UPDATE users SET is_head_bhw = 1 WHERE username = 'carlo.perez28' AND archive IS NULL");
 
 $count = static fn (string $sql): int => (int) $pdo->query($sql)->fetchColumn();
 $failed = 0;
@@ -143,7 +150,7 @@ $checks = [
     ['The Health Worker covers a sitio', $count("SELECT COUNT(*) FROM sitios WHERE bhw_user_id IS NOT NULL AND archive IS NULL") >= 1],
     ['Seven sitios', $count("SELECT COUNT(*) FROM sitios WHERE archive IS NULL") >= 7],
     ['Residents seeded', $count("SELECT COUNT(*) FROM resident_records WHERE archive IS NULL") >= $bulk],
-    ['A verified portal login (mock.resident)', $count("SELECT COUNT(*) FROM resident_records WHERE username = 'mock.resident' AND verification_status = 'Verified'") === 1],
+    ['A verified portal login (juan.delacruz22)', $count("SELECT COUNT(*) FROM resident_records WHERE username = 'juan.delacruz22' AND verification_status = 'Verified'") === 1],
     ['A scheduled census round and a closed one', $count("SELECT COUNT(*) FROM survey_rounds WHERE status = 'Open'") === 1 && $count("SELECT COUNT(*) FROM survey_rounds WHERE status = 'Closed'") >= 1],
     ['CBMR reports', $count("SELECT COUNT(*) FROM cbmr_reports") >= 3],
     ['Announcements', $count("SELECT COUNT(*) FROM announcements") >= 4],
@@ -166,14 +173,14 @@ if ($failed > 0) {
     line('=====================================================================');
     exit(1);
 }
-line(' Ready. The passwords below are shown ONLY NOW (the database keeps hashes).');
+line(' Ready. Sign in with the passwords you chose for these accounts (only hashes are stored).');
 line('=====================================================================');
 line();
-printf("  %-24s %-18s %s\n", 'Role', 'Username', 'Password');
-foreach ($logins as [$role, $username, $password]) {
-    printf("  %-24s %-18s %s\n", $role, $username, $password);
+printf("  %-24s %s\n", 'Role', 'Username');
+foreach ($logins as [$role, $username]) {
+    printf("  %-24s %s\n", $role, $username);
 }
-printf("  %-24s %-18s %s\n", 'New resident (live)', 'maribel.aguilar', 'Demo-Pass-2026');
+printf("  %-24s %s\n", 'New resident (live)', 'maribel.aguilar (register her during the demo)');
 line();
 $site = $base !== '' ? $base : 'http://localhost' . ($env['BASE_URL'] ?? '');
 line('  Staff login     : ' . $site . '/modules/admin/login.php   (or ' . $site . '/staff)');
@@ -187,17 +194,5 @@ line('  - Upload the Punong Barangay\'s signature and the seals in Settings if y
 line('  - Do not click Backup Restore, Close round, or anything under Data Retention.');
 if ($warnings > 0) {
     line("  - {$warnings} .env warning(s) above: fix them or accept them knowingly.");
-}
-
-if ($save) {
-    $file = $root . '/docs/guides/demo-assets/credentials.local.txt';
-    $text = "Defense demo logins (made " . date('Y-m-d H:i') . "). Mock accounts on a demo database only. This file is git-ignored.\n\n";
-    foreach ($logins as [$role, $username, $password]) {
-        $text .= sprintf("%-24s %-18s %s\n", $role, $username, $password);
-    }
-    $text .= sprintf("%-24s %-18s %s\n", 'New resident (live)', 'maribel.aguilar', 'Demo-Pass-2026');
-    file_put_contents($file, $text);
-    line();
-    line('Saved the logins to docs/guides/demo-assets/credentials.local.txt (git-ignored). Delete it after the defense.');
 }
 exit(0);

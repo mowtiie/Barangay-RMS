@@ -1,5 +1,5 @@
 """Rebuild the isolated test copy of the app from the repository, reset its database, and run every suite from scratch."""
-import os, re, subprocess, sys, time, json, shutil
+import os, secrets, re, subprocess, sys, time, json, shutil
 
 SCR = os.path.dirname(os.path.abspath(__file__))
 os.chdir(SCR)
@@ -38,9 +38,17 @@ def main(only=None):
     open(p, 'w', encoding='utf-8').write(s.replace('https://api.paymongo.com/v1', 'http://127.0.0.1:8098/v1'))
     # 2. fresh database + mock accounts
     subprocess.run([PHP, 'scripts/setup/setup-database.php', '--apply', '--drop'], cwd=app, check=True, capture_output=True)
-    out = subprocess.run([PHP, 'scripts/seed/seed-demo-data.php', '--mode=mock', '--yes'], cwd=app, check=True, capture_output=True, text=True).stdout
-    creds = re.findall(r'^\s+(?:System Administrator|Barangay Chairman|Barangay Secretary|Barangay Health Worker|Resident)\s+(mock\.\w+)\s+(\S+)\s*$', out, flags=re.M)
-    assert len(creds) == 5, out
+    subprocess.run([PHP, 'scripts/seed/seed-demo-data.php', '--mode=mock', '--yes', '--bulk=50'], cwd=app, check=True, capture_output=True, text=True)
+    # the suites log in as these test names with random passwords (the seeded demo logins are not used here)
+    names = [('users', 'vrixzandro.eliponga05', 'mock.admin'), ('users', 'dave.ferrer82', 'mock.chairman'), ('users', 'tristan.cabasis23', 'mock.secretary'),
+             ('users', 'carlo.perez28', 'mock.bhw'), ('resident_records', 'juan.delacruz22', 'mock.resident')]
+    creds = []
+    for table, old, new in names:
+        pw = 'Aa1' + secrets.token_hex(6)
+        creds.append((new, pw))
+        php = ("require 'config/db.php'; require 'includes/auth-helpers.php'; "
+               "$pdo->prepare('UPDATE %s SET username = ?, email = ?, password = ? WHERE username = ?')->execute([%r, %r, hash_password(%r), %r]);" % (table, new, new + '@example.invalid', pw, old))
+        subprocess.run([PHP, '-r', php], cwd=app, check=True)
     open(os.path.join(SCR, 'test_creds.txt'), 'w').write('\n'.join('%s %s' % c for c in creds) + '\n')
     # 3. servers
     subprocess.Popen([PHP, '-S', '127.0.0.1:8099', '-t', app], stdout=open('phpserver.log', 'w'), stderr=subprocess.STDOUT)

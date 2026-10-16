@@ -148,14 +148,14 @@ write down who said it and when.
 ### Demo laptop
 - [ ] Charger, spare charger, mouse, HDMI or USB-C adapter, and a pointer or clicker if you use one.
 - [ ] XAMPP starts: Apache and MySQL both green.
-- [ ] Reset the demo data with the one script, and copy the passwords it prints ([Demo Guide](DEFENSE_DEMO_GUIDE.md), Chapter 0).
-      Run it without `--yes` first to see the `.env` check; it refuses a live address:
+- [ ] Reset the demo data with the one script ([Demo Guide](DEFENSE_DEMO_GUIDE.md), Chapter 0); the five accounts keep the passwords you chose.
+      Run it without `--yes` first to see the `.env` check; it refuses a live address unless you add `--allow-live` (empty the database in phpMyAdmin first):
       ```
-      php scripts/seed/defense-seed.php --yes --save-credentials
+      php scripts/seed/defense-seed.php --yes
       ```
-- [ ] Local `.env`: `OTP_ENABLED=0`, `DATA_RETENTION_ENABLED=0`, PayMongo **test** keys, `APP_BASE_URL` equal to the
+- [ ] Local `.env`: `OTP_ENABLED=0` or working `MAIL_*` (the five accounts have real inboxes), `DATA_RETENTION_ENABLED=0`, PayMongo **test** keys, `APP_BASE_URL` equal to the
       current ngrok address.
-- [ ] The script names Teresita (the Health Worker) Head BHW and gives her the first sitio (Sitio Aplaya). Check Sitio Health
+- [ ] The script names Carlo (the Health Worker) Head BHW and gives them the first sitio (Sitio Aplaya). Check Sitio Health
       Workers shows it, and upload the Punong Barangay's signature and the seals in Settings if you will print documents.
 - [ ] Settings, Sitios has the names you want to show.
 - [ ] The demo accounts have already agreed to the staff notice. To show the first-login screen, add a new staff account in System

@@ -14,7 +14,7 @@ outside service (location, PayMongo) that this guide could not test for you.
 ## The story in one paragraph
 
 Barangay Balibago, Lian is digitizing its census. **Maribel Aguilar** is a new resident who signs
-up on the portal. **Juan Dimaano**, an existing resident of Sitio Aplaya, requests a Barangay
+up on the portal. **Juan Ramos**, an existing resident of Sitio Aplaya, requests a Barangay
 Clearance, reserves the court and reports a new family member. The **Secretary** verifies Maribel
 and handles the paperwork. A DILG request means the **Health Worker** visits households in Sitio
 Aplaya and fills in their roster. The **Chairman** reads the reports and the audit trail. The
@@ -35,16 +35,16 @@ Short on time? Skip steps 1.7 (court), 2.7 (fees), 4.4 (population) and 5.4 (bac
 
 ## The cast
 
-Fill in the passwords from the seeder output (see Chapter 0). The seeder prints them once.
+These are the real accounts the seeder creates (see Chapter 0). Their emails receive the login codes, so mail must be set up unless `OTP_ENABLED=0`.
 
-| Role | Person in the story | Username | Password |
-|---|---|---|---|
-| Resident | Juan Landicho Dimaano, House 12, Sitio Aplaya | `mock.resident` | |
-| Barangay Secretary | Rosalie Atienza Maranan | `mock.secretary` | |
-| Barangay Health Worker | Teresita Landicho Mendoza | `mock.bhw` | |
-| Barangay Chairman | Ernesto Dimacuha Magnaye | `mock.chairman` | |
-| System Administrator | Marvin Aguila Ilagan | `mock.admin` | |
-| New resident (registers live) | Maribel Torres Aguilar | `maribel.aguilar` | `Demo-Pass-2026` |
+| Role | Person in the story | Username |
+|---|---|---|
+| Resident | Juan Dela Cruz Ramos, House 12, Sitio Aplaya | `juan.delacruz22` |
+| Barangay Secretary | Tristan Jude Macapagal Cabasis | `tristan.cabasis23` |
+| Barangay Health Worker | John Carlo Perez Perez | `carlo.perez28` |
+| Barangay Chairman | Dave Andrew Pascual Ferrer | `dave.ferrer82` |
+| System Administrator | Vrixzandro Cunamay Eliponga | `vrixzandro.eliponga05` |
+| New resident (registers live) | Maribel Torres Aguilar | `maribel.aguilar` (password `Demo-Pass-2026`, chosen at registration) |
 
 Staff log in at `<site>/staff` (or the private staff host when `STAFF_HOST` is set). Residents log in from the **Login** button on the Home page.
 `<site>` is `http://localhost/Barangay-RMS`, or your ngrok address when PayMongo is used.
@@ -60,14 +60,15 @@ Do this the day before and again one hour before.
    whole database named in `.env` and rebuilds it:
    ```
    php scripts/seed/defense-seed.php
-   php scripts/seed/defense-seed.php --yes --save-credentials
+   php scripts/seed/defense-seed.php --yes
    ```
-   It resets the database and seeds the permissions, empties the uploaded files (`--keep-uploads` keeps them), loads the mock
-   accounts and 100 sample records of each kind, names the Head BHW, checks the result and prints the logins. It checks
+   On the live demo site (`APP_BASE_URL` is the real domain, or `STAFF_HOST` is set) add `--allow-live`. It never drops
+   the database: empty it and import `docs/DATABASE_SCHEMA.sql` in phpMyAdmin first.
+   It resets the database and seeds the permissions, empties the uploaded files (`--keep-uploads` keeps them), loads the demo
+   accounts and 25 sample records of each kind, names the Head BHW, checks the result and prints the logins. It checks
    `.env` for the demo values and refuses a live address.
-3. Copy the passwords it prints into the table above (or read `docs/guides/demo-assets/credentials.local.txt`, which
-   `--save-credentials` writes, and delete it after the defense). They are shown only once.
-4. Check `.env`: `OTP_ENABLED=0` (no login codes), `DATA_RETENTION_ENABLED=0` (so the demo data is
+3. The passwords are the ones you set for these accounts; the seeder stores only hashes and does not print them.
+4. Check `.env`: `OTP_ENABLED=0` (no login codes) or working `MAIL_*` settings (the five accounts have real inboxes), `DATA_RETENTION_ENABLED=0` (so the demo data is
    never purged), PayMongo **test** keys, and `APP_BASE_URL` equal to your current ngrok address.
 5. Start **ngrok**. Check that the PayMongo dashboard webhook points to
    `<APP_BASE_URL>/modules/webhooks/paymongo-webhook.php`. Without it a payment is taken but the
@@ -101,7 +102,7 @@ Do this the day before and again one hour before.
 ### 1.3 Register a new resident (Maribel)
 - **Where:** Home page, **Register** (or **Create an Account**).
 - **Do:** Fill in First Name `Maribel`, Middle Name `Torres`, Last Name `Aguilar`, Email
-  `maribel.aguilar@example.invalid`, Contact Number `09171234567`, Username `maribel.aguilar`,
+  `maribel.aguilar@example.com`, Contact Number `09171234567`, Username `maribel.aguilar`,
   Password and Confirm Password `Demo-Pass-2026`. Choose any **Government ID Type** and upload
   `sample-gov-id.png`. Open and accept the Terms of Service and Privacy Policy (scroll to the end,
   then **I Agree**).
@@ -121,7 +122,7 @@ Do this the day before and again one hour before.
 
 ### 1.5 Log in as Juan and request a document
 - **Where:** Home page **Login**, then **Document Request** in the sidebar.
-- **Do:** Log in as `mock.resident`. On **Request a Document** choose **Barangay Clearance**,
+- **Do:** Log in as `juan.delacruz22`. On **Request a Document** choose **Barangay Clearance**,
   choose a Purpose such as "Employment", fill in the emergency contact (Contact person and phone),
   and press the payment button (labelled "Continue to payment").
 - **Say:** "Online documents need no staff approval. They are issued the moment payment is
@@ -148,7 +149,7 @@ Do this the day before and again one hour before.
 
 ### 1.8 Take part in the household update
 - **Where:** **My Household** in the sidebar.
-- **Do:** Fill in a new person: First name `Baby`, Last name `Dimaano`, a recent Date of birth,
+- **Do:** Fill in a new person: First name `Baby`, Last name `Ramos`, a recent Date of birth,
   Gender, and Role in the family **Daughter**. Press **Send for review**.
 - **Say:** "Juan is the head of his household, so he can report his family. Nothing goes into the
   records until the Secretary reviews it."
@@ -161,7 +162,7 @@ Do this the day before and again one hour before.
 
 ## Chapter 2: Barangay Secretary (6 minutes)
 
-Use the incognito window. Log in at `<site>/staff` as `mock.secretary`.
+Use the incognito window. Log in at `<site>/staff` as `tristan.cabasis23`.
 
 ### 2.1 Verify the new resident
 - **Where:** **Records**, **Resident Verification**.
@@ -198,7 +199,7 @@ Use the incognito window. Log in at `<site>/staff` as `mock.secretary`.
 
 ### 2.5 Review what residents sent
 - **Where:** **Census**, **Census Review**.
-- **Do:** Open the household report for "Baby Dimaano" (Submitted Via: Household) with **Review**.
+- **Do:** Open the household report for "Baby Ramos" (Submitted Via: Household) with **Review**.
   Choose **Genuinely new resident** and press **Verify & Merge**.
 - **Say:** "Reports from residents and from health workers all arrive here. The system holds
   possible duplicates in a separate table, by name and birth date or by ID number, so the same person is never added
@@ -224,17 +225,17 @@ Use the incognito window. Log in at `<site>/staff` as `mock.secretary`.
 
 ## Chapter 3: Barangay Health Worker (5 minutes)
 
-Log out and log in as `mock.bhw`.
+Log out and log in as `carlo.perez28`.
 
 ### 3.1 The household visit list
 - **Where:** **Census**, **Census Rounds**, then **Start field work**.
-- **Do:** Leave **Whose** on **Mine** (the seeded data gives Teresita the first sitio), then choose **Sitio Aplaya** in the Sitio filter.
-- **Say:** "Teresita is going door to door. The Head BHW gave her a sitio, so this
-  list shows only her own houses that she still has to visit, and tells her what is missing in each."
-- **Expect:** Cards for the households. Find **HH-AP-014** (House 14).
+- **Do:** Leave **Whose** on **Mine** (the seeded data gives Carlo the first sitio), then choose **Sitio Aplaya** in the Sitio filter.
+- **Say:** "Carlo is going door to door. The Head BHW gave them a sitio, so this
+  list shows only their own houses that still need a visit, and tells them what is missing in each."
+- **Expect:** Cards for the households. Find **HH-0015** (House 14).
 
 ### 3.2 One visit, one screen
-- **Where:** The card for **HH-AP-014**, press **Visit**.
+- **Where:** The card for **HH-0015**, press **Visit**.
 - **Do:** Read the checklist at the top.
 - **Say:** "Everything about this house is on one screen: what is left to fill in, the toilet,
   water and garbage, and each member."
@@ -251,7 +252,7 @@ Log out and log in as `mock.bhw`.
 - **Where:** The member cards.
 - **Do:** Set **Pedro Cruz** to Role **Head**, **Luz Cruz** to **Spouse**, and pick a Highest
   education for Pedro (for example Elementary graduate) and Carlo (High school graduate).
-- **Say:** "A household has one head. If she tried to set two, the system would refuse. Changes to
+- **Say:** "A household has one head. If they tried to set two, the system would refuse. Changes to
   people do not go straight into the records; they go to the Secretary to confirm."
 - **Expect:** Nothing is saved yet.
 
@@ -259,7 +260,7 @@ Log out and log in as `mock.bhw`.
 - **Where:** The bar at the bottom of the screen.
 - **Do:** Press **Save and mark counted**.
 - **Say:** "Saved and marked as counted in one step, and the next house opens automatically."
-- **Expect:** A message such as "Facilities saved; 3 member changes sent to the Secretary for review; household HH-AP-014 marked counted. Here is the next household."
+- **Expect:** A message such as "Facilities saved; 3 member changes sent to the Secretary for review; household HH-0015 marked counted. Here is the next household."
 
 ### 3.6 The quarterly report (CBMR)
 - **Where:** **Reports**, **CBMR**.
@@ -267,12 +268,12 @@ Log out and log in as `mock.bhw`.
   still need a number" summary and at "last quarter" under each box. Type a few numbers. Press
   **Save draft**. Do not submit.
 - **Say:** "Counts such as population and houses come from the roster automatically. She types only
-  the health totals from her logbook, and never a name, to protect privacy."
+  the health totals from their logbook, and never a name, to protect privacy."
 - **Expect:** The counter drops as you type.
 
 ### 3.7 Back to the Secretary (60 seconds)
-- **Where:** Log out, log in as `mock.secretary`, open **Census Review**.
-- **Do:** Press the **HH-AP-014** link in the blue banner ("Changes from household visits are waiting"), then **Approve the changes that are ready**.
+- **Where:** Log out, log in as `tristan.cabasis23`, open **Census Review**.
+- **Do:** Press the **HH-0015** link in the blue banner ("Changes from household visits are waiting"), then **Approve the changes that are ready**.
 - **Say:** "The Secretary sees the old and new value of every change from the visit and approves
   them in one click. Anything unusual, for example two heads, stays for a closer look."
 - **Expect:** "3 changes approved". Pedro is now recorded as Head. The checklist on that screen now shows fewer open items.
@@ -281,7 +282,7 @@ Log out and log in as `mock.bhw`.
 
 ## Chapter 4: Barangay Chairman (4 minutes)
 
-Log out and log in as `mock.chairman`.
+Log out and log in as `dave.ferrer82`.
 
 ### 4.1 Officials and blotter
 - **Where:** **Records**, **Barangay Employee**, then **Blotter**.
@@ -328,7 +329,7 @@ Log out and log in as `mock.chairman`.
 
 ## Chapter 5: System Administrator (2 minutes)
 
-Log out and log in as `mock.admin`.
+Log out and log in as `vrixzandro.eliponga05`.
 
 ### 5.1 What the Administrator can reach
 - **Where:** The sidebar.
@@ -418,8 +419,8 @@ not deleted. They drop out of the active reports and the household counts, but t
   the original data dictionary and are flagged for the adviser.
 - The 2026-10 document-request and court-reservation revisions have adviser sign-offs recorded in
   their plan files. Check them before the defense.
-- **Text messages are not sent.** SMS is recorded in a log only. Emails to the mock accounts
-  cannot be delivered (`.invalid` addresses).
+- **Text messages are not sent.** SMS is recorded in a log only. Emails to the sample people
+  cannot be delivered (their addresses are at `example.com`).
 - Payments run in **test mode**. A real payment would need live keys.
 - Two Chapter 4 test checks of the written test plan fail and are unexplained: a Revenue
   date-range total and the purge of rejected registrations. Avoid filtering Revenue by date on

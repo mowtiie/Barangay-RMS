@@ -8,7 +8,7 @@ Tables 32 onward). They were written by an AI assistant (Claude) for the group a
 
 `run_all.py` makes a **separate copy** of the application in `testapp/`
 (never the real database or the real `.env`), creates a fresh `census_test`
-database, seeds the five mock accounts, starts PHP's built-in server on port
+database, seeds the demo accounts and renames them to the `mock.*` test logins with random passwords, starts PHP's built-in server on port
 8099 and a stand-in PayMongo on port 8098, and then runs every suite in order:
 
 | Suite | Covers |

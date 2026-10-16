@@ -113,25 +113,19 @@ hashes) are written in the script; the plain passwords are not stored
 anywhere in the repo. The emails must be **real and reachable**, every
 login asks for a code sent there (`docs/plans/OTP_PLAN.md`).
 
-**Mock accounts** (`--mode=mock`) are made-up logins for demos and testing,
-one per role: System Administrator, Barangay Chairman, Barangay Secretary,
-Barangay Health Worker and one Verified resident (usernames `mock.admin`,
-`mock.chairman`, `mock.secretary`, `mock.bhw`, `mock.resident`), plus the same
-four announcements. The names are obviously fake, the emails end in
-`@example.invalid` (a reserved name that can never receive mail) and the
-phone numbers are `0900-000-000x`. The passwords are **random and printed
-once** when the seeder finishes; only hashes are stored. Because those emails
-can't receive the login code, set `OTP_ENABLED=0` in `.env` to sign in, or
-leave `MAIL_HOST` blank and read the code from the newest file in
-`uploads/mail-preview/`. Don't seed mock accounts on a deployed database.
+**The demo set** (`--mode=mock`) adds the same four accounts and the resident, plus the System
+Administrator (`vrixzandro.eliponga05`), so there is one login per role, and the four announcements.
+The emails and numbers of these five are reachable, so every login code reaches a real inbox (mail must
+be set up, or use `OTP_ENABLED=0` for a quick test). Only hashes are stored. Use only one of the two
+modes per database, since they share the same accounts.
 
-**Mock mode also fills the whole system with sample records** (50 of each by default), so every list,
+**The demo set also fills the whole system with sample records** (25 of each by default), so every list,
 report, queue and calendar has something to show while you test the UI: households, residents (including
-six pending and three rejected registrations for Resident Verification, deceased and moved-out residents, and
+four pending and two rejected registrations for Resident Verification, deceased and moved-out residents, and
 some archived ones), officials & staff, blotters, announcements, document requests (online and walk-in, with
 revenue, QR copies, awaiting-payment and revoked ones), court reservations (paid, pending payment, expired,
 cancelled, refunded, plus blocked dates), census submissions (pending, verified, rejected, and some held
-as possible duplicates) and audit-trail entries. The mock resident account also owns a few documents,
+as possible duplicates) and audit-trail entries. The demo resident account also owns a few documents,
 reservations and censuses, and has unread announcements, so the portal side has data too.
 
 Since 2026-10-09 the mock records also include the household roster work (`scripts/seed/mock-roster-data.php`):
@@ -140,17 +134,17 @@ position in the family, a few households without a mother or female guardian (so
 Composition report has numbers) and one with no positions recorded, household toilet / water / garbage facilities (a
 few left blank), the current education levels, a closed and an open census round, three quarterly CBMR reports (a
 draft for the last finished quarter so the reminder shows, one on time, one late), and four household reports from
-`mock.resident`, who is the Head of their own household. The database needs the roster, CBMR and survey-round tables
+`juan.delacruz22`, who is the Head of their own household. The database needs the roster, CBMR and survey-round tables
 first (a fresh `setup-database.php` import has them; otherwise run the three `migrate-*.php` scripts).
 
 ```
-php scripts/seed/seed-demo-data.php --mode=mock --yes                # accounts + 50 of each
+php scripts/seed/seed-demo-data.php --mode=mock --yes                # accounts + 25 of each
 php scripts/seed/seed-demo-data.php --mode=mock --bulk=100 --yes     # 100 of each (at most 500)
 php scripts/seed/seed-demo-data.php --mode=mock --no-bulk --yes      # just the five accounts
 ```
 
-The sample data is fake (made-up names, `@example.invalid` emails, 0900-000-xxxx numbers) and the same count
-always gives the same data. The bulk records are only seeded together with a first mock run: to start over,
+The sample people look real (usernames like `maria.santos07`, emails at `example.com`, numbers on the unassigned
+`0900` prefix) but cannot receive a login code, and the same count always gives the same data. The bulk records are only seeded together with a first mock run: to start over,
 reset the database (`php scripts/setup/setup-database.php --apply --drop`) and seed again.
 
 Because the usernames are fixed, the seeder **refuses to run** if any of
