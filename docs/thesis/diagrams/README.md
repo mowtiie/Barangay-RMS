@@ -191,7 +191,7 @@ overlaps, every line attached to two boxes; nothing viewed in draw.io yet.
 
 The 15 earlier DFD files (`Fig18` to `Fig27` and `New-DFD-*`) were removed. They were stand-alone diagrams with no parent, drew PayMongo,
 the email server and the SMS gateway as entities, and had data stores without IDs. The new set is leveled and generated from one model
-(`dfd-generator/`: `php dfd-generator/dfd.php check` validates the notation, `build` rewrites the files).
+(`dfd-generator/`: `php dfd-generator/dfd.php check` validates the notation, `build` rewrites the files). Level 1 is drawn on three sheets (36A to 36C, about 1540 px wide instead of 2698); process numbers are unchanged, and a store that appears on more than one sheet has a double bar.
 
 CBMR is process 9.5 (Generate Reports and Audit Trail), matching the menu where it is a report. Conduct Census (7) now has 7.1 to 7.4, with
 Assign Sitio Health Workers as 7.4. D12 is shared by processes 7 and 9, so it is drawn at Level 1, and Fig49 repeats D3, D4, BHW and SEC beside 9.5.
@@ -206,7 +206,9 @@ alerts are flows from a process to the person who receives them.
 | Figure | File | Shows |
 |---|---|---|
 | 37 | `Fig35-DFD-Context` | Level 0, one process and six entities |
-| 38 | `Fig36-DFD-Level1-System` | Level 1, ten processes, entities repeated beside the processes they serve, shared stores only |
+| 38A | `Fig36A-DFD-Level1-Residents-Households-Census` | Level 1, part A: processes 2, 3, 7 |
+| 38B | `Fig36B-DFD-Level1-Services-and-Case-Records` | Level 1, part B: processes 4, 5, 6, 8 |
+| 38C | `Fig36C-DFD-Level1-Administration-and-Oversight` | Level 1, part C: processes 1, 9, 10 |
 | 39 | `Fig37-DFD-Staff-Accounts-and-Access` | Level 2 of process 1 |
 | 40 | `Fig38-DFD-Registration-and-Verification` | Level 2 of process 2 |
 | 41 | `Fig39-DFD-Resident-and-Household-Records` | Level 2 of process 3 |

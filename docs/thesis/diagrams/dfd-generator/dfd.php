@@ -39,34 +39,33 @@ $useCount = [];
 foreach ($L1F as $f) { $st = kind($f[0]) === 'S' ? $f[0] : (kind($f[1]) === 'S' ? $f[1] : null); if ($st !== null) $useCount[$st][kind($f[0]) === 'P' ? $f[0] : $f[1]] = 1; }
 $internal = []; foreach ($useCount as $st => $ps) if (count($ps) < 2) $internal[$st] = 1;
 $L1F = array_values(array_filter($L1F, function ($f) use ($internal) { return !(isset($internal[$f[0]]) || isset($internal[$f[1]])); }));
-// Level 0 is derived from the base entities; Level 1 repeats each entity beside every process it serves
+// Level 0 is derived from the base entities of Level 1
 $L1base = $L1F;
-$ORDER = ['RES', 'SEC', 'BHW', 'CHA', 'ADM', 'VER'];
-$colx = ['2' => 1, '5' => 2, '6' => 3, '8' => 4, '7' => 5, '3' => 1, '4' => 2, '1' => 3, '9' => 4, '10' => 5];
-$topRow = ['2', '5', '6', '8', '7'];
-$L1draw = []; $ents = [];
-foreach ($L1F as $f) {
-    if (kind($f[0]) === 'E') { $ents[$f[1]][$f[0]] = 1; $f[0] .= '@' . $f[1]; }
-    elseif (kind($f[1]) === 'E') { $ents[$f[0]][$f[1]] = 1; $f[1] .= '@' . $f[0]; }
-    $L1draw[] = $f;
+// Level 1 is drawn on three sheets (36A to 36C) so each stays readable; a store shown on more than one sheet gets a double bar
+$SHEETS = [
+ '36A' => ['file' => 'Fig36A-DFD-Level1-Residents-Households-Census', 'part' => 'Residents, Households and Census', 'procs' => ['2', '3', '7'],
+  'pos' => ['RES' => [0.2, 0], 'SEC' => [1.5, 0], 'BHW' => [2.6, 0], 'CHA' => [3.9, 0], '2' => [0.2, 2], '3' => [1.5, 2], '7' => [3.3, 2],
+            'D3' => [0.0, 4], 'D4' => [0.8, 4], 'D14' => [1.6, 4], 'D1' => [2.4, 4], 'D11' => [3.2, 4], 'D12' => [4.0, 4]]],
+ '36B' => ['file' => 'Fig36B-DFD-Level1-Services-and-Case-Records', 'part' => 'Services and Case Records', 'procs' => ['4', '5', '6', '8'],
+  'pos' => ['CHA' => [0.0, 0], 'VER' => [1.2, 0], 'SEC' => [2.5, 0], 'RES' => [3.8, 0], '4' => [0.0, 2], '5' => [1.2, 2], '6' => [2.5, 2], '8' => [3.8, 2],
+            'D6' => [0.0, 4], 'D8' => [0.8, 4], 'D9' => [1.6, 4], 'D10' => [2.4, 4], 'D14' => [3.2, 4], 'D3' => [4.0, 4]]],
+ '36C' => ['file' => 'Fig36C-DFD-Level1-Administration-and-Oversight', 'part' => 'Administration and Oversight', 'procs' => ['1', '9', '10'],
+  'pos' => ['ADM' => [0, 0.5], 'CHA' => [0, 1.6], 'BHW' => [0, 2.7], 'SEC' => [0, 3.8], '1' => [1.6, 0.8], '9' => [1.6, 2.4], '10' => [1.6, 4.0]]],
+];
+foreach (['D1', 'D2', 'D12', 'D4', 'D6', 'D3', 'D11', 'D10', 'D8', 'D14'] as $i => $s) $SHEETS['36C']['pos'][$s] = [$i % 2 === 0 ? 3.0 : 4.0, 0.3 + 0.5 * $i];
+$sheetFlows = []; $storeSheets = [];
+foreach ($SHEETS as $id => $sh) {
+    $sheetFlows[$id] = array_values(array_filter($L1F, fn($f) => in_array((string) $f[0], $sh['procs'], true) || in_array((string) $f[1], $sh['procs'], true)));
+    foreach ($sheetFlows[$id] as $f) foreach ([$f[0], $f[1]] as $n) if (kind($n) === 'S') $storeSheets[$n][$id] = 1;
 }
-$pos = [];
-foreach ($colx as $p => $c) $pos[(string) $p] = [$c * 1.5, in_array((string) $p, $topRow, true) ? 2.7 : 5.7];
-foreach ($ents as $p => $set) {
-    $list = array_values(array_filter($ORDER, fn($e) => isset($set[$e]))); $n = count($list); $top = in_array((string) $p, $topRow, true);
-    foreach ($list as $i => $e) {
-        $rowInBand = intdiv($i, 2); $inRow = min(2, $n - $rowInBand * 2);
-        $dx = $inRow === 1 ? 0 : ($i % 2 === 0 ? -0.36 : 0.36);
-        $pos[$e . '@' . $p] = [$colx[$p] * 1.5 + $dx, $top ? 1.25 - $rowInBand * 1.0 : 7.15 + $rowInBand * 1.0];
-    }
+foreach ($SHEETS as $id => $sh) {
+    $used = []; foreach ($sheetFlows[$id] as $f) { $used[$f[0]] = 1; $used[$f[1]] = 1; }
+    $DG[$id] = ['file' => $sh['file'], 'level' => 1, 'parent' => '0', 'fig' => '36' . substr($id, 2), 'sw' => 210,
+     'title' => 'Level 1 Data Flow Diagram of the Web Based Census Record Management System and E-Services Portal, Part ' . substr($id, 2) . ': ' . $sh['part'],
+     'procs' => array_intersect_key($L1P, array_flip($sh['procs'])), 'flows' => $sheetFlows[$id], 'merge_bi' => true,
+     'pos' => array_filter($sh['pos'], fn($k) => isset($used[$k]), ARRAY_FILTER_USE_KEY),
+     'repeat' => array_filter($storeSheets, fn($s) => count($s) > 1)];
 }
-$SP = ['D12' => [6.0, 4.2], 'D3' => [1.0, 3.7], 'D8' => [2.0, 3.7], 'D9' => [2.85, 3.7], 'D10' => [3.7, 3.7], 'D11' => [5.0, 3.7],
-       'D6' => [1.5, 4.7], 'D14' => [2.5, 4.7], 'D1' => [3.3, 4.7], 'D4' => [4.1, 4.7], 'D2' => [5.0, 4.7]];
-foreach ($SP as $k => [$c, $r]) $pos[$k] = [$c * 1.5, $r];
-$DG['36'] = ['file' => 'Fig36-DFD-Level1-System', 'level' => 1, 'parent' => '0', 'fig' => '36', 'title' => 'Level 1 Data Flow Diagram of the Web Based Census Record Management System and E-Services Portal',
- 'procs' => $L1P, 'flows' => $L1draw, 'pos' => $pos, 'merge_bi' => true];
-$used = []; foreach ($DG['36']['flows'] as $f) { $used[$f[0]] = 1; $used[$f[1]] = 1; }
-$DG['36']['pos'] = array_filter($DG['36']['pos'], fn($k) => isset($used[$k]), ARRAY_FILTER_USE_KEY);
 $G0 = []; $ge = [];
 foreach ($L1base as $f) {
     if (kind($f[0]) === 'E') $ge[$f[0] . '|i'][$f[2]] = 1;
@@ -112,7 +111,7 @@ foreach ($EXPLODE as $pid => $cid) {
     if ($ps !== $cs) err("balance $pid vs figure $cid: parent-only [" . implode(',', array_diff($ps, $cs)) . "] child-only [" . implode(',', array_diff($cs, $ps)) . "]");
 }
 // Level 1 process boundaries vs Level 2 are derived, so check each child diagram does not mix processes of other parents and Level 0 vs Level 1 entities
-$e1 = []; foreach ($DG['36']['flows'] as $f) foreach ($f as $i => $n) if ($i < 2 && kind($n) === 'E') $e1[explode('@', (string) $n)[0]] = 1;
+$e1 = []; foreach (array_keys($SHEETS) as $sid) foreach ($DG[$sid]['flows'] as $f) foreach ($f as $i => $n) if ($i < 2 && kind($n) === 'E') $e1[explode('@', (string) $n)[0]] = 1;
 $e0 = []; foreach ($DG['35']['flows'] as $f) foreach ($f as $i => $n) if ($i < 2 && kind($n) === 'E') $e0[$n] = 1;
 ksort($e1); ksort($e0); if (array_keys($e1) != array_keys($e0)) err('entities differ between Level 0 and Level 1');
 
@@ -145,7 +144,7 @@ function build($d) {
     }
     $nodes = [];
     foreach ($d["pos"] as $k => [$c, $r]) { $k = (string) $k;
-        $kd = kind($k); $sz = $SZ[$kd]; if ($k === '0') $sz = [340, 130];
+        $kd = kind($k); $sz = $SZ[$kd]; if ($kd === 'S' && isset($d['sw'])) $sz[0] = $d['sw']; if ($k === '0') $sz = [340, 130];
         $nodes[$k] = ['k' => $k, 'kind' => $kd, 'w' => $sz[0], 'h' => $sz[1], 'cx' => 90 + $c * 300, 'cy' => 90 + $r * 170];
     }
     // normalise
@@ -171,8 +170,9 @@ function build($d) {
         if ($n['kind'] === 'E') $cells[] = '<mxCell id="' . $ids[$k] . '" value="' . x($GLOBALS['ENT'][explode('@', $k)[0]]) . '" style="rounded=0;whiteSpace=wrap;html=1;shadow=1;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1"><mxGeometry x="' . $n['x'] . '" y="' . $n['y'] . '" width="' . $n['w'] . '" height="' . $n['h'] . '" as="geometry"/></mxCell>';
         elseif ($n['kind'] === 'P') $cells[] = '<mxCell id="' . $ids[$k] . '" value="' . x('<b>' . $k . '</b><hr size="1">' . ($d['procs'][$k] ?? $k)) . '" style="rounded=1;whiteSpace=wrap;html=1;arcSize=22;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1"><mxGeometry x="' . $n['x'] . '" y="' . $n['y'] . '" width="' . $n['w'] . '" height="' . $n['h'] . '" as="geometry"/></mxCell>';
         else {
-            $cells[] = '<mxCell id="' . $ids[$k] . '" value="' . x($GLOBALS['STO'][explode('@', $k)[0]]) . '" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=1;right=0;top=1;bottom=1;align=left;spacingLeft=52;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1"><mxGeometry x="' . $n['x'] . '" y="' . $n['y'] . '" width="' . $n['w'] . '" height="' . $n['h'] . '" as="geometry"/></mxCell>';
+            $cells[] = '<mxCell id="' . $ids[$k] . '" value="' . x($GLOBALS['STO'][explode('@', $k)[0]]) . '" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=1;right=0;top=1;bottom=1;align=left;spacingLeft=' . (empty($d['repeat'][explode('@', $k)[0]]) ? 52 : 60) . ';strokeWidth=1.5;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1"><mxGeometry x="' . $n['x'] . '" y="' . $n['y'] . '" width="' . $n['w'] . '" height="' . $n['h'] . '" as="geometry"/></mxCell>';
             $cells[] = '<mxCell id="' . $ids[$k] . 'i" value="' . x(explode('@', $k)[0]) . '" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1"><mxGeometry x="' . $n['x'] . '" y="' . $n['y'] . '" width="44" height="' . $n['h'] . '" as="geometry"/></mxCell>';
+            if (!empty($d['repeat'][explode('@', $k)[0]])) $cells[] = '<mxCell id="' . $ids[$k] . 'r" value="" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="' . ($n['x'] + 50) . '" y="' . $n['y'] . '" as="sourcePoint"/><mxPoint x="' . ($n['x'] + 50) . '" y="' . ($n['y'] + $n['h']) . '" as="targetPoint"/></mxGeometry></mxCell>';
             $cells[] = '<mxCell id="' . $ids[$k] . 'l" value="" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="' . ($n['x'] + 44) . '" y="' . $n['y'] . '" as="sourcePoint"/><mxPoint x="' . ($n['x'] + 44) . '" y="' . ($n['y'] + $n['h']) . '" as="targetPoint"/></mxGeometry></mxCell>';
         }
     }
