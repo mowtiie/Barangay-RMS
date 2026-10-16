@@ -1,12 +1,12 @@
 <?php
 /**
- * Used by seed-demo-data.php in MOCK mode only: fills the system with made-up records (50 of each by
+ * Used by seed-demo-data.php in MOCK mode only: fills the system with sample records (25 of each by
  * default) so every list, report, queue and calendar has data while you test. Households and residents
  * (including pending and rejected registrations, deceased, moved-out and archived ones), officials,
  * blotters, announcements, document requests, court reservations, survey submissions and audit-trail
  * entries, plus the roster work in mock-roster-data.php.
- * Everything is fake: emails end in @example.invalid (a reserved TLD that never resolves) and phone
- * numbers are 0900-000-xxxx. The random generator is seeded, so the same count always gives the same
+ * The people look real (usernames, emails, numbers) but cannot receive a login code: emails are at
+ * example.com (reserved, never delivers) and numbers use the unassigned 0900 prefix. The random generator is seeded, so the same count always gives the same
  * data. The pending and rejected registrations have a random unknown password: they cannot log in,
  * which is the point, since they are waiting for the Secretary.
  * Only defines functions; it must be called inside the caller's transaction.
@@ -45,6 +45,18 @@ function mk_person(string $sex, array &$used): array
     }
     return [mk_pick($n[$sex]), mk_pick($n['last']), mk_pick($n['last']) . ' ' . count($used)];
 }
+
+/** Lowercase letters and digits only, for a username or email name. */
+function mk_slug(string $text): string { return preg_replace('/[^a-z0-9]/', '', strtolower($text)); }
+
+/** A believable username (first.last + 2 digits) that is unique per $seq. */
+function mk_username(string $first, string $last, int $seq): string { return mk_slug($first) . '.' . mk_slug($last) . sprintf('%02d', $seq); }
+
+/** A believable email on example.com, which can never receive a message. */
+function mk_email(string $first, string $last, int $seq): string { return mk_username($first, $last, $seq) . '@example.com'; }
+
+/** A 11-digit mobile number shaped like a real one, on the unassigned 0900 prefix. */
+function mk_phone(string $salt, int $seq): string { return sprintf('0900%07d', crc32($salt . $seq) % 10000000); }
 
 function mk_dob_for_age(int $age): string
 {
@@ -96,7 +108,7 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
     $households = [];
     for ($i = 1; $i <= $n; $i++) {
         $sitio = $sitios[($i - 1) % count($sitios)];
-        $number = sprintf('HH-MOCK-%03d', $i);
+        $number = sprintf('HH-%04d', $i + 1);
         $archived = ($i % 25 === 0) ? date('Y-m-d H:i:s', $now - 3 * 86400) : null;
         $ins->execute([$number, "House $i, $sitio, Balibago, Lian, Batangas", $sitio, mk_ago(60, 200), $archived]);
         $households[] = ['id' => (int) $pdo->lastInsertId(), 'sitio' => $sitio, 'no' => (string) $i, 'archived' => $archived !== null];
@@ -125,9 +137,9 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
 
-    // Which resident number plays which special role (fixed positions, so the UI always has examples when n >= 37).
+    // Which resident number plays which special role (fixed positions, so the UI always has examples when n >= 25).
     $kind = [];
-    foreach (['pending' => [3, 9, 15, 21, 27, 33], 'rejected' => [5, 17, 29], 'deceased' => [7, 19, 31], 'moved' => [11, 23, 35], 'archived' => [13, 37]] as $k => $positions) {
+    foreach (['pending' => [3, 9, 15, 21], 'rejected' => [5, 17], 'deceased' => [7, 19], 'moved' => [11, 23], 'archived' => [13, 25]] as $k => $positions) {
         foreach ($positions as $pos) {
             if ($pos <= $n) { $kind[$pos] = $k; }
         }
@@ -181,13 +193,13 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
 
         switch ($k) {
             case 'pending':
-                $username = sprintf('mock.reg%02d', $i); $password = $unusable_hash; $verification = 'Pending';
+                $username = mk_username($first, $last, $i); $password = $unusable_hash; $verification = 'Pending';
                 $id_type = mk_pick(['PhilSys ID', 'Driver\'s License', 'UMID', 'Voter\'s ID']);
                 $gps_lat = 14.0319 + mk_rnd(-40, 40) / 10000; $gps_lng = 120.6502 + mk_rnd(-40, 40) / 10000; $gps_acc = mk_rnd(15, 180);
                 $gps_in = ($i % 5 === 0) ? 0 : 1; $added = mk_ago(0, 6); $civil = $age < 18 ? 'Single' : $civil;
                 break;
             case 'rejected':
-                $username = sprintf('mock.rej%02d', $i); $password = $unusable_hash; $verification = 'Rejected';
+                $username = mk_username($first, $last, $i); $password = $unusable_hash; $verification = 'Rejected';
                 $id_type = mk_pick(['PhilSys ID', 'UMID']); $gps_lat = 14.0319 + mk_rnd(-60, 60) / 10000; $gps_lng = 120.6502 + mk_rnd(-60, 60) / 10000;
                 $gps_acc = mk_rnd(20, 400); $gps_in = 0; $verified_by = $sec; $verified_date = mk_ago(2, 25);
                 $reject = mk_pick(['The ID photo is blurry; please upload a clearer picture.', 'The location is outside the barangay boundary.', 'The name on the ID does not match the registration.']);
@@ -209,8 +221,8 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
         $ins_res->execute([
             $h['id'], $first, $mid, $last, $dob, $g, $civil, mk_pick(['Roman Catholic', 'Roman Catholic', 'Roman Catholic', 'Iglesia ni Cristo', 'Born Again Christian']), 'Filipino',
             mk_pick(['Lian', 'Lian', 'Nasugbu', 'Balayan', 'Tuy', 'Calatagan']), 'Batangas',
-            sprintf('mock.res%03d@example.invalid', $i), $username, $password, sprintf('0900%07d', 1000 + $i),
-            ($age >= 18 && mk_chance(60)) ? sprintf('MOCK-%08d', 10000000 + $i) : null, $h['sitio'], $vacc, $job, $emp,
+            mk_email($first, $last, $i), $username, $password, mk_phone('res', $i),
+            ($age >= 18 && mk_chance(60)) ? sprintf('%04d-%04d-%04d-%04d', crc32("id1$i") % 10000, crc32("id2$i") % 10000, crc32("id3$i") % 10000, crc32("id4$i") % 10000) : null, $h['sitio'], $vacc, $job, $emp,
             $edu, $pwd, $solo, $ofw, $osy, $h['no'], $voter, $precinct,
             $verification, $id_type, $gps_lat, $gps_lng, $gps_acc, $gps_in, $verified_by, $verified_date,
             $reject, $residency, $dod, $pod, $cod, $moved_date, $moved_to,
@@ -218,7 +230,7 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
         ]);
         $rid = (int) $pdo->lastInsertId();
         $residents[$rid] = ['id' => $rid, 'first' => $first, 'mid' => $mid, 'last' => $last, 'dob' => $dob, 'sex' => $g, 'civil' => $civil, 'sitio' => $h['sitio'],
-                            'house' => $h['no'], 'age' => $age, 'kind' => $k, 'email' => sprintf('mock.res%03d@example.invalid', $i), 'phone' => sprintf('0900%07d', 1000 + $i),
+                            'house' => $h['no'], 'age' => $age, 'kind' => $k, 'email' => mk_email($first, $last, $i), 'phone' => mk_phone('res', $i),
                             'hh' => $h['id'], 'emp' => $emp, 'edu' => $edu];
     }
     $out['residents'] = $n;
@@ -263,7 +275,7 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
         $age = $sk ? mk_rnd(18, 24) : mk_rnd(28, 62);
         $ins->execute([
             $first, $mid, $last, mk_dob_for_age($age), $sex === 'female' ? 'Female' : 'Male', $sk ? 'Single' : mk_pick(['Married', 'Married', 'Single', 'Widowed']),
-            'Roman Catholic', 'Filipino', 'Lian', 'Batangas', sprintf('mock.off%03d@example.invalid', $i), sprintf('0900%07d', 2000 + $i),
+            'Roman Catholic', 'Filipino', 'Lian', 'Batangas', mk_email($first, $last, $i + 100), mk_phone('off', $i),
             mk_pick($sitios), mk_pick([2, 2, 3]), $sk ? 'Student' : mk_pick(['Farmer', 'Teacher', 'Businessperson', 'Tricycle driver', 'Retired']), $pos,
             ($i % 19 === 0) ? 0 : 1, 2023, 2026, (string) mk_rnd(1, 120), 'Registered', sprintf('%04dA', mk_rnd(1, 12)), mk_ago(30, 300),
             ($i % 24 === 0) ? mk_ago(1, 10) : null,
@@ -375,7 +387,7 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
         $ins_doc->execute([
             $new_ref(), $r['id'], $walkin ? 'walkin' : 'online', $dt, $state === 'awaiting' ? $pay_id['PayMongo (Test Mode)'] : $paid_via,
             $r['first'], $r['mid'], $r['last'], $r['dob'], 'Lian', 'Batangas', "House {$r['house']}, {$r['sitio']}, Balibago, Lian, Batangas", $r['sex'], $r['civil'],
-            $walkin ? 'Mock Contact Person' : null, $walkin ? '09000000009' : null, $r['email'], $r['phone'],
+            $walkin ? 'Lourdes ' . $r['last'] : null, $walkin ? mk_phone('emg', $i) : null, $r['email'], $r['phone'],
             $status_id[$state === 'awaiting' ? 'Awaiting Payment' : ($state === 'revoked' ? 'Revoked' : 'Completed')],
             $purpose['label'] ?? 'Employment', $purpose['id'] ?? null,
             $state === 'awaiting' ? 'Pending' : ($walkin ? 'Paid' : 'Success'), $qr, $state === 'awaiting' ? null : $when,
@@ -470,14 +482,14 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
         $p = $pool[($i * 3) % count($pool)];
         $roll = ($i % 10);
         $via = ($i % 3 === 0) ? 'Online' : 'BHW-Assisted';
-        if ($mock && in_array($i, [24, 36, 43], true)) { $p = $mock; $via = 'Online'; }   // the mock account's own surveys: two approved, the latest still waiting
+        if ($mock && in_array($i, [14, 23, 24], true)) { $p = $mock; $via = 'Online'; }   // the mock account's own surveys: two approved, the latest still waiting
         $when = mk_ago(0, 60);
         if ($roll <= 3) {            // pending
             $dup = ($i % 10 === 2) ? 1 : 0;   // matches an existing resident, so the review screen shows its duplicate warning
             if ($dup) { $data = $survey_data($p); $res_id = null; }
             else {                    // a new person, not in the records
                 [$f, $m, $l] = mk_person(mk_pick(['male', 'female']), $used_people);
-                $fake = ['first' => $f, 'mid' => $m, 'last' => $l, 'dob' => mk_dob_for_age(mk_rnd(2, 80)), 'sex' => mk_pick(['Male', 'Female']), 'civil' => 'Single', 'phone' => sprintf('0900%07d', 3000 + $i),
+                $fake = ['first' => $f, 'mid' => $m, 'last' => $l, 'dob' => mk_dob_for_age(mk_rnd(2, 80)), 'sex' => mk_pick(['Male', 'Female']), 'civil' => 'Single', 'phone' => mk_phone('svy', $i),
                          'sitio' => mk_pick($sitios), 'house' => (string) mk_rnd(1, 99), 'emp' => mk_pick(['Employed', 'Unemployed', 'Student', null]), 'edu' => mk_pick(['High school graduate', 'College graduate', null])];
                 $data = $survey_data($fake); $res_id = null;
             }

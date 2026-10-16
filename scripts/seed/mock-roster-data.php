@@ -284,7 +284,7 @@ function mock_roster_extras(PDO $pdo, array $open_households, array $staff, int 
                 $mock['sitio'], $mock['house_no'], $job, $emp, $edu, $position, mk_ago(20, 120)]);
             $report_ids[$position] = ['id' => (int) $pdo->lastInsertId(), 'first' => $f, 'mid' => $mid, 'last' => $l, 'sex' => $sex === 'female' ? 'Female' : 'Male'];
         }
-        $out['mock.resident family members'] = count($family);
+        $out['demo resident family members'] = count($family);
 
         // Household reports from the mock account, in every state, for the My Household page and the review queue.
         $dob = fn (string $position): string => (string) $pdo->query('SELECT dob FROM resident_records WHERE id = ' . (int) $report_ids[$position]['id'])->fetchColumn();
