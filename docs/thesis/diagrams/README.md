@@ -120,10 +120,10 @@ and Document Purposes are no longer second-level children of those modules.
 | 8 to 23 | `Fig07-Entity-Resident`, `Fig08-Entity-Document-Request`, `Fig09-Entity-Staff-Account`, `Fig10-Entity-Announcement`, `Fig11-Entity-Court-Reservation`, `Fig12-Entity-Blotter`, `Fig13-Entity-Barangay-Employee`, `New-Entity-Household`, `New-Entity-Census-Submission`, `New-Entity-Census-Round`, `New-Entity-Counted-Household`, `New-Entity-Dispute-Settlement`, `New-Entity-CBMR-Report`, `New-Entity-Sitio`, `New-Entity-Blotter-Reason`, `New-Entity-Possible-Duplicate` |
 | 24 to 36 | `Fig14-ERD-Resident-Document-Request`, `Fig15-ERD-Resident-Announcement`, `Fig16-ERD-Staff-Resident`, `Fig17-ERD-Staff-Announcement`, `New-ERD-Household-Resident`, `New-ERD-Resident-Court-Reservation`, `New-ERD-Census-Submission`, `New-ERD-Document-Request-Transaction`, `New-ERD-Staff-Census-Round-Household`, `New-ERD-Staff-Sitio`, `New-ERD-Staff-CBMR-Report`, `New-ERD-Blotter-Reason-Blotter`, `New-ERD-Possible-Duplicate` |
 | Appendix | `Full-ERD-All-Tables` |
-| 37 to 52 | `Fig35-DFD-Context` to `Fig49a-DFD-Settings-and-Data-Retention` (context, Level 1, and the Level 2 and 3 files in the order of the `Fig` numbers) |
+| 37 to 68 | `Fig35-DFD-Context` to `Fig66-DFD-Data-Retention` (context, then one flat diagram per feature in the order of the `Fig` numbers) |
 
-The text for figures 8 to 52 is in `docs/thesis/extracts/` (`Entity-Diagram-Descriptions-FINAL`, `Entity-Relationship-Diagram-Descriptions-FINAL`,
-`DFD-Descriptions-FINAL`). Every figure after 52 moves up by three.
+The text for figures 8 to 68 is in `docs/thesis/extracts/` (`Entity-Diagram-Descriptions-FINAL`, `Entity-Relationship-Diagram-Descriptions-FINAL`,
+`DFD-Descriptions-FINAL`). Every figure after 68 moves up by nineteen.
 
 The file names keep the old figure numbers; the paper now uses the numbers in this table.
 
@@ -187,47 +187,56 @@ overlaps, every line attached to two boxes; nothing viewed in draw.io yet.
 `blotters.reason_id` is now a real foreign key in `DATABASE_SCHEMA.sql` (it already was in databases built with
 `migrate-blotter-reasons.php`).
 
-## Data flow diagrams rebuilt in Gane and Sarson (2026-10-13)
+## Data flow diagrams redrawn in the Capstone 1 style (2026-10-17)
 
-The 15 earlier DFD files (`Fig18` to `Fig27` and `New-DFD-*`) were removed. They were stand-alone diagrams with no parent, drew PayMongo,
-the email server and the SMS gateway as entities, and had data stores without IDs. The new set is leveled and generated from one model
-(`dfd-generator/`: `php dfd-generator/dfd.php check` validates the notation, `build` rewrites the files). Level 1 is drawn on three sheets (36A to 36C, about 1540 px wide instead of 2698); process numbers are unchanged, and a store that appears on more than one sheet has a double bar. The four densest Level 2 diagrams (processes 5, 7, 9 and 10) are split the same way (2 or 3 sheets each, none taller than about 940 px, was up to 1965); the full diagram stays in `dfd_model.php` for the balance checks and `$SPLIT` there sets each sheet.
+The leveled set (Level 0 to Level 3, Fig 35 to 49aB, with the Level 1 and Level 2 sheet splits) is kept in `archive/leveled/` with its generator
+(`archive/leveled/dfd-generator/`). The DFDs are now flat, as in the Capstone 1 paper (its Figures 18 to 27): a context diagram plus one small
+diagram per feature. Each feature diagram has one external entity, 1 to 4 rounded processes numbered from 1 (numbering restarts in every figure),
+and open-ended data stores without IDs; data goes entity, process, store, process, entity. Generated from one model:
+`php dfd-generator/dfd_flat.php check` validates the notation, `build` rewrites the files.
 
-CBMR is process 9.5 (Generate Reports and Audit Trail), matching the menu where it is a report. Conduct Census (7) now has 7.1 to 7.4, with
-Assign Sitio Health Workers as 7.4. D12 is shared by processes 7 and 9, so it is drawn at Level 1, and Fig49C repeats D3, D4, BHW and SEC beside 9.5.
+The check fails on a flow between two non-processes, a process without an input or an output, a flow that skips a process, an unlabelled flow,
+a store or entity without a flow, a second entity in a feature diagram, more than 4 processes, or more than 2 stores. Two stores are allowed where
+a feature really reads or writes two tables (for example Document Requests and Payment Records). The Document Verifier is the entity of the QR
+check; PayMongo, the email server and the SMS gateway are not drawn (a payment is a flow to a process, alerts are flows to the person).
 
-Notation: external entities are shadowed rectangles, processes are rounded rectangles with the number above the line, data stores are
-open-ended rectangles with a D number, every flow is a labelled arrow. The check fails on a flow between two non-processes, a process
-without an input or an output, a store or entity without a flow, an unlabelled flow, a child process not numbered under its parent, and a
-Level 3 diagram whose inputs and outputs differ from the process it explodes. PayMongo, the email server and the SMS gateway are not
-drawn (the adviser said they are not entities): a payment is a flow to a process that confirms it, and codes, acknowledgements and
-alerts are flows from a process to the person who receives them.
+Not drawn, to stay in the paper's format: the blotter check for a Barangay Clearance (inside "Issue Document"), the Administrator reading the
+Audit Trail (the Chairman is the entity), and the Secretary reopening a CBMR report. Figure numbers below are the revised paper's
+(file number + 2); the file names keep the old numbers.
 
 | Figure | File | Shows |
 |---|---|---|
-| 37 | `Fig35-DFD-Context` | Level 0, one process and six entities |
-| 38A | `Fig36A-DFD-Level1-Residents-Households-Census` | Level 1, part A: processes 2, 3, 7 |
-| 38B | `Fig36B-DFD-Level1-Services-and-Case-Records` | Level 1, part B: processes 4, 5, 6, 8 |
-| 38C | `Fig36C-DFD-Level1-Administration-and-Oversight` | Level 1, part C: processes 1, 9, 10 |
-| 39 | `Fig37-DFD-Staff-Accounts-and-Access` | Level 2 of process 1 |
-| 40 | `Fig38-DFD-Registration-and-Verification` | Level 2 of process 2 |
-| 41 | `Fig39-DFD-Resident-and-Household-Records` | Level 2 of process 3 |
-| 42 | `Fig40-DFD-Blotter-and-Employee-Records` | Level 2 of process 4 |
-| 43A | `Fig41A-DFD-Document-Requests-Issuing` | Level 2 of process 5, part A: 5.1, 5.2 |
-| 43B | `Fig41B-DFD-Document-Requests-After-Issuance` | Level 2 of process 5, part B: 5.3, 5.4, 5.5 |
-| 44 | `Fig42-DFD-Online-Document-Request` | Level 3 of 5.1 |
-| 45 | `Fig43-DFD-Walk-In-Document` | Level 3 of 5.2 |
-| 46 | `Fig44-DFD-Court-Reservation` | Level 2 of process 6 |
-| 47A | `Fig45A-DFD-Census-Entries-and-Review` | Level 2 of process 7, part A: 7.1, 7.2 |
-| 47B | `Fig45B-DFD-Census-Round-and-Sitio-Assignment` | Level 2 of process 7, part B: 7.3, 7.4 |
-| 48 | `Fig46-DFD-Census-Submission` | Level 3 of 7.1 |
-| 49 | `Fig47-DFD-Census-Round-and-Field-Work` | Level 3 of 7.3 |
-| 50 | `Fig48-DFD-Announcements-and-Chatbot` | Level 2 of process 8 |
-| 51A | `Fig49A-DFD-Reports` | Level 2 of process 9, part A: 9.1, 9.2, 9.3 |
-| 51B | `Fig49B-DFD-Audit-Trail` | Level 2 of process 9, part B: 9.4 |
-| 51C | `Fig49C-DFD-CBMR` | Level 2 of process 9, part C: 9.5 |
-| 52A | `Fig49aA-DFD-Settings` | Level 2 of process 10, part A: 10.1, 10.2, 10.3 |
-| 52B | `Fig49aB-DFD-Data-Retention-Erasure` | Level 2 of process 10, part B: 10.4 |
+| 37 | `Fig35-DFD-Context` | Context diagram, one process and six entities |
+| 38 | `Fig36-DFD-Staff-Accounts` | Staff Accounts |
+| 39 | `Fig37-DFD-Role-Permissions` | Role Permissions |
+| 40 | `Fig38-DFD-Backup-and-Restore` | Backup and Restore |
+| 41 | `Fig39-DFD-Resident-Registration` | Resident Registration |
+| 42 | `Fig40-DFD-Registration-Review` | Registration Review |
+| 43 | `Fig41-DFD-Resident-Login` | Resident Login |
+| 44 | `Fig42-DFD-Resident-Records` | Resident Records |
+| 45 | `Fig43-DFD-Household-Records` | Household Records |
+| 46 | `Fig44-DFD-Blotter-and-Dispute-Records` | Blotter and Dispute Records |
+| 47 | `Fig45-DFD-Barangay-Employee-Records` | Barangay Employee Records |
+| 48 | `Fig46-DFD-Online-Document-Request` | Online Document Request |
+| 49 | `Fig47-DFD-Walk-In-Document` | Walk In Document |
+| 50 | `Fig48-DFD-QR-Verification` | QR Verification |
+| 51 | `Fig49-DFD-Issued-Documents-and-Revenue` | Issued Documents and Revenue |
+| 52 | `Fig50-DFD-Court-Reservation` | Court Reservation |
+| 53 | `Fig51-DFD-Court-Staff-Actions` | Court Staff Actions |
+| 54 | `Fig52-DFD-Census-Submission` | Census Submission |
+| 55 | `Fig53-DFD-Census-Review` | Census Review |
+| 56 | `Fig54-DFD-Census-Round` | Census Round |
+| 57 | `Fig55-DFD-Household-Visit` | Household Visit |
+| 58 | `Fig56-DFD-Sitio-Assignment` | Sitio Assignment |
+| 59 | `Fig57-DFD-Head-BHW` | Head BHW |
+| 60 | `Fig58-DFD-Announcements` | Announcements |
+| 61 | `Fig59-DFD-Browse-Announcements` | Browse Announcements |
+| 62 | `Fig60-DFD-Chatbot` | Chatbot |
+| 63 | `Fig61-DFD-Reports` | Reports |
+| 64 | `Fig62-DFD-Audit-Trail` | Audit Trail |
+| 65 | `Fig63-DFD-CBMR` | CBMR |
+| 66 | `Fig64-DFD-Fees-and-Signatory` | Fees and Signatory |
+| 67 | `Fig65-DFD-Barangay-Information` | Barangay Information |
+| 68 | `Fig66-DFD-Data-Retention` | Data Retention |
 
-Data stores D1 to D14 and the database tables in each are listed in `../extracts/DFD-Descriptions-DRAFT.docx`. Generated, not hand-drawn:
-open each in draw.io, nudge any line that crosses a box, and export at 200%.
+Generated, not hand-drawn: open each in draw.io, nudge any line that crosses a box, and export at 200%.
