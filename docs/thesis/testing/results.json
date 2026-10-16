@@ -843,8 +843,8 @@
    "notes": ""
   },
   {
-   "f": "Staff grants an extra copy",
-   "e": "The resident can print one more copy",
+   "f": "Staff see the copies printed",
+   "e": "The staff view shows how many copies the resident printed",
    "n": 3,
    "p": 3,
    "x": 0,
@@ -951,8 +951,8 @@
    "notes": ""
   },
   {
-   "f": "Print beyond the copy limit",
-   "e": "Refused once the limit is used",
+   "f": "Print beyond three copies (no limit)",
+   "e": "Another copy is printed and numbered in order",
    "n": 3,
    "p": 3,
    "x": 0,
@@ -1094,7 +1094,7 @@
   },
   {
    "f": "Duplicate check against resident records",
-   "e": "A survey for an existing resident is flagged as a possible duplicate",
+   "e": "A survey for an existing resident is held as a possible duplicate, outside the review queue",
    "n": 5,
    "p": 5,
    "x": 0,
@@ -1881,7 +1881,7 @@
    "notes": ""
   },
   {
-   "f": "Health worker or administrator posts directly to open a round",
+   "f": "Health worker, secretary or administrator posts directly to open a round",
    "e": "Refused (no permission)",
    "n": 3,
    "p": 3,
@@ -1921,34 +1921,42 @@
    "notes": ""
   },
   {
-   "f": "Give a range of household numbers to a staff member",
-   "e": "The range is saved for the round",
-   "n": 10,
-   "p": 10,
+   "f": "The Chairman names the Head BHW",
+   "e": "The chosen Health Worker is the Head BHW",
+   "n": 3,
+   "p": 3,
    "x": 0,
    "notes": ""
   },
   {
-   "f": "Give a range that overlaps another range",
-   "e": "Refused with a message",
-   "n": 5,
-   "p": 5,
+   "f": "Secretary, health worker or administrator names the Head BHW",
+   "e": "Refused (no permission); the Head BHW stays",
+   "n": 3,
+   "p": 3,
    "x": 0,
    "notes": ""
   },
   {
-   "f": "Give a range with invalid numbers",
-   "e": "Refused; nothing saved",
+   "f": "The Head BHW gives a sitio to a Health Worker",
+   "e": "The sitio shows that Health Worker",
+   "n": 6,
+   "p": 6,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Secretary or Chairman gives a sitio to a Health Worker",
+   "e": "Refused; only the Head BHW can assign",
    "n": 4,
    "p": 4,
    "x": 0,
    "notes": ""
   },
   {
-   "f": "Remove a range",
-   "e": "The range is removed",
-   "n": 5,
-   "p": 5,
+   "f": "Give a sitio to someone who is not a Health Worker",
+   "e": "Refused; nothing saved",
+   "n": 4,
+   "p": 4,
    "x": 0,
    "notes": ""
   },
@@ -2422,7 +2430,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.06 s"
+   "notes": "average 0.08 s, slowest 0.11 s"
   },
   {
    "f": "Resident search",
@@ -2430,7 +2438,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.06 s"
+   "notes": "average 0.06 s, slowest 0.11 s"
   },
   {
    "f": "Population report",
@@ -2438,7 +2446,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.06 s, slowest 0.07 s"
+   "notes": "average 0.10 s, slowest 0.14 s"
   },
   {
    "f": "Population report export (CSV, all residents)",
@@ -2446,7 +2454,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.07 s"
+   "notes": "average 0.12 s, slowest 0.15 s"
   },
   {
    "f": "Senior citizen report",
@@ -2454,7 +2462,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.07 s"
+   "notes": "average 0.09 s, slowest 0.13 s"
   },
   {
    "f": "Audit trail",
@@ -2462,7 +2470,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.07 s"
+   "notes": "average 0.08 s, slowest 0.13 s"
   },
   {
    "f": "Document request form (resident side)",
@@ -2470,7 +2478,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.04 s, slowest 0.07 s"
+   "notes": "average 0.06 s, slowest 0.11 s"
   },
   {
    "f": "Public document verification page",
@@ -2478,7 +2486,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.04 s, slowest 0.05 s"
+   "notes": "average 0.05 s, slowest 0.08 s"
   }
  ]
 }

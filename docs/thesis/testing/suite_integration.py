@@ -283,6 +283,18 @@ def i5(i):
         st['c'] = c
         return '"ok":true' in r2.text.replace(' ', '')
 
+    def first_login():
+        c = st['c']
+        page = c.get('/modules/admin/first-login.php')
+        fm = find_form(page.text)
+        if not fm:
+            return 'no first-login form'
+        newpw = pw + 'Z'
+        action = fm['action'] or '/modules/admin/first-login.php'
+        c.post(action if action.startswith('/') else '/modules/admin/' + action, form_data(fm, password=newpw, password_confirm=newpw, agree='1'), follow=False)
+        row = sql("select must_change_password, notice_version from users where id=%d" % st['id'])[0]
+        return row[0] == '0' and int(row[1]) >= 1
+
     def scope():
         c = st['c']
         ok1 = c.get('/modules/admin/survey-review/index.php').status == 200
@@ -301,7 +313,7 @@ def i5(i):
         r3 = st['c'].get('/modules/admin/survey-review/index.php')
         return 'survey-review' not in r2.url or 'login' in r2.url
 
-    return steps(('Administrator creates a Barangay Health Worker account', create), ('the new user logs in with a one-time code', login_otp), ('the user sees only their role\'s pages', scope), ('the account is archived and can no longer log in', archive))
+    return steps(('Administrator creates a Barangay Health Worker account', create), ('the new user logs in with a one-time code', login_otp), ('the user replaces the temporary password and agrees to the notice', first_login), ('the user sees only their role\'s pages', scope), ('the account is archived and can no longer log in', archive))
 
 
 def i6(i):

@@ -235,7 +235,7 @@ def run():
             r = sec.get('/modules/admin/blotters/form.php')
             form = find_form(r.text, 'action=add')
             d = form_data(form, blotter_owner_firstname=letters(5), blotter_owner_lastname=letters(6), blotter_to_firstname=letters(5), blotter_to_lastname=letters(6),
-                          blotter_title=payload, blotter_desc='xss test', date_filed='2026-10-01')
+                          reason_choice='other', reason_other=payload, blotter_desc='xss test', date_filed='2026-10-01')
             sec.post('/modules/admin/blotters/' + form['action'], d, follow=False)
             lst = sec.get('/modules/admin/blotters/index.php?q=' + key)
             raw = '<script>alert(1)</script>' + key

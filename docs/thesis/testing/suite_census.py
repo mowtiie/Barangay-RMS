@@ -176,16 +176,19 @@ def run():
     def cur_round():
         return sql1("select id from survey_rounds where status='Open' and archive is null order by id desc limit 1")
 
+    seeded_open = cur_round()
+    if seeded_open:
+        close_round(cha, seeded_open)
     rounds = []
 
     def f_open(i):
         def f():
             nm = 'Round ' + letters(5)
-            open_round(sec if i % 2 == 0 else cha, nm)
+            open_round(cha, nm)
             rid = sql1("select id from survey_rounds where name='%s' and status='Open'" % nm)
             if not rid:
                 return False, 'round not opened'
-            close_round(sec, rid)
+            close_round(cha, rid)
             rounds.append(rid)
             return True, ''
         return f
@@ -205,20 +208,20 @@ def run():
         def f():
             nm = 'Bad ' + letters(5)
             args = [('2026-10-30', '2026-10-01'), ('', '2026-10-30'), ('2026-10-01', ''), ('not a date', '2026-10-30')][i]
-            open_round(sec, nm, *args)
+            open_round(cha, nm, *args)
             return sql1("select count(*) from survey_rounds where name='%s'" % nm) == '0', 'round with bad dates saved'
         return f
     n, p, notes = check([f_bad_dates(i) for i in range(4)])
     RES.record(RND, 'Open a round with invalid dates', 'Refused; nothing saved', n, p, notes)
 
     nm = 'Main ' + letters(5)
-    open_round(sec, nm)
+    open_round(cha, nm)
     main = cur_round()
     sess['round'] = main
 
     def f_second(i):
         def f():
-            open_round(sec, 'Second ' + letters(4))
+            open_round(cha, 'Second ' + letters(4))
             return sql1("select count(*) from survey_rounds where status='Open'") == '1', 'two open rounds'
         return f
     n, p, notes = check([f_second(i) for i in range(5)])
@@ -227,11 +230,11 @@ def run():
     def f_role_open(i):
         def f():
             before = sql1('select count(*) from survey_rounds')
-            r = open_round([bhw, adm, bhw][i], 'Role ' + letters(4))
+            r = open_round([bhw, adm, sec][i], 'Role ' + letters(4))
             return r.status in (301, 302, 403) and sql1('select count(*) from survey_rounds') == before, 'role could open a round'
         return f
     n, p, notes = check([f_role_open(i) for i in range(3)])
-    RES.record(RND, 'Health worker or administrator posts directly to open a round', 'Refused (no permission)', n, p, notes)
+    RES.record(RND, 'Health worker, secretary or administrator posts directly to open a round', 'Refused (no permission)', n, p, notes)
 
     def mark(c, rid, ids, action='mark'):
         t = tok(c, R + 'round.php?id=%s' % rid)
@@ -273,55 +276,62 @@ def run():
     n, p, notes = check([f_mark_empty(i) for i in range(3)])
     RES.record(RND, 'Mark a household that is not part of the round', 'Refused; nothing is marked', n, p, notes)
 
-    # ---- ranges
-    A = R + 'assign.php?id=%s' % main
+    # ---- Health Workers of the sitios (replaces the household-number ranges, removed 2026-10-12)
+    SB = '/modules/admin/sitio-bhw/'
     bhw_id = sql1("select id from users where username='mock.bhw'")
+    sitio_ids = [r[0] for r in sql("select id from sitios where archive is null order by id limit 6")]
 
-    def add_range(c, frm, to, sitio='', user=None):
-        r = c.get(A)
-        f = find_form(r.text, 'range_add')
-        if not f:
-            return r
-        return c.post(R + f['action'] if not f['action'].startswith('/') else f['action'], form_data(f, user_id=str(user or bhw_id), sitio=sitio, number_from=str(frm), number_to=str(to)), follow=False)
-
-    def f_range(i):
+    def f_head(i):
         def f():
-            lo = 100 + i * 20
-            add_range(sec, lo, lo + 9)
-            return sql1("select count(*) from survey_round_ranges where round_id=%s and number_from=%d and number_to=%d" % (main, lo, lo + 9)) == '1', 'range not saved'
+            t = tok(cha, SB + 'index.php')
+            cha.post(SB + 'controller.php?action=head', {'csrf_token': t, 'head_user_id': bhw_id}, follow=False)
+            return sql1("select is_head_bhw from users where id=%s" % bhw_id) == '1', 'Head BHW not set'
         return f
-    n, p, notes = check([f_range(i) for i in range(N)])
-    RES.record(RND, 'Give a range of household numbers to a staff member', 'The range is saved for the round', n, p, notes)
+    n, p, notes = check([f_head(i) for i in range(3)])
+    RES.record(RND, 'The Chairman names the Head BHW', 'The chosen Health Worker is the Head BHW', n, p, notes)
 
-    def f_overlap(i):
+    def f_head_denied(i):
         def f():
-            lo = 100 + i * 20 + 3
-            before = sql1('select count(*) from survey_round_ranges')
-            add_range(sec, lo, lo + 4)
-            return sql1('select count(*) from survey_round_ranges') == before, 'overlapping range saved'
+            c = [sec, bhw, adm][i]
+            t = tok(c, SB + 'index.php') if c is not adm else ''
+            r = c.post(SB + 'controller.php?action=head', {'csrf_token': t, 'head_user_id': ''}, follow=False)
+            return sql1("select is_head_bhw from users where id=%s" % bhw_id) == '1', 'role cleared the Head BHW'
         return f
-    n, p, notes = check([f_overlap(i) for i in range(5)])
-    RES.record(RND, 'Give a range that overlaps another range', 'Refused with a message', n, p, notes)
+    n, p, notes = check([f_head_denied(i) for i in range(3)])
+    RES.record(RND, 'Secretary, health worker or administrator names the Head BHW', 'Refused (no permission); the Head BHW stays', n, p, notes)
 
-    def f_range_bad(i):
+    def f_assign(i):
         def f():
-            before = sql1('select count(*) from survey_round_ranges')
-            args = [('abc', '5'), ('0', '-3'), ('50', '10'), ('1', '9999999')][i]
-            add_range(sec, *args)
-            return sql1('select count(*) from survey_round_ranges') == before, 'invalid range saved'
+            sid = sitio_ids[i]
+            t = tok(bhw, SB + 'index.php')
+            bhw.post(SB + 'controller.php?action=assign', {'csrf_token': t, 'bhw[%s]' % sid: bhw_id}, follow=False)
+            return sql1("select bhw_user_id from sitios where id=%s" % sid) == bhw_id, 'sitio %s not given to the Health Worker' % sid
         return f
-    n, p, notes = check([f_range_bad(i) for i in range(4)])
-    RES.record(RND, 'Give a range with invalid numbers', 'Refused; nothing saved', n, p, notes)
+    n, p, notes = check([f_assign(i) for i in range(len(sitio_ids))])
+    RES.record(RND, 'The Head BHW gives a sitio to a Health Worker', 'The sitio shows that Health Worker', n, p, notes)
 
-    def f_range_del(i):
+    def f_assign_denied(i):
         def f():
-            rid = sql1("select id from survey_round_ranges where round_id=%s order by id desc limit 1" % main)
-            t = tok(sec, A)
-            sec.post(R + 'controller.php?action=range_delete&id=%s' % main, {'csrf_token': t, 'range_id': rid}, follow=False)
-            return sql1("select count(*) from survey_round_ranges where id=%s" % rid) == '0', 'range not removed'
+            sid = sitio_ids[i]
+            before = sql1("select bhw_user_id from sitios where id=%s" % sid)
+            c = [sec, cha][i % 2]
+            t = tok(c, SB + 'index.php')
+            c.post(SB + 'controller.php?action=assign', {'csrf_token': t, 'bhw[%s]' % sid: ''}, follow=False)
+            return sql1("select bhw_user_id from sitios where id=%s" % sid) == before, 'a role other than the Head BHW changed a sitio'
         return f
-    n, p, notes = check([f_range_del(i) for i in range(5)])
-    RES.record(RND, 'Remove a range', 'The range is removed', n, p, notes)
+    n, p, notes = check([f_assign_denied(i) for i in range(4)])
+    RES.record(RND, 'Secretary or Chairman gives a sitio to a Health Worker', 'Refused; only the Head BHW can assign', n, p, notes)
+
+    def f_assign_bad(i):
+        def f():
+            sid = sitio_ids[i]
+            before = sql1("select bhw_user_id from sitios where id=%s" % sid)
+            t = tok(bhw, SB + 'index.php')
+            bhw.post(SB + 'controller.php?action=assign', {'csrf_token': t, 'bhw[%s]' % sid: ['999999', str(sql1("select id from users where username='mock.chairman'"))][i % 2]}, follow=False)
+            return sql1("select bhw_user_id from sitios where id=%s" % sid) == before, 'a person who is not a Health Worker was given a sitio'
+        return f
+    n, p, notes = check([f_assign_bad(i) for i in range(4)])
+    RES.record(RND, 'Give a sitio to someone who is not a Health Worker', 'Refused; nothing saved', n, p, notes)
 
     # ---- pages and roles
     def f_pages(i):
@@ -424,7 +434,7 @@ def run():
     RES.record(FW, 'Secretary sees the change waiting for review', 'The change is listed in Survey Review', n, p, notes)
 
     # close the round; closed round refuses changes
-    close_round(sec, main)
+    close_round(cha, main)
 
     def f_closed(i):
         def f():

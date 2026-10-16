@@ -237,11 +237,11 @@ def run_settings():
     mod = 'Fees and Validity Module'
     def fee(i):
         def f():
-            r = sec.get('/modules/admin/document-settings/index.php')
+            r = cha.get('/modules/admin/document-settings/index.php')
             fm = find_form(r.text, 'action=save')
             newfee = 120 + i
             d = form_data(fm, **{'fee[1]': str(newfee)})
-            sec.post('/modules/admin/document-settings/' + fm['action'], d, follow=False)
+            cha.post('/modules/admin/document-settings/' + fm['action'], d, follow=False)
             db = sql1("select fee_amount from document_type where id=1")
             walkin = sec.get('/modules/admin/document-requests/walkin.php').text
             res = c.get('/modules/resident/document-request/index.php?tab=request').text
@@ -253,30 +253,30 @@ def run_settings():
     def bad_fee(i):
         def f():
             before = sql1("select fee_amount from document_type where id=2")
-            r = sec.get('/modules/admin/document-settings/index.php')
+            r = cha.get('/modules/admin/document-settings/index.php')
             fm = find_form(r.text, 'action=save')
             bad = ['-5', 'abc', '99999999', '-0.01', ''][i]
-            sec.post('/modules/admin/document-settings/' + fm['action'], form_data(fm, **{'fee[2]': bad}), follow=False)
+            cha.post('/modules/admin/document-settings/' + fm['action'], form_data(fm, **{'fee[2]': bad}), follow=False)
             after = sql1("select fee_amount from document_type where id=2")
             return before == after, 'invalid fee %r saved as %s' % (bad, after)
         return f
     n, p, notes = check([bad_fee(i) for i in range(5)])
     RES.record(mod, 'Invalid fee', 'Refused; the old fee stays', n, p, notes)
     # restore fees
-    r = sec.get('/modules/admin/document-settings/index.php')
+    r = cha.get('/modules/admin/document-settings/index.php')
     fm = find_form(r.text, 'action=save')
-    sec.post('/modules/admin/document-settings/' + fm['action'], form_data(fm, **{'fee[1]': '150', 'fee[2]': '100'}), follow=False)
+    cha.post('/modules/admin/document-settings/' + fm['action'], form_data(fm, **{'fee[1]': '150', 'fee[2]': '100'}), follow=False)
 
     # free document -> instant
     def free(i):
         def f():
-            r = sec.get('/modules/admin/document-settings/index.php')
+            r = cha.get('/modules/admin/document-settings/index.php')
             fm = find_form(r.text, 'action=save')
-            sec.post('/modules/admin/document-settings/' + fm['action'], form_data(fm, **{'fee[3]': '0'}), follow=False)
+            cha.post('/modules/admin/document-settings/' + fm['action'], form_data(fm, **{'fee[3]': '0'}), follow=False)
             pu = [14, 15, 16, 17, 18][i]
             res = submit_request(c, 3, pu)
             row = sql("select docreq_status,qr_code_value from document_request where resident_id=1 and doc_type=3 and purpose_id=%d order by id desc limit 1" % pu)
-            sec.post('/modules/admin/document-settings/' + fm['action'], form_data(fm, **{'fee[3]': '150'}), follow=False)
+            cha.post('/modules/admin/document-settings/' + fm['action'], form_data(fm, **{'fee[3]': '150'}), follow=False)
             return bool(row) and row[0][0] == '3' and row[0][1] not in ('NULL', ''), 'free document not issued instantly: %s' % row
         return f
     sql("update document_request set docreq_status=3 where 0")

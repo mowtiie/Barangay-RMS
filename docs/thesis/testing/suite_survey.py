@@ -23,6 +23,11 @@ def sub_of(last):
     return row[0] if row else None
 
 
+def dup_of(last):
+    row = sql("select id,status,match_resident_id from survey_duplicates where submitted_data like '%%%s%%' order by id desc limit 1" % last)
+    return row[0] if row else None
+
+
 def run():
     set_env(OTP_ENABLED=0)
     bhw = login('mock.bhw')
@@ -56,14 +61,15 @@ def run():
                      occupation='Clerk', email=last.lower() + '@example.com', contact_no='09171234567', sitio=SITIOS[0], house_no='3'), follow=False)
             rid = sql1("select id from resident_records where lastname='%s'" % last)
             intake(bhw, first, last, dob='1988-02-03')
-            s = sub_of(last)
-            if not s:
-                return False, 'submission not saved'
-            dups.append(dict(first=first, last=last, id=int(s[0]), rid=int(rid)))
-            return s[2] == '1', 'duplicate not flagged (flag %s)' % s[2]
+            d = dup_of(last)
+            if not d:
+                return False, 'no entry held in the possible-duplicates table'
+            dups.append(dict(first=first, last=last, id=int(d[0]), rid=int(rid)))
+            queued = sub_of(last)
+            return d[1] == 'Waiting' and d[2] == str(rid) and not queued, 'status %s, matches resident %s (expected %s), also in the review queue: %s' % (d[1], d[2], rid, bool(queued))
         return f
     n, p, notes = check([dup_run(i) for i in range(5)])
-    RES.record(MOD, 'Duplicate check against resident records', 'A survey for an existing resident is flagged as a possible duplicate', n, p, notes)
+    RES.record(MOD, 'Duplicate check against resident records', 'A survey for an existing resident is held as a possible duplicate, outside the review queue', n, p, notes)
 
     # ------------- invalid intake
     def bad_intake(i):
@@ -118,15 +124,17 @@ def run():
     def verify_existing(i):
         def f():
             m = dups[i]
-            page = sec.get('/modules/admin/survey-review/review.php?id=%d' % m['id'])
-            fm = find_form(page.text, 'action=decide')
-            d = form_data(fm, merge_mode='existing')
-            d['decision'] = 'verify'
-            sec.post('/modules/admin/survey-review/' + fm['action'], d, follow=False)
-            st = sql1("select verification_status from survey_submissions where id=%d" % m['id'])
+            page = sec.get('/modules/admin/survey-review/duplicate.php?id=%d' % m['id'])
+            fm = find_form(page.text, 'action=dup_merge')
+            if not fm:
+                return False, 'no merge form on the possible-duplicate page'
+            sec.post('/modules/admin/survey-review/' + fm['action'], form_data(fm), follow=False)
+            row = sql("select status,resolution,released_submission_id from survey_duplicates where id=%d" % m['id'])[0]
+            st = sql1("select verification_status from survey_submissions where id=%s" % row[2]) if row[2] not in ('NULL', '') else None
             cnt = sql1("select count(*) from resident_records where lastname='%s' and archive is null" % m['last'])
             occ = sql1("select occupation from resident_records where id=%d" % m['rid'])
-            return st == 'Verified' and cnt == '1' and occ == 'Farmer', 'status %s, rows %s, occupation %s' % (st, cnt, occ)
+            ok = row[0] == 'Resolved' and row[1] == 'Merged into an existing resident' and st == 'Verified' and cnt == '1' and occ == 'Farmer'
+            return ok, 'duplicate %s (%s), submission %s, rows %s, occupation %s' % (row[0], row[1], st, cnt, occ)
         return f
     n, p, notes = check([verify_existing(i) for i in range(5)])
     RES.record(RMOD, 'Verify and merge into an existing resident', 'The existing record is updated and no second record is created', n, p, notes)

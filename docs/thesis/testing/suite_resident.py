@@ -171,8 +171,8 @@ def run():
     n, p, notes = check([track(i) for i in range(10)])
     RES.record('Request Tracker Module in Resident Page', 'Track request (status) and view document', 'The issued document is listed and can be opened', n, p, notes)
 
-    # ---- Print copies (limit)
-    limit = int(sql1("select copies_allowed from document_request where id=%d" % reqs[0]['id']) or 3)
+    # ---- Print copies (no limit since the 2026-10 revision)
+    limit = 3
     def print_copy(rq, k):
         def f():
             v = c.get('/modules/resident/document-request/view.php?id=%d' % rq['id'])
@@ -187,39 +187,32 @@ def run():
     n, p, notes = check(runs)
     RES.record('Request Tracker Module in Resident Page', 'Print a copy (numbered, counted)', 'Each print is recorded as a numbered copy with its own QR code', n, p, notes)
 
-    def over_limit(i):
+    def more_copies(i):
         def f():
             rq = reqs[i]
             v = c.get('/modules/resident/document-request/view.php?id=%d' % rq['id'])
             fm = find_form(v.text, 'action=print_copy')
-            if fm:
-                c.post('/modules/resident/document-request/' + fm['action'], form_data(fm), follow=True)
-            cnt = sql1("select count(*) from document_copies where docreq_id=%d" % rq['id'])
-            return int(cnt) == limit, 'copies recorded %s (limit %s)' % (cnt, limit)
+            if not fm:
+                return False, 'no print button after %d copies' % limit
+            c.post('/modules/resident/document-request/' + fm['action'], form_data(fm), follow=True)
+            cnt = int(sql1("select count(*) from document_copies where docreq_id=%d" % rq['id']))
+            nos = [r[0] for r in sql("select copy_no from document_copies where docreq_id=%d order by copy_no" % rq['id'])]
+            return cnt == limit + 1 and nos == [str(k) for k in range(1, cnt + 1)], 'copies recorded %s, numbered %s' % (cnt, nos)
         return f
-    n, p, notes = check([over_limit(i) for i in range(3)])
-    RES.record('Request Tracker Module in Resident Page', 'Print beyond the copy limit', 'Refused once the limit is used', n, p, notes)
+    n, p, notes = check([more_copies(i) for i in range(3)])
+    RES.record('Request Tracker Module in Resident Page', 'Print beyond three copies (no limit)', 'Another copy is printed and numbered in order', n, p, notes)
 
-    # staff grants an extra copy
-    def grant(i):
+    # staff see how many copies were printed
+    def staff_sees_copies(i):
         def f():
             rq = reqs[i]
-            before = int(sql1("select copies_granted from document_request where id=%d" % rq['id']))
-            page = adm_sec.get('/modules/admin/document-requests/view.php?id=%d' % rq['id'])
-            fm = find_form(page.text, 'action=grant_copy')
-            if not fm:
-                return False, 'no grant form'
-            adm_sec.post('/modules/admin/document-requests/' + fm['action'], form_data(fm, reason='Lost copy'), follow=False)
-            after = int(sql1("select copies_granted from document_request where id=%d" % rq['id']))
-            v = c.get('/modules/resident/document-request/view.php?id=%d' % rq['id'])
-            fm2 = find_form(v.text, 'action=print_copy')
-            if fm2:
-                c.post('/modules/resident/document-request/' + fm2['action'], form_data(fm2), follow=True)
             cnt = int(sql1("select count(*) from document_copies where docreq_id=%d" % rq['id']))
-            return after == before + 1 and cnt == limit + 1, 'granted %s->%s, copies %s' % (before, after, cnt)
+            page = adm_sec.get('/modules/admin/document-requests/view.php?id=%d' % rq['id'])
+            m = re.search(r'Copies printed</dt>\s*<dd>(\d+)</dd>', page.text)
+            return bool(m) and int(m.group(1)) == cnt, 'staff page shows %s, database has %s' % (m.group(1) if m else 'nothing', cnt)
         return f
-    n, p, notes = check([grant(i) for i in range(3)])
-    RES.record(MOD, 'Staff grants an extra copy', 'The resident can print one more copy', n, p, notes)
+    n, p, notes = check([staff_sees_copies(i) for i in range(3)])
+    RES.record(MOD, 'Staff see the copies printed', 'The staff view shows how many copies the resident printed', n, p, notes)
 
     # duplicate blocked
     def dup(i):

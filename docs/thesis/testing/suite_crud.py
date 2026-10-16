@@ -160,7 +160,7 @@ if __name__ == '__main__':
 
     if 'blotters' in which:
         def a(key, i): return dict(blotter_owner_firstname=letters(5), blotter_owner_lastname=letters(6), blotter_to_firstname=letters(5), blotter_to_lastname=letters(6),
-                                   blotter_title=key, blotter_desc='Noise complaint %d' % i, date_filed='2026-10-0%d' % (i % 9 + 1))
+                                   reason_choice='other', reason_other=key, blotter_desc='Noise complaint %d' % i, date_filed='2026-10-0%d' % (i % 9 + 1))
         def e(key, i): return dict(blotter_desc='Updated description ' + letters(4))
         def c(rid, i): return 'Updated description' in (sql1('select blotter_desc from blotters where id=%d' % rid) or '')
         crud('Blotter Records', sec, '/modules/admin/blotters/', 'blotters', 'blotter_title', a, e, c)

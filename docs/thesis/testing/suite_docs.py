@@ -190,7 +190,7 @@ def run():
             r = sec.get('/modules/admin/blotters/form.php')
             bf = find_form(r.text, 'action=add')
             sec.post('/modules/admin/blotters/' + bf['action'], form_data(bf, blotter_owner_firstname=letters(5), blotter_owner_lastname=letters(6), blotter_to_firstname=fn, blotter_to_lastname=ln,
-                                                                                 blotter_title='Dispute ' + letters(4), blotter_desc='Test dispute', date_filed='2026-10-01'), follow=False)
+                                                                                 reason_choice='other', reason_other='Dispute ' + letters(4), blotter_desc='Test dispute', date_filed='2026-10-01'), follow=False)
             r = sec.get('/modules/admin/document-requests/walkin.php')
             f_ = find_form(r.text, 'issue_walkin')
             d = form_data(f_, firstname=fn, lastname=ln, midname='', dob='1990-01-01', pob_city='Lian', contactno='09171234567', house_no='1', sitio=SITIOS[0], doc_type='1', purpose_choice='1', copies='1', amount='150',
