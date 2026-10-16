@@ -180,3 +180,33 @@ $L1LBL = [];
 // Labels for the derived context flows: "entity|dir"
 $L0LBL = [];
 if (is_file(__DIR__ . '/dfd_labels.php')) require __DIR__ . '/dfd_labels.php';
+
+// Level 2 diagrams drawn on more than one sheet: fig => [suffix => [file, part, procs, pos]]. The full $DG entry above stays the source for the checks.
+$SPLIT = [
+ '41' => [
+  'A' => ['file' => 'Fig41A-DFD-Document-Requests-Issuing', 'part' => 'Issuing Documents Online and Walk-in', 'procs' => ['5.1', '5.2'],
+   'pos' => ['RES' => [0, 0.3], 'SEC' => [0, 2.4], '5.1' => [2, 0.3], '5.2' => [2, 2.4], 'D3' => [4, 0], 'D14' => [4, 0.9], 'D6' => [4, 1.8], 'D8' => [4, 2.7], 'D9' => [4, 3.6]]],
+  'B' => ['file' => 'Fig41B-DFD-Document-Requests-After-Issuance', 'part' => 'Verifying, Revoking and Listing Documents', 'procs' => ['5.3', '5.4', '5.5'],
+   'pos' => ['VER' => [0, 0], 'RES' => [0, 1.8], 'SEC' => [0, 3.6], '5.3' => [2, 0], '5.4' => [2, 1.8], '5.5' => [2, 3.6], 'D8' => [4, 0.9], 'D9' => [4, 3.6]]],
+ ],
+ '45' => [
+  'A' => ['file' => 'Fig45A-DFD-Census-Entries-and-Review', 'part' => 'Census Entries and Review', 'procs' => ['7.1', '7.2'],
+   'pos' => ['BHW' => [0, 0], 'RES' => [0, 1.7], 'SEC' => [0, 3.4], '7.1' => [2, 0.8], '7.2' => [2, 2.7], 'D4' => [4, -0.3], 'D3' => [4, 0.8], 'D11' => [4, 1.9]]],
+  'B' => ['file' => 'Fig45B-DFD-Census-Round-and-Sitio-Assignment', 'part' => 'Census Round, Field Work and Sitio Assignment', 'procs' => ['7.3', '7.4'],
+   'pos' => ['CHA' => [0, 1.0], 'BHW' => [0, 2.6], '7.3' => [2, 0.8], '7.4' => [2, 2.8], 'D12' => [4, 0], 'D4' => [4, 0.8], 'D11' => [4, 1.6], 'D1' => [4, 2.6], 'D14' => [4, 3.4]]],
+ ],
+ '49' => [
+  'A' => ['file' => 'Fig49A-DFD-Reports', 'part' => 'Operational Reports', 'procs' => ['9.1', '9.2', '9.3'],
+   'pos' => ['SEC' => [0, 0], 'BHW' => [0, 1.8], '9.1' => [2, 0.9], '9.2' => [4, 0.9], '9.3' => [6, 0.9], 'D3' => [4, -0.9], 'D4' => [2, -0.9], 'D6' => [6, -0.9], 'D2' => [6, 2.7]]],
+  'B' => ['file' => 'Fig49B-DFD-Audit-Trail', 'part' => 'Audit Trail', 'procs' => ['9.4'],
+   'pos' => ['CHA' => [0, 0], 'ADM' => [0, 1.8], '9.4' => [2, 0.9], 'D2' => [4, 0.9]]],
+  'C' => ['file' => 'Fig49C-DFD-CBMR', 'part' => 'Quarterly CBMR', 'procs' => ['9.5'],
+   'pos' => ['D4@9.5' => [1, 0], 'D3@9.5' => [3, 0], 'BHW@9.5' => [0, 1.5], 'SEC@9.5' => [0, 3], '9.5' => [2, 1.5], 'D12' => [4, 1.5]]],
+ ],
+ '49a' => [
+  'A' => ['file' => 'Fig49aA-DFD-Settings', 'part' => 'Fees, Information and Retention Periods', 'procs' => ['10.1', '10.2', '10.3'],
+   'pos' => ['CHA' => [0, 1.2], 'SEC' => [0, 3.2], '10.1' => [2, 0], '10.2' => [2, 1.7], '10.3' => [2, 3.4], 'D14' => [4, 1.7]]],
+  'B' => ['file' => 'Fig49aB-DFD-Data-Retention-Erasure', 'part' => 'Erasing Expired Personal Data', 'procs' => ['10.4'],
+   'pos' => ['10.4' => [2, 2.1], 'D14' => [4, 0.3], 'D8' => [4, 1.2], 'D3' => [4, 2.1], 'D11' => [4, 3.0], 'D10' => [4, 3.9], 'D2' => [4, 4.8]]],
+ ],
+];

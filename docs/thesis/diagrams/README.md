@@ -191,10 +191,10 @@ overlaps, every line attached to two boxes; nothing viewed in draw.io yet.
 
 The 15 earlier DFD files (`Fig18` to `Fig27` and `New-DFD-*`) were removed. They were stand-alone diagrams with no parent, drew PayMongo,
 the email server and the SMS gateway as entities, and had data stores without IDs. The new set is leveled and generated from one model
-(`dfd-generator/`: `php dfd-generator/dfd.php check` validates the notation, `build` rewrites the files). Level 1 is drawn on three sheets (36A to 36C, about 1540 px wide instead of 2698); process numbers are unchanged, and a store that appears on more than one sheet has a double bar.
+(`dfd-generator/`: `php dfd-generator/dfd.php check` validates the notation, `build` rewrites the files). Level 1 is drawn on three sheets (36A to 36C, about 1540 px wide instead of 2698); process numbers are unchanged, and a store that appears on more than one sheet has a double bar. The four densest Level 2 diagrams (processes 5, 7, 9 and 10) are split the same way (2 or 3 sheets each, none taller than about 940 px, was up to 1965); the full diagram stays in `dfd_model.php` for the balance checks and `$SPLIT` there sets each sheet.
 
 CBMR is process 9.5 (Generate Reports and Audit Trail), matching the menu where it is a report. Conduct Census (7) now has 7.1 to 7.4, with
-Assign Sitio Health Workers as 7.4. D12 is shared by processes 7 and 9, so it is drawn at Level 1, and Fig49 repeats D3, D4, BHW and SEC beside 9.5.
+Assign Sitio Health Workers as 7.4. D12 is shared by processes 7 and 9, so it is drawn at Level 1, and Fig49C repeats D3, D4, BHW and SEC beside 9.5.
 
 Notation: external entities are shadowed rectangles, processes are rounded rectangles with the number above the line, data stores are
 open-ended rectangles with a D number, every flow is a labelled arrow. The check fails on a flow between two non-processes, a process
@@ -213,16 +213,21 @@ alerts are flows from a process to the person who receives them.
 | 40 | `Fig38-DFD-Registration-and-Verification` | Level 2 of process 2 |
 | 41 | `Fig39-DFD-Resident-and-Household-Records` | Level 2 of process 3 |
 | 42 | `Fig40-DFD-Blotter-and-Employee-Records` | Level 2 of process 4 |
-| 43 | `Fig41-DFD-Document-Requests` | Level 2 of process 5 |
+| 43A | `Fig41A-DFD-Document-Requests-Issuing` | Level 2 of process 5, part A: 5.1, 5.2 |
+| 43B | `Fig41B-DFD-Document-Requests-After-Issuance` | Level 2 of process 5, part B: 5.3, 5.4, 5.5 |
 | 44 | `Fig42-DFD-Online-Document-Request` | Level 3 of 5.1 |
 | 45 | `Fig43-DFD-Walk-In-Document` | Level 3 of 5.2 |
 | 46 | `Fig44-DFD-Court-Reservation` | Level 2 of process 6 |
-| 47 | `Fig45-DFD-Census` | Level 2 of process 7 |
+| 47A | `Fig45A-DFD-Census-Entries-and-Review` | Level 2 of process 7, part A: 7.1, 7.2 |
+| 47B | `Fig45B-DFD-Census-Round-and-Sitio-Assignment` | Level 2 of process 7, part B: 7.3, 7.4 |
 | 48 | `Fig46-DFD-Census-Submission` | Level 3 of 7.1 |
 | 49 | `Fig47-DFD-Census-Round-and-Field-Work` | Level 3 of 7.3 |
 | 50 | `Fig48-DFD-Announcements-and-Chatbot` | Level 2 of process 8 |
-| 51 | `Fig49-DFD-Reports-and-Audit-Trail` | Level 2 of process 9 |
-| 52 | `Fig49a-DFD-Settings-and-Data-Retention` | Level 2 of process 10 |
+| 51A | `Fig49A-DFD-Reports` | Level 2 of process 9, part A: 9.1, 9.2, 9.3 |
+| 51B | `Fig49B-DFD-Audit-Trail` | Level 2 of process 9, part B: 9.4 |
+| 51C | `Fig49C-DFD-CBMR` | Level 2 of process 9, part C: 9.5 |
+| 52A | `Fig49aA-DFD-Settings` | Level 2 of process 10, part A: 10.1, 10.2, 10.3 |
+| 52B | `Fig49aB-DFD-Data-Retention-Erasure` | Level 2 of process 10, part B: 10.4 |
 
 Data stores D1 to D14 and the database tables in each are listed in `../extracts/DFD-Descriptions-DRAFT.docx`. Generated, not hand-drawn:
 open each in draw.io, nudge any line that crosses a box, and export at 200%.

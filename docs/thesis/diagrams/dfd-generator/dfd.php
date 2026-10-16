@@ -187,11 +187,42 @@ function build($d) {
     $xml = '<mxfile host="app.diagrams.net"><diagram id="d1" name="' . x('Figure ' . $d['fig'] . ': ' . $d['title']) . '"><mxGraphModel dx="' . ($W + 80) . '" dy="' . ($H + 80) . '" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="' . ($W + 80) . '" pageHeight="' . ($H + 80) . '" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>' . implode('', $cells) . '</root></mxGraphModel></diagram></mxfile>';
     return [$xml, ['w' => $W + 80, 'h' => $H + 80, 'nodes' => array_values(array_map(fn($n) => $n + ['label' => $n['kind'] === 'E' ? $GLOBALS['ENT'][explode('@', $n['k'])[0]] : ($n['kind'] === 'S' ? explode('@', $n['k'])[0] . '  ' . $GLOBALS['STO'][explode('@', $n['k'])[0]] : $n['k'] . '  ' . ($d['procs'][$n['k']] ?? ''))], $nodes)), 'flows' => $pre]];
 }
+// Level 2 diagrams in $SPLIT are drawn on several sheets; a store on more than one sheet of a figure gets a double bar
+$OUT = $DG;
+foreach ($SPLIT as $fig => $parts) {
+    $full = $DG[$fig]; unset($OUT[$fig]); $covered = []; $stSheets = []; $sh = [];
+    foreach ($parts as $sx => $p) {
+        $fl = array_values(array_filter($full['flows'], fn($f) => in_array((string) $f[0], $p['procs'], true) || in_array((string) $f[1], $p['procs'], true)));
+        foreach ($fl as $f) {
+            $covered[implode('>', $f)] = 1;
+            foreach ([$f[0], $f[1]] as $n) {
+                if (!isset($p['pos'][$n])) $errors[] = "$fig$sx: node $n has no position";
+                if (kind($n) === 'S') $stSheets[explode('@', (string) $n)[0]][$sx] = 1;
+            }
+        }
+        $sh[$sx] = $p + ['flows' => $fl];
+    }
+    foreach ($full['flows'] as $f) if (empty($covered[implode('>', $f)])) $errors[] = "$fig: flow " . implode('>', $f) . ' is on no sheet';
+    foreach ($full['procs'] as $pid => $_) {
+        $n = 0; foreach ($parts as $p) $n += in_array((string) $pid, $p['procs'], true);
+        if ($n !== 1) $errors[] = "$fig: process $pid is on $n sheets";
+    }
+    foreach ($sh as $sx => $p) {
+        $used = []; foreach ($p['flows'] as $f) { $used[$f[0]] = 1; $used[$f[1]] = 1; }
+        $OUT[$fig . $sx] = ['file' => $p['file'], 'level' => 2, 'parent' => $full['parent'], 'fig' => $fig . $sx, 'title' => $full['title'] . ', Part ' . $sx . ': ' . $p['part'],
+         'procs' => array_intersect_key($full['procs'], array_flip($p['procs'])), 'flows' => $p['flows'],
+         'pos' => array_filter($p['pos'], fn($k) => isset($used[$k]), ARRAY_FILTER_USE_KEY),
+         'repeat' => array_filter($stSheets, fn($s) => count($s) > 1)];
+    }
+    $OUT[$fig . '_old'] = ['old' => $full['file']];
+}
+if ($errors) { echo "ERRORS:\n" . implode("\n", $errors) . "\n"; exit(1); }
 $prev = [];
-foreach ($DG as $fig => $d) {
+foreach ($OUT as $fig => $d) {
+    if (isset($d['old'])) { @unlink($outdir . $d['old'] . '.drawio'); continue; }
     [$xml, $p] = build($d);
     file_put_contents($outdir . $d['file'] . '.drawio', $xml);
     $prev[$d['file']] = $p;
 }
 
-echo "built " . count($DG) . " diagrams\n";
+echo "built " . (count($OUT) - count($SPLIT)) . " diagrams\n";
