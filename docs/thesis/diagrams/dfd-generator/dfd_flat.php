@@ -183,7 +183,11 @@ function build($d) {
         $ids[$k] = 'n' . $id++;
         $geo = '<mxGeometry x="' . $n['x'] . '" y="' . $n['y'] . '" width="' . $n['w'] . '" height="' . $n['h'] . '" as="geometry"/></mxCell>';
         if ($n['kind'] === 'E') $cells[] = '<mxCell id="' . $ids[$k] . '" value="' . x($ENT[$k]) . '" style="rounded=0;whiteSpace=wrap;html=1;shadow=1;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">' . $geo;
-        elseif ($n['kind'] === 'P') $cells[] = '<mxCell id="' . $ids[$k] . '" value="' . x('<b>' . $k . '</b><hr size="1">' . ($d['procs'][$k] ?? $k)) . '" style="rounded=1;whiteSpace=wrap;html=1;arcSize=22;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">' . $geo;
+        elseif ($n['kind'] === 'P') {
+            $cells[] = '<mxCell id="' . $ids[$k] . '" value="' . x($d['procs'][$k] ?? $k) . '" style="rounded=1;whiteSpace=wrap;html=1;arcSize=22;strokeWidth=1.5;spacingTop=30;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">' . $geo;
+            $cells[] = '<mxCell id="' . $ids[$k] . 'n" value="' . x('<b>' . $k . '</b>') . '" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1"><mxGeometry x="' . $n['x'] . '" y="' . ($n['y'] + 4) . '" width="' . $n['w'] . '" height="24" as="geometry"/></mxCell>';
+            $cells[] = '<mxCell id="' . $ids[$k] . 'l" value="" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="' . $n['x'] . '" y="' . ($n['y'] + 30) . '" as="sourcePoint"/><mxPoint x="' . ($n['x'] + $n['w']) . '" y="' . ($n['y'] + 30) . '" as="targetPoint"/></mxGeometry></mxCell>';
+        }
         else {
             $cells[] = '<mxCell id="' . $ids[$k] . '" value="' . x($STO[$k]) . '" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=1;right=0;top=1;bottom=1;align=left;spacingLeft=52;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">' . $geo;
             $cells[] = '<mxCell id="' . $ids[$k] . 'l" value="" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="' . ($n['x'] + 44) . '" y="' . $n['y'] . '" as="sourcePoint"/><mxPoint x="' . ($n['x'] + 44) . '" y="' . ($n['y'] + $n['h']) . '" as="targetPoint"/></mxGeometry></mxCell>';
