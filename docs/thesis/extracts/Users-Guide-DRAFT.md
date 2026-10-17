@@ -167,8 +167,9 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 1. Open the private staff address of the system, which only barangay staff are given.
 2. Type your **Username or Email** and **Password**, then press **Log In**.
 3. If a login code is asked, type the six-digit code sent to your email. You can choose to remember the device for 30 days.
-4. After login you land on the first module that your role can open. Use the side menu to move between modules.
-5. Open **My Profile** from your name at the top right to see your **Account Info**. Press **Log out** when you are done.
+4. The first time you sign in with a temporary password that the System Administrator gave you, a page named **Before you continue** opens. Type your own **New password** and **Confirm new password**, read the responsibilities of the staff, tick **I have read and agree to these responsibilities** and press **Continue**.
+5. After login you land on the first module that your role can open. Use the side menu to move between modules.
+6. Open **My Profile** from your name at the top right to see your **Account Info**. Press **Log out** when you are done.
 
 ---
 
@@ -182,7 +183,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 
 1. Open **Requests & Services, Document Requests** and the **Walk-in Issuance** tab.
 2. Type a name in **Search Resident Records** and pick the person. If they are not on record, type their details.
-3. Choose the **Document**, the **Purpose** and the number of **Copies**. Type the emergency contact.
+3. Choose the **Document**, the **Purpose** and the number of **Copies**. For a Barangay ID only, type the **Emergency contact person** and **Their phone number**.
 4. Type the **Amount collected** and **Paid by**. To waive a fee, tick the waiver and give the reason.
 5. Press **Issue & Print**. The document is issued with its QR code and the payment goes to the Revenue Records.
 6. Open the **Issued Documents** tab to see every document by reference code, name, document, channel, issued date, valid until and status. Open one with **View** to reprint it or revoke it.
@@ -517,7 +518,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 **How to Use:**
 
 1. Open **Utilities, Staff Accounts**. Search by name, email or username.
-2. Press **+ Add User** to create a staff account: type the **First Name**, **Last Name**, **Email** and **Username**, choose the **Role**, type the **Temporary password** twice, then press **Save User**. The **Contact Number** and the **Photo** are optional.
+2. Press **+ Add User** to create a staff account: type the **First Name**, **Last Name**, **Email** and **Username**, choose the **Role**, type the **Temporary password** twice, then press **Save User**. The **Contact Number** and the **Photo** are optional. The new user must choose their own password at the first sign-in (see Staff Sign-In Instruction).
 3. Tick a user and press **Edit** to change the details or the role, or **Archive** to close the account. To give a new password, type it under **Reset password (optional)**. You cannot change your own role.
 4. The Head Health Worker is not chosen here. The Chairman chooses that person under **Census, Sitio Health Workers**.
 

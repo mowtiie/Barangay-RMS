@@ -206,6 +206,8 @@ The figure above displays the sign-in of the staff, which is separate from the l
 
 **Log In**: Checks the account and asks for the login code sent to the email of the staff member.
 
+**Before you continue**: Opens the first time a staff member signs in with a temporary password. The staff member chooses their own password and agrees to the responsibilities of the staff before the first module opens.
+
 **Figure 80: Resident Records Interface**
 
 ![Figure 80](../figures/fig-52-resident-records.jpg)
@@ -247,6 +249,8 @@ The figure above displays the issuing of documents by staff, on the Walk-in Issu
 **Search Resident Records**: Finds a resident on record, or the details are typed for a person who is not.
 
 **Document, Purpose and Copies**: What is issued, why, and how many numbered copies.
+
+**Emergency contact person and Their phone number**: Shown for a Barangay ID only. They are printed on the back of the card.
 
 **Amount collected and Paid by**: The fee collected. A fee can be waived with a reason.
 
