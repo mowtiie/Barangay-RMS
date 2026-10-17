@@ -166,25 +166,94 @@ foreach ($levels as $name => $v) {
 }
 $sumRows[] = ['Total', $tot[0], $tot[1], $tot[2], $tot[3]];
 
+$text = require __DIR__ . '/testing-text.php';
 $wordy = [];
-$n = $first;
-$body = para('Heading2', 'Testing') . para('Heading3', 'Testing Approach');
-$body .= para('TableCaption', 'Table ' . $n++ . ': Summary of the Test Results');
+
+// the number of every table, so that the text can refer to it
+$numbers = ['summary' => $first];
+$n = $first + 1;
+foreach ($tables as [$title]) {
+    $numbers[$title] = $n++;
+}
+foreach ($tables as [$title]) {
+    if (!isset($text['tables'][$title])) {
+        fwrite(STDERR, "No description for the table '$title' in testing-text.php.\n");
+        exit(1);
+    }
+}
+$fill = static function (string $s, ?string $title = null) use ($numbers, $tot): string {
+    $map = [
+        '{functions}' => (string) $tot[0], '{runs}' => (string) $tot[1], '{passed}' => (string) $tot[2],
+        '{t_summary}' => 'Table ' . $numbers['summary'], '{t_integration}' => 'Table ' . $numbers['Integration Testing'],
+        '{t_access}' => 'Table ' . $numbers['Access Control Testing'], '{t_security}' => 'Table ' . $numbers['Security Checks Testing'],
+        '{t_performance}' => 'Table ' . $numbers['Performance Testing'], '{t_backup}' => 'Table ' . $numbers['Backup and Restore Module Testing'],
+        '{t_webhook}' => 'Table ' . $numbers['Payment Webhook Testing'],
+        '{t}' => $title !== null ? 'Table ' . $numbers[$title] : '{t}',
+    ];
+    return strtr($s, $map);
+};
+$bodyPara = static fn (string $t, string $style = 'BodyText') => para($style, $t);
+$bullet = static fn (string $t) => '<w:p><w:pPr><w:pStyle w:val="ListBullet"/><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr><w:r><w:t xml:space="preserve">' . x($t) . '</w:t></w:r></w:p>';
+
+$body = para('Heading2', 'Testing') . $bodyPara($fill($text['intro']));
+$body .= para('Heading3', 'Testing Approach');
+foreach ($text['approach'] as $p) {
+    $body .= $bodyPara($fill($p));
+}
+$body .= para('TableCaption', 'Table ' . $numbers['summary'] . ': Summary of the Test Results');
 $body .= table(['Test level', 'Functions or scenarios', 'No. of times tested'], $sumRows, [2900, 3250, 1100, 1050, 1050], 1);
-$body .= para('Heading3', 'Module Testing');
+$body .= para('Heading3', 'Unit Testing') . $bodyPara($fill($text['unit']));
 
 foreach ($tables as [$title, $mods]) {
+    if ($title === 'Integration Testing') {
+        $body .= para('Heading3', 'Integration Testing');
+        foreach ($text['integration'] as $p) {
+            $body .= $bodyPara($fill($p));
+        }
+    }
+    if ($title === 'Access Control Testing') {
+        $body .= para('Heading3', 'System Testing') . $bodyPara($fill($text['system'][0]));
+    }
     $rows = [];
+    $failed = [];
+    $runs = 0;
     foreach ($mods as $m) {
         foreach ($results[$m] as $r) {
             if (strlen($r['f']) > 32 || str_contains($r['f'], '(')) {
                 $wordy[] = $title . ': ' . $r['f'];
             }
             $rows[] = [$r['f'], $r['e'], $r['n'], $r['p'], $r['x']];
+            $runs += $r['n'];
+            if ($r['x'] > 0) {
+                $failed[] = $r['f'];
+            }
         }
     }
-    $body .= para('TableCaption', 'Table ' . $n++ . ': ' . $title);
+    [$what, $desc] = $text['tables'][$title];
+    $fn = count($rows);
+    $isScenario = $title === 'Integration Testing';
+    if (!$failed) {
+        if ($fn === 1) {
+            $note = 'The function of ' . $what . ' passed in all ' . $runs . ' runs.';
+        } else {
+            $note = 'All ' . $fn . ($isScenario ? ' scenarios' : ' functions of ' . $what) . ' passed in all ' . $runs . ' runs.';
+        }
+    } else {
+        $note = 'Of the ' . $fn . ($isScenario ? ' scenarios' : ' functions of ' . $what) . ', ' . count($failed) . ' did not pass in every run: ' . implode(', ', $failed) . '.';
+    }
+    $body .= $bodyPara($fill($desc, $title));
+    $body .= para('TableCaption', 'Table ' . $numbers[$title] . ': ' . $title);
     $body .= table(['Functionality', 'Expected Outcome', 'No. of times tested'], $rows, [2900, 3250, 1100, 1050, 1050]);
+    if ($isScenario) {
+        $body .= $bodyPara('The steps of each scenario:', 'TableNote');
+        foreach ($text['integration_steps'] as $step) {
+            $body .= $bullet($step);
+        }
+    }
+    $body .= $bodyPara($note, 'TableNote');
+    if ($title === 'Performance Testing') {
+        $body .= $bodyPara($fill($text['system'][1]));
+    }
 }
 
 // ---- package ----
@@ -194,9 +263,10 @@ $stage = sys_get_temp_dir() . '/test-tables-' . getmypid();
 $xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 $ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
 
-file_put_contents("$stage/[Content_Types].xml", $xml . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/></Types>');
+file_put_contents("$stage/[Content_Types].xml", $xml . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/></Types>');
 file_put_contents("$stage/_rels/.rels", $xml . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
-file_put_contents("$stage/word/_rels/document.xml.rels", $xml . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rSty" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rFtr" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/><Relationship Id="rSet" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/></Relationships>');
+file_put_contents("$stage/word/_rels/document.xml.rels", $xml . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rSty" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rFtr" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/><Relationship Id="rSet" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rNum" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>');
+file_put_contents("$stage/word/numbering.xml", $xml . '<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="&#8226;"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="540" w:hanging="360"/></w:pPr><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/></w:rPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>');
 file_put_contents("$stage/word/settings.xml", $xml . '<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:defaultTabStop w:val="720"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>');
 
 $font = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/>';
@@ -205,6 +275,9 @@ file_put_contents("$stage/word/styles.xml", $xml . '<w:styles xmlns:w="http://sc
     . '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
     . '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/><w:spacing w:after="360" w:line="360" w:lineRule="auto"/><w:jc w:val="both"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:bCs/></w:rPr></w:style>'
     . '<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="240" w:after="240" w:line="360" w:lineRule="auto"/><w:jc w:val="both"/><w:outlineLvl w:val="2"/></w:pPr><w:rPr><w:i/><w:iCs/></w:rPr></w:style>'
+    . '<w:style w:type="paragraph" w:styleId="BodyText"><w:name w:val="Body of Research"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:widowControl w:val="0"/><w:spacing w:after="240" w:line="360" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr></w:style>'
+    . '<w:style w:type="paragraph" w:customStyle="1" w:styleId="TableNote"><w:name w:val="Table Note"/><w:basedOn w:val="BodyText"/><w:qFormat/><w:pPr><w:spacing w:before="120" w:after="240"/></w:pPr></w:style>'
+    . '<w:style w:type="paragraph" w:styleId="ListBullet"><w:name w:val="List Bullet"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:widowControl w:val="0"/><w:spacing w:after="120" w:line="360" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr></w:style>'
     . '<w:style w:type="paragraph" w:customStyle="1" w:styleId="TableCaption"><w:name w:val="Table Caption"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120" w:line="360" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr><w:rPr><w:b/><w:bCs/></w:rPr></w:style>'
     . '<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>'
     . '<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:basedOn w:val="TableNormal"/><w:uiPriority w:val="39"/><w:pPr><w:jc w:val="left"/></w:pPr><w:rPr><w:b w:val="0"/><w:bCs w:val="0"/></w:rPr><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="auto"/><w:left w:val="single" w:sz="4" w:space="0" w:color="auto"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="auto"/><w:right w:val="single" w:sz="4" w:space="0" w:color="auto"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="auto"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="auto"/></w:tblBorders></w:tblPr></w:style>'
