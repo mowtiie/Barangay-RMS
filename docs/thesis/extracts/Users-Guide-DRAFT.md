@@ -289,7 +289,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 2. Press a column heading to sort the list.
 3. Press **+ Add Resident** to open the form. Fill in **Personal Information**, **Contact Information**, **Address & Household** (the Sitio is a list), **Civic & Health Records** and **Employment, Education & Sectors**, then press **Save**.
 4. If the system finds someone who looks like a person already on file, it shows their names. Tick **This is a different person** only if they are not the same, then save again.
-5. Tick a row and press **Edit** to change a record, **Weed / change status** to mark a resident as deceased or moved out, or **Archive** to hide it. A resident who is marked Deceased or Moved Out can no longer sign in to the portal. Setting the status back to Active gives the access back.
+5. Tick a row and press **View** to read a record, **Edit** to change it, **Weed / change status** to mark a resident as deceased or moved out, or **Archive** to hide it. A resident who is marked Deceased or Moved Out can no longer sign in to the portal. Setting the status back to Active gives the access back.
 6. A Health Worker can open the record of a resident from the member list of a household that the worker covers. It shows only the roster details.
 
 ### Resident Verification Instruction (Chairman and Secretary)
@@ -348,7 +348,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 **How to Use:**
 
 1. Open **Records, Barangay Employee**.
-2. Press **+ Add Barangay Employee**. Type the name, choose the **Position** and **Status**, and type the **Start Term (Year)** and **End Term (Year)**. Fill in the personal details and add the **Photo** if you have one, then press **Save**.
+2. Press **+ Add Barangay Employee**. Type the name and the **Position** (for example Barangay Kagawad), choose the **Status**, and type the **Start Term (Year)** and **End Term (Year)**. Fill in the personal details and add the **Photo** if you have one, then press **Save**.
 3. Tick a row and press **View**, **Edit** or **Archive**.
 
 ### Revenue Records Instruction (Chairman and Secretary)
@@ -358,7 +358,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 **How to Use:**
 
 1. Open **Records, Revenue**. The list shows each payment with its **Source**, reference code, payment type, amount, date and status.
-2. Choose a **From Date** and a **To Date** and press **Filter** to see a period. The total is shown at the bottom of the list.
+2. Type a reference code in the search box to find one payment. Choose a **From Date** and a **To Date** and press **Filter** to see a period. The total is shown at the bottom of the list.
 
 ---
 
@@ -373,7 +373,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 **How to Use:**
 
 1. Open **Reports** and choose a report: Blotter, Deceased Residents, Educational Attainment, Employment, Gender List, Household Composition, Population, Senior Citizen, Vaccination or Voter Status. The Chairman and the Secretary can open all of them. A Health Worker can open **Household Composition** and **Educational Attainment** only.
-2. Choose the filters, for example the **Sitio / Purok**, the **Age group** or the **Education**, and press **Apply Filters**.
+2. Choose the filters, for example the **Sitio**, the **Age group** or the **Education**, and press **Apply Filters**. The words above the table show the filters that are on, and **Clear** removes them.
 3. In **Household Composition**, press **By sitio** for the totals or **Each household** to see which households are counted.
 4. In **Educational Attainment**, filter the list for the Alternative Learning System office and share only the rows it needs.
 5. Press **Print / Save as PDF** to print with the barangay letterhead, or **Export CSV** to save the data. Every export is recorded in the Audit Trail.
@@ -515,7 +515,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 ## Notes for you (not part of the paper)
 
 1. **Match your live address.** Replace `[address of the live site]` after the installation.
-2. **Pictures that still have to be taken.** These sections point to a picture that does not exist yet in `docs/thesis/figures/`: `fig-ug-sitio-health-workers`, `fig-ug-dispute-list`, `fig-ug-barangay-information`, `fig-ug-document-purposes`, `fig-ug-blotter-reasons` and `fig-ug-data-retention`. Take them as the Chairman (Sitio Health Workers as the Head BHW, to show the controls) and save them as `.jpg` with those names, or change the names here. Retake `fig-67-system-users.jpg` too, because the page is now titled Staff Accounts. The BHW Census Intake section has no picture; add one if you want it.
+2. **Pictures.** Every staff picture was retaken on 2026-10-18 with the grouped side menu, in light mode at 1536 x 674. They were taken on the local mock-data database with temporary test logins (now archived), so the names in them are sample names. For clean pictures, a few sample rows were added and then removed: the four disputes in `fig-ug-dispute-list.jpg` and the Head BHW and sitio assignments in `fig-ug-sitio-health-workers.jpg` (taken as the Head BHW, to show the controls). In `fig-ug-data-retention.jpg` the yellow local-server note was hidden, and in `fig-67-system-users.jpg` the list was tidied so only the mock accounts show. The BHW Census Intake section has no picture; add one if you want it. The Barangay Information picture shows only the top of the page.
 3. **Removed from the guide.** "Give Out Households" is gone because the household-number ranges were removed on 2026-10-12. Its picture `fig-57-give-out-households.jpg` is not used any more. The old Part 3 is merged into Part 2 by menu group.
 4. **Roles.** The Chairman has the Secretary's screens plus Barangay Employee, Fees & Validity, Data Retention, the signature in Barangay Information, scheduling a Census Round and the choice of the Head BHW. The Health Worker's access to households, census rounds, the CBMR, two reports and the read-only resident record is not in the approved role table. Confirm it with the adviser before the defense.
 5. **Not described:** SMS settings. Every other page in the side menu now has a section.
