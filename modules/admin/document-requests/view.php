@@ -211,7 +211,7 @@ $message = get_message();
                                     <p class="text-muted"><small>Recorded in the Audit Trail and shown to the resident. Every copy's QR code will show the document as revoked. Not a refund: refund a paid online request in the PayMongo dashboard.</small></p>
                                     <textarea id="revoke_reason" name="reason" class="form-input" rows="2" maxlength="500" required placeholder="e.g. wrong birth date entered; issued by mistake"></textarea>
                                 </div>
-                                <button type="submit" class="btn btn-danger" data-confirm="Revoke <?= esc($r['ref_code']) ?>? Its QR codes will show it as revoked. This can't be undone.">Revoke</button>
+                                <button type="submit" class="btn btn-danger" data-confirm-label="Revoke document" data-confirm-title="Revoke the document" data-confirm="Revoke <?= esc($r['ref_code']) ?>? Its QR codes will show it as revoked. This can't be undone.">Revoke</button>
                                 <?php if ($can_reissue): ?>
                                     <button type="submit" name="reissue" value="1" class="btn btn-secondary" data-confirm="Revoke <?= esc($r['ref_code']) ?> and issue a corrected one? You'll go to Walk-in Issuance with its details filled in.">Revoke &amp; re-issue</button>
                                 <?php endif; ?>

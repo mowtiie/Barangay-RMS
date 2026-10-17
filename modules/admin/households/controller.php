@@ -37,7 +37,8 @@ switch ($action) {
             ['household_number'],
             static fn (array $r) => 'Archived household: ' . $r['household_number'] . ' (#' . $r['id'] . ')',
             'household',
-            BASE_URL . '/modules/admin/households/index.php'
+            BASE_URL . '/modules/admin/households/index.php',
+            undo_permission: 'households.archive'
         );
         break;
     default:

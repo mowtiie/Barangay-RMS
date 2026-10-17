@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/staff-notifications.php'; // render_staff_notification_bell()
+require_once __DIR__ . '/undo.php'; // render_undo_offer()
 
 function render_admin_navbar(): void
 {
@@ -24,5 +25,6 @@ function render_admin_navbar(): void
         </button>
     </header>
     <?php render_read_only_banner(); ?>
+    <?php render_undo_offer(); ?>
     <?php
 }

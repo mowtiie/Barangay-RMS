@@ -1100,20 +1100,63 @@ table[data-selectable] tbody tr td.text-center {
     overflow: hidden;
 }
 
-/*
- * Applied by assets/js/ui.js (initAlertAutoDismiss) a few seconds after
- * a .alert-success renders, then the element is removed once this
- * transition finishes. Only success messages auto-dismiss  errors
- * stay put until the user has read and acted on them.
- */
-.alert-dismissing {
-    transition: max-height 0.5s ease, opacity 0.5s ease, margin 0.5s ease, padding 0.5s ease;
-    opacity: 0;
-    margin-bottom: 0;
-    padding-top: 0;
-    padding-bottom: 0;
+/* Toasts: short success confirmations (assets/js/ui.js, initAlertAutoDismiss). Errors stay as .alert banners. */
+.toast-region {
+    position: fixed;
+    bottom: var(--spacing-24);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    width: min(480px, calc(100vw - 32px));
+    z-index: 1100;
 }
 
+.toast {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-12) var(--spacing-16);
+    border-radius: var(--border-radius-md);
+    border-left: 4px solid var(--color-success);
+    background-color: var(--alert-success-bg);
+    color: var(--alert-success-text);
+    box-shadow: var(--shadow-lg);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.toast-leaving {
+    opacity: 0;
+    transform: translateY(8px);
+}
+
+.toast-message {
+    flex: 1;
+}
+
+.toast-action,
+.toast-close {
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+}
+
+.toast-action {
+    font-weight: var(--font-weight-bold);
+    text-decoration: underline;
+}
+
+.toast-close {
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+@media print {
+    .toast-region { display: none; }
+}
 .alert-success {
     background-color: var(--alert-success-bg);
     border-left-color: var(--color-success);

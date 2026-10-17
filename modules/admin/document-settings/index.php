@@ -240,7 +240,7 @@ $peso = fn (float $n): string => number_format($n, 2, '.', '');
                         <span class="fees-savebar__count" data-change-count>No unsaved changes</span>
                         <div style="display:flex; gap:var(--spacing-8);">
                             <button type="button" class="btn btn-secondary" data-reset disabled>Discard</button>
-                            <button type="submit" class="btn btn-primary" data-save disabled data-confirm="Save these fees? They apply to new requests and bookings right away. Requests already filed keep the fee they were filed with.">Save changes</button>
+                            <button type="submit" class="btn btn-primary" data-save disabled>Save changes</button>
                         </div>
                     </div>
                 </form>

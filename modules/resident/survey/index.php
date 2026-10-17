@@ -268,7 +268,7 @@ require __DIR__ . '/../portal/partials/header.php';
         </fieldset>
 
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary" id="survey-submit" data-confirm="Send your census answers to the barangay? Please check them first: staff review them before they are added to the records."><?= $is_pending ? 'Update My Census' : 'Submit Census' ?></button>
+            <button type="submit" class="btn btn-primary" id="survey-submit"><?= $is_pending ? 'Update My Census' : 'Submit Census' ?></button>
             <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-secondary">Cancel</a>
         </div>
     </form>

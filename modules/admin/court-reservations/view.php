@@ -275,7 +275,7 @@ $has_actions = $can_manage && ($is_upcoming_confirmed || $refund_due);
                                                     <input type="text" id="refund_note" name="refund_note" class="form-input" required maxlength="255"
                                                            placeholder="e.g. Cash at the barangay hall, received by the resident" value="<?= esc($old['refund_note'] ?? '') ?>">
                                                 </div>
-                                                <button type="submit" class="btn btn-primary" data-confirm="Record this refund? The resident is notified that it was paid back.">Mark refunded</button>
+                                                <button type="submit" class="btn btn-primary" data-confirm-label="Record refund" data-confirm-title="Record the refund" data-confirm="Record this refund? The resident is notified that it was paid back.">Mark refunded</button>
                                             </form>
                                         </div>
                                     </details>
@@ -335,7 +335,7 @@ $has_actions = $can_manage && ($is_upcoming_confirmed || $refund_due);
                                                     <textarea id="reason" name="reason" rows="3" class="form-input" required
                                                               placeholder="e.g. Court used for the barangay assembly; resident agreed by phone to move to Saturday."><?= esc($old['reason'] ?? '') ?></textarea>
                                                 </div>
-                                                <button type="submit" class="btn btn-primary" data-confirm="Reschedule this reservation? The resident is notified of the new date and time.">Reschedule</button>
+                                                <button type="submit" class="btn btn-primary">Reschedule</button>
                                             </form>
                                         </div>
                                     </details>
@@ -355,7 +355,7 @@ $has_actions = $can_manage && ($is_upcoming_confirmed || $refund_due);
                                                     <textarea id="cancel_reason" name="cancel_reason" rows="3" class="form-input" required><?= esc($old['cancel_reason'] ?? '') ?></textarea>
                                                 </div>
                                                 <button type="submit" class="btn btn-danger"
-                                                        data-confirm="Cancel <?= esc($requester) ?>'s reservation for <?= esc(format_date($res['reservation_date'], 'M j, Y')) ?>? This can't be undone.">
+                                                        data-confirm-label="Cancel reservation" data-confirm-title="Cancel the reservation" data-confirm="Cancel <?= esc($requester) ?>'s reservation for <?= esc(format_date($res['reservation_date'], 'M j, Y')) ?>? This can't be undone.">
                                                     Cancel reservation
                                                 </button>
                                             </form>

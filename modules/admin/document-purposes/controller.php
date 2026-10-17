@@ -43,7 +43,8 @@ switch ($action) {
             [],
             static fn (array $r) => 'Archived document purpose #' . $r['id'],
             'purpose',
-            BASE_URL . '/modules/admin/document-purposes/index.php'
+            BASE_URL . '/modules/admin/document-purposes/index.php',
+            undo_permission: 'document_settings.edit'
         );
         break;
     default:

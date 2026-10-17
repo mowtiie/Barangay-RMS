@@ -370,7 +370,7 @@ require __DIR__ . '/../portal/partials/header.php';
                             </div>
 
                             <div class="form-actions" style="gap:var(--spacing-8);">
-                                <button type="submit" class="btn btn-primary" data-confirm="Book this date and time and go to PayMongo to pay? The slot is held only for a short time until you pay. A paid reservation cannot be cancelled or refunded on request.">Proceed to Payment &middot; ₱<?= esc(peso_plain($court_fee)) ?></button>
+                                <button type="submit" class="btn btn-primary" data-confirm-label="Book and pay" data-confirm-title="Book the court" data-confirm="Book this date and time and go to PayMongo to pay? The slot is held only for a short time until you pay. A paid reservation cannot be cancelled or refunded on request.">Proceed to Payment &middot; ₱<?= esc(peso_plain($court_fee)) ?></button>
                                 <a href="?ym=<?= esc($ym) ?>" class="btn btn-secondary">Cancel</a>
                             </div>
                             <p class="text-muted" style="margin-top:var(--spacing-8); font-size:var(--font-size-small);">

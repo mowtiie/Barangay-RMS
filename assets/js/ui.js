@@ -459,30 +459,77 @@ function initSubmitProtection() {
 }
 
 /**
- * AUTO-DISMISSING SUCCESS ALERTS
- * .alert-success messages (from get_message() flash messages) used to
- * just sit there until the user navigated away. Success is transient 
- * fade it out after a few seconds so old confirmations don't linger.
- * Errors (.alert-error) are deliberately left alone: those need to stay
- * visible until the user has read and acted on them.
+ * Short success messages become toasts (with an Undo button after an archive); errors stay as banners.
  */
 function initAlertAutoDismiss() {
-    const alerts = document.querySelectorAll('.alert-success');
+    const undoForm = document.getElementById('undo-offer');
+    let region = null;
 
-    alerts.forEach(alert => {
-        setTimeout(() => {
-            alert.style.maxHeight = alert.scrollHeight + 'px';
-            alert.classList.add('alert-dismissing');
-            // Next frame, so the browser registers the starting
-            // max-height above before transitioning it to 0.
-            requestAnimationFrame(() => {
-                alert.style.maxHeight = '0';
-            });
-            setTimeout(() => alert.remove(), 500);
-        }, 4000);
+    function showToast(text, undo) {
+        if (!region) {
+            region = document.createElement('div');
+            region.className = 'toast-region';
+            region.setAttribute('role', 'status');
+            region.setAttribute('aria-live', 'polite');
+            document.body.appendChild(region);
+        }
+        const toast = document.createElement('div');
+        toast.className = 'toast toast-success';
+        const msg = document.createElement('span');
+        msg.className = 'toast-message';
+        msg.textContent = text;
+        toast.appendChild(msg);
+
+        if (undo) {
+            const undoBtn = document.createElement('button');
+            undoBtn.type = 'button';
+            undoBtn.className = 'toast-action';
+            undoBtn.textContent = 'Undo';
+            undoBtn.addEventListener('click', function () { undo.requestSubmit(); });
+            toast.appendChild(undoBtn);
+        }
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'toast-close';
+        close.setAttribute('aria-label', 'Dismiss');
+        close.textContent = '×';
+        toast.appendChild(close);
+        region.appendChild(toast);
+
+        let timer = null;
+        function dismiss() {
+            clearTimeout(timer);
+            toast.classList.add('toast-leaving');
+            setTimeout(function () { toast.remove(); }, 300);
+        }
+        function arm() { timer = setTimeout(dismiss, undo ? 12000 : 5000); }
+        close.addEventListener('click', dismiss);
+        toast.addEventListener('mouseenter', function () { clearTimeout(timer); });
+        toast.addEventListener('mouseleave', arm);
+        toast.addEventListener('focusin', function () { clearTimeout(timer); });
+        toast.addEventListener('focusout', arm);
+        arm();
+    }
+
+    let shown = false;
+    document.querySelectorAll('.alert-success').forEach(alert => {
+        // Short plain confirmations become toasts. A long message, or one with a link or figures to read,
+        // stays as a banner. Alerts inside a form or dialog are part of that page and stay too.
+        if (alert.closest('form, .modal') || alert.children.length || alert.textContent.trim().length > 110) {
+            return;
+        }
+        shown = true;
+        showToast(alert.textContent.trim(), undoForm);
+        alert.remove();
+    });
+    if (undoForm && !shown) {
+        showToast(undoForm.dataset.message || 'Done.', undoForm);
+    }
+
+    document.querySelectorAll('.alert-error').forEach(alert => {
+        if (!alert.hasAttribute('role')) { alert.setAttribute('role', 'alert'); }
     });
 }
-
 /**
  * RESIDENT PORTAL  MOBILE NAV TOGGLE
  * Mirrors initMobileMenu() above, but for the public-facing top navbar
@@ -1225,12 +1272,16 @@ function initDestructiveActions() {
 
     // Echo the triggering button's own weight (danger/secondary/primary)
     // onto the modal's Confirm button instead of a one-size-fits-all color.
-    function openModal(message, confirmClass, onConfirm) {
+    function openModal(message, confirmClass, onConfirm, title, label) {
         if (!modal) { modal = buildModal(); }
+        modal.querySelector('#confirm-modal-title').textContent = title || 'Please confirm';
         modal.querySelector('.modal-body').textContent = message;
-        modal.querySelector('[data-confirm-modal-confirm]').className = 'btn ' + confirmClass;
+        const ok = modal.querySelector('[data-confirm-modal-confirm]');
+        ok.className = 'btn ' + confirmClass;
+        ok.textContent = label || 'Confirm';
         pendingConfirm = onConfirm;
         modal.hidden = false;
+        modal.querySelector('[data-confirm-modal-cancel]').focus();
     }
 
     buttons.forEach(button => {
@@ -1249,7 +1300,7 @@ function initDestructiveActions() {
                 } else if (this.tagName === 'A' && this.href) {
                     window.location.href = this.href;
                 }
-            });
+            }, this.getAttribute('data-confirm-title'), this.getAttribute('data-confirm-label'));
         });
     });
 
@@ -1372,6 +1423,10 @@ function initTableSelection() {
 
             // bulk → confirm modal, then submit the hidden form
             const ids = selected.map(cb => cb.value);
+            if (btn.hasAttribute('data-sel-no-confirm')) {
+                submitBulk(btn.dataset.selForm, ids);
+                return;
+            }
             const verb = btn.dataset.selVerb || 'Archive';
             const noun = ids.length === 1
                 ? btn.dataset.selNoun

@@ -142,6 +142,7 @@ $message = get_message();
                         [
                             'label'       => 'Archive',
                             'form_action' => 'controller.php?action=bulk_archive',
+                            'no_confirm'  => true,
                             'noun'        => 'purpose',
                             'verb'        => 'Archive',
                         ],

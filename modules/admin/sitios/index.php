@@ -89,7 +89,7 @@ $flash = get_form_errors();
                                                 <form method="post" action="controller.php?action=rename&amp;id=<?= (int) $r['id'] ?>" class="sitio-rename" data-warn-unsaved>
                                                     <?= csrf_input() ?>
                                                     <input type="text" name="name" class="form-input" maxlength="50" required aria-label="New name for <?= esc($r['name']) ?>" value="<?= esc($r['name']) ?>">
-                                                    <button type="submit" class="btn btn-secondary" data-confirm="Rename this sitio? Records already using it are updated to the new name.">Rename</button>
+                                                    <button type="submit" class="btn btn-secondary">Rename</button>
                                                 </form>
                                             <?php endif; ?>
                                             <form method="post" action="controller.php?action=<?= $off ? 'restore' : 'archive' ?>&amp;id=<?= (int) $r['id'] ?>">

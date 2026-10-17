@@ -84,7 +84,7 @@ $message = get_message();
                             <input type="hidden" id="year" name="year" value="<?= (int) $startable[0][0] ?>">
                             <input type="hidden" id="quarter" name="quarter" value="<?= (int) $startable[0][1] ?>">
                         </div>
-                        <button type="submit" class="btn btn-primary" data-confirm="Start this quarterly report?">Start report</button>
+                        <button type="submit" class="btn btn-primary">Start report</button>
                     </form>
                 <?php endif; ?>
 

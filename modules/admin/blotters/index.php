@@ -157,6 +157,7 @@ function get_status_badge_color(string $status): string {
                         [
                             'label'       => 'Archive',
                             'form_action' => 'controller.php?action=bulk_archive',
+                            'no_confirm'  => true,
                             'noun'        => 'blotter',
                             'verb'        => 'Archive',
                         ],

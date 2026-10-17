@@ -280,7 +280,7 @@ $recent = $recent->fetchAll();
                     </fieldset>
 
                     <div class="form-actions">
-                        <button type="submit" class="btn btn-primary" data-confirm="Issue this document now? It is numbered, the amount collected is recorded in Revenue Records, and it cannot be undone (it can only be revoked).">Issue &amp; Print</button>
+                        <button type="submit" class="btn btn-primary" data-confirm-label="Issue the document" data-confirm-title="Issue &amp; Print" data-confirm="Issue this document now? It is numbered, the amount collected is recorded in Revenue Records, and it cannot be undone (it can only be revoked).">Issue &amp; Print</button>
                     </div>
                 </form>
 

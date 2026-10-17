@@ -173,7 +173,7 @@ function render_trusted_devices_section(PDO $pdo, string $type, int $account_id,
                                     <?= csrf_input() ?>
                                     <input type="hidden" name="action" value="revoke_device">
                                     <input type="hidden" name="device_id" value="<?= (int) $d['id'] ?>">
-                                    <button type="submit" class="btn btn-secondary btn-sm" data-confirm="Sign out this device? It will need a login code next time.">Sign out</button>
+                                    <button type="submit" class="btn btn-secondary btn-sm">Sign out</button>
                                 </form>
                             </td>
                         </tr>
