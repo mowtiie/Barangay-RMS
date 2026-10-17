@@ -206,7 +206,7 @@ function granted(array $grants, string $roleName, string $key): bool
                         <span class="perm-savebar__count" data-perm-savebar-count>0 unsaved changes</span>
                         <div class="perm-savebar__actions">
                             <button type="button" class="btn btn-secondary" data-perm-discard>Discard changes</button>
-                            <button type="submit" class="btn btn-primary">Save changes</button>
+                            <button type="submit" class="btn btn-primary" data-confirm="Save these permissions? Staff roles gain or lose access to these modules the next time they open a page.">Save changes</button>
                         </div>
                     </div>
                 </form>

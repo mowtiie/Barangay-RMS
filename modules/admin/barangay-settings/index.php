@@ -347,7 +347,7 @@ $image_field = function (string $key) use ($catalog, $saved, $errors): void {
                         <span class="settings-savebar__count" data-change-count>No unsaved changes</span>
                         <div style="display:flex; gap:var(--spacing-8);">
                             <button type="button" class="btn btn-secondary" data-reset disabled>Discard</button>
-                            <button type="submit" class="btn btn-primary" data-save disabled>Save changes</button>
+                            <button type="submit" class="btn btn-primary" data-save disabled data-confirm="Save these barangay settings? They appear on the public pages, the chatbot and printed documents.">Save changes</button>
                         </div>
                     </div>
                 </form>

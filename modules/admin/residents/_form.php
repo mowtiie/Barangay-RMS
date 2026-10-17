@@ -58,7 +58,7 @@ foreach ($households as $h) {
     </div>
 <?php endif; ?>
 
-<form method="post" action="<?= esc($form_action) ?>" enctype="multipart/form-data" id="resident-form" class="form-sections">
+<form method="post" action="<?= esc($form_action) ?>" data-warn-unsaved enctype="multipart/form-data" id="resident-form" class="form-sections">
     <?= csrf_input() ?>
 
     <fieldset class="form-section">

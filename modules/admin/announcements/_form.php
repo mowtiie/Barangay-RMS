@@ -23,7 +23,7 @@ $announcement = $announcement ?? [];
     </div>
 <?php endif; ?>
 
-<form method="post" action="<?= esc($form_action) ?>" enctype="multipart/form-data" id="announcement-form">
+<form method="post" action="<?= esc($form_action) ?>" data-warn-unsaved enctype="multipart/form-data" id="announcement-form">
     <?= csrf_input() ?>
 
     <div class="form-group">

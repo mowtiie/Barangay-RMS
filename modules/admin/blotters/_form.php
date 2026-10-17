@@ -19,7 +19,7 @@ $blotter = $blotter ?? [];
     </div>
 <?php endif; ?>
 
-<form method="post" action="<?= esc($form_action) ?>" id="blotter-form" class="form-grid">
+<form method="post" action="<?= esc($form_action) ?>" data-warn-unsaved id="blotter-form" class="form-grid">
     <?= csrf_input() ?>
 
     <div class="form-group">

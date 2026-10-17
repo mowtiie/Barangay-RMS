@@ -103,7 +103,7 @@ $recent = $recent->fetchAll();
                     </div>
                 <?php endif; ?>
 
-                <form method="post" action="controller.php?action=issue_walkin" id="walkin-form" class="form-sections"
+                <form method="post" action="controller.php?action=issue_walkin" id="walkin-form" data-warn-unsaved class="form-sections"
                       data-walkin-form data-search-url="resident-search.php">
                     <?= csrf_input() ?>
 
@@ -280,7 +280,7 @@ $recent = $recent->fetchAll();
                     </fieldset>
 
                     <div class="form-actions">
-                        <button type="submit" class="btn btn-primary">Issue &amp; Print</button>
+                        <button type="submit" class="btn btn-primary" data-confirm="Issue this document now? It is numbered, the amount collected is recorded in Revenue Records, and it cannot be undone (it can only be revoked).">Issue &amp; Print</button>
                     </div>
                 </form>
 

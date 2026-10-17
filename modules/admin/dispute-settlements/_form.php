@@ -19,7 +19,7 @@ $dispute = $dispute ?? [];
     </div>
 <?php endif; ?>
 
-<form method="post" action="<?= esc($form_action) ?>" id="dispute-form" class="form-grid">
+<form method="post" action="<?= esc($form_action) ?>" data-warn-unsaved id="dispute-form" class="form-grid">
     <?= csrf_input() ?>
 
     <div class="form-group">
