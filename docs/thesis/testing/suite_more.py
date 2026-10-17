@@ -325,6 +325,35 @@ def run():
     n, p, notes = check([prof_login_needed(i) for i in range(3)])
     RES.record(MOD, 'Needs a login', 'A visitor who is not logged in cannot open the profile', n, p, notes)
 
+    # ------------------------------------------------------------------ Undo after archive
+    sec = login('mock.secretary')
+    base = '/modules/admin/dispute-settlements/'
+
+    def undo_run(i):
+        def f():
+            key = letters(8)
+            r = sec.get(base + 'form.php')
+            form = find_form(r.text, 'action=add')
+            sec.post(base + form['action'], form_data(form, **d_add(key, i)), follow=False)
+            rid = sql1("select id from dispute_settlements where dispute_title='%s'" % key)
+            page = sec.get(base + 'index.php')
+            tok = re.search(r'name="csrf_token"\s+value="([0-9a-f]+)"', page.text).group(1)
+            after = sec.post(base + 'controller.php?action=bulk_archive', {'csrf_token': tok, 'ids[]': [rid]})
+            gone = sql1("select archive is not null from dispute_settlements where id=%s" % rid) == '1'
+            offer = re.search(r'<form id="undo-offer"[^>]*action="([^"]+)".*?name="csrf_token"\s+value="([0-9a-f]+)".*?name="undo_token"\s+value="([0-9a-f]+)"', after.text, re.S)
+            if not (gone and offer):
+                return False, 'archived %s, undo offered %s' % (gone, bool(offer))
+            data = {'csrf_token': offer.group(2), 'undo_token': offer.group(3)}
+            sec.post(offer.group(1).replace('&amp;', '&'), data, follow=False)
+            back = sql1("select archive is null from dispute_settlements where id=%s" % rid) == '1'
+            again = sec.post(offer.group(1).replace('&amp;', '&'), data, follow=False)
+            sql("update dispute_settlements set archive=now() where id=%s" % rid)
+            sec.post(offer.group(1).replace('&amp;', '&'), data, follow=False)
+            reused = sql1("select archive is null from dispute_settlements where id=%s" % rid) == '1'
+            return back and not reused, 'restored %s, second use restored again %s' % (back, reused)
+        return f
+    n, p, notes = check([undo_run(i) for i in range(3)])
+    RES.record('Dispute Settlement Records', 'Undo an archive', 'The archived record comes back; the undo link works only once', n, p, notes)
 
 if __name__ == '__main__':
     run()

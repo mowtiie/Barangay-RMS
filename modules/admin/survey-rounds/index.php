@@ -70,7 +70,7 @@ $message = get_message();
                             <label for="target_end_date">Target end date</label>
                             <input type="date" id="target_end_date" name="target_end_date" class="form-input" value="<?= esc(date('Y-m-d', strtotime('+30 days'))) ?>" required>
                         </div>
-                        <button type="submit" class="btn btn-primary" data-confirm="Schedule this census round? BHWs will start marking households counted in it.">Schedule round</button>
+                        <button type="submit" class="btn btn-primary">Schedule round</button>
                     </form>
                 <?php endif; ?>
 

@@ -2,7 +2,7 @@
 
 These scripts produced the test results in the manuscript (Testing section,
 Tables 32 onward). They were written by an AI assistant (Claude) for the group and last run on 18 October 2026.
-`results.json` is the output of that run: 328 functions and scenarios, 2,094 runs, 2,094 passed.
+`results.json` is the output of that run: 329 functions and scenarios, 2,097 runs, 2,097 passed.
 
 ## What they do
 

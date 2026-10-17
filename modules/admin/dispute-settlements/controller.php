@@ -36,7 +36,8 @@ switch ($action) {
             ['dispute_title'],
             static fn (array $r) => 'Archived dispute settlement (#' . $r['id'] . ')',
             'dispute settlement',
-            BASE_URL . '/modules/admin/dispute-settlements/index.php'
+            BASE_URL . '/modules/admin/dispute-settlements/index.php',
+            undo_permission: 'dispute_settlements.archive'
         );
         break;
     default:

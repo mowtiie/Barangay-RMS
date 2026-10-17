@@ -41,7 +41,8 @@ switch ($action) {
             [],
             static fn (array $r) => 'Archived blotter reason #' . $r['id'],
             'reason',
-            BASE_URL . '/modules/admin/blotter-reasons/index.php'
+            BASE_URL . '/modules/admin/blotter-reasons/index.php',
+            undo_permission: 'blotter_reasons.edit'
         );
         break;
     default:

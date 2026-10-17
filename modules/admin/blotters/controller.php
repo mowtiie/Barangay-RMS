@@ -36,7 +36,8 @@ switch ($action) {
             ['blotter_title'],
             static fn (array $r) => 'Archived blotter: ' . $r['blotter_title'] . ' (#' . $r['id'] . ')',
             'blotter',
-            BASE_URL . '/modules/admin/blotters/index.php'
+            BASE_URL . '/modules/admin/blotters/index.php',
+            undo_permission: 'blotters.archive'
         );
         break;
     default:

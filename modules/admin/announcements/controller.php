@@ -49,7 +49,8 @@ switch ($action) {
             ['announcement_title'],
             static fn (array $r) => 'Archived announcement: ' . $r['announcement_title'] . ' (#' . $r['id'] . ')',
             'announcement',
-            BASE_URL . '/modules/admin/announcements/index.php'
+            BASE_URL . '/modules/admin/announcements/index.php',
+            undo_permission: 'announcements.archive'
         );
         break;
     default:

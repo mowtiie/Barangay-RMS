@@ -37,7 +37,8 @@ switch ($action) {
             ['position'],
             static fn (array $r) => 'Archived barangay employee #' . $r['id'] . ', Position: ' . $r['position'],
             'barangay employee',
-            BASE_URL . '/modules/admin/officials/index.php'
+            BASE_URL . '/modules/admin/officials/index.php',
+            undo_permission: 'officials.archive'
         );
         break;
     default:

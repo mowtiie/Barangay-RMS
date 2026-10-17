@@ -11,6 +11,7 @@
 /**
  * The header cell for the checkbox column. Goes first in the <thead> row.
  */
+require_once __DIR__ . '/undo.php';
 function render_select_th(): string
 {
     return '<th class="select-col"><input type="checkbox" class="row-select-all"'
@@ -90,6 +91,7 @@ function render_list_toolbar(array $cfg): void
                         data-sel-verb="<?= esc($a['verb'] ?? 'Archive') ?>"
                         data-sel-noun="<?= esc($a['noun']) ?>"
                         data-sel-noun-plural="<?= esc($a['noun_plural'] ?? ($a['noun'] . 's')) ?>"
+                        <?= !empty($a['no_confirm']) ? 'data-sel-no-confirm' : '' ?>
                         disabled><?= esc($a['label']) ?></button>
             <?php endforeach; ?>
         </div>
@@ -359,6 +361,7 @@ function sort_th(string $key, string $label, array $sort, string $default_dir = 
  * @param string        $return_url  absolute URL to redirect back to
  * @param callable|null $skip_id     fn(int $id): bool  true to leave that id alone
  *                                   (Staff Accounts passes this to skip your own account)
+ * @param string|null   $undo_permission  when set, the result toast offers Undo to anyone holding this permission
  */
 function bulk_archive_records(
     string $table,
@@ -366,7 +369,8 @@ function bulk_archive_records(
     callable $log_text,
     string $noun,
     string $return_url,
-    ?callable $skip_id = null
+    ?callable $skip_id = null,
+    ?string $undo_permission = null
 ): void {
     global $pdo;
 
@@ -428,5 +432,8 @@ function bulk_archive_records(
     }
 
     $n = count($rows);
+    if ($undo_permission !== null) {
+        undo_offer($table, $found_ids, $undo_permission, $noun, $return_url);
+    }
     redirect($return_url, $n . ' ' . $noun . ($n === 1 ? '' : 's') . ' archived.', 'success');
 }

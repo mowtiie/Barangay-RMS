@@ -125,7 +125,7 @@ $message = get_message();
                                     </div>
                                 </fieldset>
 
-                                <button type="submit" class="btn btn-primary" data-confirm="Create a backup of the database now?">Backup Now</button>
+                                <button type="submit" class="btn btn-primary">Backup Now</button>
                             </form>
                         </div>
                     </div>

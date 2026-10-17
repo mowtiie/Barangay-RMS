@@ -264,8 +264,8 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                                 ['label' => 'Visit', 'href' => 'fieldwork.php?id=' . $id . '&household={id}', 'class' => 'btn-primary'],
                             ],
                             'bulk' => [
-                                ['label' => 'Mark as counted', 'class' => 'btn-primary', 'verb' => 'Mark', 'noun' => 'household', 'noun_plural' => 'households', 'form_action' => 'controller.php?action=mark' . $mark_query],
-                                ['label' => 'Remove mark', 'class' => 'btn-secondary', 'verb' => 'Remove the counted mark from', 'noun' => 'household', 'noun_plural' => 'households', 'form_action' => 'controller.php?action=unmark' . $mark_query],
+                                ['label' => 'Mark as counted', 'class' => 'btn-primary', 'no_confirm' => true, 'verb' => 'Mark', 'noun' => 'household', 'noun_plural' => 'households', 'form_action' => 'controller.php?action=mark' . $mark_query],
+                                ['label' => 'Remove mark', 'class' => 'btn-secondary', 'no_confirm' => true, 'verb' => 'Remove the counted mark from', 'noun' => 'household', 'noun_plural' => 'households', 'form_action' => 'controller.php?action=unmark' . $mark_query],
                             ],
                         ]);
                     }

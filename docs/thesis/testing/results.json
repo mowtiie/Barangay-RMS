@@ -2819,6 +2819,15 @@
    "x": 0,
    "notes": "",
    "src": "Access by role"
+  },
+  {
+   "f": "Undo archive",
+   "e": "The archived record comes back; the undo link works only once",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": "",
+   "src": "Undo an archive"
   }
  ],
  "Blotter Reasons Module": [
@@ -3005,7 +3014,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.04 s, slowest 0.05 s",
+   "notes": "average 0.03 s, slowest 0.05 s",
    "src": "Resident search"
   },
   {
@@ -3014,7 +3023,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.07 s",
+   "notes": "average 0.05 s, slowest 0.06 s",
    "src": "Population report"
   },
   {
@@ -3023,7 +3032,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.07 s",
+   "notes": "average 0.06 s, slowest 0.08 s",
    "src": "Population report export (CSV, all residents)"
   },
   {
@@ -3032,7 +3041,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.06 s",
+   "notes": "average 0.06 s, slowest 0.07 s",
    "src": "Senior citizen report"
   },
   {
@@ -3050,7 +3059,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.04 s, slowest 0.07 s",
+   "notes": "average 0.04 s, slowest 0.06 s",
    "src": "Document request form (resident side)"
   },
   {
@@ -3059,7 +3068,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.03 s, slowest 0.05 s",
+   "notes": "average 0.04 s, slowest 0.05 s",
    "src": "Public document verification page"
   }
  ]

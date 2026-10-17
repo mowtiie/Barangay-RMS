@@ -67,7 +67,7 @@ $message = get_message();
                                         <option value="<?= (int) $uid ?>" <?= $head_id === $uid ? 'selected' : '' ?>><?= esc($name) ?></option>
                                     <?php endforeach; ?>
                                 </select>
-                                <button type="submit" class="btn btn-secondary" data-confirm="Change the Head BHW? The new Head BHW can assign and reassign sitio health workers.">Save</button>
+                                <button type="submit" class="btn btn-secondary" data-confirm-label="Change Head BHW" data-confirm-title="Change the Head BHW" data-confirm="Change the Head BHW? The new Head BHW can assign and reassign sitio health workers.">Save</button>
                             </form>
                             <p class="text-muted"><small>The Head BHW assigns a Health Worker to each sitio. Only you choose who that is.</small></p>
                         <?php else: ?>

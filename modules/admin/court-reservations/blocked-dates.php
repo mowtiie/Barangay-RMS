@@ -78,7 +78,7 @@ $old = $flash['old'];
                                            placeholder="e.g. Barangay Fiesta, Independence Day" value="<?= esc($old['reason'] ?? '') ?>">
                                 </div>
                                 <div class="form-group">
-                                    <button type="submit" class="btn btn-primary" data-confirm="Block this date? Residents will not be able to book the court on it.">Block Date</button>
+                                    <button type="submit" class="btn btn-primary">Block Date</button>
                                 </div>
                             </div>
                         </form>

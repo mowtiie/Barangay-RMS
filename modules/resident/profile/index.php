@@ -475,7 +475,7 @@ $email_pending = recovery_email_pending((int) $_SESSION['user_id']);
                     <label for="new_password_confirm">Confirm new password</label>
                     <input type="password" id="new_password_confirm" name="new_password_confirm" class="form-input" minlength="8" autocomplete="new-password" required>
                 </div>
-                <button type="submit" class="btn btn-primary" data-confirm="Change your password? Use the new one the next time you sign in.">Change password</button>
+                <button type="submit" class="btn btn-primary">Change password</button>
             </form>
         </div>
     </details>
@@ -492,7 +492,7 @@ $email_pending = recovery_email_pending((int) $_SESSION['user_id']);
                         <label for="email_code">6-digit code</label>
                         <input type="text" id="email_code" name="code" class="form-input otp-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
                     </div>
-                    <button type="submit" class="btn btn-primary" data-confirm="Change your sign-in email to the new address?">Confirm new email</button>
+                    <button type="submit" class="btn btn-primary">Confirm new email</button>
                 </form>
                 <form method="post" action="account.php" style="margin-top: var(--spacing-12);">
                     <?= csrf_input() ?>
@@ -512,7 +512,7 @@ $email_pending = recovery_email_pending((int) $_SESSION['user_id']);
                         <label for="email_current_password">Current password</label>
                         <input type="password" id="email_current_password" name="current_password" class="form-input" autocomplete="current-password" required>
                     </div>
-                    <button type="submit" class="btn btn-primary" data-confirm="Send a confirmation code to the new email address?">Send code</button>
+                    <button type="submit" class="btn btn-primary">Send code</button>
                 </form>
             <?php endif; ?>
         </div>

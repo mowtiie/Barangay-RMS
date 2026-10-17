@@ -283,3 +283,10 @@ work here; the System Administrator does NOT (see the role table above).
   or text users read (chatbot answers, flash messages, e-mails, page copy).
   Use a comma, colon, period or parentheses, or split the sentence. The one
   exception is a lone `—` standing for an empty value in a table cell.
+- **Prompts and notifications** (2026-10-18). Ask first (`data-confirm`, with `data-confirm-label` naming the action and
+  a consequence in plain words) only when an action cannot be undone or reaches other people (money, access, a merge into
+  records, a resident notified, a document issued, pay-and-submit). Reversible actions never get a dialog: archive in the list
+  toolbar uses `no_confirm` plus Undo (`undo_permission` in `bulk_archive_records()`, `includes/undo.php`), and a routine
+  Save just shows a toast. A short plain success message becomes a toast in `ui.js`; errors, long messages and anything the
+  user must read stay as an `.alert` banner; form validation errors stay as the inline list. Add the unsaved-changes warning
+  (`data-warn-unsaved`) to long add/edit forms.

@@ -681,7 +681,7 @@ require __DIR__ . '/partials/header.php';
                 </section>
 
                 <div class="register-actions">
-                    <button type="submit" class="btn btn-primary" id="register-submit" data-confirm="Submit your registration? Please check your details and your ID photo. Staff will verify them before you can use the e-services." disabled>Register</button>
+                    <button type="submit" class="btn btn-primary" id="register-submit" disabled>Register</button>
                 </div>
             </div>
         </form>
