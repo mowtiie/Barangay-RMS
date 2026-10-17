@@ -34,7 +34,7 @@ as described in the next pages. Each user sees only the modules of the role.
 
 1. On the home page, press **Login**. On a phone the login opens as a full page.
 2. Type your **Username or Email** and your **Password**. Press the eye icon to see the password you typed.
-3. Press **Log In**. If your account asks for a login code, type the six-digit code sent to your email.
+3. Press **Log In**. If your account asks for a login code, type the six-digit code sent to your email. After you log in, you land on **My Profile**, and the side menu lists the services.
 4. If you do not have an account, press **Create an Account**.
 5. If you forgot your password, press **Forgot password?**.
 6. If the page says **User not found or incorrect password.**, check what you typed. The same message appears for a wrong password, an unknown account and an account that the barangay marked as deceased or moved out, so it does not tell which one it is. For an account that is still waiting for approval, the page tells you so.
@@ -74,11 +74,11 @@ as described in the next pages. Each user sees only the modules of the role.
 
 **How to Use:**
 
-1. Open **Document Request** in the side menu and stay on the **Request a Document** tab.
-2. Under **Document**, choose Barangay Clearance, Certificate of Indigency, Certificate of Residency or Barangay ID. The fee and how long it stays valid are shown.
+1. Open **Document Request** in the side menu. If you already have documents, the page opens on **My Documents**, so press the **Request a Document** tab.
+2. Under **Document**, choose Barangay Clearance, Certificate of Indigency, Certificate of Residency or Barangay ID. The fee is written beside each name, and the **Fee** and **Valid for** boxes appear after you choose.
 3. Under **Purpose**, choose why you need it. If you choose Other, type the purpose.
-4. Type the **Contact person** and **Their phone number** for emergencies. They are printed on the document.
-5. Press **Get Document** if it is free, or the payment button if it has a fee. For a fee, pay on the PayMongo page. The document is issued as soon as the payment is confirmed.
+4. For a Barangay ID only, a third part named **Emergency contact** appears. Type the **Contact person** and **Their phone number**. They are printed on the back of the card.
+5. Press **Get Document** if it is free, or **Continue to payment** if it has a fee, and pay on the PayMongo page. The document is issued as soon as the payment is confirmed. The line **Issued to** shows the name and birth date from your verified record. To correct them, visit the barangay hall.
 
 ## My Documents Instruction
 
@@ -97,7 +97,7 @@ as described in the next pages. Each user sees only the modules of the role.
 
 **How to Use:**
 
-1. Open **Court Reservation** in the side menu. The calendar shows free days (green), reserved days (red) and days with a payment waiting (blue).
+1. Open **Court Reservation** in the side menu. The calendar shows open days (green), days that wait for a payment (blue), reserved or closed days (red) and past days (grey).
 2. Press a free date.
 3. Choose the **Start time** and **End time**, and type the **Purpose**.
 4. Press **Read the full policy**, then tick **I agree to the reservation policy**. A paid reservation cannot be cancelled or refunded on request.
@@ -115,7 +115,7 @@ as described in the next pages. Each user sees only the modules of the role.
 3. Choose your **Sitio** from the list and type your **House number**.
 4. Choose your **Employment status**, **Highest education reached**, **Role in the family** and **Which family in the house**.
 5. Tick any box that applies: person with disability, solo parent, overseas Filipino worker or out-of-school youth.
-6. Press **Submit Census** (or **Update My Census** if you already sent one). The barangay staff review it before anything in your record changes. If you save again while it waits, it replaces the first one.
+6. Press **Submit Census** (or **Update My Census** while the one you sent before still waits for review). The barangay staff review it before anything in your record changes. If you save again while it waits, it replaces the first one.
 
 ## My Household Instruction
 
@@ -129,6 +129,17 @@ as described in the next pages. Each user sees only the modules of the role.
 4. Add the occupation, employment status, highest education and a mobile number if you know them.
 5. Press **Send for review**. Under **Reports you have sent** you can see whether each report is Pending, Approved or Declined, with the reason when it is declined.
 6. A person who has their own account should register and answer the census themselves.
+
+## My Profile Instruction
+
+![My profile](../figures/fig-ug-resident-profile.jpg)
+
+**How to Use:**
+
+1. Open **My Profile** in the side menu. **Account Info** shows what the barangay has on record for you: your identity and account, contact information, personal information, identification and health, residency and civic information, and the status of your account. You cannot change these here. To correct them, visit the barangay hall or send your new details in the **Census**.
+2. Under **Notification Preferences**, tick what you want to receive: texts about your document requests, texts when your reservation is changed or cancelled, emails about the announcements that the barangay sends out, and texts for urgent announcements only. Press **Save Preferences**.
+3. Under **Sign-in Details**, to change your password type your **Current password**, the **New password** (at least 8 characters) and **Confirm new password**, then press **Change password**.
+4. To change your email, type the **New email address** and your **Current password**, then press **Send code**. Type the **6-digit code** that is sent to the new address and press **Confirm new email**. Your email changes only after you enter the code. Press **Cancel this change** to stop.
 
 ## Announcements and Chatbot Instruction
 
@@ -515,7 +526,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 ## Notes for you (not part of the paper)
 
 1. **Match your live address.** Replace `[address of the live site]` after the installation.
-2. **Pictures.** Every staff picture was retaken on 2026-10-18 with the grouped side menu, in light mode at 1536 x 674. They were taken on the local mock-data database with temporary test logins (now archived), so the names in them are sample names. For clean pictures, a few sample rows were added and then removed: the four disputes in `fig-ug-dispute-list.jpg` and the Head BHW and sitio assignments in `fig-ug-sitio-health-workers.jpg` (taken as the Head BHW, to show the controls). In `fig-ug-data-retention.jpg` the yellow local-server note was hidden, and in `fig-67-system-users.jpg` the list was tidied so only the mock accounts show. The BHW Census Intake section has no picture; add one if you want it. The Barangay Information picture is the whole page (1520 x 2381), stitched from four scrolled screenshots, so it needs a full page of its own in Word.
+2. **Pictures.** Every staff picture was retaken on 2026-10-18 with the grouped side menu, in light mode at 1536 x 674. The resident pictures (`fig-42` to `fig-50`, plus the new `fig-ug-resident-profile.jpg`) were retaken the same way, signed in as the mock resident Juan Dimaano (a temporary password, restored afterwards). The register picture shows the form unlocked as after accepting the Terms and Privacy Policy: nothing was accepted or submitted, the page was switched to that look in the browser only. In the document request picture, Barangay ID is chosen so that the Emergency contact part shows, and a "waiting for payment" warning from an old mock request was hidden. The document request picture is two screenshots stitched together. They were taken on the local mock-data database with temporary test logins (now archived), so the names in them are sample names. For clean pictures, a few sample rows were added and then removed: the four disputes in `fig-ug-dispute-list.jpg` and the Head BHW and sitio assignments in `fig-ug-sitio-health-workers.jpg` (taken as the Head BHW, to show the controls). In `fig-ug-data-retention.jpg` the yellow local-server note was hidden, and in `fig-67-system-users.jpg` the list was tidied so only the mock accounts show. The BHW Census Intake section has no picture; add one if you want it. The Barangay Information picture is the whole page (1520 x 2381), stitched from four scrolled screenshots, so it needs a full page of its own in Word.
 3. **Removed from the guide.** "Give Out Households" is gone because the household-number ranges were removed on 2026-10-12. Its picture `fig-57-give-out-households.jpg` is not used any more. The old Part 3 is merged into Part 2 by menu group.
 4. **Roles.** The Chairman has the Secretary's screens plus Barangay Employee, Fees & Validity, Data Retention, the signature in Barangay Information, scheduling a Census Round and the choice of the Head BHW. The Health Worker's access to households, census rounds, the CBMR, two reports and the read-only resident record is not in the approved role table. Confirm it with the adviser before the defense.
 5. **Not described:** SMS settings. Every other page in the side menu now has a section.
