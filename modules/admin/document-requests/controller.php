@@ -257,26 +257,22 @@ function handle_issue_walkin(): void
         $errors[] = 'Please choose how the fee was paid.';
     }
 
-    $expected = ($doc_name !== false && $copies > 0) ? round(docreq_fee($doc_type) * $copies, 2) : 0.0;
+    $expected = ($doc_name !== false && $copies > 0) ? docreq_fee_centavos($doc_type) * $copies : 0;
     $waived = !empty($_POST['fee_waived']);
     $fee_note = trim((string) ($_POST['fee_note'] ?? ''));
     $amount_raw = trim((string) ($_POST['amount'] ?? ''));
-    if ($waived) {
-        $amount = 0.0;
-    } elseif (preg_match('/^\d{1,6}(\.\d{1,2})?$/', $amount_raw)) {
-        $amount = round((float) $amount_raw, 2);
-    } else {
-        $amount = null;
+    $amount = $waived ? 0 : money_parse($amount_raw);
+    if ($amount === null) {
         $errors[] = 'Amount collected must be a peso amount, e.g. 150 or 150.00.';
     }
     if (mb_strlen($fee_note) > 255) {
         $errors[] = 'The reason can be at most 255 characters.';
     }
-    $differs = $amount !== null && abs($amount - $expected) >= 0.005;
+    $differs = $amount !== null && $amount !== $expected;
     if ($differs && $fee_note === '') {
         $errors[] = $waived
             ? 'Give a reason for waiving the fee.'
-            : 'Give a reason when the amount collected differs from ₱' . number_format($expected, 2) . ' (fee × copies).';
+            : 'Give a reason when the amount collected differs from ' . peso($expected / 100) . ' (fee × copies).';
     }
 
     if (!empty($errors)) {
@@ -312,7 +308,7 @@ function handle_issue_walkin(): void
         $pdo->prepare(
             'INSERT INTO transactions (docreq_id, payment_type, firstname, midname, lastname, amount, transac_date)
              VALUES (?, ?, ?, ?, ?, ?, NOW())'
-        )->execute([$id, $payment_type, $a['firstname'], $a['midname'], $a['lastname'], $amount]);
+        )->execute([$id, $payment_type, $a['firstname'], $a['midname'], $a['lastname'], money_string($amount)]);
 
         $numbers = docreq_add_copies($pdo, $id, $copies, 'original', $staff_id);
 
@@ -329,7 +325,7 @@ function handle_issue_walkin(): void
     log_activity(
         $staff_id,
         "Issued walk-in document request {$ref_code} (#{$id}), {$copies} " . ($copies === 1 ? 'copy' : 'copies')
-            . ', ₱' . number_format($amount, 2) . ($waived ? ' (fee waived)' : ($differs ? ' (amount changed)' : ''))
+            . ', ' . peso($amount / 100) . ($waived ? ' (fee waived)' : ($differs ? ' (amount changed)' : ''))
             . ($blotter_override ? '; staff confirmed applicant is not the respondent in blotter #' . implode(', #', $blotter_override) : '')
     );
 

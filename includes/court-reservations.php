@@ -49,9 +49,14 @@ function court_payment_window_minutes(): int
 }
 
 /** Flat fee for one court reservation, in pesos. Editable on the admin Fees page. */
+function court_reservation_fee_centavos(): int
+{
+    return money_parse((string) barangay_setting('court_reservation_fee')) ?? 0;
+}
+
 function court_reservation_fee(): float
 {
-    return (float) barangay_setting('court_reservation_fee');
+    return court_reservation_fee_centavos() / 100;
 }
 
 /**

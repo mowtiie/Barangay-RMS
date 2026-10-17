@@ -141,7 +141,7 @@ $full_name = trim($resident['firstname'] . ' ' . $resident['midname'] . ' ' . $r
                             </div>
 
                             <div class="form-actions">
-                                <button type="submit" class="btn btn-primary">Save</button>
+                                <button type="submit" class="btn btn-primary" data-confirm="Save this status? A Deceased or Moved out resident can no longer sign in to the portal and is left out of the population, voter and senior reports.">Save</button>
                                 <a href="index.php" class="btn btn-secondary">Cancel</a>
                             </div>
                         </form>

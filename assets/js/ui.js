@@ -1236,6 +1236,9 @@ function initDestructiveActions() {
     buttons.forEach(button => {
         button.addEventListener('click', function (e) {
             e.preventDefault();
+            if (this.form && !this.form.reportValidity()) {
+                return;
+            }
             const message = this.getAttribute('data-confirm');
             const confirmClass = this.classList.contains('btn-danger') ? 'btn-danger'
                 : this.classList.contains('btn-secondary') ? 'btn-secondary'

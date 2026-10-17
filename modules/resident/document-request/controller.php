@@ -126,7 +126,7 @@ function handle_submit(array $resident): void
         redirect($form);
     }
 
-    $fee = docreq_fee($doc_type);
+    $fee = docreq_fee_centavos($doc_type);
     $free = $fee <= 0;
     $paymongo_id = payment_type_id($pdo, PAYMENT_TYPE_PAYMONGO);
     $details = docreq_details_from_resident($resident, (string) $doc_name);
@@ -140,8 +140,8 @@ function handle_submit(array $resident): void
                 (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
                  dob, pob_city, pob_province, address, sex, civil_status, photo_path, emergency_name, emergency_contact,
                  email, contactno, docreq_status, docreq_purpose, purpose_id,
-                 transac_status, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+                 transac_status, fee_charged, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
         )->execute([
             $ref_code, $resident_id, DOCREQ_CHANNEL_ONLINE, $doc_type, $free ? null : $paymongo_id,
             $resident['firstname'], $resident['midname'] ?: null, $resident['lastname'], $resident['dob'] ?: null,
@@ -149,7 +149,7 @@ function handle_submit(array $resident): void
             $details['address'], $details['sex'], $details['civil_status'], $details['photo_path'], $emergency_name, $emergency_contact,
             $resident['email'] ?: null,
             $resident['contact_no'] ?: null, docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT),
-            $purpose_text, $purpose_id, DOCREQ_TRANSAC_PENDING,
+            $purpose_text, $purpose_id, DOCREQ_TRANSAC_PENDING, money_string($fee),
         ]);
         $id = (int) $pdo->lastInsertId();
 
@@ -193,7 +193,7 @@ function handle_submit(array $resident): void
         // and this tab is where the resident sees the document appear.
         redirect(
             BASE_URL . '/modules/resident/document-request/view.php?id=' . $id,
-            "Request saved (reference {$ref_code}). Pay ₱" . number_format($fee, 2) . ' below and your document is issued as soon as the payment goes through.',
+            "Request saved (reference {$ref_code}). Pay " . peso($fee / 100) . ' below and your document is issued as soon as the payment goes through.',
             'success'
         );
     }

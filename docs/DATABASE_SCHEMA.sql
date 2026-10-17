@@ -540,6 +540,7 @@ CREATE TABLE document_request (
   -- 2026-10 PROPOSED ADDITIONS (adviser, not in the original data
   -- dictionary -- confirm). docs/plans/DOCREQ_REVISION_PLAN.md S3-S7.
   issued_at DATETIME NULL,             -- when the document was issued; validity counts from here (not date_modified, which later updates would shift)
+  fee_charged DECIMAL(10,2) NULL,      -- PROPOSED ADDITION: fee frozen when requested (migrate-money-columns.php)
   copies_allowed INT NULL,             -- online: 0 = numbered-copy printing with no limit; NULL = pre-revision single download
   copies_granted INT NOT NULL DEFAULT 0,  -- unused since the print limit was removed
   issued_by INT NULL,                  -- staff who issued a walk-in
@@ -766,6 +767,8 @@ CREATE TABLE court_reservations (
   refunded_at DATETIME NULL,              -- 2026-10 revision
   refunded_by INT NULL,                   -- 2026-10 revision
   refund_note VARCHAR(255) NULL,          -- 2026-10 revision
+  refund_amount DECIMAL(10,2) NULL,       -- PROPOSED ADDITION: pesos refunded (migrate-money-columns.php)
+  fee_charged DECIMAL(10,2) NULL,         -- PROPOSED ADDITION: fee frozen when booked
   ref_code VARCHAR(6) NULL,
   resident_seen TINYINT(1) NOT NULL DEFAULT 1,  -- PROPOSED ADDITION, Phase 18: notification bell
   paymongo_link_id VARCHAR(64) NULL,

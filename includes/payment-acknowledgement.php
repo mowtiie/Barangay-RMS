@@ -187,7 +187,7 @@ function payment_ack_rows_html(array $a): array
         'Acknowledgement no.' => $e($a['number']),
         'Reference code'      => $e($a['ref_code']),
         'Paid for'            => $e($a['item']) . ($a['item_detail'] ? '<br><span style="color:#555;">' . $e($a['item_detail']) . '</span>' : ''),
-        'Amount paid'         => '<strong>&#8369;' . $e(number_format($a['amount'], 2)) . '</strong>',
+        'Amount paid'         => '<strong>&#8369;' . $e(peso_plain($a['amount'])) . '</strong>',
         'Payment method'      => 'Online payment through PayMongo',
         'PayMongo reference'  => $a['paymongo_ref'] ? $e($a['paymongo_ref']) : '—',
         'Date and time paid'  => $e(date('F j, Y g:i A', strtotime($a['paid_at']))),
@@ -233,7 +233,7 @@ function payment_ack_email_html(array $a): string
 {
     require_once __DIR__ . '/mail-helper.php';
     $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
-    $amount = '&#8369;' . $e(number_format($a['amount'], 2));
+    $amount = '&#8369;' . $e(peso_plain($a['amount']));
 
     $table = '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin:0 0 4px;">';
     foreach (payment_ack_rows_html($a) as $label => $value) {
@@ -251,7 +251,7 @@ function payment_ack_email_html(array $a): string
             . 'View or print this acknowledgement</a></div>'
         : '';
 
-    return mail_layout(PAYMENT_ACK_TITLE, 'We received your payment of PHP ' . number_format($a['amount'], 2) . ' (Ref ' . $a['ref_code'] . ').',
+    return mail_layout(PAYMENT_ACK_TITLE, 'We received your payment of PHP ' . peso_plain($a['amount']) . ' (Ref ' . $a['ref_code'] . ').',
         '<p style="margin:0 0 4px;">Good day, ' . $e($a['payer']) . ',</p>'
         . '<p style="margin:0;">Thank you. We have received your online payment for <strong>' . $e($a['item']) . '</strong>. '
         . 'Please keep this email for your records.</p>'
@@ -288,7 +288,7 @@ function payment_ack_email_text(array $a): string
         'Acknowledgement no.: ' . $a['number'],
         'Reference code:      ' . $a['ref_code'],
         'Paid for:            ' . $a['item'] . ($a['item_detail'] ? ' (' . $a['item_detail'] . ')' : ''),
-        'Amount paid:         PHP ' . number_format($a['amount'], 2),
+        'Amount paid:         PHP ' . peso_plain($a['amount']),
         'Payment method:      Online payment through PayMongo',
         'PayMongo reference:  ' . ($a['paymongo_ref'] ?: '-'),
         'Date and time paid:  ' . date('F j, Y g:i A', strtotime($a['paid_at'])),
@@ -633,7 +633,7 @@ function render_payment_ack_panel(PDO $pdo, string $kind, int $record_id, bool $
     ?>
     <div class="panel section">
         <h2>Payment acknowledgement</h2>
-        <p><strong><?= esc($a['number']) ?></strong> · ₱<?= esc(number_format($a['amount'], 2)) ?> paid online on <?= esc(date('M j, Y g:i A', strtotime($a['paid_at']))) ?></p>
+        <p><strong><?= esc($a['number']) ?></strong> · ₱<?= esc(peso_plain($a['amount'])) ?> paid online on <?= esc(date('M j, Y g:i A', strtotime($a['paid_at']))) ?></p>
         <p class="text-muted"><?= esc(payment_ack_email_status_text($email)) ?></p>
         <div class="action-bar" style="display:flex; gap:var(--spacing-8); flex-wrap:wrap;">
             <a href="<?= esc($base) ?>view.php?type=<?= esc($kind) ?>&id=<?= $record_id ?>" target="_blank" class="btn btn-secondary">View / print</a>

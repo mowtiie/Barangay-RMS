@@ -23,7 +23,8 @@ $stmt = $pdo->prepare(
     "SELECT cr.*, rr.firstname, rr.midname, rr.lastname, rr.contact_no, rr.email,
             cu.fname AS cancelled_fname, cu.lname AS cancelled_lname,
             ru.fname AS refunded_fname, ru.lname AS refunded_lname,
-            EXISTS (SELECT 1 FROM court_reservation_transactions t WHERE t.reservation_id = cr.id) AS is_paid
+            EXISTS (SELECT 1 FROM court_reservation_transactions t WHERE t.reservation_id = cr.id) AS is_paid,
+            (SELECT SUM(t.amount) FROM court_reservation_transactions t WHERE t.reservation_id = cr.id) AS paid_amount
      FROM court_reservations cr
      JOIN resident_records rr ON cr.resident_id = rr.id
      LEFT JOIN users cu ON cu.id = cr.cancelled_by
@@ -196,7 +197,7 @@ $has_actions = $can_manage && ($is_upcoming_confirmed || $refund_due);
                                 <?php if ($res['refund_status'] === COURT_REFUND_REFUNDED): ?>
                                     <dt>Refund</dt>
                                     <dd>
-                                        <?= esc(format_date($res['refunded_at'], 'M j, Y')) ?>
+                                        <?= esc(peso($res['refund_amount'] ?? $res['paid_amount'])) ?>, <?= esc(format_date($res['refunded_at'], 'M j, Y')) ?>
                                         <?php if ($res['refunded_fname'] !== null): ?>by <?= esc(trim($res['refunded_fname'] . ' ' . $res['refunded_lname'])) ?><?php endif; ?>
                                         <br><?= esc((string) $res['refund_note']) ?>
                                     </dd>
@@ -260,6 +261,11 @@ $has_actions = $can_manage && ($is_upcoming_confirmed || $refund_due);
                                                 <?= csrf_input() ?>
                                                 <input type="hidden" name="id" value="<?= (int) $res['id'] ?>">
                                                 <div class="form-group">
+                                                    <label for="refund_amount">Amount refunded (₱) *</label>
+                                                    <input type="text" inputmode="decimal" id="refund_amount" name="refund_amount" class="form-input" required
+                                                           value="<?= esc($old['refund_amount'] ?? money_string(money_to_centavos($res['paid_amount']))) ?>">
+                                                </div>
+                                                <div class="form-group">
                                                     <label for="refunded_on">Refunded on *</label>
                                                     <input type="date" id="refunded_on" name="refunded_on" class="form-input" required
                                                            max="<?= esc(date('Y-m-d')) ?>" value="<?= esc($old['refunded_on'] ?? date('Y-m-d')) ?>">
@@ -269,7 +275,7 @@ $has_actions = $can_manage && ($is_upcoming_confirmed || $refund_due);
                                                     <input type="text" id="refund_note" name="refund_note" class="form-input" required maxlength="255"
                                                            placeholder="e.g. Cash at the barangay hall, received by the resident" value="<?= esc($old['refund_note'] ?? '') ?>">
                                                 </div>
-                                                <button type="submit" class="btn btn-primary">Mark refunded</button>
+                                                <button type="submit" class="btn btn-primary" data-confirm="Record this refund? The resident is notified that it was paid back.">Mark refunded</button>
                                             </form>
                                         </div>
                                     </details>
@@ -329,7 +335,7 @@ $has_actions = $can_manage && ($is_upcoming_confirmed || $refund_due);
                                                     <textarea id="reason" name="reason" rows="3" class="form-input" required
                                                               placeholder="e.g. Court used for the barangay assembly; resident agreed by phone to move to Saturday."><?= esc($old['reason'] ?? '') ?></textarea>
                                                 </div>
-                                                <button type="submit" class="btn btn-primary">Reschedule</button>
+                                                <button type="submit" class="btn btn-primary" data-confirm="Reschedule this reservation? The resident is notified of the new date and time.">Reschedule</button>
                                             </form>
                                         </div>
                                     </details>

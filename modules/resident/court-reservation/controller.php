@@ -53,8 +53,8 @@ if (!$resident || $resident['verification_status'] !== VERIFICATION_VERIFIED) {
 // than letting a resident fill out the form only to fail at the end 
 // index.php shows the same check as an "unavailable" notice instead of
 // the booking form.
-$court_fee = court_reservation_fee();
-if (!paymongo_is_configured() || $court_fee < (PAYMONGO_MIN_AMOUNT_CENTAVOS / 100)) {
+$court_fee = court_reservation_fee_centavos();
+if (!paymongo_is_configured() || $court_fee < PAYMONGO_MIN_AMOUNT_CENTAVOS) {
     redirect(
         BASE_URL . '/modules/resident/court-reservation/index.php',
         'Court reservations are temporarily unavailable  online payment isn\'t set up right now.',
@@ -165,12 +165,12 @@ try {
         $ins = $pdo->prepare(
             "INSERT INTO court_reservations
                 (resident_id, purpose, reservation_date, time_start, time_end, status, ref_code,
-                 payment_expires_at, policy_accepted_at, date_created)
-             VALUES (?, ?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE), NOW(), NOW())"
+                 payment_expires_at, policy_accepted_at, fee_charged, date_created)
+             VALUES (?, ?, ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE), NOW(), ?, NOW())"
         );
         $ins->execute([
             $resident_id, $purpose, $date, $startDT, $endDT,
-            COURT_STATUS_PENDING_PAYMENT, $ref_code, court_payment_window_minutes(),
+            COURT_STATUS_PENDING_PAYMENT, $ref_code, court_payment_window_minutes(), money_string($court_fee),
         ]);
         $new_id = (int) $pdo->lastInsertId();
     }
