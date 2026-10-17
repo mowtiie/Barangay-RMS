@@ -16,7 +16,7 @@
  * plus once for the total), and the fee schedule never changes mid-
  * request.
  */
-function docreq_fee(int $docTypeId): float
+function docreq_fee_centavos(int $docTypeId): int
 {
     static $fees = null;
 
@@ -24,11 +24,16 @@ function docreq_fee(int $docTypeId): float
         global $pdo;
         $fees = [];
         foreach ($pdo->query('SELECT id, fee_amount FROM document_type') as $row) {
-            $fees[(int) $row['id']] = (float) $row['fee_amount'];
+            $fees[(int) $row['id']] = money_to_centavos($row['fee_amount']);
         }
     }
 
-    return $fees[$docTypeId] ?? 0.00;
+    return $fees[$docTypeId] ?? 0;
+}
+
+function docreq_fee(int $docTypeId): float
+{
+    return docreq_fee_centavos($docTypeId) / 100;
 }
 
 /**

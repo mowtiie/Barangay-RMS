@@ -208,7 +208,7 @@ $recent = $recent->fetchAll();
                                     <?php foreach ($doc_types as $id => $name): ?>
                                         <option value="<?= (int) $id ?>" data-name="<?= esc($name) ?>" data-fee="<?= esc(number_format(docreq_fee((int) $id), 2, '.', '')) ?>"
                                             <?= (string) ($old['doc_type'] ?? '') === (string) $id ? 'selected' : '' ?>>
-                                            <?= esc($name) ?>  ₱<?= number_format(docreq_fee((int) $id), 2) ?> per copy
+                                            <?= esc($name) ?>  ₱<?= peso_plain(docreq_fee((int) $id)) ?> per copy
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
@@ -305,7 +305,7 @@ $recent = $recent->fetchAll();
                                             <td><?= esc($r['doctype_name']) ?></td>
                                             <td><?= esc((string) $r['docreq_purpose']) ?></td>
                                             <td><?= (int) $r['copies'] ?></td>
-                                            <td>₱<?= number_format((float) $r['amount'], 2) ?></td>
+                                            <td>₱<?= peso_plain((float) $r['amount']) ?></td>
                                             <td>
                                                 <form method="post" action="controller.php?action=reprint&amp;id=<?= (int) $r['id'] ?>">
                                                     <?= csrf_input() ?>

@@ -8,6 +8,7 @@
  * Not auto-loaded: only the resident document-request controller and the webhook endpoint need it.
  */
 
+require_once __DIR__ . '/money.php';
 require_once __DIR__ . '/../config/db.php'; // not strictly needed, but keeps the include style consistent with sms-helper.php
 
 const PAYMONGO_API_BASE = 'https://api.paymongo.com/v1';
@@ -139,9 +140,8 @@ function paymongo_request(string $method, string $path, ?array $body = null): ar
  *         On success, redirect the resident to checkout_url and store
  *         link_id on the document_request row (document_request.paymongo_link_id).
  */
-function create_payment_link(float $amount, string $description, string $reference_number): array
+function create_payment_link(int $centavos, string $description, string $reference_number): array
 {
-    $centavos = (int) round($amount * 100);
 
     if ($centavos < PAYMONGO_MIN_AMOUNT_CENTAVOS) {
         return [
@@ -150,7 +150,7 @@ function create_payment_link(float $amount, string $description, string $referen
             'link_id'      => null,
             'error'        => sprintf(
                 'Amount ₱%.2f is below PayMongo\'s ₱%.2f minimum for payment links.',
-                $amount,
+                $centavos / 100,
                 PAYMONGO_MIN_AMOUNT_CENTAVOS / 100
             ),
         ];
@@ -271,4 +271,32 @@ function verify_webhook_signature(string $payload, string $signature_header, str
     }
 
     return false;
+}
+
+/**
+ * Centavos a request or booking should have paid: the fee frozen when it was filed, else (rows from before
+ * the column existed) the current fee.
+ */
+function paymongo_expected_centavos(?string $fee_charged, int $current_fee_centavos): int
+{
+    return $fee_charged !== null ? money_to_centavos($fee_charged) : $current_fee_centavos;
+}
+
+/**
+ * The amount PayMongo reports is what gets recorded (it is what the resident actually paid). When it differs
+ * from what was expected the payment is still honoured, but the difference is written to the Audit Trail
+ * under the System account so the Chairman can look into it.
+ */
+function paymongo_audit_amount_mismatch(PDO $pdo, string $what, int $id, int $paid_centavos, int $expected_centavos): void
+{
+    if ($paid_centavos === $expected_centavos) {
+        return;
+    }
+    $note = sprintf('%s #%d: PayMongo paid %s but %s was expected', $what, $id, peso($paid_centavos / 100), peso($expected_centavos / 100));
+    error_log('PayMongo webhook: ' . $note);
+    require_once __DIR__ . '/system-actor.php';
+    $actor = system_actor_user_id($pdo);
+    if ($actor !== null) {
+        log_activity($actor, 'Payment amount mismatch, ' . $note, $pdo);
+    }
 }

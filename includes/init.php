@@ -17,6 +17,7 @@ require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/activity-logger.php';
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/money.php';           // money_parse() / money_to_centavos() / peso(): peso amounts in centavos
 require_once __DIR__ . '/input-validation.php'; // shared name / contact / length rules (2026-10)
 require_once __DIR__ . '/sitios.php';          // sitio_names() / sitio_resolve() / render_sitio_field(): the managed sitio list (2026-10)
 require_once __DIR__ . '/duplicate-check.php'; // find_similar_residents() / survey_duplicate_check(): near-duplicate detection (2026-10)

@@ -70,7 +70,8 @@ function load_reservation(int $id): ?array
     global $pdo;
     $stmt = $pdo->prepare(
         'SELECT cr.*, rr.firstname, rr.lastname, rr.contact_no,
-                EXISTS (SELECT 1 FROM court_reservation_transactions t WHERE t.reservation_id = cr.id) AS is_paid
+                EXISTS (SELECT 1 FROM court_reservation_transactions t WHERE t.reservation_id = cr.id) AS is_paid,
+                (SELECT SUM(t.amount) FROM court_reservation_transactions t WHERE t.reservation_id = cr.id) AS paid_amount
          FROM court_reservations cr JOIN resident_records rr ON cr.resident_id = rr.id
          WHERE cr.id = ?'
     );
@@ -281,6 +282,7 @@ function handle_mark_refunded(): void
     $id = (int) ($_POST['id'] ?? 0);
     $note = trim($_POST['refund_note'] ?? '');
     $date = trim($_POST['refunded_on'] ?? '');
+    $refund_amount = money_parse((string) ($_POST['refund_amount'] ?? ''));
     $res = $id > 0 ? load_reservation($id) : null;
     if (!$res) {
         redirect('index.php', 'Reservation not found.', 'error');
@@ -290,6 +292,10 @@ function handle_mark_refunded(): void
     }
 
     $errors = [];
+    $paid = money_to_centavos($res['paid_amount']);
+    if ($refund_amount === null || $refund_amount <= 0 || $refund_amount > $paid) {
+        $errors[] = 'The refund amount must be a peso amount from ₱0.01 up to the ' . peso($paid / 100) . ' that was paid.';
+    }
     if ($note === '') {
         $errors[] = 'Say how the refund was paid back (e.g. cash at the barangay hall, GCash reference).';
     } elseif (mb_strlen($note) > 255) {
@@ -307,15 +313,15 @@ function handle_mark_refunded(): void
 
     $upd = $pdo->prepare(
         'UPDATE court_reservations
-            SET refund_status = ?, refunded_at = ?, refunded_by = ?, refund_note = ?
+            SET refund_status = ?, refunded_at = ?, refunded_by = ?, refund_note = ?, refund_amount = ?
           WHERE id = ? AND refund_status = ?'
     );
-    $upd->execute([COURT_REFUND_REFUNDED, $date . ' ' . date('H:i:s'), (int) $_SESSION['user_id'], $note, $id, COURT_REFUND_DUE]);
+    $upd->execute([COURT_REFUND_REFUNDED, $date . ' ' . date('H:i:s'), (int) $_SESSION['user_id'], $note, money_string($refund_amount), $id, COURT_REFUND_DUE]);
     if ($upd->rowCount() === 0) {
         redirect('view.php?id=' . $id, 'This refund was already recorded by someone else.', 'error');
     }
 
-    log_activity((int) $_SESSION['user_id'], "Recorded refund for court reservation #{$id}");
+    log_activity((int) $_SESSION['user_id'], "Recorded refund of " . peso($refund_amount / 100) . " for court reservation #{$id}");
     court_notify_resident($pdo, $res,
         'The barangay has recorded the refund for your court reservation ' . $res['ref_code'] . '.');
 

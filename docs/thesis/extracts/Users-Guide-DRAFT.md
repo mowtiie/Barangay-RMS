@@ -196,7 +196,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 
 1. Open **Requests & Services, Court Reservations**. Filter by **Status**, **Refund** or **Date**.
 2. Tick a reservation and press **Manage** to see it. A paid reservation is already confirmed.
-3. Use **Reschedule** or **Cancel** for an upcoming reservation. A cancelled paid reservation becomes **Refund due**. After the refund is given outside the system, press **Mark refunded**.
+3. Use **Reschedule** or **Cancel** for an upcoming reservation. A cancelled paid reservation becomes **Refund due**. After the refund is given outside the system, enter the **Amount refunded** (it cannot be more than the amount paid), then press **Mark refunded**.
 4. Press **Manage Blocked Dates** to close dates when the court cannot be reserved.
 
 ### Announcements Instruction (Chairman and Secretary)

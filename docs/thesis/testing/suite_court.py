@@ -106,6 +106,19 @@ def run():
     n, p, notes = check([twice(i) for i in range(4)])
     RES.record(MOD, 'Same payment confirmed twice', 'Only one payment record is kept', n, p, notes)
 
+    # a payment of a different amount is recorded as paid and flagged in the Audit Trail
+    def mismatch(i):
+        def f():
+            m = made[8 + i]
+            r = webhook(m['link'], FEE + 25.5)
+            st = sql1("select status from court_reservations where id=%d" % m['id'])
+            amt = sql1("select amount from court_reservation_transactions where reservation_id=%d" % m['id'])
+            logged = sql1("select count(*) from user_logs where description like 'Payment amount mismatch, Court reservation #%d:%%'" % m['id'])
+            return st == 'Confirmed' and float(amt) == FEE + 25.5 and logged != '0', 'status %s recorded %s audit rows %s' % (st, amt, logged)
+        return f
+    n, p, notes = check([mismatch(i) for i in range(2)])
+    RES.record(MOD, 'Payment of a different amount', 'The amount PayMongo reports is recorded and the difference is written to the Audit Trail', n, p, notes)
+
     # my reservations
     def mine(i):
         def f():
@@ -192,12 +205,14 @@ def run():
             fm = find_form(page.text, 'action=mark_refunded')
             if not fm:
                 return False, 'no refund form'
-            sec.post('/modules/admin/court-reservations/' + fm['action'], form_data(fm, id=str(m['id']), refund_note='GCash refund done by hand', refunded_on=day(0)), follow=False)
-            rs = sql1("select refund_status from court_reservations where id=%d" % m['id'])
-            return rs == 'Refunded', 'refund status %s' % rs
+            over = sec.post('/modules/admin/court-reservations/' + fm['action'], form_data(fm, id=str(m['id']), refund_note='GCash refund done by hand', refunded_on=day(0), refund_amount='99999.00'), follow=False)
+            still = sql1("select refund_status from court_reservations where id=%d" % m['id'])
+            sec.post('/modules/admin/court-reservations/' + fm['action'], form_data(fm, id=str(m['id']), refund_note='GCash refund done by hand', refunded_on=day(0), refund_amount=sql1("select amount from court_reservation_transactions where reservation_id=%d" % m['id'])), follow=False)
+            rs, amt = sql("select refund_status, refund_amount from court_reservations where id=%d" % m['id'])[0]
+            return still == 'Due' and rs == 'Refunded' and float(amt) > 0, 'over-large refund left status %s; final %s amount %s' % (still, rs, amt)
         return f
     n, p, notes = check([refund_run(i) for i in range(4)])
-    RES.record(SMOD, 'Record a manual refund', 'Refund status goes from Refund due to Refunded', n, p, notes)
+    RES.record(SMOD, 'Record a manual refund', 'A refund above the amount paid is refused; refund status goes from Refund due to Refunded with the amount saved', n, p, notes)
 
     # blocked dates
     blocked = []

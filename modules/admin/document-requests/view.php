@@ -252,12 +252,12 @@ $message = get_message();
                         <div><dt>Reference code</dt><dd><?= esc($r['ref_code']) ?></dd></div>
                         <div><dt>Document</dt><dd><?= esc($r['doctype_name'] ?? 'Unknown') ?></dd></div>
                         <?php if ($is_walkin && $r['issued_by'] !== null && $txn): ?>
-                            <div><dt>Amount collected</dt><dd>₱<?= number_format((float) $txn['amount'], 2) ?></dd></div>
+                            <div><dt>Amount collected</dt><dd>₱<?= peso_plain((float) $txn['amount']) ?></dd></div>
                             <?php if ($r['fee_note']): ?>
                                 <div><dt>Amount note</dt><dd><?= esc($r['fee_note']) ?></dd></div>
                             <?php endif; ?>
                         <?php else: ?>
-                            <div><dt>Fee</dt><dd>₱<?= number_format($fee, 2) ?><?= $is_walkin ? ' (free  walk-in)' : ($fee == 0.0 ? ' (free)' : '') ?></dd></div>
+                            <div><dt>Fee</dt><dd>₱<?= peso_plain($fee) ?><?= $is_walkin ? ' (free  walk-in)' : ($fee == 0.0 ? ' (free)' : '') ?></dd></div>
                         <?php endif; ?>
                         <div><dt>Payment method</dt><dd><?= esc($r['payment_name'] ?: 'Not specified / cash at counter') ?></dd></div>
                         <div><dt>Payment status</dt><dd><?= esc($r['transac_status'] ?: '') ?></dd></div>
@@ -343,7 +343,7 @@ $message = get_message();
                         <?php if ($txn): ?>
                             <dl class="detail-grid">
                                 <div><dt>Transaction #</dt><dd><?= (int) $txn['id'] ?></dd></div>
-                                <div><dt>Amount</dt><dd>₱<?= number_format($txn['amount'], 2) ?></dd></div>
+                                <div><dt>Amount</dt><dd>₱<?= peso_plain($txn['amount']) ?></dd></div>
                                 <div><dt>Payment type</dt><dd><?= esc($txn['type_name'] ?: 'Not specified') ?></dd></div>
                                 <div><dt>Recorded</dt><dd><?= esc(format_date($txn['transac_date'], 'M d, Y g:i A')) ?></dd></div>
                             </dl>

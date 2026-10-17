@@ -93,6 +93,7 @@ NAMES = {
     'Reschedule onto a booked slot': 'Reschedule conflict',
     'Cancel a paid reservation': 'Cancel',
     'Record a manual refund': 'Refund',
+    'Payment of a different amount': 'Amount mismatch',
     'Block a date (event or holiday)': 'Block date',
     'Unblock a date': 'Unblock date',
     # census

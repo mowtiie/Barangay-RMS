@@ -178,9 +178,10 @@ if ($request !== null) {
 
     // If PayMongo somehow gave us nothing, fall back to our own fee table
     // so Revenue Records still balances.
-    $amount_pesos = $amount_centavos !== null
-        ? $amount_centavos / 100
-        : docreq_fee((int) $request['doc_type']);
+    $expected_centavos = paymongo_expected_centavos($request['fee_charged'] ?? null, docreq_fee_centavos((int) $request['doc_type']));
+    $amount_centavos ??= $expected_centavos;
+    $amount_pesos = money_string($amount_centavos);
+    paymongo_audit_amount_mismatch($pdo, 'Document request', $request_id, $amount_centavos, $expected_centavos);
 
     $issued_now = false;
     try {
@@ -294,7 +295,10 @@ if (isset($resource_attr['amount']) && is_numeric($resource_attr['amount'])) {
         $amount_centavos = (int) $link['attributes']['amount'];
     }
 }
-$amount_pesos = $amount_centavos !== null ? $amount_centavos / 100 : court_reservation_fee();
+$expected_centavos = paymongo_expected_centavos($court_reservation['fee_charged'] ?? null, court_reservation_fee_centavos());
+$amount_centavos ??= $expected_centavos;
+$amount_pesos = money_string($amount_centavos);
+paymongo_audit_amount_mismatch($pdo, 'Court reservation', $reservation_id, $amount_centavos, $expected_centavos);
 
 // 2026-10 revision (docs/plans/COURT_REVISION_PLAN.md §7): payment confirms the
 // reservation; there is no staff approval. Everything below runs under the

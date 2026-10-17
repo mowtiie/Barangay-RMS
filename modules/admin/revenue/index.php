@@ -239,7 +239,7 @@ $message = get_message();
                                     <td><strong><?= esc($t['ref_code']) ?></strong></td>
                                     <td><?= esc($t['detail'] ?? 'Unknown') ?></td>
                                     <td><?= esc($t['payment_type_name'] ?? '') ?></td>
-                                    <td style="text-align: right;">₱<?= number_format($t['amount'] ?? 0, 2) ?></td>
+                                    <td style="text-align: right;">₱<?= peso_plain($t['amount'] ?? 0) ?></td>
                                     <td><?= esc(format_date($t['transac_date'])) ?></td>
                                     <td><span class="badge" style="background-color:<?= get_revenue_status_badge_color($t['source_type'], $t['status_label']) ?>;"><?= esc($t['status_label'] ?? 'Unknown') ?></span><?php if ($t['refund_status'] === COURT_REFUND_REFUNDED): ?> <span class="badge" style="background-color:var(--color-text-light);" title="Paid back to the resident outside the system; kept here as collected (2026-10 court revision)">Refunded</span><?php elseif ($t['refund_status'] === COURT_REFUND_DUE): ?> <span class="badge" style="background-color:var(--color-danger);">Refund due</span><?php endif; ?></td>
                                 </tr>
@@ -251,7 +251,7 @@ $message = get_message();
                                     <td colspan="5" style="text-align: left;">
                                         Total (<?= (int)$total ?> transaction<?= $total === 1 ? '' : 's' ?><?= ($search !== '' || $from_date !== '' || $to_date !== '') ? ', filtered' : '' ?>)
                                     </td>
-                                    <td colspan="3" class="revenue-total-amount" style="text-align: right;">₱<?= number_format($total_revenue, 2) ?></td>
+                                    <td colspan="3" class="revenue-total-amount" style="text-align: right;">₱<?= peso_plain($total_revenue) ?></td>
                                 </tr>
                             </tfoot>
                         <?php endif; ?>

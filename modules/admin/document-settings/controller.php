@@ -11,6 +11,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/barangay-settings.php'; // barangay_setting()
+require_once __DIR__ . '/../../../includes/court-reservations.php'; // court_reservation_fee_centavos()
 require_once __DIR__ . '/../../../includes/document-validity.php'; // DOCREQ_VALIDITY_MIN/MAX_MONTHS
 
 require_permission('document_settings.fees');
@@ -54,13 +55,13 @@ foreach ($current as $id => $row) {
     if (!isset($posted[$id])) {
         continue;
     }
-    if (!is_numeric($posted[$id]) || (float) $posted[$id] < 0 || (float) $posted[$id] > DOCUMENT_FEE_MAX) {
-        $errors[] = $row['doctype_name'] . ': the fee must be between ₱0 and ₱' . number_format(DOCUMENT_FEE_MAX) . '.';
+    $new_fee = money_parse((string) $posted[$id]);
+    if ($new_fee === null || $new_fee > DOCUMENT_FEE_MAX * 100) {
+        $errors[] = $row['doctype_name'] . ': the fee must be between ₱0 and ₱' . number_format(DOCUMENT_FEE_MAX) . ' with at most two decimals.';
         continue;
     }
-    $new_fee = round((float) $posted[$id], 2);
-    $old_fee = (float) $row['fee_amount'];
-    if (abs($new_fee - $old_fee) < 0.005) {
+    $old_fee = money_to_centavos($row['fee_amount']);
+    if ($new_fee === $old_fee) {
         continue;
     }
     $updates[$id] = ['name' => $row['doctype_name'], 'old' => $old_fee, 'new' => $new_fee];
@@ -93,15 +94,15 @@ $setting_changes = [];
 
 $court_fee_posted = $_POST['court_fee'] ?? null;
 if ($court_fee_posted !== null) {
-    if (!is_numeric($court_fee_posted) || (float) $court_fee_posted < 0 || (float) $court_fee_posted > DOCUMENT_FEE_MAX) {
-        $errors[] = 'Court Reservation: the fee must be between ₱0 and ₱' . number_format(DOCUMENT_FEE_MAX) . '.';
+    $new_court_fee = money_parse((string) $court_fee_posted);
+    if ($new_court_fee === null || $new_court_fee > DOCUMENT_FEE_MAX * 100) {
+        $errors[] = 'Court Reservation: the fee must be between ₱0 and ₱' . number_format(DOCUMENT_FEE_MAX) . ' with at most two decimals.';
     } else {
-        $new_court_fee = round((float) $court_fee_posted, 2);
-        $old_court_fee = (float) barangay_setting('court_reservation_fee');
-        if (abs($new_court_fee - $old_court_fee) >= 0.005) {
+        $old_court_fee = court_reservation_fee_centavos();
+        if ($new_court_fee !== $old_court_fee) {
             $setting_changes['court_reservation_fee'] = [
-                'value' => number_format($new_court_fee, 2, '.', ''),
-                'log'   => sprintf('Court Reservation Fee: "₱%.2f" -> "₱%.2f"', $old_court_fee, $new_court_fee),
+                'value' => money_string($new_court_fee),
+                'log'   => sprintf('Court Reservation Fee: "%s" -> "%s"', peso($old_court_fee / 100), peso($new_court_fee / 100)),
             ];
         }
     }
@@ -120,14 +121,14 @@ try {
 
     $stmt = $pdo->prepare('UPDATE document_type SET fee_amount = ? WHERE id = ?');
     foreach ($updates as $id => $change) {
-        $stmt->execute([$change['new'], $id]);
+        $stmt->execute([money_string($change['new']), $id]);
         log_activity(
             $staff_id,
             sprintf(
-                'Document fee changed: %s  ₱%.2f -> ₱%.2f',
+                'Document fee changed: %s  %s -> %s',
                 $change['name'],
-                $change['old'],
-                $change['new']
+                peso($change['old'] / 100),
+                peso($change['new'] / 100)
             )
         );
     }

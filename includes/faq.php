@@ -16,7 +16,7 @@ function faq_link(string $path, string $label): string
 
 function faq_peso(float $amount): string
 {
-    return $amount > 0 ? 'PHP ' . number_format($amount, 2) : 'free';
+    return $amount > 0 ? 'PHP ' . peso_plain($amount) : 'free';
 }
 
 /** "Fees and validity: Barangay Clearance PHP 150.00, valid 6 months; ..." from the settings tables. */

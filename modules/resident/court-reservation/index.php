@@ -214,7 +214,7 @@ require __DIR__ . '/../portal/partials/header.php';
 
     <div class="toolbar" style="justify-content:space-between;">
         <p class="text-muted" style="margin:0;">
-            Flat fee: <strong>₱<?= esc(number_format($court_fee, 2)) ?></strong> via PayMongo
+            Flat fee: <strong>₱<?= esc(peso_plain($court_fee)) ?></strong> via PayMongo
         </p>
         <div class="toolbar-actions">
             <a href="#my-reservations" class="btn btn-secondary">My Reservations &darr;</a>
@@ -370,7 +370,7 @@ require __DIR__ . '/../portal/partials/header.php';
                             </div>
 
                             <div class="form-actions" style="gap:var(--spacing-8);">
-                                <button type="submit" class="btn btn-primary">Proceed to Payment &middot; ₱<?= esc(number_format($court_fee, 2)) ?></button>
+                                <button type="submit" class="btn btn-primary">Proceed to Payment &middot; ₱<?= esc(peso_plain($court_fee)) ?></button>
                                 <a href="?ym=<?= esc($ym) ?>" class="btn btn-secondary">Cancel</a>
                             </div>
                             <p class="text-muted" style="margin-top:var(--spacing-8); font-size:var(--font-size-small);">
@@ -505,7 +505,7 @@ require __DIR__ . '/../portal/partials/header.php';
                             Complete payment to confirm this reservation.
                         </p>
                         <a href="<?= esc($r['paymongo_checkout_url']) ?>" target="_blank" rel="noopener" class="btn btn-primary">
-                            Pay Now  ₱<?= esc(number_format($court_fee, 2)) ?>
+                            Pay Now  ₱<?= esc(peso_plain($court_fee)) ?>
                         </a>
                         <?php if (!empty($r['payment_expires_at'])): ?>
                             <p class="text-muted" style="font-size:var(--font-size-small); margin-top:var(--spacing-8);">

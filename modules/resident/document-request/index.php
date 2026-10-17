@@ -248,7 +248,7 @@ require __DIR__ . '/../portal/partials/header.php';
                                         data-name="<?= esc($name) ?>"
                                         <?= $a['ok'] ? '' : 'disabled' ?>
                                         <?= $a['ok'] && (string) $val('doc_type') === (string) $id ? 'selected' : '' ?>>
-                                    <?= esc($name) ?>  <?= $a['fee'] > 0 ? '₱' . number_format($a['fee'], 2) : 'Free' ?><?= $a['ok'] ? '' : ' (not available online)' ?>
+                                    <?= esc($name) ?>  <?= $a['fee'] > 0 ? '₱' . peso_plain($a['fee']) : 'Free' ?><?= $a['ok'] ? '' : ' (not available online)' ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -368,7 +368,7 @@ require __DIR__ . '/../portal/partials/header.php';
                     <?php if ($s['state'] === 'awaiting' && !empty($r['paymongo_checkout_url'])
                         && in_array($r['transac_status'], [DOCREQ_TRANSAC_PENDING, DOCREQ_TRANSAC_FAILED], true)): ?>
                         <a href="<?= esc($r['paymongo_checkout_url']) ?>" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
-                            <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Retry payment' : 'Pay' ?> ₱<?= number_format(docreq_fee((int) $r['doc_type']), 2) ?>
+                            <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Retry payment' : 'Pay' ?> ₱<?= peso_plain(docreq_fee((int) $r['doc_type'])) ?>
                         </a>
                     <?php elseif ($s['state'] === 'ready' && $r['copies_allowed'] !== null): ?>
                         <form method="post" action="controller.php?action=print_copy&amp;id=<?= (int) $r['id'] ?>">

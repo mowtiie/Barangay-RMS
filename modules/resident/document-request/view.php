@@ -186,7 +186,7 @@ require __DIR__ . '/../portal/partials/header.php';
             <?php endif; ?>
             <div class="form-actions" style="margin-top:0;">
                 <a href="<?= esc($r['paymongo_checkout_url']) ?>" target="_blank" rel="noopener" class="btn btn-primary">
-                    <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Retry payment' : 'Pay' ?> ₱<?= number_format($fee, 2) ?>
+                    <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Retry payment' : 'Pay' ?> ₱<?= peso_plain($fee) ?>
                 </a>
                 <form method="post" action="controller.php?action=cancel&amp;id=<?= $id ?>" style="margin:0;">
                     <?= csrf_input() ?>
@@ -212,7 +212,7 @@ require __DIR__ . '/../portal/partials/header.php';
     <h2>Request details</h2>
     <dl class="detail-grid">
         <div><dt>Reference code</dt><dd><?= esc($r['ref_code']) ?></dd></div>
-        <div><dt>Fee</dt><dd><?= $fee > 0 ? '₱' . number_format($fee, 2) : 'Free' ?></dd></div>
+        <div><dt>Fee</dt><dd><?= $fee > 0 ? '₱' . peso_plain($fee) : 'Free' ?></dd></div>
         <?php if ($fee > 0): ?>
             <div>
                 <dt>Payment</dt>

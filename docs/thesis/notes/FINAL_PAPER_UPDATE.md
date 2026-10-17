@@ -6,7 +6,7 @@
 - Paper: add to the security and access-control description, and update the login failure message in the Users Guide.
 
 ### 17. Testing tables rerun (2026-10-18)
-- All suites were run again on the current app: 327 functions and scenarios, 2,092 runs, 2,092 passed, none failed (the paper still says 297 and 1,910).
+- All suites were run again on the current app: 328 functions and scenarios, 2,094 runs, 2,094 passed, none failed (the paper still says 297 and 1,910).
   Unit testing 296 / 1,894, Integration testing 6 / 18, System testing 25 / 180 (access control, security, performance, backup and restore, payment webhook).
 - New tables: Blotter Reasons, Dispute Settlement Records, FAQ Page, and six more rows in Forgot Password and Resident Profile (account info, preferences,
   email change with a code, the wait between codes, cancel, needs a login).

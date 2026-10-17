@@ -255,7 +255,7 @@ def run_settings():
             before = sql1("select fee_amount from document_type where id=2")
             r = cha.get('/modules/admin/document-settings/index.php')
             fm = find_form(r.text, 'action=save')
-            bad = ['-5', 'abc', '99999999', '-0.01', ''][i]
+            bad = ['-5', 'abc', '99999999', '1e2', '10.505'][i]
             cha.post('/modules/admin/document-settings/' + fm['action'], form_data(fm, **{'fee[2]': bad}), follow=False)
             after = sql1("select fee_amount from document_type where id=2")
             return before == after, 'invalid fee %r saved as %s' % (bad, after)
