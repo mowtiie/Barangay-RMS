@@ -231,9 +231,9 @@ $message = get_message();
                                 </div>
 
                                 <div class="form-actions">
-                                    <button type="submit" name="decision" value="approve" class="btn btn-primary">Approve</button>
-                                    <button type="submit" name="decision" value="approve_next" class="btn btn-secondary">Approve &amp; review next</button>
-                                    <button type="submit" name="decision" value="reject" class="btn btn-danger" id="reject-btn">Reject</button>
+                                    <button type="submit" name="decision" value="approve" class="btn btn-primary" data-confirm="Approve this registration? The resident can then sign in and use the e-services.">Approve</button>
+                                    <button type="submit" name="decision" value="approve_next" class="btn btn-secondary" data-confirm="Approve this registration and open the next one in the queue?">Approve &amp; review next</button>
+                                    <button type="submit" name="decision" value="reject" class="btn btn-danger" id="reject-btn" data-confirm="Reject this registration? The resident is told the reason you entered.">Reject</button>
                                 </div>
                             </form>
                         </div>

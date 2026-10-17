@@ -259,8 +259,8 @@ $message = get_message();
                                 </div>
 
                                 <div class="form-actions">
-                                    <button type="submit" name="decision" value="verify" class="btn btn-primary">Verify &amp; Merge</button>
-                                    <button type="submit" name="decision" value="reject" class="btn btn-danger" id="reject-btn">Reject</button>
+                                    <button type="submit" name="decision" value="verify" class="btn btn-primary" data-confirm="Verify this census and merge it into the resident and household records? This cannot be undone.">Verify &amp; Merge</button>
+                                    <button type="submit" name="decision" value="reject" class="btn btn-danger" id="reject-btn" data-confirm="Reject this census submission? Nothing is merged into the records.">Reject</button>
                                 </div>
                             </form>
                         </div>

@@ -541,7 +541,7 @@ require __DIR__ . '/partials/header.php';
             </div>
         </noscript>
 
-        <form method="post" action="register.php" enctype="multipart/form-data" id="register-form"<?= $consent_given ? '' : ' inert' ?>>
+        <form method="post" action="register.php" enctype="multipart/form-data" id="register-form" data-warn-unsaved<?= $consent_given ? '' : ' inert' ?>>
             <?= csrf_input() ?>
             <input type="hidden" id="accepted_terms" name="accepted_terms" value="<?= $consent_given ? '1' : '' ?>">
             <input type="hidden" id="accepted_privacy" name="accepted_privacy" value="<?= $consent_given ? '1' : '' ?>">
@@ -681,7 +681,7 @@ require __DIR__ . '/partials/header.php';
                 </section>
 
                 <div class="register-actions">
-                    <button type="submit" class="btn btn-primary" id="register-submit" disabled>Register</button>
+                    <button type="submit" class="btn btn-primary" id="register-submit" data-confirm="Submit your registration? Please check your details and your ID photo. Staff will verify them before you can use the e-services." disabled>Register</button>
                 </div>
             </div>
         </form>
