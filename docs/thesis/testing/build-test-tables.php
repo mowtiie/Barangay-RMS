@@ -96,22 +96,36 @@ function x(string $s): string
 
 function cell(string $text, int $w, bool $center = false, bool $header = false): string
 {
-    return '<w:tc><w:tcPr><w:tcW w:w="' . $w . '" w:type="dxa"/>' . ($header ? '<w:shd w:val="clear" w:color="auto" w:fill="D9D9D9"/>' : '') . '</w:tcPr>'
+    return '<w:tc><w:tcPr><w:tcW w:w="' . $w . '" w:type="dxa"/></w:tcPr>'
         . '<w:p><w:pPr><w:spacing w:before="40" w:after="40"/>' . ($center ? '<w:jc w:val="center"/>' : '<w:jc w:val="left"/>') . '</w:pPr>'
         . '<w:r><w:rPr>' . ($header ? '<w:b/><w:bCs/>' : '<w:b w:val="0"/><w:bCs w:val="0"/>') . '</w:rPr><w:t xml:space="preserve">' . x($text) . '</w:t></w:r></w:p></w:tc>';
 }
 
-function table(array $head, array $rows, array $widths, int $centerFrom = 2): string
+// The header of the paper's test tables: three merged columns, and "Result" over Pass and Fail.
+function headerRows(array $labels, array $widths): string
 {
-    $t = '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="' . array_sum($widths) . '" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="1" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/></w:tblPr><w:tblGrid>';
+    $hc = static fn (string $text, int $w, string $extra) => '<w:tc><w:tcPr><w:tcW w:w="' . $w . '" w:type="dxa"/>' . $extra . '<w:vAlign w:val="center"/></w:tcPr>'
+        . '<w:p><w:pPr><w:spacing w:before="40" w:after="40"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t xml:space="preserve">' . x($text) . '</w:t></w:r></w:p></w:tc>';
+    $blank = static fn (int $w) => '<w:tc><w:tcPr><w:tcW w:w="' . $w . '" w:type="dxa"/><w:vMerge/></w:tcPr><w:p><w:pPr><w:spacing w:before="40" w:after="40"/></w:pPr></w:p></w:tc>';
+    $r1 = '<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>';
+    $r2 = '<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>';
+    foreach ([0, 1, 2] as $i) {
+        $r1 .= $hc($labels[$i], $widths[$i], '<w:vMerge w:val="restart"/>');
+        $r2 .= $blank($widths[$i]);
+    }
+    $r1 .= $hc('Result', $widths[3] + $widths[4], '<w:gridSpan w:val="2"/>') . '</w:tr>';
+    $r2 .= $hc('Pass', $widths[3], '') . $hc('Fail', $widths[4], '') . '</w:tr>';
+    return $r1 . $r2;
+}
+
+function table(array $labels, array $rows, array $widths, int $centerFrom = 2): string
+{
+    $black = '<w:top w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:left w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:right w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="000000"/>';
+    $t = '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="' . array_sum($widths) . '" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>' . $black . '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="1" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/></w:tblPr><w:tblGrid>';
     foreach ($widths as $w) {
         $t .= '<w:gridCol w:w="' . $w . '"/>';
     }
-    $t .= '</w:tblGrid><w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>';
-    foreach ($head as $i => $h) {
-        $t .= cell($h, $widths[$i], $i >= $centerFrom, true);
-    }
-    $t .= '</w:tr>';
+    $t .= '</w:tblGrid>' . headerRows($labels, $widths);
     foreach ($rows as $r) {
         $t .= '<w:tr><w:trPr><w:cantSplit/></w:trPr>';
         foreach ($r as $i => $v) {
@@ -128,13 +142,14 @@ function para(string $style, string $text): string
 }
 
 // ---- summary ----
-$levels = ['Module testing' => [0, 0, 0, 0], 'Integration testing' => [0, 0, 0, 0], 'Security checks' => [0, 0, 0, 0], 'Performance' => [0, 0, 0, 0]];
+// The paper's levels: unit testing (every module), integration testing, and system testing (access control, security,
+// performance, backup and restore, and the payment webhook).
+$levels = ['Unit testing' => [0, 0, 0, 0], 'Integration testing' => [0, 0, 0, 0], 'System testing' => [0, 0, 0, 0]];
 foreach ($results as $m => $rows) {
     $lvl = match ($m) {
         'Integration Testing' => 'Integration testing',
-        'Security Checks' => 'Security checks',
-        'Performance' => 'Performance',
-        default => 'Module testing',
+        'Access Control', 'Security Checks', 'Performance', 'Backup and Restore Module', 'Payment Webhook' => 'System testing',
+        default => 'Unit testing',
     };
     $levels[$lvl][0] += count($rows);
     $levels[$lvl][1] += array_sum(array_column($rows, 'n'));
@@ -154,7 +169,7 @@ $sumRows[] = ['Total', $tot[0], $tot[1], $tot[2], $tot[3]];
 $n = $first;
 $body = para('Heading2', 'Testing') . para('Heading3', 'Testing Approach');
 $body .= para('TableCaption', 'Table ' . $n++ . ': Summary of the Test Results');
-$body .= table(['Test level', 'Functions or scenarios', 'Times tested', 'Pass', 'Fail'], $sumRows, [3400, 1900, 1200, 1070, 1070], 1);
+$body .= table(['Test level', 'Functions or scenarios', 'No. of times tested'], $sumRows, [2900, 3250, 1100, 1050, 1050], 1);
 $body .= para('Heading3', 'Module Testing');
 
 foreach ($tables as [$title, $mods]) {
@@ -165,7 +180,7 @@ foreach ($tables as [$title, $mods]) {
         }
     }
     $body .= para('TableCaption', 'Table ' . $n++ . ': ' . $title);
-    $body .= table(['Functionality', 'Expected Outcome', 'No. of times tested', 'Pass', 'Fail'], $rows, [2150, 3290, 1000, 1100, 1100]);
+    $body .= table(['Functionality', 'Expected Outcome', 'No. of times tested'], $rows, [2900, 3250, 1100, 1050, 1050]);
 }
 
 // ---- package ----
@@ -194,12 +209,25 @@ file_put_contents("$stage/word/styles.xml", $xml . '<w:styles xmlns:w="http://sc
 file_put_contents("$stage/word/footer1.xml", $xml . '<w:ftr ' . $ns . '><w:p><w:pPr><w:pStyle w:val="Footer"/></w:pPr><w:r><w:t>STI College Balayan</w:t></w:r><w:r><w:tab/></w:r><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>');
 file_put_contents("$stage/word/document.xml", $xml . '<w:document ' . $ns . '><w:body>' . $body . '<w:sectPr><w:footerReference w:type="default" r:id="rFtr"/><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="2160" w:header="720" w:footer="288" w:gutter="0"/></w:sectPr></w:body></w:document>');
 
-// zip (System.IO.Compression through PowerShell; [Content_Types].xml first)
-$ps = '$ErrorActionPreference="Stop"; Add-Type -AssemblyName System.IO.Compression.FileSystem; $b=' . escapeshellarg(str_replace('/', '\\', $stage)) . '; $d=' . escapeshellarg(str_replace('/', '\\', $out))
-    . '; if (Test-Path $d) { Remove-Item $d -Force }; $z=[System.IO.Compression.ZipFile]::Open($d,"Create"); '
-    . '[void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z,(Join-Path $b "[Content_Types].xml"),"[Content_Types].xml"); '
-    . 'Get-ChildItem $b -Recurse -File | Where-Object { $_.Name -ne "[Content_Types].xml" } | ForEach-Object { $rel=$_.FullName.Substring($b.Length+1).Replace("\\","/"); [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z,$_.FullName,$rel) }; $z.Dispose()';
-exec('powershell -NoProfile -Command ' . escapeshellarg($ps), $o, $code);
+// zip (System.IO.Compression through a temporary PowerShell script; [Content_Types].xml first)
+$script = $stage . '.ps1';
+$ps = [
+    '$ErrorActionPreference = "Stop"',
+    'Add-Type -AssemblyName System.IO.Compression.FileSystem',
+    '$b = "' . str_replace('/', '\\', $stage) . '"',
+    '$d = "' . str_replace('/', '\\', $out) . '"',
+    'if (Test-Path $d) { Remove-Item $d -Force }',
+    '$z = [System.IO.Compression.ZipFile]::Open($d, "Create")',
+    '[void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, (Join-Path $b "[Content_Types].xml"), "[Content_Types].xml")',
+    'Get-ChildItem $b -Recurse -File | Where-Object { $_.Name -ne "[Content_Types].xml" } | ForEach-Object {',
+    '    $rel = $_.FullName.Substring($b.Length + 1).Replace("\\", "/")',
+    '    [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, $_.FullName, $rel)',
+    '}',
+    '$z.Dispose()',
+];
+file_put_contents($script, implode("\r\n", $ps) . "\r\n");
+exec('powershell -NoProfile -ExecutionPolicy Bypass -File ' . escapeshellarg($script), $o, $code);
+unlink($script);
 if ($code !== 0) {
     fwrite(STDERR, "zip failed\n" . implode("\n", $o) . "\n");
     exit(1);

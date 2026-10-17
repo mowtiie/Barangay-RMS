@@ -141,7 +141,7 @@
    "notes": ""
   }
  ],
- "Officials and Staff Records": [
+ "Barangay Employee Records": [
   {
    "f": "Add (new record)",
    "e": "New record will be added",
@@ -183,7 +183,7 @@
    "notes": ""
   }
  ],
- "System Users": [
+ "Staff Accounts": [
   {
    "f": "Add (new record)",
    "e": "New record will be added",
@@ -1083,9 +1083,9 @@
    "notes": ""
   }
  ],
- "Survey Module": [
+ "Census Module": [
   {
-   "f": "BHW-assisted survey (intake)",
+   "f": "BHW-assisted census (intake)",
    "e": "The answers are saved as a Pending submission for review",
    "n": 10,
    "p": 10,
@@ -1094,14 +1094,14 @@
   },
   {
    "f": "Duplicate check against resident records",
-   "e": "A survey for an existing resident is held as a possible duplicate, outside the review queue",
+   "e": "A census for an existing resident is held as a possible duplicate, outside the review queue",
    "n": 5,
    "p": 5,
    "x": 0,
    "notes": ""
   },
   {
-   "f": "Survey with invalid details",
+   "f": "Census with invalid details",
    "e": "Refused with a message; nothing saved",
    "n": 8,
    "p": 8,
@@ -1109,7 +1109,7 @@
    "notes": ""
   },
   {
-   "f": "Online survey by a resident (submit and resubmit)",
+   "f": "Online census by a resident (submit and resubmit)",
    "e": "Saved as one Pending submission; resubmitting updates it, no duplicates",
    "n": 3,
    "p": 3,
@@ -1117,7 +1117,7 @@
    "notes": ""
   }
  ],
- "Survey Review Module": [
+ "Census Review Module": [
   {
    "f": "Verify and merge as a new resident",
    "e": "The submission is Verified and a resident record is created",
@@ -1397,7 +1397,7 @@
    "notes": ""
   }
  ],
- "Officials and Staff Records Module": [
+ "Barangay Employee Records Module": [
   {
    "f": "Add with invalid details",
    "e": "Refused with a message; nothing saved",
@@ -1407,7 +1407,7 @@
    "notes": ""
   }
  ],
- "System Users Module": [
+ "Staff Accounts Module": [
   {
    "f": "Add with invalid details",
    "e": "Refused: short or mismatched password, duplicate username or email, bad name, contact or email",
@@ -1671,6 +1671,54 @@
    "p": 3,
    "x": 0,
    "notes": ""
+  },
+  {
+   "f": "View account info",
+   "e": "The profile shows the record of the resident and the preferences",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Notification preferences",
+   "e": "The ticked boxes are saved and the unticked ones are cleared",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Change email (current password and a code)",
+   "e": "The email changes only after the current password and the code sent to the new address",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Wait between codes",
+   "e": "A second code within a minute is refused and no second email goes out",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Cancel an email change",
+   "e": "Cancelling returns to the first step and keeps the old email",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Needs a login",
+   "e": "A visitor who is not logged in cannot open the profile",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
   }
  ],
  "Data Retention (automatic deletion)": [
@@ -1847,9 +1895,9 @@
    "notes": ""
   }
  ],
- "Survey Rounds Module": [
+ "Census Rounds Module": [
   {
-   "f": "Open a survey round",
+   "f": "Schedule a census round",
    "e": "The round is saved as Open",
    "n": 10,
    "p": 10,
@@ -1857,7 +1905,7 @@
    "notes": ""
   },
   {
-   "f": "Close a survey round",
+   "f": "Close a census round",
    "e": "The round is Closed and its totals are frozen",
    "n": 10,
    "p": 10,
@@ -1889,7 +1937,7 @@
    "notes": ""
   },
   {
-   "f": "Mark a household as surveyed",
+   "f": "Mark a household as counted",
    "e": "The household is marked once, with who marked it and when",
    "n": 10,
    "p": 10,
@@ -1969,7 +2017,7 @@
    "notes": ""
   },
   {
-   "f": "System Administrator opens the survey rounds page",
+   "f": "System Administrator opens the census rounds page",
    "e": "Refused (IT-only role)",
    "n": 3,
    "p": 3,
@@ -2003,8 +2051,8 @@
    "notes": ""
   },
   {
-   "f": "Save a visit and mark the household surveyed",
-   "e": "The household is marked surveyed in the round",
+   "f": "Save a visit and mark the household counted",
+   "e": "The household is marked counted in the round",
    "n": 5,
    "p": 5,
    "x": 0,
@@ -2036,7 +2084,7 @@
   },
   {
    "f": "Secretary sees the change waiting for review",
-   "e": "The change is listed in Survey Review",
+   "e": "The change is listed in Census Review",
    "n": 3,
    "p": 3,
    "x": 0,
@@ -2373,6 +2421,172 @@
    "notes": ""
   }
  ],
+ "Dispute Settlement Records": [
+  {
+   "f": "Add (new record)",
+   "e": "New record will be added",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Search",
+   "e": "Show the record that was searched with relevant keywords",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "View (details)",
+   "e": "Show the complete details of each record",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Edit and Update (save from editing)",
+   "e": "Edited record is updated and saved",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Archive (delete)",
+   "e": "Record is archived and no longer listed",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Status filter (open cases by default)",
+   "e": "A settled case is listed only when the Settled status is chosen",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Required fields",
+   "e": "A case with a missing title, description, name or date is not saved",
+   "n": 8,
+   "p": 8,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Access by role",
+   "e": "The Chairman and the Secretary open it; the Health Worker is refused",
+   "n": 8,
+   "p": 8,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "Blotter Reasons Module": [
+  {
+   "f": "Add (new record)",
+   "e": "New record will be added",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Search",
+   "e": "Show the record that was searched with relevant keywords",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "View (details)",
+   "e": "Show the complete details of each record",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Edit and Update (save from editing)",
+   "e": "Edited record is updated and saved",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Archive (delete)",
+   "e": "Record is archived and no longer listed",
+   "n": 10,
+   "p": 10,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Reason offered when filing a blotter",
+   "e": "A new reason appears in the blotter form and an archived one does not",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Filed blotter keeps its reason",
+   "e": "A blotter keeps the reason it was filed with after the reason is archived",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Access by role",
+   "e": "The Chairman and the Secretary open it; the Health Worker is refused",
+   "n": 8,
+   "p": 8,
+   "x": 0,
+   "notes": ""
+  }
+ ],
+ "FAQ Page": [
+  {
+   "f": "Open the FAQ without logging in",
+   "e": "The page opens for a visitor with its groups of questions and the search box",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Answers use the live settings",
+   "e": "A changed setting (the hall phone number) appears in the answers",
+   "n": 5,
+   "p": 5,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Links in the answers open real pages",
+   "e": "Every page that an answer links to opens",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  },
+  {
+   "f": "Structured data for search engines",
+   "e": "The page carries FAQPage data",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": ""
+  }
+ ],
  "Integration Testing": [
   {
    "f": "Online document: register, verify, log in, pay, print, verify QR",
@@ -2430,7 +2644,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.08 s, slowest 0.11 s"
+   "notes": "average 0.04 s, slowest 0.06 s"
   },
   {
    "f": "Resident search",
@@ -2438,7 +2652,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.06 s, slowest 0.11 s"
+   "notes": "average 0.04 s, slowest 0.05 s"
   },
   {
    "f": "Population report",
@@ -2446,7 +2660,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.10 s, slowest 0.14 s"
+   "notes": "average 0.05 s, slowest 0.06 s"
   },
   {
    "f": "Population report export (CSV, all residents)",
@@ -2454,7 +2668,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.12 s, slowest 0.15 s"
+   "notes": "average 0.06 s, slowest 0.07 s"
   },
   {
    "f": "Senior citizen report",
@@ -2462,7 +2676,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.09 s, slowest 0.13 s"
+   "notes": "average 0.04 s, slowest 0.07 s"
   },
   {
    "f": "Audit trail",
@@ -2470,7 +2684,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.08 s, slowest 0.13 s"
+   "notes": "average 0.06 s, slowest 0.07 s"
   },
   {
    "f": "Document request form (resident side)",
@@ -2478,7 +2692,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.06 s, slowest 0.11 s"
+   "notes": "average 0.04 s, slowest 0.05 s"
   },
   {
    "f": "Public document verification page",
@@ -2486,7 +2700,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.08 s"
+   "notes": "average 0.05 s, slowest 0.05 s"
   }
  ]
 }
