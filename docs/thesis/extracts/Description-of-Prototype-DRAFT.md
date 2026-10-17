@@ -254,25 +254,9 @@ The figure above displays the census rounds, the household sweeps that the DILG 
 
 **Close round**: Fixes the totals so that they cannot change when residents are edited later.
 
-**Figure 57: Give Out Households Interface**
+**Figure 57: Field Work List Interface**
 
-![Figure 57](../figures/fig-57-give-out-households.jpg)
-
-The figure above displays how the households of a round are divided among the staff.
-
-**Who**: The health worker, or the Secretary or Chairman.
-
-**Sitio (optional)**: Limits the range to one sitio, for barangays whose household numbers start again in each sitio.
-
-**From household no. and To household no.**: The range of household numbers, for example 1 to 50.
-
-**Give out and Remove**: Add or remove a range. A range that overlaps another is refused.
-
-**Progress and Nobody covers these households**: Show how many households each person has done and the households that no range covers yet.
-
-**Figure 58: Field Work List Interface**
-
-![Figure 58](../figures/fig-58-field-work-list.jpg)
+![Figure 57](../figures/fig-58-field-work-list.jpg)
 
 The figure above displays the households that a health worker visits.
 
@@ -286,11 +270,11 @@ The figure above displays the households that a health worker visits.
 
 **Visit**: Opens the household.
 
-**Figure 59: Field Work Household Visit Interface**
+**Figure 58: Field Work Household Visit Interface**
 
-![Figure 59](../figures/fig-59a-field-work-visit-checklist.jpg)
+![Figure 58](../figures/fig-59a-field-work-visit-checklist.jpg)
 
-![Figure 59 (second view)](../figures/fig-59b-field-work-visit-members.jpg)
+![Figure 58 (second view)](../figures/fig-59b-field-work-visit-members.jpg)
 
 The figure above displays one household on one screen.
 
@@ -306,11 +290,11 @@ The figure above displays one household on one screen.
 
 **Approve the changes that are ready**: Shown to the Secretary. Approves the changes of the visit in one click, except those that need a closer look.
 
-**Figure 60: Quarterly Report (CBMR) Interface**
+**Figure 59: Quarterly Report (CBMR) Interface**
 
-![Figure 60](../figures/fig-60a-cbmr-list.jpg)
+![Figure 59](../figures/fig-60a-cbmr-list.jpg)
 
-![Figure 60 (second view)](../figures/fig-60b-cbmr-form.jpg)
+![Figure 59 (second view)](../figures/fig-60b-cbmr-form.jpg)
 
 The figure above displays the Community Based Monitoring Report, which is prepared every quarter.
 
@@ -326,11 +310,11 @@ The figure above displays the Community Based Monitoring Report, which is prepar
 
 **Reopen report**: Lets the Secretary or Chairman correct a submitted report, with a reason.
 
-**Figure 61: Household Records Interface**
+**Figure 60: Household Records Interface**
 
-![Figure 61](../figures/fig-61a-household-records.jpg)
+![Figure 60](../figures/fig-61a-household-records.jpg)
 
-![Figure 61 (second view)](../figures/fig-61b-household-form.jpg)
+![Figure 60 (second view)](../figures/fig-61b-household-form.jpg)
 
 The figure above displays the households.
 
@@ -344,11 +328,11 @@ The figure above displays the households.
 
 **Archive**: Hides a household without deleting it.
 
-**Figure 62: Reports Interface**
+**Figure 61: Reports Interface**
 
-![Figure 62](../figures/fig-62a-household-composition-report.jpg)
+![Figure 61](../figures/fig-62a-household-composition-report.jpg)
 
-![Figure 62 (second view)](../figures/fig-62b-educational-attainment-report.jpg)
+![Figure 61 (second view)](../figures/fig-62b-educational-attainment-report.jpg)
 
 The figure above displays two of the reports. The others are the Population, Gender List, Voter Status, Vaccination, Employment, Senior Citizen, Deceased Residents, Blotter and Audit Trail reports.
 
@@ -360,11 +344,11 @@ The figure above displays two of the reports. The others are the Population, Gen
 
 **Print / Save as PDF**: Prints the report with the barangay letterhead. Every export is recorded in the Audit Trail.
 
-**Figure 63: Settings Interface**
+**Figure 62: Settings Interface**
 
-![Figure 63](../figures/fig-63a-sitios.jpg)
+![Figure 62](../figures/fig-63a-sitios.jpg)
 
-![Figure 63 (second view)](../figures/fig-63b-fees-and-validity.jpg)
+![Figure 62 (second view)](../figures/fig-63b-fees-and-validity.jpg)
 
 The figure above displays settings that the Chairman and the Secretary keep.
 
@@ -376,9 +360,9 @@ The figure above displays settings that the Chairman and the Secretary keep.
 
 **Save changes and Discard**: Apply or cancel the changes.
 
-**Figure 64: Role Permissions Interface**
+**Figure 63: Role Permissions Interface**
 
-![Figure 64](../figures/fig-64-role-permissions.jpg)
+![Figure 63](../figures/fig-64-role-permissions.jpg)
 
 The figure above displays what each staff role can do. Only the System Administrator opens it.
 
@@ -388,9 +372,9 @@ The figure above displays what each staff role can do. Only the System Administr
 
 **Save changes, Discard changes and Reset to defaults**: Apply, cancel or restore the standard permissions. Every change is recorded in the Audit Trail.
 
-**Figure 65: Backup and Restore Interface**
+**Figure 64: Backup and Restore Interface**
 
-![Figure 65](../figures/fig-65-backup-restore.jpg)
+![Figure 64](../figures/fig-65-backup-restore.jpg)
 
 The figure above displays the backup of the database, which only the System Administrator opens.
 
@@ -400,9 +384,9 @@ The figure above displays the backup of the database, which only the System Admi
 
 **Restore from Backup**: Accepts an encrypted backup file and, after a confirmation, **Restore Now** brings the data back to the state of the backup.
 
-**Figure 66: Audit Trail Interface**
+**Figure 65: Audit Trail Interface**
 
-![Figure 66](../figures/fig-66-audit-trail.jpg)
+![Figure 65](../figures/fig-66-audit-trail.jpg)
 
 The figure above displays the record of what users did, which the Chairman and the System Administrator read.
 
@@ -412,9 +396,9 @@ The figure above displays the record of what users did, which the Chairman and t
 
 **Print / Save as PDF**: Prints the filtered trail.
 
-**Figure 67: Staff Accounts Interface**
+**Figure 66: Staff Accounts Interface**
 
-![Figure 67](../figures/fig-67-system-users.jpg)
+![Figure 66](../figures/fig-67-system-users.jpg)
 
 The figure above displays the staff accounts, which the System Administrator keeps.
 
