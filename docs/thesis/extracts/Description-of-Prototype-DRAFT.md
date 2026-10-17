@@ -244,13 +244,13 @@ The figure above displays the censuses and reports that wait for review.
 
 The figure above displays the census rounds, the household sweeps that the DILG asks for.
 
-**Open a round**: A name, a start date and a target end date. Only one round is open at a time.
+**Schedule round**: The Chairman types a name, a start date and a target end date. Only one round is open at a time.
 
 **Start field work and Round totals**: Open the visit list for the health workers and the totals of the round.
 
 **Households**: Lists every household with its members, the sitio, whether a head and the roles are recorded, who covers it and when it was counted.
 
-**Mark selected as counted and Remove mark**: Record which households are done.
+**Mark as counted and Remove mark**: Record which households are done.
 
 **Close round**: Fixes the totals so that they cannot change when residents are edited later.
 
@@ -264,7 +264,7 @@ The figure above displays the households that a health worker visits.
 
 **Show**: Still to visit, Done or All.
 
-**Sitio / Purok and House number or address**: Narrow the list.
+**Sitio and House number or address**: Narrow the list.
 
 **Household cards**: Each card has the household number, the address, the number of members, who covers it and what is still missing, such as no head set.
 
