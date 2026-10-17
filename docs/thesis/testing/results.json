@@ -1,12 +1,13 @@
 {
  "Resident Records": [
   {
-   "f": "Add (new record)",
+   "f": "Add",
    "e": "New record will be added",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add (new record)"
   },
   {
    "f": "Search",
@@ -14,41 +15,46 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Search"
   },
   {
-   "f": "View (details)",
+   "f": "View",
    "e": "Show the complete details of each record",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View (details)"
   },
   {
-   "f": "Edit and Update (save from editing)",
+   "f": "Edit",
    "e": "Edited record is updated and saved",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Edit and Update (save from editing)"
   },
   {
-   "f": "Archive (delete)",
+   "f": "Archive",
    "e": "Record is archived and no longer listed",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Archive (delete)"
   }
  ],
  "Household Records": [
   {
-   "f": "Add (new record)",
+   "f": "Add",
    "e": "New record will be added",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add (new record)"
   },
   {
    "f": "Search",
@@ -56,57 +62,64 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Search"
   },
   {
-   "f": "View (details)",
+   "f": "View",
    "e": "Show the complete details of each record",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View (details)"
   },
   {
-   "f": "Edit and Update (save from editing)",
+   "f": "Edit",
    "e": "Edited record is updated and saved",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Edit and Update (save from editing)"
   },
   {
-   "f": "View (household members)",
+   "f": "Members",
    "e": "View the members of a household",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View (household members)"
   },
   {
-   "f": "Archive (delete)",
+   "f": "Archive",
    "e": "Record is archived and no longer listed",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Archive (delete)"
   },
   {
-   "f": "Add by Barangay Health Worker",
+   "f": "Add by health worker",
    "e": "BHW can add a household",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add by Barangay Health Worker"
   }
  ],
  "Blotter Records": [
   {
-   "f": "Add (new record)",
+   "f": "Add",
    "e": "New record will be added",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add (new record)"
   },
   {
    "f": "Search",
@@ -114,41 +127,46 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Search"
   },
   {
-   "f": "View (details)",
+   "f": "View",
    "e": "Show the complete details of each record",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View (details)"
   },
   {
-   "f": "Edit and Update (save from editing)",
+   "f": "Edit",
    "e": "Edited record is updated and saved",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Edit and Update (save from editing)"
   },
   {
-   "f": "Archive (delete)",
+   "f": "Archive",
    "e": "Record is archived and no longer listed",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Archive (delete)"
   }
  ],
  "Barangay Employee Records": [
   {
-   "f": "Add (new record)",
+   "f": "Add",
    "e": "New record will be added",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add (new record)"
   },
   {
    "f": "Search",
@@ -156,41 +174,46 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Search"
   },
   {
-   "f": "View (details)",
+   "f": "View",
    "e": "Show the complete details of each record",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View (details)"
   },
   {
-   "f": "Edit and Update (save from editing)",
+   "f": "Edit",
    "e": "Edited record is updated and saved",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Edit and Update (save from editing)"
   },
   {
-   "f": "Archive (delete)",
+   "f": "Archive",
    "e": "Record is archived and no longer listed",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Archive (delete)"
   }
  ],
  "Staff Accounts": [
   {
-   "f": "Add (new record)",
+   "f": "Add",
    "e": "New record will be added",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add (new record)"
   },
   {
    "f": "Search",
@@ -198,161 +221,180 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Search"
   },
   {
-   "f": "View (details)",
+   "f": "View",
    "e": "Show the complete details of each record",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View (details)"
   },
   {
-   "f": "Edit and Update (save from editing)",
+   "f": "Edit",
    "e": "Edited record is updated and saved",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Edit and Update (save from editing)"
   },
   {
-   "f": "Archive (delete)",
+   "f": "Archive",
    "e": "Record is archived and no longer listed",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Archive (delete)"
   }
  ],
  "Login Module": [
   {
-   "f": "Login (authenticate user accounts)",
+   "f": "Login",
    "e": "Proceed to the first page the role can open if the credentials are correct",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Login (authenticate user accounts)"
   },
   {
-   "f": "Login with wrong password",
+   "f": "Wrong password",
    "e": "Wrong credentials: the user cannot proceed",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Login with wrong password"
   },
   {
-   "f": "Login with unknown username",
+   "f": "Unknown username",
    "e": "Unknown username: the user cannot proceed",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Login with unknown username"
   },
   {
-   "f": "Lockout after repeated failures",
+   "f": "Lockout",
    "e": "Further attempts are refused for a while",
    "n": 1,
    "p": 1,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Lockout after repeated failures"
   },
   {
-   "f": "One-time code: correct code",
+   "f": "One-time code",
    "e": "Correct code completes the login",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "One-time code: correct code"
   },
   {
-   "f": "One-time code: wrong code",
+   "f": "Wrong one-time code",
    "e": "A wrong code does not log the user in",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "One-time code: wrong code"
   },
   {
-   "f": "Remember this device (30 days)",
+   "f": "Remember device",
    "e": "A remembered browser skips the code on the next login",
    "n": 1,
    "p": 1,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Remember this device (30 days)"
   }
  ],
  "Logout Module": [
   {
-   "f": "Logout (terminate user session)",
+   "f": "Logout",
    "e": "Logout the user and redirect to the login page",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Logout (terminate user session)"
   }
  ],
  "Access Control": [
   {
-   "f": "Role cannot open modules outside its access",
+   "f": "Restricted page",
    "e": "The page is refused (403 or back to login)",
    "n": 12,
    "p": 12,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Role cannot open modules outside its access"
   },
   {
-   "f": "Role can open its own modules",
+   "f": "Allowed page",
    "e": "The page opens",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Role can open its own modules"
   },
   {
-   "f": "Visitor without a login opens a staff page",
+   "f": "Page without login",
    "e": "Redirected to the login page",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Visitor without a login opens a staff page"
   }
  ],
  "Security Checks": [
   {
-   "f": "Form submitted without a valid CSRF token",
+   "f": "CSRF protection",
    "e": "Rejected (403) and nothing saved",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Form submitted without a valid CSRF token"
   },
   {
-   "f": "SQL injection strings in the search box",
+   "f": "SQL injection",
    "e": "No database error, no data exposed or changed",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "SQL injection strings in the search box"
   },
   {
-   "f": "Script tags typed into a form field",
+   "f": "Script injection",
    "e": "Saved text is shown escaped, never run",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Script tags typed into a form field"
   }
  ],
  "Document Request Module": [
   {
-   "f": "Add (walk-in request: issue on the spot)",
+   "f": "Walk-in issuance",
    "e": "Walk-in document is issued and the payment is recorded",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add (walk-in request: issue on the spot)"
   },
   {
    "f": "Search",
@@ -360,81 +402,91 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Search"
   },
   {
-   "f": "View (details)",
+   "f": "View",
    "e": "Show the complete details of each document",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View (details)"
   },
   {
-   "f": "Print (generated document)",
+   "f": "Print",
    "e": "Printable document with the resident details and a QR code",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Print (generated document)"
   },
   {
-   "f": "Reprint a walk-in document",
+   "f": "Reprint",
    "e": "A new numbered copy is recorded",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Reprint a walk-in document"
   },
   {
-   "f": "Revoke an issued document",
+   "f": "Revoke",
    "e": "Status becomes Revoked and the QR page shows it as revoked",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Revoke an issued document"
   },
   {
-   "f": "Revoke without a reason",
+   "f": "Revoke without reason",
    "e": "Refused: a reason is required",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Revoke without a reason"
   },
   {
-   "f": "Walk-in with invalid details",
+   "f": "Invalid walk-in",
    "e": "Refused with a message; nothing is issued",
    "n": 8,
    "p": 8,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Walk-in with invalid details"
   },
   {
-   "f": "Barangay Clearance with a matching blotter",
+   "f": "Blotter check",
    "e": "The system warns and does not issue until the Secretary confirms",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Barangay Clearance with a matching blotter"
   }
  ],
  "QR Verification": [
   {
-   "f": "Scan QR code / open verification link",
+   "f": "Scan QR code",
    "e": "The page confirms the document is genuine and shows its details",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Scan QR code / open verification link"
   },
   {
-   "f": "Enter the reference code by hand",
+   "f": "Reference code",
    "e": "The same result as scanning the QR code",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Enter the reference code by hand"
   },
   {
    "f": "Unknown code",
@@ -442,15 +494,17 @@
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Unknown code"
   },
   {
-   "f": "Many wrong reference codes in a row",
+   "f": "Guess limit",
    "e": "The visitor is slowed down (guess limit)",
    "n": 1,
    "p": 1,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Many wrong reference codes in a row"
   }
  ],
  "Revenue Records Module": [
@@ -460,65 +514,73 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Search"
   },
   {
-   "f": "View (transactions and total)",
+   "f": "View",
    "e": "Show the transactions with a correct total",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View (transactions and total)"
   },
   {
-   "f": "Total with a date range",
+   "f": "Date filter",
    "e": "The total equals the sum of the transactions in the range",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Total with a date range"
   },
   {
-   "f": "Online payment appears in Revenue Records",
+   "f": "Online payment",
    "e": "The transaction is listed after the payment",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Online payment appears in Revenue Records"
   }
  ],
  "Population Report": [
   {
-   "f": "View report",
+   "f": "View",
    "e": "The report page opens with the filter bar and the table",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View report"
   },
   {
-   "f": "Generate report (accurate, no missing data)",
+   "f": "Generate",
    "e": "The total and the rows equal the records in the database",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Generate report (accurate, no missing data)"
   },
   {
-   "f": "Export (CSV)",
+   "f": "Export CSV",
    "e": "A CSV file with the letterhead, who generated it and the data",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Export (CSV)"
   },
   {
-   "f": "Print / save as PDF",
+   "f": "Print",
    "e": "A print-ready page with the letterhead",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Print / save as PDF"
   },
   {
    "f": "Filter by sitio",
@@ -526,253 +588,283 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Filter by sitio"
   },
   {
-   "f": "Filter by age range",
+   "f": "Filter by age",
    "e": "Only residents in the age range are listed",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Filter by age range"
   },
   {
-   "f": "Age is computed from the date of birth",
+   "f": "Age",
    "e": "Every listed age matches the date of birth",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Age is computed from the date of birth"
   },
   {
-   "f": "Deceased and moved-out residents are left out",
+   "f": "Exclusions",
    "e": "They do not appear in the population report",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Deceased and moved-out residents are left out"
   }
  ],
  "Gender List Report": [
   {
-   "f": "View report",
+   "f": "View",
    "e": "The report page opens with the filter bar and the table",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View report"
   },
   {
-   "f": "Generate report (accurate, no missing data)",
+   "f": "Generate",
    "e": "The total and the rows equal the records in the database",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Generate report (accurate, no missing data)"
   },
   {
-   "f": "Export (CSV)",
+   "f": "Export CSV",
    "e": "A CSV file with the letterhead, who generated it and the data",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Export (CSV)"
   },
   {
-   "f": "Print / save as PDF",
+   "f": "Print",
    "e": "A print-ready page with the letterhead",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Print / save as PDF"
   },
   {
-   "f": "Filter by Male or Female",
+   "f": "Filter by gender",
    "e": "Only residents of the chosen gender are listed",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Filter by Male or Female"
   }
  ],
  "Voter Status Report": [
   {
-   "f": "View report",
+   "f": "View",
    "e": "The report page opens with the filter bar and the table",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View report"
   },
   {
-   "f": "Generate report (accurate, no missing data)",
+   "f": "Generate",
    "e": "The total and the rows equal the records in the database",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Generate report (accurate, no missing data)"
   },
   {
-   "f": "Export (CSV)",
+   "f": "Export CSV",
    "e": "A CSV file with the letterhead, who generated it and the data",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Export (CSV)"
   },
   {
-   "f": "Print / save as PDF",
+   "f": "Print",
    "e": "A print-ready page with the letterhead",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Print / save as PDF"
   },
   {
-   "f": "Filter by Voter or Non-Voter",
+   "f": "Filter by voter status",
    "e": "Only residents with the chosen voter status are listed",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Filter by Voter or Non-Voter"
   }
  ],
  "Senior Citizen Report": [
   {
-   "f": "View report",
+   "f": "View",
    "e": "The report page opens with the filter bar and the table",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View report"
   },
   {
-   "f": "Generate report (accurate, no missing data)",
+   "f": "Generate",
    "e": "The total and the rows equal the records in the database",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Generate report (accurate, no missing data)"
   },
   {
-   "f": "Export (CSV)",
+   "f": "Export CSV",
    "e": "A CSV file with the letterhead, who generated it and the data",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Export (CSV)"
   },
   {
-   "f": "Print / save as PDF",
+   "f": "Print",
    "e": "A print-ready page with the letterhead",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Print / save as PDF"
   }
  ],
  "Deceased Residents Report": [
   {
-   "f": "View report",
+   "f": "View",
    "e": "The report page opens with the filter bar and the table",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View report"
   },
   {
-   "f": "Generate report (accurate, no missing data)",
+   "f": "Generate",
    "e": "The total and the rows equal the records in the database",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Generate report (accurate, no missing data)"
   },
   {
-   "f": "Export (CSV)",
+   "f": "Export CSV",
    "e": "A CSV file with the letterhead, who generated it and the data",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Export (CSV)"
   },
   {
-   "f": "Print / save as PDF",
+   "f": "Print",
    "e": "A print-ready page with the letterhead",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Print / save as PDF"
   }
  ],
  "Blotter Report": [
   {
-   "f": "View report",
+   "f": "View",
    "e": "The report page opens with the filter bar and the table",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View report"
   },
   {
-   "f": "Generate report (accurate, no missing data)",
+   "f": "Generate",
    "e": "The total and the rows equal the records in the database",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Generate report (accurate, no missing data)"
   },
   {
-   "f": "Export (CSV)",
+   "f": "Export CSV",
    "e": "A CSV file with the letterhead, who generated it and the data",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Export (CSV)"
   },
   {
-   "f": "Print / save as PDF",
+   "f": "Print",
    "e": "A print-ready page with the letterhead",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Print / save as PDF"
   }
  ],
  "Reports Module": [
   {
-   "f": "Each export is written to the audit trail",
+   "f": "Export logging",
    "e": "Every export adds an audit row",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Each export is written to the audit trail"
   }
  ],
  "Audit Trail Report": [
   {
-   "f": "View (Chairman)",
+   "f": "View",
    "e": "The audit trail opens",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View (Chairman)"
   },
   {
-   "f": "View (System Administrator)",
+   "f": "Administrator view",
    "e": "The audit trail opens for the System Administrator",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View (System Administrator)"
   },
   {
-   "f": "Generate (all activity listed)",
+   "f": "Generate",
    "e": "The total equals the rows in the log",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Generate (all activity listed)"
   },
   {
    "f": "Filter by user",
@@ -780,33 +872,37 @@
    "n": 8,
    "p": 8,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Filter by user"
   },
   {
-   "f": "Every change is recorded with who and what",
+   "f": "Logging",
    "e": "A new audit row with the user and the record number",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Every change is recorded with who and what"
   }
  ],
  "Resident Login": [
   {
-   "f": "Login (authenticate resident account)",
+   "f": "Login",
    "e": "The resident reaches the portal when the credentials are correct",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Login (authenticate resident account)"
   },
   {
-   "f": "Login with wrong password",
+   "f": "Wrong password",
    "e": "The resident cannot proceed",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Login with wrong password"
   },
   {
    "f": "Logout",
@@ -814,207 +910,232 @@
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Logout"
   },
   {
-   "f": "One-time code: correct code",
+   "f": "One-time code",
    "e": "The resident is logged in after the code",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "One-time code: correct code"
   },
   {
-   "f": "One-time code: wrong code",
+   "f": "Wrong one-time code",
    "e": "The resident is not logged in",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "One-time code: wrong code"
   }
  ],
  "Request a Document Module in Resident Page": [
   {
-   "f": "Submit request",
+   "f": "Request",
    "e": "The request is saved as Awaiting Payment and the resident is sent to the payment page",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Submit request"
   },
   {
-   "f": "Staff see the copies printed",
+   "f": "Copies printed",
    "e": "The staff view shows how many copies the resident printed",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Staff see the copies printed"
   },
   {
-   "f": "Same document and purpose while still valid",
+   "f": "Duplicate request",
    "e": "Refused (duplicate control)",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Same document and purpose while still valid"
   },
   {
-   "f": "Cancel an unpaid request",
+   "f": "Cancel request",
    "e": "The unpaid request is cancelled",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Cancel an unpaid request"
   },
   {
-   "f": "Submit with missing or wrong details",
+   "f": "Invalid request",
    "e": "Refused with a message; nothing saved",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Submit with missing or wrong details"
   },
   {
-   "f": "Payment gateway unavailable",
+   "f": "Payment unavailable",
    "e": "The resident is told, and no request is saved without payment",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Payment gateway unavailable"
   },
   {
-   "f": "Free document (fee of zero)",
+   "f": "Free document",
    "e": "Issued instantly without a payment",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Free document (fee of zero)"
   }
  ],
  "Payment Webhook": [
   {
-   "f": "Webhook with a wrong, missing or old signature",
+   "f": "Invalid signature",
    "e": "Rejected; the request stays Awaiting Payment",
    "n": 6,
    "p": 6,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Webhook with a wrong, missing or old signature"
   },
   {
-   "f": "Webhook for an unknown payment link",
+   "f": "Unknown payment",
    "e": "Acknowledged without changing any record",
    "n": 1,
    "p": 1,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Webhook for an unknown payment link"
   },
   {
-   "f": "Payment confirmed (link.payment.paid)",
+   "f": "Payment confirmed",
    "e": "The document is issued instantly, with a QR code, copy limit and a payment record",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Payment confirmed (link.payment.paid)"
   },
   {
-   "f": "Same payment confirmed twice",
+   "f": "Repeated payment",
    "e": "Only one payment record is kept",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Same payment confirmed twice"
   },
   {
-   "f": "Payment acknowledgement email",
+   "f": "Payment email",
    "e": "An email is queued for the receipt",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Payment acknowledgement email"
   }
  ],
  "Request Tracker Module in Resident Page": [
   {
-   "f": "Track request (status) and view document",
+   "f": "Track request",
    "e": "The issued document is listed and can be opened",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Track request (status) and view document"
   },
   {
-   "f": "Print a copy (numbered, counted)",
+   "f": "Print copy",
    "e": "Each print is recorded as a numbered copy with its own QR code",
    "n": 9,
    "p": 9,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Print a copy (numbered, counted)"
   },
   {
-   "f": "Print beyond three copies (no limit)",
+   "f": "More copies",
    "e": "Another copy is printed and numbered in order",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Print beyond three copies (no limit)"
   }
  ],
  "Court Reservation Module in Resident Page": [
   {
-   "f": "Book a date (pending payment)",
+   "f": "Book a date",
    "e": "The reservation is saved as Pending Payment with a payment link",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Book a date (pending payment)"
   },
   {
-   "f": "Booking with invalid details",
+   "f": "Invalid booking",
    "e": "Refused with a message: overlap, past date, bad times, no purpose, policy not accepted, outside the window",
    "n": 16,
    "p": 16,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Booking with invalid details"
   },
   {
-   "f": "Payment confirmed (reservation confirmed)",
+   "f": "Payment confirmed",
    "e": "Paid reservation becomes Confirmed (no staff approval) and a payment record is saved",
    "n": 8,
    "p": 8,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Payment confirmed (reservation confirmed)"
   },
   {
-   "f": "Same payment confirmed twice",
+   "f": "Repeated payment",
    "e": "Only one payment record is kept",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Same payment confirmed twice"
   },
   {
-   "f": "View my reservations",
+   "f": "My reservations",
    "e": "The resident sees each reservation with its status",
    "n": 8,
    "p": 8,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View my reservations"
   },
   {
-   "f": "Booking on a blocked date",
+   "f": "Blocked date",
    "e": "Refused",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Booking on a blocked date"
   },
   {
-   "f": "Unpaid reservation passes the payment window",
+   "f": "Payment expiry",
    "e": "It expires and the slot becomes free again",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Unpaid reservation passes the payment window"
   }
  ],
  "Court Reservations Module (staff)": [
@@ -1024,189 +1145,239 @@
    "n": 8,
    "p": 8,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Search"
   },
   {
-   "f": "View (details)",
+   "f": "View",
    "e": "Show the complete details of each reservation",
    "n": 8,
    "p": 8,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View (details)"
   },
   {
-   "f": "Reschedule a confirmed reservation",
+   "f": "Reschedule",
    "e": "The new date and time are saved and the change is logged",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Reschedule a confirmed reservation"
   },
   {
-   "f": "Reschedule onto a booked slot",
+   "f": "Reschedule conflict",
    "e": "Refused (no double booking)",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Reschedule onto a booked slot"
   },
   {
-   "f": "Cancel a paid reservation",
+   "f": "Cancel",
    "e": "Status becomes Cancelled and a refund is marked as due",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Cancel a paid reservation"
   },
   {
-   "f": "Record a manual refund",
+   "f": "Refund",
    "e": "Refund status goes from Refund due to Refunded",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Record a manual refund"
   },
   {
-   "f": "Block a date (event or holiday)",
+   "f": "Block date",
    "e": "The date is saved as unavailable",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Block a date (event or holiday)"
   },
   {
-   "f": "Unblock a date",
+   "f": "Unblock date",
    "e": "The date is open again",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Unblock a date"
   }
  ],
  "Census Module": [
   {
-   "f": "BHW-assisted census (intake)",
+   "f": "BHW intake",
    "e": "The answers are saved as a Pending submission for review",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "BHW-assisted census (intake)"
   },
   {
-   "f": "Duplicate check against resident records",
+   "f": "Duplicate check",
    "e": "A census for an existing resident is held as a possible duplicate, outside the review queue",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Duplicate check against resident records"
   },
   {
-   "f": "Census with invalid details",
+   "f": "Invalid census",
    "e": "Refused with a message; nothing saved",
    "n": 8,
    "p": 8,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Census with invalid details"
   },
   {
-   "f": "Online census by a resident (submit and resubmit)",
+   "f": "Online census",
    "e": "Saved as one Pending submission; resubmitting updates it, no duplicates",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Online census by a resident (submit and resubmit)"
   }
  ],
  "Census Review Module": [
   {
-   "f": "Verify and merge as a new resident",
-   "e": "The submission is Verified and a resident record is created",
+   "f": "Verify",
+   "e": "The submission is Verified and a new resident record is created",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Verify and merge as a new resident"
   },
   {
-   "f": "Verify and merge into an existing resident",
-   "e": "The existing record is updated and no second record is created",
+   "f": "Merge",
+   "e": "The submission is merged into the matching resident: the existing record is updated and no second record is created",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Verify and merge into an existing resident"
   },
   {
-   "f": "Reject with a reason",
+   "f": "Verify clean ones",
+   "e": "Every clean submission is Verified with one new resident record; one already decided is left alone",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": "",
+   "src": "Verify clean ones"
+  },
+  {
+   "f": "Not a duplicate",
+   "e": "The entry is resolved and goes to the review queue as a Pending submission",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": "",
+   "src": "Not a duplicate"
+  },
+  {
+   "f": "Reject duplicate",
+   "e": "Refused without a reason; with one the entry is resolved and no second record is created",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": "",
+   "src": "Reject duplicate"
+  },
+  {
+   "f": "Reject",
    "e": "The submission is Rejected and no resident record is created",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Reject with a reason"
   },
   {
-   "f": "Reject without a reason",
+   "f": "Reject without reason",
    "e": "Refused: a reason is required",
    "n": 2,
    "p": 2,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Reject without a reason"
   },
   {
-   "f": "Decide a submission twice",
+   "f": "Repeated decision",
    "e": "Refused: already decided",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Decide a submission twice"
   },
   {
-   "f": "Health worker tries to decide",
+   "f": "Health worker decision",
    "e": "Refused: only the Secretary decides",
    "n": 2,
    "p": 2,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Health worker tries to decide"
   },
   {
-   "f": "View the review queue",
+   "f": "Review queue",
    "e": "The Secretary and the health worker can open the queue",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View the review queue"
   }
  ],
  "Registration Module": [
   {
-   "f": "Register an account (email code, ID, location)",
+   "f": "Register",
    "e": "Account is created as Pending verification with the ID photo and location kept for review",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Register an account (email code, ID, location)"
   },
   {
-   "f": "Registration with invalid details",
+   "f": "Invalid registration",
    "e": "Refused with a message: bad location, password, contact, name, consent or ID file",
    "n": 24,
    "p": 24,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Registration with invalid details"
   },
   {
-   "f": "Location checked against the barangay boundary",
+   "f": "Location check",
    "e": "Inside the boundary is marked inside; outside is marked outside and shown to the Secretary for review",
    "n": 6,
    "p": 6,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Location checked against the barangay boundary"
   },
   {
-   "f": "Register without confirming the email",
+   "f": "Email confirmation",
    "e": "Refused: the email must be confirmed with a code first",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Register without confirming the email"
   },
   {
    "f": "Wrong email code",
@@ -1214,41 +1385,46 @@
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Wrong email code"
   },
   {
-   "f": "Username already taken",
+   "f": "Duplicate username",
    "e": "Refused",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Username already taken"
   },
   {
-   "f": "Email already used",
+   "f": "Duplicate email",
    "e": "Refused",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Email already used"
   },
   {
-   "f": "Pending (unverified) resident opens e-services",
+   "f": "Unverified access",
    "e": "The e-services stay closed until the Secretary verifies the account",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Pending (unverified) resident opens e-services"
   }
  ],
  "Resident Verification Module": [
   {
-   "f": "View a registration (ID photo and map)",
+   "f": "View",
    "e": "The review page shows the details, ID and location",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View a registration (ID photo and map)"
   },
   {
    "f": "Pending queue",
@@ -1256,113 +1432,127 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Pending queue"
   },
   {
-   "f": "ID photo is private",
+   "f": "ID photo privacy",
    "e": "Staff can see it; a visitor without a login cannot",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "ID photo is private"
   },
   {
-   "f": "ID folder cannot be browsed directly",
+   "f": "ID folder",
    "e": "The upload folder is not served to visitors",
    "n": 1,
    "p": 1,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "ID folder cannot be browsed directly"
   },
   {
-   "f": "Approve a registration",
+   "f": "Approve",
    "e": "The resident becomes Verified and can use the e-services",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Approve a registration"
   },
   {
-   "f": "Reject with a reason",
+   "f": "Reject",
    "e": "The registration is Rejected",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Reject with a reason"
   },
   {
-   "f": "Reject without a reason",
+   "f": "Reject without reason",
    "e": "Refused: a reason is required",
    "n": 2,
    "p": 2,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Reject without a reason"
   }
  ],
  "Resident Records Module": [
   {
-   "f": "Add with invalid details",
+   "f": "Invalid add",
    "e": "Refused with a message; nothing saved",
    "n": 18,
    "p": 18,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add with invalid details"
   },
   {
-   "f": "Add with an email already used",
+   "f": "Duplicate email",
    "e": "Refused",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add with an email already used"
   },
   {
-   "f": "Edit with invalid details",
+   "f": "Invalid edit",
    "e": "Refused; the old values stay",
    "n": 8,
    "p": 8,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Edit with invalid details"
   },
   {
-   "f": "Mark a resident as deceased",
+   "f": "Mark deceased",
    "e": "Status becomes Deceased; the record stays but leaves the active list",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Mark a resident as deceased"
   },
   {
-   "f": "Mark as deceased without a date of death",
+   "f": "Deceased without date",
    "e": "Refused",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Mark as deceased without a date of death"
   },
   {
-   "f": "Mark as moved out, then restore to active",
+   "f": "Moved out and restore",
    "e": "Status changes both ways",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Mark as moved out, then restore to active"
   },
   {
-   "f": "A deceased resident logs in to the portal",
+   "f": "Deceased login",
    "e": "Refused",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "A deceased resident logs in to the portal"
   },
   {
-   "f": "Sort by a column (ascending and descending)",
+   "f": "Sort",
    "e": "The list is in the chosen order",
    "n": 6,
    "p": 6,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Sort by a column (ascending and descending)"
   },
   {
    "f": "Paging",
@@ -1370,185 +1560,207 @@
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Paging"
   },
   {
-   "f": "Archive several records at once",
+   "f": "Bulk archive",
    "e": "All selected records are archived",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Archive several records at once"
   },
   {
-   "f": "Health worker posts directly to add a resident",
+   "f": "Health worker access",
    "e": "Refused (no permission)",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Health worker posts directly to add a resident"
   },
   {
-   "f": "Administrator posts directly to archive a resident",
+   "f": "Administrator access",
    "e": "Refused (IT-only role)",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Administrator posts directly to archive a resident"
   }
  ],
  "Barangay Employee Records Module": [
   {
-   "f": "Add with invalid details",
+   "f": "Invalid add",
    "e": "Refused with a message; nothing saved",
    "n": 6,
    "p": 6,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add with invalid details"
   }
  ],
  "Staff Accounts Module": [
   {
-   "f": "Add with invalid details",
+   "f": "Invalid add",
    "e": "Refused: short or mismatched password, duplicate username or email, bad name, contact or email",
    "n": 8,
    "p": 8,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add with invalid details"
   },
   {
-   "f": "Passwords are stored as hashes",
+   "f": "Password hashing",
    "e": "No plain-text passwords in the database",
    "n": 1,
    "p": 1,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Passwords are stored as hashes"
   },
   {
-   "f": "Archive your own account",
+   "f": "Archive own account",
    "e": "Refused (nobody locks themselves out)",
    "n": 2,
    "p": 2,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Archive your own account"
   }
  ],
  "Announcements Module": [
   {
-   "f": "Add (new announcement)",
+   "f": "Add",
    "e": "The announcement is saved and posted",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add (new announcement)"
   },
   {
-   "f": "View (list)",
+   "f": "View",
    "e": "The posted announcement is listed for staff",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View (list)"
   },
   {
-   "f": "Posted announcement is visible on the resident page",
+   "f": "Resident view",
    "e": "Residents see it in the Announcements section",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Posted announcement is visible on the resident page"
   },
   {
-   "f": "Edit and Update",
+   "f": "Edit",
    "e": "The edited announcement is updated and saved",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Edit and Update"
   },
   {
-   "f": "Add without a title or text",
+   "f": "Invalid add",
    "e": "Refused with a message",
    "n": 6,
    "p": 6,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add without a title or text"
   },
   {
-   "f": "Send by email to residents who opted in",
+   "f": "Email alert",
    "e": "One email is queued for each opted-in resident",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Send by email to residents who opted in"
   },
   {
-   "f": "Post without the email option",
+   "f": "Post without email",
    "e": "No emails are queued",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Post without the email option"
   },
   {
-   "f": "Archive (delete)",
+   "f": "Archive",
    "e": "The announcement is archived and no longer shown to residents",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Archive (delete)"
   }
  ],
  "Role Permissions Module": [
   {
-   "f": "Grant and take back a permission",
+   "f": "Grant or remove permission",
    "e": "The role gets (or loses) access to that module",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Grant and take back a permission"
   },
   {
-   "f": "Every change is written to the audit trail",
+   "f": "Audit logging",
    "e": "An audit row is added",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Every change is written to the audit trail"
   },
   {
-   "f": "Administrator access is not in the matrix",
+   "f": "Administrator access",
    "e": "The System Administrator cannot grant itself more access",
    "n": 1,
    "p": 1,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Administrator access is not in the matrix"
   },
   {
-   "f": "Administrator tries to grant itself resident access",
+   "f": "Administrator limit",
    "e": "Refused: the administrator stays IT-only",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Administrator tries to grant itself resident access"
   },
   {
-   "f": "Switch a resident e-service off and on",
+   "f": "E-service switch",
    "e": "The form closes while it is off; the tracker stays open",
    "n": 6,
    "p": 6,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Switch a resident e-service off and on"
   }
  ],
  "Fees and Validity Module": [
   {
-   "f": "Change a document fee",
+   "f": "Change fee",
    "e": "The new fee is saved and shown on the walk-in and resident forms",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Change a document fee"
   },
   {
    "f": "Invalid fee",
@@ -1556,77 +1768,86 @@
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Invalid fee"
   }
  ],
  "Barangay Settings Module": [
   {
-   "f": "Change the contact details",
+   "f": "Change contact details",
    "e": "The new number shows on the About page",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Change the contact details"
   },
   {
-   "f": "Change the court opening hours",
+   "f": "Change court hours",
    "e": "Bookings outside the new hours are refused",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Change the court opening hours"
   },
   {
-   "f": "Invalid contact email",
+   "f": "Invalid email",
    "e": "Refused",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Invalid contact email"
   }
  ],
  "Document Purposes Module": [
   {
-   "f": "Add a purpose",
+   "f": "Add",
    "e": "The purpose is saved under its document",
    "n": 8,
    "p": 8,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add a purpose"
   },
   {
-   "f": "New purpose is offered on the request forms",
+   "f": "Purpose on forms",
    "e": "Residents and staff can choose it",
    "n": 8,
    "p": 8,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "New purpose is offered on the request forms"
   },
   {
-   "f": "Archive a purpose",
+   "f": "Archive",
    "e": "It is no longer offered",
    "n": 8,
    "p": 8,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Archive a purpose"
   }
  ],
  "Chatbot Module": [
   {
-   "f": "Answer a frequently asked question",
+   "f": "Answer",
    "e": "A relevant answer is returned",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Answer a frequently asked question"
   },
   {
-   "f": "Question it does not know",
+   "f": "Unknown question",
    "e": "A polite fallback pointing to the barangay hall",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Question it does not know"
   },
   {
    "f": "Empty message",
@@ -1634,51 +1855,57 @@
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Empty message"
   },
   {
-   "f": "Script typed into the chat box",
+   "f": "Script injection",
    "e": "Never echoed back as code",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Script typed into the chat box"
   }
  ],
  "Forgot Password": [
   {
-   "f": "Reset with a code sent by email",
+   "f": "Reset password",
    "e": "The new password works and the old one stops working",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Reset with a code sent by email"
   },
   {
-   "f": "Reset with a wrong code",
+   "f": "Wrong reset code",
    "e": "Refused; the password does not change",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Reset with a wrong code"
   }
  ],
  "Resident Profile Module": [
   {
-   "f": "Change password (needs the current password)",
+   "f": "Change password",
    "e": "Refused with a wrong current password; works with the right one",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Change password (needs the current password)"
   },
   {
-   "f": "View account info",
+   "f": "View account",
    "e": "The profile shows the record of the resident and the preferences",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View account info"
   },
   {
    "f": "Notification preferences",
@@ -1686,49 +1913,55 @@
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Notification preferences"
   },
   {
-   "f": "Change email (current password and a code)",
+   "f": "Change email",
    "e": "The email changes only after the current password and the code sent to the new address",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Change email (current password and a code)"
   },
   {
-   "f": "Wait between codes",
+   "f": "Code wait",
    "e": "A second code within a minute is refused and no second email goes out",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Wait between codes"
   },
   {
-   "f": "Cancel an email change",
+   "f": "Cancel email change",
    "e": "Cancelling returns to the first step and keeps the old email",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Cancel an email change"
   },
   {
-   "f": "Needs a login",
+   "f": "Login required",
    "e": "A visitor who is not logged in cannot open the profile",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Needs a login"
   }
  ],
  "Data Retention (automatic deletion)": [
   {
-   "f": "Old messages and login attempts are deleted",
+   "f": "Old logs",
    "e": "Rows past their period are deleted; recent rows stay",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Old messages and login attempts are deleted"
   },
   {
    "f": "Dry run",
@@ -1736,699 +1969,784 @@
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Dry run"
   },
   {
-   "f": "Rejected registrations are deleted",
+   "f": "Rejected registrations",
    "e": "The account, ID photo and location are removed after the period, with an audit row by the system account",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Rejected registrations are deleted"
   },
   {
-   "f": "Old issued documents: personal details erased, record kept",
+   "f": "Issued documents",
    "e": "Birth date, email, contact and purpose are erased; name, reference and payment stay",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Old issued documents: personal details erased, record kept"
   },
   {
-   "f": "Court reservations: unpaid deleted, paid kept",
+   "f": "Court reservations",
    "e": "Anything with a payment is never deleted",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Court reservations: unpaid deleted, paid kept"
   },
   {
-   "f": "The audit trail is never deleted",
+   "f": "Audit trail",
    "e": "No audit rows are removed by the job",
    "n": 1,
    "p": 1,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "The audit trail is never deleted"
   },
   {
-   "f": "Change a period outside its limits",
+   "f": "Period limits",
    "e": "Refused (limits keep data from being deleted too soon or kept forever)",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Change a period outside its limits"
   }
  ],
  "Backup and Restore Module": [
   {
-   "f": "Back up the database",
+   "f": "Backup",
    "e": "A backup file is created and recorded in the backup log",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Back up the database"
   },
   {
-   "f": "Download a backup",
+   "f": "Download",
    "e": "The administrator downloads it; other roles cannot",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Download a backup"
   },
   {
-   "f": "Other roles cannot open Backup and Restore",
+   "f": "Role access",
    "e": "Refused",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Other roles cannot open Backup and Restore"
   },
   {
-   "f": "Restore from a backup file",
+   "f": "Restore",
    "e": "The database goes back to the state in the file",
    "n": 2,
    "p": 2,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Restore from a backup file"
   },
   {
-   "f": "Restore from a wrong file",
+   "f": "Invalid file",
    "e": "Refused; data unchanged",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Restore from a wrong file"
   },
   {
-   "f": "Restore without ticking the confirmation",
+   "f": "Restore without confirmation",
    "e": "Refused",
    "n": 2,
    "p": 2,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Restore without ticking the confirmation"
   }
  ],
  "Sitios (list of sitios)": [
   {
-   "f": "Add a sitio",
+   "f": "Add",
    "e": "The sitio is saved and shown in the list",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add a sitio"
   },
   {
-   "f": "Add a sitio that is already in the list",
+   "f": "Duplicate sitio",
    "e": "Refused; the list keeps one copy",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add a sitio that is already in the list"
   },
   {
-   "f": "Add a sitio with an invalid name",
+   "f": "Invalid name",
    "e": "Refused with a message; nothing saved",
    "n": 6,
    "p": 6,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add a sitio with an invalid name"
   },
   {
-   "f": "Rename a sitio",
+   "f": "Rename",
    "e": "The sitio and every household using it show the new name",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Rename a sitio"
   },
   {
-   "f": "Hide a sitio nobody uses",
+   "f": "Hide",
    "e": "The sitio leaves the drop-downs",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Hide a sitio nobody uses"
   },
   {
-   "f": "Hide a sitio that households still use",
+   "f": "Hide in use",
    "e": "Refused; move the households first",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Hide a sitio that households still use"
   },
   {
-   "f": "Save a household with a sitio that is not in the list",
+   "f": "Unlisted sitio",
    "e": "Refused; only listed sitios are accepted",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Save a household with a sitio that is not in the list"
   },
   {
-   "f": "Health worker or administrator posts directly to add a sitio",
+   "f": "Role access",
    "e": "Refused (no permission)",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Health worker or administrator posts directly to add a sitio"
   }
  ],
  "Census Rounds Module": [
   {
-   "f": "Schedule a census round",
+   "f": "Schedule round",
    "e": "The round is saved as Open",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Schedule a census round"
   },
   {
-   "f": "Close a census round",
+   "f": "Close round",
    "e": "The round is Closed and its totals are frozen",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Close a census round"
   },
   {
-   "f": "Open a round with invalid dates",
+   "f": "Invalid dates",
    "e": "Refused; nothing saved",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Open a round with invalid dates"
   },
   {
-   "f": "Open a second round while one is open",
+   "f": "Second round",
    "e": "Refused; only one round can be open",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Open a second round while one is open"
   },
   {
-   "f": "Health worker, secretary or administrator posts directly to open a round",
+   "f": "Schedule access",
    "e": "Refused (no permission)",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Health worker, secretary or administrator posts directly to open a round"
   },
   {
-   "f": "Mark a household as counted",
+   "f": "Mark counted",
    "e": "The household is marked once, with who marked it and when",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Mark a household as counted"
   },
   {
-   "f": "Mark a household that is already marked",
+   "f": "Repeated mark",
    "e": "No second mark is made",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Mark a household that is already marked"
   },
   {
-   "f": "Remove the mark of a household",
+   "f": "Remove mark",
    "e": "The household is no longer marked",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Remove the mark of a household"
   },
   {
-   "f": "Mark a household that is not part of the round",
+   "f": "Household not in round",
    "e": "Refused; nothing is marked",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Mark a household that is not part of the round"
   },
   {
-   "f": "The Chairman names the Head BHW",
+   "f": "Name Head BHW",
    "e": "The chosen Health Worker is the Head BHW",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "The Chairman names the Head BHW"
   },
   {
-   "f": "Secretary, health worker or administrator names the Head BHW",
+   "f": "Head BHW access",
    "e": "Refused (no permission); the Head BHW stays",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Secretary, health worker or administrator names the Head BHW"
   },
   {
-   "f": "The Head BHW gives a sitio to a Health Worker",
+   "f": "Assign sitio",
    "e": "The sitio shows that Health Worker",
    "n": 6,
    "p": 6,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "The Head BHW gives a sitio to a Health Worker"
   },
   {
-   "f": "Secretary or Chairman gives a sitio to a Health Worker",
+   "f": "Assign sitio access",
    "e": "Refused; only the Head BHW can assign",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Secretary or Chairman gives a sitio to a Health Worker"
   },
   {
-   "f": "Give a sitio to someone who is not a Health Worker",
+   "f": "Invalid worker",
    "e": "Refused; nothing saved",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Give a sitio to someone who is not a Health Worker"
   },
   {
-   "f": "View the coverage of a round (secretary, chairman, health worker)",
+   "f": "Round coverage",
    "e": "The page lists the households and who is covering them",
    "n": 6,
    "p": 6,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View the coverage of a round (secretary, chairman, health worker)"
   },
   {
-   "f": "System Administrator opens the census rounds page",
+   "f": "Administrator access",
    "e": "Refused (IT-only role)",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "System Administrator opens the census rounds page"
   },
   {
-   "f": "Change the marks or a visit in a closed round",
+   "f": "Closed round",
    "e": "Refused; the totals stay fixed",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Change the marks or a visit in a closed round"
   }
  ],
  "Field Work (house visit)": [
   {
-   "f": "Save the toilet, water and garbage of a household",
+   "f": "Facilities",
    "e": "The three facts and the date they were confirmed are saved",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Save the toilet, water and garbage of a household"
   },
   {
-   "f": "Save a toilet type that is not on the list",
+   "f": "Invalid facility",
    "e": "Refused; the old answer stays",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Save a toilet type that is not on the list"
   },
   {
-   "f": "Save a visit and mark the household counted",
+   "f": "Save and mark counted",
    "e": "The household is marked counted in the round",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Save a visit and mark the household counted"
   },
   {
-   "f": "Change a member in a visit",
+   "f": "Member change",
    "e": "The change goes to the Secretary as a pending review, not straight into the record",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Change a member in a visit"
   },
   {
-   "f": "Resident record after a visit change",
+   "f": "Record unchanged",
    "e": "The record stays as it was until the Secretary verifies the change",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Resident record after a visit change"
   },
   {
-   "f": "Set a second head for one household",
+   "f": "Second head",
    "e": "Refused; a household has one head",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Set a second head for one household"
   },
   {
-   "f": "Secretary sees the change waiting for review",
+   "f": "Change in review",
    "e": "The change is listed in Census Review",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Secretary sees the change waiting for review"
   }
  ],
  "Quarterly CBMR Module": [
   {
-   "f": "Start a report for a quarter",
+   "f": "Start report",
    "e": "A Draft report is saved for that quarter",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Start a report for a quarter"
   },
   {
-   "f": "Start a second report for the same quarter",
+   "f": "Second report",
    "e": "Refused; one report per quarter",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Start a second report for the same quarter"
   },
   {
-   "f": "Start a report for a quarter that has not started or is invalid",
+   "f": "Invalid quarter",
    "e": "Refused with a message",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Start a report for a quarter that has not started or is invalid"
   },
   {
-   "f": "Save the typed totals as a draft",
+   "f": "Save draft",
    "e": "The totals are saved and the report stays a Draft",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Save the typed totals as a draft"
   },
   {
-   "f": "Save a total that is not a whole number from 0 to 99999",
+   "f": "Invalid total",
    "e": "Refused; the saved totals stay",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Save a total that is not a whole number from 0 to 99999"
   },
   {
-   "f": "Submit with a total missing",
+   "f": "Incomplete submit",
    "e": "Refused; the typed totals are kept as a draft",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Submit with a total missing"
   },
   {
-   "f": "Submit a complete report",
+   "f": "Submit report",
    "e": "The report is Submitted and locked with the counted figures",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Submit a complete report"
   },
   {
-   "f": "Change a report after it was submitted",
+   "f": "Edit submitted report",
    "e": "Refused; it must be reopened first",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Change a report after it was submitted"
   },
   {
-   "f": "Reopen a report without a reason",
+   "f": "Reopen without reason",
    "e": "Refused; a reason of 5 to 200 characters is required",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Reopen a report without a reason"
   },
   {
-   "f": "Reopen a submitted report with a reason",
+   "f": "Reopen report",
    "e": "The report goes back to Draft and the reason is logged",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Reopen a submitted report with a reason"
   },
   {
-   "f": "Health worker posts directly to reopen a report",
+   "f": "Reopen access",
    "e": "Refused (no permission)",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Health worker posts directly to reopen a report"
   },
   {
-   "f": "System Administrator opens the CBMR page",
+   "f": "Administrator access",
    "e": "Refused (IT-only role)",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "System Administrator opens the CBMR page"
   },
   {
-   "f": "Population counted into a submitted report",
+   "f": "Population count",
    "e": "The counted population equals the active residents in the database",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Population counted into a submitted report"
   }
  ],
  "Vaccination Report": [
   {
-   "f": "View report",
+   "f": "View",
    "e": "The report page opens with the filter bar and the table",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View report"
   },
   {
-   "f": "Export (CSV)",
+   "f": "Export CSV",
    "e": "A CSV file with the letterhead, who generated it and the data",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Export (CSV)"
   },
   {
-   "f": "Print / save as PDF",
+   "f": "Print",
    "e": "A print-ready page with the letterhead",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Print / save as PDF"
   },
   {
-   "f": "Generate report (accurate, no missing data)",
+   "f": "Generate",
    "e": "The total equals the matching records in the database",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Generate report (accurate, no missing data)"
   },
   {
-   "f": "System Administrator opens the report",
+   "f": "Administrator access",
    "e": "Refused (IT-only role)",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "System Administrator opens the report"
   },
   {
-   "f": "Health worker opens the report",
+   "f": "Health worker access",
    "e": "Allowed for Educational Attainment and Household Composition, refused for the others",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Health worker opens the report"
   },
   {
-   "f": "Filter by vaccination status",
+   "f": "Filter by vaccination",
    "e": "Only residents with the chosen status are listed",
    "n": 6,
    "p": 6,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Filter by vaccination status"
   }
  ],
  "Employment Report": [
   {
-   "f": "View report",
+   "f": "View",
    "e": "The report page opens with the filter bar and the table",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View report"
   },
   {
-   "f": "Export (CSV)",
+   "f": "Export CSV",
    "e": "A CSV file with the letterhead, who generated it and the data",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Export (CSV)"
   },
   {
-   "f": "Print / save as PDF",
+   "f": "Print",
    "e": "A print-ready page with the letterhead",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Print / save as PDF"
   },
   {
-   "f": "Generate report (accurate, no missing data)",
+   "f": "Generate",
    "e": "The total equals the matching records in the database",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Generate report (accurate, no missing data)"
   },
   {
-   "f": "System Administrator opens the report",
+   "f": "Administrator access",
    "e": "Refused (IT-only role)",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "System Administrator opens the report"
   },
   {
-   "f": "Health worker opens the report",
+   "f": "Health worker access",
    "e": "Allowed for Educational Attainment and Household Composition, refused for the others",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Health worker opens the report"
   },
   {
-   "f": "Filter by employment status",
+   "f": "Filter by employment",
    "e": "Only residents with the chosen status are listed",
    "n": 8,
    "p": 8,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Filter by employment status"
   }
  ],
  "Educational Attainment Report": [
   {
-   "f": "View report",
+   "f": "View",
    "e": "The report page opens with the filter bar and the table",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View report"
   },
   {
-   "f": "Export (CSV)",
+   "f": "Export CSV",
    "e": "A CSV file with the letterhead, who generated it and the data",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Export (CSV)"
   },
   {
-   "f": "Print / save as PDF",
+   "f": "Print",
    "e": "A print-ready page with the letterhead",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Print / save as PDF"
   },
   {
-   "f": "System Administrator opens the report",
+   "f": "Administrator access",
    "e": "Refused (IT-only role)",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "System Administrator opens the report"
   },
   {
-   "f": "Health worker opens the report",
+   "f": "Health worker access",
    "e": "Allowed for Educational Attainment and Household Composition, refused for the others",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Health worker opens the report"
   },
   {
-   "f": "Health worker exports the list for the ALS",
+   "f": "ALS export",
    "e": "The CSV opens with a total",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Health worker exports the list for the ALS"
   }
  ],
  "Household Composition Report": [
   {
-   "f": "View report",
+   "f": "View",
    "e": "The report page opens with the filter bar and the table",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View report"
   },
   {
-   "f": "Export (CSV)",
+   "f": "Export CSV",
    "e": "A CSV file with the letterhead, who generated it and the data",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Export (CSV)"
   },
   {
-   "f": "Print / save as PDF",
+   "f": "Print",
    "e": "A print-ready page with the letterhead",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Print / save as PDF"
   },
   {
-   "f": "System Administrator opens the report",
+   "f": "Administrator access",
    "e": "Refused (IT-only role)",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "System Administrator opens the report"
   },
   {
-   "f": "Health worker opens the report",
+   "f": "Health worker access",
    "e": "Allowed for Educational Attainment and Household Composition, refused for the others",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Health worker opens the report"
   },
   {
-   "f": "Switch between By sitio and Each household",
+   "f": "Report views",
    "e": "Both layouts open with a total row",
    "n": 6,
    "p": 6,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Switch between By sitio and Each household"
   },
   {
-   "f": "Count households (each household layout)",
+   "f": "Household count",
    "e": "The number of households equals the households with an active member",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Count households (each household layout)"
   }
  ],
  "Dispute Settlement Records": [
   {
-   "f": "Add (new record)",
+   "f": "Add",
    "e": "New record will be added",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add (new record)"
   },
   {
    "f": "Search",
@@ -2436,39 +2754,44 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Search"
   },
   {
-   "f": "View (details)",
+   "f": "View",
    "e": "Show the complete details of each record",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View (details)"
   },
   {
-   "f": "Edit and Update (save from editing)",
+   "f": "Edit",
    "e": "Edited record is updated and saved",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Edit and Update (save from editing)"
   },
   {
-   "f": "Archive (delete)",
+   "f": "Archive",
    "e": "Record is archived and no longer listed",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Archive (delete)"
   },
   {
-   "f": "Status filter (open cases by default)",
+   "f": "Status filter",
    "e": "A settled case is listed only when the Settled status is chosen",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Status filter (open cases by default)"
   },
   {
    "f": "Required fields",
@@ -2476,25 +2799,28 @@
    "n": 8,
    "p": 8,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Required fields"
   },
   {
-   "f": "Access by role",
+   "f": "Role access",
    "e": "The Chairman and the Secretary open it; the Health Worker is refused",
    "n": 8,
    "p": 8,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Access by role"
   }
  ],
  "Blotter Reasons Module": [
   {
-   "f": "Add (new record)",
+   "f": "Add",
    "e": "New record will be added",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Add (new record)"
   },
   {
    "f": "Search",
@@ -2502,139 +2828,156 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Search"
   },
   {
-   "f": "View (details)",
+   "f": "View",
    "e": "Show the complete details of each record",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "View (details)"
   },
   {
-   "f": "Edit and Update (save from editing)",
+   "f": "Edit",
    "e": "Edited record is updated and saved",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Edit and Update (save from editing)"
   },
   {
-   "f": "Archive (delete)",
+   "f": "Archive",
    "e": "Record is archived and no longer listed",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Archive (delete)"
   },
   {
-   "f": "Reason offered when filing a blotter",
+   "f": "Reason on blotter form",
    "e": "A new reason appears in the blotter form and an archived one does not",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Reason offered when filing a blotter"
   },
   {
-   "f": "Filed blotter keeps its reason",
+   "f": "Kept reason",
    "e": "A blotter keeps the reason it was filed with after the reason is archived",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Filed blotter keeps its reason"
   },
   {
-   "f": "Access by role",
+   "f": "Role access",
    "e": "The Chairman and the Secretary open it; the Health Worker is refused",
    "n": 8,
    "p": 8,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Access by role"
   }
  ],
  "FAQ Page": [
   {
-   "f": "Open the FAQ without logging in",
+   "f": "Open FAQ",
    "e": "The page opens for a visitor with its groups of questions and the search box",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Open the FAQ without logging in"
   },
   {
-   "f": "Answers use the live settings",
+   "f": "Live settings",
    "e": "A changed setting (the hall phone number) appears in the answers",
    "n": 5,
    "p": 5,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Answers use the live settings"
   },
   {
-   "f": "Links in the answers open real pages",
+   "f": "Answer links",
    "e": "Every page that an answer links to opens",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Links in the answers open real pages"
   },
   {
-   "f": "Structured data for search engines",
+   "f": "Search data",
    "e": "The page carries FAQPage data",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Structured data for search engines"
   }
  ],
  "Integration Testing": [
   {
-   "f": "Online document: register, verify, log in, pay, print, verify QR",
-   "e": "Every step works and the next module sees the result",
+   "f": "Online document",
+   "e": "Register, verify, log in, pay, print and verify the QR code: every step works and the next module sees the result",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Online document: register, verify, log in, pay, print, verify QR"
   },
   {
-   "f": "Court reservation: book, pay, reschedule, cancel, refund",
-   "e": "Every step works; the slot is free again afterwards",
+   "f": "Court reservation",
+   "e": "Book, pay, reschedule, cancel and refund: every step works and the slot is free again afterwards",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Court reservation: book, pay, reschedule, cancel, refund"
   },
   {
-   "f": "Survey to census: health worker, Secretary review, reports",
-   "e": "The merged resident appears in the records and in the reports",
+   "f": "Census",
+   "e": "Health worker intake, Secretary review and the reports: the merged resident appears in the records and in the reports",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Survey to census: health worker, Secretary review, reports"
   },
   {
-   "f": "Walk-in document: issue, revenue, QR, revoke, audit trail",
-   "e": "Every step works and is written to the audit trail",
+   "f": "Walk-in document",
+   "e": "Issue, revenue, QR, revoke and audit trail: every step works and is written to the audit trail",
    "n": 4,
    "p": 4,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Walk-in document: issue, revenue, QR, revoke, audit trail"
   },
   {
-   "f": "Staff account life cycle: create, log in, limited access, archive",
-   "e": "The new user sees only their role; archiving locks them out",
+   "f": "Staff account",
+   "e": "Create, log in, limited access and archive: the new user sees only their role and archiving locks them out",
    "n": 3,
    "p": 3,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Staff account life cycle: create, log in, limited access, archive"
   },
   {
-   "f": "Backup, change, restore, log in again",
-   "e": "The data returns to the backup state and all accounts still work",
+   "f": "Backup and restore",
+   "e": "Back up, change, restore and log in again: the data returns to the backup state and all accounts still work",
    "n": 2,
    "p": 2,
    "x": 0,
-   "notes": ""
+   "notes": "",
+   "src": "Backup, change, restore, log in again"
   }
  ],
  "Performance": [
@@ -2644,7 +2987,8 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.04 s, slowest 0.06 s"
+   "notes": "average 0.03 s, slowest 0.05 s",
+   "src": "Resident list"
   },
   {
    "f": "Resident search",
@@ -2652,7 +2996,8 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.04 s, slowest 0.05 s"
+   "notes": "average 0.04 s, slowest 0.05 s",
+   "src": "Resident search"
   },
   {
    "f": "Population report",
@@ -2660,15 +3005,17 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.06 s"
+   "notes": "average 0.05 s, slowest 0.08 s",
+   "src": "Population report"
   },
   {
-   "f": "Population report export (CSV, all residents)",
+   "f": "Population report export",
    "e": "Opens in under 2 seconds with 3000 residents on record",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.06 s, slowest 0.07 s"
+   "notes": "average 0.06 s, slowest 0.07 s",
+   "src": "Population report export (CSV, all residents)"
   },
   {
    "f": "Senior citizen report",
@@ -2676,7 +3023,8 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.04 s, slowest 0.07 s"
+   "notes": "average 0.05 s, slowest 0.07 s",
+   "src": "Senior citizen report"
   },
   {
    "f": "Audit trail",
@@ -2684,23 +3032,26 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.06 s, slowest 0.07 s"
+   "notes": "average 0.05 s, slowest 0.07 s",
+   "src": "Audit trail"
   },
   {
-   "f": "Document request form (resident side)",
+   "f": "Document request form",
    "e": "Opens in under 2 seconds with 3000 residents on record",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.04 s, slowest 0.05 s"
+   "notes": "average 0.03 s, slowest 0.05 s",
+   "src": "Document request form (resident side)"
   },
   {
-   "f": "Public document verification page",
+   "f": "Verification page",
    "e": "Opens in under 2 seconds with 3000 residents on record",
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.05 s"
+   "notes": "average 0.03 s, slowest 0.05 s",
+   "src": "Public document verification page"
   }
  ]
 }

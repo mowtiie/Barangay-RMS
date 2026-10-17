@@ -2,7 +2,7 @@
 
 These scripts produced the test results in the manuscript (Testing section,
 Tables 32 onward). They were written by an AI assistant (Claude) for the group and last run on 18 October 2026.
-`results.json` is the output of that run: 324 functions and scenarios, 2,083 runs, 2,083 passed.
+`results.json` is the output of that run: 327 functions and scenarios, 2,092 runs, 2,092 passed.
 
 ## What they do
 
@@ -33,7 +33,9 @@ database, seeds the demo accounts and renames them to the `mock.*` test logins w
 1. Start Apache and MySQL in XAMPP (the scripts use `C:/xampp/...`).
 2. `py -X utf8 run_all.py` (about five minutes). It needs Python 3 only; no packages.
 3. `py -X utf8 show.py` prints the results. `results.json` is overwritten.
-4. `php build-test-tables.php 37` writes `../extracts/Test-Tables.docx`, the Word tables of the Testing section, from `results.json`
+4. The Functionality column of the tables holds short names (the adviser asked for names, not descriptions). The suites may keep their own wording:
+   `functionality_names.py` turns it into the short name when the result is recorded, and the Expected Outcome carries the explanation.
+5. `php build-test-tables.php 37` writes `../extracts/Test-Tables.docx`, the Word tables of the Testing section, from `results.json`
    (the number is the first table number; Table 37 is the summary). It stops with a message if a module of the results has no table.
 
 Only the copy under `testapp/` is changed. The copy's payment address points
