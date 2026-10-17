@@ -127,7 +127,7 @@ as described in the next pages. Each user sees only the modules of the role.
 2. Type the person's **First name**, **Last name** and **Date of birth**, and choose the **Gender**.
 3. Choose the **Role in the family** and, only when a second family lives in the house, **Which family in the house**.
 4. Add the occupation, employment status, highest education and a mobile number if you know them.
-5. Press **Send for review**. Under **Reports you have sent** you can see whether each report is Pending, Approved or Declined, with the reason when it is declined.
+5. Press **Send for review**. Under **Reports you have sent** you can see whether each report is Waiting for review, Approved or Not accepted, with the reason from the barangay when it is not accepted.
 6. A person who has their own account should register and answer the census themselves.
 
 ## My Profile Instruction

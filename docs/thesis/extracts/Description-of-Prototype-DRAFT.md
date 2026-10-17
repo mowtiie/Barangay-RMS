@@ -60,7 +60,7 @@ account stays inactive until the Barangay Chairman or Secretary verifies it.
 
 **Government ID Type and Upload a Photo/Scan of Your ID**: The type of ID and its picture, which the staff check. Choosing Other asks for the name of the ID.
 
-**Verify My Location**: Reads the location of the phone and checks it against the boundary of Barangay Balibago, Lian. The resident confirms that the point shown on the map is near the home.
+**Verify My Location**: Reads the location of the phone and checks it against the boundary of Barangay Balibago, Lian. A map shows the point, and **Try again** reads it once more. A resident who is outside the barangay, for example one who works in another city, can still register: the staff see where the registration was made and review it together with the ID.
 
 **Register**: Stays grey until everything above is done. Sends the registration for verification.
 
@@ -178,7 +178,7 @@ The figure above displays the page where the head of a household reports the mem
 
 **Send for review**: Sends the report. A report about a new person or a change to a person already on record waits for the Secretary.
 
-**Reports you have sent**: Lists each report as Pending, Approved or Declined, with the reason when it is declined.
+**Reports you have sent**: Lists each report as Waiting for review, Approved or Not accepted, with the reason from the barangay when it is not accepted.
 
 **Figure 78: Announcements and Chatbot Interface**
 
