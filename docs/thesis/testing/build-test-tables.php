@@ -166,6 +166,7 @@ foreach ($levels as $name => $v) {
 }
 $sumRows[] = ['Total', $tot[0], $tot[1], $tot[2], $tot[3]];
 
+$wordy = [];
 $n = $first;
 $body = para('Heading2', 'Testing') . para('Heading3', 'Testing Approach');
 $body .= para('TableCaption', 'Table ' . $n++ . ': Summary of the Test Results');
@@ -176,6 +177,9 @@ foreach ($tables as [$title, $mods]) {
     $rows = [];
     foreach ($mods as $m) {
         foreach ($results[$m] as $r) {
+            if (strlen($r['f']) > 32 || str_contains($r['f'], '(')) {
+                $wordy[] = $title . ': ' . $r['f'];
+            }
             $rows[] = [$r['f'], $r['e'], $r['n'], $r['p'], $r['x']];
         }
     }
@@ -236,5 +240,9 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($stage, Fi
     $f->isDir() ? rmdir($f->getPathname()) : unlink($f->getPathname());
 }
 rmdir($stage);
+if ($wordy) {
+    // the adviser wants short Functionality names; add them to functionality_names.py
+    echo "Names that are long or explained in brackets (shorten them in functionality_names.py):\n  " . implode("\n  ", $wordy) . "\n";
+}
 echo 'Wrote ' . $out . ' (' . ($n - $first) . ' tables, Table ' . $first . ' to Table ' . ($n - 1) . ")\n";
 echo sprintf("Total: %d functions or scenarios, %d runs, %d passed, %d failed\n", $tot[0], $tot[1], $tot[2], $tot[3]);

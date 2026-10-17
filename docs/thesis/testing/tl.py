@@ -224,9 +224,14 @@ class Results:
         self.data = json.load(open(path)) if os.path.exists(path) else {}
 
     def record(self, module, functionality, expected, runs, passed, notes=''):
+        src = functionality
+        functionality, expected = short(functionality, expected)   # short names for the tables (functionality_names.py)
         rows = self.data.setdefault(module, [])
+        clash = [r for r in rows if r['f'] == functionality and r.get('src', r['f']) != src]
+        if clash:
+            raise ValueError('%s: "%s" and "%s" both become "%s"' % (module, clash[0].get('src', clash[0]['f']), src, functionality))
         rows[:] = [r for r in rows if r['f'] != functionality]
-        rows.append(dict(f=functionality, e=expected, n=runs, p=passed, x=runs - passed, notes=notes))
+        rows.append(dict(f=functionality, e=expected, n=runs, p=passed, x=runs - passed, notes=notes, src=src))
         json.dump(self.data, open(self.path, 'w'), indent=1)
 
 
@@ -257,6 +262,7 @@ def flash(text):
 
 SITIOS = ['Sitio Aplaya', 'Sitio Centro', 'Sitio Looban', 'Sitio Riverside']   # the seeded sitio list; forms accept only listed sitios
 import hmac, hashlib
+from functionality_names import short
 
 
 def webhook(link_id, amount_pesos, secret='whsk_testsecret', event='link.payment.paid', sign=True, ts=None):
