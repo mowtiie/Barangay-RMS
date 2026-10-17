@@ -252,7 +252,7 @@ The figure above displays the issuing of documents by staff, on the Walk-in Issu
 
 **Issue & Print**: Issues the document on the spot, with its QR code, and records the payment in Revenue.
 
-**Issued Documents**: The second tab. Lists every document with its reference code, channel (walk-in or online), amount, date, validity and status, with filters. A document can be viewed, reprinted or revoked.
+**Issued Documents**: The second tab. Lists every document with its reference code, name, document, channel (walk-in or online), issued date, valid until and status, with filters. A document can be viewed, reprinted or revoked.
 
 **Figure 83: Census Review Interface**
 
@@ -262,7 +262,7 @@ The figure above displays the censuses and reports that wait for review.
 
 **Status**: A filter that opens on the pending submissions.
 
-**Submitted Via and Flag**: Show where a submission came from (online, health worker or household) and whether it may be a duplicate.
+**Submitted Via and Date Submitted**: Show where a submission came from (Online, BHW-Assisted or Household report) and when. An entry that looks like a resident already on file is not in this list: it is held on the **Possible Duplicates** page.
 
 **Review**: Opens the submitted details next to the matching record. A note lists people on file or waiting whose name or birth date is similar.
 

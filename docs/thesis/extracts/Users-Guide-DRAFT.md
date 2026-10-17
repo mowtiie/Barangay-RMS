@@ -185,7 +185,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 3. Choose the **Document**, the **Purpose** and the number of **Copies**. Type the emergency contact.
 4. Type the **Amount collected** and **Paid by**. To waive a fee, tick the waiver and give the reason.
 5. Press **Issue & Print**. The document is issued with its QR code and the payment goes to the Revenue Records.
-6. Open the **Issued Documents** tab to see every document by reference code, channel, amount, date and status. Open one with **View** to reprint it or revoke it.
+6. Open the **Issued Documents** tab to see every document by reference code, name, document, channel, issued date, valid until and status. Open one with **View** to reprint it or revoke it.
 
 ### Court Reservations Instruction (Chairman and Secretary)
 
