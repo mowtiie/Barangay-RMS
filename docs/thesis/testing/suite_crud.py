@@ -170,13 +170,13 @@ if __name__ == '__main__':
                                    pob_city='Lian', occupation='Farmer', email=key.lower() + '@example.com', contact_no='0918%07d' % random.randint(0, 9999999), sitio=SITIOS[0], house_no=str(i + 1))
         def e(key, i): return dict(position='Barangay Treasurer')
         def c(rid, i): return sql1('select position from officials_staffs where id=%d' % rid) == 'Barangay Treasurer'
-        crud('Officials and Staff Records', cha, '/modules/admin/officials/', 'officials_staffs', 'lastname', a, e, c)
+        crud('Barangay Employee Records', cha, '/modules/admin/officials/', 'officials_staffs', 'lastname', a, e, c)
 
     if 'users' in which:
         def a(key, i): return dict(fname=letters(5), lname=letters(6), mname='M', username=key.lower(), email=key.lower() + '@example.com', contact_no='0919%07d' % random.randint(0, 9999999),
                                    password='Passw0rd!%d' % i + 'x' * 4, password_confirm='Passw0rd!%d' % i + 'x' * 4, user_access='2')
         def e(key, i): return dict(lname='Edited' + letters(4))
         def c(rid, i): return 'Edited' in (sql1('select lname from users where id=%d' % rid) or '')
-        crud('System Users', adm, '/modules/admin/users/', 'users', 'username', a, e, c)
+        crud('Staff Accounts', adm, '/modules/admin/users/', 'users', 'username', a, e, c)
 
     print(json.dumps(RES.data, indent=1)[:3000])

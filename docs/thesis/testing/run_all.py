@@ -62,7 +62,7 @@ def main(only=None):
         ('crud', ['suite_crud.py', 'residents', 'households', 'blotters', 'officials', 'users']),
         ('auth', ['suite_auth.py']), ('docs', ['suite_docs.py']), ('reports', ['suite_reports.py']), ('resident', ['suite_resident.py']),
         ('court', ['suite_court.py']), ('survey', ['suite_survey.py']), ('register', ['suite_register.py']), ('extra', ['suite_resident_extra.py']),
-        ('system', ['suite_system.py']), ('census', ['suite_census.py']), ('integration', ['suite_integration.py']), ('perf', ['suite_perf.py']),
+        ('system', ['suite_system.py']), ('census', ['suite_census.py']), ('more', ['suite_more.py']), ('integration', ['suite_integration.py']), ('perf', ['suite_perf.py']),
     ]
     for name, cmd in order:
         if only and name not in only:

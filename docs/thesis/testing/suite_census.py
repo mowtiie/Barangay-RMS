@@ -6,7 +6,7 @@ from suite_crud import RES, letters, login, N
 from suite_reports import csv_rows
 
 SIT = 'Sitios (list of sitios)'
-RND = 'Survey Rounds Module'
+RND = 'Census Rounds Module'
 FW = 'Field Work (house visit)'
 CB = 'Quarterly CBMR Module'
 SHARED = {}
@@ -193,7 +193,7 @@ def run():
             return True, ''
         return f
     n, p, notes = check([f_open(i) for i in range(N)])
-    RES.record(RND, 'Open a survey round', 'The round is saved as Open', n, p, notes)
+    RES.record(RND, 'Schedule a census round', 'The round is saved as Open', n, p, notes)
 
     def f_close(i):
         def f():
@@ -202,7 +202,7 @@ def run():
             return row == ['Closed', '1', '1'], 'round not closed with frozen totals: %s' % row
         return f
     n, p, notes = check([f_close(i) for i in range(N)])
-    RES.record(RND, 'Close a survey round', 'The round is Closed and its totals are frozen', n, p, notes)
+    RES.record(RND, 'Close a census round', 'The round is Closed and its totals are frozen', n, p, notes)
 
     def f_bad_dates(i):
         def f():
@@ -247,7 +247,7 @@ def run():
             return sql1("select count(*) from survey_round_households where round_id=%s and household_id=%s" % (main, h)) == '1', 'household not marked'
         return f
     n, p, notes = check([f_mark(i) for i in range(N)])
-    RES.record(RND, 'Mark a household as surveyed', 'The household is marked once, with who marked it and when', n, p, notes)
+    RES.record(RND, 'Mark a household as counted', 'The household is marked once, with who marked it and when', n, p, notes)
 
     def f_mark_twice(i):
         def f():
@@ -349,7 +349,7 @@ def run():
             return r.status in (302, 403), 'administrator opened the rounds page (status %s)' % r.status
         return f
     n, p, notes = check([f_adm_page(i) for i in range(3)])
-    RES.record(RND, 'System Administrator opens the survey rounds page', 'Refused (IT-only role)', n, p, notes)
+    RES.record(RND, 'System Administrator opens the census rounds page', 'Refused (IT-only role)', n, p, notes)
 
     # ====================================================== FIELD WORK
     F = R + 'fieldwork.php'
@@ -389,7 +389,7 @@ def run():
             return sql1("select count(*) from survey_round_households where round_id=%s and household_id=%s" % (main, h)) == '1', 'visit did not mark the household'
         return f
     n, p, notes = check([f_mark_visit(i) for i in range(5)])
-    RES.record(FW, 'Save a visit and mark the household surveyed', 'The household is marked surveyed in the round', n, p, notes)
+    RES.record(FW, 'Save a visit and mark the household counted', 'The household is marked counted in the round', n, p, notes)
 
     def f_member_change(i):
         def f():
@@ -431,7 +431,7 @@ def run():
             return r.status == 200, 'review page status %s' % r.status
         return f
     n, p, notes = check([f_secretary_review(i) for i in range(3)])
-    RES.record(FW, 'Secretary sees the change waiting for review', 'The change is listed in Survey Review', n, p, notes)
+    RES.record(FW, 'Secretary sees the change waiting for review', 'The change is listed in Census Review', n, p, notes)
 
     # close the round; closed round refuses changes
     close_round(cha, main)

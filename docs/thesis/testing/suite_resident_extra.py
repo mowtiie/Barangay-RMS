@@ -211,7 +211,7 @@ def run():
             return int(sql1("select count(*) from officials_staffs")) == before, 'invalid official saved: %s' % list(bad)
         return f
     n, p, notes = check([off_bad(i) for i in range(6)])
-    RES.record('Officials and Staff Records Module', 'Add with invalid details', 'Refused with a message; nothing saved', n, p, notes)
+    RES.record('Barangay Employee Records Module', 'Add with invalid details', 'Refused with a message; nothing saved', n, p, notes)
 
     def usr_bad(i):
         def f():
@@ -226,7 +226,7 @@ def run():
             return int(sql1("select count(*) from users")) == before, 'invalid user saved: %s' % list(bad)
         return f
     n, p, notes = check([usr_bad(i) for i in range(8)])
-    RES.record('System Users Module', 'Add with invalid details', 'Refused: short or mismatched password, duplicate username or email, bad name, contact or email', n, p, notes)
+    RES.record('Staff Accounts Module', 'Add with invalid details', 'Refused: short or mismatched password, duplicate username or email, bad name, contact or email', n, p, notes)
 
     def pw_hash(i):
         def f():
@@ -234,7 +234,7 @@ def run():
             return h.startswith('$2y$') or h.startswith('$argon2'), 'password is not stored as a hash'
         return f
     n, p, notes = check([pw_hash(i) for i in range(1)])
-    RES.record('System Users Module', 'Passwords are stored as hashes', 'No plain-text passwords in the database', n, p, notes)
+    RES.record('Staff Accounts Module', 'Passwords are stored as hashes', 'No plain-text passwords in the database', n, p, notes)
 
     def self_archive(i):
         def f():
@@ -247,7 +247,7 @@ def run():
             return a in ('NULL', None), 'administrator archived their own account'
         return f
     n, p, notes = check([self_archive(i) for i in range(2)])
-    RES.record('System Users Module', 'Archive your own account', 'Refused (nobody locks themselves out)', n, p, notes)
+    RES.record('Staff Accounts Module', 'Archive your own account', 'Refused (nobody locks themselves out)', n, p, notes)
 
 
 if __name__ == '__main__':

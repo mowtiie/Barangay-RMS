@@ -4,8 +4,8 @@ from tl import *
 from suite_crud import RES, letters, listed, login, N
 from suite_resident import resident_login
 
-MOD = 'Survey Module'
-RMOD = 'Survey Review Module'
+MOD = 'Census Module'
+RMOD = 'Census Review Module'
 
 
 def intake(bhw, first, last, dob='1991-07-07', **extra):
@@ -47,7 +47,7 @@ def run():
             return s[1] == 'Pending' and s[3] == 'BHW-Assisted', 'status %s via %s' % (s[1], s[3])
         return f
     n, p, notes = check([intake_run(i) for i in range(10)])
-    RES.record(MOD, 'BHW-assisted survey (intake)', 'The answers are saved as a Pending submission for review', n, p, notes)
+    RES.record(MOD, 'BHW-assisted census (intake)', 'The answers are saved as a Pending submission for review', n, p, notes)
 
     # ------------- duplicates flagged
     dups = []
@@ -69,7 +69,7 @@ def run():
             return d[1] == 'Waiting' and d[2] == str(rid) and not queued, 'status %s, matches resident %s (expected %s), also in the review queue: %s' % (d[1], d[2], rid, bool(queued))
         return f
     n, p, notes = check([dup_run(i) for i in range(5)])
-    RES.record(MOD, 'Duplicate check against resident records', 'A survey for an existing resident is held as a possible duplicate, outside the review queue', n, p, notes)
+    RES.record(MOD, 'Duplicate check against resident records', 'A census for an existing resident is held as a possible duplicate, outside the review queue', n, p, notes)
 
     # ------------- invalid intake
     def bad_intake(i):
@@ -82,7 +82,7 @@ def run():
             return after == before, 'invalid survey was saved'
         return f
     n, p, notes = check([bad_intake(i) for i in range(8)])
-    RES.record(MOD, 'Survey with invalid details', 'Refused with a message; nothing saved', n, p, notes)
+    RES.record(MOD, 'Census with invalid details', 'Refused with a message; nothing saved', n, p, notes)
 
     # ------------- resident online survey
     c, _ = resident_login()
@@ -101,7 +101,7 @@ def run():
             return pend == 1 and after >= 1, 'pending submissions: %d' % pend
         return f
     n, p, notes = check([online(i) for i in range(3)])
-    RES.record(MOD, 'Online survey by a resident (submit and resubmit)', 'Saved as one Pending submission; resubmitting updates it, no duplicates', n, p, notes)
+    RES.record(MOD, 'Online census by a resident (submit and resubmit)', 'Saved as one Pending submission; resubmitting updates it, no duplicates', n, p, notes)
 
     # ------------- review: verify as new
     def verify_new(i):
