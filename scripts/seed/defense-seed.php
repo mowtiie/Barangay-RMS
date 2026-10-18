@@ -4,8 +4,8 @@
  * seeds the permissions), empties the uploads, loads the demo accounts and sample records (seed-demo-data.php --mode=mock),
  * names the Head BHW, then checks the result and prints the logins. Demo laptop only: it refuses a live address.
  * Run: php scripts/seed/defense-seed.php --yes [--bulk=25] [--keep-uploads] [--allow-live]
- * --allow-live: for a live host that is itself the demo site. It never drops the database: empty the database and import
- * docs/DATABASE_SCHEMA.sql in phpMyAdmin first (the seeder refuses a database that already has users).
+ * --allow-live: for a live host that is itself the demo site. It does not drop the database (shared hosting forbids it):
+ * it drops every table inside DB_NAME and imports docs/DATABASE_SCHEMA.sql again (setup-database.php --drop-tables).
  * Without --yes it only reports what it would do.
  */
 
@@ -88,25 +88,21 @@ line();
 
 if (!$yes) {
     line('Plan (nothing changed yet):');
-    line($allow_live ? '  1. Keep the database as it is (it must hold the empty schema, no users)' : '  1. Drop and recreate the database, import the schema, seed the permissions');
+    line($allow_live ? '  1. Drop every table in the database (it stays), import the schema, seed the permissions' : '  1. Drop and recreate the database, import the schema, seed the permissions');
     line('  2. ' . ($keep_uploads ? 'Keep' : 'Empty') . ' the uploaded files');
     line('  3. Load the demo accounts and ' . $bulk . ' sample records of each kind');
     line('  4. Name the Head BHW, then check the result');
     line();
-    line($allow_live ? 'Run again with --yes to load the demo data into this database.' : 'Run again with --yes to do it. THIS ERASES THE DATABASE.');
+    line('Run again with --yes to do it. THIS ERASES EVERYTHING IN THE DATABASE ' . ($env['DB_NAME'] ?? '') . '.');
     exit(0);
 }
 
 // ---- 1. database -----------------------------------------------------------------------------------------------
-if ($allow_live) {
-    line('1. Keeping the database (--allow-live). The seeder stops if it already has users.');
-} else {
-    line('1. Resetting the database...');
-    [$code] = run_script($root, [$root . '/scripts/setup/setup-database.php', '--apply', '--drop']);
-    if ($code !== 0) {
-        fwrite(STDERR, "\nFAILED at step 1. Is MySQL running and is .env correct?\n");
-        exit(1);
-    }
+line($allow_live ? '1. Emptying the database tables (--allow-live)...' : '1. Resetting the database...');
+[$code] = run_script($root, [$root . '/scripts/setup/setup-database.php', '--apply', $allow_live ? '--drop-tables' : '--drop']);
+if ($code !== 0) {
+    fwrite(STDERR, "\nFAILED at step 1. Is MySQL running and is .env correct?" . ($allow_live ? ' With --allow-live the database must already exist (cPanel, MySQL Databases).' : '') . "\n");
+    exit(1);
 }
 
 // ---- 2. uploads ------------------------------------------------------------------------------------------------

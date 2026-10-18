@@ -149,7 +149,7 @@ write down who said it and when.
 - [ ] Charger, spare charger, mouse, HDMI or USB-C adapter, and a pointer or clicker if you use one.
 - [ ] XAMPP starts: Apache and MySQL both green.
 - [ ] Reset the demo data with the one script ([Demo Guide](DEFENSE_DEMO_GUIDE.md), Chapter 0); the five accounts keep the passwords you chose.
-      Run it without `--yes` first to see the `.env` check; it refuses a live address unless you add `--allow-live` (empty the database in phpMyAdmin first):
+      Run it without `--yes` first to see the `.env` check; it refuses a live address unless you add `--allow-live` (it empties every table in the existing database and rebuilds it):
       ```
       php scripts/seed/defense-seed.php --yes
       ```

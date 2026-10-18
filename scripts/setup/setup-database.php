@@ -9,7 +9,8 @@
  * BHW would be locked out.
  * It does NOT seed accounts or demo data; that is the separate opt-in seed-demo-data.php.
  * Safety: without --apply it only reports. With --apply and no --drop it REFUSES a database that
- * already has tables; --drop wipes and recreates the whole database (there is no in-between mode).
+ * already has tables; --drop wipes and recreates the whole database. --drop-tables is for shared hosting, where a script
+ * cannot drop or create a database: it empties the existing database (every table, foreign keys off) and imports the schema again.
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -21,6 +22,11 @@ require_once __DIR__ . '/../../includes/backup-helper.php'; // backup_restore_ph
 
 $apply = in_array('--apply', $argv, true);
 $drop  = in_array('--drop', $argv, true);
+$drop_tables = in_array('--drop-tables', $argv, true);
+if ($drop && $drop_tables) {
+    fwrite(STDERR, "Use --drop or --drop-tables, not both.\n");
+    exit(1);
+}
 
 // ---------------------------------------------------------------------
 // Load .env by hand  config/db.php can't be used here, because it
@@ -94,10 +100,15 @@ echo " Barangay RMS  database setup\n";
 echo "=====================================================================\n";
 echo " Target server   : {$db_host}\n";
 echo " Target database : {$db_name}  " . ($db_exists ? "exists, {$table_count} table(s)" : 'does not exist') . "\n";
-echo " Mode            : " . ($apply ? ($drop ? 'APPLY + DROP existing first' : 'APPLY') : 'dry run') . "\n";
+echo " Mode            : " . ($apply ? ($drop ? 'APPLY + DROP existing first' : ($drop_tables ? 'APPLY + EMPTY the existing tables first' : 'APPLY')) : 'dry run') . "\n";
 echo "=====================================================================\n\n";
 
-if ($db_exists && $table_count > 0 && !$drop) {
+if ($drop_tables && !$db_exists) {
+    fwrite(STDERR, "--drop-tables needs the database '{$db_name}' to exist already (create it in cPanel, MySQL Databases).\n");
+    exit(1);
+}
+
+if ($db_exists && $table_count > 0 && !$drop && !$drop_tables) {
     echo "'{$db_name}' already has {$table_count} table(s) in it.\n\n";
     echo "This script only sets up a FRESH database  it won't import on top\n";
     echo "of an existing one. Either point .env at an empty database name, or\n";
@@ -108,6 +119,13 @@ if ($db_exists && $table_count > 0 && !$drop) {
 
 if (!$apply) {
     echo "Dry run  no changes made. This would:\n";
+    if ($drop_tables) {
+        echo "  1. DROP all {$table_count} table(s) in {$db_name} (the database itself stays)\n";
+        echo "  2. Import docs/DATABASE_SCHEMA.sql\n";
+        echo "  3. Seed the role-permissions matrix (scripts/migrations/migrate-permissions.php --apply)\n";
+        echo "\nRe-run with --apply to actually do this. THIS ERASES EVERYTHING IN {$db_name}.\n";
+        exit(0);
+    }
     if ($drop && $db_exists) {
         echo "  1. DROP DATABASE {$db_name} (destroying its {$table_count} table(s))\n";
         echo "  2. CREATE DATABASE {$db_name}\n";
@@ -124,6 +142,23 @@ if (!$apply) {
 }
 
 $quoted_name = backup_quote_ident($db_name);
+
+if ($drop_tables) {
+    try {
+        $tables = $server_pdo->prepare('SELECT table_name, table_type FROM information_schema.tables WHERE table_schema = ?');
+        $tables->execute([$db_name]);
+        $server_pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+        foreach ($tables->fetchAll() as $t) {
+            $name = backup_quote_ident($db_name) . '.' . backup_quote_ident($t['table_name']);
+            $server_pdo->exec(($t['table_type'] === 'VIEW' ? 'DROP VIEW ' : 'DROP TABLE ') . $name);
+        }
+        $server_pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+        echo "Emptied database '{$db_name}' ({$table_count} table(s) dropped).\n";
+    } catch (PDOException $e) {
+        fwrite(STDERR, "Could not empty the database: " . $e->getMessage() . "\n");
+        exit(1);
+    }
+}
 
 try {
     if ($drop && $db_exists) {

@@ -62,8 +62,8 @@ Do this the day before and again one hour before.
    php scripts/seed/defense-seed.php
    php scripts/seed/defense-seed.php --yes
    ```
-   On the live demo site (`APP_BASE_URL` is the real domain, or `STAFF_HOST` is set) add `--allow-live`. It never drops
-   the database: empty it and import `docs/DATABASE_SCHEMA.sql` in phpMyAdmin first.
+   On the live demo site (`APP_BASE_URL` is the real domain, or `STAFF_HOST` is set) add `--allow-live`. It does not drop
+   the database (shared hosting forbids it): it drops every table inside `DB_NAME`, imports the schema again and seeds. The database must already exist (cPanel, MySQL Databases).
    It resets the database and seeds the permissions, empties the uploaded files (`--keep-uploads` keeps them), loads the demo
    accounts and 25 sample records of each kind, names the Head BHW, checks the result and prints the logins. It checks
    `.env` for the demo values and refuses a live address.
