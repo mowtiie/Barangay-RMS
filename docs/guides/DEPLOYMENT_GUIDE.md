@@ -499,8 +499,8 @@ staff email is real, and archive the seeded sample resident, household
 and announcements. Cleaner is a full reset on the server:
 `php scripts/setup/setup-database.php --apply --drop`, then
 `php scripts/tools/clear-uploads.php --apply`, then `php scripts/setup/create-admin.php`.
-(Shared hosts usually can't drop/create databases from a script; then
-empty the database in phpMyAdmin and re-import the schema instead.)
+(Shared hosts usually can't drop/create databases from a script; use
+`php scripts/setup/setup-database.php --apply --drop-tables` instead, which empties every table in the existing database and re-imports the schema.)
 
 ---
 
