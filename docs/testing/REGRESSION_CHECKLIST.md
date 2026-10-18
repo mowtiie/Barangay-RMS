@@ -668,22 +668,34 @@ addresses. Use your own inbox.
 
 **Resident account recovery (2026-10, `includes/account-recovery.php`)**
 - [ ] Login popup / mobile login page show **Forgot password?** →
-      `forgot-password.php`. Enter your username or email → "If an account
-      matches, we emailed a 6-digit code..." and the code + new password
-      form appears. A made-up username shows the **same** message and form.
-- [ ] Wrong code → "incorrect or has expired"; short password or two
-      different passwords → refused without using up the code; right code +
-      valid password → "Your password has been changed" with a **Log in**
-      button; the old password no longer works, the new one does.
+      `forgot-password.php`, a three-step page (**Find account, Enter code,
+      New password**) with the current step highlighted. Enter your username
+      or email → "If an account matches, we emailed a 6-digit code..." and
+      the code step appears. A made-up username shows the **same** message
+      and step.
+- [ ] Code step: "We sent a 6-digit code to ..." names the address masked
+      (`j***@example.com`) when an email was typed, and "the email address on
+      your account" when a username was typed (never the real address behind a
+      username). Six boxes: typing moves forward, Backspace moves back, pasting
+      the code fills all six, and the sixth digit submits by itself. "The code
+      expires in m:ss" counts down; **Send a new code (in m:ss)** is disabled
+      until the minute is up. With JavaScript off, a single code field is shown.
+- [ ] Wrong code → "incorrect or has expired" and the code step stays; the
+      new-password step cannot be reached without the right code (posting
+      `action=reset` directly → "This reset timed out"). Right code → the
+      **New password** step: the "At least 8 characters" line ticks and a Weak /
+      Okay / Strong bar follows the typing; the eye icon shows the password;
+      under 8 characters → refused; valid password → "Password changed" with a
+      **Log in** button; the old password no longer works, the new one does.
 - [ ] The old email receives "Security notice: your ... login details were
       changed"; remembered devices are signed out (next login asks for a code).
-- [ ] With SMS on (`SMS_ENABLED` not 0): step 2 shows **Text the code to my
+- [ ] With SMS on (`SMS_ENABLED` not 0): the code step shows **Text the code to my
       mobile number instead** → "If your account has a mobile number, we
       texted a code"; the text arrives and works the same as the email code;
       a made-up username and an account with no number get the identical
       message. With `SMS_ENABLED=0` the link is not shown.
 - [ ] **Send a new code** works (once a minute); 5 wrong codes → locked
-      out for 15 minutes; **Use a different account** returns to step 1.
+      out for 15 minutes; **Use a different account** returns to step 1. Reloading the code step keeps the countdowns correct (they come from the server, not from the page).
 - [ ] My Profile → **Sign-in Details → Change password**: wrong current
       password refused; same password refused; a valid change shows a success
       message and sends the notice email.

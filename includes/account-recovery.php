@@ -90,7 +90,14 @@ function recovery_reset_send(PDO $pdo, string $identifier, string $channel = 'em
         }
     }
 
-    $_SESSION['pw_reset'] = ['identifier' => $identifier, 'id' => $id, 'since' => time()];
+    $_SESSION['pw_reset'] = [
+        'identifier' => $identifier,
+        'id' => $id,
+        'since' => time(),
+        'sent_at' => time(),
+        'channel' => $channel,
+        'hint' => recovery_destination_hint($identifier, $channel),
+    ];
     $tail = 'It expires in ' . OTP_TTL_MINUTES . ' minutes. A new code can be requested once a minute.';
     return ['ok' => true, 'message' => $channel === 'sms'
         ? "If your account has a mobile number, we texted a 6-digit code to it. {$tail}"
@@ -98,11 +105,38 @@ function recovery_reset_send(PDO $pdo, string $identifier, string $channel = 'em
 }
 
 /**
- * The code and new password were submitted.
+ * Where the code went, worded the same for a known and an unknown account. Only an address the visitor
+ * typed themselves is echoed back (masked); a username never reveals the email behind it.
+ */
+function recovery_destination_hint(string $identifier, string $channel): string
+{
+    if ($channel === 'sms') {
+        return 'the mobile number on your account';
+    }
+    if (filter_var($identifier, FILTER_VALIDATE_EMAIL) !== false) {
+        [$local, $domain] = explode('@', $identifier, 2);
+        return mb_substr($local, 0, 1) . str_repeat('*', max(2, min(6, mb_strlen($local) - 1))) . '@' . $domain;
+    }
+    return 'the email address on your account';
+}
+
+/** Seconds left on the resend wait and on the code, for the page's timers. */
+function recovery_timers(array $pending): array
+{
+    $age = time() - (int) ($pending['sent_at'] ?? $pending['since']);
+    return [
+        'resend_in' => max(0, OTP_RESEND_SECONDS - $age),
+        'expires_in' => max(0, OTP_TTL_MINUTES * 60 - $age),
+    ];
+}
+
+/**
+ * The 6-digit code was submitted. A right code unlocks the new-password step; a wrong one counts toward
+ * the login_attempts lockout.
  *
  * @return array{ok: bool, error?: string, restart?: bool}
  */
-function recovery_reset_complete(PDO $pdo, string $code, string $password, string $confirm): array
+function recovery_reset_verify(PDO $pdo, string $code): array
 {
     $p = recovery_reset_pending();
     if (!$p) {
@@ -112,10 +146,6 @@ function recovery_reset_complete(PDO $pdo, string $code, string $password, strin
         unset($_SESSION['pw_reset']);
         return ['ok' => false, 'restart' => true, 'error' => recovery_lockout_message()];
     }
-    // Password rules first: a code is single-use, so don't burn it on a typo.
-    if ($err = recovery_password_error($password, $confirm)) {
-        return ['ok' => false, 'error' => $err];
-    }
 
     $generic = ['ok' => false, 'error' => 'That code is incorrect or has expired. Check the code, or request a new one.'];
 
@@ -123,15 +153,35 @@ function recovery_reset_complete(PDO $pdo, string $code, string $password, strin
         record_failed_login($p['identifier']);
         return $generic;
     }
-    $id = (int) $p['id'];
 
-    $res = otp_check($pdo, 'reset', 'reset:resident:' . $id, $code);
+    $res = otp_check($pdo, 'reset', 'reset:resident:' . (int) $p['id'], $code);
     if (!$res['ok']) {
         if (!empty($res['wrong'])) {
             record_failed_login($p['identifier']);
         }
         return $generic;
     }
+
+    $_SESSION['pw_reset']['verified'] = true;
+    $_SESSION['pw_reset']['since'] = time(); // a fresh window for choosing the password
+    return ['ok' => true];
+}
+
+/**
+ * The new password was submitted, after the code was verified.
+ *
+ * @return array{ok: bool, error?: string, restart?: bool}
+ */
+function recovery_reset_complete(PDO $pdo, string $password, string $confirm): array
+{
+    $p = recovery_reset_pending();
+    if (!$p || empty($p['verified']) || $p['id'] === null) {
+        return ['ok' => false, 'restart' => true, 'error' => 'This reset timed out. Please start again.'];
+    }
+    if ($err = recovery_password_error($password, $confirm)) {
+        return ['ok' => false, 'error' => $err];
+    }
+    $id = (int) $p['id'];
 
     $account = otp_load_account($pdo, 'resident', $id);
     if (!$account) {
