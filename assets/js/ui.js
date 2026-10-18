@@ -1857,6 +1857,149 @@ function initOtpSteps() {
 }
 
 /**
+ * Forgot-password page (modules/resident/forgot-password.php): six code boxes over the plain code input
+ * (kept as the no-JS fallback and the value that is submitted), the expiry and resend countdowns, and the
+ * live new-password checklist.
+ */
+function initResetFlow() {
+    function clock(seconds) {
+        return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    }
+
+    const codeForm = document.querySelector('[data-code-form]');
+    if (codeForm) {
+        const real = codeForm.querySelector('input[name="code"]');
+        const row = document.createElement('div');
+        row.className = 'code-boxes';
+        const boxes = [];
+        for (let i = 0; i < 6; i++) {
+            const box = document.createElement('input');
+            box.type = 'text';
+            box.inputMode = 'numeric';
+            box.maxLength = 1;
+            box.className = 'form-input code-box';
+            box.setAttribute('aria-label', 'Digit ' + (i + 1) + ' of 6');
+            if (i === 0) {
+                box.autocomplete = 'one-time-code';
+            }
+            boxes.push(box);
+            row.appendChild(box);
+        }
+        real.hidden = true;
+        real.removeAttribute('required');
+        real.parentNode.insertBefore(row, real);
+
+        function sync() {
+            real.value = boxes.map(function (b) { return b.value; }).join('');
+            if (real.value.length === 6) {
+                codeForm.requestSubmit();
+            }
+        }
+        function fill(digits, from) {
+            digits.split('').forEach(function (d, k) {
+                if (boxes[from + k]) {
+                    boxes[from + k].value = d;
+                }
+            });
+            boxes[Math.min(from + digits.length, 5)].focus();
+            sync();
+        }
+
+        boxes.forEach(function (box, i) {
+            box.addEventListener('input', function () {
+                const digits = box.value.replace(/\D/g, '');
+                box.value = '';
+                if (digits) {
+                    fill(digits, i);
+                } else {
+                    sync();
+                }
+            });
+            box.addEventListener('keydown', function (e) {
+                if (e.key === 'Backspace' && !box.value && i > 0) {
+                    boxes[i - 1].value = '';
+                    boxes[i - 1].focus();
+                    sync();
+                } else if (e.key === 'ArrowLeft' && i > 0) {
+                    boxes[i - 1].focus();
+                } else if (e.key === 'ArrowRight' && i < 5) {
+                    boxes[i + 1].focus();
+                }
+            });
+            box.addEventListener('paste', function (e) {
+                e.preventDefault();
+                const digits = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+                if (digits) {
+                    fill(digits, digits.length === 6 ? 0 : i);
+                }
+            });
+            box.addEventListener('focus', function () { box.select(); });
+        });
+        if (codeForm.querySelector('.field-error')) {
+            boxes.forEach(function (b) {
+                b.classList.add('is-error');
+                b.addEventListener('input', function () { boxes.forEach(function (x) { x.classList.remove('is-error'); }); });
+            });
+        }
+        boxes[0].focus();
+    }
+
+    const expiry = document.querySelector('[data-expires-in]');
+    if (expiry) {
+        let left = parseInt(expiry.dataset.expiresIn, 10) || 0;
+        const tick = function () {
+            expiry.textContent = left > 0
+                ? 'The code expires in ' + clock(left) + '.'
+                : 'The code has expired. Send a new one below.';
+            expiry.classList.toggle('is-expired', left <= 0);
+            if (left > 0) {
+                left--;
+                setTimeout(tick, 1000);
+            }
+        };
+        tick();
+    }
+
+    const resend = document.querySelector('[data-resend-in]');
+    if (resend) {
+        let wait = parseInt(resend.dataset.resendIn, 10) || 0;
+        const tick = function () {
+            resend.disabled = wait > 0;
+            resend.textContent = wait > 0 ? 'Send a new code (in ' + clock(wait) + ')' : 'Send a new code';
+            if (wait > 0) {
+                wait--;
+                setTimeout(tick, 1000);
+            }
+        };
+        tick();
+    }
+
+    const pwForm = document.querySelector('[data-pw-rules]');
+    if (pwForm) {
+        const input = pwForm.querySelector('input[name="password"]');
+        const lengthRule = pwForm.querySelector('[data-rule="length"]');
+        const meter = pwForm.querySelector('.pw-meter');
+        const bar = meter.querySelector('.pw-meter-bar');
+        const label = meter.querySelector('.pw-meter-label');
+        const min = parseInt(lengthRule.dataset.min, 10);
+        const levels = [['Weak', 'weak'], ['Okay', 'okay'], ['Strong', 'strong']];
+
+        input.addEventListener('input', function () {
+            const v = input.value;
+            lengthRule.classList.toggle('is-met', v.length >= min);
+            meter.hidden = v.length === 0;
+            let score = 0;
+            if (v.length >= min) {
+                score = 1 + (v.length >= 12 ? 1 : 0) + (/[a-z]/.test(v) && /[A-Z]/.test(v) && /\d/.test(v) ? 1 : 0);
+            }
+            const level = levels[Math.min(Math.max(score - 1, 0), 2)];
+            bar.className = 'pw-meter-bar is-' + level[1];
+            label.textContent = level[0];
+        });
+    }
+}
+
+/**
  * MOBILE_NAV_BREAKPOINT  below this width, Login goes to a real page
  * (modules/resident/login-page.php) instead of opening the modal: no
  * address bar for a dialog, and the back button doesn't close it
@@ -2111,6 +2254,7 @@ function initUI() {
     initLoginModal();
     initLoginPage();
     initOtpSteps();
+    initResetFlow();
     initScrollFadeIn();
     initChatbot();
     initFormValidation();

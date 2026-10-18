@@ -35,7 +35,7 @@ The figure above displays the login of a resident. On a phone it opens as a full
 
 **Password**: A field for the password. The characters are hidden, and a button shows them when needed.
 
-**Forgot password?**: A link that starts the recovery of the password.
+**Forgot password?**: A link that starts the recovery of the password in three steps shown at the top of the page: find the account, enter the six-digit code, and choose a new password.
 
 **Log In**: Checks the account. When login codes are turned on, a six-digit code is sent to the email of the resident and typed in a second step. A wrong password, an unknown account and an account of a resident who is marked deceased or moved out all get the same message, so the page does not tell which one it is.
 

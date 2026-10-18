@@ -36,7 +36,7 @@ as described in the next pages. Each user sees only the modules of the role.
 2. Type your **Username or Email** and your **Password**. Press the eye icon to see the password you typed.
 3. Press **Log In**. If your account asks for a login code, type the six-digit code sent to your email. After you log in, you land on **My Profile**, and the side menu lists the services.
 4. If you do not have an account, press **Create an Account**.
-5. If you forgot your password, press **Forgot password?**.
+5. If you forgot your password, press **Forgot password?**. The page has three steps: type your username or email, type the six-digit code we send you, then choose a new password. The code expires after 10 minutes, and you can ask for a new one after one minute.
 6. If the page says **User not found or incorrect password.**, check what you typed. The same message appears for a wrong password, an unknown account and an account that the barangay marked as deceased or moved out, so it does not tell which one it is. For an account that is still waiting for approval, the page tells you so.
 
 ## Sign-Up Instruction

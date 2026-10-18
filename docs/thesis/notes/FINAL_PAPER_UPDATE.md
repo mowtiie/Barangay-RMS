@@ -18,3 +18,4 @@
   The names live in `testing/functionality_names.py`.
 - Paper: replace Tables 37 to 86 with the 53 tables of `extracts/Test-Tables.docx` (Tables 37 to 89, built by `testing/build-test-tables.php`); every table after Table 86
   moves down by three. Also drop the `survey_round_ranges` data dictionary table (Table 35), which no longer exists.
+- Forgot Password (resident): now three steps (Find account, Enter code, New password) with six code boxes, expiry and resend countdowns, a masked destination and a live password checklist. The code is checked before the password form appears. Update the Forgot Password screenshots and the Users Guide step if they show the old single form.
