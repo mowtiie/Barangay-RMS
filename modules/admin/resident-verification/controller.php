@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/sms-helper.php';
 
 // Single action (approve/reject a registration)  module 2.8.4 key.
 require_permission('resident_verification.decide');
@@ -82,6 +83,7 @@ if ($decision === 'approve') {
 
     if ($update->rowCount() > 0) {
         log_activity($staff_id, "Approved resident registration #$id");
+        sms_notify_resident($pdo, $id, 'Your registration is approved. You can now log in to the resident portal.');
         $after_approve("$full_name has been verified and can now log in.");
     }
 
@@ -103,6 +105,7 @@ $update->execute([VERIFICATION_REJECTED, $staff_id, $reason, $id]);
 
 if ($update->rowCount() > 0) {
     log_activity($staff_id, "Rejected resident registration #$id  reason: $reason");
+    sms_notify_resident($pdo, $id, 'Your registration was not approved. Reason: ' . $reason . ' Visit the Barangay Hall if you need help.');
     redirect('index.php', "$full_name's registration has been rejected.", 'success');
 }
 

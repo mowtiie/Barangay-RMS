@@ -469,7 +469,7 @@ $email_pending = recovery_email_pending((int) $_SESSION['user_id']);
                 <div class="form-group">
                     <label for="new_password">New password</label>
                     <input type="password" id="new_password" name="new_password" class="form-input" minlength="8" autocomplete="new-password" required>
-                    <span class="form-help">At least 8 characters.</span>
+                    <span class="form-help">8 to 64 characters, with an uppercase letter, a lowercase letter, a number and a symbol.</span>
                 </div>
                 <div class="form-group">
                     <label for="new_password_confirm">Confirm new password</label>

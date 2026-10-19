@@ -127,7 +127,7 @@ $message = get_message();
                 <div class="form-group">
                     <label for="password">New password</label>
                     <input type="password" id="password" name="password" class="form-input" minlength="<?= RECOVERY_PASSWORD_MIN ?>" autocomplete="new-password" required autofocus>
-                    <span class="form-help">At least <?= RECOVERY_PASSWORD_MIN ?> characters, and not the temporary one.</span>
+                    <span class="form-help">8 to 64 characters, with an uppercase letter, a lowercase letter, a number and a symbol. It must not be the temporary one.</span>
                 </div>
                 <div class="form-group">
                     <label for="password_confirm">Confirm new password</label>

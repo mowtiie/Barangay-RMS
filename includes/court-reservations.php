@@ -281,7 +281,7 @@ function court_notify_resident(PDO $pdo, array $reservation, string $message): v
         $stmt->execute([$resident_id]);
         $contact = $stmt->fetchColumn() ?: null;
     }
-    send_sms_notification($contact, $message);
+    send_sms_notification($contact, BARANGAY_NAME . ': ' . $message);
 }
 
 /* ---------------------------------------------------------------------

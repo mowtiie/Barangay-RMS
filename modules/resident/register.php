@@ -608,7 +608,7 @@ require __DIR__ . '/partials/header.php';
                     <div class="form-group">
                         <label for="password">Password *</label>
                         <input type="password" id="password" name="password" class="form-input" minlength="8" required>
-                        <span class="form-help">At least 8 characters.</span>
+                        <span class="form-help">8 to 64 characters, with an uppercase letter, a lowercase letter, a number and a symbol. It must not contain your username.</span>
                     </div>
                     <div class="form-group">
                         <label for="password_confirm">Confirm Password *</label>

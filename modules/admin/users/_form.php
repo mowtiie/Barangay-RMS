@@ -116,7 +116,7 @@ $user = $user ?? [];
         >
         <small class="text-muted"><?= $is_edit
             ? 'Leave blank to keep the current password. A new one is temporary: the person must change it at their next login.'
-            : 'At least 8 characters. The person must choose their own at first login. Hand it over privately, never in a group chat.' ?></small>
+            : '8 to 64 characters, with an uppercase letter, a lowercase letter, a number and a symbol. The person must choose their own at first login. Hand it over privately, never in a group chat.' ?></small>
     </div>
 
     <div class="form-group">
