@@ -87,13 +87,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $contact_no = $contact_normalized; // 09XXXXXXXXX, so SMS reaches it
     }
-    if (strlen($username) < 4) {
-        $errors[] = 'Username must be at least 4 characters.';
-    } elseif (strlen($username) > 30 || !preg_match('/^[A-Za-z0-9._-]+$/', $username)) {
-        $errors[] = 'Username can be up to 30 characters: letters, digits, periods, hyphens and underscores only.';
+    if ($username_problem = input_username_error($username)) {
+        $errors[] = $username_problem;
     }
-    if (strlen($password) < 8) {
-        $errors[] = 'Password must be at least 8 characters.';
+    if ($password_problem = input_password_error($password, $username)) {
+        $errors[] = $password_problem;
     }
     if ($password !== $password_confirm) {
         $errors[] = 'Password and confirmation do not match.';
@@ -596,7 +594,7 @@ require __DIR__ . '/partials/header.php';
                 <h3 class="register-section-title" id="rs-login">Contact and login</h3>
                 <div class="form-group">
                     <label for="contact_no">Contact Number *</label>
-                    <input type="tel" id="contact_no" name="contact_no" class="form-input" value="<?= esc($old['contact_no']) ?>" inputmode="tel" autocomplete="tel" maxlength="20" pattern="[0-9+ \(\)\.\-]{7,20}" title="Numbers only, for example 09171234567" data-phone-input required>
+                    <input type="tel" id="contact_no" name="contact_no" class="form-input" value="<?= esc($old['contact_no']) ?>" inputmode="tel" autocomplete="tel" placeholder="09171234567" data-phone-input="mobile" required>
                     <span class="form-help">Numbers only, for example 09171234567. We text you updates about your requests and reservations.</span>
                 </div>
 

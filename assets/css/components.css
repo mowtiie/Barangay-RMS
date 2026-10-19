@@ -4178,6 +4178,12 @@ table[data-selectable] tbody tr td.text-center {
 .otp-links p {
     margin: 0 0 var(--spacing-8);
 }
+.otp-switch {
+    margin: var(--spacing-16) 0;
+}
+.otp-switch p {
+    margin: 0 0 var(--spacing-8);
+}
 .email-confirm {
     display: flex;
     gap: var(--spacing-8);
@@ -4804,5 +4810,14 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 .pw-meter[hidden] {
+    display: none;
+}
+
+.field-msg {
+    margin: var(--spacing-4, 4px) 0 0;
+    font-size: var(--font-size-small);
+    color: var(--color-danger);
+}
+.field-msg[hidden] {
     display: none;
 }

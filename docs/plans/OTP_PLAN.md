@@ -56,10 +56,13 @@ Until step 3 the session only holds a pending marker
 `require_permission()` check.
 
 **Channel at login:** the code always goes to the account's email first.
-The code step offers **"Didn't get it? Send by SMS instead"** to the
-account's contact number (hidden if there is none), after the 60-second
-resend wait, so SMS is only spent when email has actually failed. The
-SMS fallback counts toward the same rate limits.
+The code step shows **"Text the code to (masked number) instead"** at once
+(2026-10-19), without waiting for the email timeout, and after an SMS it
+offers "Email the code instead". The 60-second resend wait is per channel,
+so switching is immediate; email and SMS share the same hourly caps
+(`OTP_HOURLY_LIMIT`, `OTP_IP_HOURLY_LIMIT`). A new code replaces the
+earlier open one. With no mobile number, the Barangay Hall note shows
+straight away.
 
 **Existing accounts:** the first successful code login also sets
 `email_verified_at`, so no separate "confirm your email" campaign is needed.

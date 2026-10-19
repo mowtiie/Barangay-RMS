@@ -131,3 +131,31 @@ function input_dob_error(?string $dob, bool $required = true): ?string
     }
     return null;
 }
+
+const INPUT_PASSWORD_MIN = 8;
+const INPUT_PASSWORD_MAX = 64;
+
+/** Why a chosen password is not acceptable, or null. Same rules as the checklist in assets/js/ui.js (bindFieldRule). */
+function input_password_error(string $password, string $username = ''): ?string
+{
+    $len = mb_strlen($password);
+    if ($len < INPUT_PASSWORD_MIN || $len > INPUT_PASSWORD_MAX) {
+        return 'Password must be ' . INPUT_PASSWORD_MIN . ' to ' . INPUT_PASSWORD_MAX . ' characters.';
+    }
+    if (!preg_match('/[a-z]/', $password) || !preg_match('/[A-Z]/', $password) || !preg_match('/\d/', $password) || !preg_match('/[^A-Za-z0-9\s]/', $password)) {
+        return 'Password must include a lowercase letter, an uppercase letter, a number and a symbol.';
+    }
+    if (mb_strlen($username) >= 3 && stripos($password, $username) !== false) {
+        return 'Password must not contain your username.';
+    }
+    return null;
+}
+
+/** Username: 4 to 30 letters, digits, dots, hyphens, underscores; starts and ends with a letter or digit. */
+function input_username_error(string $username): ?string
+{
+    if (!preg_match('/^[A-Za-z0-9](?:[A-Za-z0-9._-]{2,28}[A-Za-z0-9])$/', $username)) {
+        return 'Username must be 4 to 30 characters: letters, digits, periods, hyphens and underscores, starting and ending with a letter or digit.';
+    }
+    return null;
+}

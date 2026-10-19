@@ -140,8 +140,8 @@ function validate_user_input(array $post, ?int $exclude_id = null): array {
     if (!is_valid_email($data['email'])) {
         $errors[] = 'Please enter a valid email address.';
     }
-    if (strlen($data['username']) < 4) {
-        $errors[] = 'Username must be at least 4 characters.';
+    if ($username_problem = input_username_error($data['username'])) {
+        $errors[] = $username_problem;
     }
 
     // user_access must be a real row in the lookup table. That table
@@ -202,8 +202,8 @@ function handle_add(): void {
     $password = $_POST['password'] ?? '';
     $password_confirm = $_POST['password_confirm'] ?? '';
     // A temporary password: the person must choose their own at their first login (users.must_change_password).
-    if (strlen($password) < 8) {
-        $errors[] = 'Password must be at least 8 characters.';
+    if ($password_problem = input_password_error($password, trim($_POST['username'] ?? ''))) {
+        $errors[] = $password_problem;
     }
     if ($password !== $password_confirm) {
         $errors[] = 'Password and confirmation do not match.';
@@ -299,8 +299,8 @@ function handle_edit(): void {
     $password_confirm = $_POST['password_confirm'] ?? '';
     $new_hash = null;
     if ($password !== '' || $password_confirm !== '') {
-        if (strlen($password) < 8) {
-            $errors[] = 'Password must be at least 8 characters.';
+        if ($password_problem = input_password_error($password, trim($_POST['username'] ?? ''))) {
+            $errors[] = $password_problem;
         }
         if ($password !== $password_confirm) {
             $errors[] = 'Password and confirmation do not match.';

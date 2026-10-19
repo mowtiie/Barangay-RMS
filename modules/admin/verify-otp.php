@@ -30,10 +30,12 @@ if (!$account) {
 $state = $_SESSION['otp_pending']['state'] ?? otp_login_state($account);
 unset($_SESSION['otp_pending']['state']);
 if (empty($state['error'])) {
-    $stmt = $pdo->prepare('SELECT TIMESTAMPDIFF(SECOND, MAX(date_added), NOW()) FROM otp_codes WHERE account_key = ? AND send_failed = 0');
-    $stmt->execute([otp_account_key('staff', (int) $account['id'])]);
-    $since = $stmt->fetchColumn();
-    $state['resend_in'] = $since === null ? 0 : max(0, OTP_RESEND_SECONDS - (int) $since);
+    $key = otp_account_key('staff', (int) $account['id']);
+    $state['resend_in'] = otp_resend_wait($pdo, $key, 'email');
+    $state['sms_in'] = otp_resend_wait($pdo, $key, 'sms');
+    $stmt = $pdo->prepare('SELECT channel FROM otp_codes WHERE account_key = ? AND send_failed = 0 ORDER BY id DESC LIMIT 1');
+    $stmt->execute([$key]);
+    $state['channel'] = $stmt->fetchColumn() === 'sms' ? 'sms' : 'email';
 }
 ?>
 <!DOCTYPE html>
