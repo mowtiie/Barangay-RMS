@@ -33,7 +33,8 @@ if (!$submission) {
 }
 
 $data = json_decode($submission['submitted_data'], true) ?: [];
-$match = find_matching_resident($pdo, $data);
+$own = survey_own_resident($pdo, $submission, $data);
+$match = $own ?? find_matching_resident($pdo, $data);
 $similar = find_similar_residents($pdo, $data, $match ? (int) $match['id'] : null);
 $similar_pending = find_similar_pending($pdo, $data, (int) $submission['id']);
 $is_pending = $submission['verification_status'] === VERIFICATION_PENDING;
@@ -232,6 +233,13 @@ $message = get_message();
                                 <?= csrf_input() ?>
                                 <input type="hidden" name="id" value="<?= (int) $submission['id'] ?>">
 
+                                <?php if ($own): ?>
+                                    <input type="hidden" name="merge_mode" value="existing">
+                                    <p class="text-muted">
+                                        This resident submitted their own census from their portal account, so the answers update their existing
+                                        record (resident #<?= (int) $own['id'] ?>). No new record is created.
+                                    </p>
+                                <?php else: ?>
                                 <label class="merge-option">
                                     <input type="radio" name="merge_mode" value="new" checked>
                                     <strong>Genuinely new resident</strong>  insert a brand-new Resident Records row from the submitted answers.
@@ -241,13 +249,14 @@ $message = get_message();
                                     <strong>Update to an existing resident</strong>  apply the submitted answers on top of resident #<?= $match ? (int) $match['id'] : '' ?>.
                                     <?php if (!$match): ?><em>(no match found  unavailable)</em><?php endif; ?>
                                 </label>
+                                <?php endif; ?>
 
                                 <?php if ($photo_uri): ?>
                                     <div class="form-group" style="margin-top:var(--spacing-16);">
                                         <label class="photo-check">
-                                            <input type="checkbox" name="use_photo" value="1">
-                                            <span>I checked the ID photo above: it clearly shows this person's face. Use it as their
-                                            Resident Records photo (printed on their Barangay ID)<?= $current_photo ? ', replacing the current one' : '' ?>.</span>
+                                            <input type="checkbox" name="use_photo" value="1" checked>
+                                            <span>Use the ID photo above as their Resident Records photo (printed on their Barangay ID)<?= $current_photo ? ', replacing the current one' : '' ?>.
+                                            Check that it clearly shows this person's face, and untick this if it does not.</span>
                                         </label>
                                     </div>
                                 <?php endif; ?>

@@ -187,7 +187,11 @@ function handle_decide(): void
     // a reviewer choosing "existing" can only ever land on whatever
     // find_matching_resident() independently finds for THIS submission's
     // own data, exactly what review.php showed them.
-    $match = $merge_mode === 'existing' ? find_matching_resident($pdo, $data) : null;
+    $own = survey_own_resident($pdo, $submission, $data);
+    if ($own && $merge_mode === 'new') {
+        redirect('review.php?id=' . $id, 'This resident already has a record. Their census updates it; it cannot be added as a new resident.', 'error');
+    }
+    $match = $merge_mode === 'existing' ? ($own ?? find_matching_resident($pdo, $data)) : null;
     if ($merge_mode === 'existing' && !$match) {
         redirect('review.php?id=' . $id, 'No matching resident record could be found  choose "genuinely new resident" instead.', 'error');
     }
@@ -342,7 +346,7 @@ function handle_bulk_verify(): void
             $skipped['household']++; // reported by someone else (household report): a person looks at it first
             continue;
         }
-        if (find_matching_resident($pdo, $data) || find_similar_residents($pdo, $data, null, false, 1) || survey_head_conflict($pdo, $data) !== null) {
+        if (survey_own_resident($pdo, $row, $data) || find_matching_resident($pdo, $data) || find_similar_residents($pdo, $data, null, false, 1) || survey_head_conflict($pdo, $data) !== null) {
             $skipped['flagged']++; // a second Head for the household needs a person to look at it too
             continue;
         }
