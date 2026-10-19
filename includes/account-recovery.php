@@ -21,8 +21,8 @@ const RECOVERY_PASSWORD_MIN = 8;      // same minimum as registration (register.
 /** Why a new password is not acceptable, or null if it is. */
 function recovery_password_error(string $password, string $confirm): ?string
 {
-    if (strlen($password) < RECOVERY_PASSWORD_MIN) {
-        return 'Your new password must be at least ' . RECOVERY_PASSWORD_MIN . ' characters.';
+    if ($problem = input_password_error($password)) {
+        return $problem;
     }
     if ($password !== $confirm) {
         return 'The two passwords do not match.';

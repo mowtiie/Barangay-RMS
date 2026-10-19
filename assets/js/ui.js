@@ -1675,23 +1675,46 @@ function showOtpStep(step, state, onBack) {
     const infoBox = q('[data-otp-info]');
     const resendBtn = q('[data-otp-resend]');
     const countdown = q('[data-otp-countdown]');
-    const smsRow = q('[data-otp-sms-row]');
-    const smsBtn = q('[data-otp-sms]');
+    const resendRow = q('[data-otp-resend-row]');
+    const switchRow = q('[data-otp-switch]');
+    const switchLabel = q('[data-otp-switch-label]');
+    const switchBtn = q('[data-otp-switch-btn]');
+    const switchCountdown = q('[data-otp-switch-countdown]');
     const help = q('[data-otp-help]');
     const backBtn = q('[data-otp-back]');
     const backLink = step.querySelector('.otp-links a');
 
     step._otpOnBack = onBack;
-    step._otpCanSms = !!state.can_sms;
+    // Email and SMS each have their own resend wait; switching channel is immediate.
+    // Read through step._otp everywhere: the handlers below are bound only once.
+    const channel0 = state.channel === 'sms' ? 'sms' : 'email';
+    step._otp = {
+        canSms: !!state.can_sms,
+        dest: { email: state.destination || '', sms: state.sms_to || '' },
+        wait: { email: 0, sms: 0 },
+        current: channel0,
+        hasCode: !!state.destination || channel0 === 'sms'
+    };
 
-    if (state.destination) {
-        q('[data-otp-dest]').textContent = state.destination;
-        q('[data-otp-sent]').hidden = false;
-    } else {
-        q('[data-otp-sent]').hidden = true;
-    }
-    if (state.sms_to) {
-        q('[data-otp-sms-to]').textContent = state.sms_to;
+    function render() {
+        const s = step._otp;
+        const other = s.current === 'email' ? 'sms' : 'email';
+        q('[data-otp-sent]').hidden = !s.hasCode;
+        q('[data-otp-verb]').textContent = s.current === 'sms' ? 'texted' : 'emailed';
+        q('[data-otp-dest]').textContent = s.dest[s.current];
+        const canOther = other === 'sms' ? s.canSms : !!s.dest.email;
+        resendRow.hidden = !s.hasCode;
+        resendBtn.textContent = s.current === 'sms' ? 'Resend text' : 'Resend code';
+        resendBtn.disabled = s.wait[s.current] > 0;
+        countdown.textContent = s.wait[s.current] > 0 ? '(available in ' + s.wait[s.current] + 's)' : '';
+        switchRow.hidden = !canOther;
+        help.hidden = s.canSms || !!s.dest.email;
+        if (canOther) {
+            switchLabel.textContent = other === 'sms' ? 'Can\'t get the email?' : 'Can\'t get the text?';
+            switchBtn.textContent = other === 'sms' ? 'Text the code to ' + s.dest.sms + ' instead' : 'Email the code to ' + s.dest.email + ' instead';
+            switchBtn.disabled = s.wait[other] > 0;
+            switchCountdown.textContent = s.wait[other] > 0 ? '(available in ' + s.wait[other] + 's)' : '';
+        }
     }
 
     function showMessage(box, text) {
@@ -1703,25 +1726,19 @@ function showOtpStep(step, state, onBack) {
         }
     }
 
-    function startCountdown(seconds) {
+    // Sets one channel's wait and (re)starts the shared one-second ticker.
+    function startCountdown(channel, seconds) {
+        const s = step._otp;
+        s.wait[channel] = Math.max(0, parseInt(seconds, 10) || 0);
         clearInterval(step._otpTimer);
-        let left = Math.max(0, parseInt(seconds, 10) || 0);
         const tick = function () {
-            if (left > 0) {
-                resendBtn.disabled = true;
-                smsBtn.disabled = true;
-                countdown.textContent = '(available in ' + left + 's)';
-                left -= 1;
+            const running = s.wait.email > 0 || s.wait.sms > 0;
+            render();
+            if (!running) {
+                clearInterval(step._otpTimer);
                 return;
             }
-            clearInterval(step._otpTimer);
-            resendBtn.disabled = false;
-            smsBtn.disabled = false;
-            countdown.textContent = '';
-            // The SMS fallback (and the "visit the hall" note when there's
-            // no number) only appear once the email had time to arrive.
-            smsRow.hidden = !step._otpCanSms;
-            help.hidden = step._otpCanSms;
+            ['email', 'sms'].forEach(function (c) { s.wait[c] = Math.max(0, s.wait[c] - 1); });
         };
         tick();
         step._otpTimer = setInterval(tick, 1000);
@@ -1748,10 +1765,16 @@ function showOtpStep(step, state, onBack) {
 
     function resend(channel) {
         resendBtn.disabled = true;
-        smsBtn.disabled = true;
+        switchBtn.disabled = true;
         post({ action: 'resend', channel: channel })
             .then(function (data) {
+                const s = step._otp;
                 if (data.ok) {
+                    s.current = channel;
+                    s.hasCode = true;
+                    if (data.destination) {
+                        s.dest[channel] = data.destination;
+                    }
                     showMessage(infoBox, data.message);
                     codeInput.value = '';
                     codeInput.focus();
@@ -1761,11 +1784,11 @@ function showOtpStep(step, state, onBack) {
                 } else {
                     showMessage(errorBox, data.error);
                 }
-                startCountdown(data.resend_in || 0);
+                startCountdown(channel, data.resend_in || 0);
             })
             .catch(function () {
                 showMessage(errorBox, 'Something went wrong. Please check your connection and try again.');
-                startCountdown(0);
+                startCountdown(channel, 0);
             });
     }
 
@@ -1799,7 +1822,7 @@ function showOtpStep(step, state, onBack) {
                     showMessage(errorBox, data.error);
                     codeInput.select();
                     if (data.expired) {
-                        startCountdown(0); // let them request a new one now
+                        startCountdown(step._otp.current, 0); // let them request a new one now
                     }
                 })
                 .catch(function () {
@@ -1820,8 +1843,8 @@ function showOtpStep(step, state, onBack) {
             }
         });
 
-        resendBtn.addEventListener('click', function () { resend('email'); });
-        smsBtn.addEventListener('click', function () { resend('sms'); });
+        resendBtn.addEventListener('click', function () { resend(step._otp.current); });
+        switchBtn.addEventListener('click', function () { resend(step._otp.current === 'email' ? 'sms' : 'email'); });
         if (backBtn) {
             backBtn.addEventListener('click', function () {
                 clearInterval(step._otpTimer);
@@ -1833,11 +1856,10 @@ function showOtpStep(step, state, onBack) {
     }
 
     step.hidden = false;
-    smsRow.hidden = true;
-    help.hidden = true;
     showMessage(errorBox, state.error || '');
     codeInput.value = '';
-    startCountdown(state.resend_in === undefined ? 60 : state.resend_in);
+    step._otp.wait.sms = Math.max(0, parseInt(state.sms_in, 10) || 0);
+    startCountdown('email', state.resend_in === undefined ? 60 : state.resend_in);
     codeInput.focus();
 }
 
@@ -1972,30 +1994,6 @@ function initResetFlow() {
             }
         };
         tick();
-    }
-
-    const pwForm = document.querySelector('[data-pw-rules]');
-    if (pwForm) {
-        const input = pwForm.querySelector('input[name="password"]');
-        const lengthRule = pwForm.querySelector('[data-rule="length"]');
-        const meter = pwForm.querySelector('.pw-meter');
-        const bar = meter.querySelector('.pw-meter-bar');
-        const label = meter.querySelector('.pw-meter-label');
-        const min = parseInt(lengthRule.dataset.min, 10);
-        const levels = [['Weak', 'weak'], ['Okay', 'okay'], ['Strong', 'strong']];
-
-        input.addEventListener('input', function () {
-            const v = input.value;
-            lengthRule.classList.toggle('is-met', v.length >= min);
-            meter.hidden = v.length === 0;
-            let score = 0;
-            if (v.length >= min) {
-                score = 1 + (v.length >= 12 ? 1 : 0) + (/[a-z]/.test(v) && /[A-Z]/.test(v) && /\d/.test(v) ? 1 : 0);
-            }
-            const level = levels[Math.min(Math.max(score - 1, 0), 2)];
-            bar.className = 'pw-meter-bar is-' + level[1];
-            label.textContent = level[0];
-        });
     }
 }
 
@@ -2260,11 +2258,11 @@ function initUI() {
     initFormValidation();
     initSubmitProtection();
     initFaqFilter();
-    initPhoneInputs();
     initDestructiveActions();
     initTableSelection();
     initListFilters();
     initPasswordToggle();
+    initFieldRules();
     initAlertAutoDismiss();
     initLightbox();
     initImagePreview();
@@ -3187,16 +3185,245 @@ function initFaqFilter() {
 }
 
 /**
- * Phone fields (data-phone-input): typing or pasting anything but digits and the usual separators
- * (+ space ( ) . -) is dropped on the spot. The server still validates the number.
+ * Field rules, applied to every form from the field's name/type (or data-validate="name|mobile|email|username|new-password"):
+ * disallowed characters are dropped as you type, the length is capped, and a message shows under the field after it
+ * is left. A failing field also blocks submit (setCustomValidity). Mirrors includes/input-validation.php, which is
+ * the real check. data-phone-input="mobile" is the strict 11-digit 09 form (registration).
  */
-function initPhoneInputs() {
-    document.querySelectorAll('input[data-phone-input]').forEach(function (input) {
-        input.addEventListener('input', function () {
-            const clean = input.value.replace(/[^0-9+ ().-]/g, '');
-            if (clean !== input.value) {
-                input.value = clean;
-            }
+const NAME_FIELDS = ['firstname', 'midname', 'lastname', 'emergency_name'];
+const PHONE_FIELDS = ['contact_no', 'emergency_contact'];
+const PASSWORD_RULES = [
+    ['length', 'At least 8 characters', function (v) { return v.length >= 8; }],
+    ['lower', 'A lowercase letter', function (v) { return /[a-z]/.test(v); }],
+    ['upper', 'An uppercase letter', function (v) { return /[A-Z]/.test(v); }],
+    ['digit', 'A number', function (v) { return /\d/.test(v); }],
+    ['symbol', 'A symbol (for example ! @ # $ %)', function (v) { return /[^A-Za-z0-9\s]/.test(v); }]
+];
+
+function fieldKind(input, form) {
+    if (input.dataset.validate) {
+        return input.dataset.validate;
+    }
+    const last = (input.name || '').replace(/\]$/, '').split('[').pop();
+    if (input.type === 'password') {
+        if (input.autocomplete !== 'new-password') {
+            return '';
+        }
+        return /_confirm$/.test(last) ? 'confirm-password' : 'new-password';
+    }
+    if (input.type === 'email' || last === 'email') {
+        return 'email';
+    }
+    if (input.type === 'tel' || 'phoneInput' in input.dataset || PHONE_FIELDS.indexOf(last) !== -1) {
+        return 'mobile';
+    }
+    if (NAME_FIELDS.indexOf(last) !== -1 && input.type === 'text') {
+        return 'name';
+    }
+    if (last === 'username' && form.querySelector('input[autocomplete="new-password"]')) {
+        return 'username';
+    }
+    return '';
+}
+
+function initFieldRules() {
+    function bindAll() {
+        document.querySelectorAll('form').forEach(function (form) {
+            form.querySelectorAll('input').forEach(function (input) {
+                if (input._fieldRule) {
+                    return;
+                }
+                const kind = fieldKind(input, form);
+                if (kind) {
+                    input._fieldRule = true;
+                    bindFieldRule(form, input, kind);
+                }
+            });
         });
+    }
+    bindAll();
+    // Rows added later (household members, repeaters) get the same rules.
+    new MutationObserver(bindAll).observe(document.body, { childList: true, subtree: true });
+}
+
+function bindFieldRule(form, input, kind) {
+    const strict = input.dataset.phoneInput === 'mobile';
+    let touched = false;
+    let msg = null;
+    let rules = null;
+    let meter = null;
+
+    function showMessage(text) {
+        if (kind === 'new-password') {
+            return;
+        }
+        if (!msg) {
+            msg = document.createElement('p');
+            msg.className = 'field-msg';
+            msg.id = (input.id || input.name) + '-msg';
+            msg.setAttribute('role', 'alert');
+            const anchor = input.closest('.password-field') || input;
+            anchor.insertAdjacentElement('afterend', msg);
+            input.setAttribute('aria-describedby', ((input.getAttribute('aria-describedby') || '') + ' ' + msg.id).trim());
+        }
+        msg.textContent = text;
+        msg.hidden = text === '';
+        input.classList.toggle('is-invalid', text !== '');
+        input.setAttribute('aria-invalid', text !== '' ? 'true' : 'false');
+    }
+
+    function problem() {
+        const v = input.value;
+        if (v === '') {
+            return '';
+        }
+        switch (kind) {
+            case 'name':
+                return /^\p{L}/u.test(v.trim()) ? '' : 'Start with a letter. Names can have letters, spaces, periods, hyphens and apostrophes only.';
+            case 'mobile':
+                if (strict) {
+                    return /^09\d{9}$/.test(v) ? '' : 'Enter an 11-digit mobile number starting with 09, for example 09171234567.';
+                }
+                return /^(\+?63|0)9\d{9}$/.test(v) || /^0[1-8]\d{7,9}$/.test(v) ? '' : 'Enter a Philippine mobile number like 09171234567 (or a landline with its area code).';
+            case 'email':
+                return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Enter a valid email address, for example name@example.com.';
+            case 'username':
+                return /^[A-Za-z0-9](?:[A-Za-z0-9._-]{2,28}[A-Za-z0-9])$/.test(v) ? '' : 'Use 4 to 30 letters, numbers, dots, hyphens or underscores. Start and end with a letter or number.';
+            case 'new-password': {
+                const user = form.querySelector('input[name="username"]');
+                if (user && user.value.length >= 3 && v.toLowerCase().indexOf(user.value.toLowerCase()) !== -1) {
+                    return 'Your password must not contain your username.';
+                }
+                return PASSWORD_RULES.every(function (r) { return r[2](v); }) ? '' : 'Your password must meet every requirement listed below.';
+            }
+            case 'confirm-password': {
+                const main = form.querySelector('input[name="' + input.name.replace(/_confirm$/, '') + '"]');
+                return !main || main.value === v ? '' : 'The two passwords do not match.';
+            }
+        }
+        return '';
+    }
+
+    function sanitize() {
+        let v = input.value;
+        switch (kind) {
+            case 'name':
+                v = v.replace(/[^\p{L}\p{M} .'’-]/gu, '');
+                break;
+            case 'mobile':
+                if (strict) {
+                    v = v.replace(/\D/g, '');
+                    if (v.length > 11 && /^63/.test(v)) {
+                        v = '0' + v.slice(2);
+                    }
+                    v = v.slice(0, 11);
+                } else {
+                    v = v.replace(/(?!^\+)[^0-9]/g, '').slice(0, 13);
+                }
+                break;
+            case 'email':
+                v = v.replace(/\s/g, '');
+                break;
+            case 'username':
+                v = v.replace(/[^A-Za-z0-9._-]/g, '');
+                break;
+        }
+        if (v !== input.value) {
+            input.value = v;
+        }
+    }
+
+    function refresh(show) {
+        const text = problem();
+        input.setCustomValidity(text);
+        if (rules) {
+            const v = input.value;
+            rules.forEach(function (li) {
+                const r = PASSWORD_RULES.filter(function (x) { return x[0] === li.dataset.rule; })[0];
+                li.classList.toggle('is-met', r[2](v));
+            });
+            meter.hidden = v === '';
+            const met = PASSWORD_RULES.filter(function (r) { return r[2](v); }).length;
+            const level = met < 5 ? ['Weak', 'weak'] : (v.length >= 12 ? ['Strong', 'strong'] : ['Okay', 'okay']);
+            meter.querySelector('.pw-meter-bar').className = 'pw-meter-bar is-' + level[1];
+            meter.querySelector('.pw-meter-label').textContent = level[0];
+        }
+        if (show || touched) {
+            showMessage(text);
+        }
+        if (kind === 'new-password') {
+            const confirm = form.querySelector('input[name="' + input.name + '_confirm"]');
+            if (confirm) {
+                confirm.dispatchEvent(new Event('rulecheck'));
+            }
+        }
+    }
+
+    if (kind === 'name') {
+        input.maxLength = 50;
+    } else if (kind === 'mobile') {
+        input.maxLength = strict ? 11 : 13;
+        input.inputMode = 'tel';
+        if (strict) {
+            input.pattern = '09[0-9]{9}';
+            input.title = 'An 11-digit mobile number starting with 09, for example 09171234567';
+        } else {
+            input.removeAttribute('pattern');
+        }
+    } else if (kind === 'email') {
+        input.maxLength = 50;
+    } else if (kind === 'username') {
+        input.maxLength = 30;
+    } else if (kind === 'new-password') {
+        input.maxLength = 64;
+        input.removeAttribute('minlength');
+        const ul = document.createElement('ul');
+        ul.className = 'pw-rules';
+        ul.setAttribute('aria-live', 'polite');
+        PASSWORD_RULES.forEach(function (r) {
+            const li = document.createElement('li');
+            li.dataset.rule = r[0];
+            li.textContent = r[1];
+            ul.appendChild(li);
+        });
+        meter = document.createElement('div');
+        meter.className = 'pw-meter';
+        meter.hidden = true;
+        meter.innerHTML = '<span class="pw-meter-bar"></span><span class="pw-meter-label"></span>';
+        const anchor = input.closest('.password-field') || input;
+        anchor.insertAdjacentElement('afterend', ul);
+        ul.insertAdjacentElement('afterend', meter);
+        rules = Array.from(ul.children);
+
+        const caps = document.createElement('p');
+        caps.className = 'field-msg';
+        caps.hidden = true;
+        caps.textContent = 'Caps Lock is on.';
+        anchor.insertAdjacentElement('afterend', caps);
+        input.addEventListener('keyup', function (e) {
+            caps.hidden = !(e.getModifierState && e.getModifierState('CapsLock'));
+        });
+        input.addEventListener('blur', function () { caps.hidden = true; });
+    } else if (kind === 'confirm-password') {
+        input.maxLength = 64;
+        input.removeAttribute('minlength');
+        input.addEventListener('rulecheck', function () { refresh(false); });
+    }
+
+    input.addEventListener('input', function () {
+        sanitize();
+        refresh(false);
     });
+    input.addEventListener('blur', function () {
+        if (kind === 'name' || kind === 'email') {
+            const t = kind === 'email' ? input.value.trim().toLowerCase() : input.value.trim().replace(/\s{2,}/g, ' ');
+            if (t !== input.value) {
+                input.value = t;
+            }
+        }
+        touched = true;
+        refresh(true);
+    });
+    sanitize();
+    refresh(false);
 }

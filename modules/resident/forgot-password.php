@@ -116,16 +116,12 @@ $codeError = $step === 2 && $message && $message['type'] !== 'success' ? $messag
                 <a href="<?= esc($portal) ?>/index.php?login=1" class="btn btn-primary reset-btn" autofocus>Log in</a>
 
             <?php elseif ($step === 3): ?>
-                <form method="post" action="<?= esc($self) ?>" autocomplete="off" data-pw-rules>
+                <form method="post" action="<?= esc($self) ?>">
                     <?= csrf_input() ?>
                     <input type="hidden" name="action" value="reset">
                     <div class="form-group">
                         <label for="password">New password</label>
                         <input type="password" id="password" name="password" class="form-input" minlength="<?= RECOVERY_PASSWORD_MIN ?>" autocomplete="new-password" enterkeyhint="go" required autofocus>
-                        <ul class="pw-rules" aria-live="polite">
-                            <li data-rule="length" data-min="<?= RECOVERY_PASSWORD_MIN ?>">At least <?= RECOVERY_PASSWORD_MIN ?> characters</li>
-                        </ul>
-                        <div class="pw-meter" hidden><span class="pw-meter-bar"></span><span class="pw-meter-label"></span></div>
                     </div>
                     <div class="reset-actions">
                         <button type="submit" class="btn btn-primary reset-btn">Reset password</button>

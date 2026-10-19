@@ -3,7 +3,7 @@
  * One-time codes (docs/plans/OTP_PLAN.md): a resident confirms their email at registration, and after
  * a correct password both residents and ALL staff roles enter a code unless the browser is a
  * remembered device (includes/trusted-devices.php).
- * - The code goes by email first; SMS is a fallback the person asks for ("Send by SMS instead"), to
+ * - The code goes by email first; SMS is a fallback the person asks for (the "Text the code" button, available at once), to
  *   save credits. Registration is email-only.
  * - 6 digits from random_int(), stored only as password_hash(), never logged; expires after
  *   OTP_TTL_MINUTES; OTP_MAX_ATTEMPTS wrong tries close it; a new code closes the previous one. Rate
@@ -63,6 +63,17 @@ function otp_ip(): string
  * Issuing and checking codes
  * ------------------------------------------------------------------- */
 
+/** Seconds left before another code may go out on $channel (only codes that actually went out count). */
+function otp_resend_wait(PDO $pdo, string $account_key, string $channel): int
+{
+    $stmt = $pdo->prepare(
+        'SELECT TIMESTAMPDIFF(SECOND, MAX(date_added), NOW()) FROM otp_codes WHERE account_key = ? AND channel = ? AND send_failed = 0'
+    );
+    $stmt->execute([$account_key, $channel]);
+    $since = $stmt->fetchColumn();
+    return $since === null || $since === false ? 0 : max(0, OTP_RESEND_SECONDS - (int) $since);
+}
+
 /**
  * Create and send a code. $account_key groups one person's codes
  * ('user:3', 'resident:151', 'register:<email>').
@@ -71,15 +82,9 @@ function otp_ip(): string
  */
 function otp_issue(PDO $pdo, string $purpose, string $account_key, ?int $user_id, ?int $resident_id, string $channel, string $destination): array
 {
-    // Resend wait (only codes that actually went out count, so a failed
-    // email never holds up the SMS fallback).
-    $stmt = $pdo->prepare(
-        'SELECT TIMESTAMPDIFF(SECOND, MAX(date_added), NOW()) FROM otp_codes WHERE account_key = ? AND send_failed = 0'
-    );
-    $stmt->execute([$account_key]);
-    $since = $stmt->fetchColumn();
-    if ($since !== null && $since !== false && (int) $since < OTP_RESEND_SECONDS) {
-        $wait = OTP_RESEND_SECONDS - (int) $since;
+    // The resend wait is per channel, so switching email <-> SMS is immediate; the hourly caps below still bound the total.
+    $wait = otp_resend_wait($pdo, $account_key, $channel);
+    if ($wait > 0) {
         return ['ok' => false, 'error' => "Please wait {$wait} seconds before requesting a new code.", 'retry_after' => $wait];
     }
 
@@ -298,14 +303,14 @@ function otp_login_begin(PDO $pdo, string $type, array $account, string $identif
     $state = otp_login_state($account);
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $state['error'] = $state['can_sms']
-            ? 'There\'s no email address on your account. Use "Send by SMS instead" below.'
+            ? 'There\'s no email address on your account. Use the text message option below.'
             : 'There\'s no email address or mobile number on your account. Please visit the Barangay Hall to update your details.';
         return ['done' => false, 'otp' => $state];
     }
 
     $res = otp_issue($pdo, 'login', otp_account_key($type, $id), $type === 'staff' ? $id : null, $type === 'resident' ? $id : null, 'email', $email);
     if (!$res['ok']) {
-        $state['error'] = $res['error'] . ($state['can_sms'] ? ' You can also use "Send by SMS instead".' : '');
+        $state['error'] = $res['error'] . ($state['can_sms'] ? ' You can also get the code by text message.' : '');
         $state['resend_in'] = $res['retry_after'] ?? 0;
     } elseif ($type === 'staff') {
         log_activity($id, 'Login code sent (email)');
@@ -323,13 +328,15 @@ function otp_login_state(array $account): array
         'destination' => filter_var($email, FILTER_VALIDATE_EMAIL) ? otp_mask_email($email) : null,
         'can_sms'     => sms_enabled() && $phone !== '' && preg_match('/\d{7,}/', preg_replace('/\D/', '', $phone)) === 1,
         'sms_to'      => $phone !== '' ? otp_mask_phone($phone) : null,
+        'channel'     => 'email',
         'resend_in'   => OTP_RESEND_SECONDS,
+        'sms_in'      => 0,
         'error'       => null,
     ];
 }
 
 /**
- * "Resend" / "Send by SMS instead" on the code screen.
+ * "Resend" / the email <-> SMS switch on the code screen.
  *
  * @return array{ok: bool, error?: string, message?: string, restart?: bool, resend_in?: int}
  */
@@ -350,13 +357,15 @@ function otp_login_resend(PDO $pdo, string $type, string $channel): array
 
     $res = otp_issue($pdo, 'login', otp_account_key($type, $id), $type === 'staff' ? $id : null, $type === 'resident' ? $id : null, $channel, $destination);
     if (!$res['ok']) {
-        return ['ok' => false, 'error' => $res['error'], 'resend_in' => $res['retry_after'] ?? 0];
+        return ['ok' => false, 'error' => $res['error'], 'channel' => $channel, 'resend_in' => $res['retry_after'] ?? 0];
     }
     if ($type === 'staff') {
         log_activity($id, 'Login code sent (' . $channel . ')');
     }
     return [
         'ok' => true,
+        'channel' => $channel,
+        'destination' => $channel === 'sms' ? otp_mask_phone($destination) : otp_mask_email($destination),
         'resend_in' => OTP_RESEND_SECONDS,
         'message' => $channel === 'sms'
             ? 'We texted a new code to ' . otp_mask_phone($destination) . '.'
@@ -596,7 +605,7 @@ function render_otp_step(string $prefix, string $endpoint, ?array $state, string
          data-state="<?= esc(json_encode($state)) ?>"<?= $state === null ? ' hidden' : '' ?>>
         <h2 class="otp-title">Enter your login code</h2>
         <p class="otp-sent" data-otp-sent>
-            We emailed a 6-digit code to <strong data-otp-dest></strong>.
+            We <span data-otp-verb>emailed</span> a 6-digit code to <strong data-otp-dest></strong>.
             It expires in <?= OTP_TTL_MINUTES ?> minutes. Check your Spam or Promotions folder if you don't see it.
         </p>
         <div class="alert alert-error" data-otp-error hidden></div>
@@ -620,15 +629,16 @@ function render_otp_step(string $prefix, string $endpoint, ?array $state, string
         </form>
 
         <div class="otp-links">
-            <p>
+            <p data-otp-resend-row>
                 <button type="button" class="btn-link" data-otp-resend disabled>Resend code</button>
                 <span class="text-muted" data-otp-countdown></span>
             </p>
-            <p data-otp-sms-row hidden>
-                Didn't get the email?
-                <button type="button" class="btn-link" data-otp-sms>Send by SMS to <span data-otp-sms-to></span> instead</button>
-            </p>
-            <p class="text-muted" data-otp-help hidden>Still no code? Visit the Barangay Hall to update your email address.</p>
+            <div class="otp-switch" data-otp-switch hidden>
+                <p class="text-muted" data-otp-switch-label>Can't get the email?</p>
+                <button type="button" class="btn btn-secondary" style="width:100%;" data-otp-switch-btn></button>
+                <span class="text-muted" data-otp-switch-countdown></span>
+            </div>
+            <p class="text-muted" data-otp-help hidden>No mobile number on your account. Visit the Barangay Hall to update your details.</p>
             <p>
                 <?php if ($back_url !== ''): ?>
                     <a href="<?= esc($back_url) ?>" class="btn-link">&larr; Back to login</a>
