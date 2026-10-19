@@ -408,6 +408,21 @@ function find_matching_resident(PDO $pdo, array $data): ?array
 }
 
 /**
+ * The portal account's own record, for an online submission about themselves (not a household report). It is
+ * already in Resident Records from registration, so a merge must update it, never insert a second row.
+ */
+function survey_own_resident(PDO $pdo, array $submission, array $data): ?array
+{
+    $rid = (int) ($submission['submitted_by_resident_id'] ?? 0);
+    if ($rid <= 0 || ($submission['submitted_via'] ?? '') !== SURVEY_VIA_ONLINE || survey_is_roster($data)) {
+        return null;
+    }
+    $stmt = $pdo->prepare('SELECT * FROM resident_records WHERE id = ? AND archive IS NULL');
+    $stmt->execute([$rid]);
+    return $stmt->fetch() ?: null;
+}
+
+/**
  * Badge colour for survey_submissions.verification_status  same three
  * values and same palette intent as get docreq/resident badges
  * elsewhere (gray-ish while pending isn't used here since EVERY row in
