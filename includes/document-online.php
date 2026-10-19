@@ -237,5 +237,5 @@ function notify_resident_of_docreq(array $req, string $doc_name, string $status,
         }
     }
 
-    send_sms_notification($req['contactno'] ?? null, $msg);
+    send_sms_notification($req['contactno'] ?? null, BARANGAY_NAME . ': ' . $msg);
 }

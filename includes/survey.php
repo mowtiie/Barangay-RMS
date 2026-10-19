@@ -422,6 +422,15 @@ function survey_own_resident(PDO $pdo, array $submission, array $data): ?array
     return $stmt->fetch() ?: null;
 }
 
+/** Text the portal account that filed an online census submission the Secretary's decision. */
+function survey_notify_submitter(PDO $pdo, array $submission, string $message): void
+{
+    if (($submission['submitted_via'] ?? '') === SURVEY_VIA_ONLINE && (int) ($submission['submitted_by_resident_id'] ?? 0) > 0) {
+        require_once __DIR__ . '/sms-helper.php';
+        sms_notify_resident($pdo, (int) $submission['submitted_by_resident_id'], $message);
+    }
+}
+
 /**
  * Badge colour for survey_submissions.verification_status  same three
  * values and same palette intent as get docreq/resident badges

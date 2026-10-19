@@ -172,6 +172,7 @@ function handle_decide(): void
         if ($update->rowCount() > 0) {
             survey_photo_delete($data['_photo'] ?? null); // a rejected submission's photo is never used
             log_activity($staff_id, "Rejected census submission #$id  reason: $reason");
+            survey_notify_submitter($pdo, $submission, 'Your census submission was not approved. Reason: ' . $reason . ' Open the Census page to correct it and submit again.');
             redirect('index.php', 'Submission rejected.', 'success');
         }
         redirect('index.php', 'This submission was already decided by someone else.', 'error');
@@ -299,6 +300,7 @@ function handle_decide(): void
         $verb .= ', submitted photo not used';
     }
     log_activity($staff_id, "Verified census submission #$id  $verb");
+    survey_notify_submitter($pdo, $submission, 'Your census submission was approved and added to the barangay records.');
     redirect('index.php', "Submission verified and $verb.", 'success');
 }
 
@@ -397,6 +399,7 @@ function handle_bulk_verify(): void
         }
 
         log_activity($staff_id, "Verified census submission #$id  added as new resident #$target_id (bulk)");
+        survey_notify_submitter($pdo, $row, 'Your census submission was approved and added to the barangay records.');
         $verified++;
     }
 

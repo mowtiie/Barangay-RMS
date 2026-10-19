@@ -201,6 +201,24 @@ function send_sms_broadcast_to_residents(PDO $pdo, string $message): int
 }
 
 /**
+ * Text one resident about their own account (verification, census result). A service message, so there is no
+ * opt-out category; the barangay name leads so the resident can tell who sent it. Never throws.
+ */
+function sms_notify_resident(PDO $pdo, int $resident_id, string $message): void
+{
+    if ($resident_id <= 0) {
+        return;
+    }
+    try {
+        $stmt = $pdo->prepare('SELECT contact_no FROM resident_records WHERE id = ?');
+        $stmt->execute([$resident_id]);
+        send_sms_notification($stmt->fetchColumn() ?: null, BARANGAY_NAME . ': ' . $message);
+    } catch (PDOException $e) {
+        error_log('sms_notify_resident failed: ' . $e->getMessage());
+    }
+}
+
+/**
  * Phase 17  does this resident want an SMS for $category? Checked
  * before the document-request and court-reservation SMS triggers (the
  * announcement broadcast filters notify_announcements in its own query
