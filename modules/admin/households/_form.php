@@ -16,6 +16,14 @@ function field_value(string $name, array $old, array $household, string $default
     }
     return $default;
 }
+
+$suggested_number = '';
+if (!$household && !array_key_exists('household_number', $old)) {
+    $last = $pdo->query("SELECT household_number FROM households WHERE household_number REGEXP '^[0-9]+$' ORDER BY CAST(household_number AS UNSIGNED) DESC LIMIT 1")->fetchColumn();
+    if ($last !== false) {
+        $suggested_number = str_pad((string) ((int) $last + 1), strlen((string) $last), '0', STR_PAD_LEFT);
+    }
+}
 ?>
 
 <?php if (!empty($errors)): ?>
@@ -33,8 +41,8 @@ function field_value(string $name, array $old, array $household, string $default
 
     <div class="form-group">
         <label for="household_number">Household Number *</label>
-        <input type="text" id="household_number" name="household_number" class="form-input" value="<?= esc(field_value('household_number', $old, $household)) ?>" required>
-        <small class="text-muted">The number or code you use to identify this household. Residents get assigned to it below.</small>
+        <input type="text" id="household_number" name="household_number" class="form-input" value="<?= esc(field_value('household_number', $old, $household, $suggested_number)) ?>" required>
+        <small class="text-muted">The number or code you use to identify this household. Residents get assigned to it below.<?= $suggested_number !== '' ? ' Filled in with the next number after the highest existing one; change it if you number households differently.' : '' ?></small>
     </div>
 
     <div class="form-group">
