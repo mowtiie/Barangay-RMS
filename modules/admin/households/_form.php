@@ -19,9 +19,20 @@ function field_value(string $name, array $old, array $household, string $default
 
 $suggested_number = '';
 if (!$household && !array_key_exists('household_number', $old)) {
-    $last = $pdo->query("SELECT household_number FROM households WHERE household_number REGEXP '^[0-9]+$' ORDER BY CAST(household_number AS UNSIGNED) DESC LIMIT 1")->fetchColumn();
-    if ($last !== false) {
-        $suggested_number = str_pad((string) ((int) $last + 1), strlen((string) $last), '0', STR_PAD_LEFT);
+    // Continues the last household added ("HH-014" -> "HH-015", "0099" -> "0100"), skipping numbers already taken.
+    $last = $pdo->query("SELECT household_number FROM households WHERE household_number REGEXP '[0-9]$' ORDER BY id DESC LIMIT 1")->fetchColumn();
+    if ($last !== false && preg_match('/^(.*?)(\d+)$/', (string) $last, $m)) {
+        $taken = $pdo->prepare('SELECT 1 FROM households WHERE household_number = ? LIMIT 1');
+        $n = (int) $m[2];
+        for ($i = 0; $i < 200; $i++) {
+            $n++;
+            $candidate = $m[1] . str_pad((string) $n, strlen($m[2]), '0', STR_PAD_LEFT);
+            $taken->execute([$candidate]);
+            if (!$taken->fetchColumn()) {
+                $suggested_number = $candidate;
+                break;
+            }
+        }
     }
 }
 ?>
@@ -42,7 +53,7 @@ if (!$household && !array_key_exists('household_number', $old)) {
     <div class="form-group">
         <label for="household_number">Household Number *</label>
         <input type="text" id="household_number" name="household_number" class="form-input" value="<?= esc(field_value('household_number', $old, $household, $suggested_number)) ?>" required>
-        <small class="text-muted">The number or code you use to identify this household. Residents get assigned to it below.<?= $suggested_number !== '' ? ' Filled in with the next number after the highest existing one; change it if you number households differently.' : '' ?></small>
+        <small class="text-muted">The number or code you use to identify this household. Residents get assigned to it below.<?= $suggested_number !== '' ? ' Filled in with the number after the last household added; change it if you number households differently.' : '' ?></small>
     </div>
 
     <div class="form-group">
