@@ -485,6 +485,16 @@ function otp_register_verify(PDO $pdo, string $email, string $code): array
     return $res;
 }
 
+/** The email this session confirmed recently, or null (lets register.php restore it after a refresh). */
+function otp_register_confirmed_email(): ?string
+{
+    $c = $_SESSION['otp_register_email'] ?? null;
+    if (is_array($c) && time() - (int) $c['at'] <= OTP_REGISTER_CONFIRM_SECONDS) {
+        return (string) $c['email'];
+    }
+    return null;
+}
+
 /** True when this session confirmed $email recently (register.php's submit check). */
 function otp_register_email_confirmed(string $email): bool
 {
