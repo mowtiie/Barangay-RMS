@@ -16,7 +16,7 @@ $val = fn (string $key) => (string) ($old[$key] ?? $reason[$key] ?? '');
     </div>
 <?php endif; ?>
 
-<form method="post" action="<?= esc($form_action) ?>" data-warn-unsaved>
+<form method="post" action="<?= esc($form_action) ?>">
     <?= csrf_input() ?>
 
     <div class="form-group">

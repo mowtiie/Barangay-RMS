@@ -83,7 +83,7 @@ $message = get_message();
                 <?php endif; ?>
 
                 <?php if ($is_head && $rows): ?>
-                    <form method="post" action="controller.php?action=assign" data-warn-unsaved>
+                    <form method="post" action="controller.php?action=assign">
                         <?= csrf_input() ?>
                         <div class="form-actions"><button type="submit" class="btn btn-primary">Save changes</button></div>
                 <?php endif; ?>

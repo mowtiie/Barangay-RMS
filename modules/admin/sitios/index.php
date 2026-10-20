@@ -86,7 +86,7 @@ $flash = get_form_errors();
                                     <td>
                                         <div class="sitio-actions">
                                             <?php if (!$off): ?>
-                                                <form method="post" action="controller.php?action=rename&amp;id=<?= (int) $r['id'] ?>" class="sitio-rename" data-warn-unsaved>
+                                                <form method="post" action="controller.php?action=rename&amp;id=<?= (int) $r['id'] ?>" class="sitio-rename">
                                                     <?= csrf_input() ?>
                                                     <input type="text" name="name" class="form-input" maxlength="50" required aria-label="New name for <?= esc($r['name']) ?>" value="<?= esc($r['name']) ?>">
                                                     <button type="submit" class="btn btn-secondary">Rename</button>
