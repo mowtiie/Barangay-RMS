@@ -77,7 +77,7 @@ $full_name = trim($resident['firstname'] . ' ' . $resident['midname'] . ' ' . $r
                     </div>
                 <?php endif; ?>
 
-                <div class="card" style="max-width:640px;">
+                <div class="card" style="max-width:640px; margin-inline:auto;">
                     <div class="card-body">
                         <p class="text-muted" style="margin-top:0;">
                             Use this to record that <strong><?= esc($full_name) ?></strong> has
