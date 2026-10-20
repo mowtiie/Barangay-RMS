@@ -44,7 +44,7 @@ def main(only=None):
              ('users', 'carlo.perez28', 'mock.bhw'), ('resident_records', 'juan.delacruz22', 'mock.resident')]
     creds = []
     for table, old, new in names:
-        pw = 'Aa1' + secrets.token_hex(6)
+        pw = 'Aa1!' + secrets.token_hex(6)
         creds.append((new, pw))
         php = ("require 'config/db.php'; require 'includes/auth-helpers.php'; "
                "$pdo->prepare('UPDATE %s SET username = ?, email = ?, password = ? WHERE username = ?')->execute([%r, %r, hash_password(%r), %r]);" % (table, new, new + '@example.invalid', pw, old))

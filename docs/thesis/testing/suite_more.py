@@ -5,6 +5,8 @@ from suite_crud import RES, letters, listed, login, N, crud
 from suite_resident import resident_login
 
 PROFILE = '/modules/resident/profile/index.php'
+PROFILE_NOTIFY = PROFILE + '?tab=notifications'
+PROFILE_SIGNIN = PROFILE + '?tab=signin'
 REFUSED = (401, 403)
 
 
@@ -202,8 +204,10 @@ def run():
         def f():
             c, _ = resident_login()
             r = c.get(PROFILE)
+            prefs = c.get(PROFILE_NOTIFY)
             row = sql("select firstname, lastname, username from resident_records where id=1")[0]
-            ok = r.status == 200 and 'Account Info' in r.text and 'Notification Preferences' in r.text and row[2] in r.text and row[0] in r.text and row[1] in r.text
+            ok = (r.status == 200 and 'My Details' in r.text and row[2] in r.text and row[0] in r.text and row[1] in r.text
+                  and prefs.status == 200 and 'Notification Preferences' in prefs.text)
             return ok, 'profile does not show the account'
         return f
     n, p, notes = check([prof_view(i) for i in range(5)])
@@ -215,7 +219,7 @@ def run():
     def prof_prefs(i):
         def f():
             c, _ = resident_login()
-            page = c.get(PROFILE)
+            page = c.get(PROFILE_NOTIFY)
             fm = [x for x in forms(page.text) if x['action'] == 'controller.php' and any(n == 'notify_document_requests' for n, v, t in x['fields'])][0]
             data = {'csrf_token': dict((n, v) for n, v, t in fm['fields'])['csrf_token']}
             for nm, on in zip(names, combos[i]):
@@ -251,7 +255,7 @@ def run():
             orig = sql1('select email from resident_records where id=1')
             new = 'changed%s@example.com' % letters(6).lower()
             try:
-                page = c.get(PROFILE)
+                page = c.get(PROFILE_SIGNIN)
                 send = email_form(page, 'email_send')
                 if not send:
                     return False, 'no change-email form'
@@ -261,13 +265,13 @@ def run():
                 c.post('/modules/resident/profile/account.php', form_data(send, current_password=CREDS['mock.resident'], new_email=new), follow=False)
                 sent = mail_count() == n0 + 1
                 code = newest_mail_code()
-                page = c.get(PROFILE)
+                page = c.get(PROFILE_SIGNIN)
                 ver = email_form(page, 'email_verify')
                 if not ver:
                     return False, 'no code form after sending'
                 c.post('/modules/resident/profile/account.php', form_data(ver, code='000000' if code != '000000' else '111111'), follow=False)
                 wrong_ok = sql1('select email from resident_records where id=1') == orig
-                page = c.get(PROFILE)
+                page = c.get(PROFILE_SIGNIN)
                 ver = email_form(page, 'email_verify')
                 c.post('/modules/resident/profile/account.php', form_data(ver, code=code), follow=False)
                 changed = sql1('select email from resident_records where id=1') == new
@@ -283,12 +287,12 @@ def run():
             fresh()
             c, _ = resident_login()
             orig = sql1('select email from resident_records where id=1')
-            page = c.get(PROFILE)
+            page = c.get(PROFILE_SIGNIN)
             send = email_form(page, 'email_send')
             n0 = mail_count()
             c.post('/modules/resident/profile/account.php', form_data(send, current_password=CREDS['mock.resident'], new_email='wait%s@example.com' % letters(6).lower()), follow=False)
             first = mail_count() == n0 + 1
-            page = c.get(PROFILE)
+            page = c.get(PROFILE_SIGNIN)
             send = email_form(page, 'email_send') or send
             r = c.post('/modules/resident/profile/account.php', form_data(send, current_password=CREDS['mock.resident'], new_email='wait%s@example.com' % letters(6).lower()))
             second_blocked = mail_count() == n0 + 1 and 'Please wait' in re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', r.text)))
@@ -302,15 +306,15 @@ def run():
             fresh()
             c, _ = resident_login()
             orig = sql1('select email from resident_records where id=1')
-            page = c.get(PROFILE)
+            page = c.get(PROFILE_SIGNIN)
             send = email_form(page, 'email_send')
             c.post('/modules/resident/profile/account.php', form_data(send, current_password=CREDS['mock.resident'], new_email='cancel%s@example.com' % letters(6).lower()), follow=False)
-            page = c.get(PROFILE)
+            page = c.get(PROFILE_SIGNIN)
             canc = email_form(page, 'email_cancel')
             if not canc:
                 return False, 'no cancel button'
             c.post('/modules/resident/profile/account.php', form_data(canc), follow=False)
-            page = c.get(PROFILE)
+            page = c.get(PROFILE_SIGNIN)
             back = email_form(page, 'email_verify') is None and email_form(page, 'email_send') is not None
             return back and sql1('select email from resident_records where id=1') == orig, 'cancel did not return to the first step'
         return f

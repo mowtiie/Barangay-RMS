@@ -84,7 +84,7 @@ def run_announcements():
 
     # channels: email to opted-in residents
     c, _ = resident_login()
-    page = c.get('/modules/resident/profile/index.php')
+    page = c.get('/modules/resident/profile/index.php?tab=notifications')
     fm = find_form(page.text, 'controller.php')
     c.post('/modules/resident/profile/' + fm['action'], form_data(fm, notify_announcements_email='1'), follow=False)
     opted = sql1("select notify_announcements_email from resident_records where id=1")
@@ -419,7 +419,8 @@ def run_chatbot_forgot():
             tk = re.search(r'name="csrf_token"\s+value="([0-9a-f]+)"', r.text).group(1)
             cl.post('/modules/resident/forgot-password.php', {'csrf_token': tk, 'action': 'send', 'identifier': 'mock.resident'}, follow=False)
             code = newest_mail_code()
-            cl.post('/modules/resident/forgot-password.php', {'csrf_token': tk, 'action': 'reset', 'code': code, 'password': pw, 'password_confirm': pw}, follow=False)
+            cl.post('/modules/resident/forgot-password.php', {'csrf_token': tk, 'action': 'verify', 'code': code}, follow=False)
+            cl.post('/modules/resident/forgot-password.php', {'csrf_token': tk, 'action': 'reset', 'password': pw, 'password_confirm': pw}, follow=False)
             set_env(OTP_ENABLED=0)
             lg = Client()
             t = lg.csrf('/modules/resident/login-page.php')
@@ -441,7 +442,8 @@ def run_chatbot_forgot():
     r = cl.get('/modules/resident/forgot-password.php')
     tk = re.search(r'name="csrf_token"\s+value="([0-9a-f]+)"', r.text).group(1)
     cl.post('/modules/resident/forgot-password.php', {'csrf_token': tk, 'action': 'send', 'identifier': 'mock.resident'}, follow=False)
-    cl.post('/modules/resident/forgot-password.php', {'csrf_token': tk, 'action': 'reset', 'code': newest_mail_code(), 'password': CREDS_PW, 'password_confirm': CREDS_PW}, follow=False)
+    cl.post('/modules/resident/forgot-password.php', {'csrf_token': tk, 'action': 'verify', 'code': newest_mail_code()}, follow=False)
+    cl.post('/modules/resident/forgot-password.php', {'csrf_token': tk, 'action': 'reset', 'password': CREDS_PW, 'password_confirm': CREDS_PW}, follow=False)
     set_env(OTP_ENABLED=0)
 
     def wrong_code(i):
@@ -452,6 +454,7 @@ def run_chatbot_forgot():
             tk = re.search(r'name="csrf_token"\s+value="([0-9a-f]+)"', r.text).group(1)
             set_env(OTP_ENABLED='')
             cl.post('/modules/resident/forgot-password.php', {'csrf_token': tk, 'action': 'send', 'identifier': 'mock.resident'}, follow=False)
+            cl.post('/modules/resident/forgot-password.php', {'csrf_token': tk, 'action': 'verify', 'code': '000000'}, follow=False)
             cl.post('/modules/resident/forgot-password.php', {'csrf_token': tk, 'action': 'reset', 'code': '000000', 'password': 'Hacked12345!', 'password_confirm': 'Hacked12345!'}, follow=False)
             set_env(OTP_ENABLED=0)
             lg = Client()
@@ -468,7 +471,7 @@ def run_chatbot_forgot():
     c2, _ = resident_login()
     def chpw(i):
         def f():
-            page = c2.get('/modules/resident/profile/index.php')
+            page = c2.get('/modules/resident/profile/index.php?tab=signin')
             fm = [x for x in forms(page.text) if x['action'] == 'account.php' and any(n == 'new_password' for n, v, t in x['fields'])][0]
             tkn = dict((n, v) for n, v, t in fm['fields'])
             bad = c2.post('/modules/resident/profile/account.php', {**tkn, 'current_password': 'wrong-current', 'new_password': 'Another1234!', 'new_password_confirm': 'Another1234!'}, follow=False)
@@ -479,7 +482,7 @@ def run_chatbot_forgot():
     def chpw2(i):
         def f():
             newpw = 'Changed%d9876!' % i
-            page = c2.get('/modules/resident/profile/index.php')
+            page = c2.get('/modules/resident/profile/index.php?tab=signin')
             fm = [x for x in forms(page.text) if x['action'] == 'account.php' and any(n == 'new_password' for n, v, t in x['fields'])][0]
             base = dict((n, v) for n, v, t in fm['fields'])
             c2.post('/modules/resident/profile/account.php', {**base, 'current_password': 'wrong-current', 'new_password': newpw, 'new_password_confirm': newpw}, follow=False)
