@@ -84,6 +84,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     [$contact_error, $contact_normalized] = input_contact_check($contact_no, true);
     if ($contact_error !== null) {
         $errors[] = $contact_error;
+    } elseif (!preg_match('/^09\d{9}$/', (string) $contact_normalized)) {
+        $errors[] = 'Contact number must be an 11-digit mobile number starting with 09, for example 09171234567.';
     } else {
         $contact_no = $contact_normalized; // 09XXXXXXXXX, so SMS reaches it
     }
@@ -239,6 +241,9 @@ $success = isset($_GET['success']);
 // "Confirm your email" box (docs/plans/OTP_PLAN.md). Already confirmed in this
 // session (a submit that came back with another error) = keep it confirmed.
 $otp_on = otp_enabled();
+if ($otp_on && $old['email'] === '' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $old['email'] = otp_register_confirmed_email() ?? '';
+}
 $email_confirmed = $otp_on && $old['email'] !== '' && otp_register_email_confirmed($old['email']);
 
 // Already accepted both on this attempt (a POST that came back with a
@@ -594,7 +599,7 @@ require __DIR__ . '/partials/header.php';
                 <h3 class="register-section-title" id="rs-login">Contact and login</h3>
                 <div class="form-group">
                     <label for="contact_no">Contact Number *</label>
-                    <input type="tel" id="contact_no" name="contact_no" class="form-input" value="<?= esc($old['contact_no']) ?>" inputmode="tel" autocomplete="tel" placeholder="09171234567" data-phone-input="mobile" required>
+                    <input type="tel" id="contact_no" name="contact_no" class="form-input" value="<?= esc($old['contact_no']) ?>" inputmode="tel" autocomplete="tel" placeholder="09171234567" maxlength="11" pattern="09[0-9]{9}" title="An 11-digit mobile number starting with 09, for example 09171234567" data-phone-input="mobile" required>
                     <span class="form-help">Numbers only, for example 09171234567. We text you updates about your requests and reservations.</span>
                 </div>
 
@@ -607,13 +612,10 @@ require __DIR__ . '/partials/header.php';
                 <div class="form-row">
                     <div class="form-group">
                         <label for="password">Password *</label>
-                        <input type="password" id="password" name="password" class="form-input" minlength="8" required>
-                        <span class="form-help">8 to 64 characters, with an uppercase letter, a lowercase letter, a number and a symbol. It must not contain your username.</span>
-                    </div>
+                        <input type="password" id="password" name="password" class="form-input" autocomplete="new-password" required>                    </div>
                     <div class="form-group">
                         <label for="password_confirm">Confirm Password *</label>
-                        <input type="password" id="password_confirm" name="password_confirm" class="form-input" minlength="8" required>
-                        <span class="form-help register-mismatch" id="password-match-help" role="status" aria-live="polite"></span>
+                        <input type="password" id="password_confirm" name="password_confirm" class="form-input" autocomplete="new-password" required>
                     </div>
                 </div>
                 </section>
@@ -756,7 +758,6 @@ require __DIR__ . '/partials/header.php';
             var pw = document.getElementById('password').value;
             var pwConfirm = document.getElementById('password_confirm').value;
             var passwordsMatch = pw === pwConfirm;
-            document.getElementById('password-match-help').textContent = pwConfirm !== '' && !passwordsMatch ? 'Passwords do not match.' : '';
             var consent = document.getElementById('accepted_terms').value === '1' && document.getElementById('accepted_privacy').value === '1';
             var located = latInput.value !== '' && lngInput.value !== '';
             registerBtn.disabled = !(consent && emailOk && located && passwordsMatch && form.checkValidity());
