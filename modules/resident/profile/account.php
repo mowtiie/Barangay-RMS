@@ -12,7 +12,7 @@ require_once __DIR__ . '/../../../includes/account-recovery.php';
 
 require_resident_login();
 
-$profile = BASE_URL . '/modules/resident/profile/index.php';
+$profile = BASE_URL . '/modules/resident/profile/index.php?tab=signin';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . $profile);
