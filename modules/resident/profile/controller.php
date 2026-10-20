@@ -30,7 +30,7 @@ if ($action === 'revoke_device' || $action === 'revoke_all_devices') {
         : trusted_devices_revoke_all($pdo, 'resident', $resident_id);
     error_log("Resident #{$resident_id} signed out {$n} remembered device(s)");
     redirect(
-        BASE_URL . '/modules/resident/profile/index.php#remembered-devices',
+        BASE_URL . '/modules/resident/profile/index.php?tab=signin#remembered-devices',
         $n > 0 ? 'Signed out. That device will ask for a login code next time.' : 'That device was already signed out.',
         'success'
     );
@@ -58,7 +58,7 @@ $stmt->execute([
 ]);
 
 redirect(
-    BASE_URL . '/modules/resident/profile/index.php',
+    BASE_URL . '/modules/resident/profile/index.php?tab=notifications',
     'Notification preferences updated.',
     'success'
 );
