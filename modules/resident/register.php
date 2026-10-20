@@ -82,9 +82,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Please confirm your email address with the code we send you before registering.';
     }
     [$contact_error, $contact_normalized] = input_contact_check($contact_no, true);
-    if ($contact_error !== null) {
+    if ($contact_error !== null && $contact_no === '') {
         $errors[] = $contact_error;
-    } elseif (!preg_match('/^09\d{9}$/', (string) $contact_normalized)) {
+    } elseif ($contact_error !== null || !preg_match('/^09\d{9}$/', (string) $contact_normalized)) {
         $errors[] = 'Contact number must be an 11-digit mobile number starting with 09, for example 09171234567.';
     } else {
         $contact_no = $contact_normalized; // 09XXXXXXXXX, so SMS reaches it

@@ -227,14 +227,14 @@ $message = get_message();
                                 <div class="form-group">
                                     <label for="rejection_reason">Rejection Reason</label>
                                     <p class="text-muted"><small>Required only if rejecting. Tap a common reason to add it, then edit if needed.</small></p>
-                                    <div class="form-actions" data-reason-picks>
+                                    <div class="quick-picks">
                                         <?php foreach ([
-                                            'The ID photo is unreadable. Please upload a clear photo of your ID.',
-                                            'The name on the ID does not match the name you registered with.',
-                                            'The ID is expired or not an accepted government ID.',
-                                            'Your location is outside ' . BARANGAY_NAME . '. Please register again from within the barangay or visit the Barangay Hall.',
+                                            'Your ID photo is unreadable.',
+                                            'The name on your ID does not match your registration.',
+                                            'Your ID is expired or not accepted.',
+                                            'Your location is outside ' . BARANGAY_NAME . '.',
                                         ] as $pick): ?>
-                                            <button type="button" class="btn btn-secondary btn-sm" data-reason="<?= esc($pick) ?>"><?= esc(strtok($pick, '.')) ?></button>
+                                            <button type="button" class="quick-pick" data-reason="<?= esc($pick) ?>"><?= esc(strtok($pick, '.')) ?></button>
                                         <?php endforeach; ?>
                                     </div>
                                     <textarea id="rejection_reason" name="rejection_reason" class="form-textarea" rows="3" placeholder="e.g. ID photo unreadable, location too far from <?= esc(BARANGAY_NAME) ?>, name doesn't match ID..."></textarea>
