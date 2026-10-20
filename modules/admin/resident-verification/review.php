@@ -226,7 +226,17 @@ $message = get_message();
 
                                 <div class="form-group">
                                     <label for="rejection_reason">Rejection Reason</label>
-                                    <p class="text-muted"><small>Required only if rejecting.</small></p>
+                                    <p class="text-muted"><small>Required only if rejecting. Tap a common reason to add it, then edit if needed.</small></p>
+                                    <div class="form-actions" data-reason-picks>
+                                        <?php foreach ([
+                                            'The ID photo is unreadable. Please upload a clear photo of your ID.',
+                                            'The name on the ID does not match the name you registered with.',
+                                            'The ID is expired or not an accepted government ID.',
+                                            'Your location is outside ' . BARANGAY_NAME . '. Please register again from within the barangay or visit the Barangay Hall.',
+                                        ] as $pick): ?>
+                                            <button type="button" class="btn btn-secondary btn-sm" data-reason="<?= esc($pick) ?>"><?= esc(strtok($pick, '.')) ?></button>
+                                        <?php endforeach; ?>
+                                    </div>
                                     <textarea id="rejection_reason" name="rejection_reason" class="form-textarea" rows="3" placeholder="e.g. ID photo unreadable, location too far from <?= esc(BARANGAY_NAME) ?>, name doesn't match ID..."></textarea>
                                 </div>
 
@@ -252,6 +262,16 @@ $message = get_message();
         // server-side regardless, since a request can always skip JS.
         var form = document.getElementById('decision-form');
         if (form) {
+            var reasonBox = document.getElementById('rejection_reason');
+            form.querySelectorAll('[data-reason]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var text = btn.dataset.reason;
+                    if (reasonBox.value.indexOf(text) === -1) {
+                        reasonBox.value = (reasonBox.value.trim() ? reasonBox.value.trim() + ' ' : '') + text;
+                    }
+                    reasonBox.focus();
+                });
+            });
             form.addEventListener('submit', function (e) {
                 var decision = e.submitter ? e.submitter.value : null;
                 var reason = document.getElementById('rejection_reason').value.trim();
