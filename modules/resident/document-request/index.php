@@ -128,6 +128,7 @@ require __DIR__ . '/../portal/partials/header.php';
         box-shadow: var(--shadow-sm);
         padding: var(--spacing-24);
         max-width: 760px;
+        margin-inline: auto;
     }
 
     .docreq-step { margin-bottom: var(--spacing-24); }
