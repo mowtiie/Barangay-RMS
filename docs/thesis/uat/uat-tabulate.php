@@ -11,6 +11,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 const STATEMENTS = 24;
+const MIN_ANSWERED = 16;
 const GROUPS = ['staff' => 'Barangay officials and staff', 'bhw' => 'Barangay Health Workers', 'resident' => 'Residents'];
 const CHARACTERISTICS = [
     'Functional suitability' => [1, 3], 'Performance efficiency' => [4, 6], 'Compatibility' => [7, 9],
@@ -24,7 +25,7 @@ const TASKS = [
     'S7' => 'Approve or reject a resident registration', 'S8' => 'Review and verify a survey submission',
     'S9' => 'Generate the Population Report and export it', 'S10' => 'Post an announcement',
     'S11' => 'Reschedule or cancel a paid court reservation', 'S12' => 'Make a backup and download it',
-    'S13' => 'Give a range of households to a Health Worker in a survey round', 'S14' => 'Do a house visit in Field Work and save it as surveyed',
+    'S13' => 'Assign a Health Worker to a sitio', 'S14' => 'Do a house visit in Field Work and mark the household counted',
     'S15' => 'Approve the changes from a house visit', 'S16' => 'Fill in and submit the quarterly CBMR',
     'R1' => 'Register an account with the email code, ID photo and location', 'R2' => 'Log in with the password and the one-time code',
     'R3' => 'Request a document and pay', 'R4' => 'Print a numbered copy of the document',
@@ -106,11 +107,18 @@ foreach ($ratings as $r) {
     $answers = [];
     for ($q = 1; $q <= STATEMENTS; $q++) {
         $v = $r["q$q"] ?? '';
-        if ($v === '' || !ctype_digit($v) || (int) $v < 1 || (int) $v > 5) {
-            $problems[] = "ratings line {$r['_line']}: q$q must be a whole number from 1 to 5 (found \"$v\"); respondent $id is left out.";
+        if ($v === '') {
+            continue; // the person could not judge this statement (for example a resident and "the backup"); it is skipped
+        }
+        if (!ctype_digit($v) || (int) $v < 1 || (int) $v > 5) {
+            $problems[] = "ratings line {$r['_line']}: q$q must be a whole number from 1 to 5 or left blank (found \"$v\"); respondent $id is left out.";
             continue 2;
         }
         $answers[$q] = (int) $v;
+    }
+    if (count($answers) < MIN_ANSWERED) {
+        $problems[] = "ratings line {$r['_line']}: respondent $id answered only " . count($answers) . ' of ' . STATEMENTS . ' statements (at least ' . MIN_ANSWERED . " are needed); the row is left out.";
+        continue;
     }
     $people[$id] = ['group' => $group, 'a' => $answers];
 }
@@ -130,7 +138,9 @@ $collect = static function (array $groups, int $from, int $to) use ($people): ar
     foreach ($people as $p) {
         if (in_array($p['group'], $groups, true)) {
             for ($q = $from; $q <= $to; $q++) {
-                $v[] = $p['a'][$q];
+                if (isset($p['a'][$q])) {
+                    $v[] = $p['a'][$q];
+                }
             }
         }
     }
