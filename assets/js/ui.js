@@ -515,11 +515,13 @@ function initAlertAutoDismiss() {
     document.querySelectorAll('.alert-success').forEach(alert => {
         // Short plain confirmations become toasts. A long message, or one with a link or figures to read,
         // stays as a banner. Alerts inside a form or dialog are part of that page and stay too.
-        if (alert.closest('form, .modal') || alert.children.length || alert.textContent.trim().length > 110) {
+        // Hidden or empty ones are placeholders that other scripts fill later (the login-code step's info box).
+        const text = alert.textContent.trim();
+        if (alert.hidden || text === '' || alert.closest('form, .modal') || alert.children.length || text.length > 110) {
             return;
         }
         shown = true;
-        showToast(alert.textContent.trim(), undoForm);
+        showToast(text, undoForm);
         alert.remove();
     });
     if (undoForm && !shown) {
@@ -2297,9 +2299,13 @@ function initUnsavedWarning() {
     forms.forEach(function (form) {
         var initial = snapshot(form);
         var submitting = false;
+        var edited = false;
         form.addEventListener('submit', function () { submitting = true; });
+        ['input', 'change'].forEach(function (type) {
+            form.addEventListener(type, function (e) { if (e.isTrusted) { edited = true; } });
+        });
         window.addEventListener('beforeunload', function (e) {
-            if (submitting || snapshot(form) === initial) { return; }
+            if (submitting || !edited || snapshot(form) === initial) { return; }
             e.preventDefault();
             e.returnValue = '';
         });
