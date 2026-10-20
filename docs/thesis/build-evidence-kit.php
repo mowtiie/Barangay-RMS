@@ -123,7 +123,7 @@ $d->bullets([
 $d->h('After the visit', 2);
 $d->bullets([
     'Type each questionnaire into ratings.csv (one row per person: code, group, then q1 to q24; leave a blank for a skipped statement) and each observer sheet into tasks.csv (code, task, pass, fail or help).',
-    'Run: php docs/thesis/uat/uat-tabulate.php ratings.csv tasks.csv --separate-bhw. The tool prints Tables 70, 72 and 73 and the numbers for the paper.',
+    'Run: php docs/thesis/uat/uat-tabulate.php ratings.csv tasks.csv --separate-bhw. The tool prints Tables 90, 92 and 93 and the numbers for the paper.',
     'Group is staff (officials and staff), bhw (Health Worker) or resident. A person with 16 or more answered statements counts.',
 ]);
 $d->pb();

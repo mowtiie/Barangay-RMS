@@ -1,6 +1,6 @@
 <?php
 /**
- * Turns the user acceptance answers into the numbers and tables of the paper (Tables 70 to 73 and the
+ * Turns the user acceptance answers into the numbers and tables of the paper (Tables 90 to 93 and the
  * sentences of Implementation Results). See README.md in this folder.
  * Usage: php uat-tabulate.php [ratings.csv] [tasks.csv] [--separate-bhw]
  */
@@ -172,7 +172,7 @@ if ($problems) {
 }
 
 $out[] = '';
-$out[] = '## Table 70: Participants of the User Acceptance Test';
+$out[] = '## Table 90: Participants of the User Acceptance Test';
 $out[] = '';
 $out[] = '| Group | Number | Percent |';
 $out[] = '|---|---|---|';
@@ -182,7 +182,7 @@ foreach (GROUPS as $k => $label) {
 $out[] = '| Total | ' . $n . ' | 100% |';
 
 $out[] = '';
-$out[] = '## Table 72: User Acceptance Results by Quality Characteristic';
+$out[] = '## Table 92: User Acceptance Results by Quality Characteristic';
 $out[] = '';
 $cols = $separate ? ['staff' => 'Officials and staff (mean)', 'bhw' => 'Health Workers (mean)', 'resident' => 'Residents (mean)'] : ['staff+bhw' => 'Officials and staff (mean)', 'resident' => 'Residents (mean)'];
 $out[] = '| ISO/IEC 25010 characteristic | Statements | ' . implode(' | ', $cols) . ' | Overall mean | Interpretation |';
@@ -202,11 +202,11 @@ foreach ($rows as $name => [$from, $to]) {
 }
 $out[] = '';
 if (!$separate) {
-    $out[] = 'The Barangay Health Workers are counted with the officials and staff, because Table 72 has two groups. Run with `--separate-bhw` to show them in their own column.';
+    $out[] = 'The Barangay Health Workers are counted with the officials and staff, because Table 92 has two groups. Run with `--separate-bhw` to show them in their own column.';
 }
 
 $out[] = '';
-$out[] = '## Table 73: Result of the User Task Checklist';
+$out[] = '## Table 93: Result of the User Task Checklist';
 $out[] = '';
 $out[] = '| No. | Task | Tested by | Pass | Fail |';
 $out[] = '|---|---|---|---|---|';
