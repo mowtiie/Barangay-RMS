@@ -2273,6 +2273,7 @@ function initUI() {
     initPlaceOfBirth();
     initPurposeSelect();
     initWalkinForm();
+    initPartySearch();
     initDocreqForm();
     initFeeSettings();
     initSettingsForm();
@@ -2742,6 +2743,106 @@ function initSettingsForm() {
         if (e.target.matches('[data-preset-select]') && e.target.value === 'custom') {
             e.target.closest('.form-group').querySelector('[data-preset-custom]').focus();
         }
+    });
+}
+
+/**
+ * Blotter form: a [data-party-search] box looks up resident names (form's data-search-url) and fills the
+ * first / middle / last name inputs named data-prefix + _firstname / _midname / _lastname. The fields stay
+ * editable: a blotter can name someone who is not a resident.
+ */
+function initPartySearch() {
+    document.querySelectorAll('[data-party-search]').forEach(function (box) {
+        var form = box.closest('form');
+        var url = form && form.dataset.searchUrl;
+        var input = box.querySelector('input');
+        var list = box.querySelector('ul');
+        if (!url || !input || !list) { return; }
+        var prefix = box.dataset.prefix;
+        var results = [];
+        var active = -1;
+        var timer = null;
+        var seq = 0;
+
+        function close() {
+            list.hidden = true;
+            input.setAttribute('aria-expanded', 'false');
+            active = -1;
+        }
+
+        function highlight() {
+            Array.prototype.forEach.call(list.querySelectorAll('li[role="option"]'), function (li, i) {
+                li.classList.toggle('is-active', i === active);
+                if (i === active) { li.scrollIntoView({ block: 'nearest' }); }
+            });
+        }
+
+        function pick(r) {
+            close();
+            input.value = '';
+            ['firstname', 'midname', 'lastname'].forEach(function (part) {
+                var el = form.querySelector('#' + prefix + '_' + part);
+                if (el) {
+                    el.value = r[part] || '';
+                    el.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            });
+        }
+
+        function render(items) {
+            results = items;
+            active = -1;
+            list.innerHTML = '';
+            if (!items.length) {
+                var empty = document.createElement('li');
+                empty.className = 'combobox-empty';
+                empty.textContent = 'No matching residents. Type the name below instead.';
+                list.appendChild(empty);
+            }
+            items.forEach(function (r, i) {
+                var li = document.createElement('li');
+                li.setAttribute('role', 'option');
+                li.textContent = r.name;
+                var meta = [];
+                if (r.age !== null) { meta.push(r.age + ' yrs'); }
+                if (r.sitio) { meta.push(r.sitio); }
+                if (meta.length) {
+                    var small = document.createElement('small');
+                    small.textContent = meta.join(' · ');
+                    li.appendChild(small);
+                }
+                li.addEventListener('mousedown', function (e) { e.preventDefault(); pick(r); });
+                li.addEventListener('mousemove', function () { active = i; highlight(); });
+                list.appendChild(li);
+            });
+            list.hidden = false;
+            input.setAttribute('aria-expanded', 'true');
+        }
+
+        input.addEventListener('input', function () {
+            var q = input.value.trim();
+            clearTimeout(timer);
+            if (q.length < 2) { close(); return; }
+            timer = setTimeout(function () {
+                var mine = ++seq;
+                fetch(url + '?q=' + encodeURIComponent(q), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+                    .then(function (r) { return r.ok ? r.json() : []; })
+                    .then(function (items) { if (mine === seq) { render(items); } })
+                    .catch(function () {});
+            }, 250);
+        });
+
+        input.addEventListener('keydown', function (e) {
+            if (list.hidden || !results.length) {
+                if (e.key === 'Enter') { e.preventDefault(); }
+                return;
+            }
+            if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, results.length - 1); highlight(); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); highlight(); }
+            else if (e.key === 'Enter') { e.preventDefault(); pick(results[Math.max(active, 0)]); }
+            else if (e.key === 'Escape') { close(); }
+        });
+        input.addEventListener('blur', function () { setTimeout(close, 100); });
     });
 }
 

@@ -8,6 +8,7 @@
 $old = $old ?? [];
 $errors = $errors ?? [];
 $dispute = $dispute ?? [];
+$status_value = $old['status'] ?? $dispute['status'] ?? 'Scheduled';
 ?>
 <?php if (!empty($errors)): ?>
     <div class="alert alert-error">
@@ -19,8 +20,17 @@ $dispute = $dispute ?? [];
     </div>
 <?php endif; ?>
 
-<form method="post" action="<?= esc($form_action) ?>" data-warn-unsaved id="dispute-form" class="form-grid">
+<form method="post" action="<?= esc($form_action) ?>" data-warn-unsaved data-search-url="../blotters/resident-search.php" id="dispute-form" class="form-grid">
     <?= csrf_input() ?>
+
+    <div class="form-group form-group--full">
+        <label for="complainant_search">Search Resident Records (complainant)</label>
+        <div class="combobox" data-party-search data-prefix="complainant">
+            <input type="text" id="complainant_search" class="form-input" autocomplete="off" placeholder="Type a name to fill the fields below, or type them in yourself"
+                   role="combobox" aria-expanded="false" aria-controls="complainant_search_results" aria-autocomplete="list">
+            <ul id="complainant_search_results" class="combobox-options" role="listbox" hidden></ul>
+        </div>
+    </div>
 
     <div class="form-group">
         <label for="complainant_firstname">Complainant First Name *</label>
@@ -54,6 +64,15 @@ $dispute = $dispute ?? [];
             class="form-input"
             value="<?= esc($old['complainant_lastname'] ?? $dispute['complainant_lastname'] ?? '') ?>"
         >
+    </div>
+
+    <div class="form-group form-group--full">
+        <label for="complainee_search">Search Resident Records (complainee)</label>
+        <div class="combobox" data-party-search data-prefix="complainee">
+            <input type="text" id="complainee_search" class="form-input" autocomplete="off" placeholder="Type a name to fill the fields below, or type them in yourself"
+                   role="combobox" aria-expanded="false" aria-controls="complainee_search_results" aria-autocomplete="list">
+            <ul id="complainee_search_results" class="combobox-options" role="listbox" hidden></ul>
+        </div>
     </div>
 
     <div class="form-group">
@@ -117,9 +136,9 @@ $dispute = $dispute ?? [];
         <label for="status">Status *</label>
         <select id="status" name="status" class="form-select" required>
             <option value="">-- Select --</option>
-            <option value="Scheduled" <?= ($old['status'] ?? $dispute['status'] ?? '') === 'Scheduled' ? 'selected' : '' ?>>Scheduled</option>
-            <option value="Active" <?= ($old['status'] ?? $dispute['status'] ?? '') === 'Active' ? 'selected' : '' ?>>Active</option>
-            <option value="Settled" <?= ($old['status'] ?? $dispute['status'] ?? '') === 'Settled' ? 'selected' : '' ?>>Settled</option>
+            <option value="Scheduled" <?= $status_value === 'Scheduled' ? 'selected' : '' ?>>Scheduled</option>
+            <option value="Active" <?= $status_value === 'Active' ? 'selected' : '' ?>>Active</option>
+            <option value="Settled" <?= $status_value === 'Settled' ? 'selected' : '' ?>>Settled</option>
         </select>
     </div>
 
@@ -130,7 +149,7 @@ $dispute = $dispute ?? [];
             id="date_filed"
             name="date_filed"
             class="form-input"
-            value="<?= esc($old['date_filed'] ?? substr($dispute['date_filed'] ?? '', 0, 10) ?? '') ?>"
+            value="<?= esc($old['date_filed'] ?? ($dispute ? substr($dispute['date_filed'] ?? '', 0, 10) : date('Y-m-d'))) ?>"
             required
         >
     </div>

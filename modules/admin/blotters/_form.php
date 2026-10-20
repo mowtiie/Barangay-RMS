@@ -8,6 +8,7 @@
 $old = $old ?? [];
 $errors = $errors ?? [];
 $blotter = $blotter ?? [];
+$status_value = $old['status'] ?? $blotter['status'] ?? 'Scheduled';
 ?>
 <?php if (!empty($errors)): ?>
     <div class="alert alert-error">
@@ -19,8 +20,17 @@ $blotter = $blotter ?? [];
     </div>
 <?php endif; ?>
 
-<form method="post" action="<?= esc($form_action) ?>" data-warn-unsaved id="blotter-form" class="form-grid">
+<form method="post" action="<?= esc($form_action) ?>" data-warn-unsaved data-search-url="resident-search.php" id="blotter-form" class="form-grid">
     <?= csrf_input() ?>
+
+    <div class="form-group form-group--full">
+        <label for="owner_search">Search Resident Records (complainant)</label>
+        <div class="combobox" data-party-search data-prefix="blotter_owner">
+            <input type="text" id="owner_search" class="form-input" autocomplete="off" placeholder="Type a name to fill the fields below, or type them in yourself"
+                   role="combobox" aria-expanded="false" aria-controls="owner_search_results" aria-autocomplete="list">
+            <ul id="owner_search_results" class="combobox-options" role="listbox" hidden></ul>
+        </div>
+    </div>
 
     <div class="form-group">
         <label for="blotter_owner_firstname">Complainant First Name *</label>
@@ -54,6 +64,15 @@ $blotter = $blotter ?? [];
             class="form-input"
             value="<?= esc($old['blotter_owner_lastname'] ?? $blotter['blotter_owner_lastname'] ?? '') ?>"
         >
+    </div>
+
+    <div class="form-group form-group--full">
+        <label for="to_search">Search Resident Records (complainee)</label>
+        <div class="combobox" data-party-search data-prefix="blotter_to">
+            <input type="text" id="to_search" class="form-input" autocomplete="off" placeholder="Type a name to fill the fields below, or type them in yourself"
+                   role="combobox" aria-expanded="false" aria-controls="to_search_results" aria-autocomplete="list">
+            <ul id="to_search_results" class="combobox-options" role="listbox" hidden></ul>
+        </div>
     </div>
 
     <div class="form-group">
@@ -99,6 +118,7 @@ $blotter = $blotter ?? [];
             name="blotter_desc"
             class="form-input"
             rows="6"
+            placeholder="What happened, when and where it happened, who was involved or saw it, and what the complainant is asking for."
             required
         ><?= esc($old['blotter_desc'] ?? $blotter['blotter_desc'] ?? '') ?></textarea>
     </div>
@@ -107,9 +127,9 @@ $blotter = $blotter ?? [];
         <label for="status">Status *</label>
         <select id="status" name="status" class="form-select" required>
             <option value="">-- Select --</option>
-            <option value="Scheduled" <?= ($old['status'] ?? $blotter['status'] ?? '') === 'Scheduled' ? 'selected' : '' ?>>Scheduled</option>
-            <option value="Active" <?= ($old['status'] ?? $blotter['status'] ?? '') === 'Active' ? 'selected' : '' ?>>Active</option>
-            <option value="Settled" <?= ($old['status'] ?? $blotter['status'] ?? '') === 'Settled' ? 'selected' : '' ?>>Settled</option>
+            <option value="Scheduled" <?= $status_value === 'Scheduled' ? 'selected' : '' ?>>Scheduled</option>
+            <option value="Active" <?= $status_value === 'Active' ? 'selected' : '' ?>>Active</option>
+            <option value="Settled" <?= $status_value === 'Settled' ? 'selected' : '' ?>>Settled</option>
         </select>
     </div>
 
@@ -120,7 +140,7 @@ $blotter = $blotter ?? [];
             id="date_filed"
             name="date_filed"
             class="form-input"
-            value="<?= esc($old['date_filed'] ?? substr($blotter['date_filed'] ?? '', 0, 10) ?? '') ?>"
+            value="<?= esc($old['date_filed'] ?? ($blotter ? substr($blotter['date_filed'] ?? '', 0, 10) : date('Y-m-d'))) ?>"
             required
         >
     </div>
