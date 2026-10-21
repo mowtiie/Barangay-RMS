@@ -97,7 +97,7 @@ foreach ($doc_types as $id => $name) {
     // wording doesn't say why, since the match may be someone else.
     if ($name === DOCREQ_DOCTYPE_CLEARANCE && $availability[$id]['ok'] && $is_verified
         && docreq_pending_blotters($pdo, $resident['firstname'], $resident['lastname'])) {
-        $availability[$id] = ['ok' => false, 'fee' => $availability[$id]['fee'], 'message' => 'Please request it at the barangay hall, where staff will check your records and issue it there.'];
+        $availability[$id] = ['ok' => false, 'fee' => $availability[$id]['fee'], 'message' => 'It needs a check of barangay records by our staff. Please request it at the Barangay Hall.'];
     }
 }
 // For the inline duplicate-rule warning; the controller re-checks.
