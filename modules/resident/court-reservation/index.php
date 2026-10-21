@@ -66,13 +66,13 @@ $my_res_stmt = $pdo->prepare(
             cr.cancel_reason, cr.cancelled_at, cr.refund_status, cr.refunded_at,
             EXISTS (SELECT 1 FROM court_reservation_transactions t
                     JOIN payment_type pt ON pt.id = t.payment_type
-                    WHERE t.reservation_id = cr.id AND pt.type_name = ?) AS paid_online
+                    WHERE t.reservation_id = cr.id AND pt.type_name IN (?, ?)) AS paid_online
      FROM court_reservations cr
      WHERE cr.resident_id = ?
      ORDER BY cr.date_created DESC'
 );
 // paid_online: has an Electronic Payment Acknowledgement to link to.
-$my_res_stmt->execute([PAYMENT_TYPE_PAYMONGO, (int) $_SESSION['user_id']]);
+$my_res_stmt->execute([...paymongo_type_names(), (int) $_SESSION['user_id']]);
 $my_reservations = $my_res_stmt->fetchAll();
 
 // Reschedule history per reservation: dates only and who asked. The staff

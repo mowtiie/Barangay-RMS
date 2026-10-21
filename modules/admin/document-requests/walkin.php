@@ -263,6 +263,7 @@ $recent = $recent->fetchAll();
                                         <option value="<?= (int) $id ?>" <?= $payment_val === (string) $id ? 'selected' : '' ?>><?= esc($name) ?></option>
                                     <?php endforeach; ?>
                                 </select>
+                                <small class="text-muted">Records how the fee was received at the counter. The system does not process the payment.</small>
                             </div>
                         </div>
                         <p class="walkin-total" data-expected>Choose a document to see the fee.</p>

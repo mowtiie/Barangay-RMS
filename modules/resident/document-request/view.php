@@ -61,7 +61,7 @@ $message = get_message();
 // PayMongo (Phase 10): if this request is paid online and the payment
 // isn't through yet, offer the checkout link again  the resident may
 // have closed the tab before paying, or a previous attempt failed.
-$is_paymongo = ($r['payment_name'] === PAYMENT_TYPE_PAYMONGO);
+$is_paymongo = in_array($r['payment_name'], paymongo_type_names(), true);
 $show_pay_button = $is_paymongo
     && !empty($r['paymongo_checkout_url'])
     && in_array($r['transac_status'], [DOCREQ_TRANSAC_PENDING, DOCREQ_TRANSAC_FAILED], true)
@@ -217,7 +217,7 @@ require __DIR__ . '/../portal/partials/header.php';
             <div>
                 <dt>Payment</dt>
                 <dd>
-                    <?= esc(implode(' · ', array_filter([$r['payment_name'], $r['transac_status']]))) ?>
+                    <?= esc(implode(' · ', array_filter([payment_type_label($r['payment_name']), $r['transac_status']]))) ?>
                     <?php if ($payment_ack): ?>
                         <br><a href="<?= esc(BASE_URL) ?>/modules/resident/payment-acknowledgement.php?type=docreq&id=<?= $id ?>" target="_blank">View payment acknowledgement</a>
                     <?php endif; ?>

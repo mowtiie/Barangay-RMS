@@ -259,7 +259,7 @@ $message = get_message();
                         <?php else: ?>
                             <div><dt>Fee</dt><dd>₱<?= peso_plain($fee) ?><?= $is_walkin ? ' (free  walk-in)' : ($fee == 0.0 ? ' (free)' : '') ?></dd></div>
                         <?php endif; ?>
-                        <div><dt>Payment method</dt><dd><?= esc($r['payment_name'] ?: 'Not specified / cash at counter') ?></dd></div>
+                        <div><dt>Payment method</dt><dd><?= esc(payment_type_label($r['payment_name']) ?: 'Not specified / cash at counter') ?></dd></div>
                         <div><dt>Payment status</dt><dd><?= esc($r['transac_status'] ?: '') ?></dd></div>
                         <div><dt><?= $is_walkin && $r['issued_by'] !== null ? 'Issued' : 'Requested' ?></dt><dd><?= esc(format_date($r['date_added'], 'M d, Y g:i A')) ?></dd></div>
                         <?php if ($r['issued_by'] !== null): ?>
@@ -344,7 +344,7 @@ $message = get_message();
                             <dl class="detail-grid">
                                 <div><dt>Transaction #</dt><dd><?= (int) $txn['id'] ?></dd></div>
                                 <div><dt>Amount</dt><dd>₱<?= peso_plain($txn['amount']) ?></dd></div>
-                                <div><dt>Payment type</dt><dd><?= esc($txn['type_name'] ?: 'Not specified') ?></dd></div>
+                                <div><dt>Payment type</dt><dd><?= esc(payment_type_label($txn['type_name']) ?: 'Not specified') ?></dd></div>
                                 <div><dt>Recorded</dt><dd><?= esc(format_date($txn['transac_date'], 'M d, Y g:i A')) ?></dd></div>
                             </dl>
                             <p><a href="<?= esc(BASE_URL) ?>/modules/admin/revenue/index.php?q=<?= esc(urlencode($r['ref_code'])) ?>">View in Revenue Records &rarr;</a></p>

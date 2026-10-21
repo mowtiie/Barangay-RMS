@@ -50,8 +50,8 @@ function docreq_walkin_resident(PDO $pdo, int $residentId): ?array
 function docreq_walkin_payment_types(PDO $pdo): array
 {
     $out = [];
-    $stmt = $pdo->prepare('SELECT id, type_name FROM payment_type WHERE type_name <> ? ORDER BY type_name = ? DESC, id');
-    $stmt->execute([PAYMENT_TYPE_PAYMONGO, DOCREQ_PAYMENT_CASH]);
+    $stmt = $pdo->prepare('SELECT id, type_name FROM payment_type WHERE type_name NOT IN (?, ?) ORDER BY type_name = ? DESC, id');
+    $stmt->execute([...paymongo_type_names(), DOCREQ_PAYMENT_CASH]);
     foreach ($stmt as $row) {
         $out[(int) $row['id']] = $row['type_name'];
     }

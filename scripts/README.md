@@ -25,6 +25,7 @@ Pass `--apply` (or `--yes` for the seeder) to make changes.
 | `migrate-cbmr.php` | `cbmr_reports` (the quarterly report) |
 | `drop-round-ranges.php` | (drops `survey_round_ranges`: household ranges were removed, a household belongs to its sitio's Health Worker) |
 | `migrate-consent.php` | `resident_records.consent_version`, `consent_at` (which Terms and Privacy Policy version a resident agreed to, and when) |
+| `migrate-paymongo-label.php` | Renames the payment type 'PayMongo (Test Mode)' to 'PayMongo' (idempotent; the code accepts both names) |
 | `migrate-staff-notice.php` | `users.must_change_password`, `notice_version`, `notice_acknowledged_at` (temporary passwords and the staff responsibilities notice) |
 | `migrate-sitio-bhw.php` | `sitios.bhw_user_id` and `users.is_head_bhw` (one Health Worker per sitio, a Head BHW) |
 | `migrate-rounds-chairman-only.php` | takes `survey_rounds.manage` off the Secretary |

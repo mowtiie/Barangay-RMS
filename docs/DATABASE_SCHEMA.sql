@@ -55,7 +55,7 @@ CREATE TABLE payment_type (
 -- dictionary -- confirm): payment at the counter for walk-in issuance
 -- (docs/plans/DOCREQ_REVISION_PLAN.md D12).
 INSERT INTO payment_type (type_name) VALUES
-  ('E-Wallet'), ('Bank Transfer'), ('PayMongo (Test Mode)'), ('Cash');
+  ('E-Wallet'), ('Bank Transfer'), ('PayMongo'), ('Cash');
 
 -- ---------------------------------------------------------------------
 -- Table 6: document_type -- FROM THESIS
@@ -485,7 +485,7 @@ INSERT INTO document_signatories (signatory_name) VALUES ('');
 -- + qr_code_value for the printed-document verification flow, Fig. 26)
 --
 -- + paymongo_link_id / paymongo_checkout_url -- PROPOSED ADDITION,
---   Phase 10: when a resident chooses "PayMongo (Test Mode)" we create a
+--   Phase 10: when a resident chooses "PayMongo" we create a
 --   PayMongo payment link and store its id (so the webhook can match the
 --   payment back to this request) and its checkout URL (so the resident
 --   can be re-sent to it if they close the tab before paying). Both NULL
