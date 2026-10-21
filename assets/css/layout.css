@@ -522,12 +522,6 @@ p:has(> .back-link) {
     flex: 1 1 160px;
 }
 
-.filterbar__panel-actions {
-    display: flex;
-    gap: var(--spacing-8);
-    align-items: center;
-}
-
 .filterbar__chips {
     display: flex;
     flex-wrap: wrap;
@@ -604,10 +598,6 @@ p:has(> .back-link) {
            it was stretching every field to a 160px-tall box. */
         flex: 0 1 auto;
         min-width: 0;
-        width: 100%;
-    }
-
-    .filterbar__panel-actions .btn {
         width: 100%;
     }
 }

@@ -214,7 +214,7 @@ The figure above displays the sign-in of the staff, which is separate from the l
 
 The figure above displays the list of residents. The side menu is grouped as Requests & Services, Census, Records, Reports, Settings and Utilities, and shows only what the role may open.
 
-**Search and Apply filters**: Find a resident by name and narrow the list by status and other filters.
+**Search and Status**: Find a resident by name and narrow the list by status. The list changes as soon as you type or choose.
 
 **Column headings**: A click sorts the list.
 

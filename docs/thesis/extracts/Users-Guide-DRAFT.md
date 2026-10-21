@@ -270,7 +270,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 **How to Use:**
 
 1. Open **Census, Census Rounds** and press **Start field work**.
-2. The list opens on **Whose: Mine** and **Show: Still to visit**. Change **Whose** to Everyone's or Nobody's yet, and use **Sitio**, **House number or address** or **Search** to narrow the list. If you have no sitio yet, the page tells you that the Head BHW assigns one.
+2. The list opens on **Whose: Mine** and **Show: Still to visit**. Change **Whose** to Everyone's or Nobody's yet, and use **Sitio** or **House number or address** to narrow the list. The list updates as soon as you choose or type. If you have no sitio yet, the page tells you that the Head BHW assigns one.
 3. Each card shows the household number, the address, the members, who covers it and what is missing.
 4. Press **Visit** to open a household.
 
@@ -299,7 +299,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 
 **How to Use:**
 
-1. Open **Records, Residents**. Type a name in the search box and press **Search**, or choose a **Status** and press **Apply filters**.
+1. Open **Records, Residents**. Type a name in the search box or choose a **Status**. The list updates as soon as you type or choose, so there is no Search button.
 2. Press a column heading to sort the list.
 3. Press **+ Add Resident** to open the form. Fill in **Personal Information**, **Contact Information**, **Address & Household** (the Sitio is a list), **Civic & Health Records** and **Employment, Education & Sectors**, then press **Save**.
 4. If the system finds someone who looks like a person already on file, it shows their names. Tick **This is a different person** only if they are not the same, then save again.
