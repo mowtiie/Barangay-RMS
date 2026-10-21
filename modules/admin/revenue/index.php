@@ -245,7 +245,7 @@ $message = get_message();
                         </thead>
                         <tbody>
                             <?php if (empty($transactions)): ?>
-                                <tr><td colspan="8" class="text-center">No transactions found.</td></tr>
+                                <tr><td colspan="8" class="text-center">No transactions found.<?php if ($search !== '' || $from_date !== '' || $to_date !== '' || $ptype !== ''): ?> Try changing a filter, or <a href="index.php">clear all filters</a>.<?php endif; ?></td></tr>
                             <?php endif; ?>
                             <?php foreach ($transactions as $t): ?>
                                 <tr>

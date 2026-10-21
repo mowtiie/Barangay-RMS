@@ -52,7 +52,7 @@ $filters = report_filters([
     'voter_status' => report_voter_status_filter(),
     'civil_status' => ['type' => 'select', 'label' => 'Civil Status', 'options' => ['Single', 'Married', 'Widowed', 'Separated', 'Divorced']],
     'sector' => census_sector_filter(),
-]);
+], ['more' => ['recorded', 'voter_status', 'civil_status', 'sector']]);
 
 $where  = $active_scope . $filters['sql'];
 $params = $filters['params'];

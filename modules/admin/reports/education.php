@@ -54,7 +54,7 @@ $filters = report_filters([
         'label'   => 'Sitio',
         'options' => $sitio_options,
     ],
-]);
+], ['more' => ['recorded', 'age']]);
 
 $where  = $active_scope . $filters['sql'];
 $params = $filters['params'];

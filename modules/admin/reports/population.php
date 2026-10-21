@@ -66,7 +66,11 @@ $filters = report_filters([
     'employment' => census_employment_filter(),
     'educational_attainment' => census_education_filter(),
     'sector' => census_sector_filter(),
-]);
+], ['more' => [
+    'Personal'           => ['civil_status', 'age', 'sector'],
+    'Work and education' => ['employment', 'educational_attainment'],
+    'Records'            => ['voter_status', 'recorded'],
+]]);
 
 $where  = $active_scope . $filters['sql'];
 $params = $filters['params'];

@@ -549,7 +549,9 @@ members no contact or occupation, Court Reservations no purpose, and Residents n
 
 **Filters (2026-10).** A filter applies as soon as you change it (dropdowns, tick boxes and dates at once; the name
 and age boxes after a short pause, or at once on Enter); there is no Apply button. The Period list (Today, This week,
-This month, This year, Custom range) fills the dates. The chosen sort and optional
+This month, Last month, This year, Last year, Custom range) fills the dates. Each report shows at most four main filters; the less
+common ones are under **More filters** (grouped in Population and Employment). The toggle names the hidden filters that
+are on, or counts them when there are more than two. A report with no match says so and offers **clear all filters**. The chosen sort and optional
 columns survive a filter change. Every resident report has a **Name** search (first or last name, either order).
 Also: Population adds Age group, Employment, Education and Sector (PWD, solo parent, OFW, out-of-school youth);
 Gender List adds Age group; Senior Citizen adds Voter Status, Civil Status and Sector; Vaccination adds Age group

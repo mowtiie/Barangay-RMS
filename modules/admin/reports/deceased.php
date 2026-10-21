@@ -20,18 +20,6 @@ $filters = report_filters([
         'label'  => 'Date of death',
         'column' => 'date_of_death',
     ],
-    'period' => [
-        'type'   => 'choice',
-        'label'  => 'Period',
-        'map'    => [
-            'this_year' => 'YEAR(date_of_death) = YEAR(CURDATE())',
-            'last_year' => 'YEAR(date_of_death) = YEAR(CURDATE()) - 1',
-        ],
-        'labels' => [
-            'this_year' => 'This year',
-            'last_year' => 'Last year',
-        ],
-    ],
     'sitio' => [
         'type'    => 'select',
         'label'   => 'Sitio',
@@ -48,7 +36,7 @@ $filters = report_filters([
         'column' => $age_at_death_expr,
     ],
     'cause_of_death' => ['type' => 'search', 'label' => 'Cause of death', 'placeholder' => 'e.g. heart', 'columns' => ['cause_of_death']],
-]);
+], ['more' => ['age_at_death', 'cause_of_death']]);
 
 $where  = $deceased_scope . $filters['sql'];
 $params = $filters['params'];

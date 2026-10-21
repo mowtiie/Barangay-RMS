@@ -29,8 +29,9 @@ $filters = report_filters([
         'map'    => [
             'Voter'     => "voter_status IN ('Voter', 'Registered')",
             'Non-Voter' => "voter_status IN ('Non-Voter', 'Not Registered')",
+            'Eligible'  => "$age_expr >= 18 AND (voter_status IS NULL OR voter_status NOT IN ('Voter', 'Registered'))",
         ],
-        'labels' => ['Voter' => 'Voter (Registered)', 'Non-Voter' => 'Non-Voter (Not Registered)'],
+        'labels' => ['Voter' => 'Voter (Registered)', 'Non-Voter' => 'Non-Voter (Not Registered)', 'Eligible' => 'Eligible, not yet registered (18 and above)'],
     ],
     'precinct_no' => [
         'type'    => 'select',
@@ -47,12 +48,7 @@ $filters = report_filters([
         'label'  => 'Age',
         'column' => $age_expr,
     ],
-    'eligible_unregistered' => [
-        'type'  => 'flag',
-        'label' => 'Eligible & not yet registered',
-        'sql'   => "$age_expr >= 18 AND (voter_status IS NULL OR voter_status NOT IN ('Voter', 'Registered'))",
-    ],
-]);
+], ['more' => ['recorded', 'age']]);
 
 $where  = $active_scope . $filters['sql'];
 $params = $filters['params'];

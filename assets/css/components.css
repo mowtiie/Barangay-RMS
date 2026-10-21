@@ -4303,6 +4303,40 @@ table[data-selectable] tbody tr td.text-center {
     color: var(--color-text-light);
 }
 
+.report-more {
+    flex: 0 0 100%;
+}
+
+.report-more__toggle {
+    display: inline-block;
+    cursor: pointer;
+    color: var(--color-primary);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+}
+
+.report-more__body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-16) var(--spacing-24);
+    margin-top: var(--spacing-16);
+}
+
+.report-more__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-16);
+}
+
+.report-more__group-title {
+    margin: 0 0 var(--spacing-8);
+    color: var(--color-text-light);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
 .report-period .report-filter-range {
     margin-top: var(--spacing-8);
 }
