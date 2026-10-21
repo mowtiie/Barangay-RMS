@@ -261,7 +261,7 @@ function render_report_table(array $view, array $display_rows, array $meta, stri
     <?php
 }
 
-/** The "Columns" box: tick the optional columns to show on screen. Exports always carry every column. */
+/** The "Columns" box: tick the optional columns to show on screen and on the printout. The CSV always carries every column. */
 function render_report_columns_picker(array $view): void
 {
     if (!$view['optional']) {
@@ -283,7 +283,7 @@ function render_report_columns_picker(array $view): void
             <?php foreach ($hidden as [$k, $v]): ?>
                 <input type="hidden" name="<?= esc($k) ?>" value="<?= esc($v) ?>">
             <?php endforeach; ?>
-            <p class="text-muted"><small>The main columns always show. CSV and PDF exports include every column.</small></p>
+            <p class="text-muted"><small>The main columns always show. The CSV export has every column; the printout shows the columns you pick here.</small></p>
             <?php foreach ($view['optional'] as $name): ?>
                 <label class="col-picker__row">
                     <input type="checkbox" name="show[]" value="<?= esc($name) ?>" <?= in_array($name, $view['shown'], true) ? 'checked' : '' ?>>
