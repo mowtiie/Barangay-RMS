@@ -34,7 +34,7 @@ as described in the next pages. Each user sees only the modules of the role.
 
 1. On the home page, press **Login**. On a phone the login opens as a full page.
 2. Type your **Username or Email** and your **Password**. Press the eye icon to see the password you typed.
-3. Press **Log In**. If your account asks for a login code, type the six-digit code sent to your email. After you log in, you land on **My Profile**, and the side menu lists the services.
+3. Press **Log In**. If your account asks for a login code, type the six-digit code sent to your email, or press **Text the code to (your number) instead** to get it by text message. After you log in, you land on **My Profile**, and the side menu lists the services.
 4. If you do not have an account, press **Create an Account**.
 5. If you forgot your password, press **Forgot password?**. The page has three steps: type your username or email, type the six-digit code we send you, then choose a new password. The code expires after 10 minutes, and you can ask for a new one after one minute.
 6. If the page says **User not found or incorrect password.**, check what you typed. The same message appears for a wrong password, an unknown account and an account that the barangay marked as deceased or moved out, so it does not tell which one it is. For an account that is still waiting for approval, the page tells you so.
@@ -48,8 +48,8 @@ as described in the next pages. Each user sees only the modules of the role.
 1. Press **Register** on the home page.
 2. Read the **Terms of Service** to the end and press **I Agree and Continue**. Then read the **Privacy Policy** to the end and press **I Agree**.
 3. Type your **Email** and press **Send code**. Type the 6-digit code that is sent to your email to confirm the address. This step appears when email confirmation is turned on.
-4. Type your **First Name**, **Middle Name** (if any) and **Last Name**, and your **Contact Number**. Use numbers only, for example 09171234567.
-5. Choose a **Username** of 4 to 30 characters (letters, numbers, dot, hyphen or underscore, no spaces) and a **Password** of at least 8 characters, and type the password again in **Confirm Password**.
+4. Type your **First Name**, **Middle Name** (if any) and **Last Name**, and your **Contact Number**. It must be an 11-digit mobile number that starts with 09, for example 09171234567.
+5. Choose a **Username** of 4 to 30 characters (letters, numbers, dot, hyphen or underscore, no spaces) and a **Password** of 8 to 64 characters with a lowercase letter, an uppercase letter, a number and a symbol that does not contain your username. A checklist shows which rules are met as you type. Type the password again in **Confirm Password**.
 6. Choose the **Government ID Type**. If you choose **Other**, type the name of your ID. Then press **Upload a Photo/Scan of Your ID** and choose the file.
 7. Press **Verify My Location** and allow the browser to use your location. A map shows the point. If it does not look right, press **Try again**. You can register even if you are away from the barangay, for example while working in another city.
 8. Press **Register**. The button stays grey until every item above is done. The Barangay Secretary or Chairman reviews your ID and location. To find out if you were approved, try to log in: it tells you if the account is still waiting, or shows the reason if it was not approved. You can use the services after your account is approved.
@@ -75,7 +75,7 @@ as described in the next pages. Each user sees only the modules of the role.
 **How to Use:**
 
 1. Open **Document Request** in the side menu. If you already have documents, the page opens on **My Documents**, so press the **Request a Document** tab.
-2. Under **Document**, choose Barangay Clearance, Certificate of Indigency, Certificate of Residency or Barangay ID. The fee is written beside each name, and the **Fee** and **Valid for** boxes appear after you choose.
+2. Under **Document**, choose Barangay Clearance, Certificate of Indigency, Certificate of Residency or Barangay ID. The fee is written beside each name, and the **Fee** and **Valid for** boxes appear after you choose. A document that says **(not available online)** cannot be requested here. For example, a Barangay Clearance needs a check of barangay records by the staff in some cases, and a document whose fee is below the online payment minimum is requested at the Barangay Hall. A note under the list tells you to request it there.
 3. Under **Purpose**, choose why you need it. If you choose Other, type the purpose.
 4. For a Barangay ID only, a third part named **Emergency contact** appears. Type the **Contact person** and **Their phone number**. They are printed on the back of the card.
 5. Press **Get Document** if it is free, or **Continue to payment** if it has a fee, and pay on the PayMongo page. The document is issued as soon as the payment is confirmed. The line **Issued to** shows the name and birth date from your verified record. To correct them, visit the barangay hall.
@@ -136,10 +136,12 @@ as described in the next pages. Each user sees only the modules of the role.
 
 **How to Use:**
 
-1. Open **My Profile** in the side menu. **Account Info** shows what the barangay has on record for you: your identity and account, contact information, personal information, identification and health, residency and civic information, and the status of your account. You cannot change these here. To correct them, visit the barangay hall or send your new details in the **Census**.
-2. Under **Notification Preferences**, tick what you want to receive: texts about your document requests, texts when your reservation is changed or cancelled, emails about the announcements that the barangay sends out, and texts for urgent announcements only. Press **Save Preferences**.
-3. Under **Sign-in Details**, to change your password type your **Current password**, the **New password** (at least 8 characters) and **Confirm new password**, then press **Change password**.
-4. To change your email, type the **New email address** and your **Current password**, then press **Send code**. Type the **6-digit code** that is sent to the new address and press **Confirm new email**. Your email changes only after you enter the code. Press **Cancel this change** to stop.
+1. Open **My Profile** in the side menu. The top card shows your name, whether your account is **Verified** and the month you became a member. The page has three tabs: **My Details**, **Notifications** and **Security**.
+2. **My Details** shows what the barangay has on record for you: **Identity & Contact**, **Personal Information**, **Residency** and **ID, Voter & Health**. You cannot change these here. To correct them, visit the barangay hall or send your new details in the **Census**. In **ID, Voter & Health** the values are hidden. Press **Show** to read a value for a few seconds.
+3. Open the **Notifications** tab and turn on the kinds of notification you want by text or email: document requests, court reservations and announcements. Press **Save Preferences**. Announcements and updates always appear on the portal.
+4. Open the **Security** tab. To change your password, open **Change password**, type your **Current password**, the **New password** (8 to 64 characters with a lowercase letter, an uppercase letter, a number and a symbol) and **Confirm new password**, then press **Change password**.
+5. To change your email, open **Change email address**, type the **New email address** and your **Current password**, then press **Send code**. Type the **6-digit code** that is sent to the new address and press **Confirm new email**. Your email changes only after you enter the code. Press **Cancel this change** to stop.
+6. Changing your password or your email signs out your remembered devices and sends a notice to your old email address.
 
 ## Announcements and Chatbot Instruction
 
@@ -166,7 +168,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 
 1. Open the private staff address of the system, which only barangay staff are given.
 2. Type your **Username or Email** and **Password**, then press **Log In**.
-3. If a login code is asked, type the six-digit code sent to your email. You can choose to remember the device for 30 days.
+3. If a login code is asked, type the six-digit code sent to your email, or choose the text message option. You can choose to remember the device for 30 days.
 4. The first time you sign in with a temporary password that the System Administrator gave you, a page named **Before you continue** opens. Type your own **New password** and **Confirm new password**, read the responsibilities of the staff, tick **I have read and agree to these responsibilities** and press **Continue**.
 5. After login you land on the first module that your role can open. Use the side menu to move between modules.
 6. Open **My Profile** from your name at the top right to see your **Account Info**. Press **Log out** when you are done.
@@ -324,7 +326,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 **How to Use:**
 
 1. Open **Records, Households**. Search by number, address or member name, or filter by **Sitio**, **Household Size** and **Status**.
-2. Press **+ Add Household**. Type the **Household Number** and **Address**, choose the **Sitio**, and choose the **Toilet**, **Water source** and **Garbage disposal**. Press **Save**.
+2. Press **+ Add Household**. The **Household Number** is filled in with the number after the last household added, so change it if you number households differently. Type the **Address**, choose the **Sitio**, and choose the **Toilet**, **Water source** and **Garbage disposal**. Press **Save**.
 3. Tick a household and press **View**, **Edit** to change it, or **Members** to see its people. A Health Worker can view, add and edit households.
 4. **Archive** (Chairman and Secretary only) hides a household.
 
@@ -337,7 +339,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 **How to Use:**
 
 1. Open **Records, Blotter Records**. Search and filter by **Status**.
-2. Press **+ Add Blotter**. Type the **Complainant First Name** and Last Name, the **Complainee First Name** and Last Name, the **Reason** (choose one from the list, or choose **Other** and type it) and the **Case Description**. Choose the **Status** and the **Date Filed**, then press **Save Blotter**.
+2. Press **+ Add Blotter**. Under **Search Resident Records (complainant)**, type a name and pick the person to fill in the name fields, or type the **Complainant First Name** and Last Name yourself. Do the same for the complainee, then check the **Complainee First Name** and Last Name, the **Reason** (choose one from the list, or choose **Other** and type it) and the **Case Description**. Choose the **Status** and the **Date Filed**, then press **Save Blotter**.
 3. Tick a row and press **View** or **Edit** to update the case, or **Archive** to hide it.
 
 ### Dispute Settlement Instruction (Chairman and Secretary)
@@ -347,7 +349,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 **How to Use:**
 
 1. Open **Records, Dispute Records**. The page is named **Dispute Settlement**. It records disputes that are settled without becoming a blotter. Search and filter by **Status**.
-2. Press **+ Add Dispute Settlement**. Type the **Complainant First Name**, **Middle Name** and **Last Name**, and the same for the **Complainee**. Type the **Title/Subject** and the **Description**.
+2. Press **+ Add Dispute Settlement**. Search Resident Records and pick the person, or type the **Complainant First Name**, **Middle Name** and **Last Name**, and the same for the **Complainee**. Type the **Title/Subject** and the **Description**.
 3. Choose the **Status**: **Scheduled**, **Active** or **Settled**. Choose the **Date Filed** and press **Save Dispute Settlement**.
 4. Tick a row and press **View**, **Edit** or **Archive**.
 
@@ -390,7 +392,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 4. In **Educational Attainment**, filter the list for the Alternative Learning System office and share only the rows it needs.
 5. Press **Print / Save as PDF** to print with the barangay letterhead, or **Export CSV** to save the data. Every export is recorded in the Audit Trail.
 
-### Quarterly Report (CBMR) Instruction (Health Worker, Chairman and Secretary)
+### CBMR Instruction (Health Worker, Chairman and Secretary)
 
 ![CBMR list](../figures/fig-60a-cbmr-list.jpg)
 
@@ -429,7 +431,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 2. Under **Contact Info**, change the **Phone Number**, **Email Address**, **Address**, **Privacy Contact Person**, **Privacy Contact Number** and **Office Hours**. They are shown in the footer, About, the Privacy Policy, the Terms of Service and the chatbot.
 3. Under **Issued Documents**, type the **Punong Barangay name** and choose the **Signature image**. This part is for the Chairman only. Tick **Remove the signature** to print the name only. Under **Letterhead seals**, choose the **Barangay Seal** and the **Municipal Seal**. They are printed on all four documents.
 4. Under **Court Reservation**, set the **Court Opening Time**, the **Court Closing Time**, how many days ahead residents can book, the minutes to pay before a booking is released, the notice needed for a reschedule that a resident asks for, the free reschedules a resident can ask for, and the **Reservation policy**.
-5. Under **Quarterly Report (CBMR)**, set the days after a quarter ends to submit the report.
+5. Under **CBMR**, set the days after a quarter ends to submit the report.
 6. Press **Save changes**, or **Discard** to cancel. Changes apply right away and are recorded in the Audit Trail.
 
 ### Fees & Validity Instruction (Chairman)
