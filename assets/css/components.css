@@ -4286,6 +4286,13 @@ table[data-selectable] tbody tr td.text-center {
     gap: var(--spacing-8);
 }
 
+.report-head__actions .col-picker__panel,
+.report-head__actions .export-menu__panel {
+    right: 0;
+    left: auto;
+    max-width: calc(100vw - 2 * var(--spacing-16));
+}
+
 .report-breakdown {
     margin-top: 2px;
     font-size: var(--font-size-small);
@@ -4349,6 +4356,8 @@ table[data-selectable] tbody tr td.text-center {
     top: calc(100% + 6px);
     left: 0;
     min-width: 230px;
+    max-height: 60vh;
+    overflow-y: auto;
     padding: var(--spacing-12) var(--spacing-16);
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
