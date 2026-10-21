@@ -124,7 +124,7 @@ if __name__ == '__main__':
 
     if 'residents' in which:
         def add_over(key, i):
-            return dict(firstname=letters(6), lastname=key, midname='M', dob='1985-0%d-15' % (i % 9 + 1), religion='Catholic', nationality='Filipino',
+            return dict(firstname=letters(6), lastname=key, midname='M', gender='Female', dob='1985-0%d-15' % (i % 9 + 1), religion='Catholic', nationality='Filipino',
                         pob_city='Lian', occupation='Teacher', email=key.lower() + '@example.com', contact_no='0917%07d' % random.randint(0, 9999999), sitio=SITIOS[0], house_no=str(i + 1))
         def edit_over(key, i):
             return dict(occupation='Farmer%s' % letters(3))

@@ -80,13 +80,13 @@ foreach ($households as $h) {
             </div>
 
             <div class="form-group">
-                <label for="dob">Date of Birth</label>
-                <input type="date" class="form-input" id="dob" name="dob" value="<?= esc(field_value('dob', $old, $resident)) ?>" max="<?= date('Y-m-d') ?>">
+                <label for="dob">Date of Birth *</label>
+                <input type="date" class="form-input" id="dob" name="dob" value="<?= esc(field_value('dob', $old, $resident)) ?>" max="<?= date('Y-m-d') ?>" required>
             </div>
 
             <div class="form-group">
-                <label for="gender">Gender</label>
-                <select class="form-select" id="gender" name="gender">
+                <label for="gender">Gender *</label>
+                <select class="form-select" id="gender" name="gender" required>
                     <option value="">-- Select --</option>
                     <?php foreach (['Male', 'Female'] as $g): ?>
                         <option value="<?= esc($g) ?>" <?= field_value('gender', $old, $resident) === $g ? 'selected' : '' ?>><?= esc($g) ?></option>
@@ -142,8 +142,8 @@ foreach ($households as $h) {
         <legend>Address &amp; Household</legend>
         <div class="form-section-grid">
             <div class="form-group">
-                <label for="sitio">Sitio</label>
-                <?php render_sitio_field($pdo, 'sitio', 'sitio', field_value('sitio', $old, $resident)); ?>
+                <label for="sitio">Sitio *</label>
+                <?php render_sitio_field($pdo, 'sitio', 'sitio', field_value('sitio', $old, $resident), 'form-select', 'required'); ?>
             </div>
 
             <div class="form-group">

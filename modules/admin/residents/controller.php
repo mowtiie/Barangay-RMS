@@ -103,6 +103,8 @@ function validate_resident_input(array $post, ?string $current_sitio = null): ar
     [$data['sitio'], $sitio_error] = sitio_resolve($pdo, $post['sitio'] ?? '', $current_sitio);
     if ($sitio_error) {
         $errors[] = $sitio_error;
+    } elseif ($data['sitio'] === null) {
+        $errors[] = 'Please choose a sitio.';
     }
     $data['vaccination_status'] = ($post['vaccination_status'] ?? '') !== '' ? (int)$post['vaccination_status'] : null;
     $data['occupation'] = trim($post['occupation'] ?? '') ?: null;
@@ -120,7 +122,7 @@ function validate_resident_input(array $post, ?string $current_sitio = null): ar
         input_name_error('Middle name', $data['midname'], false),
         input_name_error('Last name', $data['lastname']),
         input_email_error($data['email'], false),
-        input_dob_error($data['dob'], false),
+        input_dob_error($data['dob']),
         input_id_number_error($data['national_id_no']),
         input_text_error('Religion', $data['religion']),
         input_text_error('Nationality', $data['nationality']),
@@ -132,6 +134,9 @@ function validate_resident_input(array $post, ?string $current_sitio = null): ar
         if ($problem !== null) {
             $errors[] = $problem;
         }
+    }
+    if (!in_array($data['gender'], ['Male', 'Female'], true)) {
+        $errors[] = 'Please choose a gender.';
     }
     [$contact_error, $contact] = input_contact_check($data['contact_no']);
     if ($contact_error !== null) {
