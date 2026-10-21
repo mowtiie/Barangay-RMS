@@ -71,7 +71,7 @@ function render_staff_notification_bell(): void
         require_once __DIR__ . '/cbmr.php';
         $pending = cbmr_pending_report($pdo);
         $sections[] = [
-            'label' => 'CBMR (Quarterly)',
+            'label' => 'CBMR',
             'href'  => '/modules/admin/cbmr/index.php',
             'noun'  => $pending && $pending['overdue']
                 ? ['quarterly report overdue', 'quarterly reports overdue']
@@ -120,7 +120,7 @@ function render_staff_notification_bell(): void
             'Document Requests'     => 'document_requests',
             'Court Reservations'    => 'court_reservations',
             'Resident Registrations' => 'resident_verification',
-            'CBMR (Quarterly)'      => 'reports',
+            'CBMR'      => 'reports',
             default                 => '',
         };
         if ($icon_key) {

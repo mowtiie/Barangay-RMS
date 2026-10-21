@@ -422,7 +422,7 @@ and resident records; a **round** is a wrapper around a campaign.
   Chairman and Secretary all three; not the System Administrator (the BHW
   having this is outside the approved role table).
 
-### 2.5.2 CBMR (Quarterly Report) *(Reports menu)*
+### 2.5.2 CBMR *(Reports menu)*
 The quarterly Community Based Monitoring Report (`modules/admin/cbmr/`; permissions `cbmr.view`, `.edit`, `.submit`, `.reopen`).
 It is listed under **Census** in the sidebar and is not one of the operational reports. The full description of its lines is in
 2.7. In short: the BHW or Secretary starts a quarter and enters the typed totals, then **Submit** freezes the counted figures and
@@ -600,7 +600,7 @@ leaving the system is logged).
   count per status; opens on the **Unemployed** list, "All" shows
   everybody. Students, retirees and homemakers are not counted as
   unemployed. Uses `employment_status` (see 2.2).
-- **CBMR (Quarterly Report)** (2026-10-09), the barangay's Community Based
+- **CBMR** (2026-10-09), the barangay's Community Based
   Monitoring Report, one per calendar quarter for the whole barangay (no sitio
   breakdown). Lines are of two kinds, in the paper form's order: **counted**
   from the roster (population, houses, families, toilet / water / garbage

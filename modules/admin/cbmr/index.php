@@ -40,7 +40,7 @@ $message = get_message();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CBMR (Quarterly Report) | <?= esc(BARANGAY_NAME) ?> RMS</title>
+    <title>CBMR | <?= esc(BARANGAY_NAME) ?> RMS</title>
     <?php theme_boot(); ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
@@ -56,7 +56,7 @@ $message = get_message();
 
             <div class="main-content">
                 <div class="page-header">
-                    <h1>CBMR (Quarterly Report)</h1>
+                    <h1>CBMR</h1>
                     <p class="text-muted">The Community Based Monitoring Report, one per quarter for the whole barangay. Totals only: no resident is named against a health condition.</p>
                 </div>
 
