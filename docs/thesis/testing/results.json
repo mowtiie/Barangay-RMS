@@ -705,12 +705,12 @@
   },
   {
    "f": "Filter by voter status",
-   "e": "Only residents with the chosen voter status are listed",
+   "e": "Only residents with the chosen voter status, or who are 18 and above and not yet registered, are listed",
    "n": 10,
    "p": 10,
    "x": 0,
    "notes": "",
-   "src": "Filter by Voter or Non-Voter"
+   "src": "Filter by Voter, Non-Voter or Eligible"
   }
  ],
  "Senior Citizen Report": [
@@ -3005,7 +3005,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.06 s, slowest 0.08 s",
+   "notes": "average 0.05 s, slowest 0.07 s",
    "src": "Resident list"
   },
   {
@@ -3014,7 +3014,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.06 s, slowest 0.09 s",
+   "notes": "average 0.05 s, slowest 0.07 s",
    "src": "Resident search"
   },
   {
@@ -3023,7 +3023,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.09 s, slowest 0.10 s",
+   "notes": "average 0.07 s, slowest 0.11 s",
    "src": "Population report"
   },
   {
@@ -3032,7 +3032,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.10 s, slowest 0.11 s",
+   "notes": "average 0.09 s, slowest 0.11 s",
    "src": "Population report export (CSV, all residents)"
   },
   {
@@ -3041,7 +3041,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.07 s, slowest 0.11 s",
+   "notes": "average 0.06 s, slowest 0.08 s",
    "src": "Senior citizen report"
   },
   {
@@ -3059,7 +3059,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.07 s, slowest 0.09 s",
+   "notes": "average 0.06 s, slowest 0.07 s",
    "src": "Document request form (resident side)"
   },
   {
@@ -3068,7 +3068,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.06 s",
+   "notes": "average 0.05 s, slowest 0.05 s",
    "src": "Public document verification page"
   }
  ]

@@ -52,7 +52,7 @@ NAMES = {
     'Age is computed from the date of birth': 'Age',
     'Deceased and moved-out residents are left out': 'Exclusions',
     'Filter by Male or Female': 'Filter by gender',
-    'Filter by Voter or Non-Voter': 'Filter by voter status',
+    'Filter by Voter, Non-Voter or Eligible': 'Filter by voter status',
     'Filter by vaccination status': 'Filter by vaccination',
     'Filter by employment status': 'Filter by employment',
     'System Administrator opens the report': 'Administrator access',

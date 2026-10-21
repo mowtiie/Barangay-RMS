@@ -120,12 +120,15 @@ def run():
         def f():
             v = vopts[i % len(vopts)]
             t, h, data = csv_rows(sec.get('/modules/admin/reports/voter-status.php?export=csv&voter_status=%s' % urllib.parse.quote(v)).text)
-            vals = "('Voter','Registered')" if v == 'Voter' else "('Non-Voter','Not Registered')"
-            db = int(sql1("select count(*) from resident_records where %s and voter_status in %s" % (active, vals)))
+            if v == 'Eligible':
+                db = int(sql1("select count(*) from resident_records where %s and TIMESTAMPDIFF(YEAR, dob, CURDATE()) >= 18 and (voter_status is null or voter_status not in ('Voter','Registered'))" % active))
+            else:
+                vals = "('Voter','Registered')" if v == 'Voter' else "('Non-Voter','Not Registered')"
+                db = int(sql1("select count(*) from resident_records where %s and voter_status in %s" % (active, vals)))
             return t == db, 'voter %s: report %s database %s' % (v, t, db)
         return f
     n, p, notes = check([voter_filter(i) for i in range(N)])
-    RES.record('Voter Status Report', 'Filter by Voter or Non-Voter', 'Only residents with the chosen voter status are listed', n, p, notes)
+    RES.record('Voter Status Report', 'Filter by Voter, Non-Voter or Eligible', 'Only residents with the chosen voter status, or who are 18 and above and not yet registered, are listed', n, p, notes)
 
     def pop_filter(i):
         def f():
