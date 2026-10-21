@@ -4267,6 +4267,52 @@ table[data-selectable] tbody tr td.text-center {
     margin-top: var(--spacing-8);
 }
 
+.report-head__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-8) var(--spacing-16);
+}
+
+.report-head__text {
+    min-width: 0;
+}
+
+.report-head__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-8);
+}
+
+.report-breakdown {
+    margin-top: 2px;
+    font-size: var(--font-size-small);
+}
+
+.report-breakdown summary {
+    cursor: pointer;
+    color: var(--color-text-light);
+}
+
+.report-period .report-filter-range {
+    margin-top: var(--spacing-8);
+}
+
+.report-period [hidden] {
+    display: none;
+}
+
+.report-note {
+    margin: 0 0 var(--spacing-16);
+    padding: var(--spacing-8) var(--spacing-16);
+    border-left: 3px solid var(--color-primary-light);
+    background: var(--color-surface-2);
+    color: var(--color-text-light);
+    font-size: var(--font-size-small);
+}
+
 .report-table td.nowrap {
     white-space: nowrap;
 }
@@ -4400,13 +4446,7 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 
-/* Reports: breadcrumb above the title, and the name that opens the resident record. */
-.report-crumb {
-    margin-bottom: var(--spacing-4);
-    font-size: var(--font-size-small);
-    color: var(--color-text-light);
-}
-
+/* Reports: the name that opens the resident record. */
 .report-link {
     color: inherit;
     text-decoration: underline dotted;

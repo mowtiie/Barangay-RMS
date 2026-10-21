@@ -134,11 +134,7 @@ $display_rows = $pagination['rows'];
             <?php render_admin_sidebar('report_deceased'); ?>
 
             <div class="main-content">
-                <?php render_report_header($meta, $filters, ['noun' => ['resident', 'residents']]); ?>
-                <div class="report-actions no-print">
-                    <?php render_report_export_buttons(); ?>
-                    <?php render_report_columns_picker($view); ?>
-                </div>
+                <?php render_report_header($meta, $filters, ['noun' => ['resident', 'residents'], 'export' => true, 'view' => $view]); ?>
 
                 <?php render_report_filters('deceased.php', $filters); ?>
 

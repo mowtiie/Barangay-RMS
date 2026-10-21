@@ -17,6 +17,12 @@ $sitio_options = report_distinct_options($pdo, 'resident_records', 'sitio', $act
 
 $filters = report_filters([
     'name' => report_name_search_filter(),
+    'recorded' => [
+        'type'     => 'daterange',
+        'label'    => 'Date recorded',
+        'column'   => 'date_added',
+        'datetime' => true,
+    ],
     'sitio' => [
         'type'    => 'select',
         'label'   => 'Sitio',
@@ -130,11 +136,7 @@ $display_rows = $pagination['rows'];
             <?php render_admin_sidebar('report_senior'); ?>
 
             <div class="main-content">
-                <?php render_report_header($meta, $filters, ['noun' => ['senior citizen', 'senior citizens']]); ?>
-                <div class="report-actions no-print">
-                    <?php render_report_export_buttons(); ?>
-                    <?php render_report_columns_picker($view); ?>
-                </div>
+                <?php render_report_header($meta, $filters, ['noun' => ['senior citizen', 'senior citizens'], 'export' => true, 'view' => $view]); ?>
 
                 <?php render_report_filters('senior-citizen.php', $filters); ?>
 

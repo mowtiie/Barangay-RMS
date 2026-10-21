@@ -31,6 +31,12 @@ $level_labels['unrecorded'] = 'Not recorded';
 
 $filters = report_filters([
     'name' => report_name_search_filter(),
+    'recorded' => [
+        'type'     => 'daterange',
+        'label'    => 'Date recorded',
+        'column'   => 'date_added',
+        'datetime' => true,
+    ],
     'education' => [
         'type'   => 'choice',
         'label'  => 'Education',
@@ -134,15 +140,12 @@ $display_rows = $pagination['rows'];
             <?php render_admin_sidebar('report_education'); ?>
 
             <div class="main-content">
-                <?php render_report_header($meta, $filters, ['noun' => ['resident', 'residents']]); ?>
-                <div class="report-actions no-print">
-                    <?php render_report_export_buttons(); ?>
-                </div>
+                <?php render_report_header($meta, $filters, ['noun' => ['resident', 'residents'], 'export' => true]); ?>
 
-                <div class="alert alert-info no-print">
-                    This list holds residents' names and contact numbers. Share it with ALS or DepEd only when the Chairman or Secretary
-                    has agreed to, and only the rows ALS needs (use the filters). Every export is recorded in the Audit Trail.
-                </div>
+                <p class="report-note no-print">
+                    Holds names and contact numbers. Share it with ALS or DepEd only when the Chairman or Secretary agrees, and only the rows
+                    ALS needs (use the filters). Every export is recorded in the Audit Trail.
+                </p>
 
                 <?php render_report_filters('education.php', $filters); ?>
 

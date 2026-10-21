@@ -2181,9 +2181,9 @@ function initDropdownDetails() {
 /**
  * Report filter bars (form.report-toolbar[data-autosubmit]): apply a filter as
  * soon as it changes. Dropdowns, tick boxes and dates apply at once; typing in
- * a name box or an age box waits for a short pause. The Apply Filters button
- * stays for keyboard users and for pressing Enter. The box you were typing in
- * gets its focus back after the page reloads.
+ * a name box or an age box waits for a short pause, or Enter applies it at
+ * once. There is no Apply button. The box you were typing in gets its focus
+ * back after the page reloads.
  */
 function initReportFilters() {
     var forms = document.querySelectorAll('form.report-toolbar[data-autosubmit]');
@@ -2233,6 +2233,39 @@ function initReportFilters() {
                 timer = setTimeout(function () { go(t); }, 800);
             }
         });
+        form.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && e.target.matches(textual)) {
+                e.preventDefault();
+                go(e.target);
+            }
+        });
+    });
+}
+/**
+ * Period list on the report filters ([data-period]): a ready-made period fills the hidden From and To
+ * dates and applies at once; "Custom range" shows the two dates and waits for them to be picked.
+ */
+function initPeriodSelects() {
+    document.querySelectorAll('[data-period]').forEach(function (box) {
+        var select = box.querySelector('[data-period-select]');
+        var range = box.querySelector('[data-period-range]');
+        var dates = range.querySelectorAll('input[type="date"]');
+        select.addEventListener('change', function (e) {
+            if (select.value === 'custom') {
+                e.stopPropagation();
+                range.hidden = false;
+                dates[0].focus();
+                return;
+            }
+            var option = select.options[select.selectedIndex];
+            range.hidden = true;
+            dates[0].value = option.dataset.from || '';
+            dates[1].value = option.dataset.to || '';
+            if (!select.form.hasAttribute('data-autosubmit')) {
+                e.stopPropagation();
+                select.form.submit();
+            }
+        });
     });
 }
 /**
@@ -2243,6 +2276,7 @@ function initReportFilters() {
 function initUI() {
     initDropdownDetails();
     initReportFilters();
+    initPeriodSelects();
     initThemeToggle();
     initNavMenuPanel();
     initMobileMenu();

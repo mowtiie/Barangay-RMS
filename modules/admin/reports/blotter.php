@@ -130,11 +130,7 @@ $display_rows = $pagination['rows'];
             <?php render_admin_sidebar('report_blotter'); ?>
 
             <div class="main-content">
-                <?php render_report_header($meta, $filters, ['noun' => ['blotter', 'blotters']]); ?>
-                <div class="report-actions no-print">
-                    <?php render_report_export_buttons(); ?>
-                    <?php render_report_columns_picker($view); ?>
-                </div>
+                <?php render_report_header($meta, $filters, ['noun' => ['blotter', 'blotters'], 'export' => true, 'view' => $view]); ?>
 
                 <?php render_report_filters('blotter.php', $filters); ?>
 

@@ -84,12 +84,13 @@ function report_filters(array $spec, array $settings = []): array
                     $errors[] = $label . ': the start date is after the end date, so this filter was not applied.';
                     $from = $to = null;
                 }
+                $day = !empty($rule['datetime']) ? "DATE({$col})" : $col;
                 if ($from !== null) {
-                    $sql .= " AND {$col} >= ?";
+                    $sql .= " AND {$day} >= ?";
                     $params[] = $from;
                 }
                 if ($to !== null) {
-                    $sql .= " AND {$col} <= ?";
+                    $sql .= " AND {$day} <= ?";
                     $params[] = $to;
                 }
                 if ($from !== null || $to !== null) {
@@ -203,16 +204,7 @@ function render_report_filters(string $action, array $filters): void
                     </div>
                 </div>
             <?php elseif ($type === 'daterange'): ?>
-                <div class="form-group" role="group" aria-labelledby="rf-<?= esc($key) ?>-label">
-                    <span class="form-label" id="rf-<?= esc($key) ?>-label"><?= esc($label) ?></span>
-                    <div class="report-filter-range">
-                        <input type="date" name="<?= esc($key) ?>_from" value="<?= esc($values[$key . '_from'] ?? '') ?>"
-                               aria-label="<?= esc($label) ?>  from">
-                        <span aria-hidden="true">&ndash;</span>
-                        <input type="date" name="<?= esc($key) ?>_to" value="<?= esc($values[$key . '_to'] ?? '') ?>"
-                               aria-label="<?= esc($label) ?>  to">
-                    </div>
-                </div>
+                <?php render_period_select('rf-' . $key . '-period', $label, $key . '_from', $key . '_to', $values[$key . '_from'] ?? '', $values[$key . '_to'] ?? ''); ?>
             <?php elseif ($type === 'search'): ?>
                 <div class="form-group">
                     <label for="rf-<?= esc($key) ?>"><?= esc($label) ?></label>
@@ -229,7 +221,6 @@ function render_report_filters(string $action, array $filters): void
                 </div>
             <?php endif; ?>
         <?php endforeach; ?>
-        <button type="submit" class="btn btn-primary">Apply Filters</button>
         <?php if (!empty($filters['active'])): ?>
             <a href="<?= esc($action . ($filters['clear'] ? '?' . http_build_query($filters['clear']) : '')) ?>" class="btn btn-secondary">Clear</a>
         <?php endif; ?>
@@ -333,6 +324,55 @@ function report_filter_range_label(?int $min, ?int $max): string
         return $min . ' and up';
     }
     return 'up to ' . $max;
+}
+
+/** Ready-made periods for a date range: [label => [from, to]]. A week runs Monday to Sunday. */
+function report_period_presets(): array
+{
+    $today = new DateTimeImmutable('today');
+    $monday = $today->modify('monday this week');
+    return [
+        'Today'      => [$today->format('Y-m-d'), $today->format('Y-m-d')],
+        'This week'  => [$monday->format('Y-m-d'), $monday->modify('+6 days')->format('Y-m-d')],
+        'This month' => [$today->modify('first day of this month')->format('Y-m-d'), $today->modify('last day of this month')->format('Y-m-d')],
+        'This year'  => [$today->format('Y') . '-01-01', $today->format('Y') . '-12-31'],
+    ];
+}
+
+/**
+ * A Period list (All time, Today, This week, This month, This year, Custom range). The From and To dates
+ * appear only for Custom range; assets/js/ui.js (initPeriodSelects) fills them for the others.
+ */
+function render_period_select(string $id, string $label, string $from_key, string $to_key, string $from, string $to): void
+{
+    $presets = report_period_presets();
+    $selected = '';
+    if ($from !== '' || $to !== '') {
+        $selected = 'custom';
+        foreach ($presets as $name => [$a, $b]) {
+            if ($from === $a && $to === $b) {
+                $selected = $name;
+                break;
+            }
+        }
+    }
+    ?>
+    <div class="form-group report-period" data-period>
+        <label for="<?= esc($id) ?>"><?= esc($label) ?></label>
+        <select id="<?= esc($id) ?>" class="form-select" data-period-select>
+            <option value="">All time</option>
+            <?php foreach ($presets as $name => [$a, $b]): ?>
+                <option value="<?= esc($name) ?>" data-from="<?= esc($a) ?>" data-to="<?= esc($b) ?>"<?= $selected === $name ? ' selected' : '' ?>><?= esc($name) ?></option>
+            <?php endforeach; ?>
+            <option value="custom"<?= $selected === 'custom' ? ' selected' : '' ?>>Custom range</option>
+        </select>
+        <div class="report-filter-range" data-period-range<?= $selected === 'custom' ? '' : ' hidden' ?>>
+            <input type="date" name="<?= esc($from_key) ?>" value="<?= esc($from) ?>" aria-label="<?= esc($label) ?> from">
+            <span aria-hidden="true">&ndash;</span>
+            <input type="date" name="<?= esc($to_key) ?>" value="<?= esc($to) ?>" aria-label="<?= esc($label) ?> to">
+        </div>
+    </div>
+    <?php
 }
 
 function report_filter_daterange_label(?string $from, ?string $to): string
