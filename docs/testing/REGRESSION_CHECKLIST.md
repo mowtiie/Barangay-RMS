@@ -764,7 +764,7 @@ scripts, not by clicking, so this is the real click-through.
 - [ ] As Chairman or Secretary, **Reopen** needs a reason (5+ characters), returns it to a draft, and the
       Audit Trail shows the reason. Submitting again freezes new counted figures.
 - [ ] **Print** opens the print dialog with the letterhead; the Audit Trail logs it.
-- [ ] Barangay Settings > **Quarterly Report (CBMR)** changes the due days and the list/bell follow it.
+- [ ] Barangay Settings > **CBMR** changes the due days and the list/bell follow it.
 - [ ] The System Administrator cannot open the CBMR pages.
 
 ### M5. Portal roster: My Household (resident side)

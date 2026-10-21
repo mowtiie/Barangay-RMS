@@ -335,7 +335,7 @@ $image_field = function (string $key) use ($catalog, $saved, $errors): void {
                         </section>
 
                         <section class="settings-card">
-                            <h2>Quarterly Report (CBMR)</h2>
+                            <h2>CBMR</h2>
                             <p class="settings-card__where">Used by: the CBMR page and the notification bell. A report is marked late, never blocked, after this deadline.</p>
                             <div class="settings-fields">
                                 <?php $preset_field('cbmr_due_days'); ?>

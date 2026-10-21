@@ -202,7 +202,7 @@ function permission_modules(): array
         // ---- CBMR: the quarterly report the BHWs submit (2026-10-09) ----
         // Totals only, no per-person health data (includes/cbmr.php).
         'cbmr' => [
-            'label'   => 'CBMR (Quarterly Report)',
+            'label'   => 'CBMR',
             'group'   => 'Reports',
             'route'   => '/modules/admin/cbmr/index.php',
             'actions' => [
