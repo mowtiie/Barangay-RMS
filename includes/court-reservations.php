@@ -12,7 +12,7 @@ require_once __DIR__ . '/barangay-settings.php';
 require_once __DIR__ . '/sms-helper.php';
 
 /**
- * Bookable window, local time  editable by the Chairman/Secretary
+ * Bookable window, local time, editable by the Chairman/Secretary
  * through 2.8.5 Barangay Settings (docs/MODULE_SPEC.md) instead of the
  * hardcoded COURT_HOUR_OPEN/COURT_HOUR_CLOSE constants this replaced.
  * Enforced server-side in the booking controller and surfaced as the
@@ -61,7 +61,7 @@ function court_reservation_fee(): float
 
 /**
  * Flip any 'Pending Payment' reservation whose payment window has lapsed
- * to 'Expired'  slot_lock goes NULL, freeing the slot. No cron exists in
+ * to 'Expired', slot_lock goes NULL, freeing the slot. No cron exists in
  * this app, so call this at the top of any page that reads court
  * availability or a resident's own reservations (booking index, my-
  * reservations, the booking controller before its conflict checks, and
@@ -81,7 +81,7 @@ function court_expire_stale_pending_payments(PDO $pdo): int
 }
 
 /**
- * A unique 6-char reference code for a court reservation  same alphabet
+ * A unique 6-char reference code for a court reservation, same alphabet
  * and pre-check-loop shape as generate_ref_code() in
  * includes/document-requests.php, just scoped to court_reservations.
  */
@@ -144,7 +144,7 @@ function court_blocked_reason(PDO $pdo, string $date): ?string
 /**
  * Does a reservation with the given status already occupy any part of
  * [$startDT, $endDT) on this date? Half-open interval overlap: two
- * ranges overlap iff  new_start < existing_end  AND  new_end > existing_start
+ * ranges overlap iff, new_start < existing_end, AND, new_end > existing_start
  * (so a booking that starts exactly when another ends does NOT count as
  * an overlap).
  *
@@ -152,7 +152,7 @@ function court_blocked_reason(PDO $pdo, string $date): ?string
  * @param string   $startDT    'Y-m-d H:i:s'
  * @param string   $endDT      'Y-m-d H:i:s'
  * @param string   $status     which reservations to check against ('Confirmed' by default)
- * @param int|null $excludeId  a reservation id to ignore (for 8B re-checks on an existing row)
+ * @param int|null $excludeId, a reservation id to ignore (for 8B re-checks on an existing row)
  */
 function court_overlap_exists(
     PDO $pdo,
@@ -316,7 +316,7 @@ function court_resident_reschedule_count(PDO $pdo, int $reservation_id): int
 /**
  * Why a reschedule the RESIDENT asks for today falls outside the policy
  * (§4), as staff-facing sentences; [] = within policy. Staff can still go
- * ahead by ticking "exception for a valid reason"  the policy lets them.
+ * ahead by ticking "exception for a valid reason", the policy lets them.
  * A barangay-initiated reschedule is never checked.
  *
  * @param array $reservation needs id, reservation_date
@@ -465,7 +465,7 @@ function court_month_availability(PDO $pdo, int $year, int $month): array
         ];
     }
 
-    // Pending Payment (and legacy Pending) hold their time too  since the
+    // Pending Payment (and legacy Pending) hold their time too, since the
     // 2026-10 revision a new booking can't overlap them (court_slot_conflict()),
     // so list their times ('held') for the resident to avoid, not just a count.
     $p = $pdo->prepare(
@@ -508,7 +508,7 @@ function court_calendar_styles(): string
     .cal-head h2 { margin: 0; font-size: var(--font-size-large); flex:1; text-align:center; }
     .cal-head .btn { padding: var(--spacing-8) var(--spacing-12); }
 
-    /* minmax(0, 1fr), not plain 1fr  a long tag ("Reserved", "3 pending")
+    /* minmax(0, 1fr), not plain 1fr, a long tag ("Reserved", "3 pending")
        in one cell would otherwise set that column's min-content floor and
        blow it out wider than the rest (visible on narrow phones, where
        there's no slack to absorb it). minmax(0,*) lets every column stay
@@ -524,7 +524,7 @@ function court_calendar_styles(): string
 
     .cal-cell.day--past { background: var(--color-surface-2); color: var(--color-text-light); border-color: var(--color-border); }
     /* Day-state colors reuse the app's alert tokens (base.css) rather than
-       their own hardcoded hex  those already have real light/dark pairs
+       their own hardcoded hex, those already have real light/dark pairs
        with readable text-on-background contrast in both themes, which
        fixed hex values sitting flat between themes did not (dark mode's
        light body text landed on these same pale backgrounds unchanged,
@@ -621,7 +621,7 @@ function court_calendar_legend(): string
  * @param array         $avail        court_month_availability() output
  * @param DateTimeImmutable $today      "today" at 00:00, for the past/future split
  * @param string|null    $selectedDate 'Y-m-d' to outline, or null
- * @param callable|null  $linkFor      fn(string $date): ?string  return a
+ * @param callable|null, $linkFor      fn(string $date): ?string, return a
  *      URL to make that day a clickable <a>, or null to keep it a plain
  *      read-only <div>. Called only for non-past, non-blocked days. Pass
  *      null for a fully read-only calendar (the staff overview).

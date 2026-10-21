@@ -11,7 +11,7 @@ $editing = $id > 0;
 require_permission($editing ? 'residents.edit' : 'residents.add');
 
 if ($editing) {
-    // Deliberately archive IS NULL  you can't open the edit form for an
+    // Deliberately archive IS NULL, you can't open the edit form for an
     // already-archived resident. Un-archiving (if ever needed) is a
     // separate, explicit action, not a side effect of editing.
     $stmt = $pdo->prepare('SELECT * FROM resident_records WHERE id = ? AND archive IS NULL');

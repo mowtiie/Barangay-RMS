@@ -6,7 +6,7 @@ require_once __DIR__ . '/../../../includes/census-fields.php';   // employment /
 require_permission('report_deceased.view');
 
 // ---------------------------------------------------------------------
-// Filters  see includes/report-filters.php.
+// Filters, see includes/report-filters.php.
 // ---------------------------------------------------------------------
 $deceased_scope = "archive IS NULL AND residency_status = 'Deceased'";
 $age_at_death_expr = 'TIMESTAMPDIFF(YEAR, dob, date_of_death)';
@@ -28,7 +28,7 @@ $filters = report_filters([
     'gender' => [
         'type'    => 'select',
         'label'   => 'Gender',
-        'options' => ['Male', 'Female'],
+        'options' => GENDERS,
     ],
     'age_at_death' => [
         'type'   => 'range',
@@ -52,7 +52,7 @@ $stmt->execute($params);
 $residents = $stmt->fetchAll();
 
 // ---------------------------------------------------------------------
-// Export rows  shared by the on-screen table, CSV and print-to-PDF.
+// Export rows, shared by the on-screen table, CSV and print-to-PDF.
 // ---------------------------------------------------------------------
 $columns = ['First Name', 'Middle Name', 'Last Name', 'DOB', 'Age at Death', 'Date of Death', 'Place of Death', 'Cause of Death', 'Gender', 'Sitio', 'Remarks'];
 $rows = [];
@@ -88,7 +88,7 @@ $meta = report_meta(
 
 handle_report_export('deceased-residents-report', $meta, $columns, $view['rows'], report_print_view($view));
 
-// On-screen pagination  CSV/PDF export above already got every row.
+// On-screen pagination, CSV/PDF export above already got every row.
 $pagination = report_paginate($view['screen_rows']);
 $display_rows = $pagination['rows'];
 ?>

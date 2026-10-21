@@ -12,7 +12,7 @@ require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/permissions-catalog.php';
 
 /**
- * The System Administrator's access is FIXED here in code  it has no
+ * The System Administrator's access is FIXED here in code, it has no
  * row in `role_permissions` and no column in the 2.8.4 matrix. This is
  * the mechanism that enforces the 2026-09 adviser rule ("the
  * Administrator is an IT role, not a super-user"): the Admin literally
@@ -20,13 +20,13 @@ require_once __DIR__ . '/permissions-catalog.php';
  * to write that grant.
  *
  * These four are also the permission keys that stay on require_role()
- * (not require_permission()) at their call sites  see
+ * (not require_permission()) at their call sites, see
  * permissions-catalog.php's header note.
  */
 const ADMIN_FIXED_PERMISSIONS = [
-    'system_users',       // 2.8.1  (require_role([ROLE_ADMIN]))
-    'backup_restore',     // 2.8.3  (require_role([ROLE_ADMIN]))
-    'role_permissions',   // 2.8.4  (require_role([ROLE_ADMIN]))
+    'system_users',       // 2.8.1, (require_role([ROLE_ADMIN]))
+    'backup_restore',     // 2.8.3, (require_role([ROLE_ADMIN]))
+    'role_permissions',   // 2.8.4, (require_role([ROLE_ADMIN]))
     'audit_trail',        // 2.7    (require_role([ROLE_ADMIN, ROLE_CHAIRMAN]))
 ];
 
@@ -122,7 +122,7 @@ function permissions_for_role(?string $role, bool $fresh = false): array
     try {
         $keys = array_keys(array_filter(permission_grants_with_defaults($pdo, $role)[$role] ?? []));
     } catch (PDOException $e) {
-        // Table not created yet (pre-migration)  fail closed.
+        // Table not created yet (pre-migration), fail closed.
         error_log('permissions_for_role(): ' . $e->getMessage());
         $keys = [];
     }
@@ -135,7 +135,7 @@ function permissions_for_role(?string $role, bool $fresh = false): array
  *
  * With no $role, reads $_SESSION['permissions'] (populated at login by
  * create_session() and refreshed by revalidate_staff_session()), so the
- * hot path is a single in_array on an array already in memory  no
+ * hot path is a single in_array on an array already in memory, no
  * query per guard call. Falls back to a live lookup when the cache is
  * absent (a hand-built session in a script or test).
  */
@@ -159,7 +159,7 @@ function has_permission(string $key, ?string $role = null): bool
 /**
  * True if the current session (or $role) holds ANY of $keys. Handy for a
  * menu page that should open when the user can reach at least one of the
- * things it links to  e.g. Reports is visible if any report_*.view is
+ * things it links to, e.g. Reports is visible if any report_*.view is
  * granted.
  */
 function has_any_permission(array $keys, ?string $role = null): bool
@@ -201,7 +201,7 @@ function session_permission_snapshot(?string $role): array
 }
 
 // ---------------------------------------------------------------------
-// Feature flags  resident-facing e-services the Admin can switch off
+// Feature flags, resident-facing e-services the Admin can switch off
 // ---------------------------------------------------------------------
 
 /**

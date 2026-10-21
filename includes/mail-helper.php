@@ -13,7 +13,7 @@
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/barangay-settings.php';
 require_once __DIR__ . '/constants.php';     // BARANGAY_NAME
-require_once __DIR__ . '/report-export.php'; // report_org_lines()  the shared letterhead text
+require_once __DIR__ . '/report-export.php'; // report_org_lines(), the shared letterhead text
 require_once __DIR__ . '/lib/phpmailer/Exception.php';
 require_once __DIR__ . '/lib/phpmailer/PHPMailer.php';
 require_once __DIR__ . '/lib/phpmailer/SMTP.php';
@@ -115,7 +115,7 @@ function mail_send(string $to, string $subject, string $html, string $text): arr
         return ['ok' => true, 'logged' => false, 'error' => null];
     } catch (MailerException $e) {
         // ErrorInfo is PHPMailer's own message ("SMTP connect() failed",
-        // "Could not authenticate", ...)  never contains the password.
+        // "Could not authenticate", ...), never contains the password.
         return ['ok' => false, 'logged' => false, 'error' => $mail->ErrorInfo ?: $e->getMessage()];
     }
 }

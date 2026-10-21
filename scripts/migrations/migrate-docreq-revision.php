@@ -29,8 +29,8 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/../../config/db.php'; // $pdo
 require_once __DIR__ . '/../../includes/constants.php';       // ROLE_* (system-actor.php needs ROLE_ADMIN)
-require_once __DIR__ . '/../../includes/activity-logger.php'; // log_activity()  step C
-require_once __DIR__ . '/../../includes/system-actor.php';    // system_actor_user_id()  step C
+require_once __DIR__ . '/../../includes/activity-logger.php'; // log_activity(), step C
+require_once __DIR__ . '/../../includes/system-actor.php';    // system_actor_user_id(), step C
 
 $apply = in_array('--apply', $argv, true);
 

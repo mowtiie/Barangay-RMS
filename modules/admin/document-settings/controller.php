@@ -86,7 +86,7 @@ foreach ($current as $id => $row) {
 }
 
 // Court reservation fee (Phase 13) and printable copies per online
-// document (moved here from Barangay Settings, 2026-10)  barangay_settings
+// document (moved here from Barangay Settings, 2026-10), barangay_settings
 // rows, not document_type rows, but saved through this same
 // form/transaction. Both are in the catalog's 'Fees' group.
 $catalog = barangay_settings_catalog();
@@ -163,7 +163,7 @@ try {
         $pdo->rollBack();
     }
     error_log('document-settings (Fees) save failed: ' . $e->getMessage());
-    redirect($page, 'Something went wrong  no changes were saved.', 'error');
+    redirect($page, 'Something went wrong. No changes were saved.', 'error');
 }
 
 $n = count($updates) + count($validity_updates) + count($setting_changes);

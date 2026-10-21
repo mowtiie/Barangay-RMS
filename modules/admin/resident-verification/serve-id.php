@@ -50,14 +50,14 @@ $content_types = [
 ];
 $content_type = $content_types[$ext] ?? 'application/octet-stream';
 
-// RA 10173 access log  see this file's top comment.
+// RA 10173 access log, see this file's top comment.
 log_activity((int)$_SESSION['user_id'], "Viewed government ID document for resident #$id");
 
 header('Content-Type: ' . $content_type);
 header('Content-Length: ' . (string)filesize($full_path));
 header('Content-Disposition: inline; filename="id-document.' . $ext . '"');
 // Stops the browser from trying to guess/override the content type
-// based on the file's contents  we've already determined it correctly
+// based on the file's contents, we've already determined it correctly
 // above from the file's actual extension.
 header('X-Content-Type-Options: nosniff');
 readfile($full_path);

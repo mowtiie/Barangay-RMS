@@ -404,7 +404,7 @@ function handle_unblock(): void
 }
 
 /**
- * Remove several blocked dates at once  the "Remove" button on the
+ * Remove several blocked dates at once, the "Remove" button on the
  * Blocked Dates page's selection toolbar. Same hard DELETE as
  * handle_unblock() (a blocked date carries no history worth keeping),
  * one audit line per date, all-or-nothing in a transaction.

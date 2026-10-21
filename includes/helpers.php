@@ -16,7 +16,7 @@ function esc($text) {
  *
  * One shared function instead of repeating this markup inline, since
  * ~38 admin pages each render their own copy of the navbar (no shared
- * admin header partial exists yet  see modules/admin/*\/form.php /
+ * admin header partial exists yet, see modules/admin/*\/form.php /
  * index.php / view.php).
  */
 function staff_navbar_avatar_html(): string {
@@ -27,7 +27,7 @@ function staff_navbar_avatar_html(): string {
 }
 
 /**
- * Background color for a staff role badge (the `.badge` class  see
+ * Background color for a staff role badge (the `.badge` class, see
  * components.css). One shared mapping so Staff Accounts' list and the
  * staff profile page's role display can't drift apart.
  */
@@ -62,7 +62,7 @@ function theme_boot(): void
 }
 
 // log_activity() moved to includes/activity-logger.php (required by
-// init.php)  the shared helper for writing to user_logs, the audit log
+// init.php), the shared helper for writing to user_logs, the audit log
 // surfaced through the Audit Trail report (2.7). See that file for the
 // full doc comment, including the FK gotcha around resident-initiated
 // actions.
@@ -94,7 +94,7 @@ function get_message() {
  * below, which reads this back and clears it.
  *
  * Used by every CRUD module built on this pattern (Resident Records is
- * the reference implementation)  not resident-specific.
+ * the reference implementation), not resident-specific.
  *
  * @param string[] $errors human-readable messages to show above the form
  * @param array $old the raw $_POST the user submitted, to re-fill the form
@@ -106,7 +106,7 @@ function flash_form_errors(array $errors, array $old = []): void {
 
 /**
  * Reads back whatever flash_form_errors() stashed (or empty arrays if
- * nothing did  i.e. this is a fresh, first-time page load) and clears
+ * nothing did, i.e. this is a fresh, first-time page load) and clears
  * it so it doesn't leak into the NEXT form the user visits.
  *
  * @return array{errors: string[], old: array}
@@ -121,7 +121,7 @@ function get_form_errors(): array {
 /**
  * Validates and stores an uploaded image (resident ID photo, official's
  * headshot, etc.) under /uploads/<$sub_dir>/. Shared by every module
- * that needs image uploads  write this logic once here, not per module.
+ * that needs image uploads, write this logic once here, not per module.
  *
  * Two things matter for security here, beyond just "does it look like
  * an image":
@@ -132,7 +132,7 @@ function get_form_errors(): array {
  *      risk at all.
  *   2. We check the MIME type by reading the file's actual bytes
  *      (finfo_file), not the Content-Type the browser claims or the
- *      .jpg/.png extension on the original filename  both of those
+ *      .jpg/.png extension on the original filename, both of those
  *      are just labels the uploader controls and can lie about (e.g.
  *      renaming a malicious .php file to photo.jpg). /uploads also has
  *      its own .htaccess blocking PHP execution as a second layer of
@@ -146,7 +146,7 @@ function get_form_errors(): array {
  *         store THAT in the database, not a full filesystem path
  */
 function handle_image_upload(array $file, string $sub_dir, array $allowed_mime_types): array {
-    // No file chosen isn't an error  the image field is optional.
+    // No file chosen isn't an error, the image field is optional.
     if (!isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
         return ['ok' => true, 'path' => null, 'error' => null];
     }
@@ -166,7 +166,7 @@ function handle_image_upload(array $file, string $sub_dir, array $allowed_mime_t
     }
 
     // MIME is what finfo sniffed from the bytes above, so this maps a
-    // trusted value  not the browser-supplied filename  to an extension.
+    // trusted value, not the browser-supplied filename, to an extension.
     $ext_by_mime = ['image/png' => 'png', 'image/webp' => 'webp', 'image/jpeg' => 'jpg'];
     $ext = $ext_by_mime[$mime] ?? 'jpg';
     $filename = bin2hex(random_bytes(16)) . '.' . $ext;
@@ -185,22 +185,22 @@ function handle_image_upload(array $file, string $sub_dir, array $allowed_mime_t
 
 /**
  * Like handle_image_upload() above, but for government ID uploads at
- * resident self-registration (Phase 6B)  kept as its own function
+ * resident self-registration (Phase 6B), kept as its own function
  * rather than a parameter tweak to handle_image_upload(), for two
  * reasons that would otherwise leak PDF-specific logic into every
  * existing caller of that function:
  *   1. Accepts application/pdf in addition to jpg/png (a scanned ID is
- *      often a PDF)  handle_image_upload()'s mime->extension mapping
+ *      often a PDF), handle_image_upload()'s mime->extension mapping
  *      only knows about png/jpg and has no PDF case.
- *   2. The file is REQUIRED here, not optional  registration cannot
+ *   2. The file is REQUIRED here, not optional, registration cannot
  *      proceed without a government ID, so "no file chosen" is a real
  *      error, unlike an optional profile photo.
  *
- * SECURITY (RA 10173  a government ID scan is sensitive PII): this
+ * SECURITY (RA 10173: a government ID scan is sensitive PII): this
  * stores into /uploads/id-verification/, a DIFFERENT directory from
  * /uploads/resident-ids/ (where admin-uploaded resident photos live).
  * /uploads/id-verification/ has its own .htaccess denying ALL direct
- * access  not just script execution like the general /uploads/.htaccess
+ * access, not just script execution like the general /uploads/.htaccess
  *  so the only way to ever read one of these files back is through
  * modules/admin/resident-verification/serve-id.php, which enforces its
  * own Admin/Secretary role check before touching the filesystem. Never
@@ -224,7 +224,7 @@ function handle_id_document_upload(array $file): array {
     }
 
     // Sniff the ACTUAL file content, never trust the browser-supplied
-    // Content-Type or the original filename's extension  both are just
+    // Content-Type or the original filename's extension, both are just
     // labels the uploader controls and can lie about.
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mime = finfo_file($finfo, $file['tmp_name']);
@@ -236,7 +236,7 @@ function handle_id_document_upload(array $file): array {
 
     $ext = ALLOWED_ID_DOCUMENT_TYPES[$mime];
     // Never keep the browser-supplied filename (path traversal risk,
-    // and it may contain the resident's real name/ID number  no
+    // and it may contain the resident's real name/ID number, no
     // reason to leak that into a filename on disk).
     $filename = bin2hex(random_bytes(16)) . '.' . $ext;
 

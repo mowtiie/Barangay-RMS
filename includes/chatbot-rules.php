@@ -26,7 +26,7 @@ function chatbot_link(string $path, string $label): string
 }
 
 /**
- * The rule table. Order matters  first trigger hit wins.
+ * The rule table. Order matters, first trigger hit wins.
  *
  * @return array<int, array{triggers: string[], response: string}>
  */
@@ -184,7 +184,7 @@ function chatbot_fallback(): string
 /**
  * Run a visitor message through the rules and return the matched
  * response (or the fallback). Pure function of its input + the rule
- * table  no DB, no session, no side effects.
+ * table, no DB, no session, no side effects.
  */
 function chatbot_answer(string $message): string
 {

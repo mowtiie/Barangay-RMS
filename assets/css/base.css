@@ -1,6 +1,6 @@
 /**
  * =====================================================================
- * BASE STYLING  assets/css/base.css
+ * BASE STYLING: assets/css/base.css
  * =====================================================================
  * Foundational styles for the entire application. This is the ONLY
  * stylesheet that defines resets, color tokens, typography scale, and
@@ -27,7 +27,7 @@
  */
 
 /**
- * CSS Custom Properties (variables)  update one token here and it
+ * CSS Custom Properties (variables), update one token here and it
  * cascades everywhere it's used. Makes redesigns and dark-mode support
  * possible without touching component files.
  */
@@ -42,13 +42,13 @@
     --color-border: #e5e7eb;         /* light gray: borders, dividers */
     --color-text: #1f2937;           /* dark gray: body text */
     --color-text-light: #6b7280;     /* medium gray: secondary text */
-    --color-white: #ffffff;          /* literal white: ink on the blue chrome  NOT a surface */
+    --color-white: #ffffff;          /* literal white: ink on the blue chrome, NOT a surface */
 
     /*
      * SEMANTIC SURFACE / ACCENT TOKENS (added for dark mode)
      * Components must reference these, never a raw hex or --color-white,
      * for anything that needs to flip between light and dark. The dark
-     * palette below only has to re-point these  component files don't
+     * palette below only has to re-point these, component files don't
      * change. See the [data-theme="dark"] block further down.
      *
      *   --color-surface      panels that sit ON the page: cards, tables,
@@ -67,7 +67,7 @@
     --color-surface: #ffffff;
     /* Alias kept for a few older inline <style> blocks that already
        reference var(--color-bg) (document-request view "progress"
-       steps, verify-url)  it was never defined, so those fills were
+       steps, verify-url), it was never defined, so those fills were
        silently transparent. Pointing it at the page background makes
        them render as intended in both themes. */
     --color-bg: var(--color-secondary);
@@ -80,7 +80,7 @@
     --color-backlink-hover-bg: #f5f8ff;
     --color-overlay: rgba(17, 24, 39, 0.5);
 
-    /* Alert fills  light by default, softened dark equivalents below. */
+    /* Alert fills, light by default, softened dark equivalents below. */
     --alert-success-bg: #d1fae5;  --alert-success-text: #047857;
     --alert-error-bg:   #fee2e2;  --alert-error-text:   #991b1b;
     --alert-warning-bg: #fef3c7;  --alert-warning-text: #92400e;
@@ -89,7 +89,7 @@
     /* Which native widgets (scrollbars, form controls) to render dark. */
     color-scheme: light;
 
-    /* Typography  named by size, not role */
+    /* Typography, named by size, not role */
     --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
     --font-size-base: 14px;
     --font-size-small: 12px;
@@ -102,13 +102,13 @@
     --font-weight-normal: 400;
     --font-weight-bold: 600;
 
-    /* Spacing  multiples of 8px for rhythm */
+    /* Spacing, multiples of 8px for rhythm */
     --spacing-2: 2px;
     --spacing-4: 4px;
     --spacing-8: 8px;
     /* Was already referenced by several components (chatbot bubbles,
        chatbot input, nav-link pills, admin survey-review tables) as
-       var(--spacing-12) without ever being defined here  an undefined
+       var(--spacing-12) without ever being defined here, an undefined
        custom property makes the WHOLE declaration invalid, so every one
        of those `padding: var(--spacing-8) var(--spacing-12)` rules was
        silently computing as `padding: 0`. Defining it (the one break
@@ -143,11 +143,11 @@
  *      localStorage). This also wins when the OS is light.
  *   2. @media (prefers-color-scheme: dark), when the user has NOT made
  *      an explicit choice (no data-theme, or data-theme="light" is
- *      absent)  so a dark-OS visitor gets dark on first paint, before
+ *      absent), so a dark-OS visitor gets dark on first paint, before
  *      the script runs (no flash).
  *
  * The brand blue (--color-primary) is deliberately kept for the top
- * chrome  navbar, table headers, hero, chatbot  so the app still
+ * chrome, navbar, table headers, hero, chatbot, so the app still
  * looks like itself. Only the surfaces behind content and the accent
  * used as text/link colour change.
  *
@@ -217,7 +217,7 @@
 }
 
 /**
- * PRINT  always on white paper.
+ * PRINT: always on white paper.
  * The reports (2.7) are printed from the browser; a dark-themed page
  * would waste ink and print light text on white. Force the light
  * palette for print regardless of the active theme. !important on the
@@ -340,7 +340,7 @@ li {
 }
 
 /**
- * REVEAL-ON-SCROLL  Fade and slide in when visible
+ * REVEAL-ON-SCROLL: Fade and slide in when visible
  * Generic utility for progressive disclosure: any section with this class
  * fades in + slides up once it scrolls into view. Driven by
  * initScrollFadeIn() in assets/js/ui.js, which uses an IntersectionObserver
@@ -371,6 +371,6 @@ li {
  * Default styles (below) are optimized for small screens (phones).
  * Larger screens get enhanced styles via @media queries at the bottom.
  * This ensures the site is usable on the smallest device first, then
- * gets better on larger screens  never the reverse (no mobile-unfriendly
+ * gets better on larger screens, never the reverse (no mobile-unfriendly
  * by default, then "squished" into mobile size).
  */

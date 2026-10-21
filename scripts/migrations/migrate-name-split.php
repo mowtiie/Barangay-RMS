@@ -61,7 +61,7 @@ function split_name(?string $name): array
 /**
  * Add three new name columns to $table, backfill them from $old_column
  * via split_name(), then drop $old_column. No-op (reports only) if
- * $old_column is already gone  either never existed here or a prior
+ * $old_column is already gone, either never existed here or a prior
  * --apply run already did this table.
  *
  * @param string $prefix column name prefix, e.g. '' or 'blotter_owner_'
@@ -69,7 +69,7 @@ function split_name(?string $name): array
 function migrate_name_column(PDO $pdo, bool $apply, string $table, string $old_column, string $prefix): void
 {
     // $table/$old_column/$prefix are interpolated into ALTER/SELECT/UPDATE
-    // below  identifiers can't be bound as PDO params. Every call site at
+    // below, identifiers can't be bound as PDO params. Every call site at
     // the bottom of this file passes a literal string (no argv-driven table
     // or column), so this can never actually trip; it's belt-and-braces so
     // the function can't be pointed at attacker input by a future caller.

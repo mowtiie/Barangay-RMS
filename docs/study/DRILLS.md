@@ -197,11 +197,12 @@ if ($data['occupation'] === null) {
 Why both: the browser attribute gives instant feedback; the server check is the real rule, because anyone can bypass the browser. `validate_resident_input` serves both add and edit, so one change covers both. Optionally add `*` to the label.
 
 ### B2. Dropdown option
-File: `modules/admin/residents/_form.php`.
+File: `includes/constants.php`. The civil status list is defined once and shared.
 ```php
-foreach (['Single', 'Married', 'Widowed', 'Separated', 'Divorced', 'Live-in'] as $cs):
+define('CIVIL_STATUSES', ['Single', 'Married', 'Widowed', 'Separated', 'Divorced', 'Live-in']);
 ```
-Nothing else is needed to save: the controller does not restrict civil status. But the **reports repeat the list** (`reports/population.php`, `reports/gender.php`), so the report filter would not offer `Live-in` until you add it there too.
+That one edit adds `Live-in` to the resident form, the officials form, the census and household forms, walk-in issuance, and the report filters, because they all read `CIVIL_STATUSES`. Saving needs nothing else: the validators check against the same list. The list of Male/Female works the same way (`GENDERS`).
+Check it: open the resident form, pick Live-in, save, and see it on the View page.
 
 ### B3. Sitio column on the list
 File: `modules/admin/residents/index.php`, five small edits:
@@ -335,14 +336,12 @@ Fees: Chairman, **Settings, Fees** (permission `document_settings.fees`). Contac
 Why not code: these are values the barangay changes over time without a developer. They are stored in the database (the `barangay_settings` table, and the fee column of `document_type`), read through `includes/barangay-settings.php` and `includes/document-fees.php`. Hard-coding them would mean editing PHP every time a fee changes.
 
 ### D3. Find every 8
-Places that must change (verified by search):
-- `includes/input-validation.php`: `const INPUT_PASSWORD_MIN = 8;`
-- `assets/js/ui.js`: the checklist rule `['length', 'At least 8 characters', function (v) { return v.length >= 8; }]`
-- `modules/admin/users/_form.php`: two `minlength="8"` attributes, the help text, and an `alert('Password must be at least 8 characters.')`
-- Help text only: `modules/admin/first-login.php` and `modules/admin/forgot-password.php` (`8 to 64 characters`)
+Two places (verified by search):
+- `includes/input-validation.php`: `const INPUT_PASSWORD_MIN = 8;` This is the server rule. Every PHP page reads it: the staff account form (`minlength`, help text, alert), registration, first login, forgot password (`RECOVERY_PASSWORD_MIN` is set equal to it), and the error messages.
+- `assets/js/ui.js`: `const PASSWORD_MIN = 8;` JavaScript cannot read a PHP constant, so the browser checklist (`At least N characters`) has its own copy, with a comment that says to keep them equal.
 
-Lesson: a rule that exists in the browser **and** the server is repeated, so searching only for the PHP constant misses the JavaScript and the HTML. Note that the Backup passphrase (`backup-controller.php`) has its own separate 8 and is a different rule; ask whether the panel means it.
-The server constant is the real enforcement; the rest keep the form honest.
+Lesson: a rule that exists in the browser **and** the server has two sources. Change the PHP constant and forget `ui.js`, and the checklist says 8 while the server demands 10. Search for both `INPUT_PASSWORD_MIN` and `PASSWORD_MIN`.
+Note that the Backup passphrase (`backup-controller.php`) has its own separate 8 and is a different rule; ask whether the panel means it. The server constant is the real enforcement; the browser copy keeps the form honest.
 
 ### D4. Explain `handle_add()`
 In order:

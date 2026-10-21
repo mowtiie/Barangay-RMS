@@ -299,17 +299,17 @@ function permission_all_keys(): array
 }
 
 /**
- * The DEFAULT grant per staff role  this reproduces exactly the
+ * The DEFAULT grant per staff role, this reproduces exactly the
  * hardcoded require_role() matrix as it stood after the 2026-09 RBAC
  * revision, so seeding these makes the switch to data-driven checks a
  * no-op on day one. scripts/migrations/migrate-permissions.php writes these into
  * role_permissions; the 2.8.4 UI "Reset to defaults" re-applies them.
  *
- * ROLE_ADMIN is intentionally absent  see ADMIN_FIXED_PERMISSIONS in
+ * ROLE_ADMIN is intentionally absent, see ADMIN_FIXED_PERMISSIONS in
  * includes/permissions.php. ROLE_RESIDENT is not a staff role and has
  * no RMS permissions.
  *
- * @return array<string, string[]>  role name => granted permission keys
+ * @return array<string, string[]>, role name => granted permission keys
  */
 function permission_default_grants(): array
 {
@@ -321,7 +321,7 @@ function permission_default_grants(): array
     ];
 
     // Per CLAUDE.md's role table, the Chairman gets "everything the
-    // Secretary can do, plus Barangay Employee records"  so build
+    // Secretary can do, plus Barangay Employee records", so build
     // Chairman's grant FROM Secretary's instead of maintaining two lists
     // that can drift apart (see 2026-09-19 RBAC review).
     $secretary_grants = array_merge(

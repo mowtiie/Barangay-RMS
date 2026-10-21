@@ -57,7 +57,7 @@ $court_fee = court_reservation_fee_centavos();
 if (!paymongo_is_configured() || $court_fee < PAYMONGO_MIN_AMOUNT_CENTAVOS) {
     redirect(
         BASE_URL . '/modules/resident/court-reservation/index.php',
-        'Court reservations are temporarily unavailable  online payment isn\'t set up right now.',
+        'Court reservations are temporarily unavailable. Online payment isn\'t set up right now.',
         'error'
     );
 }
@@ -157,7 +157,7 @@ try {
     $conflictMsg = court_slot_conflict($pdo, $date, $startDT, $endDT);
 
     if ($conflictMsg === null) {
-        // Insert as Pending Payment  holds the slot until PayMongo
+        // Insert as Pending Payment, holds the slot until PayMongo
         // confirms payment (then the webhook makes it Confirmed) or the
         // payment window lapses. If the IDENTICAL slot is somehow active,
         // the UNIQUE index on slot_lock throws SQLSTATE 23000.
@@ -196,7 +196,7 @@ log_resident_activity($resident_id, "Booked court reservation #{$new_id}, accept
 
 // ---------------------------------------------------------------------
 // Start the PayMongo checkout. No offline fallback exists for court
-// reservations (see the file header)  a failure here means the whole
+// reservations (see the file header), a failure here means the whole
 // booking attempt is abandoned, not silently left unpaid.
 // ---------------------------------------------------------------------
 $link = create_payment_link(
@@ -218,7 +218,7 @@ if (!empty($link['ok'])) {
     );
 }
 
-// Payment couldn't be started  remove the provisional hold rather than
+// Payment couldn't be started, remove the provisional hold rather than
 // leaving an unpaid row sitting on a slot nobody else can book. Best
 // effort: if the DELETE itself fails, the row still self-expires via
 // court_expire_stale_pending_payments() within court_payment_window_minutes().
@@ -233,6 +233,6 @@ error_log("Court reservation #{$new_id} (ref {$ref_code}): PayMongo link creatio
 
 redirect(
     BASE_URL . '/modules/resident/court-reservation/index.php',
-    "We couldn't start the payment for your reservation  please try again in a moment. If this keeps happening, contact the barangay hall.",
+    "We couldn't start the payment for your reservation. Please try again in a moment. If this keeps happening, contact the barangay hall.",
     'error'
 );

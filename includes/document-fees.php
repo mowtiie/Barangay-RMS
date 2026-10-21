@@ -11,7 +11,7 @@
 /**
  * Fee for a document_type id, in pesos, or 0.00 if the id doesn't exist.
  *
- * Cached per-request (a static array, not persisted)  this can be
+ * Cached per-request (a static array, not persisted), this can be
  * called several times rendering one page (once per dropdown option
  * plus once for the total), and the fee schedule never changes mid-
  * request.
@@ -37,7 +37,7 @@ function docreq_fee(int $docTypeId): float
 }
 
 /**
- * The earlier walk-in-is-free plan (replaced, docs/plans/DOCREQ_REVISION_PLAN.md 5.2)  confirmed with barangay officials:
+ * The earlier walk-in-is-free plan (replaced, docs/plans/DOCREQ_REVISION_PLAN.md 5.2), confirmed with barangay officials:
  * a document requested IN PERSON at the barangay hall is free; only an
  * online (resident-portal) request owes document_type.fee_amount.
  *

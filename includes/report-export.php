@@ -31,11 +31,11 @@ function report_org_lines(): array
  * repeated into its CSV / PDF.
  *
  * @param string               $title    e.g. 'Population Report'
- * @param array<string,string>  $filters  label => selected value; entries
+ * @param array<string,string>, $filters, label => selected value; entries
  *                                         with an empty value are dropped.
  *                                         Empty result => "None (all records)".
  * @param int                   $total    row count
- * @param string                $summary  optional extra one-line breakdown
+ * @param string                $summary, optional extra one-line breakdown
  *                                         (e.g. "Male: 40 · Female: 47")
  * @return array
  */
@@ -91,7 +91,7 @@ function report_meta(string $title, array $filters, int $total, string $summary 
 }
 
 /**
- * URL for one of the export buttons  the current page + current filters,
+ * URL for one of the export buttons, the current page + current filters,
  * with export= swapped/added. Report pages read filters straight from
  * $_GET, so preserving $_GET preserves the filtered view.
  */
@@ -134,14 +134,14 @@ function render_report_export_buttons(): void
  * If ?export=csv|csvdata|pdf is set: log it, emit the file/print page, and exit().
  * Otherwise return and let the page render normally.
  *
- *   csvdata  column headings and rows only (opens cleanly in Excel / pivot tables)
+ *   csvdata, column headings and rows only (opens cleanly in Excel / pivot tables)
  *   csv      the same under the letterhead, filters and totals
  *   pdf      the print page, in the compact columns the screen shows ($screen)
  *
  * @param string          $slug     filename stem, e.g. 'population-report'
  * @param array            $meta     from report_meta()
- * @param string[]         $columns  every column (the CSVs)
- * @param array<int,array>  $rows     every row in the chosen sort order (the CSVs)
+ * @param string[]         $columns, every column (the CSVs)
+ * @param array<int,array>, $rows     every row in the chosen sort order (the CSVs)
  * @param array|null       $screen   report_print_view(): the on-screen columns, rows and sort label for the print page
  */
 function handle_report_export(string $slug, array $meta, array $columns, array $rows, ?array $screen = null): void
@@ -171,7 +171,7 @@ function handle_report_export(string $slug, array $meta, array $columns, array $
 
 /**
  * Slice the full (already-filtered) $rows array to one page's worth for
- * the on-screen table  same ITEMS_PER_PAGE the admin list pages use.
+ * the on-screen table, same ITEMS_PER_PAGE the admin list pages use.
  * Call AFTER handle_report_export(), which needs every row regardless
  * of what's currently showing on screen.
  *
@@ -197,7 +197,7 @@ function report_paginate(array $rows): array
 /**
  * Which page numbers render_report_pagination() shows as clickable
  * buttons: always the first and last page, the current page, and 2
- * pages either side of it  everything else collapses into a single
+ * pages either side of it, everything else collapses into a single
  * null "..." marker so a report with many pages (Audit Trail: 26 pages
  * for 388 rows) doesn't render one button per page. Small totals (<=7
  * pages) just get every page number, no gaps.
@@ -234,7 +234,7 @@ function report_pagination_window(int $page, int $total_pages, int $spread = 2):
  * above). Takes the whole array report_paginate() returned. Preserves
  * every current filter param via $_GET. Hidden on print (.no-print):
  * Export PDF already renders every filtered row on its own dedicated
- * page (render_report_printout()) for a complete printout  the
+ * page (render_report_printout()) for a complete printout, the
  * on-screen "Print Report" button prints only whichever page is
  * showing, same as printing any other paginated web page.
  */

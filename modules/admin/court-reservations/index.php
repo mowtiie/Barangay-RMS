@@ -10,7 +10,7 @@ require_once __DIR__ . '/../../../includes/court-reservations.php';
 
 require_permission('court_reservations.view');
 
-court_expire_stale_pending_payments($pdo); // no cron  keep the calendar/queue fresh on every load
+court_expire_stale_pending_payments($pdo); // no cron, keep the calendar/queue fresh on every load
 
 // --- reservation list -------------------------------------------------
 // 2026-10 revision (docs/plans/COURT_REVISION_PLAN.md §3.2): no approval queue.
@@ -49,7 +49,7 @@ if (!$date_obj || $date_obj->format('Y-m-d') !== $date_filter) {
 $show_status_col = $status_filter === 'All' || $status_filter === COURT_STATUS_CANCELLED
     || $status_filter === COURT_STATUS_EXPIRED || $refund_filter !== '';
 
-// Search by ref_code or resident name  the "someone's at the counter,
+// Search by ref_code or resident name, the "someone's at the counter,
 // find their booking" lookup this page previously had no way to do
 // (status filter + pagination only). Same LIKE-on-a-few-columns shape as
 // document-requests/index.php's search.

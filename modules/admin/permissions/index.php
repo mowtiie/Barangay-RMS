@@ -10,7 +10,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 
 require_role([ROLE_ADMIN]);
 
-// Columns of the matrix  the editable staff roles.
+// Columns of the matrix, the editable staff roles.
 $editable_roles = [ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW];
 
 // role name -> user_access.id
@@ -92,7 +92,7 @@ function granted(array $grants, string $roleName, string $key): bool
                 <?php else: ?>
 
                 <p class="perm-note">
-                    The <strong>System Administrator</strong> is not shown  that role is limited in code
+                    The <strong>System Administrator</strong> is not shown because that role is limited in code
                     to Staff Accounts, Backup &amp; Restore, this page, and the Audit Trail, and cannot be
                     changed here. The Audit Trail stays Administrator + Chairman.
                 </p>

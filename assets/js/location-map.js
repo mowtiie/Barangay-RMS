@@ -1,5 +1,5 @@
 /**
- * Location map  the Balibago boundary, a pin and the accuracy circle.
+ * Location map, the Balibago boundary, a pin and the accuracy circle.
  * Used on the registration form (resident checks their pin before
  * submitting) and the staff Review Registration page. Needs Leaflet
  * (assets/vendor/leaflet/, loaded first by location_map_assets()).

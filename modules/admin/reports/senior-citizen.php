@@ -6,7 +6,7 @@ require_once __DIR__ . '/../../../includes/census-fields.php';   // employment /
 require_permission('report_senior.view');
 
 // residency_status = 'Active' excludes weeded residents (deceased / moved
-// out)  a deceased senior belongs on the Deceased Residents Report.
+// out), a deceased senior belongs on the Deceased Residents Report.
 // The "aged 60+" rule is now a SQL predicate (was a PHP loop) so age can
 // also drive the filters below; TIMESTAMPDIFF(YEAR, ...) truncates the
 // same way DateTime::diff()->y did, so the roster is unchanged.
@@ -31,7 +31,7 @@ $filters = report_filters([
     'gender' => [
         'type'    => 'select',
         'label'   => 'Gender',
-        'options' => ['Male', 'Female'],
+        'options' => GENDERS,
     ],
     'age_band' => [
         'type'   => 'choice',
@@ -50,7 +50,7 @@ $filters = report_filters([
         ],
     ],
     'voter_status' => report_voter_status_filter(),
-    'civil_status' => ['type' => 'select', 'label' => 'Civil Status', 'options' => ['Single', 'Married', 'Widowed', 'Separated', 'Divorced']],
+    'civil_status' => ['type' => 'select', 'label' => 'Civil Status', 'options' => CIVIL_STATUSES],
     'sector' => census_sector_filter(),
 ], ['more' => ['recorded', 'voter_status', 'civil_status', 'sector']]);
 
@@ -69,7 +69,7 @@ $residents = $stmt->fetchAll();
 
 $total_seniors = count($residents);
 
-// Export rows  shared by the on-screen table, CSV and print-to-PDF.
+// Export rows, shared by the on-screen table, CSV and print-to-PDF.
 $columns = ['First Name', 'Middle Name', 'Last Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Contact Number', 'House No.', 'Voter Status'];
 $rows = [];
 $ids = [];   // resident id behind each row: lets the Name column link to the record
@@ -102,7 +102,7 @@ $meta = report_meta(
 
 handle_report_export('senior-citizen-report', $meta, $columns, $view['rows'], report_print_view($view));
 
-// On-screen pagination  CSV/PDF export above already got every row.
+// On-screen pagination, CSV/PDF export above already got every row.
 $pagination = report_paginate($view['screen_rows']);
 $display_rows = $pagination['rows'];
 ?>

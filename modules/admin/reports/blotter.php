@@ -4,7 +4,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 
 require_permission('report_blotter.view');
 
-// Filters  see includes/report-filters.php.
+// Filters, see includes/report-filters.php.
 $filters = report_filters([
     'status' => [
         'type'    => 'select',
@@ -20,7 +20,7 @@ $filters = report_filters([
         'type'    => 'search',
         'label'   => 'Party / title',
         // Two concatenations per party (full name, and first+last
-        // skipping the middle name)  same reasoning as Household
+        // skipping the middle name), same reasoning as Household
         // Records: a plain "juan dela cruz" search shouldn't miss
         // someone whose middle name sits in between.
         'columns' => [
@@ -59,7 +59,7 @@ foreach ($blotters as $b) {
     elseif ($b['status'] === 'Scheduled') $scheduled_count++;
 }
 
-// Export rows  shared by the on-screen table, CSV and print-to-PDF.
+// Export rows, shared by the on-screen table, CSV and print-to-PDF.
 // (The description is kept in full here; the old on-screen 100-char clamp
 // was cosmetic and is dropped so screen / CSV / PDF all match.)
 $columns = [
@@ -96,7 +96,7 @@ $meta = report_meta(
 
 handle_report_export('blotter-report', $meta, $columns, $view['rows'], report_print_view($view));
 
-// On-screen pagination  CSV/PDF export above already got every row.
+// On-screen pagination, CSV/PDF export above already got every row.
 $pagination = report_paginate($view['screen_rows']);
 $display_rows = $pagination['rows'];
 ?>

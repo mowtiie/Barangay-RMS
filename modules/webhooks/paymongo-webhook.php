@@ -24,8 +24,8 @@
 require_once __DIR__ . '/../../config/db.php';           // $pdo
 require_once __DIR__ . '/../../includes/document-requests.php'; // constants + payment_type_id()
 require_once __DIR__ . '/../../includes/paymongo-helper.php';
-require_once __DIR__ . '/../../includes/court-reservations.php'; // Phase 13  court_reservation_fee(), COURT_STATUS_*
-require_once __DIR__ . '/../../includes/payment-acknowledgement.php'; // payment_ack_queue()  queues the receipt email, never sends it here
+require_once __DIR__ . '/../../includes/court-reservations.php'; // Phase 13, court_reservation_fee(), COURT_STATUS_*
+require_once __DIR__ . '/../../includes/payment-acknowledgement.php'; // payment_ack_queue(), queues the receipt email, never sends it here
 require_once __DIR__ . '/../../includes/document-online.php'; // 2026-10 revision: docreq_issue_online(), notify_resident_of_docreq(); also loads the activity logger + system actor
 
 header('Content-Type: text/plain');
@@ -36,7 +36,7 @@ $signature = $_SERVER['HTTP_PAYMONGO_SIGNATURE'] ?? '';
 $webhook_secret = paymongo_config()['webhook_secret'];
 
 if ($webhook_secret === '') {
-    // Nothing to verify against  refuse rather than trust blindly.
+    // Nothing to verify against, refuse rather than trust blindly.
     error_log('PayMongo webhook: PAYMONGO_WEBHOOK_SECRET is not set; rejecting delivery.');
     http_response_code(503);
     echo 'Webhook not configured.';
@@ -45,7 +45,7 @@ if ($webhook_secret === '') {
 
 // --- 2. signature check (before we parse or trust anything) ----------
 if (!verify_webhook_signature($payload, $signature, $webhook_secret)) {
-    error_log('PayMongo webhook: signature verification FAILED (ip=' . ($_SERVER['REMOTE_ADDR'] ?? '?') . ')  rejected.');
+    error_log('PayMongo webhook: signature verification FAILED (ip=' . ($_SERVER['REMOTE_ADDR'] ?? '?') . '), rejected.');
     http_response_code(400);
     echo 'Invalid signature.';
     exit;
@@ -78,7 +78,7 @@ if (($resource['type'] ?? '') === 'link') {
 $ref_hint = $resource_attr['remarks'] ?? ($resource_attr['description'] ?? '');
 
 // --- helper: locate our document_request row (or, failing that, a
-// court_reservations row  Phase 13) --------------------------------
+// court_reservations row, Phase 13) --------------------------------
 $request = null;
 if ($link_id !== null) {
     $stmt = $pdo->prepare(
@@ -120,7 +120,7 @@ $is_paid_event   = in_array($event_type, ['link.payment.paid', 'payment.paid'], 
 $is_failed_event = in_array($event_type, ['link.payment.failed', 'payment.failed'], true);
 
 if (!$is_paid_event && !$is_failed_event) {
-    // Some other event we're not interested in  acknowledge so PayMongo
+    // Some other event we're not interested in, acknowledge so PayMongo
     // stops retrying.
     error_log('PayMongo webhook: ignoring event type "' . $event_type . '".');
     http_response_code(200);
@@ -131,7 +131,7 @@ if (!$is_paid_event && !$is_failed_event) {
 if ($request === null && $court_reservation === null) {
     // Verified as genuinely from PayMongo, but we can't tie it to a
     // request or reservation (already handled? test event? a link made
-    // outside this app?). Acknowledge  retrying won't help.
+    // outside this app?). Acknowledge, retrying won't help.
     error_log('PayMongo webhook: ' . $event_type . ' could not be matched to a document_request or court_reservations row (link_id=' . ($link_id ?? 'none') . ').');
     http_response_code(200);
     echo 'No matching request.';
@@ -152,7 +152,7 @@ if ($request !== null) {
         $stmt->execute([DOCREQ_TRANSAC_FAILED, $request_id]);
 
         error_log(sprintf(
-            'PayMongo webhook: request #%d (ref %s) payment FAILED  transac_status set to Failed, request left open for retry.',
+            'PayMongo webhook: request #%d (ref %s) payment FAILED, transac_status set to Failed, request left open for retry.',
             $request_id, $request['ref_code']
         ));
 
@@ -193,7 +193,7 @@ if ($request !== null) {
         $stmt->execute([DOCREQ_TRANSAC_SUCCESS, $request_id]);
 
         // 2026-10 revision, Phase 5 (docs/plans/DOCREQ_REVISION_PLAN.md §3.1): the
-        // payment IS the go-ahead  an online request still Awaiting Payment
+        // payment IS the go-ahead, an online request still Awaiting Payment
         // (and not cancelled by the resident) is issued right here, in the
         // same transaction as its Revenue row. docreq_issue_online() is
         // guarded on that status, so a repeated delivery is a no-op.
@@ -201,7 +201,7 @@ if ($request !== null) {
             $issued_now = docreq_issue_online($pdo, $request_id, (int) $request['doc_type'], DOCREQ_TRANSAC_SUCCESS);
         }
 
-        // One transactions row per request  the webhook can be delivered
+        // One transactions row per request, the webhook can be delivered
         // more than once, and Phase 5A's release flow also guards on this
         // same check, so whichever runs first wins and the other is a no-op.
         $exists = $pdo->prepare('SELECT 1 FROM transactions WHERE docreq_id = ?');
@@ -235,7 +235,7 @@ if ($request !== null) {
     }
 
     error_log(sprintf(
-        'PayMongo webhook: request #%d (ref %s) PAID ₱%.2f  transac_status = Success, transactions row ensured%s.',
+        'PayMongo webhook: request #%d (ref %s) PAID ₱%.2f, transac_status = Success, transactions row ensured%s.',
         $request_id, $request['ref_code'], $amount_pesos,
         $issued_now ? ', document ISSUED' : ($request['archive'] !== null ? '; request was cancelled before payment, NOT issued, refund may be owed' : '')
     ));
@@ -271,11 +271,11 @@ $reservation_id = (int) $court_reservation['id'];
 // court_reservations has no transac_status-equivalent column to flip 
 // and per this file's own header, *.failed doesn't actually fire for the
 // Links product anyway. Just log; court_expire_stale_pending_payments()
-// (no cron  called on page load, see includes/court-reservations.php)
+// (no cron, called on page load, see includes/court-reservations.php)
 // is the real backstop for an abandoned/declined attempt.
 if ($is_failed_event) {
     error_log(sprintf(
-        'PayMongo webhook: court reservation #%d (ref %s) payment FAILED  no column to update, relying on the payment-window expiry sweep.',
+        'PayMongo webhook: court reservation #%d (ref %s) payment FAILED, no column to update, relying on the payment-window expiry sweep.',
         $reservation_id, $court_reservation['ref_code']
     ));
     http_response_code(200);
@@ -316,7 +316,7 @@ $outcome = 'none'; // confirmed | late_confirmed | refund_due | none
 try {
     $pdo->beginTransaction();
 
-    // One transactions row per reservation, idempotent  same guard as
+    // One transactions row per reservation, idempotent, same guard as
     // the document branch (a repeated webhook delivery is a no-op here).
     $exists = $pdo->prepare('SELECT 1 FROM court_reservation_transactions WHERE reservation_id = ?');
     $exists->execute([$reservation_id]);
@@ -403,7 +403,7 @@ if ($outcome === 'confirmed' || $outcome === 'late_confirmed') {
 }
 
 error_log(sprintf(
-    'PayMongo webhook: court reservation #%d (ref %s) PAID ₱%.2f  outcome: %s',
+    'PayMongo webhook: court reservation #%d (ref %s) PAID ₱%.2f, outcome: %s',
     $reservation_id, $ref, $amount_pesos, $outcome
 ));
 

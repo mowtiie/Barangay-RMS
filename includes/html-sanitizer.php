@@ -16,7 +16,7 @@ const ANNOUNCEMENT_HTML_ALLOWED_TAGS = [
     'p', 'br', 'strong', 'em', 'u', 'ol', 'ul', 'li', 'h3', 'blockquote', 'a',
 ];
 
-// Tags dropped along with everything inside them  never just unwrapped.
+// Tags dropped along with everything inside them, never just unwrapped.
 const ANNOUNCEMENT_HTML_STRIP_ENTIRE = [
     'script', 'style', 'iframe', 'object', 'embed', 'svg', 'img',
     'form', 'input', 'button', 'select', 'option', 'textarea',
@@ -26,7 +26,7 @@ const ANNOUNCEMENT_HTML_STRIP_ENTIRE = [
 /**
  * Re-parses $html and returns only the whitelisted subset, safe to
  * store and later print WITHOUT esc(). Malformed/partial markup from
- * the editor never throws  DOMDocument's HTML parser is lenient by
+ * the editor never throws, DOMDocument's HTML parser is lenient by
  * design, and libxml's own warnings about that are suppressed
  * (libxml_use_internal_errors) rather than surfaced as an error to the
  * person posting an announcement.
@@ -86,7 +86,7 @@ function announcement_html_sanitize_node(DOMNode $node): string
     }
 
     if ($tag === 'br') {
-        return '<br>'; // void element  ignore any (invalid) children
+        return '<br>'; // void element, ignore any (invalid) children
     }
 
     $inner = '';
@@ -95,7 +95,7 @@ function announcement_html_sanitize_node(DOMNode $node): string
     }
 
     if (!in_array($tag, ANNOUNCEMENT_HTML_ALLOWED_TAGS, true)) {
-        // Not on the whitelist (e.g. <span>, <div>, <table>)  unwrap:
+        // Not on the whitelist (e.g. <span>, <div>, <table>), unwrap:
         // keep whatever safe content is inside, drop the tag itself.
         return $inner;
     }
@@ -103,7 +103,7 @@ function announcement_html_sanitize_node(DOMNode $node): string
     if ($tag === 'a') {
         $href = announcement_html_safe_href($node->getAttribute('href'));
         if ($href === null) {
-            // No safe destination  an anchor to nowhere is worse than
+            // No safe destination, an anchor to nowhere is worse than
             // no anchor; keep the link text, drop the tag.
             return $inner;
         }
@@ -118,12 +118,12 @@ function announcement_html_sanitize_node(DOMNode $node): string
 /**
  * Renders an announcements.announcement_desc value for display.
  * modules/resident/announcements-view.php prints the return value
- * WITHOUT esc()  that's correct here (not a missed escaping call) only
+ * WITHOUT esc(), that's correct here (not a missed escaping call) only
  * because this function guarantees the result is either already
  * sanitizer-produced HTML, or freshly escaped plain text.
  *
  * New posts always store sanitizer output (an unformatted post still
- * comes back wrapped in <p> tags  the editor never submits bare text).
+ * comes back wrapped in <p> tags, the editor never submits bare text).
  * Rows from before this feature shipped are still plain text with
  * literal "\n"s, which is detected here by the total absence of '<' 
  * those get the ORIGINAL pre-rich-text treatment (nl2br + esc) so their
@@ -141,7 +141,7 @@ function render_announcement_body(string $desc): string
 }
 
 /**
- * Only http:, https:, and mailto: links survive  rejects javascript:,
+ * Only http:, https:, and mailto: links survive, rejects javascript:,
  * data:, vbscript:, and anything else, including a bare "//host" or a
  * relative path (nothing the toolbar's link button ever produces, so
  * there's no legitimate case to accommodate here). Returns null for

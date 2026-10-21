@@ -106,7 +106,7 @@ $meta = report_meta('Educational Attainment Report', $filters['meta'], count($ro
 
 handle_report_export('educational-attainment-report', $meta, $columns, $view['rows'], report_print_view($view));
 
-// On-screen pagination  CSV/PDF export above already got every row.
+// On-screen pagination, CSV/PDF export above already got every row.
 $pagination = report_paginate($view['screen_rows']);
 $display_rows = $pagination['rows'];
 ?>

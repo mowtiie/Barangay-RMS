@@ -23,7 +23,7 @@
 require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/document-requests.php'; // PAYMENT_TYPE_PAYMONGO
 require_once __DIR__ . '/barangay-settings.php';
-require_once __DIR__ . '/report-export.php';     // report_org_lines()  the shared letterhead text
+require_once __DIR__ . '/report-export.php';     // report_org_lines(), the shared letterhead text
 
 const EMAIL_STATUS_PENDING = 'Pending';
 const EMAIL_STATUS_SENDING = 'Sending';

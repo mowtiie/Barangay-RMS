@@ -42,7 +42,7 @@ if ($code !== '') {
     $looked_up = true;
 
     if (strlen($code) === 6) {
-        // Only the ref_code path is meaningfully guessable  see the
+        // Only the ref_code path is meaningfully guessable, see the
         // file header.
         $locked_out = document_verify_is_locked_out();
     }
@@ -104,12 +104,12 @@ if ($code !== '') {
             record_failed_document_verify();
         }
     }
-    // Any other length/shape can't be either kind of code  falls
+    // Any other length/shape can't be either kind of code, falls
     // through as a miss below with no DB query and no throttle hit.
 
     // Best-effort audit line. user_logs.user_id is NOT NULL with an FK
     // to the staff `users` table and this is an unauthenticated request,
-    // so there's no real user id to record  fall back to error_log,
+    // so there's no real user id to record, fall back to error_log,
     // same approach register.php uses for resident-initiated actions.
     if (!$locked_out) {
         error_log(sprintf(
@@ -127,11 +127,11 @@ $released_on = $record ? docreq_issued_on($record) : null;
 // document is still valid for its purpose, as opposed to whether it's
 // GENUINE (a separate question, answered above by $record itself). A
 // record whose data was later scrubbed by data retention (purpose/dob/
-// etc. set NULL  includes/data-retention.php) is still looked up and
+// etc. set NULL, includes/data-retention.php) is still looked up and
 // shown here exactly the same; only the minimal fields this page ever
 // displays are needed either way.
 // Uses validity_months_at_release (frozen at release), never a live
-// document_type lookup  a later policy change must not retroactively
+// document_type lookup, a later policy change must not retroactively
 // flip an already-issued document to "expired" or back.
 $valid_until = $record ? docreq_valid_until_from_months($released_on, (int) ($record['validity_months_at_release'] ?? 0)) : null;
 $past_validity = docreq_is_past_validity($valid_until);
@@ -151,7 +151,7 @@ if (!$looked_up) {
 
 // "Not found" typing hint: short codes never use I, O, 0 or 1
 // (generate_ref_code()'s alphabet leaves out look-alikes), so if the
-// typed code has one, say exactly which  that's the likeliest typo.
+// typed code has one, say exactly which, that's the likeliest typo.
 $lookalikes = [];
 if ($state === 'notfound' && strlen($code) === 6) {
     $lookalikes = array_values(array_unique(array_intersect(str_split(strtoupper($code)), ['I', 'O', '0', '1'])));

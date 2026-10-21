@@ -37,7 +37,7 @@ $old = $flash['old'];
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
-    <!-- Rich-text editor for announcement_desc (docs/ANNOUNCEMENTS_FORMATTING_PLAN.md)  self-hosted, no CDN, so it still works if the venue's internet drops. -->
+    <!-- Rich-text editor for announcement_desc (docs/ANNOUNCEMENTS_FORMATTING_PLAN.md), self-hosted, no CDN, so it still works if the venue's internet drops. -->
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/vendor/quill.snow.min.css">
 </head>
 <body>

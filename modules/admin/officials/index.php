@@ -7,7 +7,7 @@ require_permission('officials.view');
 $search = trim($_GET['q'] ?? '');
 
 // Status filter. Defaults to Active (currently serving) so past-term /
-// inactive officials don't clutter the working list  same defaulting
+// inactive officials don't clutter the working list, same defaulting
 // shape as Resident Records' residency-status filter.
 $status_options = ['Active', 'Inactive', 'All'];
 $status_filter = $_GET['status'] ?? 'Active';
@@ -73,7 +73,7 @@ $officials = $stmt->fetchAll();
 
 /**
  * Same badge-color pattern as get_role_badge_color() in users/index.php
- * and get_status_badge_color() in blotters/index.php  each page owns
+ * and get_status_badge_color() in blotters/index.php, each page owns
  * its own color mapping for the statuses it displays.
  */
 function get_official_status_badge_color(int $status): string {

@@ -121,7 +121,7 @@ function barangay_settings_catalog(): array
             'unit' => 'days',
         ],
         // Phase 13 (mandatory court reservation payment). Deliberately a
-        // DIFFERENT group ('Fees') than the two settings above  group
+        // DIFFERENT group ('Fees') than the two settings above, group
         // name is how modules/admin/barangay-settings/ and
         // modules/admin/document-settings/ ("Fees") each filter the
         // shared catalog down to the keys they own; this one is rendered
@@ -135,12 +135,12 @@ function barangay_settings_catalog(): array
 }
 
 /**
- * Current value of one setting  the stored row if there is one,
+ * Current value of one setting, the stored row if there is one,
  * otherwise the catalog default (so a fresh install works before
  * anyone visits the settings page, same fallback convention
  * feature_flags uses).
  *
- * Cached per-request (a static array)  several pages read the same
+ * Cached per-request (a static array), several pages read the same
  * key more than once (e.g. the court booking form reads both hours
  * plus renders them in a help string) and the value never changes
  * mid-request.

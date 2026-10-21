@@ -3,7 +3,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 
 // Only System Administrator, Barangay Chairman, and Barangay Secretary
-// reach Resident Records (CLAUDE.md's role table)  anyone else hitting
+// reach Resident Records (CLAUDE.md's role table), anyone else hitting
 // this URL directly gets a 403, not just a hidden menu link.
 require_permission('residents.view');
 
@@ -74,7 +74,7 @@ $sort = resolve_sort([
 // rather than passed through execute($params) like the search terms
 // above. execute() binds every value as a string by default, and MySQL
 // can be picky about a LIMIT clause receiving something that isn't
-// unambiguously an integer  bindValue() lets us be explicit about the
+// unambiguously an integer, bindValue() lets us be explicit about the
 // type for just these two.
 $stmt = $pdo->prepare(
     "SELECT id, firstname, midname, lastname, dob, gender, contact_no, residency_status

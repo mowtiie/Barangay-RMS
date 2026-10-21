@@ -5,7 +5,7 @@ require_once __DIR__ . '/../../../includes/census-fields.php';   // employment /
 
 require_permission('report_voter.view');
 
-// Base scope: the current population (weeded residents excluded  see
+// Base scope: the current population (weeded residents excluded, see
 // population.php). Every filter below narrows within this.
 $active_scope = "archive IS NULL AND residency_status = 'Active'";
 $age_expr = 'TIMESTAMPDIFF(YEAR, dob, CURDATE())';
@@ -95,7 +95,7 @@ if (empty($filters['values']['precinct_no']) && count($voters_by_precinct) > 1 &
     $summary .= '  |  Voters by precinct  ' . implode(', ', $bits);
 }
 
-// Export rows  shared by the on-screen table, CSV and print-to-PDF.
+// Export rows, shared by the on-screen table, CSV and print-to-PDF.
 $columns = ['First Name', 'Middle Name', 'Last Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Email', 'Contact Number', 'Precinct No.', 'Voter Status'];
 $rows = [];
 $ids = [];   // resident id behind each row: lets the Name column link to the record
@@ -129,7 +129,7 @@ $meta = report_meta(
 
 handle_report_export('voter-status-report', $meta, $columns, $view['rows'], report_print_view($view));
 
-// On-screen pagination  CSV/PDF export above already got every row.
+// On-screen pagination, CSV/PDF export above already got every row.
 $pagination = report_paginate($view['screen_rows']);
 $display_rows = $pagination['rows'];
 ?>

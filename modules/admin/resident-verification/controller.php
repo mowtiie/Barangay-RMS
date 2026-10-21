@@ -8,7 +8,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/sms-helper.php';
 
-// Single action (approve/reject a registration)  module 2.8.4 key.
+// Single action (approve/reject a registration), module 2.8.4 key.
 require_permission('resident_verification.decide');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -104,7 +104,7 @@ $update = $pdo->prepare(
 $update->execute([VERIFICATION_REJECTED, $staff_id, $reason, $id]);
 
 if ($update->rowCount() > 0) {
-    log_activity($staff_id, "Rejected resident registration #$id  reason: $reason");
+    log_activity($staff_id, "Rejected resident registration #$id, reason: $reason");
     sms_notify_resident($pdo, $id, 'Your registration was not approved. Reason: ' . $reason . ' Visit the Barangay Hall if you need help.');
     redirect('index.php', "$full_name's registration has been rejected.", 'success');
 }

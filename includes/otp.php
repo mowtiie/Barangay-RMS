@@ -29,7 +29,7 @@ const OTP_IP_HOURLY_LIMIT = 15;
 const OTP_PENDING_SECONDS = 600;
 const OTP_REGISTER_CONFIRM_SECONDS = 1800; // a confirmed email stays confirmed this long while the form is filled in
 
-/** .env OTP_ENABLED  blank/missing means ON. */
+/** .env OTP_ENABLED, blank/missing means ON. */
 function otp_enabled(): bool
 {
     global $env;

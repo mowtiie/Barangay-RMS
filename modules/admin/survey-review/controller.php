@@ -32,7 +32,7 @@ $action = $_GET['action'] ?? '';
 switch ($action) {
     case 'decide':
         // Verifying/rejecting a survey merges data into resident_records,
-        // which is the Secretary's job to finalize  NOT the BHW who
+        // which is the Secretary's job to finalize, NOT the BHW who
         // collected it. Distinct 'decide' vs 'intake' permission keys.
         require_permission('survey_review.decide');
         handle_decide();
@@ -171,7 +171,7 @@ function handle_decide(): void
 
         if ($update->rowCount() > 0) {
             survey_photo_delete($data['_photo'] ?? null); // a rejected submission's photo is never used
-            log_activity($staff_id, "Rejected census submission #$id  reason: $reason");
+            log_activity($staff_id, "Rejected census submission #$id, reason: $reason");
             survey_notify_submitter($pdo, $submission, 'Your census submission was not approved. Reason: ' . $reason . ' Open the Census page to correct it and submit again.');
             redirect('index.php', 'Submission rejected.', 'success');
         }
@@ -194,7 +194,7 @@ function handle_decide(): void
     }
     $match = $merge_mode === 'existing' ? ($own ?? find_matching_resident($pdo, $data)) : null;
     if ($merge_mode === 'existing' && !$match) {
-        redirect('review.php?id=' . $id, 'No matching resident record could be found  choose "genuinely new resident" instead.', 'error');
+        redirect('review.php?id=' . $id, 'No matching resident record could be found. Choose "genuinely new resident" instead.', 'error');
     }
 
     // One Head per household: refuse before anything is written.
@@ -230,7 +230,7 @@ function handle_decide(): void
             $cols = implode(', ', $fields);
             $placeholders = implode(', ', array_fill(0, count($fields), '?'));
             // No household_id/username/password/image/vaccination_status
-            // here  the survey doesn't collect them, so a brand-new row
+            // here, the survey doesn't collect them, so a brand-new row
             // from it is an offline-style census record with no portal
             // login, same shape as a BHW/Secretary-encoded resident
             // added directly through Resident Records.
@@ -268,7 +268,7 @@ function handle_decide(): void
 
         if ($update->rowCount() === 0) {
             // Someone else decided this submission in the moment between
-            // our SELECT above and this UPDATE  roll back the
+            // our SELECT above and this UPDATE, roll back the
             // resident_records write too, it would otherwise leave an
             // orphaned insert/update with nothing pointing at it.
             $pdo->rollBack();
@@ -398,7 +398,7 @@ function handle_bulk_verify(): void
             continue;
         }
 
-        log_activity($staff_id, "Verified census submission #$id  added as new resident #$target_id (bulk)");
+        log_activity($staff_id, "Verified census submission #$id, added as new resident #$target_id (bulk)");
         survey_notify_submitter($pdo, $row, 'Your census submission was approved and added to the barangay records.');
         $verified++;
     }
@@ -417,7 +417,7 @@ function handle_bulk_verify(): void
 /**
  * BHW (or Admin, per CLAUDE.md's "System Administrator: ... all
  * modules") encoding a survey on behalf of a resident visited in
- * person  MODULE_SPEC.md 1.1.3's "seniors / non-tech residents can
+ * person, MODULE_SPEC.md 1.1.3's "seniors / non-tech residents can
  * still be surveyed in person by a BHW." By default only the BHW holds
  * survey_review.intake (Secretary already has direct Resident Records
  * CRUD); the System Administrator can change that in the 2.8.4 matrix.
@@ -426,7 +426,7 @@ function handle_intake(): void
 {
     global $pdo;
 
-    // Defense in depth  the 'intake' case already gated this, but a
+    // Defense in depth, the 'intake' case already gated this, but a
     // direct call shouldn't bypass the permission (module 2.8.4).
     require_permission('survey_review.intake');
 
@@ -493,7 +493,7 @@ function handle_intake(): void
         $full_name = trim($data['firstname'] . ' ' . $data['lastname']);
 
         // Unlike the resident-facing controller, this IS a staff-
-        // initiated action (BHW/Admin have a real users.id)  log it
+        // initiated action (BHW/Admin have a real users.id), log it
         // normally.
         log_activity(
             (int) $_SESSION['user_id'],

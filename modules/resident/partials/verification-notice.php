@@ -20,7 +20,7 @@
         <p class="text-muted">
             <?= esc(ucfirst($notice_service)) ?> open up once barangay staff verify your registration
             (government ID + address check). You'll be able to <?= esc($notice_verb) ?> here as soon as
-            that's done  no need to submit anything again in the meantime.
+            that's done. There is no need to submit anything again in the meantime.
         </p>
     <?php endif; ?>
     <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-secondary">Back to Portal</a>

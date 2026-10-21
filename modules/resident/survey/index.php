@@ -173,7 +173,7 @@ require __DIR__ . '/../portal/partials/header.php';
                     <label for="gender">Gender</label>
                     <select id="gender" name="gender" class="form-select<?= $pf('gender') ?>">
                         <option value="">-- Select --</option>
-                        <?php foreach (SURVEY_GENDERS as $g): ?>
+                        <?php foreach (GENDERS as $g): ?>
                             <option value="<?= esc($g) ?>" <?= $val('gender') === $g ? 'selected' : '' ?>><?= esc($g) ?></option>
                         <?php endforeach; ?>
                     </select>
@@ -182,7 +182,7 @@ require __DIR__ . '/../portal/partials/header.php';
                     <label for="civil_status">Civil status</label>
                     <select id="civil_status" name="civil_status" class="form-select<?= $pf('civil_status') ?>">
                         <option value="">-- Select --</option>
-                        <?php foreach (SURVEY_CIVIL_STATUSES as $cs): ?>
+                        <?php foreach (CIVIL_STATUSES as $cs): ?>
                             <option value="<?= esc($cs) ?>" <?= $val('civil_status') === $cs ? 'selected' : '' ?>><?= esc($cs) ?></option>
                         <?php endforeach; ?>
                     </select>

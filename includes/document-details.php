@@ -17,8 +17,6 @@ const DOCREQ_DOCTYPE_INDIGENCY = 'Certificate of Indigency';
 const DOCREQ_DOCTYPE_RESIDENCY = 'Certificate of Residency';
 const DOCREQ_DOCTYPE_ID        = 'Barangay ID';
 
-const DOCREQ_SEX_OPTIONS          = ['Male', 'Female'];
-const DOCREQ_CIVIL_STATUS_OPTIONS = ['Single', 'Married', 'Widowed', 'Separated', 'Divorced'];
 
 /** "House No. 12, Sitio Ibaba", or '' if neither is known. */
 function docreq_format_address(?string $houseNo, ?string $sitio): string
@@ -49,8 +47,8 @@ function docreq_details_from_resident(array $res, string $docName): array
     $photo_ok = $docName === DOCREQ_DOCTYPE_ID && str_starts_with($photo, 'resident-ids/') && !str_contains($photo, '..');
     return [
         'address'      => docreq_format_address($res['house_no'] ?? null, $res['sitio'] ?? null) ?: null,
-        'sex'          => in_array($res['gender'] ?? null, DOCREQ_SEX_OPTIONS, true) ? $res['gender'] : null,
-        'civil_status' => in_array($res['civil_status'] ?? null, DOCREQ_CIVIL_STATUS_OPTIONS, true) ? $res['civil_status'] : null,
+        'sex'          => in_array($res['gender'] ?? null, GENDERS, true) ? $res['gender'] : null,
+        'civil_status' => in_array($res['civil_status'] ?? null, CIVIL_STATUSES, true) ? $res['civil_status'] : null,
         'photo_path'   => $photo_ok ? $photo : null,
     ];
 }

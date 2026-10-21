@@ -1,6 +1,6 @@
 /**
  * =====================================================================
- * UI INTERACTIVITY  assets/js/ui.js
+ * UI INTERACTIVITY: assets/js/ui.js
  * =====================================================================
  * Basic client-side interactions: mobile navigation toggle, form
  * validation feedback, and destructive-action confirmations. This file
@@ -21,13 +21,13 @@
  * (`prefers-color-scheme`), which the CSS handles on its own.
  *
  * The <html data-theme="..."> attribute is only set for an explicit
- * choice  never for "follow system"  so all three states stay
+ * choice, never for "follow system", so all three states stay
  * distinct for the CSS in base.css.
  * =====================================================================
  */
 
 /**
- * THEME BOOTSTRAP  runs immediately (not on DOMContentLoaded) so the
+ * THEME BOOTSTRAP: runs immediately (not on DOMContentLoaded) so the
  * stored choice is applied as early as this script is reached. ui.js
  * loads at the end of <body>, so on the admin side there can be a brief
  * flash on a slow load if the stored choice differs from the OS setting;
@@ -41,10 +41,10 @@
         if (stored === 'light' || stored === 'dark') {
             document.documentElement.setAttribute('data-theme', stored);
         }
-    } catch (e) { /* storage blocked  fall back to the CSS @media rule */ }
+    } catch (e) { /* storage blocked, fall back to the CSS @media rule */ }
 })();
 
-/** 'dark' or 'light'  the theme actually showing right now. */
+/** 'dark' or 'light', the theme actually showing right now. */
 function currentTheme() {
     var explicit = document.documentElement.getAttribute('data-theme');
     if (explicit === 'dark' || explicit === 'light') {
@@ -61,15 +61,15 @@ var THEME_ICON_DARK = '<svg class="theme-toggle__icon theme-toggle__icon--dark" 
 /**
  * DARK-MODE TOGGLE BUTTON
  * Adds one button to the page's navbar (.navbar-menu on admin,
- * .resident-nav-auth on the portal). Pages with neither  login, 404,
- * the document-verify page  get a small fixed pill instead so the
+ * .resident-nav-auth on the portal). Pages with neither, login, 404,
+ * the document-verify page, get a small fixed pill instead so the
  * control is always reachable. Clicking flips the theme and stores the
  * choice; the icon (sun in dark mode, moon in light mode) shows what the
  * click will do. Styling: .theme-toggle in components.css.
  */
 function initThemeToggle() {
     if (document.querySelector('.theme-toggle')) {
-        return; // already added (defensive  initUI runs once)
+        return; // already added (defensive, initUI runs once)
     }
 
     var btn = document.createElement('button');
@@ -112,21 +112,21 @@ function initThemeToggle() {
 
 /**
  * Wraps everything inside .navbar-menu EXCEPT a notification bell into a
- * new .navbar-menu-panel child  built at runtime rather than in PHP
+ * new .navbar-menu-panel child, built at runtime rather than in PHP
  * markup, so none of the dozens of admin/resident-portal pages sharing
  * this navbar shape needed editing. MUST run after initThemeToggle()
  * (so its JS-inserted button gets swept in too) and before
  * initMobileMenu() (which toggles .mobile-open on the panel now, not on
- * .navbar-menu itself  see that function's own comment).
+ * .navbar-menu itself, see that function's own comment).
  *
  * Why this exists: on mobile, .navbar-menu's only PERMANENT child is
- * the notification bell (admin)  the resident portal's own bell lives
+ * the notification bell (admin), the resident portal's own bell lives
  * outside .navbar-menu entirely, see modules/resident/portal/partials/
  * header.php. Everything else (theme toggle, profile identity, Log
  * out) only exists to be revealed by the hamburger. Splitting that
  * part into its own wrapper lets the CSS position THAT wrapper as an
  * absolutely-positioned dropdown anchored to .navbar, completely
- * independent of .navbar-menu's own box  opening it no longer resizes
+ * independent of .navbar-menu's own box, opening it no longer resizes
  * or repositions .navbar-menu at all, which is what stops the
  * notification bell from visibly jumping around when the menu opens
  * (it used to: .navbar-menu itself went width:100% on open, dragging
@@ -136,7 +136,7 @@ function initThemeToggle() {
 function initNavMenuPanel() {
     document.querySelectorAll('.navbar-menu').forEach(function (navMenu) {
         if (navMenu.querySelector('.navbar-menu-panel')) {
-            return; // already wrapped (defensive  initUI runs once)
+            return; // already wrapped (defensive, initUI runs once)
         }
         const bell = navMenu.querySelector(':scope > .notification-bell');
         const panel = document.createElement('div');
@@ -187,16 +187,16 @@ function initMobileMenu() {
     /**
      * .navbar-menu-panel is position:absolute, anchored to .navbar,
      * deliberately so opening it never resizes .navbar-menu itself (see
-     * initNavMenuPanel()'s docblock)  but that also means it doesn't
+     * initNavMenuPanel()'s docblock), but that also means it doesn't
      * push .admin-layout (sidebar + main content) down the way an
      * in-flow element would. Without this, the panel rendered ON TOP OF
      * the sidebar's own nav links instead of above them, since both
      * start at the same y-coordinate right below .navbar (bug reported
      * after the panel/bell rework shipped). Measuring the panel's actual
      * rendered height and pushing .admin-layout down by exactly that
-     * much  only while the panel is open, only below the 768px
+     * much, only while the panel is open, only below the 768px
      * breakpoint where the panel is even position:absolute in the first
-     * place  reserves precisely the space it's covering, no more.
+     * place, reserves precisely the space it's covering, no more.
      */
     function syncLayoutOffset() {
         if (!adminLayout) {
@@ -271,7 +271,7 @@ function initMobileMenu() {
 /**
  * DESKTOP SIDEBAR COLLAPSE
  * A slim icon-only rail (assets/css/layout.css's .sidebar-collapsed,
- * min-width:768px only)  separate from the mobile hamburger above,
+ * min-width:768px only), separate from the mobile hamburger above,
  * which fully shows/hides the sidebar and doesn't apply here since the
  * sidebar is always visible at this width anyway. State persists per
  * browser; admin-sidebar.php inlines a tiny synchronous script right
@@ -296,7 +296,7 @@ function initSidebarCollapse() {
         toggle.setAttribute('title', labelFor(collapsed));
         try {
             localStorage.setItem('sidebar:collapsed', collapsed ? '1' : '0');
-        } catch (e) { /* storage blocked  state just won't persist */ }
+        } catch (e) { /* storage blocked, state just won't persist */ }
     }
 
     toggle.setAttribute('aria-label', labelFor(sidebar.classList.contains('sidebar-collapsed')));
@@ -305,7 +305,7 @@ function initSidebarCollapse() {
         setCollapsed(!sidebar.classList.contains('sidebar-collapsed'));
     });
 
-    // A 64px rail has no room for a flyout submenu  clicking a group's
+    // A 64px rail has no room for a flyout submenu, clicking a group's
     // icon while collapsed expands the sidebar and opens that group
     // instead of fighting the <details> element's native toggle.
     sidebar.querySelectorAll('.nav-group__summary').forEach(function (summary) {
@@ -346,7 +346,7 @@ function initNavGroups() {
                 } else if (saved === 'closed') {
                     details.open = false;
                 }
-            } catch (e) { /* storage blocked  leave server default */ }
+            } catch (e) { /* storage blocked, leave server default */ }
         }
 
         details.addEventListener('toggle', function () {
@@ -533,9 +533,9 @@ function initAlertAutoDismiss() {
     });
 }
 /**
- * RESIDENT PORTAL  MOBILE NAV TOGGLE
+ * RESIDENT PORTAL: MOBILE NAV TOGGLE
  * Mirrors initMobileMenu() above, but for the public-facing top navbar
- * (.resident-nav-menu) instead of the admin .sidebar  the two layouts
+ * (.resident-nav-menu) instead of the admin .sidebar, the two layouts
  * never appear on the same page, but they use different class names so
  * this needs its own small toggle rather than reusing the admin one.
  */
@@ -603,12 +603,12 @@ function initResidentNav() {
 }
 
 /**
- * PUBLIC HEADER  PROFILE DROPDOWN (Profile / Log out)
+ * PUBLIC HEADER: PROFILE DROPDOWN (Profile / Log out)
  * modules/resident/partials/header.php's logged-in nav item: a small
  * menu instead of a link straight into the portal, so a resident can log
  * out from any public page (Home, Announcements, ...) without having to
  * go into the portal first. Same click-to-toggle / click-outside-closes
- * pattern as initNotificationBell() below, just simpler  two static
+ * pattern as initNotificationBell() below, just simpler, two static
  * links, no unread state to track.
  */
 function initProfileMenu() {
@@ -622,7 +622,7 @@ function initProfileMenu() {
     toggle.addEventListener('click', function (e) {
         // Below the mobile breakpoint the toggle is a real link straight
         // to Profile (see modules/resident/partials/header.php's own
-        // comment on this)  let it navigate normally instead of opening
+        // comment on this), let it navigate normally instead of opening
         // the dropdown, which only shows "Log out" there anyway (its own
         // "Profile" link is CSS-hidden at that width, same destination).
         if (window.innerWidth < MOBILE_NAV_BREAKPOINT) {
@@ -644,12 +644,12 @@ function initProfileMenu() {
 }
 
 /**
- * RESIDENT PORTAL  NOTIFICATION BELL DROPDOWN
+ * RESIDENT PORTAL: NOTIFICATION BELL DROPDOWN
  * Toggles the unread-announcements panel open/closed. The unread COUNT
  * and the list come from a server-side query (see partials/header.php).
  * Opening the panel the first time POSTs to announcements-seen.php,
- * which sets resident_records.last_seen_announcements = NOW()  so the
- * count is 0 on the next page load  and the badge is removed right
+ * which sets resident_records.last_seen_announcements = NOW(), so the
+ * count is 0 on the next page load, and the badge is removed right
  * away for immediate feedback (Phase 9A).
  */
 function initNotificationBell() {
@@ -676,7 +676,7 @@ function initNotificationBell() {
         const body = new FormData();
         body.append('csrf_token', csrf);
         fetch(url, { method: 'POST', body: body, credentials: 'same-origin' })
-            .catch(function () { /* non-critical  the count also clears on the announcements page */ });
+            .catch(function () { /* non-critical, the count also clears on the announcements page */ });
     }
 
     // Below 768px (components.css switches the dropdown to position:fixed
@@ -721,7 +721,7 @@ function initNotificationBell() {
  * the chat window, POSTs the typed message to chatbot/controller.php,
  * and appends the JSON reply. No-ops on pages without the widget.
  *
- * Bot replies are inserted as innerHTML  safe because the controller
+ * Bot replies are inserted as innerHTML, safe because the controller
  * only ever returns canned strings from includes/chatbot-rules.php, or
  * (for a document-request ref-code lookup, added 2026-09) PHP-escaped
  * DB values plus a validated/escaped copy of the code the visitor typed
@@ -782,7 +782,7 @@ function initChatbot() {
             return;
         }
 
-        // The suggestion chips are a first-message affordance only  once
+        // The suggestion chips are a first-message affordance only, once
         // the visitor has asked anything (chip or typed), they'd just be
         // clutter sitting above the rest of the conversation.
         if (suggestions) {
@@ -845,7 +845,7 @@ function initChatbot() {
  * toggles the input between type="password" and type="text", so users
  * can check what they typed before submitting (login, registration,
  * "add staff user" forms, etc.). Applied automatically to every
- * input[type="password"] found  no per-page markup needed, see the
+ * input[type="password"] found, no per-page markup needed, see the
  * .password-field / .password-toggle rules in components.css.
  */
 const PASSWORD_EYE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
@@ -855,7 +855,7 @@ function initPasswordToggle() {
     const passwordInputs = document.querySelectorAll('input[type="password"]');
 
     passwordInputs.forEach(input => {
-        // Skip inputs already wrapped (defensive  shouldn't normally re-run)
+        // Skip inputs already wrapped (defensive, shouldn't normally re-run)
         if (input.parentElement.classList.contains('password-field')) {
             return;
         }
@@ -932,7 +932,7 @@ function initLightbox() {
 /**
  * IMAGE UPLOAD PREVIEW
  * Show a thumbnail of the chosen file next to a file input marked
- * [data-image-preview] before the form is submitted  used on the admin
+ * [data-image-preview] before the form is submitted, used on the admin
  * announcement form so staff can confirm the infographic they picked.
  */
 function initImagePreview() {
@@ -943,7 +943,7 @@ function initImagePreview() {
         preview.className = 'image-preview';
         preview.hidden = true;
         preview.alt = 'Selected image preview';
-        // No `display` here  an inline display value beats the [hidden]
+        // No `display` here, an inline display value beats the [hidden]
         // attribute's UA display:none no matter which comes first, so
         // preview.hidden = true would otherwise still show a broken-image
         // icon before any file is picked. Set display:block only once we
@@ -973,7 +973,7 @@ function initImagePreview() {
 /**
  * GENERIC SEARCHABLE COMBOBOX
  * A text input that filters a dropdown list of options and writes the
- * chosen one's value into a hidden field  same submitted-value shape
+ * chosen one's value into a hidden field, same submitted-value shape
  * as a plain <select>, but usable when the option list is long enough
  * that scrolling a flat dropdown becomes the bottleneck (first need:
  * Resident Records' Household field, modules/admin/residents/_form.php).
@@ -991,7 +991,7 @@ function initImagePreview() {
  *
  * The hidden input is the only source of truth for what's submitted:
  * choosing an option is the only thing that ever sets it, and every
- * keystroke in the search box clears it first  so it's never possible
+ * keystroke in the search box clears it first, so it's never possible
  * to submit a typed string that doesn't correspond to an actual option
  * (matches what a native <select> already guarantees).
  */
@@ -1041,7 +1041,7 @@ function initCombobox() {
                 empty.textContent = 'No matches.';
                 list.appendChild(empty);
             } else {
-                // Cap the DOM work for a very large option list  the search
+                // Cap the DOM work for a very large option list, the search
                 // box has already narrowed it, 50 rows is plenty to scroll.
                 visible.slice(0, 50).forEach((o, i) => {
                     const li = document.createElement('li');
@@ -1072,8 +1072,8 @@ function initCombobox() {
         input.addEventListener('focus', function () {
             // Query on the CURRENT value, not '', would filter a pre-filled
             // field (editing an existing pick) against its own formatted
-            // label  which the search index was never built to match
-            // verbatim  and show "No matches" the instant someone tabs
+            // label, which the search index was never built to match
+            // verbatim, and show "No matches" the instant someone tabs
             // in. Show every option instead, and select the text so the
             // first keystroke naturally replaces the old pick.
             input.select();
@@ -1125,14 +1125,14 @@ function initCombobox() {
  * hidden #announcement_desc field that actually gets posted. The
  * toolbar is deliberately configured to produce EXACTLY the tags
  * includes/html-sanitizer.php's ANNOUNCEMENT_HTML_ALLOWED_TAGS allows 
- * no color/font/image/table buttons  so there's no gap between what a
+ * no color/font/image/table buttons, so there's no gap between what a
  * staff member can format and what survives the server-side sanitizer.
  *
  * That sanitizer, not this editor, is the actual security boundary: the
  * starting content passed to quill.clipboard.dangerouslyPasteHTML()
  * below always comes from PHP's sanitize_announcement_html() (see the
  * comment in _form.php next to $desc_html), never from an unsanitized
- * source  its name is Quill's own warning that this is exactly the
+ * source, its name is Quill's own warning that this is exactly the
  * kind of call that must only ever receive already-sanitized HTML.
  */
 function initAnnouncementEditor() {
@@ -1143,7 +1143,7 @@ function initAnnouncementEditor() {
 
     const hidden = document.getElementById('announcement_desc');
     const errorEl = document.getElementById('announcement-editor-error');
-    const wrapper = root.closest('[data-rich-editor]'); // the bordered outer box  Quill re-purposes `root` itself into .ql-container
+    const wrapper = root.closest('[data-rich-editor]'); // the bordered outer box, Quill re-purposes `root` itself into .ql-container
     const form = root.closest('form');
     const initialTemplate = document.getElementById('announcement-editor-initial');
 
@@ -1164,7 +1164,7 @@ function initAnnouncementEditor() {
     if (initialTemplate && initialTemplate.innerHTML.trim() !== '') {
         // dangerouslyPasteHTML(), not root.innerHTML = ..., because only
         // this routes the HTML through Quill's own HTML-to-Delta
-        // conversion  assigning innerHTML directly leaves Quill unaware
+        // conversion, assigning innerHTML directly leaves Quill unaware
         // the content is a real list/heading/etc. (no numbering shown,
         // wrong toolbar active-state), and re-saving without ever
         // touching that content would then serialize it back out
@@ -1222,7 +1222,7 @@ function initAnnouncementEditor() {
  * Usage: add data-confirm="Custom message" to any button/form, and this
  * function wires up the dialog. Uses the same .modal-overlay/.modal
  * markup as the list-page bulk-action confirm (includes/list-controls.php)
- * for a consistent look, but builds its own copy on demand  most pages
+ * for a consistent look, but builds its own copy on demand, most pages
  * with a data-confirm button (permissions, backup/restore, court
  * reservation approval) never call render_list_toolbar() and so never
  * get that markup from PHP.
@@ -1476,7 +1476,7 @@ function initTableSelection() {
     function openModal(title, body, onConfirm) {
         if (!modal) {
             // No modal on the page (shouldn't happen when a bulk action
-            // exists)  fall back to the native confirm so the action
+            // exists), fall back to the native confirm so the action
             // still can't fire silently.
             if (window.confirm(body)) { onConfirm(); }
             return;
@@ -1533,7 +1533,7 @@ function initListFilters() {
             if (!form) {
                 return;
             }
-            // Drop back to page 1 whenever the filter changes  staying on
+            // Drop back to page 1 whenever the filter changes, staying on
             // (say) page 4 of the old result set is rarely what's wanted.
             form.querySelectorAll('input[name="page"]').forEach(el => el.remove());
             if (typeof form.requestSubmit === 'function') {
@@ -1546,11 +1546,11 @@ function initListFilters() {
 }
 
 /**
- * RESIDENT PORTAL  LOGIN MODAL (Phase 15, modal-only Phase 20)
+ * RESIDENT PORTAL: LOGIN MODAL (Phase 15, modal-only Phase 20)
  * Floating login dialog overlay on every resident-facing page (rendered by
  * partials/login-modal.php via partials/footer.php). Triggered by the
  * data-login-modal-trigger button in the navbar, or auto-opened when the
- * page loads with ?login=1 in the URL  that's what login.php redirects
+ * page loads with ?login=1 in the URL, that's what login.php redirects
  * to (a GET hit, or require_resident_login()/destroy_session() sending a
  * resident here) now that login has no standalone page of its own.
  *
@@ -1568,7 +1568,7 @@ function initListFilters() {
 /**
  * Wires a login form (either the modal's or the full mobile login page's)
  * to POST to login.php via fetch and handle its {ok,redirect}/{ok,error}
- * JSON response  shared so both forms get identical behavior (including
+ * JSON response, shared so both forms get identical behavior (including
  * the lockout message login.php returns) instead of two copies of this
  * fetch/error-handling logic drifting apart.
  */
@@ -1586,7 +1586,7 @@ function bindLoginForm(form, errorBox) {
 
         const submitBtn = form.querySelector('button[type="submit"]');
         // initSubmitProtection() (assets/js/ui.js) also listens for this
-        // form's submit and disables the button  normally fine, since a
+        // form's submit and disables the button, normally fine, since a
         // real POST navigates away right after. This form never does
         // (success and failure both stay on the page), so this handler
         // owns re-enabling it itself in every path below.
@@ -1632,7 +1632,7 @@ function bindLoginForm(form, errorBox) {
                 }
                 if (data.ok) {
                     window.location.href = data.redirect;
-                    return; // leaving the page  no need to reset the button
+                    return; // leaving the page, no need to reset the button
                 }
                 resetButton();
                 if (errorBox) {
@@ -2000,7 +2000,7 @@ function initResetFlow() {
 }
 
 /**
- * MOBILE_NAV_BREAKPOINT  below this width, Login goes to a real page
+ * MOBILE_NAV_BREAKPOINT: below this width, Login goes to a real page
  * (modules/resident/login-page.php) instead of opening the modal: no
  * address bar for a dialog, and the back button doesn't close it
  * predictably. Matches the 767.98px breakpoint assets/css/*.css already
@@ -2035,7 +2035,7 @@ function initLoginModal() {
         triggers[0].focus();
     }
 
-    // Open on trigger click  desktop only. The trigger is a real <a
+    // Open on trigger click, desktop only. The trigger is a real <a
     // href="login-page.php">, so on mobile this just returns and lets it
     // navigate normally (also the no-JS fallback on desktop).
     triggers.forEach(function (trigger) {
@@ -2086,7 +2086,7 @@ function initLoginModal() {
 }
 
 /**
- * The full mobile login page (modules/resident/login-page.php)  same
+ * The full mobile login page (modules/resident/login-page.php), same
  * form submit behavior as the modal, via the shared bindLoginForm()
  * above. No-op everywhere else (that page's ids don't exist elsewhere).
  */
@@ -2098,7 +2098,7 @@ function initLoginPage() {
  * SCROLL FADE-IN UTILITY (Phase 15.1, generalized Phase 19.1)
  * Fades/slides any .reveal-on-scroll element (assets/css/base.css) in the
  * first time it scrolls into view. Used across the resident portal for
- * progressive disclosure of major content sections  index.php's
+ * progressive disclosure of major content sections, index.php's
  * #services/#about, and one grid/section on a few other portal pages
  * (see base.css's comment on the class for the current list). One-time
  * per element (unobserves after revealing). No-ops if there are no
@@ -2129,12 +2129,12 @@ function initScrollFadeIn() {
 }
 
 /**
- * PWA service worker registration  resident portal only (modules/
+ * PWA service worker registration, resident portal only (modules/
  * admin/ pages never match the path check below, so this is a no-op
  * there even though ui.js is shared by both sides of the app).
  *
  * The registration URL is derived from the current path instead of a
- * hardcoded '/modules/resident/sw.js'  BASE_URL is whatever precedes
+ * hardcoded '/modules/resident/sw.js', BASE_URL is whatever precedes
  * that segment (see includes/init.php's doc comment: '' in production,
  * '/Barangay-RMS' under local XAMPP), and slicing location.pathname
  * gets that prefix right in both without a server-injected value.
@@ -3333,8 +3333,9 @@ function initFaqFilter() {
  */
 const NAME_FIELDS = ['firstname', 'midname', 'lastname', 'emergency_name'];
 const PHONE_FIELDS = ['contact_no', 'emergency_contact'];
+const PASSWORD_MIN = 8; // keep equal to INPUT_PASSWORD_MIN in includes/input-validation.php
 const PASSWORD_RULES = [
-    ['length', 'At least 8 characters', function (v) { return v.length >= 8; }],
+    ['length', 'At least ' + PASSWORD_MIN + ' characters', function (v) { return v.length >= PASSWORD_MIN; }],
     ['lower', 'A lowercase letter', function (v) { return /[a-z]/.test(v); }],
     ['upper', 'An uppercase letter', function (v) { return /[A-Z]/.test(v); }],
     ['digit', 'A number', function (v) { return /\d/.test(v); }],

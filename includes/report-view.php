@@ -47,9 +47,9 @@ function report_cell_compare(string $a, string $b, int $dir): int
 
 /**
  * @param string[] $columns the full export columns
- * @param array[]  $rows    the full export rows (same order as $columns)
- * @param array    $opts    'merge'    => ['Name' => ['Last Name', 'First Name', 'Middle Name']]  (last, first, middle)
- *                          'optional' => ['Email', ...]  hidden on screen unless ?show[]= asks for them
+ * @param array[], $rows    the full export rows (same order as $columns)
+ * @param array    $opts    'merge'    => ['Name' => ['Last Name', 'First Name', 'Middle Name']], (last, first, middle)
+ *                          'optional' => ['Email', ...], hidden on screen unless ?show[]= asks for them
  * @return array{columns:string[], rows:array, screen_columns:string[], screen_rows:array, sort:array{key:string,dir:string}, optional:string[], shown:string[]}
  */
 function report_view(array $columns, array $rows, array $opts = []): array
@@ -111,7 +111,7 @@ function report_view(array $columns, array $rows, array $opts = []): array
         $screen_rows[] = $line;
     }
 
-    // ?sort=<screen column number>&dir=asc|desc  (whole report, before pagination)
+    // ?sort=<screen column number>&dir=asc|desc, (whole report, before pagination)
     $sort_key = '';
     $dir_name = ($_GET['dir'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
     $sort_raw = (string) ($_GET['sort'] ?? '');

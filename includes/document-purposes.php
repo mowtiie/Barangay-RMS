@@ -16,7 +16,7 @@ const DOCREQ_PURPOSE_OTHER_MAX = 150;
 /**
  * Active purposes grouped by document, in display order.
  *
- * @return array<int, array<int, string>>  doc_type id => [purpose id => label]
+ * @return array<int, array<int, string>>, doc_type id => [purpose id => label]
  */
 function docreq_purposes_by_doctype(PDO $pdo): array
 {
@@ -78,7 +78,7 @@ function docreq_purpose_validate(PDO $pdo, int $docTypeId, array $post): array
  * is still offered for its document, otherwise "Other" with the stored
  * text (covers pre-2026-10 free-text requests and archived purposes).
  *
- * @param array $request  needs purpose_id, doc_type, docreq_purpose
+ * @param array $request, needs purpose_id, doc_type, docreq_purpose
  * @param array $purposes docreq_purposes_by_doctype() result
  * @return array{0: string, 1: string}  [purpose_choice, purpose_other]
  */
@@ -99,8 +99,8 @@ function docreq_purpose_prefill(array $request, array $purposes): array
  * always visible; initPurposeSelect() then narrows the list to the
  * document chosen in the select whose id is $docSelectId.
  *
- * @param array<int, string> $docTypes  doc_type id => name, for the group labels
- * @param array              $purposes  docreq_purposes_by_doctype() result
+ * @param array<int, string> $docTypes, doc_type id => name, for the group labels
+ * @param array              $purposes, docreq_purposes_by_doctype() result
  * @param string             $choice    current purpose_choice ('' | id | 'other')
  * @param string             $otherText current purpose_other
  */

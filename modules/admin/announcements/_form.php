@@ -61,7 +61,7 @@ $announcement = $announcement ?? [];
         </div>
         <!-- Starting HTML lives in an inert <template>, not a JS string
              literal (which would need its own escaping/injection
-             handling)  initAnnouncementEditor() reads it once via
+             handling), initAnnouncementEditor() reads it once via
              .innerHTML. -->
         <template id="announcement-editor-initial"><?= $desc_html ?></template>
         <input type="hidden" id="announcement_desc" name="announcement_desc" value="<?= esc($desc_html) ?>">

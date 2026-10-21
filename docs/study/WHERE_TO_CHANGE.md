@@ -34,7 +34,7 @@ If searching for the text finds nothing, search for the **URL part** instead (fo
 | Change rows per page | `includes/constants.php`, `ITEMS_PER_PAGE` | the number |
 | Change the date format on screen | `includes/helpers.php`, `format_date()` default | `'M d, Y'` |
 | Make a field required | `_form.php` (add `required`) and `controller.php` (add an error) | both, or the browser check is the only one |
-| Add an option to a dropdown | the `_form.php` list `['Single', 'Married', ...]` | add the new value (and the same list in reports) |
+| Add an option to a shared list (civil status, gender) | `includes/constants.php`, `CIVIL_STATUSES` or `GENDERS` | add the value once; every form and report follows |
 | Add a column to a list | `index.php`: the `SELECT`, `sort_th`, and a `<td>` | three places, plus `colspan` |
 | Add or remove a report column | the report file in `modules/admin/reports/`: `$columns`, `$rows` and the `SELECT` | keep `$columns` and `$rows` the same length |
 | Add a report filter | the same report: add an entry to `report_filters([...])` | one array entry |
@@ -44,7 +44,7 @@ If searching for the text finds nothing, search for the **URL part** instead (fo
 | Hide a button for everyone | remove its entry from the `render_list_toolbar` array | the array item |
 | Change a fee, validity or copies | **Settings, Fees** in the browser (Chairman) | nothing in code |
 | Change contact phone, court hours or court fee | **Settings, Barangay Settings** in the browser | nothing in code |
-| Change minimum password length | `includes/input-validation.php`, `INPUT_PASSWORD_MIN` | the number |
+| Change minimum password length | `includes/input-validation.php`, `INPUT_PASSWORD_MIN`, **and** `PASSWORD_MIN` in `assets/js/ui.js` | both numbers |
 | Change failed-login lockout | `includes/auth-helpers.php`, `LOGIN_LOCKOUT_THRESHOLD` | the number |
 
 ## Snippets for the common changes
@@ -106,13 +106,13 @@ if ($data['occupation'] === null) {
 ```
 Why both? Anyone can bypass the browser check. The server check is the real rule.
 
-### F. Add an option to a dropdown
+### F. Add an option to a shared list
 
-`modules/admin/residents/_form.php`
+`includes/constants.php`
 ```php
-foreach (['Single', 'Married', 'Widowed', 'Separated', 'Divorced', 'Live-in'] as $cs)
+define('CIVIL_STATUSES', ['Single', 'Married', 'Widowed', 'Separated', 'Divorced', 'Live-in']);
 ```
-Also add it to the report filter lists that repeat it (`population.php`, `gender.php`), or the report will not offer it.
+The resident form, officials form, census and household forms, walk-in issuance, the report filters and the validators all read this one list (`GENDERS` works the same way). For a dropdown that belongs to one page only, edit the array in that page's `_form.php`.
 
 ### G. Add a column to a list
 

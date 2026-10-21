@@ -36,7 +36,7 @@ if (($_GET['action'] ?? '') !== 'save') {
     die('Unknown action.');
 }
 
-// Same group filter as index.php (kept in sync with its twin there)  the
+// Same group filter as index.php (kept in sync with its twin there), the
 // 'Fees' group (court reservation fee, printable copies) is saved by the
 // Fees & Validity page's own controller, not this one, so it must never
 // end up in this loop's "every catalog key is required" validation below.
@@ -203,7 +203,7 @@ try {
         $pdo->rollBack();
     }
     error_log('barangay-settings save failed: ' . $e->getMessage());
-    redirect($page, 'Something went wrong  no changes were saved.', 'error');
+    redirect($page, 'Something went wrong. No changes were saved.', 'error');
 }
 
 $n = count($changes);

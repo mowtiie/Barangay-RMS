@@ -347,7 +347,7 @@ function cbmr_pending_report(PDO $pdo, ?string $today = null): ?array
  * The report as a table in the paper form's order. Counted lines show their
  * number; typed lines show the saved total, or (when $editable) a number box.
  *
- * @param array<string,int>      $derived  counted figures (live, or the frozen ones of a submitted report)
+ * @param array<string,int>      $derived, counted figures (live, or the frozen ones of a submitted report)
  * @param array<string,int|null> $typed    saved totals
  * @param array<string,mixed>    $old      raw posted 'typed' values after a failed save (win over $typed)
  * @param array<string,int|null> $previous last quarter's totals, shown as a hint under each box

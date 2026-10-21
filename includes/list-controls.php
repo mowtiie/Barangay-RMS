@@ -21,11 +21,11 @@ function render_select_th(): string
 /**
  * A row's checkbox cell. Goes first in each <tbody> <tr>. $id is what a
  * single-action href's {id} token is filled with, and what a bulk
- * endpoint receives in ids[]  usually the numeric primary key, but any
+ * endpoint receives in ids[], usually the numeric primary key, but any
  * string works (Backup & Restore keys its rows by file name).
  *
  * Pass $selectable = false to render an empty cell instead of a checkbox
- * (e.g. Staff Accounts renders no checkbox on your own account  you can't
+ * (e.g. Staff Accounts renders no checkbox on your own account, you can't
  * archive yourself; Backup & Restore renders none for a missing file).
  */
 function render_select_td(int|string $id, bool $selectable = true): string
@@ -123,21 +123,21 @@ function render_list_toolbar(array $cfg): void
  *
  * A full-width search box, the filter dropdowns sitting in plain view
  * (no "Filters" toggle to open first), and a row of removable chips
- * naming whatever currently narrows the list ("Showing  Search: "cruz"
+ * naming whatever currently narrows the list ("Showing, Search: "cruz"
  * · Status: Settled · Clear all").
  *
  * It is ONE `<form method="get" data-autosubmit>` (assets/js/ui.js, initReportFilters): a dropdown applies as soon as
- * it changes, the search box after a short pause or on Enter. There is no Search or Apply button. Stacks to one control per row on mobile  see
+ * it changes, the search box after a short pause or on Enter. There is no Search or Apply button. Stacks to one control per row on mobile, see
  * the `.filterbar` rules in assets/css/layout.css.
  *
  * @param array $cfg {
- *   'hidden'  => array<string,scalar>  extra query params every link and the form keep (for example ['id' => 7])
- *   'base'    => string  page URL for chip "remove" links / Clear all
+ *   'hidden'  => array<string,scalar>, extra query params every link and the form keep (for example ['id' => 7])
+ *   'base'    => string, page URL for chip "remove" links / Clear all
  *                        (default 'index.php').
  *   'search'  => ['value' => string, 'placeholder' => string,
  *                 'label'? => string]
  *                Omit entirely for a filter-only page (no search box, and
- *                the standalone Search button is dropped  Apply submits).
+ *                the standalone Search button is dropped, Apply submits).
  *   'filters' => list<array{
  *                   name: string,                 // the ?query param
  *                   chip: string,                 // chip + <label> prefix, e.g. "Status"
@@ -244,7 +244,7 @@ function render_filter_bar(array $cfg): void
  * COLUMN SORTING
  * =====================================================================
  * The admin list pages are server-paginated (LIMIT/OFFSET), so sorting
- * has to happen in SQL  a client-side JS sort would only reorder the
+ * has to happen in SQL, a client-side JS sort would only reorder the
  * rows on the page you're looking at. These two helpers do it with plain
  * links (no JS): resolve_sort() turns ?sort/?dir into a safe ORDER BY
  * against a per-page whitelist, and sort_th() renders a clickable header
@@ -254,13 +254,13 @@ function render_filter_bar(array $cfg): void
 /**
  * Resolve ?sort / ?dir against a whitelist and return a ready ORDER BY.
  *
- * @param array<string,string|string[]> $columns  sort key => column
+ * @param array<string,string|string[]> $columns, sort key => column
  *        expression(s). 'name' => ['lastname', 'firstname'] applies the
  *        chosen direction to each in turn; a bare string is one column.
  *        Every expression is our own text (never user input) but is
  *        still identifier-checked belt-and-braces.
- * @param string      $default_key  key used when ?sort is absent/unknown
- * @param string      $default_dir  'asc' | 'desc' (used when ?dir is junk)
+ * @param string      $default_key, key used when ?sort is absent/unknown
+ * @param string      $default_dir, 'asc' | 'desc' (used when ?dir is junk)
  * @param string|null $tiebreak     column appended so equal values keep a
  *        stable order across pages; pass the qualified name ('u.id',
  *        'cr.id', …) when the query JOINs another table that also has
@@ -312,7 +312,7 @@ function resolve_sort(array $columns, string $default_key, string $default_dir =
  *
  * @param string $key         must match a key given to resolve_sort()
  * @param string $label       heading text
- * @param array  $sort        the array resolve_sort() returned
+ * @param array, $sort        the array resolve_sort() returned
  * @param string $default_dir direction the first click applies ('asc'
  *                            for names/text, 'desc' reads better for
  *                            dates and counts)
@@ -339,8 +339,8 @@ function sort_th(string $key, string $label, array $sort, string $default_dir = 
  * counterpart of each module's handle_archive()).
  *
  * Reads ids[] from $_POST, soft-deletes every id that's still active in
- * $table, writes ONE audit-trail line per record  so the Chairman's
- * review sees each record, never a vague "bulk archive"  and redirects
+ * $table, writes ONE audit-trail line per record, so the Chairman's
+ * review sees each record, never a vague "bulk archive", and redirects
  * back to $return_url with a count. The whole set runs in a transaction:
  * a mid-loop failure archives none of them.
  *
@@ -349,13 +349,13 @@ function sort_th(string $key, string $label, array $sort, string $default_dir = 
  * require_permission('<module>.archive') before calling this.
  *
  * @param string        $table       hardcoded table name (our code, never user input)
- * @param string[]      $label_cols  columns to SELECT for the log text
- * @param callable      $log_text    fn(array $row): string  the audit line for one row
+ * @param string[]      $label_cols, columns to SELECT for the log text
+ * @param callable      $log_text    fn(array $row): string, the audit line for one row
  * @param string        $noun        singular noun for the flash ("3 residents archived")
- * @param string        $return_url  absolute URL to redirect back to
- * @param callable|null $skip_id     fn(int $id): bool  true to leave that id alone
+ * @param string        $return_url, absolute URL to redirect back to
+ * @param callable|null $skip_id     fn(int $id): bool, true to leave that id alone
  *                                   (Staff Accounts passes this to skip your own account)
- * @param string|null   $undo_permission  when set, the result toast offers Undo to anyone holding this permission
+ * @param string|null   $undo_permission, when set, the result toast offers Undo to anyone holding this permission
  */
 function bulk_archive_records(
     string $table,
@@ -370,7 +370,7 @@ function bulk_archive_records(
 
     // $table / $label_cols can't be bound as SQL parameters (identifiers
     // never can), so make doubly sure a caller only ever passes a plain
-    // identifier  no caller passes user input, this is belt-and-braces.
+    // identifier, no caller passes user input, this is belt-and-braces.
     $ident = '/^[a-z_][a-z0-9_]*$/i';
     if (!preg_match($ident, $table)) {
         throw new InvalidArgumentException('bulk_archive_records: bad table name');

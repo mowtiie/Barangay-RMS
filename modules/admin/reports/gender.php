@@ -5,7 +5,7 @@ require_once __DIR__ . '/../../../includes/census-fields.php';   // employment /
 
 require_permission('report_gender.view');
 
-// Filters  see includes/report-filters.php. Weeded residents excluded
+// Filters, see includes/report-filters.php. Weeded residents excluded
 // (see population.php).
 $active_scope = "archive IS NULL AND residency_status = 'Active'";
 $age_expr = 'TIMESTAMPDIFF(YEAR, dob, CURDATE())';
@@ -23,7 +23,7 @@ $filters = report_filters([
     'gender' => [
         'type'    => 'select',
         'label'   => 'Gender',
-        'options' => ['Male', 'Female'],
+        'options' => GENDERS,
     ],
     'sitio' => [
         'type'    => 'select',
@@ -33,7 +33,7 @@ $filters = report_filters([
     'civil_status' => [
         'type'    => 'select',
         'label'   => 'Civil Status',
-        'options' => ['Single', 'Married', 'Widowed', 'Separated', 'Divorced'],
+        'options' => CIVIL_STATUSES,
     ],
     'age' => [
         'type'   => 'range',
@@ -66,7 +66,7 @@ foreach ($residents as $r) {
     }
 }
 
-// Export rows  shared by the on-screen table, CSV and print-to-PDF.
+// Export rows, shared by the on-screen table, CSV and print-to-PDF.
 $columns = ['First Name', 'Middle Name', 'Last Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Email', 'Contact Number', 'House No.', 'Voter Status'];
 $rows = [];
 $ids = [];   // resident id behind each row: lets the Name column link to the record
@@ -100,7 +100,7 @@ $meta = report_meta(
 
 handle_report_export('gender-list-report', $meta, $columns, $view['rows'], report_print_view($view));
 
-// On-screen pagination  CSV/PDF export above already got every row.
+// On-screen pagination, CSV/PDF export above already got every row.
 $pagination = report_paginate($view['screen_rows']);
 $display_rows = $pagination['rows'];
 ?>

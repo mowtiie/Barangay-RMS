@@ -100,7 +100,7 @@ So on a list page, the **table headers** are `sort_th(...)` lines, the **rows** 
 | File | What it gives you |
 |---|---|
 | `helpers.php` | `esc()`, `redirect($url, $msg, $type)`, `get_message()`, `flash_form_errors()`, `format_date()`, image upload |
-| `constants.php` | Role names, the four document types, `ITEMS_PER_PAGE` (15), `BARANGAY_NAME` |
+| `constants.php` | Role names, the four document types, the shared lists `CIVIL_STATUSES` and `GENDERS`, `ITEMS_PER_PAGE` (15), `BARANGAY_NAME` |
 | `role-guard.php`, `permissions.php` | `require_login()`, `require_permission('module.action')`, `has_permission()` |
 | `permissions-catalog.php` | The list of every module and action, and each role's default access |
 | `csrf-token.php` | `csrf_input()` (put in every form) and `verify_csrf_token()` |

@@ -138,7 +138,7 @@ function dr_query(array $overrides = []): string
         'dir' => $_GET['dir'] ?? '',
     ], $overrides);
     if (($merged['status'] ?? '') === 'Issued') {
-        $merged['status'] = '';   // the default  keep it out of the URL
+        $merged['status'] = '';   // the default, keep it out of the URL
     }
     return http_build_query(array_filter($merged, fn ($v) => $v !== '' && $v !== null && $v !== '0'));
 }

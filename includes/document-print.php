@@ -89,7 +89,7 @@ function render_document_printout(array $r, string $back_url, array $copies = []
 
     $is_id = $r['doctype_name'] === DOCREQ_DOCTYPE_ID;
     $released_on = docreq_issued_on($r);
-    $valid_until = docreq_valid_until($r); // includes/document-validity.php  null = never expires
+    $valid_until = docreq_valid_until($r); // includes/document-validity.php, null = never expires
     $past_validity = docreq_is_past_validity($valid_until);
     $valid_text = ($valid_until ? format_date($valid_until, 'F d, Y') : 'Does not expire') . ($past_validity ? ' (EXPIRED)' : '');
     $org = report_org_lines(); // shared with includes/report-export.php so the letterhead text exists in one place

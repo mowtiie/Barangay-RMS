@@ -64,7 +64,7 @@ function validate_announcement_input(array $post): array
     $data = [];
 
     $data['announcement_title'] = trim($post['announcement_title'] ?? '');
-    // The editor posts HTML (docs/ANNOUNCEMENTS_FORMATTING_PLAN.md)  this
+    // The editor posts HTML (docs/ANNOUNCEMENTS_FORMATTING_PLAN.md), this
     // is the security boundary: whatever the browser sent is re-parsed and
     // whitelisted here BEFORE it's treated as trusted, storable markup. Never
     // move this sanitize call, and never skip it for any caller of this
@@ -77,7 +77,7 @@ function validate_announcement_input(array $post): array
         $errors[] = 'Title must be 100 characters or fewer.';
     }
 
-    // An empty editor still posts markup like "<p><br></p>"  check the
+    // An empty editor still posts markup like "<p><br></p>", check the
     // plain-text content, not the raw (sanitized) HTML string.
     if (trim(strip_tags($data['announcement_desc'])) === '') {
         $errors[] = 'Details are required.';
@@ -95,7 +95,7 @@ function handle_add(): void
     [$errors, $data] = validate_announcement_input($_POST);
 
     // Optional images (up to ANNOUNCEMENT_IMAGE_MAX, the first is the
-    // cover)  same validation every other upload in this project uses:
+    // cover), same validation every other upload in this project uses:
     // extension is derived from the real MIME finfo reads out of the
     // bytes, the browser filename is thrown away, /uploads blocks script
     // execution as a second layer. See includes/announcement-images.php.

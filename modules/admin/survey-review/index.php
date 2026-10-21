@@ -46,7 +46,7 @@ $total = (int) $count_stmt->fetchColumn();
 $total_pages = max(1, (int) ceil($total / $per_page));
 
 // Column sort. Name and Date of Birth live inside the submitted_data
-// JSON blob, so they can't be sorted in SQL  only the real columns are
+// JSON blob, so they can't be sorted in SQL, only the real columns are
 // sortable. Default direction follows the status filter, same as Court
 // Reservations: the Pending queue shows the oldest submission first (act
 // before it goes stale); the history views show the most recent first.

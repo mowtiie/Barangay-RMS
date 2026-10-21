@@ -84,7 +84,7 @@ function docreq_issued_on(array $r): ?string
 
 /**
  * Convenience wrapper for a document_request row ($r, from `dr.*`): uses
- * the period FROZEN at release (validity_months_at_release  see that
+ * the period FROZEN at release (validity_months_at_release, see that
  * column's comment in docs/DATABASE_SCHEMA.sql for why a later policy
  * change must not retroactively change an already-issued document's
  * validity) if present, falling back to the live document_type setting

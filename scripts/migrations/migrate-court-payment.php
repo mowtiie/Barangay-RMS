@@ -116,7 +116,7 @@ if (!$needs_widening) {
         } catch (PDOException $e) {
             // Fallback for a MySQL/MariaDB version that rejects MODIFY on a
             // generated column (supported on MySQL 8+/MariaDB 10.2+, so this
-            // should be rare)  drop and recreate it, then restore the
+            // should be rare), drop and recreate it, then restore the
             // UNIQUE index MODIFY would normally have kept in place.
             echo "      MODIFY COLUMN failed (" . $e->getMessage() . "), falling back to DROP+ADD...\n";
             $pdo->exec('ALTER TABLE court_reservations DROP COLUMN slot_lock');

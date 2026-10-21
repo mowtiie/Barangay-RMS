@@ -15,21 +15,21 @@ $officials = public_officials($pdo);
 // services grid's "Login required" tags to guests only.
 $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT);
 
-// Same four cards regardless of login state (2026-09 revision  this used
+// Same four cards regardless of login state (2026-09 revision, this used
 // to branch on $is_resident: guests saw these four with "Login to Access"
 // buttons on the three gated ones, a logged-in resident saw a different
 // two-card layout instead ("Go to your Portal" + Verify a Document). Now
 // everyone sees the same grid, every card a plain link straight to its
 // page. A guest clicking a gated one just hits that page's own
-// require_resident_login() and gets bounced to login.php  the same
+// require_resident_login() and gets bounced to login.php, the same
 // guard that already protects it directly, no modal needed here.
 //
-// PHASE 19: Document Request's own tile now covers tracking too  the
+// PHASE 19: Document Request's own tile now covers tracking too, the
 // former "Track Your Request" tile pointed at what's now just a
 // redirect stub (document-request/tracker.php), folded into that page's
 // own #my-requests section, same merge as Court Reservation/My
 // Reservations.
-// Absolute, BASE_URL-prefixed hrefs  not relative. This page is also
+// Absolute, BASE_URL-prefixed hrefs, not relative. This page is also
 // require()'d straight from the site root's index.php (see that file's
 // header comment) so the browser can be showing "/" while this file
 // physically lives at modules/resident/index.php; a relative href like
@@ -45,7 +45,7 @@ $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESI
 // 'login' : needs a resident account. Guests see a small "Login required"
 //           tag; the page's own require_resident_login() is still the real
 //           guard, this is only a heads-up.
-// 'icon'  : inner SVG markup (static, trusted  never user data), drawn in
+// 'icon'  : inner SVG markup (static, trusted, never user data), drawn in
 //           a 24x24 stroke-icon box by the loop below.
 $services = [
     [
@@ -95,7 +95,7 @@ require __DIR__ . '/partials/header.php';
     .hero {
         position: relative;
         /* z-index:0, not just position:relative, is what actually makes
-           this establish its OWN stacking context  without an explicit
+           this establish its OWN stacking context, without an explicit
            z-index here (auto doesn't count), the ::before/::after below
            (z-index:-1) escape .hero entirely and paint behind
            .resident-content's own opaque background instead of just
@@ -119,7 +119,7 @@ require __DIR__ . '/partials/header.php';
            gutter on wide screens. The standard break-out-of-a-centered-
            container idiom: shift right by 50% of the (centered, narrow)
            containing block, then pull back left by 50% of the actual
-           viewport width  the two don't cancel evenly unless the
+           viewport width, the two don't cancel evenly unless the
            container really does span the full viewport, which is
            exactly the point: the mismatch is what pushes this out to
            the true edges regardless of how the ancestor is constrained. */
@@ -135,14 +135,14 @@ require __DIR__ . '/partials/header.php';
        width in most browsers), which would otherwise add an unwanted
        horizontal scrollbar to the whole page. Scoped to this page only 
        it's the only one using the full-bleed technique above.
-       overflow-x: clip (not hidden) deliberately  setting overflow-x to
+       overflow-x: clip (not hidden) deliberately, setting overflow-x to
        anything but 'visible' while overflow-y is still its default
        'visible' forces the COMPUTED overflow-y to 'auto' too (CSS
        Overflow spec), silently turning body into its own independent
        scroll container. 'clip' is exempt from that coercion (it doesn't
        establish a scrollport the way hidden/auto/scroll do), so
        overflow-y stays genuinely 'visible' and the page keeps one
-       single scroll context  which matters here more than most pages,
+       single scroll context, which matters here more than most pages,
        since this is now a long scrolling page with in-page #services/
        #about anchor jumps that need a normal, single scroll position. */
     body {
@@ -150,15 +150,15 @@ require __DIR__ . '/partials/header.php';
         overflow-y: visible;
     }
 
-    /* Deliberately NOT `scroll-behavior: smooth` here  tried it for the
+    /* Deliberately NOT `scroll-behavior: smooth` here, tried it for the
        #services/#about nav jumps, but a FRESH page load with a URL
        fragment (index.php#about clicked from a different page, the
        common case, not just same-page clicks) races the animated scroll
        against the hero photo/layout still settling, and reliably
        overshot past the target section. Plain instant jump (the
-       browser default) doesn't have that race  reliability over polish. */
+       browser default) doesn't have that race, reliability over polish. */
     /* The fade/slide-in itself is the shared .reveal-on-scroll utility
-       (assets/css/base.css) now  this class only carries this page's own
+       (assets/css/base.css) now, this class only carries this page's own
        layout (the divider + spacing between sections). */
     .home-section {
         padding-top: var(--spacing-48);
@@ -260,7 +260,7 @@ require __DIR__ . '/partials/header.php';
             padding: var(--spacing-48);
             /* .resident-content's own padding-top grows from
                --spacing-24 to --spacing-32 at this same breakpoint
-               (assets/css/layout.css)  this negative margin has to
+               (assets/css/layout.css), this negative margin has to
                grow to match, or the cancellation is short by the
                8px difference, leaving a visible gap between the navbar
                and the hero photo. */
@@ -278,7 +278,7 @@ require __DIR__ . '/partials/header.php';
          "Barangay Balibago" / "Lian, Batangas". The headline says what
          the portal does instead; a logged-in resident gets a personal
          greeting as the headline. No buttons on purpose (user decision,
-         2026-10-04)  the Services cards are the next thing on the page. */ ?>
+         2026-10-04), the Services cards are the next thing on the page. */ ?>
 <div class="hero">
     <div class="hero-content">
         <?php if ($is_resident): ?>
@@ -370,7 +370,7 @@ require __DIR__ . '/partials/header.php';
                 keeping the close-knit, community-first character that has
                 always defined it.
             </p>
-            <?php // TODO (content): placeholder  replace with Barangay Balibago's
+            <?php // TODO (content): placeholder, replace with Barangay Balibago's
                   // actual founding history and milestones. Kept out of the page
                   // so residents don't see a "(Placeholder)" note. ?>
         </article>

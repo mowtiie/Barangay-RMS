@@ -20,7 +20,7 @@ require_once __DIR__ . '/../../../includes/input-validation.php'; // shared name
 require_once __DIR__ . '/../../../includes/census-fields.php'; // employment, education and sector flags (2026-10)
 
 // Any logged-in staff member gets past this line; the actual gate is
-// per-action, below (require_permission in each case)  module 2.8.4.
+// per-action, below (require_permission in each case), module 2.8.4.
 require_login();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // CSRF check happens before ANYTHING else touches $_POST or the
-// database  a request without a valid, session-matched token is
+// database, a request without a valid, session-matched token is
 // rejected outright, no matter which action it claims to be.
 if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
     http_response_code(403);
@@ -135,7 +135,7 @@ function validate_resident_input(array $post, ?string $current_sitio = null): ar
             $errors[] = $problem;
         }
     }
-    if (!in_array($data['gender'], ['Male', 'Female'], true)) {
+    if (!in_array($data['gender'], GENDERS, true)) {
         $errors[] = 'Please choose a gender.';
     }
     [$contact_error, $contact] = input_contact_check($data['contact_no']);
@@ -155,7 +155,7 @@ function validate_resident_input(array $post, ?string $current_sitio = null): ar
         }
     }
 
-    // Census extras (2026-10): employment, education, sector flags  includes/census-fields.php.
+    // Census extras (2026-10): employment, education, sector flags, includes/census-fields.php.
     [$census_errors, $census] = census_extra_validate($post);
     $errors = array_merge($errors, $census_errors);
     $data = array_merge($data, $census);
@@ -202,7 +202,7 @@ function handle_add(): void {
     }
 
     // Note for Phase 10 (PayMongo): resident_records has no payment
-    // fields of its own  nothing to hash here. If a future module
+    // fields of its own, nothing to hash here. If a future module
     // ever stores a resident-facing secret (it doesn't today; the
     // resident portal password added in Phase 2 already goes through
     // hash_password()), route it through hash_password() the same way,
@@ -238,7 +238,7 @@ function handle_add(): void {
         redirect(BASE_URL . '/modules/admin/residents/index.php', 'Resident added successfully.', 'success');
     } catch (PDOException $e) {
         // Never show the user a raw database error (it can leak schema
-        // details, e.g. column/table names)  log it server-side for
+        // details, e.g. column/table names), log it server-side for
         // whoever's debugging, show the user a generic message instead.
         error_log('Add resident failed: ' . $e->getMessage());
         flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
@@ -396,11 +396,11 @@ function handle_archive(): void {
 }
 
 /**
- * "Weeding"  records a real-world life event on a resident WITHOUT
+ * "Weeding", records a real-world life event on a resident WITHOUT
  * archiving them: Deceased or Moved Out (or a restore back to Active).
  *
  * This is deliberately its own audited action rather than a field on the
- * normal edit form (same reasoning as handle_archive()  see the
+ * normal edit form (same reasoning as handle_archive(), see the
  * soft-delete note at the top of this file). `residency_status` is
  * orthogonal to `archive`: a weeded resident stays a first-class record
  * (searchable, still linked to their household and past documents) but
@@ -438,7 +438,7 @@ function handle_set_status(): void {
 
     $remarks = trim($_POST['status_remarks'] ?? '') ?: null;
 
-    // Detail columns  default everything to NULL, then fill the branch
+    // Detail columns, default everything to NULL, then fill the branch
     // that applies. A restore to Active leaves them all NULL.
     $date_of_death  = null;
     $place_of_death = null;
@@ -495,9 +495,9 @@ function handle_set_status(): void {
         if ($new_status === 'Active') {
             $log = "Restored resident #$id to Active";
         } elseif ($new_status === 'Deceased') {
-            $log = "Marked resident #$id as Deceased  date of death " . $date_of_death;
+            $log = "Marked resident #$id as Deceased, date of death " . $date_of_death;
         } else {
-            $log = "Marked resident #$id as Moved Out  date " . $moved_out_date;
+            $log = "Marked resident #$id as Moved Out, date " . $moved_out_date;
         }
         log_activity((int)$_SESSION['user_id'], $log);
 

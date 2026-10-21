@@ -20,7 +20,7 @@ require_once __DIR__ . '/../../../includes/paymongo-helper.php';
 require_resident_login();
 require_feature('eservice.court_reservation');  // System Administrator can switch this e-service off (module 2.8.4)
 
-court_expire_stale_pending_payments($pdo); // no cron  release any lapsed provisional hold before we read availability
+court_expire_stale_pending_payments($pdo); // no cron, release any lapsed provisional hold before we read availability
 
 $stmt = $pdo->prepare(
     'SELECT firstname, lastname, verification_status
@@ -41,17 +41,17 @@ $errors = $flash['errors'];
 $old = $flash['old'];
 $message = get_message();
 
-// My Reservations (formerly its own my-reservations.php page  folded
+// My Reservations (formerly its own my-reservations.php page, folded
 // into the bottom of this one so booking and status-checking are the
 // same page, not a click-through; see that file, now just a redirect
 // stub to #my-reservations for old links/bookmarks, and controller.php's
 // post-submit redirect target). Same query/columns that page used.
 
 // Phase 18: this section is also where the notification bell's
-// "unseen" flag for court reservations gets cleared  same "viewing
+// "unseen" flag for court reservations gets cleared, same "viewing
 // the list marks it read" convention as the Request Tracker. Remember
 // which ones were unseen first, so this visit can point them out
-// ("Updated" + the summary at the top of My Reservations)  that is the
+// ("Updated" + the summary at the top of My Reservations), that is the
 // resident's confirmation after paying, and how a reschedule or
 // cancellation by the barangay shows up (2026-10 revision).
 $unseen_stmt = $pdo->prepare('SELECT id FROM court_reservations WHERE resident_id = ? AND resident_seen = 0');
@@ -206,7 +206,7 @@ require __DIR__ . '/../portal/partials/header.php';
     <?php $notice_service = 'Court reservations'; $notice_verb = 'book'; require __DIR__ . '/../partials/verification-notice.php'; ?>
 <?php elseif (!$booking_available): ?>
     <div class="alert alert-error">
-        Court reservations are temporarily unavailable  online payment
+        Court reservations are temporarily unavailable. Online payment
         isn't set up right now. Please check back later or visit the
         barangay hall.
     </div>
