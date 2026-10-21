@@ -15,7 +15,7 @@ const SYSTEM_ACTOR_USERNAME = 'system';
 
 /**
  * Returns the System account's users.id, creating it on first call.
- * Returns null (and error_logs why) if it can't  e.g. a REAL, active
+ * Returns null (and error_logs why) if it can't, e.g. a REAL, active
  * staff account already took the username `system`; callers then fall
  * back to their previous attribution rather than borrowing that person.
  */
@@ -34,7 +34,7 @@ function system_actor_user_id(PDO $pdo): ?int
 
         if ($row) {
             if ($row['archive'] === null) {
-                error_log("System actor: an ACTIVE account already uses the username '" . SYSTEM_ACTOR_USERNAME . "'  refusing to attribute automatic actions to it.");
+                error_log("System actor: an ACTIVE account already uses the username '" . SYSTEM_ACTOR_USERNAME . "'. Refusing to attribute automatic actions to it.");
                 return null;
             }
             return $cache[$key] = (int) $row['id'];

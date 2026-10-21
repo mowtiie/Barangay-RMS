@@ -43,11 +43,6 @@ function survey_via_label(string $via): string
     return $via === SURVEY_VIA_HOUSEHOLD ? 'Household report' : $via;
 }
 
-/** Option lists shared by both survey forms (resident + BHW intake) and
- *  by residents/_form.php's equivalents  kept here rather than
- *  duplicated across three files. */
-const SURVEY_GENDERS         = ['Male', 'Female'];
-const SURVEY_CIVIL_STATUSES  = ['Single', 'Married', 'Widowed', 'Separated', 'Divorced'];
 const SURVEY_VOTER_STATUSES  = ['Registered', 'Not Registered'];
 
 /**
@@ -146,12 +141,12 @@ function survey_head_conflict(PDO $pdo, array $data, ?array $match = null): ?str
  * Validates a raw $_POST against the survey's field rules. Shared by
  * modules/resident/survey/controller.php (Online) and
  * modules/admin/survey-review/controller.php's intake action
- * (BHW-Assisted)  both collect the exact same fields, so this is the
+ * (BHW-Assisted), both collect the exact same fields, so this is the
  * ONE place the rules live rather than two copies that could drift.
  *
  * firstname/lastname/dob are required: firstname+lastname because
  * resident_records itself requires them (NOT NULL columns), dob because
- * it's half of the duplicate-check signal below  a survey with no dob
+ * it's half of the duplicate-check signal below, a survey with no dob
  * can't be meaningfully checked against existing records.
  *
  * @return array{0: string[], 1: array} [errors, cleaned data]
@@ -211,10 +206,10 @@ function validate_survey_input(array $post, ?string $current_sitio = null): arra
     } else {
         $d['contact_no'] = $contact;
     }
-    if ($d['gender'] !== null && !in_array($d['gender'], SURVEY_GENDERS, true)) {
+    if ($d['gender'] !== null && !in_array($d['gender'], GENDERS, true)) {
         $errors[] = 'Invalid gender selected.';
     }
-    if ($d['civil_status'] !== null && !in_array($d['civil_status'], SURVEY_CIVIL_STATUSES, true)) {
+    if ($d['civil_status'] !== null && !in_array($d['civil_status'], CIVIL_STATUSES, true)) {
         $errors[] = 'Invalid civil status selected.';
     }
     if ($d['voter_status'] !== null && !in_array($d['voter_status'], SURVEY_VOTER_STATUSES, true)) {
@@ -358,7 +353,7 @@ function survey_resident_waiting_count(PDO $pdo, int $resident_id, string $via):
  *
  * Two independent signals, either one is enough to flag a match:
  *   1. firstname + lastname + dob all match exactly (case/whitespace
- *      insensitive on the names)  the normal "is this an update to
+ *      insensitive on the names), the normal "is this an update to
  *      someone already on file" case.
  *   2. national_id_no matches exactly, when the submitter provided one
  *       catches a name typo/nickname AND the "same ID number, claims
@@ -432,7 +427,7 @@ function survey_notify_submitter(PDO $pdo, array $submission, string $message): 
 }
 
 /**
- * Badge colour for survey_submissions.verification_status  same three
+ * Badge colour for survey_submissions.verification_status, same three
  * values and same palette intent as get docreq/resident badges
  * elsewhere (gray-ish while pending isn't used here since EVERY row in
  * the review queue is Pending by definition; this is really for

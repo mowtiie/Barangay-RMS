@@ -110,13 +110,13 @@ $user = $user ?? [];
             id="password"
             name="password"
             class="form-input"
-            minlength="8"
+            minlength="<?= INPUT_PASSWORD_MIN ?>"
             autocomplete="new-password"
             <?= $is_edit ? '' : 'required' ?>
         >
         <small class="text-muted"><?= $is_edit
             ? 'Leave blank to keep the current password. A new one is temporary: the person must change it at their next login.'
-            : '8 to 64 characters, with an uppercase letter, a lowercase letter, a number and a symbol. The person must choose their own at first login. Hand it over privately, never in a group chat.' ?></small>
+            : INPUT_PASSWORD_MIN . ' to ' . INPUT_PASSWORD_MAX . ' characters, with an uppercase letter, a lowercase letter, a number and a symbol. The person must choose their own at first login. Hand it over privately, never in a group chat.' ?></small>
     </div>
 
     <div class="form-group">
@@ -126,7 +126,7 @@ $user = $user ?? [];
             id="password_confirm"
             name="password_confirm"
             class="form-input"
-            minlength="8"
+            minlength="<?= INPUT_PASSWORD_MIN ?>"
             autocomplete="new-password"
             <?= $is_edit ? '' : 'required' ?>
         >
@@ -171,9 +171,9 @@ document.getElementById('user-form').addEventListener('submit', function (e) {
         alert('Password and confirmation do not match.');
         return;
     }
-    if (password.length < 8) {
+    if (password.length < <?= INPUT_PASSWORD_MIN ?>) {
         e.preventDefault();
-        alert('Password must be at least 8 characters.');
+        alert('Password must be at least <?= INPUT_PASSWORD_MIN ?> characters.');
     }
 });
 </script>

@@ -5,7 +5,7 @@
  * Job: php /home/USERNAME/public_html/scripts/cron/run-data-retention.php
  * A cheap no-op if it ran in the last 24h (cron and the staff-login fallback share that check).
  * Everything is written to the Audit Trail under the `system` account.
- *   --dry-run  only COUNT what each rule would affect; changes nothing
+ *   --dry-run, only COUNT what each rule would affect; changes nothing
  *   --force    run even if it already ran in the last 24h (e.g. right after restoring an old backup,
  * which brings erased data back)
  * Does nothing if .env has DATA_RETENTION_ENABLED=0. Exit 0 = ran OK or nothing due; 1 = off or

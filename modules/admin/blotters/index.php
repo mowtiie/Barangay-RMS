@@ -7,7 +7,7 @@ require_permission('blotters.view');
 $search = trim($_GET['q'] ?? '');
 
 // Status filter. Defaults to "Open" (Scheduled + Active) so the list is
-// the cases still needing attention  settled cases are history, reached
+// the cases still needing attention, settled cases are history, reached
 // on purpose via the dropdown. Same defaulting shape as Resident Records.
 $status_options = ['Open', 'Scheduled', 'Active', 'Settled', 'All'];
 $status_filter = $_GET['status'] ?? 'Open';
@@ -24,7 +24,7 @@ $params = [];
 
 if ($search !== '') {
     // Two concatenations per party (full, and first+last skipping the
-    // middle name)  same reasoning as Household Records: a plain "juan
+    // middle name), same reasoning as Household Records: a plain "juan
     // dela cruz" search shouldn't miss someone whose middle name sits in
     // between ("Juan Gonzales Dela Cruz").
     $where .= ' AND (

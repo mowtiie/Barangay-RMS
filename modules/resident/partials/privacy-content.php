@@ -19,7 +19,7 @@ require_once __DIR__ . '/../../../includes/trusted-devices.php'; // TRUSTED_DEVI
     <p>
         By registering an account or using any service on this portal,
         you acknowledge this policy. If you do not agree, please do not
-        submit personal data through the portal  you can still transact
+        submit personal data through the portal. You can still transact
         in person at the Barangay Hall.
     </p>
 </div>
@@ -29,7 +29,7 @@ require_once __DIR__ . '/../../../includes/trusted-devices.php'; // TRUSTED_DEVI
     <ul>
         <li><strong>Account &amp; identity:</strong> name, date of birth, gender, civil status, religion, nationality, place of birth, email, contact number, username/password, and a record of which version of these Terms and this Privacy Policy you agreed to and when.</li>
         <li><strong>Residency verification:</strong> a photo/scan of one government-issued ID and a one-time GPS location capture at registration (your coordinates and how accurate your device said they were, plus whether that point is inside the <?= esc(BARANGAY_NAME) ?> boundary), reviewed by the Barangay Secretary before your account is activated. The location is shown on a map inside this system; map images are loaded from OpenStreetMap, which sees the general area being viewed but not your exact coordinates.</li>
-        <li><strong>Household &amp; census details:</strong> address (house no., sitio), household membership, occupation, employment status, highest education reached, voter status and precinct, and yes/no sector markers (solo parent, overseas Filipino worker, out-of-school youth)  where you provide these (e.g. through the census or in-person census). Barangay Health Workers also record facts about a household (for example its toilet, water source and garbage disposal) and each member&rsquo;s position in the family.</li>
+        <li><strong>Household &amp; census details:</strong> address (house no., sitio), household membership, occupation, employment status, highest education reached, voter status and precinct, and yes/no sector markers (solo parent, overseas Filipino worker, out-of-school youth), where you provide these (e.g. through the census or in-person census). Barangay Health Workers also record facts about a household (for example its toilet, water source and garbage disposal) and each member&rsquo;s position in the family.</li>
         <li><strong>Sensitive personal information:</strong> RA 10173 gives extra protection to health information, government-issued ID numbers and similar data. We collect only: your government ID number and the photo of your ID; your vaccination status; and a yes/no marker for a person with disability. They are seen only by the staff roles that need them. The disability marker is never printed on a document or shown on the portal. Totals reported to the health office (such as the quarterly community report) are counts only and do not name anyone.</li>
         <li><strong>Barangay ID:</strong> if you request a Barangay ID we also keep a photo for the card (optional with the census, or taken or uploaded at the Barangay Hall), your address, and an emergency contact (name and number). Give an emergency contact only with that person&rsquo;s knowledge.</li>
         <li><strong>Details of people in your household:</strong> if you are a verified resident you may tell us a household member&rsquo;s name, date of birth, gender, civil status, position in the family, occupation, employment, education and, optionally, mobile number. We never ask for ID numbers, photos, voter or health information this way. Barangay staff review every such report before anything in the official record changes, and the report is deleted from the review queue after the review, like any census submission.</li>
@@ -37,7 +37,7 @@ require_once __DIR__ . '/../../../includes/trusted-devices.php'; // TRUSTED_DEVI
         <li><strong>Usage &amp; security data:</strong> login timestamps and IP-level login attempts (fraud/abuse prevention), and a system-wide audit trail of actions taken on your record by staff. The portal uses a session cookie to keep you signed in. If you tick &ldquo;Remember this device&rdquo;, it also keeps a cookie on that browser for <?= (int) TRUSTED_DEVICE_DAYS ?> days so you are not asked for a login code each time. You can remove it by clearing your browser cookies or signing out your devices in My Profile. We use no advertising or tracking cookies.</li>
     </ul>
     <p class="form-help">
-        We only ask for what a given service needs  for example, the
+        We only ask for what a given service needs. For example, the
         chatbot and public announcements pages require no personal data
         at all.
     </p>
@@ -57,7 +57,7 @@ require_once __DIR__ . '/../../../includes/trusted-devices.php'; // TRUSTED_DEVI
 <div class="section">
     <h2>Who Can See Your Data</h2>
     <p>
-        Access inside the Record Management System is role-gated  staff
+        Access inside the Record Management System is role-gated: staff
         only see what their role needs, not the whole database:
     </p>
     <ul>

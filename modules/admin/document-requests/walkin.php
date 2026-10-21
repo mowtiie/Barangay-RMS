@@ -180,7 +180,7 @@ $recent = $recent->fetchAll();
                                 <label for="sex">Sex</label>
                                 <select id="sex" name="sex" class="form-select">
                                     <option value="">-- Select --</option>
-                                    <?php foreach (DOCREQ_SEX_OPTIONS as $o): ?>
+                                    <?php foreach (GENDERS as $o): ?>
                                         <option value="<?= esc($o) ?>" <?= $val('sex', 'gender') === $o ? 'selected' : '' ?>><?= esc($o) ?></option>
                                     <?php endforeach; ?>
                                 </select>
@@ -189,7 +189,7 @@ $recent = $recent->fetchAll();
                                 <label for="civil_status">Civil status</label>
                                 <select id="civil_status" name="civil_status" class="form-select">
                                     <option value="">-- Select --</option>
-                                    <?php foreach (DOCREQ_CIVIL_STATUS_OPTIONS as $o): ?>
+                                    <?php foreach (CIVIL_STATUSES as $o): ?>
                                         <option value="<?= esc($o) ?>" <?= $val('civil_status') === $o ? 'selected' : '' ?>><?= esc($o) ?></option>
                                     <?php endforeach; ?>
                                 </select>

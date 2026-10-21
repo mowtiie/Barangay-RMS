@@ -48,7 +48,7 @@ if ($apply) {
 }
 
 // Duplicate check. NULL/blank emails never collide (residents added by
-// staff without a portal account often have no email at all)  only
+// staff without a portal account often have no email at all), only
 // real, non-empty duplicates block the migration.
 $dupes = $pdo->query(
     "SELECT email, COUNT(*) AS n, GROUP_CONCAT(id ORDER BY id) AS ids

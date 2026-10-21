@@ -46,7 +46,7 @@ $filters = report_filters([
     'gender' => [
         'type'    => 'select',
         'label'   => 'Gender',
-        'options' => ['Male', 'Female'],
+        'options' => GENDERS,
     ],
     'age' => [
         'type'   => 'range',
@@ -109,7 +109,7 @@ $meta = report_meta('Vaccination Report', $filters['meta'], count($rows), $summa
 
 handle_report_export('vaccination-report', $meta, $columns, $view['rows'], report_print_view($view));
 
-// On-screen pagination  CSV/PDF export above already got every row.
+// On-screen pagination, CSV/PDF export above already got every row.
 $pagination = report_paginate($view['screen_rows']);
 $display_rows = $pagination['rows'];
 ?>

@@ -77,7 +77,7 @@ if (!in_array($tab, ['request', 'documents'], true)) {
 $show_history = $tab === 'documents' && ($_GET['show'] ?? '') === 'history';
 
 // Phase 18: opening My Documents is where the notification bell's
-// "unseen" flag gets cleared  same "viewing the list marks it read"
+// "unseen" flag gets cleared, same "viewing the list marks it read"
 // convention the Announcements bell uses. Only on that tab now: the form
 // tab doesn't show the list. (view.php clears its own request too.)
 if ($tab === 'documents') {

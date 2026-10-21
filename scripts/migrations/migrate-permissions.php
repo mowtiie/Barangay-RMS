@@ -101,7 +101,7 @@ if (!$apply) {
 }
 
 try {
-    // DDL first, OUTSIDE any transaction  CREATE TABLE implicitly
+    // DDL first, OUTSIDE any transaction, CREATE TABLE implicitly
     // commits in MySQL/MariaDB, so it can't live inside one.
     foreach ($DDL as $t => $sql) {
         if (!table_exists($pdo, $t)) {

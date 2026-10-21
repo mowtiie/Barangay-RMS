@@ -193,6 +193,6 @@ function handle_reopen(): void
         redirect($view, 'This report is not submitted, so there is nothing to reopen.', 'error');
     }
 
-    log_activity((int) $_SESSION['user_id'], "Reopened CBMR #$id ($label)  reason: $reason");
+    log_activity((int) $_SESSION['user_id'], "Reopened CBMR #$id ($label), reason: $reason");
     redirect(BASE_URL . '/modules/admin/cbmr/form.php?id=' . $id, 'Report reopened. Correct it, then submit again.', 'success');
 }

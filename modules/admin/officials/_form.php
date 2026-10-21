@@ -76,7 +76,7 @@ function field_value(string $name, array $old, array $official, string $default 
         <label for="gender">Gender</label>
         <select id="gender" name="gender" class="form-select">
             <option value="">-- Select --</option>
-            <?php foreach (['Male', 'Female'] as $g): ?>
+            <?php foreach (GENDERS as $g): ?>
                 <option value="<?= esc($g) ?>" <?= field_value('gender', $old, $official) === $g ? 'selected' : '' ?>><?= esc($g) ?></option>
             <?php endforeach; ?>
         </select>
@@ -86,7 +86,7 @@ function field_value(string $name, array $old, array $official, string $default 
         <label for="civil_status">Civil Status</label>
         <select id="civil_status" name="civil_status" class="form-select">
             <option value="">-- Select --</option>
-            <?php foreach (['Single', 'Married', 'Widowed', 'Separated', 'Divorced'] as $cs): ?>
+            <?php foreach (CIVIL_STATUSES as $cs): ?>
                 <option value="<?= esc($cs) ?>" <?= field_value('civil_status', $old, $official) === $cs ? 'selected' : '' ?>><?= esc($cs) ?></option>
             <?php endforeach; ?>
         </select>

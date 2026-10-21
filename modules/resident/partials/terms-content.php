@@ -13,7 +13,7 @@ $payments_in_test_mode = str_starts_with(paymongo_config()['secret_key'], 'sk_te
     <p>
         These Terms of Service govern your use of the <?= esc(BARANGAY_NAME) ?> E-Services Portal ("the Portal"). By creating an account or using
         any service on the Portal, you agree to these terms. If you do
-        not agree, please do not use the Portal  you can still transact
+        not agree, please do not use the Portal. You can still transact
         in person at the Barangay Hall.
     </p>
 </div>
@@ -24,7 +24,7 @@ $payments_in_test_mode = str_starts_with(paymongo_config()['secret_key'], 'sk_te
         <li>The Portal is for residents of Barangay Balibago, Lian, Batangas. Registration requires a valid government ID and a one-time device location check to confirm residency.</li>
         <li>A new account is <strong>pending verification</strong> until the Barangay Chairman or Secretary reviews and approves it; access to services is granted only once verified. We may reject an account if the ID or location cannot be confirmed.</li>
         <li>One account per resident. You're responsible for keeping your username and password confidential and for all activity under your account.</li>
-        <li>Information you submit must be true, accurate, and your own  impersonating another resident or submitting a fraudulent ID is grounds for account rejection or termination, and may be reported to barangay officials or the police.</li>
+        <li>Information you submit must be true, accurate, and your own. Impersonating another resident or submitting a fraudulent ID is grounds for account rejection or termination, and may be reported to barangay officials or the police.</li>
     </ul>
 </div>
 
@@ -39,7 +39,7 @@ $payments_in_test_mode = str_starts_with(paymongo_config()['secret_key'], 'sk_te
     <p class="form-help">
         Any of these services may be temporarily disabled by the Barangay
         (shown on the Services page as "Temporarily unavailable") without
-        affecting documents you already have  you can still view and
+        affecting documents you already have. You can still view and
         print those, and still see your existing court reservations.
     </p>
 </div>

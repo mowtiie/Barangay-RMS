@@ -52,7 +52,7 @@ const REVENUE_UNION_SQL = "
     LEFT JOIN payment_type pt ON crt.payment_type = pt.id
 ";
 // A plain variable, not the constant name, inside the double-quoted SQL
-// strings below  PHP string interpolation only expands $variables, not
+// strings below, PHP string interpolation only expands $variables, not
 // const identifiers (there is no "$REVENUE_UNION_SQL" to interpolate).
 $union_sql = REVENUE_UNION_SQL;
 

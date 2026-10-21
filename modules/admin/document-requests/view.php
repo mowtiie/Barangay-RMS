@@ -88,7 +88,7 @@ $expired = docreq_is_expired($r);
 $expires_at = docreq_download_expires_at($r);
 $erased_note = '<span class="text-muted">Erased (data retention)</span>';
 
-// Document validity (includes/document-validity.php)  how long the ISSUED
+// Document validity (includes/document-validity.php), how long the ISSUED
 // document stays valid for its purpose, NOT how long we keep its data
 // (the $expired/$expires_at pair above). Only meaningful once released.
 $valid_until = ($is_issued || $is_revoked) ? docreq_valid_until($r) : null;
@@ -257,7 +257,7 @@ $message = get_message();
                                 <div><dt>Amount note</dt><dd><?= esc($r['fee_note']) ?></dd></div>
                             <?php endif; ?>
                         <?php else: ?>
-                            <div><dt>Fee</dt><dd>₱<?= peso_plain($fee) ?><?= $is_walkin ? ' (free  walk-in)' : ($fee == 0.0 ? ' (free)' : '') ?></dd></div>
+                            <div><dt>Fee</dt><dd>₱<?= peso_plain($fee) ?><?= $is_walkin ? ' (free, walk-in)' : ($fee == 0.0 ? ' (free)' : '') ?></dd></div>
                         <?php endif; ?>
                         <div><dt>Payment method</dt><dd><?= esc(payment_type_label($r['payment_name']) ?: 'Not specified / cash at counter') ?></dd></div>
                         <div><dt>Payment status</dt><dd><?= esc($r['transac_status'] ?: '') ?></dd></div>
@@ -312,7 +312,7 @@ $message = get_message();
                 <?php if ($is_issued && !$copies): ?>
                     <div class="panel">
                         <h2>Verification QR</h2>
-                        <p class="text-muted">This is the code printed on the released document. Anyone can scan it to confirm the document is genuine  it opens the public verification page below.</p>
+                        <p class="text-muted">This is the code printed on the released document. Anyone can scan it to confirm the document is genuine. It opens the public verification page below.</p>
                         <div class="qr-box">
                             <div class="qr-svg">
                                 <?php if (!empty($r['qr_code_value'])): ?>

@@ -14,7 +14,7 @@
 /**
  * Parse $_GET against a filter spec.
  *
- * @param array<string, array> $spec  key => rule (see the file header)
+ * @param array<string, array> $spec, key => rule (see the file header)
  * @return array{
  *   sql: string, params: list<scalar>, meta: array<string,string>,
  *   active: bool, spec: array, values: array<string,string>
@@ -302,7 +302,7 @@ function render_report_filter_control(string $key, array $rule, array $values): 
 /**
  * Distinct non-empty values of $column (for a data-driven `select`, e.g.
  * the Sitio and Precinct dropdowns). $table / $column / $where are code
- * constants  never user input.
+ * constants, never user input.
  *
  * @return string[]
  */
@@ -385,7 +385,7 @@ function report_filter_like_escape(string $v): string
 }
 
 /* These strings land in report_meta()'s plain-text "Filters applied"
-   line (CSV cell + esc()'d HTML), so keep them ASCII  no entities. */
+   line (CSV cell + esc()'d HTML), so keep them ASCII, no entities. */
 function report_filter_range_label(?int $min, ?int $max): string
 {
     if ($min !== null && $max !== null) {

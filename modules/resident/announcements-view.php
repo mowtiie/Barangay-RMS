@@ -28,7 +28,7 @@ if (!$ann) {
     redirect(BASE_URL . '/modules/resident/announcements.php', 'That announcement could not be found.', 'error');
 }
 
-// Opening an announcement counts as seeing it  same "seen" bump the
+// Opening an announcement counts as seeing it, same "seen" bump the
 // list page and the notification bell make (partials/header.php).
 if (IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT)) {
     $seen = $pdo->prepare('UPDATE resident_records SET last_seen_announcements = NOW() WHERE id = ?');
@@ -92,11 +92,11 @@ require __DIR__ . '/partials/header.php';
         </p>
         <?php
         // render_announcement_body() is the ONE place a DB column is
-        // deliberately printed without esc()  it already guarantees a
+        // deliberately printed without esc(), it already guarantees a
         // safe result (sanitizer-produced HTML, or freshly-escaped plain
         // text for a legacy row). See its doc comment in
         // includes/html-sanitizer.php before "fixing" this by adding
-        // esc() back  that would print literal <strong> tags to
+        // esc() back, that would print literal <strong> tags to
         // residents instead of bold text.
         ?>
         <div class="announcement-text"><?= render_announcement_body($ann['announcement_desc'] ?? '') ?></div>

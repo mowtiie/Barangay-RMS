@@ -29,7 +29,7 @@ if ($drop && $drop_tables) {
 }
 
 // ---------------------------------------------------------------------
-// Load .env by hand  config/db.php can't be used here, because it
+// Load .env by hand, config/db.php can't be used here, because it
 // connects straight to DB_NAME and dies if that database doesn't exist
 // yet, which is exactly the situation this script is meant to handle.
 // ---------------------------------------------------------------------

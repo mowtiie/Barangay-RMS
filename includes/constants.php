@@ -101,6 +101,10 @@ define('VERIFICATION_PENDING', 'Pending');
 define('VERIFICATION_VERIFIED', 'Verified');
 define('VERIFICATION_REJECTED', 'Rejected');
 
+// The civil status choices every form, report filter and validator offers
+define('CIVIL_STATUSES', ['Single', 'Married', 'Widowed', 'Separated', 'Divorced']);
+define('GENDERS', ['Male', 'Female']);
+
 // Pagination
 define('ITEMS_PER_PAGE', 15);
 

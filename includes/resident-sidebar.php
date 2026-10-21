@@ -12,12 +12,12 @@ require_once __DIR__ . '/permissions.php'; // feature_enabled()
 require_once __DIR__ . '/helpers.php';
 
 /**
- * The resident portal's nav, in menu order. Flat  no groups.
+ * The resident portal's nav, in menu order. Flat, no groups.
  * Each item: ['key'=>, 'label'=>, 'path'=>, 'visible'=>bool]
  */
 function resident_nav_items(): array
 {
-    // Alphabetical by label (2026-09 revision)  display/menu order
+    // Alphabetical by label (2026-09 revision), display/menu order
     // only. resident_landing_url() below deliberately does NOT just
     // take the first visible item here (that would land everyone on
     // Announcements); it has its own fixed priority instead.
@@ -35,7 +35,7 @@ function resident_nav_items(): array
 /**
  * A 20x20 line icon (currentColor stroke) for a resident nav key, or ''
  * for none. Same Feather-style convention as admin-sidebar.php's
- * nav_icon()  document_request/court_reservation/announcements reuse
+ * nav_icon(), document_request/court_reservation/announcements reuse
  * that function's icon paths outright for visual consistency between
  * the two sidebars.
  */
@@ -60,14 +60,14 @@ function resident_nav_icon(string $key): string
 }
 
 /**
- * Absolute URL of the best "take me into the portal" landing page  the
+ * Absolute URL of the best "take me into the portal" landing page, the
  * resident-side counterpart to admin_landing_url(). No separate portal
  * hub/dashboard page (same "no dashboard" convention as the staff side,
  * CLAUDE.md): login.php, the public header's profile dropdown,
  * require_feature()'s bounce, and services.php's legacy redirect all
  * land here directly.
  *
- * My Profile, always (2026-09 revision)  entering the portal (logging
+ * My Profile, always (2026-09 revision), entering the portal (logging
  * in, or the public header's Profile link) now always lands there. My
  * Profile is always visible ('visible' => true in resident_nav_items()),
  * so unlike the old priority-list version of this function, there's no

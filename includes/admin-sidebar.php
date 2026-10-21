@@ -126,7 +126,7 @@ function nav_icon(string $key): string
 }
 
 /**
- * Absolute URL of the first LEAF the current session can open  the
+ * Absolute URL of the first LEAF the current session can open, the
  * post-login landing page, and the fallback for anything that used to
  * send staff to the dashboard. Groups are walked into. Every valid
  * staff role has at least one visible leaf; the logout fallback is
@@ -137,8 +137,8 @@ function admin_landing_url(): string
     $base = defined('BASE_URL') ? BASE_URL : '';
 
     // The System Administrator has no operational "home" under the
-    // 2026-09 least-privilege revision (RBAC: Admin is IT-only  see
-    // CLAUDE.md's role table)  their only nav items are Staff Accounts,
+    // 2026-09 least-privilege revision (RBAC: Admin is IT-only, see
+    // CLAUDE.md's role table), their only nav items are Staff Accounts,
     // Backup & Restore, and the shared Audit Trail, none of which reads
     // as a natural landing page. Walking the nav below would otherwise
     // land them on Backup & Restore (alphabetically first); send them to
@@ -240,7 +240,7 @@ function render_admin_sidebar(string $active = ''): void
             }
 
             // Auto-flatten: a group with only one visible child isn't
-            // worth an extra click to open  show that child directly
+            // worth an extra click to open, show that child directly
             // (see the AUTO-FLATTEN note on admin_nav_items()).
             if (count($visibleChildren) === 1) {
                 echo '                    ' . $leaf($visibleChildren[0]) . "\n";

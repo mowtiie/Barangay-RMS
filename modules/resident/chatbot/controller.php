@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
     http_response_code(403);
-    echo json_encode(['ok' => false, 'error' => 'Your session expired  please refresh the page and try again.']);
+    echo json_encode(['ok' => false, 'error' => 'Your session expired. Please refresh the page and try again.']);
     exit;
 }
 
@@ -32,7 +32,7 @@ if ($message === '') {
     exit;
 }
 
-// Cap the input  the matcher only needs a keyword, and there's no
+// Cap the input, the matcher only needs a keyword, and there's no
 // reason to process an essay.
 if (mb_strlen($message) > 500) {
     $message = mb_substr($message, 0, 500);

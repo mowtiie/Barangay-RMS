@@ -35,7 +35,7 @@ function render_staff_notification_bell(): void
     // online requests are issued automatically, so there's no staff queue
     // to count (docs/plans/DOCREQ_REVISION_PLAN.md §13).
 
-    // --- Court Reservations: refunds owed (2026-10 revision  bookings
+    // --- Court Reservations: refunds owed (2026-10 revision, bookings
     // confirm on payment, so there is no approval queue; what still needs
     // staff is paying back a cancelled reservation). Same filter as the
     // list page link: ?status=All&refund=Due. ----------------------------
@@ -86,9 +86,9 @@ function render_staff_notification_bell(): void
 
     $total = array_sum(array_column($sections, 'count'));
 
-    // Auto-open once per login session  see the file header comment.
+    // Auto-open once per login session, see the file header comment.
     // Only "spends" the one-time reveal once there's actually something
-    // to show, so logging in to an empty queue doesn't burn it  the
+    // to show, so logging in to an empty queue doesn't burn it, the
     // popup still fires the first time a page load finds something
     // pending, even later in the same session.
     $auto_open = $total > 0 && empty($_SESSION['staff_notif_popup_shown']);

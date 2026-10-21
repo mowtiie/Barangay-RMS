@@ -26,7 +26,7 @@ function field_value(string $name, array $old, array $resident, string $default 
 }
 
 // ---------------------------------------------------------------------
-// Household combobox data  see assets/js/ui.js's initCombobox() for the
+// Household combobox data, see assets/js/ui.js's initCombobox() for the
 // full markup/JSON contract. $selected_household_label pre-fills the
 // visible search box when editing a resident who already has one set;
 // household_id itself lives in the hidden input below, same as any
@@ -88,7 +88,7 @@ foreach ($households as $h) {
                 <label for="gender">Gender *</label>
                 <select class="form-select" id="gender" name="gender" required>
                     <option value="">-- Select --</option>
-                    <?php foreach (['Male', 'Female'] as $g): ?>
+                    <?php foreach (GENDERS as $g): ?>
                         <option value="<?= esc($g) ?>" <?= field_value('gender', $old, $resident) === $g ? 'selected' : '' ?>><?= esc($g) ?></option>
                     <?php endforeach; ?>
                 </select>
@@ -98,7 +98,7 @@ foreach ($households as $h) {
                 <label for="civil_status">Civil Status</label>
                 <select class="form-select" id="civil_status" name="civil_status">
                     <option value="">-- Select --</option>
-                    <?php foreach (['Single', 'Married', 'Widowed', 'Separated', 'Divorced'] as $cs): ?>
+                    <?php foreach (CIVIL_STATUSES as $cs): ?>
                         <option value="<?= esc($cs) ?>" <?= field_value('civil_status', $old, $resident) === $cs ? 'selected' : '' ?>><?= esc($cs) ?></option>
                     <?php endforeach; ?>
                 </select>
@@ -194,7 +194,7 @@ foreach ($households as $h) {
                   vaccination_status is a plain INT column with no lookup table in
                   the schema (docs/DATABASE_SCHEMA.sql doesn't define what the
                   numbers mean). This option list is a reasonable placeholder, not
-                  something the data dictionary specifies  confirm the real
+                  something the data dictionary specifies, confirm the real
                   category set with the adviser before defense.
                 -->
                 <label for="vaccination_status">Vaccination Status</label>
@@ -298,7 +298,7 @@ foreach ($households as $h) {
 <script>
     // Client-side check ONLY for instant feedback. controller.php's
     // validate_resident_input() re-checks every one of these rules
-    // independently on the server  client-side validation can always
+    // independently on the server, client-side validation can always
     // be bypassed (disabled JS, direct POST via curl, edited DOM), so
     // it exists purely for a faster feedback loop, never as the actual
     // enforcement.

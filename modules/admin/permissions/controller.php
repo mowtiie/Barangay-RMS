@@ -20,7 +20,7 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
     die('Your session expired or this form was submitted incorrectly. Please go back and try again.');
 }
 
-/** The roles the matrix can edit  the Administrator is never one of them. */
+/** The roles the matrix can edit, the Administrator is never one of them. */
 const EDITABLE_ROLES = [ROLE_CHAIRMAN, ROLE_SECRETARY, ROLE_BHW];
 
 $action = $_GET['action'] ?? '';
@@ -120,7 +120,7 @@ function handle_save(): void
             $changes[] = 'E-SERVICE ' . ($want ? 'ENABLED ' : 'DISABLED ') . $flagKey;
         }
 
-        // Audit trail  one row per change (this IS the point of the module).
+        // Audit trail, one row per change (this IS the point of the module).
         foreach ($changes as $c) {
             log_activity($staff_id, 'Role permissions: ' . $c);
         }
@@ -131,7 +131,7 @@ function handle_save(): void
             $pdo->rollBack();
         }
         error_log('permissions save failed: ' . $e->getMessage());
-        redirect(BASE_URL . '/modules/admin/permissions/index.php', 'Something went wrong  no changes were saved.', 'error');
+        redirect(BASE_URL . '/modules/admin/permissions/index.php', 'Something went wrong. No changes were saved.', 'error');
     }
 
     $n = count($changes);
@@ -190,7 +190,7 @@ function handle_reset(): void
             $pdo->rollBack();
         }
         error_log('permissions reset failed: ' . $e->getMessage());
-        redirect(BASE_URL . '/modules/admin/permissions/index.php', 'Something went wrong  nothing was reset.', 'error');
+        redirect(BASE_URL . '/modules/admin/permissions/index.php', 'Something went wrong. Nothing was reset.', 'error');
     }
 
     redirect(BASE_URL . '/modules/admin/permissions/index.php', 'Reset to default permissions.', 'success');

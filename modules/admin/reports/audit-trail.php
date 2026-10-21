@@ -111,7 +111,7 @@ function audit_actor_label(array $log): string
     return $log['resident_id'] !== null ? 'Resident #' . (int) $log['resident_id'] : 'Resident (deleted)';
 }
 
-// Export rows  shared by the on-screen table, CSV and print-to-PDF.
+// Export rows, shared by the on-screen table, CSV and print-to-PDF.
 $columns = ['Date/Time', 'Actor', 'Action Description'];
 $rows = [];
 $ids = [];   // resident id for a resident's own action, so the Actor cell can link to the record
@@ -155,10 +155,10 @@ $meta = report_meta(
     $total_logs
 );
 
-// No-op unless ?export=csv|pdf  must run before any output.
+// No-op unless ?export=csv|pdf, must run before any output.
 handle_report_export('audit-trail-report', $meta, $columns, $view['rows'], report_print_view($view));
 
-// On-screen pagination  CSV/PDF export above already got every row.
+// On-screen pagination, CSV/PDF export above already got every row.
 // Same shared helper every other 2.7 report uses (see population.php),
 // swapped in here so a long audit trail gets numbered pages instead of
 // one unbounded scrolling table.

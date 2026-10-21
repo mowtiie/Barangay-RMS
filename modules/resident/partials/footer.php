@@ -72,11 +72,11 @@ $footer_tel = preg_replace('/(?!^\+)[^0-9]/', '', $footer_phone);
     </div>
 
     <?php
-    // Floating FAQ chatbot (MODULE_SPEC.md 1.2)  every resident-facing
+    // Floating FAQ chatbot (MODULE_SPEC.md 1.2), every resident-facing
     // page, no login required. Behaviour: assets/js/ui.js initChatbot().
     require __DIR__ . '/../chatbot/widget.php';
 
-    // Login modal (Phase 15)  non-logged-in guests only, triggered by
+    // Login modal (Phase 15), non-logged-in guests only, triggered by
     // the data-login-modal-trigger button in header.php. Opens a form
     // overlay on top of the current page rather than navigating to
     // login.php. Behaviour: assets/js/ui.js initLoginModal().

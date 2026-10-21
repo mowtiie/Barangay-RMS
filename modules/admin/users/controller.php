@@ -103,7 +103,7 @@ function handle_bulk_archive(): void {
  * between the two (required on add, optional on edit) so those are
  * checked separately by each handler, not here.
  *
- * @param int|null $exclude_id when editing, this user's own id  so the
+ * @param int|null $exclude_id when editing, this user's own id, so the
  *        username/email uniqueness check doesn't flag the user against
  *        themselves.
  * @return array{0: string[], 1: array} [errors, cleaned $data]
@@ -146,7 +146,7 @@ function validate_user_input(array $post, ?int $exclude_id = null): array {
 
     // user_access must be a real row in the lookup table. That table
     // only holds the 4 STAFF roles (System Administrator, Barangay
-    // Chairman, Barangay Secretary, Barangay Health Worker)  it does
+    // Chairman, Barangay Secretary, Barangay Health Worker), it does
     // NOT include 'Resident'. Residents get their own portal account in
     // resident_records (see Phase 2), not a row in this staff `users`
     // table, so "Resident" is intentionally not a selectable role here.
@@ -162,7 +162,7 @@ function validate_user_input(array $post, ?int $exclude_id = null): array {
 
     // Friendly uniqueness checks (UNIQUE constraints in the schema are
     // the real backstop against a race condition between this check and
-    // the INSERT/UPDATE below  see the same pattern in register.php).
+    // the INSERT/UPDATE below, see the same pattern in register.php).
     if ($data['username'] !== '') {
         $sql = 'SELECT id FROM users WHERE username = ?';
         $params = [$data['username']];
@@ -439,7 +439,7 @@ function handle_archive(): void {
     }
 
     // Guard against the sole logged-in admin archiving their own
-    // account  the resulting account has no way to log back in and
+    // account, the resulting account has no way to log back in and
     // undo it (there's no other System Administrator session to fix
     // this from), so this is a correctness safeguard, not a policy
     // choice that needs to be optional.

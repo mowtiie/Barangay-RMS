@@ -21,7 +21,7 @@ $meta_image_alt = $meta_image_alt ?? $page_title;
 // "services.php", ...) which only worked because every page including
 // this partial lived directly in modules/resident/. Pages in a
 // sub-folder (e.g. modules/resident/document-request/) need these to
-// resolve from the portal root, not the current directory  so build
+// resolve from the portal root, not the current directory, so build
 // them from BASE_URL instead.
 $portal = BASE_URL . '/modules/resident';
 
@@ -81,7 +81,7 @@ $nav_attr = static fn (string $key): string =>
     <meta name="theme-color" content="#1e3a8a">
     <link rel="icon" type="image/png" href="<?= esc(BASE_URL) ?>/assets/images/icons/icon-192.png">
     <link rel="apple-touch-icon" href="<?= esc(BASE_URL) ?>/assets/images/icons/icon-192-maskable.png">
-    <?php theme_boot(); // dark/light before the CSS paints  no flash on navigation ?>
+    <?php theme_boot(); // dark/light before the CSS paints, no flash on navigation ?>
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/base.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/components.css">
     <link rel="stylesheet" href="<?= esc(BASE_URL) ?>/assets/css/layout.css">
@@ -121,7 +121,7 @@ $nav_attr = static fn (string $key): string =>
                                 <?php /* A real link now (was a <button>): on mobile it just
                                          navigates to Profile directly (see initProfileMenu()
                                          in ui.js, which skips preventDefault below the mobile
-                                         breakpoint)  the dropdown's own "Profile" link below
+                                         breakpoint), the dropdown's own "Profile" link below
                                          is redundant there and hidden by CSS, same route,
                                          one tap instead of two. Desktop is unchanged: the
                                          click is still prevented there and toggles the

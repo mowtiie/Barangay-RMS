@@ -14,7 +14,7 @@ $active = $active ?? '';
 
 $portal = BASE_URL . '/modules/resident'; // also read by chatbot/widget.php (footer.php)
 
-// Unread-announcements bell  see modules/resident/partials/header.php's
+// Unread-announcements bell, see modules/resident/partials/header.php's
 // original comment on last_seen_announcements for the "unread" logic;
 // unchanged, just relocated.
 $seen_stmt = $pdo->prepare(
@@ -37,12 +37,12 @@ $bell_stmt->execute();
 $bell_announcements = $bell_stmt->fetchAll();
 
 // Phase 18: the resident's own document requests / court reservations
-// with a status change they haven't seen yet (resident_seen = 0  see
+// with a status change they haven't seen yet (resident_seen = 0, see
 // scripts/migrations/migrate-request-notifications.php and the two staff-side
 // notify_resident_of_*() functions that flip it). Unlike the
 // Announcements feed above (always shows the 5 most recent, whether
 // "unread" or not), these two sections only render when there's
-// actually something unseen  a personal alert list, not a feed  and
+// actually something unseen, a personal alert list, not a feed, and
 // each item is cleared the moment the resident opens the page it links
 // to (document-request/index.php's #my-requests / court-reservation/
 // index.php's #my-reservations).

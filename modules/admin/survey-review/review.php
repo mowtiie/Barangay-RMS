@@ -38,7 +38,7 @@ $match = $own ?? find_matching_resident($pdo, $data);
 $similar = find_similar_residents($pdo, $data, $match ? (int) $match['id'] : null);
 $similar_pending = find_similar_pending($pdo, $data, (int) $submission['id']);
 $is_pending = $submission['verification_status'] === VERIFICATION_PENDING;
-// BHW can review the comparison but not act on it  see the header note.
+// BHW can review the comparison but not act on it, see the header note.
 // Permission-driven now (module 2.8.4): the form shows only for a role
 // the Admin has granted survey_review.decide (default: Secretary).
 $can_decide = has_permission('survey_review.decide');
@@ -247,7 +247,7 @@ $message = get_message();
                                 <label class="merge-option <?= $match ? '' : 'disabled' ?>">
                                     <input type="radio" name="merge_mode" value="existing" <?= $match ? '' : 'disabled' ?>>
                                     <strong>Update to an existing resident</strong>  apply the submitted answers on top of resident #<?= $match ? (int) $match['id'] : '' ?>.
-                                    <?php if (!$match): ?><em>(no match found  unavailable)</em><?php endif; ?>
+                                    <?php if (!$match): ?><em>(no match found, so unavailable)</em><?php endif; ?>
                                 </label>
                                 <?php endif; ?>
 

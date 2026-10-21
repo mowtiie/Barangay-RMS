@@ -20,7 +20,7 @@ require_any_permission(['barangay_settings.edit', 'barangay_settings.signature']
 $can_edit = has_permission('barangay_settings.edit');
 $can_sign = has_permission('barangay_settings.signature');
 
-// This page owns everything EXCEPT the 'Fees' group  that group (the
+// This page owns everything EXCEPT the 'Fees' group, that group (the
 // court reservation fee, Phase 13, and the printable-copies limit) lives
 // on the Fees & Validity page (modules/admin/document-settings/), which
 // shares this same barangay_settings-backed catalog but saves it through

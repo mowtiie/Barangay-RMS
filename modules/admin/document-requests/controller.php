@@ -113,7 +113,7 @@ function handle_archive(): void
  *
  * Applicant details: when a resident was picked in the autofill search
  * (resident_id posted), they are re-read from Resident Records and the
- * posted copies are ignored  a tampered form can't issue a document in
+ * posted copies are ignored, a tampered form can't issue a document in
  * a resident's name with someone else's details. Otherwise they're
  * validated as typed (someone not in the census yet).
  *
@@ -206,16 +206,16 @@ function handle_issue_walkin(): void
     } else {
         $sex = trim((string) ($_POST['sex'] ?? ''));
         $civil = trim((string) ($_POST['civil_status'] ?? ''));
-        if ($sex !== '' && !in_array($sex, DOCREQ_SEX_OPTIONS, true)) {
+        if ($sex !== '' && !in_array($sex, GENDERS, true)) {
             $errors[] = 'Please choose a valid sex.';
         }
-        if ($civil !== '' && !in_array($civil, DOCREQ_CIVIL_STATUS_OPTIONS, true)) {
+        if ($civil !== '' && !in_array($civil, CIVIL_STATUSES, true)) {
             $errors[] = 'Please choose a valid civil status.';
         }
         $details = [
             'address'      => docreq_format_address(mb_substr(trim((string) ($_POST['house_no'] ?? '')), 0, 50), mb_substr(trim((string) ($_POST['sitio'] ?? '')), 0, 50)) ?: null,
-            'sex'          => in_array($sex, DOCREQ_SEX_OPTIONS, true) ? $sex : null,
-            'civil_status' => in_array($civil, DOCREQ_CIVIL_STATUS_OPTIONS, true) ? $civil : null,
+            'sex'          => in_array($sex, GENDERS, true) ? $sex : null,
+            'civil_status' => in_array($civil, CIVIL_STATUSES, true) ? $civil : null,
             'photo_path'   => null,
         ];
     }
@@ -456,7 +456,7 @@ function handle_revoke(): void
 
     log_activity(
         $staff_id,
-        "Revoked document request {$r['ref_code']} (#{$id})" . ($reissue ? ' for re-issue' : '') . "  reason: {$reason}"
+        "Revoked document request {$r['ref_code']} (#{$id})" . ($reissue ? ' for re-issue' : '') . ", reason: {$reason}"
     );
 
     if (!$reissue) {

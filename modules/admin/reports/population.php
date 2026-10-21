@@ -13,7 +13,7 @@ require_once __DIR__ . '/../../../includes/census-fields.php';   // employment /
 require_permission('report_population.view');
 
 // ---------------------------------------------------------------------
-// Filters  see includes/report-filters.php. residency_status = 'Active'
+// Filters, see includes/report-filters.php. residency_status = 'Active'
 // excludes weeded residents (deceased / moved out): a population report
 // is the CURRENT population.
 // ---------------------------------------------------------------------
@@ -38,13 +38,13 @@ $filters = report_filters([
     'gender' => [
         'type'    => 'select',
         'label'   => 'Gender',
-        'options' => ['Male', 'Female'],
+        'options' => GENDERS,
     ],
     'civil_status' => [
         'type'    => 'select',
         'label'   => 'Civil Status',
-        // Fixed list  the same set the resident form uses.
-        'options' => ['Single', 'Married', 'Widowed', 'Separated', 'Divorced'],
+        // Fixed list, the same set the resident form uses.
+        'options' => CIVIL_STATUSES,
     ],
     'age' => [
         'type'   => 'range',
@@ -86,7 +86,7 @@ $stmt->execute($params);
 $residents = $stmt->fetchAll();
 
 // ---------------------------------------------------------------------
-// Export rows  one flat, already-formatted array per row, shared by the
+// Export rows, one flat, already-formatted array per row, shared by the
 // on-screen table, the CSV download and the print-to-PDF page.
 // ---------------------------------------------------------------------
 $columns = ['First Name', 'Middle Name', 'Last Name', 'DOB', 'Age', 'Gender', 'Civil Status', 'Email', 'Contact Number', 'House No.', 'Voter Status'];
@@ -120,10 +120,10 @@ $meta = report_meta(
     $total_residents
 );
 
-// No-op unless ?export=csv|pdf  must run before any output.
+// No-op unless ?export=csv|pdf, must run before any output.
 handle_report_export('population-report', $meta, $columns, $view['rows'], report_print_view($view));
 
-// On-screen pagination  CSV/PDF export above already got every row.
+// On-screen pagination, CSV/PDF export above already got every row.
 $pagination = report_paginate($view['screen_rows']);
 $display_rows = $pagination['rows'];
 ?>

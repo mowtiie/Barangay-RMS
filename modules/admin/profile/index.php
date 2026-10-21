@@ -28,7 +28,7 @@ if (!$staff) {
 
 // The session's own user_access is already the display label (e.g.
 // "Barangay Secretary"), set as a string by create_session() at login
-// (includes/auth-helpers.php)  simpler and just as correct as joining
+// (includes/auth-helpers.php), simpler and just as correct as joining
 // user_access for a role that can only ever be "my own, right now".
 $staff['role_label'] = $_SESSION['user_access'] ?? '';
 $staff['role_badge_color'] = role_badge_color($staff['role_label']);

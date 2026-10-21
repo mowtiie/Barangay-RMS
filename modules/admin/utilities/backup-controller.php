@@ -116,13 +116,13 @@ function handle_restore(): void
     }
 
     // Which key this specific file needs is recorded IN the file (the
-    // mode byte backup_encrypt_file() wrote)  peek it before asking for
+    // mode byte backup_encrypt_file() wrote), peek it before asking for
     // anything, so we know whether a typed passphrase is even required
     // for this particular upload, rather than making the Admin guess or
     // always filling in a field that might not apply.
     $file_mode = backup_peek_encryption_mode($file['tmp_name']);
     if ($file_mode === null) {
-        backup_redirect("That file doesn't look like one of this app's encrypted backups  restore cancelled.", 'error');
+        backup_redirect("That file doesn't look like one of this app's encrypted backups. Restore cancelled.", 'error');
     }
 
     if ($file_mode === BACKUP_ENC_MODE_PASSPHRASE) {
@@ -132,7 +132,7 @@ function handle_restore(): void
         // can't silently corrupt anything.
         $restore_passphrase = (string) ($_POST['restore_passphrase'] ?? '');
         if ($restore_passphrase === '') {
-            backup_redirect('This backup was encrypted with a custom passphrase  enter it to restore.', 'error');
+            backup_redirect('This backup was encrypted with a custom passphrase. Enter it to restore.', 'error');
         }
     } else {
         $restore_passphrase = backup_encryption_key();
@@ -142,7 +142,7 @@ function handle_restore(): void
     }
 
     // The automatic pre-restore safety backup (below) always uses the
-    // app-wide key  no second passphrase prompt on top of the restore
+    // app-wide key, no second passphrase prompt on top of the restore
     // file's own. If that key isn't configured, refuse the whole restore
     // up front rather than proceed with no safety net.
     $safety_key = backup_encryption_key();
@@ -150,7 +150,7 @@ function handle_restore(): void
         backup_redirect('Cannot proceed: no app-wide backup key is configured (.env\'s BACKUP_ENCRYPTION_KEY), so the automatic pre-restore safety backup cannot be encrypted. Set that key first.', 'error');
     }
 
-    // Retain the upload under a name WE generate  never trust/reuse
+    // Retain the upload under a name WE generate, never trust/reuse
     // the uploader-supplied filename, same rule handle_image_upload()
     // and handle_id_document_upload() already follow in includes/helpers.php.
     $stored_name = backup_new_filename('restore-upload');
@@ -160,7 +160,7 @@ function handle_restore(): void
     }
 
     // Decrypt-check EARLY, before touching the live database at all. A
-    // wrong passphrase should fail loud and safe right here  not after
+    // wrong passphrase should fail loud and safe right here, not after
     // we've already taken the safety backup and started overwriting data.
     $precheck = backup_decrypt_file($stored_path, $restore_passphrase);
     if (!$precheck['ok']) {
@@ -169,12 +169,12 @@ function handle_restore(): void
     unset($precheck);
 
     // Safety net: ALWAYS back up the current (about-to-be-overwritten)
-    // database first. If this fails, refuse to proceed at all  a
+    // database first. If this fails, refuse to proceed at all, a
     // restore with no way back is exactly the kind of action worth
     // stopping for rather than pushing through.
     $pre = backup_run($pdo, BACKUP_ENC_MODE_APP_KEY, $safety_key, 'safety-backup');
     if (!$pre['ok']) {
-        log_activity((int) $_SESSION['user_id'], 'Pre-restore safety backup FAILED (method: ' . $pre['method'] . '): ' . $pre['error'] . '  restore NOT attempted.');
+        log_activity((int) $_SESSION['user_id'], 'Pre-restore safety backup FAILED (method: ' . $pre['method'] . '): ' . $pre['error'] . '. Restore NOT attempted.');
         backup_redirect('Restore cancelled: could not take a safety backup first (' . $pre['error'] . '). Nothing was changed.', 'error');
     }
     record_backup_log($pdo, 'Backup', $pre['method'], $pre['file_name']);
@@ -186,7 +186,7 @@ function handle_restore(): void
     if (!$result['ok']) {
         log_activity((int) $_SESSION['user_id'], "Restore from {$stored_name} FAILED (method: {$result['method']}): {$result['error']}");
         backup_redirect(
-            "Restore failed: {$result['error']} A safety backup of the pre-restore database was saved as {$pre['file_name']} (app key)  restore from that to recover.",
+            "Restore failed: {$result['error']} A safety backup of the pre-restore database was saved as {$pre['file_name']} (app key). Restore from that to recover.",
             'error'
         );
     }

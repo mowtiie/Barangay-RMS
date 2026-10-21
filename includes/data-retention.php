@@ -30,7 +30,7 @@ const RETENTION_RUN_LOG_PREFIX = 'Data retention run';
 
 /**
  * The retention schedule's fixed parts, in the order the job applies it:
- * resident-facing wording (data/starts/action/kept  the policy pages
+ * resident-facing wording (data/starts/action/kept, the policy pages
  * render straight from this) plus each period's default and the bounds
  * staff may set it within (the Data Retention settings page,
  * modules/admin/data-retention/). Bounds exist so a period can never be
@@ -175,7 +175,7 @@ function retention_set_overrides(array $days_by_rule): void
 
 /**
  * Effective period for one rule: the preview override if any, else the
- * stored setting (barangay_settings, via THIS connection  the job may run
+ * stored setting (barangay_settings, via THIS connection, the job may run
  * against a different DB than the page's global $pdo), else the default
  * always clamped to the rule's bounds, so a bad stored value can't widen them.
  */
@@ -226,7 +226,7 @@ function docreq_retention_days(): int
 }
 
 /**
- * What is deliberately NOT on the automatic schedule, and why  rendered
+ * What is deliberately NOT on the automatic schedule, and why, rendered
  * on the Privacy Policy next to the schedule above.
  */
 function retention_kept_records(): array
@@ -240,7 +240,7 @@ function retention_kept_records(): array
     ];
 }
 
-/** .env DATA_RETENTION_ENABLED  blank/missing means ON (see file header). */
+/** .env DATA_RETENTION_ENABLED: blank/missing means ON (see file header). */
 function retention_enabled(): bool
 {
     global $env;
@@ -295,7 +295,7 @@ function maybe_run_data_retention(PDO $pdo): void
 }
 
 /**
- * Runs every rule once, if due. Never throws  an error is error_log()ed
+ * Runs every rule once, if due. Never throws, an error is error_log()ed
  * and returned, so a failed cleanup can never block a staff login.
  *
  * @param string      $trigger     folded into the summary log row ("scheduled cron job", ...)
@@ -371,7 +371,7 @@ function run_data_retention(PDO $pdo, string $trigger, bool $dry_run = false, ?s
 
 /**
  * Applies $change to one record and writes its audit row in the same
- * transaction  if the log row fails, the change is rolled back, so
+ * transaction, if the log row fails, the change is rolled back, so
  * nothing is ever erased without a trace. Returns true if committed.
  */
 function retention_apply(PDO $pdo, int $actor, callable $change, string $log_message): bool
@@ -479,7 +479,7 @@ function retention_rule_docreq_released(PDO $pdo, int $actor, string $uploads_di
         function (array $r) use ($pdo, $actor, $days): bool {
             return retention_apply($pdo, $actor,
                 function () use ($pdo, $r): int {
-                    // date_modified deliberately untouched  it is still the
+                    // date_modified deliberately untouched, it is still the
                     // release-date fallback for rows without issued_at.
                     // photo_path only drops the reference; the photo file
                     // belongs to the resident record and stays.
@@ -504,7 +504,7 @@ function retention_rule_resident_rejected(PDO $pdo, int $actor, string $uploads_
 {
     $days = retention_days('resident_rejected', $pdo);
     // Skips any rejected registration that something else still points
-    // at (shouldn't happen  a rejected account can't log in  but a FK
+    // at (shouldn't happen, a rejected account can't log in, but a FK
     // violation mid-run is worse than leaving one row for the next rule,
     // which still erases its ID photo and location).
     return retention_each($pdo,

@@ -35,7 +35,7 @@ if (!$r) {
 
 if ($r['status_name'] !== DOCREQ_STATUS_COMPLETED || empty($r['qr_code_value'])) {
     http_response_code(409);
-    die('This request has not been released yet  nothing to download.');
+    die('This request has not been released yet, so there is nothing to download.');
 }
 
 // A walk-in issued to this resident (picked from Resident Records at the
@@ -54,7 +54,7 @@ if (docreq_is_expired($r)) {
     die('The download period for this document has ended and its details were erased under the data retention policy. Please file a new request if you need another copy.');
 }
 
-// Numbered copies (2026-10 revision, Phase 5  docs/plans/DOCREQ_REVISION_PLAN.md
+// Numbered copies (2026-10 revision, Phase 5, docs/plans/DOCREQ_REVISION_PLAN.md
 // §6). Each print is a numbered copy made by controller.php?action=print_copy
 // (no limit), and this page only shows that copy. It can be reopened for
 // DOCREQ_COPY_REOPEN_MINUTES (a cancelled print dialog, a jammed printer);

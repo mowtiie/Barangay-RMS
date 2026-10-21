@@ -12,7 +12,7 @@ require_once __DIR__ . '/lib/qrcode.php';
 
 /**
  * A fresh opaque token for document_request.qr_code_value. 32 hex
- * chars (128 bits)  fits the VARCHAR(64) column with room to spare
+ * chars (128 bits), fits the VARCHAR(64) column with room to spare
  * and is far too large to brute-force.
  */
 function qr_code_token(): string
@@ -26,7 +26,7 @@ function qr_code_token(): string
  * on the client.
  *
  * @param string $data     the payload to encode (e.g. a verify URL)
- * @param int    $modulePx  size in px of one QR module (square). 4 gives
+ * @param int    $modulePx, size in px of one QR module (square). 4 gives
  *                          a ~130px code for a short URL; bump to 6-8
  *                          for print.
  * @param int    $quiet     quiet-zone width in modules (spec minimum is
@@ -46,7 +46,7 @@ function qr_svg(string $data, int $modulePx = 4, int $quiet = 4, string $ecl = '
     $total = $count + $quiet * 2;         // including quiet zone
     $dim = $total * $modulePx;            // pixel dimensions
 
-    // Build one <path> for all dark modules  far smaller than one
+    // Build one <path> for all dark modules, far smaller than one
     // <rect> per module, and renders identically.
     $d = '';
     foreach ($matrix as $r => $row) {

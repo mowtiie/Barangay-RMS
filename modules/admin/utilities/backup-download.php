@@ -17,7 +17,7 @@ $requested = (string) ($_GET['file'] ?? '');
 // no path separators, no traversal, nothing an attacker could steer.
 // Accepts both .sql.enc (every backup this app writes now) and the
 // plain .sql extension (backups made before encrypted backups shipped
-// still sit in backup_storage_dir()  they stay downloadable here, just
+// still sit in backup_storage_dir(), they stay downloadable here, just
 // no longer restorable through the Restore form, which requires .sql.enc).
 if (!preg_match('/^[A-Za-z0-9._-]+\.sql(\.enc)?$/', $requested) || str_contains($requested, '..')) {
     http_response_code(400);

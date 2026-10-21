@@ -220,7 +220,7 @@ function census_display_value(string $key, $value): string
  * The form block shared by the online survey and the BHW intake: two
  * selects and four tick boxes.
  *
- * @param callable $val        fn(string $key): mixed  current value (same closure the form uses)
+ * @param callable $val        fn(string $key): mixed, current value (same closure the form uses)
  * @param string   $group_attr extra attributes for each .form-group (the intake lays them out in a flex row)
  */
 function render_census_extra_fields(callable $val, string $group_attr = ''): void

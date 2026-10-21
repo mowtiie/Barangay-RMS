@@ -5,7 +5,7 @@
  * 5 minutes: php /home/USERNAME/public_html/scripts/cron/send-queued-emails.php
  * A cheap no-op when nothing is queued, and safe alongside the page-load triggers: each email is
  * claimed before sending, so none goes twice.
- *   --test you@example.com  send one test email to check the MAIL_* settings (nothing is written to
+ *   --test you@example.com, send one test email to check the MAIL_* settings (nothing is written to
  * email_log)
  * Exit 0 = OK or nothing due; 1 = a send failed.
  */

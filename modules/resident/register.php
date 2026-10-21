@@ -16,7 +16,7 @@ require_once __DIR__ . '/../../includes/barangay-settings.php'; // the policy pa
 require_once __DIR__ . '/../../includes/location-check.php';     // boundary check + map (2026-10)
 
 // "I Do Not Agree" in the consent modal links here. A plain GET that
-// only sets a flash message  nothing is saved  then leaves the page.
+// only sets a flash message, nothing is saved, then leaves the page.
 if (isset($_GET['declined'])) {
     redirect(
         BASE_URL . '/modules/resident/index.php',
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // SERVER-SIDE VALIDATION
     // The registration form also has client-side JS validation (see
     // the <script> below) so users get instant feedback without a
-    // round trip  but client-side checks are trivially bypassed
+    // round trip, but client-side checks are trivially bypassed
     // (disable JS, use curl, edit the DOM). Every rule enforced here
     // is enforced AGAIN, independently, on the server, because the
     // server is the only copy of this code we actually control.
@@ -121,10 +121,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id_document_path = $id_upload['path'];
     }
 
-    // --- GPS coordinates (required  see DESIGN CHOICE note above) ---
+    // --- GPS coordinates (required, see DESIGN CHOICE note above) ---
     // SECURITY NOTE: this is presence/range validation only. A client
     // can report ANY coordinates it wants (spoofed geolocation, a
-    // modified request)  this check catches "no location was sent" or
+    // modified request), this check catches "no location was sent" or
     // "garbage was sent," not "the location is genuine." The real
     // screening happens in modules/admin/resident-verification/review.php,
     // where a staff member looks at the map themselves before
@@ -151,7 +151,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // (no server can prove a document was read); THIS check is what
     // guarantees both explicit acceptances are present on every account.
     //
-    // Not persisted anywhere yet  resident_records has no column for
+    // Not persisted anywhere yet, resident_records has no column for
     // "accepted terms on <date>". Adding one is a schema change (see
     // CLAUDE.md: flag new columns for adviser confirmation), so for now
     // this is enforced at submission time only, same as the CSRF check
@@ -161,7 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Check the username isn't already taken. This is a courtesy check
-    // for a friendly error message  the UNIQUE constraint on
+    // for a friendly error message, the UNIQUE constraint on
     // resident_records.username (see docs/DATABASE_SCHEMA.sql) is the
     // real backstop, since two people could theoretically submit the
     // same username in the split second between this check and the
@@ -174,7 +174,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Same courtesy check for email (2026-09)  resident_records.email is
+    // Same courtesy check for email (2026-09), resident_records.email is
     // now UNIQUE too (scripts/migrations/migrate-resident-email-unique.php), since
     // the portal login accepts either username or email and needs each
     // to resolve to exactly one account. Same race-condition caveat as
@@ -247,11 +247,11 @@ if ($otp_on && $old['email'] === '' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
 $email_confirmed = $otp_on && $old['email'] !== '' && otp_register_email_confirmed($old['email']);
 
 // Already accepted both on this attempt (a POST that came back with a
-// validation error, e.g. username taken)  re-render as accepted instead
+// validation error, e.g. username taken), re-render as accepted instead
 // of making the resident read both documents again.
 $consent_given = !empty($_POST['accepted_terms']) && !empty($_POST['accepted_privacy']);
 
-// Open the consent modal automatically on arrival  but not over the
+// Open the consent modal automatically on arrival, but not over the
 // "account created" message, and not when it's already been given.
 // Otherwise the form stays locked until the resident clicks the
 // "Read & Accept" button in the consent bar.
@@ -271,7 +271,7 @@ require __DIR__ . '/partials/header.php';
 <?php if ($success): ?>
     <div class="alert alert-success">
         Your account has been created and is <strong>pending verification</strong>.
-        You'll be notified once approved  please check back and try logging in later.
+        You'll be notified once approved. Please check back and try logging in later.
     </div>
 <?php endif; ?>
 
@@ -399,7 +399,7 @@ require __DIR__ . '/partials/header.php';
         color: var(--color-text-light);
     }
 
-    /* Consent bar  sits ABOVE the form (outside it) because the form is
+    /* Consent bar, sits ABOVE the form (outside it) because the form is
        `inert` until consent is given, and this bar's button is how the
        resident reopens the modal. Two states, toggled by the script:
        locked (.consent-bar) and accepted (.consent-bar.is-accepted). */
@@ -500,7 +500,7 @@ require __DIR__ . '/partials/header.php';
         width: 100%;
     }
 
-    /* While locked, the form is inert (not focusable/clickable)  dim it
+    /* While locked, the form is inert (not focusable/clickable), dim it
        so that reads visually too, not just as "nothing happens". */
     #register-form[inert] {
         opacity: 0.5;
@@ -688,11 +688,11 @@ require __DIR__ . '/partials/header.php';
 </div>
 
 <!--
-    Consent modal  Terms of Service (step 1), then Privacy Policy (step 2).
+    Consent modal, Terms of Service (step 1), then Privacy Policy (step 2).
     Rendered `hidden`; the script below opens it on arrival (when
     $consent_autoopen) or from the consent bar's button. Each step's
     "I Agree" stays disabled until that document is scrolled to its end.
-    Esc / backdrop click do NOT close it on first read  the only ways out
+    Esc / backdrop click do NOT close it on first read, the only ways out
     are agreeing or "I Do Not Agree" (leaves the page). Once both are
     accepted, reopening it via "Review again" can be closed freely.
 -->
@@ -812,7 +812,7 @@ require __DIR__ . '/partials/header.php';
                 function (error) {
                     clearLocation();
                     // Distinguish the actual failure instead of a blanket
-                    // "enable location services"  PERMISSION_DENIED (1) is
+                    // "enable location services", PERMISSION_DENIED (1) is
                     // the only case that's actually about the permission;
                     // POSITION_UNAVAILABLE (2, e.g. indoors/no GPS+Wi-Fi
                     // fix) and TIMEOUT (3) look identical to a user as "it
@@ -957,7 +957,7 @@ require __DIR__ . '/partials/header.php';
             });
         }
 
-        // Client-side checks ONLY for instant feedback  register.php
+        // Client-side checks ONLY for instant feedback, register.php
         // above re-checks everything independently (passwords AND the
         // GPS fields) and is the actual source of truth. Never trust
         // this alone; a request built without JS at all still has to
@@ -976,9 +976,9 @@ require __DIR__ . '/partials/header.php';
                 alert('Password and confirmation do not match.');
                 return;
             }
-            if (password.length < 8) {
+            if (password.length < <?= INPUT_PASSWORD_MIN ?>) {
                 e.preventDefault();
-                alert('Password must be at least 8 characters.');
+                alert('Password must be at least <?= INPUT_PASSWORD_MIN ?> characters.');
                 return;
             }
             if (!latInput.value || !lngInput.value) {
@@ -999,7 +999,7 @@ require __DIR__ . '/partials/header.php';
     })();
 
     // Consent modal (see the markup comment above #consent-modal). Like
-    // everything else in this file's JS, this is UX only  register.php's
+    // everything else in this file's JS, this is UX only, register.php's
     // POST handler independently requires both accepted_* fields.
     (function () {
         var modal = document.getElementById('consent-modal');
@@ -1016,7 +1016,7 @@ require __DIR__ . '/partials/header.php';
             { el: modal.querySelector('[data-consent-doc="privacy"]'), input: document.getElementById('accepted_privacy') }
         ];
         // Already-accepted documents count as read (re-render after a
-        // validation error, or "Review again")  no forced re-scroll.
+        // validation error, or "Review again"), no forced re-scroll.
         docs.forEach(function (d) { d.read = d.input.value === '1'; });
 
         var step = 0;
@@ -1101,7 +1101,7 @@ require __DIR__ . '/partials/header.php';
         backBtn.addEventListener('click', function () { showStep(0); });
         openBtn.addEventListener('click', openModal);
 
-        // First read: no Esc / backdrop escape hatch  agreeing or "I Do
+        // First read: no Esc / backdrop escape hatch, agreeing or "I Do
         // Not Agree" are the only ways out. Once both are accepted (i.e.
         // "Review again"), both close it as usual.
         modal.addEventListener('click', function (e) {

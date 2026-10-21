@@ -1,6 +1,6 @@
 /**
  * =====================================================================
- * ROLE PERMISSIONS MATRIX  assets/js/permissions.js
+ * ROLE PERMISSIONS MATRIX: assets/js/permissions.js
  * =====================================================================
  * Module 2.8.4. Client-side interactivity for the permissions matrix:
  * collapsible groups, live search filter, and the sticky save bar that

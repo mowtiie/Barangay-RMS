@@ -10,7 +10,7 @@
  * Returns the current session's CSRF token, creating one if this is the
  * first form rendered this session. Reusing the same token for the
  * whole session (rather than generating a new one per form) keeps
- * things simple and works fine for this app  just don't reuse it
+ * things simple and works fine for this app, just don't reuse it
  * across different USERS, which we don't, since it lives in $_SESSION.
  */
 function generate_csrf_token(): string {
@@ -25,7 +25,7 @@ function generate_csrf_token(): string {
 }
 
 /**
- * Convenience function for templates: echoes (well, returns  echo it
+ * Convenience function for templates: echoes (well, returns, echo it
  * yourself) a ready-to-use hidden <input> carrying the CSRF token.
  * Drop this inside every <form> that submits via POST:
  *
@@ -48,7 +48,7 @@ function csrf_input(): string {
  * database or doing anything else. hash_equals() (rather than ===) is
  * used deliberately: a plain string comparison exits as soon as it
  * finds a mismatched character, which means comparing a correct token
- * takes microscopically longer than comparing a wrong one  in theory,
+ * takes microscopically longer than comparing a wrong one, in theory,
  * with enough repeated attempts, that timing difference could let an
  * attacker guess the token one character at a time (a "timing attack").
  * hash_equals() always takes the same amount of time no matter how much

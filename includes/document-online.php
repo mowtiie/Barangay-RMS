@@ -211,7 +211,7 @@ function docreq_resident_summary(array $r, int $used): array
  * portal bell's unseen flag. Moved here from the staff controller in
  * Phase 5 so the webhook can use it too.
  *
- * @param array  $req      document_request row (id, ref_code, resident_id, contactno)
+ * @param array, $req      document_request row (id, ref_code, resident_id, contactno)
  * @param string $doc_name document_type.doctype_name
  * @param string $status   DOCREQ_STATUS_COMPLETED (issued) | DOCREQ_STATUS_REVOKED
  * @param string $reason   revoke reason, or ''

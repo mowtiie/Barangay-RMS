@@ -83,7 +83,7 @@ echo " Target database : " . ($env['DB_NAME'] ?? '?') . " @ " . ($env['DB_HOST']
 echo "=====================================================================\n\n";
 
 // ---------------------------------------------------------------------
-// Resolve the System Administrator role id (never hard-code it  a
+// Resolve the System Administrator role id (never hard-code it, a
 // re-imported DB can have different AUTO_INCREMENT values)
 // ---------------------------------------------------------------------
 $stmt = $pdo->prepare('SELECT id FROM user_access WHERE access_name = ?');

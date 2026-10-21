@@ -51,7 +51,7 @@ $expires_at = docreq_download_expires_at($r);
 $expired = docreq_is_expired($r);
 $fee = docreq_fee((int) $r['doc_type']);
 
-// Document validity (includes/document-validity.php)  how long the
+// Document validity (includes/document-validity.php), how long the
 // ISSUED document stays valid for its purpose. NOT the same thing as
 // $expired above (that's about erasing the request's data on our side).
 $valid_until = $status === DOCREQ_STATUS_COMPLETED ? docreq_valid_until($r) : null;
@@ -59,7 +59,7 @@ $past_validity = docreq_is_past_validity($valid_until);
 $message = get_message();
 
 // PayMongo (Phase 10): if this request is paid online and the payment
-// isn't through yet, offer the checkout link again  the resident may
+// isn't through yet, offer the checkout link again, the resident may
 // have closed the tab before paying, or a previous attempt failed.
 $is_paymongo = in_array($r['payment_name'], paymongo_type_names(), true);
 $show_pay_button = $is_paymongo
@@ -272,7 +272,7 @@ require __DIR__ . '/../portal/partials/header.php';
 <?php if ($status === DOCREQ_STATUS_COMPLETED && !empty($r['qr_code_value']) && $r['channel'] !== DOCREQ_CHANNEL_WALKIN && !$copy_mode): ?>
     <div class="panel">
         <h2>Verification QR</h2>
-        <p class="text-muted">This is the same code printed on your released document  for your own reference, or to show anyone who needs to confirm it's genuine.</p>
+        <p class="text-muted">This is the same code printed on your released document, for your own reference, or to show anyone who needs to confirm it's genuine.</p>
         <div class="qr-box">
             <div class="qr-svg"><?= qr_svg(docreq_verify_url($r['qr_code_value']), 5) ?></div>
             <div style="flex:1; min-width:220px;">

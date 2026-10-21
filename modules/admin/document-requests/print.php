@@ -35,7 +35,7 @@ if (!$r) {
 
 if ($r['status_name'] !== DOCREQ_STATUS_COMPLETED || empty($r['qr_code_value'])) {
     http_response_code(409);
-    die('This request has not been released yet  nothing to print.');
+    die('This request has not been released yet, so there is nothing to print.');
 }
 
 // Data retention: past docreq_retention_days() the request's personal details
@@ -46,7 +46,7 @@ if (docreq_is_expired($r)) {
 }
 
 // Numbered copies (2026-10 revision): ?from=&to= prints exactly that
-// range  what Walk-in Issuance and Reprint redirect here with, so the
+// range, what Walk-in Issuance and Reprint redirect here with, so the
 // print job matches the copy rows just recorded. With no range, every
 // copy already recorded is shown again (same numbers and QR codes, no new
 // rows). A pre-revision request has no copy rows and prints its single

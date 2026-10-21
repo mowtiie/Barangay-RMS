@@ -36,7 +36,7 @@ $stmt->execute();
 $announcements = $stmt->fetchAll();
 
 // Viewing the full list marks everything posted so far as "seen" for
-// the notification bell  same UPDATE announcements-seen.php runs when
+// the notification bell, same UPDATE announcements-seen.php runs when
 // the bell is opened (see partials/header.php for the unread-count
 // query resident_records.last_seen_announcements feeds).
 if (IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT)) {
@@ -78,7 +78,7 @@ require __DIR__ . '/partials/header.php';
             $view_url = $portal . '/announcements-view.php?id=' . (int) $ann['id'];
             // strip_tags() first: announcement_desc is now rich-text HTML
             // (includes/html-sanitizer.php) for any post made after this
-            // feature shipped  without this, a <strong>/<li> etc. would
+            // feature shipped, without this, a <strong>/<li> etc. would
             // show up as literal tag text in the card excerpt. A no-op
             // for a legacy plain-text row (there's nothing to strip).
             $plain = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($ann['announcement_desc'] ?? ''))));

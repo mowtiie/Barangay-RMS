@@ -29,7 +29,7 @@ if (!$resident) {
 $is_pending = $resident['verification_status'] === VERIFICATION_PENDING;
 
 // Data retention (includes/data-retention.php): the ID photo and GPS
-// coordinates are erased N days after the approve/reject decision  the
+// coordinates are erased N days after the approve/reject decision, the
 // ID type, verified_by and verified_date stay as the audit record.
 $evidence_days = retention_rules()['resident_id_evidence']['days'];
 $evidence_erased = !$is_pending && !empty($resident['verified_date'])
@@ -258,7 +258,7 @@ $message = get_message();
     </div>
 
     <script>
-        // Client-side nudge only  controller.php enforces this
+        // Client-side nudge only, controller.php enforces this
         // server-side regardless, since a request can always skip JS.
         var form = document.getElementById('decision-form');
         if (form) {

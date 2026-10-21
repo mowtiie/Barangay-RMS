@@ -16,7 +16,7 @@ require_once __DIR__ . '/otp.php';
 require_once __DIR__ . '/sms-helper.php'; // sms_enabled()
 
 const RECOVERY_PENDING_SECONDS = 900; // 15 minutes to finish a reset / email change
-const RECOVERY_PASSWORD_MIN = 8;      // same minimum as registration (register.php)
+const RECOVERY_PASSWORD_MIN = INPUT_PASSWORD_MIN;
 
 /** Why a new password is not acceptable, or null if it is. */
 function recovery_password_error(string $password, string $confirm): ?string
