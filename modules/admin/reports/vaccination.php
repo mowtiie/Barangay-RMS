@@ -54,7 +54,7 @@ $filters = report_filters([
         'column' => $age_expr,
     ],
     'age_group' => report_age_band_filter($age_expr),
-]);
+], ['more' => ['recorded', 'gender', 'age']]);
 
 $where  = $active_scope . $filters['sql'];
 $params = $filters['params'];

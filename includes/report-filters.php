@@ -30,6 +30,15 @@ function report_filters(array $spec, array $settings = []): array
     $chips = [];   // one removable chip per applied filter: ['text' => 'Gender: Female', 'params' => ['gender']]
     $errors = [];  // problems with what the user typed (a reversed range), shown above the table
 
+    foreach ($settings['more'] ?? [] as $group => $more_keys) {   // filters kept under "More filters", flat or ['Group' => [keys]]
+        foreach ((array) $more_keys as $more_key) {
+            if (isset($spec[$more_key])) {
+                $spec[$more_key]['more'] = true;
+                $spec[$more_key]['group'] = is_string($group) ? $group : '';
+            }
+        }
+    }
+
     foreach ($spec as $key => $rule) {
         $type  = $rule['type'] ?? 'select';
         $label = $rule['label'] ?? ucfirst(str_replace('_', ' ', $key));
@@ -173,58 +182,120 @@ function render_report_filters(string $action, array $filters): void
     <?php endforeach; ?>
     <form method="get" action="<?= esc($action) ?>" class="report-toolbar no-print" data-autosubmit>
         <?php report_filters_keep_view(); ?>
-        <?php foreach ($spec as $key => $rule): ?>
-            <?php
-            $type  = $rule['type'] ?? 'select';
-            $label = $rule['label'] ?? ucfirst(str_replace('_', ' ', $key));
-            ?>
-            <?php if ($type === 'select' || $type === 'choice'): ?>
-                <div class="form-group">
-                    <label for="rf-<?= esc($key) ?>"><?= esc($label) ?></label>
-                    <select id="rf-<?= esc($key) ?>" name="<?= esc($key) ?>" class="form-select">
-                        <option value="">All</option>
-                        <?php foreach (report_filter_render_options($rule) as $ov => $ol): ?>
-                            <option value="<?= esc((string) $ov) ?>" <?= (string) ($values[$key] ?? '') === (string) $ov ? 'selected' : '' ?>>
-                                <?= esc($ol) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-            <?php elseif ($type === 'range'): ?>
-                <div class="form-group" role="group" aria-labelledby="rf-<?= esc($key) ?>-label">
-                    <span class="form-label" id="rf-<?= esc($key) ?>-label"><?= esc($label) ?></span>
-                    <div class="report-filter-range">
-                        <input type="number" name="<?= esc($key) ?>_min" min="0" max="150" inputmode="numeric"
-                               placeholder="min" value="<?= esc($values[$key . '_min'] ?? '') ?>"
-                               aria-label="<?= esc($label) ?>  minimum">
-                        <span aria-hidden="true">&ndash;</span>
-                        <input type="number" name="<?= esc($key) ?>_max" min="0" max="150" inputmode="numeric"
-                               placeholder="max" value="<?= esc($values[$key . '_max'] ?? '') ?>"
-                               aria-label="<?= esc($label) ?>  maximum">
-                    </div>
-                </div>
-            <?php elseif ($type === 'daterange'): ?>
-                <?php render_period_select('rf-' . $key . '-period', $label, $key . '_from', $key . '_to', $values[$key . '_from'] ?? '', $values[$key . '_to'] ?? ''); ?>
-            <?php elseif ($type === 'search'): ?>
-                <div class="form-group">
-                    <label for="rf-<?= esc($key) ?>"><?= esc($label) ?></label>
-                    <input type="text" id="rf-<?= esc($key) ?>" name="<?= esc($key) ?>" class="form-input"
-                           value="<?= esc($values[$key] ?? '') ?>"
-                           placeholder="<?= esc($rule['placeholder'] ?? '') ?>">
-                </div>
-            <?php elseif ($type === 'flag'): ?>
-                <div class="form-group report-filter-flag">
-                    <label>
-                        <input type="checkbox" name="<?= esc($key) ?>" value="1" <?= ($values[$key] ?? '') === '1' ? 'checked' : '' ?>>
-                        <?= esc($label) ?>
-                    </label>
-                </div>
-            <?php endif; ?>
+        <?php
+        $primary = [];
+        $more = [];
+        foreach ($spec as $key => $rule) {
+            if (!empty($rule['more'])) {
+                $more[$key] = $rule;
+            } else {
+                $primary[$key] = $rule;
+            }
+        }
+        $applied = [];
+        foreach ($filters['chips'] ?? [] as $chip) {
+            foreach ($chip['params'] as $name) {
+                $applied[$name] = true;
+            }
+        }
+        $more_on = [];
+        $more_groups = [];
+        foreach ($more as $key => $rule) {
+            $more_groups[$rule['group'] ?? ''][$key] = $rule;
+            foreach (report_filter_param_names($key, $rule) as $name) {
+                if (isset($applied[$name])) {
+                    $more_on[$key] = $rule['label'] ?? ucfirst(str_replace('_', ' ', $key));
+                }
+            }
+        }
+        $more_note = count($more_on) > 2 ? count($more_on) . ' on' : implode(', ', $more_on);
+        ?>
+        <?php foreach ($primary as $key => $rule): ?>
+            <?php render_report_filter_control($key, $rule, $values); ?>
         <?php endforeach; ?>
         <?php if (!empty($filters['active'])): ?>
             <a href="<?= esc($action . ($filters['clear'] ? '?' . http_build_query($filters['clear']) : '')) ?>" class="btn btn-secondary">Clear</a>
         <?php endif; ?>
+        <?php if ($more): ?>
+            <details class="report-more"<?= $more_on ? ' open' : '' ?>>
+                <summary class="report-more__toggle">More filters<?= $more_on ? ' (' . esc($more_note) . ')' : '' ?></summary>
+                <div class="report-more__body">
+                    <?php foreach ($more_groups as $group => $group_rules): ?>
+                        <div class="report-more__group"<?= $group !== '' ? ' role="group" aria-label="' . esc((string) $group) . '"' : '' ?>>
+                            <?php if ($group !== ''): ?><p class="report-more__group-title"><?= esc((string) $group) ?></p><?php endif; ?>
+                            <div class="report-more__controls">
+                                <?php foreach ($group_rules as $key => $rule): ?>
+                                    <?php render_report_filter_control($key, $rule, $values); ?>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </details>
+        <?php endif; ?>
     </form>
+    <?php
+}
+
+/** The names of the GET parameters one filter reads. */
+function report_filter_param_names(string $key, array $rule): array
+{
+    return match ($rule['type'] ?? 'select') {
+        'range'     => [$key . '_min', $key . '_max'],
+        'daterange' => [$key . '_from', $key . '_to'],
+        default     => [$key],
+    };
+}
+
+/** One filter control, in the markup the filter bar uses. */
+function render_report_filter_control(string $key, array $rule, array $values): void
+{
+    $type  = $rule['type'] ?? 'select';
+    $label = $rule['label'] ?? ucfirst(str_replace('_', ' ', $key));
+    ?>
+    <?php if ($type === 'select' || $type === 'choice'): ?>
+        <div class="form-group">
+            <label for="rf-<?= esc($key) ?>"><?= esc($label) ?></label>
+            <select id="rf-<?= esc($key) ?>" name="<?= esc($key) ?>" class="form-select">
+                <option value="">All</option>
+                <?php foreach (report_filter_render_options($rule) as $ov => $ol): ?>
+                    <option value="<?= esc((string) $ov) ?>" <?= (string) ($values[$key] ?? '') === (string) $ov ? 'selected' : '' ?>>
+                        <?= esc($ol) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+    <?php elseif ($type === 'range'): ?>
+        <div class="form-group" role="group" aria-labelledby="rf-<?= esc($key) ?>-label">
+            <span class="form-label" id="rf-<?= esc($key) ?>-label"><?= esc($label) ?></span>
+            <div class="report-filter-range">
+                <input type="number" name="<?= esc($key) ?>_min" min="0" max="150" inputmode="numeric"
+                       placeholder="min" value="<?= esc($values[$key . '_min'] ?? '') ?>"
+                       aria-label="<?= esc($label) ?>  minimum">
+                <span aria-hidden="true">&ndash;</span>
+                <input type="number" name="<?= esc($key) ?>_max" min="0" max="150" inputmode="numeric"
+                       placeholder="max" value="<?= esc($values[$key . '_max'] ?? '') ?>"
+                       aria-label="<?= esc($label) ?>  maximum">
+            </div>
+        </div>
+    <?php elseif ($type === 'daterange'): ?>
+        <?php render_period_select('rf-' . $key . '-period', $label, $key . '_from', $key . '_to', $values[$key . '_from'] ?? '', $values[$key . '_to'] ?? ''); ?>
+    <?php elseif ($type === 'search'): ?>
+        <div class="form-group">
+            <label for="rf-<?= esc($key) ?>"><?= esc($label) ?></label>
+            <input type="text" id="rf-<?= esc($key) ?>" name="<?= esc($key) ?>" class="form-input"
+                   value="<?= esc($values[$key] ?? '') ?>"
+                   placeholder="<?= esc($rule['placeholder'] ?? '') ?>">
+        </div>
+    <?php elseif ($type === 'flag'): ?>
+        <div class="form-group report-filter-flag">
+            <label>
+                <input type="checkbox" name="<?= esc($key) ?>" value="1" <?= ($values[$key] ?? '') === '1' ? 'checked' : '' ?>>
+                <?= esc($label) ?>
+            </label>
+        </div>
+    <?php endif; ?>
+
     <?php
 }
 
@@ -335,7 +406,9 @@ function report_period_presets(): array
         'Today'      => [$today->format('Y-m-d'), $today->format('Y-m-d')],
         'This week'  => [$monday->format('Y-m-d'), $monday->modify('+6 days')->format('Y-m-d')],
         'This month' => [$today->modify('first day of this month')->format('Y-m-d'), $today->modify('last day of this month')->format('Y-m-d')],
+        'Last month' => [$today->modify('first day of last month')->format('Y-m-d'), $today->modify('last day of last month')->format('Y-m-d')],
         'This year'  => [$today->format('Y') . '-01-01', $today->format('Y') . '-12-31'],
+        'Last year'  => [((int) $today->format('Y') - 1) . '-01-01', ((int) $today->format('Y') - 1) . '-12-31'],
     ];
 }
 

@@ -372,7 +372,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 **How to Use:**
 
 1. Open **Records, Revenue**. The list shows each payment with its **Source**, reference code, payment type, amount, date and status.
-2. Type a reference code in the search box to find one payment. Choose a **Period** (Today, This week, This month, This year or **Custom range**) or a **Payment Type** (Cash, E-Wallet, Bank Transfer or PayMongo), and press **Filter** to see a period or one kind of payment. The total is shown at the bottom of the list.
+2. Type a reference code in the search box to find one payment. Choose a **Period** (Today, This week, This month, Last month, This year, Last year or **Custom range**) or a **Payment Type** (Cash, E-Wallet, Bank Transfer or PayMongo), and press **Filter** to see a period or one kind of payment. The total is shown at the bottom of the list.
 
 ---
 
@@ -387,7 +387,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 **How to Use:**
 
 1. Open **Reports** and choose a report: Blotter, Deceased Residents, Educational Attainment, Employment, Gender List, Household Composition, Population, Senior Citizen, Vaccination or Voter Status. The Chairman and the Secretary can open all of them. A Health Worker can open **Household Composition** and **Educational Attainment** only.
-2. Choose the filters, for example the **Sitio**, the **Age group** or the **Education**, The list updates as soon as you change a filter. Where a report has a date, such as **Date recorded**, choose a **Period**: Today, This week, This month, This year, or **Custom range**, which shows the **From** and **To** dates. The words above the table show the filters that are on, and **Clear** removes them.
+2. Choose the filters, for example the **Sitio**, the **Age group** or the **Education**, The list updates as soon as you change a filter. Each report shows its main filters, and the less common ones are under **More filters**. If nothing matches, press **clear all filters**. Where a report has a date, such as **Date recorded**, choose a **Period**: Today, This week, This month, Last month, This year, Last year, or **Custom range**, which shows the **From** and **To** dates. The words above the table show the filters that are on, and **Clear** removes them.
 3. In **Household Composition**, press **By sitio** for the totals or **Each household** to see which households are counted.
 4. In **Educational Attainment**, filter the list for the Alternative Learning System office and share only the rows it needs.
 5. Press **Print / Save as PDF** to print with the barangay letterhead, or **Export CSV** to save the data. Every export is recorded in the Audit Trail.
@@ -414,7 +414,7 @@ The side menu is grouped as **Requests & Services**, **Census**, **Records**, **
 **How to Use:**
 
 1. Open **Reports, Audit Trail** (the Administrator finds it in the side menu). Each row shows the date and time, who did it and what was done.
-2. Narrow the list with **Contains**, **Action**, **Actor Type**, **User** and **Period**. The list updates as soon as you change one. The **Period** list has Today, This week, This month, This year and **Custom range**, which shows the **From** and **To** dates.
+2. Narrow the list with **Contains**, **Action**, **Actor Type**, **User** and **Period**. The list updates as soon as you change one. The **Period** list has Today, This week, This month, Last month, This year, Last year and **Custom range**, which shows the **From** and **To** dates.
 3. Press **Print / Save as PDF** or **Export CSV** to keep a copy.
 
 ---

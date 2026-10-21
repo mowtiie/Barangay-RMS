@@ -224,7 +224,7 @@ function render_report_table(array $view, array $display_rows, array $meta, stri
             </thead>
             <tbody>
                 <?php if (!$display_rows): ?>
-                    <tr><td colspan="<?= count($cols) ?>" class="text-center"><?= esc($empty) ?></td></tr>
+                    <tr><td colspan="<?= count($cols) ?>" class="text-center"><?= esc($empty) ?><?php if (report_filters_on()): ?> Try changing a filter, or <a href="<?= esc((string) strtok($_SERVER['REQUEST_URI'] ?? '', '?')) ?>">clear all filters</a>.<?php endif; ?></td></tr>
                 <?php endif; ?>
                 <?php foreach ($display_rows as $n => $row): ?>
                     <tr>
@@ -259,6 +259,20 @@ function render_report_table(array $view, array $display_rows, array $meta, stri
         </table>
     </div>
     <?php
+}
+
+/** True when the page was opened with any filter set (not just a sort, page or column choice). */
+function report_filters_on(): bool
+{
+    foreach ($_GET as $key => $value) {
+        if (in_array($key, ['page', 'sort', 'dir', 'show', 'export', 'layout'], true)) {
+            continue;
+        }
+        if (is_array($value) ? $value !== [] : trim((string) $value) !== '') {
+            return true;
+        }
+    }
+    return false;
 }
 
 /** The "Columns" box: tick the optional columns to show on screen and on the printout. The CSV always carries every column. */

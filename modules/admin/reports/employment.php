@@ -62,7 +62,10 @@ $filters = report_filters([
     'age_group' => report_age_band_filter($age_expr),
     'educational_attainment' => census_education_filter(),
     'sector' => census_sector_filter(),
-], ['clear_params' => ['employment' => '']]);
+], ['clear_params' => ['employment' => ''], 'more' => [
+    'Personal'             => ['gender', 'age', 'sector'],
+    'Education and records' => ['educational_attainment', 'recorded'],
+]]);
 
 $where  = $active_scope . $filters['sql'];
 $params = $filters['params'];
