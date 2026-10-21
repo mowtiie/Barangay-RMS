@@ -43,8 +43,14 @@ try {
 
     $pdo->prepare('SET time_zone = ?')->execute([date('P')]);
 } catch (PDOException $e) {
-    // The message can reveal the database host and user name.
-    die('Database connection failed: ' . $e->getMessage());
+    // The message can reveal the database host and user name, so a browser only gets a generic line and the
+    // detail goes to the error log. Command-line scripts (setup, migrations) still print it.
+    error_log('Database connection failed: ' . $e->getMessage());
+    if (PHP_SAPI === 'cli') {
+        die('Database connection failed: ' . $e->getMessage() . PHP_EOL);
+    }
+    http_response_code(503);
+    die('The system could not reach the database. Please try again in a moment.');
 }
 
 function test_db_connection(PDO $pdo): array {
