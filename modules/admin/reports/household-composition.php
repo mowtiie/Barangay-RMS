@@ -132,20 +132,18 @@ function household_composition_layout_href(string $layout): string
             <?php render_admin_sidebar('report_household_composition'); ?>
 
             <div class="main-content">
-                <?php render_report_header($meta, $filters, ['noun' => $noun]); ?>
+                <?php render_report_header($meta, $filters, ['noun' => $noun, 'export' => true]); ?>
                 <div class="report-actions no-print">
-                    <?php render_report_export_buttons(); ?>
                     <a href="<?= esc(household_composition_layout_href('sitio')) ?>" class="btn <?= $layout === 'sitio' ? 'btn-primary' : 'btn-secondary' ?>" <?= $layout === 'sitio' ? 'aria-current="page"' : '' ?>>By sitio</a>
                     <a href="<?= esc(household_composition_layout_href('households')) ?>" class="btn <?= $layout === 'households' ? 'btn-primary' : 'btn-secondary' ?>" <?= $layout === 'households' ? 'aria-current="page"' : '' ?>>Each household</a>
                 </div>
 
                 <?php if ($total['unclassified'] > 0): ?>
-                    <div class="alert alert-info no-print">
-                        <?= (int) $total['unclassified'] ?> household<?= $total['unclassified'] === 1 ? ' has' : 's have' ?> no one with a
-                        role in the family recorded yet, so <?= $total['unclassified'] === 1 ? 'it is' : 'they are' ?> counted in the total
-                        but not in the other columns. Set the role in the family in Resident Records or when counting; choose
-                        &ldquo;Each household&rdquo; to see which ones.
-                    </div>
+                    <p class="report-note no-print">
+                        <?= (int) $total['unclassified'] ?> household<?= $total['unclassified'] === 1 ? ' has' : 's have' ?> no role in the
+                        family recorded yet, so <?= $total['unclassified'] === 1 ? 'it is' : 'they are' ?> only in the total. Choose
+                        &ldquo;Each household&rdquo; to see which.
+                    </p>
                 <?php endif; ?>
 
                 <?php render_report_filters('household-composition.php', $filters); ?>

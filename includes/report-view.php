@@ -146,7 +146,7 @@ function report_view(array $columns, array $rows, array $opts = []): array
  * Title, total, optional breakdown and the removable chips for the active
  * filters. $meta is report_meta()'s result, $filters is report_filters()'s.
  *
- * @param array $opts 'noun' => ['resident', 'residents']  (singular, plural) for the total
+ * @param array $opts 'noun' => ['resident', 'residents'] (singular, plural) for the total; 'export' => true shows Print / Export beside the title, 'view' adds the Columns picker
  */
 function render_report_header(array $meta, array $filters, array $opts = []): void
 {
@@ -167,12 +167,28 @@ function render_report_header(array $meta, array $filters, array $opts = []): vo
     };
     ?>
     <header class="report-head">
-        <nav class="report-crumb no-print" aria-label="Breadcrumb">Reports <span aria-hidden="true">&rsaquo;</span> <span aria-current="page"><?= esc($meta['title']) ?></span></nav>
-        <h1 class="report-title"><?= esc($meta['title']) ?></h1>
-        <?php if ($about = report_hint($meta['title'])): ?><p class="report-about text-muted no-print"><?= esc($about) ?></p><?php endif; ?>
+        <div class="report-head__row">
+            <div class="report-head__text">
+                <h1 class="report-title"><?= esc($meta['title']) ?></h1>
+                <?php if ($about = report_hint($meta['title'])): ?><p class="report-about text-muted no-print"><?= esc($about) ?></p><?php endif; ?>
+            </div>
+            <?php if (!empty($opts['export'])): ?>
+                <div class="report-head__actions no-print">
+                    <?php render_report_export_buttons(); ?>
+                    <?php if (!empty($opts['view'])) { render_report_columns_picker($opts['view']); } ?>
+                </div>
+            <?php endif; ?>
+        </div>
         <p class="report-total" role="status" aria-live="polite"><strong><?= number_format($total) ?></strong> <?= esc($total === 1 ? $one : $many) ?></p>
         <?php if (!empty($meta['summary'])): ?>
-            <p class="report-summary text-muted"><?= esc($meta['summary']) ?></p>
+            <?php if (mb_strlen((string) $meta['summary']) > 100): ?>
+                <details class="report-breakdown no-print">
+                    <summary>Breakdown</summary>
+                    <p class="report-summary text-muted"><?= esc($meta['summary']) ?></p>
+                </details>
+            <?php else: ?>
+                <p class="report-summary text-muted"><?= esc($meta['summary']) ?></p>
+            <?php endif; ?>
         <?php endif; ?>
         <?php if (!empty($filters['chips'])): ?>
             <div class="filterbar__chips report-chips">

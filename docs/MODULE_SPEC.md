@@ -433,6 +433,9 @@ Tracks transactions tied to document-request fees: transaction number,
 resident name, amount paid, giving the barangay an organized
 collections record. Reads from `transactions`, linked to
 `document_request`.
+The list filters by reference code, period (Today, This week, This month, This year or a custom range) and payment type (Cash, E-Wallet, Bank Transfer, PayMongo). Only the online
+payments go through PayMongo. At the counter, "Paid by" is a label that staff record for how the fee was received; the
+system does not process an e-wallet or bank payment.
 
 ### 2.6.1 Document Fee & Validity Settings *(new, 2026-09/2026-10: confirm with adviser)*
 Chairman/Secretary edit the peso fee for each of the four canonical
@@ -545,7 +548,8 @@ Blotter Report (Description). The CSV export keeps every column. The same pass t
 members no contact or occupation, Court Reservations no purpose, and Residents no contact column.
 
 **Filters (2026-10).** A filter applies as soon as you change it (dropdowns, tick boxes and dates at once; the name
-and age boxes after a short pause); the Apply Filters button stays for the keyboard. The chosen sort and optional
+and age boxes after a short pause, or at once on Enter); there is no Apply button. The Period list (Today, This week,
+This month, This year, Custom range) fills the dates. The chosen sort and optional
 columns survive a filter change. Every resident report has a **Name** search (first or last name, either order).
 Also: Population adds Age group, Employment, Education and Sector (PWD, solo parent, OFW, out-of-school youth);
 Gender List adds Age group; Senior Citizen adds Voter Status, Civil Status and Sector; Vaccination adds Age group

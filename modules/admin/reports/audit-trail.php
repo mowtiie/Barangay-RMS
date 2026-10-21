@@ -195,10 +195,7 @@ $display_rows = $pagination['rows'];
             <?php render_admin_sidebar('audit_trail'); ?>
 
             <div class="main-content">
-                <?php render_report_header($meta, $filters, ['noun' => ['entry', 'entries']]); ?>
-                <div class="report-actions no-print">
-                    <?php render_report_export_buttons(); ?>
-                </div>
+                <?php render_report_header($meta, $filters, ['noun' => ['entry', 'entries'], 'export' => true]); ?>
 
                 <?php if ($range_error): ?>
                     <div class="alert alert-error no-print" role="alert"><?= esc($range_error) ?></div>
@@ -239,15 +236,7 @@ $display_rows = $pagination['rows'];
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="form-group">
-                        <label for="from">From Date</label>
-                        <input type="date" id="from" name="from" class="form-input" value="<?= esc($from_date) ?>">
-                    </div>
-                    <div class="form-group">
-                        <label for="to">To Date</label>
-                        <input type="date" id="to" name="to" class="form-input" value="<?= esc($to_date) ?>">
-                    </div>
-                    <button type="submit" class="btn btn-primary">Apply Filters</button>
+                    <?php render_period_select('period', 'Period', 'from', 'to', $from_date, $to_date); ?>
                     <?php if ($actor_filter !== '' || $username_filter !== '' || $from_date !== '' || $to_date !== '' || $keyword_filter !== '' || $action_filter !== ''): ?>
                         <a href="audit-trail.php" class="btn btn-secondary">Clear</a>
                     <?php endif; ?>
