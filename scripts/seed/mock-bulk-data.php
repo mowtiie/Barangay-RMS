@@ -382,10 +382,10 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
         if ($walkin) { $state = 'completed'; }
         else { $state = $status_roll <= 62 ? 'completed' : ($status_roll <= 86 ? 'awaiting' : 'revoked'); }
         $fee = $type['fee'];
-        $paid_via = $walkin ? $pay_id['Cash'] : $pay_id['PayMongo (Test Mode)'];
+        $paid_via = $walkin ? $pay_id['Cash'] : $pay_id['PayMongo'];
         $qr = ($state === 'awaiting') ? null : bin2hex(random_bytes(16));
         $ins_doc->execute([
-            $new_ref(), $r['id'], $walkin ? 'walkin' : 'online', $dt, $state === 'awaiting' ? $pay_id['PayMongo (Test Mode)'] : $paid_via,
+            $new_ref(), $r['id'], $walkin ? 'walkin' : 'online', $dt, $state === 'awaiting' ? $pay_id['PayMongo'] : $paid_via,
             $r['first'], $r['mid'], $r['last'], $r['dob'], 'Lian', 'Batangas', "House {$r['house']}, {$r['sitio']}, Balibago, Lian, Batangas", $r['sex'], $r['civil'],
             $walkin ? 'Lourdes ' . $r['last'] : null, $walkin ? mk_phone('emg', $i) : null, $r['email'], $r['phone'],
             $status_id[$state === 'awaiting' ? 'Awaiting Payment' : ($state === 'revoked' ? 'Revoked' : 'Completed')],
@@ -449,7 +449,7 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
         ]);
         $cid = (int) $pdo->lastInsertId();
         if ($confirmed !== null) {
-            $ins_ct->execute([$cid, $pay_id['PayMongo (Test Mode)'], $r['first'], $r['mid'], $r['last'], number_format($fee, 2, '.', ''), $confirmed]);
+            $ins_ct->execute([$cid, $pay_id['PayMongo'], $r['first'], $r['mid'], $r['last'], number_format($fee, 2, '.', ''), $confirmed]);
         }
     }
     $out['court reservations'] = $n;

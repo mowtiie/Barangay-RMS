@@ -13,6 +13,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/court-reservations.php'; // court_status_badge_color()
+require_once __DIR__ . '/../../../includes/document-requests.php'; // payment_type_label(), paymongo_type_names()
 
 require_permission('revenue.view');
 
@@ -58,6 +59,11 @@ $union_sql = REVENUE_UNION_SQL;
 $search = trim($_GET['q'] ?? '');
 $from_date = $_GET['from'] ?? '';
 $to_date = $_GET['to'] ?? '';
+$payment_types = array_values(array_unique(array_map('payment_type_label', $pdo->query('SELECT type_name FROM payment_type ORDER BY id')->fetchAll(PDO::FETCH_COLUMN))));
+$ptype = trim($_GET['ptype'] ?? '');
+if (!in_array($ptype, $payment_types, true)) {
+    $ptype = '';
+}
 $page = max(1, (int)($_GET['page'] ?? 1));
 $per_page = ITEMS_PER_PAGE;
 $offset = ($page - 1) * $per_page;
@@ -80,6 +86,14 @@ if ($from_date !== '') {
 if ($to_date !== '') {
     $where .= ' AND DATE(u.transac_date) <= ?';
     $params[] = $to_date;
+}
+
+if ($ptype === PAYMENT_TYPE_PAYMONGO) {
+    $where .= ' AND u.payment_type_name IN (?, ?)';
+    array_push($params, ...paymongo_type_names());
+} elseif ($ptype !== '') {
+    $where .= ' AND u.payment_type_name = ?';
+    $params[] = $ptype;
 }
 
 if ($where !== '') {
@@ -195,21 +209,22 @@ $message = get_message();
                 </div>
 
                 <!-- DATE RANGE FILTER -->
-                <form method="get" action="index.php" class="report-toolbar">
+                <form method="get" action="index.php" class="report-toolbar" data-autosubmit>
+                    <?php render_period_select('period', 'Period', 'from', 'to', $from_date, $to_date); ?>
                     <div class="form-group">
-                        <label for="from">From Date</label>
-                        <input type="date" id="from" name="from" class="form-input" value="<?= esc($from_date) ?>">
-                    </div>
-                    <div class="form-group">
-                        <label for="to">To Date</label>
-                        <input type="date" id="to" name="to" class="form-input" value="<?= esc($to_date) ?>">
+                        <label for="ptype">Payment Type</label>
+                        <select id="ptype" name="ptype" class="form-select">
+                            <option value="">All</option>
+                            <?php foreach ($payment_types as $name): ?>
+                                <option value="<?= esc($name) ?>"<?= $ptype === $name ? ' selected' : '' ?>><?= esc($name) ?></option>
+                            <?php endforeach; ?>
+                        </select>
                     </div>
                     <?php if ($search !== ''): ?>
                         <input type="hidden" name="q" value="<?= esc($search) ?>">
                     <?php endif; ?>
-                    <button type="submit" class="btn btn-primary">Filter</button>
-                    <?php if ($from_date !== '' || $to_date !== ''): ?>
-                        <a href="index.php<?= $search !== '' ? '?q=' . esc(urlencode($search)) : '' ?>" class="btn btn-secondary">Reset Dates</a>
+                    <?php if ($from_date !== '' || $to_date !== '' || $ptype !== ''): ?>
+                        <a href="index.php<?= $search !== '' ? '?q=' . esc(urlencode($search)) : '' ?>" class="btn btn-secondary">Reset Filters</a>
                     <?php endif; ?>
                 </form>
 
@@ -238,7 +253,7 @@ $message = get_message();
                                     <td><?= (int)$t['txn_id'] ?></td>
                                     <td><strong><?= esc($t['ref_code']) ?></strong></td>
                                     <td><?= esc($t['detail'] ?? 'Unknown') ?></td>
-                                    <td><?= esc($t['payment_type_name'] ?? '') ?></td>
+                                    <td><?= esc(payment_type_label($t['payment_type_name'] ?? null)) ?></td>
                                     <td style="text-align: right;">₱<?= peso_plain($t['amount'] ?? 0) ?></td>
                                     <td><?= esc(format_date($t['transac_date'])) ?></td>
                                     <td><span class="badge" style="background-color:<?= get_revenue_status_badge_color($t['source_type'], $t['status_label']) ?>;"><?= esc($t['status_label'] ?? 'Unknown') ?></span><?php if ($t['refund_status'] === COURT_REFUND_REFUNDED): ?> <span class="badge" style="background-color:var(--color-text-light);" title="Paid back to the resident outside the system; kept here as collected (2026-10 court revision)">Refunded</span><?php elseif ($t['refund_status'] === COURT_REFUND_DUE): ?> <span class="badge" style="background-color:var(--color-danger);">Refund due</span><?php endif; ?></td>

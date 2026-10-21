@@ -80,7 +80,20 @@ const DOCREQ_TRANSAC_FAILED  = 'Failed';
  * payment_type_id() so a re-imported DB with different AUTO_INCREMENT
  * values still works.
  */
-const PAYMENT_TYPE_PAYMONGO = 'PayMongo (Test Mode)';
+const PAYMENT_TYPE_PAYMONGO = 'PayMongo';
+const PAYMENT_TYPE_PAYMONGO_OLD = 'PayMongo (Test Mode)';
+
+/** Both names of the PayMongo row: a database made before the rename keeps the old one until scripts/migrations/migrate-paymongo-label.php runs. */
+function paymongo_type_names(): array
+{
+    return [PAYMENT_TYPE_PAYMONGO, PAYMENT_TYPE_PAYMONGO_OLD];
+}
+
+/** How a payment type is shown to people. */
+function payment_type_label(?string $name): string
+{
+    return $name === PAYMENT_TYPE_PAYMONGO_OLD ? PAYMENT_TYPE_PAYMONGO : (string) $name;
+}
 
 /**
  * Resolve a payment_type.type_name to its id (or null if it isn't in
@@ -94,6 +107,9 @@ function payment_type_id(PDO $pdo, string $name): ?int
         foreach ($pdo->query('SELECT id, type_name FROM payment_type') as $row) {
             $byName[$row['type_name']] = (int) $row['id'];
         }
+    }
+    if ($name === PAYMENT_TYPE_PAYMONGO) {
+        return $byName[PAYMENT_TYPE_PAYMONGO] ?? $byName[PAYMENT_TYPE_PAYMONGO_OLD] ?? null;
     }
     return $byName[$name] ?? null;
 }
