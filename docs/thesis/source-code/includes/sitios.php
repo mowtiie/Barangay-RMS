@@ -70,6 +70,73 @@ function sitio_rows(PDO $pdo): array
     )->fetchAll();
 }
 
+function is_head_bhw(PDO $pdo, int $user_id): bool
+{
+    try {
+        $stmt = $pdo->prepare(
+            'SELECT 1 FROM users u JOIN user_access a ON a.id = u.user_access
+             WHERE u.id = ? AND u.is_head_bhw = 1 AND u.archive IS NULL AND a.access_name = ?'
+        );
+        $stmt->execute([$user_id, ROLE_BHW]);
+        return (bool) $stmt->fetchColumn();
+    } catch (PDOException $e) {
+        return false;
+    }
+}
+
+function require_head_bhw(PDO $pdo): void
+{
+    if (!is_head_bhw($pdo, (int) ($_SESSION['user_id'] ?? 0))) {
+        http_response_code(403);
+        die('Only the Head BHW can do this.');
+    }
+}
+
+function sitio_bhw_choices(PDO $pdo): array
+{
+    $stmt = $pdo->prepare(
+        "SELECT u.id, CONCAT_WS(' ', u.fname, u.lname) AS name
+         FROM users u JOIN user_access a ON a.id = u.user_access
+         WHERE u.archive IS NULL AND a.access_name = ?
+         ORDER BY u.lname, u.fname"
+    );
+    $stmt->execute([ROLE_BHW]);
+    $out = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $out[(int) $row['id']] = $row['name'];
+    }
+    return $out;
+}
+
+function sitio_bhw_rows(PDO $pdo): array
+{
+    try {
+        return $pdo->query(
+            "SELECT s.id, s.name, s.bhw_user_id, CONCAT_WS(' ', u.fname, u.lname) AS bhw_name,
+                    (SELECT COUNT(*) FROM households h WHERE h.sitio = s.name AND h.archive IS NULL) AS households
+             FROM sitios s LEFT JOIN users u ON u.id = s.bhw_user_id AND u.archive IS NULL
+             WHERE s.archive IS NULL
+             ORDER BY s.name"
+        )->fetchAll();
+    } catch (PDOException $e) {
+        return [];
+    }
+}
+
+function sitio_coverage(PDO $pdo): array
+{
+    try {
+        return $pdo->query(
+            "SELECT s.id, s.bhw_user_id AS user_id, s.name AS sitio, CONCAT_WS(' ', u.fname, u.lname) AS name,
+                    u.fname AS first_name, u.mname AS middle_name, u.lname AS last_name
+             FROM sitios s JOIN users u ON u.id = s.bhw_user_id AND u.archive IS NULL
+             WHERE s.archive IS NULL"
+        )->fetchAll();
+    } catch (PDOException $e) {
+        return [];
+    }
+}
+
 function sitio_name_error(string $name): ?string
 {
     if (mb_strlen($name) < 3 || mb_strlen($name) > 50) {

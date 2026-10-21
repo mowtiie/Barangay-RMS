@@ -4,6 +4,11 @@ require_once __DIR__ . '/household-composition.php';
 require_once __DIR__ . '/round-assignments.php';
 
 const SURVEY_ROUND_OPEN = 'Open';
+
+function survey_round_status_label(string $status): string
+{
+    return $status === SURVEY_ROUND_OPEN ? 'Scheduled' : $status;
+}
 const SURVEY_ROUND_CLOSED = 'Closed';
 
 function survey_round_open(PDO $pdo): ?array
@@ -40,12 +45,15 @@ function survey_round_households(PDO $pdo, int $round_id, string $sitio = ''): a
         $marks[(int) $m['household_id']] = $m;
     }
 
-    $ranges = round_ranges($pdo, $round_id);
+    $coverage = sitio_coverage($pdo);
     foreach ($rows as &$r) {
-        $owner = range_owner($ranges, $r);
+        $owner = coverage_owner($coverage, $r);
         $r['owner_user_id'] = $owner ? (int) $owner['user_id'] : null;
         $r['owner_name'] = $owner['name'] ?? null;
-        $r['owner_range'] = $owner ? range_label($owner) : null;
+        $r['owner_first'] = $owner['first_name'] ?? null;
+        $r['owner_middle'] = $owner['middle_name'] ?? null;
+        $r['owner_last'] = $owner['last_name'] ?? null;
+        $r['owner_sitio'] = $owner['sitio'] ?? null;
         $m = $marks[(int) $r['id']] ?? null;
         $r['surveyed_at'] = $m['surveyed_at'] ?? null;
         $r['surveyed_by_name'] = $m['by_name'] ?? null;
