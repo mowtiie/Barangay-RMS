@@ -186,7 +186,6 @@ $self = 'fieldwork.php?id=' . $round_id;
                             <label for="q">House number or address</label>
                             <input type="search" id="q" name="q" class="form-input" value="<?= esc($q) ?>" placeholder="Search">
                         </div>
-                        <button type="submit" class="btn btn-secondary">Search</button>
                     </form>
 
                     <?php if (!$cards): ?>

@@ -199,9 +199,8 @@ $message = get_message();
 
                 <!-- FILTERS -->
                 <div class="toolbar">
-                    <form method="get" action="index.php" class="toolbar-search">
+                    <form method="get" action="index.php" class="toolbar-search" data-autosubmit>
                         <input type="text" name="q" placeholder="Search by ref code..." value="<?= esc($search) ?>">
-                        <button type="submit" class="btn btn-secondary">Search</button>
                         <?php if ($search !== ''): ?>
                             <a href="index.php" class="btn btn-secondary">Clear</a>
                         <?php endif; ?>

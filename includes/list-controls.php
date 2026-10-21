@@ -126,10 +126,8 @@ function render_list_toolbar(array $cfg): void
  * naming whatever currently narrows the list ("Showing  Search: "cruz"
  * · Status: Settled · Clear all").
  *
- * It is ONE `<form method="get">`. The search box submits with its Search
- * button or Enter; the filter row's "Apply filters" button submits too. A
- * <select>'s value only takes effect on submit  nothing reloads while
- * you are still choosing. Stacks to one control per row on mobile  see
+ * It is ONE `<form method="get" data-autosubmit>` (assets/js/ui.js, initReportFilters): a dropdown applies as soon as
+ * it changes, the search box after a short pause or on Enter. There is no Search or Apply button. Stacks to one control per row on mobile  see
  * the `.filterbar` rules in assets/css/layout.css.
  *
  * @param array $cfg {
@@ -190,7 +188,7 @@ function render_filter_bar(array $cfg): void
     }
     ?>
     <div class="toolbar">
-        <form method="get" action="<?= esc($base) ?>" class="filterbar">
+        <form method="get" action="<?= esc($base) ?>" class="filterbar" data-autosubmit>
             <?php foreach ($hidden as $hk => $hv): ?>
                 <input type="hidden" name="<?= esc((string) $hk) ?>" value="<?= esc((string) $hv) ?>">
             <?php endforeach; ?>
@@ -209,7 +207,6 @@ function render_filter_bar(array $cfg): void
                                placeholder="<?= esc($search['placeholder'] ?? 'Search…') ?>"
                                aria-label="<?= esc($search['label'] ?? ($search['placeholder'] ?? 'Search')) ?>">
                     </div>
-                    <button type="submit" class="btn btn-secondary">Search</button>
                 <?php endif; ?>
             </div>
 
@@ -225,9 +222,6 @@ function render_filter_bar(array $cfg): void
                             </select>
                         </div>
                     <?php endforeach; ?>
-                    <div class="filterbar__panel-actions">
-                        <button type="submit" class="btn btn-primary">Apply filters</button>
-                    </div>
                 </div>
             <?php endif; ?>
 

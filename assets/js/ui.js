@@ -2179,14 +2179,14 @@ function initDropdownDetails() {
     });
 }
 /**
- * Report filter bars (form.report-toolbar[data-autosubmit]): apply a filter as
+ * Filter bars and search boxes (form[data-autosubmit], on the reports and the record lists): apply a filter as
  * soon as it changes. Dropdowns, tick boxes and dates apply at once; typing in
  * a name box or an age box waits for a short pause, or Enter applies it at
  * once. There is no Apply button. The box you were typing in gets its focus
  * back after the page reloads.
  */
 function initReportFilters() {
-    var forms = document.querySelectorAll('form.report-toolbar[data-autosubmit]');
+    var forms = document.querySelectorAll('form[data-autosubmit]');
     if (!forms.length) {
         return;
     }
@@ -2197,7 +2197,7 @@ function initReportFilters() {
         var saved = JSON.parse(sessionStorage.getItem('reportFilterFocus') || 'null');
         sessionStorage.removeItem('reportFilterFocus');
         if (saved && saved.path === location.pathname) {
-            var box = document.querySelector('form.report-toolbar [name="' + saved.name + '"]');
+            var box = document.querySelector('form[data-autosubmit] [name="' + saved.name + '"]');
             if (box) {
                 box.focus();
                 if (typeof box.setSelectionRange === 'function' && box.type !== 'number') {
