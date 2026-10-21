@@ -109,7 +109,7 @@ function handle_submit(array $resident): void
     $errors = array_merge($errors, $emergency_errors);
     if (!$errors && $doc_name === DOCREQ_DOCTYPE_CLEARANCE
         && docreq_pending_blotters($pdo, $resident['firstname'], $resident['lastname'])) {
-        $errors[] = 'We can\'t issue a Barangay Clearance online for you right now. Please visit the barangay hall, where staff will check your records and issue it there.';
+        $errors[] = 'We can\'t issue a Barangay Clearance online for you right now. It needs a check of barangay records by our staff. Please request it at the Barangay Hall.';
     }
 
     if (!$errors) {
