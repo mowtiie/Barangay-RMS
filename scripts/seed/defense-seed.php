@@ -2,7 +2,7 @@
 /**
  * One command that builds the defense demo from nothing: resets the database (setup-database.php --drop, which also
  * seeds the permissions), empties the uploads, loads the demo accounts and sample records (seed-demo-data.php --mode=mock),
- * names the Head BHW, then checks the result and prints the logins. Demo laptop only: it refuses a live address.
+ * names the Head BHW, applies the demo barangay settings (contact details, seals, Punong Barangay signature), then checks the result and prints the logins. Demo laptop only: it refuses a live address.
  * Run: php scripts/seed/defense-seed.php --yes [--bulk=25] [--keep-uploads] [--allow-live]
  * --allow-live: for a live host that is itself the demo site. It does not drop the database (shared hosting forbids it):
  * it drops every table inside DB_NAME and imports docs/DATABASE_SCHEMA.sql again (setup-database.php --drop-tables).
@@ -58,6 +58,21 @@ line('=====================================================================');
 line(' Barangay RMS  defense demo seeder');
 line('=====================================================================');
 
+// The demo's barangay settings, applied after every reset. Images come from docs/guides/demo-assets/ because step 2
+// empties the uploads. Fees, validity and the sitios are left as the schema seeds them.
+$demo_settings = [
+    'contact_phone' => '(043) 555-0100',
+    'contact_email' => 'support@balibago-rms.online',
+    'privacy_contact_name' => 'Vrixzandro C. Eliponga',
+    'privacy_contact_phone' => '09270725460',
+];
+$demo_signatory = 'Dave Andrew P. Ferrer';
+$demo_images = [
+    'seal_barangay' => 'demo-seal-barangay.png',
+    'seal_municipal' => 'demo-seal-municipal.png',
+];
+$demo_signature = 'demo-signature.png';
+
 // ---- Safety: this wipes the database ---------------------------------------------------------------------------
 $base = trim((string) ($env['APP_BASE_URL'] ?? ''));
 $host = $base !== '' ? strtolower((string) parse_url($base, PHP_URL_HOST)) : 'localhost';
@@ -91,7 +106,7 @@ if (!$yes) {
     line($allow_live ? '  1. Drop every table in the database (it stays), import the schema, seed the permissions' : '  1. Drop and recreate the database, import the schema, seed the permissions');
     line('  2. ' . ($keep_uploads ? 'Keep' : 'Empty') . ' the uploaded files');
     line('  3. Load the demo accounts and ' . $bulk . ' sample records of each kind');
-    line('  4. Name the Head BHW, then check the result');
+    line('  4. Name the Head BHW, apply the demo barangay settings, then check the result');
     line();
     line('Run again with --yes to do it. THIS ERASES EVERYTHING IN THE DATABASE ' . ($env['DB_NAME'] ?? '') . '.');
     exit(0);
@@ -138,6 +153,30 @@ require_once $root . '/config/db.php'; // $pdo, now that the database exists
 $pdo->exec("UPDATE users SET is_head_bhw = 0");
 $pdo->exec("UPDATE users SET is_head_bhw = 1 WHERE username = 'carlo.perez28' AND archive IS NULL");
 
+require_once $root . '/includes/constants.php';
+require_once $root . '/includes/document-signatory.php';
+$images_dir = $root . '/uploads/' . DOCUMENT_IMAGES_DIR;
+if (!is_dir($images_dir)) {
+    mkdir($images_dir, 0755, true);
+}
+$copy_demo_image = static function (string $file) use ($root, $images_dir): ?string {
+    $ok = is_file($root . '/docs/guides/demo-assets/' . $file)
+        && copy($root . '/docs/guides/demo-assets/' . $file, $images_dir . '/' . $file);
+    return $ok ? DOCUMENT_IMAGES_DIR . '/' . $file : null;
+};
+foreach ($demo_images as $key => $file) {
+    $demo_settings[$key] = $copy_demo_image($file) ?? '';
+}
+$chairman_id = (int) $pdo->query("SELECT u.id FROM users u JOIN user_access a ON a.id = u.user_access WHERE a.access_name = '" . ROLE_CHAIRMAN . "' AND u.archive IS NULL LIMIT 1")->fetchColumn();
+$save_setting = $pdo->prepare(
+    'INSERT INTO barangay_settings (setting_key, setting_value, date_modified, modified_by) VALUES (?, ?, NOW(), ?)
+     ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), date_modified = NOW(), modified_by = VALUES(modified_by)'
+);
+foreach ($demo_settings as $key => $value) {
+    $save_setting->execute([$key, $value, $chairman_id]);
+}
+set_current_signatory($pdo, $demo_signatory, $copy_demo_image($demo_signature), $chairman_id);
+
 $count = static fn (string $sql): int => (int) $pdo->query($sql)->fetchColumn();
 $failed = 0;
 $checks = [
@@ -151,6 +190,9 @@ $checks = [
     ['CBMR reports', $count("SELECT COUNT(*) FROM cbmr_reports") >= 3],
     ['Announcements', $count("SELECT COUNT(*) FROM announcements") >= 4],
     ['Document requests', $count("SELECT COUNT(*) FROM document_request") >= 1],
+    ['Contact details, seals and the Punong Barangay signature set', $count("SELECT COUNT(*) FROM barangay_settings WHERE setting_key IN ('contact_phone','contact_email','privacy_contact_name','privacy_contact_phone','seal_barangay','seal_municipal') AND setting_value <> ''") === 6
+        && $count("SELECT COUNT(*) FROM document_signatories WHERE archive IS NULL AND signatory_name <> '' AND signature_path IS NOT NULL") === 1
+        && is_file($images_dir . '/' . $demo_images['seal_barangay']) && is_file($images_dir . '/' . $demo_images['seal_municipal']) && is_file($images_dir . '/' . $demo_signature)],
     ['Role permissions seeded', $count("SELECT COUNT(*) FROM role_permissions") > 0],
     ['Staff already agreed to the notice (login not interrupted)', $count("SELECT COUNT(*) FROM users WHERE notice_version = 0 AND archive IS NULL") === 0],
     ['No pending registration left over (Maribel registers live)', $count("SELECT COUNT(*) FROM resident_records WHERE username = 'maribel.aguilar'") === 0],
@@ -186,7 +228,7 @@ line();
 line('Before you start, once more:');
 line('  - Apache, MySQL and ngrok are running; the PayMongo webhook points to ' . $site . '/modules/webhooks/paymongo-webhook.php');
 line('  - Two Chrome windows: normal for the resident, private for staff. Zoom 110 to 125 percent.');
-line('  - Upload the Punong Barangay\'s signature and the seals in Settings if you will print documents.');
+line('  - The seals and the Punong Barangay signature are demo placeholders (docs/guides/demo-assets/); replace them in Barangay Settings for real use.');
 line('  - Do not click Backup Restore, Close round, or anything under Data Retention.');
 if ($warnings > 0) {
     line("  - {$warnings} .env warning(s) above: fix them or accept them knowingly.");
