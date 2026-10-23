@@ -418,9 +418,11 @@ and resident records; a **round** is a wrapper around a campaign.
   personal data): coverage and the household-composition counts per sitio and
   for the barangay, so the submission to DILG cannot change when residents are
   edited later. A closed round is read-only and printable.
-- Permissions `survey_rounds.view / mark / manage`: BHW view and mark;
-  Chairman and Secretary all three; not the System Administrator (the BHW
-  having this is outside the approved role table).
+- Permissions `survey_rounds.view / mark / manage`: BHW view and mark (Field Work and marking households
+  counted are the BHW's only); Chairman view and manage; Secretary view only (the Secretary still opens a
+  household from Census Review to approve the changes a visit proposed); not the System Administrator
+  (the BHW having this is outside the approved role table). Existing databases need
+  `scripts/migrations/migrate-secretary-no-fieldwork.php --apply`.
 
 ### 2.5.2 CBMR *(Reports menu)*
 The quarterly Community Based Monitoring Report (`modules/admin/cbmr/`; permissions `cbmr.view`, `.edit`, `.submit`, `.reopen`).

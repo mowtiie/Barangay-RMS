@@ -154,7 +154,7 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
 
                 <?php if ($is_open): ?>
                     <div class="round-actions no-print">
-                        <a class="btn btn-primary" href="fieldwork.php?id=<?= $id ?>">Start field work</a>
+                        <?php if ($can_mark): ?><a class="btn btn-primary" href="fieldwork.php?id=<?= $id ?>">Start field work</a><?php endif; ?>
                         <?php if ($can_manage): ?>
                             <form method="post" action="controller.php?action=close&amp;id=<?= $id ?>" class="round-actions__end">
                             <?= csrf_input() ?>
