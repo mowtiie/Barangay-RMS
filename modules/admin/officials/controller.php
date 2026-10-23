@@ -1,7 +1,8 @@
 <?php
 
 require_once __DIR__ . '/../../../includes/init.php';
-require_once __DIR__ . '/../../../includes/input-validation.php'; // shared name / contact rules (2026-10)
+require_once __DIR__ . '/../../../includes/input-validation.php';
+require_once __DIR__ . '/../../../includes/official-terms.php';
 
 require_login();  // per-action gate is in the switch below (module 2.8.4)
 
@@ -102,8 +103,11 @@ function validate_official_input(array $post, ?string $current_sitio = null): ar
     }
     if ($data['start_term'] !== null && $data['end_term'] !== null && $data['end_term'] < $data['start_term']) {
         $errors[] = 'End of term cannot be before the start of term.';
-    } elseif ($data['start_term'] !== null && $data['end_term'] !== null && $data['end_term'] - $data['start_term'] > 5) {
-        $errors[] = 'A term cannot be longer than 5 years.';
+    } elseif ($data['start_term'] !== null && $data['end_term'] !== null) {
+        $max_years = official_term_max_years($data['position']);
+        if ($data['end_term'] - $data['start_term'] > $max_years) {
+            $errors[] = 'A term for this position cannot be longer than ' . $max_years . ' years.';
+        }
     }
     if ($data['position'] === '') {
         $errors[] = 'Position is required.';

@@ -1,11 +1,11 @@
 <?php
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/official-terms.php';
 
 $id = (int) ($_GET['id'] ?? 0);
 $editing = $id > 0;
 
-// Only System Administrator and Barangay Chairman can manage officials.
 require_permission($editing ? 'officials.edit' : 'officials.add');
 
 if ($editing) {
