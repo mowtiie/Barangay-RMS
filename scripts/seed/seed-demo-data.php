@@ -237,6 +237,25 @@ try {
     }
     echo "Seeded " . count($staff_plan) . " staff accounts.\n";
 
+    // Barangay Employee Records for the real officers, so the public About page and the staff list agree with the logins.
+    $employee_positions = [
+        ROLE_CHAIRMAN  => ['Punong Barangay', 2023, 2028],
+        ROLE_SECRETARY => ['Barangay Secretary', 2023, 2027],
+        ROLE_BHW       => ['Barangay Health Worker', null, null],
+    ];
+    $ins_employee = $pdo->prepare(
+        'INSERT INTO officials_staffs (firstname, midname, lastname, position, status, start_term, end_term, email, contact_no, sitio, image)
+         VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?)'
+    );
+    foreach ($staff_plan as [$role, $first, $middle, $last, , , $email, $contact]) {
+        if (isset($employee_positions[$role])) {
+            [$position, $term_start, $term_end] = $employee_positions[$role];
+            $employee_sitio = ($role === ROLE_BHW && $mode === 'mock') ? $household_sitio : null;
+            $ins_employee->execute([$first, $middle, $last, $position, $term_start, $term_end, $email, $contact, $employee_sitio, mock_employee_avatar('', null)]);
+        }
+    }
+    echo "Seeded " . count($employee_positions) . " barangay employee records.\n";
+
     // Placeholders (not in the account list) so the records are complete.
     // Edit them in Household Records / Resident Records.
     $pdo->prepare('INSERT IGNORE INTO sitios (name) VALUES (?)')->execute([$household_sitio]);

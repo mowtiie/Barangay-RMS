@@ -69,6 +69,26 @@ function mk_dob_for_age(int $age): string
  * @param int   $mock_res resident_records.id of the single mock portal account
  * @return array<string,int> what was inserted, by kind
  */
+/** Copies a bundled illustrated avatar into uploads/official-pics and returns its stored path. */
+function mock_employee_avatar(string $position, ?string $gender): string
+{
+    $roles = ['punong' => 'punong', 'kagawad' => 'kagawad', 'sk ' => 'sk', 'secretary' => 'secretary', 'treasurer' => 'treasurer', 'health' => 'bhw', 'tanod' => 'tanod', 'lupon' => 'lupon'];
+    $name = 'placeholder';
+    foreach ($roles as $needle => $role) {
+        if (str_contains(strtolower($position) . ' ', $needle)) {
+            $name = $role . '-' . (strtolower((string) $gender) === 'female' ? 'f' : 'm');
+            break;
+        }
+    }
+    $dir = dirname(__DIR__, 2) . '/uploads/official-pics/';
+    if (!is_dir($dir)) {
+        mkdir($dir, 0755, true);
+    }
+    $file = bin2hex(random_bytes(16)) . '.png';
+    copy(dirname(__DIR__, 2) . '/assets/img/avatars/' . $name . '.png', $dir . $file);
+    return 'official-pics/' . $file;
+}
+
 function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
 {
     mt_srand(20261009);
@@ -264,8 +284,8 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
     }
     $ins = $pdo->prepare(
         'INSERT INTO officials_staffs (firstname, midname, lastname, dob, gender, civil_status, religion, nationality, pob_city, pob_province,
-            email, contact_no, sitio, vaccination_status, occupation, position, status, start_term, end_term, house_no, voter_status, precinct_no, date_added, archive)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            email, contact_no, sitio, vaccination_status, occupation, position, status, start_term, end_term, house_no, voter_status, precinct_no, date_added, archive, image)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
     $employee_count = min($n, count($plan));
     for ($i = 1; $i <= $employee_count; $i++) {
@@ -289,6 +309,7 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
             mk_pick($sitios), mk_pick([2, 2, 3]), $sk ? 'Student' : mk_pick(['Farmer', 'Teacher', 'Businessperson', 'Tricycle driver', 'Retired']), $pos,
             ($past || $archived) ? 0 : 1, $term_start, $term_end, (string) mk_rnd(1, 120), 'Registered', sprintf('%04dA', mk_rnd(1, 12)), mk_ago(30, 300),
             $archived ? mk_ago(1, 10) : null,
+            mock_employee_avatar($pos, $sex),
         ]);
     }
     $out['officials & staff'] = $employee_count;
