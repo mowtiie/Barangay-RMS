@@ -327,7 +327,7 @@ function mock_roster_extras(PDO $pdo, array $open_households, array $staff, int 
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
 
-    $round->execute(['DILG household survey 2025', date('Y-m-d', strtotime('-150 days')), date('Y-m-d', strtotime('-110 days')), 'Closed', null, $sec,
+    $round->execute(['DILG household survey ' . date('Y', strtotime('-150 days')), date('Y-m-d', strtotime('-150 days')), date('Y-m-d', strtotime('-110 days')), 'Closed', null, $sec,
         date('Y-m-d H:i:s', strtotime('-105 days')), $chair, date('Y-m-d H:i:s', strtotime('-150 days'))]);
     $closed_id = (int) $pdo->lastInsertId();
     foreach ($universe as $i => $hid) {
@@ -339,7 +339,7 @@ function mock_roster_extras(PDO $pdo, array $open_households, array $staff, int 
     $snapshot['as_of'] = date('Y-m-d', strtotime('-105 days'));
     $pdo->prepare('UPDATE survey_rounds SET frozen_data = ? WHERE id = ?')->execute([json_encode($snapshot), $closed_id]);
 
-    $round->execute(['DILG request 2026', date('Y-m-d', strtotime('-12 days')), date('Y-m-d', strtotime('+25 days')), 'Open', null, null, null, $sec,
+    $round->execute(['DILG request ' . date('Y'), date('Y-m-d', strtotime('-12 days')), date('Y-m-d', strtotime('+25 days')), 'Open', null, null, null, $sec,
         date('Y-m-d H:i:s', strtotime('-12 days'))]);
     $open_id = (int) $pdo->lastInsertId();
     foreach ($universe as $i => $hid) {
