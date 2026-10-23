@@ -102,6 +102,8 @@ function validate_official_input(array $post, ?string $current_sitio = null): ar
     }
     if ($data['start_term'] !== null && $data['end_term'] !== null && $data['end_term'] < $data['start_term']) {
         $errors[] = 'End of term cannot be before the start of term.';
+    } elseif ($data['start_term'] !== null && $data['end_term'] !== null && $data['end_term'] - $data['start_term'] > 5) {
+        $errors[] = 'A term cannot be longer than 5 years.';
     }
     if ($data['position'] === '') {
         $errors[] = 'Position is required.';
@@ -115,6 +117,10 @@ function validate_official_input(array $post, ?string $current_sitio = null): ar
             $errors[] = 'Date of birth is not a valid date.';
         } elseif ($d > new DateTime()) {
             $errors[] = 'Date of birth cannot be in the future.';
+        } elseif ($d > new DateTime('-18 years')) {
+            $errors[] = 'A barangay employee must be at least 18 years old.';
+        } elseif ($d < new DateTime('1900-01-01')) {
+            $errors[] = 'Date of birth must be on or after 1900-01-01.';
         }
     }
 

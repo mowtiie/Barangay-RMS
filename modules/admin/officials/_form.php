@@ -69,7 +69,7 @@ function field_value(string $name, array $old, array $official, string $default 
 
     <div class="form-group">
         <label for="dob">Date of Birth</label>
-        <input type="date" id="dob" name="dob" class="form-input" value="<?= esc(field_value('dob', $old, $official)) ?>" max="<?= date('Y-m-d') ?>">
+        <input type="date" id="dob" name="dob" class="form-input" value="<?= esc(field_value('dob', $old, $official)) ?>" min="1900-01-01" max="<?= date('Y-m-d', strtotime('-18 years')) ?>">
     </div>
 
     <div class="form-group">
@@ -192,6 +192,13 @@ function field_value(string $name, array $old, array $official, string $default 
         if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             e.preventDefault();
             alert('Please enter a valid email address.');
+            return;
+        }
+        var startTerm = parseInt(document.getElementById('start_term').value, 10);
+        var endTerm = parseInt(document.getElementById('end_term').value, 10);
+        if (!isNaN(startTerm) && !isNaN(endTerm) && endTerm - startTerm > 5) {
+            e.preventDefault();
+            alert('A term cannot be longer than 5 years.');
             return;
         }
         if (dob && isNaN(new Date(dob).getTime())) {
