@@ -47,7 +47,7 @@ switch ($action) {
         die('Unknown action.');
 }
 
-function validate_official_input(array $post, ?string $current_sitio = null): array {
+function validate_official_input(array $post, ?string $current_sitio = null, int $exclude_id = 0): array {
     global $pdo;
     $errors = [];
     $data = [];
@@ -79,7 +79,6 @@ function validate_official_input(array $post, ?string $current_sitio = null): ar
     $data['voter_status'] = trim($post['voter_status'] ?? '') ?: null;
     $data['precinct_no'] = trim($post['precinct_no'] ?? '') ?: null;
 
-    // Same shared rules the Resident Records form uses (includes/input-validation.php).
     foreach ([
         input_name_error('First name', $data['firstname']),
         input_name_error('Middle name', $data['midname'], false),
@@ -111,9 +110,26 @@ function validate_official_input(array $post, ?string $current_sitio = null): ar
     }
     if ($data['position'] === '') {
         $errors[] = 'Position is required.';
+    } elseif (mb_strlen($data['position']) > 50) {
+        $errors[] = 'Position must be at most 50 characters.';
     }
-    if ($data['email'] !== null && !is_valid_email($data['email'])) {
-        $errors[] = 'Please enter a valid email address.';
+    if ($data['status'] === null || !in_array($data['status'], [0, 1], true)) {
+        $errors[] = 'Status is required.';
+    }
+    foreach ([
+        input_email_error($data['email'], false),
+        input_text_error('Religion', $data['religion']),
+        input_text_error('Nationality', $data['nationality']),
+        input_text_error('House number', $data['house_no'], 12),
+        input_text_error('Precinct number', $data['precinct_no']),
+        input_text_error('Occupation', $data['occupation'], INPUT_OCCUPATION_MAX),
+    ] as $problem) {
+        if ($problem !== null) {
+            $errors[] = $problem;
+        }
+    }
+    if ($data['position'] !== '' && $data['status'] === 1) {
+        $errors = array_merge($errors, official_holder_errors($pdo, $data, $exclude_id));
     }
     if ($data['dob'] !== null) {
         $d = DateTime::createFromFormat('Y-m-d', $data['dob']);
@@ -129,6 +145,34 @@ function validate_official_input(array $post, ?string $current_sitio = null): ar
     }
 
     return [$errors, $data];
+}
+
+function official_holder_errors(PDO $pdo, array $data, int $exclude_id): array {
+    $errors = [];
+    $stmt = $pdo->prepare(
+        'SELECT 1 FROM officials_staffs
+         WHERE archive IS NULL AND status = 1 AND id <> ? AND firstname = ? AND lastname = ? AND position = ? LIMIT 1'
+    );
+    $stmt->execute([$exclude_id, $data['firstname'], $data['lastname'], $data['position']]);
+    if ($stmt->fetchColumn()) {
+        $errors[] = 'This person is already an active ' . $data['position'] . '.';
+    }
+    if (official_is_single_seat($data['position'])) {
+        $stmt = $pdo->prepare(
+            'SELECT 1 FROM officials_staffs WHERE archive IS NULL AND status = 1 AND id <> ? AND LOWER(position) = LOWER(?) LIMIT 1'
+        );
+        $stmt->execute([$exclude_id, $data['position']]);
+        if ($stmt->fetchColumn()) {
+            $errors[] = 'There is already an active ' . $data['position'] . '. Mark that record Inactive first.';
+        }
+    }
+    return $errors;
+}
+
+function remove_official_photo(?string $path): void {
+    if ($path && str_starts_with($path, 'official-pics/') && !str_contains($path, '..')) {
+        @unlink(dirname(__DIR__, 3) . '/uploads/' . $path);
+    }
 }
 
 function handle_add(): void {
@@ -201,7 +245,7 @@ function handle_edit(): void {
         die('Barangay employee not found or already archived.');
     }
 
-    [$errors, $data] = validate_official_input($_POST, $existing['sitio'] ?? null);
+    [$errors, $data] = validate_official_input($_POST, $existing['sitio'] ?? null, $id);
 
     $image_path = $existing['image'];
     if (!empty($_FILES['image']['name'])) {
@@ -237,6 +281,10 @@ function handle_edit(): void {
             $data['voter_status'], $data['precinct_no'], $id,
         ]);
 
+        if ($image_path !== $existing['image']) {
+            remove_official_photo($existing['image']);
+        }
+
         log_activity(
             (int)$_SESSION['user_id'],
             "Edited barangay employee #$id, Position: " . $data['position']
@@ -259,7 +307,7 @@ function handle_archive(): void {
         die('Missing barangay employee id.');
     }
 
-    $stmt = $pdo->prepare('SELECT firstname, lastname, position FROM officials_staffs WHERE id = ? AND archive IS NULL');
+    $stmt = $pdo->prepare('SELECT position FROM officials_staffs WHERE id = ? AND archive IS NULL');
     $stmt->execute([$id]);
     $official = $stmt->fetch();
 

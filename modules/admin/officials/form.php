@@ -1,7 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../../../includes/init.php';
-require_once __DIR__ . '/../../../includes/official-terms.php';
+require_once __DIR__ . '/../../../includes/census-fields.php';
 
 $id = (int) ($_GET['id'] ?? 0);
 $editing = $id > 0;

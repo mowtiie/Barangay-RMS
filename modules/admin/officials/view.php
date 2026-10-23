@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/census-fields.php';
 
 require_permission('officials.view');
 
@@ -38,7 +39,7 @@ render_record_view([
         ['Contact & Address', ['Email' => $o['email'], 'Contact number' => $o['contact_no'], 'Sitio' => $o['sitio'], 'House number' => $o['house_no']]],
         ['Civic & Health Records', [
             'Government ID number' => $o['national_id_no'], 'Voter status' => $o['voter_status'],
-            'Precinct number' => $o['precinct_no'], 'Vaccination status' => $o['vaccination_status'],
+            'Precinct number' => $o['precinct_no'], 'Vaccination status' => $o['vaccination_status'] !== null ? (VACCINATION_LABELS[(int)$o['vaccination_status']] ?? null) : null,
         ]],
         ['Record', ['Added' => record_view_date($o['date_added'], 'F j, Y g:i A'), 'Last updated' => record_view_date($o['date_modified'], 'F j, Y g:i A')]],
     ],

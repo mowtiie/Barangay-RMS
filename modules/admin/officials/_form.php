@@ -1,8 +1,5 @@
 <?php
-/**
- * Shared by form.php (add and edit). Expects $official (current values, [] when adding), $old (the
- * resubmitted POST after a failed validation), $errors and $form_action.
- */
+// Shared by form.php. Expects $official ([] when adding), $old, $errors and $form_action.
 
 function field_value(string $name, array $old, array $official, string $default = ''): string {
     if (array_key_exists($name, $old)) {
@@ -45,15 +42,14 @@ function field_value(string $name, array $old, array $official, string $default 
 
     <div class="form-group">
         <label for="position">Position *</label>
-        <input type="text" id="position" name="position" class="form-input" value="<?= esc(field_value('position', $old, $official)) ?>" required placeholder="e.g. Barangay Captain, Kagawad, SK Chairperson">
+        <input type="text" id="position" name="position" class="form-input" value="<?= esc(field_value('position', $old, $official)) ?>" required placeholder="e.g. Punong Barangay, Barangay Kagawad, SK Chairperson">
     </div>
 
     <div class="form-group">
-        <label for="status">Status</label>
-        <select id="status" name="status" class="form-select">
-            <option value="">-- Select --</option>
-            <option value="1" <?= field_value('status', $old, $official) === '1' ? 'selected' : '' ?>>Active</option>
-            <option value="0" <?= field_value('status', $old, $official) === '0' ? 'selected' : '' ?>>Inactive</option>
+        <label for="status">Status *</label>
+        <select id="status" name="status" class="form-select" required>
+            <option value="1" <?= field_value('status', $old, $official, '1') === '1' ? 'selected' : '' ?>>Active</option>
+            <option value="0" <?= field_value('status', $old, $official, '1') === '0' ? 'selected' : '' ?>>Inactive</option>
         </select>
     </div>
 
@@ -133,9 +129,8 @@ function field_value(string $name, array $old, array $official, string $default 
         <label for="vaccination_status">Vaccination Status</label>
         <select id="vaccination_status" name="vaccination_status" class="form-select">
             <option value="">-- Select --</option>
-            <?php $vs_options = ['0' => 'Not Vaccinated', '1' => 'Partially Vaccinated', '2' => 'Fully Vaccinated', '3' => 'Fully Vaccinated + Booster']; ?>
-            <?php foreach ($vs_options as $val => $label): ?>
-                <option value="<?= esc($val) ?>" <?= field_value('vaccination_status', $old, $official) === $val ? 'selected' : '' ?>><?= esc($label) ?></option>
+            <?php foreach (VACCINATION_LABELS as $val => $label): ?>
+                <option value="<?= $val ?>" <?= field_value('vaccination_status', $old, $official) === (string)$val ? 'selected' : '' ?>><?= esc($label) ?></option>
             <?php endforeach; ?>
         </select>
     </div>
@@ -175,44 +170,3 @@ function field_value(string $name, array $old, array $official, string $default 
         <a href="index.php" class="btn btn-secondary">Cancel</a>
     </div>
 </form>
-
-<script>
-    document.getElementById('official-form').addEventListener('submit', function (e) {
-        var firstname = document.getElementById('firstname').value.trim();
-        var lastname = document.getElementById('lastname').value.trim();
-        var position = document.getElementById('position').value.trim();
-        var email = document.getElementById('email').value.trim();
-        var dob = document.getElementById('dob').value;
-
-        if (!firstname || !lastname || !position) {
-            e.preventDefault();
-            alert('First name, last name, and position are required.');
-            return;
-        }
-        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            e.preventDefault();
-            alert('Please enter a valid email address.');
-            return;
-        }
-        var startTerm = parseInt(document.getElementById('start_term').value, 10);
-        var endTerm = parseInt(document.getElementById('end_term').value, 10);
-        var maxYears = <?= OFFICIAL_TERM_DEFAULT_YEARS ?>;
-        <?= 'var termRules = ' . json_encode(OFFICIAL_TERM_RULES) . ';' ?>
-
-        for (var i = 0; i < termRules.length; i++) {
-            if (new RegExp(termRules[i][0], 'i').test(position)) {
-                maxYears = termRules[i][1];
-                break;
-            }
-        }
-        if (!isNaN(startTerm) && !isNaN(endTerm) && endTerm - startTerm > maxYears) {
-            e.preventDefault();
-            alert('A term for this position cannot be longer than ' + maxYears + ' years.');
-            return;
-        }
-        if (dob && isNaN(new Date(dob).getTime())) {
-            e.preventDefault();
-            alert('Please enter a valid date of birth.');
-        }
-    });
-</script>
