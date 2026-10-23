@@ -784,13 +784,17 @@ scripts, not by clicking, so this is the real click-through.
 
 ### M4. Census rounds
 Run `php scripts/migrations/migrate-survey-rounds.php --apply` and `php scripts/migrations/migrate-permissions.php --apply` first.
-- [ ] As Secretary, **Census > Census Rounds** > open a round with a name and dates; opening a second
-      one while it is open is refused. The BHW has no Open form.
+- [ ] As Chairman, **Census > Census Rounds** > schedule a round with a name and dates; scheduling a second
+      one while it is open is refused. The Secretary and the BHW have no schedule form.
 - [ ] On the round page the household list opens on **Not yet counted**. Tick households and **Mark selected as
       counted**: the progress bar, the per-sitio table and the household's "Counted" column update. **Remove mark** undoes it.
 - [ ] A household with no Head, or with members whose position is blank, shows that in the list.
-- [ ] The BHW can mark but has no **Close round** button; the Chairman or Secretary does, and its confirmation
-      names how many households are not yet counted.
+- [ ] The BHW can mark but has no **Close round** button (the Head BHW does); the Chairman does too, and its
+      confirmation names how many households are not yet counted.
+- [ ] As Secretary, the round page and Census Rounds list have no **Start field work** button and no tick boxes to mark
+      households. Opening `fieldwork.php?id=<round>` goes back to the round page with a message; a household opened from
+      Census Review shows its checklist and waiting changes but no form, no "check with them" or "still update it" notes,
+      and a back link to the round page. A direct POST of `controller.php?action=fw_save` or `action=mark` is refused (403).
 - [ ] After closing, the round is read-only (no checklist, no mark buttons), shows "totals as of", and **Print** works.
       Edit a resident afterwards: the closed round's numbers do not move.
 - [ ] The System Administrator cannot open Census Rounds.
