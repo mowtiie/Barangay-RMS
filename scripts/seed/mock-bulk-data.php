@@ -267,35 +267,25 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
             email, contact_no, sitio, vaccination_status, occupation, position, status, start_term, end_term, house_no, voter_status, precinct_no, date_added, archive)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
-    $real_staff = $pdo->prepare('SELECT fname, mname, lname, email, contact_no FROM users WHERE id = ?');
     $employee_count = min($n, count($plan));
     for ($i = 1; $i <= $employee_count; $i++) {
+        if (in_array($i, [1, 17, 19], true)) {
+            continue; // the real Punong Barangay, Secretary and first Health Worker, added with their accounts
+        }
         $pos = $plan[$i - 1];
         $sex = in_array($pos, ['SK Chairperson', 'SK Kagawad'], true) ? mk_pick(['male', 'female']) : (($i % 3 === 0) ? 'female' : 'male');
         [$first, $mid, $last] = mk_person($sex, $used_people);
-        if ($i === 1) {
-            [$first, $mid, $last] = ['Dave Andrew', 'Pascual', 'Ferrer'];
-        }
-        // The Secretary and the first Health Worker are the real staff accounts, so both lists agree.
-        $real = [17 => $sec, 19 => $bhw][$i] ?? null;
-        $real_row = null;
-        if ($real) {
-            $real_staff->execute([$real]);
-            if ($real_row = $real_staff->fetch()) {
-                [$first, $mid, $last] = [$real_row['fname'], $real_row['mname'], $real_row['lname']];
-            }
-        }
         $sk = in_array($pos, ['SK Chairperson', 'SK Kagawad'], true);
         $age = $sk ? mk_rnd(18, 24) : mk_rnd(28, 62);
-        $past = ($i % 19 === 0) && !$real_row;
-        $archived = ($i % 24 === 0) && !$real_row;
+        $past = ($i % 19 === 0);
+        $archived = ($i % 24 === 0);
         $elected = $sk || in_array($pos, ['Punong Barangay', 'Barangay Kagawad'], true);
         $health_worker = $pos === 'Barangay Health Worker';
         [$term_start, $term_end] = $past ? [2022, 2025] : ($elected ? [2026, 2030] : ($health_worker ? [null, null] : [2026, 2028]));
         $ins->execute([
             $first, $mid, $last, mk_dob_for_age($age), $sex === 'female' ? 'Female' : 'Male', $sk ? 'Single' : mk_pick(['Married', 'Married', 'Single', 'Widowed']),
-            'Roman Catholic', 'Filipino', 'Lian', 'Batangas', $real_row['email'] ?? mk_email($first, $last, $i + 100), $real_row['contact_no'] ?? mk_phone('off', $i),
-            $real_row && $health_worker ? $sitios[0] : mk_pick($sitios), mk_pick([2, 2, 3]), $sk ? 'Student' : mk_pick(['Farmer', 'Teacher', 'Businessperson', 'Tricycle driver', 'Retired']), $pos,
+            'Roman Catholic', 'Filipino', 'Lian', 'Batangas', mk_email($first, $last, $i + 100), mk_phone('off', $i),
+            mk_pick($sitios), mk_pick([2, 2, 3]), $sk ? 'Student' : mk_pick(['Farmer', 'Teacher', 'Businessperson', 'Tricycle driver', 'Retired']), $pos,
             ($past || $archived) ? 0 : 1, $term_start, $term_end, (string) mk_rnd(1, 120), 'Registered', sprintf('%04dA', mk_rnd(1, 12)), mk_ago(30, 300),
             $archived ? mk_ago(1, 10) : null,
         ]);
