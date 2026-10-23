@@ -48,6 +48,11 @@ Source of truth for the system: `CLAUDE.md`, `docs/MODULE_SPEC.md`,
 | Household and Revenue | One module in the scope | Two separate modules (2.5, 2.6) | done (revised copy) |
 | Reports | 5 + Audit Trail | 6 + Audit Trail (adds Deceased Residents); CSV and print-to-PDF export | todo |
 | Residents | Add / update / archive | Plus weeding (deceased, moved out) | todo, adviser |
+| Census Rounds (2.5.1) | Not in the paper | A scheduled household sweep (a DILG request triggers it). The Chairman schedules and closes a round (the Head BHW can also close it); the BHW does the house visits and marks each household counted; the Secretary only views progress and approves the member changes a visit proposes. Closing freezes the totals. | todo, adviser |
+| Field Work (house visit) | Not in the paper | BHW screen per household: toilet, water and garbage, members' role, family, education and work. Member changes go to the Secretary for review; facilities save directly. | todo, adviser |
+| Sitio Health Workers (2.5.3) and Head BHW | Not in the paper (it mentions a BHW per "purok") | Each sitio has one BHW. The Head BHW assigns them, and the Chairman names the Head BHW. A household belongs to its sitio's BHW. Adds `sitios.bhw_user_id` and `users.is_head_bhw`. | todo, adviser |
+| CBMR (2.5.2) | Not in the paper | Quarterly Community Based Monitoring Report. Population, household and facility lines are counted from the roster; health lines (pregnancy, nutrition, immunization, TB and so on) are totals the BHW or Secretary types, with no per-person health data. Submitting freezes it. Adds `cbmr_reports`. | todo, adviser |
+| BHW access | BHW inputs and updates resident information | Beyond the approved role table: household view/add/edit, Field Work, CBMR, marking households counted, a read-only resident record (roster fields only) and the Household Composition and Educational Attainment reports. The adviser's approval is not on file. | adviser |
 | Not in the paper | | Fees, Barangay Settings, data retention, signatures and seals, payment acknowledgement, notification bell, dark mode, RSS feed | todo |
 
 ## 4. Data dictionary

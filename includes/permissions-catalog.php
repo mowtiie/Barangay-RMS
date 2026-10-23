@@ -104,9 +104,8 @@ function permission_modules(): array
                 'decide' => 'Verify & merge / reject a submission',
             ],
         ],
-        // 2026-10-09: the one-time household sweep a DILG request triggers
-        // (includes/survey-rounds.php). The BHW marks households surveyed;
-        // opening and closing a round is for the Chairman and Secretary.
+        // The household sweep a DILG request triggers (includes/survey-rounds.php). Only the BHW does field work
+        // and marks households counted; the Chairman schedules and closes a round (a Head BHW can also close it).
         'survey_rounds' => [
             'label'   => 'Census Rounds',
             'group'   => 'Services',
@@ -337,7 +336,7 @@ function permission_default_grants(): array
         // review, print and can reopen a submitted one (the Secretary can
         // also enter). The System Administrator has none.
         ['cbmr.view', 'cbmr.edit', 'cbmr.submit', 'cbmr.reopen'],
-        ['survey_rounds.view', 'survey_rounds.mark'],
+        ['survey_rounds.view'],
         ['sitio_bhw.view'],
         ['court_reservations.view', 'court_reservations.manage', 'court_reservations.blocked_dates'],
         $reports

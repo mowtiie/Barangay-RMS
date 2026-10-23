@@ -46,7 +46,7 @@ switch ($_GET['action'] ?? '') {
         handle_close();
         break;
     case 'fw_save':
-        require_permission('survey_rounds.view');
+        require_permission('survey_rounds.mark');
         handle_fieldwork_save();
         break;
     default:

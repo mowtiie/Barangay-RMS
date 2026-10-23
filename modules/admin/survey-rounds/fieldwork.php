@@ -28,6 +28,9 @@ $errors = $flash['errors'];
 $old = $flash['old'];
 
 $household_id = (int) ($_GET['household'] ?? 0);
+if (!$can_mark && ($household_id <= 0 || !has_permission('survey_review.decide'))) {
+    redirect('round.php?id=' . $round_id, 'Field work is done by the Health Workers.', 'info');
+}
 $household = $household_id > 0 ? fieldwork_household($pdo, $household_id) : null;
 if ($household_id > 0 && !$household) {
     redirect('fieldwork.php?id=' . $round_id, 'That household is not part of this round.', 'error');
@@ -255,6 +258,7 @@ $self = 'fieldwork.php?id=' . $round_id;
                         </div>
                     <?php endif; ?>
 
+                    <?php if ($can_mark): ?>
                     <form method="post" action="controller.php?action=fw_save&amp;id=<?= $round_id ?>" data-warn-unsaved>
                         <?= csrf_input() ?>
                         <input type="hidden" name="household_id" value="<?= $household_id ?>">
@@ -357,6 +361,7 @@ $self = 'fieldwork.php?id=' . $round_id;
                             <?php endif; ?>
                         </div>
                     </form>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
         </div>

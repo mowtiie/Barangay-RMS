@@ -104,7 +104,7 @@ $message = get_message();
                                     </td>
                                     <td><?= $t ? esc(survey_round_progress_text((int) $t['surveyed'], (int) $t['households'])) : '' ?></td>
                                     <td class="nowrap">
-                                        <?php if ($is_open): ?><a class="btn btn-primary" href="fieldwork.php?id=<?= (int) $r['id'] ?>">Start field work</a><?php endif; ?>
+                                        <?php if ($is_open && has_permission('survey_rounds.mark')): ?><a class="btn btn-primary" href="fieldwork.php?id=<?= (int) $r['id'] ?>">Start field work</a><?php endif; ?>
                                         <a class="btn btn-secondary" href="round.php?id=<?= (int) $r['id'] ?>"><?= $is_open ? 'Round totals' : 'View results' ?></a>
                                     </td>
                                 </tr>
