@@ -182,8 +182,8 @@ $message = get_message();
                                             <span class="badge" style="background-color:<?= get_official_status_badge_color($is_active ? 1 : 0) ?>;"><?= $is_active ? 'Active' : 'Inactive' ?></span>
                                         </td>
                                     <?php endif; ?>
-                                    <td><?= (int)$o['start_term'] ?? '' ?></td>
-                                    <td><?= (int)$o['end_term'] ?? '' ?></td>
+                                    <td><?= $o['start_term'] ? (int)$o['start_term'] : '—' ?></td>
+                                    <td><?= $o['end_term'] ? (int)$o['end_term'] : '—' ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
