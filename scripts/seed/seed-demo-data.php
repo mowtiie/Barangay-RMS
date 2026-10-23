@@ -85,13 +85,13 @@ if ($mode === null) {
 // [role, first, middle, last, username, password HASH, email, contact_no]. Reachable emails and numbers on purpose:
 // every login asks for a one-time code by email (docs/plans/OTP_PLAN.md).
 $real_staff = [
-    ROLE_ADMIN     => ['Vrixzandro', 'Cunamay', 'Eliponga', 'vrixzandro.eliponga05', '$argon2id$v=19$m=65536,t=4,p=1$RXVyZ2VFNjJEVU9XRFRuQQ$i0r6ekvkAqUyUvhd7FoQKr8Z2i+lfxs55+xRNLE8hBc', 'mowtiie.dev@gmail.com', '09270725460'],
-    ROLE_CHAIRMAN  => ['Dave Andrew', 'Pascual', 'Ferrer', 'dave.ferrer82', '$argon2id$v=19$m=65536,t=4,p=1$NWE1L0dKYWdkbW9VYWNEbA$2TEPBO6o4Uo/pLIFOjaMrgeCAEIcS2CmLjb+ZiPOei0', 'ferrerd324@gmail.com', '09458041231'],
-    ROLE_SECRETARY => ['Tristan Jude', 'Macapagal', 'Cabasis', 'tristan.cabasis23', '$argon2id$v=19$m=65536,t=4,p=1$RG1XQzQ4SGk1bHV1NE9wLg$P0ejngKDMfuDqneDUJ+gjEUXig09MddhAiSNxjDDJVg', 'tristancabasis101@gmail.com', '09816603665'],
-    ROLE_BHW       => ['John Carlo', 'Perez', 'Perez', 'carlo.perez28', '$argon2id$v=19$m=65536,t=4,p=1$cm1CYlYzQmtROU1RZWIxQw$gY/rEuSypELLkeCw6gCOIBqo2/Ox7VzPi+oHNJ9Xz8Q', 'johncarloperez451@gmail.com', '09567727326'],
+    ROLE_ADMIN     => ['Vrixzandro', 'Cunamay', 'Eliponga', 'vrix.eliponga', '$argon2id$v=19$m=65536,t=4,p=1$Q29wUi8yc2dNb2QxUHdzTw$30b+7pyWgA4IXQHFMh5w9QrncdfNWuUdRRzsoAUAikA', 'mowtiie.dev@gmail.com', '09270725460'],
+    ROLE_CHAIRMAN  => ['Dave Andrew', 'Pascual', 'Ferrer', 'dave.ferrer', '$argon2id$v=19$m=65536,t=4,p=1$UWxHaTdiWmFLeU5xcG4vWA$Rr5Xfqwh0x0mOjAToXbIRwDv/Hc/YJssNnuMHYGk2Ak', 'ferrerd324@gmail.com', '09458041231'],
+    ROLE_SECRETARY => ['Tristan Jude', 'Macapagal', 'Cabasis', 'tristan.cabasis', '$argon2id$v=19$m=65536,t=4,p=1$QjlJbnZraTdNQkZKQmtTQg$snFsec32amYnJsT5xAqGJaierhlZFzVE7r4FFuSmhkY', 'tristancabasis101@gmail.com', '09816603665'],
+    ROLE_BHW       => ['John Carlo', 'Perez', 'Perez', 'carlo.perez', '$argon2id$v=19$m=65536,t=4,p=1$S1I3WExJcXQ5YTJVWTJ6Zg$z7zNG5SaWz5hrkEkNLIUSFN18HH/Gq3SpM4X1bFehOg', 'johncarloperez451@gmail.com', '09567727326'],
 ];
 // [first, middle, last, username, password HASH, email, contact_no]
-$real_resident = ['Juan', 'Dela Cruz', 'Ramos', 'juan.delacruz22', '$argon2id$v=19$m=65536,t=4,p=1$MUdsUk5YUnlPbnJGRWR0cw$v9G8Qj40m+qJX4XIgd1Edwvh3zdi7HCKwthjgickqLU', 'serbissco@gmail.com', '09695692347'];
+$real_resident = ['Juan', 'Dela Cruz', 'Ramos', 'juan.delacruz', '$argon2id$v=19$m=65536,t=4,p=1$V0hmcDRpSElEbkhNVERsTw$9Z3ojeoJZB8o6RKSiD+Ut7e6Opy7CPtQYocUYNMIWFg', 'serbissco@gmail.com', '09695692347'];
 
 $staff_plan = [];
 foreach ($real_staff as $role => $row) {

@@ -40,8 +40,8 @@ def main(only=None):
     subprocess.run([PHP, 'scripts/setup/setup-database.php', '--apply', '--drop'], cwd=app, check=True, capture_output=True)
     subprocess.run([PHP, 'scripts/seed/seed-demo-data.php', '--mode=mock', '--yes', '--bulk=50'], cwd=app, check=True, capture_output=True, text=True)
     # the suites log in as these test names with random passwords (the seeded demo logins are not used here)
-    names = [('users', 'vrixzandro.eliponga05', 'mock.admin'), ('users', 'dave.ferrer82', 'mock.chairman'), ('users', 'tristan.cabasis23', 'mock.secretary'),
-             ('users', 'carlo.perez28', 'mock.bhw'), ('resident_records', 'juan.delacruz22', 'mock.resident')]
+    names = [('users', 'vrix.eliponga', 'mock.admin'), ('users', 'dave.ferrer', 'mock.chairman'), ('users', 'tristan.cabasis', 'mock.secretary'),
+             ('users', 'carlo.perez', 'mock.bhw'), ('resident_records', 'juan.delacruz', 'mock.resident')]
     creds = []
     for table, old, new in names:
         pw = 'Aa1!' + secrets.token_hex(6)

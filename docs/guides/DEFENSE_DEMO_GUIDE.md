@@ -39,11 +39,11 @@ These are the real accounts the seeder creates (see Chapter 0). Their emails rec
 
 | Role | Person in the story | Username |
 |---|---|---|
-| Resident | Juan Dela Cruz Ramos, House 12, Sitio Aplaya | `juan.delacruz22` |
-| Barangay Secretary | Tristan Jude Macapagal Cabasis | `tristan.cabasis23` |
-| Barangay Health Worker | John Carlo Perez Perez | `carlo.perez28` |
-| Barangay Chairman | Dave Andrew Pascual Ferrer | `dave.ferrer82` |
-| System Administrator | Vrixzandro Cunamay Eliponga | `vrixzandro.eliponga05` |
+| Resident | Juan Dela Cruz Ramos, House 12, Sitio Aplaya | `juan.delacruz` |
+| Barangay Secretary | Tristan Jude Macapagal Cabasis | `tristan.cabasis` |
+| Barangay Health Worker | John Carlo Perez Perez | `carlo.perez` |
+| Barangay Chairman | Dave Andrew Pascual Ferrer | `dave.ferrer` |
+| System Administrator | Vrixzandro Cunamay Eliponga | `vrix.eliponga` |
 | New resident (registers live) | Maribel Torres Aguilar | `maribel.aguilar` (password `Demo-Pass-2026`, chosen at registration) |
 
 Staff log in at `<site>/staff` (or the private staff host when `STAFF_HOST` is set). Residents log in from the **Login** button on the Home page.
@@ -122,7 +122,7 @@ Do this the day before and again one hour before.
 
 ### 1.5 Log in as Juan and request a document
 - **Where:** Home page **Login**, then **Document Request** in the sidebar.
-- **Do:** Log in as `juan.delacruz22`. On **Request a Document** choose **Barangay Clearance**,
+- **Do:** Log in as `juan.delacruz`. On **Request a Document** choose **Barangay Clearance**,
   choose a Purpose such as "Employment", fill in the emergency contact (Contact person and phone),
   and press the payment button (labelled "Continue to payment").
 - **Say:** "Online documents need no staff approval. They are issued the moment payment is
@@ -162,7 +162,7 @@ Do this the day before and again one hour before.
 
 ## Chapter 2: Barangay Secretary (6 minutes)
 
-Use the incognito window. Log in at `<site>/staff` as `tristan.cabasis23`.
+Use the incognito window. Log in at `<site>/staff` as `tristan.cabasis`.
 
 ### 2.1 Verify the new resident
 - **Where:** **Records**, **Resident Verification**.
@@ -225,7 +225,7 @@ Use the incognito window. Log in at `<site>/staff` as `tristan.cabasis23`.
 
 ## Chapter 3: Barangay Health Worker (5 minutes)
 
-Log out and log in as `carlo.perez28`.
+Log out and log in as `carlo.perez`.
 
 ### 3.1 The household visit list
 - **Where:** **Census**, **Census Rounds**, then **Start field work**.
@@ -272,7 +272,7 @@ Log out and log in as `carlo.perez28`.
 - **Expect:** The counter drops as you type.
 
 ### 3.7 Back to the Secretary (60 seconds)
-- **Where:** Log out, log in as `tristan.cabasis23`, open **Census Review**.
+- **Where:** Log out, log in as `tristan.cabasis`, open **Census Review**.
 - **Do:** Press the **HH-0015** link in the blue banner ("Changes from household visits are waiting"), then **Approve the changes that are ready**.
 - **Say:** "The Secretary sees the old and new value of every change from the visit and approves
   them in one click. Anything unusual, for example two heads, stays for a closer look."
@@ -282,7 +282,7 @@ Log out and log in as `carlo.perez28`.
 
 ## Chapter 4: Barangay Chairman (4 minutes)
 
-Log out and log in as `dave.ferrer82`.
+Log out and log in as `dave.ferrer`.
 
 ### 4.1 Officials and blotter
 - **Where:** **Records**, **Barangay Employee**, then **Blotter**.
@@ -329,7 +329,7 @@ Log out and log in as `dave.ferrer82`.
 
 ## Chapter 5: System Administrator (2 minutes)
 
-Log out and log in as `vrixzandro.eliponga05`.
+Log out and log in as `vrix.eliponga`.
 
 ### 5.1 What the Administrator can reach
 - **Where:** The sidebar.

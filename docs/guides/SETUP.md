@@ -114,7 +114,7 @@ anywhere in the repo. The emails must be **real and reachable**, every
 login asks for a code sent there (`docs/plans/OTP_PLAN.md`).
 
 **The demo set** (`--mode=mock`) adds the same four accounts and the resident, plus the System
-Administrator (`vrixzandro.eliponga05`), so there is one login per role, and the four announcements.
+Administrator (`vrix.eliponga`), so there is one login per role, and the four announcements.
 The emails and numbers of these five are reachable, so every login code reaches a real inbox (mail must
 be set up, or use `OTP_ENABLED=0` for a quick test). Only hashes are stored. Use only one of the two
 modes per database, since they share the same accounts.
@@ -134,7 +134,7 @@ position in the family, a few households without a mother or female guardian (so
 Composition report has numbers) and one with no positions recorded, household toilet / water / garbage facilities (a
 few left blank), the current education levels, a closed and an open census round, three quarterly CBMR reports (a
 draft for the last finished quarter so the reminder shows, one on time, one late), and four household reports from
-`juan.delacruz22`, who is the Head of their own household. The database needs the roster, CBMR and survey-round tables
+`juan.delacruz`, who is the Head of their own household. The database needs the roster, CBMR and survey-round tables
 first (a fresh `setup-database.php` import has them; otherwise run the three `migrate-*.php` scripts).
 
 ```
