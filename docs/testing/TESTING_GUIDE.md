@@ -239,7 +239,7 @@ login sends a code to the account's email, so keep that mailbox open
 | Secretary | `modules/admin/login.php` | seeded Secretary |
 | Resident (Verified) | `modules/resident/login.php` | seeded resident |
 
-Only one seeded resident exists. Scenarios below that name `juan.delacruz22`
+Only one seeded resident exists. Scenarios below that name `juan.delacruz`
 mean this resident, and ones that need a second resident need
 you to register another through the portal and have the Secretary verify
 them.
@@ -271,7 +271,7 @@ prints their own numbered copies (default 3, set on Barangay Settings).
 
 1. As `secretary`: **Fees & Validity** → set **Barangay ID** to ₱0 for
    this step (restore it afterwards).
-2. Log in as `juan.delacruz22` → Services → Document Request.
+2. Log in as `juan.delacruz` → Services → Document Request.
    **Expected:** it opens on the **Request a Document** tab (or **My
    Documents** if they have something to print or pay); an "Issued to …"
    line shows the name, birth date and place of birth from the verified
@@ -388,7 +388,7 @@ signature check failed (wrong `PAYMONGO_WEBHOOK_SECRET`, see
 
 ### B1. Resident books a slot
 
-1. Log in as `juan.delacruz22` → Services → Court Reservation.
+1. Log in as `juan.delacruz` → Services → Court Reservation.
 2. **Expected:** month calendar, all future days green (open) except any
    already blocked/booked; past days greyed and non-clickable.
 3. Click an open day → booking form appears below (date pre-filled).
@@ -415,11 +415,11 @@ signature check failed (wrong `PAYMONGO_WEBHOOK_SECRET`, see
    number on that test resident record) and a row is written to `sms_log`
    either way (check via phpMyAdmin). Blank `SEMAPHORE_API_KEY` = row
    written, no real SMS sent, see `includes/sms-helper.php`.
-3. `juan.delacruz22` → My Reservations. **Expected:** status Approved.
+3. `juan.delacruz` → My Reservations. **Expected:** status Approved.
 
 ### B3. Double-booking is refused
 
-1. As `juan.delacruz22` (or a second resident), try to book the **exact same**
+1. As `juan.delacruz` (or a second resident), try to book the **exact same**
    date + start + end time as the request approved in B2.
    **Expected:** refused at submit, "someone already has this slot" /
    equivalent message. This is a DB-level UNIQUE-constraint guard

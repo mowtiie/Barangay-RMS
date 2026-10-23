@@ -151,7 +151,7 @@ line("\n4. Final touches and checks...");
 require_once $root . '/config/db.php'; // $pdo, now that the database exists
 
 $pdo->exec("UPDATE users SET is_head_bhw = 0");
-$pdo->exec("UPDATE users SET is_head_bhw = 1 WHERE username = 'carlo.perez28' AND archive IS NULL");
+$pdo->exec("UPDATE users SET is_head_bhw = 1 WHERE username = 'carlo.perez' AND archive IS NULL");
 
 require_once $root . '/includes/constants.php';
 require_once $root . '/includes/document-signatory.php';
@@ -185,7 +185,7 @@ $checks = [
     ['The Health Worker covers a sitio', $count("SELECT COUNT(*) FROM sitios WHERE bhw_user_id IS NOT NULL AND archive IS NULL") >= 1],
     ['Seven sitios', $count("SELECT COUNT(*) FROM sitios WHERE archive IS NULL") >= 7],
     ['Residents seeded', $count("SELECT COUNT(*) FROM resident_records WHERE archive IS NULL") >= $bulk],
-    ['A verified portal login (juan.delacruz22)', $count("SELECT COUNT(*) FROM resident_records WHERE username = 'juan.delacruz22' AND verification_status = 'Verified'") === 1],
+    ['A verified portal login (juan.delacruz)', $count("SELECT COUNT(*) FROM resident_records WHERE username = 'juan.delacruz' AND verification_status = 'Verified'") === 1],
     ['A scheduled census round and a closed one', $count("SELECT COUNT(*) FROM survey_rounds WHERE status = 'Open'") === 1 && $count("SELECT COUNT(*) FROM survey_rounds WHERE status = 'Closed'") >= 1],
     ['CBMR reports', $count("SELECT COUNT(*) FROM cbmr_reports") >= 3],
     ['Announcements', $count("SELECT COUNT(*) FROM announcements") >= 4],

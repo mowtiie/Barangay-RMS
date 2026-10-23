@@ -85,13 +85,13 @@ if ($mode === null) {
 // [role, first, middle, last, username, password HASH, email, contact_no]. Reachable emails and numbers on purpose:
 // every login asks for a one-time code by email (docs/plans/OTP_PLAN.md).
 $real_staff = [
-    ROLE_ADMIN     => ['Vrixzandro', 'Cunamay', 'Eliponga', 'vrixzandro.eliponga05', 'REDACTED-HASH', 'user5@example.com', '09000000004'],
-    ROLE_CHAIRMAN  => ['Dave Andrew', 'Pascual', 'Ferrer', 'dave.ferrer82', 'REDACTED-HASH', 'user1@example.com', '09000000001'],
-    ROLE_SECRETARY => ['Tristan Jude', 'Macapagal', 'Cabasis', 'tristan.cabasis23', 'REDACTED-HASH', 'user2@example.com', '09000000002'],
-    ROLE_BHW       => ['John Carlo', 'Perez', 'Perez', 'carlo.perez28', 'REDACTED-HASH', 'user3@example.com', '09000000003'],
+    ROLE_ADMIN     => ['Vrixzandro', 'Cunamay', 'Eliponga', 'vrix.eliponga', 'REDACTED-HASH', 'user5@example.com', '09000000004'],
+    ROLE_CHAIRMAN  => ['Dave Andrew', 'Pascual', 'Ferrer', 'dave.ferrer', 'REDACTED-HASH', 'user1@example.com', '09000000001'],
+    ROLE_SECRETARY => ['Tristan Jude', 'Macapagal', 'Cabasis', 'tristan.cabasis', 'REDACTED-HASH', 'user2@example.com', '09000000002'],
+    ROLE_BHW       => ['John Carlo', 'Perez', 'Perez', 'carlo.perez', 'REDACTED-HASH', 'user3@example.com', '09000000003'],
 ];
 // [first, middle, last, username, password HASH, email, contact_no]
-$real_resident = ['Juan', 'Dela Cruz', 'Ramos', 'juan.delacruz22', 'REDACTED-HASH', 'user4@example.com', '09000000005'];
+$real_resident = ['Juan', 'Dela Cruz', 'Ramos', 'juan.delacruz', 'REDACTED-HASH', 'user4@example.com', '09000000005'];
 
 $staff_plan = [];
 foreach ($real_staff as $role => $row) {
