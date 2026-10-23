@@ -150,6 +150,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             z-index: -1;
         }
 
+        .readonly-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+        }
+
         .login-card {
             background: var(--color-surface);
             padding: 32px;
