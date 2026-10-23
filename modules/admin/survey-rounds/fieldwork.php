@@ -126,7 +126,9 @@ $self = 'fieldwork.php?id=' . $round_id;
             <?php render_admin_sidebar('survey_rounds'); ?>
 
             <div class="main-content">
-                <?php if ($household): ?>
+                <?php if ($household && !$can_mark): ?>
+                    <p><a href="round.php?id=<?= $round_id ?>" class="back-link">&larr; Round totals and results</a></p>
+                <?php elseif ($household): ?>
                     <p><a href="<?= esc($self . ($sitio !== '' ? '&sitio=' . urlencode($sitio) : '') . $whose_q) ?>" class="back-link">&larr; Back to the household list</a></p>
                 <?php else: ?>
                     <p><a href="round.php?id=<?= $round_id ?>" class="back-link">&larr; Round totals and results</a></p>
@@ -219,12 +221,13 @@ $self = 'fieldwork.php?id=' . $round_id;
 
                 <?php else: ?>
                     <?php $owner_id = null; $owner_name = null; foreach ($all as $one) { if ((int) $one['id'] === $household_id) { $owner_id = $one['owner_user_id']; $owner_name = $one['owner_name']; $owner_sitio = $one['owner_sitio']; } } ?>
-                    <?php if ($owner_id !== null && (int) $owner_id !== $me): ?>
+                    <?php if (!$can_mark): ?>
+                    <?php elseif ($owner_id !== null && (int) $owner_id !== $me): ?>
                         <div class="alert alert-info">This household is in <strong><?= esc($owner_name) ?></strong>'s sitio (<?= esc($owner_sitio) ?>). Check with them before you change it, so two people do not fill it in.</div>
                     <?php elseif ($owner_id === null && $coverage): ?>
                         <div class="alert alert-info">No Health Worker has been given this household's sitio yet.</div>
                     <?php endif; ?>
-                    <?php if ($already_done): ?>
+                    <?php if ($already_done && $can_mark): ?>
                         <div class="alert alert-info">This household is already marked as counted. You can still update it.</div>
                     <?php endif; ?>
 

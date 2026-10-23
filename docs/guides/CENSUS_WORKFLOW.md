@@ -240,7 +240,7 @@ The Administrator has no role in collecting or reporting census data.
 
 | Situation | What the system does | What to do |
 |---|---|---|
-| No round is open | **Start field work** is not offered. Households and BHW Intake still work. | Secretary or Chairman opens a round. |
+| No round is open | **Start field work** is not offered. Households and BHW Intake still work. | The Chairman schedules a round. |
 | A round is already open | A second cannot be opened. | Close the current one first. |
 | Target date has passed | A "Past target date" label appears. Nothing is blocked. | Finish the visits or close the round. |
 | A household was marked by mistake | Its card shows Done. | **Remove mark** on the round page, then visit again. |
