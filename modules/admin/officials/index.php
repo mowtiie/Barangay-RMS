@@ -6,18 +6,12 @@ require_permission('officials.view');
 
 $search = trim($_GET['q'] ?? '');
 
-// Status filter. Defaults to Active (currently serving) so past-term /
-// inactive officials don't clutter the working list, same defaulting
-// shape as Resident Records' residency-status filter.
 $status_options = ['Active', 'Inactive', 'All'];
 $status_filter = $_GET['status'] ?? 'Active';
 if (!in_array($status_filter, $status_options, true)) {
     $status_filter = 'Active';
 }
 
-// The Status column only earns its place when the list can hold more than
-// one status. In the default "Active" view every row would read "Active",
-// so drop the column there (the filter chip already says as much).
 $show_status_col = $status_filter !== 'Active';
 
 $page = max(1, (int)($_GET['page'] ?? 1));
@@ -27,10 +21,9 @@ $offset = ($page - 1) * $per_page;
 $where = 'archive IS NULL';
 $params = [];
 if ($search !== '') {
-    $where .= ' AND (firstname LIKE ? OR lastname LIKE ?)';
+    $where .= ' AND (firstname LIKE ? OR midname LIKE ? OR lastname LIKE ? OR position LIKE ?)';
     $like = '%' . $search . '%';
-    $params[] = $like;
-    $params[] = $like;
+    array_push($params, $like, $like, $like, $like);
 }
 if ($status_filter === 'Active') {
     $where .= ' AND status = 1';
@@ -43,7 +36,6 @@ $count_stmt->execute($params);
 $total = (int)$count_stmt->fetch()['c'];
 $total_pages = max(1, (int)ceil($total / $per_page));
 
-// Column sort (see resolve_sort() / sort_th() in includes/list-controls.php).
 $sort = resolve_sort([
     'id'       => 'id',
     'first'    => 'firstname',
@@ -71,11 +63,6 @@ $stmt->bindValue($param_index++, $offset, PDO::PARAM_INT);
 $stmt->execute();
 $officials = $stmt->fetchAll();
 
-/**
- * Same badge-color pattern as get_role_badge_color() in users/index.php
- * and get_status_badge_color() in blotters/index.php, each page owns
- * its own color mapping for the statuses it displays.
- */
 function get_official_status_badge_color(int $status): string {
     return $status === 1 ? 'var(--color-success)' : 'var(--color-text-light)';
 }
@@ -114,7 +101,7 @@ $message = get_message();
                 <?php render_filter_bar([
                     'search'  => [
                         'value'       => $search,
-                        'placeholder' => 'Search by name…',
+                        'placeholder' => 'Search by name or position…',
                         'label'       => 'Search barangay employees',
                     ],
                     'filters' => [
