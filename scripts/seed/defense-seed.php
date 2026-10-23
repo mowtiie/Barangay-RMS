@@ -193,6 +193,14 @@ $checks = [
     ['Contact details, seals and the Punong Barangay signature set', $count("SELECT COUNT(*) FROM barangay_settings WHERE setting_key IN ('contact_phone','contact_email','privacy_contact_name','privacy_contact_phone','seal_barangay','seal_municipal') AND setting_value <> ''") === 6
         && $count("SELECT COUNT(*) FROM document_signatories WHERE archive IS NULL AND signatory_name <> '' AND signature_path IS NOT NULL") === 1
         && is_file($images_dir . '/' . $demo_images['seal_barangay']) && is_file($images_dir . '/' . $demo_images['seal_municipal']) && is_file($images_dir . '/' . $demo_signature)],
+    ['The real Chairman, Secretary and Health Worker are in Barangay Employee Records', $count("SELECT COUNT(*) FROM officials_staffs o JOIN users u ON u.fname = o.firstname AND u.lname = o.lastname AND u.email = o.email
+        WHERE o.archive IS NULL AND o.status = 1 AND u.archive IS NULL AND o.position IN ('Punong Barangay','Barangay Secretary','Barangay Health Worker')") === 3],
+    ['One active Punong Barangay, Secretary, Treasurer and SK Chairperson', $count("SELECT COUNT(*) FROM officials_staffs WHERE archive IS NULL AND status = 1 AND position IN ('Punong Barangay','Barangay Secretary','Barangay Treasurer','SK Chairperson')") === 4],
+    ['Employee terms within the allowed length', $count("SELECT COUNT(*) FROM officials_staffs WHERE archive IS NULL AND start_term IS NOT NULL AND end_term IS NOT NULL
+        AND end_term - start_term > IF(position REGEXP 'Secretary|Treasurer' AND position NOT REGEXP 'SK', 4, 5)") === 0],
+    ['Every employee has a photo on disk', array_reduce(
+        $pdo->query("SELECT image FROM officials_staffs WHERE archive IS NULL")->fetchAll(PDO::FETCH_COLUMN),
+        static fn (bool $all, $image) => $all && $image && is_file($root . '/uploads/' . $image), true)],
     ['Role permissions seeded', $count("SELECT COUNT(*) FROM role_permissions") > 0],
     ['Staff already agreed to the notice (login not interrupted)', $count("SELECT COUNT(*) FROM users WHERE notice_version = 0 AND archive IS NULL") === 0],
     ['No pending registration left over (Maribel registers live)', $count("SELECT COUNT(*) FROM resident_records WHERE username = 'maribel.aguilar'") === 0],
