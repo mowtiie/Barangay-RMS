@@ -271,13 +271,16 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
         $pos = $plan[($i - 1) % count($plan)];
         $sex = in_array($pos, ['SK Chairperson', 'SK Kagawad'], true) ? mk_pick(['male', 'female']) : (($i % 3 === 0) ? 'female' : 'male');
         [$first, $mid, $last] = mk_person($sex, $used_people);
+        if ($i === 1) {
+            [$first, $mid, $last] = ['Dave Andrew', 'Pascual', 'Ferrer'];
+        }
         $sk = in_array($pos, ['SK Chairperson', 'SK Kagawad'], true);
         $age = $sk ? mk_rnd(18, 24) : mk_rnd(28, 62);
         $ins->execute([
             $first, $mid, $last, mk_dob_for_age($age), $sex === 'female' ? 'Female' : 'Male', $sk ? 'Single' : mk_pick(['Married', 'Married', 'Single', 'Widowed']),
             'Roman Catholic', 'Filipino', 'Lian', 'Batangas', mk_email($first, $last, $i + 100), mk_phone('off', $i),
             mk_pick($sitios), mk_pick([2, 2, 3]), $sk ? 'Student' : mk_pick(['Farmer', 'Teacher', 'Businessperson', 'Tricycle driver', 'Retired']), $pos,
-            ($i % 19 === 0) ? 0 : 1, 2023, 2026, (string) mk_rnd(1, 120), 'Registered', sprintf('%04dA', mk_rnd(1, 12)), mk_ago(30, 300),
+            ($i % 19 === 0) ? 0 : 1, 2023, 2030, (string) mk_rnd(1, 120), 'Registered', sprintf('%04dA', mk_rnd(1, 12)), mk_ago(30, 300),
             ($i % 24 === 0) ? mk_ago(1, 10) : null,
         ]);
     }
