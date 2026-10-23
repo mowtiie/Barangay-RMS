@@ -276,11 +276,14 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
         }
         $sk = in_array($pos, ['SK Chairperson', 'SK Kagawad'], true);
         $age = $sk ? mk_rnd(18, 24) : mk_rnd(28, 62);
+        $past = ($i % 19 === 0);
+        $elected = $sk || in_array($pos, ['Punong Barangay', 'Barangay Kagawad'], true);
+        [$term_start, $term_end] = $past ? [2022, 2025] : ($elected ? [2026, 2030] : [2026, 2028]);
         $ins->execute([
             $first, $mid, $last, mk_dob_for_age($age), $sex === 'female' ? 'Female' : 'Male', $sk ? 'Single' : mk_pick(['Married', 'Married', 'Single', 'Widowed']),
             'Roman Catholic', 'Filipino', 'Lian', 'Batangas', mk_email($first, $last, $i + 100), mk_phone('off', $i),
             mk_pick($sitios), mk_pick([2, 2, 3]), $sk ? 'Student' : mk_pick(['Farmer', 'Teacher', 'Businessperson', 'Tricycle driver', 'Retired']), $pos,
-            ($i % 19 === 0) ? 0 : 1, 2023, 2030, (string) mk_rnd(1, 120), 'Registered', sprintf('%04dA', mk_rnd(1, 12)), mk_ago(30, 300),
+            $past ? 0 : 1, $term_start, $term_end, (string) mk_rnd(1, 120), 'Registered', sprintf('%04dA', mk_rnd(1, 12)), mk_ago(30, 300),
             ($i % 24 === 0) ? mk_ago(1, 10) : null,
         ]);
     }
@@ -394,7 +397,7 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
             $status_id[$state === 'awaiting' ? 'Awaiting Payment' : ($state === 'revoked' ? 'Revoked' : 'Completed')],
             $purpose['label'] ?? 'Employment', $purpose['id'] ?? null,
             $state === 'awaiting' ? 'Pending' : ($walkin ? 'Paid' : 'Success'), $qr, $state === 'awaiting' ? null : $when,
-            $walkin ? null : 3, $walkin ? $sec : null,
+            $walkin ? null : 0, $walkin ? $sec : null,
             $state === 'revoked' ? date('Y-m-d H:i:s', strtotime($when) + 86400) : null, $state === 'revoked' ? $sec : null,
             $state === 'revoked' ? mk_pick(['Issued to the wrong person.', 'Details were found to be incorrect.', 'Requested by the resident.']) : null,
             $state === 'awaiting' ? null : $type['months'], $state === 'awaiting' ? null : $signatory, $when,
