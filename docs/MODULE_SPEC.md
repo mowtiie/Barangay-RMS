@@ -175,6 +175,10 @@ Shown as **Barangay Employee** in the menu. Formerly called Officials & Staff (a
 spec). The table and URLs keep the old names (`officials_staffs`, `modules/admin/officials/`).
 Barangay Chairman can add/update/archive officials & staff (past and
 present), with name, position, active/inactive status.
+Term length is checked per position (`includes/official-terms.php`): elected officials (Punong Barangay, Kagawad, SK) up to
+5 years (RA 12326, 2026; the 2023 incumbents serve 2023 to 2028), the appointed Barangay Secretary and Treasurer up to 4 years,
+other positions up to 5. The 4-year Secretary and Treasurer limit comes from the barangay; no fixed term was found in the Local
+Government Code (Sections 394, 395), confirm with the adviser.
 
 ### 2.2 Resident Records
 Secretary can add/update/archive resident profiles; includes full

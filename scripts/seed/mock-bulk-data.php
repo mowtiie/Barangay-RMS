@@ -281,7 +281,8 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
         $archived = ($i % 24 === 0);
         $elected = $sk || in_array($pos, ['Punong Barangay', 'Barangay Kagawad'], true);
         $health_worker = $pos === 'Barangay Health Worker';
-        [$term_start, $term_end] = $past ? [2022, 2025] : ($elected ? [2026, 2030] : ($health_worker ? [null, null] : [2026, 2028]));
+        $secretary_or_treasurer = in_array($pos, ['Barangay Secretary', 'Barangay Treasurer'], true);
+        [$term_start, $term_end] = $past ? [2018, 2023] : ($elected ? [2023, 2028] : ($health_worker ? [null, null] : ($secretary_or_treasurer ? [2023, 2027] : [2023, 2026])));
         $ins->execute([
             $first, $mid, $last, mk_dob_for_age($age), $sex === 'female' ? 'Female' : 'Male', $sk ? 'Single' : mk_pick(['Married', 'Married', 'Single', 'Widowed']),
             'Roman Catholic', 'Filipino', 'Lian', 'Batangas', mk_email($first, $last, $i + 100), mk_phone('off', $i),

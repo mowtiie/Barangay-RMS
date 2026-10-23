@@ -59,12 +59,12 @@ function field_value(string $name, array $old, array $official, string $default 
 
     <div class="form-group">
         <label for="start_term">Start Term (Year)</label>
-        <input type="number" id="start_term" name="start_term" class="form-input" min="1900" max="2100" value="<?= esc(field_value('start_term', $old, $official)) ?>">
+        <input type="number" id="start_term" name="start_term" class="form-input" min="1950" max="2100" value="<?= esc(field_value('start_term', $old, $official)) ?>">
     </div>
 
     <div class="form-group">
         <label for="end_term">End Term (Year)</label>
-        <input type="number" id="end_term" name="end_term" class="form-input" min="1900" max="2100" value="<?= esc(field_value('end_term', $old, $official)) ?>">
+        <input type="number" id="end_term" name="end_term" class="form-input" min="1950" max="2100" value="<?= esc(field_value('end_term', $old, $official)) ?>">
     </div>
 
     <div class="form-group">
@@ -196,9 +196,18 @@ function field_value(string $name, array $old, array $official, string $default 
         }
         var startTerm = parseInt(document.getElementById('start_term').value, 10);
         var endTerm = parseInt(document.getElementById('end_term').value, 10);
-        if (!isNaN(startTerm) && !isNaN(endTerm) && endTerm - startTerm > 5) {
+        var maxYears = <?= OFFICIAL_TERM_DEFAULT_YEARS ?>;
+        <?= 'var termRules = ' . json_encode(OFFICIAL_TERM_RULES) . ';' ?>
+
+        for (var i = 0; i < termRules.length; i++) {
+            if (new RegExp(termRules[i][0], 'i').test(position)) {
+                maxYears = termRules[i][1];
+                break;
+            }
+        }
+        if (!isNaN(startTerm) && !isNaN(endTerm) && endTerm - startTerm > maxYears) {
             e.preventDefault();
-            alert('A term cannot be longer than 5 years.');
+            alert('A term for this position cannot be longer than ' + maxYears + ' years.');
             return;
         }
         if (dob && isNaN(new Date(dob).getTime())) {
