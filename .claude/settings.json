@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -I docs/thesis/dictionary/dict_check.py*)",
+      "Bash(python -I docs/thesis/dictionary/dict_build.py*)"
+    ]
+  }
+}
