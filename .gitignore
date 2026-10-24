@@ -51,10 +51,6 @@
 # (docs/thesis/references/): third-party content with other people's names.
 /docs/thesis/references/
 
-# More photos of past capstones, kept locally as references for the paper
-# (docs/thesis/references-new/): other people's work, never committed.
-/docs/thesis/references-new/
-
 # The user acceptance answers (docs/thesis/uat/) are the participants' own; only the tool and the blank templates are committed.
 /docs/thesis/uat/ratings.csv
 /docs/thesis/uat/tasks.csv
