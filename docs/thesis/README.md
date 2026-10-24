@@ -20,7 +20,7 @@ docs/thesis/
                       PAPER_VS_SYSTEM.md               every place the paper and the built system
                                                        disagree, with a status
                       REFERENCE_AUDIT.md               check of every citation
-                      DICTIONARIES_AND_DIAGRAMS.txt    data dictionaries and the plan for every figure
+                      DICTIONARIES_AND_DIAGRAMS.txt    the plan for every figure (the data dictionaries are in extracts/)
                       FINAL_PAPER_UPDATE.md            running list of what changed in the system and
                                                        the paper, newest items last: edit the .docx from it
   diagrams/         draw.io sources for every figure
