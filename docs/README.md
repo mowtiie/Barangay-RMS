@@ -55,6 +55,7 @@ One document per revision or proposal, with its status at the top.
 | [`PAYMONGO_CHECKOUT_PLAN.md`](plans/PAYMONGO_CHECKOUT_PLAN.md) | PayMongo Links vs Checkout Sessions. **Draft**, nothing changed in code; confirm with the adviser. |
 | [`PHP_RCE_PATCH_PLAN.md`](plans/PHP_RCE_PATCH_PLAN.md) | Patching a PHP remote-code-execution problem. **Draft**, nothing done yet. |
 | [`ID_BACK_PHOTO_PLAN.md`](plans/ID_BACK_PHOTO_PLAN.md) | Back-of-ID photo at registration. **Proposed, not built**; waiting for the adviser. |
+| [`PAPER_SYNC_AGENT_PLAN.md`](plans/PAPER_SYNC_AGENT_PLAN.md) | A `paper-sync` agent (`/paper-sync`) that reports what the paper needs after a system change. Phase 1 (report mode) built; drafts, dictionaries, diagrams and screenshots are later phases. |
 | [`ID_VALIDATION_PLAN.md`](plans/ID_VALIDATION_PLAN.md) | Screening the registration ID photo (is it an ID, does it look fake), from the head panelist's critique. **Proposed, not built.** |
 
 ## [`thesis/`](thesis/): the capstone paper
