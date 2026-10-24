@@ -1,6 +1,6 @@
 # Implementation Plan and Implementation Results: final draft
 
-Same approach as the two past capstones in `references-new/`: a few short plain paragraphs, no
+Same approach as the two past capstones in `references/`: a few short plain paragraphs, no
 tables, no schedule. The Plan says what is implemented, for whom, on what platform and how it
 behaves without internet. The Results say what the evaluators found and point to the appendix.
 It replaces the current text in the paper (`... Contents v9.docx`, pages 144 to 147).
