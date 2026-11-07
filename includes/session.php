@@ -78,7 +78,10 @@ if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity']) >
     session_start();
 }
 
-$_SESSION['last_activity'] = time();
+// The page's background check (assets/js/ui.js, initAutoRefresh) must not keep an idle session alive.
+if (($_SERVER['HTTP_X_AUTO_REFRESH'] ?? '') !== '1') {
+    $_SESSION['last_activity'] = time();
+}
 
 // True once auth-helpers.php's create_session() has run after a
 // successful login. Cheap shorthand other pages can check without

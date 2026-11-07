@@ -889,6 +889,20 @@ turns it off, for demo databases only.
 
 ---
 
+## Automatic page refresh *(new, 2026-11, defense panel G11: cross-cutting)*
+A page marks the part it wants kept current with `data-autorefresh="<seconds>"` (`initAutoRefresh()` in `assets/js/ui.js`).
+It then fetches itself quietly in the background and, if that part's text or links changed, reloads once the person is idle.
+While they are typing, have a dialog open or have a row selected, a note ("This page has new information. Refresh now") appears
+instead, so nothing they are doing is lost. Checks pause while the browser tab is hidden and stop after repeated failures.
+- **Staff, every 45 seconds:** the Resident Verification queue, the Document Requests list and the Court Reservations list. The
+  notification bell is refreshed from the same check.
+- **Residents, every 15 seconds, only while something is waiting for payment:** a document request page that says Awaiting Payment,
+  and My Reservations while a reservation is Pending Payment. After PayMongo sends the resident back, the page updates itself when the
+  payment comes through.
+- The background request carries the header `X-Auto-Refresh`. The server then does **not** extend the 30-minute idle timeout, does
+  not use up a flash message, and does not mark court updates as seen, so leaving a page open cannot keep a session alive or hide a
+  message. A signed-out tab is sent to the login page. No schema or `.env` change; it adds one request per open page per interval.
+
 ## Deployment notes (from revisions)
 - Shared PHP/MySQL hosting, registered domain, **SSL/HTTPS required**.
 - For the proposal/evaluation demo: deploy publicly using

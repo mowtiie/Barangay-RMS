@@ -115,7 +115,7 @@ require __DIR__ . '/../portal/partials/header.php';
     </div>
 <?php endif; ?>
 
-<div class="panel panel--action" style="--doc-color:<?= $summary['color'] ?>;">
+<div class="panel panel--action" style="--doc-color:<?= $summary['color'] ?>;"<?= $status === DOCREQ_STATUS_AWAITING_PAYMENT ? ' data-autorefresh="15"' : '' ?>>
     <?php if ($status === DOCREQ_STATUS_REVOKED): ?>
         <div class="alert alert-error">
             The barangay <strong>revoked</strong> this document on <?= esc(format_date($r['revoked_at'], 'F j, Y')) ?>, so it is no longer valid

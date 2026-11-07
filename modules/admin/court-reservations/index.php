@@ -247,7 +247,7 @@ $errors = $flash['errors'];
                     ],
                 ]); ?>
 
-                <div class="table-container">
+                <div class="table-container" data-autorefresh="45">
                     <table class="table-striped" data-selectable>
                         <thead>
                             <tr>
