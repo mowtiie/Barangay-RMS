@@ -62,6 +62,7 @@ write down who said it and when.
       - [ ] `migrate-drop-location.php --apply` (erases the stored registration coordinates for good; do it after a backup)
       - [ ] `migrate-payment-methods.php --apply` (adds the Credit/Debit Card payment type)
       - [ ] `migrate-id-screening.php --apply` (adds the id_screenings table)
+      - [ ] `migrate-usual-residents.php --apply` (adds households.usual_residents)
       - [ ] `migrate-civil-statuses.php --apply` (creates the Civil Statuses list and turns Divorced into Annulled)
       - [ ] `migrate-vaccine-details.php --apply` (adds the vaccine date and brand columns)
       - [ ] `migrate-postal-code.php --apply` (adds the Postal Code columns; existing residents get 4216)

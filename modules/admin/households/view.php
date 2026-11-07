@@ -31,7 +31,7 @@ render_record_view([
     'back_label' => 'Back to households',
     'actions'    => $actions,
     'sections'   => [
-        ['Household', ['Household number' => $h['household_number'], 'Address' => $h['address'], 'Sitio' => $h['sitio'], 'Members' => (string) $members]],
+        ['Household', ['Household number' => $h['household_number'], 'Address' => $h['address'], 'Sitio' => $h['sitio'], 'Members listed' => (string) $members, 'People usually living here' => isset($h['usual_residents']) ? (string) $h['usual_residents'] : '']],
         ['Facilities', [
             'Toilet' => $h['toilet_type'], 'Water supply source' => $h['water_source'], 'Garbage disposal' => $h['garbage_disposal'],
             'Facilities updated' => record_view_date($h['facilities_updated_at']),

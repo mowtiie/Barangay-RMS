@@ -1,6 +1,6 @@
 <?php
 /**
- * Place of birth is two fields everywhere it appears: City/Municipality (free text) and Province (a
+ * Place of birth is stored as two fields everywhere it appears (shown to people as one "Place of Birth"): City/Municipality (free text) and Province (a
  * pick from PH_PROVINCES), on resident_records, document_request and officials_staffs (pob_city /
  * pob_province) and in the survey JSON. One helper set serves all six forms so the rules and markup
  * cannot drift. Both stay optional.
@@ -27,7 +27,7 @@ function pob_validate(array $post): array
     $province = trim((string) ($post['pob_province'] ?? ''));
 
     if (mb_strlen($city) > POB_CITY_MAX) {
-        $errors[] = 'Place of Birth (City/Municipality) must be at most ' . POB_CITY_MAX . ' characters.';
+        $errors[] = 'Place of Birth (city or municipality) must be at most ' . POB_CITY_MAX . ' characters.';
     }
     if ($province !== '' && !in_array($province, PH_PROVINCES, true)) {
         $errors[] = 'Please choose the Place of Birth province from the list.';
@@ -48,8 +48,8 @@ function pob_format(?string $city, ?string $province): string
 }
 
 /**
- * Outputs the City + Province form groups. $group_attrs is copied onto
- * each wrapper so it slots into whichever row layout the host form uses
+ * Outputs one "Place of Birth" group holding the City and Province inputs side by side. $group_attrs is copied onto
+ * the wrapper so it slots into whichever row layout the host form uses
  * (e.g. 'style="flex:1; min-width:160px;"').
  *
  * $opts (all optional, used by the resident survey):
@@ -71,25 +71,25 @@ function render_pob_fields(?string $city, ?string $province, string $group_attrs
     $legacy = $province !== '' && !in_array($province, PH_PROVINCES, true);
     ?>
     <div class="form-group" <?= $group_attrs ?>>
-        <label for="pob_city">Place of Birth (City/Municipality)</label>
-        <input type="text" id="pob_city" name="pob_city" class="form-input" list="pob_city_list" autocomplete="off"
-               data-cities-url="<?= esc(BASE_URL . '/assets/data/ph-cities.json') ?>"
-               <?php if (!empty($opts['home_city']) && !empty($opts['default_province'])): ?>data-home-city="<?= esc($opts['home_city']) ?>" data-home-province="<?= esc($opts['default_province']) ?>"<?php endif; ?>
-               maxlength="<?= POB_CITY_MAX ?>" value="<?= esc($city) ?>" placeholder="e.g. Lian">
-        <datalist id="pob_city_list"></datalist>
+        <label for="pob_city">Place of Birth</label>
+        <div class="pob-row" style="display:flex; gap:var(--spacing-8); flex-wrap:wrap;">
+            <input type="text" id="pob_city" name="pob_city" class="form-input" list="pob_city_list" autocomplete="off"
+                   style="flex:1 1 180px; min-width:0;" aria-label="Place of Birth, city or municipality"
+                   data-cities-url="<?= esc(BASE_URL . '/assets/data/ph-cities.json') ?>"
+                   <?php if (!empty($opts['home_city']) && !empty($opts['default_province'])): ?>data-home-city="<?= esc($opts['home_city']) ?>" data-home-province="<?= esc($opts['default_province']) ?>"<?php endif; ?>
+                   maxlength="<?= POB_CITY_MAX ?>" value="<?= esc($city) ?>" placeholder="City or municipality, e.g. Lian">
+            <datalist id="pob_city_list"></datalist>
+            <select id="pob_province" name="pob_province" class="form-select" style="flex:1 1 180px; min-width:0;" aria-label="Place of Birth, province">
+                <option value="">Select province...</option>
+                <?php if ($legacy): ?>
+                    <option value="<?= esc($province) ?>" selected><?= esc($province) ?> (not in list, please re-select)</option>
+                <?php endif; ?>
+                <?php foreach (PH_PROVINCES as $p): ?>
+                    <option value="<?= esc($p) ?>" <?= $p === $province ? 'selected' : '' ?>><?= esc($p) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
         <?php if (!empty($opts['hint'])): ?><span class="form-help"><?= esc($opts['hint']) ?></span><?php endif; ?>
-    </div>
-    <div class="form-group" <?= $group_attrs ?>>
-        <label for="pob_province">Place of Birth (Province)</label>
-        <select id="pob_province" name="pob_province" class="form-select">
-            <option value="">Select province...</option>
-            <?php if ($legacy): ?>
-                <option value="<?= esc($province) ?>" selected><?= esc($province) ?> (not in list, please re-select)</option>
-            <?php endif; ?>
-            <?php foreach (PH_PROVINCES as $p): ?>
-                <option value="<?= esc($p) ?>" <?= $p === $province ? 'selected' : '' ?>><?= esc($p) ?></option>
-            <?php endforeach; ?>
-        </select>
     </div>
     <?php
 }
