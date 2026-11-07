@@ -9,18 +9,16 @@ require_permission('residents.view');
 
 $search = trim($_GET['q'] ?? '');
 
-// Residency-status filter ("weeding"). Defaults to Active so the list is
-// the current population unless staff deliberately look at the rest.
-$status_options = ['Active', 'Deceased', 'Moved Out', 'All'];
-$status_filter = $_GET['status'] ?? 'Active';
+// Residency-status filter ("weeding"). Blank (the default) is the current population; staff pick Deceased,
+// Moved Out or All to look at the rest.
+$status_options = ['', 'Deceased', 'Moved Out', 'All'];
+$status_filter = $_GET['status'] ?? '';
 if (!in_array($status_filter, $status_options, true)) {
-    $status_filter = 'Active';
+    $status_filter = '';
 }
 
-// The Status column only earns its place when the list can hold more than
-// one status. In the default "Active" view every row would read "Active",
-// so drop the column there (the filter chip already says as much).
-$show_status_col = $status_filter !== 'Active';
+// The Status column only earns its place when the list can hold more than one status.
+$show_status_col = $status_filter !== '';
 
 $page = max(1, (int)($_GET['page'] ?? 1));
 $per_page = ITEMS_PER_PAGE;
@@ -49,7 +47,7 @@ if ($search !== '') {
 }
 if ($status_filter !== 'All') {
     $where .= ' AND residency_status = ?';
-    $params[] = $status_filter;
+    $params[] = $status_filter === '' ? 'Active' : $status_filter;
 }
 
 $count_stmt = $pdo->prepare("SELECT COUNT(*) AS c FROM resident_records WHERE $where");
@@ -137,9 +135,10 @@ $message = get_message();
                             'name'    => 'status',
                             'chip'    => 'Status',
                             'value'   => $status_filter,
-                            'default' => 'Active',
+                            'default' => '',
+                            'inline'  => true,
                             'options' => [
-                                'Active'    => 'Active',
+                                ''          => 'Current residents',
                                 'Deceased'  => 'Deceased',
                                 'Moved Out' => 'Moved Out',
                                 'All'       => 'All statuses',
@@ -217,7 +216,7 @@ $message = get_message();
                             if ($search !== '') {
                                 $query['q'] = $search;
                             }
-                            if ($status_filter !== 'Active') {
+                            if ($status_filter !== '') {
                                 $query['status'] = $status_filter;
                             }
                             if (isset($_GET['sort'])) {
