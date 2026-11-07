@@ -13,6 +13,12 @@ require_once __DIR__ . '/../../includes/init.php';
 require_once __DIR__ . '/../../includes/input-validation.php'; // shared name / contact / length rules (2026-10)
 require_once __DIR__ . '/../../includes/barangay-settings.php'; // the policy partials' contact block
 
+if (isset($_GET['restart'])) {
+    register_pending_clear();
+    header('Location: register.php');
+    exit;
+}
+
 // "I Do Not Agree" in the consent modal links here. A plain GET that
 // only sets a flash message, nothing is saved, then leaves the page.
 if (isset($_GET['declined'])) {
@@ -70,11 +76,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if ($email_problem = input_email_error($email)) {
         $errors[] = $email_problem;
-    } elseif (otp_enabled() && !otp_register_email_confirmed($email)) {
-        // 2026-10 (docs/plans/OTP_PLAN.md): the "Confirm your email" code must
-        // have been entered for THIS address in this session. The
-        // disabled Register button is only UX; this is the real check.
-        $errors[] = 'Please confirm your email address with the code we send you before registering.';
     }
     [$contact_error, $contact_normalized] = input_contact_check($contact_no, true);
     if ($contact_error !== null && $contact_no === '') {
@@ -109,7 +110,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // --- Government ID upload (required; jpg/png/pdf, MIME-sniffed) --
     $id_document_path = null;
-    $id_upload = handle_id_document_upload($_FILES['id_document'] ?? []);
+    register_pending_sweep();
+    $id_upload = handle_id_document_upload($_FILES['id_document'] ?? [], otp_enabled() ? REGISTER_PENDING_DIR : 'id-verification');
     if (!$id_upload['ok']) {
         $errors[] = $id_upload['error'];
     } else {
@@ -163,58 +165,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
-        try {
-            $stmt = $pdo->prepare(
-                'INSERT INTO resident_records
-                    (firstname, midname, lastname, email, contact_no, username, password,
-                     id_document_type, id_document_path,
-                     verification_status, email_verified_at, consent_version, consent_at, date_added)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 1, NOW(), NULL), ?, NOW(), NOW())'
-            );
-            $stmt->execute([
-                $firstname,
-                $midname,
-                $lastname,
-                $email,
-                $contact_no,
-                $username,
-                hash_password($password), // never store the plaintext $password itself
-                $id_document_type, // 'Other: <specified>' when Other was picked (fits the VARCHAR(50))
-                $id_document_path,
-                VERIFICATION_PENDING,
-                otp_enabled() ? 1 : 0, // email_verified_at: confirmed by code above (NULL when OTP is switched off)
-                POLICY_VERSION,        // both agreements are required above, so this registration agreed to this version
-            ]);
-            $new_resident_id = (int) $pdo->lastInsertId();
-            unset($_SESSION['otp_register_email']);
-            log_resident_activity($new_resident_id, 'Registered and agreed to the Terms of Service and Privacy Policy (version ' . POLICY_VERSION . ')');
-
-            // See the LOGGING NOTE in this file's top comment for why
-            // this is error_log(), not log_activity().
-            error_log('New resident registration (pending verification): username=' . $username . ', resident_records.id=' . $new_resident_id);
-
+        $details = [
+            'firstname' => $firstname, 'midname' => $midname, 'lastname' => $lastname, 'email' => $email,
+            'contact_no' => $contact_no, 'username' => $username,
+            'pw_hash' => hash_password($password), // never keep the plaintext $password itself
+            'id_document_type' => $id_document_type, // 'Other: <specified>' when Other was picked (fits the VARCHAR(50))
+            'id_document_path' => $id_document_path,
+        ];
+        if (otp_enabled()) {
+            register_pending_store($details);
+            $sent = register_pending_send_code($pdo);
+            if (!$sent['ok']) {
+                $_SESSION['reg_pending']['notice'] = $sent['error'] . ' Press "Resend code" to try again.';
+            }
+            header('Location: register-confirm.php');
+            exit;
+        }
+        $created = register_create($pdo, $details, false);
+        if ($created['ok']) {
             header('Location: register.php?success=1');
             exit;
-        } catch (PDOException $e) {
-            // Catches the race-condition case above (two simultaneous
-            // signups with the same username both pass the SELECT
-            // check, then the UNIQUE constraint rejects the second
-            // INSERT) plus any other DB-level failure.
-            error_log('Resident registration failed: ' . $e->getMessage());
-            $errors[] = 'Registration failed. Please try again.';
         }
+        $errors[] = $created['error'];
+    }
+
+    if (!empty($errors) && $id_document_path !== null) {
+        @unlink(dirname(__DIR__, 2) . '/uploads/' . $id_document_path);
     }
 }
 
 $success = isset($_GET['success']);
-
-// "Confirm your email" box (docs/plans/OTP_PLAN.md). Already confirmed in this
-// session (a submit that came back with another error) = keep it confirmed.
-$otp_on = otp_enabled();
-if ($otp_on && $old['email'] === '' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
-    $old['email'] = otp_register_confirmed_email() ?? '';
-}
-$email_confirmed = $otp_on && $old['email'] !== '' && otp_register_email_confirmed($old['email']);
 
 // Already accepted both on this attempt (a POST that came back with a
 // validation error, e.g. username taken), re-render as accepted instead
@@ -234,13 +214,13 @@ require __DIR__ . '/partials/header.php';
 <div class="page-header">
     <h1>Create Your Resident Account</h1>
     <p class="text-muted">
-        After you submit, the Chairman or Secretary reviews your government ID and location before your account is activated.
+        <?= otp_enabled() ? 'After you submit, we email you a code to confirm your address. Then' : 'After you submit,' ?> the Chairman or Secretary reviews your government ID before your account is activated.
     </p>
 </div>
 
 <?php if ($success): ?>
     <div class="alert alert-success">
-        Your account has been created and is <strong>pending verification</strong>.
+        <?= otp_enabled() ? 'Your email is confirmed. ' : '' ?>Your account has been created and is <strong>pending verification</strong>.
         You'll be notified once approved. Please check back and try logging in later.
     </div>
 <?php endif; ?>
@@ -297,10 +277,6 @@ require __DIR__ . '/partials/header.php';
         margin: 0;
         font-size: var(--font-size-large);
         color: var(--color-text);
-    }
-
-    .register-rest.is-locked {
-        opacity: 0.45;
     }
 
     .form-row {
@@ -482,42 +458,20 @@ require __DIR__ . '/partials/header.php';
             <input type="hidden" id="accepted_terms" name="accepted_terms" value="<?= $consent_given ? '1' : '' ?>">
             <input type="hidden" id="accepted_privacy" name="accepted_privacy" value="<?= $consent_given ? '1' : '' ?>">
 
-            <!-- Step 1: the email (and, when codes are on, its confirmation) -->
+            <!-- Account Details Card -->
             <div class="register-card">
                 <div class="register-card-header">
                     <div class="register-card-number">1</div>
-                    <h2><?= $otp_on ? 'Confirm your email' : 'Your email' ?></h2>
+                    <h2>Account Details</h2>
                 </div>
 
                 <section class="register-section" aria-labelledby="rs-email">
-                <h3 class="register-section-title" id="rs-email"><?= $otp_on ? 'A short first step' : 'Your email' ?></h3>
+                <h3 class="register-section-title" id="rs-email">Your email</h3>
                 <div class="form-group">
                     <label for="email">Email *</label>
                     <input type="email" id="email" name="email" class="form-input" value="<?= esc($old['email']) ?>" required>
-                    <?php if ($otp_on): ?>
-                        <!-- Confirm your email (docs/plans/OTP_PLAN.md): a code is emailed, and
-                             Register stays disabled until it's entered. register.php
-                             re-checks on submit; this box is only the UX. -->
-                        <div class="email-confirm" id="email-confirm">
-                            <button type="button" class="btn btn-secondary" id="email-confirm-send">Send code</button>
-                            <input type="text" id="email-confirm-code" class="form-input otp-input" inputmode="numeric"
-                                   autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code" hidden>
-                        </div>
-                        <p class="email-confirm-status<?= $email_confirmed ? ' is-ok' : '' ?>" id="email-confirm-status" aria-live="polite">
-                            <?= $email_confirmed ? '&#10003; Email confirmed.' : 'Enter your email and press Send code. The rest of the form opens once the 6-digit code is confirmed.' ?>
-                        </p>
-                    <?php endif; ?>
                 </div>
                 </section>
-            </div>
-
-            <div class="register-rest<?= ($otp_on && !$email_confirmed) ? ' is-locked' : '' ?>" id="register-rest"<?= ($otp_on && !$email_confirmed) ? ' inert' : '' ?>>
-            <!-- Step 2: personal and login details -->
-            <div class="register-card">
-                <div class="register-card-header">
-                    <div class="register-card-number">2</div>
-                    <h2>Your details</h2>
-                </div>
 
                 <section class="register-section" aria-labelledby="rs-name">
                 <h3 class="register-section-title" id="rs-name">Your name</h3>
@@ -566,7 +520,7 @@ require __DIR__ . '/partials/header.php';
             <!-- Identity Verification Card -->
             <div class="register-card">
                 <div class="register-card-header">
-                    <div class="register-card-number">3</div>
+                    <div class="register-card-number">2</div>
                     <h2>Your ID</h2>
                 </div>
 
@@ -599,7 +553,6 @@ require __DIR__ . '/partials/header.php';
                 <div class="register-actions">
                     <button type="submit" class="btn btn-primary" id="register-submit" disabled>Register</button>
                 </div>
-            </div>
             </div>
         </form>
 </div>
@@ -659,7 +612,6 @@ require __DIR__ . '/partials/header.php';
     (function () {
         var form = document.getElementById('register-form');
         var registerBtn = document.getElementById('register-submit');
-        var emailOk = <?= (!$otp_on || $email_confirmed) ? 'true' : 'false' ?>;
 
         // Register stays disabled until everything the server requires is in place; register.php re-checks all of it.
         function updateSubmit() {
@@ -667,136 +619,7 @@ require __DIR__ . '/partials/header.php';
             var pwConfirm = document.getElementById('password_confirm').value;
             var passwordsMatch = pw === pwConfirm;
             var consent = document.getElementById('accepted_terms').value === '1' && document.getElementById('accepted_privacy').value === '1';
-            registerBtn.disabled = !(consent && emailOk && passwordsMatch && form.checkValidity());
-        }
-
-        // "Confirm your email" (docs/plans/OTP_PLAN.md): Send code -> enter it
-        // (auto-checks at 6 digits) -> Register unlocks. Changing the
-        // email afterwards locks it again. modules/resident/otp.php does
-        // the work; register.php re-checks the confirmation on submit.
-        var emailBox = document.getElementById('email-confirm');
-        if (emailBox) {
-            var emailInput = document.getElementById('email');
-            var sendBtn = document.getElementById('email-confirm-send');
-            var codeInput = document.getElementById('email-confirm-code');
-            var confirmStatus = document.getElementById('email-confirm-status');
-            var csrf = form.querySelector('input[name="csrf_token"]').value;
-            var endpoint = '<?= esc(BASE_URL) ?>/modules/resident/otp.php';
-            var confirmedEmail = <?= $email_confirmed ? json_encode(mb_strtolower($old['email'])) : 'null' ?>;
-            var timer = null;
-
-            var setConfirmStatus = function (text, cls) {
-                confirmStatus.textContent = text;
-                confirmStatus.className = 'email-confirm-status' + (cls ? ' ' + cls : '');
-            };
-            var rest = document.getElementById('register-rest');
-            var setConfirmed = function (yes) {
-                emailOk = yes;
-                rest.inert = !yes;
-                rest.classList.toggle('is-locked', !yes);
-                sendBtn.hidden = yes;
-                if (yes) {
-                    codeInput.hidden = true;
-                }
-                updateSubmit();
-            };
-            var post = function (fields) {
-                var body = new FormData();
-                body.append('csrf_token', csrf);
-                Object.keys(fields).forEach(function (k) { body.append(k, fields[k]); });
-                return fetch(endpoint, { method: 'POST', body: body, credentials: 'same-origin' })
-                    .then(function (r) { return r.json(); });
-            };
-            var countdown = function (seconds) {
-                clearInterval(timer);
-                var left = seconds || 0;
-                var tick = function () {
-                    if (left > 0) {
-                        sendBtn.disabled = true;
-                        sendBtn.textContent = 'Resend code (' + left + 's)';
-                        left -= 1;
-                    } else {
-                        clearInterval(timer);
-                        sendBtn.disabled = false;
-                        sendBtn.textContent = codeInput.hidden ? 'Send code' : 'Resend code';
-                    }
-                };
-                tick();
-                timer = setInterval(tick, 1000);
-            };
-
-            if (confirmedEmail) {
-                setConfirmed(true);
-            }
-
-            emailInput.addEventListener('input', function () {
-                if (confirmedEmail !== null && emailInput.value.trim().toLowerCase() !== confirmedEmail) {
-                    confirmedEmail = null;
-                    setConfirmed(false);
-                    codeInput.value = '';
-                    setConfirmStatus('You changed your email. Confirm the new address to continue.', '');
-                }
-            });
-
-            sendBtn.addEventListener('click', function () {
-                if (!emailInput.checkValidity() || emailInput.value.trim() === '') {
-                    setConfirmStatus('Enter a valid email address first.', 'is-error');
-                    emailInput.focus();
-                    return;
-                }
-                sendBtn.disabled = true;
-                post({ action: 'register_send', email: emailInput.value.trim() })
-                    .then(function (data) {
-                        if (data.ok) {
-                            codeInput.hidden = false;
-                            codeInput.value = '';
-                            codeInput.focus();
-                            setConfirmStatus(data.message, '');
-                        } else {
-                            setConfirmStatus(data.error, 'is-error');
-                        }
-                        countdown(data.resend_in || 0);
-                    })
-                    .catch(function () {
-                        setConfirmStatus('Something went wrong. Please check your connection and try again.', 'is-error');
-                        countdown(0);
-                    });
-            });
-
-            codeInput.addEventListener('input', function () {
-                var digits = codeInput.value.replace(/\D/g, '').slice(0, 6);
-                if (codeInput.value !== digits) {
-                    codeInput.value = digits;
-                }
-                if (digits.length !== 6) {
-                    return;
-                }
-                var email = emailInput.value.trim();
-                codeInput.disabled = true;
-                post({ action: 'register_verify', email: email, code: digits })
-                    .then(function (data) {
-                        codeInput.disabled = false;
-                        if (data.ok) {
-                            confirmedEmail = email.toLowerCase();
-                            clearInterval(timer);
-                            setConfirmed(true);
-                            setConfirmStatus('✓ Email confirmed.', 'is-ok');
-                            ['firstname', 'lastname', 'contact_no', 'username'].map(function (id) { return document.getElementById(id); })
-                                .filter(function (el) { return el && el.value === ''; }).slice(0, 1)
-                                .forEach(function (el) { el.focus(); });
-                        } else {
-                            setConfirmStatus(data.error, 'is-error');
-                            codeInput.select();
-                            if (data.expired) {
-                                countdown(0);
-                            }
-                        }
-                    })
-                    .catch(function () {
-                        codeInput.disabled = false;
-                        setConfirmStatus('Something went wrong. Please check your connection and try again.', 'is-error');
-                    });
-            });
+            registerBtn.disabled = !(consent && passwordsMatch && form.checkValidity());
         }
 
         // Client-side checks ONLY for instant feedback, register.php
