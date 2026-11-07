@@ -152,6 +152,12 @@ foreach ($households as $h) {
             </div>
 
             <div class="form-group">
+                <label for="postal_code">Postal Code</label>
+                <input type="text" class="form-input" id="postal_code" name="postal_code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="4 digits, for example <?= esc(DEFAULT_POSTAL_CODE) ?>"
+                       value="<?= esc(field_value('postal_code', $old, $resident, DEFAULT_POSTAL_CODE)) ?>">
+            </div>
+
+            <div class="form-group">
                 <label for="household_search">Household</label>
                 <div class="combobox" data-combobox data-options="household-options-data">
                     <input type="text" id="household_search" class="form-input" autocomplete="off"

@@ -48,7 +48,7 @@ $sections = [
     ]],
     ['Contact Information', ['Email' => $r['email'], 'Contact number' => $r['contact_no']]],
     ['Address & Household', [
-        'Sitio' => $r['sitio'], 'House number' => $r['house_no'], 'Household' => $r['household_number'],
+        'Sitio' => $r['sitio'], 'House number' => $r['house_no'], 'Postal code' => $r['postal_code'], 'Household' => $r['household_number'],
         'Role in the family' => $r['position_in_family'], 'Family in the house' => $r['family_no'],
     ]],
     ['Civic & Health Records', [

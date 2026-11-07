@@ -470,7 +470,7 @@ function retention_rule_docreq_released(PDO $pdo, int $actor, string $uploads_di
                 OR (dr.archive IS NOT NULL AND dr.archive < NOW() - INTERVAL ? DAY))
            AND (dr.dob IS NOT NULL OR dr.pob_city IS NOT NULL OR dr.pob_province IS NOT NULL OR dr.email IS NOT NULL OR dr.contactno IS NOT NULL
                 OR dr.docreq_purpose IS NOT NULL OR dr.paymongo_checkout_url IS NOT NULL
-                OR dr.address IS NOT NULL OR dr.sex IS NOT NULL OR dr.civil_status IS NOT NULL OR dr.photo_path IS NOT NULL
+                OR dr.address IS NOT NULL OR dr.postal_code IS NOT NULL OR dr.sex IS NOT NULL OR dr.civil_status IS NOT NULL OR dr.photo_path IS NOT NULL
                 OR dr.emergency_name IS NOT NULL OR dr.emergency_contact IS NOT NULL)',
         [DOCREQ_STATUS_COMPLETED, DOCREQ_STATUS_REVOKED, $days, $days], $dry_run,
         function (array $r) use ($pdo, $actor, $days): bool {
@@ -484,7 +484,7 @@ function retention_rule_docreq_released(PDO $pdo, int $actor, string $uploads_di
                         'UPDATE document_request
                          SET dob = NULL, pob_city = NULL, pob_province = NULL, email = NULL, contactno = NULL,
                              docreq_purpose = NULL, paymongo_checkout_url = NULL,
-                             address = NULL, sex = NULL, civil_status = NULL, emergency_name = NULL, emergency_contact = NULL,
+                             address = NULL, postal_code = NULL, sex = NULL, civil_status = NULL, emergency_name = NULL, emergency_contact = NULL,
                              photo_path = NULL
                          WHERE id = ?'
                     );

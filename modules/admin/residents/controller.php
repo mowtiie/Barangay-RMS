@@ -109,6 +109,7 @@ function validate_resident_input(array $post, ?string $current_sitio = null): ar
     $data['vaccination_status'] = ($post['vaccination_status'] ?? '') !== '' ? (int)$post['vaccination_status'] : null;
     $data['occupation'] = trim($post['occupation'] ?? '') ?: null;
     $data['house_no'] = trim($post['house_no'] ?? '') ?: null;
+    $data['postal_code'] = trim($post['postal_code'] ?? '') ?: null;
     $data['voter_status'] = trim($post['voter_status'] ?? '') ?: null;
     $data['precinct_no'] = trim($post['precinct_no'] ?? '') ?: null;
     $data['household_id'] = ($post['household_id'] ?? '') !== '' ? (int)$post['household_id'] : null;
@@ -128,6 +129,7 @@ function validate_resident_input(array $post, ?string $current_sitio = null): ar
         input_text_error('Nationality', $data['nationality']),
         input_text_error('Sitio', $data['sitio']),
         input_text_error('House number', $data['house_no']),
+        input_postal_error($data['postal_code']),
         input_text_error('Precinct number', $data['precinct_no']),
         input_text_error('Occupation', $data['occupation'], INPUT_OCCUPATION_MAX),
     ] as $problem) {
@@ -222,17 +224,17 @@ function handle_add(): void {
             'INSERT INTO resident_records
                 (household_id, firstname, midname, lastname, dob, gender, civil_status, religion,
                  nationality, pob_city, pob_province, email, contact_no, national_id_no, sitio, vaccination_status,
-                 occupation, house_no, image, voter_status, precinct_no,
+                 occupation, house_no, postal_code, image, voter_status, precinct_no,
                  employment_status, educational_attainment, position_in_family, family_no,
                  is_pwd, is_solo_parent, is_ofw, is_osy, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
             $data['household_id'], $data['firstname'], $data['midname'], $data['lastname'],
             $data['dob'], $data['gender'], $data['civil_status'], $data['religion'],
             $data['nationality'], $data['pob_city'], $data['pob_province'], $data['email'], $data['contact_no'],
             $data['national_id_no'], $data['sitio'], $data['vaccination_status'],
-            $data['occupation'], $data['house_no'], $image_path, $data['voter_status'], $data['precinct_no'],
+            $data['occupation'], $data['house_no'], $data['postal_code'], $image_path, $data['voter_status'], $data['precinct_no'],
             $data['employment_status'], $data['educational_attainment'],
             $data['position_in_family'], $data['family_no'],
             $data['is_pwd'], $data['is_solo_parent'], $data['is_ofw'], $data['is_osy'],
@@ -305,7 +307,7 @@ function handle_edit(): void {
             'UPDATE resident_records SET
                 household_id = ?, firstname = ?, midname = ?, lastname = ?, dob = ?, gender = ?,
                 civil_status = ?, religion = ?, nationality = ?, pob_city = ?, pob_province = ?, email = ?, contact_no = ?,
-                national_id_no = ?, sitio = ?, vaccination_status = ?, occupation = ?, house_no = ?,
+                national_id_no = ?, sitio = ?, vaccination_status = ?, occupation = ?, house_no = ?, postal_code = ?,
                 image = ?, voter_status = ?, precinct_no = ?,
                 employment_status = ?, educational_attainment = ?, position_in_family = ?, family_no = ?,
                 is_pwd = ?, is_solo_parent = ?, is_ofw = ?, is_osy = ?,
@@ -317,7 +319,7 @@ function handle_edit(): void {
             $data['dob'], $data['gender'], $data['civil_status'], $data['religion'],
             $data['nationality'], $data['pob_city'], $data['pob_province'], $data['email'], $data['contact_no'],
             $data['national_id_no'], $data['sitio'], $data['vaccination_status'],
-            $data['occupation'], $data['house_no'], $image_path, $data['voter_status'], $data['precinct_no'],
+            $data['occupation'], $data['house_no'], $data['postal_code'], $image_path, $data['voter_status'], $data['precinct_no'],
             $data['employment_status'], $data['educational_attainment'],
             $data['position_in_family'], $data['family_no'],
             $data['is_pwd'], $data['is_solo_parent'], $data['is_ofw'], $data['is_osy'],

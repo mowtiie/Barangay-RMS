@@ -138,15 +138,15 @@ function handle_submit(array $resident): void
         $pdo->prepare(
             'INSERT INTO document_request
                 (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
-                 dob, pob_city, pob_province, address, sex, civil_status, photo_path, emergency_name, emergency_contact,
+                 dob, pob_city, pob_province, address, postal_code, sex, civil_status, photo_path, emergency_name, emergency_contact,
                  email, contactno, docreq_status, docreq_purpose, purpose_id,
                  transac_status, fee_charged, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
         )->execute([
             $ref_code, $resident_id, DOCREQ_CHANNEL_ONLINE, $doc_type, $free ? null : $paymongo_id,
             $resident['firstname'], $resident['midname'] ?: null, $resident['lastname'], $resident['dob'] ?: null,
             $resident['pob_city'] ?: null, $resident['pob_province'] ?: null,
-            $details['address'], $details['sex'], $details['civil_status'], $details['photo_path'], $emergency_name, $emergency_contact,
+            $details['address'], $details['postal_code'], $details['sex'], $details['civil_status'], $details['photo_path'], $emergency_name, $emergency_contact,
             $resident['email'] ?: null,
             $resident['contact_no'] ?: null, docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT),
             $purpose_text, $purpose_id, DOCREQ_TRANSAC_PENDING, money_string($fee),

@@ -323,6 +323,7 @@ CREATE TABLE resident_records (
   family_no TINYINT UNSIGNED NOT NULL DEFAULT 1, --   Parent / Other relative ("Other" removed 2026-11, migrate-position-other.php). One Head per household (checked in PHP). family_no = which family in the
                                              --   household (2 = a second family); families are counted from it. scripts/migrations/migrate-roster-fields.php --apply.
   house_no VARCHAR(50),
+  postal_code VARCHAR(10) NULL,           -- PROPOSED ADDITION (2026-11, defense panel): 4 digits, 4216 for Lian, Batangas (migrate-postal-code.php)
   image LONGTEXT,
   voter_status VARCHAR(20),
   precinct_no VARCHAR(50),
@@ -556,6 +557,7 @@ CREATE TABLE document_request (
   -- request is made, like dob/pob above. Erased by the docreq_released
   -- retention rule. scripts/migrations/migrate-document-details.php.
   address VARCHAR(150) NULL,             -- house no. + sitio
+  postal_code VARCHAR(10) NULL,          -- 2026-11: printed after the place on the Barangay ID (migrate-postal-code.php)
   sex VARCHAR(10) NULL,
   civil_status VARCHAR(20) NULL,
   photo_path VARCHAR(255) NULL,          -- Barangay ID: the Resident Records photo at the time (uploads/resident-ids/...)
