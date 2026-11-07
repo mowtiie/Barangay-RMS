@@ -1,7 +1,7 @@
 # Paper Sync Agent Plan (2026-10)
 
 **Status:** Phase 1 BUILT (2026-10-24): `.claude/agents/paper-sync.md`, `.claude/commands/paper-sync.md`,
-`docs/thesis/notes/PAPER_IMPACT_MAP.md`, the marker `docs/thesis/notes/.last-paper-sync` and the git-ignored report. Phase 2 is built as `docs/thesis/dictionary/` (data dictionary drift check and paste-ready table builder; see its README) and wired into the agent (`.claude/agents/paper-sync.md`, with the two scripts allowed in `.claude/settings.json`). Phases 3 to 5 are not built.
+`docs/thesis/notes/PAPER_IMPACT_MAP.md`, the marker `docs/thesis/notes/.last-paper-sync` and the git-ignored report. Phase 2 is built as `docs/thesis/dictionary/` (data dictionary drift check and paste-ready table builder; see its README) and wired into the agent (`.claude/agents/paper-sync.md`, with the two scripts allowed in `.claude/settings.json`). Phase 2A (paper index, section 7A) is planned, not built. Phases 3 to 5 are not built.
 The four open items are settled in section 9 (proposed; veto if wrong). Restart Claude Code so the new agent and command load.
 **What it is:** a Claude Code agent (`paper-sync`) plus a `/paper-sync` command that notices when the system
 has changed and says what the manuscript needs, then drafts the changes. It never edits the manuscript.
@@ -79,9 +79,46 @@ The report ends with a list of figure and table renumbering that a person must c
 |---|---|---|
 | 1 (built) | `.claude/agents/paper-sync.md`, `/paper-sync` command, `PAPER_IMPACT_MAP.md`, the sync marker, and the report (report mode only). | Smallest useful version. Reads git and the repo only. |
 | 2 (built) | **Data dictionaries**: a generator that turns `DATABASE_SCHEMA.sql` into the paper's dictionary tables (same layout as Tables 1 to 38) and a drift check against the current paper text. | The generator that built the old dictionary file is not in the repo, so this is written fresh. |
+| 2A (new, not built) | **Paper index**: a generated map of the manuscript (sections, figures, tables, appendices) plus a short hand-written notes file, so the agent reads one slice instead of searching the whole text. See section 7A. | Do before 3 to 5; they all quote the paper. |
 | 3 | **Hierarchy diagrams**: read `admin_nav_items()`, compare with Figures 1 to 6 (`Fig01` to `Fig05` and `New-Hierarchy-Reports`), and update the `.drawio` XML. | Text-based check of the figure files, not a visual one. A person nudges layout. |
 | 4 | **Section text**: drafts for added, edited and removed sections from `MODULE_SPEC.md`, written into `extracts/` and logged in `FINAL_PAPER_UPDATE.md`. | Follows the style of the merged drafts. |
 | 5 | **Screenshots and Users Guide**: retake changed screens with the browser tools, update the figure list, caption and steps. | Needs the app running locally with demo data. |
+
+## 7A. Phase 2A: paper index
+
+**Why:** step 5 of the agent extracts and searches the whole manuscript on every run. An index lets it look up the part a
+finding touches and read only that slice, so runs are cheaper and quotes land on the right heading or figure number.
+
+**What the manuscript offers (checked 2026-11-07 on `v3g`):** 99 paragraphs use Word heading styles (20 Heading 1, 77 Heading 2,
+2 Heading 3). About 7,150 paragraphs have no style. Unstyled but patterned: figure and table lines (`Figure N`, `Table N`; about
+half of the 315 hits are List of Figures/Tables entries), `Appendix A:` to `Appendix I-n` (64), and about 13 numbered module
+headings (`2.1.3.1`, `2.4.3` to `2.4.12`, `2.5.4` to `2.5.6`). A "bold and short" guess catches table cells and the contents
+page (3,847 hits), so it is not used. Numbered lines that are year ranges or an address are not headings.
+
+| # | Decision | Why |
+|---|---|---|
+| I1 | The structural index is **generated** from the `.docx` by a script, never typed by hand. | Several people edit the Word file; a hand copy would drift. |
+| I2 | Sources, in order: Word heading styles; numbered headings accepted only if the number exists in `MODULE_SPEC.md`; `Figure N` / `Table N` / `Appendix` patterns. No bold-text fallback. | Measured above. |
+| I3 | A small **notes file** (hand-written, keyed by heading text, not number) holds, per section the impact map names: the claim in one line, and the repo files that are its source of truth. Not every section needs a note. | Keeps the semantic part short and stable across renumbering. |
+| I4 | The index stores the `.docx` size and modified time. If they differ from the stored values, the agent regenerates first, or states that it is using an old index. | A silently stale index is worse than none. |
+| I5 | Notes are used to **find** a section only. The agent quotes the real text from the slice, never a note. | A stale summary must not turn into a false "paper already correct". |
+| I6 | The script also reports sections found in the paper but missing from the notes, and notes whose heading no longer exists. | Free signal that the paper structure changed. |
+| I7 | `PAPER_IMPACT_MAP.md` rows point at heading text (and so section IDs) instead of prose descriptions. | One lookup path. |
+| I8 | Optional, for the group: apply Heading 3 or 4 to the roughly 13 plain numbered module headings in Word. | Makes the styles alone sufficient; the script works without it. |
+
+**Build order:**
+1. `docs/thesis/paper-index/build_index.py`: reads the `.docx` XML, writes `paper-index.json` (heading, level, kind, figure/table
+   number, line range in the extracted text) and `paper-text.txt` to a git-ignored folder. Run with the real interpreter
+   (`C:\Users\Mowtiie\AppData\Local\Programs\Python\Python314\python.exe -I`); on this machine `python` on the PATH is only the
+   Microsoft Store stub.
+2. `paper-notes.md` for the sections the impact map names first (module descriptions, hierarchy figures, scope, roles).
+3. Staleness check (I4) and the missing/orphan report (I6).
+4. Change step 5 of `.claude/agents/paper-sync.md` to "look up the section in the index, read the slice", and add the script to the
+   allowlist in `.claude/settings.json`.
+5. Re-point the impact map rows (I7).
+
+**Not decided:** where the folder lives (proposed `docs/thesis/paper-index/`); whether the notes file is committed (proposed yes,
+like the impact map); whether the group will apply I8.
 
 ## 8. Limits to be honest about
 
