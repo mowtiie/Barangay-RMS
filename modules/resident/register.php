@@ -299,6 +299,10 @@ require __DIR__ . '/partials/header.php';
         color: var(--color-text);
     }
 
+    .register-rest.is-locked {
+        opacity: 0.45;
+    }
+
     .form-row {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -478,15 +482,15 @@ require __DIR__ . '/partials/header.php';
             <input type="hidden" id="accepted_terms" name="accepted_terms" value="<?= $consent_given ? '1' : '' ?>">
             <input type="hidden" id="accepted_privacy" name="accepted_privacy" value="<?= $consent_given ? '1' : '' ?>">
 
-            <!-- Account Details Card -->
+            <!-- Step 1: the email (and, when codes are on, its confirmation) -->
             <div class="register-card">
                 <div class="register-card-header">
                     <div class="register-card-number">1</div>
-                    <h2>Account Details</h2>
+                    <h2><?= $otp_on ? 'Confirm your email' : 'Your email' ?></h2>
                 </div>
 
                 <section class="register-section" aria-labelledby="rs-email">
-                <h3 class="register-section-title" id="rs-email">Your email</h3>
+                <h3 class="register-section-title" id="rs-email"><?= $otp_on ? 'A short first step' : 'Your email' ?></h3>
                 <div class="form-group">
                     <label for="email">Email *</label>
                     <input type="email" id="email" name="email" class="form-input" value="<?= esc($old['email']) ?>" required>
@@ -500,11 +504,20 @@ require __DIR__ . '/partials/header.php';
                                    autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code" hidden>
                         </div>
                         <p class="email-confirm-status<?= $email_confirmed ? ' is-ok' : '' ?>" id="email-confirm-status" aria-live="polite">
-                            <?= $email_confirmed ? '&#10003; Email confirmed.' : 'Confirm your email to continue: we\'ll send you a 6-digit code.' ?>
+                            <?= $email_confirmed ? '&#10003; Email confirmed.' : 'Enter your email and press Send code. The rest of the form opens once the 6-digit code is confirmed.' ?>
                         </p>
                     <?php endif; ?>
                 </div>
                 </section>
+            </div>
+
+            <div class="register-rest<?= ($otp_on && !$email_confirmed) ? ' is-locked' : '' ?>" id="register-rest"<?= ($otp_on && !$email_confirmed) ? ' inert' : '' ?>>
+            <!-- Step 2: personal and login details -->
+            <div class="register-card">
+                <div class="register-card-header">
+                    <div class="register-card-number">2</div>
+                    <h2>Your details</h2>
+                </div>
 
                 <section class="register-section" aria-labelledby="rs-name">
                 <h3 class="register-section-title" id="rs-name">Your name</h3>
@@ -553,7 +566,7 @@ require __DIR__ . '/partials/header.php';
             <!-- Identity Verification Card -->
             <div class="register-card">
                 <div class="register-card-header">
-                    <div class="register-card-number">2</div>
+                    <div class="register-card-number">3</div>
                     <h2>Your ID</h2>
                 </div>
 
@@ -586,6 +599,7 @@ require __DIR__ . '/partials/header.php';
                 <div class="register-actions">
                     <button type="submit" class="btn btn-primary" id="register-submit" disabled>Register</button>
                 </div>
+            </div>
             </div>
         </form>
 </div>
@@ -675,8 +689,11 @@ require __DIR__ . '/partials/header.php';
                 confirmStatus.textContent = text;
                 confirmStatus.className = 'email-confirm-status' + (cls ? ' ' + cls : '');
             };
+            var rest = document.getElementById('register-rest');
             var setConfirmed = function (yes) {
                 emailOk = yes;
+                rest.inert = !yes;
+                rest.classList.toggle('is-locked', !yes);
                 sendBtn.hidden = yes;
                 if (yes) {
                     codeInput.hidden = true;

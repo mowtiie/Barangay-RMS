@@ -599,8 +599,11 @@ addresses. Use your own inbox.
       number, username, password, ID type, ID file): "This field is
       required." shows under it and clears once filled. Required labels
       end in a red asterisk (also on the other forms).
-- [ ] Register page: **Register** is disabled with "Confirm your email
-      (step 1) to continue."; "Send code" with a blank/invalid email →
+- [ ] Register page (codes on): only the first card, **Confirm your email**,
+      is usable; the **Your details** and **Your ID** cards are dimmed and can't
+      be clicked until the code is confirmed, then they open. Changing the email
+      afterwards locks them again. **Register** stays disabled until then;
+      "Send code" with a blank/invalid email →
       "Enter a valid email address first."
 - [ ] An email that's already registered → "That email is already
       registered..." and no email is sent.
