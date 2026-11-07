@@ -38,7 +38,7 @@ done until someone decides. Any new table or column is "not in the approved data
 |---|---|---|---|
 | A1 | Email OTP happens after registration | UI | Today the email is confirmed with a code before the rest of the form opens (paper: Registration Module). This reverses the order. Check with `docs/plans/OTP_PLAN.md`. |
 | A2 | Every registration field alerts when it loses focus | UI | Client-side validation, mirrored by the server. |
-| A3 | Proper ID validation (for example BIR, PAG-IBIG) | DATA | `docs/plans/ID_VALIDATION_PLAN.md` already exists (PROPOSED, NOT BUILT, waiting on its section 11). This note raises its priority. |
+| A3 | Proper ID validation (for example BIR, PAG-IBIG) | DATA | `docs/plans/ID_VALIDATION_PLAN.md` already exists (PROPOSED, NOT BUILT, waiting on its section 11). This note raises its priority. Revised 2026-11-08: see `ID_VALIDATION_PLAN.md` section 14 (recommended answers, how others validate IDs, per-ID checkers, revised phases). |
 | A4 | Remove the maps secondary verification | CONFLICT | See D3. |
 | A5 | Remove the "confirm code" button in the OTP 2FA step | UI | Likely auto-submit when the last digit is typed. Check the no-JavaScript fallback. |
 

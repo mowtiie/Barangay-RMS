@@ -1,6 +1,6 @@
 # ID Validation Plan (2026-10, head panelist's critique)
 
-**Status:** PROPOSED, NOT BUILT (2026-10-24). Waiting for the answers in section 11.
+**Status:** PROPOSED, NOT BUILT (2026-10-24; revised 2026-11-08 for defense item A3). Waiting for the answers in section 11 (recommended answers are in section 14).
 **Modules affected:** 1.1 Registration (resident), 2.2.1 Resident Verification (staff),
 Data Retention, Privacy Policy and Terms, `.env`.
 
@@ -20,7 +20,9 @@ Data Retention, Privacy Policy and Terms, `.env`.
   type (JPG, PNG, PDF), the size, and stores the file under
   `uploads/id-verification/` with a random name. It does not look at what the
   picture shows.
-- `modules/resident/register.php` also requires an email code (the GPS location check was removed 2026-11).
+- Registration (full reversal, 2026-11) keeps the details in the session and the ID photo in
+  `uploads/id-verification/pending/` until the emailed code is confirmed; only then is the account created
+  (`register_create()`). The GPS location check was removed 2026-11.
 - The Secretary compares the ID by eye in
   `modules/admin/resident-verification/review.php`.
 - The ID photo and location are erased 30 days after the decision
@@ -106,7 +108,8 @@ Each check returns **pass**, **fail** or **skipped**, plus a one-line reason for
 | `includes/id-screening.php` (new) | `screen_id_document(string $path, array $claim): array`, runs C1 to C8 and returns checks, score and verdict. Pure functions, no output. |
 | `includes/id-screening-rules.php` (new) | Per-ID-type keyword and number-format table. |
 | `includes/helpers.php` | `handle_id_document_upload()` unchanged. Screening is a separate call so the upload security stays in one place. |
-| `modules/resident/register.php` | After a successful upload, call the screener; refuse on *Not an ID*; store the result inside the same transaction as the account. |
+| `modules/resident/register.php` | After the upload is stored in `pending/`, call the screener before the code is emailed; refuse on *Not an ID* (nothing stored, no email sent). Keep the result with the pending registration. |
+| `includes/resident-registration.php` | `register_create()` saves the `id_screenings` row in the same transaction as the account. |
 | `modules/admin/resident-verification/index.php`, `review.php` | Verdict column and filter, Screening panel. |
 | `includes/data-retention.php` | Erase the screening row with the ID photo; update the rule text (the Privacy Policy and Terms render from it). |
 | Privacy Policy and Terms | They read `retention_rules()`; add one sentence that the ID is automatically checked on the server and that no one outside the barangay receives it. |
@@ -186,3 +189,63 @@ Migration: `scripts/migrations/migrate-id-screening.php --apply`, same style as 
 3. Block only on "not an ID"; flag everything else (V4).
 4. New table `id_screenings` (section 9), not in the approved data dictionary.
 5. Hash of the ID number kept only while the photo is kept (V7).
+
+## 14. Revision 2026-11-08 (defense item A3): recommended answers and findings
+
+### 14.1 Recommended answers to section 11 (awaiting confirmation)
+
+1. **Hosting:** keep Tesseract optional (V3). Ask the host whether `shell_exec` and Tesseract are available. If not, the live site runs the image checks only and the text checks are shown from the laptop copy.
+2. **"Not an ID":** refuse it (V4). Only a blank, tiny or text-free image blocks; everything else flags.
+3. **Cloud verification service:** not now. Present it as the next tier (section 10).
+4. **PhilSys QR:** do not promise automatic checking. Staff-assisted step now (14.4), signature verification as future work.
+
+### 14.2 This laptop (checked 2026-11-08)
+
+- PHP GD is **off** (`;extension=gd` in `C:\xampp\php\php.ini`; `php_gd.dll` is present). Enable it for C1, C2 and C8.
+- `exif` is on. Tesseract is **not installed**. `shell_exec` is available.
+- No Imagick.
+
+### 14.3 How others validate IDs (so the defense can place this plan)
+
+PayMongo's own business verification (KYC) takes a photo of a valid physical government ID and a liveness check, reviewed by PayMongo with manual review for unclear cases ([KYC](https://developers.paymongo.com/docs/kyc), [verification requirements](https://docs.paymongo.com/docs/account-settings-verification-requirements), [accepted IDs](https://docs.paymongo.com/docs/account-settings-kyc-accepted-ids)). Philippine banks and fintechs follow the usual e-KYC flow:
+
+1. capture the ID and read it with OCR;
+2. authenticity checks (edits, glare, screen photos, format);
+3. a live selfie with a liveness check;
+4. a face match between the selfie and the ID photo;
+5. a database or signature check (PhilSys QR through PhilSys Check, which the BSP has said institutions may use);
+6. human review of borderline cases.
+
+This plan covers 1, 2 and 6 locally. **Not covered: 3 and 4 (liveness, face match) and 5 (signature check).** They are what a cloud vendor (Verihubs, Shufti, Entrust and similar sell them per check) adds, and they are the strongest defence against someone using another person's ID. State this as the next tier, not a gap that was missed. Vendor accuracy claims are unverified.
+
+### 14.4 Online checkers per ID type
+
+No Philippine agency offers a free public service where an application sends an ID number and gets "genuine" back. What exists:
+
+| ID type | Online check | Automate? | What this plan does |
+|---|---|---|---|
+| PhilSys ID | PhilSys Check (verify.philsys.gov.ph): scan the QR; a built-in public key checks its signature ([PSA](https://rsso07.psa.gov.ph/content/authentication-philid-cards-can-be-accessed-using-philsys-check), [PIA](https://pia.gov.ph/regions/everything-you-need-to-know-about-the-ephilid/)) | No public API found. Scraping the site is fragile and may breach its terms. A photo or screenshot may not scan. | Review page shows a short instruction and a link; the Secretary scans the QR from the uploaded image or the card and ticks "PhilSys QR checked by staff" (audit-logged). Local QR decoding as a cross-check is optional, section 14.5. |
+| Driver's License | LTO LTMS portal or SMS (sources disagree on what is current); digital licenses carry a QR ([LTO NCR](https://lto.gov.ph/news/lto-ncr-online-drivers-license-card-inquiry/)) | No | Keyword and number-format check (`A12-34-567890`). |
+| Voter's ID/Certification | COMELEC Precinct Finder (name and place of registration; Active or Inactive and precinct). The address differs between sources, confirm before linking ([guide](https://www.serbisyo.ph/blog/how-to-check-your-voter-status-and-precinct-online)) | No API found. A failed lookup does not prove the person is unregistered. | Review page link plus "checked by staff". Cross-check against the barangay's own voter data on file. |
+| Senior Citizen ID | Issued locally; no national lookup | No | Compare with the barangay's own senior records (age and senior flag in Resident Records). |
+| Passport, UMID, Postal ID, Other | None found | No | Local screening only. |
+
+### 14.5 Local cross-checks (no data leaves the barangay)
+
+- **Census match:** compare the registrant's typed name and birthdate with the census and household record for the same address, and flag a mismatch. This is a new check (call it C10), added to `screen_id_document()`'s claim data. It uses data the barangay already holds.
+- **PhilSys QR decode (optional):** read the QR from the uploaded photo and check that it decodes, looks like a PhilSys payload and agrees with the typed name and birthdate. Needs a QR-reading library or tool, and the payload format is unconfirmed (section 6). It does **not** verify the PSA signature and must not be described as doing so.
+- Ask the PSA, once, whether a third-party application may run the signature check and be given the key. That is the only route to full automation.
+
+### 14.6 Possible change to the ID type list (needs the user's choice)
+
+`GOV_ID_TYPES` has 8 entries. The panel named BIR and Pag-IBIG as examples. Candidates to add, each with its keyword and number-format rule: SSS, GSIS, PhilHealth, TIN/BIR, Pag-IBIG, PRC. Not decided; adding them changes the registration drop-down and `includes/id-screening-rules.php`.
+
+### 14.7 Revised phases
+
+| Phase | Scope |
+|---|---|
+| 1 | Enable GD, install Tesseract locally (install notes in `docs/guides/`), `id_screenings` table and migration, `.env` settings, docs recorded as a 2026-11 revision. |
+| 2 | Image checks C1 to C3 and duplicate check C8, wired into `register.php` before the code is emailed; the "Not an ID" refusal. |
+| 3 | Text checks C4 to C6, rules table, graceful skip; census match C10; extra ID types if chosen (14.6). |
+| 4 | Staff queue: verdict column and filter, Screening panel, PhilSys and voter "checked by staff" step, audit rows, retention rule, Privacy Policy and Terms sentence. |
+| 5 | Fixtures, tests, measured results for the manuscript, regression checklist. Optional: PhilSys QR decode. |
