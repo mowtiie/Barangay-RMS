@@ -319,6 +319,11 @@ that links to a verification page confirming authenticity.
 >   none. Back: emergency contact, issue date, a ~1.5 cm QR, holder's
 >   signature line, the Punong Barangay's signature, "if found, return".
 >
+> **Walk-in asks only what is printed (2026-11, defense panel, feedback Q1).** The form has the name, date of birth,
+> house no., sitio and civil status for every document; **Sex** appears only for the Clearance (it says him/her) and the
+> Barangay ID; the emergency contact only for the ID. Place of birth, contact number and email are no longer asked or
+> saved for a walk-in (none is printed or sent).
+>
 > The wording only claims what the system can back up. A **Clearance**
 > says "based on the records of this office, has no pending case": before
 > one is issued, the system looks for an open (not Settled) blotter whose

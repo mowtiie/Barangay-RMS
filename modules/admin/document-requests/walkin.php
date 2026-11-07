@@ -140,16 +140,7 @@ $payment_val = (string) ($old['payment_type'] ?? ($cash_id !== false ? $cash_id 
                                 <label for="dob">Date of birth</label>
                                 <input type="date" id="dob" name="dob" class="form-input" max="<?= date('Y-m-d') ?>" value="<?= esc($val('dob')) ?>">
                             </div>
-                            <?php render_pob_fields($val('pob_city'), $val('pob_province')); ?>
-                            <div class="form-group">
-                                <label for="contactno">Contact number</label>
-                                <input type="text" id="contactno" name="contactno" class="form-input" maxlength="50" value="<?= esc($val('contactno', 'contact_no')) ?>">
-                            </div>
-                            <div class="form-group">
-                                <label for="email">Email</label>
-                                <input type="email" id="email" name="email" class="form-input" maxlength="50" value="<?= esc($val('email')) ?>">
-                            </div>
-                            <?php // Printed on the document (2026-10 redesign, includes/document-details.php). ?>
+                            <?php // Only what the chosen document prints (includes/document-details.php, DOCREQ_SEX_DOCS). ?>
                             <div class="form-group">
                                 <label for="house_no">House no.</label>
                                 <input type="text" id="house_no" name="house_no" class="form-input" maxlength="50" value="<?= esc($val('house_no')) ?>">
@@ -158,7 +149,8 @@ $payment_val = (string) ($old['payment_type'] ?? ($cash_id !== false ? $cash_id 
                                 <label for="sitio">Sitio</label>
                                 <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio')); ?>
                             </div>
-                            <div class="form-group">
+                            <?php $shown_doc = $doc_types[(int) ($old['doc_type'] ?? 0)] ?? ''; ?>
+                            <div class="form-group" data-docs="<?= esc(implode('|', DOCREQ_SEX_DOCS)) ?>" <?= in_array($shown_doc, DOCREQ_SEX_DOCS, true) ? '' : 'hidden' ?>>
                                 <label for="sex">Sex</label>
                                 <select id="sex" name="sex" class="form-select">
                                     <option value="">-- Select --</option>

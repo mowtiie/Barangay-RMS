@@ -140,8 +140,8 @@ function handle_issue_walkin(): void
         } else {
             $a = [
                 'firstname' => $res['firstname'], 'midname' => $res['midname'] ?: null, 'lastname' => $res['lastname'],
-                'dob' => $res['dob'] ?: null, 'pob_city' => $res['pob_city'] ?: null, 'pob_province' => $res['pob_province'] ?: null,
-                'email' => $res['email'] ?: null, 'contactno' => $res['contact_no'] ?: null,
+                'dob' => $res['dob'] ?: null, 'pob_city' => null, 'pob_province' => null,
+                'email' => null, 'contactno' => null,
             ];
         }
     } else {
@@ -149,9 +149,8 @@ function handle_issue_walkin(): void
         $a['midname'] = trim($_POST['midname'] ?? '') ?: null;
         $a['lastname'] = trim($_POST['lastname'] ?? '');
         $a['dob'] = trim($_POST['dob'] ?? '') ?: null;
-        [$pob_errors, $a['pob_city'], $a['pob_province']] = pob_validate($_POST);
-        $a['email'] = trim($_POST['email'] ?? '') ?: null;
-        $a['contactno'] = trim($_POST['contactno'] ?? '') ?: null;
+        // Place of birth, email and contact number are not printed on any walk-in document, so they are not asked.
+        $a['pob_city'] = $a['pob_province'] = $a['email'] = $a['contactno'] = null;
 
         // Same shared rules the Resident Records form uses (includes/input-validation.php).
         foreach ([
@@ -162,16 +161,6 @@ function handle_issue_walkin(): void
             if ($problem !== null) {
                 $errors[] = $problem;
             }
-        }
-        [$contact_error, $contact] = input_contact_check($a['contactno']);
-        if ($contact_error !== null) {
-            $errors[] = $contact_error;
-        } else {
-            $a['contactno'] = $contact;
-        }
-        $errors = array_merge($errors, $pob_errors);
-        if ($a['email'] !== null && !is_valid_email($a['email'])) {
-            $errors[] = 'Please enter a valid email address.';
         }
         if ($a['dob'] !== null) {
             $dt = DateTime::createFromFormat('Y-m-d', $a['dob']);
@@ -214,7 +203,7 @@ function handle_issue_walkin(): void
         }
         $details = [
             'address'      => docreq_format_address(mb_substr(trim((string) ($_POST['house_no'] ?? '')), 0, 50), mb_substr(trim((string) ($_POST['sitio'] ?? '')), 0, 50)) ?: null,
-            'sex'          => in_array($sex, GENDERS, true) ? $sex : null,
+            'sex'          => in_array($doc_name_s, DOCREQ_SEX_DOCS, true) && in_array($sex, GENDERS, true) ? $sex : null,
             'civil_status' => in_array($civil, CIVIL_STATUSES, true) ? $civil : null,
             'photo_path'   => null,
         ];
@@ -478,7 +467,7 @@ function handle_revoke(): void
     if ($r['resident_id'] !== null && docreq_walkin_resident($pdo, (int) $r['resident_id'])) {
         $prefill['resident_id'] = (string) $r['resident_id'];
     } else {
-        foreach (['firstname', 'midname', 'lastname', 'dob', 'pob_city', 'pob_province', 'email', 'contactno'] as $f) {
+        foreach (['firstname', 'midname', 'lastname', 'dob'] as $f) {
             $prefill[$f] = (string) ($r[$f] ?? '');
         }
     }

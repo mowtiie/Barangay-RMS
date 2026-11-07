@@ -2924,7 +2924,7 @@ function initWalkinForm() {
     var note = form.querySelector('#fee_note');
     var expectedEl = form.querySelector('[data-expected]');
     var dupWarning = form.querySelector('[data-dup-warning]');
-    var fieldIds = ['firstname', 'midname', 'lastname', 'dob', 'pob_city', 'pob_province', 'contactno', 'email', 'house_no', 'sitio', 'sex', 'civil_status'];
+    var fieldIds = ['firstname', 'midname', 'lastname', 'dob', 'house_no', 'sitio', 'sex', 'civil_status'];
     var validDocs = [];
 
     function peso(n) {
@@ -2995,7 +2995,6 @@ function initWalkinForm() {
 
     function fill(d) {
         var map = { firstname: d.firstname, midname: d.midname, lastname: d.lastname, dob: d.dob,
-                    pob_province: d.pob_province, contactno: d.contactno, email: d.email,
                     house_no: d.house_no, sitio: d.sitio, sex: d.sex, civil_status: d.civil_status };
         Object.keys(map).forEach(function (id) {
             var el = form.querySelector('#' + id);
@@ -3006,10 +3005,6 @@ function initWalkinForm() {
             }
             el.value = v;
         });
-        var prov = form.querySelector('#pob_province');
-        if (prov) { prov.dispatchEvent(new Event('change')); }
-        var city = form.querySelector('#pob_city');
-        if (city) { city.value = d.pob_city || ''; }
     }
 
     function loadResident(id, focusNext) {
@@ -3172,6 +3167,18 @@ function initWalkinForm() {
     }
     docSel.addEventListener('change', updateEmergency);
     updateEmergency();
+
+    /* ---- 5. fields only some documents print (data-docs="A|B") -- */
+    var docFields = form.querySelectorAll('[data-docs]');
+    function updateDocFields() {
+        var opt = docSel.options[docSel.selectedIndex];
+        var name = opt ? (opt.dataset.name || '') : '';
+        docFields.forEach(function (group) {
+            group.hidden = group.dataset.docs.split('|').indexOf(name) === -1;
+        });
+    }
+    docSel.addEventListener('change', updateDocFields);
+    updateDocFields();
 }
 
 /**
