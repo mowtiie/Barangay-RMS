@@ -23,33 +23,9 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
 $id = (int)($_POST['id'] ?? 0);
 $decision = $_POST['decision'] ?? '';
 
-// "Approve & review next" (2026-10): the same single approval, then straight
-// to the next waiting registration. Deliberately NOT a bulk approve: each
-// government ID photo still has to be opened and looked at by a person.
-$go_next = $decision === 'approve_next';
-if ($go_next) {
-    $decision = 'approve';
-}
-
 if ($id <= 0 || !in_array($decision, ['approve', 'reject'], true)) {
     redirect('index.php', 'Invalid request.', 'error');
 }
-
-/** Where to go after a decision: the oldest registration still waiting, or the queue. */
-$after_approve = static function (string $message) use ($pdo, $go_next): void {
-    if ($go_next) {
-        $next = $pdo->query(
-            "SELECT id FROM resident_records
-             WHERE verification_status = 'Pending' AND username IS NOT NULL AND archive IS NULL
-             ORDER BY date_added ASC, id ASC LIMIT 1"
-        )->fetchColumn();
-        if ($next) {
-            redirect('review.php?id=' . (int) $next, $message, 'success');
-        }
-        redirect('index.php', $message . ' No more registrations are waiting.', 'success');
-    }
-    redirect('index.php', $message, 'success');
-};
 
 // Re-fetch and re-check status here (not just trust the hidden id field)
 //  protects against two staff members opening the same review.php tab
@@ -84,7 +60,7 @@ if ($decision === 'approve') {
     if ($update->rowCount() > 0) {
         log_activity($staff_id, "Approved resident registration #$id");
         sms_notify_resident($pdo, $id, 'Your registration is approved. You can now log in to the resident portal.');
-        $after_approve("$full_name has been verified and can now log in.");
+        redirect('index.php', "$full_name has been verified and can now log in.", 'success');
     }
 
     redirect('index.php', 'This registration was already decided by someone else.', 'error');

@@ -104,7 +104,7 @@ done until someone decides. Any new table or column is "not in the approved data
 |---|---|---|
 | D1 | Place of Birth: merge `pob_city` and `pob_province` into one field, or keep both under one label? | Keeping both under one "Place of Birth" label is cheaper and keeps document printouts and reports intact. Merging touches residents, document requests, officials, the census and the printouts, plus the paper. |
 | D2 | Downtime Copy: remove the module? **DECIDED 2026-11-07: remove.** | CLAUDE.md and the paper (2.6.4) record it as an adviser-requested revision. If removed: `.env` `READ_ONLY_MODE`, `includes/read-only.php`, the restore script, the guide, the menu item and the paper section all go. If the concern is cost or complexity, hiding the menu item is a smaller step. Needs the adviser. |
-| D3 | Maps secondary verification: remove from registration only, from staff review only, or both? | The real Balibago boundary check was built on 2026-10-04 and the paper mentions OpenStreetMap and Leaflet. "Secondary" may mean the staff-side map step; ask the panelist what they saw. |
+| D3 | Maps secondary verification: remove from registration only, from staff review only, or both? **DECIDED 2026-11-07: both** (not built yet, see section 13). | The real Balibago boundary check was built on 2026-10-04 and the paper mentions OpenStreetMap and Leaflet. "Secondary" may mean the staff-side map step; ask the panelist what they saw. |
 | D4 | Resident Records: remove add (and maybe view, edit, weed, archive)? | Resident Records is the reference CRUD module. Removing add makes sense only once G7 (walk-in registration) exists, because residents then enter through registration. View is needed by every other module; edit, weed and archive are the data-quality tools. |
 | D5 | Walk-in resident registration: which role, which fields, and does it still need the ID and map review? | Role is BHW (from the note). Starting point: a short form, temporary password, forced change at first login, and the same verification queue. Needs a permission key and an adviser check, since BHW access is already marked "confirm with adviser". |
 | D6 | Waive-fee: remove? | Check what the audit trail and Revenue rely on it for before removing. A waived fee may be needed for indigent residents. |
@@ -133,7 +133,7 @@ Tick an item here in the same commit that does it. Decisions D1 to D8 are tracke
 - [x] D2 / G9 Downtime Copy removed (code, files, docs; the paper and its diagrams still list it, see below)
 - General: [ ] G1, [ ] G2, [ ] G3, [ ] G4, [ ] G5, [ ] G6, [ ] G7, [ ] G8, [ ] G10, [ ] G11
 - Registration and Login: [ ] A1, [ ] A2, [ ] A3, [ ] A4, [ ] A5
-- Resident Verification: [ ] V1, [ ] V2, [ ] V3, [ ] V4, [ ] V5, [ ] V6
+- Resident Verification: [x] V1, [x] V2, [x] V3, [x] V4, [ ] V5, [ ] V6
 - Resident Records: [ ] R1, [ ] R2, [ ] R3
 - Document Requests: [ ] Q1, [x] Q2, [x] Q3, [ ] Q4
 - Revenue: [ ] M1, [ ] M2, [ ] M3, [ ] M4, [ ] M5, [ ] M6
@@ -142,3 +142,30 @@ Tick an item here in the same commit that does it. Decisions D1 to D8 are tracke
 
 **Downtime Copy removal, what changed:** deleted `includes/read-only.php`, `scripts/tools/downtime-restore.php`, `docs/guides/DOWNTIME_COPY.md`; removed the guard from `includes/init.php`, the banner from the admin navbar and staff login, the read-only branches in backup, retention, OTP, queued email and report export (the "Data source" line), the banner CSS, `READ_ONLY_MODE` from `.env.example` and `docs/guides/ENV.md`, and `config/downtime.json` from `.gitignore`; updated CLAUDE.md, MODULE_SPEC, README, the deployment guide, the before-defense checklist, the defense Q&A and the regression checklist.
 **Still to do for the paper (not edited by this change):** 2.6.4 Downtime Copy and the Utilities text in the manuscript, the hierarchy figures `Fig04` and `Fig05`, `docs/thesis/extracts/` drafts, `docs/thesis/notes/MODULE_LIST_PAPER_VS_SYSTEM.md`, and the Appendix B code copies. Run `/paper-sync`.
+
+## 13. Login, registration and registration review: working plan (2026-11-07)
+
+Decided with the group on 2026-11-07:
+
+- **A4 / D3:** remove the maps check from both the registration form and the staff review page. This undoes the real-boundary
+  check built on 2026-10-04 (`includes/location-check.php`, `docs/plans/` location notes, the paper's OpenStreetMap and Leaflet text), so
+  it needs adviser sign-off like D2. Open question for that phase: also drop the GPS columns and the retention rule, or keep the
+  columns and stop collecting.
+- **V4:** with the selection box and toolbar gone (V3), the first name in each row links to the review page.
+- **V6:** email only for now. **Later option: SMS.** `sms_notify_resident()` already runs on a decision (stub), so adding SMS means
+  switching the Semaphore sender on and agreeing the Semaphore credit cost. The resident must have agreed to contact.
+- **A1:** the lighter version for now: keep the email code first (`docs/plans/OTP_PLAN.md` section 1) and make it read as a short
+  first step. **Later option: the full reversal** (submit the form, then enter the code). It would store an ID photo and GPS point
+  for an unproven address, so it needs a short purge window for unverified rows and a change to the OTP plan and the paper's
+  Registration Module text.
+
+Phases, each its own commit with the checklist ticked in the same commit:
+
+| Phase | Items | State |
+|---|---|---|
+| 1 Review queue UI | V1 to V4 | Done 2026-11-07 |
+| 2 Login and registration UI | A5, A2, red asterisks on these forms | |
+| 3 Rejection reasons | V5 (new lookup table and Settings page), V6 (email) | |
+| 4 Maps removal | A4 | Needs the open question above |
+| 5 Registration order | A1 (lighter version) | |
+| 6 Separate plans | A3 (`ID_VALIDATION_PLAN.md` section 11 first), G7 walk-in registration (D4/D5 first) | |

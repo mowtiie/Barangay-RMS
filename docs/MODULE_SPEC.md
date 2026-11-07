@@ -243,7 +243,7 @@ beyond the approved role table; confirm with the adviser.
 
 ### 2.2.1 Resident Verification *(staff queue)*
 Staff review of public registrations (`modules/admin/resident-verification/`; permissions `resident_verification.view` and
-`.decide`, default Chairman and Secretary). The list shows residents whose `verification_status` is Pending. The review page
+`.decide`, default Chairman and Secretary). The list shows Pending registrations by default, with a search box and a Status filter for Approved and Rejected; the first name opens the review page (no selection boxes or bulk actions). The review page
 shows the registration details, the government ID image (served only through `serve-id.php` after a permission check; the
 upload folder is deny-all), and the GPS location on a map with an **Inside / Near the boundary / Outside** tag for the real
 Barangay Balibago, Lian boundary. **Approve** gives the resident full e-services; **Reject** needs a reason, which the
