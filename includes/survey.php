@@ -151,7 +151,7 @@ function survey_head_conflict(PDO $pdo, array $data, ?array $match = null): ?str
  *
  * @return array{0: string[], 1: array} [errors, cleaned data]
  */
-function validate_survey_input(array $post, ?string $current_sitio = null, bool $require_sitio = true): array
+function validate_survey_input(array $post, ?string $current_sitio = null, bool $full_record = true): array
 {
     global $pdo;
     $errors = [];
@@ -172,7 +172,7 @@ function validate_survey_input(array $post, ?string $current_sitio = null, bool 
     [$d['sitio'], $sitio_error] = sitio_resolve($pdo, $post['sitio'] ?? '', $current_sitio);
     if ($sitio_error) {
         $errors[] = $sitio_error;
-    } elseif ($require_sitio && $d['sitio'] === null) {
+    } elseif ($full_record && $d['sitio'] === null) {
         $errors[] = 'Please choose a sitio.';
     }
     $d['occupation'] = trim($post['occupation'] ?? '') ?: null;
@@ -207,6 +207,14 @@ function validate_survey_input(array $post, ?string $current_sitio = null, bool 
         $errors[] = $contact_error;
     } else {
         $d['contact_no'] = $contact;
+    }
+    if ($full_record) {
+        if ($d['religion'] === null) {
+            $errors[] = 'Religion is required. Enter "' . RELIGION_NONE . '" if the person has no religion (for example a newborn).';
+        }
+        if ($d['nationality'] === null) {
+            $errors[] = 'Nationality is required.';
+        }
     }
     if ($d['gender'] === null) {
         $errors[] = 'Please choose a gender.';

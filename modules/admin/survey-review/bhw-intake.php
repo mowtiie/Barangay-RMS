@@ -149,12 +149,12 @@ $households = $can_pick_household
                     </div>
 
                     <div class="form-group">
-                        <label for="religion">Religion</label>
-                        <input type="text" id="religion" name="religion" maxlength="50" class="form-input" value="<?= esc($val('religion')) ?>">
+                        <label for="religion">Religion *</label>
+                        <?php render_religion_input($val('religion')); ?>
                     </div>
                     <div class="form-group">
-                        <label for="nationality">Nationality</label>
-                        <input type="text" id="nationality" name="nationality" maxlength="50" class="form-input" value="<?= esc($val('nationality') ?: 'Filipino') ?>">
+                        <label for="nationality">Nationality *</label>
+                        <input type="text" id="nationality" name="nationality" maxlength="50" required class="form-input" value="<?= esc($val('nationality') ?: 'Filipino') ?>">
                     </div>
                     <?php render_pob_fields($val('pob_city'), $val('pob_province')); ?>
 

@@ -105,13 +105,13 @@ foreach ($households as $h) {
             </div>
 
             <div class="form-group">
-                <label for="religion">Religion</label>
-                <input type="text" class="form-input" id="religion" name="religion" value="<?= esc(field_value('religion', $old, $resident)) ?>">
+                <label for="religion">Religion *</label>
+                <?php render_religion_input(field_value('religion', $old, $resident)); ?>
             </div>
 
             <div class="form-group">
-                <label for="nationality">Nationality</label>
-                <input type="text" class="form-input" id="nationality" name="nationality" value="<?= esc(field_value('nationality', $old, $resident, 'Filipino')) ?>">
+                <label for="nationality">Nationality *</label>
+                <input type="text" class="form-input" id="nationality" name="nationality" required value="<?= esc(field_value('nationality', $old, $resident, 'Filipino')) ?>">
             </div>
 
             <?php render_pob_fields(field_value('pob_city', $old, $resident), field_value('pob_province', $old, $resident)); ?>
