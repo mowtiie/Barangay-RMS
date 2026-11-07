@@ -58,6 +58,41 @@ const SECTOR_FLAGS = [
     'is_osy'         => 'Out-of-school youth',
 ];
 
+/** resident_records.vaccine_brand: the brand of the latest dose (the date is resident_records.vaccine_date). */
+const VACCINE_BRANDS = [
+    'Pfizer-BioNTech', 'Moderna', 'AstraZeneca', 'Sinovac', 'Sinopharm', 'Janssen (Johnson & Johnson)',
+    'Gamaleya (Sputnik)', 'Novavax', 'Other',
+];
+
+/**
+ * Date and brand of the latest dose. Both optional and only kept for a vaccinated status (1 to 3); for anyone else they are cleared.
+ *
+ * @return array{0: string[], 1: ?string, 2: ?string} [errors, date, brand]
+ */
+function vaccine_details_validate(?int $status, array $post): array
+{
+    $errors = [];
+    $date = trim((string) ($post['vaccine_date'] ?? '')) ?: null;
+    $brand = trim((string) ($post['vaccine_brand'] ?? '')) ?: null;
+    if ($status === null || $status < 1) {
+        return [[], null, null];
+    }
+    if ($date !== null) {
+        $dt = DateTime::createFromFormat('Y-m-d', $date);
+        if (!$dt || $dt->format('Y-m-d') !== $date) {
+            $errors[] = 'The vaccination date is not a valid date.';
+        } elseif ($dt > new DateTime()) {
+            $errors[] = 'The vaccination date cannot be in the future.';
+        } elseif ((int) $dt->format('Y') < 2020) {
+            $errors[] = 'The vaccination date must be in 2020 or later.';
+        }
+    }
+    if ($brand !== null && !in_array($brand, VACCINE_BRANDS, true)) {
+        $errors[] = 'Please choose the vaccine brand from the list.';
+    }
+    return [$errors, $date, $brand];
+}
+
 /** resident_records.vaccination_status meaning (a plain INT 0-3; same labels Resident Records uses). */
 const VACCINATION_LABELS = [
     0 => 'Not vaccinated',

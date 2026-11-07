@@ -312,6 +312,8 @@ CREATE TABLE resident_records (
   national_id_no VARCHAR(50),
   sitio VARCHAR(50),
   vaccination_status INT,
+  vaccine_date DATE NULL,                 -- PROPOSED ADDITION (2026-11, defense panel): latest dose (migrate-vaccine-details.php)
+  vaccine_brand VARCHAR(50) NULL,         -- PROPOSED ADDITION (2026-11): brand of the latest dose
   occupation LONGTEXT,
   employment_status VARCHAR(20) NULL,        -- PROPOSED ADDITION (2026-10, not in the approved data dictionary: confirm with adviser).
   educational_attainment VARCHAR(40) NULL,   --   Census details the paper promises (unemployed list, education, sectors); option lists in includes/census-fields.php. Widened 30 -> 40 on 2026-10-09 for the refined levels.
