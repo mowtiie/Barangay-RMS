@@ -108,13 +108,15 @@ Do this the day before and again one hour before.
   then **I Agree**).
 - **Say:** "A resident must give an ID and agree to the privacy terms. The system collects only
   what it needs, as the Data Privacy Act requires."
-- **Expect:** The form stays open until the terms are accepted.
+- **Expect:** The form stays open until the terms are accepted. After **Register**, a **Confirm Your Email** page
+  asks for the 6-digit code emailed to the address (see 1.4).
 
 ### 1.4 Submit the registration
 - **Where:** The bottom of the same form.
-- **Do:** Press **Register** once every field is filled and the ID is chosen.
-- **Say:** "The email is confirmed with a code, and the government ID is checked by a person. There is no
-  location check."
+- **Do:** Press **Register** once every field is filled and the ID is chosen. On the **Confirm Your Email** page,
+  enter the 6-digit code from the inbox (it is also in the email subject).
+- **Say:** "The account is created only after the email is confirmed with a code, and the government ID is
+  checked by a person. There is no location check."
 - **Expect:** A message that the registration is waiting for verification. Maribel cannot log in
   yet.
 

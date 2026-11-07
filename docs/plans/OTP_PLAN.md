@@ -24,18 +24,22 @@ email/SMS codes as residents instead.
 
 ## 1. Registration (residents)
 
-Order: **consent → email + "Send code" → enter code → rest of the form unlocks.**
+Order (changed 2026-11, defense panel, `DEFENSE_FEEDBACK_PLAN.md` A1): **consent → fill in the whole form → Register →
+"Confirm your email" page → enter the 6-digit code → account created and sent for staff review.**
 
-- Mirrors the existing consent gate (the form is `inert` until accepted).
-  Done by AJAX, so the long form (ID upload) never has to be refilled.
-- Nothing is stored for an unproven address: no account, ID photo or
-  location, RA 10173 data minimisation, and fake sign-ups never reach the
-  Secretary's verification queue.
-- Server-side: a correct code marks "this session verified this address"
-  for 30 minutes; submit is refused unless the submitted email matches.
-- Saved with `resident_records.email_verified_at`.
+- Built: `modules/resident/register.php` validates everything, then keeps the details in the session
+  (`$_SESSION['reg_pending']`, password already hashed) and the ID photo in `uploads/id-verification/pending/`, emails the
+  code and goes to `register-confirm.php`. The account row is created only when the code is right
+  (`includes/resident-registration.php`), saved with `resident_records.email_verified_at`.
+- Nothing about an unproven address reaches the database or the Secretary's queue. The one thing stored before the code
+  is the ID photo, in a deny-all folder, swept after an hour (`register_pending_sweep()`); the waiting details expire
+  after 30 minutes (`REGISTER_PENDING_SECONDS`).
+- The confirm page has Resend code (60 s wait), and Start over (`register.php?restart=1`) for a wrong email. A lost
+  session means filling the form in again.
 - Email only, no SMS at registration (decided 2026-10-04, saves credits).
-- Staff verification of the ID + GPS afterwards is unchanged.
+- Staff verification of the ID afterwards is unchanged.
+- *Superseded:* the earlier order was consent, then email and "Send code", then the rest of the form unlocked, so
+  nothing was stored for an unproven address. It was reversed on the panel's request.
 
 ## 2. Login (residents and staff)
 
@@ -168,14 +172,10 @@ device. Not built by default.
 
 ## 8b. User experience
 
-- **Registration:** the email check is inline: "Send code" beside the
-  email field, the code box right under it, not a separate screen after
-  the consent modal. *Built:* the rest of the form stays fillable and
-  only the Register button is locked ("Confirm your email (step 1) to
-  continue"), so nothing typed is lost while waiting for the email.
+- **Registration:** the code is asked on its own page, `register-confirm.php`, right after the form is
+  submitted (see section 1).
 - **Wording:** the code step is always **"Confirm your email"**, never
-  "verify": "verification" already means staff reviewing the ID and GPS
-  location, and residents shouldn't think they're approved.
+  "verify": "verification" already means staff reviewing the ID, and residents shouldn't think they're approved.
 - **Code box:** one input, `inputmode="numeric"`,
   `autocomplete="one-time-code"` (phones offer to auto-fill from the
   message), paste allowed, auto-submits at 6 digits. Shows the masked

@@ -599,21 +599,17 @@ addresses. Use your own inbox.
       number, username, password, ID type, ID file): "This field is
       required." shows under it and clears once filled. Required labels
       end in a red asterisk (also on the other forms).
-- [ ] Register page (codes on): only the first card, **Confirm your email**,
-      is usable; the **Your details** and **Your ID** cards are dimmed and can't
-      be clicked until the code is confirmed, then they open. Changing the email
-      afterwards locks them again. **Register** stays disabled until then;
-      "Send code" with a blank/invalid email →
-      "Enter a valid email address first."
-- [ ] An email that's already registered → "That email is already
-      registered..." and no email is sent.
-- [ ] Send code → email arrives with the code **in the subject**; the
-      code box appears; the button counts down "Resend code (60s)".
-- [ ] Wrong code → "That code is incorrect. 4 tries left."; right code →
-      "✓ Email confirmed." and Register unlocks.
-- [ ] Change the email field after confirming → Register locks again.
-- [ ] Finish registering → account is Pending as before; its
-      `email_verified_at` is set.
+- [ ] Register page (codes on): fill the whole form and press **Register** → the **Confirm Your Email** page shows a
+      masked address, and no resident row exists yet (check Resident Verification: nothing new).
+- [ ] An email or username that's already registered → refused on the form, no code is sent.
+- [ ] The email arrives with the code **in the subject**; the Resend button counts down 60 s.
+- [ ] Wrong code → "That code is incorrect. 4 tries left."; right code → the register page says "Your email is confirmed.
+      Your account has been created and is pending verification", and the registration now appears in Resident Verification
+      with its ID photo.
+- [ ] **Start over** (wrong email) clears the waiting details and returns to an empty form. Opening
+      `register-confirm.php` directly with nothing waiting bounces to the form with a message.
+- [ ] Wait over 30 minutes on the confirm page, then enter a code → "Your registration expired. Please fill in the form again."
+- [ ] Finish registering → account is Pending as before; its `email_verified_at` is set.
 
 **Resident login**
 - [ ] Correct password → the popup switches to "Enter your login code",

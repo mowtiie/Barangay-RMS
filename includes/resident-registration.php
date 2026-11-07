@@ -1,0 +1,140 @@
+<?php
+/**
+ * Resident self-registration with the email code asked AFTER the form is submitted
+ * (docs/plans/DEFENSE_FEEDBACK_PLAN.md A1). With codes on, nothing is written to resident_records until the code
+ * is right: the validated details wait in $_SESSION['reg_pending'] (password already hashed) and the ID photo in
+ * uploads/id-verification/pending/, which register_pending_sweep() empties after an hour. With codes off the row
+ * is created straight away.
+ */
+
+const REGISTER_PENDING_SECONDS = 1800;
+const REGISTER_PENDING_DIR = 'id-verification/pending';
+
+function register_uploads_dir(): string
+{
+    return dirname(__DIR__) . '/uploads/';
+}
+
+function register_pending_sweep(): void
+{
+    $dir = register_uploads_dir() . REGISTER_PENDING_DIR . '/';
+    foreach (glob($dir . '*') ?: [] as $file) {
+        if (is_file($file) && filemtime($file) < time() - 2 * REGISTER_PENDING_SECONDS) {
+            @unlink($file);
+        }
+    }
+}
+
+/** Drops the waiting registration, and its ID photo unless it was just moved into place. */
+function register_pending_clear(bool $delete_file = true): void
+{
+    $p = $_SESSION['reg_pending'] ?? null;
+    unset($_SESSION['reg_pending']);
+    if ($delete_file && is_array($p) && !empty($p['id_document_path'])) {
+        @unlink(register_uploads_dir() . $p['id_document_path']);
+    }
+}
+
+/** The waiting registration, or null when there is none or it is too old. */
+function register_pending_get(): ?array
+{
+    $p = $_SESSION['reg_pending'] ?? null;
+    if (!is_array($p)) {
+        return null;
+    }
+    if (time() - (int) $p['since'] > REGISTER_PENDING_SECONDS) {
+        register_pending_clear();
+        return null;
+    }
+    return $p;
+}
+
+/** Keeps a validated registration until its email code is confirmed. A newer one replaces the old. */
+function register_pending_store(array $data): void
+{
+    register_pending_clear();
+    $data['since'] = time();
+    $_SESSION['reg_pending'] = $data;
+}
+
+/**
+ * Creates the account. $r: firstname, midname, lastname, email, contact_no, username, pw_hash, id_document_type,
+ * id_document_path (relative to uploads/).
+ *
+ * @return array{ok: bool, id?: int, error?: string}
+ */
+function register_create(PDO $pdo, array $r, bool $email_verified): array
+{
+    $dup = $pdo->prepare('SELECT username, email FROM resident_records WHERE username = ? OR email = ? LIMIT 1');
+    $dup->execute([$r['username'], $r['email']]);
+    if ($row = $dup->fetch()) {
+        return ['ok' => false, 'error' => strcasecmp($row['username'] ?? '', $r['username']) === 0
+            ? 'That username is already taken.' : 'That email is already registered.'];
+    }
+
+    try {
+        $pdo->prepare(
+            'INSERT INTO resident_records
+                (firstname, midname, lastname, email, contact_no, username, password,
+                 id_document_type, id_document_path,
+                 verification_status, email_verified_at, consent_version, consent_at, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 1, NOW(), NULL), ?, NOW(), NOW())'
+        )->execute([
+            $r['firstname'], $r['midname'], $r['lastname'], $r['email'], $r['contact_no'], $r['username'],
+            $r['pw_hash'], $r['id_document_type'], $r['id_document_path'],
+            VERIFICATION_PENDING, $email_verified ? 1 : 0, POLICY_VERSION,
+        ]);
+    } catch (PDOException $e) {
+        error_log('Resident registration failed: ' . $e->getMessage());
+        return ['ok' => false, 'error' => 'Registration failed. Please try again.'];
+    }
+
+    $id = (int) $pdo->lastInsertId();
+    log_resident_activity($id, 'Registered and agreed to the Terms of Service and Privacy Policy (version ' . POLICY_VERSION . ')');
+    error_log('New resident registration (pending verification): username=' . $r['username'] . ', resident_records.id=' . $id);
+    return ['ok' => true, 'id' => $id];
+}
+
+/** Sends the confirmation code for the waiting registration. @return array{ok: bool, error?: string, resend_in?: int, message?: string} */
+function register_pending_send_code(PDO $pdo): array
+{
+    $p = register_pending_get();
+    if (!$p) {
+        return ['ok' => false, 'restart' => true, 'error' => 'Your registration expired. Please fill in the form again.'];
+    }
+    $res = otp_issue($pdo, 'register', otp_register_key($p['email']), null, null, 'email', $p['email']);
+    if (!$res['ok']) {
+        return ['ok' => false, 'error' => $res['error'], 'resend_in' => $res['retry_after'] ?? 0];
+    }
+    return ['ok' => true, 'resend_in' => OTP_RESEND_SECONDS,
+            'message' => 'We emailed a new 6-digit code to ' . otp_mask_email($p['email']) . '.'];
+}
+
+/** Checks the code and, if right, creates the account. @return array{ok: bool, error?: string, expired?: bool, restart?: bool, redirect?: string} */
+function register_pending_confirm(PDO $pdo, string $code): array
+{
+    $p = register_pending_get();
+    if (!$p) {
+        return ['ok' => false, 'restart' => true, 'error' => 'Your registration expired. Please fill in the form again.'];
+    }
+    $res = otp_check($pdo, 'register', otp_register_key($p['email']), $code);
+    if (!$res['ok']) {
+        return $res;
+    }
+
+    $final = 'id-verification/' . basename($p['id_document_path']);
+    if (!@rename(register_uploads_dir() . $p['id_document_path'], register_uploads_dir() . $final)) {
+        register_pending_clear();
+        return ['ok' => false, 'restart' => true, 'error' => 'We could not save your ID file. Please fill in the form again.'];
+    }
+    $p['id_document_path'] = $final;
+
+    $created = register_create($pdo, $p, true);
+    if (!$created['ok']) {
+        @unlink(register_uploads_dir() . $final);
+        register_pending_clear(false);
+        return ['ok' => false, 'restart' => true, 'error' => $created['error'] . ' Please fill in the form again.'];
+    }
+    register_pending_clear(false);
+    return ['ok' => true, 'redirect' => BASE_URL . '/modules/resident/register.php?success=1'];
+}

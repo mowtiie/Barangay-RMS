@@ -212,7 +212,7 @@ function handle_image_upload(array $file, string $sub_dir, array $allowed_mime_t
  *         is relative to /uploads/, e.g. 'id-verification/ab12....pdf' 
  *         store THAT in resident_records.id_document_path
  */
-function handle_id_document_upload(array $file): array {
+function handle_id_document_upload(array $file, string $sub_dir = 'id-verification'): array {
     if (!isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
         return ['ok' => false, 'path' => null, 'error' => 'Please upload a copy of a valid government ID.'];
     }
@@ -240,7 +240,6 @@ function handle_id_document_upload(array $file): array {
     // reason to leak that into a filename on disk).
     $filename = bin2hex(random_bytes(16)) . '.' . $ext;
 
-    $sub_dir = 'id-verification';
     $upload_dir = dirname(__DIR__) . '/uploads/' . $sub_dir . '/';
     if (!is_dir($upload_dir)) {
         mkdir($upload_dir, 0755, true);

@@ -26,6 +26,7 @@ require_once __DIR__ . '/report-export.php';
 require_once __DIR__ . '/report-filters.php';
 require_once __DIR__ . '/blotter-reasons.php';
 require_once __DIR__ . '/rejection-reasons.php';
+require_once __DIR__ . '/resident-registration.php';
 require_once __DIR__ . '/record-view.php';
 require_once __DIR__ . '/report-view.php';
 
