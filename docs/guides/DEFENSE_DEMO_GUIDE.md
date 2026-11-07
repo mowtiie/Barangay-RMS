@@ -195,7 +195,7 @@ Use the incognito window. Log in at `<site>/staff` as `tristan.cabasis`.
   **Issue & Print**.
 - **Say:** "People without internet are served on the spot. The cash goes into Revenue
   automatically."
-- **Expect:** A printable certificate with a small QR code, and the entry in **Issued today**.
+- **Expect:** A printable certificate with a small QR code, and the entry in **Issued Documents** (filter Issued: Today).
 
 ### 2.5 Review what residents sent
 - **Where:** **Census**, **Census Review**.

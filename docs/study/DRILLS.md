@@ -71,7 +71,7 @@ Six points per drill. Four or more is a pass.
 
 **B8. Show a total.** On the Resident Records list, show `N residents` above the table, where N is the total number matching the current filters.
 
-**B9. Remove a button inside a table.** On Walk-in Issuance, in the "Issued today" table, remove the **Reprint** button.
+**B9. Remove a button inside a table.** On an issued walk-in document's page (`view.php`), remove the **Reprint (new copy)** button.
 
 ## Level C: Adding functionality (target 20 to 30 minutes each)
 
@@ -268,7 +268,7 @@ File: `modules/admin/residents/index.php`, just above the table (`<!-- RESIDENTS
 `$total` is already computed by the count query at the top, with the same search and status filters, so it follows the filters for free.
 
 ### B9. Remove the Reprint button
-File: `modules/admin/document-requests/walkin.php`. In the "Issued today" table, delete the whole `<td> ... <form action="controller.php?action=reprint&id=..."> ... </form> </td>` cell, **and** the empty `<th></th>` at the end of the heading row, or the table will have a header with no cells under it. The reprint action is still protected in `controller.php`.
+File: `modules/admin/document-requests/view.php`. Delete the `<form action="controller.php?action=reprint&id=...">` block that holds the **Reprint (new copy)** button. The reprint action is still protected in `controller.php`.
 
 ## Level C
 

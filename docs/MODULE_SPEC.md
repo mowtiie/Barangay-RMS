@@ -295,7 +295,7 @@ that links to a verification page confirming authenticity.
 > needs a reason; Cash is a payment method). Issue & Print creates the
 > document, its **numbered copies** ("Copy 1 of 2", each with its own QR
 > code, `document_copies`), and the Revenue row in one transaction. Staff
-> can reprint ("Reprint, Copy 3") from the "Issued today" strip. The QR
+> can reprint ("Reprint, Copy 3") from the document's page in Issued Documents (filter Issued: Today). The QR
 > verification page says which copy was scanned. Walk-ins are no longer
 > free (replaces the earlier "walk-in is free" rule for new walk-ins).
 > Online requests are issued automatically (Phase 5, see 1.1.1); staff no
