@@ -624,6 +624,7 @@ function render_otp_step(string $prefix, string $endpoint, ?array $state, string
                 <label for="<?= $p ?>-otp-code">6-digit code</label>
                 <input type="text" id="<?= $p ?>-otp-code" name="code" class="form-input otp-input"
                        inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+                <span class="form-help">The code is checked as soon as you enter the sixth digit.</span>
             </div>
             <div class="form-group">
                 <label class="otp-remember">
@@ -632,7 +633,6 @@ function render_otp_step(string $prefix, string $endpoint, ?array $state, string
                 </label>
                 <span class="form-help">Don't tick this on a shared or public computer.</span>
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">Verify</button>
         </form>
 
         <div class="otp-links">

@@ -1806,8 +1806,11 @@ function showOtpStep(step, state, onBack) {
                 codeInput.focus();
                 return;
             }
-            const submitBtn = form.querySelector('button[type="submit"]');
-            submitBtn.disabled = true;
+            if (form.dataset.busy) {
+                return;
+            }
+            form.dataset.busy = '1';
+            codeInput.readOnly = true;
             const remember = form.querySelector('input[name="remember"]');
             post({ action: 'verify', code: code, remember: remember && remember.checked ? '1' : '' })
                 .then(function (data) {
@@ -1815,8 +1818,8 @@ function showOtpStep(step, state, onBack) {
                         window.location.href = data.redirect;
                         return;
                     }
-                    submitBtn.disabled = false;
-                    submitBtn.classList.remove('is-submitting');
+                    delete form.dataset.busy;
+                    codeInput.readOnly = false;
                     if (data.restart) {
                         restart(data.error);
                         return;
@@ -1828,8 +1831,8 @@ function showOtpStep(step, state, onBack) {
                     }
                 })
                 .catch(function () {
-                    submitBtn.disabled = false;
-                    submitBtn.classList.remove('is-submitting');
+                    delete form.dataset.busy;
+                    codeInput.readOnly = false;
                     showMessage(errorBox, 'Something went wrong. Please check your connection and try again.');
                 });
         });
@@ -2299,6 +2302,8 @@ function initUI() {
     initListFilters();
     initPasswordToggle();
     initFieldRules();
+    initRequiredOnBlur();
+    initRequiredMarks();
     initAlertAutoDismiss();
     initLightbox();
     initImagePreview();
@@ -3368,6 +3373,89 @@ function fieldKind(input, form) {
     return '';
 }
 
+const REQUIRED_MSG = 'This field is required.';
+
+function requiredBlurForm(input) {
+    return input.required && input.closest('form[data-required-blur]') !== null;
+}
+
+/**
+ * Forms marked data-required-blur tell the person as soon as they leave a required field empty (text, select,
+ * file). Fields that already have a rule (bindFieldRule) report this themselves.
+ */
+function initRequiredOnBlur() {
+    function isEmpty(el) {
+        return el.type === 'file' ? el.files.length === 0 : el.value.trim() === '';
+    }
+    function show(el, text) {
+        let msg = el._reqMsg;
+        if (!msg && text === '') {
+            return;
+        }
+        if (!msg) {
+            msg = document.createElement('p');
+            msg.className = 'field-msg';
+            msg.id = (el.id || el.name) + '-req-msg';
+            msg.setAttribute('role', 'alert');
+            el.insertAdjacentElement('afterend', msg);
+            el.setAttribute('aria-describedby', ((el.getAttribute('aria-describedby') || '') + ' ' + msg.id).trim());
+            el._reqMsg = msg;
+        }
+        msg.textContent = text;
+        msg.hidden = text === '';
+        el.classList.toggle('is-invalid', text !== '');
+        el.setAttribute('aria-invalid', text !== '' ? 'true' : 'false');
+    }
+    function target(e) {
+        const el = e.target;
+        if (!(el instanceof HTMLElement) || !el.matches('input, select, textarea') || el._fieldRule) {
+            return null;
+        }
+        if (el.type === 'hidden' || el.type === 'checkbox' || el.type === 'radio' || el.hidden || !requiredBlurForm(el)) {
+            return null;
+        }
+        return el;
+    }
+    document.addEventListener('focusout', function (e) {
+        const el = target(e);
+        if (el) {
+            show(el, isEmpty(el) ? REQUIRED_MSG : '');
+        }
+    });
+    ['input', 'change'].forEach(function (type) {
+        document.addEventListener(type, function (e) {
+            const el = target(e);
+            if (el && el._reqMsg && !isEmpty(el)) {
+                show(el, '');
+            }
+        });
+    });
+}
+
+/** A trailing "*" in a label becomes a red required mark. */
+function initRequiredMarks() {
+    function mark() {
+        document.querySelectorAll('label').forEach(function (label) {
+            const last = label.lastChild;
+            if (!last || last.nodeType !== Node.TEXT_NODE || label.querySelector('.req')) {
+                return;
+            }
+            const m = last.nodeValue.match(/^([\s\S]*?)\s*\*\s*$/);
+            if (!m) {
+                return;
+            }
+            last.nodeValue = m[1];
+            const span = document.createElement('span');
+            span.className = 'req';
+            span.setAttribute('aria-hidden', 'true');
+            span.textContent = ' *';
+            label.appendChild(span);
+        });
+    }
+    mark();
+    new MutationObserver(mark).observe(document.body, { childList: true, subtree: true });
+}
+
 function initFieldRules() {
     function bindAll() {
         document.querySelectorAll('form').forEach(function (form) {
@@ -3396,7 +3484,7 @@ function bindFieldRule(form, input, kind) {
     let meter = null;
 
     function showMessage(text) {
-        if (kind === 'new-password') {
+        if (kind === 'new-password' && text !== REQUIRED_MSG) {
             return;
         }
         if (!msg) {
@@ -3417,7 +3505,7 @@ function bindFieldRule(form, input, kind) {
     function problem() {
         const v = input.value;
         if (v === '') {
-            return '';
+            return requiredBlurForm(input) ? REQUIRED_MSG : '';
         }
         switch (kind) {
             case 'name':
