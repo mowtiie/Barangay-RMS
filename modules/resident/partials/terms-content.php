@@ -62,11 +62,12 @@ $payments_in_test_mode = str_starts_with(paymongo_config()['secret_key'], 'sk_te
     <p>
         You agree to this policy each time you book the court, before you pay:
     </p>
-    <ul>
-        <?php foreach (court_policy_items() as $item): ?>
-            <li><?= esc($item) ?></li>
+    <?php foreach (court_policy_groups() as $heading => $paragraphs): ?>
+        <h4><?= esc($heading) ?></h4>
+        <?php foreach ($paragraphs as $paragraph): ?>
+            <p><?= esc($paragraph) ?></p>
         <?php endforeach; ?>
-    </ul>
+    <?php endforeach; ?>
 </div>
 
 <div class="section">

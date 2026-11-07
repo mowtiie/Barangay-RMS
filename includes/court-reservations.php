@@ -345,11 +345,10 @@ function court_reschedule_policy_issues(PDO $pdo, array $reservation): array
 }
 
 /**
- * The policy as plain-text bullet points grouped under short headings
- * (escape when printing). The resident booking dialog shows the groups;
- * court_policy_items() flattens them for the Terms of Service.
+ * The full reservation policy as short paragraphs under headings (escape when printing). One source for the booking
+ * form, the dialog under My Reservations, the Terms of Service and the FAQ. Docs: COURT_REVISION_PLAN.md section 4.
  *
- * @return array<string, string[]> heading => bullet points
+ * @return array<string, string[]> heading => paragraphs
  */
 function court_policy_groups(): array
 {
@@ -358,57 +357,50 @@ function court_policy_groups(): array
     $phone = trim(barangay_setting('contact_phone'));
     $contact = 'contact the barangay hall' . ($phone !== '' ? ' (' . $phone . ')' : '');
     $day_words = $days . ' day' . ($days === 1 ? '' : 's');
+    $minutes = court_payment_window_minutes();
 
     $groups = [
         'Payment and confirmation' => [
-            'Your reservation is confirmed as soon as your payment goes through.',
-            'Reservations are paid in advance and cannot be cancelled or refunded at your request.',
+            'Your reservation is confirmed as soon as your payment goes through. Reservations are paid in advance, and the fee is paid in full when you book.',
+            "Until you pay, the time you chose is held for you for {$minutes} minutes. If the payment is not completed in that time, the hold is released and someone else can book the same time.",
+        ],
+        'Cancelling your reservation' => [
+            'You cannot cancel a reservation yourself, and a paid reservation cannot be refunded at your request. This includes the case where you no longer need the court.',
+            'If you do not show up, or you ask to cancel late without a valid reason, the fee is not refunded.',
+            'Only the barangay can cancel a reservation, and only when the court cannot be used (see "If the barangay cancels or moves your reservation" below).',
         ],
     ];
     if ($limit > 0) {
-        $times = $limit === 1 ? 'once' : 'up to ' . $limit . ' times';
-        $groups['Changing your date'] = [
-            'Need a different date? ' . ucfirst($contact) . " at least {$day_words} before your reservation and we will move it {$times}, free of charge.",
+        $times = $limit === 1 ? 'one time' : "up to {$limit} times";
+        $groups['Changing your date (rescheduling)'] = [
+            'Need a different date? ' . ucfirst($contact) . " at least {$day_words} before your reservation. We will move it {$times}, free of charge, to another date and time that is open.",
+            'A change of date is not a refund. The fee you paid stays with the new date, and you do not pay again.',
+            "If you ask less than {$day_words} before, the barangay decides case by case. Emergencies are covered below.",
+        ];
+    } else {
+        $groups['Changing your date (rescheduling)'] = [
+            'A reservation cannot be moved at your request. If you have a problem with your date, ' . $contact . ' and explain.',
         ];
     }
     $groups['Emergencies'] = [
-        "For an emergency (illness, death in the family, calamity), {$contact} even if it is less than {$day_words} before. We will try to help.",
+        "For an emergency (illness, death in the family, calamity), {$contact} even if it is less than {$day_words} before. Staff may move your reservation at their discretion, and will write down the reason.",
     ];
-    $groups['If the barangay cancels or moves it'] = [
-        'If the barangay has to cancel or move your reservation, we will contact you to arrange a new schedule or a refund of your full payment.',
+    $groups['If the barangay cancels or moves your reservation'] = [
+        'If the court cannot be used on your date (for example an event, a repair or emergency use by the barangay, or a declared calamity or typhoon signal), we will contact you.',
+        'You can choose a new schedule, which the barangay will move as often as needed until it suits you, or a refund of your full payment.',
+        'A refund is arranged with you by the barangay hall. It is not paid back through the website, and we will agree with you how you receive it.',
     ];
     return $groups;
 }
 
 /**
- * The policy as a flat list of plain-text bullet points (escape when printing).
+ * The policy as one flat list of paragraphs (escape when printing).
  *
  * @return string[]
  */
 function court_policy_items(): array
 {
     return array_merge(...array_values(court_policy_groups()));
-}
-
-/**
- * Three one-line key facts shown beside the booking form, so the points
- * that matter are seen without opening the full policy.
- *
- * @return string[]
- */
-function court_policy_highlights(): array
-{
-    $days = court_reschedule_notice_days();
-    $limit = court_resident_reschedule_limit();
-
-    $points = [
-        'Paid in advance and confirmed as soon as payment goes through.',
-        'No cancellation or refund at your own request.',
-    ];
-    $points[] = $limit > 0
-        ? 'Free change of date if you contact the barangay ' . $days . ' day' . ($days === 1 ? '' : 's') . ' ahead.'
-        : 'To change your date, contact the barangay hall.';
-    return $points;
 }
 
 /**

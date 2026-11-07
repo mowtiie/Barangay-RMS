@@ -473,6 +473,7 @@ Run after A9/A10 with `qatest1`'s confirmed booking, as `secretary`.
       **Expired**), then pay its PayMongo link → it becomes **Confirmed**
       if nobody took the time; if someone did, it stays Expired with
       **Refund due**.
+- [ ] **Full reservation policy (T2)**: after picking a date on the Court Reservation page, the whole policy is on the form under its headings (Payment and confirmation, Cancelling your reservation, Changing your date (rescheduling), Emergencies, If the barangay cancels or moves your reservation), with one agreement box under it (no "read first" lock, and the box is required). "Read the policy" under My Reservations opens the same text. The Terms and the FAQ answer "Can I cancel or get a refund?" use the same wording.
 - [ ] **Terms of Service** section 3 shows the court reservation policy;
       **Barangay Settings** → change the reschedule notice days → the
       policy text on the booking form, My Reservations and Terms changes
