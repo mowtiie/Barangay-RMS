@@ -410,6 +410,20 @@ CREATE TABLE blotter_reasons (
   archive DATETIME NULL
 ) ENGINE=InnoDB;
 
+INSERT INTO blotter_reasons (label, sort_order) VALUES
+  ('Noise complaint', 10),
+  ('Physical altercation', 20),
+  ('Verbal abuse or threats', 30),
+  ('Harassment', 40),
+  ('Theft', 50),
+  ('Vandalism or damage to property', 60),
+  ('Property or boundary dispute', 70),
+  ('Debt or unpaid obligation', 80),
+  ('Family or domestic dispute', 90),
+  ('Animal-related complaint', 100),
+  ('Trespassing', 110),
+  ('Public disturbance', 120);
+
 -- ---------------------------------------------------------------------
 -- Table 4: blotters -- FROM THESIS
 --
