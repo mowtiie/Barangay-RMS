@@ -16,7 +16,7 @@ const ID_SCREEN_MIN_PX = 600;
 const ID_SCREEN_BLANK_STDDEV = 6.0;
 const ID_SCREEN_DARK_MEAN = 45.0;
 const ID_SCREEN_BRIGHT_MEAN = 240.0;
-const ID_SCREEN_BLUR_VARIANCE = 25.0;
+const ID_SCREEN_BLUR_VARIANCE = 100.0;
 const ID_SCREEN_MAX_DECODE_PIXELS = 30000000;
 const ID_SCREEN_WORK_SIZE = 500;
 const ID_SCREEN_EDIT_SOFTWARE = ['photoshop', 'gimp', 'canva', 'paint.net', 'pixlr', 'picsart', 'illustrator', 'affinity', 'coreldraw', 'inkscape', 'figma'];
@@ -133,31 +133,11 @@ function id_screen_tesseract(): ?string
     return ($bin !== '' && is_file($bin) && function_exists('proc_open')) ? $bin : null;
 }
 
-/** Text read from the picture, kept in memory only; null when Tesseract is not set up or fails. */
-function id_screen_ocr(string $path): ?string
+/** Runs Tesseract on one image file; null on failure or timeout. */
+function id_screen_ocr_run(string $bin, string $image, int $psm): ?string
 {
-    $bin = id_screen_tesseract();
-    if ($bin === null) {
-        return null;
-    }
-    $work = $path;
-    $tmp = null;
-    $size = @getimagesize($path);
-    if ($size && max($size[0], $size[1]) > ID_SCREEN_OCR_MAX_PX && function_exists('imagecreatetruecolor')) {
-        $src = $size[2] === IMAGETYPE_PNG ? @imagecreatefrompng($path) : @imagecreatefromjpeg($path);
-        if ($src) {
-            $scale = ID_SCREEN_OCR_MAX_PX / max($size[0], $size[1]);
-            $dst = imagecreatetruecolor((int) round($size[0] * $scale), (int) round($size[1] * $scale));
-            imagecopyresampled($dst, $src, 0, 0, 0, 0, imagesx($dst), imagesy($dst), $size[0], $size[1]);
-            $tmp = tempnam(sys_get_temp_dir(), 'ocr');
-            imagepng($dst, $tmp);
-            imagedestroy($src);
-            imagedestroy($dst);
-            $work = $tmp;
-        }
-    }
     $out = tempnam(sys_get_temp_dir(), 'ocr');
-    $proc = @proc_open([$bin, $work, 'stdout', '-l', 'eng', '--psm', '11'], [1 => ['file', $out, 'w'], 2 => ['file', $out . '.err', 'w']], $pipes);
+    $proc = @proc_open([$bin, $image, 'stdout', '-l', 'eng', '--psm', (string) $psm], [1 => ['file', $out, 'w'], 2 => ['file', $out . '.err', 'w']], $pipes);
     $text = null;
     if (is_resource($proc)) {
         $deadline = time() + ID_SCREEN_OCR_SECONDS;
@@ -171,10 +151,49 @@ function id_screen_ocr(string $path): ?string
         }
         proc_close($proc);
     }
-    foreach ([$out, $out . '.err', $tmp] as $f) {
-        if ($f && is_file($f)) {
+    foreach ([$out, $out . '.err'] as $f) {
+        if (is_file($f)) {
             @unlink($f);
         }
+    }
+    return $text;
+}
+
+/**
+ * Text read from the picture, kept in memory only; null when Tesseract is not set up or fails. The picture is read
+ * twice, in sparse mode (scattered fields) and in automatic mode (headings on a colored band, which sparse mode skips).
+ */
+function id_screen_ocr(string $path): ?string
+{
+    $bin = id_screen_tesseract();
+    if ($bin === null) {
+        return null;
+    }
+    $size = @getimagesize($path);
+    $work = $path;
+    $temps = [];
+    $src = null;
+    if ($size && function_exists('imagecreatetruecolor') && in_array($size[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) {
+        $src = $size[2] === IMAGETYPE_PNG ? @imagecreatefrompng($path) : @imagecreatefromjpeg($path);
+        if ($src && max($size[0], $size[1]) > ID_SCREEN_OCR_MAX_PX) {
+            $scale = ID_SCREEN_OCR_MAX_PX / max($size[0], $size[1]);
+            $small = imagecreatetruecolor((int) round($size[0] * $scale), (int) round($size[1] * $scale));
+            imagecopyresampled($small, $src, 0, 0, 0, 0, imagesx($small), imagesy($small), $size[0], $size[1]);
+            imagedestroy($src);
+            $src = $small;
+            $temps[] = $work = tempnam(sys_get_temp_dir(), 'ocr');
+            imagepng($src, $work);
+        }
+    }
+    $text = id_screen_ocr_run($bin, $work, 11);
+    if ($text !== null) {
+        $text .= ' ' . (string) id_screen_ocr_run($bin, $work, 3);
+    }
+    if ($src) {
+        imagedestroy($src);
+    }
+    foreach ($temps as $f) {
+        @unlink($f);
     }
     return $text;
 }

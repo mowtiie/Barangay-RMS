@@ -105,7 +105,12 @@ function id_screen_find_number(string $text, string $type): ?string
         return null;
     }
     $upper = strtr(mb_strtoupper($text), ["\n" => ' ']);
-    return preg_match($pattern, $upper, $m) ? preg_replace('/[^A-Z0-9]/', '', $m[0]) : null;
+    foreach ([$upper, preg_replace('/(?<=\d) (?=\d)/', '', $upper)] as $candidate) {
+        if (preg_match($pattern, $candidate, $m)) {
+            return preg_replace('/[^A-Z0-9]/', '', $m[0]);
+        }
+    }
+    return null;
 }
 
 /** Ways a birth date is printed on Philippine IDs, as space-separated upper-case words. */
