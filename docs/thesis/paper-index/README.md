@@ -26,3 +26,18 @@ On this machine `python` on the PATH is the Microsoft Store stub; use the real i
 
 Bullet lines are skipped even when styled as headings. Anything inside a table (the contents page, Appendix A to I listings)
 is in `paper-text.txt` but not in the index.
+
+## Notes and the check
+
+`paper-notes.md` is hand-written: one block per section the impact map names, keyed by the heading text, with a one-line
+`Claim` and the repo files in `Source`. A claim is a reminder for finding the section, never a quote. Headings that never
+follow the code are listed under `## Not needed` at the end.
+
+```
+python -I docs/thesis/paper-index/check_index.py             # is the index current; notes vs headings
+python -I docs/thesis/paper-index/check_index.py --rebuild   # rebuild the index first if the paper changed
+```
+
+Exit code 1 means the index is stale or missing, or a note has no heading in the paper (the report suggests the closest
+heading, which usually means the section was renamed). Headings with no note and notes still marked "not summarized yet"
+are listed but do not fail the check.

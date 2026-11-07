@@ -262,3 +262,69 @@ Format: `## <heading text>`, then `- Claim:` and `- Source:` lines.
 ## Record Management System
 - Claim: not summarized yet.
 - Source: modules/admin/, docs/thesis/figures/
+
+## Objectives
+- Claim: not summarized yet.
+- Source: docs/MODULE_SPEC.md, CLAUDE.md (module map)
+
+## PayMongo API
+- Claim: not summarized yet.
+- Source: includes/paymongo-helper.php, modules/webhooks/
+
+## PHP, HTML, CSS and JavaScript
+- Claim: not summarized yet.
+- Source: CLAUDE.md (tech stack)
+
+## PHPMailer
+- Claim: not summarized yet.
+- Source: includes/mail-helper.php
+
+## Semaphore SMS
+- Claim: not summarized yet.
+- Source: includes/sms-helper.php
+
+## OpenStreetMap and Leaflet
+- Claim: not summarized yet.
+- Source: CLAUDE.md (location verification), includes/census-fields.php
+
+## Testing Approach
+- Claim: not summarized yet.
+- Source: docs/thesis/testing/results.json
+
+## Unit Testing
+- Claim: not summarized yet.
+- Source: docs/thesis/testing/results.json, docs/thesis/testing/functionality_names.py, docs/thesis/testing/build-test-tables.php
+
+## User Acceptance
+- Claim: not summarized yet.
+- Source: docs/thesis/uat/
+
+## Not needed
+Headings that do not follow the system's code, so the check does not ask for a note. Exact heading text, one per line.
+- APPROVAL SHEET
+- ACKNOWLEDGEMENTS
+- ABSTRACT
+- TABLE OF CONTENTS
+- INTRODUCTION
+- Project Context
+- Purpose and Description
+- Review of Related Literature/Studies/Systems
+- METHODOLOGY
+- Technical Background
+- Laptop (with at least 12th Gen Intel Core i7-1255u 1.70GHz CPU and 16GB of RAM)
+- Visual Studio Code
+- PhpMyAdmin
+- XAMPP
+- Web Browser
+- Version Control Software (e.g., Git)
+- Requests and Services consist of three sub-modules: Announcements, Court Reservations, and Document Requests
+- Phase 1: Requirements Planning
+- Phase 2: User Design
+- Phase 3: Rapid Construction
+- Phase 4: Cutover
+- Development
+- Anti-Copyright Infringement
+- Anti-Plagiarism
+- Implementation Plan
+- Implementation Results
+- CONCLUSION
