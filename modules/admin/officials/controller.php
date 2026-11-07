@@ -55,7 +55,7 @@ function validate_official_input(array $post, ?string $current_sitio = null, int
     $data['firstname'] = trim($post['firstname'] ?? '');
     $data['midname'] = trim($post['midname'] ?? '') ?: null;
     $data['lastname'] = trim($post['lastname'] ?? '');
-    $data['position'] = trim($post['position'] ?? '');
+    $data['position'] = official_position_from_post($post);
     $data['status'] = ($post['status'] ?? '') !== '' ? (int)$post['status'] : null;
     $data['start_term'] = ($post['start_term'] ?? '') !== '' ? (int)$post['start_term'] : null;
     $data['end_term'] = ($post['end_term'] ?? '') !== '' ? (int)$post['end_term'] : null;
