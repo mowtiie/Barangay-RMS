@@ -138,7 +138,7 @@ Tick an item here in the same commit that does it. Decisions D1 to D8 are tracke
 - Document Requests: [x] Q1, [x] Q2, [x] Q3, [ ] Q4
 - Revenue: [ ] M1, [ ] M2, [ ] M3, [ ] M4, [ ] M5, [ ] M6
 - Court Reservation: [ ] T1, [ ] T2, [x] T3, [x] T4, [ ] T5, [ ] T6
-- Groupmate's resident-form items: [x] C1, [x] C2, [ ] C3, [ ] C4, [ ] C5, [ ] C6
+- Groupmate's resident-form items: [x] C1, [x] C2, [ ] C3, [x] C4, [ ] C5, [ ] C6
 
 **Downtime Copy removal, what changed:** deleted `includes/read-only.php`, `scripts/tools/downtime-restore.php`, `docs/guides/DOWNTIME_COPY.md`; removed the guard from `includes/init.php`, the banner from the admin navbar and staff login, the read-only branches in backup, retention, OTP, queued email and report export (the "Data source" line), the banner CSS, `READ_ONLY_MODE` from `.env.example` and `docs/guides/ENV.md`, and `config/downtime.json` from `.gitignore`; updated CLAUDE.md, MODULE_SPEC, README, the deployment guide, the before-defense checklist, the defense Q&A and the regression checklist.
 **Still to do for the paper (not edited by this change):** 2.6.4 Downtime Copy and the Utilities text in the manuscript, the hierarchy figures `Fig04` and `Fig05`, `docs/thesis/extracts/` drafts, `docs/thesis/notes/MODULE_LIST_PAPER_VS_SYSTEM.md`, and the Appendix B code copies. Run `/paper-sync`.

@@ -320,7 +320,7 @@ CREATE TABLE resident_records (
   is_ofw TINYINT(1) NOT NULL DEFAULT 0,
   is_osy TINYINT(1) NOT NULL DEFAULT 0,      --   Applied via scripts/migrations/migrate-census-fields.php --apply.
   position_in_family VARCHAR(20) NULL,       -- PROPOSED ADDITION (2026-10-09, docs/plans/CENSUS_FIELDS_PLAN.md 7.2): Head / Spouse / Partner / Son / Daughter /
-  family_no TINYINT UNSIGNED NOT NULL DEFAULT 1, --   Parent / Other relative / Other. One Head per household (checked in PHP). family_no = which family in the
+  family_no TINYINT UNSIGNED NOT NULL DEFAULT 1, --   Parent / Other relative ("Other" removed 2026-11, migrate-position-other.php). One Head per household (checked in PHP). family_no = which family in the
                                              --   household (2 = a second family); families are counted from it. scripts/migrations/migrate-roster-fields.php --apply.
   house_no VARCHAR(50),
   image LONGTEXT,
