@@ -1,0 +1,127 @@
+# Defense Feedback Plan (2026-11)
+
+**Status:** DRAFT, nothing built. Nothing here is approved; every row waits for the group (and the adviser where marked).
+**Sources:** the group's defense notes (panelist feedback) and a groupmate's analysis of the resident forms
+(2026-11-07). Both are kept outside the repo; this file is the working list.
+**Rule:** if a row conflicts with an approved revision in `CLAUDE.md`, it is listed under "Decisions needed" and is **not**
+done until someone decides. Any new table or column is "not in the approved data dictionary, confirm with adviser".
+
+## 1. How rows are labelled
+
+| Label | Meaning |
+|---|---|
+| UI | Page text, layout or behaviour only. No schema change. |
+| DATA | New or changed column, lookup or setting. Needs `db-architect` and a migration. |
+| NEW | New module or page. Needs permissions-catalog entries and a role decision. |
+| CONFLICT | Undoes or changes something already recorded as approved. Needs a decision first. |
+| QUESTION | The note is unclear. Ask the person who wrote it. |
+
+## 2. General feedback
+
+| # | Note | Label | What I found in the code or docs |
+|---|---|---|---|
+| G1 | Better analysis of which form fields are required | UI | A review of every form, not one change. Red asterisk for required fields (groupmate). |
+| G2 | No "divorced" in the Philippines, use annulment; make the drop-down maintainable | DATA | Civil status list is a constant today; "maintainable" means a Settings lookup like Blotter Reasons. Document printouts that show civil status are affected. |
+| G3 | "Province of Birth" becomes "Place of Birth" | UI or DATA | See D1: the 2026-10 split already made `pob_city` + `pob_province`. |
+| G4 | Postal Code field | DATA | Where it goes (resident address, household, document printouts) is not stated. |
+| G5 | Vaccination: date and brand of the vaccine | DATA | Today `vaccination_status` is one 0 to 3 value. Changes the Vaccination Report and the census form. |
+| G6 | Position field: "Other" shows a new text field | UI | Applies to the Barangay Employee Records position. Not the same as the family role (see C4). |
+| G7 | Walk-in resident registration module for BHW, with temporary password and forced change at first login | NEW | Staff accounts already have `users.must_change_password`; the resident side needs the same. New permission, BHW role, new use of the 2.2.1 verification path. See D5. |
+| G8 | PayMongo: E-Wallet and Credit/Debit Card | UI or DATA | Needs a look at which methods the Links/Checkout call offers in test mode. Ties to R1. |
+| G9 | Remove the Downtime Copy module | CONFLICT | See D2. |
+| G10 | Blotter payment of 15 pesos for the complainant "sometimes" | QUESTION | When is it charged, by whom, and is it paid online or at the hall? It would also need a Revenue entry. |
+| G11 | Page updates automatic, no manual refresh | QUESTION | Which pages? A small timed refresh of queues (verification, requests, notifications) is cheap; live push is not. |
+
+## 3. Registration and Login
+
+| # | Note | Label | Notes |
+|---|---|---|---|
+| A1 | Email OTP happens after registration | UI | Today the email is confirmed with a code before the rest of the form opens (paper: Registration Module). This reverses the order. Check with `docs/plans/OTP_PLAN.md`. |
+| A2 | Every registration field alerts when it loses focus | UI | Client-side validation, mirrored by the server. |
+| A3 | Proper ID validation (for example BIR, PAG-IBIG) | DATA | `docs/plans/ID_VALIDATION_PLAN.md` already exists (PROPOSED, NOT BUILT, waiting on its section 11). This note raises its priority. |
+| A4 | Remove the maps secondary verification | CONFLICT | See D3. |
+| A5 | Remove the "confirm code" button in the OTP 2FA step | UI | Likely auto-submit when the last digit is typed. Check the no-JavaScript fallback. |
+
+## 4. Resident Verification (staff)
+
+| # | Note | Label | Notes |
+|---|---|---|---|
+| V1 | Search filter | UI | Use `render_filter_bar()` like the other lists. |
+| V2 | Filter for Approved and Rejected | UI | The list defaults to the pending queue; history via the status filter (list default-filter convention). |
+| V3 | Remove the left selection box and multi-selection | UI | Also drops the bulk toolbar on this page. |
+| V4 | Remove the top Review button and the "Approve & review next" button | UI | |
+| V5 | Quick, maintainable rejection reasons | DATA | A small lookup edited from Settings, like Blotter Reasons. New table, confirm with adviser. |
+| V6 | Notify the rejected resident of the reason by email or SMS | UI | The mail and SMS helpers exist; the resident must have agreed to contact. |
+
+## 5. Resident Records
+
+| # | Note | Label | Notes |
+|---|---|---|---|
+| R1 | Remove "Active" from the status filter; move Status filter beside search | UI | |
+| R2 | Remove the add-resident function | CONFLICT | See D4. Depends on G7. |
+| R3 | Maybe leave out view, edit, weed, archive | QUESTION | The note itself is a maybe. See D4. |
+
+## 6. Document Requests, Revenue
+
+| # | Note | Label | Notes |
+|---|---|---|---|
+| Q1 | Walk-in asks only for the needed information | UI | Per document type; the printouts need the saved address, sex, civil status, photo and emergency contact (MODULE_SPEC 2.3), so list the needed fields per document first. |
+| Q2 | "Paid by" becomes "Payment Method" | UI | |
+| Q3 | Move "Issued today" into Issued Documents | UI | |
+| Q4 | Maybe remove the waive-fee feature | CONFLICT | See D6. |
+| M1 | Revenue: payment type shows E-Wallet, Credit/Debit Card, Cash, not "PayMongo" | DATA | Needs the payment method from PayMongo to be stored. Pair with G8. |
+| M2 | Rename the Source column | UI | New name not given. |
+| M3 | Better transaction ID format | DATA | Needs a format decision. Existing IDs must keep working. |
+| M4 | Change the Detail column name and content format | UI | New format not given. |
+| M5 | Remove the status column | UI | Check what refunded or voided rows rely on it. |
+| M6 | Show the person for each transaction | UI | A resident name is personal data; staff-only, as the table already is. |
+
+## 7. Court Reservation
+
+| # | Note | Label | Notes |
+|---|---|---|---|
+| T1 | Better layout and user experience | UI | |
+| T2 | Better cancellation policy | CONFLICT | The balanced no-refund policy was signed off (`COURT_REVISION_PLAN.md` section 13). Changing it needs adviser sign-off and an update to that plan. |
+| T3 | Better UI for accepting the terms | UI | |
+| T4 | Friendlier start and end time messages | UI | Groupmate's wording: "Please select a date and time that has not yet passed." in place of "The new time must be in the future." |
+| T5 | Maybe price by reserved time | QUESTION | Changes the fee model (one flat fee today, set in Fees and Validity). |
+| T6 | Maybe a minimum or maximum reserved time | QUESTION | Could be a Settings value. Depends on T5. |
+
+## 8. Groupmate's resident-form analysis (Census, My Household, resident account)
+
+| # | Suggestion | Label | Notes |
+|---|---|---|---|
+| C1 | Red asterisk on required fields | UI | Same as G1. |
+| C2 | "Province of Birth" becomes "Place of Birth" | UI | Same as G3. |
+| C3 | Merge city and province of birth into one Place of Birth (for example "Batangas, Balayan") | QUESTION | See D1. |
+| C4 | Role in the family: remove "Other", keep "Other relative" with no text box | DATA | `POSITION_LEVELS` in `includes/census-fields.php` has both. Existing records saved as `Other` need a migration. |
+| C5 | "Which family in the house" becomes "How many people usually reside in this household" | QUESTION | See D7. |
+| C6 | OFW checkbox: needed, or a drop-down? | QUESTION | See D8. |
+
+## 9. Decisions needed
+
+| # | Question | My read |
+|---|---|---|
+| D1 | Place of Birth: merge `pob_city` and `pob_province` into one field, or keep both under one label? | Keeping both under one "Place of Birth" label is cheaper and keeps document printouts and reports intact. Merging touches residents, document requests, officials, the census and the printouts, plus the paper. |
+| D2 | Downtime Copy: remove the module? | CLAUDE.md and the paper (2.6.4) record it as an adviser-requested revision. If removed: `.env` `READ_ONLY_MODE`, `includes/read-only.php`, the restore script, the guide, the menu item and the paper section all go. If the concern is cost or complexity, hiding the menu item is a smaller step. Needs the adviser. |
+| D3 | Maps secondary verification: remove from registration only, from staff review only, or both? | The real Balibago boundary check was built on 2026-10-04 and the paper mentions OpenStreetMap and Leaflet. "Secondary" may mean the staff-side map step; ask the panelist what they saw. |
+| D4 | Resident Records: remove add (and maybe view, edit, weed, archive)? | Resident Records is the reference CRUD module. Removing add makes sense only once G7 (walk-in registration) exists, because residents then enter through registration. View is needed by every other module; edit, weed and archive are the data-quality tools. |
+| D5 | Walk-in resident registration: which role, which fields, and does it still need the ID and map review? | Role is BHW (from the note). Starting point: a short form, temporary password, forced change at first login, and the same verification queue. Needs a permission key and an adviser check, since BHW access is already marked "confirm with adviser". |
+| D6 | Waive-fee: remove? | Check what the audit trail and Revenue rely on it for before removing. A waived fee may be needed for indigent residents. |
+| D7 | Family numbering: keep `family_no` and add a head-count, or replace it? | Keep `family_no`: `includes/cbmr.php` counts families with it (`COUNT(DISTINCT family_no)`) and the household members list sorts by it. Add the head-count as a separate field if wanted. |
+| D8 | Sector flags (PWD, Solo parent, OFW, Out-of-school youth): keep checkboxes? | Keep: they are yes/no markers used for counts and filters. A drop-down per flag only helps if "No" must differ from "not answered"; check the columns allow NULL first. Ask the groupmate what "necessary" meant. |
+
+## 10. Suggested order
+
+1. **Words and labels (no data change):** G3 (label only), G1/C1 red asterisks, A2, A5, Q2, Q3, T3, T4, R1, V1 to V4.
+2. **Quick lookups and small fields:** G2 (civil status list), G4, G5, C4, V5, M1 to M6 once the names and format are given.
+3. **Plans that already exist:** A3 ID validation (answer its section 11 first).
+4. **New work:** G7 walk-in registration module after D4/D5, A1 after checking `OTP_PLAN.md`, G8 with M1.
+5. **Policy changes:** T2, T5, T6, G10 once the rules are written down.
+6. **Conflicts:** D2, D3, D4, D6 stay untouched until decided.
+
+## 11. Paper impact
+
+Most rows change the paper: Scope and Limitations, the module sections 2.3.x, 2.4.x and 2.6.4, the Registration and Login
+text, the Data Dictionary tables for any changed column, the Users Guide and screenshots. After each batch is committed, run
+`/paper-sync` (Phase 2A index) and merge its report.
