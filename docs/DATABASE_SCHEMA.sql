@@ -377,7 +377,7 @@ CREATE TABLE announcements (
 -- approved data dictionary -- confirm with the adviser). The quick reasons offered
 -- when rejecting a self-registration, edited under Settings > Rejection Reasons.
 -- resident_records.rejection_reason keeps the wording, so there is no foreign key.
--- scripts/migrations/migrate-rejection-reasons.php (also seeds four reasons).
+-- scripts/migrations/migrate-rejection-reasons.php (also seeds three reasons).
 -- ---------------------------------------------------------------------
 CREATE TABLE rejection_reasons (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -387,6 +387,11 @@ CREATE TABLE rejection_reasons (
   date_modified DATETIME NULL,
   archive DATETIME NULL
 ) ENGINE=InnoDB;
+
+INSERT INTO rejection_reasons (label, sort_order) VALUES
+  ('Your ID photo is unreadable.', 10),
+  ('The name on your ID does not match your registration.', 20),
+  ('Your ID is expired or not accepted.', 30);
 
 -- ---------------------------------------------------------------------
 -- blotter_reasons -- PROPOSED ADDITION (2026-10-12, per adviser; not in the
