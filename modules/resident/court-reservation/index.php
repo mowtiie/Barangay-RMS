@@ -57,8 +57,10 @@ $message = get_message();
 $unseen_stmt = $pdo->prepare('SELECT id FROM court_reservations WHERE resident_id = ? AND resident_seen = 0');
 $unseen_stmt->execute([(int) $_SESSION['user_id']]);
 $unseen_ids = array_map('intval', $unseen_stmt->fetchAll(PDO::FETCH_COLUMN));
-$pdo->prepare('UPDATE court_reservations SET resident_seen = 1 WHERE resident_id = ? AND resident_seen = 0')
-    ->execute([(int) $_SESSION['user_id']]);
+if (!is_auto_refresh_request()) {
+    $pdo->prepare('UPDATE court_reservations SET resident_seen = 1 WHERE resident_id = ? AND resident_seen = 0')
+        ->execute([(int) $_SESSION['user_id']]);
+}
 
 $my_res_stmt = $pdo->prepare(
     'SELECT cr.id, cr.purpose, cr.reservation_date, cr.time_start, cr.time_end, cr.status, cr.rejection_reason,
@@ -461,7 +463,7 @@ require __DIR__ . '/../portal/partials/header.php';
         <p class="text-muted">Pick a date from the calendar above to make your first one.</p>
     </div>
 <?php else: ?>
-    <div>
+    <div<?= array_filter($my_reservations, fn ($x) => ($x['status'] ?? '') === COURT_STATUS_PENDING_PAYMENT) ? ' data-autorefresh="15"' : '' ?>>
         <?php foreach ($my_reservations as $r): ?>
             <div class="reservation-card status--<?= str_replace(' ', '-', strtolower($r['status'] ?? 'pending')) ?>">
                 <div class="reservation-header">

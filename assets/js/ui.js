@@ -644,6 +644,95 @@ function initProfileMenu() {
 }
 
 /**
+ * Keeps a list or status panel current without a manual refresh (defense panel G11). Put data-autorefresh="<seconds>"
+ * on the element to watch. The same page is fetched in the background (marked X-Auto-Refresh, so it neither extends
+ * the idle timeout nor uses up a message); when that element's text or links changed, the page reloads once the person
+ * is idle, or a note offers a reload while they are busy (typing, a dialog open, a row selected). The staff bell is
+ * refreshed from the same fetch. Checking pauses while the tab is hidden and stops after repeated failures.
+ */
+function initAutoRefresh() {
+    var region = document.querySelector('[data-autorefresh]');
+    if (!region) { return; }
+    var seconds = Math.max(10, parseInt(region.getAttribute('data-autorefresh'), 10) || 45);
+    var changed = false;
+    var failures = 0;
+    var timer = null;
+    var note = null;
+
+    function sig(el) {
+        var links = Array.prototype.map.call(el.querySelectorAll('a[href]'), function (a) { return a.getAttribute('href'); });
+        return el.textContent.replace(/\s+/g, ' ').trim() + '|' + links.join(',');
+    }
+    var current = sig(region);
+
+    function busy() {
+        var a = document.activeElement;
+        if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button' && a.type !== 'submit') { return true; }
+        if (document.querySelector('.modal-overlay:not([hidden])')) { return true; }
+        return !!region.querySelector('input[type="checkbox"]:checked');
+    }
+
+    function showNote() {
+        if (note) { return; }
+        note = document.createElement('div');
+        note.className = 'alert alert-info';
+        note.setAttribute('role', 'status');
+        note.innerHTML = 'This page has new information. <a href="#">Refresh now</a>';
+        note.querySelector('a').addEventListener('click', function (e) { e.preventDefault(); window.location.reload(); });
+        region.parentNode.insertBefore(note, region);
+    }
+
+    function updateBell(doc) {
+        var fresh = doc.querySelector('.notification-bell');
+        var bell = document.querySelector('.notification-bell');
+        if (!fresh || !bell || !fresh.querySelector('.staff-notif-header')) { return; }
+        var toggle = bell.querySelector('.bell-toggle');
+        var oldBadge = toggle.querySelector('.badge-count');
+        var newBadge = fresh.querySelector('.bell-toggle .badge-count');
+        if (oldBadge) { oldBadge.remove(); }
+        if (newBadge) { toggle.appendChild(document.importNode(newBadge, true)); }
+        bell.querySelector('.notification-dropdown').innerHTML = fresh.querySelector('.notification-dropdown').innerHTML;
+    }
+
+    function check() {
+        if (document.hidden) { return Promise.resolve(); }
+        return fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store', headers: { 'X-Auto-Refresh': '1' } })
+            .then(function (res) {
+                if (res.redirected && new URL(res.url).pathname !== window.location.pathname) {
+                    window.location.reload(); // signed out: show the login page
+                    return null;
+                }
+                if (!res.ok) { throw new Error('status ' + res.status); }
+                return res.text();
+            })
+            .then(function (html) {
+                if (typeof html !== 'string') { return; }
+                failures = 0;
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                updateBell(doc);
+                var fresh = doc.querySelector('[data-autorefresh]');
+                if (!fresh || sig(fresh) !== current) { changed = true; }
+            })
+            .catch(function () { failures += 1; });
+    }
+
+    function tick() {
+        (changed ? Promise.resolve() : check()).then(function () {
+            if (changed) {
+                if (!busy()) { window.location.reload(); return; }
+                showNote();
+            }
+            if (failures < 5) { timer = setTimeout(tick, (changed ? 5 : seconds) * 1000); }
+        });
+    }
+
+    timer = setTimeout(tick, seconds * 1000);
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) { clearTimeout(timer); tick(); }
+    });
+}
+
+/**
  * RESIDENT PORTAL: NOTIFICATION BELL DROPDOWN
  * Toggles the unread-announcements panel open/closed. The unread COUNT
  * and the list come from a server-side query (see partials/header.php).
@@ -2288,6 +2377,7 @@ function initUI() {
     initResidentNav();
     initProfileMenu();
     initNotificationBell();
+    initAutoRefresh();
     initLoginModal();
     initLoginPage();
     initOtpSteps();

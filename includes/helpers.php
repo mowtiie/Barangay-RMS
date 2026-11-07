@@ -77,7 +77,15 @@ function redirect($url, $message = null, $type = 'info') {
 }
 
 // Get and clear flash message
+/** True for the page's own background check (initAutoRefresh in ui.js): it must not consume messages or mark things seen. */
+function is_auto_refresh_request(): bool {
+    return ($_SERVER['HTTP_X_AUTO_REFRESH'] ?? '') === '1';
+}
+
 function get_message() {
+    if (is_auto_refresh_request()) {
+        return null;
+    }
     if (isset($_SESSION['message'])) {
         $message = $_SESSION['message'];
         unset($_SESSION['message']);
@@ -112,6 +120,9 @@ function flash_form_errors(array $errors, array $old = []): void {
  * @return array{errors: string[], old: array}
  */
 function get_form_errors(): array {
+    if (is_auto_refresh_request()) {
+        return ['errors' => [], 'old' => []];
+    }
     $errors = $_SESSION['form_errors'] ?? [];
     $old = $_SESSION['form_old'] ?? [];
     unset($_SESSION['form_errors'], $_SESSION['form_old']);
