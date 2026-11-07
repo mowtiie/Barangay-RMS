@@ -141,6 +141,7 @@ function validate_resident_input(array $post, ?string $current_sitio = null): ar
     if (!in_array($data['civil_status'], CIVIL_STATUSES, true)) {
         $errors[] = 'Please choose a civil status.';
     }
+    $errors = array_merge($errors, input_voter_errors($data['dob'], $data['voter_status'], $data['precinct_no']));
     if ($data['religion'] === null) {
         $errors[] = 'Religion is required. Enter "' . RELIGION_NONE . '" if the person has no religion (for example a newborn).';
     }
