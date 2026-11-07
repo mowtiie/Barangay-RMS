@@ -457,12 +457,17 @@ It is listed under **Census** in the sidebar and is not one of the operational r
 locks it; the Chairman or Secretary can **Reopen** with a logged reason. Totals only, with no per-person health data.
 
 ### 2.6 Revenue Records: *separate module (post-revision)*
-Tracks transactions tied to document-request fees: transaction number,
-resident name, amount paid, giving the barangay an organized
-collections record. Reads from `transactions`, linked to
-`document_request`.
-The list filters by reference code, period (Today, This week, This month, This year or a custom range) and payment type (Cash, E-Wallet, Bank Transfer, PayMongo). Only the online
-payments go through PayMongo. At the counter, "Payment Method" is a label that staff record for how the fee was received; the
+Collections record of every fee paid: document fees (`transactions`) and court reservation fees
+(`court_reservation_transactions`), shown together. Columns (2026-11, defense panel M1 to M6): **Service**
+(Document or Court Reservation), **Transaction ID** (`DOC-2026-000123` or `CRT-2026-000045`: service, year paid and the row
+number, built from the existing id so old rows need no migration), **Ref Code**, **Particulars** (the document and its
+purpose, or "Court reservation, Nov 14, 2026, 2:00 PM to 4:00 PM"; a court payment that was refunded or is owed a refund carries a
+small tag), **Paid By** (the person's name, staff-only like the rest of the page), **Payment Type**, **Amount** and
+**Transaction Date**. There is no Status column. The payment type is the method actually used: E-Wallet or Credit/Debit Card
+for an online payment (see 2.6.1, Online checkout), Cash, E-Wallet or Bank Transfer at the counter, and `PayMongo` on payments made
+before the method was recorded.
+The list searches by reference code, transaction ID or name, and filters by period (Today, This week, This month, This year or a
+custom range) and payment type. At the counter, "Payment Method" is a label that staff record for how the fee was received; the
 system does not process an e-wallet or bank payment.
 
 ### 2.6.1 Document Fee & Validity Settings *(new, 2026-09/2026-10: confirm with adviser)*
