@@ -118,7 +118,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $id_document_path = $id_upload['path'];
         if (id_screening_enabled()) {
-            $screening = screen_id_document(dirname(__DIR__, 2) . '/uploads/' . $id_document_path, [], $pdo);
+            $screening = screen_id_document(dirname(__DIR__, 2) . '/uploads/' . $id_document_path, [
+                'firstname' => $firstname, 'lastname' => $lastname, 'id_document_type' => $id_document_type,
+            ], $pdo);
             if ($screening['refuse'] && id_screening_blocks()) {
                 $errors[] = $screening['message'];
             }

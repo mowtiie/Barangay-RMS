@@ -3,21 +3,27 @@
  * Server-side screening of the ID photo uploaded at registration (defense panel A3).
  * Plan: docs/plans/ID_VALIDATION_PLAN.md. It flags; staff decide. Only a photo that clearly is not an
  * ID (cannot be read, tiny, blank) is refused, and only while ID_SCREENING_BLOCK is not 0.
- * Phase 2 runs C1 (image quality), C2 (card shape), C3 (edit traces) and C8 (same image on another account).
- * The text checks C4 to C6 and the census match come later. Nothing read from the ID is stored.
+ * Image checks: C1 quality, C2 shape, C3 edit traces. Text checks (need Tesseract, skipped without it): C4 wording of
+ * the chosen ID type, C5 number format, C6 typed name, C10 census birth date. C8: same image or number on another
+ * account. The text read from the ID stays in memory and is never stored.
  */
+
+require_once __DIR__ . '/id-screening-rules.php';
 
 const ID_SCREEN_REFUSAL = 'We could not read an ID in this photo. Retake it flat, in good light, with all four corners visible.';
 const ID_SCREEN_MIN_REFUSE_PX = 300;
 const ID_SCREEN_MIN_PX = 600;
 const ID_SCREEN_BLANK_STDDEV = 6.0;
 const ID_SCREEN_DARK_MEAN = 45.0;
-const ID_SCREEN_BRIGHT_MEAN = 225.0;
+const ID_SCREEN_BRIGHT_MEAN = 240.0;
 const ID_SCREEN_BLUR_VARIANCE = 25.0;
 const ID_SCREEN_MAX_DECODE_PIXELS = 30000000;
 const ID_SCREEN_WORK_SIZE = 500;
 const ID_SCREEN_EDIT_SOFTWARE = ['photoshop', 'gimp', 'canva', 'paint.net', 'pixlr', 'picsart', 'illustrator', 'affinity', 'coreldraw', 'inkscape', 'figma'];
-const ID_SCREEN_WEIGHTS = ['C1' => 2, 'C2' => 1, 'C3' => 1, 'C8' => 3];
+const ID_SCREEN_WEIGHTS = ['C1' => 2, 'C2' => 1, 'C3' => 1, 'C4' => 3, 'C5' => 2, 'C6' => 3, 'C10' => 2, 'C8' => 3];
+const ID_SCREEN_OCR_MAX_PX = 2400;
+const ID_SCREEN_OCR_SECONDS = 25;
+const ID_SCREEN_MIN_WORDS = 3;
 
 function id_screening_enabled(): bool
 {
@@ -104,30 +110,190 @@ function id_screen_edit_software(string $path): ?string
     return null;
 }
 
-/** Another active account already used this exact image. */
-function id_screen_duplicate(PDO $pdo, string $hash): bool
+/** Another active account already used this exact image, or an ID with this number. @return ?string 'image', 'number' or null */
+function id_screen_duplicate(PDO $pdo, string $hash, ?string $number_hash): ?string
 {
     try {
         $stmt = $pdo->prepare(
-            'SELECT 1 FROM id_screenings s JOIN resident_records r ON r.id = s.resident_id
-             WHERE s.image_hash = ? AND s.archive IS NULL AND r.archive IS NULL LIMIT 1'
+            'SELECT IF(s.image_hash = ?, \'image\', \'number\') FROM id_screenings s JOIN resident_records r ON r.id = s.resident_id
+             WHERE (s.image_hash = ? OR (? IS NOT NULL AND s.idnum_hash = ?)) AND s.archive IS NULL AND r.archive IS NULL LIMIT 1'
         );
-        $stmt->execute([$hash]);
-        return (bool) $stmt->fetchColumn();
+        $stmt->execute([$hash, $hash, $number_hash, $number_hash]);
+        return $stmt->fetchColumn() ?: null;
     } catch (PDOException $e) {
         error_log('ID screening duplicate check failed: ' . $e->getMessage());
-        return false;
+        return null;
+    }
+}
+
+function id_screen_tesseract(): ?string
+{
+    global $env;
+    $bin = trim((string) ($env['TESSERACT_PATH'] ?? ''));
+    return ($bin !== '' && is_file($bin) && function_exists('proc_open')) ? $bin : null;
+}
+
+/** Text read from the picture, kept in memory only; null when Tesseract is not set up or fails. */
+function id_screen_ocr(string $path): ?string
+{
+    $bin = id_screen_tesseract();
+    if ($bin === null) {
+        return null;
+    }
+    $work = $path;
+    $tmp = null;
+    $size = @getimagesize($path);
+    if ($size && max($size[0], $size[1]) > ID_SCREEN_OCR_MAX_PX && function_exists('imagecreatetruecolor')) {
+        $src = $size[2] === IMAGETYPE_PNG ? @imagecreatefrompng($path) : @imagecreatefromjpeg($path);
+        if ($src) {
+            $scale = ID_SCREEN_OCR_MAX_PX / max($size[0], $size[1]);
+            $dst = imagecreatetruecolor((int) round($size[0] * $scale), (int) round($size[1] * $scale));
+            imagecopyresampled($dst, $src, 0, 0, 0, 0, imagesx($dst), imagesy($dst), $size[0], $size[1]);
+            $tmp = tempnam(sys_get_temp_dir(), 'ocr');
+            imagepng($dst, $tmp);
+            imagedestroy($src);
+            imagedestroy($dst);
+            $work = $tmp;
+        }
+    }
+    $out = tempnam(sys_get_temp_dir(), 'ocr');
+    $proc = @proc_open([$bin, $work, 'stdout', '-l', 'eng', '--psm', '11'], [1 => ['file', $out, 'w'], 2 => ['file', $out . '.err', 'w']], $pipes);
+    $text = null;
+    if (is_resource($proc)) {
+        $deadline = time() + ID_SCREEN_OCR_SECONDS;
+        while (proc_get_status($proc)['running'] && time() < $deadline) {
+            usleep(100000);
+        }
+        if (proc_get_status($proc)['running']) {
+            proc_terminate($proc);
+        } else {
+            $text = (string) file_get_contents($out);
+        }
+        proc_close($proc);
+    }
+    foreach ([$out, $out . '.err', $tmp] as $f) {
+        if ($f && is_file($f)) {
+            @unlink($f);
+        }
+    }
+    return $text;
+}
+
+function id_screen_number_hash(string $number): string
+{
+    global $env;
+    return hash_hmac('sha256', $number, 'id-screening|' . trim((string) ($env['ID_HASH_SALT'] ?? '')));
+}
+
+/** Birth dates of census residents (on a household) with this first and last name. */
+function id_screen_census_dobs(PDO $pdo, string $first, string $last): array
+{
+    try {
+        $stmt = $pdo->prepare(
+            'SELECT dob FROM resident_records
+             WHERE archive IS NULL AND household_id IS NOT NULL AND firstname = ? AND lastname = ?'
+        );
+        $stmt->execute([$first, $last]);
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
+    } catch (PDOException $e) {
+        error_log('ID screening census match failed: ' . $e->getMessage());
+        return [];
     }
 }
 
 /**
+ * C4 to C6 and C10 from the text on the ID. $text is null when it could not be read here.
+ *
+ * @return array{checks: array, refuse: bool, idnum_hash: ?string}
+ */
+function id_screen_text_checks(?string $text, array $claim, ?PDO $pdo): array
+{
+    $label = ['C4' => 'ID text', 'C5' => 'ID number', 'C6' => 'Name on the ID', 'C10' => 'Census record'];
+    if ($text === null) {
+        $why = 'Text reading is not set up on this server.';
+        return ['checks' => array_map(fn($k) => id_screen_check($k, $label[$k], 'skipped', $why), array_keys($label)), 'refuse' => false, 'idnum_hash' => null];
+    }
+
+    $words = id_screen_words($text);
+    $type = id_screen_base_type((string) ($claim['id_document_type'] ?? ''));
+    $checks = [];
+    $number = null;
+
+    $real = array_filter($words, fn($w) => strlen($w) >= 3 && !ctype_digit($w));
+    if (count($real) < ID_SCREEN_MIN_WORDS) {
+        $checks[] = id_screen_check('C4', $label['C4'], 'fail', 'No readable text was found in the picture.');
+        foreach (['C5', 'C6', 'C10'] as $k) {
+            $checks[] = id_screen_check($k, $label[$k], 'skipped', 'No text to compare.');
+        }
+        return ['checks' => $checks, 'refuse' => true, 'idnum_hash' => null];
+    }
+
+    $keywords = ID_SCREEN_RULES[$type]['keywords'] ?? [];
+    if (!$keywords) {
+        $checks[] = id_screen_check('C4', $label['C4'], 'pass', 'Text was found. This ID type has no wording to look for.');
+    } else {
+        $hit = array_filter($keywords, fn($k) => id_screen_phrase_in($k, $words));
+        if ($hit) {
+            $checks[] = id_screen_check('C4', $label['C4'], 'pass', 'The wording of a ' . $type . ' was found.');
+        } else {
+            $other = id_screen_other_type($words, $type);
+            $checks[] = id_screen_check('C4', $label['C4'], 'fail', $other !== null
+                ? 'The wording looks like a ' . $other . ', not the ' . $type . ' you chose.'
+                : 'The wording of a ' . $type . ' was not found.');
+        }
+    }
+
+    if ((ID_SCREEN_RULES[$type]['number'] ?? null) === null) {
+        $checks[] = id_screen_check('C5', $label['C5'], 'skipped', 'This ID type has no fixed number format.');
+    } else {
+        $number = id_screen_find_number($text, $type);
+        $checks[] = $number !== null
+            ? id_screen_check('C5', $label['C5'], 'pass', 'A number in the usual format of a ' . $type . ' was found.')
+            : id_screen_check('C5', $label['C5'], 'fail', 'No number in the usual format of a ' . $type . ' was found.');
+    }
+
+    $missing = [];
+    foreach (['lastname' => 'last name', 'firstname' => 'first name'] as $key => $name) {
+        $parts = array_filter(id_screen_words((string) ($claim[$key] ?? '')), fn($w) => strlen($w) >= 2);
+        foreach ($parts as $p) {
+            if (!id_screen_word_in($p, $words)) {
+                $missing[] = $name;
+                break;
+            }
+        }
+    }
+    $checks[] = $missing
+        ? id_screen_check('C6', $label['C6'], 'fail', 'The ' . implode(' and ', $missing) . (count($missing) > 1 ? ' you typed were' : ' you typed was') . ' not found on the ID.')
+        : id_screen_check('C6', $label['C6'], 'pass', 'The first and last name you typed are on the ID.');
+
+    $dobs = $pdo ? id_screen_census_dobs($pdo, (string) ($claim['firstname'] ?? ''), (string) ($claim['lastname'] ?? '')) : [];
+    $dobs = array_filter($dobs);
+    if (!$dobs) {
+        $checks[] = id_screen_check('C10', $label['C10'], 'skipped', 'No census record with a birth date matches this name.');
+    } else {
+        $flat = ' ' . implode(' ', $words) . ' ';
+        $found = false;
+        foreach ($dobs as $dob) {
+            foreach (id_screen_date_forms($dob) as $form) {
+                $found = $found || str_contains($flat, ' ' . $form . ' ');
+            }
+        }
+        $checks[] = $found
+            ? id_screen_check('C10', $label['C10'], 'pass', 'The birth date in the census record appears on the ID.')
+            : id_screen_check('C10', $label['C10'], 'fail', 'The birth date in the census record was not found on the ID.');
+    }
+
+    return ['checks' => $checks, 'refuse' => false, 'idnum_hash' => $number !== null ? id_screen_number_hash($number) : null];
+}
+
+/**
  * @param string $path  absolute path of the stored upload
- * @param array  $claim reserved for the text and census checks: firstname, lastname, id_document_type
- * @return array{verdict: string, score: int, checks: array, image_hash: ?string, engine: string, refuse: bool, message: ?string}
+ * @param array  $claim what the resident typed: firstname, lastname, id_document_type
+ * @return array{verdict: string, score: int, checks: array, image_hash: ?string, idnum_hash: ?string, engine: string, refuse: bool, message: ?string}
  */
 function screen_id_document(string $path, array $claim, ?PDO $pdo = null): array
 {
-    $out = ['verdict' => 'Not screened', 'score' => 0, 'checks' => [], 'image_hash' => null, 'engine' => 'none', 'refuse' => false, 'message' => null];
+    $out = ['verdict' => 'Not screened', 'score' => 0, 'checks' => [], 'image_hash' => null, 'idnum_hash' => null, 'engine' => 'none', 'refuse' => false, 'message' => null];
     if (!is_file($path)) {
         return $out;
     }
@@ -201,10 +367,27 @@ function screen_id_document(string $path, array $claim, ?PDO $pdo = null): array
         }
     }
 
+    $number_hash = null;
+    if (!$refuse && in_array($mime, ['image/jpeg', 'image/png'], true)) {
+        $text = id_screen_ocr($path);
+        $res = id_screen_text_checks($text, $claim, $pdo);
+        $checks = array_merge($checks, $res['checks']);
+        $refuse = $res['refuse'];
+        $number_hash = $res['idnum_hash'];
+        $out['idnum_hash'] = $number_hash;
+        if ($text !== null) {
+            $out['engine'] = 'gd+tesseract';
+        }
+        unset($text);
+    }
+
     if ($pdo !== null) {
-        $checks[] = id_screen_duplicate($pdo, $out['image_hash'])
-            ? id_screen_check('C8', 'Used before', 'fail', 'The same image is already on another account.')
-            : id_screen_check('C8', 'Used before', 'pass', 'This image is not on another account.');
+        $dup = id_screen_duplicate($pdo, $out['image_hash'], $number_hash);
+        $checks[] = match ($dup) {
+            'image' => id_screen_check('C8', 'Used before', 'fail', 'The same image is already on another account.'),
+            'number' => id_screen_check('C8', 'Used before', 'fail', 'An ID with this number is already on another account.'),
+            default => id_screen_check('C8', 'Used before', 'pass', 'This image and ID number are not on another account.'),
+        };
     }
 
     $out['checks'] = $checks;
@@ -220,7 +403,7 @@ function screen_id_document(string $path, array $claim, ?PDO $pdo = null): array
         $max += $wt;
         $got += $c['result'] === 'pass' ? $wt : 0;
         $failed = $failed || $c['result'] === 'fail';
-        $c1_ran = $c1_ran || $c['key'] === 'C1';
+        $c1_ran = $c1_ran || in_array($c['key'], ['C1', 'C4'], true);
     }
     $out['score'] = $max > 0 ? (int) round(100 * $got / $max) : 0;
     if ($refuse) {
@@ -243,9 +426,9 @@ function id_screening_save(PDO $pdo, int $resident_id, ?array $r): void
     }
     try {
         $pdo->prepare(
-            'INSERT INTO id_screenings (resident_id, verdict, score, checks, image_hash, engine, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, NOW())'
-        )->execute([$resident_id, $r['verdict'], $r['score'], json_encode($r['checks']), $r['image_hash'], $r['engine']]);
+            'INSERT INTO id_screenings (resident_id, verdict, score, checks, image_hash, idnum_hash, engine, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, NOW())'
+        )->execute([$resident_id, $r['verdict'], $r['score'], json_encode($r['checks']), $r['image_hash'], $r['idnum_hash'] ?? null, $r['engine']]);
         log_resident_activity($resident_id, 'ID screened, result: ' . $r['verdict']);
     } catch (PDOException $e) {
         error_log('ID screening was not saved: ' . $e->getMessage());
