@@ -1,6 +1,6 @@
 # ID Validation Plan (2026-10, head panelist's critique)
 
-**Status:** IN PROGRESS (2026-10-24; revised 2026-11-08 for defense item A3). Answers in section 14.1 accepted; phases 1 and 2 done 2026-11-08, phases 3 to 5 open.
+**Status:** IN PROGRESS (2026-10-24; revised 2026-11-08 for defense item A3). Answers in section 14.1 accepted; phases 1 to 3 done 2026-11-08, phases 4 and 5 open.
 **Modules affected:** 1.1 Registration (resident), 2.2.1 Resident Verification (staff),
 Data Retention, Privacy Policy and Terms, `.env`.
 
@@ -245,7 +245,7 @@ No Philippine agency offers a free public service where an application sends an 
 |---|---|
 | 1 (done 2026-11-08) | GD enabled, install notes (`docs/guides/TESSERACT_SETUP.md`), `id_screenings` table and `migrate-id-screening.php`, `.env` settings, docs recorded. Tesseract itself is installed by hand on the laptop. |
 | 2 (done 2026-11-08) | Image checks C1 to C3 and duplicate check C8 in `includes/id-screening.php`, wired into `register.php` before the code is emailed; the "Not an ID" refusal; the result is saved with the account (`id_screening_save()`). |
-| 3 | Text checks C4 to C6, rules table, graceful skip; census match C10; extra ID types if chosen (14.6). |
+| 3 (done 2026-11-08) | Text checks C4 to C6 with Tesseract, rules table (`includes/id-screening-rules.php`), graceful skip; census match C10; ID-number hash for the duplicate check. No extra ID types (14.6). |
 | 4 | Staff queue: verdict column and filter, Screening panel, PhilSys and voter "checked by staff" step, audit rows, retention rule, Privacy Policy and Terms sentence. |
 | 5 | Fixtures, tests, measured results for the manuscript, regression checklist. Optional: PhilSys QR decode. |
 
@@ -257,3 +257,13 @@ No Philippine agency offers a free public service where an application sends an 
 - **Thresholds are provisional.** They were tried on synthetic images only (sharp, blurred, blank, tiny, dark, square, PNG, PDF, damaged). Phase 5 re-measures them on realistic sample photos before any number goes in the manuscript.
 - **Retention:** the `id_screenings` row (with the image hash) is not erased with the ID photo yet. That is phase 4; until then it holds no text or ID number.
 - If the `id_screenings` table does not exist yet, registration still works; the result is simply not saved (logged with `error_log()`). Run `migrate-id-screening.php --apply`.
+
+### 14.9 Phase 3 notes (built 2026-11-08)
+
+- **C4** looks for the wording of the chosen ID type (keywords in `ID_SCREEN_RULES`, tolerant of a one or two letter misread). If it is missing but another type's wording is there, the reason says so. "Other" only needs readable text. **If Tesseract reads fewer than 3 real words, the photo is refused as Not an ID** (same switch, `ID_SCREENING_BLOCK`).
+- **C5** looks for the number format of PhilSys (16 digits), driver's license (`A12-34-567890`), passport and UMID (12 digits). Postal ID, voter's ID and senior ID have no rule and are skipped. The formats are from published descriptions and must be checked against real sample cards in phase 5. A hash of the number (HMAC with `ID_HASH_SALT`) goes in `id_screenings.idnum_hash`; C8 now also fails when another active account has the same number.
+- **C6** checks the typed first and last name against the ID text. **Registration does not ask for a birth date, so the plan's birthdate comparison became C10 (below).**
+- **C10** (census match): if the census holds a resident with the same first and last name and a birth date, that birth date should appear on the ID (common printed forms are tried). No such census record: skipped. This needs the ID text, so it is skipped wherever Tesseract is missing.
+- **Live host consequence:** without Tesseract the live site runs C1 to C3 and C8 only; C4 to C6 and C10 show as skipped. Phase 4 can still show the Secretary the census record's name and birth date beside the ID for a check by eye (no OCR needed).
+- The text is read through `proc_open` with a 25 second limit, a downsized copy for very large photos, and is held in memory only. Nothing read from the ID is stored or logged.
+- Tried on generated cards with real Tesseract 5.4 (right ID, wrong chosen type, wrong name, non-ID text, no text, census date match). Real phone photos still have to be measured in phase 5.

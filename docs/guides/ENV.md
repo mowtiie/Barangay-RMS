@@ -208,6 +208,7 @@ Retention), not here.
 | `ID_SCREENING` | | **on** | The uploaded ID photo is checked on the server at registration. `0` turns it off. |
 | `TESSERACT_PATH` | | text checks skipped | Full path to the Tesseract program, for reading the text on the ID. The image checks run without it. Install notes: `docs/guides/TESSERACT_SETUP.md`. Leave blank on a host without Tesseract. |
 | `ID_SCREENING_BLOCK` | | **on** | A photo that is clearly not an ID (blank, tiny, no text) is refused. `0` only flags it for staff. |
+| `ID_HASH_SALT` | | built-in default | Private text mixed into the hash of the ID number used to spot the same ID on two accounts. Set it to any long random text; changing it later only stops old numbers from matching. |
 
 ---
 
