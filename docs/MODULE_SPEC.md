@@ -164,7 +164,7 @@ role, and items inside a group are alphabetical. "Dispute Records" is module 2.4
 - **Census:** Census Review (2.2.2), Census Rounds (2.5.1)
 - **Records:** Blotter Records (2.4), Dispute Records (2.4.1), Households (2.5), Barangay Employee (2.1), Resident Verification (2.2.1), Residents (2.2), Revenue (2.6)
 - **Reports:** Audit Trail, Blotter, CBMR (2.5.2), Deceased Residents, Educational Attainment, Employment, Gender List, Household Composition, Population, Senior Citizen, Vaccination, Voter Status (2.7)
-- **Settings:** Barangay Information (2.8.5), Blotter Reasons (2.4.2), Data Retention (2.8.7), Document Purposes (2.6.2), Fees & Validity (2.6.1), Sitios (2.8.6)
+- **Settings:** Barangay Information (2.8.5), Blotter Reasons (2.4.2), Data Retention (2.8.7), Document Purposes (2.6.2), Fees & Validity (2.6.1), Rejection Reasons (2.2.1), Sitios (2.8.6)
 - **Utilities** (System Administrator only): Backup & Restore (2.8.3), Role Permissions (2.8.4), Staff Accounts (2.8.1)
 
 The submodule numbers 2.2.1, 2.2.2, 2.3.1 to 2.3.3, 2.5.2, 2.6.2 and 2.8.7 are new in this document; they are not in the
@@ -246,8 +246,9 @@ Staff review of public registrations (`modules/admin/resident-verification/`; pe
 `.decide`, default Chairman and Secretary). The list shows Pending registrations by default, with a search box and a Status filter for Approved and Rejected; the first name opens the review page (no selection boxes or bulk actions). The review page
 shows the registration details, the government ID image (served only through `serve-id.php` after a permission check; the
 upload folder is deny-all), and the GPS location on a map with an **Inside / Near the boundary / Outside** tag for the real
-Barangay Balibago, Lian boundary. **Approve** gives the resident full e-services; **Reject** needs a reason, which the
-resident sees on their next login attempt. The resident is not otherwise notified. Every decision goes to the Audit Trail.
+Barangay Balibago, Lian boundary. **Approve** gives the resident full e-services; **Reject** needs a reason, picked from quick reasons (**Settings, Rejection Reasons**, `modules/admin/rejection-reasons/`, permission
+`rejection_reasons.edit`, default Chairman and Secretary) or typed. The reason is emailed to the resident (when mail is configured) and
+they also see it on their next login attempt. The `rejection_reasons` table is not in the approved data dictionary; confirm with the adviser. Every decision goes to the Audit Trail.
 
 ### 2.2.2 Census Review and BHW Intake *(staff)*
 The staff side of the resident census (1.1.3) at `modules/admin/survey-review/` (permissions `survey_review.view`, `.intake`,

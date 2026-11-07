@@ -377,6 +377,22 @@ CREATE TABLE announcements (
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
+-- rejection_reasons -- PROPOSED ADDITION (2026-11, defense panel; not in the
+-- approved data dictionary -- confirm with the adviser). The quick reasons offered
+-- when rejecting a self-registration, edited under Settings > Rejection Reasons.
+-- resident_records.rejection_reason keeps the wording, so there is no foreign key.
+-- scripts/migrations/migrate-rejection-reasons.php (also seeds four reasons).
+-- ---------------------------------------------------------------------
+CREATE TABLE rejection_reasons (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  label VARCHAR(200) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  date_modified DATETIME NULL,
+  archive DATETIME NULL
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
 -- blotter_reasons -- PROPOSED ADDITION (2026-10-12, per adviser; not in the
 -- approved data dictionary -- confirm with the adviser). The predefined reasons a
 -- blotter is filed under, edited under Settings > Blotter Reasons. "Other" is not a

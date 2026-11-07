@@ -1,8 +1,8 @@
 <?php
 /**
- * Approve / Reject from review.php. No page renders here: every path ends in a redirect. The resident
- * is not notified; they find out when they try to log in (modules/resident/login.php reads
- * verification_status).
+ * Approve / Reject from review.php. No page renders here: every path ends in a redirect. A rejection
+ * emails the resident the reason; either decision also shows on their next login attempt
+ * (modules/resident/login.php reads verification_status).
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
@@ -32,7 +32,7 @@ if ($id <= 0 || !in_array($decision, ['approve', 'reject'], true)) {
 // and both submitting a decision: only the first UPDATE actually matches
 // a Pending row; the second's WHERE clause matches nothing.
 $stmt = $pdo->prepare(
-    "SELECT id, firstname, midname, lastname, verification_status
+    "SELECT id, firstname, midname, lastname, email, verification_status
      FROM resident_records WHERE id = ? AND username IS NOT NULL"
 );
 $stmt->execute([$id]);
@@ -82,7 +82,8 @@ $update->execute([VERIFICATION_REJECTED, $staff_id, $reason, $id]);
 if ($update->rowCount() > 0) {
     log_activity($staff_id, "Rejected resident registration #$id, reason: $reason");
     sms_notify_resident($pdo, $id, 'Your registration was not approved. Reason: ' . $reason . ' Visit the Barangay Hall if you need help.');
-    redirect('index.php', "$full_name's registration has been rejected.", 'success');
+    $emailed = rejection_notify_email(['email' => $resident['email'], 'firstname' => $resident['firstname']], $reason);
+    redirect('index.php', "$full_name's registration has been rejected." . ($emailed ? ' The reason was emailed to them.' : ''), 'success');
 }
 
 redirect('index.php', 'This registration was already decided by someone else.', 'error');

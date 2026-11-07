@@ -226,14 +226,9 @@ $message = get_message();
 
                                 <div class="form-group">
                                     <label for="rejection_reason">Rejection Reason</label>
-                                    <p class="text-muted"><small>Required only if rejecting. Tap a common reason to add it, then edit if needed.</small></p>
+                                    <p class="text-muted"><small>Required only if rejecting. Tap a common reason to add it, then edit if needed. The resident is emailed this message. Reasons are managed under Settings, Rejection Reasons.</small></p>
                                     <div class="quick-picks">
-                                        <?php foreach ([
-                                            'Your ID photo is unreadable.',
-                                            'The name on your ID does not match your registration.',
-                                            'Your ID is expired or not accepted.',
-                                            'Your location is outside ' . BARANGAY_NAME . '.',
-                                        ] as $pick): ?>
+                                        <?php foreach (rejection_reasons($pdo) as $pick): ?>
                                             <button type="button" class="quick-pick" data-reason="<?= esc($pick) ?>"><?= esc(strtok($pick, '.')) ?></button>
                                         <?php endforeach; ?>
                                     </div>
