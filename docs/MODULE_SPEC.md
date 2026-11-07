@@ -163,7 +163,7 @@ role, and items inside a group are alphabetical. "Dispute Records" is module 2.4
 - **Census:** Census Review (2.2.2), Census Rounds (2.5.1)
 - **Records:** Blotter Records (2.4), Dispute Records (2.4.1), Households (2.5), Barangay Employee (2.1), Resident Verification (2.2.1), Residents (2.2), Revenue (2.6)
 - **Reports:** Audit Trail, Blotter, CBMR (2.5.2), Deceased Residents, Educational Attainment, Employment, Gender List, Household Composition, Population, Senior Citizen, Vaccination, Voter Status (2.7)
-- **Settings:** Barangay Information (2.8.5), Blotter Reasons (2.4.2), Data Retention (2.8.7), Document Purposes (2.6.2), Fees & Validity (2.6.1), Rejection Reasons (2.2.1), Sitios (2.8.6)
+- **Settings:** Barangay Information (2.8.5), Blotter Reasons (2.4.2), Civil Statuses (2.8.8), Data Retention (2.8.7), Document Purposes (2.6.2), Fees & Validity (2.6.1), Rejection Reasons (2.2.1), Sitios (2.8.6)
 - **Utilities** (System Administrator only): Backup & Restore (2.8.3), Role Permissions (2.8.4), Staff Accounts (2.8.1)
 
 The submodule numbers 2.2.1, 2.2.2, 2.3.1 to 2.3.3, 2.5.2, 2.6.2 and 2.8.7 are new in this document; they are not in the
@@ -384,6 +384,14 @@ the adviser. Migration: `scripts/migrations/migrate-dispute-settlements.php`.
 Lists households and their members. Each household has a household
 number; selecting one shows its resident list. Includes a search
 function. **Does not** absorb revenue/transaction data (see 2.6).
+
+### 2.8.8 Civil Statuses *(new, 2026-11, per the defense panel)*
+There is no divorce in the Philippines, so the civil status list is now Single, Married, Widowed, Separated and **Annulled**, and it is
+editable under **Settings, Civil Statuses** (`modules/admin/civil-statuses/`, permission `civil_statuses.edit`, default Chairman and
+Secretary): add, rename, reorder and archive. `CIVIL_STATUSES` (`includes/civil-statuses.php`) is built from the `civil_statuses` table on
+every request, so every form, filter, report and check follows the list. Renaming a status renames it on every resident, Barangay Employee,
+document and waiting census submission that has it; archiving only stops it being offered. The migration turns every stored Divorced into
+Annulled. The `civil_statuses` table is not in the approved data dictionary; confirm with the adviser.
 
 **Vaccine date and brand (2026-11, defense panel).** Next to the vaccination status, Resident Records records the **date and
 brand of the latest dose** (`resident_records.vaccine_date`, `vaccine_brand`; a drop-down of common brands plus Other). They are
