@@ -307,3 +307,21 @@ function census_sector_filter(): array
     return ['type' => 'choice', 'label' => 'Sector', 'map' => $map, 'labels' => $labels];
 }
 
+const RELIGION_SUGGESTIONS = [
+    'Roman Catholic', 'Iglesia ni Cristo', 'Islam', 'Born Again Christian', 'Aglipayan', 'Seventh-day Adventist',
+    'Baptist', 'Jehovah\'s Witnesses', 'Latter-day Saints', 'None',
+];
+const RELIGION_NONE = 'None';
+
+/** Religion is required; a newborn or someone with no religion is recorded as "None". */
+function render_religion_input(string $value, string $class = 'form-input'): void
+{
+    ?>
+    <input type="text" id="religion" name="religion" maxlength="50" class="<?= esc($class) ?>" list="religion_list" autocomplete="off"
+           value="<?= esc($value) ?>" required>
+    <datalist id="religion_list">
+        <?php foreach (RELIGION_SUGGESTIONS as $r): ?><option value="<?= esc($r) ?>"><?php endforeach; ?>
+    </datalist>
+    <span class="form-help">Choose or type one. Enter <?= esc(RELIGION_NONE) ?> if the person has no religion yet, such as a newborn.</span>
+    <?php
+}

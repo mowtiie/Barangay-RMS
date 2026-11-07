@@ -194,12 +194,12 @@ require __DIR__ . '/../portal/partials/header.php';
             <legend>Background</legend>
             <div class="survey-grid">
                 <div class="form-group">
-                    <label for="religion">Religion</label>
-                    <input type="text" id="religion" name="religion" maxlength="50" class="form-input<?= $pf('religion') ?>" value="<?= esc($val('religion')) ?>">
+                    <label for="religion">Religion *</label>
+                    <?php render_religion_input($val('religion'), 'form-input' . $pf('religion')); ?>
                 </div>
                 <div class="form-group">
-                    <label for="nationality">Nationality</label>
-                    <input type="text" id="nationality" name="nationality" maxlength="50" class="form-input<?= $pf('nationality') ?>" value="<?= esc($val('nationality') ?: 'Filipino') ?>">
+                    <label for="nationality">Nationality *</label>
+                    <input type="text" id="nationality" name="nationality" maxlength="50" required class="form-input<?= $pf('nationality') ?>" value="<?= esc($val('nationality') ?: 'Filipino') ?>">
                 </div>
                 <?php render_pob_fields($val('pob_city'), $val('pob_province'), '', [
                     'hint'             => 'Where you were born, not where you live now.',
