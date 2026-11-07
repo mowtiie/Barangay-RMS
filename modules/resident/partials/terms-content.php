@@ -116,7 +116,7 @@ $payments_in_test_mode = str_starts_with(paymongo_config()['secret_key'], 'sk_te
             still be verified and barangay transactions remain auditable.
         </li>
         <li>
-            Your government ID photo is deleted
+            Your government ID photo, and the result of the automatic check on it, are deleted
             <?= (int) retention_rules()['resident_id_evidence']['days'] ?> days
             after your registration is reviewed.
         </li>

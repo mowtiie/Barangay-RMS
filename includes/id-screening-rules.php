@@ -127,3 +127,19 @@ function id_screen_date_forms(string $dob): array
     }
     return array_values(array_unique($forms));
 }
+
+/** IDs that have an official online check a person must do by hand (no public interface for a program). */
+const ID_SCREEN_STAFF_STEPS = [
+    'PhilSys ID' => [
+        'button' => 'I checked the PhilSys QR code',
+        'text' => 'Scan the QR code on the card (or in the uploaded photo) with PhilSys Check. It should report the ID as valid, and the name it shows should match the registration. A photo or screenshot may not scan; if so, say so in the reason when you reject.',
+        'url' => 'https://verify.philsys.gov.ph',
+        'link' => 'Open PhilSys Check',
+    ],
+    "Voter's ID/Certification" => [
+        'button' => 'I checked the voter record',
+        'text' => "Look the person up in COMELEC's online Precinct Finder and compare the name and place of registration. A voter who is not found is not proof of anything, because the record may be under another spelling or place.",
+        'url' => null,
+        'link' => null,
+    ],
+];

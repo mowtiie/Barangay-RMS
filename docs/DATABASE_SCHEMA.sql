@@ -1158,7 +1158,8 @@ CREATE TABLE email_log (
 -- One row per registration: the server-side check of the uploaded ID photo.
 -- Holds the verdict, a score and each check's short result. It never holds the
 -- text read from the ID or the ID number (only a salted hash, for the
--- duplicate check). Erased with the ID photo by the data retention job.
+-- duplicate check). staff_checked_* records that a Secretary checked the PhilSys
+-- QR or the voter record by hand. Erased with the ID photo by the data retention job.
 -- Plan: docs/plans/ID_VALIDATION_PLAN.md.
 -- Not in the original data dictionary -- confirm with the adviser.
 -- ---------------------------------------------------------------------
@@ -1171,13 +1172,16 @@ CREATE TABLE id_screenings (
   image_hash CHAR(64) NULL,
   idnum_hash CHAR(64) NULL,
   engine VARCHAR(40) NOT NULL DEFAULT 'none',
+  staff_checked_by INT NULL,
+  staff_checked_at DATETIME NULL,
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
   archive DATETIME NULL,
   UNIQUE KEY uq_id_screenings_resident (resident_id),
   INDEX idx_id_screenings_image (image_hash),
   INDEX idx_id_screenings_idnum (idnum_hash),
-  CONSTRAINT fk_id_screenings_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id)
+  CONSTRAINT fk_id_screenings_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id),
+  CONSTRAINT fk_id_screenings_staff FOREIGN KEY (staff_checked_by) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------

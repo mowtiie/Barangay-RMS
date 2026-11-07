@@ -418,6 +418,67 @@ function screen_id_document(string $path, array $claim, ?PDO $pdo = null): array
     return $out;
 }
 
+function id_screenings_available(PDO $pdo): bool
+{
+    static $ok = null;
+    if ($ok === null) {
+        try {
+            $pdo->query('SELECT 1 FROM id_screenings LIMIT 0');
+            $ok = true;
+        } catch (PDOException $e) {
+            $ok = false;
+        }
+    }
+    return $ok;
+}
+
+/** The saved screening of one registration with its checks decoded, plus who ticked the staff step. */
+function id_screening_for(PDO $pdo, int $resident_id): ?array
+{
+    if (!id_screenings_available($pdo)) {
+        return null;
+    }
+    $stmt = $pdo->prepare(
+        "SELECT s.*, CONCAT_WS(' ', u.fname, u.lname) AS staff_name
+         FROM id_screenings s LEFT JOIN users u ON u.id = s.staff_checked_by
+         WHERE s.resident_id = ? AND s.archive IS NULL"
+    );
+    $stmt->execute([$resident_id]);
+    $row = $stmt->fetch();
+    if (!$row) {
+        return null;
+    }
+    $row['checks'] = json_decode((string) $row['checks'], true) ?: [];
+    return $row;
+}
+
+/** Erased with the ID photo; call inside the retention transaction. */
+function id_screening_erase(PDO $pdo, int $resident_id): void
+{
+    if (id_screenings_available($pdo)) {
+        $pdo->prepare('DELETE FROM id_screenings WHERE resident_id = ?')->execute([$resident_id]);
+    }
+}
+
+function id_screen_verdict_color(?string $verdict): string
+{
+    return match ($verdict) {
+        'Looks valid' => 'var(--color-success)',
+        'Needs attention' => 'var(--color-warning)',
+        default => 'var(--color-text-light)',
+    };
+}
+
+/** Records that staff did the PhilSys or voter check by hand. Creates a 'Not screened' row if there is none. */
+function id_screening_mark_staff_checked(PDO $pdo, int $resident_id, int $staff_id): void
+{
+    $pdo->prepare(
+        "INSERT INTO id_screenings (resident_id, verdict, score, engine, staff_checked_by, staff_checked_at, date_added)
+         VALUES (?, 'Not screened', 0, 'none', ?, NOW(), NOW())
+         ON DUPLICATE KEY UPDATE staff_checked_by = VALUES(staff_checked_by), staff_checked_at = NOW(), date_modified = NOW()"
+    )->execute([$resident_id, $staff_id]);
+}
+
 /** Saves the result for a new account. Never stops the registration if the table is missing. */
 function id_screening_save(PDO $pdo, int $resident_id, ?array $r): void
 {

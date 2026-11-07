@@ -10,6 +10,8 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 
+require_once __DIR__ . '/../../../includes/id-screening.php';
+
 require_permission('resident_verification.view');
 
 $search = trim($_GET['q'] ?? '');
@@ -24,41 +26,63 @@ if (!array_key_exists($status_filter, VERIFICATION_STATUS_FILTERS)) {
     $status_filter = VERIFICATION_PENDING;
 }
 
+$screening_on = id_screenings_available($pdo);
+const SCREENING_FILTERS = [
+    'All'             => 'All results',
+    'Looks valid'     => 'Looks valid',
+    'Needs attention' => 'Needs attention',
+    'Not screened'    => 'Not screened',
+];
+$screening_filter = $_GET['screening'] ?? 'All';
+if (!$screening_on || !array_key_exists($screening_filter, SCREENING_FILTERS)) {
+    $screening_filter = 'All';
+}
+$join = $screening_on ? 'LEFT JOIN id_screenings s ON s.resident_id = r.id AND s.archive IS NULL' : '';
+
 $page = max(1, (int)($_GET['page'] ?? 1));
 $per_page = ITEMS_PER_PAGE;
 $offset = ($page - 1) * $per_page;
 
-$where = 'username IS NOT NULL AND archive IS NULL';
+$where = 'r.username IS NOT NULL AND r.archive IS NULL';
 $params = [];
 if ($status_filter !== 'All') {
-    $where .= ' AND verification_status = ?';
+    $where .= ' AND r.verification_status = ?';
     $params[] = $status_filter;
 }
 if ($search !== '') {
-    $where .= ' AND (firstname LIKE ? OR midname LIKE ? OR lastname LIKE ? OR email LIKE ?)';
+    $where .= ' AND (r.firstname LIKE ? OR r.midname LIKE ? OR r.lastname LIKE ? OR r.email LIKE ?)';
     $like = '%' . $search . '%';
     array_push($params, $like, $like, $like, $like);
 }
 
-$count = $pdo->prepare("SELECT COUNT(*) FROM resident_records WHERE $where");
+if ($screening_filter === 'Not screened') {
+    $where .= " AND (s.verdict IS NULL OR s.verdict = 'Not screened')";
+} elseif ($screening_filter !== 'All') {
+    $where .= ' AND s.verdict = ?';
+    $params[] = $screening_filter;
+}
+
+$count = $pdo->prepare("SELECT COUNT(*) FROM resident_records r $join WHERE $where");
 $count->execute($params);
 $total = (int)$count->fetchColumn();
 $total_pages = max(1, (int)ceil($total / $per_page));
 
 $sort_columns = [
-    'first'      => 'firstname',
-    'middle'     => 'midname',
-    'last'       => 'lastname',
-    'email'      => 'email',
-    'id_type'    => 'id_document_type',
-    'registered' => 'date_added',
-    'status'     => 'verification_status',
-];
-$sort = resolve_sort($sort_columns, 'registered', $status_filter === VERIFICATION_PENDING ? 'asc' : 'desc');
+    'first'      => 'r.firstname',
+    'middle'     => 'r.midname',
+    'last'       => 'r.lastname',
+    'email'      => 'r.email',
+    'id_type'    => 'r.id_document_type',
+    'registered' => 'r.date_added',
+    'status'     => 'r.verification_status',
+] + ($screening_on ? ['screening' => 's.verdict'] : []);
+$sort = resolve_sort($sort_columns, 'registered', $status_filter === VERIFICATION_PENDING ? 'asc' : 'desc', 'r.id');
 
 $stmt = $pdo->prepare(
-    "SELECT id, firstname, midname, lastname, email, id_document_type, date_added, verification_status
-     FROM resident_records
+    "SELECT r.id, r.firstname, r.midname, r.lastname, r.email, r.id_document_type, r.date_added, r.verification_status,
+            " . ($screening_on ? 's.verdict' : 'NULL') . " AS screening
+     FROM resident_records r
+     $join
      WHERE $where
      {$sort['sql']}
      LIMIT ? OFFSET ?"
@@ -118,7 +142,13 @@ $message = get_message();
                             'default' => VERIFICATION_PENDING,
                             'options' => VERIFICATION_STATUS_FILTERS,
                         ],
-                    ],
+                    ] + ($screening_on ? [[
+                        'name'    => 'screening',
+                        'chip'    => 'ID check',
+                        'value'   => $screening_filter,
+                        'default' => 'All',
+                        'options' => SCREENING_FILTERS,
+                    ]] : []),
                 ]); ?>
 
                 <div class="table-container">
@@ -131,11 +161,12 @@ $message = get_message();
                                 <?= sort_th('id_type', 'ID Type', $sort) ?>
                                 <?= sort_th('registered', 'Date Registered', $sort, 'desc') ?>
                                 <?= sort_th('status', 'Status', $sort) ?>
+                                <?php if ($screening_on): ?><?= sort_th('screening', 'ID Check', $sort) ?><?php endif; ?>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($pending)): ?>
-                                <tr><td colspan="6" class="text-center"><?= $status_filter === VERIFICATION_PENDING && $search === '' ? 'No pending registrations. All caught up.' : 'No registrations found.' ?></td></tr>
+                                <tr><td colspan="<?= $screening_on ? 7 : 6 ?>" class="text-center"><?= $status_filter === VERIFICATION_PENDING && $search === '' ? 'No pending registrations. All caught up.' : 'No registrations found.' ?></td></tr>
                             <?php endif; ?>
                             <?php foreach ($pending as $r): ?>
                                 <tr>
@@ -145,6 +176,9 @@ $message = get_message();
                                     <td><?= esc($r['id_document_type'] ?? '') ?></td>
                                     <td><?= esc(format_date($r['date_added'], 'M d, Y h:i A')) ?></td>
                                     <td><?= esc($r['verification_status'] === VERIFICATION_VERIFIED ? 'Approved' : $r['verification_status']) ?></td>
+                                    <?php if ($screening_on): ?>
+                                        <td><?php if ($r['screening']): ?><span class="badge" style="background-color:<?= id_screen_verdict_color($r['screening']) ?>;"><?= esc($r['screening']) ?></span><?php else: ?>—<?php endif; ?></td>
+                                    <?php endif; ?>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -161,6 +195,9 @@ $message = get_message();
                             }
                             if ($status_filter !== VERIFICATION_PENDING) {
                                 $query['status'] = $status_filter;
+                            }
+                            if ($screening_filter !== 'All') {
+                                $query['screening'] = $screening_filter;
                             }
                             if (isset($_GET['sort'])) {
                                 $query['sort'] = $sort['key'];
