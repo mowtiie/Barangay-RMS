@@ -1,6 +1,6 @@
 # ID Validation Plan (2026-10, head panelist's critique)
 
-**Status:** IN PROGRESS (2026-10-24; revised 2026-11-08 for defense item A3). Answers in section 14.1 accepted; phases 1 to 3 done 2026-11-08, phases 4 and 5 open.
+**Status:** IN PROGRESS (2026-10-24; revised 2026-11-08 for defense item A3). Answers in section 14.1 accepted; phases 1 to 4 done 2026-11-08, phase 5 (fixtures, tests, measured results) open.
 **Modules affected:** 1.1 Registration (resident), 2.2.1 Resident Verification (staff),
 Data Retention, Privacy Policy and Terms, `.env`.
 
@@ -246,7 +246,7 @@ No Philippine agency offers a free public service where an application sends an 
 | 1 (done 2026-11-08) | GD enabled, install notes (`docs/guides/TESSERACT_SETUP.md`), `id_screenings` table and `migrate-id-screening.php`, `.env` settings, docs recorded. Tesseract itself is installed by hand on the laptop. |
 | 2 (done 2026-11-08) | Image checks C1 to C3 and duplicate check C8 in `includes/id-screening.php`, wired into `register.php` before the code is emailed; the "Not an ID" refusal; the result is saved with the account (`id_screening_save()`). |
 | 3 (done 2026-11-08) | Text checks C4 to C6 with Tesseract, rules table (`includes/id-screening-rules.php`), graceful skip; census match C10; ID-number hash for the duplicate check. No extra ID types (14.6). |
-| 4 | Staff queue: verdict column and filter, Screening panel, PhilSys and voter "checked by staff" step, audit rows, retention rule, Privacy Policy and Terms sentence. |
+| 4 (done 2026-11-08) | Staff queue: verdict column and filter, ID Check card, PhilSys and voter "checked by staff" step, audit rows, retention rule, Privacy Policy and Terms sentence. |
 | 5 | Fixtures, tests, measured results for the manuscript, regression checklist. Optional: PhilSys QR decode. |
 
 ### 14.8 Phase 2 notes (built 2026-11-08)
@@ -267,3 +267,11 @@ No Philippine agency offers a free public service where an application sends an 
 - **Live host consequence:** without Tesseract the live site runs C1 to C3 and C8 only; C4 to C6 and C10 show as skipped. Phase 4 can still show the Secretary the census record's name and birth date beside the ID for a check by eye (no OCR needed).
 - The text is read through `proc_open` with a 25 second limit, a downsized copy for very large photos, and is held in memory only. Nothing read from the ID is stored or logged.
 - Tried on generated cards with real Tesseract 5.4 (right ID, wrong chosen type, wrong name, non-ID text, no text, census date match). Real phone photos still have to be measured in phase 5.
+
+### 14.10 Phase 4 notes (built 2026-11-08)
+
+- **Queue** (`modules/admin/resident-verification/index.php`): an ID Check column (sortable) and an ID check filter (All results, Looks valid, Needs attention, Not screened). Both are hidden while the `id_screenings` table does not exist, so the queue works before the migration is run.
+- **Review page**: an ID Check card with the verdict, score, each check and its note; the census record(s) with the same name and their birth date for a comparison by eye (this works without Tesseract, so the live host gets it too); and, for PhilSys ID and Voter's ID/Certification, the hand-check instruction with a button the Secretary presses once done. Columns `staff_checked_by` and `staff_checked_at` were added to `id_screenings` (the migration adds them to a table that already exists); the press is audit-logged. The PhilSys link is verify.philsys.gov.ph; the voter check names COMELEC's Precinct Finder without a link until the address is confirmed.
+- **Retention**: the screening row is deleted with the ID photo (and before a rejected registration is deleted, because of the foreign key). The retention text says "the result of the automatic check", and the Privacy Policy and Terms got the sentence from 14.9's wording. `POLICY_VERSION` is now 2 and `POLICY_LAST_UPDATED` is November 8, 2026.
+- Also removed the stale "and the coordinates" wording from the ID photo retention rule (the location check is gone).
+- **Not tested against MySQL** in this session (the database was down): the queue join, the filter, the card, the hand-check button and the retention delete are checked by `php -l` only. Click-through is in the regression checklist.

@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/sms-helper.php';
+require_once __DIR__ . '/../../../includes/id-screening.php';
 
 // Single action (approve/reject a registration), module 2.8.4 key.
 require_permission('resident_verification.decide');
@@ -22,6 +23,18 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
 
 $id = (int)($_POST['id'] ?? 0);
 $decision = $_POST['decision'] ?? '';
+
+if (($_POST['action'] ?? '') === 'staff_check') {
+    $row = $pdo->prepare('SELECT id_document_type, verification_status FROM resident_records WHERE id = ? AND username IS NOT NULL');
+    $row->execute([$id]);
+    $reg = $row->fetch();
+    if (!$reg || $reg['verification_status'] !== VERIFICATION_PENDING || !isset(ID_SCREEN_STAFF_STEPS[(string) $reg['id_document_type']]) || !id_screenings_available($pdo)) {
+        redirect('index.php', 'That check does not apply to this registration.', 'error');
+    }
+    id_screening_mark_staff_checked($pdo, $id, (int)$_SESSION['user_id']);
+    log_activity((int)$_SESSION['user_id'], "Marked the " . $reg['id_document_type'] . " check as done for resident registration #$id");
+    redirect('review.php?id=' . $id, 'Recorded.', 'success');
+}
 
 if ($id <= 0 || !in_array($decision, ['approve', 'reject'], true)) {
     redirect('index.php', 'Invalid request.', 'error');

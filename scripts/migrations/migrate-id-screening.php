@@ -20,7 +20,18 @@ $stmt->execute(['id_screenings']);
 echo $apply ? "Applying ID screening migration...\n\n" : "Dry run (pass --apply to make changes)...\n\n";
 
 if ($stmt->fetchColumn()) {
-    echo "  id_screenings: already exists, skipping.\n";
+    echo "  id_screenings: already exists.\n";
+    $col = $pdo->query("SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'id_screenings' AND column_name = 'staff_checked_by'");
+    if ($col->fetchColumn()) {
+        echo "  staff_checked_by: already there, skipping.\n";
+        exit;
+    }
+    echo "  staff_checked_by, staff_checked_at: would be added.\n";
+    if ($apply) {
+        $pdo->exec('ALTER TABLE id_screenings ADD COLUMN staff_checked_by INT NULL AFTER engine, ADD COLUMN staff_checked_at DATETIME NULL AFTER staff_checked_by,
+                    ADD CONSTRAINT fk_id_screenings_staff FOREIGN KEY (staff_checked_by) REFERENCES users(id)');
+        echo "  staff_checked_by, staff_checked_at: added.\n";
+    }
     exit;
 }
 
@@ -35,13 +46,16 @@ if ($apply) {
       image_hash CHAR(64) NULL,
       idnum_hash CHAR(64) NULL,
       engine VARCHAR(40) NOT NULL DEFAULT 'none',
+      staff_checked_by INT NULL,
+      staff_checked_at DATETIME NULL,
       date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
       date_modified DATETIME NULL,
       archive DATETIME NULL,
       UNIQUE KEY uq_id_screenings_resident (resident_id),
       INDEX idx_id_screenings_image (image_hash),
       INDEX idx_id_screenings_idnum (idnum_hash),
-      CONSTRAINT fk_id_screenings_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id)
+      CONSTRAINT fk_id_screenings_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id),
+      CONSTRAINT fk_id_screenings_staff FOREIGN KEY (staff_checked_by) REFERENCES users(id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     echo "  id_screenings: created.\n";
 }

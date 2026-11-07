@@ -9,10 +9,10 @@ define('BARANGAY_NAME', 'Barangay Balibago, Lian');
 define('BARANGAY_NAME_FULL', 'Barangay Balibago, Lian, Batangas');
 
 // Shown as "Last updated" on the Privacy Policy and Terms. Change it whenever either text changes.
-define('POLICY_LAST_UPDATED', 'October 12, 2026');
+define('POLICY_LAST_UPDATED', 'November 8, 2026');
 
 // Stored with each registration (resident_records.consent_version). Raise it whenever the Terms or the Privacy Policy change in substance.
-define('POLICY_VERSION', 1);
+define('POLICY_VERSION', 2);
 
 // The staff responsibilities notice (includes/staff-notice.php). Raise it when the wording changes and every staff member sees it again.
 define('STAFF_NOTICE_VERSION', 1);

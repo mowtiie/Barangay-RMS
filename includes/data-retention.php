@@ -22,6 +22,7 @@ require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/activity-logger.php';
 require_once __DIR__ . '/document-requests.php'; // DOCREQ_STATUS_COMPLETED
 require_once __DIR__ . '/system-actor.php';
+require_once __DIR__ . '/id-screening.php';
 
 const RETENTION_RUN_INTERVAL_HOURS = 24;
 const RETENTION_CHECK_THROTTLE_SECONDS = 600; // per staff session, same as the backup check
@@ -77,9 +78,9 @@ function retention_rule_catalog(): array
             'from'   => 'the approval/rejection decision', // staff-facing (settings page)
             'default_days' => 30, 'min_days' => 7, 'max_days' => 365,
             'short'  => 'ID photos erased',
-            'data'   => 'The government ID photo you uploaded when you registered',
+            'data'   => 'The government ID photo you uploaded when you registered, and the result of the automatic check on it',
             'starts' => 'after your registration was approved',
-            'action' => 'Permanently deleted (the photo file and the coordinates).',
+            'action' => 'Permanently deleted (the photo file and the check result).',
             'kept'   => 'Which type of ID you used, who reviewed your registration, and when.',
         ],
         'survey_reviewed' => [
@@ -516,6 +517,7 @@ function retention_rule_resident_rejected(PDO $pdo, int $actor, string $uploads_
         function (array $r) use ($pdo, $actor, $days, $uploads_dir): bool {
             $ok = retention_apply($pdo, $actor,
                 function () use ($pdo, $r): int {
+                    id_screening_erase($pdo, (int) $r['id']);
                     $d = $pdo->prepare('DELETE FROM resident_records WHERE id = ? AND verification_status = ?');
                     $d->execute([$r['id'], VERIFICATION_REJECTED]);
                     return $d->rowCount();
@@ -542,6 +544,7 @@ function retention_rule_resident_id_evidence(PDO $pdo, int $actor, string $uploa
         function (array $r) use ($pdo, $actor, $days, $uploads_dir): bool {
             $ok = retention_apply($pdo, $actor,
                 function () use ($pdo, $r): int {
+                    id_screening_erase($pdo, (int) $r['id']);
                     $u = $pdo->prepare('UPDATE resident_records SET id_document_path = NULL WHERE id = ?');
                     $u->execute([$r['id']]);
                     return $u->rowCount();

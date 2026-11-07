@@ -6,6 +6,8 @@
 
 require_once __DIR__ . '/../../../includes/init.php';
 
+require_once __DIR__ . '/../../../includes/id-screening.php';
+
 require_permission('resident_verification.view');
 
 $id = (int)($_GET['id'] ?? 0);
@@ -29,6 +31,15 @@ $evidence_days = retention_rules()['resident_id_evidence']['days'];
 $evidence_erased = !$is_pending && !empty($resident['verified_date'])
     && strtotime($resident['verified_date']) < time() - $evidence_days * 86400;
 $evidence_erased_msg = 'Erased under the data retention policy, ' . $evidence_days . ' days after the verification decision. The decision itself (who, when, and the ID type) is kept above.';
+
+$screening = id_screening_for($pdo, $id);
+$staff_step = ID_SCREEN_STAFF_STEPS[(string) $resident['id_document_type']] ?? null;
+$census = $pdo->prepare(
+    'SELECT firstname, midname, lastname, dob, sitio FROM resident_records
+     WHERE archive IS NULL AND household_id IS NOT NULL AND firstname = ? AND lastname = ? AND id <> ? LIMIT 5'
+);
+$census->execute([$resident['firstname'], $resident['lastname'], $id]);
+$census_matches = $census->fetchAll();
 
 $ext = strtolower(pathinfo((string)$resident['id_document_path'], PATHINFO_EXTENSION));
 $is_pdf = $ext === 'pdf';
@@ -158,6 +169,66 @@ $message = get_message();
                                 <img src="serve-id.php?id=<?= (int)$resident['id'] ?>" alt="Uploaded government ID" class="id-preview">
                             <?php endif; ?>
                         </div>
+                    </div>
+                </div>
+
+                <!-- ID SCREENING -->
+                <div class="card">
+                    <div class="card-header"><h2>ID Check</h2></div>
+                    <div class="card-body">
+                        <?php if ($screening): ?>
+                            <p>
+                                <span class="badge" style="background-color:<?= id_screen_verdict_color($screening['verdict']) ?>;"><?= esc($screening['verdict']) ?></span>
+                                <?php if ($screening['verdict'] !== 'Not screened'): ?>Score <?= (int) $screening['score'] ?> of 100.<?php endif; ?>
+                            </p>
+                            <?php if ($screening['checks']): ?>
+                                <div class="table-container">
+                                    <table class="table-striped">
+                                        <thead><tr><th>Check</th><th>Result</th><th>Note</th></tr></thead>
+                                        <tbody>
+                                            <?php foreach ($screening['checks'] as $c): ?>
+                                                <tr>
+                                                    <td><?= esc($c['label']) ?></td>
+                                                    <td><span class="badge" style="background-color:<?= $c['result'] === 'pass' ? 'var(--color-success)' : ($c['result'] === 'fail' ? 'var(--color-warning)' : 'var(--color-text-light)') ?>;"><?= $c['result'] === 'pass' ? 'Passed' : ($c['result'] === 'fail' ? 'Flag' : 'Skipped') ?></span></td>
+                                                    <td><?= esc($c['reason']) ?></td>
+                                                </tr>
+                                            <?php endforeach; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <p class="text-muted">This registration was not screened automatically.</p>
+                        <?php endif; ?>
+                        <p class="text-muted"><small>The automatic check only flags things for you to look at. It cannot tell whether an ID is genuine, and it never decides. Nothing read from the ID is kept.</small></p>
+
+                        <h3>Census record with this name</h3>
+                        <?php if ($census_matches): ?>
+                            <ul>
+                                <?php foreach ($census_matches as $m): ?>
+                                    <li><?= esc(trim($m['firstname'] . ' ' . ($m['midname'] ?? '') . ' ' . $m['lastname'])) ?>, born <?= $m['dob'] ? esc(format_date($m['dob'], 'F j, Y')) : 'date not recorded' ?><?= $m['sitio'] ? esc(', ' . $m['sitio']) : '' ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                            <p class="text-muted"><small>Compare the birth date with the one on the ID.</small></p>
+                        <?php else: ?>
+                            <p class="text-muted">No resident in the census has this name.</p>
+                        <?php endif; ?>
+
+                        <?php if ($staff_step): ?>
+                            <h3>Check by hand: <?= esc($resident['id_document_type']) ?></h3>
+                            <p><?= esc($staff_step['text']) ?>
+                                <?php if ($staff_step['url']): ?><a href="<?= esc($staff_step['url']) ?>" target="_blank" rel="noopener noreferrer"><?= esc($staff_step['link']) ?></a><?php endif; ?></p>
+                            <?php if ($screening && $screening['staff_checked_at']): ?>
+                                <p><strong>&#10003; Checked by <?= esc($screening['staff_name'] ?: 'staff') ?> on <?= esc(format_date($screening['staff_checked_at'], 'F d, Y h:i A')) ?>.</strong></p>
+                            <?php elseif ($is_pending && has_permission('resident_verification.decide')): ?>
+                                <form method="post" action="controller.php">
+                                    <?= csrf_input() ?>
+                                    <input type="hidden" name="id" value="<?= (int)$resident['id'] ?>">
+                                    <input type="hidden" name="action" value="staff_check">
+                                    <button type="submit" class="btn btn-secondary"><?= esc($staff_step['button']) ?></button>
+                                </form>
+                            <?php endif; ?>
+                        <?php endif; ?>
                     </div>
                 </div>
 
