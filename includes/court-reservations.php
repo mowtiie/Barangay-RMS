@@ -36,8 +36,8 @@ function court_booking_horizon_days(): int
 
 /**
  * How long a Pending-Payment reservation holds its slot before it
- * auto-expires and releases it (Phase 13). PayMongo Links never expire
- * on their own (see modules/webhooks/paymongo-webhook.php's header), so
+ * auto-expires and releases it (Phase 13). A PayMongo checkout is not
+ * closed when the hold lapses (a late payment is handled in modules/webhooks/paymongo-webhook.php), so
  * this is enforced entirely by court_expire_stale_pending_payments()'s
  * lazy sweep. Set in Barangay Settings (2026-10). A booking keeps the
  * window it was created with (payment_expires_at is stored), so a change

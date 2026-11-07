@@ -476,11 +476,15 @@ of a full CRUD module, the four document types themselves stay fixed
 (CLAUDE.md: "do not add a 5th"), only the fee is editable.
 
 A fee of ₱0 is allowed (free document, still logged in Revenue
-Records); a nonzero fee below PayMongo's ₱100 Links-API minimum can't
-be paid online and falls back to "pay at the counter" (same behavior
-`includes/paymongo-helper.php` already had for an under-minimum fee 
-this just makes that threshold something staff can hit on purpose
-instead of by accident). Every change is written to the Audit Trail
+Records); a nonzero fee below the online minimum (₱20, `PAYMONGO_MIN_AMOUNT_CENTAVOS`) can't
+be paid online and is requested at the hall instead.
+
+**Online checkout (2026-11, defense panel G8/M1).** Online payments use a PayMongo **Checkout Session** (not a
+payment link) that offers E-Wallets (GCash, Maya, GrabPay) and Credit/Debit Card. The webhook records the method
+actually used: `transactions.payment_type` is `E-Wallet` or `Credit/Debit Card` (the `Credit/Debit Card` `payment_type` row
+is new; confirm with the adviser). Older payments keep `PayMongo`. Plan: `docs/plans/PAYMONGO_CHECKOUT_PLAN.md`.
+
+Every change is written to the Audit Trail
 (`log_activity()`), same as a Role Permissions edit.
 
 > REVISION (2026-09, confirmed with barangay officials, further

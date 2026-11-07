@@ -21,7 +21,7 @@ const DOCREQ_COPY_REOPEN_MINUTES = 15;
 /**
  * Can this document be requested online right now? Free documents always
  * can. A paid one needs PayMongo configured and a fee at or above
- * PayMongo's ₱100 minimum: there is no pay-at-the-counter fallback for an
+ * the online minimum (PAYMONGO_MIN_AMOUNT_CENTAVOS): there is no pay-at-the-counter fallback for an
  * online request any more (plan D1), so anything else is "request it at
  * the barangay hall" instead of a form that would fail at the end.
  *

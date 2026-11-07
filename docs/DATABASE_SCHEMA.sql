@@ -55,7 +55,7 @@ CREATE TABLE payment_type (
 -- dictionary -- confirm): payment at the counter for walk-in issuance
 -- (docs/plans/DOCREQ_REVISION_PLAN.md D12).
 INSERT INTO payment_type (type_name) VALUES
-  ('E-Wallet'), ('Bank Transfer'), ('PayMongo'), ('Cash');
+  ('E-Wallet'), ('Bank Transfer'), ('PayMongo'), ('Cash'), ('Credit/Debit Card');
 
 -- ---------------------------------------------------------------------
 -- Table 6: document_type -- FROM THESIS
