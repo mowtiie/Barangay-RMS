@@ -103,7 +103,6 @@ define('VERIFICATION_REJECTED', 'Rejected');
 
 // The civil status choices every form, report filter and validator offers
 define('DEFAULT_POSTAL_CODE', '4216');   // Lian, Batangas
-define('CIVIL_STATUSES', ['Single', 'Married', 'Widowed', 'Separated', 'Divorced']);
 define('GENDERS', ['Male', 'Female']);
 
 // Pagination

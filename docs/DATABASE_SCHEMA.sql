@@ -376,6 +376,29 @@ CREATE TABLE announcements (
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
+-- civil_statuses -- PROPOSED ADDITION (2026-11, defense panel; not in the
+-- approved data dictionary -- confirm with the adviser). The civil status drop-down list,
+-- edited under Settings > Civil Statuses. Records store the label itself (resident_records,
+-- officials_staffs, document_request), so renaming a status renames it on those rows.
+-- scripts/migrations/migrate-civil-statuses.php (also turns Divorced into Annulled).
+-- ---------------------------------------------------------------------
+CREATE TABLE civil_statuses (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  label VARCHAR(20) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  date_modified DATETIME NULL,
+  archive DATETIME NULL
+) ENGINE=InnoDB;
+
+INSERT INTO civil_statuses (label, sort_order) VALUES
+  ('Single', 10),
+  ('Married', 20),
+  ('Widowed', 30),
+  ('Separated', 40),
+  ('Annulled', 50);
+
+-- ---------------------------------------------------------------------
 -- rejection_reasons -- PROPOSED ADDITION (2026-11, defense panel; not in the
 -- approved data dictionary -- confirm with the adviser). The quick reasons offered
 -- when rejecting a self-registration, edited under Settings > Rejection Reasons.
