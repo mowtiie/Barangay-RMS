@@ -115,37 +115,37 @@ function handle_reschedule(): void
     $errors = [];
     $dateObj = DateTimeImmutable::createFromFormat('Y-m-d', $date);
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !$dateObj || $dateObj->format('Y-m-d') !== $date) {
-        $errors[] = 'Choose a valid new date.';
+        $errors[] = 'Please choose a valid new date.';
     }
     $timeRe = '/^([01][0-9]|2[0-3]):[0-5][0-9]$/';
     if (!preg_match($timeRe, $start) || !preg_match($timeRe, $end)) {
-        $errors[] = 'Enter a valid start and end time.';
+        $errors[] = 'Please choose a start time and an end time.';
     } else {
         if ($start >= $end) {
-            $errors[] = 'The end time must be later than the start time.';
+            $errors[] = 'Please choose an end time that is after the start time.';
         }
         // May go beyond the booking window, but never outside court hours (plan C5).
         if ($start < court_hour_open() || $end > court_hour_close()) {
-            $errors[] = 'The new time must be within court hours ('
+            $errors[] = 'Please choose a time within court hours ('
                 . date('g:i A', strtotime(court_hour_open())) . ' – '
                 . date('g:i A', strtotime(court_hour_close())) . ').';
         }
     }
     if (!in_array($requested_by, ['Barangay', 'Resident'], true)) {
-        $errors[] = 'Say who asked for the reschedule.';
+        $errors[] = 'Please say who asked for the reschedule.';
     }
     if ($reason === '') {
-        $errors[] = 'Give a reason for the reschedule.';
+        $errors[] = 'Please give a reason for the reschedule.';
     }
 
     $startDT = $date . ' ' . $start . ':00';
     $endDT = $date . ' ' . $end . ':00';
     if (!$errors) {
         if (strtotime($startDT) <= time()) {
-            $errors[] = 'The new time must be in the future.';
+            $errors[] = 'Please select a date and time that has not yet passed.';
         }
         if ($startDT === $res['time_start'] && $endDT === $res['time_end']) {
-            $errors[] = 'That is the same date and time it already has.';
+            $errors[] = 'Please choose a different date or time from the current one.';
         }
     }
     if (!$errors && $requested_by === 'Resident' && !$exception) {
