@@ -166,8 +166,6 @@ write down who said it and when.
 - [ ] Sample ID image ready: `docs/guides/demo-assets/sample-gov-id.png`.
 
 ### Fallbacks
-- [ ] Prepare the **downtime copy** in case the internet fails: `docs/guides/DOWNTIME_COPY.md`
-      (`READ_ONLY_MODE=1` lookups-only copy). Never set it on the live site.
 - [ ] A phone hotspot is ready, and the live site loads over it.
 - [ ] A recorded video or screenshots of the main flows, in case nothing works.
 - [ ] A printed copy of the Demo Guide, the cast and passwords table, and this checklist.
@@ -202,7 +200,7 @@ write down who said it and when.
 
 | What fails | Do this |
 |---|---|
-| Internet or live site is down | Switch to the local XAMPP copy; if there is no network at all, use the downtime copy. |
+| Internet or live site is down | Switch to the local XAMPP copy. |
 | Email never arrives | Set `OTP_ENABLED=0` in `.env` (login codes are the emergency switch), and say the mail provider is the cause. |
 | A staff member forgot their password | The System Administrator sets a new temporary password in Staff Accounts and they must change it at login, or they use "Forgot your password?" if their email works. |
 | PayMongo payment stays pending | Check the ngrok address and webhook URL. Without the webhook a payment is taken but the request never completes. Use a free document instead. |

@@ -170,9 +170,7 @@ work here; the System Administrator does NOT (see the role table above).
   (`includes/host-split.php`). Blank = one host (local dev). Not in the
   approved proposal, confirm with adviser.
 - 2.8.7 Data Retention Periods and 2.6.2 Document Purposes are Settings pages (see MODULE_SPEC); the 2.2.1 to 2.3.3, 2.5.2, 2.6.2, 2.8.7 numbers are not in the approved spec, confirm with the adviser.
-- Downtime copy (2026-10, per adviser): `.env` `READ_ONLY_MODE=1` makes a laptop copy at the hall lookups only when the
-  internet is down (`includes/read-only.php`, `scripts/tools/downtime-restore.php`, `docs/guides/DOWNTIME_COPY.md`). Never set on
-  the live site. Not in the approved proposal, confirm with the adviser.
+- Downtime copy: **removed 2026-11, per the defense panel** (`docs/plans/DEFENSE_FEEDBACK_PLAN.md` G9, D2). The written paper still describes it as 2.6.4; confirm with the adviser.
 - 2.8.6 Sitios *(new, 2026-10)*  Chairman/Secretary manage the barangay's
   list of sitios (`barangay_settings.edit`); every sitio field is a drop-down
   of it (`includes/sitios.php`, `sitio_resolve()` validates). The `sitios`

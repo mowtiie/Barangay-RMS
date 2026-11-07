@@ -232,10 +232,6 @@ to keep one continuous story. What's left:
 - [ ] Reports → **Deceased Residents Report** → loads (may be empty if
       no seeded weeded residents, that's a valid pass, not a bug).
 - [ ] Reports → **Blotter Report** → loads with data.
-- [ ] **Downtime copy** (on a test install, not live): with `READ_ONLY_MODE=1` the staff pages show the yellow banner; Residents, Blotter, reports
-      and View pages open; any Save returns "This is the downtime copy" and nothing is written; staff login works with no emailed code;
-      `php scripts/tools/downtime-restore.php <backup.sql.enc>` refuses without the mode on, with a non-local `DB_HOST`, with a wrong passphrase
-      and with a file that is not a backup, and restores a good backup (the banner then shows its date).
 - [ ] **Blotter reasons**: Settings → **Blotter Reasons** → add "Loud karaoke", rename it, reorder it; adding "Other" or a duplicate is refused. **Blotter Records → + Add** shows a
       required **Reason** drop-down (the active reasons plus Other); choosing Other shows a text box. Saving with no reason is refused. The Blotter list
       and report show a **Reason** column. Rename or archive a reason → blotters already filed keep their wording; an older blotter opens with "Other" and its

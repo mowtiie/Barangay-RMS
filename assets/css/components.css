@@ -4549,16 +4549,6 @@ table[data-selectable] tbody tr td.text-center {
     word-break: break-word;
 }
 
-/* Downtime copy banner (includes/read-only.php). */
-.readonly-banner {
-    background: var(--alert-warning-bg);
-    color: var(--color-text);
-    border-bottom: 2px solid var(--color-warning);
-    padding: var(--spacing-8) var(--spacing-16);
-    text-align: center;
-    font-size: var(--font-size-small);
-}
-
 /* ======================================================================
  * FAQ page (modules/resident/faq.php): grouped <details> list
  * ====================================================================== */

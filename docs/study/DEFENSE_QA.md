@@ -90,7 +90,7 @@ No. It is a rule-based keyword matcher (`includes/chatbot-rules.php`): the first
 Residents can answer online. Barangay Health Workers collect data for their sitio during a census round. The Secretary reviews and merges verified data into resident records, with a duplicate check, so BHW and resident entries are never trusted blindly.
 
 **What happens when the internet is down?**
-A laptop copy at the hall can run in read-only mode for lookups (`READ_ONLY_MODE` in `.env`, `docs/guides/DOWNTIME_COPY.md`). It is never set on the live site.
+The system needs the internet. An offline lookup copy was considered and dropped after the defense panel's feedback. Backup and Restore protects the data.
 
 **How is data backed up?**
 Backup and Restore (System Administrator): exports the database to an encrypted file and can restore from one; restoring first makes a safety backup of the current data.

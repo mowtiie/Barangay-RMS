@@ -69,12 +69,6 @@ function report_meta(string $title, array $filters, int $total, string $summary 
     }
     $filter_text = $parts ? implode('; ', $parts) : 'None (all records)';
 
-    $data_source = '';
-    if (function_exists('app_read_only') && app_read_only()) {
-        $info = downtime_info();
-        $data_source = 'Downtime copy, data as of ' . (!empty($info['backup_date']) ? date('F d, Y g:i A', strtotime((string) $info['backup_date'])) : 'the last backup');
-    }
-
     return [
         'title'        => $title,
         'org_lines'    => report_org_lines(),
@@ -83,7 +77,6 @@ function report_meta(string $title, array $filters, int $total, string $summary 
         'printed_name' => $full_name !== '' ? $full_name : $username,
         'printed_user' => $username,
         'printed_role' => $role,
-        'data_source'  => $data_source,
         'filters'      => $filter_text,
         'summary'      => trim($summary),
         'total'        => $total,
@@ -435,9 +428,6 @@ function render_report_printout(array $meta, array $columns, array $rows): void
                 <td class="label">Role:</td><td class="value"><?= esc($meta['printed_role']) ?></td>
                 <td class="label">Total records:</td><td class="value"><?= (int) $meta['total'] ?></td>
             </tr>
-            <?php if ($meta['data_source'] !== ''): ?>
-                <tr><td class="label">Data source:</td><td class="full" colspan="3"><?= esc($meta['data_source']) ?></td></tr>
-            <?php endif; ?>
             <tr><td class="label">Filters applied:</td><td class="full" colspan="3"><?= esc($meta['filters']) ?></td></tr>
             <?php if (!empty($meta['sorted_by'])): ?>
                 <tr><td class="label">Sorted by:</td><td class="full" colspan="3"><?= esc($meta['sorted_by']) ?></td></tr>

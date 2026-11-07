@@ -576,8 +576,7 @@ Audit Trail a resident actor ("Resident #13") does too, but only for staff who m
 compact columns the screen shows (names in First, Middle and Last columns, optional columns as chosen), in landscape
 when the table is wide. **Printout layout (2026-10-12):** the letterhead has the barangay seal (and the municipal seal when
 uploaded); a details box under the title says **who printed it** (name and username), their **role**, the **date and time**, the
-Total records, the Filters applied, the Sorted by line and the Breakdown, one line each (and, on a downtime copy, "Data source:
-Downtime copy, data as of ..."); a confidentiality note (RA 10173) follows. The table has a **No.** column, numbers right-aligned,
+Total records, the Filters applied, the Sorted by line and the Breakdown, one line each; a confidentiality note (RA 10173) follows. The table has a **No.** column, numbers right-aligned,
 dates on one line, a bold Total row and the header repeating on every page. The end has **Prepared by** (the person who printed it)
 and **Noted by, Punong Barangay** (the current name from Settings) signature lines, left blank to sign by hand, and a footer line;
 page numbers and a running footer show where the browser supports print margin boxes. **Export CSV** is a small menu: **Data only** (column headings and rows,
@@ -693,11 +692,7 @@ leaving the system is logged).
 - **2.8.3 Backup and Restore**, Administrator triggers a database
   export (`mysqldump` or a phpMyAdmin export) and can restore from a
   backup file if needed. Record each backup event in `backup_logs`.
-- **Downtime copy** *(2026-10, per adviser)*, for a hall with power but no internet: a laptop runs this system on XAMPP from a
-  downloaded backup, with `.env` `READ_ONLY_MODE=1`. Every save is refused (the staff login stays open), a banner shows the
-  backup's date, and the emailed login code, automatic backups, data retention and queued email switch off
-  (`includes/read-only.php`). `scripts/tools/downtime-restore.php` loads a backup and refuses to run unless the mode is on and the
-  database is local. Lookups only: nothing recorded there reaches the live system. See `docs/guides/DOWNTIME_COPY.md`.
+- **Downtime copy**: removed 2026-11, per the defense panel. The written paper still lists it as 2.6.4; confirm with the adviser.
 - **2.8.4 Role Permissions** *(new, 2026-09, confirm with adviser)* 
   the Administrator manages, in a matrix, which staff role (Chairman /
   Secretary / BHW) may perform which action (view / add / edit / archive
