@@ -40,7 +40,7 @@ const EDUCATION_LEVELS = [
 const EDUCATION_LEGACY = ['Elementary', 'High school', 'Senior high school', 'College'];
 
 /** resident_records.position_in_family: the barangay roster's "position in the family". One Head per household. */
-const POSITION_LEVELS = ['Head', 'Spouse', 'Partner', 'Son', 'Daughter', 'Parent', 'Other relative', 'Other'];
+const POSITION_LEVELS = ['Head', 'Spouse', 'Partner', 'Son', 'Daughter', 'Parent', 'Other relative'];
 
 /** Most families counted inside one household (resident_records.family_no, 1 = the first family). */
 const FAMILY_NO_MAX = 9;

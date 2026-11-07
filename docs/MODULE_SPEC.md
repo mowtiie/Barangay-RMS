@@ -386,8 +386,7 @@ number; selecting one shows its resident list. Includes a search
 function. **Does not** absorb revenue/transaction data (see 2.6).
 
 **Household roster fields (2026-10-09).** Each member has a **position in
-the family** (Head, Spouse, Partner, Son, Daughter, Parent, Other relative,
-Other) and a **family number** (1, or 2 for a second family in the same
+the family** (Head, Spouse, Partner, Son, Daughter, Parent, Other relative) and a **family number** (1, or 2 for a second family in the same
 household); a household has **one Head**. A household also records its
 toilet, water source and garbage disposal, with the date they were last
 updated (the CBMR counts them). See `docs/plans/CENSUS_FIELDS_PLAN.md` section 7.
