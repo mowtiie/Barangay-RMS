@@ -12,7 +12,7 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
-require_once __DIR__ . '/../../../includes/court-reservations.php'; // court_status_badge_color()
+require_once __DIR__ . '/../../../includes/court-reservations.php'; // COURT_REFUND_*
 require_once __DIR__ . '/../../../includes/document-requests.php'; // payment_type_label(), paymongo_type_names()
 
 require_permission('revenue.view');
@@ -23,29 +23,30 @@ const REVENUE_UNION_SQL = "
     SELECT
         'Document' AS source_type,
         t.id AS txn_id,
+        CONCAT('DOC-', YEAR(t.transac_date), '-', LPAD(t.id, 6, '0')) AS txn_code,
         dr.ref_code AS ref_code,
-        dt.doctype_name AS detail,
+        CONCAT_WS(', ', dt.doctype_name, NULLIF(dr.docreq_purpose, '')) AS detail,
+        NULLIF(TRIM(CONCAT_WS(' ', t.firstname, t.midname, t.lastname)), '') AS payer,
         pt.type_name AS payment_type_name,
         t.amount, t.transac_date,
-        drs.status_name AS status_label,
         NULL AS refund_status
     FROM transactions t
     JOIN document_request dr ON t.docreq_id = dr.id
     LEFT JOIN document_type dt ON dr.doc_type = dt.id
     LEFT JOIN payment_type pt ON t.payment_type = pt.id
-    LEFT JOIN document_request_status drs ON dr.docreq_status = drs.id
 
     UNION ALL
 
     SELECT
         'Court Reservation' AS source_type,
         crt.id AS txn_id,
+        CONCAT('CRT-', YEAR(crt.transac_date), '-', LPAD(crt.id, 6, '0')) AS txn_code,
         cr.ref_code AS ref_code,
-        CONCAT(DATE_FORMAT(cr.reservation_date, '%b %e, %Y'), ' ',
-               TIME_FORMAT(cr.time_start, '%h:%i %p'), '–', TIME_FORMAT(cr.time_end, '%h:%i %p')) AS detail,
+        CONCAT('Court reservation, ', DATE_FORMAT(cr.reservation_date, '%b %e, %Y'), ', ',
+               TIME_FORMAT(cr.time_start, '%l:%i %p'), ' to ', TIME_FORMAT(cr.time_end, '%l:%i %p')) AS detail,
+        NULLIF(TRIM(CONCAT_WS(' ', crt.firstname, crt.midname, crt.lastname)), '') AS payer,
         pt.type_name AS payment_type_name,
         crt.amount, crt.transac_date,
-        cr.status AS status_label,
         cr.refund_status
     FROM court_reservation_transactions crt
     JOIN court_reservations cr ON crt.reservation_id = cr.id
@@ -72,10 +73,8 @@ $where = '';
 $params = [];
 
 if ($search !== '') {
-    $where .= ' AND (
-        u.ref_code LIKE ?
-    )';
-    $params[] = '%' . $search . '%';
+    $where .= ' AND (u.ref_code LIKE ? OR u.txn_code LIKE ? OR u.payer LIKE ?)';
+    array_push($params, ...array_fill(0, 3, '%' . $search . '%'));
 }
 
 if ($from_date !== '') {
@@ -133,26 +132,6 @@ $total_revenue_stmt->execute($params);
 $total_revenue_row = $total_revenue_stmt->fetch();
 $total_revenue = $total_revenue_row['total'] ?? 0;
 
-/**
- * Same badge-color pattern as get_role_badge_color() in users/index.php
- * and get_status_badge_color() in blotters/index.php.
- */
-function get_docreq_status_badge_color(?string $status): string {
-    return match ($status) {
-        'Submitted' => 'var(--color-warning)',
-        'Evaluation' => 'var(--color-primary-light)',
-        'Completed' => 'var(--color-success)',
-        default => 'var(--color-text-light)',
-    };
-}
-
-/** Dispatches to the right badge-color function for a UNIONed row's source. */
-function get_revenue_status_badge_color(string $sourceType, ?string $status): string {
-    return $sourceType === 'Court Reservation'
-        ? court_status_badge_color($status)
-        : get_docreq_status_badge_color($status);
-}
-
 $message = get_message();
 ?>
 <!DOCTYPE html>
@@ -200,7 +179,7 @@ $message = get_message();
                 <!-- FILTERS -->
                 <div class="toolbar">
                     <form method="get" action="index.php" class="toolbar-search" data-autosubmit>
-                        <input type="text" name="q" placeholder="Search by ref code..." value="<?= esc($search) ?>">
+                        <input type="text" name="q" placeholder="Search by ref code, transaction ID or name..." value="<?= esc($search) ?>">
                         <?php if ($search !== ''): ?>
                             <a href="index.php" class="btn btn-secondary">Clear</a>
                         <?php endif; ?>
@@ -232,14 +211,14 @@ $message = get_message();
                     <table class="table-striped">
                         <thead>
                             <tr>
-                                <th>Source</th>
+                                <th>Service</th>
                                 <th>Transaction ID</th>
                                 <th>Ref Code</th>
-                                <th>Detail</th>
+                                <th>Particulars</th>
+                                <th>Paid By</th>
                                 <th>Payment Type</th>
                                 <th>Amount</th>
                                 <th>Transaction Date</th>
-                                <th>Status</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -249,23 +228,23 @@ $message = get_message();
                             <?php foreach ($transactions as $t): ?>
                                 <tr>
                                     <td><?= esc($t['source_type']) ?></td>
-                                    <td><?= (int)$t['txn_id'] ?></td>
+                                    <td><?= esc($t['txn_code']) ?></td>
                                     <td><strong><?= esc($t['ref_code']) ?></strong></td>
-                                    <td><?= esc($t['detail'] ?? 'Unknown') ?></td>
+                                    <td><?= esc($t['detail'] ?? 'Unknown') ?><?php if ($t['refund_status'] === COURT_REFUND_REFUNDED): ?> <span class="badge" style="background-color:var(--color-text-light);" title="Paid back to the resident outside the system; kept here as collected">Refunded</span><?php elseif ($t['refund_status'] === COURT_REFUND_DUE): ?> <span class="badge" style="background-color:var(--color-danger);">Refund due</span><?php endif; ?></td>
+                                    <td><?= esc($t['payer'] ?? '') ?: '—' ?></td>
                                     <td><?= esc(payment_type_label($t['payment_type_name'] ?? null)) ?></td>
                                     <td style="text-align: right;">₱<?= peso_plain($t['amount'] ?? 0) ?></td>
                                     <td><?= esc(format_date($t['transac_date'])) ?></td>
-                                    <td><span class="badge" style="background-color:<?= get_revenue_status_badge_color($t['source_type'], $t['status_label']) ?>;"><?= esc($t['status_label'] ?? 'Unknown') ?></span><?php if ($t['refund_status'] === COURT_REFUND_REFUNDED): ?> <span class="badge" style="background-color:var(--color-text-light);" title="Paid back to the resident outside the system; kept here as collected (2026-10 court revision)">Refunded</span><?php elseif ($t['refund_status'] === COURT_REFUND_DUE): ?> <span class="badge" style="background-color:var(--color-danger);">Refund due</span><?php endif; ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
                         <?php if (!empty($transactions)): ?>
                             <tfoot>
                                 <tr class="revenue-total-row">
-                                    <td colspan="5" style="text-align: left;">
+                                    <td colspan="6" style="text-align: left;">
                                         Total (<?= (int)$total ?> transaction<?= $total === 1 ? '' : 's' ?><?= ($search !== '' || $from_date !== '' || $to_date !== '') ? ', filtered' : '' ?>)
                                     </td>
-                                    <td colspan="3" class="revenue-total-amount" style="text-align: right;">₱<?= peso_plain($total_revenue) ?></td>
+                                    <td colspan="2" class="revenue-total-amount" style="text-align: right;">₱<?= peso_plain($total_revenue) ?></td>
                                 </tr>
                             </tfoot>
                         <?php endif; ?>
