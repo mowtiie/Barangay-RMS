@@ -440,7 +440,7 @@ resident name, amount paid, giving the barangay an organized
 collections record. Reads from `transactions`, linked to
 `document_request`.
 The list filters by reference code, period (Today, This week, This month, This year or a custom range) and payment type (Cash, E-Wallet, Bank Transfer, PayMongo). Only the online
-payments go through PayMongo. At the counter, "Paid by" is a label that staff record for how the fee was received; the
+payments go through PayMongo. At the counter, "Payment Method" is a label that staff record for how the fee was received; the
 system does not process an e-wallet or bank payment.
 
 ### 2.6.1 Document Fee & Validity Settings *(new, 2026-09/2026-10: confirm with adviser)*

@@ -347,7 +347,7 @@ signature check failed (wrong `PAYMONGO_WEBHOOK_SECRET`, see
    and locks the details, with **Not this person / clear**.
 3. Pick a document and purpose, 2 copies. **Expected:** amount fills in
    as fee × 2. Change it → a reason becomes required; tick **Waive the
-   fee** → amount 0.00 and a waive reason is required. Paid by: Cash.
+   fee** → amount 0.00 and a waive reason is required. Payment Method: Cash.
 4. **Issue & Print.** **Expected:** a print job with **COPY 1 OF 2** and
    **COPY 2 OF 2** on separate pages, each with its own QR. Revenue gets
    the amount collected (Cash). It appears under **Issued today** with

@@ -135,7 +135,7 @@ Tick an item here in the same commit that does it. Decisions D1 to D8 are tracke
 - Registration and Login: [ ] A1, [ ] A2, [ ] A3, [ ] A4, [ ] A5
 - Resident Verification: [ ] V1, [ ] V2, [ ] V3, [ ] V4, [ ] V5, [ ] V6
 - Resident Records: [ ] R1, [ ] R2, [ ] R3
-- Document Requests: [ ] Q1, [ ] Q2, [ ] Q3, [ ] Q4
+- Document Requests: [ ] Q1, [x] Q2, [ ] Q3, [ ] Q4
 - Revenue: [ ] M1, [ ] M2, [ ] M3, [ ] M4, [ ] M5, [ ] M6
 - Court Reservation: [ ] T1, [ ] T2, [ ] T3, [ ] T4, [ ] T5, [ ] T6
 - Groupmate's resident-form items: [ ] C1, [ ] C2, [ ] C3, [ ] C4, [ ] C5, [ ] C6
