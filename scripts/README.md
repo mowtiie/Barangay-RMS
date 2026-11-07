@@ -36,7 +36,7 @@ Pass `--apply` (or `--yes` for the seeder) to make changes.
 | `migrate-permissions.php` | the role-permissions table and its default rows. Optional: a permission with no row already takes its catalog default, so a new module needs no seeding (it only adds missing rows) |
 | `migrate-signatories.php`, `migrate-document-*.php`, `migrate-docreq-revision.php` | document signatory, details, validity, verification and the 2026-10 document-request revision |
 | `migrate-court-payment.php`, `migrate-court-revision.php` | court reservation payment and the 2026-10 revision |
-| `migrate-otp.php`, `migrate-location-check.php`, `migrate-resident-email-unique.php` | one-time codes, the registration location check, unique resident e-mail |
+| `migrate-otp.php`, `migrate-resident-email-unique.php` | one-time codes, unique resident e-mail |
 | `migrate-email-log.php`, `migrate-announcement-channels.php`, `migrate-announcements-optout-default.php`, `migrate-notification-preferences.php`, `migrate-request-notifications.php` | e-mail outbox and notification preferences |
 | `migrate-name-split.php`, `migrate-split-place-of-birth.php`, `migrate-survey-submitter.php` | name and place-of-birth fields, survey submitter |
 

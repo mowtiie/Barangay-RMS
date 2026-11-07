@@ -124,15 +124,14 @@ quote live settings (document fees and validity, office hours, court policy) so 
 
 ### Registration (feeds all of the above)
 Resident signs up with name/contact/email/username/password, then must
-verify via **GPS location check** + **uploaded valid government ID**
+verify via an **uploaded valid government ID**
 (PhilSys, Driver's License, Passport, UMID, Postal ID, Voter's
 ID/Certification, Senior Citizen ID, or other recognized gov't ID).
 Only after verification does the resident get full e-services access.
 
 > 2026-10: the Government ID Type list has an **Other** option that asks the resident to specify the ID (stored as
 > `Other: <text>` in the existing `id_document_type` column). Register stays disabled until the whole form
-> is complete (consent, email code, ID, location, passwords). A
-> resident outside the barangay (e.g. working in another city) can still register: the location is a staff screening aid.
+> is complete (consent, email code, ID, passwords). The GPS location check built in 2026-10 was removed in 2026-11 (defense panel); the paper still describes it.
 > A resident checks an approval by trying to log in (the login already says pending / not approved with the reason).
 
 > REVISION (2026-10, per adviser): consent is no longer a single "I have
@@ -245,8 +244,7 @@ beyond the approved role table; confirm with the adviser.
 Staff review of public registrations (`modules/admin/resident-verification/`; permissions `resident_verification.view` and
 `.decide`, default Chairman and Secretary). The list shows Pending registrations by default, with a search box and a Status filter for Approved and Rejected; the first name opens the review page (no selection boxes or bulk actions). The review page
 shows the registration details, the government ID image (served only through `serve-id.php` after a permission check; the
-upload folder is deny-all), and the GPS location on a map with an **Inside / Near the boundary / Outside** tag for the real
-Barangay Balibago, Lian boundary. **Approve** gives the resident full e-services; **Reject** needs a reason, picked from quick reasons (**Settings, Rejection Reasons**, `modules/admin/rejection-reasons/`, permission
+upload folder is deny-all). **Approve** gives the resident full e-services; **Reject** needs a reason, picked from quick reasons (**Settings, Rejection Reasons**, `modules/admin/rejection-reasons/`, permission
 `rejection_reasons.edit`, default Chairman and Secretary) or typed. The reason is emailed to the resident (when mail is configured) and
 they also see it on their next login attempt. The `rejection_reasons` table is not in the approved data dictionary; confirm with the adviser. Every decision goes to the Audit Trail.
 
@@ -808,7 +806,7 @@ cron, with a staff-login fallback) driven by `retention_rules()` in
 | Rejected/withdrawn document requests (no payment) | 30 days | Deleted. |
 | Released document requests | 30 days after release | DOB/POB/email/contact/purpose/payment link erased; download + reprint expire. Ref code, type, name, release date, fee kept (QR verification + Revenue Records keep working). |
 | Rejected registrations | 30 days | Deleted (account + ID photo + location). |
-| ID photo + GPS of reviewed registrations | 30 days after the decision | Erased; ID type, verifier and date kept. |
+| ID photo of reviewed registrations | 30 days after the decision | Erased; ID type, verifier and date kept. |
 | Reviewed census submissions | 30 days | Deleted (approved answers already merged into the resident record). |
 | Unpaid court reservations (expired, or cancelled/rejected before payment) | 30 days after the reserved date | Deleted. Any reservation with a payment, including cancelled and refunded ones, is kept. |
 | `sms_log` | 90 days | Deleted. |

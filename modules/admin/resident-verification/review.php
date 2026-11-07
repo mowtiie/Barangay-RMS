@@ -1,15 +1,10 @@
 <?php
 /**
  * One registration: the uploaded government ID (rendered through serve-id.php, never a direct
- * /uploads/ link) and the reported location on an embedded map with the Barangay Balibago boundary
- * (includes/location-check.php). The map is drawn here, so the coordinates are not sent to Google (RA
- * 10173).
- * The location is a screening AID, not proof: a browser can report any position. Approve / Reject is a
- * human judgment call, not an automated check.
+ * /uploads/ link). Approve / Reject is a human judgment call, not an automated check.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
-require_once __DIR__ . '/../../../includes/location-check.php';
 
 require_permission('resident_verification.view');
 
@@ -28,9 +23,8 @@ if (!$resident) {
 
 $is_pending = $resident['verification_status'] === VERIFICATION_PENDING;
 
-// Data retention (includes/data-retention.php): the ID photo and GPS
-// coordinates are erased N days after the approve/reject decision, the
-// ID type, verified_by and verified_date stay as the audit record.
+// Data retention (includes/data-retention.php): the ID photo is erased N days after the
+// approve/reject decision; the ID type, verified_by and verified_date stay as the audit record.
 $evidence_days = retention_rules()['resident_id_evidence']['days'];
 $evidence_erased = !$is_pending && !empty($resident['verified_date'])
     && strtotime($resident['verified_date']) < time() - $evidence_days * 86400;
@@ -38,15 +32,6 @@ $evidence_erased_msg = 'Erased under the data retention policy, ' . $evidence_da
 
 $ext = strtolower(pathinfo((string)$resident['id_document_path'], PATHINFO_EXTENSION));
 $is_pdf = $ext === 'pdf';
-
-// Inside / near / outside the Balibago boundary, plus the fix's accuracy.
-// A screening aid shown next to the map, not a substitute for the human look.
-$location = location_assessment(
-    $resident['gps_lat'],
-    $resident['gps_lng'],
-    $resident['gps_accuracy_m'] !== null ? (int) $resident['gps_accuracy_m'] : null,
-    $resident['gps_in_boundary'] !== null ? (int) $resident['gps_in_boundary'] : null
-);
 
 $message = get_message();
 ?>
@@ -83,12 +68,6 @@ $message = get_message();
         .detail-row dd {
             margin: 0;
         }
-        .location-map {
-            height: 380px;
-            border: 1px solid var(--color-border);
-            border-radius: var(--border-radius-md);
-            z-index: 0;
-        }
     </style>
 </head>
 <body>
@@ -111,7 +90,7 @@ $message = get_message();
                 <?php endif; ?>
 
                 <div class="grid grid-cols-2">
-                    <!-- RESIDENT DETAILS + GPS -->
+                    <!-- RESIDENT DETAILS -->
                     <div class="card">
                         <div class="card-header"><h2>Applicant Details</h2></div>
                         <div class="card-body">
@@ -158,20 +137,6 @@ $message = get_message();
                                         </div>
                                     <?php endif; ?>
                                 <?php endif; ?>
-                                <div class="detail-row">
-                                    <dt>Reported Location</dt>
-                                    <dd>
-                                        <?php if ($location): ?>
-                                            <p style="margin:0 0 var(--spacing-4);"><?= location_badge($location) ?></p>
-                                            <p class="form-help" style="margin:0;"><?= esc($location['detail']) ?></p>
-                                            <p class="form-help">
-                                                Self-reported device location: a screening aid, not proof. The map is below.
-                                            </p>
-                                        <?php else: ?>
-                                            <span class="text-muted"><?= $evidence_erased ? esc($evidence_erased_msg) : 'No location was captured.' ?></span>
-                                        <?php endif; ?>
-                                    </dd>
-                                </div>
                             </dl>
                         </div>
                     </div>
@@ -196,25 +161,6 @@ $message = get_message();
                     </div>
                 </div>
 
-                <?php if ($location): ?>
-                    <!-- LOCATION MAP: pin, accuracy circle, Balibago boundary -->
-                    <div class="card">
-                        <div class="card-header"><h2>Reported Location</h2></div>
-                        <div class="card-body">
-                            <div class="location-map" data-location-map
-                                 data-boundary-url="<?= esc(BASE_URL . LOCATION_BOUNDARY_URL_PATH) ?>"
-                                 data-lat="<?= esc($resident['gps_lat']) ?>"
-                                 data-lng="<?= esc($resident['gps_lng']) ?>"
-                                 data-accuracy="<?= (int) ($resident['gps_accuracy_m'] ?? 0) ?>"></div>
-                            <p class="form-help">
-                                Blue dot: the reported location. Shaded circle: how accurate the device said it was.
-                                Green dashed line: the <?= esc(BARANGAY_NAME) ?> boundary.
-                            </p>
-                        </div>
-                    </div>
-                    <?= location_map_assets() ?>
-                <?php endif; ?>
-
                 <!-- APPROVE / REJECT -->
                 <?php if ($is_pending): ?>
                     <div class="card">
@@ -232,7 +178,7 @@ $message = get_message();
                                             <button type="button" class="quick-pick" data-reason="<?= esc($pick) ?>"><?= esc(strtok($pick, '.')) ?></button>
                                         <?php endforeach; ?>
                                     </div>
-                                    <textarea id="rejection_reason" name="rejection_reason" class="form-textarea" rows="3" placeholder="e.g. ID photo unreadable, location too far from <?= esc(BARANGAY_NAME) ?>, name doesn't match ID..."></textarea>
+                                    <textarea id="rejection_reason" name="rejection_reason" class="form-textarea" rows="3" placeholder="e.g. ID photo unreadable, name doesn't match ID..."></textarea>
                                 </div>
 
                                 <div class="form-actions">
