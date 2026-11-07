@@ -78,6 +78,4 @@ __pycache__/
 /docs/thesis/ACR/
 /docs/thesis/appendices/stage/
 
-/config/downtime.json
-
 /docs/guides/demo-assets/*.local.txt

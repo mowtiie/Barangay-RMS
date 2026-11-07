@@ -258,13 +258,6 @@ emailed one-time code.
 
 ---
 
-### Prepare the downtime copy
-
-So the hall can still look things up when the internet is down, set up a laptop as described in `docs/guides/DOWNTIME_COPY.md`
-and have the System Administrator download a backup every week. `READ_ONLY_MODE` must stay blank on the live site.
-
----
-
 ## Step 9. Set up email
 
 Payment acknowledgements and every one-time login code go by email, so

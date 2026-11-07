@@ -24,7 +24,6 @@ function render_admin_navbar(): void
             <span></span>
         </button>
     </header>
-    <?php render_read_only_banner(); ?>
     <?php render_undo_offer(); ?>
     <?php
 }

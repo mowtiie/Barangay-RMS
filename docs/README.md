@@ -21,7 +21,6 @@ database holds. Everything else is grouped by what you are trying to do.
 | [`BEFORE_DEFENSE_CHECKLIST.md`](guides/BEFORE_DEFENSE_CHECKLIST.md) | What to confirm and run, from three weeks before to the morning of the defense, with the adviser sign-offs and a table of what to do when something fails |
 | [`DEFENSE_DEMO_GUIDE.md`](guides/DEFENSE_DEMO_GUIDE.md) | Step-by-step script for presenting the system at the defense, one chapter per role, with a real-world scenario, panel Q&A and honest limits. |
 | [`CENSUS_WORKFLOW.md`](guides/CENSUS_WORKFLOW.md) | How the census is run: rounds, field work, review, the quarterly CBMR and reports, with a procedure per role and the edge cases. |
-| [`DOWNTIME_COPY.md`](guides/DOWNTIME_COPY.md) | The read-only laptop copy at the hall for when the internet is down. |
 
 ## [`study/`](study/): preparing for the defense
 
