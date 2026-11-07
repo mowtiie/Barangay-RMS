@@ -481,6 +481,8 @@ CREATE TABLE blotters (
   reason_id INT NULL,                       -- 2026-10-12: the chosen blotter_reasons row (NULL = "Other" or an older blotter); blotter_title keeps the wording
   status VARCHAR(20) DEFAULT 'Scheduled',   -- Active / Settled / Scheduled
   date_filed DATE,
+  fee_amount DECIMAL(10,2) NULL,            -- PROPOSED ADDITION (2026-11, defense panel G10): the filing fee the complainant paid at the counter; NULL = none collected
+  fee_paid_at DATETIME NULL,                --   when it was recorded (migrate-blotter-fee.php); counted in Revenue Records
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
   archive DATETIME NULL,

@@ -370,7 +370,14 @@ belongs to.
 
 ### 2.4 Blotter Records
 Secretary manages blotter/complaint records: active, settled, and
-scheduled cases.
+scheduled cases. A blotter that needed the complainant's filing fee
+(₱15 by default, set by the Chairman under Fees & Validity as "Blotter";
+2026-11, defense panel G10) has a checkbox saying the fee was paid in cash.
+Ticking it records the amount and time (`blotters.fee_amount`, `fee_paid_at`;
+not in the approved data dictionary, confirm with the adviser), writes an
+Audit Trail line, and counts the payment in Revenue Records as service
+"Blotter" with a `BLT-2026-000123` transaction ID. Unticking it removes it.
+The fee is paid at the counter only, not online.
 
 ### 2.4.1 Dispute Settlement *(new, 2026-10, per adviser)*
 A record of disputes that are written down without becoming a full blotter

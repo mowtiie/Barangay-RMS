@@ -145,6 +145,21 @@ $status_value = $old['status'] ?? $blotter['status'] ?? 'Scheduled';
         >
     </div>
 
+    <?php
+    $fee_existing = $blotter['fee_amount'] ?? null;
+    $fee_shown = $fee_existing !== null ? (float) $fee_existing : blotter_fee_centavos() / 100;
+    $fee_checked = $old ? !empty($old['fee_paid']) : $fee_existing !== null;
+    ?>
+    <?php if ($fee_shown > 0): ?>
+        <div class="form-group form-group--full">
+            <label style="display:flex; gap:var(--spacing-8); align-items:flex-start; cursor:pointer;">
+                <input type="checkbox" name="fee_paid" value="1" <?= $fee_checked ? 'checked' : '' ?> style="margin-top:3px;">
+                <span>This blotter needed the &#8369;<?= esc(peso_plain($fee_shown)) ?> payment, and the complainant paid it in cash.</span>
+            </label>
+            <span class="form-help">It is counted in Revenue Records. Leave it unticked when no fee was collected.</span>
+        </div>
+    <?php endif; ?>
+
     <div class="form-actions">
         <button type="submit" class="btn btn-primary">Save Blotter</button>
         <a href="index.php" class="btn btn-secondary">Cancel</a>

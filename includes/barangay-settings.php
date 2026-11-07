@@ -131,6 +131,10 @@ function barangay_settings_catalog(): array
             'label' => 'Court Reservation Fee', 'group' => 'Fees',
             'default' => '300.00', 'type' => 'number',
         ],
+        'blotter_fee' => [
+            'label' => 'Blotter Fee', 'group' => 'Fees',
+            'default' => '15.00', 'type' => 'number',
+        ],
     ];
 }
 

@@ -108,6 +108,19 @@ if ($court_fee_posted !== null) {
     }
 }
 
+$blotter_fee_posted = $_POST['blotter_fee'] ?? null;
+if ($blotter_fee_posted !== null) {
+    $new_blotter_fee = money_parse((string) $blotter_fee_posted);
+    if ($new_blotter_fee === null || $new_blotter_fee > DOCUMENT_FEE_MAX * 100) {
+        $errors[] = 'Blotter: the fee must be between ₱0 and ₱' . number_format(DOCUMENT_FEE_MAX) . ' with at most two decimals.';
+    } elseif ($new_blotter_fee !== blotter_fee_centavos()) {
+        $setting_changes['blotter_fee'] = [
+            'value' => money_string($new_blotter_fee),
+            'log'   => sprintf('Blotter Fee: "%s" -> "%s"', peso(blotter_fee_centavos() / 100), peso($new_blotter_fee / 100)),
+        ];
+    }
+}
+
 if ($errors) {
     redirect($page, 'Nothing was saved. ' . implode(' ', $errors), 'error');
 }

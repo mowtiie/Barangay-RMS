@@ -2509,11 +2509,12 @@ function initFeeSettings() {
     function collect() {
         var changes = [];
 
-        form.querySelectorAll('tr[data-doc-row], tr[data-court-row]').forEach(function (row) {
+        form.querySelectorAll('tr[data-doc-row], tr[data-court-row], tr[data-blotter-row]').forEach(function (row) {
+            var plain = row.hasAttribute('data-blotter-row');
             var court = row.hasAttribute('data-court-row');
             var name = row.dataset.name;
             var feeInput = row.querySelector('[data-fee]');
-            var s = renderStatus(row, court);
+            var s = plain ? null : renderStatus(row, court);
             var oldFee = fee(feeInput.dataset.initial);
             var newFee = fee(feeInput.value);
             var feeChanged = newFee !== null && newFee !== oldFee;
@@ -2523,7 +2524,7 @@ function initFeeSettings() {
                     + (s && !s.ok ? ' (' + (court ? 'turns off online booking' : 'walk-in only') + ')' : ''));
             }
 
-            if (court) { return; }
+            if (court || plain) { return; }
             var sel = row.querySelector('[data-validity-preset]');
             var wrap = row.querySelector('[data-validity-custom-wrap]');
             var custom = row.querySelector('[data-validity-custom]');
