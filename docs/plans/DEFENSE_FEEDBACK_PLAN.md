@@ -131,7 +131,7 @@ text, the Data Dictionary tables for any changed column, the Users Guide and scr
 Tick an item here in the same commit that does it. Decisions D1 to D8 are tracked in section 9.
 
 - [x] D2 / G9 Downtime Copy removed (code, files, docs; the paper and its diagrams still list it, see below)
-- General: [ ] G1, [ ] G2, [x] G3, [ ] G4, [ ] G5, [x] G6, [ ] G7, [ ] G8, [ ] G10, [ ] G11
+- General: [x] G1, [ ] G2, [x] G3, [ ] G4, [ ] G5, [x] G6, [ ] G7, [ ] G8, [ ] G10, [ ] G11
 - Registration and Login: [x] A1, [x] A2, [ ] A3, [x] A4, [x] A5
 - Resident Verification: [x] V1, [x] V2, [x] V3, [x] V4, [x] V5, [x] V6
 - Resident Records: [x] R1, [ ] R2, [ ] R3
@@ -178,3 +178,5 @@ about an unproven address reaches the database or the staff queue. Paper impact:
 diagram now run submit, then code.
 
 **G1 / C1 audit (2026-11-07):** every label ending in `*` now shows a red mark app-wide (`initRequiredMarks()`). A scan of every form found no label marked `*` without a matching `required` field, and none the other way on a form that mixes required and optional fields (single-purpose forms such as login, code entry and password change mark nothing, since every field is required). Conditional fields (Other boxes, emergency contact, date of death) are required only when shown. C1 is therefore done. G1 stays open for the part that needs a decision: which fields should be required that are optional today (for example gender, civil status and sitio on the census, date of birth on a walk-in). Tell me the fields and I will make them required on the form and the server.
+
+**G1 decisions (2026-11-07):** Gender, Civil status and Sitio are now required on the resident Census and the BHW intake; Civil status on My Household (its sitio comes from the household) and on the admin Resident form (gender and sitio already were). On a walk-in, a typed-in applicant needs Date of birth, Civil status and Sitio (all printed on the documents), and Sex when the document is a Clearance or Barangay ID; a picked resident's details still come from Resident Records. Checked and left optional on purpose: house number (some houses have none), contact number (children and many elders have no phone), religion, nationality, occupation and ID number (not everyone has them), voter and sector details. Say so if any of these should be required too.
