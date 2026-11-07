@@ -45,6 +45,22 @@ switch ($action) {
         die('Unknown action.');
 }
 
+/**
+ * [fee_amount, fee_paid_at] to store. A ticked box keeps the amount and date already collected, or records the
+ * current blotter fee as collected now; an unticked box clears them. A fee of 0 records nothing.
+ */
+function blotter_fee_values(array $data, ?array $existing): array
+{
+    if (!$data['fee_paid']) {
+        return [null, null];
+    }
+    if ($existing !== null && ($existing['fee_amount'] ?? null) !== null) {
+        return [$existing['fee_amount'], $existing['fee_paid_at']];
+    }
+    $fee = blotter_fee_centavos();
+    return $fee > 0 ? [money_string($fee), date('Y-m-d H:i:s')] : [null, null];
+}
+
 function validate_blotter_input(array $post): array {
     global $pdo;
     $errors = [];
@@ -61,6 +77,7 @@ function validate_blotter_input(array $post): array {
     $data['blotter_desc'] = trim($post['blotter_desc'] ?? '');
     $data['status'] = trim($post['status'] ?? '');
     $data['date_filed'] = trim($post['date_filed'] ?? '');
+    $data['fee_paid'] = !empty($post['fee_paid']);
 
     if ($data['blotter_owner_firstname'] === '') {
         $errors[] = 'Complainant first name is required.';
@@ -100,8 +117,8 @@ function handle_add(): void {
             'INSERT INTO blotters (
                 blotter_owner_firstname, blotter_owner_midname, blotter_owner_lastname,
                 blotter_to_firstname, blotter_to_midname, blotter_to_lastname,
-                blotter_title, reason_id, blotter_desc, status, date_filed, date_added
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+                blotter_title, reason_id, blotter_desc, status, date_filed, fee_amount, fee_paid_at, date_added
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
             $data['blotter_owner_firstname'],
@@ -115,6 +132,7 @@ function handle_add(): void {
             $data['blotter_desc'],
             $data['status'],
             $data['date_filed'],
+            ...blotter_fee_values($data, null),
         ]);
 
         $new_id = $pdo->lastInsertId();
@@ -123,6 +141,9 @@ function handle_add(): void {
             (int)$_SESSION['user_id'],
             'Added blotter: ' . $data['blotter_title'] . " (#$new_id)"
         );
+        if ($data['fee_paid'] && blotter_fee_values($data, null)[0] !== null) {
+            log_activity((int)$_SESSION['user_id'], "Blotter fee collected (#$new_id)");
+        }
 
         redirect(BASE_URL . '/modules/admin/blotters/index.php', 'Blotter added successfully.', 'success');
     } catch (PDOException $e) {
@@ -162,7 +183,7 @@ function handle_edit(): void {
             'UPDATE blotters SET
                 blotter_owner_firstname = ?, blotter_owner_midname = ?, blotter_owner_lastname = ?,
                 blotter_to_firstname = ?, blotter_to_midname = ?, blotter_to_lastname = ?,
-                blotter_title = ?, reason_id = ?, blotter_desc = ?, status = ?, date_filed = ?, date_modified = NOW()
+                blotter_title = ?, reason_id = ?, blotter_desc = ?, status = ?, date_filed = ?, fee_amount = ?, fee_paid_at = ?, date_modified = NOW()
              WHERE id = ?'
         );
         $stmt->execute([
@@ -177,6 +198,7 @@ function handle_edit(): void {
             $data['blotter_desc'],
             $data['status'],
             $data['date_filed'],
+            ...blotter_fee_values($data, $existing),
             $id,
         ]);
 
@@ -184,6 +206,11 @@ function handle_edit(): void {
             (int)$_SESSION['user_id'],
             'Edited blotter: ' . $data['blotter_title'] . " (#$id)"
         );
+        $was_paid = ($existing['fee_amount'] ?? null) !== null;
+        $is_paid = blotter_fee_values($data, $existing)[0] !== null;
+        if ($is_paid !== $was_paid) {
+            log_activity((int)$_SESSION['user_id'], $is_paid ? "Blotter fee collected (#$id)" : "Blotter fee marked as not collected (#$id)");
+        }
 
         redirect(BASE_URL . '/modules/admin/blotters/index.php', 'Blotter updated successfully.', 'success');
     } catch (PDOException $e) {

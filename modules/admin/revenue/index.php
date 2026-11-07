@@ -2,9 +2,10 @@
 /**
  * Read-only view of collected fees; rows are created by the document release flow and, for court
  * reservations, by the PayMongo webhook.
- * Two sources are UNIONed into one normalized shape (REVENUE_UNION_SQL) so search, date range,
- * pagination and totals stay one set of logic: `transactions` (document fees) and
- * `court_reservation_transactions` (court fees; a proposed addition, see docs/DATABASE_SCHEMA.sql).
+ * Three sources are UNIONed into one normalized shape (REVENUE_UNION_SQL) so search, date range,
+ * pagination and totals stay one set of logic: `transactions` (document fees),
+ * `court_reservation_transactions` (court fees; a proposed addition, see docs/DATABASE_SCHEMA.sql) and
+ * `blotters` with a fee_amount (the blotter filing fee, G10).
  * The filters read from the derived table `u`.
  * Search matches the full name and also first + last without the middle name, so "juan dela cruz"
  * finds someone whose middle name sits between. The totals row (count and total revenue) is the
@@ -51,6 +52,21 @@ const REVENUE_UNION_SQL = "
     FROM court_reservation_transactions crt
     JOIN court_reservations cr ON crt.reservation_id = cr.id
     LEFT JOIN payment_type pt ON crt.payment_type = pt.id
+
+    UNION ALL
+
+    SELECT
+        'Blotter' AS source_type,
+        b.id AS txn_id,
+        CONCAT('BLT-', YEAR(b.fee_paid_at), '-', LPAD(b.id, 6, '0')) AS txn_code,
+        NULL AS ref_code,
+        CONCAT('Blotter filing fee (blotter #', b.id, ')') AS detail,
+        NULLIF(TRIM(CONCAT_WS(' ', b.blotter_owner_firstname, b.blotter_owner_midname, b.blotter_owner_lastname)), '') AS payer,
+        'Cash' AS payment_type_name,
+        b.fee_amount AS amount, b.fee_paid_at AS transac_date,
+        NULL AS refund_status
+    FROM blotters b
+    WHERE b.fee_amount IS NOT NULL
 ";
 // A plain variable, not the constant name, inside the double-quoted SQL
 // strings below, PHP string interpolation only expands $variables, not
@@ -229,7 +245,7 @@ $message = get_message();
                                 <tr>
                                     <td><?= esc($t['source_type']) ?></td>
                                     <td><?= esc($t['txn_code']) ?></td>
-                                    <td><strong><?= esc($t['ref_code']) ?></strong></td>
+                                    <td><?= ($t['ref_code'] ?? '') !== '' ? '<strong>' . esc($t['ref_code']) . '</strong>' : '—' ?></td>
                                     <td><?= esc($t['detail'] ?? 'Unknown') ?><?php if ($t['refund_status'] === COURT_REFUND_REFUNDED): ?> <span class="badge" style="background-color:var(--color-text-light);" title="Paid back to the resident outside the system; kept here as collected">Refunded</span><?php elseif ($t['refund_status'] === COURT_REFUND_DUE): ?> <span class="badge" style="background-color:var(--color-danger);">Refund due</span><?php endif; ?></td>
                                     <td><?= esc($t['payer'] ?? '') ?: '—' ?></td>
                                     <td><?= esc(payment_type_label($t['payment_type_name'] ?? null)) ?></td>

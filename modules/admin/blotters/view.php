@@ -33,6 +33,7 @@ render_record_view([
         ['Case', [
             'Title' => $b['blotter_title'], 'Description' => $b['blotter_desc'], 'Status' => $b['status'],
             'Date filed' => record_view_date($b['date_filed']),
+            'Filing fee' => isset($b['fee_amount']) ? 'Paid, ' . peso($b['fee_amount']) . ', ' . record_view_date($b['fee_paid_at']) : 'Not collected',
         ]],
         ['Record', ['Added' => record_view_date($b['date_added'], 'F j, Y g:i A'), 'Last updated' => record_view_date($b['date_modified'], 'F j, Y g:i A')]],
     ],

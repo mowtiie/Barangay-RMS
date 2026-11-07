@@ -131,7 +131,7 @@ text, the Data Dictionary tables for any changed column, the Users Guide and scr
 Tick an item here in the same commit that does it. Decisions D1 to D8 are tracked in section 9.
 
 - [x] D2 / G9 Downtime Copy removed (code, files, docs; the paper and its diagrams still list it, see below)
-- General: [x] G1, [x] G2, [x] G3, [x] G4, [x] G5, [x] G6, [ ] G7, [x] G8, [ ] G10, [ ] G11
+- General: [x] G1, [x] G2, [x] G3, [x] G4, [x] G5, [x] G6, [ ] G7, [x] G8, [x] G10, [ ] G11
 - Registration and Login: [x] A1, [x] A2, [ ] A3, [x] A4, [x] A5
 - Resident Verification: [x] V1, [x] V2, [x] V3, [x] V4, [x] V5, [x] V6
 - Resident Records: [x] R1, [ ] R2, [ ] R3
@@ -194,3 +194,5 @@ diagram now run submit, then code.
 **Resident form items C3, C5, C6 (2026-11-08):** C3 answered "yes" to the combined display: the forms show one "Place of Birth" label with the city and province inputs side by side, views and printouts already read "City, Province", and no column changed. C5: the head-count belongs to the household, so `households.usual_residents` was added (optional, on the household form and view; not in the approved data dictionary, confirm with the adviser) and the person-level question was relabeled "Family number in the household" because the quarterly report counts families from `family_no` (D7). C6: closed as kept, the sector markers stay optional checkboxes (D8).
 
 **Court policy T2 (2026-11-08):** the panel asked for the cancellation and rescheduling policy to be stated and shown in full. The rules are unchanged (the balanced policy of `COURT_REVISION_PLAN.md` section 4), but the text is now written out in full paragraphs under headings, shown in full on the booking form instead of three short bullets and a Read button, and used by the dialog, the Terms and the FAQ. It still reads the notice-days and reschedule-limit settings. Wording is new, so show it to the adviser.
+
+**Blotter fee G10 (2026-11-08):** answered as "a checkbox saying the blotter record needed a 15 peso payment, paid by the complainant". Built as a tick box on the blotter form (shown while the Blotter fee in Fees & Validity is above 0), stored as `blotters.fee_amount` and `fee_paid_at` (not in the approved data dictionary, confirm with the adviser), frozen at the amount collected, and counted in Revenue Records as service Blotter (cash, `BLT-` ID) so the money is not left out of the revenue total. Counter only, no online payment.

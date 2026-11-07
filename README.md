@@ -55,7 +55,7 @@ manage those records and process the requests.
 | 2.3.1 Court Reservations *(staff)* | List and calendar of reservations. No approval step (paid = Confirmed); staff reschedule or cancel, mark a refund Refunded, and block dates. Chairman + Secretary. |
 | 2.3.2 Announcements *(staff)* | Add, edit and archive announcements with images; optionally email and/or SMS residents who accept that channel. Chairman + Secretary. |
 | 2.3.3 Payment Acknowledgements *(staff view)* | The Electronic Payment Acknowledgement on a request or reservation: delivery status, printable copy, and resend to the resident's current email. |
-| 2.4 Blotter Records | Barangay blotter / incident reports. |
+| 2.4 Blotter Records | Barangay blotter / incident reports. A tick box records that the complainant paid the filing fee (default ₱15, set under Fees & Validity), which shows in Revenue Records. |
 | 2.4.2 Blotter Reasons *(new, 2026-10)* | Settings, Blotter Reasons: the predefined reasons a blotter is filed under (add, rename, reorder, archive), plus "Other". The blotter form picks a reason from this list instead of free text. Chairman + Secretary. |
 | 2.8.8 Civil Statuses *(new, 2026-11)* | Settings, Civil Statuses: the civil status drop-down (Single, Married, Widowed, Separated, Annulled) used on every form, filter and report, editable by the Chairman and Secretary (add, rename, reorder, archive). Renaming updates every record that has it. |
 | 2.4.1 Dispute Settlement | Disputes recorded without opening a full blotter case (2026-10, per adviser). Same format as Blotter Records: list with search and status filter, add/edit, archive. Chairman + Secretary. |
