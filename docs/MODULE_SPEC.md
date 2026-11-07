@@ -130,7 +130,7 @@ ID/Certification, Senior Citizen ID, or other recognized gov't ID).
 Only after verification does the resident get full e-services access.
 
 > 2026-10: the Government ID Type list has an **Other** option that asks the resident to specify the ID (stored as
-> `Other: <text>` in the existing `id_document_type` column). Register stays disabled until the whole form
+> `Other: <text>` in the existing `id_document_type` column). Register is a three-step page: **Confirm your email** (a code is emailed; the rest of the form is locked until it is confirmed), **Your details**, **Your ID** (2026-11, feedback A1, lighter version). Register stays disabled until the whole form
 > is complete (consent, email code, ID, passwords). The GPS location check built in 2026-10 was removed in 2026-11 (defense panel); the paper still describes it.
 > A resident checks an approval by trying to log in (the login already says pending / not approved with the reason).
 
