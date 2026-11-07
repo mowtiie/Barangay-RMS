@@ -138,6 +138,9 @@ function validate_resident_input(array $post, ?string $current_sitio = null): ar
     if (!in_array($data['gender'], GENDERS, true)) {
         $errors[] = 'Please choose a gender.';
     }
+    if (!in_array($data['civil_status'], CIVIL_STATUSES, true)) {
+        $errors[] = 'Please choose a civil status.';
+    }
     [$contact_error, $contact] = input_contact_check($data['contact_no']);
     if ($contact_error !== null) {
         $errors[] = $contact_error;

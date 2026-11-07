@@ -130,8 +130,8 @@ $households = $can_pick_household
                         <input type="date" id="dob" name="dob" class="form-input" value="<?= esc($val('dob')) ?>" max="<?= date('Y-m-d') ?>" required>
                     </div>
                     <div class="form-group">
-                        <label for="gender">Gender</label>
-                        <select id="gender" name="gender" class="form-select">
+                        <label for="gender">Gender *</label>
+                        <select id="gender" name="gender" class="form-select" required>
                             <option value="">-- Select --</option>
                             <?php foreach (GENDERS as $g): ?>
                                 <option value="<?= esc($g) ?>" <?= $val('gender') === $g ? 'selected' : '' ?>><?= esc($g) ?></option>
@@ -139,8 +139,8 @@ $households = $can_pick_household
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="civil_status">Civil status</label>
-                        <select id="civil_status" name="civil_status" class="form-select">
+                        <label for="civil_status">Civil status *</label>
+                        <select id="civil_status" name="civil_status" class="form-select" required>
                             <option value="">-- Select --</option>
                             <?php foreach (CIVIL_STATUSES as $cs): ?>
                                 <option value="<?= esc($cs) ?>" <?= $val('civil_status') === $cs ? 'selected' : '' ?>><?= esc($cs) ?></option>
@@ -167,8 +167,8 @@ $households = $can_pick_household
                         <input type="text" id="national_id_no" name="national_id_no" maxlength="50" class="form-input" value="<?= esc($val('national_id_no')) ?>">
                     </div>
                     <div class="form-group">
-                        <label for="sitio">Sitio</label>
-                        <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio')); ?>
+                        <label for="sitio">Sitio *</label>
+                        <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio'), 'form-select', 'required'); ?>
                     </div>
 
                     <div class="form-group">

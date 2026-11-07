@@ -170,8 +170,8 @@ require __DIR__ . '/../portal/partials/header.php';
                     <input type="date" id="dob" name="dob" class="form-input<?= $pf('dob') ?>" value="<?= esc(substr((string) $val('dob'), 0, 10)) ?>" max="<?= date('Y-m-d') ?>" required>
                 </div>
                 <div class="form-group">
-                    <label for="gender">Gender</label>
-                    <select id="gender" name="gender" class="form-select<?= $pf('gender') ?>">
+                    <label for="gender">Gender *</label>
+                    <select id="gender" name="gender" class="form-select<?= $pf('gender') ?>" required>
                         <option value="">-- Select --</option>
                         <?php foreach (GENDERS as $g): ?>
                             <option value="<?= esc($g) ?>" <?= $val('gender') === $g ? 'selected' : '' ?>><?= esc($g) ?></option>
@@ -179,8 +179,8 @@ require __DIR__ . '/../portal/partials/header.php';
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="civil_status">Civil status</label>
-                    <select id="civil_status" name="civil_status" class="form-select<?= $pf('civil_status') ?>">
+                    <label for="civil_status">Civil status *</label>
+                    <select id="civil_status" name="civil_status" class="form-select<?= $pf('civil_status') ?>" required>
                         <option value="">-- Select --</option>
                         <?php foreach (CIVIL_STATUSES as $cs): ?>
                             <option value="<?= esc($cs) ?>" <?= $val('civil_status') === $cs ? 'selected' : '' ?>><?= esc($cs) ?></option>
@@ -228,8 +228,8 @@ require __DIR__ . '/../portal/partials/header.php';
                     <span class="form-help">Optional. For example your PhilSys, UMID or driver's license number.</span>
                 </div>
                 <div class="form-group">
-                    <label for="sitio">Sitio</label>
-                    <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio'), 'form-select' . $pf('sitio')); ?>
+                    <label for="sitio">Sitio *</label>
+                    <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio'), 'form-select' . $pf('sitio'), 'required'); ?>
                     <span class="form-help">The part of the barangay where you live.</span>
                 </div>
                 <div class="form-group">
