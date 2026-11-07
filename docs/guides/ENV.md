@@ -201,6 +201,14 @@ Retention), not here.
 |---|---|---|---|
 | `GOOGLE_SITE_VERIFICATION` | | no tag | Search Console → Settings → Ownership verification → **HTML tag**: copy only the `content="..."` value (letters, digits, `-`, `_`). The public portal pages then carry the verification tag. Anything else in the value is ignored. See `docs/plans/SEO_PLAN.md`. |
 
+### 4.10 ID screening
+
+| Key | Req. | Blank means | Notes |
+|---|---|---|---|
+| `ID_SCREENING` | | **on** | The uploaded ID photo is checked on the server at registration. `0` turns it off. |
+| `TESSERACT_PATH` | | text checks skipped | Full path to the Tesseract program, for reading the text on the ID. The image checks run without it. Install notes: `docs/guides/TESSERACT_SETUP.md`. Leave blank on a host without Tesseract. |
+| `ID_SCREENING_BLOCK` | | **on** | A photo that is clearly not an ID (blank, tiny, no text) is refused. `0` only flags it for staff. |
+
 ---
 
 ## 5. Values per environment

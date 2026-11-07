@@ -1,6 +1,6 @@
 # ID Validation Plan (2026-10, head panelist's critique)
 
-**Status:** PROPOSED, NOT BUILT (2026-10-24; revised 2026-11-08 for defense item A3). Waiting for the answers in section 11 (recommended answers are in section 14).
+**Status:** IN PROGRESS (2026-10-24; revised 2026-11-08 for defense item A3). Answers in section 14.1 accepted; phase 1 done 2026-11-08, phases 2 to 5 open.
 **Modules affected:** 1.1 Registration (resident), 2.2.1 Resident Verification (staff),
 Data Retention, Privacy Policy and Terms, `.env`.
 
@@ -199,11 +199,10 @@ Migration: `scripts/migrations/migrate-id-screening.php --apply`, same style as 
 3. **Cloud verification service:** not now. Present it as the next tier (section 10).
 4. **PhilSys QR:** do not promise automatic checking. Staff-assisted step now (14.4), signature verification as future work.
 
-### 14.2 This laptop (checked 2026-11-08)
+### 14.2 Environment (checked 2026-11-08)
 
-- PHP GD is **off** (`;extension=gd` in `C:\xampp\php\php.ini`; `php_gd.dll` is present). Enable it for C1, C2 and C8.
-- `exif` is on. Tesseract is **not installed**. `shell_exec` is available.
-- No Imagick.
+- Laptop: PHP GD was off and is now **on** (`extension=gd` in `C:\xampp\php\php.ini`, Apache restart needed). `exif` is on. `shell_exec` is available. No Imagick. Tesseract is **not installed yet**: install notes in `docs/guides/TESSERACT_SETUP.md`.
+- Live host (Namecheap cPanel): `shell_exec`, `exec` and `proc_open` allowed; GD and exif on; Tesseract **not installed** (`sh: tesseract: command not found`). The live site runs the image checks plus the census match and skips the text checks; `TESSERACT_PATH` stays blank there.
 
 ### 14.3 How others validate IDs (so the defense can place this plan)
 
@@ -238,13 +237,13 @@ No Philippine agency offers a free public service where an application sends an 
 
 ### 14.6 Possible change to the ID type list (needs the user's choice)
 
-`GOV_ID_TYPES` has 8 entries. The panel named BIR and Pag-IBIG as examples. Candidates to add, each with its keyword and number-format rule: SSS, GSIS, PhilHealth, TIN/BIR, Pag-IBIG, PRC. Not decided; adding them changes the registration drop-down and `includes/id-screening-rules.php`.
+`GOV_ID_TYPES` has 8 entries. The panel named BIR and Pag-IBIG as examples. **Decided 2026-11-08: keep the 8 for now.** Candidates to add, each with its keyword and number-format rule: SSS, GSIS, PhilHealth, TIN/BIR, Pag-IBIG, PRC. Not decided; adding them changes the registration drop-down and `includes/id-screening-rules.php`.
 
 ### 14.7 Revised phases
 
 | Phase | Scope |
 |---|---|
-| 1 | Enable GD, install Tesseract locally (install notes in `docs/guides/`), `id_screenings` table and migration, `.env` settings, docs recorded as a 2026-11 revision. |
+| 1 (done 2026-11-08) | GD enabled, install notes (`docs/guides/TESSERACT_SETUP.md`), `id_screenings` table and `migrate-id-screening.php`, `.env` settings, docs recorded. Tesseract itself is installed by hand on the laptop. |
 | 2 | Image checks C1 to C3 and duplicate check C8, wired into `register.php` before the code is emailed; the "Not an ID" refusal. |
 | 3 | Text checks C4 to C6, rules table, graceful skip; census match C10; extra ID types if chosen (14.6). |
 | 4 | Staff queue: verdict column and filter, Screening panel, PhilSys and voter "checked by staff" step, audit rows, retention rule, Privacy Policy and Terms sentence. |
