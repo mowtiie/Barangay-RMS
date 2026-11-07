@@ -257,7 +257,7 @@ $recent = $recent->fetchAll();
                                        pattern="\d{1,6}(\.\d{1,2})?" value="<?= esc((string) ($old['amount'] ?? '')) ?>">
                             </div>
                             <div class="form-group">
-                                <label for="payment_type">Paid by *</label>
+                                <label for="payment_type">Payment Method *</label>
                                 <select id="payment_type" name="payment_type" class="form-select" required>
                                     <?php foreach ($payment_types as $id => $name): ?>
                                         <option value="<?= (int) $id ?>" <?= $payment_val === (string) $id ? 'selected' : '' ?>><?= esc($name) ?></option>
