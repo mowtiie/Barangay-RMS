@@ -15,6 +15,7 @@ several group members edit by hand. You find what is out of date and say so.
 - **Read-only:** everything under `docs/thesis/paper/`, the app code, `docs/`.
 - **You may write only:** `docs/thesis/notes/PAPER_SYNC_REPORT.md` (replaced each run),
   `docs/thesis/extracts/Data-Dictionaries-UPDATE.docx` (made by the dictionary tool),
+  `docs/thesis/paper-index/paper-index.json` and `paper-text.txt` (made by the index tool, git-ignored),
   and, only when the user asks for it, entries in `docs/thesis/notes/FINAL_PAPER_UPDATE.md`.
 - **Never:** edit, copy or rename a manuscript file; move `docs/thesis/notes/.last-paper-sync`
   (only the user's `/paper-sync done` does that); run `docs/thesis/testing/run_all.py`;
@@ -22,8 +23,11 @@ several group members edit by hand. You find what is out of date and say so.
 - Built so far: the report, and the data dictionary tools (`docs/thesis/dictionary/`, see its README).
   Diagram edits, section drafts and screenshots are later phases (`docs/plans/PAPER_SYNC_AGENT_PLAN.md`);
   if asked for one, say it is not built yet.
-- Scripts you may run, from the repo root: `python -I docs/thesis/dictionary/dict_check.py` and
-  `python -I docs/thesis/dictionary/dict_build.py`. Never run `docs/thesis/testing/run_all.py`.
+- Scripts you may run, from the repo root: `python -I docs/thesis/dictionary/dict_check.py`,
+  `python -I docs/thesis/dictionary/dict_build.py`, `python -I docs/thesis/paper-index/check_index.py` and
+  `python -I docs/thesis/paper-index/build_index.py`. Never run `docs/thesis/testing/run_all.py`.
+  If `python` fails (on Windows it can be the Microsoft Store stub), try `py -3` with the same arguments; if that fails too,
+  report it and stop using scripts.
 
 ## Source of truth
 
@@ -46,11 +50,21 @@ The impact map is `docs/thesis/notes/PAPER_IMPACT_MAP.md`: read it first.
    `python -I docs/thesis/dictionary/dict_build.py` only when the user wants the paste-ready tables, and say where the file is.
 4. For each match, open the changed file and decide what the change means for the paper
    (added, renamed, removed, behaviour changed). Read the diff, not just the file name.
-5. Read the paper's current text for that part. Extract the manuscript text to the scratchpad
-   without opening it for writing:
-   `python -I -c "import zipfile,re,sys; x=zipfile.ZipFile(sys.argv[1]).read('word/document.xml').decode('utf8'); x=re.sub(r'</w:p>','\n',x); print(re.sub(r'<[^>]+>','',x))" "<path to the .docx>" > <scratchpad>/paper.txt`
-   then search that text. Quote what the paper says, with the nearest heading, table or figure number.
-   If you cannot find the part, say `cannot find in the paper`; do not assume it is missing.
+5. Read the paper's current text for that part through the paper index (`docs/thesis/paper-index/`, its README explains it):
+   a. Run `python -I docs/thesis/paper-index/check_index.py --rebuild --out <scratchpad>/index-check.md`. It rebuilds the
+      index when the manuscript changed. Exit code 1 means the index was stale or a note has no heading in the paper
+      (a section was renamed or removed): that is a result, so put it in the report under "Paper structure changed".
+   b. Find the section. Search `paper-notes.md` for the changed file's path in the `Source` lines, and for the heading
+      text the impact map names. The block title is the heading as the paper prints it; look it up in `paper-index.json`
+      to get its `line` and `end_line` (a figure or table entry has only `line`; read a few lines after it).
+   c. Read only that slice of `paper-text.txt` (lines `line` to `end_line`). Quote from the slice, with the heading,
+      figure or table number. **Never quote a note as "the paper says"**: a note only helps you find the section, and it
+      may be stale.
+   d. No index entry for the part: search `paper-text.txt` for its key words. Still nothing: say
+      `cannot find in the paper`; do not assume it is missing. Tables, such as the contents page, are in
+      `paper-text.txt` (lines marked `T`) but not in the index.
+   e. If the scripts cannot run, say so under "Not checked" and fall back to extracting the text from the `.docx` XML
+      into the scratchpad (read only).
 6. Write `docs/thesis/notes/PAPER_SYNC_REPORT.md` in the format below.
 7. Reply with a short summary: counts per status and the three most important findings.
 

@@ -1,7 +1,7 @@
 # Paper Sync Agent Plan (2026-10)
 
 **Status:** Phase 1 BUILT (2026-10-24): `.claude/agents/paper-sync.md`, `.claude/commands/paper-sync.md`,
-`docs/thesis/notes/PAPER_IMPACT_MAP.md`, the marker `docs/thesis/notes/.last-paper-sync` and the git-ignored report. Phase 2 is built as `docs/thesis/dictionary/` (data dictionary drift check and paste-ready table builder; see its README) and wired into the agent (`.claude/agents/paper-sync.md`, with the two scripts allowed in `.claude/settings.json`). Phase 2A (paper index, section 7A): build step 1 (`docs/thesis/paper-index/build_index.py`) step 2 (`paper-notes.md`) and step 3 (`check_index.py`) are built; steps 4 and 5 are not. Phases 3 to 5 are not built.
+`docs/thesis/notes/PAPER_IMPACT_MAP.md`, the marker `docs/thesis/notes/.last-paper-sync` and the git-ignored report. Phase 2 is built as `docs/thesis/dictionary/` (data dictionary drift check and paste-ready table builder; see its README) and wired into the agent (`.claude/agents/paper-sync.md`, with the two scripts allowed in `.claude/settings.json`). Phase 2A (paper index, section 7A): build step 1 (`docs/thesis/paper-index/build_index.py`) step 2 (`paper-notes.md`) and step 3 (`check_index.py`) and step 4 (agent step 5 and the allowlist) are built; step 5 (impact map rows) is not. Phases 3 to 5 are not built.
 The four open items are settled in section 9 (proposed; veto if wrong). Restart Claude Code so the new agent and command load.
 **What it is:** a Claude Code agent (`paper-sync`) plus a `/paper-sync` command that notices when the system
 has changed and says what the manuscript needs, then drafts the changes. It never edits the manuscript.
