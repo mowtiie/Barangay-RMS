@@ -209,6 +209,7 @@ function validate_survey_input(array $post, ?string $current_sitio = null, bool 
         $d['contact_no'] = $contact;
     }
     if ($full_record) {
+        $errors = array_merge($errors, input_voter_errors($d['dob'], $d['voter_status'], $d['precinct_no']));
         if ($d['religion'] === null) {
             $errors[] = 'Religion is required. Enter "' . RELIGION_NONE . '" if the person has no religion (for example a newborn).';
         }

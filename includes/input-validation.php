@@ -132,6 +132,28 @@ function input_dob_error(?string $dob, bool $required = true): ?string
     return null;
 }
 
+const VOTING_AGE = 18;
+
+/**
+ * Voter details: the status is required from voting age (18), and a registered voter needs a precinct number.
+ * A younger person can't be a voter, so the status stays blank for them.
+ *
+ * @return string[]
+ */
+function input_voter_errors(?string $dob, ?string $voter_status, ?string $precinct_no): array
+{
+    $errors = [];
+    $birth = DateTime::createFromFormat('Y-m-d', trim((string) $dob));
+    $adult = $birth && $birth->format('Y-m-d') === trim((string) $dob) && $birth->diff(new DateTime())->y >= VOTING_AGE;
+    if ($adult && $voter_status === null) {
+        $errors[] = 'Voter status is required for a person aged ' . VOTING_AGE . ' or older.';
+    }
+    if ($voter_status === 'Registered' && $precinct_no === null) {
+        $errors[] = 'Precinct number is required for a registered voter.';
+    }
+    return $errors;
+}
+
 const INPUT_PASSWORD_MIN = 8;
 const INPUT_PASSWORD_MAX = 64;
 

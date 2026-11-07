@@ -2304,6 +2304,7 @@ function initUI() {
     initFieldRules();
     initRequiredOnBlur();
     initRequiredMarks();
+    initVoterRules();
     initAlertAutoDismiss();
     initLightbox();
     initImagePreview();
@@ -3462,6 +3463,50 @@ function initRequiredMarks() {
     }
     mark();
     new MutationObserver(mark).observe(document.body, { childList: true, subtree: true });
+}
+
+/**
+ * Voter details (feedback G1): on a form with #dob, #voter_status and #precinct_no, Voter status becomes required
+ * from age 18 and Precinct number when the person is Registered. includes/input-validation.php is the real check.
+ */
+function initVoterRules() {
+    var status = document.getElementById('voter_status');
+    var precinct = document.getElementById('precinct_no');
+    var dob = document.getElementById('dob');
+    if (!status || !precinct || !dob) { return; }
+
+    function mark(input, on) {
+        input.required = on;
+        var label = document.querySelector('label[for="' + input.id + '"]');
+        if (!label) { return; }
+        var star = label.querySelector('.req');
+        if (on && !star) {
+            star = document.createElement('span');
+            star.className = 'req';
+            star.setAttribute('aria-hidden', 'true');
+            star.textContent = ' *';
+            label.appendChild(star);
+        } else if (!on && star) {
+            star.remove();
+        }
+    }
+    function adult() {
+        var d = new Date(dob.value);
+        if (isNaN(d.getTime())) { return false; }
+        var t = new Date();
+        var age = t.getFullYear() - d.getFullYear();
+        if (t.getMonth() < d.getMonth() || (t.getMonth() === d.getMonth() && t.getDate() < d.getDate())) { age -= 1; }
+        return age >= 18;
+    }
+    function update() {
+        mark(status, adult());
+        mark(precinct, status.value === 'Registered');
+    }
+    ['input', 'change'].forEach(function (type) {
+        dob.addEventListener(type, update);
+        status.addEventListener(type, update);
+    });
+    update();
 }
 
 function initFieldRules() {
