@@ -280,7 +280,7 @@ foreach ($households as $h) {
             </div>
 
             <div class="form-group">
-                <label for="family_no">Which family in the house</label>
+                <label for="family_no">Family number in the household</label>
                 <input type="number" class="form-input" id="family_no" name="family_no" min="1" max="<?= (int) FAMILY_NO_MAX ?>" value="<?= esc(field_value('family_no', $old, $resident, '1')) ?>">
                 <p class="text-muted"><small>1 unless a second family lives in the same household (then 2).</small></p>
             </div>

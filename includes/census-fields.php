@@ -42,6 +42,9 @@ const EDUCATION_LEGACY = ['Elementary', 'High school', 'Senior high school', 'Co
 /** resident_records.position_in_family: the barangay roster's "position in the family". One Head per household. */
 const POSITION_LEVELS = ['Head', 'Spouse', 'Partner', 'Son', 'Daughter', 'Parent', 'Other relative'];
 
+/** Most people a household's "usually live here" count can hold (households.usual_residents). */
+const HOUSEHOLD_USUAL_RESIDENTS_MAX = 60;
+
 /** Most families counted inside one household (resident_records.family_no, 1 = the first family). */
 const FAMILY_NO_MAX = 9;
 
@@ -113,7 +116,7 @@ function census_extra_labels(): array
         'employment_status'      => 'Employment status',
         'educational_attainment' => 'Educational attainment',
         'position_in_family'     => 'Role in the family',
-        'family_no'              => 'Which family in the house',
+        'family_no'              => 'Family number in the household',
     ] + SECTOR_FLAGS;
 }
 
@@ -292,7 +295,7 @@ function render_census_extra_fields(callable $val, string $group_attr = ''): voi
         <small class="text-muted">A household has one Head.</small>
     </div>
     <div class="form-group" <?= $group_attr ?>>
-        <label for="family_no">Which family in the house</label>
+        <label for="family_no">Family number in the household</label>
         <input type="number" id="family_no" name="family_no" class="form-input" min="1" max="<?= FAMILY_NO_MAX ?>" value="<?= $e((string) $val('family_no') !== '' ? $val('family_no') : '1') ?>">
         <small class="text-muted">1 unless a second family lives in the same household (then 2).</small>
     </div>

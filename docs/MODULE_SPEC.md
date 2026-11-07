@@ -202,7 +202,7 @@ adviser** (`scripts/migrations/migrate-census-fields.php`). Disability is sensit
 personal information (RA 10173): a yes/no marker only, visible to staff
 who can open Resident Records, never printed or shown on the portal.
 
-**Place of birth (2026-10, per adviser).** Captured as two fields,
+**Place of birth (2026-10, per adviser; shown as one "Place of Birth" since 2026-11, defense panel C3).** Captured as two fields,
 **City/Municipality** (free text) and **Province** (a fixed list of the
 Philippine provinces plus Metro Manila and "Outside the Philippines"),
 instead of one free-text field, everywhere it appears: Resident Records,
@@ -385,7 +385,10 @@ the adviser. Migration: `scripts/migrations/migrate-dispute-settlements.php`.
 ### 2.5 Household Records: *separate module (post-revision)*
 Lists households and their members. Each household has a household
 number; selecting one shows its resident list. Includes a search
-function. **Does not** absorb revenue/transaction data (see 2.6).
+function. **Does not** absorb revenue/transaction data (see 2.6). A household also records **how many people usually live
+there** (2026-11, defense panel C5: `households.usual_residents`, optional, 1 to 60; not in the approved data dictionary, confirm with the adviser).
+It can differ from the members listed. On a person, the old "Which family in the house" is now **Family number in the household**
+(1 unless a second family lives there); the quarterly report still counts families from it.
 
 ### 2.8.8 Civil Statuses *(new, 2026-11, per the defense panel)*
 There is no divorce in the Philippines, so the civil status list is now Single, Married, Widowed, Separated and **Annulled**, and it is

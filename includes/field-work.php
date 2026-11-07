@@ -18,7 +18,7 @@ function fieldwork_member_fields(): array
 {
     return [
         'position_in_family'     => 'Role in the family',
-        'family_no'              => 'Which family',
+        'family_no'              => 'Family number',
         'educational_attainment' => 'Highest education',
         'employment_status'      => 'Work',
     ];

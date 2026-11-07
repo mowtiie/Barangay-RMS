@@ -194,6 +194,7 @@ CREATE TABLE households (
   household_number VARCHAR(20) NOT NULL UNIQUE,
   address VARCHAR(150),
   sitio VARCHAR(50),
+  usual_residents TINYINT UNSIGNED NULL,     -- PROPOSED ADDITION (2026-11, defense panel C5): how many people usually live here (migrate-usual-residents.php)
   toilet_type VARCHAR(30) NULL,              -- PROPOSED ADDITION (2026-10-09, docs/plans/CENSUS_FIELDS_PLAN.md 7.5): CBMR household facts.
   water_source VARCHAR(30) NULL,             --   Option lists live in PHP, so they can change without a migration.
   garbage_disposal VARCHAR(30) NULL,         --   Applied via scripts/migrations/migrate-roster-fields.php --apply.
