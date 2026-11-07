@@ -132,7 +132,7 @@ Tick an item here in the same commit that does it. Decisions D1 to D8 are tracke
 
 - [x] D2 / G9 Downtime Copy removed (code, files, docs; the paper and its diagrams still list it, see below)
 - General: [ ] G1, [ ] G2, [ ] G3, [ ] G4, [ ] G5, [ ] G6, [ ] G7, [ ] G8, [ ] G10, [ ] G11
-- Registration and Login: [ ] A1, [ ] A2, [ ] A3, [ ] A4, [ ] A5
+- Registration and Login: [ ] A1, [x] A2, [ ] A3, [ ] A4, [x] A5
 - Resident Verification: [x] V1, [x] V2, [x] V3, [x] V4, [ ] V5, [ ] V6
 - Resident Records: [ ] R1, [ ] R2, [ ] R3
 - Document Requests: [ ] Q1, [x] Q2, [x] Q3, [ ] Q4
@@ -164,7 +164,7 @@ Phases, each its own commit with the checklist ticked in the same commit:
 | Phase | Items | State |
 |---|---|---|
 | 1 Review queue UI | V1 to V4 | Done 2026-11-07 |
-| 2 Login and registration UI | A5, A2, red asterisks on these forms | |
+| 2 Login and registration UI | A5, A2, red asterisks on these forms | Done 2026-11-07. A5: the login code step has no Verify button, the sixth digit submits (Enter also works). A2: `data-required-blur` on the register form shows "This field is required." on leaving an empty required field. Red `*` is applied to every label ending in `*` (app-wide, `initRequiredMarks()`); G1/C1 stay open until each form's required fields are reviewed. |
 | 3 Rejection reasons | V5 (new lookup table and Settings page), V6 (email) | |
 | 4 Maps removal | A4 | Needs the open question above |
 | 5 Registration order | A1 (lighter version) | |

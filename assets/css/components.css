@@ -4924,3 +4924,7 @@ table[data-selectable] tbody tr td.text-center {
 .field-msg[hidden] {
     display: none;
 }
+.req {
+    color: var(--color-danger);
+    font-weight: var(--font-weight-bold);
+}

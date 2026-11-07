@@ -544,7 +544,7 @@ require __DIR__ . '/partials/header.php';
             </div>
         </noscript>
 
-        <form method="post" action="register.php" enctype="multipart/form-data" id="register-form" data-warn-unsaved<?= $consent_given ? '' : ' inert' ?>>
+        <form method="post" action="register.php" enctype="multipart/form-data" id="register-form" data-warn-unsaved data-required-blur<?= $consent_given ? '' : ' inert' ?>>
             <?= csrf_input() ?>
             <input type="hidden" id="accepted_terms" name="accepted_terms" value="<?= $consent_given ? '1' : '' ?>">
             <input type="hidden" id="accepted_privacy" name="accepted_privacy" value="<?= $consent_given ? '1' : '' ?>">

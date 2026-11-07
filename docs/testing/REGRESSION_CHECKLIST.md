@@ -595,6 +595,10 @@ Needs working email (`MAIL_*` in `.env`) and accounts with real email
 addresses. Use your own inbox.
 
 **Registration**
+- [ ] Leave any required Register field empty and tab away (name, contact
+      number, username, password, ID type, ID file): "This field is
+      required." shows under it and clears once filled. Required labels
+      end in a red asterisk (also on the other forms).
 - [ ] Register page: **Register** is disabled with "Confirm your email
       (step 1) to continue."; "Send code" with a blank/invalid email →
       "Enter a valid email address first."
