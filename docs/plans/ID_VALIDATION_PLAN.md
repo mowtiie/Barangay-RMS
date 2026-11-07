@@ -1,6 +1,6 @@
 # ID Validation Plan (2026-10, head panelist's critique)
 
-**Status:** IN PROGRESS (2026-10-24; revised 2026-11-08 for defense item A3). Answers in section 14.1 accepted; phase 1 done 2026-11-08, phases 2 to 5 open.
+**Status:** IN PROGRESS (2026-10-24; revised 2026-11-08 for defense item A3). Answers in section 14.1 accepted; phases 1 and 2 done 2026-11-08, phases 3 to 5 open.
 **Modules affected:** 1.1 Registration (resident), 2.2.1 Resident Verification (staff),
 Data Retention, Privacy Policy and Terms, `.env`.
 
@@ -244,7 +244,16 @@ No Philippine agency offers a free public service where an application sends an 
 | Phase | Scope |
 |---|---|
 | 1 (done 2026-11-08) | GD enabled, install notes (`docs/guides/TESSERACT_SETUP.md`), `id_screenings` table and `migrate-id-screening.php`, `.env` settings, docs recorded. Tesseract itself is installed by hand on the laptop. |
-| 2 | Image checks C1 to C3 and duplicate check C8, wired into `register.php` before the code is emailed; the "Not an ID" refusal. |
+| 2 (done 2026-11-08) | Image checks C1 to C3 and duplicate check C8 in `includes/id-screening.php`, wired into `register.php` before the code is emailed; the "Not an ID" refusal; the result is saved with the account (`id_screening_save()`). |
 | 3 | Text checks C4 to C6, rules table, graceful skip; census match C10; extra ID types if chosen (14.6). |
 | 4 | Staff queue: verdict column and filter, Screening panel, PhilSys and voter "checked by staff" step, audit rows, retention rule, Privacy Policy and Terms sentence. |
 | 5 | Fixtures, tests, measured results for the manuscript, regression checklist. Optional: PhilSys QR decode. |
+
+### 14.8 Phase 2 notes (built 2026-11-08)
+
+- **Refused (Not an ID):** the file cannot be read as an image, the long side is under 300 px, or the picture is blank (brightness spread under 6). Only while `ID_SCREENING_BLOCK` is not `0`.
+- **Flagged (Needs attention):** long side under 600 px, too dark or too bright, blurry (Laplacian variance under 25 on a 500 px copy), proportions outside 1.2 to 1.9, editing software named in the JPEG metadata, or the same image on another active account.
+- **Deviation from V3, to confirm:** a skipped check (a PDF, a PNG for C3, text checks without Tesseract) does not by itself turn the verdict to *Needs attention*, because on the live host every registration would otherwise be flagged. The check list still shows what was skipped. A PDF is *Not screened*.
+- **Thresholds are provisional.** They were tried on synthetic images only (sharp, blurred, blank, tiny, dark, square, PNG, PDF, damaged). Phase 5 re-measures them on realistic sample photos before any number goes in the manuscript.
+- **Retention:** the `id_screenings` row (with the image hash) is not erased with the ID photo yet. That is phase 4; until then it holds no text or ID number.
+- If the `id_screenings` table does not exist yet, registration still works; the result is simply not saved (logged with `error_log()`). Run `migrate-id-screening.php --apply`.
