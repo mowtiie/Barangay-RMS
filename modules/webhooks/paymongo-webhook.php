@@ -5,15 +5,15 @@
  * paid" request is the signature check, which runs first and rejects anything that does not verify
  * against PAYMONGO_WEBHOOK_SECRET.
  * Register {APP_BASE_URL}/modules/webhooks/paymongo-webhook.php in the PayMongo dashboard once, and
- * again by hand whenever APP_BASE_URL changes (ngrok restart, going live); Links has no per-link field
- * for it. Subscribe to link.payment.paid, the only event Links emits (there is no
- * link.payment.failed). A Payment Link stays reusable until paid, so an unpaid request just stays
- * Pending and "Complete Payment" retries it.
+ * again by hand whenever APP_BASE_URL changes (ngrok restart, going live). Subscribe to checkout_session.payment.paid (new checkouts) and link.payment.paid (links made
+ * before the switch to Checkout Sessions, plan docs/plans/PAYMONGO_CHECKOUT_PLAN.md). An unpaid request
+ * just stays Pending and "Complete Payment" reopens its checkout.
  * Flow:
  * 1. Read the raw body and the Paymongo-Signature header; verify_webhook_signature() or reject with
  *    HTTP 400.
- * 2. link.payment.paid: find the request by its stored link id, set transac_status = 'Success', write
- *    the transactions (Revenue) row with the REAL amount from PayMongo, and queue the resident's
+ * 2. A paid event: find the request by its stored session or link id, set transac_status = 'Success', write
+ *    the transactions (Revenue) row with the REAL amount and the real method (E-Wallet or Credit/Debit
+ *    Card) from PayMongo, and queue the resident's
  *    Electronic Payment Acknowledgement (email_log row, same DB transaction; sending happens elsewhere).
  * 3. payment.failed / link.payment.failed are handled defensively too (transac_status = 'Failed').
  * 4. Answer HTTP 200 for anything handled or safely ignored, so PayMongo stops retrying.
@@ -71,11 +71,12 @@ $resource_attr = $resource['attributes'] ?? [];
  *                                remarks (we store the ref_code there)
  */
 $link_id = null;
-if (($resource['type'] ?? '') === 'link') {
+if (in_array($resource['type'] ?? '', ['link', 'checkout_session'], true)) {
     $link_id = $resource['id'] ?? null;
 }
 
-$ref_hint = $resource_attr['remarks'] ?? ($resource_attr['description'] ?? '');
+$ref_hint = $resource_attr['reference_number'] ?? ($resource_attr['remarks'] ?? ($resource_attr['description'] ?? ''));
+[$paid_attr, $source_type] = paymongo_paid_payment($resource_attr);
 
 // --- helper: locate our document_request row (or, failing that, a
 // court_reservations row, Phase 13) --------------------------------
@@ -116,7 +117,7 @@ if ($request === null) {
     }
 }
 
-$is_paid_event   = in_array($event_type, ['link.payment.paid', 'payment.paid'], true);
+$is_paid_event   = in_array($event_type, ['checkout_session.payment.paid', 'link.payment.paid', 'payment.paid'], true);
 $is_failed_event = in_array($event_type, ['link.payment.failed', 'payment.failed'], true);
 
 if (!$is_paid_event && !$is_failed_event) {
@@ -166,8 +167,8 @@ if ($request !== null) {
     $amount_centavos = null;
     if (isset($resource_attr['amount']) && is_numeric($resource_attr['amount'])) {
         $amount_centavos = (int) $resource_attr['amount'];
-    } elseif (!empty($resource_attr['payments'][0]['data']['attributes']['amount'])) {
-        $amount_centavos = (int) $resource_attr['payments'][0]['data']['attributes']['amount'];
+    } elseif (!empty($paid_attr['amount'])) {
+        $amount_centavos = (int) $paid_attr['amount'];
     } elseif ($link_id !== null) {
         // Last resort: ask PayMongo for the link and read its amount.
         $link = paymongo_get_link($link_id);
@@ -187,10 +188,11 @@ if ($request !== null) {
     try {
         $pdo->beginTransaction();
 
+        $method_type_id = paymongo_method_type_id($pdo, $source_type);
         $stmt = $pdo->prepare(
-            'UPDATE document_request SET transac_status = ?, date_modified = NOW() WHERE id = ?'
+            'UPDATE document_request SET transac_status = ?, payment_type = COALESCE(?, payment_type), date_modified = NOW() WHERE id = ?'
         );
-        $stmt->execute([DOCREQ_TRANSAC_SUCCESS, $request_id]);
+        $stmt->execute([DOCREQ_TRANSAC_SUCCESS, $method_type_id, $request_id]);
 
         // 2026-10 revision, Phase 5 (docs/plans/DOCREQ_REVISION_PLAN.md §3.1): the
         // payment IS the go-ahead, an online request still Awaiting Payment
@@ -208,12 +210,11 @@ if ($request !== null) {
         $exists->execute([$request_id]);
 
         if ($exists->fetchColumn() === false) {
-            $paymongo_type_id = payment_type_id($pdo, PAYMENT_TYPE_PAYMONGO);
             $ins = $pdo->prepare(
                 'INSERT INTO transactions (docreq_id, payment_type, firstname, midname, lastname, amount, transac_date)
                  VALUES (?, ?, ?, ?, ?, ?, NOW())'
             );
-            $ins->execute([$request_id, $paymongo_type_id, $request['firstname'], $request['midname'], $request['lastname'], $amount_pesos]);
+            $ins->execute([$request_id, $method_type_id, $request['firstname'], $request['midname'], $request['lastname'], $amount_pesos]);
 
             // Queue (not send) the resident's Electronic Payment
             // Acknowledgement, only when this delivery recorded the
@@ -287,8 +288,8 @@ if ($is_failed_event) {
 $amount_centavos = null;
 if (isset($resource_attr['amount']) && is_numeric($resource_attr['amount'])) {
     $amount_centavos = (int) $resource_attr['amount'];
-} elseif (!empty($resource_attr['payments'][0]['data']['attributes']['amount'])) {
-    $amount_centavos = (int) $resource_attr['payments'][0]['data']['attributes']['amount'];
+} elseif (!empty($paid_attr['amount'])) {
+    $amount_centavos = (int) $paid_attr['amount'];
 } elseif ($link_id !== null) {
     $link = paymongo_get_link($link_id);
     if ($link !== null && isset($link['attributes']['amount'])) {
@@ -322,13 +323,13 @@ try {
     $exists->execute([$reservation_id]);
 
     if ($exists->fetchColumn() === false) {
-        $paymongo_type_id = payment_type_id($pdo, PAYMENT_TYPE_PAYMONGO);
+        $method_type_id = paymongo_method_type_id($pdo, $source_type);
         $ins = $pdo->prepare(
             'INSERT INTO court_reservation_transactions (reservation_id, payment_type, firstname, midname, lastname, amount, transac_date)
              VALUES (?, ?, ?, ?, ?, ?, NOW())'
         );
         $ins->execute([
-            $reservation_id, $paymongo_type_id,
+            $reservation_id, $method_type_id,
             $court_reservation['firstname'], $court_reservation['midname'], $court_reservation['lastname'],
             $amount_pesos,
         ]);

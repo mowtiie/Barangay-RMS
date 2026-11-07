@@ -199,17 +199,20 @@ log_resident_activity($resident_id, "Booked court reservation #{$new_id}, accept
 // reservations (see the file header), a failure here means the whole
 // booking attempt is abandoned, not silently left unpaid.
 // ---------------------------------------------------------------------
-$link = create_payment_link(
+$back_url = APP_BASE_URL . '/modules/resident/court-reservation/index.php#my-reservations';
+$link = create_checkout_session(
     $court_fee,
     'Court Reservation fee - ' . BARANGAY_NAME . ' (Ref ' . $ref_code . ')',
-    $ref_code
+    $ref_code,
+    $back_url,
+    $back_url
 );
 
 if (!empty($link['ok'])) {
     $upd = $pdo->prepare(
         'UPDATE court_reservations SET paymongo_link_id = ?, paymongo_checkout_url = ? WHERE id = ?'
     );
-    $upd->execute([$link['link_id'], $link['checkout_url'], $new_id]);
+    $upd->execute([$link['session_id'], $link['checkout_url'], $new_id]);
 
     redirect(
         BASE_URL . '/modules/resident/court-reservation/index.php#my-reservations',
@@ -229,7 +232,7 @@ try {
     error_log("Court reservation #{$new_id}: failed to clean up after a payment-link error: " . $e->getMessage());
 }
 
-error_log("Court reservation #{$new_id} (ref {$ref_code}): PayMongo link creation failed  " . ($link['error'] ?? 'unknown error') . '. Booking abandoned.');
+error_log("Court reservation #{$new_id} (ref {$ref_code}): PayMongo checkout creation failed  " . ($link['error'] ?? 'unknown error') . '. Booking abandoned.');
 
 redirect(
     BASE_URL . '/modules/resident/court-reservation/index.php',

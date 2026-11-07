@@ -184,13 +184,13 @@ function handle_submit(array $resident): void
         );
     }
 
-    $link = create_payment_link($fee, $doc_name . ' fee - ' . BARANGAY_NAME . ' (Ref ' . $ref_code . ')', $ref_code);
+    $view_url = APP_BASE_URL . '/modules/resident/document-request/view.php?id=' . $id;
+    $link = create_checkout_session($fee, $doc_name . ' fee - ' . BARANGAY_NAME . ' (Ref ' . $ref_code . ')', $ref_code, $view_url, $view_url);
     if (!empty($link['ok'])) {
         $pdo->prepare('UPDATE document_request SET paymongo_link_id = ?, paymongo_checkout_url = ?, date_modified = NOW() WHERE id = ?')
-            ->execute([$link['link_id'], $link['checkout_url'], $id]);
-        // To the request page, not straight to PayMongo: Links has no return
-        // URL, so its "Complete payment" button opens checkout in a new tab
-        // and this tab is where the resident sees the document appear.
+            ->execute([$link['session_id'], $link['checkout_url'], $id]);
+        // To the request page: its "Complete payment" button opens checkout in a
+        // new tab and this tab is where the resident sees the document appear.
         redirect(
             BASE_URL . '/modules/resident/document-request/view.php?id=' . $id,
             "Request saved (reference {$ref_code}). Pay " . peso($fee / 100) . ' below and your document is issued as soon as the payment goes through.',
@@ -200,7 +200,7 @@ function handle_submit(array $resident): void
 
     // No pay-at-the-counter fallback (plan D1): remove it rather than leave
     // an unpaid request that would block a retry under the duplicate rule.
-    error_log("Resident document request #{$id} (ref {$ref_code}): PayMongo link creation failed  " . ($link['error'] ?? 'unknown') . '. Request removed.');
+    error_log("Resident document request #{$id} (ref {$ref_code}): PayMongo checkout creation failed  " . ($link['error'] ?? 'unknown') . '. Request removed.');
     $pdo->prepare('DELETE FROM document_request WHERE id = ? AND docreq_status = ?')
         ->execute([$id, docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT)]);
     log_resident_activity($resident_id, "Document request {$ref_code} (#{$id}) withdrawn automatically: online payment could not be started");

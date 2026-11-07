@@ -27,7 +27,7 @@ done until someone decides. Any new table or column is "not in the approved data
 | G5 | Vaccination: date and brand of the vaccine | DATA | Today `vaccination_status` is one 0 to 3 value. Changes the Vaccination Report and the census form. |
 | G6 | Position field: "Other" shows a new text field | UI | Applies to the Barangay Employee Records position. Not the same as the family role (see C4). |
 | G7 | Walk-in resident registration module for BHW, with temporary password and forced change at first login | NEW | Staff accounts already have `users.must_change_password`; the resident side needs the same. New permission, BHW role, new use of the 2.2.1 verification path. See D5. |
-| G8 | PayMongo: E-Wallet and Credit/Debit Card | UI or DATA | Needs a look at which methods the Links/Checkout call offers in test mode. Ties to R1. |
+| G8 | PayMongo: E-Wallet and Credit/Debit Card | UI or DATA | Done in code 2026-11-08 (Checkout Sessions, see `PAYMONGO_CHECKOUT_PLAN.md`); manual test still to do (regression checklist). Ties to M1. |
 | G9 | Remove the Downtime Copy module | CONFLICT | See D2. **Done 2026-11-07** (decided by the group; the adviser has not signed off). |
 | G10 | Blotter payment of 15 pesos for the complainant "sometimes" | QUESTION | When is it charged, by whom, and is it paid online or at the hall? It would also need a Revenue entry. |
 | G11 | Page updates automatic, no manual refresh | QUESTION | Which pages? A small timed refresh of queues (verification, requests, notifications) is cheap; live push is not. |
@@ -131,7 +131,7 @@ text, the Data Dictionary tables for any changed column, the Users Guide and scr
 Tick an item here in the same commit that does it. Decisions D1 to D8 are tracked in section 9.
 
 - [x] D2 / G9 Downtime Copy removed (code, files, docs; the paper and its diagrams still list it, see below)
-- General: [x] G1, [x] G2, [x] G3, [x] G4, [x] G5, [x] G6, [ ] G7, [ ] G8, [ ] G10, [ ] G11
+- General: [x] G1, [x] G2, [x] G3, [x] G4, [x] G5, [x] G6, [ ] G7, [x] G8, [ ] G10, [ ] G11
 - Registration and Login: [x] A1, [x] A2, [ ] A3, [x] A4, [x] A5
 - Resident Verification: [x] V1, [x] V2, [x] V3, [x] V4, [x] V5, [x] V6
 - Resident Records: [x] R1, [ ] R2, [ ] R3

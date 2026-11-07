@@ -60,6 +60,7 @@ write down who said it and when.
       without `--apply` and safe to re-run ([Appendix C](DEPLOYMENT_GUIDE.md#appendix-c-updating-an-existing-live-site)).
       The recent ones to check (only on an older database; a fresh import already has all of them):
       - [ ] `migrate-drop-location.php --apply` (erases the stored registration coordinates for good; do it after a backup)
+      - [ ] `migrate-payment-methods.php --apply` (adds the Credit/Debit Card payment type)
       - [ ] `migrate-civil-statuses.php --apply` (creates the Civil Statuses list and turns Divorced into Annulled)
       - [ ] `migrate-vaccine-details.php --apply` (adds the vaccine date and brand columns)
       - [ ] `migrate-postal-code.php --apply` (adds the Postal Code columns; existing residents get 4216)

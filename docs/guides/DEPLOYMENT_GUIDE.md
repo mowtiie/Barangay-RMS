@@ -378,10 +378,12 @@ Skip this if residents will pay at the counter.
    ```
    https://balibago-rms.online/modules/webhooks/paymongo-webhook.php
    ```
-   Event: **`link.payment.paid`** (the only one Links sends). Copy its
-   signing secret into `PAYMONGO_WEBHOOK_SECRET`.
-3. PayMongo's minimum is ₱100, so a test checkout only completes on a
-   document whose fee is at least ₱100 (admin sidebar → **Settings → Fees & Validity**).
+   Event: **`checkout_session.payment.paid`** (add `link.payment.paid` too only if payment links made
+   before the switch to Checkout Sessions may still be paid). Copy its signing secret into
+   `PAYMONGO_WEBHOOK_SECRET`.
+3. The online minimum is ₱20 (`PAYMONGO_MIN_AMOUNT_CENTAVOS`), so a test checkout only completes on a
+   document whose fee is at least that (admin sidebar → **Settings → Fees & Validity**). GCash, Maya, GrabPay and
+   card must be enabled on the PayMongo account.
 
 ---
 
