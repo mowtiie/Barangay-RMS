@@ -348,19 +348,31 @@ require __DIR__ . '/../portal/partials/header.php';
                             <?php $policy_accepted_before = ($old['accept_policy'] ?? '') === '1'; ?>
                             <div class="court-policy" id="reservation-policy">
                                 <h4>Before you pay</h4>
+                                <p class="form-help court-policy-lead">Two quick steps: read the policy, then agree to it.</p>
                                 <ul class="court-policy-points">
                                     <?php foreach (court_policy_highlights() as $point): ?>
                                         <li><?= esc($point) ?></li>
                                     <?php endforeach; ?>
                                 </ul>
-                                <button type="button" class="btn btn-secondary court-policy-read" data-policy-open="accept">Read the full policy</button>
+
+                                <div class="policy-step">
+                                    <span class="policy-step-num" aria-hidden="true">1</span>
+                                    <div class="policy-step-main">
+                                        <strong>Read the full policy</strong>
+                                        <span class="policy-status<?= $policy_accepted_before ? ' is-read' : '' ?>" id="policy-read-status"><?= $policy_accepted_before ? 'Read' : 'Not read yet' ?></span>
+                                    </div>
+                                    <button type="button" class="btn btn-secondary" data-policy-open="accept">Read policy</button>
+                                </div>
 
                                 <?php // Enabled here so it still works without JavaScript; the script below locks it until the policy has been read. ?>
-                                <div class="court-policy-accept" id="policy-accept-row">
-                                    <input type="checkbox" id="accept_policy" name="accept_policy" value="1" required <?= $policy_accepted_before ? 'checked' : '' ?>>
-                                    <label for="accept_policy">I agree to the reservation policy (no cancellation or refund on request).</label>
+                                <div class="policy-step court-policy-accept" id="policy-accept-row">
+                                    <span class="policy-step-num" aria-hidden="true">2</span>
+                                    <div class="policy-step-main">
+                                        <input type="checkbox" id="accept_policy" name="accept_policy" value="1" required <?= $policy_accepted_before ? 'checked' : '' ?>>
+                                        <label for="accept_policy">I agree to the reservation policy (no cancellation or refund on request).</label>
+                                    </div>
                                 </div>
-                                <p class="form-help" id="policy-accept-hint" hidden>Open and read the full policy to enable this box.</p>
+                                <p class="form-help" id="policy-accept-hint" hidden>Read the full policy (step 1) to enable this box.</p>
                                 <noscript>
                                     <?php foreach (court_policy_groups() as $heading => $points): ?>
                                         <h5><?= esc($heading) ?></h5>
@@ -424,8 +436,16 @@ require __DIR__ . '/../portal/partials/header.php';
     .court-policy-points { list-style: none; padding: 0; margin: 0 0 var(--spacing-12); }
     .court-policy-points li { position: relative; padding-left: 22px; margin-bottom: var(--spacing-8); line-height: 1.4; }
     .court-policy-points li::before { content: "\2713"; position: absolute; left: 0; color: var(--color-success); font-weight: var(--font-weight-bold); }
-    .court-policy-read { width: 100%; margin-bottom: var(--spacing-12); }
-    .court-policy-accept { display: flex; gap: var(--spacing-8); align-items: flex-start; font-weight: var(--font-weight-bold); }
+    .court-policy-lead { margin: 0 0 var(--spacing-12); }
+    .policy-step { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-12); margin-bottom: var(--spacing-8); border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface); }
+    .policy-step-num { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; background: var(--color-primary); color: #fff; font-size: var(--font-size-small); font-weight: var(--font-weight-bold); display: inline-flex; align-items: center; justify-content: center; }
+    .policy-step-main { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--spacing-4) var(--spacing-8); }
+    .policy-status { font-size: var(--font-size-small); color: var(--color-text-light); }
+    .policy-status.is-read { color: var(--color-success); font-weight: var(--font-weight-bold); }
+    .policy-status.is-read::before { content: "¹3 "; }
+    @media (max-width: 480px) { .policy-step { flex-wrap: wrap; } .policy-step > .btn { width: 100%; } }
+    .court-policy-accept { font-weight: var(--font-weight-bold); }
+    .court-policy-accept .policy-step-main { flex-wrap: nowrap; align-items: flex-start; gap: var(--spacing-8); }
     .court-policy-accept input { margin-top: 3px; flex-shrink: 0; }
     .court-policy-accept label { cursor: pointer; }
     .court-policy-accept.is-locked { opacity: 0.55; cursor: pointer; }
@@ -614,6 +634,7 @@ require __DIR__ . '/../portal/partials/header.php';
         var box = document.getElementById('accept_policy');       // null when no date is selected
         var row = document.getElementById('policy-accept-row');
         var rowHint = document.getElementById('policy-accept-hint');
+        var readStatus = document.getElementById('policy-read-status');
         var read = false;
         var acceptMode = false;
         var returnFocus = null;
@@ -624,8 +645,13 @@ require __DIR__ . '/../portal/partials/header.php';
             return body.scrollHeight - body.scrollTop - body.clientHeight <= 24;
         }
 
+        function markRead() {
+            readStatus.textContent = 'Read';
+            readStatus.classList.add('is-read');
+        }
+
         function refresh() {
-            if (!read && reachedEnd()) { read = true; }
+            if (!read && reachedEnd()) { read = true; markRead(); }
             if (acceptMode) {
                 agreeBtn.disabled = !read;
                 hint.textContent = read
