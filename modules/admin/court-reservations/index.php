@@ -189,7 +189,7 @@ $errors = $flash['errors'];
             <div class="main-content">
                 <div class="page-header">
                     <h1>Court Reservations</h1>
-                    <p class="text-muted">Reservations are confirmed automatically when the resident pays. Select one and click Manage to reschedule or cancel it if the court can't be used, and record refunds.</p>
+                    <p class="text-muted">Paid reservations are confirmed automatically. Select one and click Manage to reschedule, cancel or record a refund.</p>
                 </div>
 
                 <?php if ($message): ?>
