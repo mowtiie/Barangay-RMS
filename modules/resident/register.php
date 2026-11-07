@@ -110,12 +110,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // --- Government ID upload (required; jpg/png/pdf, MIME-sniffed) --
     $id_document_path = null;
+    $screening = null;
     register_pending_sweep();
     $id_upload = handle_id_document_upload($_FILES['id_document'] ?? [], otp_enabled() ? REGISTER_PENDING_DIR : 'id-verification');
     if (!$id_upload['ok']) {
         $errors[] = $id_upload['error'];
     } else {
         $id_document_path = $id_upload['path'];
+        if (id_screening_enabled()) {
+            $screening = screen_id_document(dirname(__DIR__, 2) . '/uploads/' . $id_document_path, [], $pdo);
+            if ($screening['refuse'] && id_screening_blocks()) {
+                $errors[] = $screening['message'];
+            }
+        }
     }
 
     // --- Terms/Privacy consent (required) -----------------------------
@@ -171,6 +178,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'pw_hash' => hash_password($password), // never keep the plaintext $password itself
             'id_document_type' => $id_document_type, // 'Other: <specified>' when Other was picked (fits the VARCHAR(50))
             'id_document_path' => $id_document_path,
+            'id_screening' => $screening,
         ];
         if (otp_enabled()) {
             register_pending_store($details);

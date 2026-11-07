@@ -7,6 +7,8 @@
  * is created straight away.
  */
 
+require_once __DIR__ . '/id-screening.php';
+
 const REGISTER_PENDING_SECONDS = 1800;
 const REGISTER_PENDING_DIR = 'id-verification/pending';
 
@@ -59,7 +61,7 @@ function register_pending_store(array $data): void
 
 /**
  * Creates the account. $r: firstname, midname, lastname, email, contact_no, username, pw_hash, id_document_type,
- * id_document_path (relative to uploads/).
+ * id_document_path (relative to uploads/), optional id_screening (result of screen_id_document()).
  *
  * @return array{ok: bool, id?: int, error?: string}
  */
@@ -90,6 +92,7 @@ function register_create(PDO $pdo, array $r, bool $email_verified): array
     }
 
     $id = (int) $pdo->lastInsertId();
+    id_screening_save($pdo, $id, $r['id_screening'] ?? null);
     log_resident_activity($id, 'Registered and agreed to the Terms of Service and Privacy Policy (version ' . POLICY_VERSION . ')');
     error_log('New resident registration (pending verification): username=' . $r['username'] . ', resident_records.id=' . $id);
     return ['ok' => true, 'id' => $id];
