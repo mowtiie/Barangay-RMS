@@ -20,8 +20,7 @@ Data Retention, Privacy Policy and Terms, `.env`.
   type (JPG, PNG, PDF), the size, and stores the file under
   `uploads/id-verification/` with a random name. It does not look at what the
   picture shows.
-- `modules/resident/register.php` also requires a GPS point (checked against the
-  Balibago boundary) and an email code.
+- `modules/resident/register.php` also requires an email code (the GPS location check was removed 2026-11).
 - The Secretary compares the ID by eye in
   `modules/admin/resident-verification/review.php`.
 - The ID photo and location are erased 30 days after the decision

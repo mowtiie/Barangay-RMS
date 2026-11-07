@@ -18,7 +18,6 @@ const STARTING_REASONS = [
     'Your ID photo is unreadable.',
     'The name on your ID does not match your registration.',
     'Your ID is expired or not accepted.',
-    'Your location is outside Barangay Balibago, Lian.',
 ];
 
 echo $apply ? "Applying rejection reasons migration...\n\n" : "Dry run (pass --apply to make changes)...\n\n";

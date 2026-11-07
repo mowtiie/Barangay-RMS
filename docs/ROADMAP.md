@@ -80,7 +80,7 @@ out the remaining five.
 
 ### Phase 6: Residents Portal shell & registration
 **Build:** Home/Services/About/Announcements pages; registration flow
-with GPS check + government-ID upload + admin verification queue.
+with government-ID upload + admin verification queue.
 **Model:** `/model sonnet`, file-upload validation and geolocation
 have real edge cases.
 **Agent:** `backend-dev`, `frontend-ui`.

@@ -110,13 +110,11 @@ Do this the day before and again one hour before.
   what it needs, as the Data Privacy Act requires."
 - **Expect:** The form stays open until the terms are accepted.
 
-### 1.4 Verify her location (rehearse)
-- **Where:** The **Location Verification** section of the same form.
-- **Do:** In Chrome press F12, open **Sensors**, set **Location** to Other with latitude
-  `13.9343` and longitude `120.6348` (inside Balibago). Press **Verify My Location**, allow
-  location access, tick "Yes, the blue dot is at or near my home", then press **Register**.
-- **Say:** "The browser's location is checked against the real boundary of Balibago from
-  OpenStreetMap. It is only a screening aid; staff still compare the ID."
+### 1.4 Submit the registration
+- **Where:** The bottom of the same form.
+- **Do:** Press **Register** once every field is filled and the ID is chosen.
+- **Say:** "The email is confirmed with a code, and the government ID is checked by a person. There is no
+  location check."
 - **Expect:** A message that the registration is waiting for verification. Maribel cannot log in
   yet.
 
@@ -166,9 +164,9 @@ Use the incognito window. Log in at `<site>/staff` as `tristan.cabasis`.
 
 ### 2.1 Verify the new resident
 - **Where:** **Records**, **Resident Verification**.
-- **Do:** Open Maribel's row with **Review**. Look at the location map and the ID photo, then press
+- **Do:** Open Maribel's row with **Review**. Look at the ID photo, then press
   **Approve**.
-- **Say:** "A person checks the ID and the location before anyone can use the e-services. The
+- **Say:** "A person checks the ID before anyone can use the e-services. The
   Administrator cannot do this; it is a record-keeping task."
 - **Expect:** She disappears from the pending list. Switch to the resident window and log in as
   `maribel.aguilar` to show it now works. Log out again.
@@ -391,8 +389,8 @@ birth date, and by ID number. A suspected duplicate is held in its own table, ap
 calls our webhook, which verifies its signature, marks the request paid and issues the document.
 Only test mode is used in the demo.
 
-**Can a resident fake the location?** The browser location is a screening aid, not proof. Staff
-check the ID photo and the map before approving.
+**Is there a location check?** No. It was removed after the defense. Staff compare the ID photo with the
+details before approving.
 
 **How is a printed document verified?** Its QR code and short reference code open a public page
 showing only the minimum details.
@@ -434,6 +432,5 @@ not deleted. They drop out of the active reports and the household counts, but t
 |---|---|
 | PayMongo page does not open | Check ngrok and `APP_BASE_URL`. Fall back to the walk-in step (2.4) and say online payment needs the internet. |
 | Payment done but status stays pending | The webhook did not arrive. Refresh after 10 seconds. If still pending, show the Issued Documents list instead. |
-| "Verify My Location" fails | Re-check the DevTools **Sensors** location. Accuracy must be under 500 metres. |
 | A login fails | Re-read the password table. Passwords are random per seed and case-sensitive. |
 | The data looks wrong | Run Chapter 0 step 2 again. It takes under a minute and gives new passwords. |

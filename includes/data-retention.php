@@ -67,17 +67,17 @@ function retention_rule_catalog(): array
             'from'   => 'the rejection date', // staff-facing (settings page)
             'default_days' => 30, 'min_days' => 7, 'max_days' => 365,
             'short'  => 'rejected registrations deleted',
-            'data'   => 'Rejected portal registrations (the account, its ID photo and location)',
+            'data'   => 'Rejected portal registrations (the account and its ID photo)',
             'starts' => 'after the registration was rejected',
             'action' => 'Deleted entirely, which also frees the username and email to register again.',
             'kept'   => 'Only the activity-log entry recording the decision.',
         ],
         'resident_id_evidence' => [
-            'label'  => 'ID photos & registration locations',
+            'label'  => 'ID photos',
             'from'   => 'the approval/rejection decision', // staff-facing (settings page)
             'default_days' => 30, 'min_days' => 7, 'max_days' => 365,
-            'short'  => 'ID photos/locations erased',
-            'data'   => 'The government ID photo and the device location captured when you registered',
+            'short'  => 'ID photos erased',
+            'data'   => 'The government ID photo you uploaded when you registered',
             'starts' => 'after your registration was approved',
             'action' => 'Permanently deleted (the photo file and the coordinates).',
             'kept'   => 'Which type of ID you used, who reviewed your registration, and when.',
@@ -503,7 +503,7 @@ function retention_rule_resident_rejected(PDO $pdo, int $actor, string $uploads_
     // Skips any rejected registration that something else still points
     // at (shouldn't happen, a rejected account can't log in, but a FK
     // violation mid-run is worse than leaving one row for the next rule,
-    // which still erases its ID photo and location).
+    // which still erases its ID photo).
     return retention_each($pdo,
         'SELECT r.id, r.id_document_path FROM resident_records r
          WHERE r.verification_status = ? AND r.username IS NOT NULL
@@ -520,7 +520,7 @@ function retention_rule_resident_rejected(PDO $pdo, int $actor, string $uploads_
                     $d->execute([$r['id'], VERIFICATION_REJECTED]);
                     return $d->rowCount();
                 },
-                "Data retention: deleted rejected registration of resident #{$r['id']} (account, ID photo, location), {$days} days after rejection."
+                "Data retention: deleted rejected registration of resident #{$r['id']} (account, ID photo), {$days} days after rejection."
             );
             if ($ok) {
                 retention_unlink_id_file($uploads_dir, $r['id_document_path']); // only after the commit
@@ -537,16 +537,16 @@ function retention_rule_resident_id_evidence(PDO $pdo, int $actor, string $uploa
         'SELECT id, id_document_path FROM resident_records
          WHERE verification_status IN (?, ?)
            AND verified_date IS NOT NULL AND verified_date < NOW() - INTERVAL ? DAY
-           AND (id_document_path IS NOT NULL OR gps_lat IS NOT NULL OR gps_lng IS NOT NULL)',
+           AND id_document_path IS NOT NULL',
         [VERIFICATION_VERIFIED, VERIFICATION_REJECTED, $days], $dry_run,
         function (array $r) use ($pdo, $actor, $days, $uploads_dir): bool {
             $ok = retention_apply($pdo, $actor,
                 function () use ($pdo, $r): int {
-                    $u = $pdo->prepare('UPDATE resident_records SET id_document_path = NULL, gps_lat = NULL, gps_lng = NULL, gps_accuracy_m = NULL WHERE id = ?');
+                    $u = $pdo->prepare('UPDATE resident_records SET id_document_path = NULL WHERE id = ?');
                     $u->execute([$r['id']]);
                     return $u->rowCount();
                 },
-                "Data retention: erased government ID photo and registration location of resident #{$r['id']}, {$days} days after the verification decision."
+                "Data retention: erased government ID photo of resident #{$r['id']}, {$days} days after the verification decision."
             );
             if ($ok) {
                 retention_unlink_id_file($uploads_dir, $r['id_document_path']);

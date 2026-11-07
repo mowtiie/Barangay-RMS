@@ -3,9 +3,8 @@
  * Creates a resident's portal account in resident_records (residents are not in the staff `users`
  * table). The account starts verification_status = 'Pending' and is NOT logged in; staff approve or
  * reject in modules/admin/resident-verification/, and only a 'Verified' account can log in.
- * Verification needs a government ID upload and a browser GPS capture. GPS is required with no
- * manual-address fallback (a typed address is trivial to fake); if geolocation is denied, the submit
- * is blocked client-side for feedback and server-side as the real enforcement.
+ * Verification is a government ID upload that staff compare by eye. There is no location check
+ * (removed 2026-11, docs/plans/DEFENSE_FEEDBACK_PLAN.md A4).
  * No log_activity() for registration: user_logs.user_id is NOT NULL with an FK to staff `users`, so a
  * brand-new resident has no id to attach; it uses error_log().
  */
@@ -13,7 +12,6 @@
 require_once __DIR__ . '/../../includes/init.php';
 require_once __DIR__ . '/../../includes/input-validation.php'; // shared name / contact / length rules (2026-10)
 require_once __DIR__ . '/../../includes/barangay-settings.php'; // the policy partials' contact block
-require_once __DIR__ . '/../../includes/location-check.php';     // boundary check + map (2026-10)
 
 // "I Do Not Agree" in the consent modal links here. A plain GET that
 // only sets a flash message, nothing is saved, then leaves the page.
@@ -56,9 +54,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password_confirm = $_POST['password_confirm'] ?? '';
     $id_document_type = trim($_POST['id_document_type'] ?? '');
     $id_document_other = trim($_POST['id_document_other'] ?? '');
-    $gps_lat = trim($_POST['gps_lat'] ?? '');
-    $gps_lng = trim($_POST['gps_lng'] ?? '');
-    $gps_accuracy = trim($_POST['gps_accuracy'] ?? '');
 
     $old = compact('firstname', 'midname', 'lastname', 'email', 'contact_no', 'username', 'id_document_type', 'id_document_other');
 
@@ -121,26 +116,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id_document_path = $id_upload['path'];
     }
 
-    // --- GPS coordinates (required, see DESIGN CHOICE note above) ---
-    // SECURITY NOTE: this is presence/range validation only. A client
-    // can report ANY coordinates it wants (spoofed geolocation, a
-    // modified request), this check catches "no location was sent" or
-    // "garbage was sent," not "the location is genuine." The real
-    // screening happens in modules/admin/resident-verification/review.php,
-    // where a staff member looks at the map themselves before
-    // approving. Never treat this as an automated residency gatekeeper.
-    if ($gps_lat === '' || $gps_lng === '' || !is_numeric($gps_lat) || !is_numeric($gps_lng)) {
-        $errors[] = 'Location access is required to verify residency. Please enable location services and click "Verify My Location."';
-    } elseif ((float)$gps_lat < -90 || (float)$gps_lat > 90 || (float)$gps_lng < -180 || (float)$gps_lng > 180) {
-        $errors[] = 'The location captured looks invalid. Please try "Verify My Location" again.';
-    } elseif (!is_numeric($gps_accuracy) || (float)$gps_accuracy <= 0) {
-        $errors[] = 'Your device did not report how accurate the location is. Please try "Verify My Location" again.';
-    } elseif ((float)$gps_accuracy > GPS_MAX_ACCURACY_M) {
-        // 2026-10: a fix this rough (typically a laptop on Wi-Fi) can be
-        // kilometres off, so it tells staff nothing. Mirrors the JS check.
-        $errors[] = 'Your location is only accurate to about ' . number_format((float)$gps_accuracy) . ' m. Please use a phone with GPS turned on, go near a window or outdoors, and try "Verify My Location" again.';
-    }
-
     // --- Terms/Privacy consent (required) -----------------------------
     // REVISION (2026-10, per adviser): the single "I have read and agree"
     // checkbox was replaced by a read-before-you-register modal (see the
@@ -192,9 +167,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = $pdo->prepare(
                 'INSERT INTO resident_records
                     (firstname, midname, lastname, email, contact_no, username, password,
-                     id_document_type, id_document_path, gps_lat, gps_lng, gps_accuracy_m, gps_in_boundary,
+                     id_document_type, id_document_path,
                      verification_status, email_verified_at, consent_version, consent_at, date_added)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 1, NOW(), NULL), ?, NOW(), NOW())'
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, IF(? = 1, NOW(), NULL), ?, NOW(), NOW())'
             );
             $stmt->execute([
                 $firstname,
@@ -206,11 +181,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 hash_password($password), // never store the plaintext $password itself
                 $id_document_type, // 'Other: <specified>' when Other was picked (fits the VARCHAR(50))
                 $id_document_path,
-                (float)$gps_lat,
-                (float)$gps_lng,
-                (int) round((float)$gps_accuracy),
-                // Stored for the staff queue; screening only, outside is still allowed.
-                location_in_boundary((float)$gps_lat, (float)$gps_lng),
                 VERIFICATION_PENDING,
                 otp_enabled() ? 1 : 0, // email_verified_at: confirmed by code above (NULL when OTP is switched off)
                 POLICY_VERSION,        // both agreements are required above, so this registration agreed to this version
@@ -358,47 +328,6 @@ require __DIR__ . '/partials/header.php';
         }
     }
 
-    .location-callout {
-        border: 1px solid var(--color-border);
-        border-radius: var(--border-radius-md);
-        background-color: var(--color-surface-2);
-        padding: var(--spacing-16);
-        margin-bottom: var(--spacing-16);
-    }
-
-
-
-
-    .location-callout-help {
-        margin: 0 0 var(--spacing-12) 0;
-        font-size: var(--font-size-small);
-        color: var(--color-text-light);
-    }
-
-    .location-button-group {
-        display: flex;
-        flex-direction: column;
-        gap: var(--spacing-8);
-    }
-
-    .location-status-text {
-        font-size: var(--font-size-small);
-        margin: 0;
-    }
-
-    .location-map {
-        height: 280px;
-        margin-top: var(--spacing-12);
-        border: 1px solid var(--color-border);
-        border-radius: var(--border-radius-md);
-        z-index: 0;   /* keep Leaflet's panes under the site's modals */
-    }
-
-    .location-map-help {
-        margin-top: var(--spacing-8);
-        color: var(--color-text-light);
-    }
-
     /* Consent bar, sits ABOVE the form (outside it) because the form is
        `inert` until consent is given, and this bar's button is how the
        resident reopens the modal. Two states, toggled by the script:
@@ -538,7 +467,7 @@ require __DIR__ . '/partials/header.php';
 
         <noscript>
             <div class="alert alert-warning">
-                Registration needs JavaScript (for the location check and the
+                Registration needs JavaScript (for the
                 Terms/Privacy agreement). Please enable it, or register in person
                 at the Barangay Hall.
             </div>
@@ -625,7 +554,7 @@ require __DIR__ . '/partials/header.php';
             <div class="register-card">
                 <div class="register-card-header">
                     <div class="register-card-number">2</div>
-                    <h2>Your ID and Location</h2>
+                    <h2>Your ID</h2>
                 </div>
 
                 <section class="register-section" aria-labelledby="rs-id">
@@ -651,32 +580,6 @@ require __DIR__ . '/partials/header.php';
                     <label for="id_document">Upload a Photo/Scan of Your ID *</label>
                     <input type="file" id="id_document" name="id_document" accept="image/jpeg,image/png,application/pdf" required data-image-preview>
                     <span class="form-help">JPG, PNG, or PDF. Max 5MB.</span>
-                </div>
-                </section>
-
-                <section class="register-section" aria-labelledby="rs-loc">
-                <h3 class="register-section-title" id="rs-loc">Your location</h3>
-                <!-- Location Verification Callout -->
-                <div class="location-callout">
-                    <p class="location-callout-help">
-                        We read your device's location once, so staff can see where you registered from. It is not continuous tracking.
-                        You can register even if you are outside <?= esc(BARANGAY_NAME) ?> (for example, working in another city); staff review it together with your ID.
-                    </p>
-                    <div class="location-button-group">
-                        <button type="button" id="verify-location-btn" class="btn btn-secondary">Verify My Location</button>
-                        <p id="location-status" class="location-status-text">Location not yet verified.</p>
-                    </div>
-                    <div id="location-preview" hidden>
-                        <div id="location-map" class="location-map" data-location-map
-                             data-boundary-url="<?= esc(BASE_URL . LOCATION_BOUNDARY_URL_PATH) ?>"></div>
-                        <p class="location-status-text location-map-help">
-                            The blue dot is your device's location and the green dashed line is the <?= esc(BARANGAY_NAME) ?> boundary.
-                        </p>
-                    </div>
-                    <input type="hidden" id="gps_lat" name="gps_lat" value="">
-                    <input type="hidden" id="gps_lng" name="gps_lng" value="">
-                    <input type="hidden" id="gps_accuracy" name="gps_accuracy" value="">
-                    <?= location_map_assets() ?>
                 </div>
                 </section>
 
@@ -740,16 +643,7 @@ require __DIR__ . '/partials/header.php';
     })();
 
     (function () {
-        var verifyBtn = document.getElementById('verify-location-btn');
-        var statusEl = document.getElementById('location-status');
-        var latInput = document.getElementById('gps_lat');
-        var lngInput = document.getElementById('gps_lng');
-        var accInput = document.getElementById('gps_accuracy');
-        var preview = document.getElementById('location-preview');
-        var mapEl = document.getElementById('location-map');
         var form = document.getElementById('register-form');
-        var REQUIRED_MESSAGE = 'We could not read your location. Allow location for this website (tap the padlock or settings icon next to the web address, set Location to Allow), turn on Location/GPS in your phone settings, then press "Verify My Location" again.';
-        var MAX_ACCURACY_M = <?= (int) GPS_MAX_ACCURACY_M ?>;
         var registerBtn = document.getElementById('register-submit');
         var emailOk = <?= (!$otp_on || $email_confirmed) ? 'true' : 'false' ?>;
 
@@ -759,77 +653,8 @@ require __DIR__ . '/partials/header.php';
             var pwConfirm = document.getElementById('password_confirm').value;
             var passwordsMatch = pw === pwConfirm;
             var consent = document.getElementById('accepted_terms').value === '1' && document.getElementById('accepted_privacy').value === '1';
-            var located = latInput.value !== '' && lngInput.value !== '';
-            registerBtn.disabled = !(consent && emailOk && located && passwordsMatch && form.checkValidity());
+            registerBtn.disabled = !(consent && emailOk && passwordsMatch && form.checkValidity());
         }
-
-        function setStatus(text, ok) {
-            statusEl.textContent = text;
-            statusEl.style.color = ok ? 'var(--color-success)' : 'var(--color-danger)';
-        }
-
-        function clearLocation() {
-            latInput.value = '';
-            lngInput.value = '';
-            accInput.value = '';
-            preview.hidden = true;
-            updateSubmit();
-        }
-
-        verifyBtn.addEventListener('click', function () {
-            if (!('geolocation' in navigator)) {
-                setStatus('This browser cannot share its location. Try another browser (Chrome or Safari) or a phone, or register in person at the Barangay Hall.', false);
-                return;
-            }
-
-            setStatus('Requesting your location...', true);
-            clearLocation();
-
-            navigator.geolocation.getCurrentPosition(
-                function (position) {
-                    var c = position.coords;
-                    var acc = Math.round(c.accuracy);
-                    verifyBtn.textContent = 'Try again';
-                    if (!(acc > 0) || acc > MAX_ACCURACY_M) {
-                        // Same limit as the server (includes/location-check.php).
-                        setStatus(
-                            'Your location is only accurate to about ' + acc.toLocaleString() + ' m, which is too rough to confirm your home. ' +
-                            'Please use a phone with GPS turned on, go near a window or outdoors, and click "Try again".',
-                            false
-                        );
-                        return;
-                    }
-                    latInput.value = c.latitude;
-                    lngInput.value = c.longitude;
-                    accInput.value = acc;
-                    setStatus('Location captured, accurate to about ' + acc.toLocaleString() + ' m. Not the right spot? Press "Try again".', true);
-                    preview.hidden = false;
-                    updateSubmit();
-                    if (window.LocationMap) {
-                        window.LocationMap.show(mapEl, c.latitude, c.longitude, acc);
-                    }
-                },
-                function (error) {
-                    clearLocation();
-                    // Distinguish the actual failure instead of a blanket
-                    // "enable location services", PERMISSION_DENIED (1) is
-                    // the only case that's actually about the permission;
-                    // POSITION_UNAVAILABLE (2, e.g. indoors/no GPS+Wi-Fi
-                    // fix) and TIMEOUT (3) look identical to a user as "it
-                    // doesn't work" even though location IS on and allowed.
-                    var message = REQUIRED_MESSAGE;
-                    if (error && error.code === error.POSITION_UNAVAILABLE) {
-                        message = 'Your device could not get a location fix. Move near a window or outdoors, make sure Location/GPS is on, and press "Verify My Location" again.';
-                    } else if (error && error.code === error.TIMEOUT) {
-                        message = 'Getting your location took too long. Please try "Verify My Location" again.';
-                    } else if (error && error.code === error.PERMISSION_DENIED) {
-                        message = REQUIRED_MESSAGE;
-                    }
-                    setStatus(message + ' Still stuck? Register in person at the Barangay Hall.', false);
-                },
-                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-            );
-        });
 
         // "Confirm your email" (docs/plans/OTP_PLAN.md): Send code -> enter it
         // (auto-checks at 6 digits) -> Register unlocks. Changing the
@@ -958,8 +783,8 @@ require __DIR__ . '/partials/header.php';
         }
 
         // Client-side checks ONLY for instant feedback, register.php
-        // above re-checks everything independently (passwords AND the
-        // GPS fields) and is the actual source of truth. Never trust
+        // above re-checks everything independently (passwords, ID and
+        // consent) and is the actual source of truth. Never trust
         // this alone; a request built without JS at all still has to
         // pass the server-side checks.
         form.addEventListener('input', updateSubmit);
@@ -979,13 +804,6 @@ require __DIR__ . '/partials/header.php';
             if (password.length < <?= INPUT_PASSWORD_MIN ?>) {
                 e.preventDefault();
                 alert('Password must be at least <?= INPUT_PASSWORD_MIN ?> characters.');
-                return;
-            }
-            if (!latInput.value || !lngInput.value) {
-                e.preventDefault();
-                var NOT_YET = 'Please verify your location first: press "Verify My Location" and choose Allow when your browser asks.';
-                setStatus(NOT_YET, false);
-                alert(NOT_YET);
                 return;
             }
             // Normally unreachable (the form is inert until both are

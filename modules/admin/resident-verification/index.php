@@ -9,7 +9,6 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
-require_once __DIR__ . '/../../../includes/location-check.php';
 
 require_permission('resident_verification.view');
 
@@ -46,14 +45,6 @@ $count->execute($params);
 $total = (int)$count->fetchColumn();
 $total_pages = max(1, (int)ceil($total / $per_page));
 
-// Location column (2026-10, includes/location-check.php): inside / near /
-// outside the Barangay Balibago boundary, from gps_in_boundary stored at
-// registration. A screening aid, not proof; it changes sort/badge, never
-// what a Secretary is allowed to approve.
-//
-// Column sort. Defaults to oldest-first so nothing sits ignored at the
-// bottom of the queue. See resolve_sort() / sort_th(). Sorting Location
-// ascending puts outside-the-boundary registrations first.
 $sort_columns = [
     'first'      => 'firstname',
     'middle'     => 'midname',
@@ -61,14 +52,12 @@ $sort_columns = [
     'email'      => 'email',
     'id_type'    => 'id_document_type',
     'registered' => 'date_added',
-    'location'   => 'gps_in_boundary',
     'status'     => 'verification_status',
 ];
 $sort = resolve_sort($sort_columns, 'registered', $status_filter === VERIFICATION_PENDING ? 'asc' : 'desc');
 
 $stmt = $pdo->prepare(
-    "SELECT id, firstname, midname, lastname, email, id_document_type, date_added, verification_status,
-            gps_lat, gps_lng, gps_accuracy_m, gps_in_boundary
+    "SELECT id, firstname, midname, lastname, email, id_document_type, date_added, verification_status
      FROM resident_records
      WHERE $where
      {$sort['sql']}
@@ -106,7 +95,7 @@ $message = get_message();
             <div class="main-content">
                 <div class="page-header">
                     <h1>Resident Verification</h1>
-                    <p class="text-muted">Self-registered accounts. Pending ones await ID and location review; use Status to see approved or rejected.</p>
+                    <p class="text-muted">Self-registered accounts. Pending ones await ID review; use Status to see approved or rejected.</p>
                 </div>
 
                 <?php if ($message): ?>
@@ -141,13 +130,12 @@ $message = get_message();
                                 <?= sort_th('last', 'Last Name', $sort) ?>
                                 <?= sort_th('id_type', 'ID Type', $sort) ?>
                                 <?= sort_th('registered', 'Date Registered', $sort, 'desc') ?>
-                                <?= sort_th('location', 'Location', $sort) ?>
                                 <?= sort_th('status', 'Status', $sort) ?>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($pending)): ?>
-                                <tr><td colspan="7" class="text-center"><?= $status_filter === VERIFICATION_PENDING && $search === '' ? 'No pending registrations. All caught up.' : 'No registrations found.' ?></td></tr>
+                                <tr><td colspan="6" class="text-center"><?= $status_filter === VERIFICATION_PENDING && $search === '' ? 'No pending registrations. All caught up.' : 'No registrations found.' ?></td></tr>
                             <?php endif; ?>
                             <?php foreach ($pending as $r): ?>
                                 <tr>
@@ -156,16 +144,6 @@ $message = get_message();
                                     <td><?= esc($r['lastname']) ?></td>
                                     <td><?= esc($r['id_document_type'] ?? '') ?></td>
                                     <td><?= esc(format_date($r['date_added'], 'M d, Y h:i A')) ?></td>
-                                    <?php $loc = location_assessment(
-                                        $r['gps_lat'], $r['gps_lng'],
-                                        $r['gps_accuracy_m'] !== null ? (int) $r['gps_accuracy_m'] : null,
-                                        $r['gps_in_boundary'] !== null ? (int) $r['gps_in_boundary'] : null
-                                    ); ?>
-                                    <?php if ($loc === null): ?>
-                                        <td class="text-muted">&mdash;</td>
-                                    <?php else: ?>
-                                        <td><?= location_badge($loc) ?><br><small class="text-muted"><?= esc($loc['detail']) ?></small></td>
-                                    <?php endif; ?>
                                     <td><?= esc($r['verification_status'] === VERIFICATION_VERIFIED ? 'Approved' : $r['verification_status']) ?></td>
                                 </tr>
                             <?php endforeach; ?>

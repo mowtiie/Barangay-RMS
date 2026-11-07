@@ -59,6 +59,7 @@ write down who said it and when.
 - [ ] `git pull` on the server, then run the migrations the live database does not have yet. Each is a dry run
       without `--apply` and safe to re-run ([Appendix C](DEPLOYMENT_GUIDE.md#appendix-c-updating-an-existing-live-site)).
       The recent ones to check (only on an older database; a fresh import already has all of them):
+      - [ ] `migrate-drop-location.php --apply` (erases the stored registration coordinates for good; do it after a backup)
       - [ ] `migrate-rejection-reasons.php --apply` (creates the Rejection Reasons list used when rejecting a registration)
       - [ ] `migrate-blotter-reasons.php --apply` (adds the missing foreign key from blotters to blotter reasons if the database was built from the schema file)
       - [ ] `migrate-sitio-bhw.php --apply`
@@ -103,8 +104,8 @@ write down who said it and when.
 - [ ] Run the full [Regression Checklist](../testing/REGRESSION_CHECKLIST.md) on the live site. Note every failure.
 - [ ] Run a **fresh security audit**. The earlier audits predate census rounds, CBMR, Dispute Settlement and the
       host split, and the Medium and Low findings were never triaged.
-- [ ] Test on a **phone with GPS on**: registration refuses locations less accurate than 500 m. Do one **complete registration on
-      the live site** (email code, ID upload, location, consent), then check the review page shows the consent version and date.
+- [ ] Do one **complete registration on
+      the live site** (email code, ID upload, consent), then check the review page shows the consent version and date.
       A bug that blocked every registration when email codes were on was fixed on 2026-10-12, so this test matters.
 - [ ] Try the staff "Forgot your password?" page once with a real email.
 - [ ] Test the resident, Secretary, BHW, Chairman and Administrator logins, and that each role is refused the pages
@@ -205,7 +206,6 @@ write down who said it and when.
 | Email never arrives | Set `OTP_ENABLED=0` in `.env` (login codes are the emergency switch), and say the mail provider is the cause. |
 | A staff member forgot their password | The System Administrator sets a new temporary password in Staff Accounts and they must change it at login, or they use "Forgot your password?" if their email works. |
 | PayMongo payment stays pending | Check the ngrok address and webhook URL. Without the webhook a payment is taken but the request never completes. Use a free document instead. |
-| Location check refuses | Use the phone with GPS, or show the pre-recorded step. |
 | A page errors | Go back, say it is the first time you have seen it, and continue with the next step. Note it for the fix list. |
 | Wrong data shows | Do not delete anything live. Switch to the freshly reset local copy. |
 | Everything is down | Show the recorded video and screenshots and walk through the code and database instead. |

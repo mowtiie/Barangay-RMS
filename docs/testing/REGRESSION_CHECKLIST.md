@@ -34,9 +34,8 @@ steps 2–4 actually happens live.
 
 ### A1. Register
 - [ ] `modules/resident/register.php` → fill all fields, select a
-      Government ID Type, upload any JPG/PNG as the ID photo, click
-      **Verify My Location** and allow the browser's location prompt →
-      "Location not yet verified" changes to a verified state.
+      Government ID Type, upload any JPG/PNG as the ID photo → **Register** becomes
+      available (there is no location step).
 - [ ] On opening the page, the **Terms of Service** modal (Step 1 of 2)
       appears on its own and the form behind it is dimmed and can't be
       clicked. **I Agree and Continue** stays disabled until you scroll to the
@@ -525,7 +524,7 @@ when done.
       cancelled more than 30 days ago is deleted; one with a payment on
       record is kept.
 - [ ] Resident Verification → a resident decided over 30 days ago: ID
-      photo and location both say "Erased under the data retention
+      photo says "Erased under the data retention
       policy"; ID type / decided-on date still shown.
 - [ ] Revenue Records totals unchanged; confirmed court reservations and
       anything with a payment still present.
@@ -711,22 +710,10 @@ addresses. Use your own inbox.
 - [ ] `.env` `OTP_ENABLED=0` → logins skip the code, registration has no
       email-confirm box. Set it back to blank afterwards.
 
-## Part J: Registration location check (`includes/location-check.php`)
+## Part J: Registration location check (removed 2026-11)
 
-Needs a phone with GPS (or Chrome DevTools → Sensors → Location to fake one).
-
-- [ ] Register → **Verify My Location** → a map appears with a blue dot,
-      a shaded accuracy circle and the green dashed Barangay Balibago, Lian boundary;
-      the status says "accurate to about N m"; the button becomes "Try again".
-- [ ] Submit without ticking "Yes, the blue dot is at or near my home"
-      → blocked with a message.
-- [ ] Fake a location with poor accuracy (DevTools: accuracy 2000)
-      → "only accurate to about 2,000 m", no map, can't submit.
-- [ ] As the Secretary, **Resident Verification** shows a **Location**
-      column: "Inside Balibago, Lian" / "Near the boundary" / "Outside Balibago, Lian"
-      with the accuracy; sorting it puts outside/near first.
-- [ ] **Review** shows the same badge and an embedded map; there is no
-      Google Maps link anywhere on the page.
+The location check was removed per the defense panel. Check instead that the Register page has no location section, that
+Resident Verification has no Location column, and that Review shows no map.
 
 ## Part M: Household roster, reports and the quarterly CBMR (`docs/plans/CENSUS_FIELDS_PLAN.md` section 7)
 

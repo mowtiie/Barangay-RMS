@@ -27,7 +27,7 @@ email/SMS codes as residents instead.
 Order: **consent → email + "Send code" → enter code → rest of the form unlocks.**
 
 - Mirrors the existing consent gate (the form is `inert` until accepted).
-  Done by AJAX, so the long form (ID upload, GPS) never has to be refilled.
+  Done by AJAX, so the long form (ID upload) never has to be refilled.
 - Nothing is stored for an unproven address: no account, ID photo or
   location, RA 10173 data minimisation, and fake sign-ups never reach the
   Secretary's verification queue.

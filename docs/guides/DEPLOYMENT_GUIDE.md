@@ -68,7 +68,7 @@ VPS, a dedicated server, or a "business/pro" tier. Check the plan has:
 | PHP extensions **PDO_MySQL, fileinfo, curl, mbstring** | Queries, upload checks, PayMongo/SMS calls, text. Check `phpinfo()` or ask support. |
 | **Argon2 password hashing** | Passwords are hashed with Argon2id. A few cPanel builds lack it; Step 3 checks. |
 | **Apache with `.htaccess`** (`AllowOverride All`, `mod_rewrite`, `mod_headers`) | `.htaccess` forces HTTPS, blocks `.env` and `.git`, and sets security headers. **Avoid nginx-only hosting**: it ignores `.htaccess` and would serve your `.env`. |
-| **Free SSL** (AutoSSL / Let's Encrypt) | HTTPS is required (location check, logins). |
+| **Free SSL** (AutoSSL / Let's Encrypt) | HTTPS is required (logins, payments). |
 | **Cron jobs** | Backups, data retention and email run on a schedule (Step 10). |
 | **Terminal or SSH** | Steps 3, 4 and 7 run commands. Without it, see Appendix B. |
 | Uploads: `upload_max_filesize` ≥ 8 MB, `post_max_size` ≥ 10 MB | The app accepts 5 MB uploads. Editable in cPanel → MultiPHP INI Editor. |
@@ -404,11 +404,8 @@ see "A test site becomes the real one" in
 ## Step 13. Test everything on the live site
 
 "Works on localhost" isn't "works live": file permissions, PHP version
-and disabled functions are the usual surprises. Use **a phone with GPS
-on** (registration refuses locations less precise than 500 m, which a
-laptop on Wi-Fi often is).
-
-- [ ] Register a resident (location check, ID upload, email code)
+and disabled functions are the usual surprises. 
+- [ ] Register a resident (ID upload, email code)
 - [ ] Staff verify the resident
 - [ ] Staff and resident logins both ask for a code, and it arrives
 - [ ] Document request → payment (test card) → acknowledgement email
@@ -436,7 +433,6 @@ Full click-through: [`docs/testing/REGRESSION_CHECKLIST.md`](../testing/REGRESSI
 | Logins never get a code | Email isn't working: Step 9, test command. |
 | Cron job does nothing | Run its command by hand (10.3) to see the error; check the PHP path (10.1) and the home folder. |
 | Automatic backup never appears | `BACKUP_AUTO_INTERVAL_HOURS` or `BACKUP_ENCRYPTION_KEY` blank, or no active System Administrator account. |
-| Registration can't get the location | The site isn't on HTTPS (Step 8), or the device has no GPS fix. |
 | `curl -I` fails in Windows PowerShell | PowerShell's `curl` is a different command. Use `curl.exe -I ...`. |
 
 ---

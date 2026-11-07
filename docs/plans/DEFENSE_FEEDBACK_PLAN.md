@@ -104,7 +104,7 @@ done until someone decides. Any new table or column is "not in the approved data
 |---|---|---|
 | D1 | Place of Birth: merge `pob_city` and `pob_province` into one field, or keep both under one label? | Keeping both under one "Place of Birth" label is cheaper and keeps document printouts and reports intact. Merging touches residents, document requests, officials, the census and the printouts, plus the paper. |
 | D2 | Downtime Copy: remove the module? **DECIDED 2026-11-07: remove.** | CLAUDE.md and the paper (2.6.4) record it as an adviser-requested revision. If removed: `.env` `READ_ONLY_MODE`, `includes/read-only.php`, the restore script, the guide, the menu item and the paper section all go. If the concern is cost or complexity, hiding the menu item is a smaller step. Needs the adviser. |
-| D3 | Maps secondary verification: remove from registration only, from staff review only, or both? **DECIDED 2026-11-07: both** (not built yet, see section 13). | The real Balibago boundary check was built on 2026-10-04 and the paper mentions OpenStreetMap and Leaflet. "Secondary" may mean the staff-side map step; ask the panelist what they saw. |
+| D3 | Maps secondary verification: remove from registration only, from staff review only, or both? **DECIDED 2026-11-07: both, and the stored GPS columns and the retention wording go too. Done 2026-11-07.** | The real Balibago boundary check was built on 2026-10-04 and the paper mentions OpenStreetMap and Leaflet. "Secondary" may mean the staff-side map step; ask the panelist what they saw. |
 | D4 | Resident Records: remove add (and maybe view, edit, weed, archive)? | Resident Records is the reference CRUD module. Removing add makes sense only once G7 (walk-in registration) exists, because residents then enter through registration. View is needed by every other module; edit, weed and archive are the data-quality tools. |
 | D5 | Walk-in resident registration: which role, which fields, and does it still need the ID and map review? | Role is BHW (from the note). Starting point: a short form, temporary password, forced change at first login, and the same verification queue. Needs a permission key and an adviser check, since BHW access is already marked "confirm with adviser". |
 | D6 | Waive-fee: remove? | Check what the audit trail and Revenue rely on it for before removing. A waived fee may be needed for indigent residents. |
@@ -132,7 +132,7 @@ Tick an item here in the same commit that does it. Decisions D1 to D8 are tracke
 
 - [x] D2 / G9 Downtime Copy removed (code, files, docs; the paper and its diagrams still list it, see below)
 - General: [ ] G1, [ ] G2, [ ] G3, [ ] G4, [ ] G5, [ ] G6, [ ] G7, [ ] G8, [ ] G10, [ ] G11
-- Registration and Login: [ ] A1, [x] A2, [ ] A3, [ ] A4, [x] A5
+- Registration and Login: [ ] A1, [x] A2, [ ] A3, [x] A4, [x] A5
 - Resident Verification: [x] V1, [x] V2, [x] V3, [x] V4, [x] V5, [x] V6
 - Resident Records: [ ] R1, [ ] R2, [ ] R3
 - Document Requests: [ ] Q1, [x] Q2, [x] Q3, [ ] Q4
@@ -147,7 +147,7 @@ Tick an item here in the same commit that does it. Decisions D1 to D8 are tracke
 
 Decided with the group on 2026-11-07:
 
-- **A4 / D3:** remove the maps check from both the registration form and the staff review page. This undoes the real-boundary
+- **A4 / D3:** remove the maps check from both the registration form and the staff review page (and the stored coordinates). This undoes the real-boundary
   check built on 2026-10-04 (`includes/location-check.php`, `docs/plans/` location notes, the paper's OpenStreetMap and Leaflet text), so
   it needs adviser sign-off like D2. Open question for that phase: also drop the GPS columns and the retention rule, or keep the
   columns and stop collecting.
@@ -166,6 +166,6 @@ Phases, each its own commit with the checklist ticked in the same commit:
 | 1 Review queue UI | V1 to V4 | Done 2026-11-07 |
 | 2 Login and registration UI | A5, A2, red asterisks on these forms | Done 2026-11-07. A5: the login code step has no Verify button, the sixth digit submits (Enter also works). A2: `data-required-blur` on the register form shows "This field is required." on leaving an empty required field. Red `*` is applied to every label ending in `*` (app-wide, `initRequiredMarks()`); G1/C1 stay open until each form's required fields are reviewed. |
 | 3 Rejection reasons | V5 (new lookup table and Settings page), V6 (email) | Done 2026-11-07. `rejection_reasons` table (not in the approved data dictionary), Settings > Rejection Reasons (`rejection_reasons.edit`, Chairman and Secretary), `migrate-rejection-reasons.php --apply` must be run on each database. Email via `rejection_notify_email()`; the stored `rejection_reason` text is unchanged. SMS stays the existing stub. |
-| 4 Maps removal | A4 | Needs the open question above |
+| 4 Maps removal | A4 | Done 2026-11-07. Removed: the registration location step, the queue Location column, the review map and badge, `includes/location-check.php`, `assets/js/location-map.js`, the vendored Leaflet, the boundary GeoJSON, `migrate-location-check.php`, the four `gps_*` columns (schema file and `migrate-drop-location.php --apply`, DESTRUCTIVE), the retention rule and policy wording about location. The privacy and terms text changed but `POLICY_VERSION` stays 1 (there is no re-consent flow); decide whether to bump it. |
 | 5 Registration order | A1 (lighter version) | |
 | 6 Separate plans | A3 (`ID_VALIDATION_PLAN.md` section 11 first), G7 walk-in registration (D4/D5 first) | |

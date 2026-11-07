@@ -215,7 +215,7 @@ CREATE TABLE households (
 -- represents. Nullable because BHW/Secretary-encoded offline residents
 -- (no portal account) won't have a username/password.
 --
--- verification_status / id_document_* / gps_* / verified_* / rejection_reason
+-- verification_status / id_document_* / verified_* / rejection_reason
 -- -- PROPOSED ADDITION (Phase 6B, confirm with adviser): supports the
 -- Registration verification step in MODULE_SPEC.md ("must verify via
 -- GPS location check + uploaded valid government ID... only after
@@ -329,10 +329,6 @@ CREATE TABLE resident_records (
   verification_status ENUM('Pending','Verified','Rejected') NULL DEFAULT NULL,
   id_document_type VARCHAR(50) NULL,
   id_document_path VARCHAR(255) NULL,
-  gps_lat DECIMAL(10,7) NULL,
-  gps_lng DECIMAL(10,7) NULL,
-  gps_accuracy_m INT UNSIGNED NULL,      -- PROPOSED ADDITION (2026-10): device-reported accuracy of the fix, metres
-  gps_in_boundary TINYINT(1) NULL,       -- PROPOSED ADDITION (2026-10): 1 inside the Balibago boundary, 0 outside (includes/location-check.php)
   verified_by INT NULL,
   verified_date DATETIME NULL,
   rejection_reason TEXT NULL,

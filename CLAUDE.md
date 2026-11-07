@@ -29,7 +29,7 @@ scope from memory or ask to have the thesis re-pasted.
 | **Barangay Chairman** | Everything the Secretary can do, **plus** Barangay Employee records and the Audit Trail report. **No** user accounts, **no** backup/restore. |
 | **Barangay Secretary** | Resident/household/blotter/document/revenue records, resident verification, census review, the five operational reports, announcements, court reservations. **No** Officials records, **no** Audit Trail, **no** system config. Verifies and finalizes resident data that BHWs collect. Sees Census Round progress but does **not** do Field Work or mark households counted (BHW only, 2026-10-23); approves the member changes a visit proposes. |
 | **Barangay Health Worker (BHW)** | Data-collection modules only (and, 2026-10-12, a read-only resident record, `residents.detail`, limited to the roster fields (no contact details, ID number, voter or health records) and to residents of the households the BHW covers in the open round, opened from a household's member list; not in the approved role table, confirm with the adviser): Census intake + review, and (2026-10, to take work off the Secretary) **Household Records view/add/edit** (not archive). Intake can pin a household and add its members in a row ("Save and add another member"). Also (2026-10-09, household roster work): marks households counted in a **Census Round** (`survey_rounds.view/mark`; scheduling a round is the Chairman only, closing it the Chairman or Head BHW (2026-10-12)), enters and submits the quarterly **CBMR** (`cbmr.view/edit/submit`; totals only, no per-person health data), and can open two reports, **Household Composition** and **Educational Attainment** (the ALS list). **No** document processing, the other operational reports, system config, or audit trail. *None of this is in the approved role table: the user reported on 2026-10-09 that the adviser approved it, but no document is on file, so confirm before defense.* |
-| **Resident** | Public portal: register (GPS + gov-ID verification), request documents, track requests, reserve the court, take the census, view announcements, use the chatbot. |
+| **Resident** | Public portal: register (gov-ID verification), request documents, track requests, reserve the court, take the census, view announcements, use the chatbot. |
 
 Every new endpoint/page: gate it explicitly, never rely on hiding a menu
 link. For an **operational module** (records, services, reports), add a
@@ -82,7 +82,7 @@ documents, that's stale  the four above are canonical.
 work here; the System Administrator does NOT (see the role table above).
 - 2.1 Barangay Employee Records (formerly Officials & Staff, renamed 2026-10 per adviser)  Chairman only
 - 2.2 Resident Records  Chairman + Secretary
-  - 2.2.1 Resident Verification (staff queue: ID + GPS review, approve/reject)
+  - 2.2.1 Resident Verification (staff queue: ID review, approve/reject)
   - 2.2.2 Census Review & BHW Intake (staff review, Verify & Merge)
 - 2.3 Document Request (Walk-in Issuance + Issued Documents, QR generation)  Chairman + Secretary
   > REVISION (2026-10, per adviser): no staff review  online requests
@@ -170,6 +170,7 @@ work here; the System Administrator does NOT (see the role table above).
   (`includes/host-split.php`). Blank = one host (local dev). Not in the
   approved proposal, confirm with adviser.
 - 2.8.7 Data Retention Periods and 2.6.2 Document Purposes are Settings pages (see MODULE_SPEC); the 2.2.1 to 2.3.3, 2.5.2, 2.6.2, 2.8.7 numbers are not in the approved spec, confirm with the adviser.
+- Registration location check (GPS point, Balibago boundary map, Location column): **removed 2026-11, per the defense panel** (`docs/plans/DEFENSE_FEEDBACK_PLAN.md` A4, D3). Residents are verified by ID photo and email code only. The written paper still describes it; confirm with the adviser.
 - Downtime copy: **removed 2026-11, per the defense panel** (`docs/plans/DEFENSE_FEEDBACK_PLAN.md` G9, D2). The written paper still describes it as 2.6.4; confirm with the adviser.
 - 2.8.6 Sitios *(new, 2026-10)*  Chairman/Secretary manage the barangay's
   list of sitios (`barangay_settings.edit`); every sitio field is a drop-down
