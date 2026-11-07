@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../../includes/official-terms.php';
 // Shared by form.php. Expects $official ([] when adding), $old, $errors and $form_action.
 
 function field_value(string $name, array $old, array $official, string $default = ''): string {
@@ -40,9 +41,31 @@ function field_value(string $name, array $old, array $official, string $default 
         <input type="text" id="lastname" name="lastname" class="form-input" value="<?= esc(field_value('lastname', $old, $official)) ?>" required>
     </div>
 
+    <?php
+    if (array_key_exists('position_choice', $old)) {
+        $pos_choice = (string) $old['position_choice'];
+        $pos_other = (string) ($old['position_other'] ?? '');
+    } else {
+        $saved_position = field_value('position', [], $official);
+        $in_list = in_array($saved_position, OFFICIAL_POSITIONS, true);
+        $pos_choice = $saved_position === '' ? '' : ($in_list ? $saved_position : OFFICIAL_POSITION_OTHER);
+        $pos_other = $in_list ? '' : $saved_position;
+    }
+    ?>
     <div class="form-group">
-        <label for="position">Position *</label>
-        <input type="text" id="position" name="position" class="form-input" value="<?= esc(field_value('position', $old, $official)) ?>" required placeholder="e.g. Punong Barangay, Barangay Kagawad, SK Chairperson">
+        <label for="position_choice">Position *</label>
+        <select id="position_choice" name="position_choice" class="form-select" required>
+            <option value="">-- Select a position --</option>
+            <?php foreach (OFFICIAL_POSITIONS as $p): ?>
+                <option value="<?= esc($p) ?>" <?= $pos_choice === $p ? 'selected' : '' ?>><?= esc($p) ?></option>
+            <?php endforeach; ?>
+            <option value="<?= OFFICIAL_POSITION_OTHER ?>" <?= $pos_choice === OFFICIAL_POSITION_OTHER ? 'selected' : '' ?>>Other (type the position)</option>
+        </select>
+    </div>
+
+    <div class="form-group" id="position-other-group" <?= $pos_choice === OFFICIAL_POSITION_OTHER ? '' : 'hidden' ?>>
+        <label for="position_other">Other position *</label>
+        <input type="text" id="position_other" name="position_other" class="form-input" maxlength="50" value="<?= esc($pos_other) ?>" placeholder="e.g. Lupon Member">
     </div>
 
     <div class="form-group">
@@ -170,3 +193,18 @@ function field_value(string $name, array $old, array $official, string $default 
         <a href="index.php" class="btn btn-secondary">Cancel</a>
     </div>
 </form>
+
+<script>
+    (function () {
+        var select = document.getElementById('position_choice');
+        var group = document.getElementById('position-other-group');
+        var input = document.getElementById('position_other');
+        function sync() {
+            var other = select.value === '<?= OFFICIAL_POSITION_OTHER ?>';
+            group.hidden = !other;
+            input.required = other;
+        }
+        select.addEventListener('change', sync);
+        sync();
+    })();
+</script>
