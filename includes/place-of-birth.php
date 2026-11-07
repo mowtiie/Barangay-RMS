@@ -27,10 +27,10 @@ function pob_validate(array $post): array
     $province = trim((string) ($post['pob_province'] ?? ''));
 
     if (mb_strlen($city) > POB_CITY_MAX) {
-        $errors[] = 'City/municipality of birth must be at most ' . POB_CITY_MAX . ' characters.';
+        $errors[] = 'Place of Birth (City/Municipality) must be at most ' . POB_CITY_MAX . ' characters.';
     }
     if ($province !== '' && !in_array($province, PH_PROVINCES, true)) {
-        $errors[] = 'Please choose the province of birth from the list.';
+        $errors[] = 'Please choose the Place of Birth province from the list.';
     }
 
     return [$errors, $city !== '' ? $city : null, $province !== '' ? $province : null];
@@ -71,7 +71,7 @@ function render_pob_fields(?string $city, ?string $province, string $group_attrs
     $legacy = $province !== '' && !in_array($province, PH_PROVINCES, true);
     ?>
     <div class="form-group" <?= $group_attrs ?>>
-        <label for="pob_city">City/Municipality of birth</label>
+        <label for="pob_city">Place of Birth (City/Municipality)</label>
         <input type="text" id="pob_city" name="pob_city" class="form-input" list="pob_city_list" autocomplete="off"
                data-cities-url="<?= esc(BASE_URL . '/assets/data/ph-cities.json') ?>"
                <?php if (!empty($opts['home_city']) && !empty($opts['default_province'])): ?>data-home-city="<?= esc($opts['home_city']) ?>" data-home-province="<?= esc($opts['default_province']) ?>"<?php endif; ?>
@@ -80,7 +80,7 @@ function render_pob_fields(?string $city, ?string $province, string $group_attrs
         <?php if (!empty($opts['hint'])): ?><span class="form-help"><?= esc($opts['hint']) ?></span><?php endif; ?>
     </div>
     <div class="form-group" <?= $group_attrs ?>>
-        <label for="pob_province">Province of birth</label>
+        <label for="pob_province">Place of Birth (Province)</label>
         <select id="pob_province" name="pob_province" class="form-select">
             <option value="">Select province...</option>
             <?php if ($legacy): ?>

@@ -102,7 +102,7 @@ done until someone decides. Any new table or column is "not in the approved data
 
 | # | Question | My read |
 |---|---|---|
-| D1 | Place of Birth: merge `pob_city` and `pob_province` into one field, or keep both under one label? | Keeping both under one "Place of Birth" label is cheaper and keeps document printouts and reports intact. Merging touches residents, document requests, officials, the census and the printouts, plus the paper. |
+| D1 | Place of Birth: merge `pob_city` and `pob_province` into one field, or keep both under one label? **Interim 2026-11-07: kept both, labelled "Place of Birth (City/Municipality)" and "Place of Birth (Province)" (G3, C2). The merge (C3) is still open.** | Keeping both under one "Place of Birth" label is cheaper and keeps document printouts and reports intact. Merging touches residents, document requests, officials, the census and the printouts, plus the paper. |
 | D2 | Downtime Copy: remove the module? **DECIDED 2026-11-07: remove.** | CLAUDE.md and the paper (2.6.4) record it as an adviser-requested revision. If removed: `.env` `READ_ONLY_MODE`, `includes/read-only.php`, the restore script, the guide, the menu item and the paper section all go. If the concern is cost or complexity, hiding the menu item is a smaller step. Needs the adviser. |
 | D3 | Maps secondary verification: remove from registration only, from staff review only, or both? **DECIDED 2026-11-07: both, and the stored GPS columns and the retention wording go too. Done 2026-11-07.** | The real Balibago boundary check was built on 2026-10-04 and the paper mentions OpenStreetMap and Leaflet. "Secondary" may mean the staff-side map step; ask the panelist what they saw. |
 | D4 | Resident Records: remove add (and maybe view, edit, weed, archive)? | Resident Records is the reference CRUD module. Removing add makes sense only once G7 (walk-in registration) exists, because residents then enter through registration. View is needed by every other module; edit, weed and archive are the data-quality tools. |
@@ -131,14 +131,14 @@ text, the Data Dictionary tables for any changed column, the Users Guide and scr
 Tick an item here in the same commit that does it. Decisions D1 to D8 are tracked in section 9.
 
 - [x] D2 / G9 Downtime Copy removed (code, files, docs; the paper and its diagrams still list it, see below)
-- General: [ ] G1, [ ] G2, [ ] G3, [ ] G4, [ ] G5, [ ] G6, [ ] G7, [ ] G8, [ ] G10, [ ] G11
+- General: [ ] G1, [ ] G2, [x] G3, [ ] G4, [ ] G5, [ ] G6, [ ] G7, [ ] G8, [ ] G10, [ ] G11
 - Registration and Login: [x] A1, [x] A2, [ ] A3, [x] A4, [x] A5
 - Resident Verification: [x] V1, [x] V2, [x] V3, [x] V4, [x] V5, [x] V6
 - Resident Records: [x] R1, [ ] R2, [ ] R3
 - Document Requests: [ ] Q1, [x] Q2, [x] Q3, [ ] Q4
 - Revenue: [ ] M1, [ ] M2, [ ] M3, [ ] M4, [ ] M5, [ ] M6
 - Court Reservation: [ ] T1, [ ] T2, [x] T3, [x] T4, [ ] T5, [ ] T6
-- Groupmate's resident-form items: [ ] C1, [ ] C2, [ ] C3, [ ] C4, [ ] C5, [ ] C6
+- Groupmate's resident-form items: [ ] C1, [x] C2, [ ] C3, [ ] C4, [ ] C5, [ ] C6
 
 **Downtime Copy removal, what changed:** deleted `includes/read-only.php`, `scripts/tools/downtime-restore.php`, `docs/guides/DOWNTIME_COPY.md`; removed the guard from `includes/init.php`, the banner from the admin navbar and staff login, the read-only branches in backup, retention, OTP, queued email and report export (the "Data source" line), the banner CSS, `READ_ONLY_MODE` from `.env.example` and `docs/guides/ENV.md`, and `config/downtime.json` from `.gitignore`; updated CLAUDE.md, MODULE_SPEC, README, the deployment guide, the before-defense checklist, the defense Q&A and the regression checklist.
 **Still to do for the paper (not edited by this change):** 2.6.4 Downtime Copy and the Utilities text in the manuscript, the hierarchy figures `Fig04` and `Fig05`, `docs/thesis/extracts/` drafts, `docs/thesis/notes/MODULE_LIST_PAPER_VS_SYSTEM.md`, and the Appendix B code copies. Run `/paper-sync`.
