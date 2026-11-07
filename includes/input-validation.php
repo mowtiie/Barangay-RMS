@@ -132,6 +132,13 @@ function input_dob_error(?string $dob, bool $required = true): ?string
     return null;
 }
 
+/** A Philippine postal code is 4 digits. Optional. */
+function input_postal_error(?string $postal): ?string
+{
+    $postal = trim((string) $postal);
+    return $postal === '' || preg_match('/^\d{4}$/', $postal) ? null : 'Postal code must be 4 digits, for example ' . DEFAULT_POSTAL_CODE . '.';
+}
+
 const VOTING_AGE = 18;
 
 /**

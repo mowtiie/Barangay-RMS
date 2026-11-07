@@ -42,7 +42,7 @@ function docreq_format_address(?string $houseNo, ?string $sitio): string
  * Barangay ID, and only if it's a Resident Records photo (uploaded by
  * staff, or a survey photo a reviewer approved).
  *
- * @return array{address: ?string, sex: ?string, civil_status: ?string, photo_path: ?string}
+ * @return array{address: ?string, postal_code: ?string, sex: ?string, civil_status: ?string, photo_path: ?string}
  */
 function docreq_details_from_resident(array $res, string $docName): array
 {
@@ -50,6 +50,7 @@ function docreq_details_from_resident(array $res, string $docName): array
     $photo_ok = $docName === DOCREQ_DOCTYPE_ID && str_starts_with($photo, 'resident-ids/') && !str_contains($photo, '..');
     return [
         'address'      => docreq_format_address($res['house_no'] ?? null, $res['sitio'] ?? null) ?: null,
+        'postal_code'  => ($res['postal_code'] ?? '') !== '' ? $res['postal_code'] : null,
         'sex'          => in_array($docName, DOCREQ_SEX_DOCS, true) && in_array($res['gender'] ?? null, GENDERS, true) ? $res['gender'] : null,
         'civil_status' => in_array($res['civil_status'] ?? null, CIVIL_STATUSES, true) ? $res['civil_status'] : null,
         'photo_path'   => $photo_ok ? $photo : null,

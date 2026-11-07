@@ -211,6 +211,7 @@ function handle_issue_walkin(): void
             'address'      => docreq_format_address(mb_substr(trim((string) ($_POST['house_no'] ?? '')), 0, 50), mb_substr(trim((string) ($_POST['sitio'] ?? '')), 0, 50)) ?: null,
             'sex'          => in_array($doc_name_s, DOCREQ_SEX_DOCS, true) && in_array($sex, GENDERS, true) ? $sex : null,
             'civil_status' => in_array($civil, CIVIL_STATUSES, true) ? $civil : null,
+            'postal_code'  => DEFAULT_POSTAL_CODE,
             'photo_path'   => null,
         ];
     }
@@ -285,15 +286,15 @@ function handle_issue_walkin(): void
         $stmt = $pdo->prepare(
             'INSERT INTO document_request
                 (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
-                 dob, pob_city, pob_province, address, sex, civil_status, photo_path, emergency_name, emergency_contact,
+                 dob, pob_city, pob_province, address, postal_code, sex, civil_status, photo_path, emergency_name, emergency_contact,
                  email, contactno, docreq_status, docreq_purpose, purpose_id,
                  transac_status, qr_code_value, issued_at, validity_months_at_release, signatory_id, issued_by, fee_note, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?, ?, NOW())'
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
             $ref_code, $resident_id ?: null, DOCREQ_CHANNEL_WALKIN, $doc_type, $payment_type,
             $a['firstname'], $a['midname'], $a['lastname'], $a['dob'], $a['pob_city'], $a['pob_province'],
-            $details['address'], $details['sex'], $details['civil_status'], $details['photo_path'], $emergency_name, $emergency_contact,
+            $details['address'], $details['postal_code'], $details['sex'], $details['civil_status'], $details['photo_path'], $emergency_name, $emergency_contact,
             $a['email'], $a['contactno'], docreq_status_id($pdo, DOCREQ_STATUS_COMPLETED), $purpose_text, $purpose_id,
             DOCREQ_TRANSAC_PAID, qr_code_token(), docreq_validity_months($doc_type), current_signatory_id($pdo), $staff_id, $stored_note,
         ]);

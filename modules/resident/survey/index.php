@@ -236,6 +236,10 @@ require __DIR__ . '/../portal/partials/header.php';
                     <label for="house_no">House number</label>
                     <input type="text" id="house_no" name="house_no" maxlength="50" class="form-input<?= $pf('house_no') ?>" value="<?= esc($val('house_no')) ?>">
                 </div>
+                <div class="form-group">
+                    <label for="postal_code">Postal code</label>
+                    <input type="text" id="postal_code" name="postal_code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="4 digits, for example <?= esc(DEFAULT_POSTAL_CODE) ?>" class="form-input<?= $pf('postal_code') ?>" value="<?= esc($val('postal_code') ?: DEFAULT_POSTAL_CODE) ?>">
+                </div>
             </div>
         </fieldset>
 

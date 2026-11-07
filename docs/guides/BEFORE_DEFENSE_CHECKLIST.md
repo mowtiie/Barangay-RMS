@@ -60,6 +60,7 @@ write down who said it and when.
       without `--apply` and safe to re-run ([Appendix C](DEPLOYMENT_GUIDE.md#appendix-c-updating-an-existing-live-site)).
       The recent ones to check (only on an older database; a fresh import already has all of them):
       - [ ] `migrate-drop-location.php --apply` (erases the stored registration coordinates for good; do it after a backup)
+      - [ ] `migrate-postal-code.php --apply` (adds the Postal Code columns; existing residents get 4216)
       - [ ] `migrate-position-other.php --apply` (family role "Other" becomes "Other relative")
       - [ ] `migrate-rejection-reasons.php --apply` (creates the Rejection Reasons list used when rejecting a registration)
       - [ ] `migrate-blotter-reasons.php --apply` (adds the missing foreign key from blotters to blotter reasons if the database was built from the schema file)

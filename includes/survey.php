@@ -72,6 +72,7 @@ function survey_field_labels(): array
         'sitio'          => 'Sitio',
         'occupation'     => 'Occupation',
         'house_no'       => 'House number',
+        'postal_code'    => 'Postal code',
         'voter_status'   => 'Voter status',
         'precinct_no'    => 'Precinct number',
     ];
@@ -112,7 +113,7 @@ function survey_update_fields(array $data): array
     $extras = census_extra_labels();
     return array_values(array_filter(
         array_keys(survey_field_labels()),
-        static fn (string $f) => !array_key_exists($f, $extras) || array_key_exists($f, $data)
+        static fn (string $f) => (!array_key_exists($f, $extras) && $f !== 'postal_code') || array_key_exists($f, $data)
     ));
 }
 
@@ -177,6 +178,7 @@ function validate_survey_input(array $post, ?string $current_sitio = null, bool 
     }
     $d['occupation'] = trim($post['occupation'] ?? '') ?: null;
     $d['house_no'] = trim($post['house_no'] ?? '') ?: null;
+    $d['postal_code'] = trim($post['postal_code'] ?? '') ?: null;
     $d['voter_status'] = trim($post['voter_status'] ?? '') ?: null;
     $d['precinct_no'] = trim($post['precinct_no'] ?? '') ?: null;
 
@@ -195,6 +197,7 @@ function validate_survey_input(array $post, ?string $current_sitio = null, bool 
         input_text_error('Nationality', $d['nationality']),
         input_text_error('Sitio', $d['sitio']),
         input_text_error('House number', $d['house_no']),
+        input_postal_error($d['postal_code']),
         input_text_error('Precinct number', $d['precinct_no']),
         input_text_error('Occupation', $d['occupation'], INPUT_OCCUPATION_MAX),
     ] as $problem) {

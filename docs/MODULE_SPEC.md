@@ -385,6 +385,11 @@ Lists households and their members. Each household has a household
 number; selecting one shows its resident list. Includes a search
 function. **Does not** absorb revenue/transaction data (see 2.6).
 
+**Postal code (2026-11, defense panel).** `resident_records.postal_code` (4 digits, optional, prefilled 4216 for Lian,
+Batangas) is on the Resident Records form, the Census and the BHW intake, and is shown on the resident's view page. A document request
+keeps its own copy (`document_request.postal_code`, frozen at issue like the address) and the Barangay ID prints it after the place
+("..., Barangay Balibago, Lian, Batangas 4216"). Both columns are not in the approved data dictionary; confirm with the adviser.
+
 **Household roster fields (2026-10-09).** Each member has a **position in
 the family** (Head, Spouse, Partner, Son, Daughter, Parent, Other relative) and a **family number** (1, or 2 for a second family in the same
 household); a household has **one Head**. A household also records its

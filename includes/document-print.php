@@ -280,7 +280,7 @@ function render_document_printout(array $r, string $back_url, array $copies = []
                                 <?php endif; ?>
                                 <div class="fields">
                                     <span class="lbl">Name</span><span class="val val--name"><?= esc($card_name) ?></span>
-                                    <span class="lbl">Address</span><span class="val"><?= esc(($r['address'] ? $r['address'] . ', ' : '') . DOCREQ_PRINT_PLACE) ?></span>
+                                    <span class="lbl">Address</span><span class="val"><?= esc(($r['address'] ? $r['address'] . ', ' : '') . DOCREQ_PRINT_PLACE . (!empty($r['postal_code']) ? ' ' . $r['postal_code'] : '')) ?></span>
                                     <div class="row">
                                         <div><span class="lbl">Birth date</span><span class="val"><?= $r['dob'] ? esc(format_date($r['dob'], 'M d, Y')) : '' ?></span></div>
                                         <div><span class="lbl">Sex</span><span class="val"><?= esc((string) ($r['sex'] ?: '')) ?></span></div>
