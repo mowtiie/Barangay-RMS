@@ -1,8 +1,8 @@
 """Checks that the paper index and paper-notes.md still match the manuscript.
 
 Usage: python -I check_index.py [--paper FILE.docx] [--rebuild] [--out REPORT.md]
-Exit code 0: index is current and every note has a heading. Exit code 1: the index is stale, missing, or a note has no
-heading in the paper. Headings with no note are listed but do not fail the check. The manuscript is opened read only.
+Exit code 0: index is current and every note has a heading. Exit code 1: the index is stale, missing, a note has no
+heading in the paper, or the impact map points at a heading that is gone. Headings with no note are listed but do not fail the check. The manuscript is opened read only.
 See docs/plans/PAPER_SYNC_AGENT_PLAN.md section 7A (decisions I4 and I6).
 """
 import argparse
@@ -19,6 +19,7 @@ import build_index  # noqa: E402
 
 INDEX = os.path.join(HERE, 'paper-index.json')
 NOTES = os.path.join(HERE, 'paper-notes.md')
+IMPACT_MAP = os.path.join(HERE, '..', 'notes', 'PAPER_IMPACT_MAP.md')
 SKIP_BLOCK = 'Not needed'
 
 
@@ -53,6 +54,22 @@ def read_notes():
             elif current and line.startswith('- Claim: not summarized yet'):
                 unsummarized.append(current)
     return titles, skip, unsummarized
+
+
+def map_headings():
+    """Backticked headings in the impact map's 'Index headings' column, with the row's first cell."""
+    found = []
+    col = None
+    with open(IMPACT_MAP, encoding='utf8') as f:
+        for line in f:
+            if not line.startswith('|'):
+                continue
+            cells = [c.strip() for c in line.strip().strip('|').split('|')]
+            if 'Index headings' in cells:
+                col = cells.index('Index headings')
+            elif col is not None and len(cells) > col and not cells[0].startswith('---'):
+                found += [(cells[0], h) for h in re.findall(r'`([^`]+)`', cells[col])]
+    return found
 
 
 def staleness(index, paper):
@@ -116,6 +133,15 @@ def main():
                 out.append(f"- {e['id']} lines {e['line']}-{e['end_line']}: {heading_key(e)}")
             out.append('')
 
+        bad_map = [(row, h) for row, h in map_headings() if h not in headings and not h.startswith('paper-text')]
+        if bad_map:
+            problems = True
+            out.append('## Impact map rows pointing at a heading that is not in the paper')
+            for row, h in bad_map:
+                close = difflib.get_close_matches(h, headings, n=1, cutoff=0.6)
+                out.append(f'- {row[:60]}: {h}' + (f' (closest heading now: {close[0]})' if close else ''))
+            out.append('')
+
         stale_skip = [t for t in skip if t not in headings]
         if stale_skip:
             out.append(f'## "{SKIP_BLOCK}" entries with no heading in the paper')
@@ -127,8 +153,8 @@ def main():
             out += [f'- {t}' for t in unsummarized]
             out.append('')
 
-        out.append(f"Checked {len(titles)} notes against {len(headings)} headings; "
-                   f"{len(orphans)} orphan notes, {len(missing)} headings without a note.")
+        out.append(f"Checked {len(titles)} notes and {len(map_headings())} impact map headings against {len(headings)} headings; "
+                   f"{len(orphans)} orphan notes, {len(bad_map)} bad map headings, {len(missing)} headings without a note.")
 
     text = '\n'.join(out) + '\n'
     if args.out:
