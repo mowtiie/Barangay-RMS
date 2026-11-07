@@ -31,3 +31,8 @@ Delete any temporary test page (for example `tess-check.php`) from the live site
 ## 4. Database
 
 `php scripts/migrations/migrate-id-screening.php --apply` creates the `id_screenings` table.
+
+## 5. Check that screening works
+
+`php docs/thesis/testing/id-screening-test.php` draws sample cards and prints how the screening judges them (add `--write` to save
+`docs/thesis/testing/id-screening-results.md`). It reads `TESSERACT_PATH` from `.env`; without it only the image checks run.

@@ -1,6 +1,6 @@
 # ID Validation Plan (2026-10, head panelist's critique)
 
-**Status:** IN PROGRESS (2026-10-24; revised 2026-11-08 for defense item A3). Answers in section 14.1 accepted; phases 1 to 4 done 2026-11-08, phase 5 (fixtures, tests, measured results) open.
+**Status:** IN PROGRESS (2026-10-24; revised 2026-11-08 for defense item A3). Answers in section 14.1 accepted; all five phases built 2026-11-08. Open: a click-through against MySQL, and a check on real card photos.
 **Modules affected:** 1.1 Registration (resident), 2.2.1 Resident Verification (staff),
 Data Retention, Privacy Policy and Terms, `.env`.
 
@@ -247,12 +247,12 @@ No Philippine agency offers a free public service where an application sends an 
 | 2 (done 2026-11-08) | Image checks C1 to C3 and duplicate check C8 in `includes/id-screening.php`, wired into `register.php` before the code is emailed; the "Not an ID" refusal; the result is saved with the account (`id_screening_save()`). |
 | 3 (done 2026-11-08) | Text checks C4 to C6 with Tesseract, rules table (`includes/id-screening-rules.php`), graceful skip; census match C10; ID-number hash for the duplicate check. No extra ID types (14.6). |
 | 4 (done 2026-11-08) | Staff queue: verdict column and filter, ID Check card, PhilSys and voter "checked by staff" step, audit rows, retention rule, Privacy Policy and Terms sentence. |
-| 5 | Fixtures, tests, measured results for the manuscript, regression checklist. Optional: PhilSys QR decode. |
+| 5 (done 2026-11-08, see 14.11) | Generated fixtures, a test script, measured results, regression checklist. Optional PhilSys QR decode not built. |
 
 ### 14.8 Phase 2 notes (built 2026-11-08)
 
 - **Refused (Not an ID):** the file cannot be read as an image, the long side is under 300 px, or the picture is blank (brightness spread under 6). Only while `ID_SCREENING_BLOCK` is not `0`.
-- **Flagged (Needs attention):** long side under 600 px, too dark or too bright, blurry (Laplacian variance under 25 on a 500 px copy), proportions outside 1.2 to 1.9, editing software named in the JPEG metadata, or the same image on another active account.
+- **Flagged (Needs attention):** long side under 600 px, too dark or too bright, blurry (Laplacian variance under 100 on a 500 px copy; was 25, raised in phase 5, see 14.11), proportions outside 1.2 to 1.9, editing software named in the JPEG metadata, or the same image on another active account.
 - **Deviation from V3, to confirm:** a skipped check (a PDF, a PNG for C3, text checks without Tesseract) does not by itself turn the verdict to *Needs attention*, because on the live host every registration would otherwise be flagged. The check list still shows what was skipped. A PDF is *Not screened*.
 - **Thresholds are provisional.** They were tried on synthetic images only (sharp, blurred, blank, tiny, dark, square, PNG, PDF, damaged). Phase 5 re-measures them on realistic sample photos before any number goes in the manuscript.
 - **Retention:** the `id_screenings` row (with the image hash) is not erased with the ID photo yet. That is phase 4; until then it holds no text or ID number.
@@ -275,3 +275,12 @@ No Philippine agency offers a free public service where an application sends an 
 - **Retention**: the screening row is deleted with the ID photo (and before a rejected registration is deleted, because of the foreign key). The retention text says "the result of the automatic check", and the Privacy Policy and Terms got the sentence from 14.9's wording. `POLICY_VERSION` is now 2 and `POLICY_LAST_UPDATED` is November 8, 2026.
 - Also removed the stale "and the coordinates" wording from the ID photo retention rule (the location check is gone).
 - **Not tested against MySQL** in this session (the database was down): the queue join, the filter, the card, the hand-check button and the retention delete are checked by `php -l` only. Click-through is in the regression checklist.
+
+### 14.11 Phase 5: tests and measured results (2026-11-08)
+
+- **Script:** `php docs/thesis/testing/id-screening-test.php [--write]` draws 55 cards and non-IDs with GD (invented names and numbers, no real ID; nothing is stored in the repo, the images go to the system temp folder) and runs `screen_id_document()` on each, first with Tesseract and then image-checks-only (the live host). `--write` saves `docs/thesis/testing/id-screening-results.md`, the table for the manuscript. It needs GD with FreeType and, for the text run, `TESSERACT_PATH`.
+- **Groups:** acceptable photos (7 ID types, each as a clean scan, a tilted phone photo on a table, slightly soft, 700 px at JPEG quality 55, light noise); poor photos; not an ID (blank, tiny, damaged, a shopping list, a web page screenshot, a selfie-like portrait); wrong claim (wrong ID type chosen, another person's name); edit traces (EXIF naming Photoshop or Canva, and a phone camera app that must pass); a PDF.
+- **Result:** all 35 acceptable photos read as Looks valid and none was refused, with and without Tesseract. Everything in the other groups was flagged, refused or left as Not screened as expected. Without Tesseract, the wrong-type and wrong-name cards are **not caught**, and the three non-ID images (shopping list, web page, selfie-like portrait) are flagged (not refused) only because their sharpness or brightness trips the image check, which is luck and not detection; the results file lists this.
+- **What the first runs found (fixed):** (1) Tesseract's sparse mode skipped the heading on a colored band, so the wording check failed on about two thirds of good cards; the text is now read twice, sparse and automatic mode, and the results combined. (2) A 16-digit PhilSys number split by a space in OCR (`901 2`) failed the format check; spaces between digits are now closed up before matching. (3) The blur limit of 25 let a very blurred card through (text unreadable from about 12 blur passes, variance about 80); it is now 100.
+- **Limits to state in the manuscript:** the cards follow the same description the rules were written from, so the text checks look better here than on real cards; real phone photos have different sharpness values, so the blur and brightness limits are untested on them (they only flag); the PhilSys, driver's license, passport and UMID number formats and all keyword lists still need a look at real sample cards; the duplicate check (C8) and the database parts are covered by the click-through in the regression checklist, not by this script. Detection of a skilled forgery is not claimed.
+- **Time:** about 0.5 to 0.9 seconds per photo with Tesseract (two reads), under 0.1 second without.
