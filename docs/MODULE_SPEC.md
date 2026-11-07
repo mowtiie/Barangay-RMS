@@ -248,6 +248,8 @@ upload folder is deny-all). **Approve** gives the resident full e-services; **Re
 `rejection_reasons.edit`, default Chairman and Secretary) or typed. The reason is emailed to the resident (when mail is configured) and
 they also see it on their next login attempt. The `rejection_reasons` table is not in the approved data dictionary; confirm with the adviser. Every decision goes to the Audit Trail.
 
+**ID screening (defense panel A3, 2026-11, in progress).** The uploaded ID photo is to be checked on the server at registration (image checks, optional text reading, duplicate and census match) and the verdict shown to staff, who still decide. Phase 1 (the `id_screenings` table, `.env` settings, setup notes) is in place; the checks and the staff panel follow. The table is not in the approved data dictionary; confirm with the adviser. Plan: `docs/plans/ID_VALIDATION_PLAN.md`.
+
 ### 2.2.2 Census Review and BHW Intake *(staff)*
 The staff side of the resident census (1.1.3) at `modules/admin/survey-review/` (permissions `survey_review.view`, `.intake`,
 `.decide`). Online submissions, BHW-assisted ones and household reports from residents wait in one queue. An entry that looks like
