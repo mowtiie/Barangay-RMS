@@ -1,7 +1,7 @@
 # Paper Sync Agent Plan (2026-10)
 
 **Status:** Phase 1 BUILT (2026-10-24): `.claude/agents/paper-sync.md`, `.claude/commands/paper-sync.md`,
-`docs/thesis/notes/PAPER_IMPACT_MAP.md`, the marker `docs/thesis/notes/.last-paper-sync` and the git-ignored report. Phase 2 is built as `docs/thesis/dictionary/` (data dictionary drift check and paste-ready table builder; see its README) and wired into the agent (`.claude/agents/paper-sync.md`, with the two scripts allowed in `.claude/settings.json`). Phase 2A (paper index, section 7A) is planned, not built. Phases 3 to 5 are not built.
+`docs/thesis/notes/PAPER_IMPACT_MAP.md`, the marker `docs/thesis/notes/.last-paper-sync` and the git-ignored report. Phase 2 is built as `docs/thesis/dictionary/` (data dictionary drift check and paste-ready table builder; see its README) and wired into the agent (`.claude/agents/paper-sync.md`, with the two scripts allowed in `.claude/settings.json`). Phase 2A (paper index, section 7A): build step 1 (`docs/thesis/paper-index/build_index.py`) is built; steps 2 to 5 are not. Phases 3 to 5 are not built.
 The four open items are settled in section 9 (proposed; veto if wrong). Restart Claude Code so the new agent and command load.
 **What it is:** a Claude Code agent (`paper-sync`) plus a `/paper-sync` command that notices when the system
 has changed and says what the manuscript needs, then drafts the changes. It never edits the manuscript.
@@ -98,7 +98,7 @@ page (3,847 hits), so it is not used. Numbered lines that are year ranges or an 
 | # | Decision | Why |
 |---|---|---|
 | I1 | The structural index is **generated** from the `.docx` by a script, never typed by hand. | Several people edit the Word file; a hand copy would drift. |
-| I2 | Sources, in order: Word heading styles; numbered headings accepted only if the number exists in `MODULE_SPEC.md`; `Figure N` / `Table N` / `Appendix` patterns. No bold-text fallback. | Measured above. |
+| I2 | Sources, in order: Word heading styles; numbered headings (a dotted number followed by a word); `Figure N` / `Table N` / `Appendix` patterns. Bullet lines are skipped. No bold-text fallback. Each numbered heading records `in_spec` (does `MODULE_SPEC.md` have that number). | Measured above. Validating against the spec was dropped: the paper's module numbers differ from the spec's (all 14 numbered headings found are `in_spec: false`), which is itself a finding for the agent. |
 | I3 | A small **notes file** (hand-written, keyed by heading text, not number) holds, per section the impact map names: the claim in one line, and the repo files that are its source of truth. Not every section needs a note. | Keeps the semantic part short and stable across renumbering. |
 | I4 | The index stores the `.docx` size and modified time. If they differ from the stored values, the agent regenerates first, or states that it is using an old index. | A silently stale index is worse than none. |
 | I5 | Notes are used to **find** a section only. The agent quotes the real text from the slice, never a note. | A stale summary must not turn into a false "paper already correct". |

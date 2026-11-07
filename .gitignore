@@ -53,6 +53,9 @@
 
 # Regenerated on every /paper-sync run (docs/plans/PAPER_SYNC_AGENT_PLAN.md).
 /docs/thesis/notes/PAPER_SYNC_REPORT.md
+# Paper index (Phase 2A): generated from the manuscript, which is itself git-ignored.
+/docs/thesis/paper-index/paper-index.json
+/docs/thesis/paper-index/paper-text.txt
 
 # The user acceptance answers (docs/thesis/uat/) are the participants' own; only the tool and the blank templates are committed.
 /docs/thesis/uat/ratings.csv
