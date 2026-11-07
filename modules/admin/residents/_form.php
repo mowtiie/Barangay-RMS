@@ -212,8 +212,37 @@ foreach ($households as $h) {
                     <?php endforeach; ?>
                 </select>
             </div>
+
+            <div class="form-group" data-vaccine-detail>
+                <label for="vaccine_date">Date of Latest Dose</label>
+                <input type="date" class="form-input" id="vaccine_date" name="vaccine_date" max="<?= date('Y-m-d') ?>" min="2020-01-01"
+                       value="<?= esc(field_value('vaccine_date', $old, $resident)) ?>">
+            </div>
+
+            <div class="form-group" data-vaccine-detail>
+                <label for="vaccine_brand">Vaccine Brand</label>
+                <select class="form-select" id="vaccine_brand" name="vaccine_brand">
+                    <option value="">-- Select --</option>
+                    <?php foreach (VACCINE_BRANDS as $brand): ?>
+                        <option value="<?= esc($brand) ?>" <?= field_value('vaccine_brand', $old, $resident) === $brand ? 'selected' : '' ?>><?= esc($brand) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
         </div>
     </fieldset>
+
+    <script>
+        (function () {
+            var status = document.getElementById('vaccination_status');
+            var fields = document.querySelectorAll('[data-vaccine-detail]');
+            function sync() {
+                var vaccinated = status.value !== '' && parseInt(status.value, 10) >= 1;
+                fields.forEach(function (f) { f.hidden = !vaccinated; });
+            }
+            status.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
 
     <fieldset class="form-section">
         <legend>Employment, Education &amp; Sectors</legend>

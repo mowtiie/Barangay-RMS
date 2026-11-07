@@ -385,6 +385,12 @@ Lists households and their members. Each household has a household
 number; selecting one shows its resident list. Includes a search
 function. **Does not** absorb revenue/transaction data (see 2.6).
 
+**Vaccine date and brand (2026-11, defense panel).** Next to the vaccination status, Resident Records records the **date and
+brand of the latest dose** (`resident_records.vaccine_date`, `vaccine_brand`; a drop-down of common brands plus Other). They are
+optional, shown only for a vaccinated status (partial, full, booster) and cleared otherwise. The Vaccination Report gains Vaccine
+Brand and Date of Latest Dose columns and a Vaccine brand filter, and the resident's own profile shows them. Barangay Employee
+records keep the status only. Not in the approved data dictionary; confirm with the adviser.
+
 **Postal code (2026-11, defense panel).** `resident_records.postal_code` (4 digits, optional, prefilled 4216 for Lian,
 Batangas) is on the Resident Records form, the Census and the BHW intake, and is shown on the resident's view page. A document request
 keeps its own copy (`document_request.postal_code`, frozen at issue like the address) and the Barangay ID prints it after the place

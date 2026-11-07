@@ -16,7 +16,7 @@ require_resident_login();
 $stmt = $pdo->prepare(
     'SELECT firstname, midname, lastname, email, username, contact_no, dob, gender,
             civil_status, religion, nationality, pob_city, pob_province, national_id_no, sitio, house_no,
-            occupation, voter_status, precinct_no, vaccination_status, image,
+            occupation, voter_status, precinct_no, vaccination_status, vaccine_date, vaccine_brand, image,
             verification_status, residency_status, date_added,
             notify_document_requests, notify_court_reservations, notify_announcements, notify_announcements_email
      FROM resident_records WHERE id = ? AND archive IS NULL'
@@ -320,6 +320,8 @@ require __DIR__ . '/../portal/partials/header.php';
                     $show('Voter Status', $resident['voter_status'] ?? '', true);
                     $show('Precinct Number', $resident['precinct_no'] ?? '', true);
                     $show('Vaccination Status', $resident['vaccination_status_label'] ?? '', true);
+                    $show('Latest Dose', !empty($resident['vaccine_date']) ? format_date($resident['vaccine_date']) : '');
+                    $show('Vaccine Brand', $resident['vaccine_brand'] ?? '');
                     ?>
                 </div>
             </div>

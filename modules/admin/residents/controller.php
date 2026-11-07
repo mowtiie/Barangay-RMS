@@ -159,6 +159,8 @@ function validate_resident_input(array $post, ?string $current_sitio = null): ar
     if ($data['vaccination_status'] !== null && ($data['vaccination_status'] < 0 || $data['vaccination_status'] > 3)) {
         $errors[] = 'Please choose a vaccination status from the list.';
     }
+    [$vaccine_errors, $data['vaccine_date'], $data['vaccine_brand']] = vaccine_details_validate($data['vaccination_status'], $post);
+    $errors = array_merge($errors, $vaccine_errors);
     if ($data['household_id'] !== null) {
         $stmt = $pdo->prepare('SELECT id FROM households WHERE id = ? AND archive IS NULL');
         $stmt->execute([$data['household_id']]);
@@ -223,17 +225,17 @@ function handle_add(): void {
         $stmt = $pdo->prepare(
             'INSERT INTO resident_records
                 (household_id, firstname, midname, lastname, dob, gender, civil_status, religion,
-                 nationality, pob_city, pob_province, email, contact_no, national_id_no, sitio, vaccination_status,
+                 nationality, pob_city, pob_province, email, contact_no, national_id_no, sitio, vaccination_status, vaccine_date, vaccine_brand,
                  occupation, house_no, postal_code, image, voter_status, precinct_no,
                  employment_status, educational_attainment, position_in_family, family_no,
                  is_pwd, is_solo_parent, is_ofw, is_osy, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
             $data['household_id'], $data['firstname'], $data['midname'], $data['lastname'],
             $data['dob'], $data['gender'], $data['civil_status'], $data['religion'],
             $data['nationality'], $data['pob_city'], $data['pob_province'], $data['email'], $data['contact_no'],
-            $data['national_id_no'], $data['sitio'], $data['vaccination_status'],
+            $data['national_id_no'], $data['sitio'], $data['vaccination_status'], $data['vaccine_date'], $data['vaccine_brand'],
             $data['occupation'], $data['house_no'], $data['postal_code'], $image_path, $data['voter_status'], $data['precinct_no'],
             $data['employment_status'], $data['educational_attainment'],
             $data['position_in_family'], $data['family_no'],
@@ -307,7 +309,7 @@ function handle_edit(): void {
             'UPDATE resident_records SET
                 household_id = ?, firstname = ?, midname = ?, lastname = ?, dob = ?, gender = ?,
                 civil_status = ?, religion = ?, nationality = ?, pob_city = ?, pob_province = ?, email = ?, contact_no = ?,
-                national_id_no = ?, sitio = ?, vaccination_status = ?, occupation = ?, house_no = ?, postal_code = ?,
+                national_id_no = ?, sitio = ?, vaccination_status = ?, vaccine_date = ?, vaccine_brand = ?, occupation = ?, house_no = ?, postal_code = ?,
                 image = ?, voter_status = ?, precinct_no = ?,
                 employment_status = ?, educational_attainment = ?, position_in_family = ?, family_no = ?,
                 is_pwd = ?, is_solo_parent = ?, is_ofw = ?, is_osy = ?,
@@ -318,7 +320,7 @@ function handle_edit(): void {
             $data['household_id'], $data['firstname'], $data['midname'], $data['lastname'],
             $data['dob'], $data['gender'], $data['civil_status'], $data['religion'],
             $data['nationality'], $data['pob_city'], $data['pob_province'], $data['email'], $data['contact_no'],
-            $data['national_id_no'], $data['sitio'], $data['vaccination_status'],
+            $data['national_id_no'], $data['sitio'], $data['vaccination_status'], $data['vaccine_date'], $data['vaccine_brand'],
             $data['occupation'], $data['house_no'], $data['postal_code'], $image_path, $data['voter_status'], $data['precinct_no'],
             $data['employment_status'], $data['educational_attainment'],
             $data['position_in_family'], $data['family_no'],

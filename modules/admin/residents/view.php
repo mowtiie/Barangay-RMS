@@ -54,6 +54,7 @@ $sections = [
     ['Civic & Health Records', [
         'Government ID number' => $r['national_id_no'], 'Voter status' => $r['voter_status'],
         'Precinct number' => $r['precinct_no'], 'Vaccination status' => $r['vaccination_status'],
+        'Latest dose' => record_view_date($r['vaccine_date']), 'Vaccine brand' => $r['vaccine_brand'],
     ]],
     ['Employment, Education & Sectors', [
         'Employment status' => $r['employment_status'], 'Highest education reached' => $r['educational_attainment'],
