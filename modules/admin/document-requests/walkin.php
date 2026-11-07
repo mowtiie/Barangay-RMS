@@ -39,21 +39,6 @@ $val = function (string $key, ?string $residentKey = null) use ($old, $picked): 
 $copies_val = (string) ($old['copies'] ?? '1');
 $cash_id = array_search(DOCREQ_PAYMENT_CASH, $payment_types, true);
 $payment_val = (string) ($old['payment_type'] ?? ($cash_id !== false ? $cash_id : ''));
-
-// "Issued today": this counter's quick reprint list.
-$recent = $pdo->prepare(
-    "SELECT dr.id, dr.ref_code, dr.firstname, dr.midname, dr.lastname, dr.issued_at, dr.docreq_purpose, dt.doctype_name,
-            (SELECT COUNT(*) FROM document_copies dc WHERE dc.docreq_id = dr.id) AS copies,
-            (SELECT t.amount FROM transactions t WHERE t.docreq_id = dr.id ORDER BY t.id LIMIT 1) AS amount
-       FROM document_request dr
-       JOIN document_type dt ON dt.id = dr.doc_type
-      WHERE dr.channel = ? AND dr.archive IS NULL AND dr.revoked_at IS NULL
-        AND dr.issued_at >= CURDATE()
-      ORDER BY dr.issued_at DESC, dr.id DESC
-      LIMIT " . DOCREQ_WALKIN_RECENT_LIMIT
-);
-$recent->execute([DOCREQ_CHANNEL_WALKIN]);
-$recent = $recent->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -75,9 +60,6 @@ $recent = $recent->fetchAll();
         .walkin-total { margin: 0 0 var(--spacing-16); color: var(--color-text-light); font-size: var(--font-size-small); }
         .walkin-total strong { color: var(--color-text); }
         .walkin-warning { margin-top: var(--spacing-8); }
-        .walkin-recent { max-width: 1060px; margin: var(--spacing-32) auto 0; }
-        .walkin-recent h2 { font-size: var(--font-size-large); margin-bottom: var(--spacing-12); }
-        .walkin-recent td form { margin: 0; }
         .checkbox-label { display: flex; align-items: center; gap: var(--spacing-8); font-weight: var(--font-weight-normal); }
         input.is-locked, select.is-locked { background: var(--color-surface-2); cursor: not-allowed; }
     </style>
@@ -284,44 +266,6 @@ $recent = $recent->fetchAll();
                         <button type="submit" class="btn btn-primary" data-confirm-label="Issue the document" data-confirm-title="Issue &amp; Print" data-confirm="Issue this document now? It is numbered, the amount collected is recorded in Revenue Records, and it cannot be undone (it can only be revoked).">Issue &amp; Print</button>
                     </div>
                 </form>
-
-                <section class="walkin-recent">
-                    <h2>Issued today</h2>
-                    <?php if (!$recent): ?>
-                        <p class="text-muted">No walk-in documents issued yet today.</p>
-                    <?php else: ?>
-                        <div class="table-container">
-                            <table class="table-striped">
-                                <thead>
-                                    <tr><th>Time</th><th>Ref</th><th>First Name</th><th>Middle Name</th><th>Last Name</th><th>Document</th><th>Purpose</th><th>Copies</th><th>Amount</th><th></th></tr>
-                                </thead>
-                                <tbody>
-                                    <?php foreach ($recent as $r): ?>
-                                        <tr>
-                                            <td><?= esc(format_date($r['issued_at'], 'g:i A')) ?></td>
-                                            <td><a href="view.php?id=<?= (int) $r['id'] ?>"><?= esc($r['ref_code']) ?></a></td>
-                                            <td><?= esc($r['firstname']) ?></td>
-                                            <td><?= esc($r['midname'] ?? '') ?></td>
-                                            <td><?= esc($r['lastname']) ?></td>
-                                            <td><?= esc($r['doctype_name']) ?></td>
-                                            <td><?= esc((string) $r['docreq_purpose']) ?></td>
-                                            <td><?= (int) $r['copies'] ?></td>
-                                            <td>₱<?= peso_plain((float) $r['amount']) ?></td>
-                                            <td>
-                                                <form method="post" action="controller.php?action=reprint&amp;id=<?= (int) $r['id'] ?>">
-                                                    <?= csrf_input() ?>
-                                                    <input type="hidden" name="back" value="walkin">
-                                                    <button type="submit" class="btn btn-secondary btn-sm"
-                                                            data-confirm="Print one more numbered copy of <?= esc($r['ref_code']) ?>?">Reprint</button>
-                                                </form>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    <?php endif; ?>
-                </section>
             </div>
         </div>
     </div>

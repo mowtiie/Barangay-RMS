@@ -380,7 +380,7 @@ use that one as `resident2` below, or register another and verify it.
       details fill and lock → document, purpose, 2 copies → amount =
       fee × 2; change it or tick **Waive the fee** → a reason is required
       → **Issue & Print** → COPY 1 OF 2 / COPY 2 OF 2 on separate pages →
-      listed under **Issued today** → **Reprint** prints "Reprint, Copy 3".
+      listed under **Issued Documents** (filter Issued: Today) → open it → **Reprint (new copy)** prints "Reprint, Copy 3".
       Revenue shows the amount collected with Cash.
 - [ ] The same walk-in shows read-only in that resident's My Documents
       (no download).

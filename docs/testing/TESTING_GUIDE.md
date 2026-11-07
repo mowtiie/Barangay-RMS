@@ -350,7 +350,7 @@ signature check failed (wrong `PAYMONGO_WEBHOOK_SECRET`, see
    fee** → amount 0.00 and a waive reason is required. Payment Method: Cash.
 4. **Issue & Print.** **Expected:** a print job with **COPY 1 OF 2** and
    **COPY 2 OF 2** on separate pages, each with its own QR. Revenue gets
-   the amount collected (Cash). It appears under **Issued today** with
+   the amount collected (Cash). It appears under **Issued Documents** (filter Issued: Today); open it for
    **Reprint** ("Reprint, Copy 3"). In Juan's portal it is listed
    read-only (no download).
 5. Clear the resident and type someone not in the records: works the
