@@ -208,11 +208,22 @@ function render_filter_bar(array $cfg): void
                                aria-label="<?= esc($search['label'] ?? ($search['placeholder'] ?? 'Search')) ?>">
                     </div>
                 <?php endif; ?>
+                <?php foreach ($filters as $f): ?>
+                    <?php if (!empty($f['inline'])): ?>
+                        <select name="<?= esc($f['name']) ?>" id="filter-<?= esc($f['name']) ?>" class="form-select filterbar__inline"
+                                aria-label="<?= esc($f['chip']) ?>">
+                            <?php foreach ($f['options'] as $val => $text): ?>
+                                <option value="<?= esc((string) $val) ?>" <?= (string) $f['value'] === (string) $val ? 'selected' : '' ?>><?= esc($text) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    <?php endif; ?>
+                <?php endforeach; ?>
             </div>
 
-            <?php if ($filters): ?>
+            <?php $panel = array_filter($filters, static fn ($f) => empty($f['inline'])); ?>
+            <?php if ($panel): ?>
                 <div class="filterbar__panel">
-                    <?php foreach ($filters as $f): ?>
+                    <?php foreach ($panel as $f): ?>
                         <div class="form-group">
                             <label for="filter-<?= esc($f['name']) ?>"><?= esc($f['chip']) ?></label>
                             <select name="<?= esc($f['name']) ?>" id="filter-<?= esc($f['name']) ?>" class="form-select">
