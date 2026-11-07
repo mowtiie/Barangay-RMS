@@ -137,8 +137,8 @@ $payment_val = (string) ($old['payment_type'] ?? ($cash_id !== false ? $cash_id 
                                 <input type="text" id="lastname" name="lastname" class="form-input" maxlength="50" required value="<?= esc($val('lastname')) ?>">
                             </div>
                             <div class="form-group">
-                                <label for="dob">Date of birth</label>
-                                <input type="date" id="dob" name="dob" class="form-input" max="<?= date('Y-m-d') ?>" value="<?= esc($val('dob')) ?>">
+                                <label for="dob">Date of birth *</label>
+                                <input type="date" id="dob" name="dob" class="form-input" required max="<?= date('Y-m-d') ?>" value="<?= esc($val('dob')) ?>">
                             </div>
                             <?php // Only what the chosen document prints (includes/document-details.php, DOCREQ_SEX_DOCS). ?>
                             <div class="form-group">
@@ -146,12 +146,12 @@ $payment_val = (string) ($old['payment_type'] ?? ($cash_id !== false ? $cash_id 
                                 <input type="text" id="house_no" name="house_no" class="form-input" maxlength="50" value="<?= esc($val('house_no')) ?>">
                             </div>
                             <div class="form-group">
-                                <label for="sitio">Sitio</label>
-                                <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio')); ?>
+                                <label for="sitio">Sitio *</label>
+                                <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio'), 'form-select', 'required'); ?>
                             </div>
                             <?php $shown_doc = $doc_types[(int) ($old['doc_type'] ?? 0)] ?? ''; ?>
                             <div class="form-group" data-docs="<?= esc(implode('|', DOCREQ_SEX_DOCS)) ?>" <?= in_array($shown_doc, DOCREQ_SEX_DOCS, true) ? '' : 'hidden' ?>>
-                                <label for="sex">Sex</label>
+                                <label for="sex">Sex *</label>
                                 <select id="sex" name="sex" class="form-select">
                                     <option value="">-- Select --</option>
                                     <?php foreach (GENDERS as $o): ?>
@@ -160,8 +160,8 @@ $payment_val = (string) ($old['payment_type'] ?? ($cash_id !== false ? $cash_id 
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label for="civil_status">Civil status</label>
-                                <select id="civil_status" name="civil_status" class="form-select">
+                                <label for="civil_status">Civil status *</label>
+                                <select id="civil_status" name="civil_status" class="form-select" required>
                                     <option value="">-- Select --</option>
                                     <?php foreach (CIVIL_STATUSES as $o): ?>
                                         <option value="<?= esc($o) ?>" <?= $val('civil_status') === $o ? 'selected' : '' ?>><?= esc($o) ?></option>

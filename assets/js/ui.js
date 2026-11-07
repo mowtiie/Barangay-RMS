@@ -3175,6 +3175,7 @@ function initWalkinForm() {
         var name = opt ? (opt.dataset.name || '') : '';
         docFields.forEach(function (group) {
             group.hidden = group.dataset.docs.split('|').indexOf(name) === -1;
+            group.querySelectorAll('select').forEach(function (el) { el.required = !group.hidden; });
         });
     }
     docSel.addEventListener('change', updateDocFields);

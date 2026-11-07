@@ -95,8 +95,8 @@ foreach ($households as $h) {
             </div>
 
             <div class="form-group">
-                <label for="civil_status">Civil Status</label>
-                <select class="form-select" id="civil_status" name="civil_status">
+                <label for="civil_status">Civil Status *</label>
+                <select class="form-select" id="civil_status" name="civil_status" required>
                     <option value="">-- Select --</option>
                     <?php foreach (CIVIL_STATUSES as $cs): ?>
                         <option value="<?= esc($cs) ?>" <?= field_value('civil_status', $old, $resident) === $cs ? 'selected' : '' ?>><?= esc($cs) ?></option>

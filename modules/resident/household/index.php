@@ -115,8 +115,8 @@ require __DIR__ . '/../portal/partials/header.php';
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="civil_status">Civil status</label>
-                        <select id="civil_status" name="civil_status" class="form-select">
+                        <label for="civil_status">Civil status *</label>
+                        <select id="civil_status" name="civil_status" class="form-select" required>
                             <option value="">-- Select --</option>
                             <?php foreach (CIVIL_STATUSES as $c): ?>
                                 <option value="<?= esc($c) ?>" <?= $val('civil_status') === $c ? 'selected' : '' ?>><?= esc($c) ?></option>

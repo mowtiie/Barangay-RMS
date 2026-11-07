@@ -151,7 +151,7 @@ function survey_head_conflict(PDO $pdo, array $data, ?array $match = null): ?str
  *
  * @return array{0: string[], 1: array} [errors, cleaned data]
  */
-function validate_survey_input(array $post, ?string $current_sitio = null): array
+function validate_survey_input(array $post, ?string $current_sitio = null, bool $require_sitio = true): array
 {
     global $pdo;
     $errors = [];
@@ -172,6 +172,8 @@ function validate_survey_input(array $post, ?string $current_sitio = null): arra
     [$d['sitio'], $sitio_error] = sitio_resolve($pdo, $post['sitio'] ?? '', $current_sitio);
     if ($sitio_error) {
         $errors[] = $sitio_error;
+    } elseif ($require_sitio && $d['sitio'] === null) {
+        $errors[] = 'Please choose a sitio.';
     }
     $d['occupation'] = trim($post['occupation'] ?? '') ?: null;
     $d['house_no'] = trim($post['house_no'] ?? '') ?: null;
@@ -206,10 +208,14 @@ function validate_survey_input(array $post, ?string $current_sitio = null): arra
     } else {
         $d['contact_no'] = $contact;
     }
-    if ($d['gender'] !== null && !in_array($d['gender'], GENDERS, true)) {
+    if ($d['gender'] === null) {
+        $errors[] = 'Please choose a gender.';
+    } elseif (!in_array($d['gender'], GENDERS, true)) {
         $errors[] = 'Invalid gender selected.';
     }
-    if ($d['civil_status'] !== null && !in_array($d['civil_status'], CIVIL_STATUSES, true)) {
+    if ($d['civil_status'] === null) {
+        $errors[] = 'Please choose a civil status.';
+    } elseif (!in_array($d['civil_status'], CIVIL_STATUSES, true)) {
         $errors[] = 'Invalid civil status selected.';
     }
     if ($d['voter_status'] !== null && !in_array($d['voter_status'], SURVEY_VOTER_STATUSES, true)) {

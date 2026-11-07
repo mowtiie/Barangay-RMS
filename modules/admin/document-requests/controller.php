@@ -195,11 +195,17 @@ function handle_issue_walkin(): void
     } else {
         $sex = trim((string) ($_POST['sex'] ?? ''));
         $civil = trim((string) ($_POST['civil_status'] ?? ''));
-        if ($sex !== '' && !in_array($sex, GENDERS, true)) {
-            $errors[] = 'Please choose a valid sex.';
+        if (in_array((string) $doc_name, DOCREQ_SEX_DOCS, true) ? !in_array($sex, GENDERS, true) : ($sex !== '' && !in_array($sex, GENDERS, true))) {
+            $errors[] = 'Please choose the applicant\'s sex.';
         }
-        if ($civil !== '' && !in_array($civil, CIVIL_STATUSES, true)) {
-            $errors[] = 'Please choose a valid civil status.';
+        if (!in_array($civil, CIVIL_STATUSES, true)) {
+            $errors[] = 'Please choose the applicant\'s civil status.';
+        }
+        if ($a['dob'] === null) {
+            $errors[] = 'Date of birth is required.';
+        }
+        if (trim((string) ($_POST['sitio'] ?? '')) === '') {
+            $errors[] = 'Please choose the applicant\'s sitio.';
         }
         $details = [
             'address'      => docreq_format_address(mb_substr(trim((string) ($_POST['house_no'] ?? '')), 0, 50), mb_substr(trim((string) ($_POST['sitio'] ?? '')), 0, 50)) ?: null,
