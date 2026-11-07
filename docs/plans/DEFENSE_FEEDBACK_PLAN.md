@@ -137,7 +137,7 @@ Tick an item here in the same commit that does it. Decisions D1 to D8 are tracke
 - Resident Records: [x] R1, [ ] R2, [ ] R3
 - Document Requests: [x] Q1, [x] Q2, [x] Q3, [ ] Q4
 - Revenue: [ ] M1, [ ] M2, [ ] M3, [ ] M4, [ ] M5, [ ] M6
-- Court Reservation: [ ] T1, [ ] T2, [x] T3, [x] T4, [ ] T5, [ ] T6
+- Court Reservation: [x] T1, [ ] T2, [x] T3, [x] T4, [ ] T5, [ ] T6
 - Groupmate's resident-form items: [x] C1, [x] C2, [ ] C3, [x] C4, [ ] C5, [ ] C6
 
 **Downtime Copy removal, what changed:** deleted `includes/read-only.php`, `scripts/tools/downtime-restore.php`, `docs/guides/DOWNTIME_COPY.md`; removed the guard from `includes/init.php`, the banner from the admin navbar and staff login, the read-only branches in backup, retention, OTP, queued email and report export (the "Data source" line), the banner CSS, `READ_ONLY_MODE` from `.env.example` and `docs/guides/ENV.md`, and `config/downtime.json` from `.gitignore`; updated CLAUDE.md, MODULE_SPEC, README, the deployment guide, the before-defense checklist, the defense Q&A and the regression checklist.
@@ -184,3 +184,5 @@ diagram now run submit, then code.
 **G1 follow-up (2026-11-07):** Religion and Nationality are now required on the resident Census, the BHW intake and the admin Resident form (not on My Household, which does not ask for them). Nationality was already prefilled with Filipino. Religion is a type-or-choose box with common religions and **None**; a newborn or anyone with no religion is recorded as None, and the form says so under the box. Older resident records with a blank religion need a value the next time they are edited.
 
 **Voter, sector and house number (2026-11-07, decided with the group):** Voter status is required for a person aged 18 or older (a younger person cannot be a voter, so it stays blank for them), and Precinct number is required when the person is Registered (`input_voter_errors()`, `initVoterRules()`; Census, BHW intake and Resident Records). The four sector checkboxes stay optional: unticked means No, and forcing an answer would collect more health-related data than needed (PWD is sensitive under RA 10173), which is the cheaper side of D8. House number stays optional on the person because the household record already requires its own household number and many houses have no number.
+
+**T1 (2026-11-07, light polish, no flow changes):** on the resident booking page the end time can no longer be earlier than the start time (the end box's minimum follows the start), and a summary line shows the chosen slot ("Sat, Nov 14, 2:00 PM to 4:00 PM (2 hours)") or the same friendly error as T4; My Reservations wraps cleanly on a phone; the staff list has a shorter lead line. This also fixes the read-tick on the policy step (T3), which showed a stray character. If a particular page still looks wrong to you, name it and what bothers you and I will redo that page.

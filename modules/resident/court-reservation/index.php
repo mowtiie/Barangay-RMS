@@ -337,6 +337,7 @@ require __DIR__ . '/../portal/partials/header.php';
                                            value="<?= esc($old['time_end'] ?? '') ?>">
                                 </div>
                             </div>
+                            <p class="booking-summary" id="booking-summary" aria-live="polite" data-date="<?= esc($selDT->format('D, M j')) ?>" hidden></p>
                             <div class="form-help booking-hours-help">Court hours: <?= esc(date('g:i A', strtotime(court_hour_open()))) ?> – <?= esc(date('g:i A', strtotime(court_hour_close()))) ?></div>
 
                             <div class="form-group">
@@ -407,13 +408,13 @@ require __DIR__ . '/../portal/partials/header.php';
     .reservation-card.status--pending-payment { border-left: 4px solid var(--color-warning); }
     .reservation-card.status--expired { border-left: 4px solid var(--color-text-light); }
 
-    .reservation-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--spacing-12); }
+    .reservation-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--spacing-8); margin-bottom: var(--spacing-12); }
     .reservation-date { font-size: var(--font-size-large); font-weight: var(--font-weight-bold); color: var(--color-text); }
     .reservation-time { font-size: var(--font-size-small); color: var(--color-text-light); margin-top: 2px; }
     .reservation-purpose { margin: var(--spacing-12) 0; line-height: 1.5; }
     .reservation-purpose-label { font-size: var(--font-size-small); color: var(--color-text-light); text-transform: uppercase; letter-spacing: 0.5px; font-weight: var(--font-weight-bold); }
     .reservation-purpose-text { margin-top: 4px; font-size: var(--font-size-small); }
-    .reservation-meta { display: flex; justify-content: space-between; font-size: var(--font-size-small); color: var(--color-text-light); margin-top: var(--spacing-12); padding-top: var(--spacing-12); border-top: 1px solid var(--color-border); }
+    .reservation-meta { display: flex; justify-content: space-between; font-size: var(--font-size-small); color: var(--color-text-light); margin-top: var(--spacing-12); padding-top: var(--spacing-12); flex-wrap: wrap; gap: var(--spacing-4) var(--spacing-16); border-top: 1px solid var(--color-border); }
     .reservation-actions { margin-top: var(--spacing-12); }
     .court-policy { margin: var(--spacing-12) 0; padding: var(--spacing-12); border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface-2); font-size: var(--font-size-small); }
     .court-policy h4 { margin: 0 0 var(--spacing-8); }
@@ -423,6 +424,8 @@ require __DIR__ . '/../portal/partials/header.php';
        Scoped here, not in court_calendar_styles(): the staff page shares that. */
     .booking-time-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-12); }
     .booking-hours-help { margin: calc(-1 * var(--spacing-4)) 0 var(--spacing-12); }
+    .booking-summary { margin: 0 0 var(--spacing-8); padding: var(--spacing-8) var(--spacing-12); border-radius: var(--border-radius-md); background: var(--color-surface-2); font-size: var(--font-size-small); font-weight: var(--font-weight-bold); }
+    .booking-summary.is-error { color: var(--color-danger); font-weight: var(--font-weight-normal); }
     .cal-layout { align-items: stretch; }
     .cal-main { display: flex; }
     .cal-main .cal-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
@@ -442,7 +445,7 @@ require __DIR__ . '/../portal/partials/header.php';
     .policy-step-main { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--spacing-4) var(--spacing-8); }
     .policy-status { font-size: var(--font-size-small); color: var(--color-text-light); }
     .policy-status.is-read { color: var(--color-success); font-weight: var(--font-weight-bold); }
-    .policy-status.is-read::before { content: "¹3 "; }
+    .policy-status.is-read::before { content: "\2713 "; }
     @media (max-width: 480px) { .policy-step { flex-wrap: wrap; } .policy-step > .btn { width: 100%; } }
     .court-policy-accept { font-weight: var(--font-weight-bold); }
     .court-policy-accept .policy-step-main { flex-wrap: nowrap; align-items: flex-start; gap: var(--spacing-8); }
@@ -623,6 +626,43 @@ require __DIR__ . '/../portal/partials/header.php';
         </div>
     </div>
 </div>
+
+<script>
+    (function () {
+        var start = document.getElementById('time_start');
+        var end = document.getElementById('time_end');
+        var summary = document.getElementById('booking-summary');
+        if (!start || !end || !summary) { return; }
+
+        function minutes(v) {
+            var p = v.split(':');
+            return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+        }
+        function clock(v) {
+            var m = minutes(v);
+            var h = Math.floor(m / 60);
+            return ((h + 11) % 12 + 1) + ':' + ('0' + (m % 60)).slice(-2) + ' ' + (h < 12 ? 'AM' : 'PM');
+        }
+        function update() {
+            if (start.value) { end.min = start.value; }
+            if (!start.value || !end.value) { summary.hidden = true; return; }
+            summary.hidden = false;
+            var span = minutes(end.value) - minutes(start.value);
+            if (span <= 0) {
+                summary.className = 'booking-summary is-error';
+                summary.textContent = 'Please choose an end time that is after the start time.';
+                return;
+            }
+            var hours = Math.floor(span / 60), mins = span % 60;
+            var length = (hours ? hours + (hours === 1 ? ' hour' : ' hours') : '') + (hours && mins ? ' ' : '') + (mins ? mins + ' minutes' : '');
+            summary.className = 'booking-summary';
+            summary.textContent = summary.dataset.date + ', ' + clock(start.value) + ' to ' + clock(end.value) + ' (' + length + ')';
+        }
+        start.addEventListener('input', update);
+        end.addEventListener('input', update);
+        update();
+    })();
+</script>
 
 <script>
     (function () {
