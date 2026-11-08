@@ -359,6 +359,107 @@ const RELIGION_SUGGESTIONS = [
 ];
 const RELIGION_NONE = 'None';
 
+const CENSUS_OTHER = '__other';
+const NATIONALITY_FILIPINO = 'Filipino';
+const NATIONALITY_DUAL = 'Dual citizen';
+const NATIONALITY_DUAL_MAX = 34; // "Dual citizen (" and ")" take the rest of the 50 characters in resident_records.nationality
+
+/** @return array{0: string, 1: string} [drop-down choice, text for the box under it] */
+function census_nationality_split(string $value, string $typed = ''): array
+{
+    $value = trim($value);
+    if ($value === CENSUS_OTHER || $value === NATIONALITY_DUAL) {
+        return [$value, $typed];
+    }
+    if ($value === '' || $value === NATIONALITY_FILIPINO) {
+        return [NATIONALITY_FILIPINO, ''];
+    }
+    if (preg_match('/^' . preg_quote(NATIONALITY_DUAL, '/') . ' \((.+)\)$/u', $value, $m)) {
+        return [NATIONALITY_DUAL, $m[1]];
+    }
+    return [CENSUS_OTHER, $value];
+}
+
+/** @return array{0: string, 1: string} */
+function census_religion_split(string $value, string $typed = ''): array
+{
+    $value = trim($value);
+    if ($value === CENSUS_OTHER) {
+        return [CENSUS_OTHER, $typed];
+    }
+    if ($value === '' || in_array($value, RELIGION_SUGGESTIONS, true)) {
+        return [$value, ''];
+    }
+    return [CENSUS_OTHER, $value];
+}
+
+/** Religion drop-down with "Other (please specify)" (the census). Staff forms still use render_religion_input(). */
+function render_religion_select(string $value, string $typed = '', string $class = 'form-select'): void
+{
+    [$choice, $text] = census_religion_split($value, $typed);
+    ?>
+    <select id="religion" name="religion" class="<?= esc($class) ?>" required data-req-msg="Choose your religion." data-other-for="religion_other"
+            data-other-hint="Type your religion" data-other-msg="Type your religion.">
+        <option value="">-- Select --</option>
+        <?php foreach (RELIGION_SUGGESTIONS as $r): ?>
+            <option value="<?= esc($r) ?>" <?= $choice === $r ? 'selected' : '' ?>><?= esc($r) ?></option>
+        <?php endforeach; ?>
+        <option value="<?= CENSUS_OTHER ?>" <?= $choice === CENSUS_OTHER ? 'selected' : '' ?>>Other (please specify)</option>
+    </select>
+    <input type="text" id="religion_other" name="religion_other" class="form-input" maxlength="<?= INPUT_TEXT_MAX ?>" autocomplete="off"
+           value="<?= esc($text) ?>" style="display:none; margin-top:var(--spacing-8);">
+    <?php
+}
+
+/** Nationality drop-down: Filipino, Dual citizen (asks for the other citizenship) or Other (please specify). */
+function render_nationality_select(string $value, string $typed = '', string $class = 'form-select'): void
+{
+    [$choice, $text] = census_nationality_split($value, $typed);
+    ?>
+    <select id="nationality" name="nationality" class="<?= esc($class) ?>" required data-req-msg="Choose your nationality." data-other-for="nationality_other"
+            data-other-hint="Type your nationality" data-other-msg="Type your nationality.">
+        <option value="<?= NATIONALITY_FILIPINO ?>" <?= $choice === NATIONALITY_FILIPINO ? 'selected' : '' ?>>Filipino</option>
+        <option value="<?= NATIONALITY_DUAL ?>" <?= $choice === NATIONALITY_DUAL ? 'selected' : '' ?>>Dual citizen</option>
+        <option value="<?= CENSUS_OTHER ?>" <?= $choice === CENSUS_OTHER ? 'selected' : '' ?>>Other (please specify)</option>
+    </select>
+    <input type="text" id="nationality_other" name="nationality_other" class="form-input" maxlength="<?= INPUT_TEXT_MAX ?>" autocomplete="off"
+           value="<?= esc($text) ?>" style="display:none; margin-top:var(--spacing-8);"
+           data-dual-hint="Your other citizenship, e.g. United States" data-dual-max="<?= NATIONALITY_DUAL_MAX ?>">
+    <?php
+}
+
+/**
+ * Turns the census drop-downs into the single text stored today: an "Other" choice becomes the typed text, and Dual citizen
+ * becomes "Dual citizen (other citizenship)". Acts only when the form posted the matching *_other box, so staff forms that
+ * still post plain text are untouched.
+ *
+ * @return array{0: array, 1: string[]} [post with religion and nationality resolved, errors]
+ */
+function census_resolve_other_choices(array $post): array
+{
+    $errors = [];
+    if (array_key_exists('religion_other', $post) && trim((string) ($post['religion'] ?? '')) === CENSUS_OTHER) {
+        $post['religion'] = trim((string) $post['religion_other']);
+    }
+    if (array_key_exists('nationality_other', $post)) {
+        $choice = trim((string) ($post['nationality'] ?? ''));
+        $typed = trim((string) $post['nationality_other']);
+        if ($choice === CENSUS_OTHER) {
+            $post['nationality'] = $typed;
+        } elseif ($choice === NATIONALITY_DUAL) {
+            if ($typed === '') {
+                $errors[] = 'Enter your other citizenship.';
+                $post['nationality'] = NATIONALITY_DUAL;
+            } elseif (mb_strlen($typed) > NATIONALITY_DUAL_MAX) {
+                $errors[] = 'Your other citizenship must be at most ' . NATIONALITY_DUAL_MAX . ' characters.';
+            } else {
+                $post['nationality'] = NATIONALITY_DUAL . ' (' . $typed . ')';
+            }
+        }
+    }
+    return [$post, $errors];
+}
+
 /** Religion is required; a newborn or someone with no religion is recorded as "None". */
 function render_religion_input(string $value, string $class = 'form-input'): void
 {

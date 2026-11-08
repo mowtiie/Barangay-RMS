@@ -155,7 +155,7 @@ function survey_head_conflict(PDO $pdo, array $data, ?array $match = null): ?str
 function validate_survey_input(array $post, ?string $current_sitio = null, bool $full_record = true): array
 {
     global $pdo;
-    $errors = [];
+    [$post, $errors] = census_resolve_other_choices($post);
     $d = [];
 
     $d['firstname'] = trim($post['firstname'] ?? '');
