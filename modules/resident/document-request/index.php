@@ -305,7 +305,7 @@ require __DIR__ . '/../portal/partials/header.php';
                     Issued to <strong><?= esc(trim($resident['firstname'] . ' ' . ($resident['midname'] ? $resident['midname'] . ' ' : '') . $resident['lastname'])) ?></strong><?php
                     if ($resident['dob']): ?> · born <?= esc(format_date($resident['dob'], 'F j, Y')) ?><?php endif;
                     if ($pob !== ''): ?> in <?= esc($pob) ?><?php endif; ?>.
-                    These come from your verified record; to correct them, visit the barangay hall.
+                    These come from your verified record.
                 </p>
 
                 <div class="form-actions">
