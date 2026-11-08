@@ -65,7 +65,7 @@ $payments_in_test_mode = str_starts_with(paymongo_config()['secret_key'], 'sk_te
     <?php foreach (court_policy_groups() as $heading => $paragraphs): ?>
         <h4><?= esc($heading) ?></h4>
         <?php foreach ($paragraphs as $paragraph): ?>
-            <p><?= esc($paragraph) ?></p>
+            <p><?= court_policy_html($paragraph) ?></p>
         <?php endforeach; ?>
     <?php endforeach; ?>
 </div>

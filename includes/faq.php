@@ -118,7 +118,7 @@ function faq_groups(): array
             ],
             [
                 'q' => 'Can I cancel or get a refund?',
-                'a' => esc(implode(' ', court_policy_groups()['Cancelling your reservation'])) . ' '
+                'a' => esc(court_policy_plain(implode(' ', court_policy_groups()['Cancelling your reservation']))) . ' '
                     . 'If the barangay has to cancel or move your reservation, we contact you to arrange a new schedule or a full refund.',
             ],
             [

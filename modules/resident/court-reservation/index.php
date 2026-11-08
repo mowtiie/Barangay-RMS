@@ -362,12 +362,17 @@ require __DIR__ . '/../portal/partials/header.php';
         <?php $policy_accepted_before = ($old['accept_policy'] ?? '') === '1'; ?>
         <section class="court-policy-section" aria-labelledby="reservation-policy-title">
             <div class="court-policy" id="reservation-policy">
-                <h4 id="reservation-policy-title">Reservation policy: please read before you pay</h4>
-                <div class="policy-columns">
+                <h4 id="reservation-policy-title">Reservation policy</h4>
+                <p class="court-policy-lead">Please read this before you pay. The key points are in bold.</p>
+                <?php $policy_icons = ['Payment and confirmation' => '&#128179;', 'Cancelling your reservation' => '&#128683;', 'Changing your date (rescheduling)' => '&#128197;', 'Emergencies' => '&#9888;&#65039;', 'If the barangay cancels or moves your reservation' => '&#127963;&#65039;']; ?>
+                <div class="policy-cards">
                     <?php foreach (court_policy_groups() as $heading => $paragraphs): ?>
-                        <div class="policy-group">
-                            <h5><?= esc($heading) ?></h5>
-                            <?php foreach ($paragraphs as $paragraph): ?><p><?= esc($paragraph) ?></p><?php endforeach; ?>
+                        <div class="policy-card">
+                            <div class="policy-card__head">
+                                <span class="policy-card__icon" aria-hidden="true"><?= $policy_icons[$heading] ?? '&#8505;&#65039;' ?></span>
+                                <h5><?= esc($heading) ?></h5>
+                            </div>
+                            <?php foreach ($paragraphs as $paragraph): ?><p><?= court_policy_html($paragraph) ?></p><?php endforeach; ?>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -429,8 +434,17 @@ require __DIR__ . '/../portal/partials/header.php';
     .booking-next-note { margin: var(--spacing-8) 0 0; font-size: var(--font-size-small); color: var(--color-text-light); }
     .court-policy-section { margin-top: var(--spacing-24); }
     .court-policy-section .court-policy { margin: 0 0 var(--spacing-16); padding: var(--spacing-16); }
-    .policy-columns { column-count: 2; column-gap: var(--spacing-32); }
-    .policy-columns .policy-group { break-inside: avoid; margin-bottom: var(--spacing-16); }
+    .court-policy-section .court-policy h4 { font-size: var(--font-size-large); margin: 0 0 var(--spacing-4); }
+    .court-policy-lead { margin: 0 0 var(--spacing-16); color: var(--color-text-light); }
+    .policy-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-12); margin-bottom: var(--spacing-16); }
+    .policy-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--border-radius-md); padding: var(--spacing-16); }
+    .policy-card:first-child { grid-column: 1 / -1; }
+    .policy-card__head { display: flex; align-items: center; gap: var(--spacing-12); margin-bottom: var(--spacing-8); }
+    .policy-card__icon { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; background: var(--color-surface-2); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
+    .court-policy .policy-card h5 { margin: 0; font-size: var(--font-size-base); }
+    .court-policy .policy-card p { margin: 0 0 var(--spacing-8); line-height: 1.65; font-size: var(--font-size-base); }
+    .court-policy .policy-card p:last-child { margin-bottom: 0; }
+    .policy-card strong { color: var(--color-text); }
     .court-policy-actions { margin-top: 0; }
     .court-policy-fee { margin: var(--spacing-8) 0 0; font-size: var(--font-size-small); }
     .reservation-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: var(--spacing-12); align-items: start; }
@@ -442,7 +456,7 @@ require __DIR__ . '/../portal/partials/header.php';
         .booking-form-wrapper { max-width: 720px; margin: 0 auto; }
     }
     @media (max-width: 899px) {
-        .policy-columns { column-count: 1; }
+        .policy-cards { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 640px) {
         .court-policy-actions { flex-direction: column; align-items: stretch; }
@@ -621,7 +635,7 @@ require __DIR__ . '/../portal/partials/header.php';
             <?php foreach (court_policy_groups() as $heading => $points): ?>
                 <div class="policy-group">
                     <h3><?= esc($heading) ?></h3>
-                    <?php foreach ($points as $point): ?><p><?= esc($point) ?></p><?php endforeach; ?>
+                    <?php foreach ($points as $point): ?><p><?= court_policy_html($point) ?></p><?php endforeach; ?>
                 </div>
             <?php endforeach; ?>
         </div>
