@@ -2511,7 +2511,6 @@ function initDocreqForm() {
     var summary = form.querySelector('[data-summary]');
     var summaryFee = form.querySelector('[data-summary-fee]');
     var summaryValidity = form.querySelector('[data-summary-validity]');
-    var payNote = form.querySelector('[data-pay-note]');
     var emergency = form.querySelector('[data-emergency]'); // Barangay ID only (2026-10)
     var button = form.querySelector('[data-submit-label]');
     var warning = form.querySelector('[data-dup-warning]');
@@ -2534,7 +2533,6 @@ function initDocreqForm() {
             summaryFee.textContent = fee > 0 ? peso(fee) : 'Free';
             summaryValidity.textContent = months > 0 ? months + ' month' + (months === 1 ? '' : 's') : 'Does not expire';
         }
-        payNote.hidden = !(chosen && fee > 0);
         if (emergency) {
             var isId = !!(chosen && opt.dataset.name === 'Barangay ID');
             emergency.hidden = !isId;

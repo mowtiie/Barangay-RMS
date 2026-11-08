@@ -149,8 +149,7 @@ require __DIR__ . '/../portal/partials/header.php';
 
     .docreq-issued-to { margin: 0 0 var(--spacing-16); font-size: var(--font-size-small); color: var(--color-text-light); }
     .docreq-issued-to strong { color: var(--color-text); }
-    .docreq-pay-note { margin: var(--spacing-8) 0 0; font-size: var(--font-size-small); color: var(--color-text-light); }
-    .docreq-pay-note[hidden], [data-dup-warning][hidden], [data-emergency][hidden] { display: none; }
+    [data-dup-warning][hidden], [data-emergency][hidden] { display: none; }
     .form-row { display: flex; gap: var(--spacing-16); flex-wrap: wrap; }
     .form-row-2col > .form-group { flex: 1; min-width: 200px; }
 
@@ -313,9 +312,6 @@ require __DIR__ . '/../portal/partials/header.php';
                     <button type="submit" class="btn btn-primary" data-submit-label data-confirm-label="Submit request" data-confirm-title="Submit your request" data-confirm="Submit this request? If the document has a fee you will be taken to PayMongo to pay it. A free document is issued right away.">Get Document</button>
                     <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-secondary">Cancel</a>
                 </div>
-                <p class="docreq-pay-note" data-pay-note hidden>
-                    Next you'll pay online through PayMongo. Your document is issued as soon as the payment goes through.
-                </p>
             </form>
         </div>
     <?php endif; ?>
