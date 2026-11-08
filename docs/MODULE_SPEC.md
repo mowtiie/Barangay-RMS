@@ -33,11 +33,17 @@ Resident views their request(s) and sees status: **Submission →
 Evaluation → Completed**. Once "Completed," resident can download a
 digital copy of the released document.
 
+> REVISION (2026-11, defense panel design review): the Document Request page is two tabs, **Request a Document**
+> (the form on the left, a live "Your document" card on the right with fee, validity, who it is issued to and the
+> button, which appears once a document is chosen) and **My Documents** (cards with a large "Valid until" date and a
+> Print button; tags only for what needs attention, such as "Expires in 12 days" or "Issued at the hall"). The request
+> details page is one panel: Payment, Dates (including when the details are erased) and a full-width Print button at
+> the bottom. Empty required fields turn red with a message, on leaving the field and on submit.
 > REVISION (2026-10, Phase 5): now **My Documents**, at the bottom of the
 > Document Request page. Each issued online document can be printed as
-> many times as needed. **Print a copy** (counted under a row lock) makes a numbered copy ("Copy 2")
-> with its own QR code; it can be reopened for 15 minutes, after that
-> another print is another copy. There is no copy limit (adviser, 2026-10).
+> many times as needed. **Print** opens a printable sheet with its own QR code (each print is recorded behind the
+> scenes, and a print page expires after 15 minutes). There is no print limit (adviser, 2026-10), and the resident
+> screens and the printed sheet no longer say "copy".
 > Printing stops when the document expires, its details are erased (data retention), or it
 > is revoked. Walk-in documents issued to
 > the resident are listed read-only.
