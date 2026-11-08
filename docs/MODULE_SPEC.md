@@ -93,6 +93,12 @@ in person by a BHW, who encodes on their behalf (`submitted_via =
 > a staff-edited Settings list under `docs/plans/RELIGION_SETTINGS_PLAN.md` (new table, confirm with the adviser).
 > The voter rules are unchanged: status from age 18, precinct number for a registered voter.
 
+> REVISION (2026-11, design review of My Household): two tabs, **Report a person** (three numbered cards, red messages on
+> empty required fields, a sticky Send bar on phones) and **Reports sent** (a count on the tab; each report shows the
+> name, role, a status chip, the dates and, for Not accepted, the reason). After sending, the resident lands on Reports
+> sent. A resident who cannot report sees one notice and no tabs. The notes about the census and about correcting
+> someone already on file were removed from the page; staff still compare a repeat report with the record.
+
 ### 1.1.4 Court Reservation
 Calendar shows real-time availability: booked dates, dates blocked for
 barangay events/holidays, and open dates. Resident picks a date/time
