@@ -101,6 +101,19 @@ in-app notification.
 > `docs/plans/COURT_REVISION_PLAN.md`. All five phases done 2026-10-06; adviser
 > sign-offs pending (that plan's §13).
 
+### My Profile (resident)
+Supporting page in the resident menu, no module number. Three tabs:
+- **My Details** (read-only, from the verified record): Contact, Personal information, Residency, Government ID and
+  voting, Health, as collapsible groups that all start open. A field with no value is not shown; one line under the
+  group lists what is not on record. The two sensitive groups are masked until the group's own button is pressed
+  (they hide again after 15 seconds). Email and phone number have a Change link to Security.
+- **Notifications**: the four SMS and email switches, each reading On or Off. Save stays disabled until a switch
+  changes, and leaving with unsaved changes warns.
+- **Security**: change password, change email (confirmed with a code sent to the new address) and
+  **change phone number** (2026-11, new: current password and the new number, no code; the old email gets the usual
+  notice and remembered devices are signed out). The phone change is not in the approved spec, confirm with the
+  adviser. Then the Remembered Devices list.
+
 ### 1.2 Chatbot
 Automated FAQ assistant embedded in the resident portal, answers
 common questions, guides users through the document-request flow,
