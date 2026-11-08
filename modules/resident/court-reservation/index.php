@@ -307,21 +307,21 @@ require __DIR__ . '/../portal/partials/header.php';
                             </div>
                         <?php endif; ?>
 
-                        <form method="post" action="controller.php" id="booking-form">
+                        <form method="post" action="controller.php" id="booking-form" data-required-blur data-required-submit>
                             <?= csrf_input() ?>
                             <input type="hidden" name="reservation_date" value="<?= esc($selectedDate) ?>">
 
                             <div class="booking-time-row">
                                 <div class="form-group">
                                     <label for="time_start">Start time *</label>
-                                    <input type="time" id="time_start" name="time_start" class="form-input" required
+                                    <input type="time" id="time_start" name="time_start" class="form-input" required data-req-msg="Choose a start time."
                                            min="<?= esc(court_hour_open()) ?>" max="<?= esc(court_hour_close()) ?>"
                                            value="<?= esc($old['time_start'] ?? '') ?>">
                                 </div>
 
                                 <div class="form-group">
                                     <label for="time_end">End time *</label>
-                                    <input type="time" id="time_end" name="time_end" class="form-input" required
+                                    <input type="time" id="time_end" name="time_end" class="form-input" required data-req-msg="Choose an end time."
                                            min="<?= esc(court_hour_open()) ?>" max="<?= esc(court_hour_close()) ?>"
                                            value="<?= esc($old['time_end'] ?? '') ?>">
                                 </div>
@@ -330,7 +330,7 @@ require __DIR__ . '/../portal/partials/header.php';
 
                             <div class="form-group">
                                 <label for="purpose">Purpose *</label>
-                                <textarea id="purpose" name="purpose" class="form-input" rows="2" required
+                                <textarea id="purpose" name="purpose" class="form-input" rows="2" required data-req-msg="Enter what the court is for."
                                           placeholder="e.g. Basketball league, birthday celebration, community meeting"><?= esc($old['purpose'] ?? '') ?></textarea>
                             </div>
 
@@ -371,7 +371,7 @@ require __DIR__ . '/../portal/partials/header.php';
                     <div class="court-checkout__total">₱<?= esc(peso_plain($court_fee)) ?></div>
                 </div>
                 <label class="court-checkout__agree" for="accept_policy">
-                    <input type="checkbox" id="accept_policy" name="accept_policy" value="1" form="booking-form" required <?= $policy_accepted_before ? 'checked' : '' ?>>
+                    <input type="checkbox" id="accept_policy" name="accept_policy" value="1" form="booking-form" required data-req-msg="Tick the box to agree to the reservation policy." <?= $policy_accepted_before ? 'checked' : '' ?>>
                     <span>I have read and agree to the reservation policy.</span>
                 </label>
                 <button type="submit" form="booking-form" class="btn btn-primary">Continue to payment &middot; ₱<?= esc(peso_plain($court_fee)) ?></button>
@@ -439,6 +439,7 @@ require __DIR__ . '/../portal/partials/header.php';
     .court-checkout__agree { display: flex; align-items: flex-start; gap: var(--spacing-8); margin-bottom: var(--spacing-16); cursor: pointer; }
     .court-checkout__agree input { margin-top: 4px; width: 18px; height: 18px; flex-shrink: 0; }
     .court-checkout .btn { width: 100%; min-height: 48px; font-size: var(--font-size-base); }
+    .court-checkout__agree + .field-msg { margin: calc(-1 * var(--spacing-8)) 0 var(--spacing-12); }
     .court-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--spacing-12); margin-bottom: var(--spacing-16); }
     .court-toolbar .btn-link { min-height: 44px; }
     .court-filter { display: flex; flex-wrap: wrap; gap: var(--spacing-8); }
