@@ -43,13 +43,8 @@ $val = function (string $key) use ($old, $resident, $is_pending, $my_sub_data) {
     return $resident[$key] ?? '';
 };
 
-/** ' is-prefilled' when the field is showing the resident's own saved value (not a failed re-submit). */
-$pf = function (string $key) use ($old, $resident, $is_pending): string {
-    return !$is_pending && !array_key_exists($key, $old) && trim((string) ($resident[$key] ?? '')) !== '' ? ' is-prefilled' : '';
-};
-
 $submitted = isset($_GET['submitted']);
-$has_prefill = !$is_pending && !array_key_exists('firstname', $old) && trim((string) ($resident['firstname'] ?? '')) !== '';
+$submit_label = $is_pending ? 'Update census' : 'Submit census';
 
 $page_title = 'Resident Census | ' . BARANGAY_NAME;
 $active = 'survey';
@@ -57,46 +52,109 @@ require __DIR__ . '/../portal/partials/header.php';
 ?>
 
 <style>
-    .survey-wrap { max-width: 760px; margin: 0 auto; }
-    .survey-section { border: 1px solid var(--color-border); border-radius: var(--border-radius-md); padding: var(--spacing-16) var(--spacing-24) var(--spacing-8); margin: 0 0 var(--spacing-24); min-width: 0; }
-    .survey-section legend { font-weight: var(--font-weight-bold); font-size: var(--font-size-large); padding: 0 var(--spacing-8); }
-    .survey-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--spacing-16); }
-    .survey-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .survey-wrap .form-input.is-prefilled,
-    .survey-wrap .form-select.is-prefilled { border-left: 3px solid var(--color-primary); }
-    .survey-status { border: 1px solid var(--color-border); border-left-width: 4px; border-radius: var(--border-radius-md); background: var(--color-surface); padding: var(--spacing-16); margin: 0 0 var(--spacing-24); }
+    .survey-wrap {
+        --p-btn: #047857;
+        --p-border: #bcc5d3;
+        --p-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.06);
+        max-width: 920px;
+        margin: 0 auto;
+    }
+    :root[data-theme="dark"] .survey-wrap { --p-border: #3d5073; --p-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .survey-wrap { --p-border: #3d5073; --p-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+    }
+    .survey-wrap .page-header .survey-subtitle { margin: var(--spacing-4) 0 0; font-size: 16px; color: var(--color-text-light); }
+    .survey-wrap .page-header { margin-bottom: var(--spacing-24); }
+    .survey-wrap .btn-primary { background-color: var(--p-btn); border-color: var(--p-btn); }
+    .survey-wrap .btn { min-height: 44px; }
+
+    .survey-status {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--spacing-16);
+        margin: 0 0 var(--spacing-24);
+        padding: var(--spacing-16) var(--spacing-24);
+        border: 1px solid var(--p-border);
+        border-left-width: 4px;
+        border-radius: var(--border-radius-md);
+        background: var(--color-surface);
+        box-shadow: var(--p-shadow);
+    }
     .survey-status--pending { border-left-color: var(--color-warning); }
     .survey-status--verified { border-left-color: var(--color-success); }
     .survey-status--rejected { border-left-color: var(--color-danger); }
-    .survey-status-head { display: flex; gap: var(--spacing-12); align-items: center; flex-wrap: wrap; margin-bottom: var(--spacing-8); }
-    .survey-status p { margin: 0 0 var(--spacing-8); }
-    .survey-status p:last-child { margin-bottom: 0; }
-    .survey-done { text-align: center; padding: var(--spacing-48) var(--spacing-24); }
-    .survey-done-icon { font-size: 48px; margin-bottom: var(--spacing-16); }
-    .survey-done ol { text-align: left; display: inline-block; margin: var(--spacing-16) 0; line-height: 1.7; }
+    .survey-status-main { flex: 1 1 320px; min-width: 0; }
+    .survey-status-head { display: flex; gap: var(--spacing-12); align-items: center; flex-wrap: wrap; margin-bottom: var(--spacing-4); font-size: 16px; font-weight: var(--font-weight-bold); }
+    .survey-status p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text-light); }
+    .survey-status p.survey-status-what { margin-bottom: var(--spacing-4); font-size: 16px; color: var(--color-text); }
+    .survey-chip { display: inline-flex; align-items: center; padding: 2px 10px; border: 1px solid transparent; border-radius: 999px; font-size: 13px; font-weight: var(--font-weight-bold); }
+    .survey-chip--verified { background: var(--alert-success-bg); color: var(--alert-success-text); border-color: var(--color-success); }
+    .survey-chip--pending { background: var(--alert-warning-bg); color: var(--alert-warning-text); }
+    .survey-chip--rejected { background: var(--alert-error-bg); color: var(--alert-error-text); }
+
+    .survey-required-note { margin: 0 0 var(--spacing-24); font-size: 14px; color: var(--color-text-light); }
+
+    .survey-card {
+        margin: 0 0 var(--spacing-16);
+        border: 1px solid var(--p-border);
+        border-radius: var(--border-radius-md);
+        background: var(--color-surface);
+        box-shadow: var(--p-shadow);
+        overflow: hidden;
+    }
+    .survey-card-head {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-12);
+        min-height: 52px;
+        padding: var(--spacing-8) var(--spacing-16);
+        background: var(--color-surface-2);
+        border-bottom: 1px solid var(--p-border);
+        font-size: 16px;
+        font-weight: var(--font-weight-bold);
+    }
+    .survey-card-head small { font-weight: 400; font-size: 14px; color: var(--color-text-light); }
+    .survey-num { flex: 0 0 auto; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--p-btn); color: #fff; font-size: 14px; font-weight: var(--font-weight-bold); }
+    .survey-card-body { padding: var(--spacing-16) var(--spacing-16) 0; }
+    .survey-card-note { margin: 0 0 var(--spacing-16); font-size: 14px; line-height: 1.5; color: var(--color-text-light); }
+
+    .survey-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--spacing-16); }
+    .survey-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .survey-wrap .form-input, .survey-wrap .form-select { min-height: 44px; }
+    .survey-wrap .form-help, .survey-wrap small.text-muted { font-size: 14px; }
+    .survey-wrap input[type="file"] { min-height: 44px; }
+
+    .survey-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-12); margin-top: var(--spacing-24); }
+
+    .survey-done { padding: var(--spacing-32) var(--spacing-24); }
+    .survey-done-icon { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto var(--spacing-16); border-radius: 50%; background: var(--alert-success-bg); color: var(--alert-success-text); }
+    .survey-done h2, .survey-done > p { text-align: center; }
+    .survey-done ol { margin: var(--spacing-16) auto; max-width: 460px; line-height: 1.7; }
     .survey-done .form-actions { justify-content: center; }
+
     @media (max-width: 700px) {
         .survey-grid, .survey-grid--3 { grid-template-columns: minmax(0, 1fr); }
-        .survey-section { padding: var(--spacing-16) var(--spacing-16) var(--spacing-8); }
+        .survey-status { padding: var(--spacing-16); }
+        .survey-actions { position: sticky; bottom: 0; z-index: 5; margin: var(--spacing-8) calc(-1 * var(--spacing-16)) 0; padding: var(--spacing-12) var(--spacing-16); background: var(--color-surface); border-top: 1px solid var(--p-border); box-shadow: 0 -2px 6px rgba(15, 23, 42, 0.12); }
+        .survey-actions .btn-primary { flex: 1 1 auto; }
     }
 </style>
 
+<div class="survey-wrap">
+
 <div class="page-header">
     <h1>Resident Census</h1>
-    <?php if (!$submitted): ?>
-        <p class="text-muted">
-            Takes about 3 minutes. It keeps your barangay record accurate and up to date.
-            Barangay staff review every answer before anything in the official record changes,
-            and your details are used only for barangay records.
-            <?php if ($has_prefill): ?>Fields with a blue edge are already on file; please correct anything out of date.<?php endif; ?>
-        </p>
+    <?php if ($my_sub && !$submitted): ?>
+        <p class="survey-subtitle">Takes about 3 minutes. Staff review your answers before your record changes.</p>
     <?php endif; ?>
 </div>
 
-<div class="survey-wrap">
 <?php if ($submitted): ?>
     <div class="section survey-done">
-        <div class="survey-done-icon" aria-hidden="true">&#9989;</div>
+        <div class="survey-done-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
         <h2><?= $_GET['submitted'] === 'updated' ? 'Census updated' : 'Census submitted' ?></h2>
         <p class="text-muted"><?= $_GET['submitted'] === 'updated' ? 'Your changes replaced your earlier answers, which were still waiting for review.' : 'Thank you.' ?> Here's what happens next:</p>
         <ol>
@@ -127,152 +185,172 @@ require __DIR__ . '/../portal/partials/header.php';
         $sub_label = $sub_status === VERIFICATION_VERIFIED ? 'Approved' : ($sub_status === VERIFICATION_REJECTED ? 'Not accepted' : 'Waiting for review');
         ?>
         <div class="survey-status survey-status--<?= $sub_class ?>">
-            <div class="survey-status-head">
-                <strong>Your census</strong>
-                <span class="badge" style="background-color:<?= survey_status_badge_color($sub_status) ?>;"><?= esc($sub_label) ?></span>
-            </div>
-            <?php if ($is_pending): ?>
-                <p>We received it on <?= esc(format_date($my_sub['date_added'], 'M j, Y')) ?>. Barangay staff will review it soon.</p>
-                <p class="text-muted">Need to change something? Edit the answers below and save: it replaces this census, so you won't file a second one.</p>
-            <?php elseif ($sub_status === VERIFICATION_VERIFIED): ?>
-                <p>Approved on <?= esc(format_date($my_sub['verified_date'] ?? $my_sub['date_added'], 'M j, Y')) ?>. Your barangay record has been updated.</p>
-                <p class="text-muted">Submit again below only if your details change.</p>
-            <?php else: ?>
-                <p>Reviewed on <?= esc(format_date($my_sub['verified_date'] ?? $my_sub['date_added'], 'M j, Y')) ?> and not accepted.</p>
-                <?php if (!empty($my_sub_data['_review_note'])): ?>
-                    <p><strong>Reason from the barangay:</strong> <?= esc($my_sub_data['_review_note']) ?></p>
+            <div class="survey-status-main">
+                <div class="survey-status-head">
+                    Your census
+                    <span class="survey-chip survey-chip--<?= $sub_class ?>"><?= esc($sub_label) ?></span>
+                </div>
+                <?php if ($is_pending): ?>
+                    <p class="survey-status-what">We received it on <?= esc(format_date($my_sub['date_added'], 'M j, Y')) ?>. Barangay staff will review it soon.</p>
+                    <p>Need to change something? Edit your answers below and save. It replaces this census, so you won't file a second one.</p>
+                <?php elseif ($sub_status === VERIFICATION_VERIFIED): ?>
+                    <p class="survey-status-what">Approved on <?= esc(format_date($my_sub['verified_date'] ?? $my_sub['date_added'], 'M j, Y')) ?>. Your barangay record has been updated.</p>
+                    <p>Only submit it again if your details change.</p>
+                <?php else: ?>
+                    <p class="survey-status-what">Reviewed on <?= esc(format_date($my_sub['verified_date'] ?? $my_sub['date_added'], 'M j, Y')) ?> and not accepted.</p>
+                    <?php if (!empty($my_sub_data['_review_note'])): ?>
+                        <p><strong>Reason from the barangay:</strong> <?= esc($my_sub_data['_review_note']) ?></p>
+                    <?php endif; ?>
+                    <p>Please correct it below and submit again, or visit the barangay hall for help.</p>
                 <?php endif; ?>
-                <p class="text-muted">Please correct it below and submit again, or visit the barangay hall for help.</p>
-            <?php endif; ?>
+            </div>
         </div>
     <?php endif; ?>
+
+    <p class="survey-required-note">* means required. Everything else is optional.</p>
 
     <form method="post" action="controller.php" id="survey-form" data-warn-unsaved enctype="multipart/form-data">
         <?= csrf_input() ?>
 
-        <fieldset class="survey-section">
-            <legend>Personal information</legend>
-            <div class="survey-grid survey-grid--3">
-                <div class="form-group">
-                    <label for="firstname">First name *</label>
-                    <input type="text" id="firstname" name="firstname" class="form-input<?= $pf('firstname') ?>" value="<?= esc($val('firstname')) ?>" required maxlength="50">
-                </div>
-                <div class="form-group">
-                    <label for="midname">Middle name</label>
-                    <input type="text" id="midname" name="midname" class="form-input<?= $pf('midname') ?>" value="<?= esc($val('midname')) ?>" maxlength="50">
-                </div>
-                <div class="form-group">
-                    <label for="lastname">Last name *</label>
-                    <input type="text" id="lastname" name="lastname" class="form-input<?= $pf('lastname') ?>" value="<?= esc($val('lastname')) ?>" required maxlength="50">
-                </div>
-                <div class="form-group">
-                    <label for="dob">Date of birth *</label>
-                    <input type="date" id="dob" name="dob" class="form-input<?= $pf('dob') ?>" value="<?= esc(substr((string) $val('dob'), 0, 10)) ?>" max="<?= date('Y-m-d') ?>" required>
-                </div>
-                <div class="form-group">
-                    <label for="gender">Gender *</label>
-                    <select id="gender" name="gender" class="form-select<?= $pf('gender') ?>" required>
-                        <option value="">-- Select --</option>
-                        <?php foreach (GENDERS as $g): ?>
-                            <option value="<?= esc($g) ?>" <?= $val('gender') === $g ? 'selected' : '' ?>><?= esc($g) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="civil_status">Civil status *</label>
-                    <select id="civil_status" name="civil_status" class="form-select<?= $pf('civil_status') ?>" required>
-                        <option value="">-- Select --</option>
-                        <?php foreach (CIVIL_STATUSES as $cs): ?>
-                            <option value="<?= esc($cs) ?>" <?= $val('civil_status') === $cs ? 'selected' : '' ?>><?= esc($cs) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-            </div>
-        </fieldset>
-
-        <fieldset class="survey-section">
-            <legend>Background</legend>
-            <div class="survey-grid">
-                <div class="form-group">
-                    <label for="religion">Religion *</label>
-                    <?php render_religion_input($val('religion'), 'form-input' . $pf('religion')); ?>
-                </div>
-                <div class="form-group">
-                    <label for="nationality">Nationality *</label>
-                    <input type="text" id="nationality" name="nationality" maxlength="50" required class="form-input<?= $pf('nationality') ?>" value="<?= esc($val('nationality') ?: 'Filipino') ?>">
-                </div>
-                <?php render_pob_fields($val('pob_city'), $val('pob_province'), '', [
-                    'hint'             => 'Where you were born, not where you live now.',
-                    'default_province' => 'Batangas',
-                    'home_city'        => 'Lian',
-                ]); ?>
-                <div class="form-group">
-                    <label for="occupation">Occupation</label>
-                    <input type="text" id="occupation" name="occupation" maxlength="255" class="form-input<?= $pf('occupation') ?>" value="<?= esc($val('occupation')) ?>">
-                    <span class="form-help">Write "None" or "Student" if it applies.</span>
+        <section class="survey-card">
+            <div class="survey-card-head"><span class="survey-num">1</span>Personal information</div>
+            <div class="survey-card-body">
+                <div class="survey-grid survey-grid--3">
+                    <div class="form-group">
+                        <label for="firstname">First name *</label>
+                        <input type="text" id="firstname" name="firstname" class="form-input" value="<?= esc($val('firstname')) ?>" required maxlength="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="midname">Middle name</label>
+                        <input type="text" id="midname" name="midname" class="form-input" value="<?= esc($val('midname')) ?>" maxlength="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="lastname">Last name *</label>
+                        <input type="text" id="lastname" name="lastname" class="form-input" value="<?= esc($val('lastname')) ?>" required maxlength="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="dob">Date of birth *</label>
+                        <input type="date" id="dob" name="dob" class="form-input" value="<?= esc(substr((string) $val('dob'), 0, 10)) ?>" max="<?= date('Y-m-d') ?>" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="gender">Gender *</label>
+                        <select id="gender" name="gender" class="form-select" required>
+                            <option value="">-- Select --</option>
+                            <?php foreach (GENDERS as $g): ?>
+                                <option value="<?= esc($g) ?>" <?= $val('gender') === $g ? 'selected' : '' ?>><?= esc($g) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="civil_status">Civil status *</label>
+                        <select id="civil_status" name="civil_status" class="form-select" required>
+                            <option value="">-- Select --</option>
+                            <?php foreach (CIVIL_STATUSES as $cs): ?>
+                                <option value="<?= esc($cs) ?>" <?= $val('civil_status') === $cs ? 'selected' : '' ?>><?= esc($cs) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                 </div>
             </div>
-        </fieldset>
+        </section>
 
-        <fieldset class="survey-section">
-            <legend>Contact and address</legend>
-            <div class="survey-grid">
-                <div class="form-group">
-                    <label for="contact_no">Contact number</label>
-                    <input type="text" id="contact_no" name="contact_no" maxlength="20" class="form-input<?= $pf('contact_no') ?>" value="<?= esc($val('contact_no')) ?>" inputmode="tel">
-                    <span class="form-help">Optional. Used if the barangay needs to reach you.</span>
-                </div>
-                <div class="form-group">
-                    <label for="national_id_no">Government ID number</label>
-                    <input type="text" id="national_id_no" name="national_id_no" maxlength="50" class="form-input<?= $pf('national_id_no') ?>" value="<?= esc($val('national_id_no')) ?>">
-                    <span class="form-help">Optional. For example your PhilSys, UMID or driver's license number.</span>
-                </div>
-                <div class="form-group">
-                    <label for="sitio">Sitio *</label>
-                    <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio'), 'form-select' . $pf('sitio'), 'required'); ?>
-                    <span class="form-help">The part of the barangay where you live.</span>
-                </div>
-                <div class="form-group">
-                    <label for="house_no">House number</label>
-                    <input type="text" id="house_no" name="house_no" maxlength="50" class="form-input<?= $pf('house_no') ?>" value="<?= esc($val('house_no')) ?>">
-                </div>
-                <div class="form-group">
-                    <label for="postal_code">Postal code</label>
-                    <input type="text" id="postal_code" name="postal_code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="4 digits, for example <?= esc(DEFAULT_POSTAL_CODE) ?>" class="form-input<?= $pf('postal_code') ?>" value="<?= esc($val('postal_code') ?: DEFAULT_POSTAL_CODE) ?>">
+        <section class="survey-card">
+            <div class="survey-card-head"><span class="survey-num">2</span>Background</div>
+            <div class="survey-card-body">
+                <div class="survey-grid">
+                    <div class="form-group">
+                        <label for="religion">Religion *</label>
+                        <?php render_religion_input($val('religion')); ?>
+                    </div>
+                    <div class="form-group">
+                        <label for="nationality">Nationality *</label>
+                        <input type="text" id="nationality" name="nationality" maxlength="50" required class="form-input" value="<?= esc($val('nationality') ?: 'Filipino') ?>">
+                    </div>
+                    <?php render_pob_fields($val('pob_city'), $val('pob_province'), '', [
+                        'hint'             => 'Where you were born, not where you live now.',
+                        'default_province' => 'Batangas',
+                        'home_city'        => 'Lian',
+                    ]); ?>
+                    <div class="form-group">
+                        <label for="occupation">Occupation</label>
+                        <input type="text" id="occupation" name="occupation" maxlength="255" class="form-input" value="<?= esc($val('occupation')) ?>">
+                        <span class="form-help">Write "None" or "Student" if it applies.</span>
+                    </div>
                 </div>
             </div>
-        </fieldset>
+        </section>
 
-        <fieldset class="survey-section">
-            <legend>Work, education and sectors</legend>
-            <div class="survey-grid">
-                <?php render_census_extra_fields($val); // includes/census-fields.php ?>
-            </div>
-        </fieldset>
-
-        <fieldset class="survey-section">
-            <legend>Voter information and ID photo</legend>
-            <div class="survey-grid">
-                <div class="form-group">
-                    <label for="voter_status">Voter status</label>
-                    <select id="voter_status" name="voter_status" class="form-select<?= $pf('voter_status') ?>">
-                        <option value="">-- Select --</option>
-                        <?php foreach (SURVEY_VOTER_STATUSES as $vs): ?>
-                            <option value="<?= esc($vs) ?>" <?= $val('voter_status') === $vs ? 'selected' : '' ?>><?= esc($vs) ?></option>
-                        <?php endforeach; ?>
-                    </select>
+        <section class="survey-card">
+            <div class="survey-card-head"><span class="survey-num">3</span>Contact and address</div>
+            <div class="survey-card-body">
+                <div class="survey-grid">
+                    <div class="form-group">
+                        <label for="contact_no">Contact number</label>
+                        <input type="text" id="contact_no" name="contact_no" maxlength="20" class="form-input" value="<?= esc($val('contact_no')) ?>" inputmode="tel">
+                        <span class="form-help">Optional. Used if the barangay needs to reach you.</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="national_id_no">Government ID number</label>
+                        <input type="text" id="national_id_no" name="national_id_no" maxlength="50" class="form-input" value="<?= esc($val('national_id_no')) ?>">
+                        <span class="form-help">Optional. For example your PhilSys, UMID or driver's license number.</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="sitio">Sitio *</label>
+                        <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio'), 'form-select', 'required'); ?>
+                        <span class="form-help">The part of the barangay where you live.</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="house_no">House number</label>
+                        <input type="text" id="house_no" name="house_no" maxlength="50" class="form-input" value="<?= esc($val('house_no')) ?>">
+                    </div>
+                    <div class="form-group">
+                        <label for="postal_code">Postal code</label>
+                        <input type="text" id="postal_code" name="postal_code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="4 digits, for example <?= esc(DEFAULT_POSTAL_CODE) ?>" class="form-input" value="<?= esc($val('postal_code') ?: DEFAULT_POSTAL_CODE) ?>">
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="precinct_no">Precinct number</label>
-                    <input type="text" id="precinct_no" name="precinct_no" maxlength="50" class="form-input<?= $pf('precinct_no') ?>" value="<?= esc($val('precinct_no')) ?>">
-                    <span class="form-help">Found on your voter's ID or certification. Leave blank if unsure.</span>
+            </div>
+        </section>
+
+        <section class="survey-card">
+            <div class="survey-card-head"><span class="survey-num">4</span>Work, education and sectors</div>
+            <div class="survey-card-body">
+                <div class="survey-grid">
+                    <?php render_census_extra_fields($val); // includes/census-fields.php ?>
                 </div>
             </div>
-            <?php render_survey_photo_field(); // optional, checked by barangay staff on review (includes/survey.php) ?>
-        </fieldset>
+        </section>
 
-        <div class="form-actions">
-            <button type="submit" class="btn btn-primary" id="survey-submit"><?= $is_pending ? 'Update My Census' : 'Submit Census' ?></button>
+        <section class="survey-card">
+            <div class="survey-card-head"><span class="survey-num">5</span>Voter information</div>
+            <div class="survey-card-body">
+                <div class="survey-grid">
+                    <div class="form-group">
+                        <label for="voter_status">Voter status</label>
+                        <select id="voter_status" name="voter_status" class="form-select">
+                            <option value="">-- Select --</option>
+                            <?php foreach (SURVEY_VOTER_STATUSES as $vs): ?>
+                                <option value="<?= esc($vs) ?>" <?= $val('voter_status') === $vs ? 'selected' : '' ?>><?= esc($vs) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="precinct_no">Precinct number</label>
+                        <input type="text" id="precinct_no" name="precinct_no" maxlength="50" class="form-input" value="<?= esc($val('precinct_no')) ?>">
+                        <span class="form-help">Found on your voter's ID or certification. Leave blank if unsure.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="survey-card">
+            <div class="survey-card-head"><span class="survey-num">6</span>ID photo <small>(optional)</small></div>
+            <div class="survey-card-body">
+                <?php render_survey_photo_field('your', true); // optional, checked by barangay staff on review (includes/survey.php) ?>
+            </div>
+        </section>
+
+        <div class="survey-actions">
+            <button type="submit" class="btn btn-primary" id="survey-submit"><?= esc($submit_label) ?></button>
             <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-secondary">Cancel</a>
         </div>
     </form>
@@ -289,7 +367,7 @@ require __DIR__ . '/../portal/partials/header.php';
             // Back/forward cache can restore the page with the button still disabled.
             window.addEventListener('pageshow', function () {
                 button.disabled = false;
-                button.textContent = <?= json_encode($is_pending ? 'Update My Census' : 'Submit Census') ?>;
+                button.textContent = <?= json_encode($submit_label) ?>;
             });
         })();
     </script>
