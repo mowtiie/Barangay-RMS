@@ -128,11 +128,12 @@ steps 2–4 actually happens live.
 - [ ] With the box ticked → **Proceed to Payment** (one click, no confirmation
       dialog) → this same tab goes straight to the PayMongo checkout. Use its
       back arrow: **My Reservations** (a tab beside **Reserve the Court**) shows
-      it as **Pending Payment**, "Waiting for your payment", the hold time and a
-      small link back to the payment page (no Pay Now button); the day turns blue
-      ("Awaiting payment") on the calendar. **Active** and **Past & closed** filter
-      the list; the page opens on My Reservations when a payment is pending or
-      there is an unseen change.
+      it as **Pending Payment** with a full-width **Continue to payment** button
+      and the hold time; the day turns blue (a "..." mark) on the calendar.
+      **Active** and **Past & closed** filter the list (the count is on the pill
+      only); the page opens on My Reservations when a payment is pending or
+      there is an unseen change. A Confirmed card leads with its large reference
+      code and has no "Requested" date.
 - [ ] Pay in PayMongo test mode → back on **My Reservations**: a green
       "Your payment went through … is confirmed" line, an **Updated**
       badge and status **Confirmed**; reload → the badge is gone. The
@@ -190,7 +191,7 @@ to keep one continuous story. What's left:
 - [ ] **Postal code (G4)**: Resident Records add shows Postal Code prefilled 4216; "42" or "abcd" is refused ("Postal code must be 4 digits"); the resident's View page shows it. Census and BHW Intake also prefill 4216, and Verify & Merge keeps it. Issue a Barangay ID: the card's address ends "Lian, Batangas 4216".
 - [ ] **Vaccine date and brand (G5)**: Resident Records add/edit: the Date and Brand boxes appear once a vaccinated status is picked and hide for Not Vaccinated or blank; a future date, a date before 2020 or an unknown brand is refused; saving a resident as Not Vaccinated clears both. View shows Latest dose and Vaccine brand. Reports → Vaccination has the two new columns and a Vaccine brand filter (More filters), and the CSV export has them.
 - [ ] **Civil statuses (G2)**: Settings → **Civil Statuses** lists Single, Married, Widowed, Separated, Annulled (no Divorced). Add "Live-in", rename it, reorder it, archive it; a duplicate is refused. Residents, the census, My Household, walk-in documents, Barangay Employee and the report filters offer exactly the active list. Rename "Live-in" after giving a resident that status: the resident's record shows the new name. A resident whose status was archived keeps showing it until edited, and must pick an active one to save.
-- [ ] **Court booking layout (T1)**: pick a date: choosing a start time makes the end box refuse anything earlier; both times filled shows the "Sat, Nov 14, 2:00 PM to 4:00 PM (2 hours)" line, and an end before the start shows the red message. The policy step shows a check mark after reading. My Reservations cards wrap on a 390px phone.
+- [ ] **Court booking layout (T1)**: pick a date: choosing a start time makes the end box refuse anything earlier; both times filled shows the "Sat, Nov 14, 2:00 PM to 4:00 PM (2 hours)" line, and an end before the start shows the red message. The "Thursday, Nov 14, 2026" panel has no step bar; the checkout card at the end shows the date, the time line, the ₱ total, the agree box and the button (no Cancel button). The picked day is filled and ringed; reserved and closed days carry a cross at every width. My Reservations cards wrap on a 390px phone.
 - [ ] **PayMongo checkout (G8)**: in test mode, file a paid document request and a court booking. The PayMongo page offers GCash, Maya, GrabPay and Card. Pay once by e-wallet and once by test card: Revenue Records shows `E-Wallet` / `Credit/Debit Card`, the request page and the acknowledgement email name the same method, and the document issues / the reservation confirms. A ₱20 to ₱99 fee can now be paid online. Re-send the webhook from the PayMongo dashboard: nothing is recorded twice.
 - [ ] **Revenue Records (M1 to M6)**: columns are Service, Transaction ID, Ref Code, Particulars, Paid By, Payment Type, Amount, Transaction Date (no Status). IDs read `DOC-2026-000123` / `CRT-2026-000045`. A document row shows "Barangay Clearance, <purpose>", a court row "Court reservation, Nov 14, 2026, 2:00 PM to 4:00 PM" with a Refunded or Refund due tag when it applies. Searching a ref code, a transaction ID or part of a name finds the row. Payment Type filter lists Credit/Debit Card after the G8 migration. The total row still matches the filtered count.
 - [ ] **ID screening, image checks (A3 phase 2)**: register with a normal sharp ID photo: it goes to the email code step. Upload a blank image, a tiny image (under 300 px) or a renamed text file: registration is refused with "We could not read an ID in this photo..." and no email is sent. A blurry, dark or very small (300 to 599 px) photo is accepted and, after the account exists, `id_screenings.verdict` is `Needs attention`. Registering twice with the same image: the second `checks` shows "Used before" as fail. A PDF is accepted and stored as `Not screened`. With `ID_SCREENING=0` nothing is screened and no row is saved; with `ID_SCREENING_BLOCK=0` the blank image is accepted but flagged. Registration still works if the `id_screenings` table is missing.
@@ -482,7 +483,7 @@ Run after A9/A10 with `qatest1`'s confirmed booking, as `secretary`.
       **Expired**), then pay its PayMongo link → it becomes **Confirmed**
       if nobody took the time; if someone did, it stays Expired with
       **Refund due**.
-- [ ] **Full reservation policy (T2)**: after picking a date on the Court Reservation page, the whole policy is on the form under its headings (Payment and confirmation, Cancelling your reservation, Changing your date (rescheduling), Emergencies, If the barangay cancels or moves your reservation), with one agreement box under it (no "read first" lock, and the box is required). "Read the policy" under My Reservations opens the same text. The Terms and the FAQ answer "Can I cancel or get a refund?" use the same wording.
+- [ ] **Full reservation policy (T2)**: after picking a date on the Court Reservation page, the whole policy is on the form under its headings (Cancelling and refunds first, full width; then Payment and confirmation, Changing your date (rescheduling), Emergencies, If the barangay cancels or moves your reservation), with one agreement box in the checkout card under it (no "read first" lock, and the box is required). "Read the policy" under My Reservations opens the same text. The Terms and the FAQ answer "Can I cancel or get a refund?" use the same wording.
 - [ ] **Terms of Service** section 3 shows the court reservation policy;
       **Barangay Settings** → change the reschedule notice days → the
       policy text on the booking form, My Reservations and Terms changes
