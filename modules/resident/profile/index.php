@@ -9,7 +9,6 @@
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/sms-helper.php';
 require_once __DIR__ . '/../../../includes/account-recovery.php';
-require_once __DIR__ . '/../../../includes/barangay-settings.php';
 
 require_resident_login();
 
@@ -41,11 +40,11 @@ if (!in_array($tab, ['details', 'notifications', 'signin'], true)) {
 $self = BASE_URL . '/modules/resident/profile/index.php';
 
 $status = (string) ($resident['verification_status'] ?? '');
-$status_color = [
-    VERIFICATION_VERIFIED => 'var(--color-success)',
-    VERIFICATION_PENDING  => 'var(--color-warning)',
-    VERIFICATION_REJECTED => 'var(--color-danger)',
-][$status] ?? 'var(--color-text-light)';
+$status_class = [
+    VERIFICATION_VERIFIED => 'ok',
+    VERIFICATION_PENDING  => 'warn',
+    VERIFICATION_REJECTED => 'bad',
+][$status] ?? 'muted';
 $full_name = trim(preg_replace('/\s+/', ' ', $resident['firstname'] . ' ' . $resident['midname'] . ' ' . $resident['lastname']));
 
 $message = get_message();
@@ -74,8 +73,11 @@ $render_group = static function (string $title, array $fields, bool $sensitive =
     ?>
     <details class="profile-group" open>
         <summary>
-            <span class="profile-chevron" aria-hidden="true"></span><?= esc($title) ?>
-            <?php if ($masked): ?><span class="profile-group-state" data-reveal-state>Hidden</span><?php endif; ?>
+            <span class="profile-chevron" aria-hidden="true"></span>
+            <?php if ($sensitive): ?>
+                <svg class="profile-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <?php endif; ?>
+            <?= esc($title) ?>
         </summary>
         <div class="profile-group-body">
             <?php if ($masked): ?>
@@ -118,17 +120,43 @@ require __DIR__ . '/../portal/partials/header.php';
 ?>
 
 <style>
-    .profile-wrap { max-width: 920px; margin: 0 auto; }
+    .profile-wrap {
+        --p-link: var(--color-primary);
+        --p-btn: #047857;
+        --p-border: #bcc5d3;
+        --p-avatar-bg: #dbeafe;
+        --p-avatar-fg: #1e3a8a;
+        --p-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.06);
+        max-width: 920px;
+        margin: 0 auto;
+    }
+    :root[data-theme="dark"] .profile-wrap {
+        --p-link: #7db4fb;
+        --p-border: #3d5073;
+        --p-avatar-bg: #1b3366;
+        --p-avatar-fg: #bcd3ff;
+        --p-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .profile-wrap {
+            --p-link: #7db4fb;
+            --p-border: #3d5073;
+            --p-avatar-bg: #1b3366;
+            --p-avatar-fg: #bcd3ff;
+            --p-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+    }
 
     .profile-head {
         display: flex;
         align-items: center;
         gap: var(--spacing-16);
-        margin-bottom: var(--spacing-16);
+        margin-bottom: var(--spacing-24);
         padding: var(--spacing-16) var(--spacing-24);
         background: var(--color-surface);
+        border: 1px solid var(--p-border);
         border-radius: var(--border-radius-lg);
-        box-shadow: var(--shadow-sm);
+        box-shadow: var(--p-shadow);
     }
     .profile-head .profile-photo { width: 72px; height: 72px; margin: 0; flex: 0 0 auto; }
     .profile-initials {
@@ -138,24 +166,40 @@ require __DIR__ . '/../portal/partials/header.php';
         width: 72px;
         height: 72px;
         border-radius: 999px;
-        border: 1px solid var(--color-border);
-        background: var(--color-surface-2);
-        color: var(--color-text-light);
+        background: var(--p-avatar-bg);
+        color: var(--p-avatar-fg);
         font-size: 26px;
         font-weight: var(--font-weight-bold);
         letter-spacing: 0.5px;
     }
     .profile-head h2 { margin: 0; font-size: 20px; line-height: 1.25; }
-    .profile-head-line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-8); margin-top: var(--spacing-4); }
-    .profile-meta { color: var(--color-text-light); font-size: 14px; }
+    .profile-head-line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-8); margin-top: 6px; color: var(--color-text-light); font-size: 14px; }
+    .profile-head-line .profile-dot::before { content: ''; display: inline-block; width: 3px; height: 3px; margin-right: var(--spacing-8); border-radius: 50%; background: currentColor; vertical-align: middle; }
+    .profile-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 10px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: var(--font-weight-bold);
+        background: var(--color-surface-2);
+        color: var(--color-text-light);
+    }
+    .profile-chip--ok { background: var(--alert-success-bg); color: var(--alert-success-text); border-color: var(--color-success); }
+    .profile-chip--warn { background: var(--alert-warning-bg); color: var(--alert-warning-text); }
+    .profile-chip--bad { background: var(--alert-error-bg); color: var(--alert-error-text); }
 
+    .profile-wrap .page-tabs { margin-bottom: var(--spacing-24); }
     .profile-wrap .page-tab { display: inline-flex; align-items: center; min-height: 44px; }
 
     .profile-group {
-        margin-bottom: var(--spacing-12);
-        border: 1px solid var(--color-border);
+        margin-bottom: var(--spacing-16);
+        border: 1px solid var(--p-border);
         border-radius: var(--border-radius-md);
         background: var(--color-surface);
+        box-shadow: var(--p-shadow);
+        overflow: hidden;
     }
     .profile-group > summary {
         display: flex;
@@ -163,15 +207,16 @@ require __DIR__ . '/../portal/partials/header.php';
         gap: var(--spacing-12);
         min-height: 52px;
         padding: var(--spacing-8) var(--spacing-16);
+        background: var(--color-surface-2);
         cursor: pointer;
         list-style: none;
-        font-size: var(--font-size-base);
+        font-size: 16px;
         font-weight: var(--font-weight-bold);
     }
     .profile-group > summary::-webkit-details-marker { display: none; }
-    .profile-group[open] > summary { border-bottom: 1px solid var(--color-border); }
+    .profile-group[open] > summary { border-bottom: 1px solid var(--p-border); }
     .profile-group-body { padding: var(--spacing-16); }
-    .profile-group-state { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--color-text-light); }
+    .profile-lock { flex: 0 0 auto; width: 16px; height: 16px; color: var(--color-text-light); }
 
     .profile-chevron {
         flex: 0 0 auto;
@@ -199,18 +244,19 @@ require __DIR__ . '/../portal/partials/header.php';
         margin-bottom: 2px;
         letter-spacing: 0.3px;
     }
-    .profile-info-value { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-8); color: var(--color-text); word-break: break-word; }
-    .profile-info-value a { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; padding: 0 4px; font-size: 14px; font-weight: 600; }
-    .profile-missing { margin: var(--spacing-16) 0 0; font-size: 14px; color: var(--color-text-light); }
+    .profile-info-value { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-8); font-size: 16px; color: var(--color-text); word-break: break-word; }
+    .profile-info-value a { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; padding: 0 4px; font-size: 14px; font-weight: 600; color: var(--p-link); }
+    .profile-missing { display: flex; gap: var(--spacing-8); margin: var(--spacing-16) 0 0; font-size: 14px; color: var(--color-text-light); }
+    .profile-missing::before { content: '\2013'; font-weight: var(--font-weight-bold); }
     .profile-group-body > .profile-missing:first-child { margin-top: 0; }
 
     .profile-reveal { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-12); margin-bottom: var(--spacing-16); font-size: 14px; color: var(--color-text-light); }
     .pv-toggle {
         min-height: 44px;
         padding: 0 18px;
-        border: 1px solid var(--color-border);
+        border: 1px solid var(--p-border);
         border-radius: var(--border-radius-sm);
-        background: var(--color-surface-2);
+        background: var(--color-surface);
         color: var(--color-text);
         font-size: 14px;
         font-weight: 600;
@@ -339,10 +385,10 @@ require __DIR__ . '/../portal/partials/header.php';
         <div>
             <h2><?= esc($full_name) ?></h2>
             <div class="profile-head-line">
-                <span class="badge" style="background-color:<?= $status_color ?>;"><?= esc($status !== '' ? $status : 'Unknown') ?></span>
-                <span class="profile-meta">@<?= esc($resident['username'] ?? '') ?></span>
+                <span class="profile-chip profile-chip--<?= esc($status_class) ?>"><?= esc($status !== '' ? $status : 'Unknown') ?></span>
+                <span class="profile-dot">@<?= esc($resident['username'] ?? '') ?></span>
                 <?php if ($resident['date_added']): ?>
-                    <span class="profile-meta">Member since <?= esc(format_date($resident['date_added'], 'F Y')) ?></span>
+                    <span class="profile-dot">Member since <?= esc(format_date($resident['date_added'], 'F Y')) ?></span>
                 <?php endif; ?>
             </div>
         </div>
@@ -359,11 +405,6 @@ require __DIR__ . '/../portal/partials/header.php';
     <?php endif; ?>
 
     <?php if ($tab === 'details'): ?>
-
-        <p class="alert alert-info">
-            These details come from your verified record. You can change your email and phone number under Security. To
-            correct anything else, visit the Barangay Hall (<?= esc(barangay_setting('office_hours')) ?>).
-        </p>
 
         <?php
         $render_group('Contact', [
@@ -405,21 +446,18 @@ require __DIR__ . '/../portal/partials/header.php';
                 document.querySelectorAll('[data-reveal]').forEach(function (btn) {
                     var group = btn.closest('.profile-group');
                     var values = group.querySelectorAll('[data-real]');
-                    var state = group.querySelector('[data-reveal-state]');
                     var timer = null;
                     function hide() {
                         clearTimeout(timer);
                         values.forEach(function (v) { v.textContent = MASK; });
                         btn.textContent = 'Show details';
                         btn.setAttribute('aria-pressed', 'false');
-                        state.textContent = 'Hidden';
                     }
                     btn.addEventListener('click', function () {
                         if (btn.getAttribute('aria-pressed') === 'true') { hide(); return; }
                         values.forEach(function (v) { v.textContent = v.dataset.real; });
                         btn.textContent = 'Hide details';
                         btn.setAttribute('aria-pressed', 'true');
-                        state.textContent = 'Shown';
                         timer = setTimeout(hide, 15000);
                     });
                 });
