@@ -2509,6 +2509,8 @@ function initDocreqForm() {
     var purposeSel = form.querySelector('#purpose_choice');
     var other = form.querySelector('#purpose_other');
     var summary = form.querySelector('[data-summary]');
+    var summaryName = form.querySelector('[data-summary-name]');
+    var summaryEmpty = form.querySelector('[data-summary-empty]');
     var summaryFee = form.querySelector('[data-summary-fee]');
     var summaryValidity = form.querySelector('[data-summary-validity]');
     var emergency = form.querySelector('[data-emergency]'); // Barangay ID only (2026-10)
@@ -2529,7 +2531,10 @@ function initDocreqForm() {
         var months = chosen ? parseInt(opt.dataset.validity, 10) || 0 : 0;
 
         summary.hidden = !chosen;
+        if (summaryEmpty) { summaryEmpty.hidden = !!chosen; }
+        button.hidden = !chosen;
         if (chosen) {
+            summaryName.textContent = opt.dataset.name || '';
             summaryFee.textContent = fee > 0 ? peso(fee) : 'Free';
             summaryValidity.textContent = months > 0 ? months + ' month' + (months === 1 ? '' : 's') : 'Does not expire';
         }
@@ -2538,8 +2543,7 @@ function initDocreqForm() {
             emergency.hidden = !isId;
             emergency.querySelectorAll('input').forEach(function (el) { el.required = isId; });
         }
-        button.textContent = !chosen ? 'Get Document'
-            : fee > 0 ? 'Continue to payment · ' + peso(fee) : 'Get it now · Free';
+        button.textContent = fee > 0 ? 'Continue to payment · ' + peso(fee) : 'Get it now · Free';
 
         var choice = purposeSel ? purposeSel.value : '';
         var match = null;
