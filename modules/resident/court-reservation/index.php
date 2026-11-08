@@ -41,12 +41,6 @@ $errors = $flash['errors'];
 $old = $flash['old'];
 $message = get_message();
 
-// My Reservations (formerly its own my-reservations.php page, folded
-// into the bottom of this one so booking and status-checking are the
-// same page, not a click-through; see that file, now just a redirect
-// stub to #my-reservations for old links/bookmarks, and controller.php's
-// post-submit redirect target). Same query/columns that page used.
-
 // Phase 18: this section is also where the notification bell's
 // "unseen" flag for court reservations gets cleared, same "viewing
 // the list marks it read" convention as the Request Tracker. Remember
@@ -57,10 +51,6 @@ $message = get_message();
 $unseen_stmt = $pdo->prepare('SELECT id FROM court_reservations WHERE resident_id = ? AND resident_seen = 0');
 $unseen_stmt->execute([(int) $_SESSION['user_id']]);
 $unseen_ids = array_map('intval', $unseen_stmt->fetchAll(PDO::FETCH_COLUMN));
-if (!is_auto_refresh_request()) {
-    $pdo->prepare('UPDATE court_reservations SET resident_seen = 1 WHERE resident_id = ? AND resident_seen = 0')
-        ->execute([(int) $_SESSION['user_id']]);
-}
 
 $my_res_stmt = $pdo->prepare(
     'SELECT cr.id, cr.purpose, cr.reservation_date, cr.time_start, cr.time_end, cr.status, cr.rejection_reason,
@@ -114,6 +104,31 @@ foreach ($my_reservations as $r) {
         $updates[] = ['error', "We received your payment for reservation {$ref}, but that time was no longer available."];
     }
 }
+
+// Two tabs: Reserve the Court, and My Reservations. Opening the page lands on My Reservations only when something
+// there needs the resident (a payment still pending, or a change they have not seen). Viewing that tab marks the
+// changes as seen, which clears the bell.
+$is_active_reservation = function (array $r): bool {
+    return in_array($r['status'], [COURT_STATUS_PENDING_PAYMENT, COURT_STATUS_PENDING], true)
+        || $r['refund_status'] === COURT_REFUND_DUE
+        || ($r['status'] === COURT_STATUS_CONFIRMED && strtotime((string) $r['time_end']) >= time());
+};
+$active_reservations = array_values(array_filter($my_reservations, $is_active_reservation));
+$past_reservations = array_values(array_filter($my_reservations, fn ($r) => !$is_active_reservation($r)));
+$has_pending_payment = (bool) array_filter($my_reservations, fn ($x) => ($x['status'] ?? '') === COURT_STATUS_PENDING_PAYMENT);
+
+$tab = (string) ($_GET['tab'] ?? '');
+if (!in_array($tab, ['reserve', 'reservations'], true)) {
+    $tab = isset($_GET['date']) || isset($_GET['ym']) ? 'reserve'
+        : ($updates || $has_pending_payment ? 'reservations' : 'reserve');
+}
+$show_history = $tab === 'reservations' && ($_GET['show'] ?? '') === 'history';
+$shown_reservations = $show_history ? $past_reservations : $active_reservations;
+if ($tab === 'reservations' && !is_auto_refresh_request()) {
+    $pdo->prepare('UPDATE court_reservations SET resident_seen = 1 WHERE resident_id = ? AND resident_seen = 0')
+        ->execute([(int) $_SESSION['user_id']]);
+}
+$self = esc(strtok($_SERVER['REQUEST_URI'] ?? '', '?'));
 
 // ---------------------------------------------------------------------
 // Which month, and is a date selected?
@@ -200,10 +215,16 @@ require __DIR__ . '/../portal/partials/header.php';
     </p>
 </div>
 
+<nav class="page-tabs" aria-label="Court reservation">
+    <a href="<?= $self ?>?tab=reserve" class="page-tab<?= $tab === 'reserve' ? ' is-active" aria-current="page' : '' ?>">Reserve the Court</a>
+    <a href="<?= $self ?>?tab=reservations" class="page-tab<?= $tab === 'reservations' ? ' is-active" aria-current="page' : '' ?>">My Reservations<?= $active_reservations ? ' (' . count($active_reservations) . ')' : '' ?></a>
+</nav>
+
 <?php if ($message): ?>
     <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>"><?= esc($message['text']) ?></div>
 <?php endif; ?>
 
+<?php if ($tab === 'reserve'): ?>
 <?php if (!$is_verified): ?>
     <?php $notice_service = 'Court reservations'; $notice_verb = 'book'; require __DIR__ . '/../partials/verification-notice.php'; ?>
 <?php elseif (!$booking_available): ?>
@@ -213,12 +234,6 @@ require __DIR__ . '/../portal/partials/header.php';
         barangay hall.
     </div>
 <?php else: ?>
-
-    <div class="toolbar court-toolbar">
-        <div class="toolbar-actions">
-            <a href="#my-reservations" class="btn btn-secondary">My Reservations &darr;</a>
-        </div>
-    </div>
 
     <?php if (!empty($errors)): ?>
         <div class="alert alert-error">
@@ -390,6 +405,7 @@ require __DIR__ . '/../portal/partials/header.php';
     <?php endif; ?>
 
 <?php endif; ?>
+<?php endif; ?>
 
 <style>
     .reservation-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--border-radius-lg); padding: var(--spacing-16); margin-bottom: var(--spacing-12); transition: all 0.2s ease; }
@@ -415,8 +431,6 @@ require __DIR__ . '/../portal/partials/header.php';
     /* Responsive layout, resident page only (court_calendar_styles() is shared with the staff page).
        Desktop (1100px and up): calendar and booking panel side by side; the calendar stays in view
        while the long policy scrolls. Tablet and phone: one column, calendar first, then the panel. */
-    .court-toolbar { justify-content: space-between; align-items: center; gap: var(--spacing-8); flex-wrap: wrap; }
-    .court-toolbar p { margin: 0; }
     .cal-layout { align-items: flex-start; }
     .booking-sidebar { flex: 0 0 380px; min-width: 0; scroll-margin-top: 80px; }
     @media (min-width: 1100px) and (min-height: 800px) { .cal-main { position: sticky; top: 80px; } }
@@ -442,6 +456,11 @@ require __DIR__ . '/../portal/partials/header.php';
     .court-policy .policy-card p:last-child { margin-bottom: 0; }
     .policy-card strong { color: var(--color-text); }
     .court-policy-actions { margin-top: 0; }
+    .court-filter { display: flex; flex-wrap: wrap; gap: var(--spacing-8); margin-bottom: var(--spacing-16); }
+    .court-filter a { padding: var(--spacing-4) var(--spacing-12); border: 1px solid var(--color-border); border-radius: 999px; font-size: var(--font-size-small); font-weight: var(--font-weight-bold); color: var(--color-text-light); text-decoration: none; }
+    .court-filter a.is-active { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+    .court-empty { text-align: center; padding: var(--spacing-48) var(--spacing-16); background: var(--color-surface); border-radius: var(--border-radius-lg); box-shadow: var(--shadow-sm); margin-bottom: var(--spacing-16); }
+    .court-empty h3 { margin: 0 0 var(--spacing-8); }
     .reservation-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: var(--spacing-12); align-items: start; }
     .reservation-list .reservation-card { margin-bottom: 0; }
 
@@ -456,7 +475,6 @@ require __DIR__ . '/../portal/partials/header.php';
     @media (max-width: 640px) {
         .court-policy-actions { flex-direction: column; align-items: stretch; }
         .court-policy-actions .btn { width: 100%; text-align: center; }
-        .court-toolbar .toolbar-actions, .court-toolbar .toolbar-actions .btn { width: 100%; }
         .reservation-header .badge { white-space: nowrap; }
     }
     @media (max-width: 380px) {
@@ -484,10 +502,7 @@ require __DIR__ . '/../portal/partials/header.php';
     .reservation-actions .btn { font-size: var(--font-size-small); padding: var(--spacing-8) var(--spacing-12); }
 </style>
 
-<div class="page-header reveal-on-scroll" id="my-reservations" style="margin-top:var(--spacing-32); padding-top:var(--spacing-32); border-top:1px solid var(--color-border);">
-    <h2>My Reservations</h2>
-    <p class="text-muted">Every reservation you've made and where it stands.</p>
-</div>
+<?php if ($tab === 'reservations'): ?>
 
 <?php foreach ($updates as [$type, $text]): ?>
     <div class="alert alert-<?= $type ?>"><?= esc($text) ?></div>
@@ -499,14 +514,27 @@ require __DIR__ . '/../portal/partials/header.php';
 </p>
 
 <?php if (empty($my_reservations)): ?>
-    <div style="text-align:center; padding:var(--spacing-48) var(--spacing-16); background:var(--color-surface); border-radius:var(--border-radius-lg); box-shadow:var(--shadow-sm);">
-        <div style="font-size:48px; margin-bottom:var(--spacing-16);">📋</div>
+    <div class="court-empty">
         <h3>No reservations yet</h3>
-        <p class="text-muted">Pick a date from the calendar above to make your first one.</p>
+        <p class="text-muted">Pick a date on the Reserve the Court tab to make your first one.</p>
+        <a href="<?= $self ?>?tab=reserve" class="btn btn-primary">Reserve the court</a>
     </div>
 <?php else: ?>
-    <div class="reservation-list"<?= array_filter($my_reservations, fn ($x) => ($x['status'] ?? '') === COURT_STATUS_PENDING_PAYMENT) ? ' data-autorefresh="15"' : '' ?>>
-        <?php foreach ($my_reservations as $r): ?>
+    <div class="court-filter">
+        <a href="<?= $self ?>?tab=reservations" class="<?= $show_history ? '' : 'is-active' ?>">Active (<?= count($active_reservations) ?>)</a>
+        <a href="<?= $self ?>?tab=reservations&amp;show=history" class="<?= $show_history ? 'is-active' : '' ?>">Past &amp; closed (<?= count($past_reservations) ?>)</a>
+    </div>
+
+    <?php if (empty($shown_reservations)): ?>
+        <div class="court-empty">
+            <h3><?= $show_history ? 'Nothing here' : 'No active reservations' ?></h3>
+            <p class="text-muted"><?= $show_history ? 'Past, cancelled and expired reservations will be listed here.' : 'You have no upcoming or unpaid reservations.' ?></p>
+            <?php if (!$show_history): ?><a href="<?= $self ?>?tab=reserve" class="btn btn-primary">Reserve the court</a><?php endif; ?>
+        </div>
+    <?php endif; ?>
+
+    <div class="reservation-list"<?= $has_pending_payment ? ' data-autorefresh="15"' : '' ?>>
+        <?php foreach ($shown_reservations as $r): ?>
             <div class="reservation-card status--<?= str_replace(' ', '-', strtolower($r['status'] ?? 'pending')) ?>">
                 <div class="reservation-header">
                     <div>
@@ -607,6 +635,8 @@ require __DIR__ . '/../portal/partials/header.php';
             </div>
         <?php endforeach; ?>
     </div>
+<?php endif; ?>
+
 <?php endif; ?>
 
 <?php

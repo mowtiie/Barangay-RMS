@@ -126,7 +126,7 @@ $unread_count += count($unseen_docreqs) + count($unseen_reservations);
                     <?php if (!empty($unseen_reservations)): ?>
                         <div class="notification-dropdown-header">Court Reservations</div>
                         <?php foreach ($unseen_reservations as $cr): ?>
-                            <a href="<?= esc($portal) ?>/court-reservation/index.php#my-reservations" class="notification-item">
+                            <a href="<?= esc($portal) ?>/court-reservation/index.php?tab=reservations" class="notification-item">
                                 <div class="notification-item-title">Court Reservation  <?= esc($cr['status']) ?></div>
                                 <div class="notification-item-date"><?= esc(format_date($cr['reservation_date'], 'M d, Y')) ?>, <?= esc(date('g:i A', strtotime($cr['time_start']))) ?>–<?= esc(date('g:i A', strtotime($cr['time_end']))) ?></div>
                             </a>
