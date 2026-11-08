@@ -5,7 +5,7 @@
  * run the two tests, then DELETE the file. It refuses to run until a key is set, so it is safe in the repo.
  */
 
-$KEY = '';
+$KEY = 'bb3264b33a67ae39';
 
 header('X-Robots-Tag: noindex');
 if ($KEY === '' || !hash_equals($KEY, (string) ($_GET['k'] ?? ''))) {
