@@ -309,7 +309,7 @@ require __DIR__ . '/../portal/partials/header.php';
                 </p>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary" data-submit-label data-confirm-label="Submit request" data-confirm-title="Submit your request" data-confirm="Submit this request? If the document has a fee you will be taken to PayMongo to pay it. A free document is issued right away.">Get Document</button>
+                    <button type="submit" class="btn btn-primary" data-submit-label>Get Document</button>
                     <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-secondary">Cancel</a>
                 </div>
             </form>
