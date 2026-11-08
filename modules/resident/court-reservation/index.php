@@ -206,6 +206,12 @@ require __DIR__ . '/../portal/partials/header.php';
 
 <?= court_calendar_styles() ?>
 
+<nav class="page-tabs" aria-label="Court reservation">
+    <a href="<?= $self ?>?tab=reserve" class="page-tab<?= $tab === 'reserve' ? ' is-active" aria-current="page' : '' ?>">Reserve the Court</a>
+    <a href="<?= $self ?>?tab=reservations" class="page-tab<?= $tab === 'reservations' ? ' is-active" aria-current="page' : '' ?>">My Reservations<?= $active_reservations ? ' (' . count($active_reservations) . ')' : '' ?></a>
+</nav>
+
+<?php if ($tab === 'reserve'): ?>
 <div class="page-header">
     <h1>Reserve the Barangay Court</h1>
     <p class="text-muted">
@@ -214,11 +220,12 @@ require __DIR__ . '/../portal/partials/header.php';
         your payment goes through.
     </p>
 </div>
-
-<nav class="page-tabs" aria-label="Court reservation">
-    <a href="<?= $self ?>?tab=reserve" class="page-tab<?= $tab === 'reserve' ? ' is-active" aria-current="page' : '' ?>">Reserve the Court</a>
-    <a href="<?= $self ?>?tab=reservations" class="page-tab<?= $tab === 'reservations' ? ' is-active" aria-current="page' : '' ?>">My Reservations<?= $active_reservations ? ' (' . count($active_reservations) . ')' : '' ?></a>
-</nav>
+<?php else: ?>
+<div class="page-header">
+    <h1>My Reservations</h1>
+    <p class="text-muted">Every reservation you've made and where it stands.</p>
+</div>
+<?php endif; ?>
 
 <?php if ($message): ?>
     <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>"><?= esc($message['text']) ?></div>
