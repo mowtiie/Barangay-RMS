@@ -736,7 +736,9 @@ addresses. Use your own inbox.
 - [ ] **My Profile redesign (2026-11)**: My Details shows only filled fields plus one "Not on record: ..." line per
       group (no "Not provided" rows); every group has a chevron and starts open, also at 390px; Government ID and
       voting and Health are masked, **Show details** reveals the whole group and it hides again after 15 seconds.
-      Notifications: each switch reads On or Off, **Save preferences** is disabled until one changes, a hint says
+      Every group is a card with a tinted title band; sensitive groups show a lock; the Verified chip is pale
+      green (not white on green); "Change" links are readable in both light and dark mode; there is no banner above
+      the groups. Notifications: each switch reads On or Off, **Save preferences** is disabled until one changes, a hint says
       "You have unsaved changes.", and leaving the page then asks first. No horizontal scroll at 390px.
 
 **Off-switch**

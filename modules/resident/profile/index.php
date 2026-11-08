@@ -367,8 +367,14 @@ require __DIR__ . '/../portal/partials/header.php';
     .prefs-save .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .prefs-hint { font-size: 14px; color: var(--color-text-light); }
 
-    .signin-facts { margin-bottom: var(--spacing-16); }
-    .signin-fold { border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface); margin-bottom: var(--spacing-12); }
+    .signin-fold {
+        margin-bottom: var(--spacing-16);
+        border: 1px solid var(--p-border);
+        border-radius: var(--border-radius-md);
+        background: var(--color-surface);
+        box-shadow: var(--p-shadow);
+        overflow: hidden;
+    }
     .signin-fold > summary {
         display: flex;
         align-items: center;
@@ -377,12 +383,38 @@ require __DIR__ . '/../portal/partials/header.php';
         list-style: none;
         padding: var(--spacing-8) var(--spacing-16);
         min-height: 52px;
+        background: var(--color-surface-2);
+        font-size: 16px;
         font-weight: var(--font-weight-bold);
     }
     .signin-fold > summary::-webkit-details-marker { display: none; }
-    .signin-fold[open] > summary { border-bottom: 1px solid var(--color-border); }
+    .signin-fold[open] > summary { border-bottom: 1px solid var(--p-border); }
     .signin-fold[open] > summary .profile-chevron { transform: rotate(45deg); }
-    .signin-fold-body { padding: var(--spacing-16); max-width: 460px; }
+    .signin-fold-body { padding: var(--spacing-16); max-width: 520px; }
+
+    .profile-wrap #remembered-devices {
+        margin-bottom: var(--spacing-16);
+        padding: 0;
+        border: 1px solid var(--p-border);
+        border-radius: var(--border-radius-md);
+        background: var(--color-surface);
+        box-shadow: var(--p-shadow);
+        overflow: hidden;
+    }
+    .profile-wrap #remembered-devices > h2 {
+        display: flex;
+        align-items: center;
+        min-height: 52px;
+        margin: 0;
+        padding: var(--spacing-8) var(--spacing-16);
+        background: var(--color-surface-2);
+        border-bottom: 1px solid var(--p-border);
+        font-size: 16px;
+    }
+    .profile-wrap #remembered-devices > :not(h2) { margin-left: var(--spacing-16); margin-right: var(--spacing-16); }
+    .profile-wrap #remembered-devices > h2 + * { margin-top: var(--spacing-16); }
+    .profile-wrap #remembered-devices > :last-child { margin-bottom: var(--spacing-16); }
+    .profile-wrap #remembered-devices > p { font-size: 14px; line-height: 1.5; }
     .signin-fold-body .form-input, .signin-fold-body .btn { min-height: 44px; }
     .signin-warn { margin: 0 0 var(--spacing-16); font-size: 14px; color: var(--color-text-light); line-height: 1.5; }
 
@@ -577,17 +609,22 @@ require __DIR__ . '/../portal/partials/header.php';
     <?php else: ?>
 
         <?php $email_pending = recovery_email_pending((int) $_SESSION['user_id']); ?>
-        <div class="section" id="sign-in-details">
-            <div class="profile-info-grid signin-facts">
-                <div class="profile-info-item">
-                    <div class="profile-info-label">Email</div>
-                    <div class="profile-info-value"><?= esc($resident['email'] ?? '') ?></div>
+        <div id="sign-in-details">
+            <section class="profile-card">
+                <div class="profile-card-head">Sign-in details</div>
+                <div class="profile-card-body">
+                    <div class="profile-info-grid">
+                        <div class="profile-info-item">
+                            <div class="profile-info-label">Email</div>
+                            <div class="profile-info-value"><?= esc($resident['email'] ?? '') ?></div>
+                        </div>
+                        <div class="profile-info-item">
+                            <div class="profile-info-label">Phone number</div>
+                            <div class="profile-info-value"><?= esc($resident['contact_no'] ?? '') ?></div>
+                        </div>
+                    </div>
                 </div>
-                <div class="profile-info-item">
-                    <div class="profile-info-label">Phone number</div>
-                    <div class="profile-info-value"><?= esc($resident['contact_no'] ?? '') ?></div>
-                </div>
-            </div>
+            </section>
 
             <details class="signin-fold" id="change-password">
                 <summary><span class="profile-chevron" aria-hidden="true"></span>Change password</summary>
