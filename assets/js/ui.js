@@ -2561,10 +2561,10 @@ function initDocreqForm() {
             warning.innerHTML = '';
             warning.append(match.kind === 'awaiting'
                 ? 'You already have this request waiting for payment (ref ' + match.ref + '). '
-                : 'You already have a valid ' + (opt.dataset.name || 'document') + ' for this purpose (ref ' + match.ref + ') with copies left. ');
+                : 'You already have a valid ' + (opt.dataset.name || 'document') + ' for this purpose (ref ' + match.ref + '). ');
             var a = document.createElement('a');
             a.href = 'view.php?id=' + match.id;
-            a.textContent = match.kind === 'awaiting' ? 'Complete or cancel it' : 'Print another copy instead';
+            a.textContent = match.kind === 'awaiting' ? 'Complete or cancel it' : 'Open it to print again';
             warning.append(a, '.');
         }
     }

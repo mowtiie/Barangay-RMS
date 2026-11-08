@@ -97,7 +97,7 @@ function render_document_printout(array $r, string $back_url, array $copies = []
     // One entry per sheet: [verify token, copy line or null].
     $sheets = [];
     foreach ($copies as $c) {
-        $sheets[] = [$c['qr_token'], docreq_copy_label($c)];
+        $sheets[] = [$c['qr_token'], ($c['channel'] ?? '') === DOCREQ_CHANNEL_ONLINE ? null : docreq_copy_label($c)];
     }
     if (!$sheets) {
         $sheets[] = [$r['qr_code_value'], null];
@@ -205,7 +205,7 @@ function render_document_printout(array $r, string $back_url, array $copies = []
         <a href="<?= esc($back_url) ?>">Back</a>
         <span class="note">
             Print on A4 at 100% scale (turn off "Fit to page").
-            <?= count($sheets) > 1 ? count($sheets) . ' copies, each on its own page with its own verification code.' : '' ?>
+            <?= count($sheets) > 1 && ($copies[0]['channel'] ?? '') !== DOCREQ_CHANNEL_ONLINE ? count($sheets) . ' copies, each on its own page with its own verification code.' : '' ?>
             <?= $is_id ? 'Cut the card out along the dotted lines; fold or laminate front and back together.' : '' ?>
         </span>
     </div>

@@ -44,7 +44,7 @@ if ($r['status_name'] !== DOCREQ_STATUS_COMPLETED || empty($r['qr_code_value']))
 // unnumbered, unlimited extra (2026-10 revision, plan D15).
 if ($r['channel'] === DOCREQ_CHANNEL_WALKIN) {
     http_response_code(403);
-    die('This document was issued at the barangay hall, and its copies were printed there. For another copy, ask at the barangay hall.');
+    die('This document was issued at the barangay hall and was printed there. For another printed copy, ask at the barangay hall.');
 }
 
 // Data retention: the downloadable copy expires docreq_retention_days() after
@@ -73,12 +73,12 @@ if ($r['copies_allowed'] !== null) {
     $copy = $c->fetch();
 
     if (!$copy) {
-        redirect('view.php?id=' . $id, 'Use "Print a copy" to print this document.', 'error');
+        redirect('view.php?id=' . $id, 'Use "Print" to print this document.', 'error');
     }
     if (strtotime($copy['printed_at']) < time() - DOCREQ_COPY_REOPEN_MINUTES * 60) {
         redirect(
             'view.php?id=' . $id,
-            'Copy ' . $copy_no . ' was printed more than ' . DOCREQ_COPY_REOPEN_MINUTES . ' minutes ago, so it can\'t be reopened. Use "Print a copy" if you need another (it counts as a new copy).',
+            'That print page has expired. Use "Print" to print the document again.',
             'error'
         );
     }

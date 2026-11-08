@@ -117,7 +117,7 @@ function handle_submit(array $resident): void
         if ($block !== null) {
             $errors[] = $block['kind'] === 'awaiting'
                 ? "You already have this request waiting for payment (ref {$block['ref']}). Complete or cancel it from My Documents first."
-                : "You already have a valid {$doc_name} for this purpose (ref {$block['ref']}) with copies left. Print another copy from My Documents instead.";
+                : "You already have a valid {$doc_name} for this purpose (ref {$block['ref']}). Open it from My Documents to print it again.";
         }
     }
 
@@ -179,7 +179,7 @@ function handle_submit(array $resident): void
         log_resident_activity($resident_id, "Issued document request {$ref_code} (#{$id}) (no fee)");
         redirect(
             BASE_URL . '/modules/resident/document-request/view.php?id=' . $id,
-            "Your {$doc_name} is ready (reference {$ref_code}). Print your copies below.",
+            "Your {$doc_name} is ready (reference {$ref_code}). Print it below.",
             'success'
         );
     }
@@ -247,7 +247,7 @@ function handle_print_copy(int $resident_id): void
             $pdo->rollBack();
         }
         error_log('Resident print copy failed: ' . $e->getMessage());
-        redirect($view, 'Something went wrong. Please try again; no copy was used.', 'error');
+        redirect($view, 'Something went wrong. Please try again.', 'error');
     }
 
     log_resident_activity($resident_id, "Printed copy {$copy_no} of document request {$r['ref_code']} (#{$id})");

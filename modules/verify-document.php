@@ -532,7 +532,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
                     <dt>Reference code</dt>
                     <dd class="verify-code"><?= esc($record['ref_code']) ?></dd>
                 </div>
-                <?php if (!empty($record['copy_no'])): ?>
+                <?php if (!empty($record['copy_no']) && ($record['channel'] ?? '') !== DOCREQ_CHANNEL_ONLINE): ?>
                     <div class="verify-details-wide">
                         <dt>Copy</dt>
                         <dd><?= esc(docreq_copy_label($record)) ?></dd>
