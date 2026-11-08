@@ -374,7 +374,7 @@ require __DIR__ . '/../portal/partials/header.php';
                     <input type="checkbox" id="accept_policy" name="accept_policy" value="1" form="booking-form" required <?= $policy_accepted_before ? 'checked' : '' ?>>
                     <span>I have read and agree to the reservation policy.</span>
                 </label>
-                <button type="submit" form="booking-form" class="btn btn-primary">Proceed to Payment &middot; ₱<?= esc(peso_plain($court_fee)) ?></button>
+                <button type="submit" form="booking-form" class="btn btn-primary">Continue to payment &middot; ₱<?= esc(peso_plain($court_fee)) ?></button>
             </div>
         </section>
     <?php endif; ?>
