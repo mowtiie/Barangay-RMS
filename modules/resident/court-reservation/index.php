@@ -410,7 +410,8 @@ require __DIR__ . '/../portal/partials/header.php';
     .cal-layout { align-items: flex-start; }
     .booking-sidebar { flex: 0 0 380px; min-width: 0; scroll-margin-top: 80px; }
     @media (min-width: 1100px) and (min-height: 800px) { .cal-main { position: sticky; top: 80px; } }
-    .cal-head .btn { min-width: 40px; min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
+    .cal-head .btn { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .cal-cell.day--selected { background: var(--color-primary); border-color: var(--color-primary); color: #fff; outline: none; box-shadow: 0 0 0 3px var(--color-surface), 0 0 0 5px var(--color-primary); }
     .booking-time-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-12); }
     .booking-time-row .form-input { width: 100%; min-width: 0; }
     .booking-hours-help { margin: calc(-1 * var(--spacing-4)) 0 var(--spacing-12); }
