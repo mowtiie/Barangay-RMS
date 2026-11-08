@@ -7,6 +7,12 @@ not the original PDF, as the source of truth while building.
 
 ## 1.0 Residents Portal (public-facing)
 
+> REVISION (2026-11, design review of the top bar): the signed-in portal's top bar is one 62px row at every width
+> (`header.navbar--portal`). It shows the logo and "Barangay Balibago, Lian" (two lines on a narrow phone), the bell, and
+> the menu button below 768px. From 600px the theme switch, the username (an icon only between 600 and 767px) and Log out
+> sit in the bar; below 600px they are an **Account** block at the bottom of the menu, under the page links. Every control
+> is 44px, and the menu button reports whether it is open. The staff bar is unchanged.
+
 ### 1.1.1 Document Request
 Resident fills out an application for one of the **four canonical
 documents**: Barangay Clearance, Certificate of Indigency, Certificate
