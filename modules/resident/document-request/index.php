@@ -145,7 +145,10 @@ require __DIR__ . '/../portal/partials/header.php';
     /* My Documents */
     .docs-filter { display: flex; gap: var(--spacing-8); margin-bottom: var(--spacing-16); flex-wrap: wrap; }
     .docs-filter a {
-        padding: var(--spacing-4) var(--spacing-12);
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 var(--spacing-16);
         border: 1px solid var(--color-border);
         border-radius: 999px;
         font-size: var(--font-size-small);
@@ -153,27 +156,29 @@ require __DIR__ . '/../portal/partials/header.php';
         color: var(--color-text-light);
         text-decoration: none;
     }
-    .docs-filter a.is-active { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+    .docs-filter a.is-active { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
 
-    .doc-card {
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-left: 4px solid var(--doc-color, var(--color-border));
-        border-radius: var(--border-radius-lg);
-        padding: var(--spacing-16);
-        margin-bottom: var(--spacing-12);
-    }
-    .doc-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--spacing-16); }
+    .doc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: var(--spacing-12); }
+    .doc-card { display: flex; flex-direction: column; background: var(--color-surface); border: 1px solid var(--color-border); border-left: 4px solid var(--color-success); border-radius: var(--border-radius-lg); padding: var(--spacing-16); }
+    .doc-card--soon, .doc-card--awaiting { border-left-color: var(--color-warning); }
+    .doc-card--issued, .doc-card--expired, .doc-card--closed { border-left-color: var(--color-border); }
+    .doc-card--revoked { border-left-color: var(--color-danger); }
+    .doc-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--spacing-12); }
     .doc-card__title { margin: 0; font-size: var(--font-size-large); }
     .doc-card__title a { color: var(--color-text); text-decoration: none; }
     .doc-card__title a:hover { text-decoration: underline; }
-    .doc-card__sub { margin: 2px 0 0; font-size: var(--font-size-small); color: var(--color-text-light); }
-    .doc-card__note { margin: var(--spacing-12) 0 0; font-size: var(--font-size-small); color: var(--color-text); }
-    .doc-card__actions {
-        display: flex; gap: var(--spacing-8); align-items: center; flex-wrap: wrap;
-        margin-top: var(--spacing-12); padding-top: var(--spacing-12); border-top: 1px solid var(--color-border);
-    }
+    .doc-card__purpose { margin: 2px 0 0; font-size: 14px; color: var(--color-text-light); }
+    .doc-card__note { margin: var(--spacing-12) 0; font-size: 14px; color: var(--color-text-light); }
+    .doc-tag { flex: 0 0 auto; font-size: 12px; font-weight: var(--font-weight-bold); padding: 3px 10px; border-radius: 999px; white-space: nowrap; background: var(--color-surface-2); color: var(--color-text-light); border: 1px solid var(--color-border); }
+    .doc-tag--warn { background: var(--alert-warning-bg); color: var(--alert-warning-text); border-color: transparent; }
+    .doc-tag--danger { background: var(--alert-error-bg); color: var(--alert-error-text); border-color: transparent; }
+    .doc-valid { margin: var(--spacing-12) 0; }
+    .doc-valid small { display: block; font-size: 14px; color: var(--color-text-light); }
+    .doc-valid strong { font-size: var(--font-size-large); }
+    .doc-card__actions { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-8); flex-wrap: wrap; padding-top: var(--spacing-12); border-top: 1px solid var(--color-border); }
     .doc-card__actions form { margin: 0; }
+    .doc-card__actions .btn { min-height: 44px; }
+    .doc-ref { font-size: 14px; color: var(--color-text-light); font-family: ui-monospace, Consolas, monospace; }
 
     .docs-empty {
         text-align: center;
@@ -197,7 +202,7 @@ require __DIR__ . '/../portal/partials/header.php';
 
 <nav class="page-tabs" aria-label="Document Request">
     <a href="<?= $self ?>?tab=request" class="page-tab<?= $tab === 'request' ? ' is-active" aria-current="page' : '' ?>">Request a Document</a>
-    <a href="<?= $self ?>?tab=documents" class="page-tab<?= $tab === 'documents' ? ' is-active" aria-current="page' : '' ?>">My Documents<?= $active_docs ? ' (' . count($active_docs) . ')' : '' ?></a>
+    <a href="<?= $self ?>?tab=documents" class="page-tab<?= $tab === 'documents' ? ' is-active" aria-current="page' : '' ?>">My Documents</a>
 </nav>
 
 <?php if ($message): ?>
@@ -314,7 +319,6 @@ require __DIR__ . '/../portal/partials/header.php';
 
     <div class="page-header" id="my-requests">
         <h1>My Documents</h1>
-        <p class="text-muted">Every document you've requested online or been issued at the barangay hall.</p>
     </div>
 
     <?php if (empty($my_requests)): ?>
@@ -343,34 +347,42 @@ require __DIR__ . '/../portal/partials/header.php';
             </div>
         <?php endif; ?>
 
+        <div class="doc-list">
         <?php foreach ($list as $r): $s = $r['summary']; $view_url = 'view.php?id=' . (int) $r['id']; ?>
-            <article class="doc-card" style="--doc-color:<?= $s['color'] ?>;">
+            <article class="doc-card doc-card--<?= esc($s['state']) ?><?= $s['tag'] && $s['tag'][1] === 'warn' ? ' doc-card--soon' : '' ?>">
                 <div class="doc-card__head">
                     <div>
                         <h2 class="doc-card__title"><a href="<?= esc($view_url) ?>"><?= esc($r['doctype_name'] ?? 'Unknown document') ?></a></h2>
-                        <p class="doc-card__sub">Ref <?= esc($r['ref_code']) ?><?= $r['docreq_purpose'] ? ' · ' . esc($r['docreq_purpose']) : '' ?></p>
+                        <?php if ($r['docreq_purpose']): ?><p class="doc-card__purpose"><?= esc($r['docreq_purpose']) ?></p><?php endif; ?>
                     </div>
-                    <span class="badge" style="background-color:<?= $s['color'] ?>;"><?= esc($s['label']) ?></span>
+                    <?php if ($s['tag']): ?><span class="doc-tag doc-tag--<?= esc($s['tag'][1]) ?>"><?= esc($s['tag'][0]) ?></span><?php endif; ?>
                 </div>
-                <p class="doc-card__note"><?= esc($s['note']) ?></p>
+                <?php if ($s['until'] !== null): ?>
+                    <p class="doc-valid"><small><?= $s['state'] === 'expired' ? 'Expired on' : 'Valid until' ?></small><strong><?= esc($s['until']) ?></strong></p>
+                <?php else: ?>
+                    <p class="doc-card__note"><?= esc($s['note']) ?></p>
+                <?php endif; ?>
                 <div class="doc-card__actions">
                     <?php if ($s['state'] === 'awaiting' && !empty($r['paymongo_checkout_url'])
                         && in_array($r['transac_status'], [DOCREQ_TRANSAC_PENDING, DOCREQ_TRANSAC_FAILED], true)): ?>
-                        <a href="<?= esc($r['paymongo_checkout_url']) ?>" class="btn btn-primary btn-sm">
-                            <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Retry payment' : 'Pay' ?> ₱<?= peso_plain(docreq_fee((int) $r['doc_type'])) ?>
+                        <a href="<?= esc($r['paymongo_checkout_url']) ?>" class="btn btn-primary">
+                            <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Retry payment' : 'Continue to payment' ?>
                         </a>
                     <?php elseif ($s['state'] === 'ready' && $r['copies_allowed'] !== null): ?>
                         <form method="post" action="controller.php?action=print_copy&amp;id=<?= (int) $r['id'] ?>">
                             <?= csrf_input() ?>
-                            <button type="submit" class="btn btn-primary btn-sm">Print a copy</button>
+                            <button type="submit" class="btn btn-primary">Print</button>
                         </form>
                     <?php elseif ($s['state'] === 'ready'): ?>
-                        <a href="download.php?id=<?= (int) $r['id'] ?>" target="_blank" class="btn btn-primary btn-sm">Download</a>
+                        <a href="download.php?id=<?= (int) $r['id'] ?>" target="_blank" class="btn btn-primary">Download</a>
+                    <?php else: ?>
+                        <a href="<?= esc($view_url) ?>" class="btn btn-secondary">View details</a>
                     <?php endif; ?>
-                    <a href="<?= esc($view_url) ?>" class="btn btn-secondary btn-sm">View details</a>
+                    <span class="doc-ref"><?= esc($r['ref_code']) ?></span>
                 </div>
             </article>
         <?php endforeach; ?>
+        </div>
     <?php endif; ?>
 
 <?php endif; ?>

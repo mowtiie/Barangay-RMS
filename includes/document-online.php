@@ -162,47 +162,53 @@ function docreq_print_state(array $r): array
  *
  * @param array $r    document_request row with status_name (+ issued_at, validity, copy columns)
  * @param int   $used copies printed so far
- * @return array{state: string, label: string, color: string, note: string, active: bool}
+ * @return array{state: string, label: string, color: string, note: string, active: bool, until: ?string, tag: ?array{0: string, 1: string}}
  *         state: awaiting | ready | issued | expired | revoked | closed
  */
 function docreq_resident_summary(array $r, int $used): array
 {
     $status = $r['status_name'] ?? null;
-    $out = fn (string $state, string $label, string $color, string $note, bool $active): array
-        => compact('state', 'label', 'color', 'note', 'active');
+    $out = fn (string $state, string $label, string $color, string $note, bool $active, ?string $until = null, ?array $tag = null): array
+        => compact('state', 'label', 'color', 'note', 'active', 'until', 'tag');
 
     if ($status === DOCREQ_STATUS_REVOKED) {
         $on = !empty($r['revoked_at']) ? ' on ' . format_date($r['revoked_at'], 'M d, Y') : '';
-        return $out('revoked', 'Revoked', 'var(--color-danger)', 'Revoked by the barangay' . $on . ' · no longer valid', false);
+        return $out('revoked', 'Revoked', 'var(--color-danger)', 'Revoked by the barangay' . $on . ' · no longer valid', false, null, ['Revoked', 'danger']);
     }
     if ($status === DOCREQ_STATUS_AWAITING_PAYMENT) {
-        return $out('awaiting', 'Awaiting payment', 'var(--color-warning)', 'Requested ' . format_date($r['date_added'], 'M d, Y') . ' · waiting for your payment', true);
+        return $out('awaiting', 'Awaiting payment', 'var(--color-warning)', 'Requested ' . format_date($r['date_added'], 'M d, Y') . ' · waiting for your payment', true, null, ['Awaiting payment', 'warn']);
     }
     if ($status !== DOCREQ_STATUS_COMPLETED) {
-        return $out('closed', docreq_status_label($status), 'var(--color-text-light)', 'Filed before online documents became instant · being closed by the barangay', false);
+        $label = docreq_status_label($status);
+        return $out('closed', $label, 'var(--color-text-light)', 'Filed before online documents became instant · being closed by the barangay', false, null, [$label, 'muted']);
     }
 
     $issued = format_date(docreq_issued_on($r), 'M d, Y');
     $until = docreq_valid_until($r);
+    $until_text = $until ? format_date($until, 'F j, Y') : 'Does not expire';
     $valid = $until ? 'valid until ' . format_date($until, 'M d, Y') : 'does not expire';
     if (docreq_is_past_validity($until)) {
-        return $out('expired', 'Expired', 'var(--color-text-light)', 'Issued ' . $issued . ' · expired ' . format_date($until, 'M d, Y'), false);
+        return $out('expired', 'Expired', 'var(--color-text-light)', 'Issued ' . $issued . ' · expired ' . format_date($until, 'M d, Y'), false, $until_text, ['Expired', 'muted']);
     }
     if ($r['channel'] === DOCREQ_CHANNEL_WALKIN) {
-        return $out('issued', 'Issued', 'var(--color-success)', 'Issued at the barangay hall on ' . $issued . ' · ' . $valid, true);
+        return $out('issued', 'Issued', 'var(--color-success)', 'Issued at the barangay hall on ' . $issued . ' · ' . $valid, true, $until_text, ['Issued at the hall', 'muted']);
     }
+
+    $days = $until ? (int) ceil((strtotime($until) - time()) / 86400) : null;
+    $soon = $days !== null && $days <= 30
+        ? [$days <= 0 ? 'Expires today' : ($days === 1 ? 'Expires tomorrow' : 'Expires in ' . $days . ' days'), 'warn']
+        : null;
     if ($r['copies_allowed'] !== null) {
         if (docreq_print_state($r)['can']) {
-            $n = $used === 0 ? 'Not printed yet' : 'Printed ' . $used . ($used === 1 ? ' time' : ' times');
-            return $out('ready', 'Ready to print', 'var(--color-success)', $n . ' · ' . $valid, true);
+            return $out('ready', 'Ready to print', 'var(--color-success)', 'Ready to print · ' . $valid, true, $until_text, $soon);
         }
-        return $out('issued', 'Issued', 'var(--color-success)', 'Printing period ended · ' . $valid, true);
+        return $out('issued', 'Issued', 'var(--color-success)', 'Printing period ended · ' . $valid, true, $until_text, ['Printing ended', 'muted']);
     }
     // Pre-revision online document: one downloadable copy until its data is erased.
     if (!docreq_is_expired($r)) {
-        return $out('ready', 'Ready to download', 'var(--color-success)', 'Issued ' . $issued . ' · ' . $valid, true);
+        return $out('ready', 'Ready to download', 'var(--color-success)', 'Issued ' . $issued . ' · ' . $valid, true, $until_text, $soon);
     }
-    return $out('issued', 'Issued', 'var(--color-success)', 'Download period ended · ' . $valid, true);
+    return $out('issued', 'Issued', 'var(--color-success)', 'Download period ended · ' . $valid, true, $until_text, ['Download ended', 'muted']);
 }
 
 /**
