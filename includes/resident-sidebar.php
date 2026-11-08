@@ -89,7 +89,7 @@ function render_resident_sidebar(string $active = ''): void
     $base = defined('BASE_URL') ? BASE_URL : '';
     $unread_announcements = (int) ($GLOBALS['unread_announcements'] ?? 0);
 
-    echo '            <nav class="sidebar">' . "\n";
+    echo '            <nav class="sidebar" id="portal-sidebar" aria-label="Menu">' . "\n";
     echo "                <script>(function(){try{if(localStorage.getItem('sidebar:collapsed')!=='0'){document.currentScript.parentElement.classList.add('sidebar-collapsed');}}catch(e){}})();</script>\n";
     echo '                <button type="button" class="sidebar-toggle" aria-label="Collapse sidebar" title="Collapse sidebar">'
         . '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>'
