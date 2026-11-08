@@ -265,11 +265,11 @@ require __DIR__ . '/../portal/partials/header.php';
                 <div class="survey-grid">
                     <div class="form-group">
                         <label for="religion">Religion *</label>
-                        <?php render_religion_input($val('religion')); ?>
+                        <?php render_religion_select((string) $val('religion'), (string) $val('religion_other')); ?>
                     </div>
                     <div class="form-group">
                         <label for="nationality">Nationality *</label>
-                        <input type="text" id="nationality" name="nationality" maxlength="50" required class="form-input" value="<?= esc($val('nationality') ?: 'Filipino') ?>">
+                        <?php render_nationality_select((string) $val('nationality'), (string) $val('nationality_other')); ?>
                     </div>
                     <?php render_pob_fields($val('pob_city'), $val('pob_province'), '', [
                         'hint'             => 'Where you were born, not where you live now.',
@@ -363,6 +363,21 @@ require __DIR__ . '/../portal/partials/header.php';
         (function () {
             var form = document.getElementById('survey-form');
             var button = document.getElementById('survey-submit');
+            form.querySelectorAll('select[data-other-for]').forEach(function (s) {
+                var box = document.getElementById(s.dataset.otherFor);
+                function sync() {
+                    var dual = s.value === 'Dual citizen';
+                    var show = dual || s.value === '__other';
+                    box.style.display = show ? '' : 'none';
+                    box.required = show;
+                    box.placeholder = dual ? box.dataset.dualHint : s.dataset.otherHint;
+                    box.dataset.reqMsg = dual ? 'Enter your other citizenship.' : s.dataset.otherMsg;
+                    box.maxLength = dual ? parseInt(box.dataset.dualMax, 10) : 50;
+                    if (!show) { box.value = ''; }
+                }
+                s.addEventListener('change', function () { sync(); if (box.style.display === '') { box.focus(); } });
+                sync();
+            });
             form.querySelectorAll('[data-digits]').forEach(function (f) {
                 f.addEventListener('input', function () { f.value = f.value.replace(/\D/g, ''); });
             });
