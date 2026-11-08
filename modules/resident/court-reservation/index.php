@@ -208,7 +208,7 @@ require __DIR__ . '/../portal/partials/header.php';
 
 <nav class="page-tabs" aria-label="Court reservation">
     <a href="<?= $self ?>?tab=reserve" class="page-tab<?= $tab === 'reserve' ? ' is-active" aria-current="page' : '' ?>">Reserve the Court</a>
-    <a href="<?= $self ?>?tab=reservations" class="page-tab<?= $tab === 'reservations' ? ' is-active" aria-current="page' : '' ?>">My Reservations<?= $active_reservations ? ' (' . count($active_reservations) . ')' : '' ?></a>
+    <a href="<?= $self ?>?tab=reservations" class="page-tab<?= $tab === 'reservations' ? ' is-active" aria-current="page' : '' ?>">My Reservations</a>
 </nav>
 
 <?php if ($tab === 'reserve'): ?>
@@ -219,7 +219,6 @@ require __DIR__ . '/../portal/partials/header.php';
 <?php else: ?>
 <div class="page-header">
     <h1>My Reservations</h1>
-    <p class="text-muted">Every reservation you've made and where it stands.</p>
 </div>
 <?php endif; ?>
 
@@ -399,7 +398,10 @@ require __DIR__ . '/../portal/partials/header.php';
     .reservation-purpose { margin: var(--spacing-12) 0; line-height: 1.5; }
     .reservation-purpose-label { font-size: var(--font-size-small); color: var(--color-text-light); text-transform: uppercase; letter-spacing: 0.5px; font-weight: var(--font-weight-bold); }
     .reservation-purpose-text { margin-top: 4px; font-size: var(--font-size-small); }
-    .reservation-meta { display: flex; justify-content: space-between; font-size: var(--font-size-small); color: var(--color-text-light); margin-top: var(--spacing-12); padding-top: var(--spacing-12); flex-wrap: wrap; gap: var(--spacing-4) var(--spacing-16); border-top: 1px solid var(--color-border); }
+    .reservation-ref { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--spacing-8) var(--spacing-12); margin-top: var(--spacing-12); padding: var(--spacing-12); border-radius: var(--border-radius-md); background: var(--color-surface-2); }
+    .reservation-ref small { display: block; font-size: var(--font-size-small); color: var(--color-text-light); }
+    .reservation-ref strong { font-size: 24px; letter-spacing: 3px; font-family: ui-monospace, Consolas, monospace; }
+    .reservation-ref a { font-size: var(--font-size-small); }
     .reservation-actions { margin-top: var(--spacing-12); }
     .court-policy { margin: var(--spacing-12) 0; padding: var(--spacing-12); border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface-2); font-size: var(--font-size-small); }
     .court-policy h4 { margin: 0 0 var(--spacing-8); }
@@ -437,9 +439,11 @@ require __DIR__ . '/../portal/partials/header.php';
     .court-checkout__agree { display: flex; align-items: flex-start; gap: var(--spacing-8); margin-bottom: var(--spacing-16); cursor: pointer; }
     .court-checkout__agree input { margin-top: 4px; width: 18px; height: 18px; flex-shrink: 0; }
     .court-checkout .btn { width: 100%; min-height: 48px; font-size: var(--font-size-base); }
-    .court-filter { display: flex; flex-wrap: wrap; gap: var(--spacing-8); margin-bottom: var(--spacing-16); }
-    .court-filter a { padding: var(--spacing-4) var(--spacing-12); border: 1px solid var(--color-border); border-radius: 999px; font-size: var(--font-size-small); font-weight: var(--font-weight-bold); color: var(--color-text-light); text-decoration: none; }
-    .court-filter a.is-active { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+    .court-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--spacing-12); margin-bottom: var(--spacing-16); }
+    .court-toolbar .btn-link { min-height: 44px; }
+    .court-filter { display: flex; flex-wrap: wrap; gap: var(--spacing-8); }
+    .court-filter a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--spacing-16); border: 1px solid var(--color-border); border-radius: 999px; font-size: var(--font-size-small); font-weight: var(--font-weight-bold); color: var(--color-text-light); text-decoration: none; }
+    .court-filter a.is-active { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
     .court-empty { text-align: center; padding: var(--spacing-48) var(--spacing-16); background: var(--color-surface); border-radius: var(--border-radius-lg); box-shadow: var(--shadow-sm); margin-bottom: var(--spacing-16); }
     .court-empty h3 { margin: 0 0 var(--spacing-8); }
     .reservation-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: var(--spacing-12); align-items: start; }
@@ -462,7 +466,6 @@ require __DIR__ . '/../portal/partials/header.php';
     .court-policy h5 { margin: var(--spacing-8) 0 4px; font-size: var(--font-size-base); }
     .court-policy p, .policy-group p { margin: 0 0 var(--spacing-8); line-height: 1.6; }
     .court-policy .policy-group { margin-bottom: var(--spacing-12); }
-    .court-policy-link { margin: 0 0 var(--spacing-16); font-size: var(--font-size-small); }
     .policy-group { margin-bottom: var(--spacing-16); }
     .policy-group h3 { font-size: var(--font-size-base); margin: 0 0 var(--spacing-8); }
     /* The floating chatbot button shares the overlay's z-index and would sit on top of the dialog. */
@@ -479,11 +482,6 @@ require __DIR__ . '/../portal/partials/header.php';
     <div class="alert alert-<?= $type ?>"><?= esc($text) ?></div>
 <?php endforeach; ?>
 
-<p class="court-policy-link">
-    <strong>Reservation policy:</strong> cancellation, rescheduling and refunds.
-    <button type="button" class="btn-link" data-policy-open="view">Read the policy</button>
-</p>
-
 <?php if (empty($my_reservations)): ?>
     <div class="court-empty">
         <h3>No reservations yet</h3>
@@ -491,9 +489,12 @@ require __DIR__ . '/../portal/partials/header.php';
         <a href="<?= $self ?>?tab=reserve" class="btn btn-primary">Reserve the court</a>
     </div>
 <?php else: ?>
-    <div class="court-filter">
-        <a href="<?= $self ?>?tab=reservations" class="<?= $show_history ? '' : 'is-active' ?>">Active (<?= count($active_reservations) ?>)</a>
-        <a href="<?= $self ?>?tab=reservations&amp;show=history" class="<?= $show_history ? 'is-active' : '' ?>">Past &amp; closed (<?= count($past_reservations) ?>)</a>
+    <div class="court-toolbar">
+        <div class="court-filter">
+            <a href="<?= $self ?>?tab=reservations" class="<?= $show_history ? '' : 'is-active' ?>">Active (<?= count($active_reservations) ?>)</a>
+            <a href="<?= $self ?>?tab=reservations&amp;show=history" class="<?= $show_history ? 'is-active' : '' ?>">Past &amp; closed (<?= count($past_reservations) ?>)</a>
+        </div>
+        <button type="button" class="btn-link" data-policy-open="view">Reservation policy</button>
     </div>
 
     <?php if (empty($shown_reservations)): ?>
@@ -527,9 +528,11 @@ require __DIR__ . '/../portal/partials/header.php';
                     <div class="reservation-purpose-text"><?= esc(mb_strimwidth((string) $r['purpose'], 0, 150, '…')) ?></div>
                 </div>
 
-                <div class="reservation-meta">
-                    <span>Requested <?= esc(format_date($r['date_created'], 'M d, Y')) ?></span>
-                    <span>Ref: <?= esc($r['ref_code'] ?? '') ?></span>
+                <div class="reservation-ref">
+                    <div>
+                        <small><?= $r['status'] === COURT_STATUS_CONFIRMED ? 'Show this reference at the barangay hall or the court' : 'Reference' ?></small>
+                        <strong><?= esc($r['ref_code'] ?? '') ?></strong>
+                    </div>
                     <?php if ($r['paid_online']): ?>
                         <a href="<?= esc(BASE_URL) ?>/modules/resident/payment-acknowledgement.php?type=court&id=<?= (int) $r['id'] ?>" target="_blank">Payment acknowledgement</a>
                     <?php endif; ?>
@@ -560,11 +563,6 @@ require __DIR__ . '/../portal/partials/header.php';
                         <strong>Cancelled by the barangay<?= $r['cancelled_at'] ? ' on ' . esc(format_date($r['cancelled_at'], 'M j, Y')) : '' ?>.</strong>
                         <?php if (!empty($r['cancel_reason'])): ?>Reason: <?= esc($r['cancel_reason']) ?><?php endif; ?>
                     </div>
-                <?php elseif ($r['status'] === COURT_STATUS_CONFIRMED): ?>
-                    <p class="text-muted" style="font-size:var(--font-size-small); margin:var(--spacing-12) 0 0;">
-                        Confirmed. Show your reference <strong><?= esc($r['ref_code'] ?? '') ?></strong> at the barangay hall or the court.
-                        Need a different date? See the reservation policy above.
-                    </p>
                 <?php elseif ($r['status'] === COURT_STATUS_PENDING): ?>
                     <p class="text-muted" style="font-size:var(--font-size-small); margin:var(--spacing-12) 0 0;">
                         Paid. The barangay is confirming this reservation.
