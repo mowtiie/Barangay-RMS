@@ -201,9 +201,10 @@ $payment_val = (string) ($old['payment_type'] ?? ($cash_id !== false ? $cash_id 
                                        value="<?= esc((string) ($old['emergency_name'] ?? '')) ?>" placeholder="Who to contact in an emergency">
                             </div>
                             <div class="form-group">
-                                <label for="emergency_contact">Their phone number *</label>
-                                <input type="text" id="emergency_contact" name="emergency_contact" class="form-input" maxlength="20"
-                                       value="<?= esc((string) ($old['emergency_contact'] ?? '')) ?>" placeholder="e.g. 0917 123 4567">
+                                <label for="emergency_contact">Contact number *</label>
+                                <input type="tel" id="emergency_contact" name="emergency_contact" class="form-input" maxlength="11" minlength="11"
+                                       inputmode="numeric" pattern="[0-9]{11}" title="11 digits, e.g. 09171234567"
+                                       value="<?= esc((string) ($old['emergency_contact'] ?? '')) ?>" placeholder="e.g. 09171234567">
                             </div>
                         </div>
 

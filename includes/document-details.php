@@ -70,13 +70,13 @@ function docreq_emergency_validate(array $post, string $docName): array
         return [[], null, null];
     }
     $name = trim(preg_replace('/\s+/', ' ', (string) ($post['emergency_name'] ?? '')));
-    $number = trim((string) ($post['emergency_contact'] ?? ''));
+    $number = preg_replace('/[\s\-]+/', '', trim((string) ($post['emergency_contact'] ?? '')));
     $errors = [];
     if ($name === '' || mb_strlen($name) > 100) {
         $errors[] = 'Enter the emergency contact person\'s name (up to 100 characters).';
     }
-    if (!preg_match('/^[0-9+\-() ]{7,20}$/', $number)) {
-        $errors[] = 'Enter the emergency contact\'s phone number, e.g. 0917 123 4567.';
+    if (!preg_match('/^0\d{10}$/', $number)) {
+        $errors[] = 'Enter the contact number as 11 digits, e.g. 09171234567.';
     }
     return [$errors, $name ?: null, $number ?: null];
 }
