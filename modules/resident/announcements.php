@@ -47,7 +47,12 @@ if (IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT)) {
 $page_title = 'Announcements | Barangay Balibago, Lian, Batangas';
 $meta_description = 'The latest news, notices and updates from Barangay Balibago, Lian, Batangas.';
 $canonical = APP_BASE_URL . '/modules/resident/announcements.php' . ($page > 1 ? '?page=' . $page : '');
-require __DIR__ . '/partials/header.php';
+// A signed-in resident reads this inside the portal (sidebar and bell stay); visitors get the public shell.
+$in_portal = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT);
+if ($in_portal) {
+    $active = 'announcements';
+}
+require __DIR__ . ($in_portal ? '/portal/partials/header.php' : '/partials/header.php');
 ?>
 
 <div class="page-header page-header--with-action">
@@ -133,4 +138,4 @@ require __DIR__ . '/partials/header.php';
     <?php endif; ?>
 <?php endif; ?>
 
-<?php require __DIR__ . '/partials/footer.php'; ?>
+<?php require __DIR__ . ($in_portal ? '/portal/partials/footer.php' : '/partials/footer.php'); ?>

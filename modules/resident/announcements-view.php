@@ -49,7 +49,11 @@ $json_ld = seo_article_json_ld(
     (string) $ann['announcement_title'], $meta_description, $canonical, $meta_image,
     $ann['date_added'] ?? null, $ann['date_modified'] ?? null
 );
-require __DIR__ . '/partials/header.php';
+$in_portal = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT);
+if ($in_portal) {
+    $active = 'announcements';
+}
+require __DIR__ . ($in_portal ? '/portal/partials/header.php' : '/partials/header.php');
 ?>
 
 <p><a href="<?= esc($portal) ?>/announcements.php" class="back-link">&larr; Back to announcements</a></p>
@@ -126,4 +130,4 @@ require __DIR__ . '/partials/header.php';
 </script>
 <?php endif; ?>
 
-<?php require __DIR__ . '/partials/footer.php'; ?>
+<?php require __DIR__ . ($in_portal ? '/portal/partials/footer.php' : '/partials/footer.php'); ?>
