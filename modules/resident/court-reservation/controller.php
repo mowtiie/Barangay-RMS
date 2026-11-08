@@ -199,7 +199,7 @@ log_resident_activity($resident_id, "Booked court reservation #{$new_id}, accept
 // reservations (see the file header), a failure here means the whole
 // booking attempt is abandoned, not silently left unpaid.
 // ---------------------------------------------------------------------
-$back_url = APP_BASE_URL . '/modules/resident/court-reservation/index.php#my-reservations';
+$back_url = APP_BASE_URL . '/modules/resident/court-reservation/index.php?tab=reservations';
 $link = create_checkout_session(
     $court_fee,
     'Court Reservation fee - ' . BARANGAY_NAME . ' (Ref ' . $ref_code . ')',
@@ -215,7 +215,7 @@ if (!empty($link['ok'])) {
     $upd->execute([$link['session_id'], $link['checkout_url'], $new_id]);
 
     redirect(
-        BASE_URL . '/modules/resident/court-reservation/index.php#my-reservations',
+        BASE_URL . '/modules/resident/court-reservation/index.php?tab=reservations',
         "Reservation created (reference {$ref_code}). Complete the payment below to confirm it.",
         'success'
     );
