@@ -140,6 +140,8 @@ Tick an item here in the same commit that does it. Decisions D1 to D8 are tracke
 - Court Reservation: [x] T1, [x] T2, [x] T3, [x] T4, [ ] T5, [ ] T6
 - Groupmate's resident-form items: [x] C1, [x] C2, [x] C3, [x] C4, [x] C5, [x] C6
 
+**General critique, split processes (2026-11-08):** the panel said the flow works but the processes are split or shared across modules. Planned, not built: `docs/plans/PROCESS_INTEGRATION_PLAN.md` (resident hub, links between records, task-grouped sidebar, one intake path with G7, R2, R3).
+
 **Downtime Copy removal, what changed:** deleted `includes/read-only.php`, `scripts/tools/downtime-restore.php`, `docs/guides/DOWNTIME_COPY.md`; removed the guard from `includes/init.php`, the banner from the admin navbar and staff login, the read-only branches in backup, retention, OTP, queued email and report export (the "Data source" line), the banner CSS, `READ_ONLY_MODE` from `.env.example` and `docs/guides/ENV.md`, and `config/downtime.json` from `.gitignore`; updated CLAUDE.md, MODULE_SPEC, README, the deployment guide, the before-defense checklist, the defense Q&A and the regression checklist.
 **Still to do for the paper (not edited by this change):** 2.6.4 Downtime Copy and the Utilities text in the manuscript, the hierarchy figures `Fig04` and `Fig05`, `docs/thesis/extracts/` drafts, `docs/thesis/notes/MODULE_LIST_PAPER_VS_SYSTEM.md`, and the Appendix B code copies. Run `/paper-sync`.
 
