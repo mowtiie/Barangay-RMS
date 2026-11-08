@@ -214,7 +214,7 @@ require __DIR__ . '/../portal/partials/header.php';
     </div>
 <?php else: ?>
 
-    <div class="toolbar" style="justify-content:space-between;">
+    <div class="toolbar court-toolbar">
         <p class="text-muted" style="margin:0;">
             Flat fee: <strong>₱<?= esc(peso_plain($court_fee)) ?></strong> via PayMongo
         </p>
@@ -234,13 +234,13 @@ require __DIR__ . '/../portal/partials/header.php';
             <div class="cal-wrap">
                 <div class="cal-head">
                     <?php if ($showPrev): ?>
-                        <a class="btn btn-secondary" href="?ym=<?= esc($prevYm) ?>">&larr;</a>
+                        <a class="btn btn-secondary" href="?ym=<?= esc($prevYm) ?>" aria-label="Previous month">&larr;</a>
                     <?php else: ?>
                         <span class="btn btn-secondary" style="opacity:.4;cursor:default;">&larr;</span>
                     <?php endif; ?>
                     <h2><?= esc($viewDate->format('F Y')) ?></h2>
                     <?php if ($showNext): ?>
-                        <a class="btn btn-secondary" href="?ym=<?= esc($nextYm) ?>">→</a>
+                        <a class="btn btn-secondary" href="?ym=<?= esc($nextYm) ?>" aria-label="Next month">→</a>
                     <?php else: ?>
                         <span class="btn btn-secondary" style="opacity:.4;cursor:default;">→</span>
                     <?php endif; ?>
@@ -252,14 +252,14 @@ require __DIR__ . '/../portal/partials/header.php';
                     $avail,
                     $today,
                     $selectedDate !== '' ? $selectedDate : null,
-                    fn (string $d): string => '?ym=' . urlencode($ym) . '&date=' . urlencode($d)
+                    fn (string $d): string => '?ym=' . urlencode($ym) . '&date=' . urlencode($d) . '#booking'
                 ) ?>
 
                 <?= court_calendar_legend() ?>
             </div>
         </div>
 
-        <div class="booking-sidebar">
+        <div class="booking-sidebar" id="booking">
             <div class="booking-panel">
                 <?php if ($selectedDate === ''): ?>
                     <div class="booking-empty-state">
@@ -348,30 +348,8 @@ require __DIR__ . '/../portal/partials/header.php';
                                           placeholder="e.g. Basketball league, birthday celebration, community meeting"><?= esc($old['purpose'] ?? '') ?></textarea>
                             </div>
 
-                            <?php $policy_accepted_before = ($old['accept_policy'] ?? '') === '1'; ?>
-                            <div class="court-policy" id="reservation-policy">
-                                <h4>Reservation policy: please read before you pay</h4>
-                                <?php foreach (court_policy_groups() as $heading => $paragraphs): ?>
-                                    <div class="policy-group">
-                                        <h5><?= esc($heading) ?></h5>
-                                        <?php foreach ($paragraphs as $paragraph): ?><p><?= esc($paragraph) ?></p><?php endforeach; ?>
-                                    </div>
-                                <?php endforeach; ?>
-
-                                <div class="policy-step court-policy-accept">
-                                    <div class="policy-step-main">
-                                        <input type="checkbox" id="accept_policy" name="accept_policy" value="1" required <?= $policy_accepted_before ? 'checked' : '' ?>>
-                                        <label for="accept_policy">I have read the reservation policy above and agree to it, including that I cannot cancel or get a refund on my own request.</label>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="form-actions" style="gap:var(--spacing-8);">
-                                <button type="submit" class="btn btn-primary" data-confirm-label="Book and pay" data-confirm-title="Book the court" data-confirm="Book this date and time and go to PayMongo to pay? The slot is held only for a short time until you pay. A paid reservation cannot be cancelled or refunded on request.">Proceed to Payment &middot; ₱<?= esc(peso_plain($court_fee)) ?></button>
-                                <a href="?ym=<?= esc($ym) ?>" class="btn btn-secondary">Cancel</a>
-                            </div>
-                            <p class="text-muted" style="margin-top:var(--spacing-8); font-size:var(--font-size-small);">
-                                Flat fee, paid online. You'll confirm payment on the next page.
+                            <p class="booking-next-note">
+                                Next: read the <a href="#reservation-policy">reservation policy</a> below, agree to it, then pay.
                             </p>
                         </form>
                     </div>
@@ -379,6 +357,36 @@ require __DIR__ . '/../portal/partials/header.php';
             </div>
         </div>
     </div>
+
+    <?php if ($selBookable): ?>
+        <?php $policy_accepted_before = ($old['accept_policy'] ?? '') === '1'; ?>
+        <section class="court-policy-section" aria-labelledby="reservation-policy-title">
+            <div class="court-policy" id="reservation-policy">
+                <h4 id="reservation-policy-title">Reservation policy: please read before you pay</h4>
+                <div class="policy-columns">
+                    <?php foreach (court_policy_groups() as $heading => $paragraphs): ?>
+                        <div class="policy-group">
+                            <h5><?= esc($heading) ?></h5>
+                            <?php foreach ($paragraphs as $paragraph): ?><p><?= esc($paragraph) ?></p><?php endforeach; ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <div class="policy-step court-policy-accept">
+                    <div class="policy-step-main">
+                        <input type="checkbox" id="accept_policy" name="accept_policy" value="1" form="booking-form" required <?= $policy_accepted_before ? 'checked' : '' ?>>
+                        <label for="accept_policy">I have read the reservation policy above and agree to it, including that I cannot cancel or get a refund on my own request.</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions court-policy-actions">
+                <button type="submit" form="booking-form" class="btn btn-primary" data-confirm-label="Book and pay" data-confirm-title="Book the court" data-confirm="Book this date and time and go to PayMongo to pay? The slot is held only for a short time until you pay. A paid reservation cannot be cancelled or refunded on request.">Proceed to Payment &middot; ₱<?= esc(peso_plain($court_fee)) ?></button>
+                <a href="?ym=<?= esc($ym) ?>" class="btn btn-secondary">Cancel</a>
+            </div>
+            <p class="text-muted court-policy-fee">Flat fee, paid online. You'll confirm payment on the next page.</p>
+        </section>
+    <?php endif; ?>
 
 <?php endif; ?>
 
@@ -403,19 +411,44 @@ require __DIR__ . '/../portal/partials/header.php';
     .court-policy { margin: var(--spacing-12) 0; padding: var(--spacing-12); border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface-2); font-size: var(--font-size-small); }
     .court-policy h4 { margin: 0 0 var(--spacing-8); }
     .court-policy ul { margin: 0 0 var(--spacing-12); padding-left: var(--spacing-16); line-height: 1.5; }
-    /* Compact booking form + stretch the calendar card to the panel's height,
-       so a tall panel doesn't leave a blank gap under the calendar on desktop.
-       Scoped here, not in court_calendar_styles(): the staff page shares that. */
+    /* Responsive layout, resident page only (court_calendar_styles() is shared with the staff page).
+       Desktop (1100px and up): calendar and booking panel side by side; the calendar stays in view
+       while the long policy scrolls. Tablet and phone: one column, calendar first, then the panel. */
+    .court-toolbar { justify-content: space-between; align-items: center; gap: var(--spacing-8); flex-wrap: wrap; }
+    .court-toolbar p { margin: 0; }
+    .cal-layout { align-items: flex-start; }
+    .booking-sidebar { flex: 0 0 380px; min-width: 0; scroll-margin-top: 80px; }
+    @media (min-width: 1100px) and (min-height: 800px) { .cal-main { position: sticky; top: 80px; } }
+    .cal-head .btn { min-width: 40px; min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
+    .booking-empty-state ol { display: inline-block; text-align: left; }
     .booking-time-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-12); }
+    .booking-time-row .form-input { width: 100%; min-width: 0; }
     .booking-hours-help { margin: calc(-1 * var(--spacing-4)) 0 var(--spacing-12); }
     .booking-summary { margin: 0 0 var(--spacing-8); padding: var(--spacing-8) var(--spacing-12); border-radius: var(--border-radius-md); background: var(--color-surface-2); font-size: var(--font-size-small); font-weight: var(--font-weight-bold); }
     .booking-summary.is-error { color: var(--color-danger); font-weight: var(--font-weight-normal); }
-    .cal-layout { align-items: stretch; }
-    .cal-main { display: flex; }
-    .cal-main .cal-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-    .cal-main .cal-grid { flex: 1; grid-auto-rows: minmax(68px, 1fr); }
-    @media (max-width: 768px) {
-        .cal-main .cal-grid { grid-auto-rows: auto; }
+    .booking-next-note { margin: var(--spacing-8) 0 0; font-size: var(--font-size-small); color: var(--color-text-light); }
+    .court-policy-section { margin-top: var(--spacing-24); }
+    .court-policy-section .court-policy { margin: 0 0 var(--spacing-16); padding: var(--spacing-16); }
+    .policy-columns { column-count: 2; column-gap: var(--spacing-32); }
+    .policy-columns .policy-group { break-inside: avoid; margin-bottom: var(--spacing-16); }
+    .court-policy-actions { margin-top: 0; }
+    .court-policy-fee { margin: var(--spacing-8) 0 0; font-size: var(--font-size-small); }
+    .reservation-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: var(--spacing-12); align-items: start; }
+    .reservation-list .reservation-card { margin-bottom: 0; }
+
+    @media (max-width: 1099px) {
+        .cal-layout { flex-direction: column; align-items: stretch; }
+        .booking-sidebar { flex: 1 1 auto; width: 100%; }
+        .booking-form-wrapper { max-width: 720px; margin: 0 auto; }
+    }
+    @media (max-width: 899px) {
+        .policy-columns { column-count: 1; }
+    }
+    @media (max-width: 640px) {
+        .court-policy-actions { flex-direction: column; align-items: stretch; }
+        .court-policy-actions .btn { width: 100%; text-align: center; }
+        .court-toolbar .toolbar-actions, .court-toolbar .toolbar-actions .btn { width: 100%; }
+        .reservation-header .badge { white-space: nowrap; }
     }
     @media (max-width: 380px) {
         .booking-time-row { grid-template-columns: 1fr; }
@@ -463,7 +496,7 @@ require __DIR__ . '/../portal/partials/header.php';
         <p class="text-muted">Pick a date from the calendar above to make your first one.</p>
     </div>
 <?php else: ?>
-    <div<?= array_filter($my_reservations, fn ($x) => ($x['status'] ?? '') === COURT_STATUS_PENDING_PAYMENT) ? ' data-autorefresh="15"' : '' ?>>
+    <div class="reservation-list"<?= array_filter($my_reservations, fn ($x) => ($x['status'] ?? '') === COURT_STATUS_PENDING_PAYMENT) ? ' data-autorefresh="15"' : '' ?>>
         <?php foreach ($my_reservations as $r): ?>
             <div class="reservation-card status--<?= str_replace(' ', '-', strtolower($r['status'] ?? 'pending')) ?>">
                 <div class="reservation-header">

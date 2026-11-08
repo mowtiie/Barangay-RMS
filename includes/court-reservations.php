@@ -529,7 +529,7 @@ function court_calendar_styles(): string
 
     /* Highlight today */
     .cal-cell.day--today { box-shadow: inset 0 0 0 3px var(--color-primary); }
-    .cal-cell.day--today .num { color: var(--color-primary); }
+    .cal-cell.day--today .num::after { content: ''; display: block; width: 6px; height: 6px; margin: 2px auto 0; border-radius: 50%; background: currentColor; }
 
     .cal-tag { display:block; margin-top: 3px; font-size: 10px; line-height: 1.2; font-weight: var(--font-weight-bold); overflow-wrap: break-word; }
     .cal-tag.t-reserved { color: var(--alert-error-text); }
