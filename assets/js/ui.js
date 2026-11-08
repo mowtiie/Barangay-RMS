@@ -3526,16 +3526,28 @@ function fieldKind(input, form) {
 const REQUIRED_MSG = 'This field is required.';
 
 function requiredBlurForm(input) {
-    return input.required && input.closest('form[data-required-blur]') !== null;
+    return input.required && input.form !== null && input.form.hasAttribute('data-required-blur');
 }
 
 /**
  * Forms marked data-required-blur tell the person as soon as they leave a required field empty (text, select,
- * file). Fields that already have a rule (bindFieldRule) report this themselves.
+ * file). Fields that already have a rule (bindFieldRule) report this themselves. Forms that also carry
+ * data-required-submit show every missing or invalid required field at once when submitted and focus the first,
+ * instead of the browser's own pop-up. A field can set its own wording with data-req-msg (empty) and
+ * data-invalid-msg (wrong format).
  */
 function initRequiredOnBlur() {
     function isEmpty(el) {
-        return el.type === 'file' ? el.files.length === 0 : el.value.trim() === '';
+        if (el.type === 'file') {
+            return el.files.length === 0;
+        }
+        if (el.type === 'checkbox' || el.type === 'radio') {
+            return !el.checked;
+        }
+        return el.value.trim() === '';
+    }
+    function message(el) {
+        return el.dataset.reqMsg || REQUIRED_MSG;
     }
     function show(el, text) {
         let msg = el._reqMsg;
@@ -3547,7 +3559,8 @@ function initRequiredOnBlur() {
             msg.className = 'field-msg';
             msg.id = (el.id || el.name) + '-req-msg';
             msg.setAttribute('role', 'alert');
-            el.insertAdjacentElement('afterend', msg);
+            const anchor = el.type === 'checkbox' && el.closest('label') ? el.closest('label') : el;
+            anchor.insertAdjacentElement('afterend', msg);
             el.setAttribute('aria-describedby', ((el.getAttribute('aria-describedby') || '') + ' ' + msg.id).trim());
             el._reqMsg = msg;
         }
@@ -3555,6 +3568,15 @@ function initRequiredOnBlur() {
         msg.hidden = text === '';
         el.classList.toggle('is-invalid', text !== '');
         el.setAttribute('aria-invalid', text !== '' ? 'true' : 'false');
+    }
+    function problem(el) {
+        if (isEmpty(el)) {
+            return message(el);
+        }
+        if (el.type !== 'checkbox' && el.type !== 'radio' && !el.checkValidity()) {
+            return el.dataset.invalidMsg || el.validationMessage;
+        }
+        return '';
     }
     function target(e) {
         const el = e.target;
@@ -3566,10 +3588,13 @@ function initRequiredOnBlur() {
         }
         return el;
     }
+    document.querySelectorAll('form[data-required-submit]').forEach(function (form) {
+        form.noValidate = true;
+    });
     document.addEventListener('focusout', function (e) {
         const el = target(e);
         if (el) {
-            show(el, isEmpty(el) ? REQUIRED_MSG : '');
+            show(el, isEmpty(el) ? message(el) : '');
         }
     });
     ['input', 'change'].forEach(function (type) {
@@ -3578,8 +3603,36 @@ function initRequiredOnBlur() {
             if (el && el._reqMsg && !isEmpty(el)) {
                 show(el, '');
             }
+            const box = e.target;
+            if (box instanceof HTMLInputElement && box.type === 'checkbox' && box._reqMsg && box.checked) {
+                show(box, '');
+            }
         });
     });
+    document.addEventListener('submit', function (e) {
+        const form = e.target;
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-required-submit')) {
+            return;
+        }
+        let first = null;
+        Array.from(form.elements).forEach(function (el) {
+            if (!el.matches('input, select, textarea') || !el.required || el.disabled || el.type === 'hidden'
+                || el.closest('[hidden]') || el.getClientRects().length === 0) {
+                return;
+            }
+            const text = problem(el);
+            show(el, text);
+            if (text !== '' && first === null) {
+                first = el;
+            }
+        });
+        if (first !== null) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            first.scrollIntoView({ block: 'center' });
+            first.focus();
+        }
+    }, true);
 }
 
 /** A trailing "*" in a label becomes a red required mark. */
