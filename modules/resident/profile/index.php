@@ -218,6 +218,27 @@ require __DIR__ . '/../portal/partials/header.php';
     .profile-group-body { padding: var(--spacing-16); }
     .profile-lock { flex: 0 0 auto; width: 16px; height: 16px; color: var(--color-text-light); }
 
+    .profile-card {
+        margin-bottom: var(--spacing-16);
+        border: 1px solid var(--p-border);
+        border-radius: var(--border-radius-md);
+        background: var(--color-surface);
+        box-shadow: var(--p-shadow);
+        overflow: hidden;
+    }
+    .profile-card-head {
+        display: flex;
+        align-items: center;
+        min-height: 52px;
+        padding: var(--spacing-8) var(--spacing-16);
+        background: var(--color-surface-2);
+        border-bottom: 1px solid var(--p-border);
+        font-size: 16px;
+        font-weight: var(--font-weight-bold);
+    }
+    .profile-card-body { padding: var(--spacing-16); }
+    .profile-card-intro { margin: 0 0 var(--spacing-16); font-size: 14px; line-height: 1.5; color: var(--color-text-light); }
+
     .profile-chevron {
         flex: 0 0 auto;
         width: 10px;
@@ -265,14 +286,14 @@ require __DIR__ . '/../portal/partials/header.php';
 
     .prefs-group { display: flex; flex-direction: column; gap: var(--spacing-8); margin-bottom: var(--spacing-8); }
     .prefs-title {
-        margin: var(--spacing-16) 0 var(--spacing-8);
-        font-size: 13px;
+        margin: var(--spacing-24) 0 var(--spacing-12);
+        padding-top: var(--spacing-16);
+        border-top: 1px solid var(--p-border);
+        font-size: 15px;
         font-weight: var(--font-weight-bold);
-        color: var(--color-text-light);
-        text-transform: uppercase;
-        letter-spacing: 0.3px;
+        color: var(--color-text);
     }
-    .prefs-title:first-of-type { margin-top: 0; }
+    .prefs-title:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
 
     .toggle-wrapper {
         display: flex;
@@ -280,9 +301,9 @@ require __DIR__ . '/../portal/partials/header.php';
         gap: var(--spacing-16);
         padding: var(--spacing-12) var(--spacing-16);
         min-height: 64px;
-        background-color: var(--color-surface-2);
+        background-color: var(--color-surface);
         border-radius: var(--border-radius-md);
-        border: 1px solid var(--color-border);
+        border: 1px solid var(--p-border);
         cursor: pointer;
         transition: background-color 0.2s ease, border-color 0.2s ease;
     }
@@ -327,7 +348,7 @@ require __DIR__ . '/../portal/partials/header.php';
         transition: left 0.3s ease, background-color 0.3s ease;
         pointer-events: none;
     }
-    .toggle-switch:has(input[type="checkbox"]:checked)::before { background-color: var(--color-success); border-color: var(--color-success); }
+    .toggle-switch:has(input[type="checkbox"]:checked)::before { background-color: var(--p-btn); border-color: var(--p-btn); }
     .toggle-switch:has(input[type="checkbox"]:checked)::after { left: 24px; background-color: #fff; }
     .toggle-switch:has(input[type="checkbox"]:focus-visible)::before {
         outline: 2px solid var(--color-primary-light);
@@ -336,11 +357,12 @@ require __DIR__ . '/../portal/partials/header.php';
 
     .toggle-label { flex: 1; min-width: 0; }
     .toggle-label strong { display: block; color: var(--color-text); font-weight: var(--font-weight-bold); margin-bottom: 2px; }
-    .toggle-label small { display: block; color: var(--color-text-light); font-size: 14px; }
+    .toggle-label small { display: block; color: var(--color-text); opacity: 0.8; font-size: 14px; }
     .toggle-state { flex: 0 0 auto; min-width: 28px; text-align: right; font-size: 14px; font-weight: var(--font-weight-bold); color: var(--color-text-light); }
     .toggle-wrapper:has(input:checked) .toggle-state { color: var(--alert-success-text); }
 
     .prefs-save { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-16); margin-top: var(--spacing-16); }
+    .profile-wrap .btn-primary { background-color: var(--p-btn); border-color: var(--p-btn); }
     .prefs-save .btn { min-height: 44px; }
     .prefs-save .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .prefs-hint { font-size: 14px; color: var(--color-text-light); }
@@ -466,8 +488,10 @@ require __DIR__ . '/../portal/partials/header.php';
 
     <?php elseif ($tab === 'notifications'): ?>
 
-        <div class="section">
-            <p class="alert alert-info">Choose how you would like to be notified. Announcements and updates always appear on this portal.</p>
+        <section class="profile-card">
+            <div class="profile-card-head">Notification preferences</div>
+            <div class="profile-card-body">
+            <p class="profile-card-intro">Choose how you would like to be notified. Announcements and updates always appear on this portal.</p>
             <?php if (!sms_enabled()): ?>
                 <p class="alert alert-info">SMS notifications are currently turned off by the barangay. Your choices below are saved and apply once they're back on.</p>
             <?php endif; ?>
@@ -547,7 +571,8 @@ require __DIR__ . '/../portal/partials/header.php';
                     sync();
                 })();
             </script>
-        </div>
+            </div>
+        </section>
 
     <?php else: ?>
 
