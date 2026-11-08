@@ -161,9 +161,13 @@ steps 2–4 actually happens live.
 ### A11. Notifications bell
 - [ ] As `secretary` (or `chairman`): **Announcements** → post a new
       announcement.
-- [ ] As `qatest1`: reload any portal page → bell shows an unread badge
-      → click it → the new announcement is listed → click **View all
-      announcements** → reload → badge is gone.
+- [ ] As `qatest1`: reload any portal page → the bell and the **Announcements**
+      sidebar item (a megaphone icon, not a bell) both show the same unread number
+      → open the bell: the badge stays, new posts have a blue dot, and a waiting
+      document or court update is listed first under its own heading → click an
+      announcement → its own page opens **inside the portal** (sidebar and bell
+      still there) → open **View all announcements** → both numbers are gone.
+      Opening an older announcement does not clear newer unread ones.
 - [ ] **Several images**: post an announcement with 3 images → the grid
       card shows the first with a "3 photos" badge → the detail page shows
       Previous / Next, a "1 / 3" counter and a thumbnail strip, and clicking

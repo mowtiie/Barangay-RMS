@@ -151,6 +151,13 @@ Barangay Chairman/Secretary post announcements, shown on the resident
 page. Residents get a drop-down notification in the top bar when
 logged in; SMS fallback when they're offline/not logged in.
 
+> REVISION (2026-11, design review): the **Announcements** sidebar item (a megaphone icon) is where a resident browses
+> the news; the top-bar **bell** is the alert. The bell lists the resident's own waiting document and court updates
+> first, then the five latest announcements (new ones marked with a dot), each opening its own page, and keeps its count
+> until the announcements are opened. Both show the same unread number. Opening the list clears it; opening one
+> announcement clears it and anything posted before it. A signed-in resident reads announcements inside the portal
+> (sidebar and bell stay); visitors get the public pages. The old bell "seen" endpoint (`announcements-seen.php`) is gone.
+
 ### 1.4 About
 Static info: barangay history, mission/vision, purpose of the portal. Since 2026-10 it also lists the public
 officials (`includes/public-officials.php`): active, in-term Punong Barangay, Kagawads, SK Chairperson, Secretary and
