@@ -75,11 +75,20 @@ require __DIR__ . '/../portal/partials/header.php';
 
     .hh-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-12); margin-top: var(--spacing-24); }
 
-    .hh-status { border: 1px solid var(--color-border); border-left-width: 4px; border-radius: var(--border-radius-md); background: var(--color-surface); padding: var(--spacing-12) var(--spacing-16); margin: 0 0 var(--spacing-12); }
+    .hh-status { margin: 0 0 var(--spacing-12); padding: var(--spacing-16); border: 1px solid var(--p-border); border-left-width: 4px; border-radius: var(--border-radius-md); background: var(--color-surface); box-shadow: var(--p-shadow); }
     .hh-status--pending { border-left-color: var(--color-warning); }
     .hh-status--verified { border-left-color: var(--color-success); }
     .hh-status--rejected { border-left-color: var(--color-danger); }
-    .hh-status p { margin: var(--spacing-4) 0 0; }
+    .hh-status-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--spacing-12); }
+    .hh-status-name { font-size: 16px; font-weight: var(--font-weight-bold); line-height: 1.3; }
+    .hh-status-role { font-size: 14px; color: var(--color-text-light); }
+    .hh-status-date { margin-top: var(--spacing-8); font-size: 14px; color: var(--color-text-light); }
+    .hh-chip { display: inline-flex; align-items: center; padding: 2px 10px; border: 1px solid transparent; border-radius: 999px; font-size: 13px; font-weight: var(--font-weight-bold); white-space: nowrap; }
+    .hh-chip--verified { background: var(--alert-success-bg); color: var(--alert-success-text); border-color: var(--color-success); }
+    .hh-chip--pending { background: var(--alert-warning-bg); color: var(--alert-warning-text); }
+    .hh-chip--rejected { background: var(--alert-error-bg); color: var(--alert-error-text); }
+    .hh-reason { margin-top: var(--spacing-12); padding: var(--spacing-12) var(--spacing-16); border-radius: var(--border-radius-md); background: var(--alert-error-bg); color: var(--alert-error-text); font-size: 14px; line-height: 1.5; }
+    .hh-reason strong { display: block; margin-bottom: 2px; }
 
     @media (max-width: 700px) {
         .hh-grid, .hh-grid--3 { grid-template-columns: minmax(0, 1fr); }
@@ -244,14 +253,18 @@ require __DIR__ . '/../portal/partials/header.php';
             $label = $st === VERIFICATION_VERIFIED ? 'Approved' : ($st === VERIFICATION_REJECTED ? 'Not accepted' : 'Waiting for review');
             ?>
             <div class="hh-status hh-status--<?= $class ?>">
-                <strong><?= esc(trim(($d['firstname'] ?? '') . ' ' . ($d['lastname'] ?? ''))) ?></strong>
-                <?php if (!empty($d['position_in_family'])): ?>(<?= esc($d['position_in_family']) ?>)<?php endif; ?>
-                <span class="badge" style="background-color:<?= survey_status_badge_color($st) ?>;"><?= esc($label) ?></span>
-                <p class="text-muted"><small>
+                <div class="hh-status-top">
+                    <div>
+                        <div class="hh-status-name"><?= esc(trim(($d['firstname'] ?? '') . ' ' . ($d['lastname'] ?? ''))) ?></div>
+                        <?php if (!empty($d['position_in_family'])): ?><div class="hh-status-role"><?= esc($d['position_in_family']) ?></div><?php endif; ?>
+                    </div>
+                    <span class="hh-chip hh-chip--<?= $class ?>"><?= esc($label) ?></span>
+                </div>
+                <div class="hh-status-date">
                     Sent <?= esc(format_date($rep['date_added'], 'M j, Y')) ?><?= $st !== VERIFICATION_PENDING && $rep['verified_date'] ? ' &middot; reviewed ' . esc(format_date($rep['verified_date'], 'M j, Y')) : '' ?>
-                </small></p>
+                </div>
                 <?php if ($st === VERIFICATION_REJECTED && !empty($d['_review_note'])): ?>
-                    <p><strong>Reason from the barangay:</strong> <?= esc($d['_review_note']) ?></p>
+                    <div class="hh-reason"><strong>Reason from the barangay</strong><?= esc($d['_review_note']) ?></div>
                 <?php endif; ?>
             </div>
         <?php endforeach; ?>
