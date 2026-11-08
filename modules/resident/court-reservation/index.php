@@ -267,10 +267,11 @@ require __DIR__ . '/../portal/partials/header.php';
                     $avail,
                     $today,
                     $selectedDate !== '' ? $selectedDate : null,
-                    fn (string $d): string => '?ym=' . urlencode($ym) . '&date=' . urlencode($d) . '#booking'
+                    fn (string $d): string => '?ym=' . urlencode($ym) . '&date=' . urlencode($d) . '#booking',
+                    true
                 ) ?>
 
-                <?= court_calendar_legend() ?>
+                <?= court_calendar_legend(true) ?>
             </div>
         </div>
 
