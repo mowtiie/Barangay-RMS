@@ -473,7 +473,7 @@ require __DIR__ . '/../portal/partials/header.php';
     .reservation-note { margin: var(--spacing-12) 0 0; font-size: var(--font-size-small); line-height: 1.5; }
     .reservation-note ul { margin: 4px 0 0; padding-left: var(--spacing-16); }
     .court-policy summary { cursor: pointer; }
-    .reservation-actions .btn { font-size: var(--font-size-small); padding: var(--spacing-8) var(--spacing-12); }
+    .reservation-actions .btn { width: 100%; min-height: 48px; }
 </style>
 
 <?php if ($tab === 'reservations'): ?>
@@ -544,11 +544,10 @@ require __DIR__ . '/../portal/partials/header.php';
                     </div>
                 <?php elseif ($r['status'] === COURT_STATUS_PENDING_PAYMENT && !empty($r['paymongo_checkout_url'])): ?>
                     <div class="reservation-actions">
-                        <p class="text-muted" style="font-size:var(--font-size-small); margin:0 0 var(--spacing-8);">
-                            Waiting for your payment. Your reservation is confirmed as soon as it goes through, and this page updates by itself.
-                            <?php if (!empty($r['payment_expires_at'])): ?>The time is held until <?= esc(date('g:i A M j', strtotime($r['payment_expires_at']))) ?>.<?php endif; ?>
+                        <a href="<?= esc($r['paymongo_checkout_url']) ?>" class="btn btn-primary">Continue to payment</a>
+                        <p class="reservation-note">
+                            <?php if (!empty($r['payment_expires_at'])): ?>Your time is held until <?= esc(date('g:i A M j', strtotime($r['payment_expires_at']))) ?>. <?php endif; ?>This page updates by itself once you pay.
                         </p>
-                        <p style="font-size:var(--font-size-small); margin:0;"><a href="<?= esc($r['paymongo_checkout_url']) ?>">Left the payment page without paying? Go back to it</a></p>
                     </div>
                 <?php elseif ($r['status'] === COURT_STATUS_EXPIRED && $r['refund_status'] === null): ?>
                     <div class="alert alert-error" style="margin-top:var(--spacing-12);">
