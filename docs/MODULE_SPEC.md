@@ -104,15 +104,17 @@ in-app notification.
 ### My Profile (resident)
 Supporting page in the resident menu, no module number. Three tabs:
 - **My Details** (read-only, from the verified record): Contact, Personal information, Residency, Government ID and
-  voting, Health, as collapsible groups that all start open. A field with no value is not shown; one line under the
-  group lists what is not on record. The two sensitive groups are masked until the group's own button is pressed
-  (they hide again after 15 seconds). Email and phone number have a Change link to Security.
+  voting, Health, as cards with a tinted title band and a chevron, all starting open. A field with no value is not
+  shown; one line under the group lists what is not on record. The two sensitive groups carry a lock icon and are
+  masked until the group's own button is pressed (they hide again after 15 seconds). Email and phone number have a
+  Change link to Security. Colours: profile-only tokens (`--p-*`), a pale-green Verified chip and a darker green
+  for buttons and switches so the text reads at 4.5:1 or better; the global green is unchanged.
 - **Notifications**: the four SMS and email switches, each reading On or Off. Save stays disabled until a switch
   changes, and leaving with unsaved changes warns.
 - **Security**: change password, change email (confirmed with a code sent to the new address) and
   **change phone number** (2026-11, new: current password and the new number, no code; the old email gets the usual
   notice and remembered devices are signed out). The phone change is not in the approved spec, confirm with the
-  adviser. Then the Remembered Devices list.
+  adviser. Each of these is its own card, as are Sign-in details (email and phone) and the Remembered Devices list.
 
 ### 1.2 Chatbot
 Automated FAQ assistant embedded in the resident portal, answers
