@@ -121,50 +121,93 @@ $info = [
     var open = [];
     function el(id) { return document.getElementById(id); }
     function say(id, text) { el(id).textContent += text + '\n'; }
+    function verdict(id, good, text) {
+        var v = el(id);
+        v.className = good ? 'ok' : 'bad';
+        v.textContent = text;
+    }
+    function secondsSince(t0) { return ((performance.now() - t0) / 1000).toFixed(2); }
 
     el('t1').addEventListener('click', function () {
-        el('t1-log').textContent = ''; el('t1-verdict').textContent = '';
-        var t0 = performance.now(), seen = [], es = new EventSource(base + '&stream=1');
+        el('t1-log').textContent = '';
+        el('t1-verdict').textContent = '';
+        var t0 = performance.now();
+        var seen = [];
+        var finished = false;
+        var es = new EventSource(base + '&stream=1');
+        say('t1-log', 'Connecting...');
+        es.onopen = function () {
+            say('t1-log', 'Connection opened after ' + secondsSince(t0) + ' s');
+        };
+        setTimeout(function () {
+            if (finished) { return; }
+            es.close();
+            verdict('t1-verdict', false,
+                'FAIL: no finish after 20 s (' + seen.length + ' messages). '
+                + 'The host is holding the output or blocking the stream.');
+        }, 20000);
         es.onmessage = function (e) {
-            var t = (performance.now() - t0) / 1000; seen.push(t);
-            say('t1-log', 'message ' + JSON.parse(e.data).n + ' arrived at ' + t.toFixed(2) + ' s');
+            var t = (performance.now() - t0) / 1000;
+            seen.push(t);
+            say('t1-log', 'message ' + JSON.parse(e.data).n
+                + ' arrived at ' + t.toFixed(2) + ' s');
         };
         es.addEventListener('done', function () {
             es.close();
+            finished = true;
             var spread = seen.length > 1 ? seen[seen.length - 1] - seen[0] : 0;
-            var v = el('t1-verdict');
-            if (seen.length >= 9 && spread >= 7) { v.className = 'ok'; v.textContent = 'PASS: messages arrived live, spread over ' + spread.toFixed(1) + ' s.'; }
-            else { v.className = 'bad'; v.textContent = 'FAIL: ' + seen.length + ' messages over ' + spread.toFixed(1) + ' s. The output is being buffered.'; }
+            if (seen.length >= 9 && spread >= 7) {
+                verdict('t1-verdict', true,
+                    'PASS: messages arrived live, spread over ' + spread.toFixed(1) + ' s.');
+            } else {
+                verdict('t1-verdict', false,
+                    'FAIL: ' + seen.length + ' messages over ' + spread.toFixed(1)
+                    + ' s. The output is being buffered.');
+            }
         });
         es.onerror = function () { say('t1-log', 'connection error or closed'); };
     });
 
-    el('stop').addEventListener('click', function () { open.forEach(function (e) { e.close(); }); open = []; say('t2-log', 'closed all'); });
+    el('stop').addEventListener('click', function () {
+        open.forEach(function (e) { e.close(); });
+        open = [];
+        say('t2-log', 'closed all');
+    });
 
     el('t2').addEventListener('click', function () {
-        open.forEach(function (e) { e.close(); }); open = [];
-        el('t2-log').textContent = ''; el('t2-verdict').textContent = '';
-        var n = parseInt(el('n').value, 10) || 1, secs = parseInt(el('secs').value, 10) || 20, ok = 0, bad = 0;
+        open.forEach(function (e) { e.close(); });
+        open = [];
+        el('t2-log').textContent = '';
+        el('t2-verdict').textContent = '';
+        var n = parseInt(el('n').value, 10) || 1;
+        var secs = parseInt(el('secs').value, 10) || 20;
+        var ok = 0;
+        var bad = 0;
         for (var i = 0; i < n; i++) {
-            (function (i) {
-                var es = new EventSource(base + '&hold=1&secs=' + secs);
-                es.onopen = function () { ok++; };
-                es.onerror = function () { bad++; es.close(); };
-                es.addEventListener('done', function () { es.close(); });
-                open.push(es);
-            })(i);
+            var es = new EventSource(base + '&hold=1&secs=' + secs);
+            es.onopen = function () { ok++; };
+            es.onerror = function () { bad++; this.close(); };
+            es.addEventListener('done', function () { this.close(); });
+            open.push(es);
         }
         setTimeout(function () {
             var t0 = performance.now();
             fetch(base + '&ping=1', { cache: 'no-store' }).then(function (r) {
                 var ms = Math.round(performance.now() - t0);
-                say('t2-log', 'Opened ' + ok + ' of ' + n + ' (errors: ' + bad + '). A normal request answered HTTP ' + r.status + ' in ' + ms + ' ms while they were open.');
-                var v = el('t2-verdict');
-                if (ok === n && r.status === 200 && ms < 2000) { v.className = 'ok'; v.textContent = 'PASS at ' + n + ' connections.'; }
-                else { v.className = 'bad'; v.textContent = 'Trouble at ' + n + ' connections (opened ' + ok + ', normal request HTTP ' + r.status + ', ' + ms + ' ms). Use a smaller number as the limit.'; }
+                say('t2-log', 'Opened ' + ok + ' of ' + n + ' (errors: ' + bad + '). '
+                    + 'A normal request answered HTTP ' + r.status + ' in ' + ms
+                    + ' ms while they were open.');
+                if (ok === n && r.status === 200 && ms < 2000) {
+                    verdict('t2-verdict', true, 'PASS at ' + n + ' connections.');
+                } else {
+                    verdict('t2-verdict', false, 'Trouble at ' + n + ' connections (opened '
+                        + ok + ', normal request HTTP ' + r.status + ', ' + ms
+                        + ' ms). Use a smaller number as the limit.');
+                }
             }).catch(function (err) {
-                say('t2-log', 'A normal request failed while ' + n + ' connections were open: ' + err);
-                el('t2-verdict').className = 'bad'; el('t2-verdict').textContent = 'FAIL at ' + n + ' connections.';
+                say('t2-log', 'A normal request failed while ' + n
+                    + ' connections were open: ' + err);
+                verdict('t2-verdict', false, 'FAIL at ' + n + ' connections.');
             });
         }, 3000);
     });
