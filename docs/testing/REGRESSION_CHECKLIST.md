@@ -97,17 +97,19 @@ steps 2–4 actually happens live.
 
 ### A7. My Documents + print + QR
 - [ ] Back on the resident side as `qatest1`: **My Documents** (bottom of
-      the Document Request page) → "3 copies left to print" → open it →
-      **Print a copy** → confirm → printout shows **COPY 1 OF 3** and its
-      own QR, browser print dialog opens.
-- [ ] Print until the limit → the next one is refused ("You have printed
-      all 3 copies"). **Reopen** shows only for copies printed in the last
-      15 minutes.
+      the Document Request page) → a card with the title, purpose, a large
+      **Valid until** date and a **Print** button (no "Ready to print" badge, no
+      print count) → open it → one panel: **Payment**, **Dates** (including "Your
+      details are erased on ...") and a full-width **Print this document** button
+      at the bottom → the printout has its own QR and no "Copy" line, and the
+      browser print dialog opens.
+- [ ] Print the same document several times → never refused, no limit message.
+      A document expiring within 30 days shows an amber "Expires in N days" tag.
 - [ ] Scan a copy's QR (or open its URL) in a new **incognito/no-login**
       tab → `modules/verify-document.php?code=...` shows the status banner,
-      document type, ref code, release date, **Valid until** and the
-      **Copy** line ("Copy 1"). It must NOT show the person's name, the purpose
-      or the print time.
+      document type, ref code, release date and **Valid until**. An online
+      document shows no "Copy" line (a hall-issued one still does). It must NOT
+      show the person's name, the purpose or the print time.
 
 ### A8. Submit a census
 - [ ] Services → **Census** → the four sections (Personal, Background,
@@ -411,7 +413,7 @@ use that one as `resident2` below, or register another and verify it.
       **Revoke & re-issue** on another one opens Walk-in Issuance with the
       details filled in.
 - [ ] As a resident, print an issued online document 4 or more times →
-      no limit message, copies read "Copy 1", "Copy 2", ...; staff see
+      no limit message and no "Copy" wording on the resident side; staff see
       the count on the document's detail page.
 - [ ] **Settings → Document Purposes**: add, rename, reorder, archive; an
       archived purpose disappears from both request forms; issued
@@ -540,9 +542,9 @@ when done.
       date): staff view shows "Erased (data retention)" for
       DOB/POB/email/contact/purpose and no Reprint / Print button; every
       copy's QR still verifies with the original issue date.
-- [ ] Same request as the resident: no **Print a copy** ("The printing
+- [ ] Same request as the resident: no **Print** button ("The printing
       period for this document has ended ..."). A document issued under
-      30 days ago shows "Print by ...".
+      30 days ago shows "Your details are erased on ..." in Dates.
 - [ ] An online request left **Awaiting Payment** (never paid) or
       cancelled more than 30 days ago is deleted; one with a payment on
       record is kept.
@@ -569,7 +571,7 @@ when done.
       `php scripts/cron/run-data-retention.php --dry-run` after confirming.
       **Cancel** → nothing saved. Repeat and **Confirm & save** → saved.
 - [ ] After the change, Terms §6, the Privacy Policy, the resident's
-      "Print by ..." date and the staff "Reprintable until ..." date all
+      "Your details are erased on ..." date and the staff "Reprintable until ..." date all
       show the new period.
 
 ---
@@ -607,7 +609,7 @@ valid for its purpose, not how long we keep its data.
       personal fields were already erased by retention still verifies
       and still shows its correct issue/valid-until dates (only the
       Purpose line goes blank). A document past its validity gets no new
-      copies (the resident's Print a copy and staff Reprint both refuse),
+      copies (the resident's Print and staff Reprint both refuse),
       but its existing copies still verify as "Genuine, but expired".
 
 ---
@@ -858,3 +860,6 @@ Run `php scripts/migrations/migrate-sitios.php --apply` first on an existing dat
 - [ ] Leaving the Field Work, CBMR, Household or BHW intake form after changing a field asks before discarding; saving does not.
 - [ ] Hover a Reports menu item: a one-line description. Each report page shows the same line under its title.
 - [ ] Forms say "Role in the family" and "Which family in the house" (Residents, BHW intake, My Household), not "Position" / "Family number".
+- [ ] **Request a Document (design review)**: the page has a form on the left and a "Your document" card on the right. Before a document is chosen the card only says to choose one and there is no payment button. Choose Barangay ID: the card shows the fee, validity, who it is issued to, and "Continue to payment · ₱X"; Emergency contact appears with "Contact number". Leave Purpose empty and press the button: every empty or wrong field turns red with its own message ("Choose a purpose.", "Enter the contact person's name.", "Enter 11 digits, e.g. 09171234567.") and the first is focused; there is no browser pop-up. Leaving a required field empty and tabbing away shows its message at once.
+- [ ] **Court booking errors (design review)**: pick a date and press **Continue to payment** with the times, purpose and agree box empty: each turns red with a message ("Choose a start time.", "Enter what the court is for.", "Tick the box to agree to the reservation policy.") and the start time is focused.
+- [ ] **My Reservations cards (design review)**: a confirmed future reservation has no "Confirmed" badge, only its large reference code; a pending one shows "Waiting for payment" and a **Continue to payment** button; a past one under **Past & closed** shows "Completed", an expired one "Expired", a cancelled one "Cancelled by the barangay".
