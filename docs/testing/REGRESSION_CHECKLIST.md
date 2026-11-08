@@ -891,6 +891,13 @@ Run `php scripts/migrations/migrate-sitios.php --apply` first on an existing dat
 - [ ] Leaving the Field Work, CBMR, Household or BHW intake form after changing a field asks before discarding; saving does not.
 - [ ] Hover a Reports menu item: a one-line description. Each report page shows the same line under its title.
 - [ ] Forms say "Role in the family" and "Family number in the household" (Residents, BHW intake, Census, My Household), not "Position".
+- [ ] **Resident top bar (2026-11)**: at 1536, 820, 640, 390 and 360px the bar is one 62px row and the page never scrolls sideways.
+      The name reads "Barangay Balibago, Lian" (two lines at 360px). At 768px and up there is no menu button; the
+      sidebar shows. At 600 to 767px the theme switch, an avatar-only profile button and **Log out** are in the bar and
+      the menu button opens only the page links. Below 600px the bar has just the bell and the menu button; the menu
+      lists the page links first, then an **Account** block (theme switch, username, Log out) with 48px rows; the chat
+      bubble hides while it is open, and Escape closes it. Every bar control is at least 44px, the username shows as
+      typed ("juan.delacruz"), and the bell's accessible label includes the unread count. The staff bar looks as before.
 - [ ] **Sidebar stays in view (2026-11)**: on a long page (a staff list as each role, My Profile or the Census as a resident) at 768px or wider, scroll down: the menu stays under the top bar and fills the height, with no gap above it; a long staff menu scrolls inside itself; the collapse arrow still shrinks it to the icon rail. Below 768px the hamburger menu opens above the content as before.
 - [ ] **Request a Document (design review)**: the page has a form on the left and a "Your document" card on the right. Before a document is chosen the card only says to choose one and there is no payment button. Choose Barangay ID: the card shows the fee, validity, who it is issued to, and "Continue to payment · ₱X"; Emergency contact appears with "Contact number". Leave Purpose empty and press the button: every empty or wrong field turns red with its own message ("Choose a purpose.", "Enter the contact person's name.", "Enter 11 digits, e.g. 09171234567.") and the first is focused; there is no browser pop-up. Leaving a required field empty and tabbing away shows its message at once.
 - [ ] **Court booking errors (design review)**: pick a date and press **Continue to payment** with the times, purpose and agree box empty: each turns red with a message ("Choose a start time.", "Enter what the court is for.", "Tick the box to agree to the reservation policy.") and the start time is focused.
