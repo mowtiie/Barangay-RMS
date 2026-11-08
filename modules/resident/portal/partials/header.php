@@ -90,9 +90,7 @@ $unread_count += count($unseen_docreqs) + count($unseen_reservations);
                      own popup and should stay reachable even while the mobile
                      hamburger menu is collapsed, instead of being hidden away
                      with the theme/profile/logout controls. */ ?>
-            <div class="notification-bell"
-                 data-seen-url="<?= esc($portal) ?>/announcements-seen.php"
-                 data-csrf="<?= esc(generate_csrf_token()) ?>">
+            <div class="notification-bell" data-keep-badge>
                 <button type="button" class="bell-toggle" aria-label="Notifications">
                     &#128276;
                     <?php if ($unread_count > 0): ?>
@@ -102,17 +100,21 @@ $unread_count += count($unseen_docreqs) + count($unseen_reservations);
                 <div class="notification-dropdown">
                     <?php // Titled "Notifications": the dropdown holds announcements AND the resident's own request/reservation updates. ?>
                     <div class="notification-dropdown-title">Notifications</div>
-                    <div class="notification-dropdown-header">Announcements</div>
+                    <?php ob_start(); ?>
+                    <?php if ($unseen_docreqs || $unseen_reservations): ?>
+                        <div class="notification-dropdown-header">Latest announcements</div>
+                    <?php endif; ?>
                     <?php if (empty($bell_announcements)): ?>
                         <p class="notification-empty">No announcements yet.</p>
                     <?php else: ?>
                         <?php foreach ($bell_announcements as $bell_ann): ?>
-                            <a href="<?= esc($portal) ?>/announcements.php" class="notification-item">
+                            <a href="<?= esc($portal) ?>/announcements-view.php?id=<?= (int) $bell_ann['id'] ?>" class="notification-item<?= $bell_ann['date_added'] > $last_seen ? ' is-unread' : '' ?>">
                                 <div class="notification-item-title"><?= esc($bell_ann['announcement_title']) ?></div>
                                 <div class="notification-item-date"><?= esc(format_date($bell_ann['date_added'], 'M d, Y')) ?></div>
                             </a>
                         <?php endforeach; ?>
                     <?php endif; ?>
+                    <?php $announcements_html = ob_get_clean(); ?>
 
                     <?php if (!empty($unseen_docreqs)): ?>
                         <div class="notification-dropdown-header">Document Requests</div>
@@ -133,6 +135,8 @@ $unread_count += count($unseen_docreqs) + count($unseen_reservations);
                             </a>
                         <?php endforeach; ?>
                     <?php endif; ?>
+
+                    <?= $announcements_html ?>
 
                     <a href="<?= esc($portal) ?>/announcements.php" class="notification-dropdown-footer">View all announcements</a>
                 </div>

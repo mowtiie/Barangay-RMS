@@ -781,13 +781,10 @@ function initAutoRefresh() {
 }
 
 /**
- * RESIDENT PORTAL: NOTIFICATION BELL DROPDOWN
- * Toggles the unread-announcements panel open/closed. The unread COUNT
- * and the list come from a server-side query (see partials/header.php).
- * Opening the panel the first time POSTs to announcements-seen.php,
- * which sets resident_records.last_seen_announcements = NOW(), so the
- * count is 0 on the next page load, and the badge is removed right
- * away for immediate feedback (Phase 9A).
+ * NOTIFICATION BELL DROPDOWN
+ * Toggles the panel open/closed. The count and the list come from the server (the portal header, or the staff bell).
+ * The staff bell drops its badge when opened; the resident bell (data-keep-badge) keeps it until the announcements page
+ * or the item it names has been opened.
  */
 function initNotificationBell() {
     const bell = document.querySelector('.notification-bell');
@@ -798,22 +795,9 @@ function initNotificationBell() {
         return; // not logged in / no bell on this page
     }
 
-    let marked = false;
-    function markSeen() {
-        if (marked) return;
-        marked = true;
-
+    function dropBadge() {
         const badge = bell.querySelector('.badge-count');
         if (badge) badge.remove();
-
-        const url = bell.dataset.seenUrl;
-        const csrf = bell.dataset.csrf;
-        if (!url || !csrf) return;
-
-        const body = new FormData();
-        body.append('csrf_token', csrf);
-        fetch(url, { method: 'POST', body: body, credentials: 'same-origin' })
-            .catch(function () { /* non-critical, the count also clears on the announcements page */ });
     }
 
     // Below 768px (components.css switches the dropdown to position:fixed
@@ -839,7 +823,7 @@ function initNotificationBell() {
         const opening = !dropdown.classList.contains('open');
         dropdown.classList.toggle('open');
         if (opening) {
-            markSeen();
+            if (!bell.hasAttribute('data-keep-badge')) { dropBadge(); }
             positionDropdownForMobile();
         }
     });

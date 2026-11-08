@@ -35,10 +35,8 @@ $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
 $announcements = $stmt->fetchAll();
 
-// Viewing the full list marks everything posted so far as "seen" for
-// the notification bell, same UPDATE announcements-seen.php runs when
-// the bell is opened (see partials/header.php for the unread-count
-// query resident_records.last_seen_announcements feeds).
+// Viewing the full list marks everything posted so far as "seen": it clears the unread count on the sidebar item and
+// the bell (portal/partials/header.php runs the unread-count query on resident_records.last_seen_announcements).
 if (IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT)) {
     $seen = $pdo->prepare('UPDATE resident_records SET last_seen_announcements = NOW() WHERE id = ?');
     $seen->execute([(int) $_SESSION['user_id']]);

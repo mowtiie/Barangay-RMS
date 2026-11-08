@@ -28,11 +28,14 @@ if (!$ann) {
     redirect(BASE_URL . '/modules/resident/announcements.php', 'That announcement could not be found.', 'error');
 }
 
-// Opening an announcement counts as seeing it, same "seen" bump the
-// list page and the notification bell make (partials/header.php).
+// Opening an announcement counts as seeing it and everything posted before it, never anything newer.
 if (IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT)) {
-    $seen = $pdo->prepare('UPDATE resident_records SET last_seen_announcements = NOW() WHERE id = ?');
-    $seen->execute([(int) $_SESSION['user_id']]);
+    $seen = $pdo->prepare(
+        "UPDATE resident_records
+            SET last_seen_announcements = GREATEST(COALESCE(last_seen_announcements, '1970-01-01 00:00:00'), ?)
+          WHERE id = ?"
+    );
+    $seen->execute([$ann['date_added'], (int) $_SESSION['user_id']]);
 }
 
 $page_title = $ann['announcement_title'] . ' | Barangay Balibago, Lian, Batangas';
