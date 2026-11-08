@@ -284,6 +284,7 @@ function render_census_extra_fields(callable $val, string $group_attr = ''): voi
         </select>
         <small class="text-muted">The highest level reached. Choose &ldquo;undergraduate&rdquo; if they did not finish it.</small>
     </div>
+    <div class="census-sub" <?= $group_attr ?>>Household</div>
     <div class="form-group" <?= $group_attr ?>>
         <label for="position_in_family">Role in the family</label>
         <select id="position_in_family" name="position_in_family" class="form-select">
@@ -292,22 +293,29 @@ function render_census_extra_fields(callable $val, string $group_attr = ''): voi
                 <option value="<?= $e($s) ?>" <?= (string) $val('position_in_family') === $s ? 'selected' : '' ?>><?= $e($s) ?></option>
             <?php endforeach; ?>
         </select>
-        <small class="text-muted">A household has one Head.</small>
     </div>
     <div class="form-group" <?= $group_attr ?>>
         <label for="family_no">Family number in the household</label>
         <input type="number" id="family_no" name="family_no" class="form-input" min="1" max="<?= FAMILY_NO_MAX ?>" value="<?= $e((string) $val('family_no') !== '' ? $val('family_no') : '1') ?>">
         <small class="text-muted">1 unless a second family lives in the same household (then 2).</small>
     </div>
-    <div class="form-group" <?= $group_attr ?>>
-        <span class="form-label">Tick any that apply</span>
+    <div class="census-sub" <?= $group_attr ?>>Do any of these apply to you?</div>
+    <div class="census-checks" <?= $group_attr ?>>
         <?php foreach (SECTOR_FLAGS as $flag => $label): ?>
-            <label class="check-row" style="display:flex; gap:var(--spacing-8); align-items:flex-start; font-weight:normal; cursor:pointer; margin-top:var(--spacing-8);">
-                <input type="checkbox" name="<?= $e($flag) ?>" value="1" <?= !empty($val($flag)) && (string) $val($flag) !== '0' ? 'checked' : '' ?> style="margin-top:4px;">
+            <label class="check-row">
+                <input type="checkbox" name="<?= $e($flag) ?>" value="1" <?= !empty($val($flag)) && (string) $val($flag) !== '0' ? 'checked' : '' ?>>
                 <span><?= $e($label) ?></span>
             </label>
         <?php endforeach; ?>
     </div>
+    <style>
+        .census-sub { grid-column: 1 / -1; margin: var(--spacing-8) 0 var(--spacing-12); padding-top: var(--spacing-16); border-top: 1px solid var(--p-border, var(--color-border)); font-size: 15px; font-weight: var(--font-weight-bold); }
+        .census-checks { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-8) var(--spacing-16); margin-bottom: var(--spacing-16); }
+        @media (max-width: 700px) { .census-checks { grid-template-columns: minmax(0, 1fr); } }
+        .census-checks .check-row { display: flex; align-items: center; gap: var(--spacing-12); min-height: 44px; margin: 0; padding: 0 var(--spacing-16); border: 1px solid var(--p-border, var(--color-border)); border-radius: var(--border-radius-md); background: var(--color-surface); font-weight: 500; cursor: pointer; }
+        .census-checks .check-row input { flex: 0 0 auto; width: 22px; height: 22px; margin: 0; accent-color: var(--p-btn, var(--color-success)); }
+        .census-checks .check-row:has(input:checked) { background: var(--alert-success-bg); border-color: var(--color-success); }
+    </style>
     <?php
 }
 

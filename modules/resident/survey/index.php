@@ -275,6 +275,7 @@ require __DIR__ . '/../portal/partials/header.php';
                         'hint'             => 'Where you were born, not where you live now.',
                         'default_province' => 'Batangas',
                         'home_city'        => 'Lian',
+                        'split'            => true,
                     ]); ?>
                     <div class="form-group">
                         <label for="occupation">Occupation</label>
@@ -292,7 +293,6 @@ require __DIR__ . '/../portal/partials/header.php';
                     <div class="form-group">
                         <label for="contact_no">Contact number</label>
                         <input type="text" id="contact_no" name="contact_no" maxlength="20" class="form-input" value="<?= esc($val('contact_no')) ?>" inputmode="tel">
-                        <span class="form-help">Optional. Used if the barangay needs to reach you.</span>
                     </div>
                     <div class="form-group">
                         <label for="national_id_no">Government ID number</label>
@@ -302,15 +302,14 @@ require __DIR__ . '/../portal/partials/header.php';
                     <div class="form-group">
                         <label for="sitio">Sitio *</label>
                         <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio'), 'form-select', 'required'); ?>
-                        <span class="form-help">The part of the barangay where you live.</span>
                     </div>
                     <div class="form-group">
                         <label for="house_no">House number</label>
                         <input type="text" id="house_no" name="house_no" maxlength="50" class="form-input" value="<?= esc($val('house_no')) ?>">
                     </div>
                     <div class="form-group">
-                        <label for="postal_code">Postal code</label>
-                        <input type="text" id="postal_code" name="postal_code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="4 digits, for example <?= esc(DEFAULT_POSTAL_CODE) ?>" class="form-input" value="<?= esc($val('postal_code') ?: DEFAULT_POSTAL_CODE) ?>">
+                        <label for="postal_code">Postal code *</label>
+                        <input type="text" id="postal_code" name="postal_code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required data-digits title="4 digits, for example <?= esc(DEFAULT_POSTAL_CODE) ?>" class="form-input" value="<?= esc($val('postal_code') ?: DEFAULT_POSTAL_CODE) ?>">
                     </div>
                 </div>
             </div>
@@ -341,7 +340,7 @@ require __DIR__ . '/../portal/partials/header.php';
                     <div class="form-group">
                         <label for="precinct_no">Precinct number</label>
                         <input type="text" id="precinct_no" name="precinct_no" maxlength="50" class="form-input" value="<?= esc($val('precinct_no')) ?>">
-                        <span class="form-help">Found on your voter's ID or certification. Leave blank if unsure.</span>
+                        <span class="form-help">Found on your voter's ID or certification. Required if you are a registered voter.</span>
                     </div>
                 </div>
             </div>
@@ -364,6 +363,9 @@ require __DIR__ . '/../portal/partials/header.php';
         (function () {
             var form = document.getElementById('survey-form');
             var button = document.getElementById('survey-submit');
+            form.querySelectorAll('[data-digits]').forEach(function (f) {
+                f.addEventListener('input', function () { f.value = f.value.replace(/\D/g, ''); });
+            });
             // One click = one submission (a double-click would file two surveys).
             form.addEventListener('submit', function () {
                 button.disabled = true;

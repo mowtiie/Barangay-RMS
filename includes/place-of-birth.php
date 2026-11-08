@@ -69,6 +69,32 @@ function render_pob_fields(?string $city, ?string $province, string $group_attrs
     // migration, but never silently blank a record on edit) is shown as
     // its own option; saving it then asks the user to pick a listed one.
     $legacy = $province !== '' && !in_array($province, PH_PROVINCES, true);
+    if (!empty($opts['split'])) {
+        ?>
+        <div class="form-group" <?= $group_attrs ?>>
+            <label for="pob_city">City</label>
+            <input type="text" id="pob_city" name="pob_city" class="form-input" list="pob_city_list" autocomplete="off"
+                   data-cities-url="<?= esc(BASE_URL . '/assets/data/ph-cities.json') ?>"
+                   <?php if (!empty($opts['home_city']) && !empty($opts['default_province'])): ?>data-home-city="<?= esc($opts['home_city']) ?>" data-home-province="<?= esc($opts['default_province']) ?>"<?php endif; ?>
+                   maxlength="<?= POB_CITY_MAX ?>" value="<?= esc($city) ?>" placeholder="City or municipality, e.g. Lian">
+            <datalist id="pob_city_list"></datalist>
+            <?php if (!empty($opts['hint'])): ?><span class="form-help"><?= esc($opts['hint']) ?></span><?php endif; ?>
+        </div>
+        <div class="form-group" <?= $group_attrs ?>>
+            <label for="pob_province">Province</label>
+            <select id="pob_province" name="pob_province" class="form-select">
+                <option value="">Select province...</option>
+                <?php if ($legacy): ?>
+                    <option value="<?= esc($province) ?>" selected><?= esc($province) ?> (not in list, please re-select)</option>
+                <?php endif; ?>
+                <?php foreach (PH_PROVINCES as $p): ?>
+                    <option value="<?= esc($p) ?>" <?= $p === $province ? 'selected' : '' ?>><?= esc($p) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <?php
+        return;
+    }
     ?>
     <div class="form-group" <?= $group_attrs ?>>
         <label for="pob_city">Place of Birth</label>

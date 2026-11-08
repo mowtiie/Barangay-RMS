@@ -219,6 +219,9 @@ function validate_survey_input(array $post, ?string $current_sitio = null, bool 
         if ($d['nationality'] === null) {
             $errors[] = 'Nationality is required.';
         }
+        if ($d['postal_code'] === null) {
+            $errors[] = 'Postal code is required.';
+        }
     }
     if ($d['gender'] === null) {
         $errors[] = 'Please choose a gender.';
