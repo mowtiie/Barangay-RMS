@@ -548,6 +548,9 @@ function court_calendar_styles(): string
     .cal-tag.t-reserved { color: var(--alert-error-text); }
     .cal-tag.t-pending { color: var(--alert-info-text); }
     .cal-tag.t-blocked { color: var(--alert-error-text); }
+    .cal-mark { display: block; margin-top: 3px; font-size: 12px; line-height: 1; font-weight: var(--font-weight-bold); }
+    .day--reserved .cal-mark, .day--blocked .cal-mark { color: var(--alert-error-text); }
+    .day--pending .cal-mark { color: var(--alert-info-text); }
 
     /* Phone-width calendar: cells shrink, drop the text tag for cleaner look */
     @media (max-width: 768px) {
@@ -595,9 +598,16 @@ function court_calendar_styles(): string
 CSS;
 }
 
-/** The legend row that goes under the calendar. */
-function court_calendar_legend(): string
+/** The legend row that goes under the calendar. $resident: the shorter wording for the booking page. */
+function court_calendar_legend(bool $resident = false): string
 {
+    if ($resident) {
+        return '<div class="cal-legend">'
+            . '<span><span class="swatch" style="background:var(--alert-success-bg);border-color:var(--alert-success-text);"></span> Open</span>'
+            . '<span><span class="swatch" style="background:var(--alert-info-bg);border-color:var(--alert-info-text);"></span> Someone is paying (may free up)</span>'
+            . '<span><span class="swatch" style="background:var(--alert-error-bg);border-color:var(--alert-error-text);"></span> &#10005; Reserved or closed</span>'
+            . '</div>';
+    }
     return '<div class="cal-legend">'
         . '<span><span class="swatch" style="background:var(--alert-success-bg);border-color:var(--alert-success-text);"></span> Open</span>'
         . '<span><span class="swatch" style="background:var(--alert-info-bg);border-color:var(--alert-info-text);"></span> Awaiting payment</span>'
@@ -620,6 +630,8 @@ function court_calendar_legend(): string
  *      URL to make that day a clickable <a>, or null to keep it a plain
  *      read-only <div>. Called only for non-past, non-blocked days. Pass
  *      null for a fully read-only calendar (the staff overview).
+ * @param bool $marks  true: a small mark on busy days instead of the word tag (the resident page; the mark
+ *      shows at every width, so colour is not the only signal).
  */
 function court_render_calendar(
     int $year,
@@ -627,7 +639,8 @@ function court_render_calendar(
     array $avail,
     DateTimeImmutable $today,
     ?string $selectedDate = null,
-    ?callable $linkFor = null
+    ?callable $linkFor = null,
+    bool $marks = false
 ): string {
     $daysInMonth = (int) date('t', mktime(0, 0, 0, $month, 1, $year));
     $firstWeekday = (int) date('w', mktime(0, 0, 0, $month, 1, $year));
@@ -680,16 +693,24 @@ function court_render_calendar(
 
             $href = ($linkFor !== null && !$isPast && !$isBlocked) ? $linkFor($cellDate) : null;
             $titleAttr = $title !== '' ? ' title="' . esc($title) . '"' : '';
+            $stateWord = $isPast ? 'past' : ($isBlocked ? 'closed' : ($hasApproved ? 'has a reservation, other times may be open' : ($hasPending ? 'someone is paying' : 'open')));
+            $titleAttr .= ' aria-label="' . esc($cellDT->format('F j, Y') . ', ' . $stateWord) . '"';
+            $mark = $marks ? ($isBlocked || $hasApproved ? '&#10005;' : ($hasPending ? '&#8943;' : '')) : '';
+            if ($marks) {
+                $tag = null;
+            }
             ?>
             <?php if ($href !== null): ?>
                 <a class="cal-cell <?= $stateClass . $todayClass . $selectedClass ?>" href="<?= esc($href) ?>"<?= $titleAttr ?>>
                     <span class="num"><?= $dayNum ?></span>
                     <?php if ($tag !== null): ?><span class="cal-tag <?= $tagClass ?>"><?= esc($tag) ?></span><?php endif; ?>
+                    <?php if ($mark !== ''): ?><span class="cal-mark" aria-hidden="true"><?= $mark ?></span><?php endif; ?>
                 </a>
             <?php else: ?>
                 <div class="cal-cell <?= $stateClass . $todayClass . $selectedClass ?>"<?= $titleAttr ?>>
                     <span class="num"><?= $dayNum ?></span>
                     <?php if ($tag !== null): ?><span class="cal-tag <?= $tagClass ?>"><?= esc($tag) ?></span><?php endif; ?>
+                    <?php if ($mark !== ''): ?><span class="cal-mark" aria-hidden="true"><?= $mark ?></span><?php endif; ?>
                 </div>
             <?php endif; ?>
         <?php endfor; ?>
