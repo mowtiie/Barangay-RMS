@@ -214,11 +214,7 @@ require __DIR__ . '/../portal/partials/header.php';
 <?php if ($tab === 'reserve'): ?>
 <div class="page-header">
     <h1>Reserve the Barangay Court</h1>
-    <p class="text-muted">
-        Check the calendar for an open date and time, then pay the flat
-        reservation fee online. Your reservation is confirmed as soon as
-        your payment goes through.
-    </p>
+    <p class="text-muted">Pick an open date, choose your time and pay online. You are confirmed once the payment goes through.</p>
 </div>
 <?php else: ?>
 <div class="page-header">
@@ -283,19 +279,8 @@ require __DIR__ . '/../portal/partials/header.php';
                 <?php if ($selectedDate === ''): ?>
                     <div class="booking-empty-state">
                         <div style="font-size:32px; margin-bottom:var(--spacing-16);">📅</div>
-                        <h3>Select a date</h3>
-                        <p class="text-muted">
-                            Pick a date from the calendar to start your booking.
-                        </p>
-                        <div style="margin-top:var(--spacing-16); padding-top:var(--spacing-16); border-top:1px solid var(--color-border);">
-                            <h4 style="font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:var(--spacing-8);">How it works</h4>
-                            <ol style="margin:0; padding-left:var(--spacing-16); color:var(--color-text-light); font-size:var(--font-size-small); line-height:1.6;">
-                                <li>Pick a date with no conflicts</li>
-                                <li>Choose your time slot</li>
-                                <li>Pay online via PayMongo</li>
-                                <li>Your reservation is confirmed right away</li>
-                            </ol>
-                        </div>
+                        <h3>Pick a date to start</h3>
+                        <p class="text-muted">Green days are open. Choose one to set your time.</p>
                     </div>
                 <?php elseif ($selUnavailableMsg !== null): ?>
                     <div class="booking-empty-state">
@@ -306,24 +291,7 @@ require __DIR__ . '/../portal/partials/header.php';
                     </div>
                 <?php elseif ($selBookable): ?>
                     <div class="booking-form-wrapper">
-                        <div class="booking-step-indicator">
-                            <div class="step active">
-                                <div class="step-number">1</div>
-                                <div class="step-label">Date</div>
-                            </div>
-                            <div class="step-divider"></div>
-                            <div class="step active">
-                                <div class="step-number">2</div>
-                                <div class="step-label">Time</div>
-                            </div>
-                            <div class="step-divider"></div>
-                            <div class="step">
-                                <div class="step-number">3</div>
-                                <div class="step-label">Payment</div>
-                            </div>
-                        </div>
-
-                        <h3>Book for <?= esc($selDT->format('M j, Y')) ?></h3>
+                        <h3><?= esc($selDT->format('l, M j, Y')) ?></h3>
 
                         <?php $taken = array_merge($selInfo['approved'] ?? [], $selInfo['held'] ?? []); ?>
                         <?php if (!empty($taken)): ?>
@@ -367,9 +335,6 @@ require __DIR__ . '/../portal/partials/header.php';
                                           placeholder="e.g. Basketball league, birthday celebration, community meeting"><?= esc($old['purpose'] ?? '') ?></textarea>
                             </div>
 
-                            <p class="booking-next-note">
-                                Next: read the <a href="#reservation-policy">reservation policy</a> below, agree to it, then pay.
-                            </p>
                         </form>
                     </div>
                 <?php endif; ?>
@@ -442,13 +407,11 @@ require __DIR__ . '/../portal/partials/header.php';
     .booking-sidebar { flex: 0 0 380px; min-width: 0; scroll-margin-top: 80px; }
     @media (min-width: 1100px) and (min-height: 800px) { .cal-main { position: sticky; top: 80px; } }
     .cal-head .btn { min-width: 40px; min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
-    .booking-empty-state ol { display: inline-block; text-align: left; }
     .booking-time-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-12); }
     .booking-time-row .form-input { width: 100%; min-width: 0; }
     .booking-hours-help { margin: calc(-1 * var(--spacing-4)) 0 var(--spacing-12); }
     .booking-summary { margin: 0 0 var(--spacing-8); padding: var(--spacing-8) var(--spacing-12); border-radius: var(--border-radius-md); background: var(--color-surface-2); font-size: var(--font-size-small); font-weight: var(--font-weight-bold); }
     .booking-summary.is-error { color: var(--color-danger); font-weight: var(--font-weight-normal); }
-    .booking-next-note { margin: var(--spacing-8) 0 0; font-size: var(--font-size-small); color: var(--color-text-light); }
     .court-policy-section { margin-top: var(--spacing-24); }
     .court-policy-section .court-policy { margin: 0 0 var(--spacing-16); padding: var(--spacing-16); }
     .court-policy-section .court-policy h4 { font-size: var(--font-size-large); margin: 0 0 var(--spacing-4); }
