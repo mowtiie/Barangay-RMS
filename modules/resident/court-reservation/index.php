@@ -348,10 +348,11 @@ require __DIR__ . '/../portal/partials/header.php';
             <div class="court-policy" id="reservation-policy">
                 <h4 id="reservation-policy-title">Reservation policy</h4>
                 <p class="court-policy-lead">Please read this before you pay. The key points are in bold.</p>
-                <?php $policy_icons = ['Payment and confirmation' => '&#128179;', 'Cancelling your reservation' => '&#128683;', 'Changing your date (rescheduling)' => '&#128197;', 'Emergencies' => '&#9888;&#65039;', 'If the barangay cancels or moves your reservation' => '&#127963;&#65039;']; ?>
+                <?php $policy_icons = ['Payment and confirmation' => '&#128179;', 'Cancelling and refunds' => '&#128683;', 'Changing your date (rescheduling)' => '&#128197;', 'Emergencies' => '&#9888;&#65039;', 'If the barangay cancels or moves your reservation' => '&#127963;&#65039;']; ?>
                 <div class="policy-cards">
-                    <?php foreach (court_policy_groups() as $heading => $paragraphs): ?>
-                        <div class="policy-card">
+                    <?php $policy_groups = court_policy_groups(); $policy_groups = ['Cancelling and refunds' => $policy_groups['Cancelling and refunds']] + $policy_groups; ?>
+                    <?php foreach ($policy_groups as $heading => $paragraphs): ?>
+                        <div class="policy-card<?= $heading === 'Cancelling and refunds' ? ' policy-card--key' : '' ?>">
                             <div class="policy-card__head">
                                 <span class="policy-card__icon" aria-hidden="true"><?= $policy_icons[$heading] ?? '&#8505;&#65039;' ?></span>
                                 <h5><?= esc($heading) ?></h5>
@@ -418,7 +419,7 @@ require __DIR__ . '/../portal/partials/header.php';
     .court-policy-lead { margin: 0 0 var(--spacing-16); color: var(--color-text-light); }
     .policy-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-12); margin-bottom: var(--spacing-16); }
     .policy-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--border-radius-md); padding: var(--spacing-16); }
-    .policy-card:first-child { grid-column: 1 / -1; }
+    .policy-card--key { grid-column: 1 / -1; border-left: 5px solid var(--alert-error-text); }
     .policy-card__head { display: flex; align-items: center; gap: var(--spacing-12); margin-bottom: var(--spacing-8); }
     .policy-card__icon { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; background: var(--color-surface-2); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
     .court-policy .policy-card h5 { margin: 0; font-size: var(--font-size-base); }
