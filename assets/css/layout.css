@@ -659,6 +659,13 @@ p:has(> .back-link) {
         width: 250px;
         flex-shrink: 0;
         transition: width 0.2s ease;
+        /* Stays in view under the sticky top bar while the page scrolls; a long menu scrolls inside itself. */
+        position: sticky;
+        top: var(--navbar-height, 59px);
+        align-self: flex-start;
+        height: calc(100vh - var(--navbar-height, 59px));
+        overflow-y: auto;
+        overscroll-behavior: contain;
     }
 
     /* Desktop collapse toggle (components.css's .sidebar-toggle), only
