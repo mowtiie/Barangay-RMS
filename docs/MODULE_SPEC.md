@@ -901,7 +901,15 @@ instead, so nothing they are doing is lost. Checks pause while the browser tab i
   payment comes through.
 - The background request carries the header `X-Auto-Refresh`. The server then does **not** extend the 30-minute idle timeout, does
   not use up a flash message, and does not mark court updates as seen, so leaving a page open cannot keep a session alive or hide a
-  message. A signed-out tab is sent to the login page. No schema or `.env` change; it adds one request per open page per interval.
+  message. A signed-out tab is sent to the login page. No schema change; it adds one request per open page per interval.
+- **Server push on the staff lists (Server-Sent Events, 2026-11).** The three staff lists also listen to `modules/shared/events.php`
+  (`includes/sse.php`). The stream sends only an event name, never data. About every 2 seconds the server compares a cheap
+  signature of the list's table (row count, newest id, newest change, status checksum) with the one the page was drawn with, and sends
+  `changed` when it differs; the page then runs the same check as above, so the idle-or-note rule and the bell still apply. A stream
+  lasts about 25 seconds, then the page reconnects. It is staff only and capped by `.env` `SSE_MAX_CONNECTIONS` (default 8, lock files
+  in `uploads/.sse/`); a page that gets no slot, a browser without `EventSource`, or a failed stream falls back to the timed check, which
+  also stays on as a 5-minute safety net while the stream is live. Residents stay on the 15 second check. Stream requests never extend
+  the idle timeout. Not WebSockets: shared hosting cannot run a persistent socket server.
 
 ## Deployment notes (from revisions)
 - Shared PHP/MySQL hosting, registered domain, **SSL/HTTPS required**.

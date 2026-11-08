@@ -151,7 +151,7 @@ $message = get_message();
                     ]] : []),
                 ]); ?>
 
-                <div class="table-container" data-autorefresh="45">
+                <div class="table-container" data-autorefresh="45"<?= sse_region_attrs($pdo, 'verification') ?>>
                     <table class="table-striped">
                         <thead>
                             <tr>
