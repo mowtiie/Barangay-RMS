@@ -326,7 +326,6 @@ require __DIR__ . '/../portal/partials/header.php';
                                            value="<?= esc($old['time_end'] ?? '') ?>">
                                 </div>
                             </div>
-                            <p class="booking-summary" id="booking-summary" aria-live="polite" data-date="<?= esc($selDT->format('D, M j')) ?>" hidden></p>
                             <div class="form-help booking-hours-help">Court hours: <?= esc(date('g:i A', strtotime(court_hour_open()))) ?> – <?= esc(date('g:i A', strtotime(court_hour_close()))) ?></div>
 
                             <div class="form-group">
@@ -361,18 +360,21 @@ require __DIR__ . '/../portal/partials/header.php';
                         </div>
                     <?php endforeach; ?>
                 </div>
-
-                <div class="policy-step court-policy-accept">
-                    <div class="policy-step-main">
-                        <input type="checkbox" id="accept_policy" name="accept_policy" value="1" form="booking-form" required <?= $policy_accepted_before ? 'checked' : '' ?>>
-                        <label for="accept_policy">I have read the reservation policy above and agree to it, including that I cannot cancel or get a refund on my own request.</label>
-                    </div>
-                </div>
             </div>
 
-            <div class="form-actions court-policy-actions">
+            <div class="court-checkout">
+                <div class="court-checkout__summary">
+                    <div class="court-checkout__when" id="booking-summary" aria-live="polite">
+                        <strong><?= esc($selDT->format('l, M j, Y')) ?></strong>
+                        <small data-summary-time>Choose a start and end time above.</small>
+                    </div>
+                    <div class="court-checkout__total">₱<?= esc(peso_plain($court_fee)) ?></div>
+                </div>
+                <label class="court-checkout__agree" for="accept_policy">
+                    <input type="checkbox" id="accept_policy" name="accept_policy" value="1" form="booking-form" required <?= $policy_accepted_before ? 'checked' : '' ?>>
+                    <span>I have read and agree to the reservation policy.</span>
+                </label>
                 <button type="submit" form="booking-form" class="btn btn-primary">Proceed to Payment &middot; ₱<?= esc(peso_plain($court_fee)) ?></button>
-                <a href="?ym=<?= esc($ym) ?>" class="btn btn-secondary">Cancel</a>
             </div>
         </section>
     <?php endif; ?>
@@ -411,8 +413,6 @@ require __DIR__ . '/../portal/partials/header.php';
     .booking-time-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-12); }
     .booking-time-row .form-input { width: 100%; min-width: 0; }
     .booking-hours-help { margin: calc(-1 * var(--spacing-4)) 0 var(--spacing-12); }
-    .booking-summary { margin: 0 0 var(--spacing-8); padding: var(--spacing-8) var(--spacing-12); border-radius: var(--border-radius-md); background: var(--color-surface-2); font-size: var(--font-size-small); font-weight: var(--font-weight-bold); }
-    .booking-summary.is-error { color: var(--color-danger); font-weight: var(--font-weight-normal); }
     .court-policy-section { margin-top: var(--spacing-24); }
     .court-policy-section .court-policy { margin: 0 0 var(--spacing-16); padding: var(--spacing-16); }
     .court-policy-section .court-policy h4 { font-size: var(--font-size-large); margin: 0 0 var(--spacing-4); }
@@ -426,7 +426,15 @@ require __DIR__ . '/../portal/partials/header.php';
     .court-policy .policy-card p { margin: 0 0 var(--spacing-8); line-height: 1.65; font-size: var(--font-size-base); }
     .court-policy .policy-card p:last-child { margin-bottom: 0; }
     .policy-card strong { color: var(--color-text); }
-    .court-policy-actions { margin-top: 0; }
+    .court-checkout { margin-top: var(--spacing-16); padding: var(--spacing-16); border: 2px solid var(--color-primary); border-radius: var(--border-radius-lg); background: var(--color-surface); }
+    .court-checkout__summary { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spacing-16); flex-wrap: wrap; padding-bottom: var(--spacing-12); margin-bottom: var(--spacing-12); border-bottom: 1px solid var(--color-border); }
+    .court-checkout__when strong { display: block; }
+    .court-checkout__when small { display: block; color: var(--color-text-light); }
+    .court-checkout__when small.is-error { color: var(--color-danger); }
+    .court-checkout__total { font-size: 28px; font-weight: var(--font-weight-bold); }
+    .court-checkout__agree { display: flex; align-items: flex-start; gap: var(--spacing-8); margin-bottom: var(--spacing-16); cursor: pointer; }
+    .court-checkout__agree input { margin-top: 4px; width: 18px; height: 18px; flex-shrink: 0; }
+    .court-checkout .btn { width: 100%; min-height: 48px; font-size: var(--font-size-base); }
     .court-filter { display: flex; flex-wrap: wrap; gap: var(--spacing-8); margin-bottom: var(--spacing-16); }
     .court-filter a { padding: var(--spacing-4) var(--spacing-12); border: 1px solid var(--color-border); border-radius: 999px; font-size: var(--font-size-small); font-weight: var(--font-weight-bold); color: var(--color-text-light); text-decoration: none; }
     .court-filter a.is-active { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
@@ -444,21 +452,11 @@ require __DIR__ . '/../portal/partials/header.php';
         .policy-cards { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 640px) {
-        .court-policy-actions { flex-direction: column; align-items: stretch; }
-        .court-policy-actions .btn { width: 100%; text-align: center; }
         .reservation-header .badge { white-space: nowrap; }
     }
     @media (max-width: 380px) {
         .booking-time-row { grid-template-columns: 1fr; }
     }
-    .policy-step { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-12); margin-bottom: var(--spacing-8); border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface); }
-    .policy-step-num { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; background: var(--color-primary); color: #fff; font-size: var(--font-size-small); font-weight: var(--font-weight-bold); display: inline-flex; align-items: center; justify-content: center; }
-    .policy-step-main { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--spacing-4) var(--spacing-8); }
-    @media (max-width: 480px) { .policy-step { flex-wrap: wrap; } .policy-step > .btn { width: 100%; } }
-    .court-policy-accept { font-weight: var(--font-weight-bold); }
-    .court-policy-accept .policy-step-main { flex-wrap: nowrap; align-items: flex-start; gap: var(--spacing-8); }
-    .court-policy-accept input { margin-top: 3px; flex-shrink: 0; }
-    .court-policy-accept label { cursor: pointer; }
     .court-policy h5 { margin: var(--spacing-8) 0 4px; font-size: var(--font-size-base); }
     .court-policy p, .policy-group p { margin: 0 0 var(--spacing-8); line-height: 1.6; }
     .court-policy .policy-group { margin-bottom: var(--spacing-12); }
@@ -644,6 +642,7 @@ require __DIR__ . '/../portal/partials/header.php';
         var end = document.getElementById('time_end');
         var summary = document.getElementById('booking-summary');
         if (!start || !end || !summary) { return; }
+        var line = summary.querySelector('[data-summary-time]');
 
         function minutes(v) {
             var p = v.split(':');
@@ -656,18 +655,17 @@ require __DIR__ . '/../portal/partials/header.php';
         }
         function update() {
             if (start.value) { end.min = start.value; }
-            if (!start.value || !end.value) { summary.hidden = true; return; }
-            summary.hidden = false;
+            line.className = '';
+            if (!start.value || !end.value) { line.textContent = 'Choose a start and end time above.'; return; }
             var span = minutes(end.value) - minutes(start.value);
             if (span <= 0) {
-                summary.className = 'booking-summary is-error';
-                summary.textContent = 'Please choose an end time that is after the start time.';
+                line.className = 'is-error';
+                line.textContent = 'Please choose an end time that is after the start time.';
                 return;
             }
             var hours = Math.floor(span / 60), mins = span % 60;
             var length = (hours ? hours + (hours === 1 ? ' hour' : ' hours') : '') + (hours && mins ? ' ' : '') + (mins ? mins + ' minutes' : '');
-            summary.className = 'booking-summary';
-            summary.textContent = summary.dataset.date + ', ' + clock(start.value) + ' to ' + clock(end.value) + ' (' + length + ')';
+            line.textContent = clock(start.value) + ' to ' + clock(end.value) + ' (' + length + ')';
         }
         start.addEventListener('input', update);
         end.addEventListener('input', update);
