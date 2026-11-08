@@ -24,7 +24,8 @@ of Residency, Barangay ID. Pays via E-wallet or bank transfer
 > hall". The purpose is picked from a list or typed under "Other". A
 > new request is refused while the same document + purpose is still
 > valid with copies left (or awaiting payment). An unpaid request can be
-> cancelled. Statuses: Awaiting Payment → Issued (stored `Completed`) →
+> cancelled. Submitting goes straight to the PayMongo checkout in the same tab (no confirmation dialog, no separate Pay button);
+> PayMongo returns to the request page, which waits for the payment and updates itself. Statuses: Awaiting Payment → Issued (stored `Completed`) →
 > optionally Revoked.
 
 ### 1.1.2 Request Tracker

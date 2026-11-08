@@ -180,20 +180,17 @@ require __DIR__ . '/../portal/partials/header.php';
     <?php elseif ($status === DOCREQ_STATUS_AWAITING_PAYMENT): ?>
         <?php if ($show_pay_button): ?>
             <?php if ($r['transac_status'] === DOCREQ_TRANSAC_FAILED): ?>
-                <p class="alert alert-error">Your last payment attempt didn't go through. You can try again.</p>
+                <p class="alert alert-error">Your last payment attempt didn't go through.</p>
             <?php else: ?>
-                <p>Pay the fee and your document is issued automatically as soon as the payment goes through. No need to wait for staff.</p>
+                <p>Waiting for your payment. Your document is issued automatically as soon as it is confirmed, and this page updates by itself.</p>
             <?php endif; ?>
             <div class="form-actions" style="margin-top:0;">
-                <a href="<?= esc($r['paymongo_checkout_url']) ?>" target="_blank" rel="noopener" class="btn btn-primary">
-                    <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Retry payment' : 'Pay' ?> ₱<?= peso_plain($fee) ?>
-                </a>
                 <form method="post" action="controller.php?action=cancel&amp;id=<?= $id ?>" style="margin:0;">
                     <?= csrf_input() ?>
                     <button type="submit" class="btn btn-secondary" data-confirm="Cancel this request? Nothing has been paid or issued yet.">Cancel request</button>
                 </form>
             </div>
-            <p class="text-muted">Already paid? <a href="view.php?id=<?= $id ?>">Refresh this page</a>; it can take a moment to come through.</p>
+            <p class="text-muted"><a href="<?= esc($r['paymongo_checkout_url']) ?>"><?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Try the payment again' : 'Left the payment page without paying? Go back to it' ?></a></p>
         <?php else: ?>
             <?php if ($r['transac_status'] === DOCREQ_TRANSAC_SUCCESS): ?>
                 <p>&#10003; Payment received. Your document is being issued; <a href="view.php?id=<?= $id ?>">refresh this page</a> in a moment.</p>
