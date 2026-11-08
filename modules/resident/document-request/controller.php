@@ -189,13 +189,8 @@ function handle_submit(array $resident): void
     if (!empty($link['ok'])) {
         $pdo->prepare('UPDATE document_request SET paymongo_link_id = ?, paymongo_checkout_url = ?, date_modified = NOW() WHERE id = ?')
             ->execute([$link['session_id'], $link['checkout_url'], $id]);
-        // To the request page: its "Complete payment" button opens checkout in a
-        // new tab and this tab is where the resident sees the document appear.
-        redirect(
-            BASE_URL . '/modules/resident/document-request/view.php?id=' . $id,
-            "Request saved (reference {$ref_code}). Pay " . peso($fee / 100) . ' below and your document is issued as soon as the payment goes through.',
-            'success'
-        );
+        // Straight to PayMongo in this tab; its success and cancel links return to view.php, which waits for the webhook.
+        redirect($link['checkout_url']);
     }
 
     // No pay-at-the-counter fallback (plan D1): remove it rather than leave

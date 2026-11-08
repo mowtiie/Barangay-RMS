@@ -76,11 +76,13 @@ steps 2–4 actually happens live.
 ### A5. Document request (issued instantly)
 - [ ] Services → **Document Request** → your details are read-only (from
       the verified record), no payment-method field → pick a document
-      with a fee ≥₱100 and a purpose → button reads **Pay ₱X with
-      PayMongo** → Submit → `view.php` shows **Awaiting Payment** with
-      **Complete Payment** (opens checkout in a new tab) and **Cancel
-      request**. (No ngrok? Use the ₱0 document from Setup: it is issued
-      on submit and you skip the payment step.)
+      with a fee and a purpose → button reads **Continue to payment · ₱X**
+      → one click (no confirmation dialog) → this same tab goes straight
+      to the PayMongo checkout. **Return to merchant** (or the back arrow)
+      lands on `view.php` in the same tab: **Awaiting Payment** with
+      "Waiting for your payment", **Cancel request** and a small link back
+      to the payment page. (No ngrok? Use the ₱0 document from Setup: it
+      is issued on submit and you skip the payment step.)
 - [ ] Pay with the success test card `4343 4343 4343 4345` → refresh the
       RMS tab → status **Issued**, "You can print 3 more copies". No staff
       step.

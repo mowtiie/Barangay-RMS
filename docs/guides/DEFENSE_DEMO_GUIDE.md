@@ -124,7 +124,7 @@ Do this the day before and again one hour before.
 - **Where:** Home page **Login**, then **Document Request** in the sidebar.
 - **Do:** Log in as `juan.delacruz`. On **Request a Document** choose **Barangay Clearance**,
   choose a Purpose such as "Employment", fill in the emergency contact (Contact person and phone),
-  and press the payment button (labelled "Continue to payment").
+  and press the payment button (labelled "Continue to payment"). There is no confirmation dialog; the same tab goes straight to PayMongo.
 - **Say:** "Online documents need no staff approval. They are issued the moment payment is
   confirmed, or immediately if the fee is zero."
 - **Expect:** A PayMongo checkout page. Pay with the test card `4343 4343 4343 4345`, any future
