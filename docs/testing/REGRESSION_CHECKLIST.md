@@ -112,13 +112,23 @@ steps 2–4 actually happens live.
       show the person's name, the purpose or the print time.
 
 ### A8. Submit a census
-- [ ] Services → **Census** → the four sections (Personal, Background,
-      Contact and address, Voter information and ID photo) are pre-filled
-      from `qatest1`'s profile (filled fields have a blue edge) → submit →
+- [ ] Services → **Census** → the six numbered cards (Personal, Background,
+      Contact and address, Work, education and sectors, Voter information,
+      ID photo) are pre-filled from `qatest1`'s profile → submit →
       the button shows "Submitting…" and a **Census submitted**
-      confirmation card replaces the form. Open **Census** again: a **Waiting for review** status card shows, the form is pre-filled with what you submitted, and saving **Update My Census** replaces it (staff queue still shows one row, not two). (Not verification-gated by
+      confirmation card replaces the form. Open **Census** again: a **Waiting for review** status card shows, the form is pre-filled with what you submitted, and saving **Update census** replaces it (staff queue still shows one row, not two). (Not verification-gated by
       design, this would work even on a Pending account, but `qatest1`
       is already Verified at this point.)
+- [ ] **Census page (design review 2026-11)**: with an **Approved** census, only the status card and **My details
+      changed** show; the button opens the form. Waiting and Not accepted open it at once. Required fields (names, date
+      of birth, gender, civil status, religion, nationality, sitio, **postal code**) turn red with a message when left empty
+      or on Submit; postal code accepts digits only. **Nationality**: Filipino, **Dual citizen** (a box asks for the other
+      citizenship; the saved nationality reads "Dual citizen (United States)") or **Other (please specify)** (a box asks
+      for it). **Religion**: the usual choices or **Other (please specify)**. A filled-in Other box must not be empty.
+      The place of birth shows **City** and **Province**; Contact number, Sitio and Role in the family have no helper
+      text; the four sector rows sit two per row on a wide screen, one per row on a phone, under "Do any of these apply
+      to you?". On a phone the Submit bar stays at the bottom. BHW Census Intake still saves a nationality typed in its
+      own box and now requires the postal code.
 
 ### A9. Reserve the court (confirmed on payment, 2026-10 revision)
 - [ ] Services → **Court Reservation** → pick any open (green) future

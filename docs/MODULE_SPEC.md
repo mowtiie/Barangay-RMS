@@ -83,6 +83,16 @@ in person by a BHW, who encodes on their behalf (`submitted_via =
 > way; the `survey_reviewed` retention rule catches any left over. Its
 > path lives in `submitted_data` JSON (`_photo`), so **no schema change**.
 
+> REVISION (2026-11, design review of the resident page): the form is six numbered cards (Personal information,
+> Background, Contact and address, Work, education and sectors, Voter information, ID photo) in the same 920px column and
+> card style as My Profile, with a sticky Submit bar on phones. An **Approved** census shows only its status card and a
+> "My details changed" button that opens the form; Waiting and Not accepted open it at once. Empty required fields turn
+> red with a message. **Postal code** is now required (4 digits, numbers only). **Nationality** is a drop-down: Filipino,
+> Dual citizen (asks for the other citizenship, saved as "Dual citizen (United States)") or Other (please specify).
+> **Religion** is a drop-down of the usual choices plus Other (please specify); the list is a fixed one for now and becomes
+> a staff-edited Settings list under `docs/plans/RELIGION_SETTINGS_PLAN.md` (new table, confirm with the adviser).
+> The voter rules are unchanged: status from age 18, precinct number for a registered voter.
+
 ### 1.1.4 Court Reservation
 Calendar shows real-time availability: booked dates, dates blocked for
 barangay events/holidays, and open dates. Resident picks a date/time
