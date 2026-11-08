@@ -244,7 +244,7 @@ function dr_query(array $overrides = []): string
                     ],
                 ]); ?>
 
-                <div class="table-container" data-autorefresh="45">
+                <div class="table-container" data-autorefresh="45"<?= sse_region_attrs($pdo, 'documents') ?>>
                     <table class="table-striped" data-selectable>
                         <thead>
                             <tr>

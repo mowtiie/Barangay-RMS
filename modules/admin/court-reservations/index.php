@@ -247,7 +247,7 @@ $errors = $flash['errors'];
                     ],
                 ]); ?>
 
-                <div class="table-container" data-autorefresh="45">
+                <div class="table-container" data-autorefresh="45"<?= sse_region_attrs($pdo, 'court') ?>>
                     <table class="table-striped" data-selectable>
                         <thead>
                             <tr>

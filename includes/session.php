@@ -78,8 +78,8 @@ if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity']) >
     session_start();
 }
 
-// The page's background check (assets/js/ui.js, initAutoRefresh) must not keep an idle session alive.
-if (($_SERVER['HTTP_X_AUTO_REFRESH'] ?? '') !== '1') {
+// The page's background check and its event stream (assets/js/ui.js, modules/shared/events.php) must not keep an idle session alive.
+if (($_SERVER['HTTP_X_AUTO_REFRESH'] ?? '') !== '1' && !defined('SSE_REQUEST')) {
     $_SESSION['last_activity'] = time();
 }
 

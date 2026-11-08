@@ -649,6 +649,9 @@ function initProfileMenu() {
  * the idle timeout nor uses up a message); when that element's text or links changed, the page reloads once the person
  * is idle, or a note offers a reload while they are busy (typing, a dialog open, a row selected). The staff bell is
  * refreshed from the same fetch. Checking pauses while the tab is hidden and stops after repeated failures.
+ * Staff lists also carry data-autorefresh-stream and data-autorefresh-sig: the page then listens to a Server-Sent
+ * Events stream (modules/shared/events.php) and checks the moment the server says "changed"; the timed check stays
+ * as the fallback and as a slow safety net while the stream is live (docs/plans/AUTOREFRESH_SSE_PLAN.md).
  */
 function initAutoRefresh() {
     var region = document.querySelector('[data-autorefresh]');
@@ -658,6 +661,11 @@ function initAutoRefresh() {
     var failures = 0;
     var timer = null;
     var note = null;
+    var streamUrl = region.getAttribute('data-autorefresh-stream');
+    var streamSig = region.getAttribute('data-autorefresh-sig') || '';
+    var stream = null;
+    var streamLive = false;
+    var streamRetry = null;
 
     function sig(el) {
         var links = Array.prototype.map.call(el.querySelectorAll('a[href]'), function (a) { return a.getAttribute('href'); });
@@ -712,8 +720,38 @@ function initAutoRefresh() {
                 updateBell(doc);
                 var fresh = doc.querySelector('[data-autorefresh]');
                 if (!fresh || sig(fresh) !== current) { changed = true; }
+                if (fresh && fresh.getAttribute('data-autorefresh-sig')) {
+                    streamSig = fresh.getAttribute('data-autorefresh-sig');
+                }
             })
             .catch(function () { failures += 1; });
+    }
+
+    function stopStream() {
+        if (stream) { stream.close(); }
+        stream = null;
+        streamLive = false;
+    }
+
+    function startStream() {
+        if (!streamUrl || !window.EventSource || stream || changed || document.hidden || failures >= 5) { return; }
+        clearTimeout(streamRetry);
+        stream = new EventSource(streamUrl + '&sig=' + encodeURIComponent(streamSig));
+        stream.addEventListener('ready', function () { streamLive = true; });
+        stream.addEventListener('changed', function () {
+            stopStream();
+            clearTimeout(timer);
+            tick();
+        });
+        stream.addEventListener('end', function () { stopStream(); startStream(); });
+        stream.addEventListener('busy', function () {
+            stopStream();
+            streamRetry = setTimeout(startStream, 120000);
+        });
+        stream.onerror = function () {
+            stopStream();
+            streamRetry = setTimeout(startStream, 60000);
+        };
     }
 
     function tick() {
@@ -722,13 +760,23 @@ function initAutoRefresh() {
                 if (!busy()) { window.location.reload(); return; }
                 showNote();
             }
-            if (failures < 5) { timer = setTimeout(tick, (changed ? 5 : seconds) * 1000); }
+            if (!changed) { startStream(); }
+            if (failures < 5) {
+                var wait = changed ? 5 : (streamLive ? 300 : seconds);
+                timer = setTimeout(tick, wait * 1000);
+            }
         });
     }
 
     timer = setTimeout(tick, seconds * 1000);
+    startStream();
     document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) { clearTimeout(timer); tick(); }
+        if (document.hidden) {
+            stopStream();
+        } else {
+            clearTimeout(timer);
+            tick();
+        }
     });
 }
 

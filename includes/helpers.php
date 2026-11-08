@@ -79,7 +79,7 @@ function redirect($url, $message = null, $type = 'info') {
 // Get and clear flash message
 /** True for the page's own background check (initAutoRefresh in ui.js): it must not consume messages or mark things seen. */
 function is_auto_refresh_request(): bool {
-    return ($_SERVER['HTTP_X_AUTO_REFRESH'] ?? '') === '1';
+    return ($_SERVER['HTTP_X_AUTO_REFRESH'] ?? '') === '1' || defined('SSE_REQUEST');
 }
 
 function get_message() {

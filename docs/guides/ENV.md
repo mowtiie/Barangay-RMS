@@ -210,6 +210,12 @@ Retention), not here.
 | `ID_SCREENING_BLOCK` | | **on** | A photo that is clearly not an ID (blank, tiny, no text) is refused. `0` only flags it for staff. |
 | `ID_HASH_SALT` | | built-in default | Private text mixed into the hash of the ID number used to spot the same ID on two accounts. Set it to any long random text; changing it later only stops old numbers from matching. |
 
+### 4.11 Live updates (server push)
+
+| Key | Req. | Blank means | Notes |
+|---|---|---|---|
+| `SSE_MAX_CONNECTIONS` | | **8** | The most staff pages that may hold a live update stream open at once. Each open stream is one running PHP process, and shared hosting limits those (error 508 when exceeded), so keep it below the host's limit. A page with no free slot uses the timed refresh. `0` turns server push off. Tested on the live host up to 10. Plan: `docs/plans/AUTOREFRESH_SSE_PLAN.md`. |
+
 ---
 
 ## 5. Values per environment
