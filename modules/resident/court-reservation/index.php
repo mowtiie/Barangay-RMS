@@ -115,6 +115,20 @@ $is_active_reservation = function (array $r): bool {
 };
 $active_reservations = array_values(array_filter($my_reservations, $is_active_reservation));
 $past_reservations = array_values(array_filter($my_reservations, fn ($r) => !$is_active_reservation($r)));
+$reservation_tag = function (array $r): ?array {
+    if ($r['refund_status'] === COURT_REFUND_DUE) {
+        return ['Refund due', 'warn'];
+    }
+    return match ($r['status']) {
+        COURT_STATUS_PENDING_PAYMENT => ['Waiting for payment', 'warn'],
+        COURT_STATUS_PENDING => ['Being confirmed', 'muted'],
+        COURT_STATUS_CANCELLED => ['Cancelled by the barangay', 'danger'],
+        COURT_STATUS_REJECTED => ['Rejected', 'danger'],
+        COURT_STATUS_EXPIRED => ['Expired', 'muted'],
+        COURT_STATUS_CONFIRMED => strtotime((string) $r['time_end']) < time() ? ['Completed', 'muted'] : null,
+        default => null,
+    };
+};
 $has_pending_payment = (bool) array_filter($my_reservations, fn ($x) => ($x['status'] ?? '') === COURT_STATUS_PENDING_PAYMENT);
 
 $tab = (string) ($_GET['tab'] ?? '');
@@ -394,14 +408,19 @@ require __DIR__ . '/../portal/partials/header.php';
 
     .reservation-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--spacing-8); margin-bottom: var(--spacing-12); }
     .reservation-date { font-size: var(--font-size-large); font-weight: var(--font-weight-bold); color: var(--color-text); }
-    .reservation-time { font-size: var(--font-size-small); color: var(--color-text-light); margin-top: 2px; }
+    .reservation-time { font-size: 14px; color: var(--color-text-light); margin-top: 2px; }
     .reservation-purpose { margin: var(--spacing-12) 0; line-height: 1.5; }
     .reservation-purpose-label { font-size: var(--font-size-small); color: var(--color-text-light); text-transform: uppercase; letter-spacing: 0.5px; font-weight: var(--font-weight-bold); }
-    .reservation-purpose-text { margin-top: 4px; font-size: var(--font-size-small); }
+    .reservation-purpose-text { margin-top: 4px; font-size: 14px; }
+    .reservation-tags { display: flex; gap: var(--spacing-4); flex-wrap: wrap; justify-content: flex-end; }
+    .res-tag { flex: 0 0 auto; font-size: 12px; font-weight: var(--font-weight-bold); padding: 3px 10px; border-radius: 999px; white-space: nowrap; background: var(--color-surface-2); color: var(--color-text-light); border: 1px solid var(--color-border); }
+    .res-tag--warn { background: var(--alert-warning-bg); color: var(--alert-warning-text); border-color: transparent; }
+    .res-tag--danger { background: var(--alert-error-bg); color: var(--alert-error-text); border-color: transparent; }
+    .res-tag--new { background: var(--color-primary); color: #fff; border-color: transparent; }
     .reservation-ref { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--spacing-8) var(--spacing-12); margin-top: var(--spacing-12); padding: var(--spacing-12); border-radius: var(--border-radius-md); background: var(--color-surface-2); }
-    .reservation-ref small { display: block; font-size: var(--font-size-small); color: var(--color-text-light); }
+    .reservation-ref small { display: block; font-size: 14px; color: var(--color-text-light); }
     .reservation-ref strong { font-size: 24px; letter-spacing: 3px; font-family: ui-monospace, Consolas, monospace; }
-    .reservation-ref a { font-size: var(--font-size-small); }
+    .reservation-ref a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
     .reservation-actions { margin-top: var(--spacing-12); }
     .court-policy { margin: var(--spacing-12) 0; padding: var(--spacing-12); border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface-2); font-size: var(--font-size-small); }
     .court-policy h4 { margin: 0 0 var(--spacing-8); }
@@ -459,7 +478,6 @@ require __DIR__ . '/../portal/partials/header.php';
         .policy-cards { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 640px) {
-        .reservation-header .badge { white-space: nowrap; }
     }
     @media (max-width: 380px) {
         .booking-time-row { grid-template-columns: 1fr; }
@@ -471,7 +489,7 @@ require __DIR__ . '/../portal/partials/header.php';
     .policy-group h3 { font-size: var(--font-size-base); margin: 0 0 var(--spacing-8); }
     /* The floating chatbot button shares the overlay's z-index and would sit on top of the dialog. */
     body:has(#policy-modal:not([hidden])) #chatbot { display: none; }
-    .reservation-note { margin: var(--spacing-12) 0 0; font-size: var(--font-size-small); line-height: 1.5; }
+    .reservation-note { margin: var(--spacing-12) 0 0; font-size: 14px; line-height: 1.5; }
     .reservation-note ul { margin: 4px 0 0; padding-left: var(--spacing-16); }
     .court-policy summary { cursor: pointer; }
     .reservation-actions .btn { width: 100%; min-height: 48px; }
@@ -514,13 +532,12 @@ require __DIR__ . '/../portal/partials/header.php';
                         <div class="reservation-date"><?= esc(format_date($r['reservation_date'], 'M d, Y')) ?></div>
                         <div class="reservation-time"><?= esc(date('g:i A', strtotime($r['time_start']))) ?> – <?= esc(date('g:i A', strtotime($r['time_end']))) ?></div>
                     </div>
-                    <span>
+                    <span class="reservation-tags">
                         <?php if (in_array((int) $r['id'], $unseen_ids, true)): ?>
-                            <span class="badge" style="background-color:var(--color-primary);">Updated</span>
+                            <span class="res-tag res-tag--new">Updated</span>
                         <?php endif; ?>
-                        <span class="badge" style="background-color:<?= court_status_badge_color($r['status']) ?>;">
-                            <?= esc($r['status'] ?? 'Pending') ?>
-                        </span>
+                        <?php $tag = $reservation_tag($r); ?>
+                        <?php if ($tag): ?><span class="res-tag res-tag--<?= esc($tag[1]) ?>"><?= esc($tag[0]) ?></span><?php endif; ?>
                     </span>
                 </div>
 
