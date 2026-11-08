@@ -215,9 +215,6 @@ require __DIR__ . '/../portal/partials/header.php';
 <?php else: ?>
 
     <div class="toolbar court-toolbar">
-        <p class="text-muted" style="margin:0;">
-            Flat fee: <strong>₱<?= esc(peso_plain($court_fee)) ?></strong> via PayMongo
-        </p>
         <div class="toolbar-actions">
             <a href="#my-reservations" class="btn btn-secondary">My Reservations &darr;</a>
         </div>
