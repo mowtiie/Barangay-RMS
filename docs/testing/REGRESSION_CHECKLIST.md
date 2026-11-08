@@ -803,8 +803,14 @@ scripts, not by clicking, so this is the real click-through.
 - [ ] As a verified resident linked to a household, the sidebar has **My Household**; the page names your household and
       offers the form. A resident who is not verified, or has no household, sees a clear message instead.
 - [ ] If the household has a recorded Head who is someone else, you are told only the head can add members.
-- [ ] Send a member: it appears under "Reports you have sent" as **Waiting for review**. Sending the same name and
-      date of birth again is refused. A second Head is refused when one is already recorded.
+- [ ] Send a member: you land on the **Reports sent** tab and it appears there as **Waiting for review**. Sending the
+      same name and date of birth again is refused. A second Head is refused when one is already recorded.
+- [ ] **Design review (2026-11)**: two tabs above the title, **Report a person** and **Reports sent** with a count (the
+      tab shows "You have not sent any reports yet." when empty). The form is three numbered cards in the same column
+      as the title; empty required fields turn red with a message ("Enter their first name.") and the first is
+      focused. A resident who cannot report sees one notice and no tabs. On a phone the **Send for review** bar stays at
+      the bottom and no control is under 44px. Report cards show the name, role, a pale status chip, the dates, and a
+      red reason block for **Not accepted**.
 - [ ] The form never asks for an ID number, photo, voter details or any disability / health marker.
 - [ ] As Secretary or BHW, the census queue shows the report as **Household report**; its review page says it was
       reported by a household member, and **Verify clean ones** leaves it in the queue.
@@ -880,7 +886,7 @@ Run `php scripts/migrations/migrate-sitios.php --apply` first on an existing dat
 - [ ] The CBMR draft shows "N of 35 totals still need a number" (it updates as you type) and "last quarter: N" under each box.
 - [ ] Leaving the Field Work, CBMR, Household or BHW intake form after changing a field asks before discarding; saving does not.
 - [ ] Hover a Reports menu item: a one-line description. Each report page shows the same line under its title.
-- [ ] Forms say "Role in the family" and "Which family in the house" (Residents, BHW intake, My Household), not "Position" / "Family number".
+- [ ] Forms say "Role in the family" and "Family number in the household" (Residents, BHW intake, Census, My Household), not "Position".
 - [ ] **Request a Document (design review)**: the page has a form on the left and a "Your document" card on the right. Before a document is chosen the card only says to choose one and there is no payment button. Choose Barangay ID: the card shows the fee, validity, who it is issued to, and "Continue to payment · ₱X"; Emergency contact appears with "Contact number". Leave Purpose empty and press the button: every empty or wrong field turns red with its own message ("Choose a purpose.", "Enter the contact person's name.", "Enter 11 digits, e.g. 09171234567.") and the first is focused; there is no browser pop-up. Leaving a required field empty and tabbing away shows its message at once.
 - [ ] **Court booking errors (design review)**: pick a date and press **Continue to payment** with the times, purpose and agree box empty: each turns red with a message ("Choose a start time.", "Enter what the court is for.", "Tick the box to agree to the reservation policy.") and the start time is focused.
 - [ ] **My Reservations cards (design review)**: a confirmed future reservation has no "Confirmed" badge, only its large reference code; a pending one shows "Waiting for payment" and a **Continue to payment** button; a past one under **Past & closed** shows "Completed", an expired one "Expired", a cancelled one "Cancelled by the barangay".
