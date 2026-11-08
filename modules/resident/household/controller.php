@@ -81,4 +81,4 @@ try {
 
 log_resident_activity($reporter_id, "Reported a household member (census submission #$new_id)");
 
-redirect($page, 'Thank you. The barangay will review this before anything in the record changes.', 'success');
+redirect($page . '?tab=sent', 'Thank you. The barangay will review this before anything in the record changes.', 'success');
