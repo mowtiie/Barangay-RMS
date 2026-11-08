@@ -50,23 +50,65 @@ $full_name = trim(preg_replace('/\s+/', ' ', $resident['firstname'] . ' ' . $res
 
 $message = get_message();
 
-/** One label and value. A blank value reads "Not provided"; $mask hides a sensitive value until tapped. */
-$show = static function (string $label, ?string $value, bool $mask = false): void {
-    $value = trim((string) $value);
+$initials = mb_strtoupper(mb_substr((string) $resident['firstname'], 0, 1) . mb_substr((string) $resident['lastname'], 0, 1));
+
+/**
+ * One titled group. Fields with no value are not shown, they are listed in one line at the end. $sensitive
+ * masks every value until the group's own button is pressed. $links maps a label to a "Change" link.
+ *
+ * @param array<string, ?string> $fields label => value
+ * @param array<string, string>  $links
+ */
+$render_group = static function (string $title, array $fields, bool $sensitive = false, array $links = []): void {
+    $filled = [];
+    $missing = [];
+    foreach ($fields as $label => $value) {
+        $value = trim((string) $value);
+        if ($value === '') {
+            $missing[] = $label;
+        } else {
+            $filled[$label] = $value;
+        }
+    }
+    $masked = $sensitive && $filled;
     ?>
-    <div class="profile-info-item">
-        <div class="profile-info-label"><?= esc($label) ?></div>
-        <?php if ($value === ''): ?>
-            <div class="profile-info-placeholder">Not provided</div>
-        <?php elseif ($mask): ?>
-            <div class="profile-info-value">
-                <button type="button" class="pv-toggle" data-reveal="<?= esc($value) ?>" aria-pressed="false">Show</button>
-                <span data-reveal-text>&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span>
-            </div>
-        <?php else: ?>
-            <div class="profile-info-value"><?= esc($value) ?></div>
-        <?php endif; ?>
-    </div>
+    <details class="profile-group" open>
+        <summary>
+            <span class="profile-chevron" aria-hidden="true"></span><?= esc($title) ?>
+            <?php if ($masked): ?><span class="profile-group-state" data-reveal-state>Hidden</span><?php endif; ?>
+        </summary>
+        <div class="profile-group-body">
+            <?php if ($masked): ?>
+                <div class="profile-reveal">
+                    <button type="button" class="pv-toggle" data-reveal aria-pressed="false">Show details</button>
+                    <span>Hidden so others nearby cannot read them. They hide again after 15 seconds.</span>
+                </div>
+            <?php endif; ?>
+            <?php if ($filled): ?>
+                <div class="profile-info-grid">
+                    <?php foreach ($filled as $label => $value): ?>
+                        <div class="profile-info-item">
+                            <div class="profile-info-label"><?= esc($label) ?></div>
+                            <div class="profile-info-value">
+                                <?php if ($masked): ?>
+                                    <span data-real="<?= esc($value) ?>">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span>
+                                <?php else: ?>
+                                    <?= esc($value) ?>
+                                <?php endif; ?>
+                                <?php if (isset($links[$label])): ?><a href="<?= esc($links[$label]) ?>">Change</a><?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+            <?php if ($missing): ?>
+                <p class="profile-missing">
+                    Not on record: <?= esc(implode(', ', $missing)) ?>.
+                    Ask at the Barangay Hall to add <?= count($missing) > 1 ? 'them' : 'it' ?>.
+                </p>
+            <?php endif; ?>
+        </div>
+    </details>
     <?php
 };
 
@@ -81,19 +123,33 @@ require __DIR__ . '/../portal/partials/header.php';
     .profile-head {
         display: flex;
         align-items: center;
-        gap: var(--spacing-24);
-        margin-bottom: var(--spacing-24);
-        padding: var(--spacing-24);
+        gap: var(--spacing-16);
+        margin-bottom: var(--spacing-16);
+        padding: var(--spacing-16) var(--spacing-24);
         background: var(--color-surface);
         border-radius: var(--border-radius-lg);
         box-shadow: var(--shadow-sm);
     }
-    .profile-head .profile-photo { margin: 0; flex: 0 0 auto; }
-    .profile-head h2 { margin: 0 0 var(--spacing-4); }
-    .profile-meta { color: var(--color-text-light); font-size: var(--font-size-small); margin: var(--spacing-4) 0 0; }
-    .profile-status { margin-right: var(--spacing-8); }
+    .profile-head .profile-photo { width: 72px; height: 72px; margin: 0; flex: 0 0 auto; }
+    .profile-initials {
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        width: 72px;
+        height: 72px;
+        border-radius: 999px;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface-2);
+        color: var(--color-text-light);
+        font-size: 26px;
+        font-weight: var(--font-weight-bold);
+        letter-spacing: 0.5px;
+    }
+    .profile-head h2 { margin: 0; font-size: 20px; line-height: 1.25; }
+    .profile-head-line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-8); margin-top: var(--spacing-4); }
+    .profile-meta { color: var(--color-text-light); font-size: 14px; }
 
-    .profile-note { color: var(--color-text-light); font-size: var(--font-size-small); margin: 0 0 var(--spacing-16); }
+    .profile-wrap .page-tab { display: inline-flex; align-items: center; min-height: 44px; }
 
     .profile-group {
         margin-bottom: var(--spacing-12);
@@ -104,41 +160,60 @@ require __DIR__ . '/../portal/partials/header.php';
     .profile-group > summary {
         display: flex;
         align-items: center;
-        min-height: 44px;
+        gap: var(--spacing-12);
+        min-height: 52px;
         padding: var(--spacing-8) var(--spacing-16);
         cursor: pointer;
+        list-style: none;
+        font-size: var(--font-size-base);
         font-weight: var(--font-weight-bold);
     }
+    .profile-group > summary::-webkit-details-marker { display: none; }
     .profile-group[open] > summary { border-bottom: 1px solid var(--color-border); }
     .profile-group-body { padding: var(--spacing-16); }
+    .profile-group-state { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--color-text-light); }
+
+    .profile-chevron {
+        flex: 0 0 auto;
+        width: 10px;
+        height: 10px;
+        margin: 0 4px 0 2px;
+        border-right: 2px solid var(--color-text-light);
+        border-bottom: 2px solid var(--color-text-light);
+        transform: rotate(-45deg);
+        transition: transform 0.15s;
+    }
+    .profile-group[open] > summary .profile-chevron { transform: rotate(45deg); }
 
     .profile-info-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
         gap: var(--spacing-16) var(--spacing-32);
     }
-    .profile-info-item { display: flex; flex-direction: column; }
+    .profile-info-item { min-width: 0; }
     .profile-info-label {
-        font-size: var(--font-size-small);
+        font-size: 13px;
         text-transform: uppercase;
         color: var(--color-text-light);
         font-weight: var(--font-weight-bold);
-        margin-bottom: var(--spacing-4);
+        margin-bottom: 2px;
         letter-spacing: 0.3px;
     }
-    .profile-info-value { color: var(--color-text); word-break: break-word; }
-    .profile-info-placeholder { color: var(--color-text-light); font-style: italic; }
+    .profile-info-value { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-8); color: var(--color-text); word-break: break-word; }
+    .profile-info-value a { font-size: 14px; font-weight: 600; }
+    .profile-missing { margin: var(--spacing-16) 0 0; font-size: 14px; color: var(--color-text-light); }
+    .profile-group-body > .profile-missing:first-child { margin-top: 0; }
 
+    .profile-reveal { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-12); margin-bottom: var(--spacing-16); font-size: 14px; color: var(--color-text-light); }
     .pv-toggle {
-        min-width: 56px;
-        margin-right: var(--spacing-8);
-        padding: var(--spacing-4) var(--spacing-8);
-        min-height: 32px;
+        min-height: 44px;
+        padding: 0 18px;
         border: 1px solid var(--color-border);
         border-radius: var(--border-radius-sm);
         background: var(--color-surface-2);
         color: var(--color-text);
-        font-size: var(--font-size-small);
+        font-size: 14px;
+        font-weight: 600;
         cursor: pointer;
     }
 
@@ -222,8 +297,8 @@ require __DIR__ . '/../portal/partials/header.php';
     .signin-fold-body { padding: var(--spacing-16); max-width: 460px; }
 
     @media (max-width: 600px) {
-        .profile-head { flex-direction: column; text-align: center; padding: var(--spacing-16); }
-        .profile-info-grid { grid-template-columns: 1fr; }
+        .profile-head { padding: var(--spacing-16); }
+        .profile-info-grid { grid-template-columns: 1fr; gap: var(--spacing-12); }
     }
 </style>
 
@@ -237,15 +312,17 @@ require __DIR__ . '/../portal/partials/header.php';
         <?php if (!empty($resident['image'])): ?>
             <img class="profile-photo" src="<?= esc(BASE_URL . '/uploads/' . $resident['image']) ?>" alt="">
         <?php else: ?>
-            <div class="profile-photo" aria-hidden="true"></div>
+            <div class="profile-initials" aria-hidden="true"><?= esc($initials) ?></div>
         <?php endif; ?>
         <div>
             <h2><?= esc($full_name) ?></h2>
-            <div>
-                <span class="badge profile-status" style="background-color:<?= $status_color ?>;"><?= esc($status !== '' ? $status : 'Unknown') ?></span>
+            <div class="profile-head-line">
+                <span class="badge" style="background-color:<?= $status_color ?>;"><?= esc($status !== '' ? $status : 'Unknown') ?></span>
                 <span class="profile-meta">@<?= esc($resident['username'] ?? '') ?></span>
+                <?php if ($resident['date_added']): ?>
+                    <span class="profile-meta">Member since <?= esc(format_date($resident['date_added'], 'F Y')) ?></span>
+                <?php endif; ?>
             </div>
-            <p class="profile-meta">Member since <?= $resident['date_added'] ? esc(format_date($resident['date_added'], 'F Y')) : '' ?></p>
         </div>
     </div>
 
@@ -261,93 +338,63 @@ require __DIR__ . '/../portal/partials/header.php';
 
     <?php if ($tab === 'details'): ?>
 
-        <p class="profile-note">
-            These details come from your verified record, so they cannot be edited here. To correct something, visit the
-            Barangay Hall (<?= esc(barangay_setting('office_hours')) ?>).
+        <p class="alert alert-info">
+            These details come from your verified record. To correct something, visit the Barangay Hall
+            (<?= esc(barangay_setting('office_hours')) ?>).
         </p>
 
-        <details class="profile-group" open>
-            <summary>Identity &amp; Contact</summary>
-            <div class="profile-group-body">
-                <div class="profile-info-grid">
-                    <?php
-                    $show('Full Name', $full_name);
-                    $show('Username', $resident['username'] ?? '');
-                    $show('Email', $resident['email'] ?? '');
-                    $show('Phone Number', $resident['contact_no'] ?? '');
-                    ?>
-                </div>
-            </div>
-        </details>
-
-        <details class="profile-group" open>
-            <summary>Personal Information</summary>
-            <div class="profile-group-body">
-                <div class="profile-info-grid">
-                    <?php
-                    $show('Date of Birth', $resident['dob'] ? format_date($resident['dob'], 'M d, Y') : '');
-                    $show('Gender', $resident['gender'] ?? '');
-                    $show('Civil Status', $resident['civil_status'] ?? '');
-                    $show('Religion', $resident['religion'] ?? '');
-                    $show('Nationality', $resident['nationality'] ?? '');
-                    $show('Place of Birth', pob_format($resident['pob_city'] ?? null, $resident['pob_province'] ?? null));
-                    ?>
-                </div>
-            </div>
-        </details>
-
-        <details class="profile-group" open>
-            <summary>Residency</summary>
-            <div class="profile-group-body">
-                <div class="profile-info-grid">
-                    <?php
-                    $show('Sitio', $resident['sitio'] ?? '');
-                    $show('House Number', $resident['house_no'] ?? '');
-                    $show('Residency Status', $resident['residency_status'] ?? '');
-                    $show('Occupation', $resident['occupation'] ?? '');
-                    ?>
-                </div>
-            </div>
-        </details>
-
-        <details class="profile-group" open>
-            <summary>ID, Voter &amp; Health</summary>
-            <div class="profile-group-body">
-                <p class="profile-note">Hidden by default so others nearby cannot read them. Tap Show to reveal a value for a few seconds.</p>
-                <div class="profile-info-grid">
-                    <?php
-                    $show('National ID Number', $resident['national_id_no'] ?? '', true);
-                    $show('Voter Status', $resident['voter_status'] ?? '', true);
-                    $show('Precinct Number', $resident['precinct_no'] ?? '', true);
-                    $show('Vaccination Status', $resident['vaccination_status_label'] ?? '', true);
-                    $show('Latest Dose', !empty($resident['vaccine_date']) ? format_date($resident['vaccine_date']) : '');
-                    $show('Vaccine Brand', $resident['vaccine_brand'] ?? '');
-                    ?>
-                </div>
-            </div>
-        </details>
+        <?php
+        $render_group('Contact', [
+            'Email' => $resident['email'] ?? '',
+            'Phone number' => $resident['contact_no'] ?? '',
+        ]);
+        $render_group('Personal information', [
+            'Date of birth' => $resident['dob'] ? format_date($resident['dob'], 'M d, Y') : '',
+            'Gender' => $resident['gender'] ?? '',
+            'Civil status' => $resident['civil_status'] ?? '',
+            'Religion' => $resident['religion'] ?? '',
+            'Nationality' => $resident['nationality'] ?? '',
+            'Place of birth' => pob_format($resident['pob_city'] ?? null, $resident['pob_province'] ?? null),
+        ]);
+        $render_group('Residency', [
+            'Sitio' => $resident['sitio'] ?? '',
+            'House number' => $resident['house_no'] ?? '',
+            'Residency status' => $resident['residency_status'] ?? '',
+            'Occupation' => $resident['occupation'] ?? '',
+        ]);
+        $render_group('Government ID and voting', [
+            'National ID number' => $resident['national_id_no'] ?? '',
+            'Voter status' => $resident['voter_status'] ?? '',
+            'Precinct number' => $resident['precinct_no'] ?? '',
+        ], true);
+        $render_group('Health', [
+            'Vaccination status' => $resident['vaccination_status_label'] ?? '',
+            'Latest dose' => !empty($resident['vaccine_date']) ? format_date($resident['vaccine_date']) : '',
+            'Vaccine brand' => $resident['vaccine_brand'] ?? '',
+        ], true);
+        ?>
 
         <script>
             (function () {
-                // On a phone, keep only the first group open so the page is not one long scroll.
-                if (window.matchMedia('(max-width: 640px)').matches) {
-                    document.querySelectorAll('.profile-group').forEach(function (g, i) { if (i > 0) { g.open = false; } });
-                }
                 var MASK = '••••••••';
                 document.querySelectorAll('[data-reveal]').forEach(function (btn) {
-                    var text = btn.parentElement.querySelector('[data-reveal-text]');
+                    var group = btn.closest('.profile-group');
+                    var values = group.querySelectorAll('[data-real]');
+                    var state = group.querySelector('[data-reveal-state]');
                     var timer = null;
                     function hide() {
                         clearTimeout(timer);
-                        text.textContent = MASK;
-                        btn.textContent = 'Show';
+                        values.forEach(function (v) { v.textContent = MASK; });
+                        btn.textContent = 'Show details';
                         btn.setAttribute('aria-pressed', 'false');
+                        state.textContent = 'Hidden';
                     }
                     btn.addEventListener('click', function () {
                         if (btn.getAttribute('aria-pressed') === 'true') { hide(); return; }
-                        text.textContent = btn.dataset.reveal;
-                        btn.textContent = 'Hide';
+                        values.forEach(function (v) { v.textContent = v.dataset.real; });
+                        btn.textContent = 'Hide details';
                         btn.setAttribute('aria-pressed', 'true');
+                        state.textContent = 'Shown';
                         timer = setTimeout(hide, 15000);
                     });
                 });
