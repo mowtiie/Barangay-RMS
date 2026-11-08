@@ -549,10 +549,10 @@ function survey_photo_promote(?string $relativePath): ?string
 }
 
 /** The optional photo field, shared by the resident survey and the BHW intake form. */
-function render_survey_photo_field(string $who = 'your'): void
+function render_survey_photo_field(string $who = 'your', bool $bare = false): void
 { ?>
-    <fieldset class="survey-photo">
-        <legend>ID photo (optional)</legend>
+    <<?= $bare ? 'div' : 'fieldset' ?> class="survey-photo<?= $bare ? ' survey-photo--bare' : '' ?>">
+        <?php if (!$bare): ?><legend>ID photo (optional)</legend><?php endif; ?>
         <p class="text-muted" style="margin-top:0;">
             Used for <?= esc($who) ?> Barangay ID once barangay staff have checked it. A clear, recent photo of
             the face only: plain light background, facing the camera, no hat or sunglasses, no filters.
@@ -562,8 +562,9 @@ function render_survey_photo_field(string $who = 'your'): void
             <img class="survey-photo__preview" alt="" data-photo-preview hidden>
             <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" capture="user" data-photo-input>
         </div>
-    </fieldset>
+    </<?= $bare ? 'div' : 'fieldset' ?>>
     <style>
+        .survey-photo--bare { border: 0; padding: 0; margin: 0 0 var(--spacing-16); }
         .survey-photo { border: 1px solid var(--color-border); border-radius: var(--border-radius-md); padding: var(--spacing-12) var(--spacing-16); margin: 0 0 var(--spacing-16); }
         .survey-photo legend { font-weight: var(--font-weight-bold); padding: 0 var(--spacing-4); }
         .survey-photo__row { display: flex; gap: var(--spacing-16); align-items: center; flex-wrap: wrap; }
