@@ -588,18 +588,8 @@ function court_calendar_styles(): string
     .booking-form-wrapper .form-group { margin-bottom: var(--spacing-12); }
     .booking-form-wrapper .form-actions { margin-top: var(--spacing-16); }
 
-    /* Step indicator */
-    .booking-step-indicator { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--spacing-16); padding-bottom: var(--spacing-16); border-bottom: 1px solid var(--color-border); }
-    .step { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
-    .step-number { width: 28px; height: 28px; border-radius: 50%; background: var(--color-surface-2); border: 2px solid var(--color-border); color: var(--color-text-light); display: flex; align-items: center; justify-content: center; font-weight: var(--font-weight-bold); font-size: var(--font-size-small); transition: all 0.2s ease; }
-    .step.active .step-number { background: var(--color-success); color: var(--color-white); border-color: var(--color-success); }
-    .step-label { font-size: 11px; color: var(--color-text-light); text-align: center; }
-    .step-divider { width: 100%; height: 2px; background: var(--color-border); flex: 1; margin: 0 var(--spacing-4); margin-top: 14px; }
-
     @media (max-width: 768px) {
         .booking-panel { padding: var(--spacing-16); }
-        .booking-step-indicator { font-size: 12px; }
-        .step-number { width: 24px; height: 24px; font-size: 11px; }
     }
 </style>
 CSS;
