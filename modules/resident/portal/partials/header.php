@@ -84,15 +84,15 @@ $unread_count += count($unseen_docreqs) + count($unseen_reservations);
 </head>
 <body>
     <div class="admin-container">
-        <header class="navbar">
-            <a href="<?= esc($portal) ?>/index.php" class="navbar-brand resident-portal-brand"><img class="navbar-logo" src="<?= esc(BASE_URL) ?>/assets/images/icons/icon-192.png" alt="" width="40" height="40"><span>Barangay Balibago Lian</span></a>
+        <header class="navbar navbar--portal">
+            <a href="<?= esc($portal) ?>/index.php" class="navbar-brand resident-portal-brand"><img class="navbar-logo" src="<?= esc(BASE_URL) ?>/assets/images/icons/icon-192.png" alt="" width="40" height="40"><span><?= esc(BARANGAY_NAME) ?></span></a>
             <?php /* Kept OUTSIDE .resident-portal-menu on purpose: it opens its
                      own popup and should stay reachable even while the mobile
                      hamburger menu is collapsed, instead of being hidden away
                      with the theme/profile/logout controls. */ ?>
             <div class="notification-bell" data-keep-badge>
-                <button type="button" class="bell-toggle" aria-label="Notifications">
-                    &#128276;
+                <button type="button" class="bell-toggle" aria-label="Notifications<?= $unread_count > 0 ? ', ' . (int) $unread_count . ' new' : '' ?>">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                     <?php if ($unread_count > 0): ?>
                         <span class="badge-count"><?= $unread_count > 9 ? '9+' : (int) $unread_count ?></span>
                     <?php endif; ?>
@@ -142,10 +142,10 @@ $unread_count += count($unseen_docreqs) + count($unseen_reservations);
                 </div>
             </div>
             <nav class="navbar-menu resident-portal-menu">
-                <a href="<?= esc($portal) ?>/profile/index.php" class="navbar-identity"><?= esc($_SESSION['username'] ?? 'Resident') ?></a>
+                <a href="<?= esc($portal) ?>/profile/index.php" class="navbar-identity" title="<?= esc($_SESSION['username'] ?? 'Resident') ?>"><span class="navbar-identity-label"><?= esc($_SESSION['username'] ?? 'Resident') ?></span></a>
                 <a href="<?= esc($portal) ?>/login.php?logout=1">Log out</a>
             </nav>
-            <button class="hamburger" aria-label="Toggle menu">
+            <button class="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="portal-sidebar">
                 <span></span>
                 <span></span>
                 <span></span>

@@ -174,7 +174,10 @@ function initMobileMenu() {
     const hamburger = document.querySelector('.hamburger');
     const sidebar = document.querySelector('.sidebar');
     const adminLayout = document.querySelector('.admin-layout');
-    const residentPortalMenu = document.querySelector('.navbar-menu.resident-portal-menu > .navbar-menu-panel');
+    // The resident portal bar (.navbar--portal) keeps its account controls in the bar from 600px and in the
+    // sidebar (an Account block, built below) under it, so its own panel is never toggled.
+    const portalBar = document.querySelector('.navbar--portal');
+    const residentPortalMenu = portalBar ? null : document.querySelector('.navbar-menu.resident-portal-menu > .navbar-menu-panel');
     const adminNavMenu = document.querySelector('.navbar-menu:not(.resident-portal-menu) > .navbar-menu-panel');
     // Only one of the two ever exists on a given page (admin vs. resident
     // portal) -- whichever it is, this is "the account panel", if any.
@@ -206,6 +209,14 @@ function initMobileMenu() {
         adminLayout.style.marginTop = isOpen ? panel.offsetHeight + 'px' : '';
     }
 
+    function syncOpenState() {
+        const open = sidebar.classList.contains('mobile-open');
+        hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (portalBar) {
+            document.body.classList.toggle('menu-open', open);
+        }
+    }
+
     function closeAll() {
         sidebar.classList.remove('mobile-open');
         if (residentPortalMenu) {
@@ -215,6 +226,7 @@ function initMobileMenu() {
             adminNavMenu.classList.remove('mobile-open');
         }
         syncLayoutOffset();
+        syncOpenState();
     }
 
     // Toggle sidebar visibility when hamburger is clicked.
@@ -230,6 +242,14 @@ function initMobileMenu() {
             adminNavMenu.classList.toggle('mobile-open');
         }
         syncLayoutOffset();
+        syncOpenState();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && sidebar.classList.contains('mobile-open')) {
+            closeAll();
+            hamburger.focus();
+        }
     });
 
     // Auto-close sidebar when any link inside it is clicked
@@ -238,6 +258,10 @@ function initMobileMenu() {
     sidebarLinks.forEach(link => {
         link.addEventListener('click', closeAll);
     });
+
+    if (portalBar) {
+        buildPortalAccount(sidebar);
+    }
 
     // Auto-close resident portal menu when any link inside it is clicked
     if (residentPortalMenu) {
@@ -266,6 +290,64 @@ function initMobileMenu() {
             closeAll();
         }
     });
+}
+
+/**
+ * The Account block at the bottom of the resident portal's menu (the sidebar), shown below 600px only (CSS): the
+ * theme switch, the username and Log out, copied from the bar so there is one source for each. The theme row clicks
+ * the bar's own button, so the choice is stored the same way.
+ */
+function buildPortalAccount(sidebar) {
+    const toggle = document.querySelector('.navbar--portal .theme-toggle');
+    const identity = document.querySelector('.navbar--portal .navbar-identity');
+    const logout = document.querySelector('.navbar--portal .navbar-menu-panel > a:last-child');
+    if (sidebar.querySelector('.sidebar-account') || !toggle || !identity || !logout) {
+        return;
+    }
+
+    function icon(paths) {
+        return '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+    }
+    const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>';
+    const MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+    const USER = '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>';
+    const OUT = '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>';
+
+    function row(href, paths, label) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = href;
+        a.innerHTML = icon(paths);
+        const span = document.createElement('span');
+        span.textContent = label;
+        a.appendChild(span);
+        li.appendChild(a);
+        return { li: li, link: a, label: span };
+    }
+
+    const box = document.createElement('div');
+    box.className = 'sidebar-account';
+    const title = document.createElement('div');
+    title.className = 'sidebar-account-title';
+    title.textContent = 'Account';
+    const list = document.createElement('ul');
+    list.className = 'sidebar-menu';
+
+    const theme = row('#', currentTheme() === 'dark' ? SUN : MOON, toggle.getAttribute('aria-label') || 'Switch theme');
+    theme.link.addEventListener('click', function (e) {
+        e.preventDefault();
+        toggle.click();
+        theme.label.textContent = toggle.getAttribute('aria-label') || 'Switch theme';
+        theme.link.querySelector('svg').outerHTML = icon(currentTheme() === 'dark' ? SUN : MOON);
+    });
+
+    const who = row(identity.getAttribute('href') || '#', USER, identity.textContent.trim());
+    const out = row(logout.getAttribute('href') || '#', OUT, logout.textContent.trim() || 'Log out');
+
+    [theme, who, out].forEach(function (r) { list.appendChild(r.li); });
+    box.appendChild(title);
+    box.appendChild(list);
+    sidebar.appendChild(box);
 }
 
 /**

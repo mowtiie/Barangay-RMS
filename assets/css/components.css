@@ -4964,3 +4964,144 @@ table[data-selectable] tbody tr td.text-center {
     color: var(--color-danger);
     font-weight: var(--font-weight-bold);
 }
+
+/* =====================================================================
+ * RESIDENT PORTAL TOP BAR (design review 2026-11)
+ * Scoped to .navbar--portal (modules/resident/portal/partials/header.php); the staff bar is unchanged.
+ * One 62px row at every width; the brand wraps to two lines instead of pushing the hamburger down. From 600px the
+ * theme switch, username and Log out sit in the bar; below that they live in the menu (the sidebar), built by
+ * initMobileMenu() in assets/js/ui.js. Placed last so it wins over the older navbar rules above.
+ * ===================================================================== */
+:root { --navbar-height: 62px; }
+
+.navbar.navbar--portal {
+    flex-wrap: nowrap;
+    align-content: normal;
+    gap: var(--spacing-8);
+    height: var(--navbar-height);
+    min-height: var(--navbar-height);
+    padding: 0 var(--spacing-16);
+}
+
+@media (min-width: 600px) {
+    .navbar.navbar--portal { padding: 0 var(--spacing-24); }
+}
+
+.navbar--portal .resident-portal-brand { flex: 1 1 auto; min-width: 0; gap: 10px; }
+.navbar--portal .resident-portal-brand .navbar-logo { width: 40px; height: 40px; border-radius: 50%; flex: 0 0 auto; }
+.navbar--portal .resident-portal-brand span {
+    min-width: 0;
+    font-size: 16px;
+    line-height: 1.15;
+    white-space: normal;
+    text-overflow: clip;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+@media (min-width: 1024px) {
+    .navbar--portal .resident-portal-brand span { font-size: 17px; }
+}
+
+.navbar > .notification-bell { margin-left: 0; margin-right: 0; }
+.navbar--portal .bell-toggle,
+.navbar--portal .hamburger,
+.navbar--portal .theme-toggle { flex: 0 0 auto; min-width: 44px; }
+.navbar--portal .bell-toggle { border-radius: 10px; }
+.navbar--portal .bell-toggle svg { width: 22px; height: 22px; }
+.navbar--portal .bell-toggle:hover { background: rgba(255, 255, 255, 0.14); }
+.navbar--portal .bell-toggle .badge-count { font-size: 12px; min-width: 18px; height: 18px; border-radius: 9px; }
+
+.navbar--portal .hamburger {
+    order: 2;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 10px;
+}
+.navbar--portal .hamburger span { width: 22px; height: 2.5px; }
+.navbar--portal .hamburger:hover { background: rgba(255, 255, 255, 0.14); }
+
+.navbar--portal .hamburger:focus-visible,
+.navbar--portal .bell-toggle:focus-visible,
+.navbar--portal .navbar-menu a:focus-visible,
+.navbar--portal .theme-toggle:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* below 600px the account controls are in the menu, not in the bar */
+.navbar--portal .navbar-menu { display: none; order: 1; margin: 0; }
+
+@media (min-width: 600px) {
+    .navbar--portal .navbar-menu { display: flex; }
+    .navbar--portal .navbar-menu-panel {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--spacing-4);
+        position: static;
+        padding: 0;
+        background: none;
+        border: 0;
+        box-shadow: none;
+    }
+    .navbar--portal .navbar-menu-panel > * { min-height: 44px; }
+    .navbar--portal .theme-toggle { width: 44px; height: 44px; border-color: transparent; border-radius: 10px; }
+    .navbar--portal .theme-toggle:hover { background-color: rgba(255, 255, 255, 0.14); }
+    .navbar--portal .navbar-menu-panel > .navbar-identity {
+        min-height: 44px;
+        padding: 0 var(--spacing-16) 0 var(--spacing-8);
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        background: none;
+        font-size: 14px;
+        text-transform: none;
+    }
+    .navbar--portal .navbar-menu-panel > .navbar-identity:hover { background: rgba(255, 255, 255, 0.14); }
+    .navbar--portal .navbar-menu-panel > a:last-child {
+        min-height: 44px;
+        margin-left: 0;
+        padding: 0 var(--spacing-12);
+        border: 1px solid transparent;
+        border-radius: 10px;
+        font-size: 14px;
+    }
+    .navbar--portal .navbar-menu-panel > a:last-child:hover { background: rgba(255, 255, 255, 0.14) !important; }
+}
+
+/* 600 to 767px: the username is just its avatar, to leave room for the barangay name */
+@media (min-width: 600px) and (max-width: 767.98px) {
+    .navbar--portal .navbar-menu-panel > .navbar-identity { flex: 0 0 44px; width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+    .navbar--portal .navbar-identity-label { display: none; }
+}
+
+/* the menu's Account block (below 600px only; ui.js builds it inside the sidebar) */
+.sidebar .sidebar-account { display: none; }
+
+@media (max-width: 599.98px) {
+    .sidebar .sidebar-account {
+        display: block;
+        margin-top: var(--spacing-8);
+        padding-top: var(--spacing-8);
+        border-top: 1px solid var(--color-border);
+    }
+    .sidebar-account-title {
+        margin: var(--spacing-8) var(--spacing-12) var(--spacing-4);
+        font-size: 13px;
+        font-weight: var(--font-weight-bold);
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        color: var(--color-text-light);
+    }
+    .sidebar-account .sidebar-menu a { min-height: 48px; }
+}
+
+/* the chat bubble sits on the open phone menu */
+@media (max-width: 767.98px) {
+    body.menu-open #chatbot { display: none; }
+}
