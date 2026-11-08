@@ -214,7 +214,7 @@ require __DIR__ . '/../portal/partials/header.php';
     <div id="survey-body"<?= $collapse ? ' hidden' : '' ?>>
     <p class="survey-required-note">* means required. Everything else is optional.</p>
 
-    <form method="post" action="controller.php" id="survey-form" data-warn-unsaved enctype="multipart/form-data">
+    <form method="post" action="controller.php" id="survey-form" data-warn-unsaved data-required-blur data-required-submit enctype="multipart/form-data">
         <?= csrf_input() ?>
 
         <section class="survey-card">
@@ -223,7 +223,7 @@ require __DIR__ . '/../portal/partials/header.php';
                 <div class="survey-grid survey-grid--3">
                     <div class="form-group">
                         <label for="firstname">First name *</label>
-                        <input type="text" id="firstname" name="firstname" class="form-input" value="<?= esc($val('firstname')) ?>" required maxlength="50">
+                        <input type="text" id="firstname" name="firstname" class="form-input" value="<?= esc($val('firstname')) ?>" required data-req-msg="Enter your first name." maxlength="50">
                     </div>
                     <div class="form-group">
                         <label for="midname">Middle name</label>
@@ -231,15 +231,15 @@ require __DIR__ . '/../portal/partials/header.php';
                     </div>
                     <div class="form-group">
                         <label for="lastname">Last name *</label>
-                        <input type="text" id="lastname" name="lastname" class="form-input" value="<?= esc($val('lastname')) ?>" required maxlength="50">
+                        <input type="text" id="lastname" name="lastname" class="form-input" value="<?= esc($val('lastname')) ?>" required data-req-msg="Enter your last name." maxlength="50">
                     </div>
                     <div class="form-group">
                         <label for="dob">Date of birth *</label>
-                        <input type="date" id="dob" name="dob" class="form-input" value="<?= esc(substr((string) $val('dob'), 0, 10)) ?>" max="<?= date('Y-m-d') ?>" required>
+                        <input type="date" id="dob" name="dob" class="form-input" value="<?= esc(substr((string) $val('dob'), 0, 10)) ?>" max="<?= date('Y-m-d') ?>" required data-req-msg="Enter your date of birth.">
                     </div>
                     <div class="form-group">
                         <label for="gender">Gender *</label>
-                        <select id="gender" name="gender" class="form-select" required>
+                        <select id="gender" name="gender" class="form-select" required data-req-msg="Choose your gender.">
                             <option value="">-- Select --</option>
                             <?php foreach (GENDERS as $g): ?>
                                 <option value="<?= esc($g) ?>" <?= $val('gender') === $g ? 'selected' : '' ?>><?= esc($g) ?></option>
@@ -248,7 +248,7 @@ require __DIR__ . '/../portal/partials/header.php';
                     </div>
                     <div class="form-group">
                         <label for="civil_status">Civil status *</label>
-                        <select id="civil_status" name="civil_status" class="form-select" required>
+                        <select id="civil_status" name="civil_status" class="form-select" required data-req-msg="Choose your civil status.">
                             <option value="">-- Select --</option>
                             <?php foreach (CIVIL_STATUSES as $cs): ?>
                                 <option value="<?= esc($cs) ?>" <?= $val('civil_status') === $cs ? 'selected' : '' ?>><?= esc($cs) ?></option>
@@ -301,7 +301,7 @@ require __DIR__ . '/../portal/partials/header.php';
                     </div>
                     <div class="form-group">
                         <label for="sitio">Sitio *</label>
-                        <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio'), 'form-select', 'required'); ?>
+                        <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio'), 'form-select', 'required data-req-msg="Choose your sitio."'); ?>
                     </div>
                     <div class="form-group">
                         <label for="house_no">House number</label>
@@ -309,7 +309,7 @@ require __DIR__ . '/../portal/partials/header.php';
                     </div>
                     <div class="form-group">
                         <label for="postal_code">Postal code *</label>
-                        <input type="text" id="postal_code" name="postal_code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required data-digits title="4 digits, for example <?= esc(DEFAULT_POSTAL_CODE) ?>" class="form-input" value="<?= esc($val('postal_code') ?: DEFAULT_POSTAL_CODE) ?>">
+                        <input type="text" id="postal_code" name="postal_code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required data-digits data-req-msg="Enter your 4-digit postal code." data-invalid-msg="Use 4 digits, numbers only." title="4 digits, for example <?= esc(DEFAULT_POSTAL_CODE) ?>" class="form-input" value="<?= esc($val('postal_code') ?: DEFAULT_POSTAL_CODE) ?>">
                     </div>
                 </div>
             </div>
@@ -330,7 +330,7 @@ require __DIR__ . '/../portal/partials/header.php';
                 <div class="survey-grid">
                     <div class="form-group">
                         <label for="voter_status">Voter status</label>
-                        <select id="voter_status" name="voter_status" class="form-select">
+                        <select id="voter_status" name="voter_status" class="form-select" data-req-msg="Choose your voter status.">
                             <option value="">-- Select --</option>
                             <?php foreach (SURVEY_VOTER_STATUSES as $vs): ?>
                                 <option value="<?= esc($vs) ?>" <?= $val('voter_status') === $vs ? 'selected' : '' ?>><?= esc($vs) ?></option>
@@ -339,7 +339,7 @@ require __DIR__ . '/../portal/partials/header.php';
                     </div>
                     <div class="form-group">
                         <label for="precinct_no">Precinct number</label>
-                        <input type="text" id="precinct_no" name="precinct_no" maxlength="50" class="form-input" value="<?= esc($val('precinct_no')) ?>">
+                        <input type="text" id="precinct_no" name="precinct_no" maxlength="50" class="form-input" value="<?= esc($val('precinct_no')) ?>" data-req-msg="Enter your precinct number.">
                         <span class="form-help">Found on your voter's ID or certification. Required if you are a registered voter.</span>
                     </div>
                 </div>
