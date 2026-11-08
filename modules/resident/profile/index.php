@@ -200,7 +200,7 @@ require __DIR__ . '/../portal/partials/header.php';
         letter-spacing: 0.3px;
     }
     .profile-info-value { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-8); color: var(--color-text); word-break: break-word; }
-    .profile-info-value a { font-size: 14px; font-weight: 600; }
+    .profile-info-value a { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; padding: 0 4px; font-size: 14px; font-weight: 600; }
     .profile-missing { margin: var(--spacing-16) 0 0; font-size: 14px; color: var(--color-text-light); }
     .profile-group-body > .profile-missing:first-child { margin-top: 0; }
 
@@ -299,10 +299,24 @@ require __DIR__ . '/../portal/partials/header.php';
     .prefs-save .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .prefs-hint { font-size: 14px; color: var(--color-text-light); }
 
+    .signin-facts { margin-bottom: var(--spacing-16); }
     .signin-fold { border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface); margin-bottom: var(--spacing-12); }
-    .signin-fold > summary { cursor: pointer; padding: var(--spacing-12) var(--spacing-16); min-height: 44px; font-weight: var(--font-weight-bold); }
+    .signin-fold > summary {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-12);
+        cursor: pointer;
+        list-style: none;
+        padding: var(--spacing-8) var(--spacing-16);
+        min-height: 52px;
+        font-weight: var(--font-weight-bold);
+    }
+    .signin-fold > summary::-webkit-details-marker { display: none; }
     .signin-fold[open] > summary { border-bottom: 1px solid var(--color-border); }
+    .signin-fold[open] > summary .profile-chevron { transform: rotate(45deg); }
     .signin-fold-body { padding: var(--spacing-16); max-width: 460px; }
+    .signin-fold-body .form-input, .signin-fold-body .btn { min-height: 44px; }
+    .signin-warn { margin: 0 0 var(--spacing-16); font-size: 14px; color: var(--color-text-light); line-height: 1.5; }
 
     @media (max-width: 600px) {
         .profile-head { padding: var(--spacing-16); }
@@ -347,14 +361,17 @@ require __DIR__ . '/../portal/partials/header.php';
     <?php if ($tab === 'details'): ?>
 
         <p class="alert alert-info">
-            These details come from your verified record. To correct something, visit the Barangay Hall
-            (<?= esc(barangay_setting('office_hours')) ?>).
+            These details come from your verified record. You can change your email and phone number under Security. To
+            correct anything else, visit the Barangay Hall (<?= esc(barangay_setting('office_hours')) ?>).
         </p>
 
         <?php
         $render_group('Contact', [
             'Email' => $resident['email'] ?? '',
             'Phone number' => $resident['contact_no'] ?? '',
+        ], false, [
+            'Email' => $self . '?tab=signin#change-email',
+            'Phone number' => $self . '?tab=signin#change-phone',
         ]);
         $render_group('Personal information', [
             'Date of birth' => $resident['dob'] ? format_date($resident['dob'], 'M d, Y') : '',
@@ -498,15 +515,21 @@ require __DIR__ . '/../portal/partials/header.php';
 
         <?php $email_pending = recovery_email_pending((int) $_SESSION['user_id']); ?>
         <div class="section" id="sign-in-details">
-            <h2>Sign-in Details</h2>
-            <p class="text-muted" style="margin-bottom: var(--spacing-16);">
-                Your email address is <strong><?= esc($resident['email'] ?? '') ?></strong>. We use it for login codes and payment acknowledgements.
-                Changing your password or email signs out your remembered devices and sends a security notice to your old email address.
-            </p>
+            <div class="profile-info-grid signin-facts">
+                <div class="profile-info-item">
+                    <div class="profile-info-label">Email</div>
+                    <div class="profile-info-value"><?= esc($resident['email'] ?? '') ?></div>
+                </div>
+                <div class="profile-info-item">
+                    <div class="profile-info-label">Phone number</div>
+                    <div class="profile-info-value"><?= esc($resident['contact_no'] ?? '') ?></div>
+                </div>
+            </div>
 
             <details class="signin-fold" id="change-password">
-                <summary>Change password</summary>
+                <summary><span class="profile-chevron" aria-hidden="true"></span>Change password</summary>
                 <div class="signin-fold-body">
+                    <p class="signin-warn">This signs out your remembered devices and sends a security notice to your email.</p>
                     <form method="post" action="account.php" autocomplete="off">
                         <?= csrf_input() ?>
                         <input type="hidden" name="action" value="change_password">
@@ -528,7 +551,7 @@ require __DIR__ . '/../portal/partials/header.php';
             </details>
 
             <details class="signin-fold" id="change-email" <?= $email_pending ? 'open' : '' ?>>
-                <summary>Change email address</summary>
+                <summary><span class="profile-chevron" aria-hidden="true"></span>Change email address</summary>
                 <div class="signin-fold-body">
                     <?php if ($email_pending): ?>
                         <p>We emailed a 6-digit code to <strong><?= esc(otp_mask_email($email_pending['email'])) ?></strong>. Enter it to confirm the change. It expires in <?= OTP_TTL_MINUTES ?> minutes.</p>
@@ -547,13 +570,16 @@ require __DIR__ . '/../portal/partials/header.php';
                             <button type="submit" class="btn-link">Cancel this change</button>
                         </form>
                     <?php else: ?>
+                        <p class="signin-warn">
+                            We send a 6-digit code to the new address. Your email only changes once you enter it. This signs out your
+                            remembered devices and sends a security notice to your old email address.
+                        </p>
                         <form method="post" action="account.php" autocomplete="off">
                             <?= csrf_input() ?>
                             <input type="hidden" name="action" value="email_send">
                             <div class="form-group">
                                 <label for="new_email">New email address</label>
                                 <input type="email" id="new_email" name="new_email" class="form-input" maxlength="100" autocomplete="email" required>
-                                <span class="form-help">We'll send a code to this address. Your email only changes once you enter it.</span>
                             </div>
                             <div class="form-group">
                                 <label for="email_current_password">Current password</label>
@@ -562,6 +588,29 @@ require __DIR__ . '/../portal/partials/header.php';
                             <button type="submit" class="btn btn-primary">Send code</button>
                         </form>
                     <?php endif; ?>
+                </div>
+            </details>
+
+            <details class="signin-fold" id="change-phone">
+                <summary><span class="profile-chevron" aria-hidden="true"></span>Change phone number</summary>
+                <div class="signin-fold-body">
+                    <p class="signin-warn">
+                        Barangay text messages and login codes by SMS go to this number. This signs out your remembered devices
+                        and sends a security notice to your email.
+                    </p>
+                    <form method="post" action="account.php" autocomplete="off">
+                        <?= csrf_input() ?>
+                        <input type="hidden" name="action" value="phone_change">
+                        <div class="form-group">
+                            <label for="new_phone">New phone number</label>
+                            <input type="tel" id="new_phone" name="new_phone" class="form-input" inputmode="numeric" maxlength="20" placeholder="09171234567" autocomplete="tel" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone_current_password">Current password</label>
+                            <input type="password" id="phone_current_password" name="current_password" class="form-input" autocomplete="current-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save phone number</button>
+                    </form>
                 </div>
             </details>
             <script>

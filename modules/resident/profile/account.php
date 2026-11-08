@@ -1,8 +1,8 @@
 <?php
 /**
- * POST-only, CSRF-checked, resident-only. The "Sign-in details" section of My Profile posts here:
- * change_password, email_send (current password + new email; the code goes to the NEW address),
- * email_verify (the code) and email_cancel. Every action redirects back to My Profile with a message;
+ * POST-only, CSRF-checked, resident-only. The Security tab of My Profile posts here:
+ * change_password, phone_change (current password + new number), email_send (current password + new
+ * email; the code goes to the NEW address), email_verify (the code) and email_cancel. Every action redirects back to My Profile with a message;
  * the logic and its security rules are in includes/account-recovery.php. (controller.php only saves
  * notification preferences.)
  */
@@ -51,6 +51,15 @@ switch ($_POST['action'] ?? '') {
         redirect(
             $profile . '#change-email',
             $res['ok'] ? 'Your email address was changed. We emailed a notice to your old address.' : $res['error'],
+            $res['ok'] ? 'success' : 'error'
+        );
+        break;
+
+    case 'phone_change':
+        $res = recovery_phone_change($pdo, $id, (string) ($_POST['current_password'] ?? ''), (string) ($_POST['new_phone'] ?? ''));
+        redirect(
+            $profile . '#change-phone',
+            $res['ok'] ? 'Your phone number was changed. Your remembered devices were signed out, and we emailed you a notice.' : $res['error'],
             $res['ok'] ? 'success' : 'error'
         );
         break;
