@@ -719,7 +719,7 @@ addresses. Use your own inbox.
       message. With `SMS_ENABLED=0` the link is not shown.
 - [ ] **Send a new code** works (once a minute); 5 wrong codes → locked
       out for 15 minutes; **Use a different account** returns to step 1. Reloading the code step keeps the countdowns correct (they come from the server, not from the page).
-- [ ] My Profile → **Sign-in Details → Change password**: wrong current
+- [ ] My Profile → **Security → Change password**: wrong current
       password refused; same password refused; a valid change shows a success
       message and sends the notice email.
 - [ ] **Change email address**: current password + a new address → a code
@@ -729,6 +729,15 @@ addresses. Use your own inbox.
       is refused; **Cancel this change** drops it.
 - [ ] After changing the email, log out and back in with the new address
       (and the login code arrives there).
+- [ ] **Change phone number** (Security tab): wrong current password refused; a malformed number ("123", letters)
+      refused with the format message; the same number refused ("already your phone number"); a valid number
+      saves, the Details tab shows it, the old email gets the security notice and remembered devices are signed out.
+      The **Change** links next to Email and Phone number on My Details open the right fold.
+- [ ] **My Profile redesign (2026-11)**: My Details shows only filled fields plus one "Not on record: ..." line per
+      group (no "Not provided" rows); every group has a chevron and starts open, also at 390px; Government ID and
+      voting and Health are masked, **Show details** reveals the whole group and it hides again after 15 seconds.
+      Notifications: each switch reads On or Off, **Save preferences** is disabled until one changes, a hint says
+      "You have unsaved changes.", and leaving the page then asks first. No horizontal scroll at 390px.
 
 **Off-switch**
 - [ ] `.env` `OTP_ENABLED=0` → logins skip the code, registration has no
