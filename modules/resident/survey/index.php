@@ -44,6 +44,7 @@ $val = function (string $key) use ($old, $resident, $is_pending, $my_sub_data) {
 };
 
 $submitted = isset($_GET['submitted']);
+$collapse = $my_sub && $my_sub['verification_status'] === VERIFICATION_VERIFIED && !$errors && !$old;
 $submit_label = $is_pending ? 'Update census' : 'Submit census';
 
 $page_title = 'Resident Census | ' . BARANGAY_NAME;
@@ -204,9 +205,13 @@ require __DIR__ . '/../portal/partials/header.php';
                     <p>Please correct it below and submit again, or visit the barangay hall for help.</p>
                 <?php endif; ?>
             </div>
+            <?php if ($collapse): ?>
+                <button type="button" class="btn btn-secondary" id="survey-reveal" aria-controls="survey-body" aria-expanded="false">My details changed</button>
+            <?php endif; ?>
         </div>
     <?php endif; ?>
 
+    <div id="survey-body"<?= $collapse ? ' hidden' : '' ?>>
     <p class="survey-required-note">* means required. Everything else is optional.</p>
 
     <form method="post" action="controller.php" id="survey-form" data-warn-unsaved enctype="multipart/form-data">
@@ -369,8 +374,19 @@ require __DIR__ . '/../portal/partials/header.php';
                 button.disabled = false;
                 button.textContent = <?= json_encode($submit_label) ?>;
             });
+            var reveal = document.getElementById('survey-reveal');
+            if (reveal) {
+                reveal.addEventListener('click', function () {
+                    document.getElementById('survey-body').hidden = false;
+                    reveal.hidden = true;
+                    reveal.setAttribute('aria-expanded', 'true');
+                    document.getElementById('firstname').focus({ preventScroll: true });
+                    document.getElementById('survey-body').scrollIntoView({ block: 'start' });
+                });
+            }
         })();
     </script>
+    </div>
 <?php endif; ?>
 </div>
 
