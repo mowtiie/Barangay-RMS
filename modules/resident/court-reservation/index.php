@@ -386,7 +386,6 @@ require __DIR__ . '/../portal/partials/header.php';
                 <button type="submit" form="booking-form" class="btn btn-primary" data-confirm-label="Book and pay" data-confirm-title="Book the court" data-confirm="Book this date and time and go to PayMongo to pay? The slot is held only for a short time until you pay. A paid reservation cannot be cancelled or refunded on request.">Proceed to Payment &middot; ₱<?= esc(peso_plain($court_fee)) ?></button>
                 <a href="?ym=<?= esc($ym) ?>" class="btn btn-secondary">Cancel</a>
             </div>
-            <p class="text-muted court-policy-fee">Flat fee, paid online. You'll confirm payment on the next page.</p>
         </section>
     <?php endif; ?>
 
@@ -443,7 +442,6 @@ require __DIR__ . '/../portal/partials/header.php';
     .court-policy .policy-card p:last-child { margin-bottom: 0; }
     .policy-card strong { color: var(--color-text); }
     .court-policy-actions { margin-top: 0; }
-    .court-policy-fee { margin: var(--spacing-8) 0 0; font-size: var(--font-size-small); }
     .reservation-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: var(--spacing-12); align-items: start; }
     .reservation-list .reservation-card { margin-bottom: 0; }
 
