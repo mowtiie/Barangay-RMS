@@ -67,6 +67,23 @@
     display: block;
 }
 
+.sidebar-menu a { position: relative; }
+
+.sidebar-menu .nav-count {
+    margin-left: auto;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #b91c1c;
+    color: #fff;
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+}
+
 /* =====================================================================
  * RESIDENT LAYOUT (public portal)
  * Typical structure (see modules/resident/partials/header.php + footer.php):
@@ -691,6 +708,17 @@ p:has(> .back-link) {
 
     .sidebar.sidebar-collapsed .sidebar-toggle {
         margin: 0 auto var(--spacing-8);
+    }
+
+    .sidebar.sidebar-collapsed .nav-count {
+        position: absolute;
+        top: 8px;
+        right: 10px;
+        min-width: 10px;
+        width: 10px;
+        height: 10px;
+        padding: 0;
+        font-size: 0;
     }
 
     .sidebar.sidebar-collapsed .sidebar-menu a span,

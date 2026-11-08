@@ -66,6 +66,7 @@ $court_bell_stmt = $pdo->prepare(
 $court_bell_stmt->execute([(int) $_SESSION['user_id']]);
 $unseen_reservations = $court_bell_stmt->fetchAll();
 
+$unread_announcements = $unread_count;
 $unread_count += count($unseen_docreqs) + count($unseen_reservations);
 ?>
 <!DOCTYPE html>
@@ -105,30 +106,30 @@ $unread_count += count($unseen_docreqs) + count($unseen_reservations);
                     <?php if (empty($bell_announcements)): ?>
                         <p class="notification-empty">No announcements yet.</p>
                     <?php else: ?>
-                        <?php foreach ($bell_announcements as $ann): ?>
+                        <?php foreach ($bell_announcements as $bell_ann): ?>
                             <a href="<?= esc($portal) ?>/announcements.php" class="notification-item">
-                                <div class="notification-item-title"><?= esc($ann['announcement_title']) ?></div>
-                                <div class="notification-item-date"><?= esc(format_date($ann['date_added'], 'M d, Y')) ?></div>
+                                <div class="notification-item-title"><?= esc($bell_ann['announcement_title']) ?></div>
+                                <div class="notification-item-date"><?= esc(format_date($bell_ann['date_added'], 'M d, Y')) ?></div>
                             </a>
                         <?php endforeach; ?>
                     <?php endif; ?>
 
                     <?php if (!empty($unseen_docreqs)): ?>
                         <div class="notification-dropdown-header">Document Requests</div>
-                        <?php foreach ($unseen_docreqs as $dr): ?>
-                            <a href="<?= esc($portal) ?>/document-request/view.php?id=<?= (int) $dr['id'] ?>" class="notification-item">
-                                <div class="notification-item-title"><?= esc($dr['doctype_name'] ?? 'Document Request') ?>  <?= esc($dr['status_name'] ?? 'Unknown') ?></div>
-                                <div class="notification-item-date">Ref: <?= esc($dr['ref_code']) ?></div>
+                        <?php foreach ($unseen_docreqs as $bell_dr): ?>
+                            <a href="<?= esc($portal) ?>/document-request/view.php?id=<?= (int) $bell_dr['id'] ?>" class="notification-item">
+                                <div class="notification-item-title"><?= esc($bell_dr['doctype_name'] ?? 'Document Request') ?>  <?= esc($bell_dr['status_name'] ?? 'Unknown') ?></div>
+                                <div class="notification-item-date">Ref: <?= esc($bell_dr['ref_code']) ?></div>
                             </a>
                         <?php endforeach; ?>
                     <?php endif; ?>
 
                     <?php if (!empty($unseen_reservations)): ?>
                         <div class="notification-dropdown-header">Court Reservations</div>
-                        <?php foreach ($unseen_reservations as $cr): ?>
+                        <?php foreach ($unseen_reservations as $bell_cr): ?>
                             <a href="<?= esc($portal) ?>/court-reservation/index.php?tab=reservations" class="notification-item">
-                                <div class="notification-item-title">Court Reservation  <?= esc($cr['status']) ?></div>
-                                <div class="notification-item-date"><?= esc(format_date($cr['reservation_date'], 'M d, Y')) ?>, <?= esc(date('g:i A', strtotime($cr['time_start']))) ?>–<?= esc(date('g:i A', strtotime($cr['time_end']))) ?></div>
+                                <div class="notification-item-title">Court Reservation  <?= esc($bell_cr['status']) ?></div>
+                                <div class="notification-item-date"><?= esc(format_date($bell_cr['reservation_date'], 'M d, Y')) ?>, <?= esc(date('g:i A', strtotime($bell_cr['time_start']))) ?>–<?= esc(date('g:i A', strtotime($bell_cr['time_end']))) ?></div>
                             </a>
                         <?php endforeach; ?>
                     <?php endif; ?>
