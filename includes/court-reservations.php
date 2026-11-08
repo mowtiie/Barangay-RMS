@@ -364,7 +364,7 @@ function court_policy_groups(): array
             'Your reservation is confirmed **as soon as your payment goes through**. Reservations are paid in advance, and **the fee is paid in full when you book**.',
             "Until you pay, the time you chose is held for you for **{$minutes} minutes**. If the payment is not completed in that time, the hold is released and someone else can book the same time.",
         ],
-        'Cancelling your reservation' => [
+        'Cancelling and refunds' => [
             '**You cannot cancel a reservation yourself**, and **a paid reservation cannot be refunded at your request**. This includes the case where you no longer need the court.',
             'If you do not show up, or you ask to cancel late without a valid reason, **the fee is not refunded**.',
             'Only the barangay can cancel a reservation, and only when the court cannot be used (see "If the barangay cancels or moves your reservation" below).',
