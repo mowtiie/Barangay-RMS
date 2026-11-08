@@ -129,7 +129,7 @@ require __DIR__ . '/../portal/partials/header.php';
         </p>
         <p class="hh-required-note">* means required. Everything else is optional.</p>
 
-        <form method="post" action="controller.php" id="hh-form" data-warn-unsaved>
+        <form method="post" action="controller.php" id="hh-form" data-warn-unsaved data-required-blur data-required-submit>
             <?= csrf_input() ?>
 
             <section class="hh-card">
@@ -138,7 +138,7 @@ require __DIR__ . '/../portal/partials/header.php';
                     <div class="hh-grid hh-grid--3">
                         <div class="form-group">
                             <label for="firstname">First name *</label>
-                            <input type="text" id="firstname" name="firstname" class="form-input" value="<?= esc($val('firstname')) ?>" required maxlength="50">
+                            <input type="text" id="firstname" name="firstname" class="form-input" value="<?= esc($val('firstname')) ?>" required data-req-msg="Enter their first name." maxlength="50">
                         </div>
                         <div class="form-group">
                             <label for="midname">Middle name</label>
@@ -146,15 +146,15 @@ require __DIR__ . '/../portal/partials/header.php';
                         </div>
                         <div class="form-group">
                             <label for="lastname">Last name *</label>
-                            <input type="text" id="lastname" name="lastname" class="form-input" value="<?= esc($val('lastname')) ?>" required maxlength="50">
+                            <input type="text" id="lastname" name="lastname" class="form-input" value="<?= esc($val('lastname')) ?>" required data-req-msg="Enter their last name." maxlength="50">
                         </div>
                         <div class="form-group">
                             <label for="dob">Date of birth *</label>
-                            <input type="date" id="dob" name="dob" class="form-input" value="<?= esc($val('dob')) ?>" required max="<?= esc(date('Y-m-d')) ?>">
+                            <input type="date" id="dob" name="dob" class="form-input" value="<?= esc($val('dob')) ?>" required data-req-msg="Enter their date of birth." max="<?= esc(date('Y-m-d')) ?>">
                         </div>
                         <div class="form-group">
                             <label for="gender">Gender *</label>
-                            <select id="gender" name="gender" class="form-select" required>
+                            <select id="gender" name="gender" class="form-select" required data-req-msg="Choose their gender.">
                                 <option value="">-- Select --</option>
                                 <?php foreach (GENDERS as $g): ?>
                                     <option value="<?= esc($g) ?>" <?= $val('gender') === $g ? 'selected' : '' ?>><?= esc($g) ?></option>
@@ -163,7 +163,7 @@ require __DIR__ . '/../portal/partials/header.php';
                         </div>
                         <div class="form-group">
                             <label for="civil_status">Civil status *</label>
-                            <select id="civil_status" name="civil_status" class="form-select" required>
+                            <select id="civil_status" name="civil_status" class="form-select" required data-req-msg="Choose their civil status.">
                                 <option value="">-- Select --</option>
                                 <?php foreach (CIVIL_STATUSES as $c): ?>
                                     <option value="<?= esc($c) ?>" <?= $val('civil_status') === $c ? 'selected' : '' ?>><?= esc($c) ?></option>
@@ -180,7 +180,7 @@ require __DIR__ . '/../portal/partials/header.php';
                     <div class="hh-grid">
                         <div class="form-group">
                             <label for="position_in_family">Role in the family *</label>
-                            <select id="position_in_family" name="position_in_family" class="form-select" required>
+                            <select id="position_in_family" name="position_in_family" class="form-select" required data-req-msg="Choose their role in the family.">
                                 <option value="">-- Select --</option>
                                 <?php foreach (POSITION_LEVELS as $p): ?>
                                     <option value="<?= esc($p) ?>" <?= $val('position_in_family') === $p ? 'selected' : '' ?>><?= esc($p) ?></option>
