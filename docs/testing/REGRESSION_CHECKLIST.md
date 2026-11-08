@@ -125,9 +125,14 @@ steps 2–4 actually happens live.
       **Read the full policy**, scroll to the end and click **I Agree**
       (which ticks it). Submitting without it is refused with "tick the
       box to agree".
-- [ ] With the box ticked → **Proceed to Payment** → **My Reservations** shows it as
-      **Pending Payment** with a **Pay Now** button; the day turns blue
-      ("Awaiting payment") on the calendar.
+- [ ] With the box ticked → **Proceed to Payment** (one click, no confirmation
+      dialog) → this same tab goes straight to the PayMongo checkout. Use its
+      back arrow: **My Reservations** (a tab beside **Reserve the Court**) shows
+      it as **Pending Payment**, "Waiting for your payment", the hold time and a
+      small link back to the payment page (no Pay Now button); the day turns blue
+      ("Awaiting payment") on the calendar. **Active** and **Past & closed** filter
+      the list; the page opens on My Reservations when a payment is pending or
+      there is an unseen change.
 - [ ] Pay in PayMongo test mode → back on **My Reservations**: a green
       "Your payment went through … is confirmed" line, an **Updated**
       badge and status **Confirmed**; reload → the badge is gone. The

@@ -398,7 +398,7 @@ require __DIR__ . '/../portal/partials/header.php';
             </div>
 
             <div class="form-actions court-policy-actions">
-                <button type="submit" form="booking-form" class="btn btn-primary" data-confirm-label="Book and pay" data-confirm-title="Book the court" data-confirm="Book this date and time and go to PayMongo to pay? The slot is held only for a short time until you pay. A paid reservation cannot be cancelled or refunded on request.">Proceed to Payment &middot; ₱<?= esc(peso_plain($court_fee)) ?></button>
+                <button type="submit" form="booking-form" class="btn btn-primary">Proceed to Payment &middot; ₱<?= esc(peso_plain($court_fee)) ?></button>
                 <a href="?ym=<?= esc($ym) ?>" class="btn btn-secondary">Cancel</a>
             </div>
         </section>
@@ -571,16 +571,10 @@ require __DIR__ . '/../portal/partials/header.php';
                 <?php elseif ($r['status'] === COURT_STATUS_PENDING_PAYMENT && !empty($r['paymongo_checkout_url'])): ?>
                     <div class="reservation-actions">
                         <p class="text-muted" style="font-size:var(--font-size-small); margin:0 0 var(--spacing-8);">
-                            Complete payment to confirm this reservation.
+                            Waiting for your payment. Your reservation is confirmed as soon as it goes through, and this page updates by itself.
+                            <?php if (!empty($r['payment_expires_at'])): ?>The time is held until <?= esc(date('g:i A M j', strtotime($r['payment_expires_at']))) ?>.<?php endif; ?>
                         </p>
-                        <a href="<?= esc($r['paymongo_checkout_url']) ?>" target="_blank" rel="noopener" class="btn btn-primary">
-                            Pay Now  ₱<?= esc(peso_plain($court_fee)) ?>
-                        </a>
-                        <?php if (!empty($r['payment_expires_at'])): ?>
-                            <p class="text-muted" style="font-size:var(--font-size-small); margin-top:var(--spacing-8);">
-                                Payment expires <?= esc(date('g:i A M j', strtotime($r['payment_expires_at']))) ?>
-                            </p>
-                        <?php endif; ?>
+                        <p style="font-size:var(--font-size-small); margin:0;"><a href="<?= esc($r['paymongo_checkout_url']) ?>">Left the payment page without paying? Go back to it</a></p>
                     </div>
                 <?php elseif ($r['status'] === COURT_STATUS_EXPIRED && $r['refund_status'] === null): ?>
                     <div class="alert alert-error" style="margin-top:var(--spacing-12);">

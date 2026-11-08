@@ -85,7 +85,7 @@ slot, states a purpose, submits. Staff approve or reject
 in-app notification.
 
 > REVISION (2026-10, per adviser): the staff approve/reject step is
-> removed. The resident reads the **full reservation policy** (2026-11, defense panel T2: shown in full on the booking form under headings for payment, cancelling, rescheduling, emergencies and a barangay-initiated change, not as a short bullet list; the same text is in the Terms, the FAQ and the My Reservations dialog) and accepts it, then pays through
+> removed. The page has two tabs, **Reserve the Court** and **My Reservations** (Active / Past & closed). **Proceed to Payment** goes straight to the PayMongo checkout in the same tab (no confirmation dialog, no Pay Now button); PayMongo returns to My Reservations, which waits for the payment and updates itself. The resident reads the **full reservation policy** (2026-11, defense panel T2: shown in full on the booking form under headings for payment, cancelling, rescheduling, emergencies and a barangay-initiated change, not as a short bullet list; the same text is in the Terms, the FAQ and the My Reservations dialog) and accepts it, then pays through
 > PayMongo; the reservation is **Confirmed** as soon as payment is
 > confirmed. If the court becomes unavailable, staff **cancel** or
 > **reschedule** it after talking with the resident; refunds are done

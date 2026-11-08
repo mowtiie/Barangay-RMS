@@ -142,7 +142,7 @@ Do this the day before and again one hour before.
 ### 1.7 Reserve the court
 - **Where:** **Court Reservation** in the sidebar.
 - **Do:** Choose a free date in the calendar, set a start and end time, enter a purpose, tick the
-  policy agreement and press **Proceed to Payment**. Pay with the same test card.
+  policy agreement and press **Proceed to Payment** (it goes straight to PayMongo, no confirmation dialog). Pay with the same test card.
 - **Say:** "A paid reservation is confirmed straight away. Staff can cancel or reschedule, and
   refunds are tracked. The policy is shown before payment."
 - **Expect:** The reservation appears under **My Reservations** as Confirmed.

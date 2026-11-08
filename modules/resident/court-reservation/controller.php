@@ -214,11 +214,7 @@ if (!empty($link['ok'])) {
     );
     $upd->execute([$link['session_id'], $link['checkout_url'], $new_id]);
 
-    redirect(
-        BASE_URL . '/modules/resident/court-reservation/index.php?tab=reservations',
-        "Reservation created (reference {$ref_code}). Complete the payment below to confirm it.",
-        'success'
-    );
+    redirect($link['checkout_url']);
 }
 
 // Payment couldn't be started, remove the provisional hold rather than
