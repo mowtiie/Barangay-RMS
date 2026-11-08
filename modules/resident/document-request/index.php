@@ -237,7 +237,6 @@ require __DIR__ . '/../portal/partials/header.php';
                 <?= csrf_input() ?>
 
                 <div class="docreq-step">
-                    <h3>1. Document</h3>
                     <div class="form-group">
                         <label for="doc_type">Document *</label>
                         <select id="doc_type" name="doc_type" class="form-select" required>
@@ -265,7 +264,6 @@ require __DIR__ . '/../portal/partials/header.php';
                 </div>
 
                 <div class="docreq-step">
-                    <h3>2. Purpose</h3>
                     <?php
                     // Predefined purposes + "Other" (includes/document-purposes.php).
                     render_purpose_fields(
@@ -280,7 +278,7 @@ require __DIR__ . '/../portal/partials/header.php';
 
                 <?php // Barangay ID only (printed on the back of the card); shown by initDocreqForm(), required by the controller. ?>
                 <div class="docreq-step" data-emergency hidden>
-                    <h3>3. Emergency contact</h3>
+                    <h3>Emergency contact</h3>
                     <p class="text-muted" style="margin-top:0;">Printed on the back of your Barangay ID: who to contact if something happens to you.</p>
                     <div class="form-row form-row-2col">
                         <div class="form-group">
