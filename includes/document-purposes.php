@@ -110,7 +110,7 @@ function render_purpose_fields(array $docTypes, array $purposes, string $choice,
     ?>
     <div class="form-group">
         <label for="purpose_choice">Purpose *</label>
-        <select id="purpose_choice" name="purpose_choice" class="form-select" required
+        <select id="purpose_choice" name="purpose_choice" class="form-select" required data-req-msg="Choose a purpose."
                 data-purpose-select data-doc-select="<?= esc($docSelectId) ?>">
             <option value="">-- Select a purpose --</option>
             <?php foreach ($docTypes as $docId => $docName): ?>
@@ -126,7 +126,7 @@ function render_purpose_fields(array $docTypes, array $purposes, string $choice,
     </div>
     <div class="form-group" data-purpose-other>
         <label for="purpose_other">If Other, type the purpose</label>
-        <input type="text" id="purpose_other" name="purpose_other" class="form-input"
+        <input type="text" id="purpose_other" name="purpose_other" class="form-input" data-req-msg="Type the purpose."
                maxlength="<?= DOCREQ_PURPOSE_OTHER_MAX ?>" value="<?= esc($otherText) ?>"
                placeholder="e.g. requirement for a travel permit">
     </div>

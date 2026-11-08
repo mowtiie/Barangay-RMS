@@ -224,13 +224,13 @@ require __DIR__ . '/../portal/partials/header.php';
             </div>
         <?php endif; ?>
 
-        <form method="post" action="controller.php" id="docreq-form" class="docreq-grid" data-docreq-form>
+        <form method="post" action="controller.php" id="docreq-form" class="docreq-grid" data-docreq-form data-required-blur data-required-submit>
             <?= csrf_input() ?>
 
             <div class="docreq-card">
                 <div class="form-group">
                     <label for="doc_type">Document *</label>
-                    <select id="doc_type" name="doc_type" class="form-select" required>
+                    <select id="doc_type" name="doc_type" class="form-select" required data-req-msg="Choose a document.">
                         <option value="">-- Select a document --</option>
                         <?php foreach ($doc_types as $id => $name): $a = $availability[$id]; ?>
                             <option value="<?= (int) $id ?>"
@@ -271,13 +271,14 @@ require __DIR__ . '/../portal/partials/header.php';
                     <div class="form-row form-row-2col">
                         <div class="form-group">
                             <label for="emergency_name">Contact person *</label>
-                            <input type="text" id="emergency_name" name="emergency_name" class="form-input" maxlength="100"
+                            <input type="text" id="emergency_name" name="emergency_name" class="form-input" maxlength="100" data-req-msg="Enter the contact person's name."
                                    value="<?= esc((string) $val('emergency_name')) ?>" placeholder="e.g. Maria Dela Cruz">
                         </div>
                         <div class="form-group">
                             <label for="emergency_contact">Contact number *</label>
                             <input type="tel" id="emergency_contact" name="emergency_contact" class="form-input" maxlength="11" minlength="11"
                                    inputmode="numeric" pattern="[0-9]{11}" title="11 digits, e.g. 09171234567"
+                                   data-req-msg="Enter 11 digits, e.g. 09171234567." data-invalid-msg="Enter 11 digits, e.g. 09171234567."
                                    value="<?= esc((string) $val('emergency_contact')) ?>" placeholder="e.g. 09171234567">
                         </div>
                     </div>
