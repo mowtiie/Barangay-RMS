@@ -362,7 +362,7 @@ require __DIR__ . '/../portal/partials/header.php';
                 <div class="doc-card__actions">
                     <?php if ($s['state'] === 'awaiting' && !empty($r['paymongo_checkout_url'])
                         && in_array($r['transac_status'], [DOCREQ_TRANSAC_PENDING, DOCREQ_TRANSAC_FAILED], true)): ?>
-                        <a href="<?= esc($r['paymongo_checkout_url']) ?>" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+                        <a href="<?= esc($r['paymongo_checkout_url']) ?>" class="btn btn-primary btn-sm">
                             <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Retry payment' : 'Pay' ?> ₱<?= peso_plain(docreq_fee((int) $r['doc_type'])) ?>
                         </a>
                     <?php elseif ($s['state'] === 'ready' && $r['copies_allowed'] !== null): ?>
