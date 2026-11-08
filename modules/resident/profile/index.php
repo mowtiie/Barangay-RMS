@@ -217,10 +217,10 @@ require __DIR__ . '/../portal/partials/header.php';
         cursor: pointer;
     }
 
-    .prefs-group { display: flex; flex-direction: column; gap: var(--spacing-12); margin-bottom: var(--spacing-24); }
+    .prefs-group { display: flex; flex-direction: column; gap: var(--spacing-8); margin-bottom: var(--spacing-8); }
     .prefs-title {
         margin: var(--spacing-16) 0 var(--spacing-8);
-        font-size: var(--font-size-small);
+        font-size: 13px;
         font-weight: var(--font-weight-bold);
         color: var(--color-text-light);
         text-transform: uppercase;
@@ -233,7 +233,7 @@ require __DIR__ . '/../portal/partials/header.php';
         align-items: center;
         gap: var(--spacing-16);
         padding: var(--spacing-12) var(--spacing-16);
-        min-height: 56px;
+        min-height: 64px;
         background-color: var(--color-surface-2);
         border-radius: var(--border-radius-md);
         border: 1px solid var(--color-border);
@@ -261,35 +261,43 @@ require __DIR__ . '/../portal/partials/header.php';
     .toggle-switch::before {
         content: '';
         position: absolute;
-        width: 100%;
-        height: 100%;
-        background-color: var(--color-border);
+        inset: 0;
+        box-sizing: border-box;
+        background-color: var(--color-surface);
+        border: 2px solid var(--color-text-light);
         border-radius: 14px;
-        transition: background-color 0.3s ease;
+        transition: background-color 0.3s ease, border-color 0.3s ease;
         pointer-events: none;
     }
     .toggle-switch::after {
         content: '';
         position: absolute;
-        width: 24px;
-        height: 24px;
-        background-color: var(--color-white);
+        top: 4px;
+        left: 4px;
+        width: 20px;
+        height: 20px;
+        background-color: var(--color-text-light);
         border-radius: 50%;
-        left: 2px;
-        transition: left 0.3s ease;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+        transition: left 0.3s ease, background-color 0.3s ease;
         pointer-events: none;
     }
-    .toggle-switch:has(input[type="checkbox"]:checked)::before { background-color: var(--color-success); }
-    .toggle-switch:has(input[type="checkbox"]:checked)::after { left: calc(100% - 26px); }
+    .toggle-switch:has(input[type="checkbox"]:checked)::before { background-color: var(--color-success); border-color: var(--color-success); }
+    .toggle-switch:has(input[type="checkbox"]:checked)::after { left: 24px; background-color: #fff; }
     .toggle-switch:has(input[type="checkbox"]:focus-visible)::before {
         outline: 2px solid var(--color-primary-light);
         outline-offset: 2px;
     }
 
-    .toggle-label { flex: 1; }
+    .toggle-label { flex: 1; min-width: 0; }
     .toggle-label strong { display: block; color: var(--color-text); font-weight: var(--font-weight-bold); margin-bottom: 2px; }
-    .toggle-label small { display: block; color: var(--color-text-light); font-size: var(--font-size-small); }
+    .toggle-label small { display: block; color: var(--color-text-light); font-size: 14px; }
+    .toggle-state { flex: 0 0 auto; min-width: 28px; text-align: right; font-size: 14px; font-weight: var(--font-weight-bold); color: var(--color-text-light); }
+    .toggle-wrapper:has(input:checked) .toggle-state { color: var(--alert-success-text); }
+
+    .prefs-save { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-16); margin-top: var(--spacing-16); }
+    .prefs-save .btn { min-height: 44px; }
+    .prefs-save .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .prefs-hint { font-size: 14px; color: var(--color-text-light); }
 
     .signin-fold { border: 1px solid var(--color-border); border-radius: var(--border-radius-md); background: var(--color-surface); margin-bottom: var(--spacing-12); }
     .signin-fold > summary { cursor: pointer; padding: var(--spacing-12) var(--spacing-16); min-height: 44px; font-weight: var(--font-weight-bold); }
@@ -404,12 +412,11 @@ require __DIR__ . '/../portal/partials/header.php';
     <?php elseif ($tab === 'notifications'): ?>
 
         <div class="section">
-            <h2>Notification Preferences</h2>
-            <p class="text-muted" style="margin-bottom: var(--spacing-24);">Choose how you'd like to be notified. Announcements and updates always appear on this portal.</p>
+            <p class="alert alert-info">Choose how you would like to be notified. Announcements and updates always appear on this portal.</p>
             <?php if (!sms_enabled()): ?>
-                <p class="text-muted" style="margin-bottom: var(--spacing-24);">SMS notifications are currently turned off by the barangay. Your choices below are saved and apply once they're back on.</p>
+                <p class="alert alert-info">SMS notifications are currently turned off by the barangay. Your choices below are saved and apply once they're back on.</p>
             <?php endif; ?>
-            <form method="post" action="controller.php">
+            <form method="post" action="controller.php" id="prefs-form" data-warn-unsaved>
                 <?= csrf_input() ?>
 
                 <div class="prefs-title">Text messages (SMS)</div>
@@ -422,6 +429,7 @@ require __DIR__ . '/../portal/partials/header.php';
                             <strong>Document requests</strong>
                             <small>Text me about my document requests</small>
                         </span>
+                        <span class="toggle-state" aria-hidden="true"></span>
                     </label>
                     <label class="toggle-wrapper" for="notify_court_reservations">
                         <span class="toggle-switch">
@@ -431,6 +439,7 @@ require __DIR__ . '/../portal/partials/header.php';
                             <strong>Court reservations</strong>
                             <small>Text me when my reservation is changed or cancelled</small>
                         </span>
+                        <span class="toggle-state" aria-hidden="true"></span>
                     </label>
                     <label class="toggle-wrapper" for="notify_announcements">
                         <span class="toggle-switch">
@@ -440,6 +449,7 @@ require __DIR__ . '/../portal/partials/header.php';
                             <strong>Announcements</strong>
                             <small>Text me urgent announcements only</small>
                         </span>
+                        <span class="toggle-state" aria-hidden="true"></span>
                     </label>
                 </div>
 
@@ -453,13 +463,35 @@ require __DIR__ . '/../portal/partials/header.php';
                             <strong>Announcements</strong>
                             <small>Email me announcements the barangay chooses to send out</small>
                         </span>
+                        <span class="toggle-state" aria-hidden="true"></span>
                     </label>
                 </div>
 
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Save Preferences</button>
+                <div class="prefs-save">
+                    <button type="submit" class="btn btn-primary" id="prefs-save" disabled>Save preferences</button>
+                    <span class="prefs-hint" id="prefs-hint" aria-live="polite">No changes yet.</span>
                 </div>
             </form>
+            <script>
+                (function () {
+                    var form = document.getElementById('prefs-form');
+                    var save = document.getElementById('prefs-save');
+                    var hint = document.getElementById('prefs-hint');
+                    var boxes = form.querySelectorAll('input[type="checkbox"]');
+                    var start = Array.prototype.map.call(boxes, function (b) { return b.checked; });
+                    function sync() {
+                        var changed = false;
+                        boxes.forEach(function (b, i) {
+                            if (b.checked !== start[i]) { changed = true; }
+                            b.closest('.toggle-wrapper').querySelector('.toggle-state').textContent = b.checked ? 'On' : 'Off';
+                        });
+                        save.disabled = !changed;
+                        hint.textContent = changed ? 'You have unsaved changes.' : 'No changes yet.';
+                    }
+                    boxes.forEach(function (b) { b.addEventListener('change', sync); });
+                    sync();
+                })();
+            </script>
         </div>
 
     <?php else: ?>
