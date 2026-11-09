@@ -113,7 +113,7 @@ function field_value(string $name, array $old, array $official, string $default 
 
     <div class="form-group">
         <label for="religion">Religion</label>
-        <input type="text" id="religion" name="religion" class="form-input" value="<?= esc(field_value('religion', $old, $official)) ?>">
+        <?php render_religion_select(field_value('religion', $old, $official), (string) ($old['religion_other'] ?? ''), 'form-select', false, true); ?>
     </div>
 
     <div class="form-group">

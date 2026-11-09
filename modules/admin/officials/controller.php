@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/input-validation.php';
 require_once __DIR__ . '/../../../includes/official-terms.php';
+require_once __DIR__ . '/../../../includes/census-fields.php';
 
 require_login();  // per-action gate is in the switch below (module 2.8.4)
 
@@ -49,7 +50,7 @@ switch ($action) {
 
 function validate_official_input(array $post, ?string $current_sitio = null, int $exclude_id = 0): array {
     global $pdo;
-    $errors = [];
+    [$post, $errors] = census_resolve_other_choices($post);
     $data = [];
 
     $data['firstname'] = trim($post['firstname'] ?? '');

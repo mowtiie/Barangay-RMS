@@ -389,13 +389,17 @@ function census_religion_split(string $value, string $typed = ''): array
     return [CENSUS_OTHER, $value];
 }
 
-/** Religion drop-down with "Other (please specify)" (the census). Staff forms still use render_religion_input(). */
-function render_religion_select(string $value, string $typed = '', string $class = 'form-select'): void
+/**
+ * Religion drop-down with "Other (please specify)": the census (resident) and the staff forms. A value that is no longer on the list
+ * (an older record) shows under Other with its text, so editing the record does not blank it.
+ */
+function render_religion_select(string $value, string $typed = '', string $class = 'form-select', bool $required = true, bool $staff = false): void
 {
     [$choice, $text] = census_religion_split($value, $typed);
+    $who = $staff ? 'the' : 'your';
     ?>
-    <select id="religion" name="religion" class="<?= esc($class) ?>" required data-req-msg="Choose your religion." data-other-for="religion_other"
-            data-other-hint="Type your religion" data-other-msg="Type your religion.">
+    <select id="religion" name="religion" class="<?= esc($class) ?>"<?= $required ? ' required' : '' ?> data-req-msg="Choose <?= $who ?> religion." data-other-for="religion_other"
+            data-other-hint="Type <?= $who ?> religion" data-other-msg="Type <?= $who ?> religion.">
         <option value="">-- Select --</option>
         <?php foreach (RELIGIONS as $r): ?>
             <option value="<?= esc($r) ?>" <?= $choice === $r ? 'selected' : '' ?>><?= esc($r) ?></option>
@@ -456,15 +460,3 @@ function census_resolve_other_choices(array $post): array
     return [$post, $errors];
 }
 
-/** Religion is required; a newborn or someone with no religion is recorded as "None". */
-function render_religion_input(string $value, string $class = 'form-input'): void
-{
-    ?>
-    <input type="text" id="religion" name="religion" maxlength="50" class="<?= esc($class) ?>" list="religion_list" autocomplete="off"
-           value="<?= esc($value) ?>" required>
-    <datalist id="religion_list">
-        <?php foreach (RELIGIONS as $r): ?><option value="<?= esc($r) ?>"><?php endforeach; ?>
-    </datalist>
-    <span class="form-help">Choose or type one. Enter <?= esc(RELIGION_NONE) ?> if the person has no religion yet, such as a newborn.</span>
-    <?php
-}

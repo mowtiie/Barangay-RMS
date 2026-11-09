@@ -84,7 +84,7 @@ switch ($action) {
  */
 function validate_resident_input(array $post, ?string $current_sitio = null): array {
     global $pdo;
-    $errors = [];
+    [$post, $errors] = census_resolve_other_choices($post);
     $data = [];
 
     $data['firstname'] = trim($post['firstname'] ?? '');

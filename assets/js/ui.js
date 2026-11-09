@@ -2509,6 +2509,7 @@ function initUI() {
     initRequiredOnBlur();
     initRequiredMarks();
     initVoterRules();
+    initOtherChoices();
     initAlertAutoDismiss();
     initLightbox();
     initImagePreview();
@@ -3729,6 +3730,26 @@ function initRequiredMarks() {
  * Voter details (feedback G1): on a form with #dob, #voter_status and #precinct_no, Voter status becomes required
  * from age 18 and Precinct number when the person is Registered. includes/input-validation.php is the real check.
  */
+/** A drop-down with data-other-for shows its text box for "Other" (and for "Dual citizen"), and requires it then. */
+function initOtherChoices() {
+    document.querySelectorAll('select[data-other-for]').forEach(function (s) {
+        var box = document.getElementById(s.dataset.otherFor);
+        if (!box) { return; }
+        function sync() {
+            var dual = s.value === 'Dual citizen';
+            var show = dual || s.value === '__other';
+            box.style.display = show ? '' : 'none';
+            box.required = show;
+            box.placeholder = dual ? box.dataset.dualHint : s.dataset.otherHint;
+            box.dataset.reqMsg = dual ? 'Enter your other citizenship.' : s.dataset.otherMsg;
+            box.maxLength = dual ? parseInt(box.dataset.dualMax, 10) : 50;
+            if (!show) { box.value = ''; }
+        }
+        s.addEventListener('change', function () { sync(); if (box.style.display === '') { box.focus(); } });
+        sync();
+    });
+}
+
 function initVoterRules() {
     var status = document.getElementById('voter_status');
     var precinct = document.getElementById('precinct_no');
