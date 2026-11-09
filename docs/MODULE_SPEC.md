@@ -467,6 +467,16 @@ every request, so every form, filter, report and check follows the list. Renamin
 document and waiting census submission that has it; archiving only stops it being offered. The migration turns every stored Divorced into
 Annulled. The `civil_statuses` table is not in the approved data dictionary; confirm with the adviser.
 
+### 2.8.9 Religions *(new, 2026-11, census review; `docs/plans/RELIGION_SETTINGS_PLAN.md`)*
+Religion is a drop-down on the resident Census, the Resident Records form, Barangay Employee and the BHW intake, and the list is
+editable under **Settings, Religions** (`modules/admin/religions/`, permission `religions.edit`, default Chairman and Secretary): add,
+rename, reorder and archive. `RELIGIONS` (`includes/religions.php`) is built from the `religions` table on every request (the ten starting
+religions if the table is missing). A person whose religion is not listed picks **Other (please specify)** and types it (required then);
+the typed text is saved as the religion, and nothing is added to the list automatically. A record whose older value is no longer listed
+shows it under Other, so editing does not blank it. Renaming a religion renames it on every resident, Barangay Employee and waiting
+census submission that has it, and the edit form says how many records that is. Religion stays required for residents (`None` for no
+religion). The `religions` table and the `religions.edit` permission are not in the approved data dictionary; confirm with the adviser.
+
 **Vaccine date and brand (2026-11, defense panel).** Next to the vaccination status, Resident Records records the **date and
 brand of the latest dose** (`resident_records.vaccine_date`, `vaccine_brand`; a drop-down of common brands plus Other). They are
 optional, shown only for a vaccinated status (partial, full, booster) and cleared otherwise. The Vaccination Report gains Vaccine
