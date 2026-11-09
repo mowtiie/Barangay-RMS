@@ -34,18 +34,19 @@ steps 2–4 actually happens live.
 
 ### A1. Register
 - [ ] `modules/resident/register.php` → fill all fields, select a
-      Government ID Type, upload any JPG/PNG as the ID photo → **Register** becomes
+      Government ID type, upload any JPG/PNG as the ID photo → **Create account** becomes
       available (there is no location step).
-- [ ] On opening the page, the **Terms of Service** modal (Step 1 of 2)
-      appears on its own and the form behind it is dimmed and can't be
-      clicked. **I Agree and Continue** stays disabled until you scroll to the
-      end of the text; Esc and clicking the backdrop do NOT close it.
-- [ ] Scroll to the end → **I Agree and Continue** → **Privacy Policy** (Step
-      2 of 2), its **I Agree** disabled again until scrolled; **← Back**
+- [ ] The page opens with a **What you need** card (email, mobile number, ID photo, about 3 minutes) under the title, and no
+      small grey captions ("YOUR EMAIL", "YOUR NAME", "CONTACT AND LOGIN") inside the two numbered cards. Nothing pops up on
+      arrival: the form is dimmed and can't be clicked, and the bar above it says to read and accept the Terms.
+- [ ] **Read and accept** opens the **Terms of Service** modal (Step 1 of 2). **I agree and continue** stays disabled until you
+      scroll to the end of the text; Esc and clicking the backdrop do NOT close it.
+- [ ] Scroll to the end → **I agree and continue** → **Privacy Policy** (Step
+      2 of 2), its **I agree** disabled again until scrolled; **← Back**
       returns to the Terms with its button still enabled.
-- [ ] **I Do Not Agree** (either step) → back on Home with a warning
+- [ ] **I do not agree** (either step) → back on Home with a warning
       that registration needs agreement; nothing saved.
-- [ ] Accept both → modal closes, focus lands on First Name, the bar
+- [ ] Accept both → modal closes, focus lands on First name, the bar
       above the form reads "✓ You agreed…"; **Review again** reopens the
       modal (now closable with Esc).
 - [ ] Fill everything, submit with a taken username → the error page
@@ -638,7 +639,7 @@ addresses. Use your own inbox.
       number, username, password, ID type, ID file): "This field is
       required." shows under it and clears once filled. Required labels
       end in a red asterisk (also on the other forms).
-- [ ] Register page (codes on): fill the whole form and press **Register** → the **Confirm Your Email** page shows a
+- [ ] Register page (codes on): fill the whole form and press **Create account** → the **Confirm Your Email** page shows a
       masked address, and no resident row exists yet (check Resident Verification: nothing new).
 - [ ] An email or username that's already registered → refused on the form, no code is sent.
 - [ ] The email arrives with the code **in the subject**; the Resend button counts down 60 s.
