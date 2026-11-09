@@ -1,6 +1,6 @@
 # Public resident site: design review plan
 
-Status: PROPOSED (mock-up done, not yet approved, nothing built in the real pages).
+Status: BUILT 2026-11 (items 1 to 9; the visual check in a browser is still to do). Open decisions were settled with the recommended answers: design approved, the footer phone setting left alone, no scroll-spy highlight.
 Source: web-design-reviewer audit of the public pages (Home, About, Register, Log in, footer, phone menu), 2026-11-09.
 
 ## Mock-up

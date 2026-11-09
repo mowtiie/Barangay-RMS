@@ -169,6 +169,16 @@ Static info: barangay history, mission/vision, purpose of the portal. Since 2026
 officials (`includes/public-officials.php`): active, in-term Punong Barangay, Kagawads, SK Chairperson, Secretary and
 Treasurer from `officials_staffs`, showing name, position and photo only. Other staff and SK members are never listed.
 
+> REVISION (2026-11, design review, `docs/plans/PUBLIC_SITE_PLAN.md`): the public pages use one wording: **Log in** and
+> **Create account** (header, login dialog and login page identical; "Services" / "Our services"; sentence-case labels).
+> Home has the two buttons in the hero with a "Verify a document" link, and each service card ends in a link named for the
+> job ("Request a document", "Take the census", "Reserve the court"). The registration page opens with a **What you need**
+> card, drops the small caption headings, and shows the Terms dialog only from the **Read and accept** bar (not on
+> arrival). About features the Punong Barangay above the other officials, and Mission, Vision and the portal note share
+> one card. The phone menu has 48px rows and full-width buttons; header, footer and form targets are at least 44px.
+> The footer phone number still comes from Barangay Settings; the mock value in the mock-up is not in the app. The
+> Services and About links are not highlighted while scrolling Home (only Home is marked).
+
 ### FAQ (supporting public page, no module number; 2026-10, not in the approved proposal, confirm with the adviser)
 `faq.php` (content in `includes/faq.php`): public, no login, no new tables, live search, FAQPage structured data. Answers
 quote live settings (document fees and validity, office hours, court policy) so they cannot drift. The chatbot points to it.
