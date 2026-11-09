@@ -211,18 +211,12 @@ $success = isset($_GET['success']);
 // of making the resident read both documents again.
 $consent_given = !empty($_POST['accepted_terms']) && !empty($_POST['accepted_privacy']);
 
-// Open the consent modal automatically on arrival, but not over the
-// "account created" message, and not when it's already been given.
-// Otherwise the form stays locked until the resident clicks the
-// "Read & Accept" button in the consent bar.
-$consent_autoopen = !$consent_given && !$success;
-
-$page_title = 'Register | Barangay Balibago, Lian, Batangas';
+$page_title = 'Create account | Barangay Balibago, Lian, Batangas';
 require __DIR__ . '/partials/header.php';
 ?>
 
 <div class="page-header">
-    <h1>Create Your Resident Account</h1>
+    <h1>Create your account</h1>
     <p class="text-muted">
         <?= otp_enabled() ? 'After you submit, we email you a code to confirm your address. Then' : 'After you submit,' ?> the Chairman or Secretary reviews your government ID before your account is activated.
     </p>
@@ -400,13 +394,23 @@ require __DIR__ . '/partials/header.php';
         color: var(--color-danger);
     }
 
-    .register-section-title {
-        margin: 0 0 var(--spacing-12);
-        font-size: var(--font-size-small);
-        font-weight: var(--font-weight-bold);
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color: var(--color-text-light);
+    .register-need {
+        margin-bottom: var(--spacing-16);
+        padding: var(--spacing-16) var(--spacing-24);
+        border: 1px solid var(--color-border);
+        border-radius: var(--border-radius-lg, 12px);
+        background: var(--color-surface);
+    }
+
+    .register-need h2 {
+        margin: 0 0 var(--spacing-8);
+        font-size: var(--font-size-large);
+    }
+
+    .register-need ul {
+        margin: 0;
+        padding-left: var(--spacing-24);
+        line-height: 1.7;
     }
 
     .register-actions {
@@ -439,10 +443,22 @@ require __DIR__ . '/partials/header.php';
 </style>
 
 <div class="register-form-wrap">
+        <?php if (!$success): ?>
+        <section class="register-need" aria-labelledby="register-need-title">
+            <h2 id="register-need-title">What you need</h2>
+            <ul>
+                <li>An email address you can open (we send a code to it)</li>
+                <li>A mobile number</li>
+                <li>A photo or scan of one government ID</li>
+                <li>About 3 minutes</li>
+            </ul>
+        </section>
+        <?php endif; ?>
+
         <div class="consent-bar<?= $consent_given ? ' is-accepted' : '' ?>" id="consent-bar">
             <p class="consent-bar-text">
                 <span data-consent-state="locked">
-                    Before registering, please read and accept the
+                    Before you create an account, read and accept the
                     <strong>Terms of Service</strong> and <strong>Privacy Policy</strong>.
                 </span>
                 <span data-consent-state="accepted">
@@ -450,7 +466,7 @@ require __DIR__ . '/partials/header.php';
                 </span>
             </p>
             <button type="button" class="btn btn-secondary btn-sm" id="consent-open">
-                <span data-consent-state="locked">Read &amp; Accept</span>
+                <span data-consent-state="locked">Read and accept</span>
                 <span data-consent-state="accepted">Review again</span>
             </button>
         </div>
@@ -472,39 +488,36 @@ require __DIR__ . '/partials/header.php';
             <div class="register-card">
                 <div class="register-card-header">
                     <div class="register-card-number">1</div>
-                    <h2>Account Details</h2>
+                    <h2>Account details</h2>
                 </div>
 
-                <section class="register-section" aria-labelledby="rs-email">
-                <h3 class="register-section-title" id="rs-email">Your email</h3>
+                <section class="register-section">
                 <div class="form-group">
                     <label for="email">Email *</label>
                     <input type="email" id="email" name="email" class="form-input" value="<?= esc($old['email']) ?>" required>
                 </div>
                 </section>
 
-                <section class="register-section" aria-labelledby="rs-name">
-                <h3 class="register-section-title" id="rs-name">Your name</h3>
+                <section class="register-section">
                 <div class="form-row-3">
                     <div class="form-group">
-                        <label for="firstname">First Name *</label>
+                        <label for="firstname">First name *</label>
                         <input type="text" id="firstname" name="firstname" class="form-input" value="<?= esc($old['firstname']) ?>" required>
                     </div>
                     <div class="form-group">
-                        <label for="midname">Middle Name</label>
+                        <label for="midname">Middle name</label>
                         <input type="text" id="midname" name="midname" class="form-input" value="<?= esc($old['midname'] ?? '') ?>">
                     </div>
                     <div class="form-group">
-                        <label for="lastname">Last Name *</label>
+                        <label for="lastname">Last name *</label>
                         <input type="text" id="lastname" name="lastname" class="form-input" value="<?= esc($old['lastname']) ?>" required>
                     </div>
                 </div>
                 </section>
 
-                <section class="register-section" aria-labelledby="rs-login">
-                <h3 class="register-section-title" id="rs-login">Contact and login</h3>
+                <section class="register-section">
                 <div class="form-group">
-                    <label for="contact_no">Contact Number *</label>
+                    <label for="contact_no">Contact number *</label>
                     <input type="tel" id="contact_no" name="contact_no" class="form-input" value="<?= esc($old['contact_no']) ?>" inputmode="tel" autocomplete="tel" placeholder="09171234567" maxlength="11" pattern="09[0-9]{9}" title="An 11-digit mobile number starting with 09, for example 09171234567" data-phone-input="mobile" required>
                     <span class="form-help">Numbers only, for example 09171234567. We text you updates about your requests and reservations.</span>
                 </div>
@@ -520,7 +533,7 @@ require __DIR__ . '/partials/header.php';
                         <label for="password">Password *</label>
                         <input type="password" id="password" name="password" class="form-input" autocomplete="new-password" required>                    </div>
                     <div class="form-group">
-                        <label for="password_confirm">Confirm Password *</label>
+                        <label for="password_confirm">Confirm password *</label>
                         <input type="password" id="password_confirm" name="password_confirm" class="form-input" autocomplete="new-password" required>
                     </div>
                 </div>
@@ -534,10 +547,9 @@ require __DIR__ . '/partials/header.php';
                     <h2>Your ID</h2>
                 </div>
 
-                <section class="register-section" aria-labelledby="rs-id">
-                <h3 class="register-section-title" id="rs-id">Your ID</h3>
+                <section class="register-section">
                 <div class="form-group">
-                    <label for="id_document_type">Government ID Type *</label>
+                    <label for="id_document_type">Government ID type *</label>
                     <select id="id_document_type" name="id_document_type" class="form-select" required>
                         <option value="">Select an ID type...</option>
                         <?php foreach (GOV_ID_TYPES as $type): ?>
@@ -554,14 +566,14 @@ require __DIR__ . '/partials/header.php';
                 </div>
 
                 <div class="form-group">
-                    <label for="id_document">Upload a Photo/Scan of Your ID *</label>
+                    <label for="id_document">Upload a photo or scan of your ID *</label>
                     <input type="file" id="id_document" name="id_document" accept="image/jpeg,image/png,application/pdf" required data-image-preview>
                     <span class="form-help">JPG, PNG, or PDF. Max 5MB.</span>
                 </div>
                 </section>
 
                 <div class="register-actions">
-                    <button type="submit" class="btn btn-primary" id="register-submit" disabled>Register</button>
+                    <button type="submit" class="btn btn-primary" id="register-submit" disabled>Create account</button>
                 </div>
             </div>
         </form>
@@ -569,14 +581,13 @@ require __DIR__ . '/partials/header.php';
 
 <!--
     Consent modal, Terms of Service (step 1), then Privacy Policy (step 2).
-    Rendered `hidden`; the script below opens it on arrival (when
-    $consent_autoopen) or from the consent bar's button. Each step's
+    Rendered `hidden`; the script below opens it from the consent bar's button. Each step's
     "I Agree" stays disabled until that document is scrolled to its end.
     Esc / backdrop click do NOT close it on first read, the only ways out
     are agreeing or "I Do Not Agree" (leaves the page). Once both are
     accepted, reopening it via "Review again" can be closed freely.
 -->
-<div class="modal-overlay" id="consent-modal" hidden data-autoopen="<?= $consent_autoopen ? '1' : '0' ?>">
+<div class="modal-overlay" id="consent-modal" hidden>
     <div class="modal modal--document" role="dialog" aria-modal="true" aria-labelledby="consent-title">
         <div class="modal-document-header">
             <p class="modal-document-step" id="consent-step">Step 1 of 2</p>
@@ -597,9 +608,9 @@ require __DIR__ . '/partials/header.php';
         <div class="modal-document-footer">
             <p class="modal-document-hint" id="consent-hint" aria-live="polite">Scroll to the end to continue.</p>
             <div class="modal-actions">
-                <a href="register.php?declined=1" class="btn btn-secondary">I Do Not Agree</a>
+                <a href="register.php?declined=1" class="btn btn-secondary">I do not agree</a>
                 <button type="button" class="btn btn-secondary" id="consent-back" hidden>&larr; Back</button>
-                <button type="button" class="btn btn-primary" id="consent-agree" disabled>I Agree</button>
+                <button type="button" class="btn btn-primary" id="consent-agree" disabled>I agree</button>
             </div>
         </div>
     </div>
@@ -710,8 +721,8 @@ require __DIR__ . '/partials/header.php';
             hintEl.textContent = !d.read
                 ? 'Scroll to the end of the document to continue.'
                 : (step === 0
-                    ? 'Click "I Agree" to continue to the Privacy Policy.'
-                    : 'Click "I Agree" to finish and fill in the registration form.');
+                    ? 'Click "I agree" to continue to the Privacy Policy.'
+                    : 'Click "I agree" to finish and fill in the form.');
         }
 
         function showStep(i) {
@@ -720,7 +731,7 @@ require __DIR__ . '/partials/header.php';
             stepEl.textContent = 'Step ' + (i + 1) + ' of 2';
             titleEl.textContent = docs[i].el.getAttribute('data-title');
             backBtn.hidden = i === 0;
-            agreeBtn.textContent = i === 0 ? 'I Agree and Continue' : 'I Agree';
+            agreeBtn.textContent = i === 0 ? 'I agree and continue' : 'I agree';
             docs[i].el.scrollTop = 0;
             refresh();
             docs[i].el.focus();
@@ -801,9 +812,6 @@ require __DIR__ . '/partials/header.php';
             }
         });
 
-        if (modal.getAttribute('data-autoopen') === '1') {
-            openModal();
-        }
     })();
 </script>
 
