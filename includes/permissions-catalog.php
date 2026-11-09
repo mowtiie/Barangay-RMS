@@ -187,6 +187,12 @@ function permission_modules(): array
             'route'   => '/modules/admin/civil-statuses/index.php',
             'actions' => ['edit' => 'Add, rename, reorder and archive civil statuses'],
         ],
+        'religions' => [
+            'label'   => 'Religions',
+            'group'   => 'Settings',
+            'route'   => '/modules/admin/religions/index.php',
+            'actions' => ['edit' => 'Add, rename, reorder and archive religions'],
+        ],
         'barangay_settings' => [
             'label'   => 'Barangay Settings',
             'group'   => 'Settings',
@@ -341,7 +347,7 @@ function permission_default_grants(): array
         $crud('announcements'),
         $docreq,
         ['revenue.view', 'document_settings.edit'],
-        ['barangay_settings.edit', 'blotter_reasons.edit', 'rejection_reasons.edit', 'civil_statuses.edit'],
+        ['barangay_settings.edit', 'blotter_reasons.edit', 'rejection_reasons.edit', 'civil_statuses.edit', 'religions.edit'],
         ['resident_verification.view', 'resident_verification.decide'],
         ['survey_review.view', 'survey_review.decide'],
         // CBMR: the BHW enters and submits it; the Chairman and Secretary
