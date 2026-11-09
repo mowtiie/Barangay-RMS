@@ -106,7 +106,7 @@ foreach ($households as $h) {
 
             <div class="form-group">
                 <label for="religion">Religion *</label>
-                <?php render_religion_input(field_value('religion', $old, $resident)); ?>
+                <?php render_religion_select(field_value('religion', $old, $resident), (string) ($old['religion_other'] ?? ''), 'form-select', true, true); ?>
             </div>
 
             <div class="form-group">

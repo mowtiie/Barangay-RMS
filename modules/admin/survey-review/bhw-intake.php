@@ -150,7 +150,7 @@ $households = $can_pick_household
 
                     <div class="form-group">
                         <label for="religion">Religion *</label>
-                        <?php render_religion_input($val('religion')); ?>
+                        <?php render_religion_select((string) $val('religion'), (string) $val('religion_other'), 'form-select', true, true); ?>
                     </div>
                     <div class="form-group">
                         <label for="nationality">Nationality *</label>
