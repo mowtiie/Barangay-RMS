@@ -400,6 +400,34 @@ INSERT INTO civil_statuses (label, sort_order) VALUES
   ('Annulled', 50);
 
 -- ---------------------------------------------------------------------
+-- religions -- PROPOSED ADDITION (2026-11, census review; not in the
+-- approved data dictionary -- confirm with the adviser). The religion drop-down list,
+-- edited under Settings > Religions. Records store the label itself (resident_records,
+-- officials_staffs), so renaming a religion renames it on those rows.
+-- scripts/migrations/migrate-religions.php. See docs/plans/RELIGION_SETTINGS_PLAN.md.
+-- ---------------------------------------------------------------------
+CREATE TABLE religions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  label VARCHAR(50) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  date_modified DATETIME NULL,
+  archive DATETIME NULL
+) ENGINE=InnoDB;
+
+INSERT INTO religions (label, sort_order) VALUES
+  ('Roman Catholic', 10),
+  ('Iglesia ni Cristo', 20),
+  ('Islam', 30),
+  ('Born Again Christian', 40),
+  ('Aglipayan', 50),
+  ('Seventh-day Adventist', 60),
+  ('Baptist', 70),
+  ('Jehovah''s Witnesses', 80),
+  ('Latter-day Saints', 90),
+  ('None', 100);
+
+-- ---------------------------------------------------------------------
 -- rejection_reasons -- PROPOSED ADDITION (2026-11, defense panel; not in the
 -- approved data dictionary -- confirm with the adviser). The quick reasons offered
 -- when rejecting a self-registration, edited under Settings > Rejection Reasons.

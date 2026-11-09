@@ -11,6 +11,7 @@ require_once __DIR__ . '/money.php';
 require_once __DIR__ . '/input-validation.php';
 require_once __DIR__ . '/sitios.php';
 require_once __DIR__ . '/civil-statuses.php';
+require_once __DIR__ . '/religions.php';
 require_once __DIR__ . '/duplicate-check.php';
 require_once __DIR__ . '/place-of-birth.php';
 require_once __DIR__ . '/auth-helpers.php';

@@ -353,10 +353,6 @@ function census_sector_filter(): array
     return ['type' => 'choice', 'label' => 'Sector', 'map' => $map, 'labels' => $labels];
 }
 
-const RELIGION_SUGGESTIONS = [
-    'Roman Catholic', 'Iglesia ni Cristo', 'Islam', 'Born Again Christian', 'Aglipayan', 'Seventh-day Adventist',
-    'Baptist', 'Jehovah\'s Witnesses', 'Latter-day Saints', 'None',
-];
 const RELIGION_NONE = 'None';
 
 const CENSUS_OTHER = '__other';
@@ -387,7 +383,7 @@ function census_religion_split(string $value, string $typed = ''): array
     if ($value === CENSUS_OTHER) {
         return [CENSUS_OTHER, $typed];
     }
-    if ($value === '' || in_array($value, RELIGION_SUGGESTIONS, true)) {
+    if ($value === '' || in_array($value, RELIGIONS, true)) {
         return [$value, ''];
     }
     return [CENSUS_OTHER, $value];
@@ -401,7 +397,7 @@ function render_religion_select(string $value, string $typed = '', string $class
     <select id="religion" name="religion" class="<?= esc($class) ?>" required data-req-msg="Choose your religion." data-other-for="religion_other"
             data-other-hint="Type your religion" data-other-msg="Type your religion.">
         <option value="">-- Select --</option>
-        <?php foreach (RELIGION_SUGGESTIONS as $r): ?>
+        <?php foreach (RELIGIONS as $r): ?>
             <option value="<?= esc($r) ?>" <?= $choice === $r ? 'selected' : '' ?>><?= esc($r) ?></option>
         <?php endforeach; ?>
         <option value="<?= CENSUS_OTHER ?>" <?= $choice === CENSUS_OTHER ? 'selected' : '' ?>>Other (please specify)</option>
@@ -467,7 +463,7 @@ function render_religion_input(string $value, string $class = 'form-input'): voi
     <input type="text" id="religion" name="religion" maxlength="50" class="<?= esc($class) ?>" list="religion_list" autocomplete="off"
            value="<?= esc($value) ?>" required>
     <datalist id="religion_list">
-        <?php foreach (RELIGION_SUGGESTIONS as $r): ?><option value="<?= esc($r) ?>"><?php endforeach; ?>
+        <?php foreach (RELIGIONS as $r): ?><option value="<?= esc($r) ?>"><?php endforeach; ?>
     </datalist>
     <span class="form-help">Choose or type one. Enter <?= esc(RELIGION_NONE) ?> if the person has no religion yet, such as a newborn.</span>
     <?php
