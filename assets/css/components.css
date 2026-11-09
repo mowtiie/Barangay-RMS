@@ -5140,3 +5140,52 @@ table[data-selectable] tbody tr td.text-center {
 @media (max-width: 767.98px) {
     body.menu-open #chatbot { display: none; }
 }
+
+/* --- Public pages: phone menu rows and 44px targets (design review, 2026-11) --- */
+.resident-nav-auth .btn,
+.resident-nav-auth .profile-menu-toggle,
+.resident-footer-link,
+.resident-footer-links a,
+#login-modal .form-input,
+.login-page-card .form-input,
+.register-form-wrap .form-input,
+.register-form-wrap .form-select {
+    min-height: 44px;
+}
+
+.resident-footer-link,
+.resident-footer-links a {
+    display: inline-flex;
+    align-items: center;
+}
+
+@media (max-width: 767.98px) {
+    .resident-nav-links {
+        align-items: stretch;
+    }
+
+    .resident-nav-links a:not(.btn) {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 0 var(--spacing-16);
+        font-size: var(--font-size-base);
+    }
+
+    .resident-nav-auth {
+        align-items: stretch;
+    }
+
+    .resident-nav-auth .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 48px;
+        font-size: var(--font-size-base);
+    }
+
+    .resident-nav-auth .theme-toggle {
+        min-height: 48px;
+    }
+}
