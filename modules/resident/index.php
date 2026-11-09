@@ -398,20 +398,20 @@ require __DIR__ . '/partials/header.php';
 <section id="about" class="home-section reveal-on-scroll">
     <div class="page-header">
         <h2>About <?= esc(BARANGAY_NAME) ?></h2>
-        <p class="text-muted">Province of Batangas</p>
+        <p class="text-muted">Who we are and who serves you.</p>
     </div>
 
-    <?php /* History full width, Mission + Vision side by side, the portal
-             card tinted as a closing note. Styles: .about-* in
-             assets/css/components.css. Icons are aria-hidden; each card's
-             <h3> already says what it is. */ ?>
+    <?php /* History, the officials (the Punong Barangay featured), then one card
+             for Mission, Vision and the portal. Styles: .about-* in
+             assets/css/components.css. Icons are aria-hidden; each heading
+             already says what it is. */ ?>
     <div class="about-grid">
-        <article class="about-card about-card--wide">
+        <article class="about-card about-card--wide about-card--prose">
             <div class="about-card-header">
                 <span class="about-card-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg>
                 </span>
-                <h3>Our History</h3>
+                <h3>Our history</h3>
             </div>
             <p>
                 Barangay Balibago is one of the barangays of the Municipality of
@@ -426,14 +426,26 @@ require __DIR__ . '/partials/header.php';
                   // so residents don't see a "(Placeholder)" note. ?>
         </article>
 
-        <?php if ($officials): ?>
+        <?php if ($officials):
+            $featured = $officials[0]['rank'] === 1 ? array_shift($officials) : null; ?>
         <article class="about-card about-card--wide" aria-labelledby="officials-title">
             <div class="about-card-header">
                 <span class="about-card-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                 </span>
-                <h3 id="officials-title">Your Barangay Officials</h3>
+                <h3 id="officials-title">Your barangay officials</h3>
             </div>
+            <?php if ($featured): ?>
+                <div class="official-featured">
+                    <?php if ($featured['image']): ?>
+                        <img class="official-photo official-photo--large" src="<?= esc(BASE_URL . '/uploads/' . $featured['image']) ?>" alt="<?= esc($featured['name']) ?>" width="128" height="128" loading="lazy">
+                    <?php else: ?>
+                        <span class="official-photo official-photo--large official-photo--initials" aria-hidden="true"><?= esc(mb_strtoupper(mb_substr($featured['name'], 0, 1))) ?></span>
+                    <?php endif; ?>
+                    <span class="official-name official-name--featured"><?= esc($featured['name']) ?></span>
+                    <span class="official-position"><?= esc($featured['position']) ?></span>
+                </div>
+            <?php endif; ?>
             <ul class="official-grid">
                 <?php foreach ($officials as $o): ?>
                     <li class="official-card">
@@ -450,53 +462,54 @@ require __DIR__ . '/partials/header.php';
         </article>
         <?php endif; ?>
 
-        <article class="about-card">
-            <div class="about-card-header">
-                <span class="about-card-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
-                </span>
-                <h3>Mission</h3>
+        <article class="about-card about-card--wide about-trio">
+            <div class="about-trio-item">
+                <div class="about-card-header">
+                    <span class="about-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                    </span>
+                    <h3>Mission</h3>
+                </div>
+                <p>
+                    To deliver responsive, transparent and accessible public
+                    service to every resident of <?= esc(BARANGAY_NAME) ?>, safeguarding
+                    the welfare of our constituents and promoting the sustainable
+                    development of our community.
+                </p>
             </div>
-            <p>
-                To deliver responsive, transparent, and accessible public
-                service to every resident of <?= esc(BARANGAY_NAME) ?> &mdash; safeguarding
-                the welfare of our constituents and promoting the sustainable
-                development of our community.
-            </p>
-        </article>
 
-        <article class="about-card">
-            <div class="about-card-header">
-                <span class="about-card-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                </span>
-                <h3>Vision</h3>
+            <div class="about-trio-item">
+                <div class="about-card-header">
+                    <span class="about-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    </span>
+                    <h3>Vision</h3>
+                </div>
+                <p>
+                    A progressive, peaceful and self-reliant barangay where every
+                    resident has access to efficient government services, quality
+                    education, a safe environment, and opportunities to thrive.
+                </p>
             </div>
-            <p>
-                A progressive, peaceful, and self-reliant barangay where every
-                resident has access to efficient government services, quality
-                education, a safe environment, and opportunities to thrive.
-            </p>
-        </article>
 
-        <article class="about-card about-card--wide about-card--highlight">
-            <div class="about-card-header">
-                <span class="about-card-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
-                </span>
-                <h3>About This Portal</h3>
+            <div class="about-trio-item">
+                <div class="about-card-header">
+                    <span class="about-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
+                    </span>
+                    <h3>About this portal</h3>
+                </div>
+                <p>
+                    This portal brings the census records and everyday transactions of <?= esc(BARANGAY_NAME) ?> online, so residents
+                    can request documents, track applications, take part in the
+                    census, reserve the barangay court and read announcements
+                    without a trip to the barangay hall for every step.
+                </p>
+                <p>
+                    It was developed as a capstone project by BSIT students of STI
+                    College Balayan, with the officials and staff of <?= esc(BARANGAY_NAME) ?>.
+                </p>
             </div>
-            <p>
-                This E-Services Portal was built to bring the census records and everyday transactions of <?= esc(BARANGAY_NAME) ?> online &mdash; so residents
-                can request documents, track applications, take part in the
-                community census, reserve the barangay court, and stay informed
-                through announcements, without needing to make a trip to the
-                barangay hall for every step.
-            </p>
-            <p>
-                It was developed as a capstone project by BSIT students of STI
-                College Balayan, in partnership with the officials and staff of <?= esc(BARANGAY_NAME) ?>.
-            </p>
         </article>
     </div>
 </section>
