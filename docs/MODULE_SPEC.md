@@ -104,6 +104,7 @@ in person by a BHW, who encodes on their behalf (`submitted_via =
 > name, role, a status chip, the dates and, for Not accepted, the reason). After sending, the resident lands on Reports
 > sent. A resident who cannot report sees one notice and no tabs. The notes about the census and about correcting
 > someone already on file were removed from the page; staff still compare a repeat report with the record.
+> A report that was **Not accepted** has a **Send again** button that opens the form filled with its answers (own reports only); it files a new report and keeps the old one.
 
 ### 1.1.4 Court Reservation
 Calendar shows real-time availability: booked dates, dates blocked for

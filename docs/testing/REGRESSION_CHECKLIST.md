@@ -823,6 +823,7 @@ scripts, not by clicking, so this is the real click-through.
       ID number and the sector markers are unchanged. Approving as a new resident adds them to the household with the
       right position and sitio.
 - [ ] After review, the resident's list shows **Approved** or **Not accepted** with the reviewer's reason.
+- [ ] A **Not accepted** report shows a **Send again** button. It opens Report a person with that report's answers filled in and a note above; sending creates a new waiting report and leaves the old one as it was. A waiting or approved report has no button, and `?again=` with someone else's report id (or an approved one) shows an empty form.
 - [ ] Switching off the Census e-service (Role Permissions) hides My Household too.
 
 ### M4. Census rounds

@@ -32,6 +32,23 @@ if ($resident) {
 }
 
 $tab = ($_GET['tab'] ?? 'report') === 'sent' ? 'sent' : 'report';
+
+// "Send again": open the form filled with one of this resident's own not-accepted reports.
+$again = false;
+$again_id = (int) ($_GET['again'] ?? 0);
+if ($again_id > 0 && !$old) {
+    foreach ($reports as $rep) {
+        if ((int) $rep['id'] === $again_id && $rep['verification_status'] === VERIFICATION_REJECTED) {
+            $d = json_decode((string) $rep['submitted_data'], true) ?: [];
+            foreach (['firstname', 'midname', 'lastname', 'dob', 'gender', 'civil_status', 'position_in_family', 'family_no', 'occupation', 'employment_status', 'educational_attainment', 'contact_no'] as $field) {
+                $old[$field] = (string) ($d[$field] ?? '');
+            }
+            $again = true;
+            $tab = 'report';
+            break;
+        }
+    }
+}
 $self = BASE_URL . '/modules/resident/household/index.php';
 
 $page_title = 'My Household | ' . BARANGAY_NAME;
@@ -53,6 +70,7 @@ require __DIR__ . '/../portal/partials/header.php';
     }
     .hh-wrap .btn-primary { background-color: var(--p-btn); border-color: var(--p-btn); }
     .hh-wrap .btn { min-height: 44px; }
+    .hh-again { margin-top: var(--spacing-12); }
     .hh-wrap .page-tabs { margin-bottom: var(--spacing-16); }
     .hh-wrap .page-tab { display: inline-flex; align-items: center; gap: var(--spacing-8); min-height: 44px; }
     .hh-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--p-border); border-radius: 999px; background: var(--color-surface-2); font-size: 13px; font-weight: var(--font-weight-bold); color: var(--color-text-light); }
@@ -124,6 +142,9 @@ require __DIR__ . '/../portal/partials/header.php';
     <?php if (!$check['ok']): ?>
         <div class="alert alert-info"><?= esc($check['message']) ?></div>
     <?php elseif ($tab === 'report'): ?>
+        <?php if ($again): ?>
+            <div class="alert alert-info" role="status">This is your earlier report, filled in again. Fix what the barangay mentioned, then send it.</div>
+        <?php endif; ?>
         <p class="hh-where">
             Reporting for household <strong><?= esc($check['household']['household_number']) ?></strong><?= $check['household']['address'] ? ' (' . esc($check['household']['address']) . ')' : '' ?>.
         </p>
@@ -265,6 +286,9 @@ require __DIR__ . '/../portal/partials/header.php';
                 </div>
                 <?php if ($st === VERIFICATION_REJECTED && !empty($d['_review_note'])): ?>
                     <div class="hh-reason"><strong>Reason from the barangay</strong><?= esc($d['_review_note']) ?></div>
+                <?php endif; ?>
+                <?php if ($st === VERIFICATION_REJECTED && $check['ok']): ?>
+                    <a href="<?= esc($self) ?>?tab=report&amp;again=<?= (int) $rep['id'] ?>" class="btn btn-secondary btn-sm hh-again">Send again</a>
                 <?php endif; ?>
             </div>
         <?php endforeach; ?>
