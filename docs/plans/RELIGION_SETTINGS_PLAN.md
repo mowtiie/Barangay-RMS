@@ -1,6 +1,6 @@
 # Religion as a drop-down with an editable list (census review, 2026-11)
 
-**Status:** PROPOSED 2026-11-08, not built. It comes from the resident Census page review. The new table, permission and settings
+**Status:** BUILT 2026-11 (phases 1 to 5; phase 3 needed no separate code because the census field reads `RELIGIONS`). Adviser sign-off still needed. It comes from the resident Census page review. The new table, permission and settings
 page are not in the approved data dictionary: confirm with the adviser.
 
 ## 1. What is asked

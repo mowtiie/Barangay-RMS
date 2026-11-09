@@ -172,6 +172,8 @@ work here; the System Administrator does NOT (see the role table above).
 - 2.8.7 Data Retention Periods and 2.6.2 Document Purposes are Settings pages (see MODULE_SPEC); the 2.2.1 to 2.3.3, 2.5.2, 2.6.2, 2.8.7 numbers are not in the approved spec, confirm with the adviser.
 - Registration location check (GPS point, Balibago boundary map, Location column): **removed 2026-11, per the defense panel** (`docs/plans/DEFENSE_FEEDBACK_PLAN.md` A4, D3). Residents are verified by ID photo and email code only. The written paper still describes it; confirm with the adviser.
 - Downtime copy: **removed 2026-11, per the defense panel** (`docs/plans/DEFENSE_FEEDBACK_PLAN.md` G9, D2). The written paper still describes it as 2.6.4; confirm with the adviser.
+- 2.8.9 Religions *(new, 2026-11, census review)*  Chairman/Secretary edit the religion drop-down (`religions.edit`, `modules/admin/religions/`,
+  `includes/religions.php`); "Other (please specify)" keeps typed answers. The `religions` table is not in the approved data dictionary, confirm with adviser.
 - 2.8.6 Sitios *(new, 2026-10)*  Chairman/Secretary manage the barangay's
   list of sitios (`barangay_settings.edit`); every sitio field is a drop-down
   of it (`includes/sitios.php`, `sitio_resolve()` validates). The `sitios`
