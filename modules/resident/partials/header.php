@@ -137,8 +137,8 @@ $nav_attr = static fn (string $key): string =>
                                 </div>
                             </div>
                         <?php else: ?>
-                            <a href="<?= esc($portal) ?>/register.php" class="btn btn-primary btn-sm">Register</a>
-                            <a href="<?= esc($portal) ?>/login-page.php" class="btn btn-secondary btn-sm" data-login-modal-trigger>Login</a>
+                            <a href="<?= esc($portal) ?>/register.php" class="btn btn-primary btn-sm">Create account</a>
+                            <a href="<?= esc($portal) ?>/login-page.php" class="btn btn-secondary btn-sm" data-login-modal-trigger>Log in</a>
                         <?php endif; ?>
                     </div>
                 </nav>
