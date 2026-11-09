@@ -35,6 +35,16 @@ write down who said it and when.
       Also ask about the System Users to Staff Accounts rename (done 2026-10-13) and about Chairman approval for privileged accounts (proposed, not built).
 - [ ] **Consent record** for registration (`resident_records.consent_version`, `consent_at`): built; it needs the adviser's OK
       on the two columns.
+- [ ] **Schema additions from the defense feedback (2026-11)**, none in the approved data dictionary: `civil_statuses` (G2),
+      `rejection_reasons`, `id_screenings` (ID screening), `households.usual_residents` (C5), `blotters.fee_amount` and
+      `fee_paid_at` (G10), the vaccine date and brand columns (G5), the Postal Code columns, and the Credit/Debit Card payment
+      type (G8). The stored registration GPS columns were dropped (A4, D3): the written paper still describes the location
+      check and Downtime Copy (2.6.4), so the paper needs the same edit.
+- [ ] **Proposed, not built, needs a yes first**: a `religions` table and `religions.edit` permission
+      (`docs/plans/RELIGION_SETTINGS_PLAN.md`), the walk-in resident registration for BHW (G7), ID validation
+      (`docs/plans/ID_VALIDATION_PLAN.md` §11), and the public-site redesign (`docs/plans/PUBLIC_SITE_PLAN.md`).
+- [ ] **Panel "maybe" items still undecided**: R2, R3 (Resident Records add, view, edit, weed, archive), Q4 (waive fee),
+      T5, T6 (court pricing by time, minimum or maximum time).
 - [ ] **Backup Restore runs SQL by design** (audit item D1 in `docs/testing/SQLI_AUDIT.md`). Decide how to explain
       it, and do not click Restore during the demo.
 
@@ -77,6 +87,17 @@ write down who said it and when.
       - [ ] `drop-round-ranges.php --apply` (removes the unused old table)
       - [ ] `migrate-tighten-roles.php --apply` (one time)
       - [ ] `migrate-permissions.php --apply` (optional: new permissions take their defaults without it)
+      - [ ] Not sure which ones the live database has? Dry-run them all, then apply only those that print "would":
+            `for f in scripts/migrations/*.php; do echo "== $f"; php "$f"; done`
+            (older migrations, such as `migrate-otp.php`, `migrate-name-split.php` and `migrate-court-payment.php`, are not
+            listed above because a database set up after October already has them; `migrate-court-revision.php` prints
+            "would" in two lines that are only status messages).
+      - [ ] Order for a database from before November: `migrate-payment-methods`, `migrate-id-screening`,
+            `migrate-usual-residents`, `migrate-blotter-fee`, `migrate-civil-statuses`, `migrate-vaccine-details`,
+            `migrate-postal-code`, `migrate-position-other`, `migrate-rejection-reasons`, then `migrate-drop-location`
+            last (after the backup, because it erases data).
+      - [ ] If `sse-check.php` was ever copied to the live web root (`scripts/diagnostics/sse-check.php` is the repo copy),
+            delete the live copy through cPanel File Manager.
 - [ ] The live database matches `docs/DATABASE_SCHEMA.sql` (no missing column errors when you click through).
 
 ### Settings on the live site
