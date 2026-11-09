@@ -51,8 +51,9 @@ $services = [
     [
         'icon'  => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M8 13h8"></path><path d="M8 17h5"></path>',
         'title' => 'Document Request',
-        'desc'  => 'Get a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID online, issued right away, and print your own copies.',
+        'desc'  => 'Get a Barangay Clearance, Certificate of Indigency, Certificate of Residency or Barangay ID online, issued right away, and print your own copies.',
         'href'  => BASE_URL . '/modules/resident/document-request/index.php',
+        'button' => 'Request a document',
         'flag'  => 'eservice.document_request',
         'login' => true,
     ],
@@ -61,21 +62,23 @@ $services = [
         'title' => 'Census',
         'desc'  => 'Help us keep barangay records accurate and up to date by answering the resident census.',
         'href'  => BASE_URL . '/modules/resident/survey/index.php',
+        'button' => 'Take the census',
         'flag'  => 'eservice.survey',
         'login' => true,
     ],
     [
         'icon'  => '<rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path><path d="M8 15h2"></path><path d="M14 15h2"></path>',
         'title' => 'Court Reservation',
-        'desc'  => 'Reserve the barangay court/hall for your event. See open dates and submit a request.',
+        'desc'  => 'Reserve the barangay court for your event. See the open dates and book online.',
         'href'  => BASE_URL . '/modules/resident/court-reservation/index.php',
+        'button' => 'Reserve the court',
         'flag'  => 'eservice.court_reservation',
         'login' => true,
     ],
     [
         'icon'  => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path>',
         'title' => 'Verify a Document',
-        'desc'  => 'Confirm a released barangay document is genuine using its QR code or reference code.',
+        'desc'  => 'Confirm a released barangay document is genuine, using its QR code or reference code. No account needed.',
         'href'  => BASE_URL . '/modules/verify-document.php',
         'button' => 'Verify a document',
         'flag'  => null,
@@ -218,6 +221,44 @@ require __DIR__ . '/partials/header.php';
         text-wrap: balance;
     }
 
+    .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--spacing-12);
+        margin-top: var(--spacing-24);
+    }
+
+    .hero-actions .btn {
+        min-height: 44px;
+        padding: 0 var(--spacing-24);
+        font-size: var(--font-size-base);
+        font-weight: 700;
+    }
+
+    .hero-actions .hero-btn-main {
+        background: #10b981;
+        border-color: #10b981;
+        color: #052e1f;
+    }
+
+    .hero-actions .hero-btn-line {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        color: var(--color-white);
+    }
+
+    .hero-verify {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        margin-top: var(--spacing-8);
+        color: #bcd3ff;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
     .hero-description {
         font-size: var(--font-size-large);
         max-width: 600px;
@@ -252,6 +293,10 @@ require __DIR__ . '/partials/header.php';
         .hero-description {
             font-size: var(--font-size-base);
         }
+
+        .hero-actions .btn {
+            width: 100%;
+        }
     }
 
     @media (min-width: 768px) {
@@ -277,8 +322,7 @@ require __DIR__ . '/partials/header.php';
 <?php /* No barangay name here: the top bar right above already says
          "Barangay Balibago" / "Lian, Batangas". The headline says what
          the portal does instead; a logged-in resident gets a personal
-         greeting as the headline. No buttons on purpose (user decision,
-         2026-10-04), the Services cards are the next thing on the page. */ ?>
+         greeting as the headline. Only a guest gets the buttons. */ ?>
 <div class="hero">
     <div class="hero-content">
         <?php if ($is_resident): ?>
@@ -290,16 +334,23 @@ require __DIR__ . '/partials/header.php';
             Request documents, reserve the court, and get community updates,
             online.
         </p>
+        <?php if (!$is_resident): ?>
+            <div class="hero-actions">
+                <a href="<?= esc(BASE_URL) ?>/modules/resident/register.php" class="btn hero-btn-main">Create account</a>
+                <a href="<?= esc(BASE_URL) ?>/modules/resident/login-page.php" class="btn hero-btn-line" data-login-modal-trigger>Log in</a>
+            </div>
+            <a href="<?= esc(BASE_URL) ?>/modules/verify-document.php" class="hero-verify">Verify a document</a>
+        <?php endif; ?>
     </div>
 </div>
 
 <section id="services" class="home-section reveal-on-scroll">
     <div class="page-header">
-        <h2>Our E-Services</h2>
+        <h2>Our services</h2>
         <p class="text-muted">
             <?= $is_resident
                 ? 'Everything you need from the barangay, in one place.'
-                : 'Everything you need from the barangay, available online. Log in or register to get started.' ?>
+                : 'Everything you need from the barangay, online. Log in or create an account to get started.' ?>
         </p>
     </div>
 
@@ -337,7 +388,7 @@ require __DIR__ . '/partials/header.php';
                 <p><?= esc($service['desc']) ?></p>
 
                 <?php if ($service_on): ?>
-                    <span class="service-card-cta" aria-hidden="true"><?= esc($service['button'] ?? 'Get started') ?> &rarr;</span>
+                    <span class="service-card-cta" aria-hidden="true"><?= esc($service['button']) ?> &rarr;</span>
                 <?php endif; ?>
             </article>
         <?php endforeach; ?>
