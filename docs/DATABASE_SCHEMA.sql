@@ -358,7 +358,10 @@ CREATE TABLE resident_records (
   archive DATETIME NULL,
   CONSTRAINT fk_resident_household FOREIGN KEY (household_id) REFERENCES households(id),
   CONSTRAINT fk_resident_verified_by FOREIGN KEY (verified_by) REFERENCES users(id),
-  CONSTRAINT fk_resident_status_updated_by FOREIGN KEY (status_updated_by) REFERENCES users(id)
+  CONSTRAINT fk_resident_status_updated_by FOREIGN KEY (status_updated_by) REFERENCES users(id),
+  KEY idx_resident_name_dob (lastname, firstname, dob),  -- 2026-11 database review (migrate-indexes.php)
+  KEY idx_resident_natid (national_id_no),
+  KEY idx_resident_dob (dob)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -665,7 +668,9 @@ CREATE TABLE document_request (
   CONSTRAINT fk_docreq_purpose FOREIGN KEY (purpose_id) REFERENCES document_purpose(id),
   CONSTRAINT fk_docreq_issued_by FOREIGN KEY (issued_by) REFERENCES users(id),
   CONSTRAINT fk_docreq_revoked_by FOREIGN KEY (revoked_by) REFERENCES users(id),
-  CONSTRAINT fk_docreq_signatory FOREIGN KEY (signatory_id) REFERENCES document_signatories(id)
+  CONSTRAINT fk_docreq_signatory FOREIGN KEY (signatory_id) REFERENCES document_signatories(id),
+  UNIQUE KEY uq_docreq_qr (qr_code_value),              -- 2026-11 database review (migrate-indexes.php)
+  KEY idx_docreq_paymongo (paymongo_link_id)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -777,7 +782,8 @@ CREATE TABLE user_logs (
   description TEXT NOT NULL,
   log_date DATETIME DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_logs_user FOREIGN KEY (user_id) REFERENCES users(id),
-  CONSTRAINT fk_logs_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id) ON DELETE SET NULL
+  CONSTRAINT fk_logs_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id) ON DELETE SET NULL,
+  KEY idx_logs_date (log_date)                            -- 2026-11 database review (migrate-indexes.php)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -873,7 +879,8 @@ CREATE TABLE court_reservations (
   CONSTRAINT fk_court_cancelled_by FOREIGN KEY (cancelled_by) REFERENCES users(id),
   CONSTRAINT fk_court_refunded_by FOREIGN KEY (refunded_by) REFERENCES users(id),
   UNIQUE KEY uq_court_active_slot (slot_lock),
-  UNIQUE KEY uq_court_ref_code (ref_code)
+  UNIQUE KEY uq_court_ref_code (ref_code),
+  KEY idx_court_paymongo (paymongo_link_id)              -- 2026-11 database review (migrate-indexes.php)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -948,6 +955,7 @@ CREATE TABLE survey_submissions (
   verified_date DATETIME NULL,
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_survey_submitter (submitted_by_resident_id),
+  INDEX idx_survey_status (verification_status),          -- 2026-11 database review (migrate-indexes.php)
   CONSTRAINT fk_survey_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id),
   CONSTRAINT fk_survey_submitter FOREIGN KEY (submitted_by_resident_id) REFERENCES resident_records(id),
   CONSTRAINT fk_survey_verifier FOREIGN KEY (verified_by) REFERENCES users(id)
@@ -980,7 +988,8 @@ CREATE TABLE survey_duplicates (
   INDEX idx_dup_submitter (submitted_by_resident_id),
   CONSTRAINT fk_dup_submitter FOREIGN KEY (submitted_by_resident_id) REFERENCES resident_records(id),
   CONSTRAINT fk_dup_match FOREIGN KEY (match_resident_id) REFERENCES resident_records(id),
-  CONSTRAINT fk_dup_resolver FOREIGN KEY (resolved_by) REFERENCES users(id)
+  CONSTRAINT fk_dup_resolver FOREIGN KEY (resolved_by) REFERENCES users(id),
+  CONSTRAINT chk_dup_json CHECK (JSON_VALID(submitted_data))  -- 2026-11 database review (migrate-indexes.php)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -1232,7 +1241,8 @@ CREATE TABLE login_attempts (
   username VARCHAR(50) NOT NULL,
   ip_address VARCHAR(45) NOT NULL,      -- fits an IPv6 address
   attempt_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_login_attempts_lookup (username, ip_address, attempt_time)
+  INDEX idx_login_attempts_lookup (username, ip_address, attempt_time),
+  INDEX idx_login_attempts_ip (ip_address, attempt_time)  -- 2026-11 database review (migrate-indexes.php)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------
