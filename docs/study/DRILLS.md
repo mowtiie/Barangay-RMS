@@ -341,7 +341,7 @@ Two places (verified by search):
 - `assets/js/ui.js`: `const PASSWORD_MIN = 8;` JavaScript cannot read a PHP constant, so the browser checklist (`At least N characters`) has its own copy, with a comment that says to keep them equal.
 
 Lesson: a rule that exists in the browser **and** the server has two sources. Change the PHP constant and forget `ui.js`, and the checklist says 8 while the server demands 10. Search for both `INPUT_PASSWORD_MIN` and `PASSWORD_MIN`.
-Note that the Backup passphrase (`backup-controller.php`) has its own separate 8 and is a different rule; ask whether the panel means it. The server constant is the real enforcement; the browser copy keeps the form honest.
+The server constant is the real enforcement; the browser copy keeps the form honest.
 
 ### D4. Explain `handle_add()`
 In order:

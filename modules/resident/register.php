@@ -41,6 +41,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         die('Your session expired or this form was submitted incorrectly. Please go back and try again.');
     }
 
+    if (register_is_throttled()) {
+        error_log('Registration throttled: ip=' . login_client_ip());
+        http_response_code(429);
+        die('Too many registration attempts from this connection. Please try again in an hour, or register at the Barangay Hall.');
+    }
+    record_register_attempt();
+
     // ---------------------------------------------------------------
     // SERVER-SIDE VALIDATION
     // The registration form also has client-side JS validation (see

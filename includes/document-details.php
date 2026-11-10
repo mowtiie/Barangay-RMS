@@ -109,27 +109,6 @@ function docreq_pending_blotters(PDO $pdo, string $firstname, string $lastname):
     return $out;
 }
 
-/**
- * A Barangay ID's saved photo (a Resident Records photo, uploads/
- * resident-ids/) as a data: URI, or null if there's none, the path isn't
- * one, or the file is gone; the card then prints a "paste photo" box.
- */
-function docreq_photo_data_uri(?string $relativePath): ?string
-{
-    if (!$relativePath || str_contains($relativePath, '..') || !str_starts_with($relativePath, 'resident-ids/')) {
-        return null;
-    }
-    $full = dirname(__DIR__) . '/uploads/' . $relativePath;
-    if (!is_file($full)) {
-        return null;
-    }
-    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($full);
-    if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
-        return null;
-    }
-    return 'data:' . $mime . ';base64,' . base64_encode((string) file_get_contents($full));
-}
-
 /** Age in whole years on $on (Y-m-d...), or null if the birth date is unknown. */
 function docreq_age_on(?string $dob, ?string $on): ?int
 {

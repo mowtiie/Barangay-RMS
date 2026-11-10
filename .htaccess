@@ -3,6 +3,12 @@
     Deny from all
 </FilesMatch>
 
+# Project notes and config templates: they describe the roles, modules and settings, and are not part of the site.
+<FilesMatch "^(CLAUDE\.md|README\.md|\.env\.example|\.gitignore)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
 <FilesMatch "\.git">
     Order allow,deny
     Deny from all
@@ -28,6 +34,9 @@ RewriteEngine On
 # blocks it. mod_rewrite operates on the full request path, so this
 # catches it: any URL with .git as a path segment, anywhere.
 RewriteRule (^|/)\.git(/|$) - [F,L]
+# Same for the Claude Code settings folder and the design mockups, which are not part of the site either.
+RewriteRule (^|/)\.claude(/|$) - [F,L]
+RewriteRule ^mockups(/|$) - [F,L]
 
 # ---------------------------------------------------------------------
 # Phase 12A  force HTTPS on the deployed/tunnelled site, WITHOUT
@@ -80,9 +89,17 @@ Options -Indexes
 
 Header set X-Content-Type-Options "nosniff"
 Header set X-Frame-Options "SAMEORIGIN"
-Header set X-XSS-Protection "1; mode=block"
 Header set Referrer-Policy "strict-origin-when-cross-origin"
+# Content-Security-Policy: every script, style, font and image comes from this site (Quill is in assets/js/vendor/), so
+# anything injected that points elsewhere will not load. 'unsafe-inline' stays because the pages use inline <script> and
+# style blocks; removing it would need nonces on every page. data: is for embedded photos, seals and QR codes, blob: for
+# upload previews. object-src 'self' keeps the ID PDF viewer (serve-id.php). No form-action: the PayMongo checkout
+# redirect after a form post would be blocked by it.
+Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'self'; base-uri 'self'; frame-ancestors 'self'"
 Header set X-Robots-Tag "noindex, nofollow" env=ROBOTS_NOINDEX
+# HSTS: browsers honour it only on an HTTPS response, so plain http://localhost is unaffected. No includeSubDomains: other
+# subdomains of the live domain are not ours to force onto HTTPS.
+Header always set Strict-Transport-Security "max-age=31536000"
 
 # ---------------------------------------------------------------------
 # Static assets (CSS/JS): revalidate on every request.

@@ -143,7 +143,7 @@ $unread_count += count($unseen_docreqs) + count($unseen_reservations);
             </div>
             <nav class="navbar-menu resident-portal-menu">
                 <a href="<?= esc($portal) ?>/profile/index.php" class="navbar-identity" title="<?= esc($_SESSION['username'] ?? 'Resident') ?>"><span class="navbar-identity-label"><?= esc($_SESSION['username'] ?? 'Resident') ?></span></a>
-                <a href="<?= esc($portal) ?>/login.php?logout=1">Log out</a>
+                <a href="<?= esc(logout_url('resident')) ?>">Log out</a>
             </nav>
             <button class="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="portal-sidebar">
                 <span></span>

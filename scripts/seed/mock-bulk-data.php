@@ -12,6 +12,11 @@
  * Only defines functions; it must be called inside the caller's transaction.
  */
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit("This script is command-line only.\n");
+}
+
 require_once __DIR__ . '/mock-roster-data.php';   // 2026-10-09: families, facilities, survey rounds, CBMR, household reports
 
 function mk_rnd(int $a, int $b): int { return mt_rand($a, $b); }

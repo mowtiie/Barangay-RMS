@@ -48,38 +48,30 @@ function require_login(): void {
         exit;
     }
 
+    // A resident's user_id is a resident_records.id, not a users.id. Letting it through would show and act on whichever staff
+    // account shares that number (profile, remembered devices, audit rows written in that staff member's name).
+    if (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT) {
+        header('Location: ' . resident_landing_url());
+        exit;
+    }
+
     // H3, re-validate a STAFF session against its live account, so an
     // archived or demoted staff member loses access within the minute
     // instead of riding their cached role until the idle timeout.
-    // Residents live in resident_records and are handled by
-    // require_resident_login() below, so skip them here.
-    if (($_SESSION['user_access'] ?? null) !== ROLE_RESIDENT) {
-        revalidate_staff_session();
+    revalidate_staff_session();
 
-        // First login (or a new notice version, or a temporary password): nothing else opens until it is dealt with.
-        if (!empty($_SESSION['staff_notice_pending']) && !defined('STAFF_NOTICE_PAGE')) {
-            header('Location: ' . BASE_URL . '/modules/admin/first-login.php');
-            exit;
-        }
-
-        // Piggybacks the "is a scheduled backup overdue" check onto
-        // staff traffic only, never resident-facing pages, see
-        // includes/backup-helper.php's AUTOMATIC BACKUPS section. A
-        // no-op unless .env's BACKUP_AUTO_INTERVAL_HOURS is set, and
-        // throttled even then so this costs almost nothing per request.
-        global $pdo;
-        maybe_run_automatic_backup($pdo, (int) $_SESSION['user_id']);
-
-        // Same idea for the daily data-retention cleanup: a fallback for
-        // hosts without cron, throttled per session, a no-op when it
-        // already ran in the last 24h or DATA_RETENTION_ENABLED=0.
-        maybe_run_data_retention($pdo);
-
-        // Sends any queued payment-acknowledgement emails: a fallback for
-        // hosts without the every-5-minutes cron. Throttled per session;
-        // a single cheap query when nothing is queued.
-        maybe_send_queued_emails($pdo);
+    // First login (or a new notice version, or a temporary password): nothing else opens until it is dealt with.
+    if (!empty($_SESSION['staff_notice_pending']) && !defined('STAFF_NOTICE_PAGE')) {
+        header('Location: ' . BASE_URL . '/modules/admin/first-login.php');
+        exit;
     }
+
+    // Fallbacks for hosts without cron, on staff traffic only, each throttled and a no-op when switched off:
+    // the scheduled backup (BACKUP_AUTO_INTERVAL_HOURS), the daily data-retention cleanup, queued payment emails.
+    global $pdo;
+    maybe_run_automatic_backup($pdo, (int) $_SESSION['user_id']);
+    maybe_run_data_retention($pdo);
+    maybe_send_queued_emails($pdo);
 }
 
 /**

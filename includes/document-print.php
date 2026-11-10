@@ -15,7 +15,7 @@
 
 require_once __DIR__ . '/barangay-settings.php'; // seal_barangay / seal_municipal
 require_once __DIR__ . '/document-signatory.php'; // the signatory frozen on the document + the seal images
-require_once __DIR__ . '/document-details.php';   // DOCREQ_DOCTYPE_*, docreq_photo_data_uri(), docreq_age_on()
+require_once __DIR__ . '/document-details.php';   // DOCREQ_DOCTYPE_*, docreq_age_on()
 
 /** The place line used in the wording and on the ID. */
 const DOCREQ_PRINT_PLACE = 'Barangay Balibago, Lian, Batangas';
@@ -253,7 +253,7 @@ function render_document_printout(array $r, string $back_url, array $copies = []
 
         <?php else: ?>
             <?php
-            $photo = docreq_photo_data_uri($r['photo_path'] ?? null);
+            $photo = resident_photo_data_uri($r['photo_path'] ?? null);
             $card_name = mb_strtoupper($r['lastname']) . ', ' . $r['firstname'] . ($r['midname'] ? ' ' . mb_substr($r['midname'], 0, 1) . '.' : '');
             ?>
             <div class="page id-page">

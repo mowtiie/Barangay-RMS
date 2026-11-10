@@ -238,6 +238,22 @@ function create_session(int $user_id, string $username, string $user_access, ?st
 }
 
 /**
+ * The Log out link for 'staff' or 'resident'. It carries the session's CSRF token, so another site cannot sign a user out
+ * with a plain link or image. The token in the URL dies with the session it logs out.
+ */
+function logout_url(string $type): string
+{
+    $page = $type === 'staff' ? '/modules/admin/login.php' : '/modules/resident/login.php';
+    return BASE_URL . $page . '?logout=1&token=' . urlencode(generate_csrf_token());
+}
+
+/** A ?logout=1 request carrying this session's token (see logout_url()). */
+function logout_request_valid(): bool
+{
+    return isset($_GET['logout']) && verify_csrf_token(is_string($_GET['token'] ?? null) ? $_GET['token'] : null);
+}
+
+/**
  * Logs the current user out: wipes all session data, expires the
  * session cookie in the browser, destroys the session server-side, and
  * redirects to a login page. Always call this instead of just doing
@@ -280,38 +296,25 @@ function destroy_session(?string $redirect_url = null): void {
 }
 
 // =====================================================================
-// LOGIN RATE LIMITING (Phase 11: H2 from the security audit)
+// LOGIN RATE LIMITING
 // =====================================================================
-// Neither login page counted failed attempts, so an attacker could
-// guess passwords against `admin` / `chairman` / a known resident
-// username at full speed, Argon2id slows each try but is not a
-// control. These helpers back both modules/admin/login.php and
-// modules/resident/login.php with a shared throttle:
-//
-//   - every FAILED attempt writes a row to login_attempts, keyed by
-//     whatever was typed into the login field (username or email, since
-//     2026-09, see get_user_from_db()/get_resident_from_db()) + the
-//     client IP;
-//   - once LOGIN_LOCKOUT_THRESHOLD failures land within
-//     LOGIN_LOCKOUT_WINDOW_MINUTES for that identifier+IP pair, further
-//     attempts are refused *before* verify_password() even runs;
-//   - a successful login clears that pair's rows.
-//
-// NOTE: someone who alternates typing their username and their email
-// across failed attempts gets up to 5 tries on EACH string rather than
-// 5 total, the login_attempts.username column stores the raw submitted
-// string either way, so it's a literal-string match, not "same account."
-// Not worth solving: the IP half of the key still bounds a real attack,
-// and resolving "these two strings are the same account" here would mean
-// running get_user_from_db()/get_resident_from_db() before the throttle
-// check, which defeats the point of checking the throttle first.
-//
-// Keyed on identifier+IP (not identifier alone) so nobody can lock a real
-// user out just by knowing their username or email, the legitimate user comes
-// from a different IP and is unaffected.
+// Every FAILED login (and wrong code) writes a login_attempts row keyed by what was typed in the login field plus the
+// client IP. Within LOGIN_LOCKOUT_WINDOW_MINUTES, further attempts are refused before verify_password() runs when any of
+// these is reached: 5 for that identifier+IP, 20 for the identifier from any IP, 30 from the IP for any identifier.
+// A successful login clears only its own identifier+IP rows.
+// The identifier is the literal string typed, so a username and its email count separately; resolving them to one account
+// would need the account lookup before the throttle, which defeats checking the throttle first.
+// Trade-off of the account-wide limit: someone who knows a username can lock that account for 15 minutes with 20 wrong
+// tries. The high threshold keeps that rare; the per-IP limits alone could not stop guessing from many IPs.
 
 const LOGIN_LOCKOUT_THRESHOLD = 5;
 const LOGIN_LOCKOUT_WINDOW_MINUTES = 15;
+// Wider limits on top of identifier+IP (2026-11 security review): one account guessed from many IPs, and one IP spraying
+// many accounts. Set high enough that a mobile carrier's shared IP or a stranger mistyping someone's name rarely trips them.
+const LOGIN_LOCKOUT_ACCOUNT_THRESHOLD = 20;
+const LOGIN_LOCKOUT_IP_THRESHOLD = 30;
+// Keys in login_attempts that are not login identifiers (they start with '#', which no username or email can).
+const REGISTER_ATTEMPT_KEY = '#register';
 
 /**
  * The client's IP, clamped to the column width. We deliberately use
@@ -327,11 +330,15 @@ function login_client_ip(): string
 }
 
 /**
- * True when the given username + the current client IP have racked up
- * at least LOGIN_LOCKOUT_THRESHOLD failed attempts inside the rolling
- * LOGIN_LOCKOUT_WINDOW_MINUTES window. Call this BEFORE get_user_from_db()
- * / verify_password().
+ * What to write to the PHP error log for a typed login identifier: a short fingerprint, never the text. People sometimes
+ * type their password into the username box. The same string always gives the same fingerprint, so repeats still line up.
  */
+function login_log_identifier(string $identifier): string
+{
+    return 'id#' . substr(hash('sha256', mb_strtolower(trim($identifier))), 0, 12);
+}
+
+/** Any of the three limits above reached for this identifier and the current IP. Call BEFORE get_user_from_db(). */
 function login_is_locked_out(string $username): bool
 {
     global $pdo;
@@ -340,13 +347,43 @@ function login_is_locked_out(string $username): bool
     // expression, nothing interpolated into the SQL.
     $cutoff = date('Y-m-d H:i:s', time() - LOGIN_LOCKOUT_WINDOW_MINUTES * 60);
 
-    $stmt = $pdo->prepare(
-        'SELECT COUNT(*) FROM login_attempts
-         WHERE username = ? AND ip_address = ? AND attempt_time > ?'
-    );
-    $stmt->execute([substr($username, 0, 50), login_client_ip(), $cutoff]);
+    $key = substr($username, 0, 50);
+    $ip = login_client_ip();
 
-    return (int) $stmt->fetchColumn() >= LOGIN_LOCKOUT_THRESHOLD;
+    $stmt = $pdo->prepare(
+        "SELECT
+            COALESCE(SUM(username = ? AND ip_address = ?), 0),
+            COALESCE(SUM(username = ?), 0),
+            COALESCE(SUM(ip_address = ? AND username NOT LIKE '#%'), 0)
+         FROM login_attempts
+         WHERE attempt_time > ? AND (username = ? OR ip_address = ?)"
+    );
+    $stmt->execute([$key, $ip, $key, $ip, $cutoff, $key, $ip]);
+    [$pair, $account, $from_ip] = array_map('intval', $stmt->fetch(PDO::FETCH_NUM));
+
+    return $pair >= LOGIN_LOCKOUT_THRESHOLD
+        || $account >= LOGIN_LOCKOUT_ACCOUNT_THRESHOLD
+        || $from_ip >= LOGIN_LOCKOUT_IP_THRESHOLD;
+}
+
+const REGISTER_HOURLY_LIMIT = 10;
+
+/**
+ * Registration attempts from this IP in the last hour have reached REGISTER_HOURLY_LIMIT. Checked before the ID upload is
+ * stored or screened, so an anonymous loop cannot fill the disk or run OCR on every request. Rows live in login_attempts
+ * under REGISTER_ATTEMPT_KEY, which the login limits ignore.
+ */
+function register_is_throttled(): bool
+{
+    global $pdo;
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE username = ? AND ip_address = ? AND attempt_time > ?');
+    $stmt->execute([REGISTER_ATTEMPT_KEY, login_client_ip(), date('Y-m-d H:i:s', time() - 3600)]);
+    return (int) $stmt->fetchColumn() >= REGISTER_HOURLY_LIMIT;
+}
+
+function record_register_attempt(): void
+{
+    record_failed_login(REGISTER_ATTEMPT_KEY);
 }
 
 /**

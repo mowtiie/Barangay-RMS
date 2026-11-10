@@ -15,8 +15,20 @@
 // runtime: cookies are locked to HTTPS-only once this actually runs on
 // the production domain (CLAUDE.md requires SSL/HTTPS for deployment),
 // but local dev over http keeps working.
-$is_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-    || (($_SERVER['SERVER_PORT'] ?? null) == 443);
+// X-Forwarded-Proto counts too: behind a TLS-terminating proxy (ngrok, a shared host's balancer) Apache sees plain http,
+// and the cookies would otherwise go out without Secure. Trusting the header is safe here: a forged "https" can only
+// add Secure, which breaks the forger's own session, never anyone else's. The root .htaccess trusts it the same way.
+function request_is_https(): bool
+{
+    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['SERVER_PORT'] ?? null) == 443)
+        || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+}
+
+$is_https = request_is_https();
+
+// Refuse a session id the server never issued, so a planted cookie value cannot become someone's session.
+ini_set('session.use_strict_mode', '1');
 
 // ---------------------------------------------------------------------
 // Cookie settings, MUST be set before session_start()

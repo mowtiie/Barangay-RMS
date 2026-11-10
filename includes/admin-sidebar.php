@@ -167,7 +167,7 @@ function admin_landing_url(): string
             return $base . $item['path'];
         }
     }
-    return $base . '/modules/admin/login.php?logout=1';
+    return logout_url('staff');
 }
 
 /**

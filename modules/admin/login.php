@@ -5,10 +5,9 @@ require_once __DIR__ . '/../../includes/document-signatory.php'; // document_ima
 
 $login_seal = barangay_seal_src();
 
-// Support ?logout=1 (e.g. a "Logout" link elsewhere pointing here) by
-// destroying the session before anything else runs. destroy_session()
-// redirects and exits on its own.
-if (isset($_GET['logout'])) {
+// Log out (logout_url('staff')): only with this session's token. Without it the login page just shows, so a link on
+// another site cannot sign anyone out. destroy_session() redirects and exits.
+if (logout_request_valid()) {
     destroy_session();
 }
 
@@ -42,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // loop gets no useful signal and no compute out of us.
         $error = 'Too many failed login attempts. Please wait '
             . LOGIN_LOCKOUT_WINDOW_MINUTES . ' minutes and try again.';
-        error_log('Login lockout (staff): identifier=' . $identifier . ' ip=' . login_client_ip());
+        error_log('Login lockout (staff): identifier=' . login_log_identifier($identifier) . ' ip=' . login_client_ip());
     } else {
         // get_user_from_db() uses a PDO prepared statement, whatever
         // the user typed is never concatenated into SQL, so there's no
@@ -92,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // NOT NULL with a foreign key to users.id). Falling back
             // to PHP's own error log instead of silently dropping this
             //  see the GOTCHA note on log_activity() in helpers.php.
-            error_log('Failed login attempt for unknown identifier: ' . $identifier);
+            error_log('Failed login attempt for unknown identifier: ' . login_log_identifier($identifier));
         }
     }
 }

@@ -344,6 +344,34 @@ function backup_storage_dir(): string
     return $dir;
 }
 
+const BACKUP_TEMP_PREFIX = 'brms_';
+
+/**
+ * A scratch file for a plaintext dump or the DB-password options file. Kept in backup_storage_dir() (web access denied,
+ * owned by the app) rather than the shared system temp folder, where other accounts on a shared host may read it.
+ * Downloads only serve *.sql.enc, so these names are never downloadable. Callers unlink it in a finally block;
+ * backup_sweep_temp() removes any left behind by a crash.
+ */
+function backup_private_tempfile(string $kind): string
+{
+    $path = tempnam(backup_storage_dir(), BACKUP_TEMP_PREFIX . $kind . '_');
+    if ($path === false) {
+        throw new RuntimeException('Could not create a temporary file in the backup folder.');
+    }
+    @chmod($path, 0600);
+    return $path;
+}
+
+/** Deletes scratch files older than an hour (a crashed backup or restore). */
+function backup_sweep_temp(): void
+{
+    foreach (glob(backup_storage_dir() . '/' . BACKUP_TEMP_PREFIX . '*') ?: [] as $f) {
+        if (is_file($f) && filemtime($f) < time() - 3600) {
+            @unlink($f);
+        }
+    }
+}
+
 /** A fresh backup filename, timestamped so history sorts naturally. Every
  * file this app writes to backup_storage_dir() is now an encrypted
  * backup (see the ENCRYPTION section above), hence the .sql.enc extension. */
@@ -371,12 +399,11 @@ function backup_cnf_quote(string $value): string
 /**
  * Write a throwaway [client] options file for mysqldump/mysql to read
  * their connection details from. Caller MUST unlink() the returned path
- * when done, these live in the system temp dir only for the duration
- * of one shell_exec() call.
+ * right after its one shell_exec() call.
  */
 function backup_write_options_file(array $db): string
 {
-    $path = tempnam(sys_get_temp_dir(), 'brms_cnf_');
+    $path = backup_private_tempfile('cnf');
     $contents = "[client]\n"
         . 'host=' . backup_cnf_quote($db['host']) . "\n"
         . 'user=' . backup_cnf_quote($db['user']) . "\n"
@@ -421,21 +448,30 @@ function backup_write_options_file(array $db): string
 function backup_run(PDO $pdo, string $mode, string $passphrase, string $prefix = 'backup'): array
 {
     $method = backup_method();
-    $tmp_path = tempnam(sys_get_temp_dir(), 'brms_bak_');
-
-    $result = $method === 'mysqldump'
-        ? backup_run_mysqldump(backup_db_config(), $tmp_path)
-        : backup_run_php_native($pdo, backup_db_config()['name'], $tmp_path);
-
-    if (!$result['ok']) {
-        @unlink($tmp_path);
-        return ['ok' => false, 'file_name' => null, 'method' => $method, 'error' => $result['error']];
+    backup_sweep_temp();
+    try {
+        $tmp_path = backup_private_tempfile('bak');
+    } catch (RuntimeException $e) {
+        return ['ok' => false, 'file_name' => null, 'method' => $method, 'error' => $e->getMessage()];
     }
 
-    $file_name = backup_new_filename($prefix);
-    $full_path = backup_storage_dir() . '/' . $file_name;
-    $enc = backup_encrypt_file($tmp_path, $full_path, $mode, $passphrase);
-    @unlink($tmp_path);
+    try {
+        $result = $method === 'mysqldump'
+            ? backup_run_mysqldump(backup_db_config(), $tmp_path)
+            : backup_run_php_native($pdo, backup_db_config()['name'], $tmp_path);
+
+        if (!$result['ok']) {
+            return ['ok' => false, 'file_name' => null, 'method' => $method, 'error' => $result['error']];
+        }
+
+        $file_name = backup_new_filename($prefix);
+        $full_path = backup_storage_dir() . '/' . $file_name;
+        $enc = backup_encrypt_file($tmp_path, $full_path, $mode, $passphrase);
+    } catch (RuntimeException $e) {
+        return ['ok' => false, 'file_name' => null, 'method' => $method, 'error' => $e->getMessage()];
+    } finally {
+        @unlink($tmp_path);
+    }
 
     if (!$enc['ok']) {
         return ['ok' => false, 'file_name' => null, 'method' => $method, 'error' => $enc['error']];
@@ -555,15 +591,25 @@ function backup_restore(PDO $pdo, string $full_path, string $passphrase): array
         return ['ok' => false, 'method' => $method, 'statements_run' => null, 'error' => $dec['error']];
     }
 
-    $tmp_path = tempnam(sys_get_temp_dir(), 'brms_restore_');
-    file_put_contents($tmp_path, $dec['plaintext']);
-    unset($dec);
+    backup_sweep_temp();
+    try {
+        $tmp_path = backup_private_tempfile('restore');
+    } catch (RuntimeException $e) {
+        return ['ok' => false, 'method' => $method, 'statements_run' => null, 'error' => $e->getMessage()];
+    }
 
-    $result = $method === 'mysqldump'
-        ? backup_restore_mysql_cli(backup_db_config(), $tmp_path)
-        : backup_restore_php_native($pdo, $tmp_path);
+    try {
+        file_put_contents($tmp_path, $dec['plaintext']);
+        unset($dec);
 
-    @unlink($tmp_path);
+        $result = $method === 'mysqldump'
+            ? backup_restore_mysql_cli(backup_db_config(), $tmp_path)
+            : backup_restore_php_native($pdo, $tmp_path);
+    } catch (RuntimeException $e) {
+        return ['ok' => false, 'method' => $method, 'statements_run' => null, 'error' => $e->getMessage()];
+    } finally {
+        @unlink($tmp_path);
+    }
 
     return [
         'ok'             => $result['ok'],
