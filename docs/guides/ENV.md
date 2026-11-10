@@ -145,6 +145,11 @@ Locally that needs a tunnel: see [§5.2](#52-local--tunnel-paymongo-testing).
 | `SEMAPHORE_SENDER_NAME` | | shared default sender | A custom name needs Semaphore's manual approval; leave blank until approved. |
 | `SMS_ENABLED` | | **on** | Set to `0` to switch SMS off entirely: no message is sent **or** written to `sms_log` (announcement broadcast, document request and court reservation notices), and the login code screen hides "Send by SMS instead" (codes go by email only). Residents' SMS preferences are kept. Use it for a demo or when Semaphore credit runs out; a blank `SEMAPHORE_API_KEY` is the softer "log only" mode. Write `0`, not `off` (§3). |
 
+An announcement's SMS option texts each distinct mobile number once (family members who share a number get one text), in
+batches of 100 numbers per Semaphore call, so a large list finishes in a few seconds. Landline numbers are skipped. A number
+Semaphore refuses is left out and the rest still go; the Announcements page says how many could not be sent and the reason
+is in the server error log. Only numbers Semaphore accepted are written to `sms_log`.
+
 ### 4.5 Email (SMTP)
 
 Payment acknowledgements and one-time login codes. cPanel → Email
