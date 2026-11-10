@@ -1,7 +1,8 @@
 <?php
 /**
- * Module 2.8.3. POST-only, CSRF-checked, System Administrator only (require_role). Two actions: backup
- * (a fresh dump using the backend backup_method() picked) and restore (an uploaded .sql file: it first
+ * Module 2.8.3. POST-only, CSRF-checked, System Administrator only (require_role). Both use only the built-in key
+ * (.env BACKUP_ENCRYPTION_KEY), never a passphrase the Administrator knows. Two actions: backup
+ * (a fresh dump using the backend backup_method() picked) and restore (an uploaded .sql.enc file: it first
  * backs up the CURRENT database as a safety net and refuses to proceed if that fails, then overwrites
  * the live database). Restore is the most destructive action in the app, so it also needs an explicit
  * confirmation checkbox.
@@ -59,28 +60,14 @@ function handle_backup(): void
 {
     global $pdo;
 
-    $key_mode = ($_POST['backup_key_mode'] ?? '') === 'passphrase'
-        ? BACKUP_ENC_MODE_PASSPHRASE
-        : BACKUP_ENC_MODE_APP_KEY;
-
-    if ($key_mode === BACKUP_ENC_MODE_PASSPHRASE) {
-        $passphrase = (string) ($_POST['backup_passphrase'] ?? '');
-        $passphrase_confirm = (string) ($_POST['backup_passphrase_confirm'] ?? '');
-
-        if (strlen($passphrase) < 8) {
-            backup_redirect('Passphrase must be at least 8 characters.', 'error');
-        }
-        if ($passphrase !== $passphrase_confirm) {
-            backup_redirect('Passphrase and confirmation do not match.', 'error');
-        }
-    } else {
-        $passphrase = backup_encryption_key();
-        if ($passphrase === null) {
-            backup_redirect('No app-wide backup key is configured yet (.env\'s BACKUP_ENCRYPTION_KEY). Set one, or choose "Set a custom passphrase" instead.', 'error');
-        }
+    // App key only: a passphrase the Administrator chose would let them decrypt every resident record offline, which the
+    // IT-only role must not reach (CLAUDE.md, RA 10173).
+    $key = backup_encryption_key();
+    if ($key === null) {
+        backup_redirect('No backup key is configured yet (.env\'s BACKUP_ENCRYPTION_KEY). Set one first.', 'error');
     }
 
-    $result = backup_run($pdo, $key_mode, $passphrase);
+    $result = backup_run($pdo, BACKUP_ENC_MODE_APP_KEY, $key);
 
     if (!$result['ok']) {
         log_activity((int) $_SESSION['user_id'], 'Backup attempt FAILED (method: ' . $result['method'] . '): ' . $result['error']);
@@ -115,30 +102,14 @@ function handle_restore(): void
         backup_redirect('Only .sql.enc encrypted backup files can be restored.', 'error');
     }
 
-    // Which key this specific file needs is recorded IN the file (the
-    // mode byte backup_encrypt_file() wrote), peek it before asking for
-    // anything, so we know whether a typed passphrase is even required
-    // for this particular upload, rather than making the Admin guess or
-    // always filling in a field that might not apply.
-    $file_mode = backup_peek_encryption_mode($file['tmp_name']);
-    if ($file_mode === null) {
-        backup_redirect("That file doesn't look like one of this app's encrypted backups. Restore cancelled.", 'error');
+    // Only a file encrypted under this server's key: the GCM tag proves the server wrote it. A passphrase file could be built
+    // by hand with any SQL in it, and restoring it would run that SQL against the live database.
+    if (backup_peek_encryption_mode($file['tmp_name']) !== BACKUP_ENC_MODE_APP_KEY) {
+        backup_redirect('Only backups made by this system with its built-in key can be restored. Restore cancelled.', 'error');
     }
-
-    if ($file_mode === BACKUP_ENC_MODE_PASSPHRASE) {
-        // No confirm field: this is unlocking something that already
-        // exists, like a login password, not creating something new. A
-        // typo just fails cleanly (see the decrypt precheck below), it
-        // can't silently corrupt anything.
-        $restore_passphrase = (string) ($_POST['restore_passphrase'] ?? '');
-        if ($restore_passphrase === '') {
-            backup_redirect('This backup was encrypted with a custom passphrase. Enter it to restore.', 'error');
-        }
-    } else {
-        $restore_passphrase = backup_encryption_key();
-        if ($restore_passphrase === null) {
-            backup_redirect('This backup used the app-wide key, but BACKUP_ENCRYPTION_KEY is not configured on this server. Cannot restore it.', 'error');
-        }
+    $restore_passphrase = backup_encryption_key();
+    if ($restore_passphrase === null) {
+        backup_redirect('BACKUP_ENCRYPTION_KEY is not configured on this server, so this backup cannot be restored.', 'error');
     }
 
     // The automatic pre-restore safety backup (below) always uses the

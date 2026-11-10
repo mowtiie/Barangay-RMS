@@ -133,7 +133,7 @@ $nav_attr = static fn (string $key): string =>
                                 </a>
                                 <div class="profile-dropdown">
                                     <a href="<?= esc($portal) ?>/profile/index.php">Profile</a>
-                                    <a href="<?= esc($portal) ?>/login.php?logout=1">Log out</a>
+                                    <a href="<?= esc(logout_url('resident')) ?>">Log out</a>
                                 </div>
                             </div>
                         <?php else: ?>

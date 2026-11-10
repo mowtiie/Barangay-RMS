@@ -106,7 +106,7 @@ render_record_view([
     'sub'        => $full_view ? 'Read-only record' : 'Read-only roster details',
     'back_href'  => has_permission('residents.view') ? 'index.php' : '../households/index.php',
     'back_label' => has_permission('residents.view') ? 'Back to residents' : 'Back to households',
-    'photo'      => $full_view && $r['image'] ? BASE_URL . '/uploads/' . $r['image'] : '',
+    'photo'      => $full_view ? (resident_photo_data_uri($r['image']) ?? '') : '',
     'actions'    => $actions,
     'sections'   => $sections,
 ]);

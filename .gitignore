@@ -32,6 +32,11 @@
 /uploads/document-images/*
 !/uploads/document-images/.htaccess
 
+# Resident Records photos (resident_photo_data_uri() in includes/helpers.php).
+!/uploads/resident-ids/
+/uploads/resident-ids/*
+!/uploads/resident-ids/.htaccess
+
 # Unreviewed ID photos attached to survey submissions (includes/survey.php).
 !/uploads/survey-photos/
 /uploads/survey-photos/*

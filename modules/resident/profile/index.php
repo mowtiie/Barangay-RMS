@@ -431,8 +431,8 @@ require __DIR__ . '/../portal/partials/header.php';
     </div>
 
     <div class="profile-head">
-        <?php if (!empty($resident['image'])): ?>
-            <img class="profile-photo" src="<?= esc(BASE_URL . '/uploads/' . $resident['image']) ?>" alt="">
+        <?php if ($own_photo = resident_photo_data_uri($resident['image'] ?? null)): ?>
+            <img class="profile-photo" src="<?= esc($own_photo) ?>" alt="">
         <?php else: ?>
             <div class="profile-initials" aria-hidden="true"><?= esc($initials) ?></div>
         <?php endif; ?>

@@ -328,9 +328,13 @@ PC. Switch that copy back to your local values right after.
 
 ### 6.3 `BACKUP_ENCRYPTION_KEY` is special
 
-Backups made with "the app's built-in key" can **only** be restored with
-the exact key that made them. Change or lose the key and those backups
-are unrestorable, and Restore is disabled entirely while it's blank.
+Every backup is encrypted with this key (there is no custom-passphrase
+option, 2026-11: a passphrase the Administrator chose would let the
+IT-only role read every resident record offline). Backups can **only** be
+restored with the exact key that made them. Change or lose the key and
+those backups are unrestorable, and Backup and Restore are both disabled
+while it's blank. Downloads and restores accept only files encrypted with
+it, so the Administrator cannot read a download or restore a hand-made file.
 
 - Generate it **once** per live site and keep an **offline copy**
   (printed and kept with the barangay, or in a password manager the
@@ -339,8 +343,9 @@ are unrestorable, and Restore is disabled entirely while it's blank.
   backup right after, and keep the old key for as long as you keep the
   old backups.
 - It protects a stolen backup *file*, not a fully compromised server
-  that can read `.env` too. For that, use a custom passphrase on the
-  Backup form (never stored anywhere; unrecoverable if lost).
+  that can read `.env` too. Whoever holds the hosting login holds this
+  key, so keep that login away from the System Administrator's role if
+  separation of duties matters.
 
 ### 6.4 Rotating a secret
 

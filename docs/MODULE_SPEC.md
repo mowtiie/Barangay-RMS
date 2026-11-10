@@ -807,6 +807,11 @@ leaving the system is logged).
 - **2.8.3 Backup and Restore**, Administrator triggers a database
   export (`mysqldump` or a phpMyAdmin export) and can restore from a
   backup file if needed. Record each backup event in `backup_logs`.
+  Since 2026-11 (security review) every backup uses the built-in key
+  (`.env` `BACKUP_ENCRYPTION_KEY`) only: the custom-passphrase option was
+  removed, and download and restore accept only files encrypted with that
+  key, so the IT-only Administrator can neither read a backup nor restore
+  hand-written SQL. Confirm with the adviser.
 - **Downtime copy**: removed 2026-11, per the defense panel. The written paper still lists it as 2.6.4; confirm with the adviser.
 - **2.8.4 Role Permissions** *(new, 2026-09, confirm with adviser)* 
   the Administrator manages, in a matrix, which staff role (Chairman /

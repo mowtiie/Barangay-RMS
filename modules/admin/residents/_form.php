@@ -304,8 +304,8 @@ foreach ($households as $h) {
             <div class="form-group">
                 <label for="image">ID / Photo</label>
                 <p class="text-muted"><small>JPG or PNG.</small></p>
-                <?php if (!empty($resident['image'])): ?>
-                    <div><img src="<?= esc(BASE_URL . '/uploads/' . $resident['image']) ?>" alt="Current photo" style="max-width:150px;display:block;margin-bottom:var(--spacing-8);"></div>
+                <?php if ($current_photo = resident_photo_data_uri($resident['image'] ?? null)): ?>
+                    <div><img src="<?= esc($current_photo) ?>" alt="Current photo" style="max-width:150px;display:block;margin-bottom:var(--spacing-8);"></div>
                     <p class="text-muted" style="font-size:var(--font-size-small);">Uploading a new file will replace this.</p>
                 <?php endif; ?>
                 <input type="file" id="image" name="image" accept="image/jpeg,image/png">

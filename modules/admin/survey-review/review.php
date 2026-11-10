@@ -45,8 +45,7 @@ $can_decide = has_permission('survey_review.decide');
 $labels = survey_field_labels();
 // Optional ID photo (2026-10, includes/survey.php): shown embedded, never linked.
 $photo_uri = survey_photo_data_uri($data['_photo'] ?? null);
-$current_photo = $match && !empty($match['image']) && str_starts_with((string) $match['image'], 'resident-ids/') && !str_contains((string) $match['image'], '..')
-    ? BASE_URL . '/uploads/' . $match['image'] : null;
+$current_photo = $match ? resident_photo_data_uri($match['image'] ?? null) : null;
 
 $review_household = null;
 if (!empty($data['_household_id'])) {
