@@ -395,16 +395,19 @@ function find_matching_resident(PDO $pdo, array $data): ?array
     $conditions = [];
     $params = [];
 
+    // Plain column comparisons so idx_resident_name_dob / idx_resident_natid can be used (wrapping a column in LOWER() or
+    // TRIM() forces a read of every row). The collation already ignores case and trailing spaces; leading spaces in stored
+    // values are trimmed by scripts/migrations/migrate-indexes.php, and every form trims on save.
     if (!empty($data['firstname']) && !empty($data['lastname']) && !empty($data['dob'])) {
-        $conditions[] = '(LOWER(TRIM(firstname)) = ? AND LOWER(TRIM(lastname)) = ? AND dob = ?)';
-        $params[] = mb_strtolower(trim($data['firstname']));
-        $params[] = mb_strtolower(trim($data['lastname']));
+        $conditions[] = '(lastname = ? AND firstname = ? AND dob = ?)';
+        $params[] = trim($data['lastname']);
+        $params[] = trim($data['firstname']);
         $params[] = $data['dob'];
     }
 
     if (!empty($data['national_id_no'])) {
-        $conditions[] = "(national_id_no IS NOT NULL AND national_id_no <> '' AND UPPER(TRIM(national_id_no)) = ?)";
-        $params[] = mb_strtoupper(trim($data['national_id_no']));
+        $conditions[] = '(national_id_no = ?)';
+        $params[] = trim($data['national_id_no']);
     }
 
     if (empty($conditions)) {
