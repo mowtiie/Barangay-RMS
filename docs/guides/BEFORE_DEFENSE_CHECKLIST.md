@@ -87,6 +87,10 @@ write down who said it and when.
       - [ ] `drop-round-ranges.php --apply` (removes the unused old table)
       - [ ] `migrate-tighten-roles.php --apply` (one time)
       - [ ] `migrate-permissions.php --apply` (optional: new permissions take their defaults without it)
+      - [ ] `migrate-religions.php --apply` (creates the Religions list with the ten starting religions)
+      - [ ] `migrate-indexes.php --apply` (indexes and checks; the only data change trims spaces around resident names
+            and ID numbers; if it reports shared QR tokens or invalid JSON, it skips that item and prints the query to
+            find the rows)
       - [ ] Not sure which ones the live database has? Dry-run them all, then apply only those that print "would":
             `for f in scripts/migrations/*.php; do echo "== $f"; php "$f"; done`
             (older migrations, such as `migrate-otp.php`, `migrate-name-split.php` and `migrate-court-payment.php`, are not
