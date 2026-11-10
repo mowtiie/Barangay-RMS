@@ -39,8 +39,8 @@ $username_filter = trim($_GET['username'] ?? '');
 $keyword_filter = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100);
 $action_filter = ($_GET['action'] ?? '') === 'activity' || array_key_exists($_GET['action'] ?? '', AUDIT_ACTION_GROUPS) ? (string) $_GET['action'] : '';
 $actor_filter = array_key_exists($_GET['actor'] ?? '', AUDIT_ACTOR_TYPES) ? $_GET['actor'] : '';
-$from_date = $_GET['from'] ?? '';
-$to_date = $_GET['to'] ?? '';
+$from_date = report_filter_date($_GET['from'] ?? '') ?? '';
+$to_date = report_filter_date($_GET['to'] ?? '') ?? '';
 
 // Staff usernames for the dropdown (residents have no username).
 $usernames = $pdo->query(
@@ -81,13 +81,14 @@ if ($action_filter === 'activity') {
     $where .= ' AND ul.description REGEXP ?';
     $params[] = AUDIT_ACTION_GROUPS[$action_filter][1];
 }
+// Plain range on log_date (not DATE(log_date)) so idx_logs_date serves it; the end is the next midnight to keep the whole last day.
 if ($from_date !== '') {
-    $where .= ' AND DATE(ul.log_date) >= ?';
-    $params[] = $from_date;
+    $where .= ' AND ul.log_date >= ?';
+    $params[] = $from_date . ' 00:00:00';
 }
 if ($to_date !== '') {
-    $where .= ' AND DATE(ul.log_date) <= ?';
-    $params[] = $to_date;
+    $where .= ' AND ul.log_date < ?';
+    $params[] = (new DateTime($to_date))->modify('+1 day')->format('Y-m-d') . ' 00:00:00';
 }
 
 // LEFT JOIN: resident rows have no users row and must still show up.
