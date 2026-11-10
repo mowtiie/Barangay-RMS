@@ -127,16 +127,17 @@ function find_similar_residents(PDO $pdo, array $data, ?int $exclude_id = null, 
     $last = dup_clean((string) $data['lastname']);
 
     // Narrow in SQL, decide in PHP: a birth year within one of it and a last name that starts or sounds alike.
+    // The year window is a plain dob range so idx_resident_dob can be used; YEAR(dob) would read every row.
     $stmt = $pdo->prepare(
         "SELECT r.id, r.firstname, r.midname, r.lastname, r.dob, r.sitio, r.residency_status, h.household_number
          FROM resident_records r
          LEFT JOIN households h ON h.id = r.household_id
-         WHERE r.archive IS NULL AND r.dob IS NOT NULL AND ABS(YEAR(r.dob) - ?) <= 1
+         WHERE r.archive IS NULL AND r.dob BETWEEN ? AND ?
            AND (SOUNDEX(r.lastname) = SOUNDEX(?) OR LEFT(LOWER(r.lastname), 2) = ?)
            AND (? IS NULL OR r.id <> ?)
          LIMIT 400"
     );
-    $stmt->execute([$year, $last, mb_substr($last, 0, 2), $exclude_id, $exclude_id]);
+    $stmt->execute([($year - 1) . '-01-01', ($year + 1) . '-12-31', $last, mb_substr($last, 0, 2), $exclude_id, $exclude_id]);
 
     $out = [];
     foreach ($stmt->fetchAll() as $row) {
