@@ -334,8 +334,17 @@ function handle_bulk_verify(): void
     $verified = 0;
     $skipped = ['flagged' => 0, 'household' => 0, 'photo' => 0, 'incomplete' => 0, 'decided' => 0];
 
+    $stmt = $pdo->prepare('SELECT * FROM survey_submissions WHERE id = ?');
+    $insert = $pdo->prepare("INSERT INTO resident_records ($cols, date_added) VALUES ($placeholders, NOW())");
+    $hh = $pdo->prepare('SELECT 1 FROM households WHERE id = ? AND archive IS NULL');
+    $set_household = $pdo->prepare('UPDATE resident_records SET household_id = ? WHERE id = ?');
+    $upd = $pdo->prepare(
+        "UPDATE survey_submissions
+         SET resident_id = ?, verification_status = 'Verified', verified_by = ?, verified_date = NOW()
+         WHERE id = ? AND verification_status = 'Pending'"
+    );
+
     foreach ($ids as $id) {
-        $stmt = $pdo->prepare('SELECT * FROM survey_submissions WHERE id = ?');
         $stmt->execute([$id]);
         $row = $stmt->fetch();
         if (!$row || $row['verification_status'] !== VERIFICATION_PENDING) {
@@ -364,24 +373,17 @@ function handle_bulk_verify(): void
         try {
             $pdo->beginTransaction();
 
-            $pdo->prepare("INSERT INTO resident_records ($cols, date_added) VALUES ($placeholders, NOW())")
-                ->execute(array_map(fn ($f) => survey_save_value($data, $f), $fields));
+            $insert->execute(array_map(fn ($f) => survey_save_value($data, $f), $fields));
             $target_id = (int) $pdo->lastInsertId();
 
             $household_id = (int) ($data['_household_id'] ?? 0);
             if ($household_id > 0) {
-                $hh = $pdo->prepare('SELECT 1 FROM households WHERE id = ? AND archive IS NULL');
                 $hh->execute([$household_id]);
                 if ($hh->fetchColumn()) {
-                    $pdo->prepare('UPDATE resident_records SET household_id = ? WHERE id = ?')->execute([$household_id, $target_id]);
+                    $set_household->execute([$household_id, $target_id]);
                 }
             }
 
-            $upd = $pdo->prepare(
-                "UPDATE survey_submissions
-                 SET resident_id = ?, verification_status = 'Verified', verified_by = ?, verified_date = NOW()
-                 WHERE id = ? AND verification_status = 'Pending'"
-            );
             $upd->execute([$target_id, $staff_id, $id]);
             if ($upd->rowCount() === 0) { // decided by someone else in the meantime
                 $pdo->rollBack();
