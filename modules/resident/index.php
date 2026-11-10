@@ -221,44 +221,6 @@ require __DIR__ . '/partials/header.php';
         text-wrap: balance;
     }
 
-    .hero-actions {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: var(--spacing-12);
-        margin-top: var(--spacing-24);
-    }
-
-    .hero-actions .btn {
-        min-height: 44px;
-        padding: 0 var(--spacing-24);
-        font-size: var(--font-size-base);
-        font-weight: 700;
-    }
-
-    .hero-actions .hero-btn-main {
-        background: #10b981;
-        border-color: #10b981;
-        color: #052e1f;
-    }
-
-    .hero-actions .hero-btn-line {
-        background: transparent;
-        border: 1px solid rgba(255, 255, 255, 0.7);
-        color: var(--color-white);
-    }
-
-    .hero-verify {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        margin-top: var(--spacing-8);
-        color: #bcd3ff;
-        font-weight: 600;
-        text-decoration: underline;
-        text-underline-offset: 3px;
-    }
-
     .hero-description {
         font-size: var(--font-size-large);
         max-width: 600px;
@@ -294,9 +256,6 @@ require __DIR__ . '/partials/header.php';
             font-size: var(--font-size-base);
         }
 
-        .hero-actions .btn {
-            width: 100%;
-        }
     }
 
     @media (min-width: 768px) {
@@ -322,7 +281,7 @@ require __DIR__ . '/partials/header.php';
 <?php /* No barangay name here: the top bar right above already says
          "Barangay Balibago" / "Lian, Batangas". The headline says what
          the portal does instead; a logged-in resident gets a personal
-         greeting as the headline. Only a guest gets the buttons. */ ?>
+         greeting as the headline. */ ?>
 <div class="hero">
     <div class="hero-content">
         <?php if ($is_resident): ?>
@@ -334,13 +293,6 @@ require __DIR__ . '/partials/header.php';
             Request documents, reserve the court, and get community updates,
             online.
         </p>
-        <?php if (!$is_resident): ?>
-            <div class="hero-actions">
-                <a href="<?= esc(BASE_URL) ?>/modules/resident/register.php" class="btn hero-btn-main">Create account</a>
-                <a href="<?= esc(BASE_URL) ?>/modules/resident/login-page.php" class="btn hero-btn-line" data-login-modal-trigger>Log in</a>
-            </div>
-            <a href="<?= esc(BASE_URL) ?>/modules/verify-document.php" class="hero-verify">Verify a document</a>
-        <?php endif; ?>
     </div>
 </div>
 
@@ -401,68 +353,32 @@ require __DIR__ . '/partials/header.php';
         <p class="text-muted">Who we are and who serves you.</p>
     </div>
 
-    <?php /* History, the officials (the Punong Barangay featured), then one card
-             for Mission, Vision and the portal. Styles: .about-* in
+    <?php /* One card for History, Mission, Vision and the portal, then the
+             officials (the Punong Barangay featured). Styles: .about-* in
              assets/css/components.css. Icons are aria-hidden; each heading
              already says what it is. */ ?>
     <div class="about-grid">
-        <article class="about-card about-card--wide about-card--prose">
-            <div class="about-card-header">
-                <span class="about-card-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg>
-                </span>
-                <h3>Our history</h3>
-            </div>
-            <p>
-                Barangay Balibago is one of the barangays of the Municipality of
-                Lian, in the Province of Batangas. Like many barangays in the
-                region, it has grown from a small farming and fishing community
-                into an increasingly connected part of the municipality, while
-                keeping the close-knit, community-first character that has
-                always defined it.
-            </p>
-            <?php // TODO (content): placeholder, replace with Barangay Balibago's
-                  // actual founding history and milestones. Kept out of the page
-                  // so residents don't see a "(Placeholder)" note. ?>
-        </article>
-
-        <?php if ($officials):
-            $featured = $officials[0]['rank'] === 1 ? array_shift($officials) : null; ?>
-        <article class="about-card about-card--wide" aria-labelledby="officials-title">
-            <div class="about-card-header">
-                <span class="about-card-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                </span>
-                <h3 id="officials-title">Your barangay officials</h3>
-            </div>
-            <?php if ($featured): ?>
-                <div class="official-featured">
-                    <?php if ($featured['image']): ?>
-                        <img class="official-photo official-photo--large" src="<?= esc(BASE_URL . '/uploads/' . $featured['image']) ?>" alt="<?= esc($featured['name']) ?>" width="128" height="128" loading="lazy">
-                    <?php else: ?>
-                        <span class="official-photo official-photo--large official-photo--initials" aria-hidden="true"><?= esc(mb_strtoupper(mb_substr($featured['name'], 0, 1))) ?></span>
-                    <?php endif; ?>
-                    <span class="official-name official-name--featured"><?= esc($featured['name']) ?></span>
-                    <span class="official-position"><?= esc($featured['position']) ?></span>
-                </div>
-            <?php endif; ?>
-            <ul class="official-grid">
-                <?php foreach ($officials as $o): ?>
-                    <li class="official-card">
-                        <?php if ($o['image']): ?>
-                            <img class="official-photo" src="<?= esc(BASE_URL . '/uploads/' . $o['image']) ?>" alt="<?= esc($o['name']) ?>" width="96" height="96" loading="lazy">
-                        <?php else: ?>
-                            <span class="official-photo official-photo--initials" aria-hidden="true"><?= esc(mb_strtoupper(mb_substr($o['name'], 0, 1))) ?></span>
-                        <?php endif; ?>
-                        <span class="official-name"><?= esc($o['name']) ?></span>
-                        <span class="official-position"><?= esc($o['position']) ?></span>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-        </article>
-        <?php endif; ?>
-
         <article class="about-card about-card--wide about-trio">
+            <div class="about-trio-item">
+                <div class="about-card-header">
+                    <span class="about-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg>
+                    </span>
+                    <h3>Our history</h3>
+                </div>
+                <p>
+                    Barangay Balibago is one of the barangays of the Municipality of
+                    Lian, in the Province of Batangas. Like many barangays in the
+                    region, it has grown from a small farming and fishing community
+                    into an increasingly connected part of the municipality, while
+                    keeping the close-knit, community-first character that has
+                    always defined it.
+                </p>
+                <?php // TODO (content): placeholder, replace with Barangay Balibago's
+                      // actual founding history and milestones. Kept out of the page
+                      // so residents don't see a "(Placeholder)" note. ?>
+            </div>
+
             <div class="about-trio-item">
                 <div class="about-card-header">
                     <span class="about-card-icon" aria-hidden="true">
@@ -511,6 +427,42 @@ require __DIR__ . '/partials/header.php';
                 </p>
             </div>
         </article>
+
+        <?php if ($officials):
+            $featured = $officials[0]['rank'] === 1 ? array_shift($officials) : null; ?>
+        <article class="about-card about-card--wide" aria-labelledby="officials-title">
+            <div class="about-card-header">
+                <span class="about-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </span>
+                <h3 id="officials-title">Your barangay officials</h3>
+            </div>
+            <?php if ($featured): ?>
+                <div class="official-featured">
+                    <?php if ($featured['image']): ?>
+                        <img class="official-photo official-photo--large" src="<?= esc(BASE_URL . '/uploads/' . $featured['image']) ?>" alt="<?= esc($featured['name']) ?>" width="128" height="128" loading="lazy">
+                    <?php else: ?>
+                        <span class="official-photo official-photo--large official-photo--initials" aria-hidden="true"><?= esc(mb_strtoupper(mb_substr($featured['name'], 0, 1))) ?></span>
+                    <?php endif; ?>
+                    <span class="official-name official-name--featured"><?= esc($featured['name']) ?></span>
+                    <span class="official-position"><?= esc($featured['position']) ?></span>
+                </div>
+            <?php endif; ?>
+            <ul class="official-grid">
+                <?php foreach ($officials as $o): ?>
+                    <li class="official-card">
+                        <?php if ($o['image']): ?>
+                            <img class="official-photo" src="<?= esc(BASE_URL . '/uploads/' . $o['image']) ?>" alt="<?= esc($o['name']) ?>" width="96" height="96" loading="lazy">
+                        <?php else: ?>
+                            <span class="official-photo official-photo--initials" aria-hidden="true"><?= esc(mb_strtoupper(mb_substr($o['name'], 0, 1))) ?></span>
+                        <?php endif; ?>
+                        <span class="official-name"><?= esc($o['name']) ?></span>
+                        <span class="official-position"><?= esc($o['position']) ?></span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </article>
+        <?php endif; ?>
     </div>
 </section>
 

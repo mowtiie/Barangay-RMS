@@ -3429,12 +3429,8 @@ table[data-selectable] tbody tr td.text-center {
     margin-top: var(--spacing-12);
 }
 
-.about-card--prose p {
-    max-width: 62ch;
-}
-
-/* Mission, Vision and About this portal share one card: stacked on a
-   phone, three columns from 960px. */
+/* History, Mission, Vision and About this portal share one card: stacked
+   on a phone, two columns from 768px. */
 .about-trio {
     display: grid;
     grid-template-columns: 1fr;
@@ -3445,9 +3441,9 @@ table[data-selectable] tbody tr td.text-center {
     font-size: var(--font-size-large);
 }
 
-@media (min-width: 960px) {
+@media (min-width: 768px) {
     .about-trio {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: var(--spacing-32);
     }
 }
