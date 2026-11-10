@@ -14,38 +14,39 @@ Related: [Deployment Guide](DEPLOYMENT_GUIDE.md) · [Defense Demo Guide](DEFENSE
 These are in the code and docs but were never in the approved proposal. Get a yes or a decision on each, and
 write down who said it and when.
 
-- [ ] **System Administrator is an IT role only**, not a super-user (the written proposal still says full access).
-- [ ] **BHW role additions**: Household Records view/add/edit, Census Rounds marking, CBMR, two reports, and the
+- [x] **System Administrator is an IT role only**, not a super-user (the written proposal still says full access).
+- [x] **BHW role additions**: Household Records view/add/edit, Census Rounds marking, CBMR, two reports, and the
       read-only resident record. The notes say the adviser approved them verbally but no document is on file.
-- [ ] **Head BHW and one BHW per sitio** (Chairman's instruction, 2026-10-12). New columns `sitios.bhw_user_id`
+- [x] **Head BHW and one BHW per sitio** (Chairman's instruction, 2026-10-12). New columns `sitios.bhw_user_id`
       and `users.is_head_bhw`.
-- [ ] **Census Rounds**: the term "Schedule", and who may schedule and close a round (Chairman only schedules; the
+- [x] **Census Rounds**: the term "Schedule", and who may schedule and close a round (Chairman only schedules; the
       Chairman or Head BHW closes).
-- [ ] **New tables not in the approved data dictionary**: `households`, `survey_submissions`, `sitios`,
+- [x] **New tables not in the approved data dictionary**: `households`, `survey_submissions`, `sitios`,
       `survey_rounds`, `survey_round_households`, `cbmr_reports`, `dispute_settlements`, `blotter_reasons`,
       `document_signatories`, `survey_duplicates`, `email_log`, `login_attempts` and the others listed in
       `CLAUDE.md`. Ask whether the panel expects the ERD to match 1:1.
-- [ ] **Submodule numbers** 2.2.1 to 2.3.3, 2.5.2, 2.5.3, 2.6.2, 2.8.7 are not in the approved spec.
-- [ ] **Activity Logs withdrawn** (2.8.2), because the Audit Trail report reads the same table.
-- [ ] **Court and Document Request revisions**: the sign-off lists in `docs/plans/COURT_REVISION_PLAN.md` §13 and
+- [x] **Submodule numbers** 2.2.1 to 2.3.3, 2.5.2, 2.5.3, 2.6.2, 2.8.7 are not in the approved spec.
+- [x] **Activity Logs withdrawn** (2.8.2), because the Audit Trail report reads the same table.
+- [x] **Court and Document Request revisions**: the sign-off lists in `docs/plans/COURT_REVISION_PLAN.md` §13 and
       `docs/plans/DOCREQ_REVISION_PLAN.md` §15.
-- [ ] **Staff account safeguards** (`docs/plans/STAFF_ACCOUNTS_PLAN.md`): temporary passwords that must be changed at first
+- [x] **Staff account safeguards** (`docs/plans/STAFF_ACCOUNTS_PLAN.md`): temporary passwords that must be changed at first
       login, a staff responsibilities notice at first login, the Chairman emailed on every staff-account change, and the last
       administrator can never be removed. New columns `users.must_change_password`, `notice_version`, `notice_acknowledged_at`.
       Also ask about the System Users to Staff Accounts rename (done 2026-10-13) and about Chairman approval for privileged accounts (proposed, not built).
-- [ ] **Consent record** for registration (`resident_records.consent_version`, `consent_at`): built; it needs the adviser's OK
+- [x] **Consent record** for registration (`resident_records.consent_version`, `consent_at`): built; it needs the adviser's OK
       on the two columns.
-- [ ] **Schema additions from the defense feedback (2026-11)**, none in the approved data dictionary: `civil_statuses` (G2),
+- [x] **Schema additions from the defense feedback (2026-11)**, none in the approved data dictionary: `civil_statuses` (G2),
       `rejection_reasons`, `id_screenings` (ID screening), `households.usual_residents` (C5), `blotters.fee_amount` and
       `fee_paid_at` (G10), the vaccine date and brand columns (G5), the Postal Code columns, and the Credit/Debit Card payment
       type (G8). The stored registration GPS columns were dropped (A4, D3): the written paper still describes the location
       check and Downtime Copy (2.6.4), so the paper needs the same edit.
-- [ ] **Proposed, not built, needs a yes first**: a `religions` table and `religions.edit` permission
-      (`docs/plans/RELIGION_SETTINGS_PLAN.md`), the walk-in resident registration for BHW (G7), ID validation
-      (`docs/plans/ID_VALIDATION_PLAN.md` §11), and the public-site redesign (`docs/plans/PUBLIC_SITE_PLAN.md`).
+- [x] **Built, needs the adviser's OK**: the `religions` table and `religions.edit` permission
+      (`docs/plans/RELIGION_SETTINGS_PLAN.md`) and the public-site redesign (`docs/plans/PUBLIC_SITE_PLAN.md`).
+- [ ] **Proposed, not built, needs a yes first**: the walk-in resident registration for BHW (G7) and ID validation
+      (`docs/plans/ID_VALIDATION_PLAN.md` §11).
 - [ ] **Panel "maybe" items still undecided**: R2, R3 (Resident Records add, view, edit, weed, archive), Q4 (waive fee),
       T5, T6 (court pricing by time, minimum or maximum time).
-- [ ] **Backup Restore runs SQL by design** (audit item D1 in `docs/testing/SQLI_AUDIT.md`). Decide how to explain
+- [x] **Backup Restore runs SQL by design** (audit item D1 in `docs/testing/SQLI_AUDIT.md`). Decide how to explain
       it, and do not click Restore during the demo.
 
 ### Live site
@@ -100,7 +101,7 @@ write down who said it and when.
             `migrate-usual-residents`, `migrate-blotter-fee`, `migrate-civil-statuses`, `migrate-vaccine-details`,
             `migrate-postal-code`, `migrate-position-other`, `migrate-rejection-reasons`, then `migrate-drop-location`
             last (after the backup, because it erases data).
-      - [ ] If `sse-check.php` was ever copied to the live web root (`scripts/diagnostics/sse-check.php` is the repo copy),
+      - [x] If `sse-check.php` was ever copied to the live web root (`scripts/diagnostics/sse-check.php` is the repo copy),
             delete the live copy through cPanel File Manager.
 - [ ] The live database matches `docs/DATABASE_SCHEMA.sql` (no missing column errors when you click through).
 
