@@ -401,25 +401,6 @@ require __DIR__ . '/partials/header.php';
         color: var(--color-danger);
     }
 
-    .register-need {
-        margin-bottom: var(--spacing-16);
-        padding: var(--spacing-16) var(--spacing-24);
-        border: 1px solid var(--color-border);
-        border-radius: var(--border-radius-lg, 12px);
-        background: var(--color-surface);
-    }
-
-    .register-need h2 {
-        margin: 0 0 var(--spacing-8);
-        font-size: var(--font-size-large);
-    }
-
-    .register-need ul {
-        margin: 0;
-        padding-left: var(--spacing-24);
-        line-height: 1.7;
-    }
-
     .register-actions {
         margin-top: var(--spacing-24);
         padding-top: var(--spacing-16);
@@ -450,18 +431,6 @@ require __DIR__ . '/partials/header.php';
 </style>
 
 <div class="register-form-wrap">
-        <?php if (!$success): ?>
-        <section class="register-need" aria-labelledby="register-need-title">
-            <h2 id="register-need-title">What you need</h2>
-            <ul>
-                <li>An email address you can open (we send a code to it)</li>
-                <li>A mobile number</li>
-                <li>A photo or scan of one government ID</li>
-                <li>About 3 minutes</li>
-            </ul>
-        </section>
-        <?php endif; ?>
-
         <div class="consent-bar<?= $consent_given ? ' is-accepted' : '' ?>" id="consent-bar">
             <p class="consent-bar-text">
                 <span data-consent-state="locked">
@@ -786,6 +755,7 @@ require __DIR__ . '/partials/header.php';
 
         backBtn.addEventListener('click', function () { showStep(0); });
         openBtn.addEventListener('click', openModal);
+        if (!allAccepted() && !<?= $success ? 'true' : 'false' ?>) { openModal(); }
 
         // First read: no Esc / backdrop escape hatch, agreeing or "I Do
         // Not Agree" are the only ways out. Once both are accepted (i.e.
