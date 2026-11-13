@@ -3904,6 +3904,54 @@ table[data-row-links] tbody tr[data-href] {
     color: var(--color-accent-strong);
 }
 
+/* Staff list (modules/admin/announcements/index.php): a thumbnail, the title and a one-line excerpt per row. */
+table[data-selectable] td.ann-list-cell {
+    white-space: normal;
+    min-width: 280px;
+}
+
+.ann-list-title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+}
+
+.ann-list-thumb {
+    width: 56px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: var(--border-radius-sm);
+    object-fit: cover;
+    background-color: var(--color-surface-3);
+}
+
+.ann-list-thumb--empty {
+    display: inline-block;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3C/svg%3E") center / 20px no-repeat;
+}
+
+.ann-list-photos {
+    margin-left: var(--spacing-8);
+    padding: 1px var(--spacing-8);
+    border-radius: 999px;
+    background-color: var(--color-surface-3);
+    color: var(--color-text-light);
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+}
+
+.ann-list-excerpt,
+.ann-list-edited {
+    display: block;
+    color: var(--color-text-light);
+    font-size: var(--font-size-small);
+}
+
+.ann-list-excerpt {
+    max-width: 60ch;
+}
+
 .announcement-card-body h2 {
     font-size: var(--font-size-large);
     margin: 0;
