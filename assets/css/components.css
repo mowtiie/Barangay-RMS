@@ -1802,6 +1802,22 @@ table[data-row-links] tbody tr[data-href] {
     }
 }
 
+/* The staff bar reuses the resident bar's brand (.resident-navbar-brand) and its height. */
+.navbar--staff {
+    min-height: var(--navbar-height);
+    gap: var(--spacing-8);
+}
+
+.navbar--staff .resident-navbar-brand-name {
+    font-size: 16px;
+}
+
+@media (min-width: 768px) {
+    .navbar--staff .resident-navbar-brand-name {
+        font-size: var(--font-size-large);
+    }
+}
+
 @media (min-width: 768px) {
     .resident-portal-brand {
         flex: 0 0 auto;
