@@ -244,10 +244,9 @@ The staff top bar (`includes/admin-navbar.php`) follows the resident bar: the ba
 **Collapse menu** row at the bottom of the sidebar), and only one group is open at a time (the group holding the current page, else
 the last one opened). Group headers are small uppercase labels, the group holding the current page is tinted, and pages sit under a
 guide line. Rows are 40 px (44 px on a phone or touch screen); the sidebar is 264 px wide with an edge shadow. The sidebar has
-`aria-label="Main menu"` and the current page carries `aria-current="page"`. Pending work shows as a count on **Resident Verification**
-(pending registrations), **Court Reservations** (refunds owed), **Census Review** (pending submissions) and **CBMR** (quarterly report
-to submit), and as a total on a closed group; the counts come from `staff_queue_counts()` (`includes/staff-notifications.php`), the same
-function the bell uses (the bell does not list census submissions). Between 768 and 1023 px the menu is the 64 px rail and opening it
+`aria-label="Main menu"` and the current page carries `aria-current="page"`. The menu carries no pending counts (tried and removed,
+2026-11): waiting work shows only on the top-bar **bell**, whose numbers come from `staff_queue_counts()`
+(`includes/staff-notifications.php`). Between 768 and 1023 px the menu is the 64 px rail and opening it
 floats the full menu over the page with a dimmed backdrop (Escape or a click outside closes it; not saved). Below 768 px the menu is one
 drawer that slides in from the left over the page with a backdrop; the theme switch, the user's name and Log out are an **Account** block at its bottom.
 The sidebar only hides links; access is each page's own check.
