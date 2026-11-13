@@ -4377,6 +4377,91 @@ a.month-stepper__btn:hover {
     }
 }
 
+/* Backup & Restore status strip (modules/admin/utilities/backup-restore.php): is the newest backup recent enough. */
+.backup-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16) var(--spacing-32);
+    margin-bottom: var(--spacing-24);
+    padding: var(--spacing-16) var(--spacing-24);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: 4px solid var(--color-success);
+    border-radius: var(--border-radius-md);
+}
+
+.backup-status--warn {
+    border-left-color: #b45309;
+}
+
+.backup-status--bad {
+    border-left-color: var(--color-danger);
+}
+
+.backup-status__head {
+    display: flex;
+    gap: var(--spacing-12);
+    align-items: center;
+    min-width: 0;
+}
+
+.backup-status__icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--color-success);
+    color: #fff;
+}
+
+.backup-status--warn .backup-status__icon {
+    background-color: #b45309;
+}
+
+.backup-status--bad .backup-status__icon {
+    background-color: var(--color-danger);
+}
+
+.backup-status__icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.backup-status__title {
+    margin: 0;
+    font-size: var(--font-size-large);
+    font-weight: var(--font-weight-bold);
+}
+
+.backup-status__sub {
+    margin: var(--spacing-4) 0 0;
+    color: var(--color-text-light);
+}
+
+.backup-status__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-16) var(--spacing-32);
+    margin: 0;
+}
+
+.backup-status__facts dt {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-light);
+}
+
+.backup-status__facts dd {
+    margin: 2px 0 0;
+    font-weight: var(--font-weight-bold);
+}
+
 .announcement-view-title {
     margin: 0;
     font-size: 28px;

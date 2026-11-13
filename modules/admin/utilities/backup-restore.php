@@ -35,6 +35,41 @@ $method = backup_method();
 $app_key_configured = backup_encryption_key() !== null;
 $auto_interval_hours = backup_auto_interval_hours();
 $message = get_message();
+
+// The status strip: is the newest backup recent enough, and when is the next one due.
+$last = $pdo->query("SELECT file_name, date_created FROM backup_logs WHERE action = 'Backup' ORDER BY date_created DESC, id DESC LIMIT 1")->fetch();
+$saved_count = (int) $pdo->query("SELECT COUNT(*) FROM backup_logs WHERE action = 'Backup'")->fetchColumn();
+$last_ts = $last ? strtotime((string) $last['date_created']) : null;
+$ago = static function (int $ts): string {
+    $s = max(0, time() - $ts);
+    if ($s < 3600) {
+        $n = max(1, (int) round($s / 60));
+        return $n . ' minute' . ($n === 1 ? '' : 's') . ' ago';
+    }
+    if ($s < 86400) {
+        $n = (int) round($s / 3600);
+        return $n . ' hour' . ($n === 1 ? '' : 's') . ' ago';
+    }
+    $n = (int) round($s / 86400);
+    return $n . ' day' . ($n === 1 ? '' : 's') . ' ago';
+};
+$stale_after_hours = $auto_interval_hours !== null ? $auto_interval_hours * 1.5 : 168;
+if (!$app_key_configured || $last_ts === null) {
+    $health = 'bad';
+} elseif ((time() - $last_ts) / 3600 > $stale_after_hours) {
+    $health = 'warn';
+} else {
+    $health = 'ok';
+}
+$last_kind = '';
+if ($last) {
+    $last_kind = str_starts_with($last['file_name'], 'auto-backup-') ? 'scheduled'
+        : (str_starts_with($last['file_name'], 'safety-backup-') ? 'pre-restore safety copy' : 'manual');
+}
+$next_due = null;
+if ($auto_interval_hours !== null && $last_ts !== null) {
+    $next_due = $last_ts + (int) round($auto_interval_hours * 3600);
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -55,14 +90,65 @@ $message = get_message();
             <?php render_admin_sidebar('backup_restore'); ?>
 
             <div class="main-content">
-                <div class="page-header">
-                    <h1>Backup &amp; Restore</h1>
-                    <p class="text-muted">Database export, import, and restore history.</p>
+                <div class="page-header page-header--with-action">
+                    <div>
+                        <h1>Backup &amp; Restore</h1>
+                        <p class="text-muted">Database export, import, and restore history.</p>
+                    </div>
+                    <form method="post" action="backup-controller.php?action=backup" id="backup-form">
+                        <?= csrf_input() ?>
+                        <button type="submit" class="btn btn-primary" <?= $app_key_configured ? '' : 'disabled' ?>>Backup Now</button>
+                    </form>
                 </div>
 
                 <?php if ($message): ?>
                     <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>"><?= esc($message['text']) ?></div>
                 <?php endif; ?>
+
+                <section class="backup-status backup-status--<?= $health ?>" aria-label="Backup status">
+                    <div class="backup-status__head">
+                        <span class="backup-status__icon" aria-hidden="true">
+                            <?php if ($health === 'ok'): ?>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+                            <?php else: ?>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+                            <?php endif; ?>
+                        </span>
+                        <div>
+                            <?php if (!$app_key_configured): ?>
+                                <p class="backup-status__title">Backups are unavailable</p>
+                                <p class="backup-status__sub">The built-in key is not configured yet (.env's <code>BACKUP_ENCRYPTION_KEY</code>). Set it, then press Backup Now.</p>
+                            <?php elseif ($last_ts === null): ?>
+                                <p class="backup-status__title">No backup has been made yet</p>
+                                <p class="backup-status__sub">Press Backup Now to make the first one.</p>
+                            <?php elseif ($health === 'warn'): ?>
+                                <p class="backup-status__title">The last backup is getting old</p>
+                                <p class="backup-status__sub">Last backup <?= esc(format_date($last['date_created'], 'M d, Y g:i A')) ?> (<?= esc($ago($last_ts)) ?>, <?= esc($last_kind) ?>). Press Backup Now.</p>
+                            <?php else: ?>
+                                <p class="backup-status__title">Backups are up to date</p>
+                                <p class="backup-status__sub">Last backup <?= esc(format_date($last['date_created'], 'M d, Y g:i A')) ?> (<?= esc($ago($last_ts)) ?>, <?= esc($last_kind) ?>).</p>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <dl class="backup-status__facts">
+                        <div>
+                            <dt>Schedule</dt>
+                            <dd><?= $auto_interval_hours !== null ? 'Every ' . esc(rtrim(rtrim(number_format($auto_interval_hours, 1), '0'), '.')) . ' hours' : 'Off' ?></dd>
+                        </div>
+                        <div>
+                            <dt>Next backup</dt>
+                            <dd><?php if ($next_due === null): ?>Manual only<?php elseif ($next_due <= time()): ?>Due now<?php else: ?><?= esc(date('M d, g:i A', $next_due)) ?><?php endif; ?></dd>
+                        </div>
+                        <div>
+                            <dt>Backups listed</dt>
+                            <dd><?= (int) $saved_count ?></dd>
+                        </div>
+                        <div>
+                            <dt>Method</dt>
+                            <dd><?= esc(backup_method_label()) ?></dd>
+                        </div>
+                    </dl>
+                </section>
 
                 <div class="card-row">
                     <div class="card">
@@ -96,15 +182,7 @@ $message = get_message();
                                 </span>
                             </div>
 
-                            <form method="post" action="backup-controller.php?action=backup" id="backup-form">
-                                <?= csrf_input() ?>
-                                <?php if ($app_key_configured): ?>
-                                    <p class="text-muted"><small>Encrypted with the system's built-in key. Only this server can open or restore it, so a downloaded copy is unreadable on its own.</small></p>
-                                <?php else: ?>
-                                    <p class="alert alert-error"><strong>Backups are unavailable.</strong> The built-in key isn't configured yet (.env's <code>BACKUP_ENCRYPTION_KEY</code>).</p>
-                                <?php endif; ?>
-                                <button type="submit" class="btn btn-primary" <?= $app_key_configured ? '' : 'disabled' ?>>Backup Now</button>
-                            </form>
+                            <p class="text-muted"><small>Backups are encrypted with the system's built-in key. Only this server can open or restore them, so a downloaded copy is unreadable on its own. Press <strong>Backup Now</strong> at the top of the page to make one.</small></p>
                         </div>
                     </div>
 
