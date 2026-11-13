@@ -353,13 +353,13 @@ require __DIR__ . '/partials/header.php';
         <p class="text-muted">Who we are and who serves you.</p>
     </div>
 
-    <?php /* One card for History, Mission, Vision and the portal, then the
+    <?php /* History beside Mission and Vision, the portal note as a strip, then the
              officials (the Punong Barangay featured). Styles: .about-* in
              assets/css/components.css. Icons are aria-hidden; each heading
              already says what it is. */ ?>
     <div class="about-grid">
-        <article class="about-card about-card--wide about-trio">
-            <div class="about-trio-item">
+        <div class="about-story">
+            <article class="about-card about-history">
                 <div class="about-card-header">
                     <span class="about-card-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg>
@@ -377,44 +377,46 @@ require __DIR__ . '/partials/header.php';
                 <?php // TODO (content): placeholder, replace with Barangay Balibago's
                       // actual founding history and milestones. Kept out of the page
                       // so residents don't see a "(Placeholder)" note. ?>
+            </article>
+            <div class="about-pair">
+                <article class="about-card">
+                    <div class="about-card-header">
+                        <span class="about-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                        </span>
+                        <h3>Mission</h3>
+                    </div>
+                    <p>
+                        To deliver responsive, transparent and accessible public
+                        service to every resident of <?= esc(BARANGAY_NAME) ?>, safeguarding
+                        the welfare of our constituents and promoting the sustainable
+                        development of our community.
+                    </p>
+                </article>
+                <article class="about-card">
+                    <div class="about-card-header">
+                        <span class="about-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </span>
+                        <h3>Vision</h3>
+                    </div>
+                    <p>
+                        A progressive, peaceful and self-reliant barangay where every
+                        resident has access to efficient government services, quality
+                        education, a safe environment, and opportunities to thrive.
+                    </p>
+                </article>
             </div>
+        </div>
 
-            <div class="about-trio-item">
-                <div class="about-card-header">
-                    <span class="about-card-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
-                    </span>
-                    <h3>Mission</h3>
-                </div>
-                <p>
-                    To deliver responsive, transparent and accessible public
-                    service to every resident of <?= esc(BARANGAY_NAME) ?>, safeguarding
-                    the welfare of our constituents and promoting the sustainable
-                    development of our community.
-                </p>
+        <article class="about-card about-card--wide about-portal">
+            <div class="about-card-header">
+                <span class="about-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
+                </span>
+                <h3>About this portal</h3>
             </div>
-
-            <div class="about-trio-item">
-                <div class="about-card-header">
-                    <span class="about-card-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                    </span>
-                    <h3>Vision</h3>
-                </div>
-                <p>
-                    A progressive, peaceful and self-reliant barangay where every
-                    resident has access to efficient government services, quality
-                    education, a safe environment, and opportunities to thrive.
-                </p>
-            </div>
-
-            <div class="about-trio-item">
-                <div class="about-card-header">
-                    <span class="about-card-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
-                    </span>
-                    <h3>About this portal</h3>
-                </div>
+            <div class="about-portal-body">
                 <p>
                     This portal brings the census records and everyday transactions of <?= esc(BARANGAY_NAME) ?> online, so residents
                     can request documents, track applications, take part in the
