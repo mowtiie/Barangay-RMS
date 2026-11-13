@@ -152,7 +152,7 @@ $message = get_message();
                 ]); ?>
 
                 <div class="table-container" data-autorefresh="45"<?= sse_region_attrs($pdo, 'verification') ?>>
-                    <table class="table-striped">
+                    <table class="table-striped" data-row-links>
                         <thead>
                             <tr>
                                 <?= sort_th('first', 'First Name', $sort) ?>
@@ -169,7 +169,7 @@ $message = get_message();
                                 <tr><td colspan="<?= $screening_on ? 7 : 6 ?>" class="text-center"><?= $status_filter === VERIFICATION_PENDING && $search === '' ? 'No pending registrations. All caught up.' : 'No registrations found.' ?></td></tr>
                             <?php endif; ?>
                             <?php foreach ($pending as $r): ?>
-                                <tr>
+                                <tr data-href="review.php?id=<?= (int)$r['id'] ?>">
                                     <td><a href="review.php?id=<?= (int)$r['id'] ?>"><?= esc($r['firstname']) ?></a></td>
                                     <td><?= esc($r['midname'] ?? '') ?></td>
                                     <td><?= esc($r['lastname']) ?></td>

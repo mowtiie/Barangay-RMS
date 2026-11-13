@@ -837,6 +837,10 @@ table[data-selectable] tbody tr td.text-center {
     cursor: default;
 }
 
+table[data-row-links] tbody tr[data-href] {
+    cursor: pointer;
+}
+
 .selection-toolbar {
     display: flex;
     align-items: center;
