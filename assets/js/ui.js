@@ -368,20 +368,70 @@ function initSidebarCollapse() {
         return;
     }
 
+    // The staff sidebar is a 64px rail on a tablet; opening it there floats it over the page (with a backdrop)
+    // instead of pushing the content, and that choice is not saved, so the desktop preference is untouched.
+    const staff = sidebar.classList.contains('sidebar--staff');
+    const tablet = window.matchMedia('(min-width: 768px) and (max-width: 1023.98px)');
+    const isOverlay = function () { return staff && tablet.matches; };
+    let backdrop = null;
+
+    if (staff) {
+        backdrop = document.createElement('div');
+        backdrop.className = 'sidebar-backdrop';
+        document.body.appendChild(backdrop);
+        backdrop.addEventListener('click', function () { setCollapsed(true); });
+    }
+
     function labelFor(collapsed) {
         return collapsed ? 'Expand sidebar' : 'Collapse sidebar';
     }
 
-    function setCollapsed(collapsed) {
+    function savedCollapsed() {
+        try {
+            const v = localStorage.getItem('sidebar:collapsed');
+            return staff ? v === '1' : v !== '0';
+        } catch (e) {
+            return !staff;
+        }
+    }
+
+    function apply(collapsed) {
         sidebar.classList.toggle('sidebar-collapsed', collapsed);
+        sidebar.classList.toggle('sidebar-overlay', isOverlay() && !collapsed);
+        if (backdrop) {
+            backdrop.classList.toggle('is-open', isOverlay() && !collapsed);
+        }
         toggle.setAttribute('aria-label', labelFor(collapsed));
         toggle.setAttribute('title', labelFor(collapsed));
+        toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+
+    function setCollapsed(collapsed) {
+        apply(collapsed);
+        if (isOverlay()) {
+            return;
+        }
         try {
             localStorage.setItem('sidebar:collapsed', collapsed ? '1' : '0');
         } catch (e) { /* storage blocked, state just won't persist */ }
     }
 
-    toggle.setAttribute('aria-label', labelFor(sidebar.classList.contains('sidebar-collapsed')));
+    apply(isOverlay() ? true : sidebar.classList.contains('sidebar-collapsed'));
+
+    if (staff) {
+        const onResize = function () { apply(isOverlay() ? true : savedCollapsed()); };
+        if (tablet.addEventListener) {
+            tablet.addEventListener('change', onResize);
+        } else if (tablet.addListener) {
+            tablet.addListener(onResize);
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && sidebar.classList.contains('sidebar-overlay')) {
+                setCollapsed(true);
+                toggle.focus();
+            }
+        });
+    }
 
     toggle.addEventListener('click', function () {
         setCollapsed(!sidebar.classList.contains('sidebar-collapsed'));

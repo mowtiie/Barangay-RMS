@@ -224,11 +224,8 @@ function render_admin_sidebar(string $active = ''): void
             . $icon . '<span>' . $it['label'] . '</span></a></li>';
     };
 
-    echo '            <nav class="sidebar" aria-label="Main menu">' . "\n";
-    echo "                <script>(function(){try{if(localStorage.getItem('sidebar:collapsed')==='1'){document.currentScript.parentElement.classList.add('sidebar-collapsed');}}catch(e){}})();</script>\n";
-    echo '                <button type="button" class="sidebar-toggle" aria-label="Collapse sidebar" title="Collapse sidebar">'
-        . '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>'
-        . '</button>' . "\n";
+    echo '            <nav class="sidebar sidebar--staff" aria-label="Main menu">' . "\n";
+    echo "                <script>(function(){try{if(localStorage.getItem('sidebar:collapsed')==='1'||matchMedia('(min-width:768px) and (max-width:1023.98px)').matches){document.currentScript.parentElement.classList.add('sidebar-collapsed');}}catch(e){}})();</script>\n";
     echo '                <ul class="sidebar-menu">' . "\n";
 
     foreach (admin_nav_items() as $item) {
@@ -280,5 +277,10 @@ function render_admin_sidebar(string $active = ''): void
     }
 
     echo '                </ul>' . "\n";
+    echo '                <div class="sidebar-footer">'
+        . '<button type="button" class="sidebar-toggle sidebar-toggle--footer" aria-label="Collapse sidebar" title="Collapse sidebar">'
+        . '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>'
+        . '<span class="sidebar-toggle__label">Collapse menu</span>'
+        . '</button></div>' . "\n";
     echo '            </nav>' . "\n";
 }
