@@ -17,16 +17,28 @@ $per_page = ITEMS_PER_PAGE;
 $page = max(1, (int)($_GET['page'] ?? 1));
 
 $search = trim((string) ($_GET['q'] ?? ''));
-$month = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) ($_GET['month'] ?? '')) ? (string) $_GET['month'] : '';
+$searching = $search !== '';
+
+// The page shows one month at a time: the one asked for, else the current month, else the newest month with posts.
+// A search looks at every month instead.
+$months = $pdo->query(
+    "SELECT DISTINCT DATE_FORMAT(date_added, '%Y-%m') AS ym FROM announcements WHERE archive IS NULL ORDER BY ym DESC"
+)->fetchAll(PDO::FETCH_COLUMN);
+$requested = (string) ($_GET['month'] ?? '');
+$month = in_array($requested, $months, true) ? $requested
+    : (in_array(date('Y-m'), $months, true) ? date('Y-m') : ($months[0] ?? ''));
+$month_at = array_search($month, $months, true);
+$older_month = $month_at !== false ? ($months[$month_at + 1] ?? null) : null;
+$newer_month = ($month_at !== false && $month_at > 0) ? $months[$month_at - 1] : null;
+$month_label = static fn (string $ym): string => date('F Y', strtotime($ym . '-01'));
 
 $where = 'archive IS NULL';
 $params = [];
-if ($search !== '') {
+if ($searching) {
     $where .= ' AND (announcement_title LIKE ? OR announcement_desc LIKE ?)';
     $params[] = '%' . $search . '%';
     $params[] = '%' . $search . '%';
-}
-if ($month !== '') {
+} elseif ($month !== '') {
     $where .= ' AND date_added >= ? AND date_added < ?';
     $params[] = $month . '-01 00:00:00';
     $params[] = date('Y-m-01 00:00:00', strtotime($month . '-01 +1 month'));
@@ -55,14 +67,6 @@ $stmt->bindValue($i++, $offset, PDO::PARAM_INT);
 $stmt->execute();
 $announcements = $stmt->fetchAll();
 
-// The months that have posts, for the filter ("November 2026 (5)").
-$month_options = ['' => 'Any month'];
-foreach ($pdo->query(
-    "SELECT DATE_FORMAT(date_added, '%Y-%m') AS ym, COUNT(*) AS n FROM announcements WHERE archive IS NULL GROUP BY ym ORDER BY ym DESC"
-) as $row) {
-    $month_options[$row['ym']] = date('F Y', strtotime($row['ym'] . '-01')) . ' (' . (int) $row['n'] . ')';
-}
-
 // "New" means posted since the resident's last visit to this list; a visitor without an account sees the last 7 days.
 $is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT);
 $new_since = date('Y-m-d H:i:s', strtotime('-7 days'));
@@ -79,12 +83,11 @@ if ($is_resident) {
     $seen->execute([(int) $_SESSION['user_id']]);
 }
 
-$filtering = $search !== '' || $month !== '';
-$list_query = array_filter(['q' => $search, 'month' => $month], static fn ($v) => $v !== '');
+$list_query = $searching ? ['q' => $search] : array_filter(['month' => $month]);
 
 $page_title = 'Announcements | Barangay Balibago, Lian, Batangas';
 $meta_description = 'The latest news, notices and updates from Barangay Balibago, Lian, Batangas.';
-$canonical = APP_BASE_URL . '/modules/resident/announcements.php' . ($page > 1 && !$filtering ? '?page=' . $page : '');
+$canonical = APP_BASE_URL . '/modules/resident/announcements.php' . ($page > 1 && !$searching ? '?page=' . $page : '');
 // A signed-in resident reads this inside the portal (sidebar and bell stay); visitors get the public shell.
 $in_portal = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT);
 if ($in_portal) {
@@ -112,18 +115,46 @@ require __DIR__ . ($in_portal ? '/portal/partials/header.php' : '/partials/heade
     </a>
 </div>
 
-<?php if ($total > 0 || $filtering): ?>
-    <?php render_filter_bar([
-        'base'    => 'announcements.php',
-        'search'  => ['value' => $search, 'placeholder' => 'Search announcements…', 'label' => 'Search announcements'],
-        'filters' => [
-            ['name' => 'month', 'chip' => 'Month', 'value' => $month, 'default' => '', 'options' => $month_options],
-        ],
-    ]); ?>
+<?php if ($months || $searching): ?>
+    <form method="get" action="announcements.php" class="announcement-filter" data-autosubmit role="search">
+        <label class="announcement-search">
+            <span class="sr-only">Search announcements</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <input type="search" name="q" class="form-input" value="<?= esc($search) ?>" placeholder="Search announcements…" autocomplete="off">
+        </label>
+        <div class="month-stepper<?= $searching ? ' is-disabled' : '' ?>" role="group" aria-label="Browse by month"<?= $searching ? ' title="Clear the search to browse by month"' : '' ?>>
+            <?php if (!$searching && $older_month): ?>
+                <a class="month-stepper__btn" href="?month=<?= esc($older_month) ?>" aria-label="Older month: <?= esc($month_label($older_month)) ?>">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                </a>
+            <?php else: ?>
+                <span class="month-stepper__btn" aria-disabled="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                </span>
+            <?php endif; ?>
+            <select name="month" class="form-select" aria-label="Month"<?= $searching ? ' disabled' : '' ?>>
+                <?php foreach ($months as $ym): ?>
+                    <option value="<?= esc($ym) ?>" <?= $ym === $month ? 'selected' : '' ?>><?= esc($month_label($ym)) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <?php if (!$searching && $newer_month): ?>
+                <a class="month-stepper__btn" href="?month=<?= esc($newer_month) ?>" aria-label="Newer month: <?= esc($month_label($newer_month)) ?>">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+            <?php else: ?>
+                <span class="month-stepper__btn" aria-disabled="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                </span>
+            <?php endif; ?>
+        </div>
+    </form>
+    <?php if ($searching): ?>
+        <p class="announcement-filter__note text-muted">Searching every month. <a href="announcements.php">Clear the search</a> to browse by month.</p>
+    <?php endif; ?>
 <?php endif; ?>
 
 <?php if (empty($announcements)): ?>
-    <div class="alert alert-info"><?= $filtering ? 'No announcements match your search. <a href="announcements.php">Show all announcements</a>.' : 'No announcements have been posted yet. Check back soon.' ?></div>
+    <div class="alert alert-info"><?= $searching ? 'No announcements match your search. <a href="announcements.php">Clear the search</a>.' : 'No announcements have been posted yet. Check back soon.' ?></div>
 <?php else: ?>
     <div class="announcement-grid">
         <?php foreach ($announcements as $ann): ?>
