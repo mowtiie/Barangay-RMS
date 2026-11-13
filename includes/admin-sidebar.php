@@ -216,24 +216,12 @@ function render_admin_sidebar(string $active = ''): void
 {
     $base = defined('BASE_URL') ? BASE_URL : '';
 
-    global $pdo;
-    $queue = isset($pdo) ? staff_queue_counts($pdo) : [];
-    $pending = [
-        'resident_verification' => $queue['registrations'] ?? 0,
-        'court_reservations'    => $queue['court_refunds'] ?? 0,
-        'survey_review'         => $queue['census'] ?? 0,
-        'cbmr'                  => $queue['cbmr'] ?? 0,
-    ];
-    $badge = static function (int $n): string {
-        return $n > 0 ? '<b class="nav-count" aria-label="' . $n . ' waiting">' . ($n > 99 ? '99+' : $n) . '</b>' : '';
-    };
-
-    $leaf = function (array $it, bool $withIcon = true) use ($base, $active, $pending, $badge): string {
+    $leaf = function (array $it, bool $withIcon = true) use ($base, $active): string {
         $cls = ($it['key'] === $active) ? ' class="active" aria-current="page"' : '';
         $icon = $withIcon ? nav_icon($it['key']) : '';
         $hint = report_hints()[$it['label']] ?? null;
         return '<li><a href="' . esc($base) . $it['path'] . '"' . $cls . ' title="' . esc($it['label'] . ($hint ? ': ' . $hint : '')) . '">'
-            . $icon . '<span>' . $it['label'] . '</span>' . $badge($pending[$it['key']] ?? 0) . '</a></li>';
+            . $icon . '<span>' . $it['label'] . '</span></a></li>';
     };
 
     echo '            <nav class="sidebar sidebar--staff" aria-label="Main menu">' . "\n";
@@ -264,9 +252,7 @@ function render_admin_sidebar(string $active = ''): void
 
             $childActive = false;
             $childHtml = '';
-            $groupPending = 0;
             foreach ($visibleChildren as $child) {
-                $groupPending += $pending[$child['key']] ?? 0;
                 if ($child['key'] === $active) {
                     $childActive = true;
                 }
@@ -275,7 +261,7 @@ function render_admin_sidebar(string $active = ''): void
             $open = $childActive ? ' open' : '';
             echo '                    <li class="nav-group">' . "\n";
             echo '                        <details class="nav-group__details" data-group="' . esc($item['key']) . '"' . $open . '>' . "\n";
-            echo '                            <summary class="nav-group__summary" title="' . esc($item['label']) . '">' . nav_icon($item['key']) . '<span>' . $item['label'] . '</span>' . $badge($groupPending) . '</summary>' . "\n";
+            echo '                            <summary class="nav-group__summary" title="' . esc($item['label']) . '">' . nav_icon($item['key']) . '<span>' . $item['label'] . '</span></summary>' . "\n";
             echo '                            <ul class="nav-group__menu">' . "\n";
             echo $childHtml;
             echo '                            </ul>' . "\n";
