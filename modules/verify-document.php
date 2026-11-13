@@ -179,6 +179,8 @@ require __DIR__ . '/resident/partials/header.php';
     .verify {
         max-width: 560px;
         margin: 0 auto;
+        /* The page's quiet text: the theme's text colour at 75%, which stays above 4.5:1 on the card and the page in both themes. */
+        --verify-muted: color-mix(in srgb, var(--color-text) 75%, transparent);
     }
 
     .verify-intro {
@@ -193,7 +195,7 @@ require __DIR__ . '/resident/partials/header.php';
 
     .verify-intro p {
         margin: 0;
-        color: var(--color-text-light);
+        color: var(--verify-muted);
         line-height: 1.6;
     }
 
@@ -271,7 +273,7 @@ require __DIR__ . '/resident/partials/header.php';
     .verify-help {
         margin: var(--spacing-12) 0 0;
         font-size: var(--font-size-small);
-        color: var(--color-text-light);
+        color: var(--verify-muted);
         line-height: 1.6;
     }
 
@@ -282,7 +284,7 @@ require __DIR__ . '/resident/partials/header.php';
         margin-top: var(--spacing-16);
         padding-top: var(--spacing-16);
         border-top: 1px solid var(--color-border);
-        color: var(--color-text-light);
+        color: var(--verify-muted);
         font-size: var(--font-size-small);
         line-height: 1.6;
     }
@@ -358,28 +360,28 @@ require __DIR__ . '/resident/partials/header.php';
 
     /* --- Details list ------------------------------------------------- */
 
+    /* Rows run edge to edge (negative margin, padding inside each cell) so one divider line crosses both columns. */
     .verify-details {
-        margin: 0;
+        margin: 0 calc(-1 * var(--spacing-12));
         display: grid;
         grid-template-columns: 1fr;
-        gap: var(--spacing-12);
+        gap: 0;
     }
 
     .verify-details div {
-        padding-bottom: var(--spacing-12);
+        padding: var(--spacing-12);
         border-bottom: 1px solid var(--color-border);
     }
 
     .verify-details div:last-child {
         border-bottom: none;
-        padding-bottom: 0;
     }
 
     .verify-details dt {
         font-size: var(--font-size-small);
         text-transform: uppercase;
         letter-spacing: 0.04em;
-        color: var(--color-text-light);
+        color: var(--verify-muted);
         margin-bottom: 2px;
     }
 
@@ -449,7 +451,7 @@ require __DIR__ . '/resident/partials/header.php';
     .verify-checked {
         margin: var(--spacing-16) 0 0;
         font-size: var(--font-size-small);
-        color: var(--color-text-light);
+        color: var(--verify-muted);
     }
 
     .verify-actions {
@@ -459,7 +461,6 @@ require __DIR__ . '/resident/partials/header.php';
     @media (min-width: 560px) {
         .verify-details {
             grid-template-columns: 1fr 1fr;
-            column-gap: var(--spacing-24);
         }
 
         /* The copy line can be long: give it the full row. */
@@ -469,7 +470,6 @@ require __DIR__ . '/resident/partials/header.php';
 
         .verify-details div:nth-last-child(2):not(.verify-details-wide) {
             border-bottom: none;
-            padding-bottom: 0;
         }
     }
 </style>
