@@ -29,7 +29,7 @@ if (!$ann) {
     redirect(BASE_URL . '/modules/resident/announcements.php', 'That announcement could not be found.', 'error');
 }
 
-// The post before and after this one, and the latest others, for the links under the article.
+// The post before and after this one, for the links under the article.
 $older = $pdo->prepare(
     "SELECT id, announcement_title FROM announcements
      WHERE archive IS NULL AND (date_added < ? OR (date_added = ? AND id < ?))
@@ -44,12 +44,6 @@ $newer = $pdo->prepare(
 );
 $newer->execute([$ann['date_added'], $ann['date_added'], $ann['id']]);
 $newer = $newer->fetch();
-$more = $pdo->prepare(
-    "SELECT id, announcement_title, date_added FROM announcements
-     WHERE archive IS NULL AND id <> ? ORDER BY date_added DESC, id DESC LIMIT 3"
-);
-$more->execute([$ann['id']]);
-$more = $more->fetchAll();
 
 // Opening an announcement counts as seeing it and everything posted before it, never anything newer.
 if (IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT)) {
@@ -123,7 +117,6 @@ require __DIR__ . ($in_portal ? '/portal/partials/header.php' : '/partials/heade
             <?php endif; ?>
         </div>
         <div class="announcement-actions">
-            <button type="button" class="btn btn-secondary btn-sm" data-ann-print>Print</button>
             <button type="button" class="btn btn-secondary btn-sm" data-ann-copy>Copy link</button>
             <span class="sr-only" role="status" id="ann-copy-status"></span>
         </div>
@@ -157,28 +150,12 @@ require __DIR__ . ($in_portal ? '/portal/partials/header.php' : '/partials/heade
     <?php endif; ?>
 </nav>
 
-<?php if ($more): ?>
-    <section class="announcement-more" aria-labelledby="ann-more-title">
-        <h2 id="ann-more-title">More announcements</h2>
-        <ul>
-            <?php foreach ($more as $m): ?>
-                <li>
-                    <time datetime="<?= esc(date('Y-m-d', strtotime($m['date_added']))) ?>"><?= esc(format_date($m['date_added'], 'M d, Y')) ?></time>
-                    <a href="<?= esc($portal) ?>/announcements-view.php?id=<?= (int) $m['id'] ?>"><?= esc($m['announcement_title']) ?></a>
-                </li>
-            <?php endforeach; ?>
-        </ul>
-        <a href="<?= esc($portal) ?>/announcements.php" class="announcement-more__all">See all announcements &rarr;</a>
-    </section>
-<?php endif; ?>
 </div>
 
 <script>
     (function () {
-        var print = document.querySelector('[data-ann-print]');
         var copy = document.querySelector('[data-ann-copy]');
         var status = document.getElementById('ann-copy-status');
-        if (print) { print.addEventListener('click', function () { window.print(); }); }
         if (copy) {
             copy.addEventListener('click', function () {
                 var url = window.location.href;

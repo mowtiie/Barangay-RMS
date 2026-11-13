@@ -80,7 +80,6 @@ if ($is_resident) {
 }
 
 $filtering = $search !== '' || $month !== '';
-$featured_id = ($page === 1 && !$filtering && $announcements) ? (int) $announcements[0]['id'] : 0;
 $list_query = array_filter(['q' => $search, 'month' => $month], static fn ($v) => $v !== '');
 
 $page_title = 'Announcements | Barangay Balibago, Lian, Batangas';
@@ -136,13 +135,11 @@ require __DIR__ . ($in_portal ? '/portal/partials/header.php' : '/partials/heade
             // show up as literal tag text in the card excerpt. A no-op
             // for a legacy plain-text row (there's nothing to strip).
             $plain = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($ann['announcement_desc'] ?? ''))));
-            $is_featured = (int) $ann['id'] === $featured_id;
-            $limit = $is_featured ? 280 : 160;
-            $excerpt = mb_strlen($plain) > $limit ? mb_substr($plain, 0, $limit) . '…' : $plain;
+            $excerpt = mb_strlen($plain) > 160 ? mb_substr($plain, 0, 160) . '…' : $plain;
             $images = announcement_image_paths($ann['file_name'] ?? null);
             $is_new = strtotime((string) $ann['date_added']) > strtotime((string) $new_since);
             ?>
-            <a href="<?= esc($view_url) ?>" class="announcement-card<?= $is_featured ? ' announcement-card--featured' : '' ?>">
+            <a href="<?= esc($view_url) ?>" class="announcement-card">
                 <?php if ($images): ?>
                     <div class="announcement-card-mediawrap">
                         <img
@@ -156,14 +153,14 @@ require __DIR__ . ($in_portal ? '/portal/partials/header.php' : '/partials/heade
                             <span class="announcement-card-count"><?= count($images) ?> photos</span>
                         <?php endif; ?>
                     </div>
-                <?php else: ?>
-                    <div class="announcement-card-strip">
-                        <?= announcement_date_badge($ann['date_added']) ?>
-                        <svg class="announcement-card-strip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-                    </div>
                 <?php endif; ?>
                 <div class="announcement-card-body">
-                    <?php if ($is_new): ?><span class="announcement-new">New</span><?php endif; ?>
+                    <?php if (!$images || $is_new): ?>
+                        <div class="announcement-card-top">
+                            <?= $images ? '' : announcement_date_chip($ann['date_added']) ?>
+                            <?php if ($is_new): ?><span class="announcement-new">New</span><?php endif; ?>
+                        </div>
+                    <?php endif; ?>
                     <h2><?= esc($ann['announcement_title']) ?></h2>
                     <?php if ($excerpt !== ''): ?>
                         <p class="announcement-card-excerpt"><?= esc($excerpt) ?></p>

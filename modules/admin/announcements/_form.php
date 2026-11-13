@@ -240,11 +240,10 @@ $announcement = $announcement ?? [];
             <img class="announcement-card-media" id="pv-img" src="" alt="">
             <?= announcement_date_badge($announcement['date_added'] ?? date('Y-m-d')) ?>
         </div>
-        <div class="announcement-card-strip" id="pv-strip">
-            <?= announcement_date_badge($announcement['date_added'] ?? date('Y-m-d')) ?>
-            <svg class="announcement-card-strip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-        </div>
         <div class="announcement-card-body">
+            <div class="announcement-card-top" id="pv-top">
+                <?= announcement_date_chip($announcement['date_added'] ?? date('Y-m-d')) ?>
+            </div>
             <h2 id="pv-title" class="is-placeholder">Your title</h2>
             <p class="announcement-card-excerpt" id="pv-excerpt">What you write appears here.</p>
             <span class="announcement-card-more" aria-hidden="true">Read more &rarr;</span>
@@ -261,7 +260,7 @@ $announcement = $announcement ?? [];
         var pvTitle = document.getElementById('pv-title');
         var pvExcerpt = document.getElementById('pv-excerpt');
         var pvMedia = document.getElementById('pv-media');
-        var pvStrip = document.getElementById('pv-strip');
+        var pvTop = document.getElementById('pv-top');
         var pvImg = document.getElementById('pv-img');
         var box = document.getElementById('announcement-images');
         var input = document.getElementById('images');
@@ -310,7 +309,7 @@ $announcement = $announcement ?? [];
             pvExcerpt.textContent = text === '' ? 'What you write appears here.' : (text.length > 160 ? text.slice(0, 160) + '…' : text);
             var src = coverSrc();
             pvMedia.hidden = src === '';
-            pvStrip.hidden = src !== '';
+            pvTop.hidden = src !== '';
             if (src !== '' && pvImg.getAttribute('src') !== src) { pvImg.src = src; }
 
             var msg = confirmText();

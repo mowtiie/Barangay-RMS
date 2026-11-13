@@ -3947,26 +3947,24 @@ table[data-row-links] tbody tr[data-href] {
     flex: 1;
 }
 
-/* No image: a short tinted strip with the date tile instead of a tall empty picture. */
-.announcement-card-strip {
+.announcement-card-mediawrap[hidden],
+.announcement-card-top[hidden] {
+    display: none;
+}
+
+/* A card with no picture starts with its date as a line of text (and the New tag beside it). */
+.announcement-card-top {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: var(--spacing-16);
-    background-color: var(--color-nav-active-bg);
-    border-bottom: 1px solid var(--color-border);
-    color: var(--color-accent);
+    gap: var(--spacing-8);
 }
 
-.announcement-card-strip__icon {
-    width: 40px;
-    height: 40px;
-    opacity: 0.35;
-}
-
-.announcement-card-strip[hidden],
-.announcement-card-mediawrap[hidden] {
-    display: none;
+.announcement-date-chip {
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-light);
 }
 
 .announcement-card-mediawrap .announcement-date {
@@ -3986,43 +3984,6 @@ table[data-row-links] tbody tr[data-href] {
     font-weight: var(--font-weight-bold);
     letter-spacing: 0.06em;
     text-transform: uppercase;
-}
-
-/* The newest post on page 1 spans the grid: media on the left, text on the right (stacked on a phone). */
-.announcement-card--featured {
-    grid-column: 1 / -1;
-}
-
-@media (min-width: 768px) {
-    .announcement-card--featured {
-        flex-direction: row;
-    }
-
-    .announcement-card--featured .announcement-card-mediawrap,
-    .announcement-card--featured .announcement-card-strip {
-        flex: 0 0 38%;
-        align-items: flex-start;
-        border-bottom: 0;
-        border-right: 1px solid var(--color-border);
-    }
-
-    .announcement-card--featured .announcement-card-media {
-        height: 100%;
-        aspect-ratio: auto;
-    }
-
-    .announcement-card--featured .announcement-card-body {
-        justify-content: center;
-        padding: var(--spacing-24);
-    }
-
-    .announcement-card--featured .announcement-card-body h2 {
-        font-size: 24px;
-    }
-
-    .announcement-card--featured .announcement-card-excerpt {
-        -webkit-line-clamp: 5;
-    }
 }
 
 .announcement-card-more {
@@ -4288,44 +4249,6 @@ table[data-selectable] td.ann-list-cell {
     grid-column: 2;
 }
 
-.announcement-more {
-    margin-bottom: var(--spacing-32);
-}
-
-.announcement-more h2 {
-    font-size: var(--font-size-large);
-}
-
-.announcement-more ul {
-    list-style: none;
-    margin: 0 0 var(--spacing-12);
-    padding: 0;
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-}
-
-.announcement-more li {
-    display: flex;
-    gap: var(--spacing-16);
-    align-items: baseline;
-    padding: var(--spacing-12) var(--spacing-16);
-}
-
-.announcement-more li + li {
-    border-top: 1px solid var(--color-border);
-}
-
-.announcement-more time {
-    flex: 0 0 96px;
-    color: var(--color-text-light);
-    font-size: var(--font-size-small);
-}
-
-.announcement-more__all {
-    font-weight: var(--font-weight-bold);
-}
-
 @media (max-width: 599.98px) {
     .announcement-nav {
         grid-template-columns: 1fr;
@@ -4337,25 +4260,6 @@ table[data-selectable] td.ann-list-cell {
     }
 }
 
-/* Printing a post: only the article, no site chrome or buttons. */
-@media print {
-    body:has(.announcement-detail-wrap) header,
-    body:has(.announcement-detail-wrap) footer,
-    body:has(.announcement-detail-wrap) .sidebar,
-    body:has(.announcement-detail-wrap) .navbar,
-    body:has(.announcement-detail-wrap) #chatbot,
-    body:has(.announcement-detail-wrap) .back-link,
-    body:has(.announcement-detail-wrap) .announcement-actions,
-    body:has(.announcement-detail-wrap) .announcement-nav,
-    body:has(.announcement-detail-wrap) .announcement-more {
-        display: none !important;
-    }
-
-    body:has(.announcement-detail-wrap) .announcement-detail {
-        border: 0;
-        box-shadow: none;
-    }
-}
 
 .announcement-kicker {
     margin: 0 0 var(--spacing-4);
