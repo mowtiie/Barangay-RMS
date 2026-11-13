@@ -10,6 +10,7 @@ require_once __DIR__ . '/../../includes/init.php';
 require_once __DIR__ . '/../../includes/html-sanitizer.php'; // render_announcement_body()
 require_once __DIR__ . '/../../includes/seo.php'; // seo_summary()
 require_once __DIR__ . '/../../includes/announcement-images.php'; // announcement_image_paths()
+require_once __DIR__ . '/../../includes/announcement-display.php'; // announcement_date_badge()
 
 $id = (int) ($_GET['id'] ?? 0);
 if ($id <= 0) {
@@ -59,6 +60,7 @@ if ($in_portal) {
 require __DIR__ . ($in_portal ? '/portal/partials/header.php' : '/partials/header.php');
 ?>
 
+<div class="announcement-detail-wrap">
 <p><a href="<?= esc($portal) ?>/announcements.php" class="back-link">&larr; Back to announcements</a></p>
 
 <article class="announcement-detail">
@@ -89,14 +91,17 @@ require __DIR__ . ($in_portal ? '/portal/partials/header.php' : '/partials/heade
             <?php endif; ?>
         </div>
     <?php endif; ?>
-    <div class="announcement-detail-body">
-        <h1><?= esc($ann['announcement_title']) ?></h1>
-        <p class="announcement-meta">
-            Posted on <?= esc(format_date($ann['date_added'], 'F d, Y')) ?>
+    <header class="announcement-header<?= $images ? ' announcement-header--plain' : '' ?>">
+        <?= announcement_date_badge($ann['date_added']) ?>
+        <div class="announcement-header__text">
+            <p class="announcement-kicker">Announcement</p>
+            <h1><?= esc($ann['announcement_title']) ?></h1>
             <?php if (!empty($ann['date_modified'])): ?>
-                &middot; Updated <?= esc(format_date($ann['date_modified'], 'F d, Y')) ?>
+                <p class="announcement-meta">Updated <?= esc(format_date($ann['date_modified'], 'F d, Y')) ?></p>
             <?php endif; ?>
-        </p>
+        </div>
+    </header>
+    <div class="announcement-detail-body">
         <?php
         // render_announcement_body() is the ONE place a DB column is
         // deliberately printed without esc(), it already guarantees a
@@ -109,6 +114,7 @@ require __DIR__ . ($in_portal ? '/portal/partials/header.php' : '/partials/heade
         <div class="announcement-text"><?= render_announcement_body($ann['announcement_desc'] ?? '') ?></div>
     </div>
 </article>
+</div>
 
 <?php if (count($images) > 1): ?>
 <script>
