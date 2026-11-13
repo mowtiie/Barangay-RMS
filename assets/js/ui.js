@@ -407,33 +407,36 @@ function initSidebarCollapse() {
 
 /**
  * COLLAPSIBLE SIDEBAR GROUPS
- * Each group in the admin sidebar is a <details data-group="reports">.
- * The server renders it open when one of its links is the current page;
- * otherwise we restore whatever the user last chose (per group, in
- * localStorage) and remember every toggle. Fails silently if storage
- * is unavailable (private window, etc.).
+ * Each group in the admin sidebar is a <details data-group="reports">, and only one is open at a time.
+ * The server renders open the group that holds the current page; on a page with none, the group the
+ * user last opened comes back (one localStorage key). Fails silently if storage is unavailable.
  */
 function initNavGroups() {
-    var groups = document.querySelectorAll('.sidebar .nav-group__details[data-group]');
+    var groups = Array.prototype.slice.call(document.querySelectorAll('.sidebar .nav-group__details[data-group]'));
+    var storageKey = 'navgroup:open';
+
+    if (!groups.some(function (d) { return d.querySelector('a.active'); })) {
+        try {
+            var saved = localStorage.getItem(storageKey);
+            groups.forEach(function (d) { d.open = d.dataset.group === saved; });
+        } catch (e) { /* storage blocked, leave server default */ }
+    }
 
     groups.forEach(function (details) {
-        var storageKey = 'navgroup:' + details.dataset.group;
-        var hasActiveChild = !!details.querySelector('a.active');
-
-        if (!hasActiveChild) {
-            try {
-                var saved = localStorage.getItem(storageKey);
-                if (saved === 'open') {
-                    details.open = true;
-                } else if (saved === 'closed') {
-                    details.open = false;
-                }
-            } catch (e) { /* storage blocked, leave server default */ }
-        }
-
         details.addEventListener('toggle', function () {
+            var key = '';
+            if (details.open) {
+                groups.forEach(function (other) {
+                    if (other !== details && other.open) {
+                        other.open = false;
+                    }
+                });
+                key = details.dataset.group;
+            } else if (groups.some(function (d) { return d.open; })) {
+                return;
+            }
             try {
-                localStorage.setItem(storageKey, details.open ? 'open' : 'closed');
+                localStorage.setItem(storageKey, key);
             } catch (e) { /* ignore */ }
         });
     });

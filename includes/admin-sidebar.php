@@ -217,15 +217,15 @@ function render_admin_sidebar(string $active = ''): void
     $base = defined('BASE_URL') ? BASE_URL : '';
 
     $leaf = function (array $it, bool $withIcon = true) use ($base, $active): string {
-        $cls = ($it['key'] === $active) ? ' class="active"' : '';
+        $cls = ($it['key'] === $active) ? ' class="active" aria-current="page"' : '';
         $icon = $withIcon ? nav_icon($it['key']) : '';
         $hint = report_hints()[$it['label']] ?? null;
         return '<li><a href="' . esc($base) . $it['path'] . '"' . $cls . ' title="' . esc($it['label'] . ($hint ? ': ' . $hint : '')) . '">'
             . $icon . '<span>' . $it['label'] . '</span></a></li>';
     };
 
-    echo '            <nav class="sidebar">' . "\n";
-    echo "                <script>(function(){try{if(localStorage.getItem('sidebar:collapsed')!=='0'){document.currentScript.parentElement.classList.add('sidebar-collapsed');}}catch(e){}})();</script>\n";
+    echo '            <nav class="sidebar" aria-label="Main menu">' . "\n";
+    echo "                <script>(function(){try{if(localStorage.getItem('sidebar:collapsed')==='1'){document.currentScript.parentElement.classList.add('sidebar-collapsed');}}catch(e){}})();</script>\n";
     echo '                <button type="button" class="sidebar-toggle" aria-label="Collapse sidebar" title="Collapse sidebar">'
         . '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>'
         . '</button>' . "\n";
