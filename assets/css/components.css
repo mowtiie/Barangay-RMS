@@ -2249,6 +2249,15 @@ table[data-row-links] tbody tr[data-href] {
     flex: 1;
 }
 
+.sidebar-menu .nav-group__summary {
+    position: relative;
+}
+
+/* A closed group shows the total waiting inside it; an open one shows it on the pages themselves. */
+.sidebar-menu .nav-group__details[open] > .nav-group__summary .nav-count {
+    display: none;
+}
+
 .sidebar-menu .nav-group__summary::after {
     content: "";
     width: 6px;

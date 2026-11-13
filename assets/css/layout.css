@@ -882,7 +882,10 @@ p:has(> .back-link) {
         z-index: 40;
         box-shadow: 10px 0 28px -8px rgba(15, 23, 42, 0.4);
     }
+}
 
+/* The dimmed layer behind the tablet overlay and the phone drawer. */
+@media (max-width: 1023.98px) {
     .sidebar-backdrop.is-open {
         display: block;
         position: fixed;
@@ -892,5 +895,69 @@ p:has(> .back-link) {
         left: 0;
         z-index: 39;
         background-color: rgba(15, 23, 42, 0.35);
+    }
+}
+
+/* Phone: the staff menu is one drawer that slides in over the page (no second panel under the bar). The theme,
+   profile and Log out rows live in its Account block (initMobileMenu() in ui.js builds it). */
+@media (max-width: 767.98px) {
+    .navbar--staff .navbar-menu-panel {
+        display: none;
+    }
+
+    .sidebar.sidebar--staff {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: var(--navbar-height, 62px);
+        bottom: 0;
+        left: 0;
+        width: min(86vw, 320px);
+        z-index: 40;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: var(--spacing-16) var(--spacing-8);
+        border-right: 1px solid var(--color-border);
+        border-bottom: 0;
+        box-shadow: 10px 0 28px -8px rgba(15, 23, 42, 0.4);
+        transform: translateX(-105%);
+        visibility: hidden;
+        transition: transform 0.25s ease, visibility 0s linear 0.25s;
+    }
+
+    .sidebar.sidebar--staff.mobile-open {
+        transform: none;
+        visibility: visible;
+        transition: transform 0.25s ease, visibility 0s;
+    }
+
+    .sidebar--staff .sidebar-menu {
+        flex: 0 0 auto;
+    }
+
+    .sidebar--staff .sidebar-account {
+        display: block;
+        margin-top: auto;
+        padding-top: var(--spacing-8);
+        border-top: 1px solid var(--color-border);
+    }
+
+    .sidebar--staff .sidebar-account-title {
+        margin: var(--spacing-8) var(--spacing-12) var(--spacing-4);
+        font-size: 13px;
+        font-weight: var(--font-weight-bold);
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        color: var(--color-text-light);
+    }
+
+    body.menu-open {
+        overflow: hidden;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar.sidebar--staff {
+        transition: none;
     }
 }
