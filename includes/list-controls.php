@@ -167,6 +167,10 @@ function render_filter_bar(array $cfg): void
     }
     foreach ($active as $f) {
         $current[$f['name']] = $f['value'];
+        if (!empty($f['range']) && (string) $f['value'] === 'custom') {
+            $current[$f['range']['min_name']] = $f['range']['min'];
+            $current[$f['range']['max_name']] = $f['range']['max'];
+        }
     }
     $hidden = $cfg['hidden'] ?? [];
     $url = static function (array $params) use ($base, $hidden): string {
@@ -184,6 +188,10 @@ function render_filter_bar(array $cfg): void
         $rm = $current;
         unset($rm[$f['name']]);
         $shown = $f['options'][$f['value']] ?? $f['value'];
+        if (!empty($f['range']) && (string) $f['value'] === 'custom') {
+            unset($rm[$f['range']['min_name']], $rm[$f['range']['max_name']]);
+            $shown .= ' (' . ($f['range']['min'] !== '' ? $f['range']['min'] : 'any') . ' to ' . ($f['range']['max'] !== '' ? $f['range']['max'] : 'any') . ')';
+        }
         $chips[] = ['label' => $f['chip'] . ': ' . $shown, 'url' => $url($rm)];
     }
     ?>
@@ -232,6 +240,16 @@ function render_filter_bar(array $cfg): void
                                 <?php endforeach; ?>
                             </select>
                         </div>
+                        <?php if (!empty($f['range']) && (string) $f['value'] === 'custom'): ?>
+                            <div class="form-group">
+                                <label for="filter-<?= esc($f['range']['min_name']) ?>">From</label>
+                                <input type="number" min="0" id="filter-<?= esc($f['range']['min_name']) ?>" name="<?= esc($f['range']['min_name']) ?>" class="form-input" value="<?= esc((string) $f['range']['min']) ?>">
+                            </div>
+                            <div class="form-group">
+                                <label for="filter-<?= esc($f['range']['max_name']) ?>">To</label>
+                                <input type="number" min="0" id="filter-<?= esc($f['range']['max_name']) ?>" name="<?= esc($f['range']['max_name']) ?>" class="form-input" value="<?= esc((string) $f['range']['max']) ?>">
+                            </div>
+                        <?php endif; ?>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>

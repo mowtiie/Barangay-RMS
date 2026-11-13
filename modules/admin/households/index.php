@@ -12,16 +12,18 @@ require_permission('households.view');
 $search = trim($_GET['q'] ?? '');
 
 $status_filter = $_GET['status'] ?? 'Active';
-if (!in_array($status_filter, ['Active', 'Archived', 'All'], true)) {
+if (!in_array($status_filter, ['Active', 'Archived'], true)) {
     $status_filter = 'Active';
 }
 
 $sitio_filter = trim($_GET['sitio'] ?? '');
 
 $size_filter = $_GET['size'] ?? '';
-if (!in_array($size_filter, ['empty', 'small', 'medium', 'large'], true)) {
+if (!in_array($size_filter, ['small', 'medium', 'large', 'custom'], true)) {
     $size_filter = '';
 }
+$size_min = ctype_digit((string) ($_GET['size_min'] ?? '')) ? (string) (int) $_GET['size_min'] : '';
+$size_max = ctype_digit((string) ($_GET['size_max'] ?? '')) ? (string) (int) $_GET['size_max'] : '';
 
 $page = max(1, (int)($_GET['page'] ?? 1));
 $per_page = ITEMS_PER_PAGE;
@@ -73,12 +75,15 @@ if ($search !== '') {
 
 $having = '';
 $having_map = [
-    'empty'  => 'HAVING COUNT(r.id) = 0',
     'small'  => 'HAVING COUNT(r.id) BETWEEN 1 AND 3',
     'medium' => 'HAVING COUNT(r.id) BETWEEN 4 AND 6',
     'large'  => 'HAVING COUNT(r.id) >= 7',
 ];
-if ($size_filter !== '') {
+if ($size_filter === 'custom') {
+    $having = 'HAVING COUNT(r.id) BETWEEN ? AND ?';
+    $params[] = $size_min !== '' ? (int) $size_min : 0;
+    $params[] = $size_max !== '' ? (int) $size_max : 1000000;
+} elseif ($size_filter !== '') {
     $having = $having_map[$size_filter];
 }
 
@@ -183,11 +188,12 @@ $message = get_message();
                             'default' => '',
                             'options' => [
                                 ''       => 'All sizes',
-                                'empty'  => 'Empty (0)',
                                 'small'  => 'Small (1–3)',
                                 'medium' => 'Medium (4–6)',
                                 'large'  => 'Large (7+)',
+                                'custom' => 'Custom range',
                             ],
+                            'range'   => ['min_name' => 'size_min', 'max_name' => 'size_max', 'min' => $size_min, 'max' => $size_max],
                         ],
                         [
                             'name'    => 'status',
@@ -197,7 +203,6 @@ $message = get_message();
                             'options' => [
                                 'Active'   => 'Active',
                                 'Archived' => 'Archived',
-                                'All'      => 'All statuses',
                             ],
                         ],
                     ],
@@ -268,6 +273,10 @@ $message = get_message();
                             }
                             if ($size_filter !== '') {
                                 $query['size'] = $size_filter;
+                            }
+                            if ($size_filter === 'custom') {
+                                $query['size_min'] = $size_min;
+                                $query['size_max'] = $size_max;
                             }
                             if ($status_filter !== 'Active') {
                                 $query['status'] = $status_filter;
