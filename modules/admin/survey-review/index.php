@@ -145,28 +145,14 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                     ],
                 ]); ?>
 
-                <?php render_list_toolbar([
-                    'add'    => $is_bhw ? ['label' => '+ BHW Intake', 'href' => 'bhw-intake.php'] : null,
-                    'single' => [
-                        ['label' => 'Review', 'href' => 'review.php?id={id}', 'class' => 'btn-primary'],
-                    ],
-                    // Clean ones only (no match on file, no ID photo): the
-                    // controller re-checks every selected row and skips the rest.
-                    'bulk' => has_permission('survey_review.decide') ? [[
-                        'label'       => 'Verify clean ones',
-                        'class'       => 'btn-secondary',
-                        'verb'        => 'Verify',
-                        'noun'        => 'submission',
-                        'noun_plural' => 'submissions',
-                        'form_action' => 'controller.php?action=bulk_verify',
-                    ]] : [],
-                ]); ?>
+                <?php if ($is_bhw): ?>
+                    <p><a href="bhw-intake.php" class="btn btn-primary">+ BHW Intake</a></p>
+                <?php endif; ?>
 
                 <div class="table-container">
-                    <table class="table-striped" data-selectable>
+                    <table class="table-striped" data-row-links>
                         <thead>
                             <tr>
-                                <?= render_select_th() ?>
                                 <th>First Name</th>
                                 <th>Middle Name</th>
                                 <th>Last Name</th>
@@ -178,13 +164,12 @@ $is_bhw = $_SESSION['user_access'] === ROLE_BHW;
                         </thead>
                         <tbody>
                             <?php if (empty($pending)): ?>
-                                <tr><td colspan="<?= $show_status_col ? 8 : 7 ?>" class="text-center">No <?= $status_filter === 'All' ? '' : strtolower($status_filter) . ' ' ?>census submissions found.</td></tr>
+                                <tr><td colspan="<?= $show_status_col ? 7 : 6 ?>" class="text-center">No <?= $status_filter === 'All' ? '' : strtolower($status_filter) . ' ' ?>census submissions found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($pending as $row): ?>
                                 <?php $data = json_decode($row['submitted_data'], true) ?: []; ?>
-                                <tr>
-                                    <?= render_select_td((int)$row['id']) ?>
-                                    <td><?= esc($data['firstname'] ?? '') ?></td>
+                                <tr data-href="review.php?id=<?= (int)$row['id'] ?>">
+                                    <td><a href="review.php?id=<?= (int)$row['id'] ?>"><?= esc($data['firstname'] ?? '') ?></a></td>
                                     <td><?= esc($data['midname'] ?? '') ?></td>
                                     <td><?= esc($data['lastname'] ?? '') ?></td>
                                     <td><?= esc(!empty($data['dob']) ? format_date($data['dob']) : '') ?></td>
