@@ -47,7 +47,7 @@ $old = $flash['old'];
         <div class="admin-layout">
             <?php render_admin_sidebar('announcements'); ?>
 
-            <div class="main-content">
+            <div class="main-content main-content--sticky-actions">
                 <p><a href="index.php" class="back-link">&larr; Back to list</a></p>
 
                 <div class="page-header">

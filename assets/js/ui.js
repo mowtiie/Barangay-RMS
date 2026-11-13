@@ -1567,6 +1567,10 @@ function initDestructiveActions() {
 
     buttons.forEach(button => {
         button.addEventListener('click', function (e) {
+            const when = this.getAttribute('data-confirm-when');
+            if (when && this.form && !(this.form.matches(when) || this.form.querySelector(when))) {
+                return;
+            }
             e.preventDefault();
             if (this.form && !this.form.reportValidity()) {
                 return;
