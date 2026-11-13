@@ -15,11 +15,26 @@ require_once __DIR__ . '/../../includes/announcement-display.php'; // announceme
 // ---------------------------------------------------------------------
 $per_page = ITEMS_PER_PAGE;
 $page = max(1, (int)($_GET['page'] ?? 1));
-$offset = ($page - 1) * $per_page;
 
-$total = (int)$pdo->query(
-    'SELECT COUNT(*) FROM announcements WHERE archive IS NULL'
-)->fetchColumn();
+$search = trim((string) ($_GET['q'] ?? ''));
+$month = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) ($_GET['month'] ?? '')) ? (string) $_GET['month'] : '';
+
+$where = 'archive IS NULL';
+$params = [];
+if ($search !== '') {
+    $where .= ' AND (announcement_title LIKE ? OR announcement_desc LIKE ?)';
+    $params[] = '%' . $search . '%';
+    $params[] = '%' . $search . '%';
+}
+if ($month !== '') {
+    $where .= ' AND date_added >= ? AND date_added < ?';
+    $params[] = $month . '-01 00:00:00';
+    $params[] = date('Y-m-01 00:00:00', strtotime($month . '-01 +1 month'));
+}
+
+$count_stmt = $pdo->prepare("SELECT COUNT(*) FROM announcements WHERE $where");
+$count_stmt->execute($params);
+$total = (int) $count_stmt->fetchColumn();
 $total_pages = max(1, (int)ceil($total / $per_page));
 $page = min($page, $total_pages); // clamp so a stale/typed ?page= doesn't run off the end
 $offset = ($page - 1) * $per_page;
@@ -27,25 +42,50 @@ $offset = ($page - 1) * $per_page;
 $stmt = $pdo->prepare(
     "SELECT id, announcement_title, announcement_desc, file_name, date_added
      FROM announcements
-     WHERE archive IS NULL
-     ORDER BY date_added DESC
-     LIMIT :limit OFFSET :offset"
+     WHERE $where
+     ORDER BY date_added DESC, id DESC
+     LIMIT ? OFFSET ?"
 );
-$stmt->bindValue(':limit', $per_page, PDO::PARAM_INT);
-$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+$i = 1;
+foreach ($params as $value) {
+    $stmt->bindValue($i++, $value, PDO::PARAM_STR);
+}
+$stmt->bindValue($i++, $per_page, PDO::PARAM_INT);
+$stmt->bindValue($i++, $offset, PDO::PARAM_INT);
 $stmt->execute();
 $announcements = $stmt->fetchAll();
 
+// The months that have posts, for the filter ("November 2026 (5)").
+$month_options = ['' => 'Any month'];
+foreach ($pdo->query(
+    "SELECT DATE_FORMAT(date_added, '%Y-%m') AS ym, COUNT(*) AS n FROM announcements WHERE archive IS NULL GROUP BY ym ORDER BY ym DESC"
+) as $row) {
+    $month_options[$row['ym']] = date('F Y', strtotime($row['ym'] . '-01')) . ' (' . (int) $row['n'] . ')';
+}
+
+// "New" means posted since the resident's last visit to this list; a visitor without an account sees the last 7 days.
+$is_resident = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT);
+$new_since = date('Y-m-d H:i:s', strtotime('-7 days'));
+if ($is_resident) {
+    $last = $pdo->prepare('SELECT last_seen_announcements FROM resident_records WHERE id = ?');
+    $last->execute([(int) $_SESSION['user_id']]);
+    $new_since = $last->fetchColumn() ?: $new_since;
+}
+
 // Viewing the full list marks everything posted so far as "seen": it clears the unread count on the sidebar item and
 // the bell (portal/partials/header.php runs the unread-count query on resident_records.last_seen_announcements).
-if (IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT)) {
+if ($is_resident) {
     $seen = $pdo->prepare('UPDATE resident_records SET last_seen_announcements = NOW() WHERE id = ?');
     $seen->execute([(int) $_SESSION['user_id']]);
 }
 
+$filtering = $search !== '' || $month !== '';
+$featured_id = ($page === 1 && !$filtering && $announcements) ? (int) $announcements[0]['id'] : 0;
+$list_query = array_filter(['q' => $search, 'month' => $month], static fn ($v) => $v !== '');
+
 $page_title = 'Announcements | Barangay Balibago, Lian, Batangas';
 $meta_description = 'The latest news, notices and updates from Barangay Balibago, Lian, Batangas.';
-$canonical = APP_BASE_URL . '/modules/resident/announcements.php' . ($page > 1 ? '?page=' . $page : '');
+$canonical = APP_BASE_URL . '/modules/resident/announcements.php' . ($page > 1 && !$filtering ? '?page=' . $page : '');
 // A signed-in resident reads this inside the portal (sidebar and bell stay); visitors get the public shell.
 $in_portal = IS_LOGGED_IN && (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT);
 if ($in_portal) {
@@ -61,20 +101,30 @@ require __DIR__ . ($in_portal ? '/portal/partials/header.php' : '/partials/heade
     </div>
     <a
         href="<?= esc(BASE_URL) ?>/modules/resident/announcements-feed.php"
-        class="btn btn-secondary btn-icon btn-sm"
-        aria-label="RSS feed"
-        title="RSS feed"
+        class="btn btn-secondary btn-sm announcement-rss"
+        title="Follow announcements with an RSS reader"
     >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none"/>
             <path d="M4 11a9 9 0 0 1 9 9"/>
             <path d="M4 4a16 16 0 0 1 16 16"/>
         </svg>
+        RSS
     </a>
 </div>
 
+<?php if ($total > 0 || $filtering): ?>
+    <?php render_filter_bar([
+        'base'    => 'announcements.php',
+        'search'  => ['value' => $search, 'placeholder' => 'Search announcements…', 'label' => 'Search announcements'],
+        'filters' => [
+            ['name' => 'month', 'chip' => 'Month', 'value' => $month, 'default' => '', 'options' => $month_options],
+        ],
+    ]); ?>
+<?php endif; ?>
+
 <?php if (empty($announcements)): ?>
-    <div class="alert alert-info">No announcements have been posted yet. Check back soon.</div>
+    <div class="alert alert-info"><?= $filtering ? 'No announcements match your search. <a href="announcements.php">Show all announcements</a>.' : 'No announcements have been posted yet. Check back soon.' ?></div>
 <?php else: ?>
     <div class="announcement-grid">
         <?php foreach ($announcements as $ann): ?>
@@ -86,10 +136,13 @@ require __DIR__ . ($in_portal ? '/portal/partials/header.php' : '/partials/heade
             // show up as literal tag text in the card excerpt. A no-op
             // for a legacy plain-text row (there's nothing to strip).
             $plain = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($ann['announcement_desc'] ?? ''))));
-            $excerpt = mb_strlen($plain) > 160 ? mb_substr($plain, 0, 160) . '…' : $plain;
+            $is_featured = (int) $ann['id'] === $featured_id;
+            $limit = $is_featured ? 280 : 160;
+            $excerpt = mb_strlen($plain) > $limit ? mb_substr($plain, 0, $limit) . '…' : $plain;
             $images = announcement_image_paths($ann['file_name'] ?? null);
+            $is_new = strtotime((string) $ann['date_added']) > strtotime((string) $new_since);
             ?>
-            <a href="<?= esc($view_url) ?>" class="announcement-card">
+            <a href="<?= esc($view_url) ?>" class="announcement-card<?= $is_featured ? ' announcement-card--featured' : '' ?>">
                 <?php if ($images): ?>
                     <div class="announcement-card-mediawrap">
                         <img
@@ -110,6 +163,7 @@ require __DIR__ . ($in_portal ? '/portal/partials/header.php' : '/partials/heade
                     </div>
                 <?php endif; ?>
                 <div class="announcement-card-body">
+                    <?php if ($is_new): ?><span class="announcement-new">New</span><?php endif; ?>
                     <h2><?= esc($ann['announcement_title']) ?></h2>
                     <?php if ($excerpt !== ''): ?>
                         <p class="announcement-card-excerpt"><?= esc($excerpt) ?></p>
@@ -121,21 +175,21 @@ require __DIR__ . ($in_portal ? '/portal/partials/header.php' : '/partials/heade
     </div>
 
     <?php if ($total_pages > 1): ?>
-        <nav class="pagination" aria-label="Announcements pages">
+        <nav class="pagination pagination--large" aria-label="Announcements pages">
             <?php if ($page > 1): ?>
-                <a href="?page=<?= $page - 1 ?>">&laquo; Prev</a>
+                <a href="?<?= esc(http_build_query($list_query + ['page' => $page - 1])) ?>" rel="prev">&laquo; Prev</a>
             <?php endif; ?>
 
             <?php for ($p = 1; $p <= $total_pages; $p++): ?>
                 <?php if ($p === $page): ?>
-                    <span class="pagination-current"><?= $p ?></span>
+                    <span class="pagination-current" aria-current="page"><?= $p ?></span>
                 <?php else: ?>
-                    <a href="?page=<?= $p ?>"><?= $p ?></a>
+                    <a href="?<?= esc(http_build_query($list_query + ['page' => $p])) ?>"><?= $p ?></a>
                 <?php endif; ?>
             <?php endfor; ?>
 
             <?php if ($page < $total_pages): ?>
-                <a href="?page=<?= $page + 1 ?>">Next &raquo;</a>
+                <a href="?<?= esc(http_build_query($list_query + ['page' => $page + 1])) ?>" rel="next">Next &raquo;</a>
             <?php endif; ?>
         </nav>
     <?php endif; ?>

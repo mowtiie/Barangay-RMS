@@ -3975,6 +3975,56 @@ table[data-row-links] tbody tr[data-href] {
     left: var(--spacing-12);
 }
 
+/* A post newer than the resident's last visit. */
+.announcement-new {
+    align-self: flex-start;
+    padding: 1px var(--spacing-8);
+    border-radius: 999px;
+    background-color: var(--color-success);
+    color: #fff;
+    font-size: 11px;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* The newest post on page 1 spans the grid: media on the left, text on the right (stacked on a phone). */
+.announcement-card--featured {
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+    .announcement-card--featured {
+        flex-direction: row;
+    }
+
+    .announcement-card--featured .announcement-card-mediawrap,
+    .announcement-card--featured .announcement-card-strip {
+        flex: 0 0 38%;
+        align-items: flex-start;
+        border-bottom: 0;
+        border-right: 1px solid var(--color-border);
+    }
+
+    .announcement-card--featured .announcement-card-media {
+        height: 100%;
+        aspect-ratio: auto;
+    }
+
+    .announcement-card--featured .announcement-card-body {
+        justify-content: center;
+        padding: var(--spacing-24);
+    }
+
+    .announcement-card--featured .announcement-card-body h2 {
+        font-size: 24px;
+    }
+
+    .announcement-card--featured .announcement-card-excerpt {
+        -webkit-line-clamp: 5;
+    }
+}
+
 .announcement-card-more {
     margin-top: auto;
     padding-top: var(--spacing-8);
@@ -4188,8 +4238,123 @@ table[data-selectable] td.ann-list-cell {
     background-color: transparent;
 }
 
+.announcement-header {
+    flex-wrap: wrap;
+}
+
 .announcement-header__text {
+    flex: 1 1 240px;
     min-width: 0;
+}
+
+.announcement-actions {
+    display: flex;
+    gap: var(--spacing-8);
+    flex-shrink: 0;
+}
+
+/* The links under a post: newer and older on either side, then the latest others. */
+.announcement-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-16);
+    margin-bottom: var(--spacing-24);
+}
+
+.announcement-nav__link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    padding: var(--spacing-12) var(--spacing-16);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    color: var(--color-accent-strong);
+    font-weight: var(--font-weight-bold);
+}
+
+.announcement-nav__link:hover {
+    border-color: var(--color-accent);
+    text-decoration: none;
+}
+
+.announcement-nav__link small {
+    color: var(--color-text-light);
+    font-weight: var(--font-weight-normal);
+}
+
+.announcement-nav__link--older {
+    text-align: right;
+    grid-column: 2;
+}
+
+.announcement-more {
+    margin-bottom: var(--spacing-32);
+}
+
+.announcement-more h2 {
+    font-size: var(--font-size-large);
+}
+
+.announcement-more ul {
+    list-style: none;
+    margin: 0 0 var(--spacing-12);
+    padding: 0;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+}
+
+.announcement-more li {
+    display: flex;
+    gap: var(--spacing-16);
+    align-items: baseline;
+    padding: var(--spacing-12) var(--spacing-16);
+}
+
+.announcement-more li + li {
+    border-top: 1px solid var(--color-border);
+}
+
+.announcement-more time {
+    flex: 0 0 96px;
+    color: var(--color-text-light);
+    font-size: var(--font-size-small);
+}
+
+.announcement-more__all {
+    font-weight: var(--font-weight-bold);
+}
+
+@media (max-width: 599.98px) {
+    .announcement-nav {
+        grid-template-columns: 1fr;
+    }
+
+    .announcement-nav__link--older {
+        grid-column: 1;
+        text-align: left;
+    }
+}
+
+/* Printing a post: only the article, no site chrome or buttons. */
+@media print {
+    body:has(.announcement-detail-wrap) header,
+    body:has(.announcement-detail-wrap) footer,
+    body:has(.announcement-detail-wrap) .sidebar,
+    body:has(.announcement-detail-wrap) .navbar,
+    body:has(.announcement-detail-wrap) #chatbot,
+    body:has(.announcement-detail-wrap) .back-link,
+    body:has(.announcement-detail-wrap) .announcement-actions,
+    body:has(.announcement-detail-wrap) .announcement-nav,
+    body:has(.announcement-detail-wrap) .announcement-more {
+        display: none !important;
+    }
+
+    body:has(.announcement-detail-wrap) .announcement-detail {
+        border: 0;
+        box-shadow: none;
+    }
 }
 
 .announcement-kicker {
@@ -4205,6 +4370,85 @@ table[data-selectable] td.ann-list-cell {
     margin: 0;
     font-size: 28px;
     line-height: 1.25;
+}
+
+/* Staff read-only page (modules/admin/announcements/view.php): the post, with the posting details beside it. */
+.ann-view-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-24);
+    align-items: start;
+}
+
+@media (min-width: 1100px) {
+    .ann-view-layout {
+        grid-template-columns: minmax(0, 820px) 280px;
+    }
+}
+
+.announcement-view-title {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.25;
+}
+
+.ann-view-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--spacing-12);
+    padding: 0 var(--spacing-32) var(--spacing-32);
+}
+
+.ann-view-images a {
+    position: relative;
+    display: block;
+}
+
+.ann-view-images img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    display: block;
+}
+
+.ann-view-images .ann-cover-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+}
+
+.ann-view-info {
+    padding: var(--spacing-16) var(--spacing-24);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+}
+
+.ann-view-info h2 {
+    margin: 0 0 var(--spacing-12);
+    font-size: var(--font-size-base);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-light);
+}
+
+.ann-view-info dt {
+    margin-top: var(--spacing-12);
+    font-size: var(--font-size-small);
+    color: var(--color-text-light);
+}
+
+.ann-view-info dd {
+    margin: 0;
+    font-weight: var(--font-weight-bold);
 }
 
 .announcement-header .announcement-meta {
@@ -5582,4 +5826,14 @@ table[data-selectable] td.ann-list-cell {
     .resident-nav-auth .theme-toggle {
         min-height: 48px;
     }
+}
+
+/* Larger pager targets (announcements list). */
+.pagination--large a,
+.pagination--large span {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
