@@ -243,7 +243,7 @@ $display_rows = $pagination['rows'];
                     <?php endif; ?>
                 </form>
 
-                <?php render_report_table($view, $display_rows, $meta, 'No audit entries match the current filters.', report_resident_link($view, $pagination, 1)); ?>
+                <?php render_report_table($view, $display_rows, $meta, 'No audit entries match the current filters.', report_resident_link($view, $pagination, 1, false)); ?>
 
                 <?php render_report_pagination($pagination); ?>
             </div>
