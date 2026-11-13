@@ -218,15 +218,6 @@ $display_rows = $pagination['rows'];
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="actor">Actor Type</label>
-                        <select id="actor" name="actor" class="form-select">
-                            <option value="">All</option>
-                            <?php foreach (AUDIT_ACTOR_TYPES as $key => $label): ?>
-                                <option value="<?= esc($key) ?>" <?= $actor_filter === $key ? 'selected' : '' ?>><?= esc($label) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="form-group">
                         <label for="username">User</label>
                         <select id="username" name="username" class="form-select">
                             <option value="">All</option>
