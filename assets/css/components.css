@@ -2160,10 +2160,18 @@ table[data-row-links] tbody tr[data-href] {
     align-items: center;
     gap: 10px;
     padding: 9px 12px;
+    min-height: 40px;
     color: var(--color-text);
     font-weight: var(--font-weight-bold);
     border-radius: var(--border-radius-md);
     transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+@media (max-width: 767.98px), (pointer: coarse) {
+    .sidebar-menu a,
+    .sidebar-menu .nav-group__summary {
+        min-height: 44px;
+    }
 }
 
 .sidebar-menu a:hover,
@@ -2212,6 +2220,31 @@ table[data-row-links] tbody tr[data-href] {
     display: none;                 /* Chrome/Safari: hide default triangle */
 }
 
+/* A group header is a section label (small caps, quiet), its pages are the real links; the group that holds
+   the current page is tinted with the accent so you can see where you are even when it is closed. */
+.sidebar-menu .nav-group__summary {
+    font-size: var(--font-size-small);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-light);
+}
+
+.sidebar-menu .nav-group__details:has(a.active) > .nav-group__summary {
+    color: var(--color-accent);
+}
+
+.sidebar-menu .nav-group__details:has(a.active) > .nav-group__summary .nav-icon {
+    opacity: 1;
+}
+
+.sidebar-menu > .nav-group {
+    margin-top: var(--spacing-8);
+}
+
+.sidebar-menu > .nav-group:first-child {
+    margin-top: 0;
+}
+
 .sidebar-menu .nav-group__summary span {
     flex: 1;
 }
@@ -2234,8 +2267,9 @@ table[data-row-links] tbody tr[data-href] {
 
 .sidebar-menu .nav-group__menu {
     list-style: none;
-    margin: 2px 0 0;
-    padding: 0 0 0 24px;           /* line up under the summary label */
+    margin: 2px 0 var(--spacing-4) 21px;   /* the guide line sits under the group icon */
+    padding: 0 0 0 var(--spacing-8);
+    border-left: 1px solid var(--color-border);
 }
 
 .sidebar-menu .nav-group__menu li {
@@ -2256,20 +2290,6 @@ table[data-row-links] tbody tr[data-href] {
 .sidebar-menu .nav-group__menu a.active {
     color: var(--color-accent);
     font-weight: var(--font-weight-bold);
-}
-
-.sidebar-menu .nav-group__menu a::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: currentColor;
-    flex-shrink: 0;
-    opacity: 0.4;
-}
-
-.sidebar-menu .nav-group__menu a.active::before {
-    opacity: 1;
 }
 
 /* -------------------------------------------------------------------

@@ -673,7 +673,7 @@ p:has(> .back-link) {
 
     .sidebar {
         display: block !important;
-        width: 250px;
+        width: 264px;
         flex-shrink: 0;
         transition: width 0.2s ease;
         /* Stays in view under the sticky top bar while the page scrolls; a long menu scrolls inside itself. */
