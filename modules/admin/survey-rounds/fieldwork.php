@@ -42,6 +42,9 @@ $pct = $all ? (int) round($done_count * 100 / count($all)) : 0;
 
 // ---- Who covers what --------------------------------------------------------
 $me = (int) $_SESSION['user_id'];
+$stmt = $pdo->prepare("SELECT CONCAT_WS(' ', fname, lname) FROM users WHERE id = ?");
+$stmt->execute([$me]);
+$my_name = (string) $stmt->fetchColumn();
 $coverage = sitio_coverage($pdo);
 $my_sitios = array_values(array_map(static fn ($c) => $c['sitio'], array_filter($coverage, static fn ($c) => (int) $c['user_id'] === $me)));
 $whose = in_array(($_GET['whose'] ?? ''), ['mine', 'all', 'none'], true) ? $_GET['whose'] : ($my_sitios ? 'mine' : 'all');
@@ -162,19 +165,19 @@ $self = 'fieldwork.php?id=' . $round_id;
                         <input type="hidden" name="id" value="<?= $round_id ?>">
                         <?php if ($coverage): ?>
                             <div class="form-group">
-                                <label for="whose">Whose</label>
+                                <label for="whose">Assigned fieldwork</label>
                                 <select id="whose" name="whose" class="form-select">
-                                    <option value="mine" <?= $whose === 'mine' ? 'selected' : '' ?>>Mine</option>
-                                    <option value="all" <?= $whose === 'all' ? 'selected' : '' ?>>Everyone's</option>
-                                    <option value="none" <?= $whose === 'none' ? 'selected' : '' ?>>Nobody's yet</option>
+                                    <option value="mine" <?= $whose === 'mine' ? 'selected' : '' ?>>Mine<?= $my_name !== '' ? ' (' . esc($my_name) . ')' : '' ?></option>
+                                    <option value="all" <?= $whose === 'all' ? 'selected' : '' ?>>Everyone</option>
+                                    <option value="none" <?= $whose === 'none' ? 'selected' : '' ?>>Unassigned</option>
                                 </select>
                             </div>
                         <?php endif; ?>
                         <div class="form-group">
                             <label for="show">Show</label>
                             <select id="show" name="show" class="form-select">
-                                <option value="pending" <?= $show === 'pending' ? 'selected' : '' ?>>Still to visit</option>
-                                <option value="done" <?= $show === 'done' ? 'selected' : '' ?>>Done</option>
+                                <option value="pending" <?= $show === 'pending' ? 'selected' : '' ?>>Not completed</option>
+                                <option value="done" <?= $show === 'done' ? 'selected' : '' ?>>Completed</option>
                                 <option value="all" <?= $show === 'all' ? 'selected' : '' ?>>All</option>
                             </select>
                         </div>
@@ -228,7 +231,14 @@ $self = 'fieldwork.php?id=' . $round_id;
                         <div class="alert alert-info">No Health Worker has been given this household's sitio yet.</div>
                     <?php endif; ?>
                     <?php if ($already_done && $can_mark): ?>
-                        <div class="alert alert-info">This household is already marked as counted. You can still update it.</div>
+                        <div class="alert alert-info">
+                            This household is already marked as counted. You can still update it.
+                            <form method="post" action="controller.php?action=unmark&amp;id=<?= $round_id ?>">
+                                <?= csrf_input() ?>
+                                <input type="hidden" name="ids[]" value="<?= $household_id ?>">
+                                <button type="submit" class="btn btn-secondary btn-sm">Remove counted mark</button>
+                            </form>
+                        </div>
                     <?php endif; ?>
 
                     <div class="fw-box">
