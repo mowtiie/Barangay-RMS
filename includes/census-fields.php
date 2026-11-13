@@ -246,6 +246,29 @@ function census_flag_checked(string $key, array $old, array $row): bool
  *
  * @param mixed $value
  */
+/** How many active members of a household carry a sector flag (a SECTOR_FLAGS column), optionally leaving one resident out. */
+function household_sector_count(PDO $pdo, int $household_id, string $flag, ?int $exclude_resident_id = null): int
+{
+    if (!array_key_exists($flag, SECTOR_FLAGS) || $household_id <= 0) {
+        return 0;
+    }
+    $sql = "SELECT COUNT(*) FROM resident_records WHERE household_id = ? AND archive IS NULL AND residency_status = 'Active' AND $flag = 1";
+    $params = [$household_id];
+    if ($exclude_resident_id !== null) {
+        $sql .= ' AND id <> ?';
+        $params[] = $exclude_resident_id;
+    }
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    return (int) $stmt->fetchColumn();
+}
+
+/** "None" for zero, otherwise the number. */
+function sector_count_label(int $count): string
+{
+    return $count === 0 ? 'None' : (string) $count;
+}
+
 function census_display_value(string $key, $value): string
 {
     if (array_key_exists($key, SECTOR_FLAGS)) {
