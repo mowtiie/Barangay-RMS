@@ -8,6 +8,7 @@
 
 require_once __DIR__ . '/../../includes/init.php';
 require_once __DIR__ . '/../../includes/announcement-images.php'; // announcement_image_paths()
+require_once __DIR__ . '/../../includes/announcement-display.php'; // announcement_date_badge()
 
 // ---------------------------------------------------------------------
 // Pagination
@@ -97,19 +98,23 @@ require __DIR__ . ($in_portal ? '/portal/partials/header.php' : '/partials/heade
                             class="announcement-card-media"
                             loading="lazy"
                         >
+                        <?= announcement_date_badge($ann['date_added']) ?>
                         <?php if (count($images) > 1): ?>
                             <span class="announcement-card-count"><?= count($images) ?> photos</span>
                         <?php endif; ?>
                     </div>
                 <?php else: ?>
-                    <div class="announcement-card-media announcement-card-media--empty" aria-hidden="true">&#128227;</div>
+                    <div class="announcement-card-strip">
+                        <?= announcement_date_badge($ann['date_added']) ?>
+                        <svg class="announcement-card-strip__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+                    </div>
                 <?php endif; ?>
                 <div class="announcement-card-body">
-                    <p class="announcement-meta"><?= esc(format_date($ann['date_added'], 'F d, Y')) ?></p>
                     <h2><?= esc($ann['announcement_title']) ?></h2>
                     <?php if ($excerpt !== ''): ?>
                         <p class="announcement-card-excerpt"><?= esc($excerpt) ?></p>
                     <?php endif; ?>
+                    <span class="announcement-card-more" aria-hidden="true">Read more &rarr;</span>
                 </div>
             </a>
         <?php endforeach; ?>
