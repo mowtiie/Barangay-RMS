@@ -309,7 +309,7 @@ require __DIR__ . '/resident/partials/header.php';
 
     .verify-result--genuine  { background-color: #15803d; }
     .verify-result--expired  { background-color: #b45309; }
-    .verify-result--notfound { background-color: #b91c1c; }
+    .verify-result--notfound { background-color: #b45309; }
     .verify-result--revoked  { background-color: #b91c1c; }
     .verify-result--locked   { background-color: #475569; }
 
@@ -379,9 +379,24 @@ require __DIR__ . '/resident/partials/header.php';
         overflow-wrap: anywhere;
     }
 
+    .verify-name {
+        font-size: 20px;
+        line-height: 1.3;
+    }
+
     .verify-code {
         font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 18px;
         letter-spacing: 0.15em;
+    }
+
+    /* A revoked document: the details stay readable (they identify it) but dimmed, and the validity is struck out. */
+    .verify-card-body--revoked .verify-details {
+        opacity: 0.6;
+    }
+
+    .verify-card-body--revoked .verify-valid-until {
+        text-decoration: line-through;
     }
 
     .verify-expired-tag {
@@ -401,16 +416,24 @@ require __DIR__ . '/resident/partials/header.php';
         padding: var(--spacing-12);
         border-radius: var(--border-radius-md);
         background-color: var(--color-surface-2);
-        font-size: var(--font-size-small);
+        border: 1px solid var(--color-border);
+        border-left: 4px solid #b45309;
+        font-size: var(--font-size-base);
         line-height: 1.6;
     }
 
     .verify-warning svg {
         flex-shrink: 0;
-        width: 18px;
-        height: 18px;
-        margin-top: 2px;
+        width: 22px;
+        height: 22px;
+        margin-top: 1px;
         color: #b45309;
+    }
+
+    .verify-retry {
+        margin-top: var(--spacing-16);
+        padding-top: var(--spacing-16);
+        border-top: 1px solid var(--color-border);
     }
 
     .verify-checked {
@@ -512,7 +535,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
                 <?php endif; ?>
             </div>
         </div>
-        <div class="verify-card-body">
+        <div class="verify-card-body<?= $state === 'revoked' ? ' verify-card-body--revoked' : '' ?>">
             <?php if ($state === 'expired'): ?>
                 <p>It is no longer valid for its original purpose. Ask the bearer to request a new one.</p>
             <?php elseif ($state === 'revoked'): ?>
@@ -522,7 +545,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
             <dl class="verify-details">
                 <div class="verify-details-wide">
                     <dt>Issued to</dt>
-                    <dd><?= esc(trim($record['firstname'] . ' ' . ($record['midname'] ?? '') . ' ' . $record['lastname'])) ?></dd>
+                    <dd class="verify-name"><?= esc(trim($record['firstname'] . ' ' . ($record['midname'] ?? '') . ' ' . $record['lastname'])) ?></dd>
                 </div>
                 <div>
                     <dt>Document</dt>
@@ -544,7 +567,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
                 </div>
                 <div>
                     <dt>Valid until</dt>
-                    <dd>
+                    <dd class="verify-valid-until">
                         <?= $valid_until ? esc(format_date($valid_until, 'F d, Y')) : 'Does not expire' ?>
                         <?php if ($state === 'expired'): ?><span class="verify-expired-tag">Expired</span><?php endif; ?>
                     </dd>
@@ -553,7 +576,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
 
             <div class="verify-warning">
                 <?= $svg('alert') ?>
-                <span>If the name, reference code, document or dates here differ from the printout in front of you, don't accept the document, and contact the barangay hall.</span>
+                <span><strong>Compare it with the paper.</strong> If the name, reference code, document or dates here differ from the printout in front of you, don't accept the document, and contact the barangay hall.</span>
             </div>
 
             <p class="verify-checked">Checked on <?= esc($checked_at) ?></p>
@@ -568,7 +591,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
 
     <div class="verify-card">
         <div class="verify-result verify-result--notfound">
-            <span class="verify-result-icon"><?= $svg('x') ?></span>
+            <span class="verify-result-icon"><?= $svg('alert') ?></span>
             <div>
                 <h1>No matching document</h1>
                 <p>We couldn't find a released document with this code.</p>
@@ -589,9 +612,11 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
                 </p>
             <?php endif; ?>
 
-            <?php $render_form($retry_value, false); ?>
-
             <p class="verify-checked">Checked on <?= esc($checked_at) ?></p>
+
+            <div class="verify-retry">
+                <?php $render_form($retry_value, false); ?>
+            </div>
         </div>
     </div>
 
