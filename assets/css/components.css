@@ -4041,6 +4041,12 @@ table[data-row-links] tbody tr[data-href] {
     .resident-nav-auth {
         padding-left: var(--spacing-16);
         border-left: 1px solid rgba(255, 255, 255, 0.25);
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+    }
+
+    .resident-nav-auth .btn {
+        white-space: nowrap;
     }
 
     /* Desktop: back to its natural width. The phone rule's grow-from-0
