@@ -216,6 +216,111 @@ label {
     margin-inline: auto;
 }
 
+/* Announcement form: the form card with a live preview of the resident card beside it. */
+.ann-form-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-24);
+    align-items: start;
+    max-width: 760px;
+    margin-inline: auto;
+}
+
+.ann-form-layout > form {
+    background-color: var(--color-surface);
+    padding: var(--spacing-24) 28px;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+/* .main-content scrolls on its own (overflow:auto), which would stop the save bar sticking to the window. */
+.main-content.main-content--sticky-actions {
+    overflow: visible;
+}
+
+.ann-form-layout .form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    padding-bottom: var(--spacing-16);
+    background-color: var(--color-surface);
+}
+
+.ann-preview {
+    display: none;
+}
+
+@media (min-width: 1100px) {
+    .ann-form-layout {
+        grid-template-columns: minmax(0, 720px) 340px;
+        max-width: 1100px;
+    }
+
+    .ann-preview {
+        display: block;
+        position: sticky;
+        top: calc(var(--navbar-height, 62px) + var(--spacing-16));
+    }
+}
+
+.ann-preview__title {
+    margin: 0 0 var(--spacing-12);
+    font-size: var(--font-size-base);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-light);
+}
+
+.ann-preview .announcement-card {
+    pointer-events: none;
+}
+
+.ann-preview .is-placeholder,
+.ann-preview .announcement-card-excerpt:empty {
+    color: var(--color-text-light);
+    opacity: 0.7;
+}
+
+/* Photo drop zone: a dashed target; the real file input sits invisibly on top for keyboard use. */
+.ann-drop {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    align-items: center;
+    padding: var(--spacing-24);
+    margin-bottom: var(--spacing-12);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--border-radius-md);
+    background-color: var(--color-surface-2);
+    text-align: center;
+    cursor: pointer;
+}
+
+.ann-drop:hover,
+.ann-drop.is-over {
+    border-color: var(--color-accent);
+    background-color: var(--color-nav-active-bg);
+}
+
+.ann-drop small {
+    color: var(--color-text-light);
+    font-weight: normal;
+}
+
+.ann-drop__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.ann-drop__input:focus-visible + .ann-image-previews,
+#announcement-images:has(.ann-drop__input:focus-visible) .ann-drop {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
 /* The many-field forms (Residents, Officials, Blotters) add
    class="form-grid" so their fields flow into columns and use the width
    instead of one long single-column scroll. Wide controls, a textarea,
@@ -3857,6 +3962,11 @@ table[data-row-links] tbody tr[data-href] {
     width: 40px;
     height: 40px;
     opacity: 0.35;
+}
+
+.announcement-card-strip[hidden],
+.announcement-card-mediawrap[hidden] {
+    display: none;
 }
 
 .announcement-card-mediawrap .announcement-date {
