@@ -38,7 +38,6 @@ $message = get_message();
 
 // The status strip: is the newest backup recent enough, and when is the next one due.
 $last = $pdo->query("SELECT file_name, date_created FROM backup_logs WHERE action = 'Backup' ORDER BY date_created DESC, id DESC LIMIT 1")->fetch();
-$saved_count = (int) $pdo->query("SELECT COUNT(*) FROM backup_logs WHERE action = 'Backup'")->fetchColumn();
 $last_ts = $last ? strtotime((string) $last['date_created']) : null;
 $ago = static function (int $ts): string {
     $s = max(0, time() - $ts);
@@ -139,45 +138,10 @@ if ($auto_interval_hours !== null && $last_ts !== null) {
                             <dt>Next backup</dt>
                             <dd><?php if ($next_due === null): ?>Manual only<?php elseif ($next_due <= time()): ?>Due now<?php else: ?><?= esc(date('M d, g:i A', $next_due)) ?><?php endif; ?></dd>
                         </div>
-                        <div>
-                            <dt>Backups listed</dt>
-                            <dd><?= (int) $saved_count ?></dd>
-                        </div>
-                        <div>
-                            <dt>Method</dt>
-                            <dd><?= esc(backup_method_label()) ?></dd>
-                        </div>
                     </dl>
                 </section>
 
-                <details class="backup-tech">
-                    <summary>How backups work</summary>
-                    <div class="backup-tech__body">
-                        <p><strong>What a backup is.</strong> Backup Now exports the full database to an encrypted file stored on the server and listed below.</p>
-                        <p><strong>Method.</strong>
-                            <?php if ($method === 'mysqldump'): ?>
-                                <code>shell_exec()</code> and the <code>mysqldump</code>/<code>mysql</code> binaries are available, so backups use the standard mysqldump-based flow.
-                            <?php else: ?>
-                                <code>shell_exec()</code> is unavailable (or the mysqldump/mysql binaries couldn't be found), a common restriction on shared PHP hosting, so backups fall back to a pure-PHP export/import via PDO. Restore uses the same method automatically.
-                            <?php endif; ?>
-                        </p>
-                        <p><strong>Schedule.</strong>
-                            <?php if ($auto_interval_hours !== null): ?>
-                                Runs automatically (app's built-in key) when it's been at least <?= esc(rtrim(rtrim(number_format($auto_interval_hours, 1), '0'), '.')) ?> hour(s) since the last backup of any kind, checked by the server's cron job if one is configured (see the deployment guide), and as a fallback, whenever a staff member logs in. Keeps the most recent <?= (int) backup_auto_retain_count() ?> scheduled backups; older ones are pruned automatically. Manual backups are never affected.
-                            <?php else: ?>
-                                Off. Set .env's <code>BACKUP_AUTO_INTERVAL_HOURS</code> to turn this on, so a backup still happens even if nobody remembers to press Backup Now.
-                            <?php endif; ?>
-                        </p>
-                        <p><strong>Encryption.</strong> Backups are encrypted with the system's built-in key. Only this server can open or restore them, so a downloaded copy is unreadable on its own.</p>
-                    </div>
-                </details>
-
                 <h2 class="backup-history-title">Backup history</h2>
-                <details class="backup-note">
-                    <summary>Why can this list change after a restore?</summary>
-                    <p>A restore replaces the entire database, including this history table itself. After restoring, older entries may reappear or disappear to match the restored snapshot. The restore is always logged again immediately afterward, and every backup file stays on disk regardless of what this table currently shows.</p>
-                </details>
-
                 <div class="table-container">
                     <table class="table-striped backup-history">
                         <thead>
@@ -205,7 +169,7 @@ if ($auto_interval_hours !== null && $last_ts !== null) {
                                 <tr>
                                     <td class="nowrap backup-date"><?= esc(format_date($h['date_created'], 'M d, Y g:i A')) ?></td>
                                     <td class="nowrap backup-type" title="Method: <?= esc($h['method']) ?>">
-                                        <span class="badge" style="background-color:<?= $h['action'] === 'Restore' ? 'var(--color-danger)' : 'var(--color-primary)' ?>;">
+                                        <span class="badge" style="background-color:<?= $h['action'] === 'Restore' ? '#b91c1c' : 'var(--color-primary)' ?>;">
                                             <?= esc($h['action']) ?>
                                         </span>
                                         <?php if ($is_automatic): ?><span class="text-muted"><small>scheduled</small></span><?php endif; ?>

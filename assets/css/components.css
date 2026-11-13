@@ -4415,7 +4415,7 @@ a.month-stepper__btn:hover {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background-color: var(--color-success);
+    background-color: #15803d;
     color: #fff;
 }
 
@@ -4424,7 +4424,7 @@ a.month-stepper__btn:hover {
 }
 
 .backup-status--bad .backup-status__icon {
-    background-color: var(--color-danger);
+    background-color: #b91c1c;
 }
 
 .backup-status__icon svg {
@@ -4462,48 +4462,9 @@ a.month-stepper__btn:hover {
     font-weight: var(--font-weight-bold);
 }
 
-/* Backup & Restore: the "how it works" expander and the restore danger zone. */
-.backup-tech {
-    margin-bottom: var(--spacing-24);
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-}
-
-.backup-tech summary {
-    padding: var(--spacing-12) var(--spacing-16);
-    font-weight: var(--font-weight-bold);
-    cursor: pointer;
-}
-
-.backup-tech__body {
-    padding: 0 var(--spacing-16) var(--spacing-8);
-    border-top: 1px solid var(--color-border);
-}
-
-.backup-tech__body p {
-    margin: var(--spacing-12) 0;
-    line-height: 1.6;
-    color: var(--color-text-light);
-}
-
+/* Backup & Restore: the history table and the restore danger zone. */
 .backup-history-title {
     margin: var(--spacing-24) 0 var(--spacing-8);
-}
-
-.backup-note {
-    margin-bottom: var(--spacing-12);
-    color: var(--color-text-light);
-    font-size: var(--font-size-small);
-}
-
-.backup-note summary {
-    cursor: pointer;
-}
-
-.backup-note p {
-    margin: var(--spacing-8) 0 0;
-    line-height: 1.6;
 }
 
 .backup-file code {
@@ -4571,6 +4532,17 @@ a.month-stepper__btn:hover {
 
 .danger-zone h2 {
     margin: 0 0 var(--spacing-8);
+}
+
+/* White text on the stock red is 3.8:1; the one destructive button on this page uses the darker red (AA). */
+.danger-zone .btn-danger {
+    background-color: #b91c1c;
+    border-color: #b91c1c;
+}
+
+.danger-zone .btn-danger:hover {
+    background-color: #991b1b;
+    border-color: #991b1b;
 }
 
 .restore-steps {
