@@ -70,14 +70,13 @@ $can_open_resident = has_permission('residents.view')
                                 <th>Middle Name</th>
                                 <th>Last Name</th>
                                 <th>Position</th>
-                                <th>Family</th>
                                 <th>DOB</th>
                                 <th>Gender</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($members)): ?>
-                                <tr><td colspan="8" class="text-center">No members in this household.</td></tr>
+                                <tr><td colspan="7" class="text-center">No members in this household.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($members as $m): ?>
                                 <tr>
@@ -86,7 +85,6 @@ $can_open_resident = has_permission('residents.view')
                                     <td><?= esc($m['midname'] ?? '') ?></td>
                                     <td><?= esc($m['lastname']) ?></td>
                                     <td><?= esc($m['position_in_family'] ?? '') ?></td>
-                                    <td><?= (int)$m['family_no'] ?></td>
                                     <td><?= esc(format_date($m['dob'])) ?></td>
                                     <td><?= esc($m['gender'] ?? '') ?></td>
                                 </tr>
