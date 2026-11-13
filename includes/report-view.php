@@ -213,7 +213,7 @@ function render_report_table(array $view, array $display_rows, array $meta, stri
     $sorted = $view['sort']['key'] !== '' ? ', sorted by ' . $cols[(int) $view['sort']['key']] . ' ' . ($view['sort']['dir'] === 'desc' ? 'descending' : 'ascending') : '';
     ?>
     <div class="table-container">
-        <table class="table-striped report-table">
+        <table class="table-striped report-table"<?= !empty($link['row']) ? ' data-row-links' : '' ?>>
             <caption class="sr-only"><?= esc($meta['title'] . ', ' . number_format((int) $meta['total']) . ' in all' . $sorted) ?></caption>
             <thead>
                 <tr>
@@ -227,7 +227,7 @@ function render_report_table(array $view, array $display_rows, array $meta, stri
                     <tr><td colspan="<?= count($cols) ?>" class="text-center"><?= esc($empty) ?><?php if (report_filters_on()): ?> Try changing a filter, or <a href="<?= esc((string) strtok($_SERVER['REQUEST_URI'] ?? '', '?')) ?>">clear all filters</a>.<?php endif; ?></td></tr>
                 <?php endif; ?>
                 <?php foreach ($display_rows as $n => $row): ?>
-                    <tr>
+                    <tr<?= (!empty($link['row']) && !empty($link['ids'][$n])) ? ' data-href="' . esc($link['base'] . (int) $link['ids'][$n]) . '"' : '' ?>>
                         <?php foreach ($row as $i => $cell): ?>
                             <?php
                             $label = $cols[$i] ?? '';
@@ -334,14 +334,16 @@ function report_print_view(array $view): array
  * render_report_table() as its last argument.
  *
  * @param int $col which screen column holds the name (0 = the merged Name column)
+ * @param bool $whole_row also open the record when anywhere on the row is clicked
  */
-function report_resident_link(array $view, array $pagination, int $col = 0): array
+function report_resident_link(array $view, array $pagination, int $col = 0, bool $whole_row = true): array
 {
     if (empty($view['ids']) || !has_any_permission(['residents.view', 'residents.detail'])) {
         return [];
     }
     return [
         'col'  => $col,
+        'row'  => $whole_row,
         'ids'  => array_slice($view['ids'], ($pagination['page'] - 1) * $pagination['per_page'], $pagination['per_page']),
         'base' => BASE_URL . '/modules/admin/residents/view.php?id=',
     ];
