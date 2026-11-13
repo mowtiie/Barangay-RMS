@@ -202,7 +202,11 @@ to keep one continuous story. What's left:
       **Verify & Merge** (update existing) → submission leaves the queue.
 - [ ] **Input validation (2026-10, `includes/input-validation.php`)**: on the resident Census, BHW Intake, Resident Records add/edit and Register, each refuses with a clear message: a name with digits or symbols or over 50 characters; a date of birth before 1900 or in the future; a contact number that isn't a Philippine mobile (e.g. `abc`, `12345`) or landline; a government ID number with odd symbols; religion/sitio/house/precinct over 50 characters; occupation over 255; a Register email over 50 characters or a username over 30 / with spaces. A mobile typed as `+63 917 123 4567` is saved as `09171234567`. Submitting a census for a person who already has one waiting (same name + date of birth) is refused, for the BHW and for a resident (a resident's own pending census is simply updated).
 - [ ] **BHW household intake**: as `bhw` (Households now in the sidebar, view/add/edit but no archive) → Census Review → **+ BHW Intake** → pick a household → fill a member → **Save and add another member** → the form returns with the household, sitio and house number kept and "N added so far"; a second member → **Submit Census** (ends the household). As the Secretary, **Review** shows "Household set by the BHW"; **Verify & Merge** puts the resident in that household (Household Records → members).
-- [ ] **Bulk verify clean ones**: as the Secretary, tick several Pending submissions (some with an ID photo, some clean; a possible duplicate is not in this queue) → **Verify clean ones** → only the clean ones become new residents; the message lists what was left for a normal review; Audit Trail rows end with "(bulk)".
+- [ ] **Census Review list (2026-11, BHW feedback)**: no check boxes and no Verify clean ones button; the first name is a link and a click anywhere on a row opens its review; the BHW still sees **+ BHW Intake**.
+- [ ] **Census Review page**: one **Place of Birth** row (for example "Lian, Batangas"); PWD, Solo parent, OFW and Out-of-school youth show **None** or a number, in the Submitted and Existing columns, counting the household's active members.
+- [ ] **Blotter Records**: Status offers Active, Scheduled, Settled, Unsettled (default Unsettled = Scheduled + Active); columns are ID, Status, Date Filed, Complainant, Complainee, Reason; sort by Complainant and Complainee works. The Blotter Report offers the same four statuses.
+- [ ] **Household Records**: Size offers Small, Medium, Large and Custom range (From and To, with a chip); Status has only Active and Archived; the member view has no Family column; the household form refuses an empty "How many people usually live" (marked with an asterisk).
+- [ ] **Row click**: on Resident Verification and the Population, Gender List, Employment, Senior Citizen, Vaccination, Voter Status and Deceased reports, clicking anywhere on a row opens the record (the Audit Trail rows stay plain). The sidebar item reads **Dispute Settlement Records**.
 - [ ] **Rejection reasons**: Settings → **Rejection Reasons** → add, rename, reorder and archive a reason. Resident Verification → open a Pending registration → the quick-pick buttons match the list; tap one, edit it, **Reject** → the resident gets an email with that reason (or the saved preview in `uploads/mail-preview/` when mail is not configured) and sees it on login.
 - [ ] **Required fields (G1)**: on the resident Census and BHW Intake, leave Gender, Civil status or Sitio empty → the browser blocks the submit and the server refuses with "Please choose a gender / civil status / sitio". Religion (type or choose; **None** for a newborn) and Nationality are required there and on Resident Records add/edit. Voter status is required once the date of birth makes the person 18 or older (the label gains a red *), and Precinct number once Voter status is Registered; a child leaves both blank. My Household needs Civil status; Resident Records add/edit needs Civil status. Walk-in with a typed-in applicant needs Date of birth, Sitio and Civil status, plus Sex for a Clearance or Barangay ID; picking a resident from the search fills these from the record.
 - [ ] **Postal code (G4)**: Resident Records add shows Postal Code prefilled 4216; "42" or "abcd" is refused ("Postal code must be 4 digits"); the resident's View page shows it. Census and BHW Intake also prefill 4216, and Verify & Merge keeps it. Issue a Barangay ID: the card's address ends "Lian, Batangas 4216".
@@ -275,7 +279,7 @@ to keep one continuous story. What's left:
       required **Reason** drop-down (the active reasons plus Other); choosing Other shows a text box. Saving with no reason is refused. The Blotter list
       and report show a **Reason** column. Rename or archive a reason → blotters already filed keep their wording; an older blotter opens with "Other" and its
       old title. The BHW and System Administrator get 403 on the settings page.
-- [ ] **View pages**: on Residents, Blotter Records, Dispute Records, Barangay Employee, Households and Announcements, tick a row → **View** → the whole
+- [ ] **View pages**: on Residents, Blotter Records, Dispute Settlement Records, Barangay Employee, Households and Announcements, tick a row → **View** → the whole
       record shows read-only, with **Edit** only for roles that may edit. A report's first-name cell and a household's member names open the
       resident's View page. Audit Trail (filter Exports and views) shows "Viewed ... record #id" for residents, blotters, disputes and employees.
       As the BHW: a household's Members page links to the resident's View page; the Residents list, Blotter and Barangay Employee stay 403. The
@@ -313,8 +317,8 @@ to keep one continuous story. What's left:
       "Submitted ..." by **Resident #n**, "Payment confirmed; issued ..."
       by **System**, each "Printed copy ..." by the resident), court
       reservation Approve (A10), census Verify & Merge (B1), and the
-      announcement post (A11). The **Actor type** filter separates
-      Staff / Resident / System.
+      announcement post (A11). The filter bar has **Contains**, **Action**,
+      **User** and **Period** (the Actor type filter was removed in 2026-11).
 
 ---
 
@@ -780,7 +784,7 @@ scripts, not by clicking, so this is the real click-through.
 - [ ] A resident whose education was saved before the split shows it as "(older entry: please update)" and
       saving the form without touching it keeps it.
 - [ ] BHW intake with a household pinned and position **Head**, when it already has a head → blocked
-      at intake; "Verify clean ones" leaves such a submission in the queue.
+      at intake.
 - [ ] Households add/edit has **Toilet / Water source / Garbage disposal**; the "last updated" date
       only changes when one of them changes. Members page shows Position and Family.
 
@@ -819,7 +823,7 @@ scripts, not by clicking, so this is the real click-through.
       red reason block for **Not accepted**.
 - [ ] The form never asks for an ID number, photo, voter details or any disability / health marker.
 - [ ] As Secretary or BHW, the census queue shows the report as **Household report**; its review page says it was
-      reported by a household member, and **Verify clean ones** leaves it in the queue.
+      reported by a household member.
 - [ ] Approving it as an update to someone already on file changes only what was reported: religion, voter details,
       ID number and the sector markers are unchanged. Approving as a new resident adds them to the household with the
       right position and sitio.
@@ -831,8 +835,9 @@ scripts, not by clicking, so this is the real click-through.
 Run `php scripts/migrations/migrate-survey-rounds.php --apply` and `php scripts/migrations/migrate-permissions.php --apply` first.
 - [ ] As Chairman, **Census > Census Rounds** > schedule a round with a name and dates; scheduling a second
       one while it is open is refused. The Secretary and the BHW have no schedule form.
-- [ ] On the round page the household list opens on **Not yet counted**. Tick households and **Mark selected as
-      counted**: the progress bar, the per-sitio table and the household's "Counted" column update. **Remove mark** undoes it.
+- [ ] On the round page the household list opens on **Not completed** and has no check boxes. Click a household to open its
+      Field Work visit and press **Save and mark counted**: the progress bar, the per-sitio table and the household's "Counted"
+      column update. **Remove counted mark** on that household's Field Work page undoes it.
 - [ ] A household with no Head, or with members whose position is blank, shows that in the list.
 - [ ] The BHW can mark but has no **Close round** button (the Head BHW does); the Chairman does too, and its
       confirmation names how many households are not yet counted.
@@ -847,7 +852,7 @@ Run `php scripts/migrations/migrate-survey-rounds.php --apply` and `php scripts/
 ### M4d. Sitio Health Workers in field work
 Run `php scripts/migrations/migrate-sitio-bhw.php --apply` first on an existing database.
 - [ ] As the Head BHW, **Census, Sitio Health Workers**: give a sitio to a Health Worker. The Secretary and a plain Health Worker see the list but no controls (403 if they post).
-- [ ] As that Health Worker, **Start field work** opens on **Whose: Mine** (their sitios). **Everyone's** shows the others' households with
+- [ ] As that Health Worker, **Start field work** opens on **Assigned fieldwork: Mine** (their sitios, with their name). **Everyone** shows the others' households with
       their owner's name; opening one shows a warning but still lets you edit.
 - [ ] After **Save and mark counted**, the next household offered is one of your own.
 - [ ] Open the same household as two people, change different facilities and save both: the second says the changes were
@@ -876,7 +881,7 @@ Run `php scripts/migrations/migrate-sitios.php --apply` first on an existing dat
 
 ### M4a. Field Work (BHW household visit)
 - [ ] With a round open, **Census Rounds** shows **Start field work**. As BHW, the list shows cards grouped by sitio,
-      opens on **Still to visit**, and a house number or address search narrows it. Each card says what is missing.
+      opens on **Not completed**, and a house number or address search narrows it. Each card says what is missing.
 - [ ] **Visit** opens one household: a "things left to fill in" checklist, toilet/water/garbage, and every active member
       with role, which family, highest education and work. On a phone width the fields stack in one column.
 - [ ] Change a facility and press **Save**: it is saved at once. Change a member's education and press **Save**: the record

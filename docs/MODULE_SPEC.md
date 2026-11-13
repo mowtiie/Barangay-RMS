@@ -220,10 +220,10 @@ Only after verification does the resident get full e-services access.
 
 #### Staff menu (2026-10-12)
 The sidebar is permission-driven: a group shows only when at least one of its items is allowed for the signed-in
-role, and items inside a group are alphabetical. "Dispute Records" is module 2.4.1 Dispute Settlement.
+role, and items inside a group are alphabetical. "Dispute Settlement Records" (renamed from "Dispute Records", 2026-11) is module 2.4.1 Dispute Settlement.
 - **Requests & Services:** Announcements (2.3.2), Court Reservations (2.3.1), Document Requests (2.3)
 - **Census:** Census Review (2.2.2), Census Rounds (2.5.1)
-- **Records:** Blotter Records (2.4), Dispute Records (2.4.1), Households (2.5), Barangay Employee (2.1), Resident Verification (2.2.1), Residents (2.2), Revenue (2.6)
+- **Records:** Blotter Records (2.4), Dispute Settlement Records (2.4.1), Households (2.5), Barangay Employee (2.1), Resident Verification (2.2.1), Residents (2.2), Revenue (2.6)
 - **Reports:** Audit Trail, Blotter, CBMR (2.5.2), Deceased Residents, Educational Attainment, Employment, Gender List, Household Composition, Population, Senior Citizen, Vaccination, Voter Status (2.7)
 - **Settings:** Barangay Information (2.8.5), Blotter Reasons (2.4.2), Civil Statuses (2.8.8), Data Retention (2.8.7), Document Purposes (2.6.2), Fees & Validity (2.6.1), Rejection Reasons (2.2.1), Sitios (2.8.6)
 - **Utilities** (System Administrator only): Backup & Restore (2.8.3), Role Permissions (2.8.4), Staff Accounts (2.8.1)
@@ -292,7 +292,7 @@ Secretary).
 
 #### Read-only View pages *(2026-10-12, per adviser)*
 The lists show a trimmed set of columns, so each main list now has a **View** button that opens the whole record read-only
-(`includes/record-view.php`): Residents, Blotter Records, Dispute Records, Barangay Employee, Households and Announcements. A
+(`includes/record-view.php`): Residents, Blotter Records, Dispute Settlement Records, Barangay Employee, Households and Announcements. A
 View page needs the module's `view` permission and offers Edit only to those who also have `edit`. Opening a resident,
 blotter, dispute or barangay employee record writes a "Viewed ... record #id" line to the Audit Trail (ids only, no names;
 the "Exports and views" action filter). Reports link the name to the resident's View page for anyone allowed to open it, and a
@@ -323,6 +323,12 @@ retention schedule. `survey_duplicates` is not in the approved data dictionary; 
 resident or updates the existing one, and **Reject** needs a reason shown to an online submitter. The BHW can encode a
 household's members one after another from **BHW Census Intake** ("Save and add another member"). The Chairman and Secretary
 decide; the BHW collects but does not merge. Reviewed submissions are erased on the retention schedule.
+
+> ADDITION (2026-11, BHW feedback): the queue has no check boxes. The first name is a link and clicking anywhere on a row opens its
+> review; the page keeps only **+ BHW Intake** for the BHW. The **Verify clean ones** bulk button was removed from the page (the
+> controller action is still there). The review page shows **one Place of Birth row** (city and province together) and, for PWD,
+> solo parent, OFW and out-of-school youth, **None** or **how many active members of the household** carry the marker: the
+> Submitted column counts the household as it will be once this entry is approved, the Existing column as it is now.
 
 ### 2.3 Document Request (staff side)
 Secretary reviews incoming requests, approves/rejects, and releases
@@ -432,7 +438,9 @@ belongs to.
 
 ### 2.4 Blotter Records
 Secretary manages blotter/complaint records: active, settled, and
-scheduled cases. A blotter that needed the complainant's filing fee
+scheduled cases. The list filters by **Active**, **Scheduled**, **Settled** or **Unsettled** (Scheduled plus Active, the default;
+2026-11, BHW feedback) and shows ID, Status, Date Filed, Complainant, Complainee (one full name each) and Reason; the Blotter
+Report uses the same four statuses. A blotter that needed the complainant's filing fee
 (₱15 by default, set by the Chairman under Fees & Validity as "Blotter";
 2026-11, defense panel G10) has a checkbox saying the fee was paid in cash.
 Ticking it records the amount and time (`blotters.fee_amount`, `fee_paid_at`;
@@ -456,8 +464,10 @@ Lists households and their members. Each household has a household
 number; selecting one shows its resident list. Includes a search
 function. **Does not** absorb revenue/transaction data (see 2.6). A household also records **how many people usually live
 there** (2026-11, defense panel C5: `households.usual_residents`, optional, 1 to 60; not in the approved data dictionary, confirm with the adviser).
-It can differ from the members listed. On a person, the old "Which family in the house" is now **Family number in the household**
+It can differ from the members listed. It is a **required** field on the household form (2026-11, BHW feedback). On a person, the old "Which family in the house" is now **Family number in the household**
 (1 unless a second family lives there); the quarterly report still counts families from it.
+The list filters by size (**Small** 1 to 3, **Medium** 4 to 6, **Large** 7+, or a **Custom range** with a From and To) and by Status (Active or Archived,
+no "All statuses"); the member table no longer shows the Family column.
 
 ### 2.8.8 Civil Statuses *(new, 2026-11, per the defense panel)*
 There is no divorce in the Philippines, so the civil status list is now Single, Married, Widowed, Separated and **Annulled**, and it is
@@ -505,8 +515,9 @@ and resident records; a **round** is a wrapper around a campaign.
   time). A household is **marked counted** once its roster is confirmed as
   complete. Marking is explicit because a household whose roster did not
   change files no census. The round page shows overall and per-sitio progress
-  and a household list that opens on **Not yet counted**, with whether a Head
-  and every member's position are recorded.
+  and a household list that opens on **Not completed** (Show: Not completed, Completed, All), with whether a Head
+  and every member's position are recorded. The list has no check boxes: a row opens that household's Field Work visit
+  (2026-11, BHW feedback), where **Save and mark counted** marks it and **Remove counted mark** undoes it.
 - **Sitio Health Workers** (2.5.3, 2026-10-12, per the Chairman; `modules/admin/sitio-bhw/`, column
   `sitios.bhw_user_id`, flag `users.is_head_bhw`, both not in the approved data dictionary): each sitio has one
   Health Worker, chosen by the **Head BHW**, a Health Worker account the **Chairman** names on the same page
@@ -520,7 +531,9 @@ and resident records; a **round** is a wrapper around a campaign.
 - **Field Work** (`fieldwork.php`, `includes/field-work.php`) is the BHW's way through a round: household cards by sitio,
   then one screen per visit with a "what is left" checklist, facilities (saved directly), members' role, family,
   education and work (each change becomes a Pending BHW-Assisted submission for the Secretary, never a direct edit),
-  and **Save and mark counted**, which opens the next household.
+  and **Save and mark counted**, which opens the next household. The household list is filtered by **Show** (Not completed,
+  Completed, All) and **Assigned fieldwork** (Mine, with the signed-in Health Worker's name; Everyone; Unassigned). A
+  **Household counts** box shows PWD, solo parent, OFW and out-of-school youth as **None** or the number of members.
 - A round covers **every household** that counts: non-archived, with at least
   one active resident (the same households the Household Composition report
   and the CBMR count). Households not visited keep their existing data.
@@ -683,7 +696,7 @@ sign-ins). The Action groups match the first word of the description that log_ac
 
 **Navigation (2026-10).** Each report shows a breadcrumb (Reports > Population Report) instead of a Back button, which
 used to land on the first sidebar page. On the resident reports (Population, Gender List, Voter Status, Senior
-Citizen, Vaccination, Employment, Deceased Residents) the Name opens that resident in Resident Records, and on the
+Citizen, Vaccination, Employment, Deceased Residents) the Name opens that resident in Resident Records, and so does a click anywhere on the row (2026-11, BHW feedback), and on the
 Audit Trail a resident actor ("Resident #13") does too, but only for staff who may edit residents
 (`residents.edit`). Without that permission (the System Administrator, for one) the names stay plain text.
 
