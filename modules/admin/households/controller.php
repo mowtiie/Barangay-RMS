@@ -64,7 +64,9 @@ function validate_household_input(array $post, ?string $current_sitio = null): a
 
     $usual = trim((string) ($post['usual_residents'] ?? ''));
     $data['usual_residents'] = null;
-    if ($usual !== '') {
+    if ($usual === '') {
+        $errors[] = 'Enter how many people usually live in this household.';
+    } else {
         if (!ctype_digit($usual) || (int) $usual < 1 || (int) $usual > HOUSEHOLD_USUAL_RESIDENTS_MAX) {
             $errors[] = 'People who usually live here must be a whole number from 1 to ' . HOUSEHOLD_USUAL_RESIDENTS_MAX . '.';
         } else {
