@@ -229,7 +229,7 @@ Log out and log in as `carlo.perez`.
 
 ### 3.1 The household visit list
 - **Where:** **Census**, **Census Rounds**, then **Start field work**.
-- **Do:** Leave **Whose** on **Mine** (the seeded data gives Carlo the first sitio), then choose **Sitio Aplaya** in the Sitio filter.
+- **Do:** Leave **Assigned fieldwork** on **Mine** (the seeded data gives Carlo the first sitio), then choose **Sitio Aplaya** in the Sitio filter.
 - **Say:** "Carlo is going door to door. The Head BHW gave them a sitio, so this
   list shows only their own houses that still need a visit, and tells them what is missing in each."
 - **Expect:** Cards for the households. Find **HH-0015** (House 14).
