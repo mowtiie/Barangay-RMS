@@ -55,8 +55,8 @@ $total_pages = max(1, (int)ceil($total / $per_page));
 // Column sort (see resolve_sort() / sort_th() in includes/list-controls.php).
 $sort = resolve_sort([
     'id'               => 'id',
-    'owner'            => "CONCAT_WS(' ', blotter_owner_lastname, blotter_owner_firstname, blotter_owner_midname)",
-    'to'               => "CONCAT_WS(' ', blotter_to_lastname, blotter_to_firstname, blotter_to_midname)",
+    'owner'            => ['blotter_owner_lastname', 'blotter_owner_firstname', 'blotter_owner_midname'],
+    'to'               => ['blotter_to_lastname', 'blotter_to_firstname', 'blotter_to_midname'],
     'title'            => 'blotter_title',
     'status'           => 'status',
     'filed'            => 'date_filed',
