@@ -1534,6 +1534,20 @@ function initDestructiveActions() {
  *     hidden <form> with one <input name="ids[]"> per selected row
  * No-ops on any page without a <table data-selectable>.
  */
+function initRowLinks() {
+    document.querySelectorAll('table[data-row-links] tbody tr[data-href]').forEach(tr => {
+        tr.addEventListener('click', function (e) {
+            if (e.target.closest('a, button, input, label, select, textarea')) {
+                return;
+            }
+            if (window.getSelection && String(window.getSelection())) {
+                return;
+            }
+            window.location.href = tr.dataset.href;
+        });
+    });
+}
+
 function initTableSelection() {
     const table = document.querySelector('table[data-selectable]');
     const toolbar = document.querySelector('[data-selection-toolbar]');
@@ -2503,6 +2517,7 @@ function initUI() {
     initFaqFilter();
     initDestructiveActions();
     initTableSelection();
+    initRowLinks();
     initListFilters();
     initPasswordToggle();
     initFieldRules();
