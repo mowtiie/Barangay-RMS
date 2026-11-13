@@ -287,6 +287,16 @@ require __DIR__ . '/resident/partials/header.php';
         line-height: 1.6;
     }
 
+    .verify-qr-tip + .verify-qr-tip {
+        margin-top: var(--spacing-12);
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .verify-qr-tip strong {
+        color: var(--color-text);
+    }
+
     .verify-qr-tip svg {
         flex-shrink: 0;
         width: 22px;
@@ -472,6 +482,7 @@ $icon = [
     'alert'   => '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path>',
     'x'       => '<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>',
     'clock'   => '<circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path>',
+    'lock'    => '<rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>',
     'qr'      => '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3z"></path><path d="M20 14v.01"></path><path d="M14 20h.01"></path><path d="M17 17h4v4h-4z"></path>',
 ];
 $svg = static fn (string $name): string =>
@@ -486,7 +497,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
         <div class="verify-form-row">
             <input type="text" id="verify-code" name="code" value="<?= esc($value) ?>"
                    placeholder="e.g. HTTV5P"
-                   autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"
+                   autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"
                    aria-describedby="verify-code-help" required<?= $autofocus ? ' autofocus' : '' ?>>
             <button type="submit" class="btn btn-primary">Verify</button>
         </div>
@@ -512,7 +523,11 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
             <?php $render_form('', true); ?>
             <div class="verify-qr-tip">
                 <?= $svg('qr') ?>
-                <span>Have the paper document? Scan its QR code with your phone's camera instead: it opens this page with the result.</span>
+                <span><strong>Have the paper document?</strong> Scan its QR code with your phone's camera instead. It opens this page with the result.</span>
+            </div>
+            <div class="verify-qr-tip">
+                <?= $svg('lock') ?>
+                <span><strong>What you will see:</strong> only the name, the document, its reference code and the dates. Never the purpose or any contact details.</span>
             </div>
         </div>
     </div>
