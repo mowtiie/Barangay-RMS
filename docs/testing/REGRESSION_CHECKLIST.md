@@ -177,6 +177,27 @@ steps 2–4 actually happens live.
       right, and a 7th image is refused. An older single-image post still
       shows normally.
 
+- [ ] **Announcements list (2026-11)**: signed out or as a resident, the page opens on the **current month** with a "‹ November 2026 ›"
+      control beside the search (one 44px row; two rows on a phone). The month menu lists only months that have posts, with no
+      "Any month" and no counts. ‹ and › move to the older and newer month and are greyed at the ends; changing the menu or typing
+      in the search reloads the list by itself. Typing a word searches **every month**, greys out the month control and shows
+      "Searching every month. Clear the search to browse by month."; a word with no match says so. A post with a photo shows it
+      with a date tile; a text-only post has no picture and starts with its date line; posts newer than your last visit (a visitor:
+      the last 7 days) have a green **New** tag. Cards end in "Read more", RSS is a labelled button, and the pager keeps the month or search.
+- [ ] **Announcement page (2026-11)**: it is one centred column with a header (date tile, "ANNOUNCEMENT", the title), the text about 68
+      characters wide, **Copy link** (the button says "Link copied" for two seconds), and **Newer** / **Older** links to the posts
+      either side. There is no Print button and no "More announcements" list. Phone: nothing scrolls sideways and the two links stack.
+- [ ] **Announcements, staff list (2026-11)**: a search and a **Posted** filter (All time, Last 7 days, Last 30 days, This year) work
+      together and with sorting and paging; the table has **Announcement** (thumbnail or an icon box, title, "N photos" chip, one-line
+      excerpt), **Posted by** (one full name) and **Posted** (date, and "Edited ..." under it when edited). No match says "No announcements
+      match the current filters."
+- [ ] **Announcements, staff form (2026-11)**: a new post with Email or SMS ticked and at least one resident on that channel asks
+      **Alert residents?** naming the channel and the count (Cancel changes nothing); with 0 residents, or on edit, it saves without
+      asking. From 1100px a "How residents will see it" card follows the title, text and first photo; dropping photos on the drop zone
+      shows thumbnails and a Cover badge on the first; Save and Cancel stay visible at the bottom while you scroll.
+- [ ] **Announcements, staff view (2026-11)**: **View** on a row opens the post as residents see it (date header, text, photo grid with
+      the cover marked) with a **Posting** card (posted by, posted, last edited, photos) and **Edit** if you may edit.
+
 ### A12. Chatbot
 - [ ] Click the floating chat bubble (bottom-right, any resident page,
       works while logged out too) → greeting appears with two suggestion
