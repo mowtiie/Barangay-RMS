@@ -4487,6 +4487,71 @@ a.month-stepper__btn:hover {
     color: var(--color-text-light);
 }
 
+.backup-history-title {
+    margin: var(--spacing-24) 0 var(--spacing-8);
+}
+
+.backup-note {
+    margin-bottom: var(--spacing-12);
+    color: var(--color-text-light);
+    font-size: var(--font-size-small);
+}
+
+.backup-note summary {
+    cursor: pointer;
+}
+
+.backup-note p {
+    margin: var(--spacing-8) 0 0;
+    line-height: 1.6;
+}
+
+.backup-file code {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.backup-download {
+    text-align: right;
+}
+
+/* A phone: each backup is a small card (date and type, the file name on its own line, who made it, Download beside them). */
+@media (max-width: 599.98px) {
+    .backup-history thead {
+        display: none;
+    }
+
+    .backup-history,
+    .backup-history tbody {
+        display: block;
+    }
+
+    .backup-history tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "date download"
+            "type download"
+            "file file"
+            "by by";
+        gap: var(--spacing-4) var(--spacing-12);
+        padding: var(--spacing-12) var(--spacing-16);
+    }
+
+    .backup-history td {
+        padding: 0;
+        border: 0;
+        white-space: normal;
+    }
+
+    .backup-history .backup-date { grid-area: date; font-weight: var(--font-weight-bold); }
+    .backup-history .backup-type { grid-area: type; }
+    .backup-history .backup-file { grid-area: file; }
+    .backup-history .backup-by { grid-area: by; color: var(--color-text-light); }
+    .backup-history .backup-download { grid-area: download; align-self: center; }
+    .backup-history td[colspan] { grid-column: 1 / -1; }
+}
+
 .danger-zone {
     margin-top: var(--spacing-32);
     padding: var(--spacing-24);
