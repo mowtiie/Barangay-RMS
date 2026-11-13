@@ -180,6 +180,12 @@ Treasurer from `officials_staffs`, showing name, position and photo only. Other 
 > The footer phone number still comes from Barangay Settings; the mock value in the mock-up is not in the app. The
 > Services and About links are not highlighted while scrolling Home (only Home is marked).
 
+> CHANGES AFTER THE BUILD (2026-11, defense review): the Home hero has **no buttons and no "Verify a document" link** (the header
+> carries Create account and Log in, and the "Verify a Document" service card remains). The registration page has **no "What you
+> need" card**, and the Terms dialog **opens on arrival** (the Read and accept bar still reopens it). About shows **History beside
+> a stack of Mission and Vision** in two equal columns, then About this portal as a tinted full-width strip, then the officials.
+> Between 768 and 1023 px the header buttons stay on one line.
+
 ### FAQ (supporting public page, no module number; 2026-10, not in the approved proposal, confirm with the adviser)
 `faq.php` (content in `includes/faq.php`): public, no login, no new tables, live search, FAQPage structured data. Answers
 quote live settings (document fees and validity, office hours, court policy) so they cannot drift. The chatbot points to it.
@@ -222,6 +228,18 @@ Only after verification does the resident get full e-services access.
 The staff top bar (`includes/admin-navbar.php`) follows the resident bar: the barangay seal, "Barangay Balibago, Lian" and a "Records Management System" line (hidden on a phone), 62 px tall. The brand links to the first page the signed-in role can open (`admin_landing_url()`). The bell, theme toggle, profile chip and Log out are unchanged.
 
 #### Staff menu (2026-10-12)
+**Behaviour (2026-11, drawer audit):** the sidebar opens expanded (it collapses to the icon rail only when the user chooses it, with the
+**Collapse menu** row at the bottom of the sidebar), and only one group is open at a time (the group holding the current page, else
+the last one opened). Group headers are small uppercase labels, the group holding the current page is tinted, and pages sit under a
+guide line. Rows are 40 px (44 px on a phone or touch screen); the sidebar is 264 px wide with an edge shadow. The sidebar has
+`aria-label="Main menu"` and the current page carries `aria-current="page"`. Pending work shows as a count on **Resident Verification**
+(pending registrations), **Court Reservations** (refunds owed), **Census Review** (pending submissions) and **CBMR** (quarterly report
+to submit), and as a total on a closed group; the counts come from `staff_queue_counts()` (`includes/staff-notifications.php`), the same
+function the bell uses (the bell does not list census submissions). Between 768 and 1023 px the menu is the 64 px rail and opening it
+floats the full menu over the page with a dimmed backdrop (Escape or a click outside closes it; not saved). Below 768 px the menu is one
+drawer that slides in from the left over the page with a backdrop; the theme switch, the user's name and Log out are an **Account** block at its bottom.
+The sidebar only hides links; access is each page's own check.
+
 The sidebar is permission-driven: a group shows only when at least one of its items is allowed for the signed-in
 role, and items inside a group are alphabetical. "Dispute Settlement Records" (renamed from "Dispute Records", 2026-11) is module 2.4.1 Dispute Settlement.
 - **Requests & Services:** Announcements (2.3.2), Court Reservations (2.3.1), Document Requests (2.3)
