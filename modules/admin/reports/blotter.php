@@ -7,9 +7,15 @@ require_permission('report_blotter.view');
 // Filters, see includes/report-filters.php.
 $filters = report_filters([
     'status' => [
-        'type'    => 'select',
-        'label'   => 'Status',
-        'options' => ['Scheduled', 'Active', 'Settled'],
+        'type'   => 'choice',
+        'label'  => 'Status',
+        'map'    => [
+            'Active'    => "status = 'Active'",
+            'Scheduled' => "status = 'Scheduled'",
+            'Settled'   => "status = 'Settled'",
+            'Unsettled' => "status IN ('Scheduled', 'Active')",
+        ],
+        'labels' => ['Active' => 'Active', 'Scheduled' => 'Scheduled', 'Settled' => 'Settled', 'Unsettled' => 'Unsettled'],
     ],
     'filed' => [
         'type'   => 'daterange',
