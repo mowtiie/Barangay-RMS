@@ -184,9 +184,11 @@ Use the incognito window. Log in at `<site>/staff` as `tristan.cabasis`.
 - **Where:** A new tab at `<site>/modules/verify-document.php`.
 - **Do:** Type the reference code from step 1.6 and search.
 - **Say:** "A bank or employer can check the document without logging in. The page shows only the
-  minimum: the status, document type, reference code, release date and validity. It never shows the
-  person's name or the purpose, so a stranger who scans a QR learns nothing personal."
-- **Expect:** A "genuine" result with the release date, and no name on the page.
+  minimum: the status, who it was issued to, the document type, reference code, release date and
+  validity. It never shows the purpose or any contact detail, so a stranger who scans a QR learns
+  only what is on the paper in front of them."
+- **Expect:** A green "Genuine document" banner with the holder's name, the document, the reference
+  code and both dates, and a "Compare it with the paper" box. No purpose and no contact details.
 
 ### 2.4 Walk-in issuance
 - **Where:** **Document Requests**, tab **Walk-in Issuance**.

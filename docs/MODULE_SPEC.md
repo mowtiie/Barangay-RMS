@@ -372,10 +372,24 @@ that links to a verification page confirming authenticity.
 > proves the document is genuine, in the manner of DTI's business name search: a
 > status banner (Genuine, Genuine but expired, or Revoked), the document type, the
 > reference code, which numbered copy was scanned, the release date and the
-> validity date. It never shows the name of the person, the purpose or any contact
-> detail, and those columns are no longer even read by the page. Whoever checks
-> compares the code and dates with the paper in hand. The rate limit on guessed
-> reference codes is unchanged.
+> validity date. The first version never showed the name of the person; since
+> 2026-10-13 (`c09163f`) the page shows the holder's **full name** again, as **Issued
+> to**, so whoever checks can compare it with the paper. It still never shows the
+> purpose or any contact detail, and the page does not read those columns. Confirm
+> with the adviser that the name may show (RA 10173). Whoever checks compares the
+> name, code and dates with the paper in hand. The rate limit on guessed reference
+> codes is unchanged.
+
+> REVISION (2026-11, design review, `web-design-reviewer` audit of `modules/verify-document.php`): there are five states, each
+> a coloured banner with an icon: **Genuine document** (green), **Genuine, but expired** (amber), **Revoked: not valid** (red),
+> **No matching document** (amber, because a mistyped code is not proof of a forgery) and **Too many attempts** (slate). The
+> result card lists Issued to (20 px), Document, Reference code (18 px monospace), Date released and Valid until, with one
+> divider line across both columns, then a bordered **Compare it with the paper** callout and a "Checked on" time (people
+> screenshot it as proof). On a revoked document the details are dimmed to 60% and Valid until is struck through, so the
+> whole card reads as not valid. On No match, the "Checked on" line sits above a divider and the retry form. The landing page
+> has the code box (capitals as you type, a pasted link is reduced to its code, a "Go" key on phones) and two hints: scan the
+> QR code with a phone camera, and **What you will see** (only the name, the document, its reference code and the dates; never
+> the purpose or any contact details). The page's quiet text is the theme text at 75% so it passes AA contrast in both themes.
 
 > REVISION IN PROGRESS (2026-10, per adviser, confirm;
 > `docs/plans/DOCREQ_REVISION_PLAN.md`). Document Requests is now two tabs:
