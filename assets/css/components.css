@@ -2253,6 +2253,11 @@ table[data-row-links] tbody tr[data-href] {
     color: var(--color-text);
 }
 
+.sidebar-menu .nav-group__menu a.active {
+    color: var(--color-accent);
+    font-weight: var(--font-weight-bold);
+}
+
 .sidebar-menu .nav-group__menu a::before {
     content: "";
     width: 6px;
