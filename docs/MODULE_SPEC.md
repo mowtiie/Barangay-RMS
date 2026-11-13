@@ -218,6 +218,9 @@ Only after verification does the resident get full e-services access.
 > earlier written spec treats the Administrator as a full super-user;
 > confirm this narrowing with the adviser.
 
+#### Staff top bar (2026-11)
+The staff top bar (`includes/admin-navbar.php`) follows the resident bar: the barangay seal, "Barangay Balibago, Lian" and a "Records Management System" line (hidden on a phone), 62 px tall. The brand links to the first page the signed-in role can open (`admin_landing_url()`). The bell, theme toggle, profile chip and Log out are unchanged.
+
 #### Staff menu (2026-10-12)
 The sidebar is permission-driven: a group shows only when at least one of its items is allowed for the signed-in
 role, and items inside a group are alphabetical. "Dispute Settlement Records" (renamed from "Dispute Records", 2026-11) is module 2.4.1 Dispute Settlement.
