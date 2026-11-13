@@ -165,6 +165,18 @@ logged in; SMS fallback when they're offline/not logged in.
 > announcement clears it and anything posted before it. A signed-in resident reads announcements inside the portal
 > (sidebar and bell stay); visitors get the public pages. The old bell "seen" endpoint (`announcements-seen.php`) is gone.
 
+> REVISION (2026-11, announcements revamp, `web-design-reviewer` audit): **The list** (`announcements.php`) shows one month
+> at a time. It opens on the current month (or the newest month with posts), and a "‹ November 2026 ›" control moves to the
+> older or newer month; its menu lists only months that have posts, with no "Any month" and no counts. Typing in the search
+> looks across **every month** and greys the month control out while a search is on. A post with a photo shows it with a
+> calendar date tile; a text-only post has no picture area and starts with its date as a line of text. A post newer than the
+> resident's last visit (a visitor sees the last 7 days) carries a green **New** tag. Each card ends in "Read more", the RSS
+> link is a labelled button, and the pager keeps the search or month and has 44 px targets. **The post page**
+> (`announcements-view.php`) is a centred 820 px column: a header with the date tile, an "Announcement" label and the title, then
+> the text in a readable column (about 68 characters wide), a **Copy link** button, and **Newer** / **Older** links underneath.
+> There is no Print button, no "More announcements" list and no featured card (tried and removed). The date tile and date
+> line come from `includes/announcement-display.php`.
+
 ### 1.4 About
 Static info: barangay history, mission/vision, purpose of the portal. Since 2026-10 it also lists the public
 officials (`includes/public-officials.php`): active, in-term Punong Barangay, Kagawads, SK Chairperson, Secretary and
@@ -313,7 +325,7 @@ Secretary).
 
 #### Read-only View pages *(2026-10-12, per adviser)*
 The lists show a trimmed set of columns, so each main list now has a **View** button that opens the whole record read-only
-(`includes/record-view.php`): Residents, Blotter Records, Dispute Settlement Records, Barangay Employee, Households and Announcements. A
+(`includes/record-view.php`): Residents, Blotter Records, Dispute Settlement Records, Barangay Employee, Households (Announcements has its own read-only page, see 2.3.2). A
 View page needs the module's `view` permission and offers Edit only to those who also have `edit`. Opening a resident,
 blotter, dispute or barangay employee record writes a "Viewed ... record #id" line to the Audit Trail (ids only, no names;
 the "Exports and views" action filter). Reports link the name to the resident's View page for anyone allowed to open it, and a
@@ -450,6 +462,17 @@ logged, and the reschedule history is kept on the reservation.
 `modules/admin/announcements/` (permissions `announcements.view/add/edit/archive`, default Chairman and Secretary). Add, edit and
 archive announcements with up to 6 images. A new announcement always shows on the portal; staff can also tick **Email** and/or
 **SMS**, which reaches only residents who enabled that channel in My Profile. Editing never re-alerts. Archive is a soft delete.
+
+> REVISION (2026-11, announcements revamp): **The list** has a search (title or text) and a **Posted** filter (All time, Last 7
+> days, Last 30 days, This year), and three columns: **Announcement** (a thumbnail, the title, a "3 photos" chip and a one-line
+> excerpt), **Posted by** (one full name) and **Posted** (the date, with "Edited ..." under it when edited). **The form** asks
+> first when a new post would alert residents: ticking Email and/or SMS and pressing Save opens "Alert residents?" naming the
+> channel and the number of residents who will get it ("Post and alert residents"); it does not ask when no resident has that
+> channel on, or on edit. From 1100 px wide a **How residents will see it** card beside the form shows the real card (cover,
+> date, title, excerpt) as you type; the photo field is a drop zone, new photos show thumbnails with a Cover badge on the first,
+> and Save and Cancel stay at the bottom of the screen. **The View page** (`view.php`) is its own layout, not the generic
+> record page: the post as residents see it (date header, text, a photo grid with the cover marked) and a **Posting** card
+> (posted by, posted, last edited, photo count), with Edit for staff who may edit.
 
 ### 2.3.3 Payment Acknowledgements *(staff view)*
 A panel on a document request or court reservation (`modules/admin/payment-acknowledgements/`) shows the Electronic Payment
