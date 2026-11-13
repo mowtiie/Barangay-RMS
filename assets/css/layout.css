@@ -710,6 +710,38 @@ p:has(> .back-link) {
         margin: 0 auto var(--spacing-8);
     }
 
+    /* Staff sidebar: the menu fills the height, the collapse toggle sits in a footer at the bottom, and a soft
+       shadow on the right edge separates it from the page. */
+    .sidebar--staff {
+        display: flex !important;
+        flex-direction: column;
+        box-shadow: var(--shadow-sidebar);
+    }
+
+    .sidebar--staff .sidebar-menu {
+        flex: 1 0 auto;
+    }
+
+    .sidebar--staff .sidebar-footer {
+        display: block;
+        position: sticky;
+        bottom: calc(-1 * var(--spacing-16));
+        margin: var(--spacing-8) 0 calc(-1 * var(--spacing-16));
+        padding: var(--spacing-8) 0;
+        border-top: 1px solid var(--color-border);
+        background-color: var(--color-surface);
+    }
+
+    .sidebar.sidebar-collapsed .sidebar-toggle--footer {
+        margin: 0;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .sidebar.sidebar-collapsed .sidebar-toggle__label {
+        display: none;
+    }
+
     .sidebar.sidebar-collapsed .nav-count {
         position: absolute;
         top: 8px;
@@ -838,4 +870,27 @@ p:has(> .back-link) {
 
 .resident-content:focus {
     outline: none;
+}
+
+/* Tablet: the staff sidebar opens over the page, not beside it. The rail keeps its 64px slot (the negative margin)
+   and the opened menu floats above the content with a dimmed backdrop. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+    .sidebar--staff.sidebar-overlay {
+        width: 264px;
+        min-width: 264px;
+        margin-right: -200px;
+        z-index: 40;
+        box-shadow: 10px 0 28px -8px rgba(15, 23, 42, 0.4);
+    }
+
+    .sidebar-backdrop.is-open {
+        display: block;
+        position: fixed;
+        top: var(--navbar-height, 62px);
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 39;
+        background-color: rgba(15, 23, 42, 0.35);
+    }
 }
