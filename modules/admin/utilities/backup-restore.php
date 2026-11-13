@@ -172,67 +172,56 @@ if ($auto_interval_hours !== null && $last_ts !== null) {
                     </div>
                 </details>
 
-                <p class="text-muted">
-                    History below. Note: a restore replaces the ENTIRE database, including this
-                    history table itself. After restoring, older entries may reappear or disappear
-                    to match the restored snapshot. The restore action is always logged again
-                    immediately afterward, and every backup file listed below stays on disk
-                    regardless of what this table currently shows.
-                </p>
-
-                <?php render_list_toolbar([
-                    'single' => [
-                        ['label' => 'Download', 'href' => 'backup-download.php?file={id}', 'class' => 'btn-primary'],
-                    ],
-                ]); ?>
+                <h2 class="backup-history-title">Backup history</h2>
+                <details class="backup-note">
+                    <summary>Why can this list change after a restore?</summary>
+                    <p>A restore replaces the entire database, including this history table itself. After restoring, older entries may reappear or disappear to match the restored snapshot. The restore is always logged again immediately afterward, and every backup file stays on disk regardless of what this table currently shows.</p>
+                </details>
 
                 <div class="table-container">
-                    <table class="table-striped" data-selectable>
+                    <table class="table-striped backup-history">
                         <thead>
                             <tr>
-                                <?= render_select_th() ?>
                                 <th>Date</th>
-                                <th>Action</th>
-                                <th>Method</th>
-                                <th>Key</th>
+                                <th>Backup</th>
                                 <th>File</th>
-                                <th>By First</th>
-                                <th>By Middle</th>
-                                <th>By Last</th>
+                                <th>Made by</th>
+                                <th><span class="sr-only">Download</span></th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($history)): ?>
-                                <tr><td colspan="9" class="text-center">No backups yet. Click "Backup Now" above to create the first one.</td></tr>
+                                <tr><td colspan="5" class="text-center">No backups yet. Press "Backup Now" at the top to make the first one.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($history as $h): ?>
                                 <?php
                                 $file_on_disk = is_file($backup_dir . '/' . $h['file_name']);
                                 $file_mode = $file_on_disk ? backup_peek_encryption_mode($backup_dir . '/' . $h['file_name']) : null;
-                                $key_label = $file_on_disk ? backup_encryption_mode_label($file_mode) : '';
                                 $downloadable = $file_mode === BACKUP_ENC_MODE_APP_KEY;
                                 $is_automatic = str_starts_with($h['file_name'], 'auto-backup-');
                                 $is_safety = str_starts_with($h['file_name'], 'safety-backup-');
+                                $by = trim(implode(' ', array_filter([$h['fname'] ?? '', $h['mname'] ?? '', $h['lname'] ?? ''])));
                                 ?>
                                 <tr>
-                                    <?= render_select_td($h['file_name'], $downloadable) ?>
-                                    <td><?= esc(format_date($h['date_created'], 'M d, Y g:i A')) ?></td>
-                                    <td>
+                                    <td class="nowrap backup-date"><?= esc(format_date($h['date_created'], 'M d, Y g:i A')) ?></td>
+                                    <td class="nowrap backup-type" title="Method: <?= esc($h['method']) ?>">
                                         <span class="badge" style="background-color:<?= $h['action'] === 'Restore' ? 'var(--color-danger)' : 'var(--color-primary)' ?>;">
                                             <?= esc($h['action']) ?>
                                         </span>
-                                        <?php if ($is_automatic): ?><span class="text-muted"><small>(scheduled)</small></span><?php endif; ?>
-                                        <?php if ($is_safety): ?><span class="text-muted"><small>(pre-restore safety copy)</small></span><?php endif; ?>
+                                        <?php if ($is_automatic): ?><span class="text-muted"><small>scheduled</small></span><?php endif; ?>
+                                        <?php if ($is_safety): ?><span class="text-muted"><small>pre-restore safety copy</small></span><?php endif; ?>
                                     </td>
-                                    <td><?= esc($h['method']) ?></td>
-                                    <td><?= esc($key_label) ?></td>
-                                    <td>
-                                        <code><?= esc($h['file_name']) ?></code>
-                                        <?php if (!$file_on_disk): ?><span class="text-muted">  file removed</span><?php endif; ?>
+                                    <td class="backup-file"><code><?= esc($h['file_name']) ?></code></td>
+                                    <td class="backup-by"><?= $by !== '' ? esc($by) : 'Unknown' ?></td>
+                                    <td class="nowrap backup-download">
+                                        <?php if ($downloadable): ?>
+                                            <a href="backup-download.php?file=<?= esc(rawurlencode($h['file_name'])) ?>" class="btn btn-secondary btn-sm">Download</a>
+                                        <?php elseif (!$file_on_disk): ?>
+                                            <span class="text-muted"><small>File removed</small></span>
+                                        <?php else: ?>
+                                            <span class="text-muted" title="This file is not encrypted with the built-in key, so it cannot be downloaded."><small>Not downloadable</small></span>
+                                        <?php endif; ?>
                                     </td>
-                                    <td><?= esc($h['fname'] ?? 'Unknown') ?></td>
-                                    <td><?= esc($h['mname'] ?? '') ?></td>
-                                    <td><?= esc($h['lname'] ?? '') ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
