@@ -9,6 +9,10 @@ Source: web-design-reviewer audit of the public pages (Home, About, Register, Lo
 
 Not yet checked in the mock-up: tablet width, dark mode, FAQ, Terms, Privacy, forgot-password and OTP screens.
 
+## Changes after the build (2026-11, defense review)
+
+The hero buttons and the "Verify a document" link under them were removed (pick 1), the "What you need" card was removed and the Terms dialog now opens on arrival (pick 6), and About is now History beside Mission and Vision with the portal note as a strip (picks 7 and 9). `docs/MODULE_SPEC.md` has the current wording.
+
 ## Accepted picks
 
 1. Hero buttons: **Create account** (filled) and **Log in** (outlined), with "Verify a document" as a link below. Full width on phones.
