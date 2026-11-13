@@ -108,9 +108,19 @@ steps 2–4 actually happens live.
       A document expiring within 30 days shows an amber "Expires in N days" tag.
 - [ ] Scan a copy's QR (or open its URL) in a new **incognito/no-login**
       tab → `modules/verify-document.php?code=...` shows the status banner,
-      document type, ref code, release date and **Valid until**. An online
-      document shows no "Copy" line (a hall-issued one still does). It must NOT
-      show the person's name, the purpose or the print time.
+      **Issued to** (the holder's full name), document type, ref code, release date and
+      **Valid until**. An online document shows no "Copy" line (a hall-issued one
+      still does). It must NOT show the purpose, any contact detail or the print time.
+- [ ] **Verify a Document, landing (2026-11)**: with no code the page has the shield, "Verify a barangay document", the code box
+      and two hints (scan the QR code; **What you will see**: name, document, code and dates, never the purpose or contact
+      details). Typing `httv 5p` becomes `HTTV5P`; pasting the full verify link leaves only its code; the phone keyboard
+      shows a "Go" key. At 390px nothing scrolls sideways.
+- [ ] **Verify a Document, results (2026-11)**: a released code shows a green **Genuine document** banner, **Issued to** at 20px, the
+      reference code in monospace at 18px, one divider line across both columns, a bordered **Compare it with the paper**
+      callout and "Checked on ...". A revoked code shows a red **Revoked: not valid** banner with the details dimmed and
+      Valid until struck through. A wrong or unreleased code (for example one still "Awaiting Payment") shows an **amber**
+      **No matching document** banner with "Checked on" above a divider and the retry form; a code containing 0, 1, I or O adds
+      a "Check your typing" line. Several wrong codes in a row show **Too many attempts**. All states are readable in dark mode.
 
 ### A8. Submit a census
 - [ ] Services → **Census** → the six numbered cards (Personal, Background,
