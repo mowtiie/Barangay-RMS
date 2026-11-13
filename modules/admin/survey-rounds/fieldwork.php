@@ -301,6 +301,15 @@ $self = 'fieldwork.php?id=' . $round_id;
                             <?php if (!$can_facilities): ?><p class="text-muted"><small>Your role cannot change these.</small></p><?php endif; ?>
                         </div>
 
+                        <div class="fw-box">
+                            <h2>Household counts</h2>
+                            <ul>
+                                <?php foreach (SECTOR_FLAGS as $flag => $flag_label): ?>
+                                    <li><?= esc($flag_label) ?>: <strong><?= esc(sector_count_label(household_sector_count($pdo, $household_id, $flag))) ?></strong></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </div>
+
                         <h2 class="fw-group">Members (<?= count($members) ?>)</h2>
                         <p class="text-muted"><small>A household has one head. Choose Family 2 only when a second family lives in the same house. For education, choose &ldquo;undergraduate&rdquo; if the level was not finished.</small></p>
                         <?php foreach ($members as $m): ?>
