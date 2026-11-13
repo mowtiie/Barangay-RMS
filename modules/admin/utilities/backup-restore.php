@@ -150,73 +150,27 @@ if ($auto_interval_hours !== null && $last_ts !== null) {
                     </dl>
                 </section>
 
-                <div class="card-row">
-                    <div class="card">
-                        <div class="card-header"><h2><?= nav_icon('backup_restore') ?>Create Backup</h2></div>
-                        <div class="card-body">
-                            <p class="text-muted">Exports the full database to an encrypted backup file stored on the server and listed below.</p>
-
-                            <div class="backup-method-status">
-                                <span class="badge" style="background-color:<?= $method === 'mysqldump' ? 'var(--color-success)' : 'var(--color-warning)' ?>;">
-                                    Using: <?= esc(backup_method_label()) ?>
-                                </span>
-                                <span class="text-muted">
-                                    <?php if ($method === 'mysqldump'): ?>
-                                        <code>shell_exec()</code> and the <code>mysqldump</code>/<code>mysql</code> binaries are available, so backups use the standard mysqldump-based flow.
-                                    <?php else: ?>
-                                        <code>shell_exec()</code> is unavailable (or the mysqldump/mysql binaries couldn't be found), a common restriction on shared PHP hosting, so backups fall back to a pure-PHP export/import via PDO. Restore uses the same method automatically.
-                                    <?php endif; ?>
-                                </span>
-                            </div>
-
-                            <div class="backup-method-status">
-                                <span class="badge" style="background-color:<?= $auto_interval_hours !== null ? 'var(--color-success)' : 'var(--color-text-light)' ?>;">
-                                    Scheduled backups: <?= $auto_interval_hours !== null ? 'On' : 'Off' ?>
-                                </span>
-                                <span class="text-muted">
-                                    <?php if ($auto_interval_hours !== null): ?>
-                                        Runs automatically (app's built-in key) when it's been at least <?= esc(rtrim(rtrim(number_format($auto_interval_hours, 1), '0'), '.')) ?> hour(s) since the last backup of any kind &mdash; checked by the server's cron job if one is configured (see the deployment guide), and as a fallback, whenever a staff member logs in. Keeps the most recent <?= (int) backup_auto_retain_count() ?> scheduled backups; older ones are pruned automatically. Manual backups are never affected.
-                                    <?php else: ?>
-                                        Set .env's <code>BACKUP_AUTO_INTERVAL_HOURS</code> to turn this on &mdash; useful so a backup still happens even if nobody remembers to click "Backup Now."
-                                    <?php endif; ?>
-                                </span>
-                            </div>
-
-                            <p class="text-muted"><small>Backups are encrypted with the system's built-in key. Only this server can open or restore them, so a downloaded copy is unreadable on its own. Press <strong>Backup Now</strong> at the top of the page to make one.</small></p>
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-header"><h2><?= nav_icon('backup_restore') ?>Restore from Backup</h2></div>
-                        <div class="card-body">
-                            <?php if (!$app_key_configured): ?>
-                                <p class="alert alert-error">
-                                    <strong>Restore is unavailable.</strong> The app's built-in key isn't configured yet (.env's <code>BACKUP_ENCRYPTION_KEY</code>) &mdash; the automatic pre-restore safety backup needs it. Set that key first.
-                                </p>
+                <details class="backup-tech">
+                    <summary>How backups work</summary>
+                    <div class="backup-tech__body">
+                        <p><strong>What a backup is.</strong> Backup Now exports the full database to an encrypted file stored on the server and listed below.</p>
+                        <p><strong>Method.</strong>
+                            <?php if ($method === 'mysqldump'): ?>
+                                <code>shell_exec()</code> and the <code>mysqldump</code>/<code>mysql</code> binaries are available, so backups use the standard mysqldump-based flow.
+                            <?php else: ?>
+                                <code>shell_exec()</code> is unavailable (or the mysqldump/mysql binaries couldn't be found), a common restriction on shared PHP hosting, so backups fall back to a pure-PHP export/import via PDO. Restore uses the same method automatically.
                             <?php endif; ?>
-                            <p class="alert alert-warning">
-                                This OVERWRITES all current data with the contents of the uploaded file.
-                                A safety backup of the current database is taken automatically first,
-                                but this cannot be undone from within the app once it starts, only
-                                from that safety backup. Only backups made by this system can be restored.
-                            </p>
-                            <form method="post" action="backup-controller.php?action=restore" enctype="multipart/form-data">
-                                <?= csrf_input() ?>
-                                <div class="form-group">
-                                    <label for="restore_file">.sql.enc backup file</label>
-                                    <input type="file" id="restore_file" name="restore_file" class="form-input" accept=".sql.enc" required <?= $app_key_configured ? '' : 'disabled' ?>>
-                                </div>
-                                <div class="form-group">
-                                    <label style="display:flex; align-items:center; gap:8px; font-weight:normal;">
-                                        <input type="checkbox" name="confirm_restore" value="1" required <?= $app_key_configured ? '' : 'disabled' ?>>
-                                        I understand this replaces all current data.
-                                    </label>
-                                </div>
-                                <button type="submit" class="btn btn-danger" data-confirm="This will overwrite the entire database with the uploaded file. A safety backup is taken first, but continue?" <?= $app_key_configured ? '' : 'disabled' ?>>Restore Now</button>
-                            </form>
-                        </div>
+                        </p>
+                        <p><strong>Schedule.</strong>
+                            <?php if ($auto_interval_hours !== null): ?>
+                                Runs automatically (app's built-in key) when it's been at least <?= esc(rtrim(rtrim(number_format($auto_interval_hours, 1), '0'), '.')) ?> hour(s) since the last backup of any kind, checked by the server's cron job if one is configured (see the deployment guide), and as a fallback, whenever a staff member logs in. Keeps the most recent <?= (int) backup_auto_retain_count() ?> scheduled backups; older ones are pruned automatically. Manual backups are never affected.
+                            <?php else: ?>
+                                Off. Set .env's <code>BACKUP_AUTO_INTERVAL_HOURS</code> to turn this on, so a backup still happens even if nobody remembers to press Backup Now.
+                            <?php endif; ?>
+                        </p>
+                        <p><strong>Encryption.</strong> Backups are encrypted with the system's built-in key. Only this server can open or restore them, so a downloaded copy is unreadable on its own.</p>
                     </div>
-                </div>
+                </details>
 
                 <p class="text-muted">
                     History below. Note: a restore replaces the ENTIRE database, including this
@@ -296,6 +250,52 @@ if ($auto_interval_hours !== null && $last_ts !== null) {
                         <?php endfor; ?>
                     </div>
                 <?php endif; ?>
+
+                <section class="danger-zone" aria-labelledby="restore-title">
+                    <p class="danger-zone__kicker">Danger zone</p>
+                    <h2 id="restore-title">Restore from a backup</h2>
+                    <p class="text-muted">Use this only to bring back an earlier copy of the database. Only backups made by this system can be restored.</p>
+
+                    <?php if (!$app_key_configured): ?>
+                        <p class="alert alert-error">
+                            <strong>Restore is unavailable.</strong> The app's built-in key isn't configured yet (.env's <code>BACKUP_ENCRYPTION_KEY</code>). The automatic pre-restore safety backup needs it. Set that key first.
+                        </p>
+                    <?php endif; ?>
+
+                    <form method="post" action="backup-controller.php?action=restore" enctype="multipart/form-data">
+                        <?= csrf_input() ?>
+                        <ol class="restore-steps">
+                            <li>
+                                <span class="restore-steps__n" aria-hidden="true">1</span>
+                                <div class="restore-steps__body">
+                                    <label for="restore_file">Choose the backup file (.sql.enc)</label>
+                                    <input type="file" id="restore_file" name="restore_file" class="form-input" accept=".sql.enc" required <?= $app_key_configured ? '' : 'disabled' ?>>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="restore-steps__n" aria-hidden="true">2</span>
+                                <div class="restore-steps__body">
+                                    <label class="restore-steps__check">
+                                        <input type="checkbox" name="confirm_restore" value="1" required <?= $app_key_configured ? '' : 'disabled' ?>>
+                                        I understand this replaces all current data.
+                                    </label>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="restore-steps__n" aria-hidden="true">3</span>
+                                <div class="restore-steps__body">
+                                    <p class="alert alert-warning">
+                                        This OVERWRITES all current data with the contents of the uploaded file.
+                                        A safety backup of the current database is taken automatically first,
+                                        but this cannot be undone from within the app once it starts, only
+                                        from that safety backup.
+                                    </p>
+                                    <button type="submit" class="btn btn-danger" data-confirm="This will overwrite the entire database with the uploaded file. A safety backup is taken first, but continue?" <?= $app_key_configured ? '' : 'disabled' ?>>Restore Now</button>
+                                </div>
+                            </li>
+                        </ol>
+                    </form>
+                </section>
             </div>
         </div>
     </div>
