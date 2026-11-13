@@ -170,6 +170,16 @@ function initNavMenuPanel() {
  * function) and is never touched by any of this.
  * Defensive checks so the function works on both admin and resident pages.
  */
+function sidebarBackdrop() {
+    let el = document.querySelector('.sidebar-backdrop');
+    if (!el) {
+        el = document.createElement('div');
+        el.className = 'sidebar-backdrop';
+        document.body.appendChild(el);
+    }
+    return el;
+}
+
 function initMobileMenu() {
     const hamburger = document.querySelector('.hamburger');
     const sidebar = document.querySelector('.sidebar');
@@ -178,7 +188,9 @@ function initMobileMenu() {
     // sidebar (an Account block, built below) under it, so its own panel is never toggled.
     const portalBar = document.querySelector('.navbar--portal');
     const residentPortalMenu = portalBar ? null : document.querySelector('.navbar-menu.resident-portal-menu > .navbar-menu-panel');
-    const adminNavMenu = document.querySelector('.navbar-menu:not(.resident-portal-menu) > .navbar-menu-panel');
+    // The staff bar has no dropdown panel on a phone: its drawer (the sidebar) carries an Account block instead.
+    const staffBar = document.querySelector('.navbar--staff');
+    const adminNavMenu = staffBar ? null : document.querySelector('.navbar-menu:not(.resident-portal-menu) > .navbar-menu-panel');
     // Only one of the two ever exists on a given page (admin vs. resident
     // portal) -- whichever it is, this is "the account panel", if any.
     const panel = residentPortalMenu || adminNavMenu;
@@ -209,11 +221,16 @@ function initMobileMenu() {
         adminLayout.style.marginTop = isOpen ? panel.offsetHeight + 'px' : '';
     }
 
+    const drawerBackdrop = staffBar ? sidebarBackdrop() : null;
+
     function syncOpenState() {
         const open = sidebar.classList.contains('mobile-open');
         hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (portalBar) {
+        if (portalBar || staffBar) {
             document.body.classList.toggle('menu-open', open);
+        }
+        if (drawerBackdrop && window.innerWidth < 768) {
+            drawerBackdrop.classList.toggle('is-open', open);
         }
     }
 
@@ -262,6 +279,9 @@ function initMobileMenu() {
     if (portalBar) {
         buildPortalAccount(sidebar);
     }
+    if (staffBar) {
+        buildPortalAccount(sidebar, '.navbar--staff');
+    }
 
     // Auto-close resident portal menu when any link inside it is clicked
     if (residentPortalMenu) {
@@ -297,10 +317,11 @@ function initMobileMenu() {
  * theme switch, the username and Log out, copied from the bar so there is one source for each. The theme row clicks
  * the bar's own button, so the choice is stored the same way.
  */
-function buildPortalAccount(sidebar) {
-    const toggle = document.querySelector('.navbar--portal .theme-toggle');
-    const identity = document.querySelector('.navbar--portal .navbar-identity');
-    const logout = document.querySelector('.navbar--portal .navbar-menu-panel > a:last-child');
+function buildPortalAccount(sidebar, bar) {
+    bar = bar || '.navbar--portal';
+    const toggle = document.querySelector(bar + ' .theme-toggle');
+    const identity = document.querySelector(bar + ' .navbar-identity');
+    const logout = document.querySelector(bar + ' .navbar-menu-panel > a:last-child');
     if (sidebar.querySelector('.sidebar-account') || !toggle || !identity || !logout) {
         return;
     }
@@ -376,10 +397,12 @@ function initSidebarCollapse() {
     let backdrop = null;
 
     if (staff) {
-        backdrop = document.createElement('div');
-        backdrop.className = 'sidebar-backdrop';
-        document.body.appendChild(backdrop);
-        backdrop.addEventListener('click', function () { setCollapsed(true); });
+        backdrop = sidebarBackdrop();
+        backdrop.addEventListener('click', function () {
+            if (isOverlay()) {
+                setCollapsed(true);
+            }
+        });
     }
 
     function labelFor(collapsed) {
