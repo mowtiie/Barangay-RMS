@@ -185,8 +185,8 @@ in, or nobody can log in.
 | Key | Req. | Blank means | Notes |
 |---|---|---|---|
 | `BACKUP_ENCRYPTION_KEY` | prod | Restore disabled, scheduled backups skipped | Every backup is AES-256-GCM encrypted. This is the "app's built-in key". Generate once: `php -r "echo bin2hex(random_bytes(32));"`. **Read §6.3 before ever changing it.** |
-| `BACKUP_AUTO_INTERVAL_HOURS` | | scheduled backups off | e.g. `24` = daily. Cron setup: `docs/guides/DEPLOYMENT_GUIDE.md` Step 10. |
-| `BACKUP_AUTO_RETAIN` | | 14 | How many scheduled backups to keep. Manual and pre-restore backups are never auto-deleted. |
+| `BACKUP_AUTO_INTERVAL_HOURS` | | scheduled backups off | e.g. `24` = daily. Only the starting default: a schedule saved on the Backup & Restore page wins. Cron setup: `docs/guides/DEPLOYMENT_GUIDE.md` Step 10. |
+| `BACKUP_AUTO_RETAIN` | | 14 | How many scheduled backups to keep. Also only a default; the page's saved value wins. Manual and pre-restore backups are never auto-deleted. |
 | `BACKUP_FORCE_METHOD` | | auto-detect | `mysqldump` or `PHP-native`. Testing only; blank it again afterwards. |
 | `MYSQLDUMP_PATH` | | `mysqldump` | Locally: `C:\xampp\mysql\bin\mysqldump.exe` (XAMPP doesn't put it on PATH). |
 | `MYSQL_CLI_PATH` | | `mysql` | Locally: `C:\xampp\mysql\bin\mysql.exe`. |

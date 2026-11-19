@@ -559,6 +559,14 @@ Do it in this order so only the one throwaway change gets reverted:
       backup is recent, amber when overdue, red when none or no key).
 - [ ] **Backup Now** → a new backup row appears under **Backup history**
       (Date, Backup tag, File, Made by; note its name/timestamp).
+- [ ] **Automatic backups** form: pick a different "How often" and a new
+      "Scheduled backups to keep" (1 to 60) → **Save schedule** → "Backup
+      schedule saved", the form shows the new value and the status strip's Next
+      backup follows it, and the Audit Trail has a "Backup schedule ..." row. Saving again with
+      no change says "The schedule is unchanged". A retention of 0 or 61 is
+      refused. Choosing Off shows a one-line hint; typing a keep-count below
+      the scheduled backups on disk asks "Delete older backups?" first.
+      **Restore Now** stays disabled until the confirm box is ticked.
 - [ ] The new row has a **Download** button; scheduled and pre-restore
       safety rows carry their tag. On a phone width each row is a stacked card.
 - [ ] Make one small, obviously-reversible change, e.g. archive a

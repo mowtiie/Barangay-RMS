@@ -71,6 +71,7 @@ if (!isset($schedule_choices[$schedule_selected])) {
     $schedule_choices[$schedule_selected] = backup_schedule_label($auto_interval_hours);
 }
 $schedule_from_env = backup_saved_setting('backup_interval_hours') === null;
+$scheduled_on_disk = count(glob($backup_dir . '/auto-backup-*.sql.enc') ?: []);
 $next_due = null;
 if ($auto_interval_hours !== null && $last_ts !== null) {
     $next_due = $last_ts + (int) round($auto_interval_hours * 3600);
@@ -137,35 +138,10 @@ if ($auto_interval_hours !== null && $last_ts !== null) {
                     </div>
                     <dl class="backup-status__facts">
                         <div>
-                            <dt>Schedule</dt>
-                            <dd><?= esc($auto_interval_hours !== null ? backup_schedule_label($auto_interval_hours) : 'Off') ?></dd>
-                        </div>
-                        <div>
                             <dt>Next backup</dt>
                             <dd><?php if ($next_due === null): ?>Manual only<?php elseif ($next_due <= time()): ?>Due now<?php else: ?><?= esc(date('M d, g:i A', $next_due)) ?><?php endif; ?></dd>
                         </div>
                     </dl>
-                </section>
-
-                <section class="backup-schedule" aria-labelledby="schedule-title">
-                    <h2 id="schedule-title">Automatic backups</h2>
-                    <form method="post" action="backup-controller.php?action=schedule" class="backup-schedule__form">
-                        <?= csrf_input() ?>
-                        <div class="form-group">
-                            <label for="interval_hours">How often</label>
-                            <select id="interval_hours" name="interval_hours" class="form-input">
-                                <?php foreach ($schedule_choices as $value => $label): ?>
-                                    <option value="<?= esc((string) $value) ?>" <?= (string) $value === $schedule_selected ? 'selected' : '' ?>><?= esc($label) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="retain_count">Scheduled backups to keep</label>
-                            <input type="number" id="retain_count" name="retain_count" class="form-input" min="<?= BACKUP_RETAIN_MIN ?>" max="<?= BACKUP_RETAIN_MAX ?>" value="<?= (int) backup_auto_retain_count() ?>" required>
-                        </div>
-                        <button type="submit" class="btn btn-secondary">Save schedule</button>
-                    </form>
-                    <p class="text-muted"><small>Older scheduled backups are deleted automatically. Manual and pre-restore backups are never deleted.<?= $schedule_from_env ? ' Using the server default until you save.' : '' ?></small></p>
                 </section>
 
                 <h2 class="backup-history-title">Backup history</h2>
@@ -231,6 +207,28 @@ if ($auto_interval_hours !== null && $last_ts !== null) {
                     </div>
                 <?php endif; ?>
 
+                <section class="backup-schedule" aria-labelledby="schedule-title">
+                    <h2 id="schedule-title">Automatic backups</h2>
+                    <form method="post" action="backup-controller.php?action=schedule" class="backup-schedule__form" id="schedule-form" data-scheduled-on-disk="<?= (int) $scheduled_on_disk ?>">
+                        <?= csrf_input() ?>
+                        <div class="form-group">
+                            <label for="interval_hours">How often</label>
+                            <select id="interval_hours" name="interval_hours" class="form-input">
+                                <?php foreach ($schedule_choices as $value => $label): ?>
+                                    <option value="<?= esc((string) $value) ?>" <?= (string) $value === $schedule_selected ? 'selected' : '' ?>><?= esc($label) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="retain_count">Scheduled backups to keep</label>
+                            <input type="number" id="retain_count" name="retain_count" class="form-input" min="<?= BACKUP_RETAIN_MIN ?>" max="<?= BACKUP_RETAIN_MAX ?>" value="<?= (int) backup_auto_retain_count() ?>" required>
+                        </div>
+                        <button type="submit" class="btn btn-secondary" id="schedule-save" data-confirm="" data-confirm-when="[data-keep-lower]" data-confirm-title="Delete older backups?" data-confirm-label="Save and delete older backups">Save schedule</button>
+                    </form>
+                    <p class="backup-schedule__off text-muted" id="schedule-off-hint" <?= $schedule_selected === '0' ? '' : 'hidden' ?>>Off means a backup is made only when someone presses Backup Now.</p>
+                    <p class="text-muted"><small>Older scheduled backups are deleted automatically. Manual and pre-restore backups are never deleted.<?= $schedule_from_env ? ' No schedule has been saved yet, so the default applies: ' . esc(backup_schedule_label($auto_interval_hours)) . ', keeping ' . (int) backup_auto_retain_count() . '.' : '' ?></small></p>
+                </section>
+
                 <section class="danger-zone" aria-labelledby="restore-title">
                     <p class="danger-zone__kicker">Danger zone</p>
                     <h2 id="restore-title">Restore from a backup</h2>
@@ -281,5 +279,37 @@ if ($auto_interval_hours !== null && $last_ts !== null) {
     </div>
 
     <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
+    <script>
+        (function () {
+            var form = document.getElementById('schedule-form');
+            if (form) {
+                var select = document.getElementById('interval_hours');
+                var keep = document.getElementById('retain_count');
+                var save = document.getElementById('schedule-save');
+                var hint = document.getElementById('schedule-off-hint');
+                var onDisk = parseInt(form.getAttribute('data-scheduled-on-disk'), 10) || 0;
+                var sync = function () {
+                    hint.hidden = select.value !== '0';
+                    var n = onDisk + 1 - (parseInt(keep.value, 10) || 0);
+                    if (select.value !== '0' && n > 0) {
+                        form.setAttribute('data-keep-lower', '');
+                        save.setAttribute('data-confirm', 'Keeping fewer backups means the next scheduled backup deletes ' + n + ' older scheduled backup' + (n === 1 ? '' : 's') + ' for good. Continue?');
+                    } else {
+                        form.removeAttribute('data-keep-lower');
+                    }
+                };
+                select.addEventListener('change', sync);
+                keep.addEventListener('input', sync);
+                sync();
+            }
+
+            var tick = document.querySelector('.danger-zone input[name="confirm_restore"]');
+            var restore = document.querySelector('.danger-zone .btn-danger');
+            if (tick && restore && !tick.disabled) {
+                restore.disabled = !tick.checked;
+                tick.addEventListener('change', function () { restore.disabled = !tick.checked; });
+            }
+        })();
+    </script>
 </body>
 </html>

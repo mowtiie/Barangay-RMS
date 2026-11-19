@@ -4464,11 +4464,15 @@ a.month-stepper__btn:hover {
 
 /* Backup & Restore: the history table and the restore danger zone. */
 .backup-schedule {
-    margin-top: var(--spacing-24);
+    margin-top: var(--spacing-32);
+    padding: var(--spacing-24);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
 }
 
 .backup-schedule h2 {
-    margin: 0 0 var(--spacing-8);
+    margin: 0 0 var(--spacing-16);
 }
 
 .backup-schedule__form {
@@ -4482,8 +4486,46 @@ a.month-stepper__btn:hover {
     margin: 0;
 }
 
+.backup-schedule__form select,
+.backup-schedule__form input[type="number"],
+.backup-schedule__form .btn {
+    height: 40px;
+    box-sizing: border-box;
+}
+
+.backup-schedule__form select {
+    min-width: 12rem;
+}
+
 .backup-schedule__form input[type="number"] {
     width: 8rem;
+}
+
+.backup-schedule__off {
+    margin: var(--spacing-12) 0 0;
+}
+
+.backup-schedule > p {
+    margin: var(--spacing-12) 0 0;
+}
+
+/* A phone: the fields and the Save button each take the full row, with 44px touch targets. */
+@media (max-width: 599.98px) {
+    .backup-schedule {
+        padding: var(--spacing-16);
+    }
+
+    .backup-schedule__form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .backup-schedule__form select,
+    .backup-schedule__form input[type="number"],
+    .backup-schedule__form .btn {
+        width: 100%;
+        height: 44px;
+    }
 }
 
 .backup-history-title {

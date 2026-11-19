@@ -883,7 +883,7 @@ leaving the system is logged).
   key, so the IT-only Administrator can neither read a backup nor restore
   hand-written SQL. Confirm with the adviser.
   Page layout (2026-11, defense revision): **Backup Now** sits in the page
-  header. A status strip below it shows Schedule and Next backup, green when
+  header. A status strip below it shows Next backup, green when
   the newest backup is within the interval, amber when older than 1.5 times
   the interval (168 hours if the schedule is off), red when there is no
   backup or no key. **Backup history** is a four-column table (Date, Backup
@@ -892,9 +892,15 @@ leaving the system is logged).
   the built-in key). Restore is a separate **Danger zone** in three steps:
   choose the `.sql.enc` file, tick "I understand this replaces all current
   data", then Restore Now (confirm dialog; a safety backup is taken first).
-  The schedule still comes from `.env` (`BACKUP_AUTO_INTERVAL_HOURS`,
-  `BACKUP_AUTO_RETAIN`, default 14); making it editable in the system is
-  proposed, not built.
+  The schedule is editable on the page (Administrator only, 2026-11): an
+  "Automatic backups" card (below the history, above the Danger zone) sets how often (Off, 6 or 12 hours, every day,
+  every 2 days, every week) and how many scheduled backups to keep (1 to
+  60). The values are saved in `barangay_settings` (`backup_interval_hours`,
+  `backup_retain_count`) and every change is written to the Audit Trail. A
+  saved value wins over `.env` (`BACKUP_AUTO_INTERVAL_HOURS`,
+  `BACKUP_AUTO_RETAIN`, default 14), which stays the starting default. A
+  restore brings back the schedule saved in that backup. Lowering the number kept asks first (the next scheduled backup deletes the older ones for good). The two rows are
+  not in the approved data dictionary, confirm with the adviser.
 - **Downtime copy**: removed 2026-11, per the defense panel. The written paper still lists it as 2.6.4; confirm with the adviser.
 - **2.8.4 Role Permissions** *(new, 2026-09, confirm with adviser)* 
   the Administrator manages, in a matrix, which staff role (Chairman /
