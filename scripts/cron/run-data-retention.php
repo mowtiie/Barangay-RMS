@@ -23,7 +23,7 @@ require_once __DIR__ . '/../../includes/data-retention.php';
 $dry_run = in_array('--dry-run', $argv, true);
 $force   = in_array('--force', $argv, true);
 
-$result = run_data_retention($pdo, 'scheduled cron job', $dry_run, null, $force);
+$result = run_data_retention($pdo, 'the scheduled job', $dry_run, null, $force);
 
 if (!$result['ran']) {
     echo ($result['reason'] ?? 'Skipped.') . "\n";

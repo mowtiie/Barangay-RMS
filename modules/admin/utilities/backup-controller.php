@@ -79,7 +79,7 @@ function handle_backup(): void
     }
 
     record_backup_log($pdo, 'Backup', $result['method'], $result['file_name']);
-    log_activity((int) $_SESSION['user_id'], "Created backup {$result['file_name']} (method: {$result['method']})");
+    log_activity((int) $_SESSION['user_id'], "Backup created: {$result['file_name']}");
 
     backup_redirect("Backup created: {$result['file_name']} (using {$result['method']}).", 'success');
 }
@@ -207,7 +207,7 @@ function handle_restore(): void
         backup_redirect('Restore cancelled: could not take a safety backup first (' . $pre['error'] . '). Nothing was changed.', 'error');
     }
     record_backup_log($pdo, 'Backup', $pre['method'], $pre['file_name']);
-    log_activity((int) $_SESSION['user_id'], "Automatic pre-restore safety backup: {$pre['file_name']} (method: {$pre['method']})");
+    log_activity((int) $_SESSION['user_id'], "Pre-restore backup created: {$pre['file_name']}");
 
     $result = backup_restore($pdo, $stored_path, $restore_passphrase);
     record_backup_log($pdo, 'Restore', $result['method'], $stored_name);
