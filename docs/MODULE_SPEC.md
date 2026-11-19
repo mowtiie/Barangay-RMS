@@ -882,6 +882,19 @@ leaving the system is logged).
   removed, and download and restore accept only files encrypted with that
   key, so the IT-only Administrator can neither read a backup nor restore
   hand-written SQL. Confirm with the adviser.
+  Page layout (2026-11, defense revision): **Backup Now** sits in the page
+  header. A status strip below it shows Schedule and Next backup, green when
+  the newest backup is within the interval, amber when older than 1.5 times
+  the interval (168 hours if the schedule is off), red when there is no
+  backup or no key. **Backup history** is a four-column table (Date, Backup
+  tag with scheduled or pre-restore safety, File, Made by) with a Download
+  button per row (`backup-download.php`, audited; only files encrypted with
+  the built-in key). Restore is a separate **Danger zone** in three steps:
+  choose the `.sql.enc` file, tick "I understand this replaces all current
+  data", then Restore Now (confirm dialog; a safety backup is taken first).
+  The schedule still comes from `.env` (`BACKUP_AUTO_INTERVAL_HOURS`,
+  `BACKUP_AUTO_RETAIN`, default 14); making it editable in the system is
+  proposed, not built.
 - **Downtime copy**: removed 2026-11, per the defense panel. The written paper still lists it as 2.6.4; confirm with the adviser.
 - **2.8.4 Role Permissions** *(new, 2026-09, confirm with adviser)* 
   the Administrator manages, in a matrix, which staff role (Chairman /

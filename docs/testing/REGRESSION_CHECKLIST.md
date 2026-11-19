@@ -554,21 +554,27 @@ Run after A9/A10 with `qatest1`'s confirmed booking, as `secretary`.
 back up before Parts A–E, restoring later erases all of that test data.
 Do it in this order so only the one throwaway change gets reverted:
 
-- [ ] As `admin`: **Backup & Restore** → **Backup Now** → a new backup
-      file appears in the list (note its name/timestamp).
+- [ ] As `admin`: open **Backup & Restore**. The header has **Backup Now**;
+      the status strip shows Schedule and Next backup (green when the newest
+      backup is recent, amber when overdue, red when none or no key).
+- [ ] **Backup Now** → a new backup row appears under **Backup history**
+      (Date, Backup tag, File, Made by; note its name/timestamp).
+- [ ] The new row has a **Download** button; scheduled and pre-restore
+      safety rows carry their tag. On a phone width each row is a stacked card.
 - [ ] Make one small, obviously-reversible change, e.g. archive a
       random test blotter entry, or edit Barangay Settings' phone number
       to a junk value.
-- [ ] **Restore from Backup** → pick the backup just created → confirm
-      the "this will overwrite the entire database" prompt → **Restore
-      Now**.
+- [ ] In the **Danger zone**: step 1 choose the backup file just created,
+      step 2 tick "I understand this replaces all current data", step 3
+      **Restore Now** → confirm the "this will overwrite the entire database"
+      prompt.
 - [ ] Confirm the throwaway change from the previous step is reverted
       (blotter un-archived / phone number back to what it was).
 - [ ] Confirm everything from Parts A–E is still present (residents
       table still has `qatest1`, the document request/survey/reservation
       are all still there), restoring the backup taken *after* those
       steps should not have touched them.
-- [ ] Check `backup_logs` (via the page itself) shows both the manual
+- [ ] Check Backup history (the `backup_logs` table) shows both the manual
       backup and the automatic pre-restore safety backup Restore always
       takes first.
 
