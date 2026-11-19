@@ -747,10 +747,10 @@ columns survive a filter change. Every resident report has a **Name** search (fi
 Also: Population adds Age group, Employment, Education and Sector (PWD, solo parent, OFW, out-of-school youth);
 Gender List adds Age group; Senior Citizen adds Voter Status, Civil Status and Sector; Vaccination adds Age group
 (including Under 5); Employment adds Age group, Education and Sector; Deceased Residents adds Cause of death. The
-Audit Trail adds **Search** (text in the description), **Action** (Logins and access, Added,
+Audit Trail adds **Search** (text in the description), **Activity** (Logins and access, Added,
 Edited, Archived or blocked, Decisions, Exports and views, Backups and maintenance, or Everything except
-logins) and **Who** (Anyone, Staff, Residents, System). The Action groups match the first word of the description
-that log_activity() writes, and the same match gives each row its **Type** tag. Entries are grouped under a day
+logins) and **User type** (Anyone, Staff, Residents, System). The Action groups match the first word of the description
+that log_activity() writes, and the same match gives each row its **Activity** tag. Entries are grouped under a day
 heading with only the time in each row (when sorted by Date/Time, newest first by default); on a phone each entry is a stacked card.
 
 **Navigation (2026-10).** Each report shows a breadcrumb (Reports > Population Report) instead of a Back button, which

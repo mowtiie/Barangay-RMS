@@ -333,7 +333,7 @@ to keep one continuous story. What's left:
       button. As Secretary or Chairman, click a name on the Population Report (also after sorting, and on page 2):
       Resident Records opens for that same person. On the Audit Trail, a "Resident #N" actor opens that resident;
       as the System Administrator the Audit Trail has no links at all.
-      The **Who** filter (Staff, Residents, System) narrows the list and shows a "Who: ..." chip; each row has a Type tag;
+      The **User type** filter (Staff, Residents, System) narrows the list and shows a "User type: ..." chip; each row has an Activity tag;
       entries sit under a day heading; at phone width each entry is a stacked card with no side scrolling.
 
 - [ ] **Report filters (2026-10)**: on the Population Report change Gender (the list updates at once, no Apply
@@ -350,8 +350,8 @@ to keep one continuous story. What's left:
       "Submitted ..." by **Resident #n**, "Payment confirmed; issued ..."
       by **System**, each "Printed copy ..." by the resident), court
       reservation Approve (A10), census Verify & Merge (B1), and the
-      announcement post (A11). The filter bar has **Search**, **Action**,
-      **User** and **Period** (the Actor type filter was removed in 2026-11).
+      announcement post (A11). The filter bar has **Search**, **Activity**,
+      **User type**, **Staff account** and **Date** (the User type filter, which replaced the removed Actor type filter, was added back in 2026-11).
 
 ---
 
