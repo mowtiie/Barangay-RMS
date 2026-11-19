@@ -480,39 +480,17 @@ function initSidebarCollapse() {
 
 /**
  * COLLAPSIBLE SIDEBAR GROUPS
- * Each group in the admin sidebar is a <details data-group="reports">, and only one is open at a time.
- * The server renders open the group that holds the current page; on a page with none, the group the
- * user last opened comes back (one localStorage key). Fails silently if storage is unavailable.
+ * Each group in the admin sidebar is a <details data-group="reports">. Every page starts with all of them
+ * open (the server renders them so); a user may fold one for that visit, and it opens again on the next page.
+ * The old "last opened group" memory is cleared so it can't fight the open default.
  */
 function initNavGroups() {
-    var groups = Array.prototype.slice.call(document.querySelectorAll('.sidebar .nav-group__details[data-group]'));
-    var storageKey = 'navgroup:open';
-
-    if (!groups.some(function (d) { return d.querySelector('a.active'); })) {
-        try {
-            var saved = localStorage.getItem(storageKey);
-            groups.forEach(function (d) { d.open = d.dataset.group === saved; });
-        } catch (e) { /* storage blocked, leave server default */ }
-    }
-
-    groups.forEach(function (details) {
-        details.addEventListener('toggle', function () {
-            var key = '';
-            if (details.open) {
-                groups.forEach(function (other) {
-                    if (other !== details && other.open) {
-                        other.open = false;
-                    }
-                });
-                key = details.dataset.group;
-            } else if (groups.some(function (d) { return d.open; })) {
-                return;
-            }
-            try {
-                localStorage.setItem(storageKey, key);
-            } catch (e) { /* ignore */ }
-        });
+    document.querySelectorAll('.sidebar .nav-group__details[data-group]').forEach(function (details) {
+        details.open = true;
     });
+    try {
+        localStorage.removeItem('navgroup:open');
+    } catch (e) { /* storage blocked: nothing to clear */ }
 }
 
 /**
