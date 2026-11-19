@@ -38,8 +38,8 @@ gate with `require_permission('module.action')` (page top, and the top
 of each controller `case`). Only the Administrator-fixed things
 (Staff Accounts, Role Permissions, Backup & Restore, Audit Trail) use
 `require_role([...])`. There is no dashboard  after login (and anywhere
-that used to point at one) staff go to `admin_landing_url()`, the first
-nav item their role can open (`includes/admin-sidebar.php`).
+that used to point at one) staff go to `admin_landing_url()`, their own
+My Profile page for every role (`includes/admin-sidebar.php`).
 
 > REVISION (2026-09, per adviser): the System Administrator was previously
 > "everything, all modules." The adviser required that the Administrator

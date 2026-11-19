@@ -237,7 +237,7 @@ Only after verification does the resident get full e-services access.
 > confirm this narrowing with the adviser.
 
 #### Staff top bar (2026-11)
-The staff top bar (`includes/admin-navbar.php`) follows the resident bar: the barangay seal, "Barangay Balibago, Lian" and a "Records Management System" line (hidden on a phone), 62 px tall. The brand links to the first page the signed-in role can open (`admin_landing_url()`). The bell, theme toggle, profile chip and Log out are unchanged.
+The staff top bar (`includes/admin-navbar.php`) follows the resident bar: the barangay seal, "Barangay Balibago, Lian" and a "Records Management System" line (hidden on a phone), 62 px tall. The brand links to My Profile (`admin_landing_url()`), the page every staff role lands on after login. The bell, theme toggle, profile chip and Log out are unchanged.
 
 #### Staff menu (2026-10-12)
 **Behaviour (2026-11, drawer audit):** the sidebar opens expanded (it collapses to the icon rail only when the user chooses it, with the
