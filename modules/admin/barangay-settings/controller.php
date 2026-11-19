@@ -180,7 +180,7 @@ try {
             continue;
         }
         $upsert->execute([$key, $value, $staff_id]);
-        $changes[] = $catalog[$key]['label'] . ': "' . $old . '" -> "' . $value . '"';
+        $changes[] = $catalog[$key]['label'] . ': from "' . $old . '" to "' . $value . '"';
     }
     foreach ($image_changes as $key => $change) {
         $upsert->execute([$key, $change['value'], $staff_id]);

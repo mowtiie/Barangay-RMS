@@ -102,7 +102,7 @@ if ($court_fee_posted !== null) {
         if ($new_court_fee !== $old_court_fee) {
             $setting_changes['court_reservation_fee'] = [
                 'value' => money_string($new_court_fee),
-                'log'   => sprintf('Court Reservation Fee: "%s" -> "%s"', peso($old_court_fee / 100), peso($new_court_fee / 100)),
+                'log'   => sprintf('Court Reservation Fee: from "%s" to "%s"', peso($old_court_fee / 100), peso($new_court_fee / 100)),
             ];
         }
     }
@@ -116,7 +116,7 @@ if ($blotter_fee_posted !== null) {
     } elseif ($new_blotter_fee !== blotter_fee_centavos()) {
         $setting_changes['blotter_fee'] = [
             'value' => money_string($new_blotter_fee),
-            'log'   => sprintf('Blotter Fee: "%s" -> "%s"', peso(blotter_fee_centavos() / 100), peso($new_blotter_fee / 100)),
+            'log'   => sprintf('Blotter Fee: from "%s" to "%s"', peso(blotter_fee_centavos() / 100), peso($new_blotter_fee / 100)),
         ];
     }
 }

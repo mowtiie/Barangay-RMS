@@ -145,7 +145,7 @@ function retention_save(array $catalog, array $changes, int $staff_id): void
         );
         foreach ($changes as $key => [$old, $new]) {
             $upsert->execute([retention_setting_key($key), (string) $new, $staff_id]);
-            if (!log_activity($staff_id, "Data retention period changed: {$catalog[$key]['label']}: {$old} -> {$new} days", $pdo)) {
+            if (!log_activity($staff_id, "Data retention period changed: {$catalog[$key]['label']}: from {$old} to {$new} days", $pdo)) {
                 throw new RuntimeException('audit log write failed');
             }
         }
