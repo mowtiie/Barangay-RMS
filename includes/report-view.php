@@ -152,19 +152,6 @@ function render_report_header(array $meta, array $filters, array $opts = []): vo
 {
     [$one, $many] = $opts['noun'] ?? ['record', 'records'];
     $total = (int) ($meta['total'] ?? 0);
-    $clear = $filters['clear'] ?? [];
-    $remove_url = static function (array $params) use ($clear): string {
-        $q = $_GET;
-        unset($q['page'], $q['export']);
-        foreach ($params as $p) {
-            if (array_key_exists($p, $clear)) {
-                $q[$p] = $clear[$p];   // e.g. Employment: removing the chip means "All", not "back to the default"
-            } else {
-                unset($q[$p]);
-            }
-        }
-        return '?' . http_build_query($q);
-    };
     ?>
     <header class="report-head">
         <div class="report-head__row">
@@ -190,15 +177,40 @@ function render_report_header(array $meta, array $filters, array $opts = []): vo
                 <p class="report-summary text-muted"><?= esc($meta['summary']) ?></p>
             <?php endif; ?>
         <?php endif; ?>
-        <?php if (!empty($filters['chips'])): ?>
-            <div class="filterbar__chips report-chips">
-                <span class="filterbar__chips-label">Showing</span>
-                <?php foreach ($filters['chips'] as $chip): ?>
-                    <span class="chip"><?= esc($chip['text']) ?><a class="chip__x no-print" href="<?= esc($remove_url($chip['params'])) ?>" aria-label="Remove filter: <?= esc($chip['text']) ?>">&times;</a></span>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
+        <?php if ($opts['chips'] ?? true) { render_report_chips($filters); } ?>
     </header>
+    <?php
+}
+
+/**
+ * The removable chips for the active filters. render_report_header() draws them under the title unless it is given
+ * 'chips' => false; a page can then place them itself, such as under its filter bar (the Audit Trail).
+ */
+function render_report_chips(array $filters): void
+{
+    if (empty($filters['chips'])) {
+        return;
+    }
+    $clear = $filters['clear'] ?? [];
+    $remove_url = static function (array $params) use ($clear): string {
+        $q = $_GET;
+        unset($q['page'], $q['export']);
+        foreach ($params as $p) {
+            if (array_key_exists($p, $clear)) {
+                $q[$p] = $clear[$p];   // e.g. Employment: removing the chip means "All", not "back to the default"
+            } else {
+                unset($q[$p]);
+            }
+        }
+        return '?' . http_build_query($q);
+    };
+    ?>
+    <div class="filterbar__chips report-chips">
+        <span class="filterbar__chips-label">Showing</span>
+        <?php foreach ($filters['chips'] as $chip): ?>
+            <span class="chip"><?= esc($chip['text']) ?><a class="chip__x no-print" href="<?= esc($remove_url($chip['params'])) ?>" aria-label="Remove filter: <?= esc($chip['text']) ?>">&times;</a></span>
+        <?php endforeach; ?>
+    </div>
     <?php
 }
 
