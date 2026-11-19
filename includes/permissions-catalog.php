@@ -34,7 +34,7 @@ function permission_modules(): array
             'label'   => 'Resident Records',
             'group'   => 'Records',
             'route'   => '/modules/admin/residents/index.php',
-            'actions' => $crud + ['weed' => 'Weed out (mark deceased / moved-out)', 'detail' => "Open a resident's full record (read-only)"],
+            'actions' => $crud + ['weed' => 'Mark as deceased or moved out', 'detail' => "View a resident's record (read-only)"],
         ],
         'households' => [
             'label'   => 'Household Records',
@@ -156,7 +156,7 @@ function permission_modules(): array
             'actions' => ['view' => 'View transactions'],
         ],
         'document_settings' => [
-            'label'   => 'Document Fee, Validity & Purpose Settings',
+            'label'   => 'Fees, Validity & Purposes',
             'group'   => 'Revenue',
             'route'   => '/modules/admin/document-settings/index.php',
             // Also gates Settings -> Document Purposes (2026-10 revision,
@@ -164,7 +164,7 @@ function permission_modules(): array
             // resident-facing service content.
             'actions' => [
                 'edit' => 'Edit document purposes',
-                'fees' => 'Change document fees, validity periods and the court fee',
+                'fees' => 'Change fees and document validity periods',
             ],
         ],
 
@@ -401,6 +401,6 @@ function feature_flag_catalog(): array
     return [
         'eservice.document_request' => 'Document Request',
         'eservice.court_reservation' => 'Court Reservation',
-        'eservice.survey'            => 'Census',
+        'eservice.survey'            => 'Online Census',
     ];
 }
