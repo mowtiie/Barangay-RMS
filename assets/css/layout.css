@@ -754,7 +754,8 @@ p:has(> .back-link) {
     }
 
     .sidebar.sidebar-collapsed .sidebar-menu a span,
-    .sidebar.sidebar-collapsed .nav-group__summary span {
+    .sidebar.sidebar-collapsed .nav-group__summary span,
+    .sidebar.sidebar-collapsed .nav-group__summary::after {
         display: none;
     }
 
@@ -762,7 +763,6 @@ p:has(> .back-link) {
     .sidebar.sidebar-collapsed .nav-group__summary {
         justify-content: center;
         padding: 9px;
-        cursor: pointer;   /* in the icon rail a group icon expands the sidebar */
     }
 
     .sidebar.sidebar-collapsed .nav-group__menu {

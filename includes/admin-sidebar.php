@@ -250,17 +250,22 @@ function render_admin_sidebar(string $active = ''): void
                 continue;
             }
 
+            $childActive = false;
             $childHtml = '';
             foreach ($visibleChildren as $child) {
+                if ($child['key'] === $active) {
+                    $childActive = true;
+                }
                 $childHtml .= '                            ' . $leaf($child, false) . "\n";
             }
+            $open = $childActive ? ' open' : '';
             echo '                    <li class="nav-group">' . "\n";
-            echo '                        <div class="nav-group__details" data-group="' . esc($item['key']) . '">' . "\n";
-            echo '                            <div class="nav-group__summary" id="navgroup-' . esc($item['key']) . '" title="' . esc($item['label']) . '">' . nav_icon($item['key']) . '<span>' . $item['label'] . '</span></div>' . "\n";
-            echo '                            <ul class="nav-group__menu" aria-labelledby="navgroup-' . esc($item['key']) . '">' . "\n";
+            echo '                        <details class="nav-group__details" data-group="' . esc($item['key']) . '"' . $open . '>' . "\n";
+            echo '                            <summary class="nav-group__summary" title="' . esc($item['label']) . '">' . nav_icon($item['key']) . '<span>' . $item['label'] . '</span></summary>' . "\n";
+            echo '                            <ul class="nav-group__menu">' . "\n";
             echo $childHtml;
             echo '                            </ul>' . "\n";
-            echo '                        </div>' . "\n";
+            echo '                        </details>' . "\n";
             echo '                    </li>' . "\n";
             continue;
         }

@@ -460,7 +460,9 @@ function initSidebarCollapse() {
         setCollapsed(!sidebar.classList.contains('sidebar-collapsed'));
     });
 
-    // A 64px rail has no room for a flyout submenu, so clicking a group's icon while collapsed expands the sidebar.
+    // A 64px rail has no room for a flyout submenu, clicking a group's
+    // icon while collapsed expands the sidebar and opens that group
+    // instead of fighting the <details> element's native toggle.
     sidebar.querySelectorAll('.nav-group__summary').forEach(function (summary) {
         summary.addEventListener('click', function (e) {
             if (!sidebar.classList.contains('sidebar-collapsed')) {
@@ -468,19 +470,39 @@ function initSidebarCollapse() {
             }
             e.preventDefault();
             setCollapsed(false);
+            const details = summary.closest('details');
+            if (details) {
+                details.open = true;
+            }
         });
     });
 }
 
 /**
- * SIDEBAR GROUPS
- * A group in the staff sidebar (Records, Reports, Utilities...) is a label with its pages always listed under it:
- * it does not fold. This only clears the "last opened group" memory an earlier version kept.
+ * COLLAPSIBLE SIDEBAR GROUPS
+ * Each group in the staff sidebar is a <details data-group="reports">, and only one is open at a time.
+ * Every page starts with the groups folded; the server opens only the group that holds the current page.
+ * Nothing is remembered between pages, so a landing page such as My Profile always starts fully folded.
  */
 function initNavGroups() {
+    var groups = Array.prototype.slice.call(document.querySelectorAll('.sidebar .nav-group__details[data-group]'));
+
     try {
-        localStorage.removeItem('navgroup:open');
+        localStorage.removeItem('navgroup:open');   // an earlier version remembered the last opened group
     } catch (e) { /* storage blocked: nothing to clear */ }
+
+    groups.forEach(function (details) {
+        details.addEventListener('toggle', function () {
+            if (!details.open) {
+                return;
+            }
+            groups.forEach(function (other) {
+                if (other !== details && other.open) {
+                    other.open = false;
+                }
+            });
+        });
+    });
 }
 
 /**
