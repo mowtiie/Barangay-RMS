@@ -119,11 +119,11 @@ function handle_schedule(): void
     try {
         if ($new_label !== $old_label) {
             $upsert->execute(['backup_interval_hours', $interval, $staff_id]);
-            $changes[] = "how often \"{$old_label}\" -> \"{$new_label}\"";
+            $changes[] = "how often from \"{$old_label}\" to \"{$new_label}\"";
         }
         if ((int) $retain !== $old_retain) {
             $upsert->execute(['backup_retain_count', (string) (int) $retain, $staff_id]);
-            $changes[] = "scheduled backups to keep {$old_retain} -> " . (int) $retain;
+            $changes[] = "scheduled backups to keep from {$old_retain} to " . (int) $retain;
         }
         foreach ($changes as $c) {
             log_activity($staff_id, 'Backup schedule changed: ' . $c);
