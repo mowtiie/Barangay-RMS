@@ -210,8 +210,10 @@ function render_report_header(array $meta, array $filters, array $opts = []): vo
 function render_report_table(array $view, array $display_rows, array $meta, string $empty = 'No records match the current filters.', array $link = [], array $footer = [], array $opts = []): void
 {
     $cols = $view['screen_columns'];
+    $stack = str_contains((string) ($opts['class'] ?? ''), 'report-table--stack');
     $sorted = $view['sort']['key'] !== '' ? ', sorted by ' . $cols[(int) $view['sort']['key']] . ' ' . ($view['sort']['dir'] === 'desc' ? 'descending' : 'ascending') : '';
     ?>
+    <?php if ($stack) { ob_start(); } ?>
     <div class="table-container">
         <table class="table-striped report-table<?= !empty($opts['class']) ? ' ' . esc($opts['class']) : '' ?>"<?= !empty($link['row']) ? ' data-row-links' : '' ?>>
             <caption class="sr-only"><?= esc($meta['title'] . ', ' . number_format((int) $meta['total']) . ' in all' . $sorted) ?></caption>
@@ -269,6 +271,23 @@ function render_report_table(array $view, array $display_rows, array $meta, stri
         </table>
     </div>
     <?php
+    if ($stack) {
+        echo report_table_roles((string) ob_get_clean());
+    }
+}
+
+/**
+ * A phone shows a stacked table as cards (display: block on the table parts), which makes browsers drop the table
+ * semantics. Writing the roles out keeps the column headings announced with each cell.
+ */
+function report_table_roles(string $html): string
+{
+    $roles = ['table' => 'table', 'thead' => 'rowgroup', 'tbody' => 'rowgroup', 'tfoot' => 'rowgroup', 'tr' => 'row', 'th' => 'columnheader', 'td' => 'cell'];
+    return (string) preg_replace_callback(
+        '/<(table|thead|tbody|tfoot|tr|th|td)(?=[\s>])/',
+        static fn (array $m): string => '<' . $m[1] . ' role="' . $roles[$m[1]] . '"',
+        $html
+    );
 }
 
 /** True when the page was opened with any filter set (not just a sort, page or column choice). */
