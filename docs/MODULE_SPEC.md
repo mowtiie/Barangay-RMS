@@ -914,6 +914,12 @@ leaving the system is logged).
   written to `user_logs`. Backed by the `role_permissions` and
   `feature_flags` tables; the catalog of modules/actions and the
   per-role defaults live in `includes/permissions-catalog.php`.
+  Page layout (2026-11, defense revision): **Resident e-services** first
+  (public on/off switches), then **Staff permissions** (search, then the
+  matrix with larger module names and indented actions, switch labels read
+  "Role: Module, Action"). On a phone the role is chosen with three tabs and
+  each action is one row with one switch. **Reset to defaults** is at the
+  bottom, a quiet outline button with a confirm. One Save bar covers both.
 
   > STATUS: **built and working** (Phases A–E). Infrastructure, the
   > `require_permission()` swap on every operational page/action, the

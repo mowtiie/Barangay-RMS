@@ -31,7 +31,17 @@ function initPermissionsMatrix() {
         );
     }
 
+    const roleTabs = Array.prototype.slice.call(document.querySelectorAll('.perm-role-tab'));
+    const matrixWrap = document.querySelector('.perm-matrix-wrap');
+    roleTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            matrixWrap.dataset.roleView = tab.dataset.roleIndex;
+            roleTabs.forEach(t => t.setAttribute('aria-pressed', t === tab ? 'true' : 'false'));
+        });
+    });
+
     function collectState() {
+        const dirtyRoles = {};
         let dirtyCount = 0;
         allTrackedCheckboxes().forEach(cb => {
             const switchEl = cb.closest('.switch');
@@ -43,7 +53,11 @@ function initPermissionsMatrix() {
             }
             const flagCard = cb.closest('.perm-flag-card');
             if (flagCard) flagCard.classList.toggle('is-on', cb.checked);
+            const cell = cb.closest('td[data-role-index]');
+            if (dirty && cell) dirtyRoles[cell.dataset.roleIndex] = true;
         });
+
+        roleTabs.forEach(tab => tab.classList.toggle('perm-role-tab--dirty', !!dirtyRoles[tab.dataset.roleIndex]));
 
         isDirty = dirtyCount > 0;
         if (savebar) savebar.hidden = !isDirty;
@@ -105,6 +119,9 @@ function initPermissionsMatrix() {
     const filterInput = document.getElementById('permFilter');
     const emptyRow = table.querySelector('.perm-empty');
     if (filterInput) {
+        filterInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') e.preventDefault();
+        });
         filterInput.addEventListener('input', () => {
             const q = filterInput.value.trim().toLowerCase();
             let visibleCount = 0;

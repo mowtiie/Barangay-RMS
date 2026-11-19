@@ -1555,8 +1555,112 @@ table[data-row-links] tbody tr[data-href] {
  * a sticky save bar at the bottom.
  * ===================================================================== */
 
+.perm-page > * {
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.perm-eservices {
+    margin: 0 0 var(--spacing-32);
+}
+
+.perm-section-title {
+    margin: 0 0 var(--spacing-12);
+}
+
 .perm-reset-form {
     flex-shrink: 0;
+}
+
+.perm-reset-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-16);
+    margin-top: var(--spacing-24);
+    padding-top: var(--spacing-16);
+    border-top: 1px solid var(--color-border);
+}
+
+/* The stock red button is white on #ef4444 (3.8:1); this quiet outline in the darker red passes AA. */
+.perm-reset-form .btn.btn-danger {
+    background: transparent;
+    color: #b91c1c;
+    border: 1px solid #b91c1c;
+}
+
+.perm-reset-form .btn.btn-danger:hover {
+    background: #b91c1c;
+    color: #fff;
+}
+
+:root[data-theme="dark"] .perm-reset-form .btn.btn-danger {
+    color: #fca5a5;
+    border-color: #fca5a5;
+}
+
+:root[data-theme="dark"] .perm-reset-form .btn.btn-danger:hover {
+    background: #b91c1c;
+    color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .perm-reset-form .btn.btn-danger {
+        color: #fca5a5;
+        border-color: #fca5a5;
+    }
+
+    :root:not([data-theme="light"]) .perm-reset-form .btn.btn-danger:hover {
+        background: #b91c1c;
+        color: #fff;
+    }
+}
+
+/* One role at a time on a phone; hidden on larger screens. */
+.perm-role-tabs {
+    display: none;
+    gap: var(--spacing-4);
+    padding: var(--spacing-4);
+    margin-bottom: var(--spacing-12);
+    background-color: var(--color-surface-3);
+    border-radius: var(--border-radius-md);
+}
+
+.perm-role-tab {
+    position: relative;
+    flex: 1;
+    height: 44px;
+    border: 0;
+    border-radius: var(--border-radius-md);
+    background: transparent;
+    color: var(--color-text-light);
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+}
+
+.perm-role-tab[aria-pressed="true"] {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-sm);
+}
+
+.perm-role-tab--dirty::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--color-warning);
+}
+
+/* The off track is #e5e7eb on white (1.2:1); an outline makes "off" visible without touching the shared switch. */
+.perm-table .switch input:not(:checked) ~ .switch__track,
+.perm-flag-card .switch input:not(:checked) ~ .switch__track {
+    outline: 1px solid var(--color-text-light);
+    outline-offset: -1px;
 }
 
 .perm-toolbar {
@@ -1569,22 +1673,24 @@ table[data-row-links] tbody tr[data-href] {
 }
 
 .perm-search {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: var(--spacing-8);
     flex: 1 1 auto;
 }
 
 .perm-search-icon {
+    position: absolute;
+    left: var(--spacing-12);
     width: 18px;
     height: 18px;
-    flex-shrink: 0;
+    pointer-events: none;
     color: var(--color-text-light);
 }
 
-.perm-search-input {
+.perm-search .perm-search-input {
     flex: 1 1 auto;
-    padding: var(--spacing-8) var(--spacing-12);
+    padding: var(--spacing-8) var(--spacing-12) var(--spacing-8) 40px;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
     font-size: var(--font-size-base);
@@ -1593,7 +1699,7 @@ table[data-row-links] tbody tr[data-href] {
     transition: border-color 0.15s ease;
 }
 
-.perm-search-input:focus {
+.perm-search .perm-search-input:focus {
     outline: none;
     border-color: var(--color-primary);
 }
@@ -1692,8 +1798,8 @@ table[data-row-links] tbody tr[data-href] {
     font-weight: var(--font-weight-bold);
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    font-size: 11px;
-    color: var(--color-text-light);
+    font-size: 12px;
+    color: var(--color-text);
     text-align: left;
     cursor: pointer;
     transition: background-color 0.15s ease;
@@ -1724,6 +1830,16 @@ table[data-row-links] tbody tr[data-href] {
     display: flex;
     align-items: center;
     gap: var(--spacing-8);
+    font-size: 14px;
+}
+
+.perm-table td.action-label {
+    padding-left: 38px;
+    font-size: 13px;
+}
+
+.perm-table tr.perm-action-row:hover td {
+    background-color: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
 }
 
 .perm-module-head svg {
@@ -1826,10 +1942,6 @@ table[data-row-links] tbody tr[data-href] {
     gap: var(--spacing-12);
 }
 
-.perm-note {
-    color: var(--color-text-light);
-    font-size: var(--font-size-small);
-}
 
 /* =====================================================================
  * NAVIGATION
@@ -2715,35 +2827,61 @@ table[data-row-links] tbody tr[data-href] {
         position: static;
     }
 
+    .perm-role-tabs {
+        display: flex;
+    }
+
+    /* One compact row per action; the role tabs above pick which role's switch shows. */
     .perm-table tr.perm-action-row {
-        margin: var(--spacing-12) 0;
-        padding: var(--spacing-12);
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-12);
+        min-height: 56px;
+        margin: 0;
+        padding: 0 var(--spacing-12);
         background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--border-radius-md);
+        border: 0;
+        border-bottom: 1px solid var(--color-border);
+        border-radius: 0;
+    }
+
+    .perm-table tr.perm-action-row[hidden] {
+        display: none;
     }
 
     .perm-table tr.perm-action-row td.action-label {
-        padding: 0 0 var(--spacing-8);
+        flex: 1;
+        padding: var(--spacing-12) 0 var(--spacing-12) var(--spacing-24);
         border-bottom: none;
-        font-weight: var(--font-weight-bold);
+        font-size: var(--font-size-base);
+        font-weight: normal;
         color: var(--color-text);
     }
 
     .perm-table tr.perm-action-row td.role-col {
         display: flex;
+        flex: 0 0 auto;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-end;
         padding: var(--spacing-8) 0;
-    }
-
-    .perm-table tr.perm-action-row td.role-col:last-child {
         border-bottom: none;
     }
 
-    .perm-table tr.perm-action-row td.role-col::before {
-        content: attr(data-label);
-        color: var(--color-text-light);
+    .perm-table tr.perm-action-row td.role-col .switch {
+        --switch-w: 48px;
+        --switch-h: 28px;
+        --switch-thumb: 22px;
+    }
+
+    .perm-matrix-wrap[data-role-view="0"] td.role-col:not([data-role-index="0"]),
+    .perm-matrix-wrap[data-role-view="1"] td.role-col:not([data-role-index="1"]),
+    .perm-matrix-wrap[data-role-view="2"] td.role-col:not([data-role-index="2"]) {
+        display: none;
+    }
+
+    .perm-reset-row {
+        flex-direction: column;
+        align-items: stretch;
     }
 }
 

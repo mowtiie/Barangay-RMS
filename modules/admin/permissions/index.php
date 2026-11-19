@@ -68,7 +68,7 @@ function granted(array $grants, string $roleName, string $key): bool
         <div class="admin-layout">
             <?php render_admin_sidebar('role_permissions'); ?>
 
-            <div class="main-content">
+            <div class="main-content perm-page">
                 <div class="page-header">
                     <h1>Role Permissions</h1>
                     <p class="text-muted">
@@ -91,30 +91,50 @@ function granted(array $grants, string $roleName, string $key): bool
                     </div>
                 <?php else: ?>
 
-                <p class="perm-note">
-                    The <strong>System Administrator</strong> is not shown because that role is limited in code
-                    to Staff Accounts, Backup &amp; Restore, this page, and the Audit Trail, and cannot be
-                    changed here. The Audit Trail stays Administrator + Chairman.
-                </p>
-
-                <div class="perm-toolbar">
-                    <div class="perm-search">
-                        <svg class="perm-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-                        <input type="text" id="permFilter" class="perm-search-input" placeholder="Filter modules…" aria-label="Filter modules by name">
-                    </div>
-                    <form method="post" action="controller.php?action=reset" class="perm-reset-form">
-                        <?= csrf_input() ?>
-                        <button type="submit" class="btn btn-danger"
-                                data-confirm="Reset every role back to the default permissions and switch all e-services on? This overwrites all the choices above.">
-                            Reset to defaults
-                        </button>
-                    </form>
-                </div>
-
-                <form method="post" action="controller.php?action=save">
+                <form method="post" action="controller.php?action=save" class="perm-form">
                     <?= csrf_input() ?>
 
-                    <div class="perm-matrix-wrap">
+                    <h2 class="perm-section-title">Resident e-services</h2>
+                    <div class="card perm-eservices">
+                        <div class="card-body">
+                            <div class="perm-flag-grid">
+                                <?php foreach ($flag_catalog as $flagKey => $flagLabel): ?>
+                                    <?php
+                                    $flagIcons = [
+                                        'eservice.document_request' => 'document_requests',
+                                        'eservice.court_reservation' => 'court_reservations',
+                                        'eservice.survey' => 'survey_review',
+                                    ];
+                                    $isEnabled = ($flags[$flagKey] ?? true);
+                                    ?>
+                                    <div class="perm-flag-card<?= $isEnabled ? ' is-on' : '' ?>">
+                                        <?= nav_icon($flagIcons[$flagKey] ?? '') ?>
+                                        <span class="perm-flag-card__label"><?= esc($flagLabel) ?></span>
+                                        <label class="switch">
+                                            <input type="checkbox" name="flag[<?= esc($flagKey) ?>]" value="1"<?= $isEnabled ? ' checked' : '' ?> data-initial="<?= $isEnabled ? '1' : '0' ?>">
+                                            <span class="switch__track"><span class="switch__thumb"></span></span>
+                                        </label>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 class="perm-section-title">Staff permissions</h2>
+                    <div class="perm-toolbar">
+                        <div class="perm-search">
+                            <svg class="perm-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                            <input type="text" id="permFilter" class="perm-search-input" placeholder="Search modules" aria-label="Search modules">
+                        </div>
+                    </div>
+
+                    <div class="perm-role-tabs" role="group" aria-label="Show permissions for" data-perm-role-tabs>
+                        <?php foreach ($editable_roles as $i => $role): ?>
+                            <button type="button" class="perm-role-tab" data-role-index="<?= $i ?>" aria-pressed="<?= $i === 0 ? 'true' : 'false' ?>"><?= esc(preg_replace('/^Barangay /', '', $role)) ?></button>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <div class="perm-matrix-wrap" data-role-view="0">
                         <div class="table-container">
                             <table class="perm-table">
                                 <thead>
@@ -156,9 +176,9 @@ function granted(array $grants, string $roleName, string $key): bool
                                                         <?= esc($actionLabel) ?>
                                                     </td>
                                                     <?php foreach ($editable_roles as $role): ?>
-                                                        <td class="role-col" data-label="<?= esc($role) ?>">
+                                                        <td class="role-col" data-label="<?= esc($role) ?>" data-role-index="<?= (int) array_search($role, $editable_roles, true) ?>">
                                                             <label class="switch perm-switch">
-                                                                <input type="checkbox" name="perm[<?= $role_id[$role] ?>][<?= esc($key) ?>]" value="1"<?= granted($grants, $role, $key) ? ' checked' : '' ?> data-initial="<?= granted($grants, $role, $key) ? '1' : '0' ?>" data-default="<?= in_array($key, $defaults[$role] ?? [], true) ? '1' : '0' ?>" aria-label="<?= esc($role . '  ' . $key) ?>">
+                                                                <input type="checkbox" name="perm[<?= $role_id[$role] ?>][<?= esc($key) ?>]" value="1"<?= granted($grants, $role, $key) ? ' checked' : '' ?> data-initial="<?= granted($grants, $role, $key) ? '1' : '0' ?>" data-default="<?= in_array($key, $defaults[$role] ?? [], true) ? '1' : '0' ?>" aria-label="<?= esc($role . ': ' . $meta['label'] . ', ' . $actionLabel) ?>">
                                                                 <span class="switch__track"><span class="switch__thumb"></span></span>
                                                             </label>
                                                         </td>
@@ -175,33 +195,6 @@ function granted(array $grants, string $roleName, string $key): bool
                         </div>
                     </div>
 
-                    <div class="card" style="margin-top:var(--spacing-24);">
-                        <div class="card-header"><h2>Resident e-services</h2></div>
-                        <div class="card-body">
-                            <p class="perm-note">Turn a public service off and residents see "temporarily unavailable" instead of the form.</p>
-                            <div class="perm-flag-grid">
-                                <?php foreach ($flag_catalog as $flagKey => $flagLabel): ?>
-                                    <?php
-                                    $flagIcons = [
-                                        'eservice.document_request' => 'document_requests',
-                                        'eservice.court_reservation' => 'court_reservations',
-                                        'eservice.survey' => 'survey_review',
-                                    ];
-                                    $isEnabled = ($flags[$flagKey] ?? true);
-                                    ?>
-                                    <div class="perm-flag-card<?= $isEnabled ? ' is-on' : '' ?>">
-                                        <?= nav_icon($flagIcons[$flagKey] ?? '') ?>
-                                        <span class="perm-flag-card__label"><?= esc($flagLabel) ?></span>
-                                        <label class="switch">
-                                            <input type="checkbox" name="flag[<?= esc($flagKey) ?>]" value="1"<?= $isEnabled ? ' checked' : '' ?> data-initial="<?= $isEnabled ? '1' : '0' ?>">
-                                            <span class="switch__track"><span class="switch__thumb"></span></span>
-                                        </label>
-                                    </div>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
-                    </div>
-
                     <div class="perm-savebar" data-perm-savebar hidden>
                         <span class="perm-savebar__count" data-perm-savebar-count>0 unsaved changes</span>
                         <div class="perm-savebar__actions">
@@ -210,6 +203,16 @@ function granted(array $grants, string $roleName, string $key): bool
                         </div>
                     </div>
                 </form>
+
+                <div class="perm-reset-row">
+                    <form method="post" action="controller.php?action=reset" class="perm-reset-form">
+                        <?= csrf_input() ?>
+                        <button type="submit" class="btn btn-danger"
+                                data-confirm="Every role goes back to its default access and all three e-services are switched on. Any choices you have made, saved or not, are overwritten." data-confirm-title="Reset all permissions?" data-confirm-label="Reset to defaults">
+                            Reset to defaults
+                        </button>
+                    </form>
+                </div>
 
                 <?php endif; ?>
             </div>
