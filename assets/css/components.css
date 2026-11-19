@@ -5563,6 +5563,20 @@ a.month-stepper__btn:hover {
 .report-tag--decided { color: var(--tag-decided); }
 .report-tag--export { color: var(--tag-export); }
 
+.report-table tr.report-day td {
+    padding: var(--spacing-8) var(--spacing-16);
+    background-color: var(--color-surface-3);
+    border-bottom: 1px solid var(--color-border);
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.02em;
+    color: var(--color-text-light);
+}
+
+.report-table tr.report-day:hover td {
+    background-color: var(--color-surface-3);
+}
+
 .report-actor--system {
     color: var(--color-text-light);
     font-style: italic;

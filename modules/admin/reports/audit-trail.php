@@ -185,6 +185,7 @@ handle_report_export('audit-trail-report', $meta, $columns, $view['rows'], repor
 // one unbounded scrolling table.
 $pagination = report_paginate($view['screen_rows']);
 $display_rows = $pagination['rows'];
+$by_date = $view['sort']['key'] === '0';   // newest first or oldest first: group the entries by day and show only the time in each row
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -265,7 +266,9 @@ $display_rows = $pagination['rows'];
 
                 <?php render_report_table($view, $display_rows, $meta, 'No audit entries match the current filters.', report_resident_link($view, $pagination, 1, false), [], [
                     'class' => 'report-table--stack',
+                    'days'  => $by_date ? ['col' => 0] : null,
                     'tags'  => [
+                        'Date/Time' => fn (string $when) => $by_date ? ['class' => 'nowrap', 'text' => trim(substr($when, 13))] : null,
                         'Type'  => fn (string $label) => ['label' => $label, 'kind' => (string) (array_search($label, AUDIT_TYPE_LABELS, true) ?: 'other')],
                         'Actor' => fn (string $actor) => $actor === 'System' ? ['class' => 'report-actor--system'] : null,
                     ],
