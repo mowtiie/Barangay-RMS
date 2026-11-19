@@ -84,6 +84,13 @@ function handle_save(): void
     $staff_id = (int) $_SESSION['user_id'];
     $changes = [];   // human-readable, for the audit log
 
+    $key_labels = [];
+    foreach (permission_modules() as $mod => $meta) {
+        foreach ($meta['actions'] as $action => $action_label) {
+            $key_labels[$mod . '.' . $action] = $meta['label'] . ', ' . $action_label;
+        }
+    }
+
     try {
         $pdo->beginTransaction();
 
@@ -101,7 +108,7 @@ function handle_save(): void
                     continue;
                 }
                 $upsert->execute([$roleId, $key, $want, $staff_id]);
-                $changes[] = ($want ? 'GRANTED ' : 'REVOKED ') . $roleName . ' -> ' . $key;
+                $changes[] = ($want ? 'Granted ' : 'Revoked ') . $roleName . ': ' . ($key_labels[$key] ?? $key);
             }
         }
 
@@ -117,7 +124,7 @@ function handle_save(): void
                 continue;
             }
             $flag_upd->execute([$flagKey, $want, $staff_id]);
-            $changes[] = 'E-SERVICE ' . ($want ? 'ENABLED ' : 'DISABLED ') . $flagKey;
+            $changes[] = 'Turned ' . ($want ? 'on' : 'off') . ' the ' . $flag_catalog[$flagKey] . ' e-service';
         }
 
         // Audit trail, one row per change (this IS the point of the module).
