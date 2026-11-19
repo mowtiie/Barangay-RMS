@@ -351,7 +351,7 @@ to keep one continuous story. What's left:
       by **System**, each "Printed copy ..." by the resident), court
       reservation Approve (A10), census Verify & Merge (B1), and the
       announcement post (A11). The filter bar has **Search**, **Activity**,
-      **User type**, **Staff account** and **Date** (the User type filter, which replaced the removed Actor type filter, was added back in 2026-11).
+      **User type**, **Staff** and **Period** (the User type filter, which replaced the removed Actor type filter, was added back in 2026-11).
 
 ---
 

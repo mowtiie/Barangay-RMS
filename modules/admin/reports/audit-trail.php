@@ -146,7 +146,7 @@ foreach ($logs as $log) {
 $filters = ['chips' => [], 'clear' => []];
 foreach ([
     ['actor', 'User type', AUDIT_ACTOR_TYPES[$actor_filter] ?? ''],
-    ['username', 'Staff account', $username_filter],
+    ['username', 'Staff', $username_filter],
     ['action', 'Activity', $action_filter === 'activity' ? 'Everything except logins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? '')],
     ['q', 'Search', $keyword_filter],
     ['from', 'From', $from_date !== '' ? date('M j, Y', strtotime($from_date)) : ''],
@@ -167,7 +167,7 @@ $meta = report_meta(
     'Audit Trail Report',
     [
         'User type' => AUDIT_ACTOR_TYPES[$actor_filter] ?? '',
-        'Staff account' => $username_filter,
+        'Staff' => $username_filter,
         'Activity' => $action_filter === 'activity' ? 'Everything except logins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? ''),
         'Search' => $keyword_filter,
         'From date' => $from_date !== '' ? date('M j, Y', strtotime($from_date)) : '',
@@ -231,7 +231,7 @@ $by_date = $view['sort']['key'] === '0';   // newest first or oldest first: grou
                     <div class="form-group">
                         <label for="action">Activity</label>
                         <select id="action" name="action" class="form-select">
-                            <option value="">All</option>
+                            <option value="">All activities</option>
                             <option value="activity" <?= $action_filter === 'activity' ? 'selected' : '' ?>>Everything except logins</option>
                             <?php foreach (AUDIT_ACTION_GROUPS as $key => [$label]): ?>
                                 <option value="<?= esc($key) ?>" <?= $action_filter === $key ? 'selected' : '' ?>><?= esc($label) ?></option>
@@ -248,9 +248,9 @@ $by_date = $view['sort']['key'] === '0';   // newest first or oldest first: grou
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="username">Staff account</label>
+                        <label for="username">Staff</label>
                         <select id="username" name="username" class="form-select">
-                            <option value="">All</option>
+                            <option value="">All staff</option>
                             <?php foreach ($usernames as $un): ?>
                                 <option value="<?= esc($un) ?>" <?= $username_filter === $un ? 'selected' : '' ?>>
                                     <?= esc($un) ?>
@@ -258,7 +258,7 @@ $by_date = $view['sort']['key'] === '0';   // newest first or oldest first: grou
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <?php render_period_select('period', 'Date', 'from', 'to', $from_date, $to_date); ?>
+                    <?php render_period_select('period', 'Period', 'from', 'to', $from_date, $to_date); ?>
                     <?php if ($actor_filter !== '' || $username_filter !== '' || $from_date !== '' || $to_date !== '' || $keyword_filter !== '' || $action_filter !== ''): ?>
                         <a href="audit-trail.php" class="btn btn-secondary">Clear</a>
                     <?php endif; ?>
