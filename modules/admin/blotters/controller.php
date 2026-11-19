@@ -139,7 +139,7 @@ function handle_add(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            'Added blotter: ' . $data['blotter_title'] . " (#$new_id)"
+            "Added blotter record #$new_id"
         );
         if ($data['fee_paid'] && blotter_fee_values($data, null)[0] !== null) {
             log_activity((int)$_SESSION['user_id'], "Blotter fee collected (#$new_id)");
@@ -204,7 +204,7 @@ function handle_edit(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            'Edited blotter: ' . $data['blotter_title'] . " (#$id)"
+            "Edited blotter record #$id"
         );
         $was_paid = ($existing['fee_amount'] ?? null) !== null;
         $is_paid = blotter_fee_values($data, $existing)[0] !== null;
@@ -243,7 +243,7 @@ function handle_archive(): void {
 
     log_activity(
         (int)$_SESSION['user_id'],
-        'Archived blotter: ' . $blotter['blotter_title'] . " (#$id)"
+        "Archived blotter record #$id"
     );
 
     redirect(BASE_URL . '/modules/admin/blotters/index.php', 'Blotter archived.', 'success');
