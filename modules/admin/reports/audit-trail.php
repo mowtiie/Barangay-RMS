@@ -145,7 +145,7 @@ foreach ($logs as $log) {
 // The same removable chips the other reports show (this page has its own filter form).
 $filters = ['chips' => [], 'clear' => []];
 foreach ([
-    ['actor', 'Actor type', AUDIT_ACTOR_TYPES[$actor_filter] ?? ''],
+    ['actor', 'Who', AUDIT_ACTOR_TYPES[$actor_filter] ?? ''],
     ['username', 'User', $username_filter],
     ['action', 'Action', $action_filter === 'activity' ? 'Everything except sign-ins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? '')],
     ['q', 'Contains', $keyword_filter],
@@ -163,7 +163,7 @@ $view = report_view($columns, $rows, ['ids' => $ids]);
 $meta = report_meta(
     'Audit Trail Report',
     [
-        'Actor type' => AUDIT_ACTOR_TYPES[$actor_filter] ?? '',
+        'Who' => AUDIT_ACTOR_TYPES[$actor_filter] ?? '',
         'User' => $username_filter,
         'Action' => $action_filter === 'activity' ? 'Everything except sign-ins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? ''),
         'Contains' => $keyword_filter,
@@ -231,6 +231,15 @@ $display_rows = $pagination['rows'];
                             <option value="activity" <?= $action_filter === 'activity' ? 'selected' : '' ?>>Everything except sign-ins</option>
                             <?php foreach (AUDIT_ACTION_GROUPS as $key => [$label]): ?>
                                 <option value="<?= esc($key) ?>" <?= $action_filter === $key ? 'selected' : '' ?>><?= esc($label) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="actor">Who</label>
+                        <select id="actor" name="actor" class="form-select">
+                            <option value="">Anyone</option>
+                            <?php foreach (AUDIT_ACTOR_TYPES as $key => $label): ?>
+                                <option value="<?= esc($key) ?>" <?= $actor_filter === $key ? 'selected' : '' ?>><?= esc(['staff' => 'Staff', 'resident' => 'Residents', 'system' => 'System (automatic)'][$key]) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
