@@ -258,7 +258,7 @@ function render_admin_sidebar(string $active = ''): void
                 }
                 $childHtml .= '                            ' . $leaf($child, false) . "\n";
             }
-            $open = $childActive ? ' open' : '';
+            $open = ' open';   // every group starts expanded on each page; a user can still fold one for the visit
             echo '                    <li class="nav-group">' . "\n";
             echo '                        <details class="nav-group__details" data-group="' . esc($item['key']) . '"' . $open . '>' . "\n";
             echo '                            <summary class="nav-group__summary" title="' . esc($item['label']) . '">' . nav_icon($item['key']) . '<span>' . $item['label'] . '</span></summary>' . "\n";
