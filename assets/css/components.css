@@ -5496,6 +5496,40 @@ a.month-stepper__btn:hover {
     box-sizing: border-box;
 }
 
+/* Clear is red like the other "undo what I set" actions; the darker red keeps the text AA on white. */
+.report-toolbar--audit > .btn-secondary {
+    background: transparent;
+    color: #b91c1c;
+    border: 1px solid #b91c1c;
+}
+
+.report-toolbar--audit > .btn-secondary:hover {
+    background: #b91c1c;
+    color: #fff;
+}
+
+:root[data-theme="dark"] .report-toolbar--audit > .btn-secondary {
+    color: #fca5a5;
+    border-color: #fca5a5;
+}
+
+:root[data-theme="dark"] .report-toolbar--audit > .btn-secondary:hover {
+    background: #b91c1c;
+    color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .report-toolbar--audit > .btn-secondary {
+        color: #fca5a5;
+        border-color: #fca5a5;
+    }
+
+    :root:not([data-theme="light"]) .report-toolbar--audit > .btn-secondary:hover {
+        background: #b91c1c;
+        color: #fff;
+    }
+}
+
 .report-toolbar--audit .report-period:has(.report-filter-range:not([hidden])) {
     grid-column: span 2;
 }
