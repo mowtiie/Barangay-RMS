@@ -332,7 +332,7 @@ function render_payment_ack_page(array $a): void
     </style>
 </head>
 <body>
-    <div class="toolbar"><button type="button" onclick="window.print()">Print / Save as PDF</button></div>
+    <div class="toolbar"><button type="button" onclick="window.print()">Print or save as PDF</button></div>
     <?= payment_ack_body_html($a) ?>
 </body>
 </html>

@@ -230,7 +230,7 @@ function render_report_table(array $view, array $display_rows, array $meta, stri
                 <?php foreach ($display_rows as $n => $row): ?>
                     <?php if (isset($opts['days']) && preg_match('/^[A-Z][a-z]{2} \d{1,2}, \d{4}/', (string) ($row[$opts['days']['col']] ?? ''), $day_match) && $day_match[0] !== $prev_day): ?>
                         <?php $prev_day = $day_match[0]; ?>
-                        <tr class="report-day"><td colspan="<?= count($cols) ?>"><?= esc(date('l, M j, Y', (int) strtotime($day_match[0]))) ?></td></tr>
+                        <tr class="report-day"><td colspan="<?= count($cols) ?>"><?= esc(date('l, F j, Y', (int) strtotime($day_match[0]))) ?></td></tr>
                     <?php endif; ?>
                     <tr<?= (!empty($link['row']) && !empty($link['ids'][$n])) ? ' data-href="' . esc($link['base'] . (int) $link['ids'][$n]) . '"' : '' ?>>
                         <?php foreach ($row as $i => $cell): ?>

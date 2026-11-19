@@ -295,7 +295,7 @@ Log out and log in as `dave.ferrer`.
 ### 4.2 The household reports
 - **Where:** **Reports**, **Household Composition**.
 - **Do:** Show **By sitio**, then **Each household**. Look at the row for Sitio Aplaya and press
-  **Print / Save as PDF**.
+  **Print or save as PDF**.
 - **Say:** "This is the report DILG asks for: households without a mother or female guardian,
   counted per sitio. The numbers come from the roster the health worker just updated."
 - **Expect:** A table with a totals row and a printable page with the barangay letterhead.

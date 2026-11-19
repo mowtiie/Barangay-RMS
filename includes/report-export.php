@@ -97,7 +97,7 @@ function report_export_href(string $format): string
 }
 
 /**
- * The report action buttons (2026-10): ONE "Print / Save as PDF" (the
+ * The report action buttons (2026-10): ONE "Print or save as PDF" (the
  * letterhead version, in the same compact columns the screen shows) and an
  * "Export CSV" menu with the two spreadsheet flavours. The old on-screen
  * "Print Report" printed the bare table with no letterhead; Ctrl+P still
@@ -107,7 +107,7 @@ function report_export_href(string $format): string
 function render_report_export_buttons(): void
 {
     ?>
-    <a href="<?= esc(report_export_href('pdf')) ?>" class="btn btn-primary" target="_blank" rel="noopener">Print / Save as PDF</a>
+    <a href="<?= esc(report_export_href('pdf')) ?>" class="btn btn-primary" target="_blank" rel="noopener">Print or save as PDF</a>
     <details class="export-menu no-print" data-dropdown>
         <summary class="btn btn-secondary">Export CSV</summary>
         <div class="export-menu__panel">
@@ -413,7 +413,7 @@ function render_report_printout(array $meta, array $columns, array $rows): void
 </head>
 <body>
     <div class="toolbar">
-        <button type="button" onclick="window.print()">Print / Save as PDF</button>
+        <button type="button" onclick="window.print()">Print or save as PDF</button>
         <a href="#" onclick="window.close();return false;">Close</a>
     </div>
 
