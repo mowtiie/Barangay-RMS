@@ -50,7 +50,7 @@ if ($actor_user_id === null) {
     exit(1);
 }
 
-$result = run_scheduled_backup_if_due($pdo, $actor_user_id, 'scheduled cron job');
+$result = run_scheduled_backup_if_due($pdo, $actor_user_id, 'the scheduled job');
 
 if (!$result['ran']) {
     echo ($result['reason'] ?? 'Skipped.') . "\n";

@@ -47,7 +47,7 @@ function retention_rule_catalog(): array
             'label'  => 'Unpaid, cancelled or rejected document requests',
             'from'   => 'the cancellation date, or the filing date if never paid', // staff-facing (settings page)
             'default_days' => 30, 'min_days' => 7, 'max_days' => 365,
-            'short'  => 'unissued document requests deleted',
+            'short'  => 'unpaid, cancelled or rejected document requests deleted',
             'data'   => 'Document requests that were never issued: online requests never paid or cancelled before paying, and older requests that were rejected',
             'starts' => 'after the request was cancelled, or after it was filed if it was never paid',
             'action' => 'Deleted entirely.',
@@ -289,7 +289,7 @@ function maybe_run_data_retention(PDO $pdo): void
     }
     $_SESSION['retention_checked_at'] = time();
 
-    run_data_retention($pdo, "a staff member's session");
+    run_data_retention($pdo, "a staff member's login");
 }
 
 /**
@@ -351,7 +351,7 @@ function run_data_retention(PDO $pdo, string $trigger, bool $dry_run = false, ?s
             }
             log_activity(
                 $actor,
-                RETENTION_RUN_LOG_PREFIX . " (triggered by {$trigger}): " . ($parts ? implode('; ', $parts) : 'nothing was due') . '.',
+                RETENTION_RUN_LOG_PREFIX . " (started by {$trigger}): " . ($parts ? implode('; ', $parts) : 'nothing was due') . '.',
                 $pdo
             );
         }
@@ -452,7 +452,7 @@ function retention_rule_docreq_unissued(PDO $pdo, int $actor, string $uploads_di
                     ]);
                     return $d->rowCount();
                 },
-                "Data retention: deleted unissued document request {$r['ref_code']} (#{$r['id']}), {$days} days after it was cancelled or left unpaid."
+                "Data retention: deleted unpaid or cancelled document request {$r['ref_code']}, {$days} days after it was cancelled or left unpaid."
             );
         }
     );
@@ -492,7 +492,7 @@ function retention_rule_docreq_released(PDO $pdo, int $actor, string $uploads_di
                     $u->execute([$r['id']]);
                     return $u->rowCount();
                 },
-                "Data retention: erased personal details of document request {$r['ref_code']} (#{$r['id']}), {$days} days after it was issued."
+                "Data retention: erased personal details of document request {$r['ref_code']}, {$days} days after it was issued."
             );
         }
     );
