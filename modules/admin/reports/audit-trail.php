@@ -22,22 +22,22 @@ const AUDIT_ACTOR_TYPES = ['staff' => 'Staff', 'resident' => 'Resident', 'system
 
 /**
  * What kind of action a row records. Matched on the first word(s) of the description,
- * which log_activity() always starts with a verb. 'activity' is everything except sign-ins,
+ * which log_activity() always starts with a verb. 'activity' is everything except logins,
  * to cut through the login noise.
  */
 const AUDIT_ACTION_GROUPS = [
-    'signin'   => ['Sign-ins and security',  '^(Logged|Login|Failed|Invalid|Remembered|Access|Reset|Resent)'],
+    'signin'   => ['Logins and access',  '^(Logged|Login|Failed|Invalid|Remembered|Access|Reset|Resent)'],
     'added'    => ['Added or filed',         '^(Added|Posted|Created|Recorded|Requested|Request|Booked|Reserved|Submitted|Issued|Registered)'],
     'edited'   => ['Edited or changed',      '^(Edited|Edit|Changed|Rescheduled|Role|Signed|Barangay|Census|Updated|Marked)'],
     'archived' => ['Archived or blocked',    '^(Archived|Blocked|Unblocked|Closed|Deleted|Erased)'],
     'decided'  => ['Decisions',              '^(Verified|Approved|Rejected|Cancelled|Revoked|Reviewed|Granted|Payment|Refunded)'],
     'export'   => ['Exports and views',      '^(Exported|Downloaded|Printed|Reprinted|Viewed)'],
-    'system'   => ['Backups and system',     '^(Backup|Restore|Restored|Data|Automatic|Pre|System)'],
+    'system'   => ['Backups and maintenance',     '^(Backup|Restore|Restored|Data|Automatic|Pre|System)'],
 ];
 
 const AUDIT_TYPE_LABELS = [
-    'signin' => 'Sign-in', 'added' => 'Added', 'edited' => 'Edited', 'archived' => 'Archived',
-    'decided' => 'Decision', 'export' => 'Export', 'system' => 'System',
+    'signin' => 'Access', 'added' => 'Added', 'edited' => 'Edited', 'archived' => 'Archived',
+    'decided' => 'Decision', 'export' => 'Export', 'system' => 'Maintenance',
 ];
 
 $username_filter = trim($_GET['username'] ?? '');
@@ -147,7 +147,7 @@ $filters = ['chips' => [], 'clear' => []];
 foreach ([
     ['actor', 'Who', AUDIT_ACTOR_TYPES[$actor_filter] ?? ''],
     ['username', 'User', $username_filter],
-    ['action', 'Action', $action_filter === 'activity' ? 'Everything except sign-ins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? '')],
+    ['action', 'Action', $action_filter === 'activity' ? 'Everything except logins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? '')],
     ['q', 'Search', $keyword_filter],
     ['from', 'From', $from_date],
     ['to', 'To', $to_date],
@@ -168,7 +168,7 @@ $meta = report_meta(
     [
         'Who' => AUDIT_ACTOR_TYPES[$actor_filter] ?? '',
         'User' => $username_filter,
-        'Action' => $action_filter === 'activity' ? 'Everything except sign-ins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? ''),
+        'Action' => $action_filter === 'activity' ? 'Everything except logins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? ''),
         'Search' => $keyword_filter,
         'From date' => $from_date,
         'To date' => $to_date,
@@ -232,7 +232,7 @@ $by_date = $view['sort']['key'] === '0';   // newest first or oldest first: grou
                         <label for="action">Action</label>
                         <select id="action" name="action" class="form-select">
                             <option value="">All</option>
-                            <option value="activity" <?= $action_filter === 'activity' ? 'selected' : '' ?>>Everything except sign-ins</option>
+                            <option value="activity" <?= $action_filter === 'activity' ? 'selected' : '' ?>>Everything except logins</option>
                             <?php foreach (AUDIT_ACTION_GROUPS as $key => [$label]): ?>
                                 <option value="<?= esc($key) ?>" <?= $action_filter === $key ? 'selected' : '' ?>><?= esc($label) ?></option>
                             <?php endforeach; ?>

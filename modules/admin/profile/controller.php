@@ -34,5 +34,5 @@ switch ($_POST['action'] ?? '') {
         die('Unknown action.');
 }
 
-log_activity($user_id, "Signed out {$n} of own remembered device(s)");
+log_activity($user_id, "Logged out {$n} of own remembered device(s)");
 redirect($back, $n > 0 ? 'Signed out. That device will ask for a login code next time.' : 'That device was already signed out.', 'success');
