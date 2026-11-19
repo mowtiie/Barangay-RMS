@@ -137,7 +137,7 @@ function handle_save(): void
     $n = count($changes);
     redirect(
         BASE_URL . '/modules/admin/permissions/index.php',
-        $n === 0 ? 'No changes to save.' : "Saved  {$n} permission change" . ($n === 1 ? '' : 's') . '.',
+        $n === 0 ? 'No changes to save.' : "Saved {$n} permission change" . ($n === 1 ? '' : 's') . '.',
         $n === 0 ? 'info' : 'success'
     );
 }
