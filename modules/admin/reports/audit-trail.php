@@ -129,7 +129,7 @@ function audit_type_label(string $description): string
 }
 
 // Export rows, shared by the on-screen table, CSV and print-to-PDF.
-$columns = ['Date/Time', 'Done by', 'Type', 'What happened'];
+$columns = ['Date/Time', 'User', 'Activity', 'Details'];
 $rows = [];
 $ids = [];   // resident id for a resident's own action, so the Actor cell can link to the record
 foreach ($logs as $log) {
@@ -145,9 +145,9 @@ foreach ($logs as $log) {
 // The same removable chips the other reports show (this page has its own filter form).
 $filters = ['chips' => [], 'clear' => []];
 foreach ([
-    ['actor', 'Who', AUDIT_ACTOR_TYPES[$actor_filter] ?? ''],
+    ['actor', 'User type', AUDIT_ACTOR_TYPES[$actor_filter] ?? ''],
     ['username', 'Staff account', $username_filter],
-    ['action', 'Action', $action_filter === 'activity' ? 'Everything except logins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? '')],
+    ['action', 'Activity', $action_filter === 'activity' ? 'Everything except logins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? '')],
     ['q', 'Search', $keyword_filter],
     ['from', 'From', $from_date !== '' ? date('M j, Y', strtotime($from_date)) : ''],
     ['to', 'To', $to_date !== '' ? date('M j, Y', strtotime($to_date)) : ''],
@@ -166,9 +166,9 @@ if ($view['sort']['key'] === '') {
 $meta = report_meta(
     'Audit Trail Report',
     [
-        'Who' => AUDIT_ACTOR_TYPES[$actor_filter] ?? '',
+        'User type' => AUDIT_ACTOR_TYPES[$actor_filter] ?? '',
         'Staff account' => $username_filter,
-        'Action' => $action_filter === 'activity' ? 'Everything except logins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? ''),
+        'Activity' => $action_filter === 'activity' ? 'Everything except logins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? ''),
         'Search' => $keyword_filter,
         'From date' => $from_date !== '' ? date('M j, Y', strtotime($from_date)) : '',
         'To date' => $to_date !== '' ? date('M j, Y', strtotime($to_date)) : '',
@@ -229,7 +229,7 @@ $by_date = $view['sort']['key'] === '0';   // newest first or oldest first: grou
                         <input type="text" id="q" name="q" class="form-input" value="<?= esc($keyword_filter) ?>" placeholder="e.g. resident #12">
                     </div>
                     <div class="form-group">
-                        <label for="action">Action</label>
+                        <label for="action">Activity</label>
                         <select id="action" name="action" class="form-select">
                             <option value="">All</option>
                             <option value="activity" <?= $action_filter === 'activity' ? 'selected' : '' ?>>Everything except logins</option>
@@ -239,7 +239,7 @@ $by_date = $view['sort']['key'] === '0';   // newest first or oldest first: grou
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="actor">Who</label>
+                        <label for="actor">User type</label>
                         <select id="actor" name="actor" class="form-select">
                             <option value="">Anyone</option>
                             <?php foreach (AUDIT_ACTOR_TYPES as $key => $label): ?>
@@ -258,7 +258,7 @@ $by_date = $view['sort']['key'] === '0';   // newest first or oldest first: grou
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <?php render_period_select('period', 'Period', 'from', 'to', $from_date, $to_date); ?>
+                    <?php render_period_select('period', 'Date', 'from', 'to', $from_date, $to_date); ?>
                     <?php if ($actor_filter !== '' || $username_filter !== '' || $from_date !== '' || $to_date !== '' || $keyword_filter !== '' || $action_filter !== ''): ?>
                         <a href="audit-trail.php" class="btn btn-secondary">Clear</a>
                     <?php endif; ?>
@@ -269,8 +269,8 @@ $by_date = $view['sort']['key'] === '0';   // newest first or oldest first: grou
                     'days'  => $by_date ? ['col' => 0] : null,
                     'tags'  => [
                         'Date/Time' => fn (string $when) => $by_date ? ['class' => 'nowrap', 'text' => trim((string) preg_replace('/^[A-Z][a-z]{2} \d{1,2}, \d{4}/', '', $when))] : null,
-                        'Type'  => fn (string $label) => ['label' => $label, 'kind' => (string) (array_search($label, AUDIT_TYPE_LABELS, true) ?: 'other')],
-                        'Done by' => fn (string $actor) => $actor === 'System' ? ['class' => 'report-actor--system'] : null,
+                        'Activity'  => fn (string $label) => ['label' => $label, 'kind' => (string) (array_search($label, AUDIT_TYPE_LABELS, true) ?: 'other')],
+                        'User' => fn (string $actor) => $actor === 'System' ? ['class' => 'report-actor--system'] : null,
                     ],
                 ]); ?>
 
