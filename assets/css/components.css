@@ -5500,6 +5500,20 @@ a.month-stepper__btn:hover {
     grid-column: span 2;
 }
 
+/* The active-filter pills sit between the filter bar and the table: even space above and below, roomier pills. */
+.report-toolbar--audit:has(+ .report-chips) {
+    margin-bottom: var(--spacing-12);
+}
+
+.report-toolbar--audit + .report-chips {
+    margin: 0 0 var(--spacing-16);
+    gap: var(--spacing-8) var(--spacing-12);
+}
+
+.report-toolbar--audit + .report-chips .chip {
+    padding: var(--spacing-4) var(--spacing-8) var(--spacing-4) var(--spacing-12);
+}
+
 .report-toolbar--audit .report-filter-range input[type="date"] {
     flex: 1;
     width: auto;
