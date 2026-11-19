@@ -117,6 +117,33 @@ function revalidate_staff_session(): void {
 }
 
 /**
+ * "Barangay Secretary tried to open Audit Trail": who and which page, for the Audit Trail. The query string is
+ * dropped on purpose (it can hold what someone typed, such as a resident's name), and the base path with it.
+ */
+function denied_attempt_text(?string $role): string
+{
+    $path = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+    $base = defined('BASE_URL') ? (string) parse_url((string) BASE_URL, PHP_URL_PATH) : '';
+    if ($base !== '' && str_starts_with($path, $base)) {
+        $path = substr($path, strlen($base));
+    }
+
+    $page = null;
+    if ($path !== '' && function_exists('admin_nav_items')) {
+        foreach (admin_nav_items() as $group) {
+            foreach ($group['children'] ?? [] as $leaf) {
+                if (($leaf['path'] ?? '') !== '' && parse_url((string) $leaf['path'], PHP_URL_PATH) === $path) {
+                    $page = $leaf['label'];
+                    break 2;
+                }
+            }
+        }
+    }
+
+    return ($role ?? 'No role') . ' tried to open ' . ($page ?? ($path !== '' ? $path : 'an unknown page'));
+}
+
+/**
  * Restricts a page to a specific set of roles. Always call this at the
  * very top of a protected page, before any output or DB queries run.
  *
@@ -143,8 +170,7 @@ function require_role(array $allowed_roles): void {
         // linking somewhere it shouldn't.
         log_activity(
             (int)($_SESSION['user_id'] ?? 0),
-            'Access denied: tried to reach ' . ($_SERVER['REQUEST_URI'] ?? 'an unknown page')
-                . ' (role: ' . ($current_role ?? 'none') . ')'
+            'Access denied: ' . denied_attempt_text($current_role)
         );
 
         http_response_code(403);
@@ -179,9 +205,7 @@ function require_permission(string $key): void
 
     log_activity(
         (int) ($_SESSION['user_id'] ?? 0),
-        'Access denied (missing "' . $key . '"): tried to reach '
-            . ($_SERVER['REQUEST_URI'] ?? 'an unknown page')
-            . ' (role: ' . ($_SESSION['user_access'] ?? 'none') . ')'
+        'Access denied (missing "' . $key . '"): ' . denied_attempt_text($_SESSION['user_access'] ?? null)
     );
 
     http_response_code(403);
@@ -206,9 +230,7 @@ function require_any_permission(array $keys): void
 
     log_activity(
         (int) ($_SESSION['user_id'] ?? 0),
-        'Access denied (missing any of "' . implode('", "', $keys) . '"): tried to reach '
-            . ($_SERVER['REQUEST_URI'] ?? 'an unknown page')
-            . ' (role: ' . ($_SESSION['user_access'] ?? 'none') . ')'
+        'Access denied (missing any of "' . implode('", "', $keys) . '"): ' . denied_attempt_text($_SESSION['user_access'] ?? null)
     );
 
     http_response_code(403);
