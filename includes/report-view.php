@@ -14,7 +14,7 @@ const REPORT_NOWRAP_COLUMNS = [
 ];
 
 /** Columns that hold free text: clamped to a few lines on screen, in full on the printout and CSV. */
-const REPORT_LONGTEXT_COLUMNS = ['Description', 'Action Description', 'Remarks', 'Place of Death', 'Cause of Death', 'Occupation', 'Title'];
+const REPORT_LONGTEXT_COLUMNS = ['Description', 'What happened', 'Remarks', 'Place of Death', 'Cause of Death', 'Occupation', 'Title'];
 
 /** "Last, First M." (the middle name as an initial). */
 function report_name_cell(string $last, string $first, string $middle = ''): string

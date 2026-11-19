@@ -129,7 +129,7 @@ function audit_type_label(string $description): string
 }
 
 // Export rows, shared by the on-screen table, CSV and print-to-PDF.
-$columns = ['Date/Time', 'Actor', 'Type', 'Action Description'];
+$columns = ['Date/Time', 'Actor', 'Type', 'What happened'];
 $rows = [];
 $ids = [];   // resident id for a resident's own action, so the Actor cell can link to the record
 foreach ($logs as $log) {
@@ -148,7 +148,7 @@ foreach ([
     ['actor', 'Who', AUDIT_ACTOR_TYPES[$actor_filter] ?? ''],
     ['username', 'User', $username_filter],
     ['action', 'Action', $action_filter === 'activity' ? 'Everything except sign-ins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? '')],
-    ['q', 'Contains', $keyword_filter],
+    ['q', 'Search', $keyword_filter],
     ['from', 'From', $from_date],
     ['to', 'To', $to_date],
 ] as [$param, $label, $value]) {
@@ -169,7 +169,7 @@ $meta = report_meta(
         'Who' => AUDIT_ACTOR_TYPES[$actor_filter] ?? '',
         'User' => $username_filter,
         'Action' => $action_filter === 'activity' ? 'Everything except sign-ins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? ''),
-        'Contains' => $keyword_filter,
+        'Search' => $keyword_filter,
         'From date' => $from_date,
         'To date' => $to_date,
     ],
@@ -225,7 +225,7 @@ $by_date = $view['sort']['key'] === '0';   // newest first or oldest first: grou
                 <form method="get" action="audit-trail.php" class="report-toolbar report-toolbar--audit no-print" data-autosubmit>
                     <?php report_filters_keep_view(); ?>
                     <div class="form-group">
-                        <label for="q">Contains</label>
+                        <label for="q">Search</label>
                         <input type="text" id="q" name="q" class="form-input" value="<?= esc($keyword_filter) ?>" placeholder="e.g. resident #12">
                     </div>
                     <div class="form-group">
