@@ -74,8 +74,8 @@ function granted(array $grants, string $roleName, string $key): bool
                 <div class="page-header">
                     <h1>Role Permissions</h1>
                     <p class="text-muted">
-                        Choose what the Barangay Chairman, Secretary, and Health Worker can each do.
-                        Changes take effect for signed-in staff within a minute.
+                        Choose what the Chairman, Secretary and Health Worker can each do.
+                        Staff who are signed in get any change within a minute.
                     </p>
                 </div>
 
@@ -141,11 +141,11 @@ function granted(array $grants, string $roleName, string $key): bool
                             <table class="perm-table">
                                 <thead>
                                     <tr>
-                                        <th class="perm-col-label">Module / action</th>
+                                        <th class="perm-col-label">What they can do</th>
                                         <?php foreach ($editable_roles as $role): ?>
                                             <th class="role-col">
                                                 <div class="perm-role-head">
-                                                    <span><?= esc($role) ?></span>
+                                                    <span><?= esc(preg_replace('/^Barangay /', '', $role)) ?></span>
                                                 </div>
                                             </th>
                                         <?php endforeach; ?>
@@ -190,7 +190,7 @@ function granted(array $grants, string $roleName, string $key): bool
                                         <?php endforeach; ?>
                                     <?php endforeach; ?>
                                     <tr class="perm-empty" hidden>
-                                        <td colspan="<?= 1 + count($editable_roles) ?>">No modules match your filter.</td>
+                                        <td colspan="<?= 1 + count($editable_roles) ?>">No permissions match your search.</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -210,7 +210,7 @@ function granted(array $grants, string $roleName, string $key): bool
                     <form method="post" action="controller.php?action=reset" class="perm-reset-form">
                         <?= csrf_input() ?>
                         <button type="submit" class="btn btn-danger"
-                                data-confirm="Every role goes back to its default access and all three e-services are switched on. Any choices you have made, saved or not, are overwritten." data-confirm-title="Reset all permissions?" data-confirm-label="Reset to defaults">
+                                data-confirm="Every role goes back to its default access and all three e-services are switched on. Anything you have changed here is lost." data-confirm-title="Reset all permissions?" data-confirm-label="Reset to defaults">
                             Reset to defaults
                         </button>
                     </form>
