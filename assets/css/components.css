@@ -4463,6 +4463,29 @@ a.month-stepper__btn:hover {
 }
 
 /* Backup & Restore: the history table and the restore danger zone. */
+.backup-schedule {
+    margin-top: var(--spacing-24);
+}
+
+.backup-schedule h2 {
+    margin: 0 0 var(--spacing-8);
+}
+
+.backup-schedule__form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-16);
+}
+
+.backup-schedule__form .form-group {
+    margin: 0;
+}
+
+.backup-schedule__form input[type="number"] {
+    width: 8rem;
+}
+
 .backup-history-title {
     margin: var(--spacing-24) 0 var(--spacing-8);
 }

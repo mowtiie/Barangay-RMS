@@ -1,11 +1,12 @@
 <?php
 /**
- * Module 2.8.3. POST-only, CSRF-checked, System Administrator only (require_role). Both use only the built-in key
+ * Module 2.8.3. POST-only, CSRF-checked, System Administrator only (require_role). Backup and restore use only the built-in key
  * (.env BACKUP_ENCRYPTION_KEY), never a passphrase the Administrator knows. Two actions: backup
  * (a fresh dump using the backend backup_method() picked) and restore (an uploaded .sql.enc file: it first
  * backs up the CURRENT database as a safety net and refuses to proceed if that fails, then overwrites
  * the live database). Restore is the most destructive action in the app, so it also needs an explicit
  * confirmation checkbox.
+ * The schedule action saves the interval and retention to barangay_settings (not in the approved data dictionary, confirm with adviser).
  * Each run gets a backup_logs row (file_name, action, method) and the usual log_activity() row.
  * GOTCHA (expected, not a bug): backup_logs is itself a table in the database being backed up or
  * restored. A backup can never contain its own log row (written after the dump closes), and a restore
@@ -37,6 +38,9 @@ switch ($action) {
         break;
     case 'restore':
         handle_restore();
+        break;
+    case 'schedule':
+        handle_schedule();
         break;
     default:
         http_response_code(400);
@@ -78,6 +82,60 @@ function handle_backup(): void
     log_activity((int) $_SESSION['user_id'], "Created backup {$result['file_name']} (method: {$result['method']})");
 
     backup_redirect("Backup created: {$result['file_name']} (using {$result['method']}).", 'success');
+}
+
+function handle_schedule(): void
+{
+    global $pdo;
+
+    $interval = (string) ($_POST['interval_hours'] ?? '');
+    $retain = (string) ($_POST['retain_count'] ?? '');
+    $current_hours = backup_auto_interval_hours();
+    $current_choice = $current_hours === null ? '0' : rtrim(rtrim(number_format($current_hours, 1, '.', ''), '0'), '.');
+
+    // The current value is always accepted back (it may come from .env and not be in the list), so saving only
+    // the retention does not force a change to the interval.
+    if (!isset(BACKUP_SCHEDULE_CHOICES[$interval]) && $interval !== $current_choice) {
+        backup_redirect('Choose how often backups should run from the list.', 'error');
+    }
+    if (!ctype_digit($retain) || (int) $retain < BACKUP_RETAIN_MIN || (int) $retain > BACKUP_RETAIN_MAX) {
+        backup_redirect('Keep between ' . BACKUP_RETAIN_MIN . ' and ' . BACKUP_RETAIN_MAX . ' scheduled backups.', 'error');
+    }
+
+    $old_label = backup_schedule_label($current_hours);
+    $old_retain = backup_auto_retain_count();
+    $new_hours = (float) $interval > 0 ? (float) $interval : null;
+    $new_label = backup_schedule_label($new_hours);
+
+    $upsert = $pdo->prepare(
+        'INSERT INTO barangay_settings (setting_key, setting_value, date_modified, modified_by)
+         VALUES (?, ?, NOW(), ?)
+         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), date_modified = NOW(), modified_by = VALUES(modified_by)'
+    );
+    $staff_id = (int) $_SESSION['user_id'];
+    $changes = [];
+
+    $pdo->beginTransaction();
+    try {
+        if ($new_label !== $old_label) {
+            $upsert->execute(['backup_interval_hours', $interval, $staff_id]);
+            $changes[] = "schedule \"{$old_label}\" -> \"{$new_label}\"";
+        }
+        if ((int) $retain !== $old_retain) {
+            $upsert->execute(['backup_retain_count', (string) (int) $retain, $staff_id]);
+            $changes[] = "scheduled backups kept {$old_retain} -> " . (int) $retain;
+        }
+        foreach ($changes as $c) {
+            log_activity($staff_id, 'Backup ' . $c);
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        error_log('Backup schedule save failed: ' . $e->getMessage());
+        backup_redirect('The schedule could not be saved. Try again.', 'error');
+    }
+
+    backup_redirect($changes === [] ? 'The schedule is unchanged.' : 'Backup schedule saved.', 'success');
 }
 
 function handle_restore(): void

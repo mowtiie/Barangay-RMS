@@ -796,21 +796,68 @@ function backup_split_sql_statements(string $sql): array
 
 const BACKUP_AUTO_CHECK_THROTTLE_SECONDS = 600; // 10 min between even the cheap "is it due" checks, per session
 
-/** .env's BACKUP_AUTO_INTERVAL_HOURS, or null if automatic backups are off. */
+const BACKUP_SCHEDULE_CHOICES = [
+    '0'   => 'Off (manual only)',
+    '6'   => 'Every 6 hours',
+    '12'  => 'Every 12 hours',
+    '24'  => 'Every day',
+    '48'  => 'Every 2 days',
+    '168' => 'Every week',
+];
+const BACKUP_RETAIN_MIN = 1;
+const BACKUP_RETAIN_MAX = 60;
+
+/**
+ * A schedule value the Administrator saved on the Backup & Restore page (barangay_settings), or null if none was saved.
+ * A saved value wins over .env, which stays the starting default and the fallback. The rows are part of the database,
+ * so a restore brings back the schedule that was saved when that backup was made.
+ */
+function backup_saved_setting(string $key): ?string
+{
+    static $saved = null;
+    if ($saved === null) {
+        global $pdo;
+        $saved = [];
+        try {
+            $stmt = $pdo->prepare('SELECT setting_key, setting_value FROM barangay_settings WHERE setting_key IN (?, ?)');
+            $stmt->execute(['backup_interval_hours', 'backup_retain_count']);
+            foreach ($stmt as $row) {
+                $saved[$row['setting_key']] = $row['setting_value'];
+            }
+        } catch (Throwable $e) {
+            error_log('Backup schedule setting unreadable, using .env: ' . $e->getMessage());
+        }
+    }
+    return $saved[$key] ?? null;
+}
+
+/** Hours between automatic backups (saved setting, else .env's BACKUP_AUTO_INTERVAL_HOURS), or null if they are off. */
 function backup_auto_interval_hours(): ?float
 {
-    $val = backup_env('BACKUP_AUTO_INTERVAL_HOURS', '');
+    $val = backup_saved_setting('backup_interval_hours') ?? backup_env('BACKUP_AUTO_INTERVAL_HOURS', '');
     if ($val === '' || !is_numeric($val) || (float) $val <= 0) {
         return null;
     }
     return (float) $val;
 }
 
-/** .env's BACKUP_AUTO_RETAIN, defaulting to 14 (e.g. ~2 weeks at a daily interval). */
+/** How many scheduled backups to keep (saved setting, else .env's BACKUP_AUTO_RETAIN), defaulting to 14. */
 function backup_auto_retain_count(): int
 {
-    $val = backup_env('BACKUP_AUTO_RETAIN', '');
+    $val = backup_saved_setting('backup_retain_count') ?? backup_env('BACKUP_AUTO_RETAIN', '');
     return (is_numeric($val) && (int) $val > 0) ? (int) $val : 14;
+}
+
+function backup_schedule_label(?float $hours): string
+{
+    if ($hours === null) {
+        return BACKUP_SCHEDULE_CHOICES['0'];
+    }
+    $key = (string) (int) $hours;
+    if ((float) $key === $hours && isset(BACKUP_SCHEDULE_CHOICES[$key])) {
+        return BACKUP_SCHEDULE_CHOICES[$key];
+    }
+    return 'Every ' . rtrim(rtrim(number_format($hours, 1), '0'), '.') . ' hours';
 }
 
 /**
@@ -830,7 +877,7 @@ function run_scheduled_backup_if_due(PDO $pdo, int $actor_user_id, string $trigg
 {
     $interval_hours = backup_auto_interval_hours();
     if ($interval_hours === null) {
-        return ['ran' => false, 'ok' => true, 'reason' => 'Automatic backups are off (BACKUP_AUTO_INTERVAL_HOURS not set).'];
+        return ['ran' => false, 'ok' => true, 'reason' => 'Automatic backups are off.'];
     }
 
     try {
