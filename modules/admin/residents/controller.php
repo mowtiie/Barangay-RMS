@@ -374,7 +374,7 @@ function handle_revoke_devices(): void {
     }
 
     $n = trusted_devices_revoke_all($pdo, 'resident', $id);
-    log_activity((int)$_SESSION['user_id'], "Signed out {$n} remembered device(s) of resident #$id");
+    log_activity((int)$_SESSION['user_id'], "Logged out {$n} remembered device(s) of resident #$id");
     redirect(BASE_URL . '/modules/admin/residents/index.php', "Signed out {$n} remembered device" . ($n === 1 ? '' : 's') . '.', 'success');
 }
 
@@ -502,7 +502,7 @@ function handle_set_status(): void {
             $codes = $pdo->prepare('DELETE FROM otp_codes WHERE resident_id = ? AND consumed_at IS NULL');
             $codes->execute([$id]);
             if ($devices + $codes->rowCount() > 0) {
-                log_activity((int)$_SESSION['user_id'], "Signed out {$devices} remembered device(s) and cleared {$codes->rowCount()} login code(s) of weeded resident #$id");
+                log_activity((int)$_SESSION['user_id'], "Logged out {$devices} remembered device(s) and cleared {$codes->rowCount()} login code(s) of weeded resident #$id");
             }
         }
 

@@ -100,6 +100,6 @@ error_log('Failed resident login attempt for identifier: ' . login_log_identifie
 
 // A weeded account cannot sign in. The person trying sees the same message as for an unknown account; staff see it in the Audit Trail.
 if ($weeded = resident_weeded_account($identifier)) {
-    log_resident_activity($weeded['id'], 'Failed sign-in on a ' . $weeded['residency_status'] . ' account (refused)');
+    log_resident_activity($weeded['id'], 'Failed login on a ' . $weeded['residency_status'] . ' account (refused)');
 }
 echo json_encode(['ok' => false, 'error' => $not_found]);

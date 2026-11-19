@@ -287,7 +287,7 @@ function otp_login_begin(PDO $pdo, string $type, array $account, string $identif
     $id = (int) $account['id'];
 
     if (!otp_enabled()) {
-        return ['done' => true, 'redirect' => otp_login_complete($pdo, $type, $account, 'login code step is switched off')];
+        return ['done' => true, 'redirect' => otp_login_complete($pdo, $type, $account, 'no login code needed')];
     }
     if (trusted_device_check($pdo, $type, $id)) {
         return ['done' => true, 'redirect' => otp_login_complete($pdo, $type, $account, 'remembered device')];
