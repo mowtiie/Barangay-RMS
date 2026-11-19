@@ -1,7 +1,6 @@
 <?php
 /**
- * The single source of the staff nav and of admin_landing_url() (where staff land after login: the
- * first item their role can open; the System Administrator always lands on My Profile).
+ * The single source of the staff nav and of admin_landing_url() (where every staff role lands after login: My Profile).
  * A group with only one visible child renders as a plain link.
  * The sidebar only hides links; access control is each page's own require_permission(). A link that
  * shows but 403s means the two have drifted.
@@ -132,42 +131,14 @@ function nav_icon(string $key): string
 }
 
 /**
- * Absolute URL of the first LEAF the current session can open, the
- * post-login landing page, and the fallback for anything that used to
- * send staff to the dashboard. Groups are walked into. Every valid
- * staff role has at least one visible leaf; the logout fallback is
- * paranoia.
+ * Where staff land after login, and the fallback for anything that used to send them to a dashboard: their own
+ * profile, for every staff role (2026-11). There is no operational home page; the menu starts folded.
  */
 function admin_landing_url(): string
 {
     $base = defined('BASE_URL') ? BASE_URL : '';
 
-    // The System Administrator has no operational "home" under the
-    // 2026-09 least-privilege revision (RBAC: Admin is IT-only, see
-    // CLAUDE.md's role table), their only nav items are Staff Accounts,
-    // Backup & Restore, and the shared Audit Trail, none of which reads
-    // as a natural landing page. Walking the nav below would otherwise
-    // land them on Backup & Restore (alphabetically first); send them to
-    // their own profile instead, same as every other role can reach via
-    // the navbar identity link (modules/admin/profile/index.php).
-    if (($_SESSION['user_access'] ?? '') === ROLE_ADMIN) {
-        return $base . '/modules/admin/profile/index.php';
-    }
-
-    foreach (admin_nav_items() as $item) {
-        if (isset($item['children'])) {
-            foreach ($item['children'] as $child) {
-                if (!empty($child['visible'])) {
-                    return $base . $child['path'];
-                }
-            }
-            continue;
-        }
-        if (!empty($item['path']) && !empty($item['visible'])) {
-            return $base . $item['path'];
-        }
-    }
-    return logout_url('staff');
+    return $base . '/modules/admin/profile/index.php';
 }
 
 /**
