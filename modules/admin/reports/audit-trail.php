@@ -159,6 +159,9 @@ foreach ([
 
 // On-screen view: ?sort applied (includes/report-view.php); the exports get the same order.
 $view = report_view($columns, $rows, ['ids' => $ids]);
+if ($view['sort']['key'] === '') {
+    $view['sort'] = ['key' => '0', 'dir' => 'desc'];   // newest first is the order the rows already come in: show it on the header
+}
 
 $meta = report_meta(
     'Audit Trail Report',
