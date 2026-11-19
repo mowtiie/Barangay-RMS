@@ -207,13 +207,13 @@ function render_report_header(array $meta, array $filters, array $opts = []): vo
  * current page's slice of $view['screen_rows']. $link (report_resident_link())
  * turns one column into a link to the record behind each row.
  */
-function render_report_table(array $view, array $display_rows, array $meta, string $empty = 'No records match the current filters.', array $link = [], array $footer = []): void
+function render_report_table(array $view, array $display_rows, array $meta, string $empty = 'No records match the current filters.', array $link = [], array $footer = [], array $opts = []): void
 {
     $cols = $view['screen_columns'];
     $sorted = $view['sort']['key'] !== '' ? ', sorted by ' . $cols[(int) $view['sort']['key']] . ' ' . ($view['sort']['dir'] === 'desc' ? 'descending' : 'ascending') : '';
     ?>
     <div class="table-container">
-        <table class="table-striped report-table"<?= !empty($link['row']) ? ' data-row-links' : '' ?>>
+        <table class="table-striped report-table<?= !empty($opts['class']) ? ' ' . esc($opts['class']) : '' ?>"<?= !empty($link['row']) ? ' data-row-links' : '' ?>>
             <caption class="sr-only"><?= esc($meta['title'] . ', ' . number_format((int) $meta['total']) . ' in all' . $sorted) ?></caption>
             <thead>
                 <tr>

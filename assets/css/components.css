@@ -5472,6 +5472,50 @@ a.month-stepper__btn:hover {
     overflow: hidden;
 }
 
+/* A phone: each entry is a small card (date and actor on one line, the whole description below). */
+@media (max-width: 599.98px) {
+    .report-table--stack thead {
+        display: none;
+    }
+
+    .report-table--stack,
+    .report-table--stack tbody {
+        display: block;
+    }
+
+    .report-table--stack tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "when who"
+            "what what";
+        gap: var(--spacing-4) var(--spacing-12);
+        padding: var(--spacing-12) var(--spacing-16);
+    }
+
+    .report-table--stack td {
+        padding: 0;
+        border: 0;
+        white-space: normal;
+    }
+
+    .report-table--stack td:nth-child(1):not([colspan]) { grid-area: when; font-weight: var(--font-weight-bold); }
+    .report-table--stack td:nth-child(2):not([colspan]) { grid-area: who; color: var(--color-text-light); text-align: right; }
+    .report-table--stack td:nth-child(3):not([colspan]) { grid-area: what; }
+    .report-table--stack td[colspan] { grid-column: 1 / -1; }
+
+    .report-table--stack .report-clamp {
+        min-width: 0;
+        max-width: none;
+    }
+
+    .report-table--stack .report-clamp span {
+        display: block;
+        -webkit-line-clamp: unset;
+        overflow: visible;
+    }
+}
+
 .col-picker {
     position: relative;
     display: inline-block;
