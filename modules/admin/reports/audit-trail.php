@@ -18,7 +18,7 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN]);
 // log_resident_activity()), or an automatic action under the archived
 // `system` account. Both ids NULL = a resident since deleted by data
 // retention (resident_id is ON DELETE SET NULL); still a resident row.
-const AUDIT_ACTOR_TYPES = ['staff' => 'Staff', 'resident' => 'Resident', 'system' => 'System'];
+const AUDIT_ACTOR_TYPES = ['staff' => 'Staff', 'resident' => 'Residents', 'system' => 'System (automatic)'];
 
 /**
  * What kind of action a row records. Matched on the first word(s) of the description,
@@ -27,8 +27,8 @@ const AUDIT_ACTOR_TYPES = ['staff' => 'Staff', 'resident' => 'Resident', 'system
  */
 const AUDIT_ACTION_GROUPS = [
     'signin'   => ['Logins and access',  '^(Logged|Login|Failed|Invalid|Remembered|Access|Reset|Resent)'],
-    'added'    => ['Added or filed',         '^(Added|Posted|Created|Recorded|Requested|Request|Booked|Reserved|Submitted|Issued|Registered)'],
-    'edited'   => ['Edited or changed',      '^(Edited|Edit|Changed|Rescheduled|Role|Signed|Barangay|Census|Updated|Marked)'],
+    'added'    => ['Added',         '^(Added|Posted|Created|Recorded|Requested|Request|Booked|Reserved|Submitted|Issued|Registered)'],
+    'edited'   => ['Edited',      '^(Edited|Edit|Changed|Rescheduled|Role|Signed|Barangay|Census|Updated|Marked)'],
     'archived' => ['Archived or blocked',    '^(Archived|Blocked|Unblocked|Closed|Deleted|Erased)'],
     'decided'  => ['Decisions',              '^(Verified|Approved|Rejected|Cancelled|Revoked|Reviewed|Granted|Payment|Refunded)'],
     'export'   => ['Exports and views',      '^(Exported|Downloaded|Printed|Reprinted|Viewed)'],
@@ -129,13 +129,13 @@ function audit_type_label(string $description): string
 }
 
 // Export rows, shared by the on-screen table, CSV and print-to-PDF.
-$columns = ['Date/Time', 'Actor', 'Type', 'What happened'];
+$columns = ['Date/Time', 'Done by', 'Type', 'What happened'];
 $rows = [];
 $ids = [];   // resident id for a resident's own action, so the Actor cell can link to the record
 foreach ($logs as $log) {
     $ids[] = ($log['user_id'] === null && $log['resident_id'] !== null) ? (int) $log['resident_id'] : null;
     $rows[] = [
-        format_date($log['log_date'], 'M d, Y h:i A'),
+        format_date($log['log_date'], 'M j, Y g:i A'),
         audit_actor_label($log),
         audit_type_label((string) ($log['description'] ?? '')),
         $log['description'] ?? '',
@@ -146,11 +146,11 @@ foreach ($logs as $log) {
 $filters = ['chips' => [], 'clear' => []];
 foreach ([
     ['actor', 'Who', AUDIT_ACTOR_TYPES[$actor_filter] ?? ''],
-    ['username', 'User', $username_filter],
+    ['username', 'Staff account', $username_filter],
     ['action', 'Action', $action_filter === 'activity' ? 'Everything except logins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? '')],
     ['q', 'Search', $keyword_filter],
-    ['from', 'From', $from_date],
-    ['to', 'To', $to_date],
+    ['from', 'From', $from_date !== '' ? date('M j, Y', strtotime($from_date)) : ''],
+    ['to', 'To', $to_date !== '' ? date('M j, Y', strtotime($to_date)) : ''],
 ] as [$param, $label, $value]) {
     if ($value !== '') {
         $filters['chips'][] = ['text' => $label . ': ' . $value, 'params' => [$param]];
@@ -167,11 +167,11 @@ $meta = report_meta(
     'Audit Trail Report',
     [
         'Who' => AUDIT_ACTOR_TYPES[$actor_filter] ?? '',
-        'User' => $username_filter,
+        'Staff account' => $username_filter,
         'Action' => $action_filter === 'activity' ? 'Everything except logins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? ''),
         'Search' => $keyword_filter,
-        'From date' => $from_date,
-        'To date' => $to_date,
+        'From date' => $from_date !== '' ? date('M j, Y', strtotime($from_date)) : '',
+        'To date' => $to_date !== '' ? date('M j, Y', strtotime($to_date)) : '',
     ],
     $total_logs
 );
@@ -243,12 +243,12 @@ $by_date = $view['sort']['key'] === '0';   // newest first or oldest first: grou
                         <select id="actor" name="actor" class="form-select">
                             <option value="">Anyone</option>
                             <?php foreach (AUDIT_ACTOR_TYPES as $key => $label): ?>
-                                <option value="<?= esc($key) ?>" <?= $actor_filter === $key ? 'selected' : '' ?>><?= esc(['staff' => 'Staff', 'resident' => 'Residents', 'system' => 'System (automatic)'][$key]) ?></option>
+                                <option value="<?= esc($key) ?>" <?= $actor_filter === $key ? 'selected' : '' ?>><?= esc($label) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="username">User</label>
+                        <label for="username">Staff account</label>
                         <select id="username" name="username" class="form-select">
                             <option value="">All</option>
                             <?php foreach ($usernames as $un): ?>
@@ -268,9 +268,9 @@ $by_date = $view['sort']['key'] === '0';   // newest first or oldest first: grou
                     'class' => 'report-table--stack',
                     'days'  => $by_date ? ['col' => 0] : null,
                     'tags'  => [
-                        'Date/Time' => fn (string $when) => $by_date ? ['class' => 'nowrap', 'text' => trim(substr($when, 13))] : null,
+                        'Date/Time' => fn (string $when) => $by_date ? ['class' => 'nowrap', 'text' => trim((string) preg_replace('/^[A-Z][a-z]{2} \d{1,2}, \d{4}/', '', $when))] : null,
                         'Type'  => fn (string $label) => ['label' => $label, 'kind' => (string) (array_search($label, AUDIT_TYPE_LABELS, true) ?: 'other')],
-                        'Actor' => fn (string $actor) => $actor === 'System' ? ['class' => 'report-actor--system'] : null,
+                        'Done by' => fn (string $actor) => $actor === 'System' ? ['class' => 'report-actor--system'] : null,
                     ],
                 ]); ?>
 

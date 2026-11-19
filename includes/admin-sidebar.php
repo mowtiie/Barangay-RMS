@@ -186,7 +186,7 @@ function admin_landing_url(): string
 function report_hints(): array
 {
     return [
-        'Audit Trail' => 'Who did what and when, for troubleshooting and oversight.',
+        'Audit Trail' => 'A record of who did what and when, for troubleshooting and oversight.',
         'CBMR' => 'The quarterly Community Based Monitoring Report for the whole barangay.',
         'Blotter' => 'Blotter cases by status and date.',
         'Deceased Residents' => 'Residents recorded as deceased, with date and cause.',

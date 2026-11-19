@@ -201,7 +201,7 @@ function render_document_printout(array $r, string $back_url, array $copies = []
 </head>
 <body>
     <div class="toolbar">
-        <button type="button" onclick="window.print()">Print / Save as PDF</button>
+        <button type="button" onclick="window.print()">Print or save as PDF</button>
         <a href="<?= esc($back_url) ?>">Back</a>
         <span class="note">
             Print on A4 at 100% scale (turn off "Fit to page").

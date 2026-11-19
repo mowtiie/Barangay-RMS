@@ -747,8 +747,8 @@ columns survive a filter change. Every resident report has a **Name** search (fi
 Also: Population adds Age group, Employment, Education and Sector (PWD, solo parent, OFW, out-of-school youth);
 Gender List adds Age group; Senior Citizen adds Voter Status, Civil Status and Sector; Vaccination adds Age group
 (including Under 5); Employment adds Age group, Education and Sector; Deceased Residents adds Cause of death. The
-Audit Trail adds **Search** (text in the description), **Action** (Logins and access, Added or filed,
-Edited or changed, Archived or blocked, Decisions, Exports and views, Backups and maintenance, or Everything except
+Audit Trail adds **Search** (text in the description), **Action** (Logins and access, Added,
+Edited, Archived or blocked, Decisions, Exports and views, Backups and maintenance, or Everything except
 logins) and **Who** (Anyone, Staff, Residents, System). The Action groups match the first word of the description
 that log_activity() writes, and the same match gives each row its **Type** tag. Entries are grouped under a day
 heading with only the time in each row (when sorted by Date/Time, newest first by default); on a phone each entry is a stacked card.
@@ -759,7 +759,7 @@ Citizen, Vaccination, Employment, Deceased Residents) the Name opens that reside
 Audit Trail a resident actor ("Resident #13") does too, but only for staff who may edit residents
 (`residents.edit`). Without that permission (the System Administrator, for one) the names stay plain text.
 
-**Print and export (2026-10).** One **Print / Save as PDF** button opens the letterhead printout in the same
+**Print and export (2026-10).** One **Print or save as PDF** button opens the letterhead printout in the same
 compact columns the screen shows (names in First, Middle and Last columns, optional columns as chosen), in landscape
 when the table is wide. **Printout layout (2026-10-12):** the letterhead has the barangay seal (and the municipal seal when
 uploaded); a details box under the title says **who printed it** (name and username), their **role**, the **date and time**, the
