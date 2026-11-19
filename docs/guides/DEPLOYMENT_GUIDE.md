@@ -313,7 +313,8 @@ and use its full path instead of `php` below, e.g.
 ### 10.2 Turn on scheduled backups
 
 In `.env`: `BACKUP_AUTO_INTERVAL_HOURS=24` (and `BACKUP_ENCRYPTION_KEY`,
-set in Step 6). See [`docs/guides/ENV.md` §4.7](ENV.md#47-backup--restore).
+set in Step 6). Afterwards the System Administrator can change how often and how
+many to keep on the Backup & Restore page, and that saved value wins over `.env`. See [`docs/guides/ENV.md` §4.7](ENV.md#47-backup--restore).
 
 ### 10.3 Run each one by hand first
 
@@ -434,7 +435,7 @@ Full click-through: [`docs/testing/REGRESSION_CHECKLIST.md`](../testing/REGRESSI
 | `/staff` gives 404 | Either `mod_rewrite` is off (use `/modules/admin/login.php`), or `STAFF_HOST` is set and you are on the public host: use the staff host. |
 | Logins never get a code | Email isn't working: Step 9, test command. |
 | Cron job does nothing | Run its command by hand (10.3) to see the error; check the PHP path (10.1) and the home folder. |
-| Automatic backup never appears | `BACKUP_AUTO_INTERVAL_HOURS` or `BACKUP_ENCRYPTION_KEY` blank, or no active System Administrator account. |
+| Automatic backup never appears | The schedule is Off (Backup & Restore page, or `BACKUP_AUTO_INTERVAL_HOURS` blank), `BACKUP_ENCRYPTION_KEY` blank, or no active System Administrator account. |
 | `curl -I` fails in Windows PowerShell | PowerShell's `curl` is a different command. Use `curl.exe -I ...`. |
 
 ---
