@@ -2391,7 +2391,8 @@ table[data-row-links] tbody tr[data-href] {
     }
 }
 
-.sidebar-menu a:hover {
+.sidebar-menu a:hover,
+.sidebar-menu .nav-group__summary:hover {
     background-color: var(--color-surface-2);
     text-decoration: none;
 }
@@ -2420,15 +2421,20 @@ table[data-row-links] tbody tr[data-href] {
 }
 
 /* -------------------------------------------------------------------
- * Nav group (a label with its pages always listed under it, e.g. Reports)
+ * Collapsible nav group (a <details> in the sidebar, e.g. Reports)
  * ------------------------------------------------------------------- */
 .sidebar-menu .nav-group {
     margin-bottom: var(--spacing-2);
 }
 
 .sidebar-menu .nav-group__summary {
-    cursor: default;
+    cursor: pointer;
+    list-style: none;              /* Firefox: hide default triangle */
     user-select: none;
+}
+
+.sidebar-menu .nav-group__summary::-webkit-details-marker {
+    display: none;                 /* Chrome/Safari: hide default triangle */
 }
 
 /* A group header is a section label (small caps, quiet), its pages are the real links; the group that holds
@@ -2458,6 +2464,22 @@ table[data-row-links] tbody tr[data-href] {
 
 .sidebar-menu .nav-group__summary span {
     flex: 1;
+}
+
+.sidebar-menu .nav-group__summary::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);     /* points right (collapsed) */
+    transition: transform 0.15s ease;
+    opacity: 0.7;
+    margin-right: 3px;
+}
+
+.sidebar-menu .nav-group__details[open] > .nav-group__summary::after {
+    transform: rotate(45deg);      /* points down (expanded) */
 }
 
 .sidebar-menu .nav-group__menu {
