@@ -5472,6 +5472,50 @@ a.month-stepper__btn:hover {
     overflow: hidden;
 }
 
+/* The Audit Trail's filters: one control height, equal-width fields that wrap in a grid, one per row on a phone. */
+.report-toolbar--audit {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--spacing-16);
+    align-items: end;
+}
+
+.report-toolbar--audit .form-group {
+    min-width: 0;
+}
+
+.report-toolbar--audit .form-input,
+.report-toolbar--audit .form-select {
+    width: 100%;
+    height: 40px;
+    box-sizing: border-box;
+}
+
+.report-toolbar--audit > .btn {
+    height: 40px;
+    box-sizing: border-box;
+}
+
+.report-toolbar--audit .report-period:has(.report-filter-range:not([hidden])) {
+    grid-column: span 2;
+}
+
+.report-toolbar--audit .report-filter-range input[type="date"] {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+}
+
+@media (max-width: 599.98px) {
+    .report-toolbar--audit {
+        grid-template-columns: 1fr;
+    }
+
+    .report-toolbar--audit .report-period:has(.report-filter-range:not([hidden])) {
+        grid-column: auto;
+    }
+}
+
 /* The action-type tag in the Audit Trail's Type column. Colour only adds to the word, it never carries the meaning alone. */
 :root {
     --tag-added: #166534;

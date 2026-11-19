@@ -218,7 +218,7 @@ $display_rows = $pagination['rows'];
                 <?php if ($range_error): ?>
                     <div class="alert alert-error no-print" role="alert"><?= esc($range_error) ?></div>
                 <?php endif; ?>
-                <form method="get" action="audit-trail.php" class="report-toolbar no-print" data-autosubmit>
+                <form method="get" action="audit-trail.php" class="report-toolbar report-toolbar--audit no-print" data-autosubmit>
                     <?php report_filters_keep_view(); ?>
                     <div class="form-group">
                         <label for="q">Contains</label>
