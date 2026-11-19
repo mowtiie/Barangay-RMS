@@ -5592,8 +5592,15 @@ a.month-stepper__btn:hover {
 
 /* A phone: each entry is a small card (date and actor on one line, the whole description below). */
 @media (max-width: 599.98px) {
+    /* Hidden from sight only: the column headings stay available to a screen reader. */
     .report-table--stack thead {
-        display: none;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
     }
 
     .report-table--stack,
