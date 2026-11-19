@@ -217,7 +217,7 @@ $by_date = $view['sort']['key'] === '0';   // newest first or oldest first: grou
             <?php render_admin_sidebar('audit_trail'); ?>
 
             <div class="main-content">
-                <?php render_report_header($meta, $filters, ['noun' => ['entry', 'entries'], 'export' => true]); ?>
+                <?php render_report_header($meta, $filters, ['noun' => ['entry', 'entries'], 'export' => true, 'chips' => false]); ?>
 
                 <?php if ($range_error): ?>
                     <div class="alert alert-error no-print" role="alert"><?= esc($range_error) ?></div>
@@ -263,6 +263,8 @@ $by_date = $view['sort']['key'] === '0';   // newest first or oldest first: grou
                         <a href="audit-trail.php" class="btn btn-secondary">Clear</a>
                     <?php endif; ?>
                 </form>
+
+                <?php render_report_chips($filters); ?>
 
                 <?php render_report_table($view, $display_rows, $meta, 'No audit entries match the current filters.', report_resident_link($view, $pagination, 1, false), [], [
                     'class' => 'report-table--stack',
