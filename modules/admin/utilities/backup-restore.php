@@ -65,6 +65,12 @@ if ($last) {
     $last_kind = str_starts_with($last['file_name'], 'auto-backup-') ? 'scheduled'
         : (str_starts_with($last['file_name'], 'safety-backup-') ? 'pre-restore safety copy' : 'manual');
 }
+$schedule_choices = BACKUP_SCHEDULE_CHOICES;
+$schedule_selected = $auto_interval_hours === null ? '0' : rtrim(rtrim(number_format($auto_interval_hours, 1, '.', ''), '0'), '.');
+if (!isset($schedule_choices[$schedule_selected])) {
+    $schedule_choices[$schedule_selected] = backup_schedule_label($auto_interval_hours);
+}
+$schedule_from_env = backup_saved_setting('backup_interval_hours') === null;
 $next_due = null;
 if ($auto_interval_hours !== null && $last_ts !== null) {
     $next_due = $last_ts + (int) round($auto_interval_hours * 3600);
@@ -132,13 +138,34 @@ if ($auto_interval_hours !== null && $last_ts !== null) {
                     <dl class="backup-status__facts">
                         <div>
                             <dt>Schedule</dt>
-                            <dd><?= $auto_interval_hours !== null ? 'Every ' . esc(rtrim(rtrim(number_format($auto_interval_hours, 1), '0'), '.')) . ' hours' : 'Off' ?></dd>
+                            <dd><?= esc($auto_interval_hours !== null ? backup_schedule_label($auto_interval_hours) : 'Off') ?></dd>
                         </div>
                         <div>
                             <dt>Next backup</dt>
                             <dd><?php if ($next_due === null): ?>Manual only<?php elseif ($next_due <= time()): ?>Due now<?php else: ?><?= esc(date('M d, g:i A', $next_due)) ?><?php endif; ?></dd>
                         </div>
                     </dl>
+                </section>
+
+                <section class="backup-schedule" aria-labelledby="schedule-title">
+                    <h2 id="schedule-title">Automatic backups</h2>
+                    <form method="post" action="backup-controller.php?action=schedule" class="backup-schedule__form">
+                        <?= csrf_input() ?>
+                        <div class="form-group">
+                            <label for="interval_hours">How often</label>
+                            <select id="interval_hours" name="interval_hours" class="form-input">
+                                <?php foreach ($schedule_choices as $value => $label): ?>
+                                    <option value="<?= esc((string) $value) ?>" <?= (string) $value === $schedule_selected ? 'selected' : '' ?>><?= esc($label) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="retain_count">Scheduled backups to keep</label>
+                            <input type="number" id="retain_count" name="retain_count" class="form-input" min="<?= BACKUP_RETAIN_MIN ?>" max="<?= BACKUP_RETAIN_MAX ?>" value="<?= (int) backup_auto_retain_count() ?>" required>
+                        </div>
+                        <button type="submit" class="btn btn-secondary">Save schedule</button>
+                    </form>
+                    <p class="text-muted"><small>Older scheduled backups are deleted automatically. Manual and pre-restore backups are never deleted.<?= $schedule_from_env ? ' Using the server default until you save.' : '' ?></small></p>
                 </section>
 
                 <h2 class="backup-history-title">Backup history</h2>
