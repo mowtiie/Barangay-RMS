@@ -333,6 +333,8 @@ to keep one continuous story. What's left:
       button. As Secretary or Chairman, click a name on the Population Report (also after sorting, and on page 2):
       Resident Records opens for that same person. On the Audit Trail, a "Resident #N" actor opens that resident;
       as the System Administrator the Audit Trail has no links at all.
+      The **Who** filter (Staff, Residents, System) narrows the list and shows a "Who: ..." chip; each row has a Type tag;
+      entries sit under a day heading; at phone width each entry is a stacked card with no side scrolling.
 
 - [ ] **Report filters (2026-10)**: on the Population Report change Gender (the list updates at once, no Apply
       click), type in Name or the Age boxes (it updates about a second after you stop), then sort a column and
