@@ -5590,6 +5590,18 @@ a.month-stepper__btn:hover {
     }
 }
 
+/* The Audit Trail shows each entry in full at every width: a clipped entry with the rest in a hover tooltip can't be read on a phone or by keyboard. */
+.report-table--stack .report-clamp {
+    min-width: 0;
+    max-width: none;
+}
+
+.report-table--stack .report-clamp span {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+}
+
 /* A phone: each entry is a small card (date and actor on one line, the whole description below). */
 @media (max-width: 599.98px) {
     /* Hidden from sight only: the column headings stay available to a screen reader. */
@@ -5630,17 +5642,6 @@ a.month-stepper__btn:hover {
     .report-table--stack td:nth-child(3):not([colspan]) { grid-area: type; }
     .report-table--stack td:nth-child(4):not([colspan]) { grid-area: what; }
     .report-table--stack td[colspan] { grid-column: 1 / -1; }
-
-    .report-table--stack .report-clamp {
-        min-width: 0;
-        max-width: none;
-    }
-
-    .report-table--stack .report-clamp span {
-        display: block;
-        -webkit-line-clamp: unset;
-        overflow: visible;
-    }
 }
 
 .col-picker {
