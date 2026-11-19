@@ -41,6 +41,8 @@ $groups = [];
 foreach ($modules as $mod => $meta) {
     $groups[$meta['group']][$mod] = $meta;
 }
+$group_order = array_flip(['Records', 'Requests & Services', 'Census', 'Settings', 'Reports']);
+uksort($groups, fn($a, $b) => ($group_order[$a] ?? 99) <=> ($group_order[$b] ?? 99));
 
 $message = get_message();
 

@@ -31,13 +31,13 @@ function permission_modules(): array
     return [
         // ---- Records -------------------------------------------------
         'residents' => [
-            'label'   => 'Resident Records',
+            'label'   => 'Residents',
             'group'   => 'Records',
             'route'   => '/modules/admin/residents/index.php',
             'actions' => $crud + ['weed' => 'Mark as deceased or moved out', 'detail' => "View a resident's record (read-only)"],
         ],
         'households' => [
-            'label'   => 'Household Records',
+            'label'   => 'Households',
             'group'   => 'Records',
             'route'   => '/modules/admin/households/index.php',
             'actions' => $crud,
@@ -49,13 +49,13 @@ function permission_modules(): array
             'actions' => $crud,
         ],
         'dispute_settlements' => [
-            'label'   => 'Dispute Settlement',
+            'label'   => 'Dispute Settlement Records',
             'group'   => 'Records',
             'route'   => '/modules/admin/dispute-settlements/index.php',
             'actions' => $crud,
         ],
         'officials' => [
-            'label'   => 'Barangay Employee Records',
+            'label'   => 'Barangay Employee',
             'group'   => 'Records',
             'route'   => '/modules/admin/officials/index.php',
             'actions' => $crud,
@@ -64,7 +64,7 @@ function permission_modules(): array
         // ---- Services (staff side) ---------------------------------
         'document_requests' => [
             'label'   => 'Document Requests',
-            'group'   => 'Services',
+            'group'   => 'Requests & Services',
             'route'   => '/modules/admin/document-requests/index.php',
             // add / edit / process (the Submitted -> Evaluation -> Completed
             // review flow) were retired by the 2026-10 revision
@@ -79,7 +79,7 @@ function permission_modules(): array
         // Phase 3; the key exists now so it can be seeded and toggled.
         'document_walkin' => [
             'label'   => 'Walk-in Issuance',
-            'group'   => 'Services',
+            'group'   => 'Requests & Services',
             'route'   => '/modules/admin/document-requests/walkin.php',
             'actions' => [
                 'issue' => 'Issue & print a walk-in document',
@@ -87,7 +87,7 @@ function permission_modules(): array
         ],
         'resident_verification' => [
             'label'   => 'Resident Verification',
-            'group'   => 'Services',
+            'group'   => 'Records',
             'route'   => '/modules/admin/resident-verification/index.php',
             'actions' => [
                 'view'   => 'View pending registrations',
@@ -96,7 +96,7 @@ function permission_modules(): array
         ],
         'survey_review' => [
             'label'   => 'Census Review',
-            'group'   => 'Services',
+            'group'   => 'Census',
             'route'   => '/modules/admin/survey-review/index.php',
             'actions' => [
                 'view'   => 'View submission queue',
@@ -108,7 +108,7 @@ function permission_modules(): array
         // and marks households counted; the Chairman schedules and closes a round (a Head BHW can also close it).
         'survey_rounds' => [
             'label'   => 'Census Rounds',
-            'group'   => 'Services',
+            'group'   => 'Census',
             'route'   => '/modules/admin/survey-rounds/index.php',
             'actions' => [
                 'view'   => 'View rounds and household coverage',
@@ -121,7 +121,7 @@ function permission_modules(): array
         // and only the Chairman chooses who the Head BHW is.
         'sitio_bhw' => [
             'label'   => 'Sitio Health Workers',
-            'group'   => 'Services',
+            'group'   => 'Census',
             'route'   => '/modules/admin/sitio-bhw/index.php',
             'actions' => [
                 'view' => 'View which Health Worker covers each sitio',
@@ -130,7 +130,7 @@ function permission_modules(): array
         ],
         'court_reservations' => [
             'label'   => 'Court Reservations',
-            'group'   => 'Services',
+            'group'   => 'Requests & Services',
             'route'   => '/modules/admin/court-reservations/index.php',
             'actions' => [
                 'view'          => 'View reservations & calendar',
@@ -143,21 +143,21 @@ function permission_modules(): array
         ],
         'announcements' => [
             'label'   => 'Announcements',
-            'group'   => 'Services',
+            'group'   => 'Requests & Services',
             'route'   => '/modules/admin/announcements/index.php',
             'actions' => $crud,
         ],
 
         // ---- Revenue ----------------------------------------------
         'revenue' => [
-            'label'   => 'Revenue Records',
-            'group'   => 'Revenue',
+            'label'   => 'Revenue',
+            'group'   => 'Records',
             'route'   => '/modules/admin/revenue/index.php',
             'actions' => ['view' => 'View transactions'],
         ],
         'document_settings' => [
             'label'   => 'Fees, Validity & Purposes',
-            'group'   => 'Revenue',
+            'group'   => 'Settings',
             'route'   => '/modules/admin/document-settings/index.php',
             // Also gates Settings -> Document Purposes (2026-10 revision,
             // docs/plans/DOCREQ_REVISION_PLAN.md §8): same people, same kind of
@@ -194,7 +194,7 @@ function permission_modules(): array
             'actions' => ['edit' => 'Add, rename, reorder and archive religions'],
         ],
         'barangay_settings' => [
-            'label'   => 'Barangay Settings',
+            'label'   => 'Barangay Information',
             'group'   => 'Settings',
             'route'   => '/modules/admin/barangay-settings/index.php',
             'actions' => [
@@ -210,7 +210,7 @@ function permission_modules(): array
         // key, not barangay_settings.edit, so the Administrator can narrow
         // who may SHORTEN a deletion period without touching contact info.
         'data_retention' => [
-            'label'   => 'Data Retention Periods',
+            'label'   => 'Data Retention',
             'group'   => 'Settings',
             'route'   => '/modules/admin/data-retention/index.php',
             'actions' => ['edit' => 'Change data retention periods'],
@@ -232,49 +232,49 @@ function permission_modules(): array
 
         // ---- Reports (each individually toggleable) ---------------
         'report_population' => [
-            'label'   => 'Population Report',
+            'label'   => 'Population',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/population.php',
             'actions' => ['view' => 'View & print'],
         ],
         'report_gender' => [
-            'label'   => 'Gender List Report',
+            'label'   => 'Gender List',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/gender.php',
             'actions' => ['view' => 'View & print'],
         ],
         'report_voter' => [
-            'label'   => 'Voter Status Report',
+            'label'   => 'Voter Status',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/voter-status.php',
             'actions' => ['view' => 'View & print'],
         ],
         'report_senior' => [
-            'label'   => 'Senior Citizen Report',
+            'label'   => 'Senior Citizen',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/senior-citizen.php',
             'actions' => ['view' => 'View & print'],
         ],
         'report_blotter' => [
-            'label'   => 'Blotter Report',
+            'label'   => 'Blotter',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/blotter.php',
             'actions' => ['view' => 'View & print'],
         ],
         'report_deceased' => [
-            'label'   => 'Deceased Residents Report',
+            'label'   => 'Deceased Residents',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/deceased.php',
             'actions' => ['view' => 'View & print'],
         ],
         'report_vaccination' => [
-            'label'   => 'Vaccination Report',
+            'label'   => 'Vaccination',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/vaccination.php',
             'actions' => ['view' => 'View & print'],
         ],
         'report_employment' => [
-            'label'   => 'Employment Report',
+            'label'   => 'Employment',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/employment.php',
             'actions' => ['view' => 'View & print'],
@@ -285,13 +285,13 @@ function permission_modules(): array
         // 2026-10-09: the list the barangay gives ALS (name, age, education,
         // sitio, contact). Same access as the household-composition report.
         'report_education' => [
-            'label'   => 'Educational Attainment Report',
+            'label'   => 'Educational Attainment',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/education.php',
             'actions' => ['view' => 'View & print'],
         ],
         'report_household_composition' => [
-            'label'   => 'Household Composition Report',
+            'label'   => 'Household Composition',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/household-composition.php',
             'actions' => ['view' => 'View & print'],
