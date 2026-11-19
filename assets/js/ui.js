@@ -460,9 +460,7 @@ function initSidebarCollapse() {
         setCollapsed(!sidebar.classList.contains('sidebar-collapsed'));
     });
 
-    // A 64px rail has no room for a flyout submenu, clicking a group's
-    // icon while collapsed expands the sidebar and opens that group
-    // instead of fighting the <details> element's native toggle.
+    // A 64px rail has no room for a flyout submenu, so clicking a group's icon while collapsed expands the sidebar.
     sidebar.querySelectorAll('.nav-group__summary').forEach(function (summary) {
         summary.addEventListener('click', function (e) {
             if (!sidebar.classList.contains('sidebar-collapsed')) {
@@ -470,24 +468,16 @@ function initSidebarCollapse() {
             }
             e.preventDefault();
             setCollapsed(false);
-            const details = summary.closest('details');
-            if (details) {
-                details.open = true;
-            }
         });
     });
 }
 
 /**
- * COLLAPSIBLE SIDEBAR GROUPS
- * Each group in the admin sidebar is a <details data-group="reports">. Every page starts with all of them
- * open (the server renders them so); a user may fold one for that visit, and it opens again on the next page.
- * The old "last opened group" memory is cleared so it can't fight the open default.
+ * SIDEBAR GROUPS
+ * A group in the staff sidebar (Records, Reports, Utilities...) is a label with its pages always listed under it:
+ * it does not fold. This only clears the "last opened group" memory an earlier version kept.
  */
 function initNavGroups() {
-    document.querySelectorAll('.sidebar .nav-group__details[data-group]').forEach(function (details) {
-        details.open = true;
-    });
     try {
         localStorage.removeItem('navgroup:open');
     } catch (e) { /* storage blocked: nothing to clear */ }
