@@ -246,7 +246,7 @@ function handle_add(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            "Added resident #$new_id"
+            "Added resident record #$new_id"
         );
 
         redirect(BASE_URL . '/modules/admin/residents/index.php', 'Resident added successfully.', 'success');
@@ -330,7 +330,7 @@ function handle_edit(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            "Edited resident #$id"
+            "Edited resident record #$id"
         );
 
         // Portal account's login details (docs/plans/OTP_PLAN.md): an email or
@@ -403,7 +403,7 @@ function handle_archive(): void {
 
     log_activity(
         (int)$_SESSION['user_id'],
-        "Archived resident #$id"
+        "Archived resident record #$id"
     );
 
     redirect(BASE_URL . '/modules/admin/residents/index.php', 'Resident archived.', 'success');

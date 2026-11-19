@@ -217,7 +217,7 @@ function handle_add(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            "Added barangay employee #$new_id, Position: " . $data['position']
+            "Added barangay employee record #$new_id, Position: " . $data['position']
         );
 
         redirect(BASE_URL . '/modules/admin/officials/index.php', 'Barangay employee added successfully.', 'success');
@@ -288,7 +288,7 @@ function handle_edit(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            "Edited barangay employee #$id, Position: " . $data['position']
+            "Edited barangay employee record #$id, Position: " . $data['position']
         );
 
         redirect(BASE_URL . '/modules/admin/officials/index.php', 'Barangay employee updated successfully.', 'success');
@@ -322,7 +322,7 @@ function handle_archive(): void {
 
     log_activity(
         (int)$_SESSION['user_id'],
-        "Archived barangay employee #$id, Position: " . $official['position']
+        "Archived barangay employee record #$id, Position: " . $official['position']
     );
 
     redirect(BASE_URL . '/modules/admin/officials/index.php', 'Barangay employee archived.', 'success');

@@ -551,12 +551,12 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
     // ================================================================ audit trail
     $ins = $pdo->prepare('INSERT INTO user_logs (user_id, resident_id, description, log_date) VALUES (?, ?, ?, ?)');
     $actions = [
-        fn ($id) => "Added resident #$id", fn ($id) => "Edited resident #$id", fn ($id) => "Archived resident #$id", fn ($id) => "Added household #$id",
-        fn ($id) => "Edited household #$id", fn ($id) => "Added blotter #$id", fn ($id) => "Edited blotter #$id", fn ($id) => "Posted announcement #$id",
+        fn ($id) => "Added resident record #$id", fn ($id) => "Edited resident record #$id", fn ($id) => "Archived resident record #$id", fn ($id) => "Added household record #$id",
+        fn ($id) => "Edited household record #$id", fn ($id) => "Added blotter record #$id", fn ($id) => "Edited blotter record #$id", fn ($id) => "Posted announcement #$id",
         fn ($id) => "Issued walk-in document #$id", fn ($id) => "Revoked document #$id", fn ($id) => "Verified survey submission #$id", fn ($id) => "Cancelled court reservation #$id",
         fn ($id) => "Approved resident registration #$id", fn ($id) => "Logged in", fn ($id) => "Exported Population Report",
     ];
-    $resident_actions = [fn ($id) => "Requested document #$id", fn ($id) => "Reserved the court #$id", fn ($id) => "Submitted a survey", fn ($id) => "Registered an account"];
+    $resident_actions = [fn ($id) => "Requested a document (request #$id)", fn ($id) => "Reserved the court (reservation #$id)", fn ($id) => "Submitted a survey", fn ($id) => "Registered a resident account"];
     $actors = array_values(array_filter([$sec, $chair, $bhw]));
     for ($i = 1; $i <= $n + 10; $i++) {
         $when = mk_ago(0, 60);

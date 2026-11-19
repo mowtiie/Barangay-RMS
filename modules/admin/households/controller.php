@@ -129,7 +129,7 @@ function handle_add(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            'Added household: ' . $data['household_number'] . " (#$new_id)"
+            "Added household record #$new_id"
         );
 
         redirect(BASE_URL . '/modules/admin/households/index.php', 'Household added successfully.', 'success');
@@ -185,7 +185,7 @@ function handle_edit(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            'Edited household: ' . $data['household_number'] . " (#$id)"
+            "Edited household record #$id"
         );
 
         redirect(BASE_URL . '/modules/admin/households/index.php', 'Household updated successfully.', 'success');
@@ -219,7 +219,7 @@ function handle_archive(): void {
 
     log_activity(
         (int)$_SESSION['user_id'],
-        'Archived household: ' . $household['household_number'] . " (#$id)"
+        "Archived household record #$id"
     );
 
     redirect(BASE_URL . '/modules/admin/households/index.php', 'Household archived.', 'success');
