@@ -5472,6 +5472,66 @@ a.month-stepper__btn:hover {
     overflow: hidden;
 }
 
+/* The action-type tag in the Audit Trail's Type column. Colour only adds to the word, it never carries the meaning alone. */
+:root {
+    --tag-added: #166534;
+    --tag-edited: #1d4ed8;
+    --tag-archived: #92400e;
+    --tag-decided: #5b21b6;
+    --tag-export: #0f766e;
+    --tag-neutral: #475569;
+}
+
+:root[data-theme="dark"] {
+    --tag-added: #86efac;
+    --tag-edited: #93c5fd;
+    --tag-archived: #fcd34d;
+    --tag-decided: #c4b5fd;
+    --tag-export: #5eead4;
+    --tag-neutral: #cbd5e1;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --tag-added: #86efac;
+        --tag-edited: #93c5fd;
+        --tag-archived: #fcd34d;
+        --tag-decided: #c4b5fd;
+        --tag-export: #5eead4;
+        --tag-neutral: #cbd5e1;
+    }
+}
+
+.report-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, currentColor 12%, transparent);
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+    line-height: 1.5;
+    color: var(--tag-neutral);
+}
+
+.report-tag--added { color: var(--tag-added); }
+.report-tag--edited { color: var(--tag-edited); }
+.report-tag--archived { color: var(--tag-archived); }
+.report-tag--decided { color: var(--tag-decided); }
+.report-tag--export { color: var(--tag-export); }
+
+.report-actor--system {
+    color: var(--color-text-light);
+    font-style: italic;
+}
+
+@media print {
+    .report-tag {
+        padding: 0;
+        background: none;
+        color: #000;
+    }
+}
+
 /* A phone: each entry is a small card (date and actor on one line, the whole description below). */
 @media (max-width: 599.98px) {
     .report-table--stack thead {
@@ -5485,11 +5545,12 @@ a.month-stepper__btn:hover {
 
     .report-table--stack tr {
         display: grid;
-        grid-template-columns: 1fr auto;
+        grid-template-columns: auto 1fr;
         grid-template-areas:
             "when who"
-            "what what";
-        gap: var(--spacing-4) var(--spacing-12);
+            "type what";
+        gap: var(--spacing-8) var(--spacing-12);
+        align-items: start;
         padding: var(--spacing-12) var(--spacing-16);
     }
 
@@ -5501,7 +5562,8 @@ a.month-stepper__btn:hover {
 
     .report-table--stack td:nth-child(1):not([colspan]) { grid-area: when; font-weight: var(--font-weight-bold); }
     .report-table--stack td:nth-child(2):not([colspan]) { grid-area: who; color: var(--color-text-light); text-align: right; }
-    .report-table--stack td:nth-child(3):not([colspan]) { grid-area: what; }
+    .report-table--stack td:nth-child(3):not([colspan]) { grid-area: type; }
+    .report-table--stack td:nth-child(4):not([colspan]) { grid-area: what; }
     .report-table--stack td[colspan] { grid-column: 1 / -1; }
 
     .report-table--stack .report-clamp {

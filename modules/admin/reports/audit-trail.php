@@ -35,6 +35,11 @@ const AUDIT_ACTION_GROUPS = [
     'system'   => ['Backups and system',     '^(Backup|Restore|Restored|Data|Automatic|Pre|System)'],
 ];
 
+const AUDIT_TYPE_LABELS = [
+    'signin' => 'Sign-in', 'added' => 'Added', 'edited' => 'Edited', 'archived' => 'Archived',
+    'decided' => 'Decision', 'export' => 'Export', 'system' => 'System',
+];
+
 $username_filter = trim($_GET['username'] ?? '');
 $keyword_filter = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100);
 $action_filter = ($_GET['action'] ?? '') === 'activity' || array_key_exists($_GET['action'] ?? '', AUDIT_ACTION_GROUPS) ? (string) $_GET['action'] : '';
@@ -112,8 +117,19 @@ function audit_actor_label(array $log): string
     return $log['resident_id'] !== null ? 'Resident #' . (int) $log['resident_id'] : 'Resident (deleted)';
 }
 
+/** The short label for what kind of action a description records (first matching group wins, as in the Action filter). */
+function audit_type_label(string $description): string
+{
+    foreach (AUDIT_TYPE_LABELS as $key => $label) {
+        if (preg_match('~' . AUDIT_ACTION_GROUPS[$key][1] . '~i', $description)) {
+            return $label;
+        }
+    }
+    return 'Other';
+}
+
 // Export rows, shared by the on-screen table, CSV and print-to-PDF.
-$columns = ['Date/Time', 'Actor', 'Action Description'];
+$columns = ['Date/Time', 'Actor', 'Type', 'Action Description'];
 $rows = [];
 $ids = [];   // resident id for a resident's own action, so the Actor cell can link to the record
 foreach ($logs as $log) {
@@ -121,6 +137,7 @@ foreach ($logs as $log) {
     $rows[] = [
         format_date($log['log_date'], 'M d, Y h:i A'),
         audit_actor_label($log),
+        audit_type_label((string) ($log['description'] ?? '')),
         $log['description'] ?? '',
     ];
 }
@@ -234,7 +251,13 @@ $display_rows = $pagination['rows'];
                     <?php endif; ?>
                 </form>
 
-                <?php render_report_table($view, $display_rows, $meta, 'No audit entries match the current filters.', report_resident_link($view, $pagination, 1, false), [], ['class' => 'report-table--stack']); ?>
+                <?php render_report_table($view, $display_rows, $meta, 'No audit entries match the current filters.', report_resident_link($view, $pagination, 1, false), [], [
+                    'class' => 'report-table--stack',
+                    'tags'  => [
+                        'Type'  => fn (string $label) => ['label' => $label, 'kind' => (string) (array_search($label, AUDIT_TYPE_LABELS, true) ?: 'other')],
+                        'Actor' => fn (string $actor) => $actor === 'System' ? ['class' => 'report-actor--system'] : null,
+                    ],
+                ]); ?>
 
                 <?php render_report_pagination($pagination); ?>
             </div>

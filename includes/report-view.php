@@ -233,7 +233,12 @@ function render_report_table(array $view, array $display_rows, array $meta, stri
                             $label = $cols[$i] ?? '';
                             $target = ($link && $i === ($link['col'] ?? 0) && !empty($link['ids'][$n])) ? $link['base'] . (int) $link['ids'][$n] : null;
                             ?>
-                            <?php if ($target !== null): ?>
+                            <?php $tag = !empty($opts['tags'][$label]) ? $opts['tags'][$label]((string) $cell) : null; ?>
+                            <?php if ($tag !== null && !empty($tag['label'])): ?>
+                                <td class="nowrap"><b class="report-tag report-tag--<?= esc($tag['kind']) ?>"><?= esc($tag['label']) ?></b></td>
+                            <?php elseif ($tag !== null): ?>
+                                <td class="<?= esc($tag['class'] ?? '') ?>"><?= esc((string) $cell) ?></td>
+                            <?php elseif ($target !== null): ?>
                                 <td><a class="report-link" href="<?= esc($target) ?>"><?= esc((string) $cell) ?></a></td>
                             <?php else: ?>
                             <?php if (in_array($label, REPORT_LONGTEXT_COLUMNS, true)): ?>
