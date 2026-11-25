@@ -1260,12 +1260,24 @@ table[data-row-links] tbody tr[data-href] {
         padding-right: var(--spacing-16);
     }
 
+    .modal-document-header {
+        padding-top: var(--spacing-16);
+        padding-bottom: var(--spacing-12);
+    }
+
+    .modal-document-footer {
+        padding-top: var(--spacing-12);
+    }
+
+    /* Stacked full-width buttons, the main action on top (it comes last in the markup). */
     .modal--document .modal-actions {
-        flex-wrap: wrap;
+        flex-direction: column-reverse;
     }
 
     .modal--document .modal-actions .btn {
-        flex: 1 1 auto;
+        width: 100%;
+        min-height: 48px;
+        justify-content: center;
     }
 }
 
