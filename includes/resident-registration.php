@@ -98,6 +98,62 @@ function register_create(PDO $pdo, array $r, bool $email_verified): array
     return ['ok' => true, 'id' => $id];
 }
 
+/** A 10-character temporary password that passes input_password_error(), without look-alike characters (0/O, 1/l/I). */
+function walkin_temp_password(): string
+{
+    $sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789', '#$%&*+?'];
+    $chars = [];
+    foreach ($sets as $set) {
+        $chars[] = $set[random_int(0, strlen($set) - 1)];
+    }
+    $all = implode('', $sets);
+    while (count($chars) < 10) {
+        $chars[] = $all[random_int(0, strlen($all) - 1)];
+    }
+    for ($i = count($chars) - 1; $i > 0; $i--) {
+        $j = random_int(0, $i);
+        [$chars[$i], $chars[$j]] = [$chars[$j], $chars[$i]];
+    }
+    return implode('', $chars);
+}
+
+/**
+ * A resident registered in person (G7). The Secretary has seen the ID, so the account starts Verified (no queue) and the
+ * temporary password must be replaced at first login (resident_records.must_change_password). The email is not confirmed
+ * by a code: it stays unverified until the resident's first login code arrives there.
+ * $r: firstname, midname, lastname, email, contact_no, username, id_document_type, temp_password, staff_id.
+ *
+ * @return array{ok: bool, id?: int, error?: string}
+ */
+function walkin_register_create(PDO $pdo, array $r): array
+{
+    $dup = $pdo->prepare('SELECT username, email FROM resident_records WHERE username = ? OR email = ? LIMIT 1');
+    $dup->execute([$r['username'], $r['email']]);
+    if ($row = $dup->fetch()) {
+        return ['ok' => false, 'error' => strcasecmp((string) $row['username'], $r['username']) === 0
+            ? 'That username is already taken.' : 'That email is already registered.'];
+    }
+
+    try {
+        $pdo->prepare(
+            'INSERT INTO resident_records
+                (firstname, midname, lastname, email, contact_no, username, password, must_change_password,
+                 id_document_type, verification_status, verified_by, verified_date, consent_version, consent_at, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, NOW(), ?, NOW(), NOW())'
+        )->execute([
+            $r['firstname'], $r['midname'], $r['lastname'], $r['email'], $r['contact_no'], $r['username'],
+            hash_password($r['temp_password']), $r['id_document_type'], VERIFICATION_VERIFIED, $r['staff_id'], POLICY_VERSION,
+        ]);
+    } catch (PDOException $e) {
+        error_log('Walk-in registration failed: ' . $e->getMessage());
+        return ['ok' => false, 'error' => 'Registration failed. Has the walk-in migration been run (scripts/migrations/migrate-resident-walkin.php)?'];
+    }
+
+    $id = (int) $pdo->lastInsertId();
+    log_activity($r['staff_id'], "Registered resident #$id in person at the Barangay Hall (ID checked: " . $r['id_document_type'] . ', temporary password issued)');
+    return ['ok' => true, 'id' => $id];
+}
+
 /** Sends the confirmation code for the waiting registration. @return array{ok: bool, error?: string, resend_in?: int, message?: string} */
 function register_pending_send_code(PDO $pdo): array
 {

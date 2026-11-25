@@ -309,6 +309,7 @@ CREATE TABLE resident_records (
   email VARCHAR(50) UNIQUE,
   username VARCHAR(30) NULL UNIQUE,
   password VARCHAR(255) NULL,
+  must_change_password TINYINT(1) NOT NULL DEFAULT 0,  -- PROPOSED ADDITION (2026-11, defense panel G7): 1 = registered in person with a temporary password (migrate-resident-walkin.php)
   contact_no VARCHAR(20),
   national_id_no VARCHAR(50),
   sitio VARCHAR(50),

@@ -291,6 +291,11 @@ function require_resident_login(): void
 
     revalidate_resident_session();
 
+    if (!empty($_SESSION['resident_password_pending']) && !defined('RESIDENT_FIRST_LOGIN_PAGE')) {
+        header('Location: ' . BASE_URL . '/modules/resident/first-login.php');
+        exit;
+    }
+
     // A resident back from PayMongo usually lands here before cron runs:
     // send their own queued payment acknowledgement now (throttled).
     global $pdo;

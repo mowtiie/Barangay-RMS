@@ -120,6 +120,9 @@ $message = get_message();
                 <div class="page-header">
                     <h1>Resident Verification</h1>
                     <p class="text-muted">Self-registered accounts. Pending ones await ID review; use Status to see approved or rejected.</p>
+                    <?php if (has_permission('resident_verification.walkin')): ?>
+                        <a href="walk-in.php" class="btn btn-primary">Register a resident in person</a>
+                    <?php endif; ?>
                 </div>
 
                 <?php if ($message): ?>
