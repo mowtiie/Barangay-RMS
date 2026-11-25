@@ -148,6 +148,8 @@ $message = get_message();
         .acct-slip { max-width: 520px; }
         .acct-slip dd { font-size: var(--font-size-large); }
         .acct-password { font-family: monospace; font-size: 1.5rem; letter-spacing: 0.08em; }
+        .nm-section { grid-column: 1 / -1; margin: var(--spacing-8) 0 0; padding-top: var(--spacing-12); border-top: 1px solid var(--color-border); font-size: var(--font-size-large); }
+        .nm-section:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
         .confirm-block { grid-column: 1 / -1; border: 1px solid var(--color-border); border-radius: var(--border-radius-md); padding: var(--spacing-12) var(--spacing-16); margin: 0; }
         .confirm-block legend { padding: 0 var(--spacing-8); font-weight: var(--font-weight-bold); }
         .check-row { display: flex; align-items: flex-start; gap: var(--spacing-12); padding: var(--spacing-8) 0; cursor: pointer; }
@@ -189,6 +191,7 @@ $message = get_message();
                             <p class="text-muted">At first login they enter a code we email to <?= esc($slip['email']) ?>, then must replace this password. Set their role in the family and other details from their card in Field Work.</p>
                             <div class="no-print" style="display:flex; gap:var(--spacing-8); flex-wrap:wrap;">
                                 <button type="button" class="btn btn-secondary" onclick="window.print()">Print slip</button>
+                                <a href="new-member.php?id=<?= $round_id ?>&amp;household=<?= $household_id ?>" class="btn btn-secondary">Add another person</a>
                                 <a href="<?= esc($back) ?>" class="btn btn-primary">Back to the household</a>
                             </div>
                         </div>
@@ -205,6 +208,7 @@ $message = get_message();
                         <input type="hidden" name="id" value="<?= $round_id ?>">
                         <input type="hidden" name="household" value="<?= $household_id ?>">
 
+                        <h2 class="nm-section">Who they are</h2>
                         <div class="form-group">
                             <label for="firstname">First name *</label>
                             <input type="text" id="firstname" name="firstname" class="form-input" value="<?= esc($old['firstname']) ?>" required maxlength="50" autofocus>
@@ -230,6 +234,7 @@ $message = get_message();
                                 <?php endforeach; ?>
                             </select>
                         </div>
+                        <h2 class="nm-section">Contact and login</h2>
                         <div class="form-group">
                             <label for="contact_no">Contact number *</label>
                             <input type="tel" id="contact_no" name="contact_no" class="form-input" value="<?= esc($old['contact_no']) ?>" inputmode="tel" placeholder="09171234567" maxlength="11" pattern="09[0-9]{9}" data-phone-input="mobile" required>
@@ -244,6 +249,7 @@ $message = get_message();
                             <input type="text" id="username" name="username" class="form-input" value="<?= esc($old['username']) ?>" minlength="4" maxlength="30" pattern="[A-Za-z0-9._\-]{4,30}" autocapitalize="none" spellcheck="false" required>
                             <span class="form-help">4 to 30 letters, numbers, dot, hyphen or underscore.</span>
                         </div>
+                        <h2 class="nm-section">ID and consent</h2>
                         <div class="form-group">
                             <label for="id_document_type">ID you checked *</label>
                             <select id="id_document_type" name="id_document_type" class="form-select" required>

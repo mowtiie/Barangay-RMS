@@ -112,6 +112,7 @@ $households = $can_pick_household
                         .lk-panel[hidden] { display: none; }
                         .lk-actions { display: flex; flex-wrap: wrap; gap: var(--spacing-8); margin-top: var(--spacing-12); }
                         .lk-actions .btn { min-height: 44px; }
+                        @media (max-width: 600px) { .lk-actions .btn { flex: 1 1 100%; text-align: center; } }
                         .lk-new { max-width: 640px; border-top: 1px solid var(--color-border); padding-top: var(--spacing-16); }
                     </style>
                     <h2>Who are you visiting?</h2>
