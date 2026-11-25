@@ -258,6 +258,11 @@ require __DIR__ . '/partials/header.php';
 
     }
 
+    /* The negative margin above cancels the gap an alert would leave; with one just above, keep its own spacing. */
+    .alert ~ .hero {
+        margin-top: 0;
+    }
+
     @media (min-width: 768px) {
         .hero {
             min-height: 450px;
