@@ -189,13 +189,35 @@ $households = $can_pick_household
                     })();
                     </script>
                 <?php else: ?>
+                <?php
+                $pinned_hh = null;
+                if ($ctx && !empty($ctx['household_id'])) {
+                    $ph = $pdo->prepare('SELECT household_number, sitio, address FROM households WHERE id = ? AND archive IS NULL');
+                    $ph->execute([(int) $ctx['household_id']]);
+                    $pinned_hh = $ph->fetch() ?: null;
+                }
+                ?>
+                <style>
+                    .in-section { grid-column: 1 / -1; margin: var(--spacing-8) 0 var(--spacing-12); padding-top: var(--spacing-16); border-top: 1px solid var(--color-border); font-size: var(--font-size-large); }
+                    .in-section:first-of-type { margin-top: var(--spacing-8); padding-top: 0; border-top: 0; }
+                    .in-household { grid-column: 1 / -1; padding: var(--spacing-12) var(--spacing-16); border: 1px solid var(--color-border); border-left: 4px solid var(--color-primary); border-radius: var(--border-radius-md); }
+                </style>
                 <form method="post" action="controller.php?action=intake" id="intake-form" class="form-grid" enctype="multipart/form-data" data-warn-unsaved>
                     <?= csrf_input() ?>
 
-                    <?php if ($can_pick_household): ?>
-                        <div class="form-group">
+                    <?php if ($pinned_hh): ?>
+                        <input type="hidden" name="household_id" value="<?= (int) $ctx['household_id'] ?>">
+                        <input type="hidden" name="sitio" value="<?= esc($val('sitio')) ?>">
+                        <input type="hidden" name="postal_code" value="<?= esc($val('postal_code') ?: DEFAULT_POSTAL_CODE) ?>">
+                        <div class="in-household">
+                            <strong>Household <?= esc($pinned_hh['household_number']) ?></strong><?= $pinned_hh['sitio'] ? ' &middot; ' . esc($pinned_hh['sitio']) : '' ?><?= $pinned_hh['address'] ? ' &middot; ' . esc($pinned_hh['address']) : '' ?>
+                            <br><small class="text-muted">The person is added to this household when the Secretary approves the census.</small>
+                        </div>
+                    <?php elseif ($can_pick_household): ?>
+                        <h2 class="in-section">Household</h2>
+                        <div class="form-group" style="grid-column: 1 / -1;">
                             <label for="household_search">Household (optional)</label>
-                            <input type="search" id="household_search" class="form-input" autocomplete="off" placeholder="Search by household number, sitio or address">
+                            <input type="search" id="household_search" class="form-input" autocomplete="off" placeholder="Find a household">
                             <select id="household_id" name="household_id" class="form-select">
                                 <option value="">-- Not linked to a household --</option>
                                 <?php foreach ($households as $h): ?>
@@ -215,6 +237,7 @@ $households = $can_pick_household
                         </div>
                     <?php endif; ?>
 
+                    <h2 class="in-section">Who they are</h2>
                     <div class="form-group">
                         <label for="firstname">First name *</label>
                         <input type="text" id="firstname" name="firstname" class="form-input" value="<?= esc($val('firstname')) ?>" required maxlength="50">
@@ -260,35 +283,43 @@ $households = $can_pick_household
                         <input type="text" id="nationality" name="nationality" maxlength="50" required class="form-input" value="<?= esc($val('nationality') ?: 'Filipino') ?>">
                     </div>
                     <?php render_pob_fields($val('pob_city'), $val('pob_province')); ?>
-
                     <div class="form-group">
                         <label for="contact_no">Contact number</label>
                         <input type="text" id="contact_no" name="contact_no" maxlength="20" class="form-input" value="<?= esc($val('contact_no')) ?>">
                     </div>
-                    <div class="form-group">
-                        <label for="national_id_no">Government ID number</label>
-                        <input type="text" id="national_id_no" name="national_id_no" maxlength="50" class="form-input" value="<?= esc($val('national_id_no')) ?>">
-                    </div>
-                    <div class="form-group">
-                        <label for="sitio">Sitio *</label>
-                        <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio'), 'form-select', 'required'); ?>
-                    </div>
 
-                    <div class="form-group">
-                        <label for="occupation">Occupation</label>
-                        <input type="text" id="occupation" name="occupation" maxlength="255" class="form-input" value="<?= esc($val('occupation')) ?>">
-                    </div>
+                    <h2 class="in-section">Address</h2>
+                    <?php if (!$pinned_hh): ?>
+                        <div class="form-group">
+                            <label for="sitio">Sitio *</label>
+                            <?php render_sitio_field($pdo, 'sitio', 'sitio', $val('sitio'), 'form-select', 'required'); ?>
+                        </div>
+                    <?php endif; ?>
                     <div class="form-group">
                         <label for="house_no">House number</label>
                         <input type="text" id="house_no" name="house_no" maxlength="50" class="form-input" value="<?= esc($val('house_no')) ?>">
                     </div>
+                    <?php if (!$pinned_hh): ?>
+                        <div class="form-group">
+                            <label for="postal_code">Postal code *</label>
+                            <input type="text" id="postal_code" name="postal_code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required title="4 digits, for example <?= esc(DEFAULT_POSTAL_CODE) ?>" class="form-input" value="<?= esc($val('postal_code') ?: DEFAULT_POSTAL_CODE) ?>">
+                        </div>
+                    <?php endif; ?>
+
+                    <h2 class="in-section">Work and education</h2>
                     <div class="form-group">
-                        <label for="postal_code">Postal code *</label>
-                        <input type="text" id="postal_code" name="postal_code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required title="4 digits, for example <?= esc(DEFAULT_POSTAL_CODE) ?>" class="form-input" value="<?= esc($val('postal_code') ?: DEFAULT_POSTAL_CODE) ?>">
+                        <label for="occupation">Occupation</label>
+                        <input type="text" id="occupation" name="occupation" maxlength="255" class="form-input" value="<?= esc($val('occupation')) ?>">
                     </div>
+                    <?php render_census_extra_fields($val, '', 'work'); // includes/census-fields.php ?>
 
-                    <?php render_census_extra_fields($val); // includes/census-fields.php ?>
+                    <h2 class="in-section">Family</h2>
+                    <?php render_census_extra_fields($val, '', 'family'); ?>
 
+                    <h2 class="in-section">Does the resident have any of these?</h2>
+                    <?php render_census_extra_fields($val, '', 'sectors'); ?>
+
+                    <h2 class="in-section">Voter and ID</h2>
                     <div class="form-group">
                         <label for="voter_status">Voter status</label>
                         <select id="voter_status" name="voter_status" class="form-select">
@@ -302,11 +333,20 @@ $households = $can_pick_household
                         <label for="precinct_no">Precinct number</label>
                         <input type="text" id="precinct_no" name="precinct_no" maxlength="50" class="form-input" value="<?= esc($val('precinct_no')) ?>">
                     </div>
+                    <div class="form-group">
+                        <label for="national_id_no">Government ID number</label>
+                        <input type="text" id="national_id_no" name="national_id_no" maxlength="50" class="form-input" value="<?= esc($val('national_id_no')) ?>">
+                    </div>
 
                     <?php render_survey_photo_field("the resident's"); // optional, checked by the Secretary on review (includes/survey.php) ?>
                     <div class="form-actions">
-                        <button type="submit" class="btn btn-primary" name="then" value="done">Submit Census</button>
-                        <button type="submit" class="btn btn-secondary" name="then" value="another">Save and add another member</button>
+                        <?php if ($pinned_hh): ?>
+                            <button type="submit" class="btn btn-primary" name="then" value="another">Save and add another member</button>
+                            <button type="submit" class="btn btn-secondary" name="then" value="done">Finish household</button>
+                        <?php else: ?>
+                            <button type="submit" class="btn btn-primary" name="then" value="done">Submit Census</button>
+                            <button type="submit" class="btn btn-secondary" name="then" value="another">Save and add another member</button>
+                        <?php endif; ?>
                         <a href="index.php" class="btn btn-secondary">Cancel</a>
                     </div>
                 </form>
