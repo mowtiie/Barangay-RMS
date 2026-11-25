@@ -20,7 +20,7 @@ const POB_CITY_MAX = 100;
  *
  * @return array{0: string[], 1: ?string, 2: ?string} [errors, city, province]
  */
-function pob_validate(array $post): array
+function pob_validate(array $post, bool $required = false): array
 {
     $errors = [];
     $city = trim((string) ($post['pob_city'] ?? ''));
@@ -31,6 +31,10 @@ function pob_validate(array $post): array
     }
     if ($province !== '' && !in_array($province, PH_PROVINCES, true)) {
         $errors[] = 'Please choose the Place of Birth province from the list.';
+    }
+
+    if ($required && ($city === '' || $province === '')) {
+        $errors[] = 'Place of Birth is required: enter the city or municipality and choose the province.';
     }
 
     return [$errors, $city !== '' ? $city : null, $province !== '' ? $province : null];
@@ -62,6 +66,8 @@ function render_pob_fields(?string $city, ?string $province, string $group_attrs
 {
     $city = (string) $city;
     $province = (string) $province;
+    $req = !empty($opts['required']) ? 'required' : '';
+    $star = !empty($opts['required']) ? ' *' : '';
     if ($province === '' && $city === '' && isset($opts['default_province']) && in_array($opts['default_province'], PH_PROVINCES, true)) {
         $province = $opts['default_province'];
     }
@@ -97,15 +103,15 @@ function render_pob_fields(?string $city, ?string $province, string $group_attrs
     }
     ?>
     <div class="form-group" <?= $group_attrs ?>>
-        <label for="pob_city">Place of Birth</label>
+        <label for="pob_city">Place of Birth<?= $star ?></label>
         <div class="pob-row" style="display:flex; gap:var(--spacing-8); flex-wrap:wrap;">
             <input type="text" id="pob_city" name="pob_city" class="form-input" list="pob_city_list" autocomplete="off"
-                   style="flex:1 1 180px; min-width:0;" aria-label="Place of Birth, city or municipality"
+                   style="flex:1 1 180px; min-width:0;" aria-label="Place of Birth, city or municipality" <?= $req ?>
                    data-cities-url="<?= esc(BASE_URL . '/assets/data/ph-cities.json') ?>"
                    <?php if (!empty($opts['home_city']) && !empty($opts['default_province'])): ?>data-home-city="<?= esc($opts['home_city']) ?>" data-home-province="<?= esc($opts['default_province']) ?>"<?php endif; ?>
                    maxlength="<?= POB_CITY_MAX ?>" value="<?= esc($city) ?>" placeholder="City or municipality, e.g. Lian">
             <datalist id="pob_city_list"></datalist>
-            <select id="pob_province" name="pob_province" class="form-select" style="flex:1 1 180px; min-width:0;" aria-label="Place of Birth, province">
+            <select id="pob_province" name="pob_province" class="form-select" style="flex:1 1 180px; min-width:0;" aria-label="Place of Birth, province" <?= $req ?>>
                 <option value="">Select province...</option>
                 <?php if ($legacy): ?>
                     <option value="<?= esc($province) ?>" selected><?= esc($province) ?> (not in list, please re-select)</option>

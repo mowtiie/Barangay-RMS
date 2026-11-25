@@ -152,7 +152,7 @@ function survey_head_conflict(PDO $pdo, array $data, ?array $match = null): ?str
  *
  * @return array{0: string[], 1: array} [errors, cleaned data]
  */
-function validate_survey_input(array $post, ?string $current_sitio = null, bool $full_record = true): array
+function validate_survey_input(array $post, ?string $current_sitio = null, bool $full_record = true, array $require = []): array
 {
     global $pdo;
     [$post, $errors] = census_resolve_other_choices($post);
@@ -166,7 +166,7 @@ function validate_survey_input(array $post, ?string $current_sitio = null, bool 
     $d['civil_status'] = trim($post['civil_status'] ?? '') ?: null;
     $d['religion'] = trim($post['religion'] ?? '') ?: null;
     $d['nationality'] = trim($post['nationality'] ?? '') ?: null;
-    [$pob_errors, $d['pob_city'], $d['pob_province']] = pob_validate($post);
+    [$pob_errors, $d['pob_city'], $d['pob_province']] = pob_validate($post, in_array('pob', $require, true));
     $errors = array_merge($errors, $pob_errors);
     $d['contact_no'] = trim($post['contact_no'] ?? '') ?: null;
     $d['national_id_no'] = trim($post['national_id_no'] ?? '') ?: null;
@@ -241,6 +241,21 @@ function validate_survey_input(array $post, ?string $current_sitio = null, bool 
     [$census_errors, $census] = census_extra_validate($post);
     $errors = array_merge($errors, $census_errors);
     $d = array_merge($d, $census);
+
+    // Extra rules for a form that collects the roster in the field (BHW intake): $require may hold 'pob' (handled above), 'education',
+    // 'employment' (from age 15) and 'role'.
+    if (in_array('education', $require, true) && $d['educational_attainment'] === null) {
+        $errors[] = 'Please choose the highest education reached. Choose "No formal education" if the person has not started school.';
+    }
+    if (in_array('role', $require, true) && $d['position_in_family'] === null) {
+        $errors[] = 'Please choose the role in the family.';
+    }
+    if (in_array('employment', $require, true) && $d['employment_status'] === null && $d['dob'] !== null && input_dob_error($d['dob']) === null) {
+        $age = (new DateTime($d['dob']))->diff(new DateTime('today'))->y;
+        if ($age >= 15) {
+            $errors[] = 'Please choose an employment status.';
+        }
+    }
 
     return [$errors, $d];
 }

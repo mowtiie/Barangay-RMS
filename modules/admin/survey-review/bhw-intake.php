@@ -51,6 +51,26 @@ if ($ctx && empty($_GET['form']) && empty($errors) && empty($old) && $lookup_rou
     }
 }
 
+// Which fields a server error is about, so the page can mark them and jump to the list of problems.
+$error_fields = [];
+foreach ($errors as $msg) {
+    foreach ([
+        'First name' => 'firstname', 'Middle name' => 'midname', 'Last name' => 'lastname', 'date of birth' => 'dob', 'gender' => 'gender',
+        'civil status' => 'civil_status', 'Religion' => 'religion', 'Nationality' => 'nationality', 'Place of Birth' => 'pob_city',
+        'Contact number' => 'contact_no', 'ID number' => 'national_id_no', 'sitio' => 'sitio', 'House number' => 'house_no',
+        'Postal code' => 'postal_code', 'Voter status' => 'voter_status', 'Precinct' => 'precinct_no', 'Occupation' => 'occupation',
+        'employment status' => 'employment_status', 'education' => 'educational_attainment', 'role in the family' => 'position_in_family',
+        'family must' => 'family_no',
+    ] as $needle => $field_id) {
+        if (stripos($msg, $needle) !== false) {
+            $error_fields[$field_id] = true;
+        }
+    }
+    if (stripos($msg, 'Place of Birth') !== false) {
+        $error_fields['pob_province'] = true;
+    }
+}
+
 $can_pick_household = has_permission('households.view');
 $households = $can_pick_household
     ? $pdo->query('SELECT id, household_number, address, sitio FROM households WHERE archive IS NULL ORDER BY household_number')->fetchAll()
@@ -79,25 +99,16 @@ $households = $can_pick_household
                 <p><a href="<?= $to_household ? esc('../survey-rounds/fieldwork.php?id=' . $lookup_round . '&household=' . (int) $ctx['household_id']) : 'index.php' ?>" class="back-link">&larr; <?= $to_household ? 'Back to the household' : 'Back to census review' ?></a></p>
                 <div class="page-header">
                     <h1>BHW Census Intake</h1>
-                    <p class="text-muted">Encode a census for a resident you visited in person who can't submit it online themselves.</p>
+                    <p class="text-muted">Encode a census for a resident you visited in person who can't submit it online themselves. Fields marked * are required.</p>
                 </div>
 
                 <?php if (!empty($errors)): ?>
-                    <div class="alert alert-error">
+                    <div class="alert alert-error" id="form-errors" tabindex="-1">
                         <ul>
                             <?php foreach ($errors as $err): ?>
                                 <li><?= esc($err) ?></li>
                             <?php endforeach; ?>
                         </ul>
-                    </div>
-                <?php endif; ?>
-
-                <?php if ($ctx && !$lookup): ?>
-                    <div class="alert alert-info">
-                        <strong>Adding members of one household.</strong>
-                        <?= (int) $ctx['added'] ?> added so far<?= !empty($ctx['last']) ? ' (last: ' . esc($ctx['last']) . ')' : '' ?>.
-                        Sitio, house number and household stay filled in for the next member.
-                        <a href="bhw-intake.php?finish=1">Finish this household</a>
                     </div>
                 <?php endif; ?>
 
@@ -200,7 +211,7 @@ $households = $can_pick_household
                 <style>
                     .in-section { grid-column: 1 / -1; margin: var(--spacing-8) 0 var(--spacing-12); padding-top: var(--spacing-16); border-top: 1px solid var(--color-border); font-size: var(--font-size-large); }
                     .in-section:first-of-type { margin-top: var(--spacing-8); padding-top: 0; border-top: 0; }
-                    .in-note { grid-column: 1 / -1; margin: 0; }
+                    #form-errors { scroll-margin-top: 84px; }
                     .in-bar { display: flex; gap: var(--spacing-8); flex-wrap: wrap; }
                     .in-bar .btn { min-height: 44px; }
                     @media (max-width: 767.98px) {
@@ -210,11 +221,10 @@ $households = $can_pick_household
                         .form-actions { display: contents; }
                         .in-bar, .form-actions > .btn { grid-column: 1 / -1; }
                     }
-                    .in-household { grid-column: 1 / -1; padding: var(--spacing-12) var(--spacing-16); border: 1px solid var(--color-border); border-left: 4px solid var(--color-primary); border-radius: var(--border-radius-md); }
+                    .in-household { grid-column: 1 / -1; margin-bottom: var(--spacing-12); padding: var(--spacing-12) var(--spacing-16); border: 1px solid var(--color-border); border-left: 4px solid var(--color-primary); border-radius: var(--border-radius-md); }
                 </style>
                 <form method="post" action="controller.php?action=intake" id="intake-form" class="form-grid" enctype="multipart/form-data" data-warn-unsaved>
                     <?= csrf_input() ?>
-                    <p class="text-muted in-note">Fields marked * are required. Everything else can be added later.</p>
 
                     <?php if ($pinned_hh): ?>
                         <input type="hidden" name="household_id" value="<?= (int) $ctx['household_id'] ?>">
@@ -223,6 +233,9 @@ $households = $can_pick_household
                         <div class="in-household">
                             <strong>Household <?= esc($pinned_hh['household_number']) ?></strong><?= $pinned_hh['sitio'] ? ' &middot; ' . esc($pinned_hh['sitio']) : '' ?><?= $pinned_hh['address'] ? ' &middot; ' . esc($pinned_hh['address']) : '' ?>
                             <br><small class="text-muted">The person is added to this household when the Secretary approves the census.</small>
+                            <?php if ((int) ($ctx['added'] ?? 0) > 0): ?>
+                                <br><small class="text-muted"><?= (int) $ctx['added'] ?> added this visit<?= !empty($ctx['last']) ? ' (last: ' . esc($ctx['last']) . ')' : '' ?>.</small>
+                            <?php endif; ?>
                         </div>
                     <?php elseif ($can_pick_household): ?>
                         <h2 class="in-section">Household</h2>
@@ -293,11 +306,11 @@ $households = $can_pick_household
                         <label for="nationality">Nationality *</label>
                         <input type="text" id="nationality" name="nationality" maxlength="50" required class="form-input" value="<?= esc($val('nationality') ?: 'Filipino') ?>">
                     </div>
-                    <?php render_pob_fields($val('pob_city'), $val('pob_province')); ?>
                     <div class="form-group">
                         <label for="contact_no">Contact number</label>
                         <input type="text" id="contact_no" name="contact_no" maxlength="20" class="form-input" value="<?= esc($val('contact_no')) ?>">
                     </div>
+                    <?php render_pob_fields($val('pob_city'), $val('pob_province'), 'style="grid-column: span 2;"', ['required' => true]); ?>
 
                     <h2 class="in-section">Address</h2>
                     <?php if (!$pinned_hh): ?>
@@ -322,10 +335,10 @@ $households = $can_pick_household
                         <label for="occupation">Occupation</label>
                         <input type="text" id="occupation" name="occupation" maxlength="255" class="form-input" value="<?= esc($val('occupation')) ?>">
                     </div>
-                    <?php render_census_extra_fields($val, '', 'work'); // includes/census-fields.php ?>
+                    <?php render_census_extra_fields($val, '', 'work', ['educational_attainment' => true, 'employment_status' => 15]); // includes/census-fields.php ?>
 
                     <h2 class="in-section">Family</h2>
-                    <?php render_census_extra_fields($val, '', 'family'); ?>
+                    <?php render_census_extra_fields($val, '', 'family', ['position_in_family' => $pinned_hh ? true : 'household_id']); ?>
 
                     <h2 class="in-section">Does the resident have any of these?</h2>
                     <?php render_census_extra_fields($val, '', 'sectors'); ?>
@@ -369,6 +382,25 @@ $households = $can_pick_household
     </div>
 
     <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
+    <?php if ($error_fields): ?>
+    <script>
+    (function () {
+        var ids = <?= json_encode(array_keys($error_fields)) ?>;
+        var first = null;
+        ids.forEach(function (id) {
+            var el = document.getElementById(id);
+            if (!el) { return; }
+            el.classList.add('is-invalid');
+            el.setAttribute('aria-invalid', 'true');
+            el.addEventListener('input', function () { el.classList.remove('is-invalid'); el.removeAttribute('aria-invalid'); });
+            el.addEventListener('change', function () { el.classList.remove('is-invalid'); el.removeAttribute('aria-invalid'); });
+            if (!first) { first = el; }
+        });
+        var box = document.getElementById('form-errors');
+        if (box) { box.scrollIntoView({ block: 'start' }); box.focus({ preventScroll: true }); }
+    })();
+    </script>
+    <?php endif; ?>
     <script>
     (function () {
         var search = document.getElementById('household_search');

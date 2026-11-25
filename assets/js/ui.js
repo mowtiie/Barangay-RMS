@@ -2594,6 +2594,7 @@ function initUI() {
     initRequiredOnBlur();
     initRequiredMarks();
     initVoterRules();
+    initConditionalRequired();
     initOtherChoices();
     initAlertAutoDismiss();
     initLightbox();
@@ -3832,6 +3833,50 @@ function initOtherChoices() {
         }
         s.addEventListener('change', function () { sync(); if (box.style.display === '') { box.focus(); } });
         sync();
+    });
+}
+
+/** data-required-from-age="N" (needs #dob): required from that age. data-required-with="id": required while that field has a value. */
+function initConditionalRequired() {
+    function setRequired(input, on) {
+        input.required = on;
+        var label = document.querySelector('label[for="' + input.id + '"]');
+        if (!label) { return; }
+        var star = label.querySelector('.req');
+        if (on && !star) {
+            star = document.createElement('span');
+            star.className = 'req';
+            star.setAttribute('aria-hidden', 'true');
+            star.textContent = ' *';
+            label.appendChild(star);
+        } else if (!on && star) {
+            star.remove();
+        }
+    }
+    var dob = document.getElementById('dob');
+    document.querySelectorAll('[data-required-from-age]').forEach(function (input) {
+        if (!dob) { return; }
+        var min = parseInt(input.dataset.requiredFromAge, 10);
+        function update() {
+            var d = new Date(dob.value);
+            var age = null;
+            if (!isNaN(d.getTime())) {
+                var t = new Date();
+                age = t.getFullYear() - d.getFullYear();
+                if (t.getMonth() < d.getMonth() || (t.getMonth() === d.getMonth() && t.getDate() < d.getDate())) { age -= 1; }
+            }
+            setRequired(input, age !== null && age >= min);
+        }
+        dob.addEventListener('input', update);
+        dob.addEventListener('change', update);
+        update();
+    });
+    document.querySelectorAll('[data-required-with]').forEach(function (input) {
+        var other = document.getElementById(input.dataset.requiredWith);
+        if (!other) { return; }
+        function update() { setRequired(input, other.value !== ''); }
+        other.addEventListener('change', update);
+        update();
     });
 }
 
