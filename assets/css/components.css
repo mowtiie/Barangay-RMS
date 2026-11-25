@@ -1156,6 +1156,7 @@ table[data-row-links] tbody tr[data-href] {
    with arrows/PgDn straight away), inset ring instead of the global
    offset outline, which the header/footer borders would clip. */
 .modal-document-body:focus-visible {
+    outline: 2px solid var(--color-primary-light);
     outline-offset: -3px;
 }
 
