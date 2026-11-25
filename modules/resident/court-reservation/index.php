@@ -441,6 +441,8 @@ require __DIR__ . '/../portal/partials/header.php';
     .policy-keypoints__icon { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; background: var(--color-surface); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
     .policy-keypoints strong { display: block; }
     #policy-short .btn { min-height: 44px; }
+    .policy-booking { margin: var(--spacing-12) 0 0; padding: var(--spacing-8) var(--spacing-12); border-radius: var(--border-radius-md); background: var(--color-surface-2); font-weight: var(--font-weight-bold); line-height: 1.4; }
+    .policy-booking[hidden] { display: none; }
     .policy-group h3 { font-size: var(--font-size-large); margin: 0 0 var(--spacing-8); }
     /* The floating chatbot button shares the overlay's z-index and would sit on top of the dialog. */
     body:has(#policy-modal:not([hidden])) #chatbot { display: none; }
@@ -593,6 +595,7 @@ $key_points = [
         <div class="modal-document-header">
             <h2 class="modal-title" id="policy-title">Reservation Policy</h2>
             <p class="form-help" id="policy-lead">Cancellation, rescheduling and refunds for court reservations.</p>
+            <p class="policy-booking" id="policy-booking" hidden></p>
         </div>
 
         <div class="modal-progress" id="policy-progress" aria-hidden="true" hidden><span></span></div>
@@ -681,6 +684,7 @@ $key_points = [
         var lead = document.getElementById('policy-lead');
         var hint = document.getElementById('policy-hint');
         var progress = document.getElementById('policy-progress');
+        var booking = document.getElementById('policy-booking');
         var closeBtn = document.getElementById('policy-close');
         var agreeBtn = document.getElementById('policy-agree');
         var showFull = document.getElementById('policy-show-full');
@@ -730,6 +734,13 @@ $key_points = [
             modal.hidden = false;
             document.body.style.overflow = 'hidden';
             hint.classList.remove('is-done');
+            booking.hidden = !accepting;
+            if (accepting) {
+                var date = document.querySelector('.court-checkout__when strong');
+                var time = document.querySelector('[data-summary-time]');
+                var total = document.querySelector('.court-checkout__total');
+                booking.textContent = date.textContent + ' · ' + time.textContent + ' · ' + total.textContent;
+            }
             if (accepting && seenBefore) {
                 body.hidden = true;
                 progress.hidden = true;
