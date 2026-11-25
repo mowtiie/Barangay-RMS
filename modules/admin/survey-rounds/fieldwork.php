@@ -115,6 +115,8 @@ $self = 'fieldwork.php?id=' . $round_id;
         .fw-grid select, .fw-box select { width: 100%; min-height: 44px; }
         .fw-wide { grid-column: 1 / -1; }
         .fw-member h3 { margin: 0 0 .15rem; font-size: 1.05rem; }
+        .fw-account { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin-top: .9rem; padding-top: .75rem; border-top: 1px solid rgba(127,127,127,.35); }
+        .fw-account .btn { min-height: 44px; }
         .fw-badge { display: inline-block; padding: .05rem .5rem; border-radius: 999px; font-size: .75rem; border: 1px solid currentColor; }
         .fw-bar { position: sticky; bottom: 0; background: var(--color-surface, var(--color-bg, #fff)); border-top: 1px solid rgba(127,127,127,.35); padding: .75rem 0; display: flex; gap: .6rem; flex-wrap: wrap; z-index: 5; }
         .fw-bar .btn { min-height: 46px; flex: 1 1 180px; text-align: center; }
@@ -362,6 +364,16 @@ $self = 'fieldwork.php?id=' . $round_id;
                                             <?php endforeach; ?>
                                         </select>
                                     </div>
+                                </div>
+                                <div class="fw-account">
+                                    <strong>Website account</strong>
+                                    <?php if (!empty($m['username'])): ?>
+                                        <span class="fw-done">Has an account</span>
+                                    <?php elseif (has_permission('census_account.register')): ?>
+                                        <a class="btn btn-secondary" href="account.php?id=<?= $round_id ?>&amp;household=<?= $household_id ?>&amp;resident=<?= $rid ?>">Set up account</a>
+                                    <?php else: ?>
+                                        <span class="text-muted">None yet</span>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         <?php endforeach; ?>

@@ -134,7 +134,8 @@ function walkin_candidates(PDO $pdo, string $firstname, string $lastname): array
  * temporary password must be replaced at first login (resident_records.must_change_password). The email is not confirmed
  * by a code: it stays unverified until the resident's first login code arrives there.
  * $r: firstname, midname, lastname, email, contact_no, username, id_document_type, temp_password, staff_id, and
- * optionally link_id: an existing record with no account (see walkin_candidates()) that receives the account instead of a new row.
+ * optionally link_id: an existing record with no account (see walkin_candidates()) that receives the account instead of a new row,
+ * guardian (who agreed for a child; only with link_id) and context (extra words for the Audit Trail, e.g. "during field work").
  *
  * @return array{ok: bool, id?: int, error?: string}
  */
@@ -153,12 +154,13 @@ function walkin_register_create(PDO $pdo, array $r): array
             $upd = $pdo->prepare(
                 "UPDATE resident_records
                  SET email = ?, contact_no = ?, username = ?, password = ?, must_change_password = 1, id_document_type = ?,
-                     verification_status = ?, verified_by = ?, verified_date = NOW(), consent_version = ?, consent_at = NOW(), date_modified = NOW()
+                     verification_status = ?, verified_by = ?, verified_date = NOW(), consent_version = ?, consent_at = NOW(),
+                     guardian_consent_name = ?, date_modified = NOW()
                  WHERE id = ? AND username IS NULL AND archive IS NULL AND residency_status = 'Active'"
             );
             $upd->execute([
                 $r['email'], $r['contact_no'], $r['username'], hash_password($r['temp_password']), $r['id_document_type'],
-                VERIFICATION_VERIFIED, $r['staff_id'], POLICY_VERSION, $link_id,
+                VERIFICATION_VERIFIED, $r['staff_id'], POLICY_VERSION, ($r['guardian'] ?? null) ?: null, $link_id,
             ]);
         } catch (PDOException $e) {
             error_log('Walk-in account link failed: ' . $e->getMessage());
@@ -167,7 +169,7 @@ function walkin_register_create(PDO $pdo, array $r): array
         if ($upd->rowCount() === 0) {
             return ['ok' => false, 'error' => 'That record already has an account or is no longer available. Choose again.'];
         }
-        log_activity($r['staff_id'], "Registered a portal account in person for existing resident record #$link_id (ID checked: " . $r['id_document_type'] . ', temporary password issued)');
+        log_activity($r['staff_id'], "Registered a portal account in person for existing resident record #$link_id" . (!empty($r['context']) ? ' ' . $r['context'] : '') . (!empty($r['guardian']) ? " with a guardian's consent" : '') . ' (ID checked: ' . $r['id_document_type'] . ', temporary password issued)');
         return ['ok' => true, 'id' => $link_id];
     }
 
@@ -187,7 +189,7 @@ function walkin_register_create(PDO $pdo, array $r): array
     }
 
     $id = (int) $pdo->lastInsertId();
-    log_activity($r['staff_id'], "Registered resident #$id in person at the Barangay Hall (ID checked: " . $r['id_document_type'] . ', temporary password issued)');
+    log_activity($r['staff_id'], "Registered resident #$id in person (ID checked: " . $r['id_document_type'] . ', temporary password issued)');
     return ['ok' => true, 'id' => $id];
 }
 
