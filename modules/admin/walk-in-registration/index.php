@@ -12,6 +12,8 @@ require_once __DIR__ . '/../../../includes/resident-registration.php';
 require_permission('resident_walkin.register');
 
 $errors = [];
+$candidates = [];
+$link_to = '';
 $old = ['firstname' => '', 'midname' => '', 'lastname' => '', 'email' => '', 'contact_no' => '', 'username' => '', 'id_document_type' => '', 'id_document_other' => ''];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -66,12 +68,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Confirm that the resident read and agreed to the Terms of Service and Privacy Policy.';
     }
 
+    $candidates = [];
+    $link_to = trim($_POST['link_to'] ?? '');
+    if (!$errors) {
+        $candidates = walkin_candidates($pdo, $firstname, $lastname);
+        $candidate_ids = array_map('intval', array_column($candidates, 'id'));
+        if ($candidates && $link_to === '') {
+            $errors[] = 'This name is already in the census. Choose the matching record below, or "None of these".';
+        } elseif ($link_to !== '' && $link_to !== 'new' && !in_array((int) $link_to, $candidate_ids, true)) {
+            $errors[] = 'That record is no longer available. Choose again.';
+        }
+    }
     if (!$errors) {
         $temp = walkin_temp_password();
         $created = walkin_register_create($pdo, [
             'firstname' => $firstname, 'midname' => $midname, 'lastname' => $lastname, 'email' => $email,
             'contact_no' => $contact_no, 'username' => $username, 'id_document_type' => $id_document_type,
             'temp_password' => $temp, 'staff_id' => (int) $_SESSION['user_id'],
+            'link_id' => ctype_digit($link_to) ? (int) $link_to : 0,
         ]);
         if ($created['ok']) {
             $_SESSION['walkin_slip'] = [
@@ -200,6 +214,17 @@ $message = get_message();
                             <input type="text" id="id_document_other" name="id_document_other" class="form-input" maxlength="40" value="<?= esc($old['id_document_other']) ?>">
                         </div>
 
+                        <?php if ($candidates): ?>
+                            <fieldset class="confirm-block">
+                                <legend>Already in the census?</legend>
+                                <p class="text-muted" style="margin:0;">A record with this name has no portal account yet. Attach the account to the right one so the resident is not entered twice.</p>
+                                <?php foreach ($candidates as $c): ?>
+                                    <label class="check-row"><input type="radio" name="link_to" value="<?= (int) $c['id'] ?>" <?= $link_to === (string) $c['id'] ? 'checked' : '' ?>><span><?= esc(trim($c['firstname'] . ' ' . ($c['midname'] ?? '') . ' ' . $c['lastname'])) ?>, born <?= esc($c['dob'] ? format_date($c['dob'], 'M d, Y') : 'date not recorded') ?><?= !empty($c['sitio']) ? ', ' . esc($c['sitio']) : '' ?></span></label>
+                                <?php endforeach; ?>
+                                <label class="check-row"><input type="radio" name="link_to" value="new" <?= $link_to === 'new' ? 'checked' : '' ?>><span>None of these. Create a new record.</span></label>
+                            </fieldset>
+                        <?php endif; ?>
+
                         <fieldset class="confirm-block">
                             <legend>Confirm before creating</legend>
                             <label class="check-row"><input type="checkbox" name="id_checked" value="1" <?= !empty($_POST['id_checked']) ? 'checked' : '' ?>><span>I checked the resident's original ID and it matches them.</span></label>
@@ -227,7 +252,7 @@ $message = get_message();
             toggle();
             var form = type.form;
             var submit = document.getElementById('walkin-submit');
-            function ready() { submit.disabled = !(form.checkValidity() && form.id_checked.checked && form.consent_shown.checked); }
+            function ready() { submit.disabled = !(form.checkValidity() && form.id_checked.checked && form.consent_shown.checked && (!form.link_to || form.link_to.value)); }
             form.addEventListener('input', ready);
             form.addEventListener('change', ready);
             ready();

@@ -117,21 +117,58 @@ function walkin_temp_password(): string
     return implode('', $chars);
 }
 
+/** Census records with the same name and no portal account yet, for the walk-in to attach the account to. */
+function walkin_candidates(PDO $pdo, string $firstname, string $lastname): array
+{
+    $stmt = $pdo->prepare(
+        "SELECT id, firstname, midname, lastname, dob, sitio FROM resident_records
+         WHERE firstname = ? AND lastname = ? AND username IS NULL AND archive IS NULL AND residency_status = 'Active'
+         ORDER BY id LIMIT 10"
+    );
+    $stmt->execute([$firstname, $lastname]);
+    return $stmt->fetchAll();
+}
+
 /**
  * A resident registered in person (G7). The Secretary has seen the ID, so the account starts Verified (no queue) and the
  * temporary password must be replaced at first login (resident_records.must_change_password). The email is not confirmed
  * by a code: it stays unverified until the resident's first login code arrives there.
- * $r: firstname, midname, lastname, email, contact_no, username, id_document_type, temp_password, staff_id.
+ * $r: firstname, midname, lastname, email, contact_no, username, id_document_type, temp_password, staff_id, and
+ * optionally link_id: an existing record with no account (see walkin_candidates()) that receives the account instead of a new row.
  *
  * @return array{ok: bool, id?: int, error?: string}
  */
 function walkin_register_create(PDO $pdo, array $r): array
 {
-    $dup = $pdo->prepare('SELECT username, email FROM resident_records WHERE username = ? OR email = ? LIMIT 1');
-    $dup->execute([$r['username'], $r['email']]);
+    $link_id = (int) ($r['link_id'] ?? 0);
+    $dup = $pdo->prepare('SELECT username, email FROM resident_records WHERE (username = ? OR email = ?) AND id <> ? LIMIT 1');
+    $dup->execute([$r['username'], $r['email'], $link_id]);
     if ($row = $dup->fetch()) {
         return ['ok' => false, 'error' => strcasecmp((string) $row['username'], $r['username']) === 0
             ? 'That username is already taken.' : 'That email is already registered.'];
+    }
+
+    if ($link_id > 0) {
+        try {
+            $upd = $pdo->prepare(
+                "UPDATE resident_records
+                 SET email = ?, contact_no = ?, username = ?, password = ?, must_change_password = 1, id_document_type = ?,
+                     verification_status = ?, verified_by = ?, verified_date = NOW(), consent_version = ?, consent_at = NOW(), date_modified = NOW()
+                 WHERE id = ? AND username IS NULL AND archive IS NULL AND residency_status = 'Active'"
+            );
+            $upd->execute([
+                $r['email'], $r['contact_no'], $r['username'], hash_password($r['temp_password']), $r['id_document_type'],
+                VERIFICATION_VERIFIED, $r['staff_id'], POLICY_VERSION, $link_id,
+            ]);
+        } catch (PDOException $e) {
+            error_log('Walk-in account link failed: ' . $e->getMessage());
+            return ['ok' => false, 'error' => 'Registration failed. Has the walk-in migration been run (scripts/migrations/migrate-resident-walkin.php)?'];
+        }
+        if ($upd->rowCount() === 0) {
+            return ['ok' => false, 'error' => 'That record already has an account or is no longer available. Choose again.'];
+        }
+        log_activity($r['staff_id'], "Registered a portal account in person for existing resident record #$link_id (ID checked: " . $r['id_document_type'] . ', temporary password issued)');
+        return ['ok' => true, 'id' => $link_id];
     }
 
     try {
