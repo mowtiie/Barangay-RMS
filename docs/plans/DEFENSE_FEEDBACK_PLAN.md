@@ -131,7 +131,7 @@ text, the Data Dictionary tables for any changed column, the Users Guide and scr
 Tick an item here in the same commit that does it. Decisions D1 to D8 are tracked in section 9.
 
 - [x] D2 / G9 Downtime Copy removed (code, files, docs; the paper and its diagrams still list it, see below)
-- General: [x] G1, [x] G2, [x] G3, [x] G4, [x] G5, [x] G6, [ ] G7, [x] G8, [x] G10, [x] G11
+- General: [x] G1, [x] G2, [x] G3, [x] G4, [x] G5, [x] G6, [x] G7 (Secretary registers in person, no BHW; see MODULE_SPEC 2.2.1), [x] G8, [x] G10, [x] G11
 - Registration and Login: [x] A1, [x] A2, [ ] A3, [x] A4, [x] A5
 - Resident Verification: [x] V1, [x] V2, [x] V3, [x] V4, [x] V5, [x] V6
 - Resident Records: [x] R1, [ ] R2, [ ] R3

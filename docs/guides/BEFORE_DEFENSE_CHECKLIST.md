@@ -42,7 +42,7 @@ write down who said it and when.
       check and Downtime Copy (2.6.4), so the paper needs the same edit.
 - [x] **Built, needs the adviser's OK**: the `religions` table and `religions.edit` permission
       (`docs/plans/RELIGION_SETTINGS_PLAN.md`) and the public-site redesign (`docs/plans/PUBLIC_SITE_PLAN.md`).
-- [ ] **Proposed, not built, needs a yes first**: the walk-in resident registration for BHW (G7) and ID validation
+- [ ] **Needs a yes first**: ID validation. Walk-in registration (G7) is built for the Secretary (adviser to confirm; live database needs `migrate-resident-walkin`)
       (`docs/plans/ID_VALIDATION_PLAN.md` §11).
 - [ ] **Panel "maybe" items still undecided**: R2, R3 (Resident Records add, view, edit, weed, archive), Q4 (waive fee),
       T5, T6 (court pricing by time, minimum or maximum time).
@@ -78,6 +78,7 @@ write down who said it and when.
       - [ ] `migrate-civil-statuses.php --apply` (creates the Civil Statuses list and turns Divorced into Annulled)
       - [ ] `migrate-vaccine-details.php --apply` (adds the vaccine date and brand columns)
       - [ ] `migrate-postal-code.php --apply` (adds the Postal Code columns; existing residents get 4216)
+      - [ ] `migrate-resident-walkin.php --apply` (adds `resident_records.must_change_password` for walk-in registration)
       - [ ] `migrate-position-other.php --apply` (family role "Other" becomes "Other relative")
       - [ ] `migrate-rejection-reasons.php --apply` (creates the Rejection Reasons list used when rejecting a registration)
       - [ ] `migrate-blotter-reasons.php --apply` (adds the missing foreign key from blotters to blotter reasons if the database was built from the schema file)

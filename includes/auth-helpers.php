@@ -235,6 +235,18 @@ function create_session(int $user_id, string $username, string $user_access, ?st
             // Columns not created yet (migrate-staff-notice.php): no gate.
         }
     }
+
+    // A resident registered in person has a temporary password: nothing else opens until they replace it.
+    $_SESSION['resident_password_pending'] = false;
+    if ($user_access === ROLE_RESIDENT && isset($pdo)) {
+        try {
+            $stmt = $pdo->prepare('SELECT must_change_password FROM resident_records WHERE id = ?');
+            $stmt->execute([$user_id]);
+            $_SESSION['resident_password_pending'] = (int) $stmt->fetchColumn() === 1;
+        } catch (PDOException $e) {
+            // Column not created yet (migrate-resident-walkin.php): no gate.
+        }
+    }
 }
 
 /**
