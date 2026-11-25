@@ -10,7 +10,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_login();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ' . BASE_URL . '/modules/admin/profile/index.php');
+    header('Location: ' . BASE_URL . '/modules/admin/profile/index.php?tab=signin');
     exit;
 }
 
@@ -20,7 +20,7 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
 }
 
 $user_id = (int) $_SESSION['user_id'];
-$back = BASE_URL . '/modules/admin/profile/index.php#remembered-devices';
+$back = BASE_URL . '/modules/admin/profile/index.php?tab=signin#remembered-devices';
 
 switch ($_POST['action'] ?? '') {
     case 'revoke_device':
