@@ -124,7 +124,10 @@ if ($purpose === '') {
 }
 
 if (!$accepted_policy) {
-    $errors[] = 'Please read the reservation policy and tick the box to agree to it.';
+    $errors[] = 'Please read and agree to the reservation policy to continue.';
+} else {
+    // Lets the booking page show the short reminder instead of the full policy again; policy_accepted_at is still stored per reservation.
+    $_SESSION['court_policy_seen'] = court_policy_hash();
 }
 
 // Build the DATETIME values only once everything above checks out.

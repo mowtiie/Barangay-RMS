@@ -416,6 +416,12 @@ function court_policy_items(): array
     return array_merge(...array_values(court_policy_groups()));
 }
 
+/** Changes whenever the policy text does, so a remembered agreement never covers wording the resident has not seen. */
+function court_policy_hash(): string
+{
+    return md5(json_encode(court_policy_items()));
+}
+
 /**
  * Everything the resident calendar needs for one month, in three
  * queries instead of one-per-day. Returns a map keyed by 'Y-m-d':
