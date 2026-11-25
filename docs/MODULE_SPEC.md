@@ -124,6 +124,9 @@ in-app notification.
 > `docs/plans/COURT_REVISION_PLAN.md`. All five phases done 2026-10-06; adviser
 > sign-offs pending (that plan's §13).
 
+### My Profile (staff, 2026-11)
+Every staff role has the same page as the resident's (`modules/admin/profile/`, shared styling `assets/css/profile.css` and shared pieces in `includes/profile-ui.php`): a header card, then **My Details** (Contact and Role and account, read-only) and **Security** (change password, change email with a code sent to the new address, change phone, remembered devices). The self-service logic is `includes/staff-self-service.php` (posts to `profile/account.php`): the current password is required and a wrong one counts toward the login lockout, a change signs out remembered devices and emails the old address, an email or phone change also notifies the Chairman, and every change is in the Audit Trail. The name, username and role are still changed only by the System Administrator in Staff Accounts. The staff photo is still set there too (as for residents, who cannot change theirs). Self-service email and phone change for staff is a 2026-11 user decision; confirm with the adviser.
+
 ### My Profile (resident)
 Supporting page in the resident menu, no module number. Three tabs:
 - **My Details** (read-only, from the verified record): Contact, Personal information, Residency, Government ID and

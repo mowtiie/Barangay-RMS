@@ -76,7 +76,7 @@ manage those records and process the requests.
 | 2.8.7 Data Retention Periods *(new, 2026-10)* | Settings, Data Retention: how many days each kind of personal data is kept, within limits, with a preview before shortening. Chairman + Secretary. |
 | 2.5.3 Sitio Health Workers *(new, 2026-10-12)* | Each sitio has one Health Worker, assigned by the Head BHW, whom only the Chairman names; the Secretary and Chairman can only view the sitios. A household belongs to its sitio's Health Worker. Needs `migrate-sitio-bhw.php`. Not in the approved data dictionary; confirm with the adviser. |
 | 2.8.6 Sitios *(new, 2026-10)* | The barangay's list of sitios (Settings, Sitios), managed by the Chairman/Secretary. Every sitio field (households, residents, officials, census, walk-in issuance) is a drop-down of this list; renaming a sitio updates every record that uses it. Not in the approved data dictionary; confirm with the adviser. |
-| My Profile | Each signed-in staff member can view their own account details (name, role, contact info). |
+| My Profile | Each signed-in staff member has the same two-tab page as a resident (2026-11): **My Details** (name, username, role, contact info; the name, username and role stay managed by the System Administrator) and **Security**, where they change their own password, email address (a code goes to the new address) and phone number, and sign out remembered devices. Each change signs out remembered devices, emails the old address a notice, tells the Chairman (email and phone) and goes to the Audit Trail. |
 
 ### Roles
 
