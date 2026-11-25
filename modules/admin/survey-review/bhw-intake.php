@@ -37,6 +37,20 @@ $old = $flash['old'];
 $ctx_defaults = $ctx ? ['household_id' => $ctx['household_id'] ?? '', 'sitio' => $ctx['sitio'] ?? '', 'house_no' => $ctx['house_no'] ?? ''] : [];
 $val = fn (string $key) => $old[$key] ?? $ctx_defaults[$key] ?? '';
 
+// Field Work entry: find the person in the household first, and offer a website account if they have none.
+$lookup = false;
+$lookup_round = (int) ($ctx['fw_round'] ?? 0);
+if ($ctx && empty($_GET['form']) && empty($errors) && empty($old) && $lookup_round > 0 && has_permission('census_account.register')) {
+    require_once __DIR__ . '/../../../includes/field-work.php';
+    $lookup_household = fieldwork_household($pdo, (int) $ctx['household_id']);
+    if ($lookup_household) {
+        $lookup = true;
+        $lookup_members = fieldwork_members($pdo, (int) $ctx['household_id']);
+        $lookup_base = '../survey-rounds/';
+        $lookup_q = 'id=' . $lookup_round . '&household=' . (int) $ctx['household_id'];
+    }
+}
+
 $can_pick_household = has_permission('households.view');
 $households = $can_pick_household
     ? $pdo->query('SELECT id, household_number, address, sitio FROM households WHERE archive IS NULL ORDER BY household_number')->fetchAll()
@@ -86,6 +100,90 @@ $households = $can_pick_household
                     </div>
                 <?php endif; ?>
 
+                <?php if ($lookup): ?>
+                    <style>
+                        .lk-search { max-width: 460px; margin-bottom: var(--spacing-12); }
+                        .lk-list { list-style: none; margin: 0 0 var(--spacing-16); padding: 0; display: grid; gap: var(--spacing-8); max-width: 640px; }
+                        .lk-row { width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-12); padding: var(--spacing-12) var(--spacing-16); min-height: 48px; background: var(--color-surface); color: inherit; border: 1px solid var(--color-border); border-radius: var(--border-radius-md); cursor: pointer; font: inherit; }
+                        .lk-row[aria-pressed="true"] { border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary); }
+                        .lk-tag { font-size: var(--font-size-small); padding: 2px var(--spacing-8); border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+                        .lk-panel { max-width: 640px; border: 1px solid var(--color-border); border-left: 4px solid var(--color-primary); border-radius: var(--border-radius-md); padding: var(--spacing-16); margin-bottom: var(--spacing-16); }
+                        .lk-panel[hidden] { display: none; }
+                        .lk-actions { display: flex; flex-wrap: wrap; gap: var(--spacing-8); margin-top: var(--spacing-12); }
+                        .lk-actions .btn { min-height: 44px; }
+                        .lk-new { max-width: 640px; border-top: 1px solid var(--color-border); padding-top: var(--spacing-16); }
+                    </style>
+                    <h2>Who are you visiting?</h2>
+                    <p class="text-muted">Household <?= esc($lookup_household['household_number']) ?>, <?= esc($lookup_household['sitio'] ?: 'No sitio') ?>. Pick the person to see what they still need.</p>
+                    <input type="search" id="lk-search" class="form-input lk-search" placeholder="Search this household by name" autocomplete="off" aria-label="Search this household by name">
+                    <ul class="lk-list" id="lk-list">
+                        <?php foreach ($lookup_members as $m): ?>
+                            <?php $mname = trim($m['firstname'] . ' ' . ($m['midname'] ? mb_substr($m['midname'], 0, 1) . '. ' : '') . $m['lastname']); $mage = fieldwork_age($m['dob']); ?>
+                            <li data-name="<?= esc(mb_strtolower($mname)) ?>">
+                                <button type="button" class="lk-row" data-member="<?= (int) $m['id'] ?>" aria-pressed="false">
+                                    <span><strong><?= esc($mname) ?></strong><?= $mage !== null ? ', ' . $mage . ' yrs' : '' ?></span>
+                                    <span class="lk-tag"><?= !empty($m['username']) ? 'Has an account' : 'No account' ?></span>
+                                </button>
+                            </li>
+                        <?php endforeach; ?>
+                        <?php if (!$lookup_members): ?><li class="text-muted">No members on file for this household yet.</li><?php endif; ?>
+                    </ul>
+                    <p class="text-muted" id="lk-none" hidden>No one in this household matches that name.</p>
+
+                    <?php foreach ($lookup_members as $m): ?>
+                        <?php $mname = trim($m['firstname'] . ' ' . $m['lastname']); ?>
+                        <div class="lk-panel" data-panel="<?= (int) $m['id'] ?>" hidden>
+                            <?php if (!empty($m['username'])): ?>
+                                <strong><?= esc($mname) ?> already has a website account.</strong>
+                                <div class="lk-actions"><a class="btn btn-primary" href="<?= esc($lookup_base) ?>fieldwork.php?<?= esc($lookup_q) ?>">Update census details</a></div>
+                            <?php else: ?>
+                                <strong><?= esc($mname) ?> has no website account yet.</strong>
+                                <p class="text-muted" style="margin:var(--spacing-8) 0 0;">Set one up now? They get a temporary password to replace at first login.</p>
+                                <div class="lk-actions">
+                                    <a class="btn btn-primary" href="<?= esc($lookup_base) ?>account.php?<?= esc($lookup_q) ?>&amp;resident=<?= (int) $m['id'] ?>">Set up account</a>
+                                    <a class="btn btn-secondary" href="<?= esc($lookup_base) ?>fieldwork.php?<?= esc($lookup_q) ?>">Just update census details</a>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+
+                    <div class="lk-new">
+                        <h2>Not in the list?</h2>
+                        <p class="text-muted">Add them as a new person.</p>
+                        <div class="lk-actions">
+                            <a class="btn btn-primary" href="<?= esc($lookup_base) ?>new-member.php?<?= esc($lookup_q) ?>">Add person and create account</a>
+                            <a class="btn btn-secondary" href="bhw-intake.php?form=1">Add through the census form only</a>
+                        </div>
+                        <p class="text-muted"><small>The first adds them to the records at once with a website account. The second sends them to the Secretary for review, with no account yet.</small></p>
+                    </div>
+
+                    <script>
+                    (function () {
+                        var rows = document.querySelectorAll('.lk-row');
+                        var panels = document.querySelectorAll('.lk-panel');
+                        rows.forEach(function (r) {
+                            r.addEventListener('click', function () {
+                                rows.forEach(function (x) { x.setAttribute('aria-pressed', x === r ? 'true' : 'false'); });
+                                panels.forEach(function (p) { p.hidden = p.dataset.panel !== r.dataset.member; });
+                                var open = document.querySelector('.lk-panel:not([hidden])');
+                                if (open) { open.scrollIntoView({ block: 'nearest' }); }
+                            });
+                        });
+                        var search = document.getElementById('lk-search');
+                        var none = document.getElementById('lk-none');
+                        search.addEventListener('input', function () {
+                            var t = search.value.trim().toLowerCase();
+                            var shown = 0;
+                            document.querySelectorAll('#lk-list li[data-name]').forEach(function (li) {
+                                var ok = t === '' || li.dataset.name.indexOf(t) !== -1;
+                                li.hidden = !ok;
+                                shown += ok ? 1 : 0;
+                            });
+                            none.hidden = shown > 0 || t === '';
+                        });
+                    })();
+                    </script>
+                <?php else: ?>
                 <form method="post" action="controller.php?action=intake" id="intake-form" class="form-grid" enctype="multipart/form-data" data-warn-unsaved>
                     <?= csrf_input() ?>
 
@@ -207,6 +305,7 @@ $households = $can_pick_household
                         <a href="index.php" class="btn btn-secondary">Cancel</a>
                     </div>
                 </form>
+                <?php endif; ?>
             </div>
         </div>
     </div>
