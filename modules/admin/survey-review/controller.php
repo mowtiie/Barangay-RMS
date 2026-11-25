@@ -432,7 +432,12 @@ function handle_intake(): void
     // direct call shouldn't bypass the permission (module 2.8.4).
     require_permission('survey_review.intake');
 
-    [$errors, $data] = validate_survey_input($_POST);
+    // The BHW collects the roster in the field, so these are asked for here (the role only when the person is put in a household).
+    $require = ['pob', 'education', 'employment'];
+    if ((int) ($_POST['household_id'] ?? 0) > 0) {
+        $require[] = 'role';
+    }
+    [$errors, $data] = validate_survey_input($_POST, null, true, $require);
 
     // Already waiting in the queue (online or another BHW entry)? Don't add a second copy.
     if (empty($errors)) {

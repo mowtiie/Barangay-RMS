@@ -284,14 +284,14 @@ function census_display_value(string $key, $value): string
  * @param callable $val        fn(string $key): mixed, current value (same closure the form uses)
  * @param string   $group_attr extra attributes for each .form-group (the intake lays them out in a flex row)
  */
-function render_census_extra_fields(callable $val, string $group_attr = '', string $part = 'all'): void
+function render_census_extra_fields(callable $val, string $group_attr = '', string $part = 'all', array $required = []): void
 {
     $e = static fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
     ?>
     <?php if ($part === 'all' || $part === 'work'): ?>
     <div class="form-group" <?= $group_attr ?>>
         <label for="employment_status">Employment status</label>
-        <select id="employment_status" name="employment_status" class="form-select">
+        <select id="employment_status" name="employment_status" class="form-select"<?= isset($required['employment_status']) ? ' data-required-from-age="' . (int) $required['employment_status'] . '"' : '' ?>>
             <option value="">-- Select --</option>
             <?php foreach (EMPLOYMENT_STATUSES as $s): ?>
                 <option value="<?= $e($s) ?>" <?= (string) $val('employment_status') === $s ? 'selected' : '' ?>><?= $e($s) ?></option>
@@ -299,8 +299,8 @@ function render_census_extra_fields(callable $val, string $group_attr = '', stri
         </select>
     </div>
     <div class="form-group" <?= $group_attr ?>>
-        <label for="educational_attainment">Highest education reached</label>
-        <select id="educational_attainment" name="educational_attainment" class="form-select">
+        <label for="educational_attainment">Highest education reached<?= !empty($required['educational_attainment']) ? ' *' : '' ?></label>
+        <select id="educational_attainment" name="educational_attainment" class="form-select"<?= !empty($required['educational_attainment']) ? ' required' : '' ?>>
             <option value="">-- Select --</option>
             <?php foreach (census_education_options((string) $val('educational_attainment') ?: null) as $s): ?>
                 <option value="<?= $e($s) ?>" <?= (string) $val('educational_attainment') === $s ? 'selected' : '' ?>><?= $e(census_education_label($s)) ?></option>
@@ -312,8 +312,9 @@ function render_census_extra_fields(callable $val, string $group_attr = '', stri
     <?php if ($part === 'all'): ?><div class="census-sub" <?= $group_attr ?>>Household</div><?php endif; ?>
     <?php if ($part === 'all' || $part === 'family'): ?>
     <div class="form-group" <?= $group_attr ?>>
-        <label for="position_in_family">Role in the family</label>
-        <select id="position_in_family" name="position_in_family" class="form-select">
+        <?php $role_req = $required['position_in_family'] ?? false; ?>
+        <label for="position_in_family">Role in the family<?= $role_req === true ? ' *' : '' ?></label>
+        <select id="position_in_family" name="position_in_family" class="form-select"<?= $role_req === true ? ' required' : (is_string($role_req) ? ' data-required-with="' . $e($role_req) . '"' : '') ?>>
             <option value="">-- Select --</option>
             <?php foreach (POSITION_LEVELS as $s): ?>
                 <option value="<?= $e($s) ?>" <?= (string) $val('position_in_family') === $s ? 'selected' : '' ?>><?= $e($s) ?></option>
