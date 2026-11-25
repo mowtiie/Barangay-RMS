@@ -200,10 +200,21 @@ $households = $can_pick_household
                 <style>
                     .in-section { grid-column: 1 / -1; margin: var(--spacing-8) 0 var(--spacing-12); padding-top: var(--spacing-16); border-top: 1px solid var(--color-border); font-size: var(--font-size-large); }
                     .in-section:first-of-type { margin-top: var(--spacing-8); padding-top: 0; border-top: 0; }
+                    .in-note { grid-column: 1 / -1; margin: 0; }
+                    .in-bar { display: flex; gap: var(--spacing-8); flex-wrap: wrap; }
+                    .in-bar .btn { min-height: 44px; }
+                    @media (max-width: 767.98px) {
+                        .in-bar { position: sticky; bottom: 0; z-index: 5; flex-wrap: nowrap; padding: var(--spacing-8) 0; background: var(--color-surface, var(--color-bg, #fff)); border-top: 1px solid var(--color-border); }
+                        .in-bar .btn { flex: 1 1 0; min-height: 48px; padding-left: var(--spacing-8); padding-right: var(--spacing-8); }
+                        .main-content { overflow: visible; }
+                        .form-actions { display: contents; }
+                        .in-bar, .form-actions > .btn { grid-column: 1 / -1; }
+                    }
                     .in-household { grid-column: 1 / -1; padding: var(--spacing-12) var(--spacing-16); border: 1px solid var(--color-border); border-left: 4px solid var(--color-primary); border-radius: var(--border-radius-md); }
                 </style>
                 <form method="post" action="controller.php?action=intake" id="intake-form" class="form-grid" enctype="multipart/form-data" data-warn-unsaved>
                     <?= csrf_input() ?>
+                    <p class="text-muted in-note">Fields marked * are required. Everything else can be added later.</p>
 
                     <?php if ($pinned_hh): ?>
                         <input type="hidden" name="household_id" value="<?= (int) $ctx['household_id'] ?>">
@@ -340,13 +351,15 @@ $households = $can_pick_household
 
                     <?php render_survey_photo_field("the resident's"); // optional, checked by the Secretary on review (includes/survey.php) ?>
                     <div class="form-actions">
-                        <?php if ($pinned_hh): ?>
-                            <button type="submit" class="btn btn-primary" name="then" value="another">Save and add another member</button>
-                            <button type="submit" class="btn btn-secondary" name="then" value="done">Finish household</button>
-                        <?php else: ?>
-                            <button type="submit" class="btn btn-primary" name="then" value="done">Submit Census</button>
-                            <button type="submit" class="btn btn-secondary" name="then" value="another">Save and add another member</button>
-                        <?php endif; ?>
+                        <div class="in-bar">
+                            <?php if ($pinned_hh): ?>
+                                <button type="submit" class="btn btn-primary" name="then" value="another">Save and add another member</button>
+                                <button type="submit" class="btn btn-secondary" name="then" value="done">Finish household</button>
+                            <?php else: ?>
+                                <button type="submit" class="btn btn-primary" name="then" value="done">Submit Census</button>
+                                <button type="submit" class="btn btn-secondary" name="then" value="another">Save and add another member</button>
+                            <?php endif; ?>
+                        </div>
                         <a href="index.php" class="btn btn-secondary">Cancel</a>
                     </div>
                 </form>

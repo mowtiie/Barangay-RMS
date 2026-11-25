@@ -321,9 +321,19 @@ function render_census_extra_fields(callable $val, string $group_attr = '', stri
         </select>
     </div>
     <div class="form-group" <?= $group_attr ?>>
-        <label for="family_no">Family number in the household</label>
-        <input type="number" id="family_no" name="family_no" class="form-input" min="1" max="<?= FAMILY_NO_MAX ?>" value="<?= $e((string) $val('family_no') !== '' ? $val('family_no') : '1') ?>">
-        <small class="text-muted">1 unless a second family lives in the same household (then 2).</small>
+        <?php if ($part === 'family'): ?>
+            <label for="family_no">Which family</label>
+            <select id="family_no" name="family_no" class="form-select">
+                <?php for ($n = 1; $n <= FAMILY_NO_MAX; $n++): ?>
+                    <option value="<?= $n ?>" <?= (int) ((string) $val('family_no') !== '' ? $val('family_no') : 1) === $n ? 'selected' : '' ?>>Family <?= $n ?></option>
+                <?php endfor; ?>
+            </select>
+            <small class="text-muted">Choose Family 2 only when a second family lives in the same household.</small>
+        <?php else: ?>
+            <label for="family_no">Family number in the household</label>
+            <input type="number" id="family_no" name="family_no" class="form-input" min="1" max="<?= FAMILY_NO_MAX ?>" value="<?= $e((string) $val('family_no') !== '' ? $val('family_no') : '1') ?>">
+            <small class="text-muted">1 unless a second family lives in the same household (then 2).</small>
+        <?php endif; ?>
     </div>
     <?php endif; ?>
     <?php if ($part === 'all'): ?><div class="census-sub" <?= $group_attr ?>>Do any of these apply to you?</div><?php endif; ?>

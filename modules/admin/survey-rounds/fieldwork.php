@@ -121,6 +121,7 @@ $self = 'fieldwork.php?id=' . $round_id;
         .fw-bar { position: sticky; bottom: 0; background: var(--color-surface, var(--color-bg, #fff)); border-top: 1px solid rgba(127,127,127,.35); padding: .75rem 0; display: flex; gap: .6rem; flex-wrap: wrap; z-index: 5; }
         .fw-bar .btn { min-height: 46px; flex: 1 1 180px; text-align: center; }
         @media (max-width: 359px) { .fw-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 767.98px) { .main-content { overflow: visible; } }
     </style>
 </head>
 <body>
