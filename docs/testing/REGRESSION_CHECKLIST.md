@@ -143,13 +143,13 @@ steps 2–4 actually happens live.
 
 ### A9. Reserve the court (confirmed on payment, 2026-10 revision)
 - [ ] Services → **Court Reservation** → pick any open (green) future
-      date → fill a time range + purpose. A **Before you pay** card shows
-      three key points; the agreement checkbox is locked until you open
-      **Read the full policy**, scroll to the end and click **I Agree**
-      (which ticks it). Submitting without it is refused with "tick the
-      box to agree".
-- [ ] With the box ticked → **Proceed to Payment** (one click, no confirmation
-      dialog) → this same tab goes straight to the PayMongo checkout. Use its
+      date → fill a time range + purpose (the purpose box cannot be resized).
+      The summary, total and **Continue to payment** button sit in the right
+      panel under the form. With empty fields the button only shows the red
+      messages. With everything filled it opens the **Reservation Policy**
+      dialog: **I agree and pay** stays locked until the text is scrolled to
+      the end; Cancel, Esc or a click outside closes it without booking.
+- [ ] **I agree and pay** → this same tab goes straight to the PayMongo checkout. Use its
       back arrow: **My Reservations** (a tab beside **Reserve the Court**) shows
       it as **Pending Payment** with a full-width **Continue to payment** button
       and the hold time; the day turns blue (a "..." mark) on the calendar.
@@ -540,7 +540,7 @@ Run after A9/A10 with `qatest1`'s confirmed booking, as `secretary`.
       **Expired**), then pay its PayMongo link → it becomes **Confirmed**
       if nobody took the time; if someone did, it stays Expired with
       **Refund due**.
-- [ ] **Full reservation policy (T2)**: after picking a date on the Court Reservation page, the whole policy is on the form under its headings (Cancelling and refunds first, full width; then Payment and confirmation, Changing your date (rescheduling), Emergencies, If the barangay cancels or moves your reservation), with one agreement box in the checkout card under it (no "read first" lock, and the box is required). "Read the policy" under My Reservations opens the same text. The Terms and the FAQ answer "Can I cancel or get a refund?" use the same wording.
+- [ ] **Full reservation policy (T2)**: after picking a date on the Court Reservation page, the whole policy appears only in the dialog opened by **Continue to payment** (scroll-to-the-end lock on **I agree and pay**). After one agreement in the session, the next booking shows a short reminder of the key terms (with **Read the full policy**) instead; every booking still stores its own agreement time, and the full text returns if the policy wording changes. "Read the policy" under My Reservations opens the same text. The Terms and the FAQ answer "Can I cancel or get a refund?" use the same wording.
 - [ ] **Terms of Service** section 3 shows the court reservation policy;
       **Barangay Settings** → change the reschedule notice days → the
       policy text on the booking form, My Reservations and Terms changes
@@ -966,7 +966,7 @@ Run `php scripts/migrations/migrate-sitios.php --apply` first on an existing dat
 - [ ] **Staff menu on a phone (2026-11)**: at 390px there is no panel under the top bar. The hamburger slides one drawer in from the left over the page (rows 44px, the page behind does not scroll or move); the **Account** block at the bottom has Switch theme, your name and **Log out**; Escape, a tap on the backdrop or a tap on a link closes it.
 - [ ] **Sidebar stays in view (2026-11)**: on a long page (a staff list as each role, My Profile or the Census as a resident) at 768px or wider, scroll down: the menu stays under the top bar and fills the height, with no gap above it; a long staff menu scrolls inside itself; the collapse toggle (bottom of the staff menu) still shrinks it to the icon rail. Below 768px the staff menu is a slide-in drawer (see the staff menu items above) and the resident menu opens above the content as before.
 - [ ] **Request a Document (design review)**: the page has a form on the left and a "Your document" card on the right. Before a document is chosen the card only says to choose one and there is no payment button. Choose Barangay ID: the card shows the fee, validity, who it is issued to, and "Continue to payment · ₱X"; Emergency contact appears with "Contact number". Leave Purpose empty and press the button: every empty or wrong field turns red with its own message ("Choose a purpose.", "Enter the contact person's name.", "Enter 11 digits, e.g. 09171234567.") and the first is focused; there is no browser pop-up. Leaving a required field empty and tabbing away shows its message at once.
-- [ ] **Court booking errors (design review)**: pick a date and press **Continue to payment** with the times, purpose and agree box empty: each turns red with a message ("Choose a start time.", "Enter what the court is for.", "Tick the box to agree to the reservation policy.") and the start time is focused.
+- [ ] **Court booking errors (design review)**: pick a date and press **Continue to payment** with the times and purpose empty: each turns red with a message ("Choose a start time.", "Enter what the court is for.") and the start time is focused.
 - [ ] **My Reservations cards (design review)**: a confirmed future reservation has no "Confirmed" badge, only its large reference code; a pending one shows "Waiting for payment" and a **Continue to payment** button; a past one under **Past & closed** shows "Completed", an expired one "Expired", a cancelled one "Cancelled by the barangay".
 
 - [ ] **Public site wording (2026-11)**: signed out, the header buttons read **Create account** and **Log in**. The login dialog (desktop) and the login page (phone) share one text: title "Log in", "Log in to your barangay account.", "Username or email", "Forgot password?", "By logging in, you agree to our...", "or", **Create account**.
