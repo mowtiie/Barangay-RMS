@@ -92,7 +92,14 @@ function permission_modules(): array
             'actions' => [
                 'view'   => 'View pending registrations',
                 'decide' => 'Approve or reject a registration',
-                'walkin' => 'Register a resident in person (temporary password)',
+            ],
+        ],
+        'resident_walkin' => [
+            'label'   => 'Walk-in Registration',
+            'group'   => 'Records',
+            'route'   => '/modules/admin/walk-in-registration/index.php',
+            'actions' => [
+                'register' => 'Register a resident in person (temporary password)',
             ],
         ],
         'survey_review' => [
@@ -349,7 +356,7 @@ function permission_default_grants(): array
         $docreq,
         ['revenue.view', 'document_settings.edit'],
         ['barangay_settings.edit', 'blotter_reasons.edit', 'rejection_reasons.edit', 'civil_statuses.edit', 'religions.edit'],
-        ['resident_verification.view', 'resident_verification.decide', 'resident_verification.walkin'],
+        ['resident_verification.view', 'resident_verification.decide', 'resident_walkin.register'],
         ['survey_review.view', 'survey_review.decide'],
         // CBMR: the BHW enters and submits it; the Chairman and Secretary
         // review, print and can reopen a submitted one (the Secretary can
