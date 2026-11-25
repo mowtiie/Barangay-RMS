@@ -154,7 +154,7 @@ $message = get_message();
                         <div class="card-body">
                             <p>Give this to the resident now. The password is shown only this once and is not stored anywhere readable.</p>
                             <dl>
-                                <div class="detail-row"><dt>Website</dt><dd><?= esc(BASE_URL) ?></dd></div>
+                                <div class="detail-row"><dt>Website</dt><dd><?= esc((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? '') . BASE_URL) ?></dd></div>
                                 <div class="detail-row"><dt>Username</dt><dd><?= esc($slip['username']) ?></dd></div>
                                 <div class="detail-row"><dt>Temporary password</dt><dd class="walkin-password"><?= esc($slip['password']) ?></dd></div>
                             </dl>
