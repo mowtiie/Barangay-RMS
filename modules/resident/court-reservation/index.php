@@ -434,10 +434,14 @@ require __DIR__ . '/../portal/partials/header.php';
     @media (max-width: 380px) {
         .booking-time-row { grid-template-columns: 1fr; }
     }
-    .policy-group { margin-bottom: var(--spacing-16); }
-    .policy-group p { margin: 0 0 var(--spacing-8); line-height: 1.6; }
+    .policy-group { margin-bottom: var(--spacing-24); }
+    .policy-group p { margin: 0 0 var(--spacing-8); }
+    .policy-keypoints { list-style: none; margin: 0 0 var(--spacing-24); padding: var(--spacing-16); display: grid; gap: var(--spacing-12); border: 1px solid var(--color-border); border-left: 5px solid var(--alert-error-text); border-radius: var(--border-radius-md); background: var(--color-surface-2); }
+    .policy-keypoints li { display: flex; align-items: flex-start; gap: var(--spacing-12); }
+    .policy-keypoints__icon { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; background: var(--color-surface); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
+    .policy-keypoints strong { display: block; }
     #policy-short .btn-link { min-height: 44px; }
-    .policy-group h3 { font-size: var(--font-size-base); margin: 0 0 var(--spacing-8); }
+    .policy-group h3 { font-size: var(--font-size-large); margin: 0 0 var(--spacing-8); }
     /* The floating chatbot button shares the overlay's z-index and would sit on top of the dialog. */
     body:has(#policy-modal:not([hidden])) #chatbot { display: none; }
     .reservation-note { margin: var(--spacing-12) 0 0; font-size: 14px; line-height: 1.5; }
@@ -578,6 +582,11 @@ require __DIR__ . '/../portal/partials/header.php';
 // ---------------------------------------------------------------------
 $policy_groups = court_policy_groups();
 $policy_seen = ($_SESSION['court_policy_seen'] ?? '') === court_policy_hash();
+$key_points = [
+    ['&#128179;', 'Pay in full now', 'The ₱' . peso_plain($court_fee) . ' fee is paid when you book.'],
+    ['&#128683;', 'No refund at your request', 'You cannot cancel it yourself. Only the barangay can cancel.'],
+    ['&#9201;&#65039;', 'Your time is held for ' . court_payment_window_minutes() . ' minutes', 'If you have not paid by then, someone else can book it.'],
+];
 ?>
 <div class="modal-overlay" id="policy-modal" hidden>
     <div class="modal modal--document" role="dialog" aria-modal="true" aria-labelledby="policy-title">
@@ -587,6 +596,14 @@ $policy_seen = ($_SESSION['court_policy_seen'] ?? '') === court_policy_hash();
         </div>
 
         <div class="modal-document-body" id="policy-body" tabindex="0" aria-label="Reservation policy text">
+            <ul class="policy-keypoints" aria-label="Key points">
+                <?php foreach ($key_points as [$icon, $title, $detail]): ?>
+                    <li>
+                        <span class="policy-keypoints__icon" aria-hidden="true"><?= $icon ?></span>
+                        <span><strong><?= esc($title) ?></strong><?= esc($detail) ?></span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
             <?php foreach ($policy_groups as $heading => $points): ?>
                 <div class="policy-group">
                     <h3><?= esc($heading) ?></h3>

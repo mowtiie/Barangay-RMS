@@ -1148,8 +1148,9 @@ table[data-row-links] tbody tr[data-href] {
     flex: 1 1 auto;
     min-height: 0; /* lets the flex child shrink so overflow-y engages */
     overflow-y: auto;
-    padding: var(--spacing-16) var(--spacing-24);
-    line-height: 1.6;
+    padding: var(--spacing-16) max(var(--spacing-24), calc((100% - 68ch) / 2));
+    font-size: 16px;
+    line-height: 1.65;
 }
 
 /* Focused programmatically on open (so keyboard users can scroll it
