@@ -40,7 +40,7 @@ function fieldwork_members(PDO $pdo, int $household_id): array
 {
     $stmt = $pdo->prepare(
         "SELECT id, firstname, midname, lastname, dob, gender, position_in_family, family_no,
-                educational_attainment, employment_status
+                educational_attainment, employment_status, username, email, contact_no
          FROM resident_records
          WHERE household_id = ? AND archive IS NULL AND residency_status = 'Active'
          ORDER BY family_no, (position_in_family = 'Head') DESC, dob, id"

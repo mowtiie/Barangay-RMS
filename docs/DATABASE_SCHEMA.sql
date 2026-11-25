@@ -354,6 +354,7 @@ CREATE TABLE resident_records (
   email_verified_at DATETIME NULL,                          -- PROPOSED ADDITION (2026-10): email confirmed by a one-time code (docs/plans/OTP_PLAN.md)
   consent_version SMALLINT UNSIGNED NULL,                   -- PROPOSED ADDITION (2026-10-12): Terms/Privacy Policy version agreed to at registration (POLICY_VERSION)
   consent_at DATETIME NULL,                                 -- when; NULL = registered before consent tracking
+  guardian_consent_name VARCHAR(100) NULL,                  -- PROPOSED ADDITION (2026-11, census account setup): the parent or guardian who agreed for a child (migrate-resident-walkin.php)
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
   archive DATETIME NULL,

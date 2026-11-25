@@ -1,6 +1,6 @@
 <?php
 /**
- * First login after being registered in person at the Barangay Hall (DEFENSE_FEEDBACK_PLAN.md G7): the resident replaces the
+ * First login after being registered in person (DEFENSE_FEEDBACK_PLAN.md G7): the resident replaces the
  * temporary password before any portal page opens. require_resident_login() sends them here while
  * $_SESSION['resident_password_pending'] is set (create_session()).
  */
@@ -67,7 +67,7 @@ $message = get_message();
 <body>
     <div class="login-card">
         <h1 style="font-size:24px;">Choose your own password</h1>
-        <p class="text-muted">The Barangay Hall gave you a temporary password. Replace it now to continue.</p>
+        <p class="text-muted">You were given a temporary password when you registered in person. Replace it now to continue.</p>
 
         <?php if ($message): ?>
             <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>" role="alert"><?= esc($message['text']) ?></div>

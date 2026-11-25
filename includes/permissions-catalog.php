@@ -94,6 +94,14 @@ function permission_modules(): array
                 'decide' => 'Approve or reject a registration',
             ],
         ],
+        'census_account' => [
+            'label'   => 'Census Website Accounts',
+            'group'   => 'Census',
+            'route'   => '/modules/admin/survey-rounds/index.php',
+            'actions' => [
+                'register' => "Set up a resident's website account during field work",
+            ],
+        ],
         'resident_walkin' => [
             'label'   => 'Walk-in Registration',
             'group'   => 'Records',
@@ -395,6 +403,8 @@ function permission_default_grants(): array
             // 2026-10-09: the BHW does the door-to-door sweep, so sees coverage and marks households (not open / close).
             'survey_rounds.view', 'survey_rounds.mark',
             'sitio_bhw.view',
+            // 2026-11 (user decision): the BHW sets up a resident's website account during field work. Not in the approved role table; confirm with the adviser.
+            'census_account.register',
         ],
     ];
 }

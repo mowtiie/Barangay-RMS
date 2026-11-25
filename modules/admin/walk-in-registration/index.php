@@ -141,7 +141,7 @@ $message = get_message();
             <div class="main-content">
                 <div class="page-header">
                     <h1>Register a Resident in Person</h1>
-                    <p class="text-muted">A resident at the Barangay Hall who wants a portal account. It is active right away.</p>
+                    <p class="text-muted">A resident who wants a website account, registered in person. It is active right away.</p>
                 </div>
 
                 <?php if ($message): ?>
