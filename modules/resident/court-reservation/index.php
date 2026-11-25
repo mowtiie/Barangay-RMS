@@ -440,7 +440,7 @@ require __DIR__ . '/../portal/partials/header.php';
     .policy-keypoints li { display: flex; align-items: flex-start; gap: var(--spacing-12); }
     .policy-keypoints__icon { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; background: var(--color-surface); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
     .policy-keypoints strong { display: block; }
-    #policy-short .btn-link { min-height: 44px; }
+    #policy-short .btn { min-height: 44px; }
     .policy-group h3 { font-size: var(--font-size-large); margin: 0 0 var(--spacing-8); }
     /* The floating chatbot button shares the overlay's z-index and would sit on top of the dialog. */
     body:has(#policy-modal:not([hidden])) #chatbot { display: none; }
@@ -615,13 +615,15 @@ $key_points = [
         </div>
 
         <div class="modal-document-body" id="policy-short" tabindex="0" aria-label="Key terms of the reservation policy" hidden>
-            <div class="policy-group">
-                <h3>Before you pay, remember</h3>
-                <?php foreach (array_merge(array_slice($policy_groups['Cancelling and refunds'], 0, 2), array_slice($policy_groups['Payment and confirmation'], 0, 1)) as $point): ?>
-                    <p><?= court_policy_html($point) ?></p>
+            <ul class="policy-keypoints" aria-label="Key points">
+                <?php foreach ($key_points as [$icon, $title, $detail]): ?>
+                    <li>
+                        <span class="policy-keypoints__icon" aria-hidden="true"><?= $icon ?></span>
+                        <span><strong><?= esc($title) ?></strong><?= esc($detail) ?></span>
+                    </li>
                 <?php endforeach; ?>
-            </div>
-            <button type="button" class="btn-link" id="policy-show-full">Read the full policy</button>
+            </ul>
+            <button type="button" class="btn btn-secondary" id="policy-show-full">Read the full policy</button>
         </div>
 
         <div class="modal-document-footer">
@@ -733,7 +735,7 @@ $key_points = [
                 progress.hidden = true;
                 shortBox.hidden = false;
                 agreeBtn.disabled = false;
-                hint.textContent = 'You agreed to this policy earlier in this session. Please confirm again for this reservation.';
+                hint.textContent = 'You agreed to this policy earlier in this session. Please confirm again.';
                 shortBox.focus();
             } else {
                 showFullText();
