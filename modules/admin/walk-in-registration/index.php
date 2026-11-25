@@ -9,7 +9,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/input-validation.php';
 require_once __DIR__ . '/../../../includes/resident-registration.php';
 
-require_permission('resident_verification.walkin');
+require_permission('resident_walkin.register');
 
 $errors = [];
 $old = ['firstname' => '', 'midname' => '', 'lastname' => '', 'email' => '', 'contact_no' => '', 'username' => '', 'id_document_type' => '', 'id_document_other' => ''];
@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'name' => trim($firstname . ' ' . ($midname ?? '') . ' ' . $lastname),
                 'username' => $username, 'email' => $email, 'password' => $temp, 'at' => time(),
             ];
-            redirect('walk-in.php?done=1');
+            redirect('index.php?done=1');
         }
         $errors[] = $created['error'];
     }
@@ -106,6 +106,10 @@ $message = get_message();
     <style>
         .walkin-slip { max-width: 520px; }
         .walkin-slip dd { font-size: var(--font-size-large); }
+        .confirm-block { grid-column: 1 / -1; border: 1px solid var(--color-border); border-radius: var(--border-radius-md); padding: var(--spacing-12) var(--spacing-16); margin: 0; }
+        .confirm-block legend { padding: 0 var(--spacing-8); font-weight: var(--font-weight-bold); }
+        .check-row { display: flex; align-items: flex-start; gap: var(--spacing-12); padding: var(--spacing-8) 0; cursor: pointer; }
+        .check-row input { flex: 0 0 auto; width: 20px; height: 20px; margin: 0; }
         .walkin-password { font-family: monospace; font-size: 1.5rem; letter-spacing: 0.08em; }
         @media print {
             .navbar, .sidebar, .no-print, .alert { display: none !important; }
@@ -118,13 +122,12 @@ $message = get_message();
         <?php render_admin_navbar(); ?>
 
         <div class="admin-layout">
-            <?php render_admin_sidebar('resident_verification'); ?>
+            <?php render_admin_sidebar('resident_walkin'); ?>
 
             <div class="main-content">
-                <a href="index.php" class="back-link no-print">&larr; Resident Verification</a>
                 <div class="page-header">
                     <h1>Register a Resident in Person</h1>
-                    <p class="text-muted">For a resident at the Barangay Hall who wants a portal account. Check their original ID first. The account is active right away and they choose their own password at first login.</p>
+                    <p class="text-muted">A resident at the Barangay Hall who wants a portal account. It is active right away.</p>
                 </div>
 
                 <?php if ($message): ?>
@@ -144,7 +147,7 @@ $message = get_message();
                             <p class="text-muted">At first login they enter a code we email to <?= esc($slip['email']) ?>, then must replace this password.</p>
                             <div class="no-print" style="display:flex; gap:var(--spacing-8); flex-wrap:wrap;">
                                 <button type="button" class="btn btn-secondary" onclick="window.print()">Print slip</button>
-                                <a href="walk-in.php" class="btn btn-primary">Register another resident</a>
+                                <a href="index.php" class="btn btn-primary">Register another resident</a>
                             </div>
                         </div>
                     </div>
@@ -155,7 +158,7 @@ $message = get_message();
                         </ul></div>
                     <?php endif; ?>
 
-                    <form method="post" action="walk-in.php" class="form-grid" data-warn-unsaved data-required-blur autocomplete="off">
+                    <form method="post" action="index.php" class="form-grid" data-warn-unsaved data-required-blur autocomplete="off">
                         <?= csrf_input() ?>
                         <div class="form-group">
                             <label for="firstname">First name *</label>
@@ -197,14 +200,15 @@ $message = get_message();
                             <input type="text" id="id_document_other" name="id_document_other" class="form-input" maxlength="40" value="<?= esc($old['id_document_other']) ?>">
                         </div>
 
-                        <div class="form-group" style="grid-column:1 / -1;">
-                            <label><input type="checkbox" name="id_checked" value="1" <?= !empty($_POST['id_checked']) ? 'checked' : '' ?>> I checked the resident's original ID and it matches them.</label>
-                            <label><input type="checkbox" name="consent_shown" value="1" <?= !empty($_POST['consent_shown']) ? 'checked' : '' ?>> The resident read and agreed to the Terms of Service and Privacy Policy.</label>
-                        </div>
+                        <fieldset class="confirm-block">
+                            <legend>Confirm before creating</legend>
+                            <label class="check-row"><input type="checkbox" name="id_checked" value="1" <?= !empty($_POST['id_checked']) ? 'checked' : '' ?>><span>I checked the resident's original ID and it matches them.</span></label>
+                            <label class="check-row"><input type="checkbox" name="consent_shown" value="1" <?= !empty($_POST['consent_shown']) ? 'checked' : '' ?>><span>The resident read and agreed to the Terms of Service and Privacy Policy.</span></label>
+                        </fieldset>
 
                         <div class="form-actions" style="grid-column:1 / -1;">
-                            <button type="submit" class="btn btn-primary">Create account</button>
-                            <a href="index.php" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary" id="walkin-submit" disabled>Create account</button>
+                            <a href="../resident-verification/index.php" class="btn btn-secondary">Cancel</a>
                         </div>
                     </form>
                 <?php endif; ?>
@@ -221,6 +225,12 @@ $message = get_message();
             function toggle() { var o = type.value === 'Other'; group.hidden = !o; other.required = o; }
             type.addEventListener('change', toggle);
             toggle();
+            var form = type.form;
+            var submit = document.getElementById('walkin-submit');
+            function ready() { submit.disabled = !(form.checkValidity() && form.id_checked.checked && form.consent_shown.checked); }
+            form.addEventListener('input', ready);
+            form.addEventListener('change', ready);
+            ready();
         })();
     </script>
     <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>

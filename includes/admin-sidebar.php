@@ -44,6 +44,7 @@ function admin_nav_items(): array
             ['key' => 'resident_verification', 'label' => 'Resident Verification', 'path' => '/modules/admin/resident-verification/index.php', 'visible' => has_permission('resident_verification.view')],
             ['key' => 'residents', 'label' => 'Residents', 'path' => '/modules/admin/residents/index.php', 'visible' => has_permission('residents.view')],
             ['key' => 'revenue', 'label' => 'Revenue', 'path' => '/modules/admin/revenue/index.php', 'visible' => has_permission('revenue.view')],
+            ['key' => 'resident_walkin', 'label' => 'Walk-in Registration', 'path' => '/modules/admin/walk-in-registration/index.php', 'visible' => has_permission('resident_walkin.register')],
         ]],
 
         ['key' => 'reports', 'label' => 'Reports', 'children' => [
@@ -90,6 +91,7 @@ function nav_icon(string $key): string
     $paths = match ($key) {
         'residents'             => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
         'resident_verification' => '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/>',
+        'resident_walkin'       => '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>',
         'survey_review'         => '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
         'officials'             => '<circle cx="12" cy="8" r="6"/><path d="M15.5 12.5L18 22l-6-3-6 3 2.5-9.5"/>',
         'households'            => '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',

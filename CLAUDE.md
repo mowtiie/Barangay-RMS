@@ -84,6 +84,7 @@ work here; the System Administrator does NOT (see the role table above).
 - 2.2 Resident Records  Chairman + Secretary
   - 2.2.1 Resident Verification (staff queue: ID review, approve/reject)
   - 2.2.2 Census Review & BHW Intake (staff review, Verify & Merge)
+- 2.2.3 Walk-in Registration *(new, 2026-11, defense panel G7)*  own module (`modules/admin/walk-in-registration/`, `resident_walkin.register`, Chairman + Secretary, not BHW): registers a resident at the hall, Verified at once, temporary password + forced change at first login (`resident_records.must_change_password`, not in the approved data dictionary, confirm with adviser)
 - 2.3 Document Request (Walk-in Issuance + Issued Documents, QR generation)  Chairman + Secretary
   > REVISION (2026-10, per adviser): no staff review  online requests
   > issue instantly (free, or when PayMongo confirms payment), walk-ins
