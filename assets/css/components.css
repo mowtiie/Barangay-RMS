@@ -1187,6 +1187,40 @@ table[data-row-links] tbody tr[data-href] {
     color: var(--color-text-light);
 }
 
+.modal-document-hint.is-done {
+    color: var(--alert-success-text);
+    font-weight: var(--font-weight-bold);
+}
+
+/* Reading progress under the header; the dialog's script sets the inner bar's width. */
+.modal-progress {
+    flex: 0 0 auto;
+    height: 4px;
+    background-color: var(--color-border);
+}
+
+.modal-progress[hidden] {
+    display: none;
+}
+
+.modal-progress span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background-color: var(--color-primary-light);
+    transition: width 0.15s ease-out;
+}
+
+.modal-progress.is-done span {
+    background-color: var(--color-success);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal-progress span {
+        transition: none;
+    }
+}
+
 /* A disabled button must read as unavailable everywhere (Register, I Agree, ...). */
 .btn:disabled:not(.is-submitting) {
     opacity: 0.45;

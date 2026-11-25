@@ -595,6 +595,8 @@ $key_points = [
             <p class="form-help" id="policy-lead">Cancellation, rescheduling and refunds for court reservations.</p>
         </div>
 
+        <div class="modal-progress" id="policy-progress" aria-hidden="true" hidden><span></span></div>
+
         <div class="modal-document-body" id="policy-body" tabindex="0" aria-label="Reservation policy text">
             <ul class="policy-keypoints" aria-label="Key points">
                 <?php foreach ($key_points as [$icon, $title, $detail]): ?>
@@ -676,6 +678,7 @@ $key_points = [
         var shortBox = document.getElementById('policy-short');
         var lead = document.getElementById('policy-lead');
         var hint = document.getElementById('policy-hint');
+        var progress = document.getElementById('policy-progress');
         var closeBtn = document.getElementById('policy-close');
         var agreeBtn = document.getElementById('policy-agree');
         var showFull = document.getElementById('policy-show-full');
@@ -692,10 +695,16 @@ $key_points = [
         }
 
         function refresh() {
+            progress.hidden = !accepting || body.hidden;
             if (!accepting || body.hidden) { return; }
             if (!scrolledToEnd && reachedEnd()) { scrolledToEnd = true; }
+            var room = body.scrollHeight - body.clientHeight;
+            var share = scrolledToEnd || room <= 0 ? 1 : Math.min(1, body.scrollTop / room);
+            progress.firstElementChild.style.width = Math.round(share * 100) + '%';
+            progress.classList.toggle('is-done', scrolledToEnd);
+            hint.classList.toggle('is-done', scrolledToEnd);
             agreeBtn.disabled = !scrolledToEnd;
-            hint.textContent = scrolledToEnd ? 'You can now agree and continue to payment.' : 'Scroll to the end of the policy to continue.';
+            hint.textContent = scrolledToEnd ? 'You have read the whole policy. You can now agree and pay.' : 'Scroll to the end of the policy to continue.';
         }
 
         function showFullText() {
@@ -718,8 +727,10 @@ $key_points = [
                 : 'Cancellation, rescheduling and refunds for court reservations.';
             modal.hidden = false;
             document.body.style.overflow = 'hidden';
+            hint.classList.remove('is-done');
             if (accepting && seenBefore) {
                 body.hidden = true;
+                progress.hidden = true;
                 shortBox.hidden = false;
                 agreeBtn.disabled = false;
                 hint.textContent = 'You agreed to this policy earlier in this session. Please confirm again for this reservation.';
