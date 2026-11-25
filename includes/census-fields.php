@@ -284,10 +284,11 @@ function census_display_value(string $key, $value): string
  * @param callable $val        fn(string $key): mixed, current value (same closure the form uses)
  * @param string   $group_attr extra attributes for each .form-group (the intake lays them out in a flex row)
  */
-function render_census_extra_fields(callable $val, string $group_attr = ''): void
+function render_census_extra_fields(callable $val, string $group_attr = '', string $part = 'all'): void
 {
     $e = static fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
     ?>
+    <?php if ($part === 'all' || $part === 'work'): ?>
     <div class="form-group" <?= $group_attr ?>>
         <label for="employment_status">Employment status</label>
         <select id="employment_status" name="employment_status" class="form-select">
@@ -307,7 +308,9 @@ function render_census_extra_fields(callable $val, string $group_attr = ''): voi
         </select>
         <small class="text-muted">The highest level reached. Choose &ldquo;undergraduate&rdquo; if they did not finish it.</small>
     </div>
-    <div class="census-sub" <?= $group_attr ?>>Household</div>
+    <?php endif; ?>
+    <?php if ($part === 'all'): ?><div class="census-sub" <?= $group_attr ?>>Household</div><?php endif; ?>
+    <?php if ($part === 'all' || $part === 'family'): ?>
     <div class="form-group" <?= $group_attr ?>>
         <label for="position_in_family">Role in the family</label>
         <select id="position_in_family" name="position_in_family" class="form-select">
@@ -322,7 +325,9 @@ function render_census_extra_fields(callable $val, string $group_attr = ''): voi
         <input type="number" id="family_no" name="family_no" class="form-input" min="1" max="<?= FAMILY_NO_MAX ?>" value="<?= $e((string) $val('family_no') !== '' ? $val('family_no') : '1') ?>">
         <small class="text-muted">1 unless a second family lives in the same household (then 2).</small>
     </div>
-    <div class="census-sub" <?= $group_attr ?>>Do any of these apply to you?</div>
+    <?php endif; ?>
+    <?php if ($part === 'all'): ?><div class="census-sub" <?= $group_attr ?>>Do any of these apply to you?</div><?php endif; ?>
+    <?php if ($part === 'all' || $part === 'sectors'): ?>
     <div class="census-checks" <?= $group_attr ?>>
         <?php foreach (SECTOR_FLAGS as $flag => $label): ?>
             <label class="check-row">
@@ -331,6 +336,8 @@ function render_census_extra_fields(callable $val, string $group_attr = ''): voi
             </label>
         <?php endforeach; ?>
     </div>
+    <?php endif; ?>
+    <?php if ($part === 'all' || $part === 'family'): ?>
     <style>
         .census-sub { grid-column: 1 / -1; margin: var(--spacing-8) 0 var(--spacing-12); padding-top: var(--spacing-16); border-top: 1px solid var(--p-border, var(--color-border)); font-size: 15px; font-weight: var(--font-weight-bold); }
         .census-checks { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-8) var(--spacing-16); margin-bottom: var(--spacing-16); }
@@ -339,6 +346,7 @@ function render_census_extra_fields(callable $val, string $group_attr = ''): voi
         .census-checks .check-row input { flex: 0 0 auto; width: 22px; height: 22px; margin: 0; accent-color: var(--p-btn, var(--color-success)); }
         .census-checks .check-row:has(input:checked) { background: var(--alert-success-bg); border-color: var(--color-success); }
     </style>
+    <?php endif; ?>
     <?php
 }
 
