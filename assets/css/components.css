@@ -1236,6 +1236,17 @@ table[data-row-links] tbody tr[data-href] {
     filter: grayscale(0.4);
 }
 
+/* Locked "I agree": keep its colour and label readable, and mark it with a lock instead of a washed-out look. */
+.modal--document .btn-primary:disabled:not(.is-submitting) {
+    opacity: 0.7;
+    filter: none;
+}
+
+.modal--document .btn-primary:disabled::before {
+    content: "\1F512";
+    margin-right: var(--spacing-8);
+}
+
 .modal-document-body[hidden],
 .modal--document .btn[hidden] {
     display: none; /* .btn's inline-flex would otherwise beat [hidden] */
