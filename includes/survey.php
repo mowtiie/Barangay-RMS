@@ -560,9 +560,8 @@ function render_survey_photo_field(string $who = 'your', bool $bare = false): vo
     <<?= $bare ? 'div' : 'fieldset' ?> class="survey-photo<?= $bare ? ' survey-photo--bare' : '' ?>">
         <?php if (!$bare): ?><legend>ID photo (optional)</legend><?php endif; ?>
         <p class="text-muted" style="margin-top:0;">
-            Used for <?= esc($who) ?> Barangay ID once barangay staff have checked it. A clear, recent photo of
-            the face only: plain light background, facing the camera, no hat or sunglasses, no filters.
-            JPG, PNG, or WebP, up to <?= (int) (MAX_UPLOAD_SIZE / 1024 / 1024) ?> MB.
+            For <?= esc($who) ?> Barangay ID. A clear, recent face photo on a plain light background, no hat or filters.
+            JPG, PNG or WebP, up to <?= (int) (MAX_UPLOAD_SIZE / 1024 / 1024) ?> MB.
         </p>
         <div class="survey-photo__row">
             <img class="survey-photo__preview" alt="" data-photo-preview hidden>
