@@ -135,7 +135,8 @@ function walkin_candidates(PDO $pdo, string $firstname, string $lastname): array
  * by a code: it stays unverified until the resident's first login code arrives there.
  * $r: firstname, midname, lastname, email, contact_no, username, id_document_type, temp_password, staff_id, and
  * optionally link_id: an existing record with no account (see walkin_candidates()) that receives the account instead of a new row,
- * guardian (who agreed for a child; only with link_id) and context (extra words for the Audit Trail, e.g. "during field work").
+ * guardian (who agreed for a child), new_record (dob, gender, household_id, sitio: creates the person's record and the account
+ * together, for someone met during field work who is not on file) and context (extra words for the Audit Trail, e.g. "during field work").
  *
  * @return array{ok: bool, id?: int, error?: string}
  */
@@ -171,6 +172,28 @@ function walkin_register_create(PDO $pdo, array $r): array
         }
         log_activity($r['staff_id'], "Registered a portal account in person for existing resident record #$link_id" . (!empty($r['context']) ? ' ' . $r['context'] : '') . (!empty($r['guardian']) ? " with a guardian's consent" : '') . ' (ID checked: ' . $r['id_document_type'] . ', temporary password issued)');
         return ['ok' => true, 'id' => $link_id];
+    }
+
+    if (!empty($r['new_record'])) {
+        $n = $r['new_record'];
+        try {
+            $pdo->prepare(
+                'INSERT INTO resident_records
+                    (firstname, midname, lastname, dob, gender, household_id, sitio, email, contact_no, username, password, must_change_password,
+                     id_document_type, verification_status, verified_by, verified_date, consent_version, consent_at, guardian_consent_name, date_added)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, NOW(), ?, NOW(), ?, NOW())'
+            )->execute([
+                $r['firstname'], $r['midname'], $r['lastname'], $n['dob'], $n['gender'], $n['household_id'], $n['sitio'] ?: null,
+                $r['email'], $r['contact_no'], $r['username'], hash_password($r['temp_password']), $r['id_document_type'],
+                VERIFICATION_VERIFIED, $r['staff_id'], POLICY_VERSION, ($r['guardian'] ?? null) ?: null,
+            ]);
+        } catch (PDOException $e) {
+            error_log('Census new resident and account failed: ' . $e->getMessage());
+            return ['ok' => false, 'error' => 'Registration failed. Has the walk-in migration been run (scripts/migrations/migrate-resident-walkin.php)?'];
+        }
+        $id = (int) $pdo->lastInsertId();
+        log_activity($r['staff_id'], "Added resident #$id and registered a portal account in person" . (!empty($r['context']) ? ' ' . $r['context'] : '') . (!empty($r['guardian']) ? " with a guardian's consent" : '') . ' (ID checked: ' . $r['id_document_type'] . ', temporary password issued)');
+        return ['ok' => true, 'id' => $id];
     }
 
     try {

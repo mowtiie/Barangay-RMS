@@ -515,7 +515,7 @@ function handle_intake(): void
                 'last'         => $full_name,
                 'fw_round'     => (int) ($prev['fw_round'] ?? 0),
             ];
-            redirect('bhw-intake.php', "Saved $full_name. Add the next member below." . ($similar || $match ? ' Note: someone similar is already on file, so the Secretary will compare them.' : ''), 'success');
+            redirect('bhw-intake.php?form=1', "Saved $full_name. Add the next member below." . ($similar || $match ? ' Note: someone similar is already on file, so the Secretary will compare them.' : ''), 'success');
         }
         $back_round = (int) ($_SESSION['intake_ctx']['fw_round'] ?? 0);
         unset($_SESSION['intake_ctx']);
