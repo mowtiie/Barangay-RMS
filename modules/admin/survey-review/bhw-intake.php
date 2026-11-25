@@ -75,7 +75,8 @@ $households = $can_pick_household
             <?php render_admin_sidebar('survey_review'); ?>
 
             <div class="main-content">
-                <p><a href="index.php" class="back-link">&larr; Back to census review</a></p>
+                <?php $to_household = $ctx && $lookup_round > 0; ?>
+                <p><a href="<?= $to_household ? esc('../survey-rounds/fieldwork.php?id=' . $lookup_round . '&household=' . (int) $ctx['household_id']) : 'index.php' ?>" class="back-link">&larr; <?= $to_household ? 'Back to the household' : 'Back to census review' ?></a></p>
                 <div class="page-header">
                     <h1>BHW Census Intake</h1>
                     <p class="text-muted">Encode a census for a resident you visited in person who can't submit it online themselves.</p>
@@ -91,7 +92,7 @@ $households = $can_pick_household
                     </div>
                 <?php endif; ?>
 
-                <?php if ($ctx): ?>
+                <?php if ($ctx && !$lookup): ?>
                     <div class="alert alert-info">
                         <strong>Adding members of one household.</strong>
                         <?= (int) $ctx['added'] ?> added so far<?= !empty($ctx['last']) ? ' (last: ' . esc($ctx['last']) . ')' : '' ?>.
@@ -151,7 +152,7 @@ $households = $can_pick_household
                         <h2>Not in the list?</h2>
                         <p class="text-muted">Add them as a new person.</p>
                         <div class="lk-actions">
-                            <a class="btn btn-primary" href="<?= esc($lookup_base) ?>new-member.php?<?= esc($lookup_q) ?>">Add person and create account</a>
+                            <a class="btn btn-primary" id="lk-add" href="<?= esc($lookup_base) ?>new-member.php?<?= esc($lookup_q) ?>">Add person and create account</a>
                             <a class="btn btn-secondary" href="bhw-intake.php?form=1">Add through the census form only</a>
                         </div>
                         <p class="text-muted"><small>The first adds them to the records at once with a website account. The second sends them to the Secretary for review, with no account yet.</small></p>
@@ -164,6 +165,9 @@ $households = $can_pick_household
                         rows.forEach(function (r) {
                             r.addEventListener('click', function () {
                                 rows.forEach(function (x) { x.setAttribute('aria-pressed', x === r ? 'true' : 'false'); });
+                                var add = document.getElementById('lk-add');
+                                add.classList.remove('btn-primary');
+                                add.classList.add('btn-secondary');
                                 panels.forEach(function (p) { p.hidden = p.dataset.panel !== r.dataset.member; });
                                 var open = document.querySelector('.lk-panel:not([hidden])');
                                 if (open) { open.scrollIntoView({ block: 'nearest' }); }
