@@ -149,6 +149,10 @@ steps 2–4 actually happens live.
       messages. With everything filled it opens the **Reservation Policy**
       dialog: **I agree and pay** stays locked until the text is scrolled to
       the end; Cancel, Esc or a click outside closes it without booking.
+      The header shows the date, time and total; a key points strip leads the
+      text; a progress bar fills as you scroll and the hint turns green when
+      the button unlocks. On a phone the buttons stack full width, main action
+      on top.
 - [ ] **I agree and pay** → this same tab goes straight to the PayMongo checkout. Use its
       back arrow: **My Reservations** (a tab beside **Reserve the Court**) shows
       it as **Pending Payment** with a full-width **Continue to payment** button
