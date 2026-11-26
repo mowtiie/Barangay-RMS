@@ -60,6 +60,36 @@ function register_pending_store(array $data): void
 }
 
 /**
+ * Whether the username or email is free. A rejected registration does not keep its email: the same email registering
+ * again takes over that row (reuse_id) and goes back in the queue, so the person need not wait for the data retention
+ * job to delete it. A rejected row matched only by username still blocks, since that may be someone else's.
+ *
+ * @return array{error: ?string, reuse_id: ?int}
+ */
+function register_conflict(PDO $pdo, string $username, string $email, int $except_id = 0): array
+{
+    $stmt = $pdo->prepare('SELECT id, username, email, verification_status FROM resident_records WHERE (username = ? OR email = ?) AND id <> ?');
+    $stmt->execute([$username, $email, $except_id]);
+    $rows = $stmt->fetchAll();
+
+    $reuse_id = null;
+    foreach ($rows as $row) {
+        if ($row['verification_status'] === VERIFICATION_REJECTED && $row['username'] !== null
+            && strcasecmp((string) $row['email'], $email) === 0) {
+            $reuse_id = (int) $row['id'];
+        }
+    }
+    foreach ($rows as $row) {
+        if ((int) $row['id'] === $reuse_id) {
+            continue;
+        }
+        return ['error' => strcasecmp((string) $row['username'], $username) === 0
+            ? 'That username is already taken.' : 'That email is already registered.', 'reuse_id' => null];
+    }
+    return ['error' => null, 'reuse_id' => $reuse_id];
+}
+
+/**
  * Creates the account. $r: firstname, midname, lastname, email, contact_no, username, pw_hash, id_document_type,
  * id_document_path (relative to uploads/), optional id_screening (result of screen_id_document()).
  *
@@ -67,11 +97,12 @@ function register_pending_store(array $data): void
  */
 function register_create(PDO $pdo, array $r, bool $email_verified): array
 {
-    $dup = $pdo->prepare('SELECT username, email FROM resident_records WHERE username = ? OR email = ? LIMIT 1');
-    $dup->execute([$r['username'], $r['email']]);
-    if ($row = $dup->fetch()) {
-        return ['ok' => false, 'error' => strcasecmp($row['username'] ?? '', $r['username']) === 0
-            ? 'That username is already taken.' : 'That email is already registered.'];
+    $conflict = register_conflict($pdo, $r['username'], $r['email']);
+    if ($conflict['error'] !== null) {
+        return ['ok' => false, 'error' => $conflict['error']];
+    }
+    if ($conflict['reuse_id'] !== null) {
+        return register_again($pdo, $conflict['reuse_id'], $r, $email_verified);
     }
 
     try {
@@ -95,6 +126,56 @@ function register_create(PDO $pdo, array $r, bool $email_verified): array
     id_screening_save($pdo, $id, $r['id_screening'] ?? null);
     log_resident_activity($id, 'Registered and agreed to the Terms of Service and Privacy Policy (version ' . POLICY_VERSION . ')');
     error_log('New resident registration (pending verification): username=' . $r['username'] . ', resident_records.id=' . $id);
+    return ['ok' => true, 'id' => $id];
+}
+
+/**
+ * The same email registering again after a rejection: the rejected row is overwritten and goes back to Pending. The old
+ * ID photo and its screening result are deleted, since only the new one is reviewed.
+ *
+ * @return array{ok: bool, id?: int, error?: string}
+ */
+function register_again(PDO $pdo, int $id, array $r, bool $email_verified): array
+{
+    $old = $pdo->prepare('SELECT id_document_path FROM resident_records WHERE id = ? AND verification_status = ?');
+    $old->execute([$id, VERIFICATION_REJECTED]);
+    $old_path = $old->fetchColumn();
+
+    try {
+        $pdo->beginTransaction();
+        id_screening_erase($pdo, $id);
+        $upd = $pdo->prepare(
+            'UPDATE resident_records
+             SET firstname = ?, midname = ?, lastname = ?, email = ?, contact_no = ?, username = ?, password = ?,
+                 id_document_type = ?, id_document_path = ?, verification_status = ?, verified_by = NULL, verified_date = NULL,
+                 rejection_reason = NULL, email_verified_at = IF(? = 1, NOW(), NULL), consent_version = ?, consent_at = NOW(),
+                 date_modified = NOW()
+             WHERE id = ? AND verification_status = ?'
+        );
+        $upd->execute([
+            $r['firstname'], $r['midname'], $r['lastname'], $r['email'], $r['contact_no'], $r['username'], $r['pw_hash'],
+            $r['id_document_type'], $r['id_document_path'], VERIFICATION_PENDING, $email_verified ? 1 : 0, POLICY_VERSION,
+            $id, VERIFICATION_REJECTED,
+        ]);
+        if ($upd->rowCount() === 0) {
+            $pdo->rollBack();
+            return ['ok' => false, 'error' => 'That email is already registered.'];
+        }
+        $pdo->commit();
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('Resident re-registration failed: ' . $e->getMessage());
+        return ['ok' => false, 'error' => 'Registration failed. Please try again.'];
+    }
+
+    if ($old_path && $old_path !== $r['id_document_path'] && str_starts_with((string) $old_path, 'id-verification/') && !str_contains((string) $old_path, '..')) {
+        @unlink(register_uploads_dir() . $old_path);
+    }
+    id_screening_save($pdo, $id, $r['id_screening'] ?? null);
+    log_resident_activity($id, 'Registered again after a rejected registration and agreed to the Terms of Service and Privacy Policy (version ' . POLICY_VERSION . ')');
+    error_log('Resident re-registration (pending verification): username=' . $r['username'] . ', resident_records.id=' . $id);
     return ['ok' => true, 'id' => $id];
 }
 
@@ -143,11 +224,21 @@ function walkin_candidates(PDO $pdo, string $firstname, string $lastname): array
 function walkin_register_create(PDO $pdo, array $r): array
 {
     $link_id = (int) ($r['link_id'] ?? 0);
-    $dup = $pdo->prepare('SELECT username, email FROM resident_records WHERE (username = ? OR email = ?) AND id <> ? LIMIT 1');
-    $dup->execute([$r['username'], $r['email'], $link_id]);
-    if ($row = $dup->fetch()) {
-        return ['ok' => false, 'error' => strcasecmp((string) $row['username'], $r['username']) === 0
-            ? 'That username is already taken.' : 'That email is already registered.'];
+    $conflict = register_conflict($pdo, $r['username'], $r['email'], $link_id);
+    if ($conflict['error'] !== null) {
+        return ['ok' => false, 'error' => $conflict['error']];
+    }
+    if ($conflict['reuse_id'] !== null) {
+        // A rejected online registration holds this email. Staff have now checked the ID in person, so that row gives up
+        // the email (the retention job still deletes it later). Its username stays taken until then.
+        $held = $pdo->prepare('SELECT username FROM resident_records WHERE id = ?');
+        $held->execute([$conflict['reuse_id']]);
+        if (strcasecmp((string) $held->fetchColumn(), $r['username']) === 0) {
+            return ['ok' => false, 'error' => 'That username is still held by a rejected online registration. Choose another username.'];
+        }
+        $pdo->prepare('UPDATE resident_records SET email = NULL, date_modified = NOW() WHERE id = ? AND verification_status = ?')
+            ->execute([$conflict['reuse_id'], VERIFICATION_REJECTED]);
+        log_activity($r['staff_id'], "Released the email of rejected resident registration #{$conflict['reuse_id']} for an in-person registration");
     }
 
     if ($link_id > 0) {

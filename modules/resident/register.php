@@ -153,31 +153,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'You must read and accept both the Terms of Service and the Privacy Policy to register.';
     }
 
-    // Check the username isn't already taken. This is a courtesy check
-    // for a friendly error message, the UNIQUE constraint on
-    // resident_records.username (see docs/DATABASE_SCHEMA.sql) is the
-    // real backstop, since two people could theoretically submit the
-    // same username in the split second between this check and the
-    // INSERT below (a race condition). We still catch that below.
-    if (empty($errors)) {
-        $stmt = $pdo->prepare('SELECT id FROM resident_records WHERE username = ?');
-        $stmt->execute([$username]);
-        if ($stmt->fetch()) {
-            $errors[] = 'That username is already taken.';
-        }
-    }
-
-    // Same courtesy check for email (2026-09), resident_records.email is
-    // now UNIQUE too (scripts/migrations/migrate-resident-email-unique.php), since
-    // the portal login accepts either username or email and needs each
-    // to resolve to exactly one account. Same race-condition caveat as
-    // username above; the INSERT's catch block below is the real backstop.
-    if (empty($errors)) {
-        $stmt = $pdo->prepare('SELECT id FROM resident_records WHERE email = ?');
-        $stmt->execute([$email]);
-        if ($stmt->fetch()) {
-            $errors[] = 'That email is already registered.';
-        }
+    // Courtesy check for a friendly message; the UNIQUE constraints on username and email are the real backstop.
+    // A rejected registration's email may register again (register_conflict()).
+    if (empty($errors) && ($taken = register_conflict($pdo, $username, $email)['error'])) {
+        $errors[] = $taken;
     }
 
     if (empty($errors)) {
@@ -534,6 +513,7 @@ require __DIR__ . '/partials/header.php';
                             </option>
                         <?php endforeach; ?>
                     </select>
+                    <span class="form-help" id="id-senior-help" hidden>The OSCA card or a screenshot of your Digital NSCID from the eGov PH app (<a href="https://www.ncsc.gov.ph/ncsid" target="_blank" rel="noopener noreferrer">how to get it</a>) are both accepted.</span>
                 </div>
 
                 <div class="form-group" id="id-other-group" hidden>
@@ -574,6 +554,8 @@ require __DIR__ . '/partials/header.php';
             </p>
         </div>
 
+        <div class="modal-progress" id="consent-progress" aria-hidden="true"><span></span></div>
+
         <div class="modal-document-body" data-consent-doc="terms" data-title="Terms of Service" tabindex="0" aria-label="Terms of Service text">
             <?php require __DIR__ . '/partials/terms-content.php'; ?>
         </div>
@@ -601,6 +583,7 @@ require __DIR__ . '/partials/header.php';
             var isOther = idType.value === 'Other';
             idOtherGroup.hidden = !isOther;
             idOther.required = isOther;
+            document.getElementById('id-senior-help').hidden = idType.value !== 'Senior Citizen ID';
         }
         idType.addEventListener('change', toggleIdOther);
         toggleIdOther();
@@ -666,6 +649,7 @@ require __DIR__ . '/partials/header.php';
         var hintEl = document.getElementById('consent-hint');
         var agreeBtn = document.getElementById('consent-agree');
         var backBtn = document.getElementById('consent-back');
+        var progress = document.getElementById('consent-progress');
         var docs = [
             { el: modal.querySelector('[data-consent-doc="terms"]'), input: document.getElementById('accepted_terms') },
             { el: modal.querySelector('[data-consent-doc="privacy"]'), input: document.getElementById('accepted_privacy') }
@@ -693,6 +677,11 @@ require __DIR__ . '/partials/header.php';
             if (!d.read && reachedEnd(d.el)) {
                 d.read = true;
             }
+            var room = d.el.scrollHeight - d.el.clientHeight;
+            var share = d.read || room <= 0 ? 1 : Math.min(1, d.el.scrollTop / room);
+            progress.firstElementChild.style.width = Math.round(share * 100) + '%';
+            progress.classList.toggle('is-done', d.read);
+            hintEl.classList.toggle('is-done', d.read);
             agreeBtn.disabled = !d.read;
             hintEl.textContent = !d.read
                 ? 'Scroll to the end of the document to continue.'

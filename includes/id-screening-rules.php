@@ -31,7 +31,7 @@ const ID_SCREEN_RULES = [
         'number' => null,
     ],
     'Senior Citizen ID' => [
-        'keywords' => ['SENIOR CITIZEN', 'OFFICE OF THE SENIOR CITIZENS AFFAIRS', 'OSCA'],
+        'keywords' => ['SENIOR CITIZEN', 'OFFICE OF THE SENIOR CITIZENS AFFAIRS', 'OSCA', 'NSCID', 'EGOV'],
         'number' => null,
     ],
     'Other' => [
@@ -146,5 +146,11 @@ const ID_SCREEN_STAFF_STEPS = [
         'text' => "Look the person up in COMELEC's online Precinct Finder and compare the name and place of registration. A voter who is not found is not proof of anything, because the record may be under another spelling or place.",
         'url' => null,
         'link' => null,
+    ],
+    'Senior Citizen ID' => [
+        'button' => 'I checked the senior citizen ID',
+        'text' => "The resident may upload the OSCA card or a screenshot of the Digital NSCID from the eGov PH app; NCSC accepts both. NCSC has no public lookup, so check that the name and birth date match the registration and the holder is 60 or older. If in doubt, ask the resident to show the live Digital ID screen in the eGov PH app at the hall, or confirm with the OSCA.",
+        'url' => 'https://www.ncsc.gov.ph/ncsid',
+        'link' => 'Open the NCSC Digital NSCID page',
     ],
 ];
