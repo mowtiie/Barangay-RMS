@@ -641,7 +641,7 @@ CREATE TABLE document_request (
   revoked_at DATETIME NULL,
   revoked_by INT NULL,
   revoke_reason TEXT NULL,
-  fee_note VARCHAR(255) NULL,          -- walk-in: reason the amount was waived or changed
+  fee_note VARCHAR(255) NULL,          -- no longer filled: walk-in fees cannot be waived (f34d372)
   -- 2026-10 (adviser, not in the original data dictionary -- confirm):
   -- document_type.validity_months FROZEN at the moment this request was
   -- released (set once, in the same UPDATE that sets docreq_status to
