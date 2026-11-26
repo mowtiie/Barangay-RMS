@@ -277,8 +277,14 @@ other positions up to 5. The 4-year Secretary and Treasurer limit comes from the
 Government Code (Sections 394, 395), confirm with the adviser.
 
 ### 2.2 Resident Records
-Secretary can add/update/archive resident profiles; includes full
+Secretary can update/archive resident profiles; includes full
 personal info and a search function.
+
+> REVISION (2026-11, user decision): **no Add**. A resident enters the
+> records through Census Review (an online census or a BHW intake that the
+> Secretary verifies and merges), BHW Field Work, or 2.2.3 Walk-in
+> Registration; Resident Records only edits, weeds and archives them. The
+> approved proposal says add/update/archive, so confirm with the adviser.
 
 > NOTE (2026-10): the original proposal also listed "printable individual
 > profile sheets". That was **not built**: a resident's printed output is

@@ -147,9 +147,8 @@ $message = get_message();
                     ],
                 ]); ?>
 
-                <!-- SELECTION TOOLBAR: Add / Edit (1 row) / Archive (1+ rows) -->
+                <!-- SELECTION TOOLBAR: Edit (1 row) / Archive (1+ rows) -->
                 <?php render_list_toolbar([
-                    'add'    => ['label' => '+ Add Resident', 'href' => 'form.php'],
                     'single' => [
                         ['label' => 'View', 'href' => 'view.php?id={id}'],
                         ['label' => 'Edit', 'href' => 'form.php?id={id}'],
