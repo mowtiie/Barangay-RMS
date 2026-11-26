@@ -46,20 +46,20 @@ Rule of thumb: **`modules/` is what one page does; `includes/` is what many page
 
 ## 3. The most important idea: one request, start to finish
 
-Take "Secretary adds a resident". Learn this path once and every module reads the same.
+Take "Secretary edits a resident". Learn this path once and every module reads the same.
 
 ```
 1. Browser opens   modules/admin/residents/index.php     (the list)
-2. Clicks "+ Add"  modules/admin/residents/form.php      (loads the empty form)
-                   form.php includes _form.php           (the fields themselves)
-3. Presses Save    POST to controller.php?action=add     (the only file that writes)
+2. Ticks a row,    modules/admin/residents/form.php?id=N (loads that record into the form)
+   clicks "Edit"   form.php includes _form.php           (the fields themselves)
+3. Presses Save    POST to controller.php?action=edit    (the only file that writes)
 4. controller.php  - require_login()                      who are you?
                    - verify_csrf_token()                  is this really our form?
-                   - require_permission('residents.add')  are you allowed?
+                   - require_permission('residents.edit') are you allowed?
                    - validate_resident_input()            are the values acceptable?
-                   - INSERT with a prepared statement     save it
+                   - UPDATE with a prepared statement     save it
                    - log_activity()                       write to the audit trail
-                   - redirect(..., 'Resident added successfully.', 'success')
+                   - redirect(..., 'Resident updated successfully.', 'success')
 5. Browser lands   back on index.php, which shows the flash message
 ```
 
@@ -131,7 +131,7 @@ Two layers, both required:
 
 Hiding a menu link alone is never enough, because someone can type the URL. That is why every page checks again.
 
-Permissions are `module.action` strings such as `residents.add`. Their defaults live in `includes/permissions-catalog.php`. The Administrator can switch them per role in the browser at **Role Permissions** (stored in the `role_permissions` table). A stored row beats the default.
+Permissions are `module.action` strings such as `residents.edit`. Their defaults live in `includes/permissions-catalog.php`. The Administrator can switch them per role in the browser at **Role Permissions** (stored in the `role_permissions` table). A stored row beats the default.
 
 ## 7. The database in practice
 

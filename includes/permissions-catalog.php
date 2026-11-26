@@ -34,7 +34,8 @@ function permission_modules(): array
             'label'   => 'Residents',
             'group'   => 'Records',
             'route'   => '/modules/admin/residents/index.php',
-            'actions' => $crud + ['weed' => 'Mark as deceased or moved out', 'detail' => "View a resident's record (read-only)"],
+            // No Add: a resident enters through Census Review, BHW intake or Walk-in Registration (2026-11, user decision).
+            'actions' => ['view' => $crud['view'], 'edit' => $crud['edit'], 'archive' => $crud['archive'], 'weed' => 'Mark as deceased or moved out', 'detail' => "View a resident's record (read-only)"],
         ],
         'households' => [
             'label'   => 'Households',
@@ -358,7 +359,7 @@ function permission_default_grants(): array
     // Chairman's grant FROM Secretary's instead of maintaining two lists
     // that can drift apart (see 2026-09-19 RBAC review).
     $secretary_grants = array_merge(
-        $crud('residents'), ['residents.weed', 'residents.detail'],
+        ['residents.view', 'residents.edit', 'residents.archive', 'residents.weed', 'residents.detail'],
         $crud('households'), $crud('blotters'), $crud('dispute_settlements'),
         $crud('announcements'),
         $docreq,

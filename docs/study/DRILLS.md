@@ -33,7 +33,7 @@ Six points per drill. Four or more is a pass.
 
 ## Level A: Labels and looks (target 5 minutes each)
 
-**A1. Rename a button.** On the Resident Records list, the green button says `+ Add Resident`. Make it say `+ New Resident`.
+**A1. Rename a button.** On the Household Records list, the green button says `+ Add Household`. Make it say `+ New Household`.
 
 **A2. Rename a column heading.** On the same list, change the column `DOB` to `Date of Birth`.
 
@@ -102,11 +102,11 @@ Do not scroll past this line until you have tried the drill.
 ## Level A
 
 ### A1. Rename a button
-Search `+ Add Resident`. File: `modules/admin/residents/index.php`, in `render_list_toolbar`.
+Search `+ Add Household`. File: `modules/admin/households/index.php`, in `render_list_toolbar`.
 ```php
-'add'    => ['label' => '+ New Resident', 'href' => 'form.php'],
+'add'    => ['label' => '+ New Household', 'href' => 'form.php'],
 ```
-Elsewhere: only this list. The form page heading `Add Resident` is a separate string in `form.php`.
+Elsewhere: only this list. The form page heading `Add Household` is a separate string in `form.php`.
 
 ### A2. Column heading
 Search `'DOB'`. File: `modules/admin/residents/index.php`.

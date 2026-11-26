@@ -12,8 +12,11 @@ The approved proposal fixed the stack: plain HTML, CSS, JavaScript, PHP and MySQ
 **How is the code organized?**
 `modules/` holds what each page does; `includes/` holds shared helpers; `assets/` holds CSS and JavaScript; `config/db.php` connects to the database. Every record module has the same five files: `index.php` (list), `form.php` and `_form.php` (add/edit), `view.php`, and `controller.php` (the only file that writes).
 
-**Walk me through adding a resident.**
-Form (`form.php`) posts to `controller.php?action=add`. The controller checks login, the CSRF token, and the `residents.add` permission; validates every field on the server (`validate_resident_input()`); checks for a near-duplicate person; saves with a prepared `INSERT`; writes an audit trail entry with `log_activity()`; and redirects to the list with a message.
+**Walk me through editing a resident.**
+The form (`form.php?id=...`) posts to `controller.php?action=edit`. The controller checks login, the CSRF token, and the `residents.edit` permission; validates every field on the server (`validate_resident_input()`); saves with a prepared `UPDATE`; writes an audit trail entry with `log_activity()`; and redirects to the list with a message.
+
+**Why can't the Secretary add a resident in Resident Records?**
+A resident enters the records in one of three ways, each with its own check: Census Review (an online census or a Barangay Health Worker's intake that the Secretary verifies and merges, with a duplicate check), the BHW's Field Work, or Walk-in Registration at the hall (ID checked in person). Resident Records keeps and corrects those records: edit, weed (deceased or moved out) and archive. One entry path per situation avoids a second, unchecked way to create duplicates.
 
 **Why is there a separate controller for writes?**
 So all changes go through one gate with the same order of checks. Pages only display; they cannot change data.
@@ -42,7 +45,7 @@ A lockout after 5 failed attempts for the same username and address within 15 mi
 The server re-checks size and the real file type (not just the extension), then stores files in `uploads/`, where a `.htaccess` blocks script execution. A photo cannot run as code even if someone disguises it.
 
 **How do roles and permissions work?**
-Each action is a key such as `residents.add`. `require_permission()` checks it at the top of every page and again inside each controller action; hiding a menu link is never the only protection. The Administrator edits who gets what in the Role Permissions matrix, and the System Administrator is deliberately an IT role with no access to resident or financial records (least privilege, as the adviser required).
+Each action is a key such as `residents.edit`. `require_permission()` checks it at the top of every page and again inside each controller action; hiding a menu link is never the only protection. The Administrator edits who gets what in the Role Permissions matrix, and the System Administrator is deliberately an IT role with no access to resident or financial records (least privilege, as the adviser required).
 
 **Why can the System Administrator not see resident records?**
 An IT administrator has no need to read personal data. This follows the Data Privacy Act (RA 10173) principle of collecting and exposing only what a role needs. The Chairman reviews the Audit Trail, including the administrator's own actions.

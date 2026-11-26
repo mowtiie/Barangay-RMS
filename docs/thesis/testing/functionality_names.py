@@ -124,6 +124,9 @@ NAMES = {
     # resident records, staff accounts
     'Add with invalid details': 'Invalid add',
     'Add with an email already used': 'Duplicate email',
+    'Edit to an email already used': 'Duplicate email',
+    'Secretary posts directly to add a resident': 'Direct add',
+    'No Add (records come from Census Review or Walk-in Registration)': 'No add',
     'Edit with invalid details': 'Invalid edit',
     'Mark a resident as deceased': 'Mark deceased',
     'Mark as deceased without a date of death': 'Deceased without date',

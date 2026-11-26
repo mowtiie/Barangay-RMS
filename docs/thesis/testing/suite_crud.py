@@ -26,10 +26,23 @@ def page_text(r):
 
 
 def crud(label, client, base, table, key_col, add_form_over, edit_over, edit_check, search_param='q',
-         add_perm_note='', module_name=None, has_view=True, id_col='id', extra=None, archive_via='action'):
-    """Run Search / View / Add / Edit+Update / Archive N times each, record results."""
+         add_perm_note='', module_name=None, has_view=True, id_col='id', extra=None, archive_via='action', seed=None):
+    """Run Search / View / Add / Edit+Update / Archive N times each, record results.
+    seed(n) -> [(id, key)]: for a module with no Add, the test records are inserted directly and the Add test checks the
+    add form is gone instead."""
     mod = module_name or label
     made = []   # (id, key)
+
+    if seed:
+        made.extend(seed(N))
+        def no_add(i):
+            def f():
+                r = client.get(base + 'form.php')
+                gone = r.status in (302, 404) and not find_form(r.text, 'action=add')
+                return gone and '+ Add' not in client.get(base + 'index.php').text, 'an add form is still offered'
+            return f
+        n, p, notes = check([no_add(i) for i in range(N)])
+        RES.record(mod, 'No Add (records come from Census Review or Walk-in Registration)', 'No add form or Add button is offered', n, p, notes)
 
     # ---- Add ----
     def add_run(i):
@@ -46,8 +59,9 @@ def crud(label, client, base, table, key_col, add_form_over, edit_over, edit_che
             msg = flash(client.get(res.location).text) if res.location else []
             return False, 'not saved: %s' % (msg[:1] or res.status)
         return f
-    n, p, notes = check([add_run(i) for i in range(N)])
-    RES.record(mod, 'Add (new record)', 'New record will be added', n, p, notes)
+    if not seed:
+        n, p, notes = check([add_run(i) for i in range(N)])
+        RES.record(mod, 'Add (new record)', 'New record will be added', n, p, notes)
 
     # ---- Search ----
     def search_run(i):
@@ -130,7 +144,15 @@ if __name__ == '__main__':
             return dict(occupation='Farmer%s' % letters(3))
         def edit_check(rid, i):
             return 'Farmer' in (sql1('select occupation from resident_records where id=%d' % rid) or '')
-        crud('Resident Records', sec, '/modules/admin/residents/', 'resident_records', 'lastname', add_over, edit_over, edit_check)
+        def seed(n):
+            out = []
+            for i in range(n):
+                key = letters(8)
+                sql("insert into resident_records (firstname, lastname, gender, dob, civil_status, religion, nationality, sitio, vaccination_status, voter_status, date_added) "
+                    "values ('%s', '%s', 'Female', '1985-0%d-15', 'Single', 'Catholic', 'Filipino', '%s', 0, 'Not Registered', now())" % (letters(6), key, i % 9 + 1, SITIOS[0]))
+                out.append((int(sql1("select id from resident_records where lastname='%s'" % key)), key))
+            return out
+        crud('Resident Records', sec, '/modules/admin/residents/', 'resident_records', 'lastname', add_over, edit_over, edit_check, seed=seed)
     if 'households' in which:
         def a(key, i): return dict(household_number=key, address='House %d Street' % (i + 1), sitio=SITIOS[i % 4])
         def e(key, i): return dict(address='Updated Address ' + letters(4))

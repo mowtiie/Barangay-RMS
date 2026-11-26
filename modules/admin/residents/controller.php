@@ -39,10 +39,6 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
 $action = $_GET['action'] ?? '';
 
 switch ($action) {
-    case 'add':
-        require_permission('residents.add');
-        handle_add();
-        break;
     case 'edit':
         require_permission('residents.edit');
         handle_edit();
@@ -77,8 +73,7 @@ switch ($action) {
 /**
  * Re-checks every rule _form.php's JS already checked client-side, plus
  * a couple only the server can verify (does this household_id actually
- * exist right now). Shared by both handle_add() and handle_edit() so
- * the two actions can never validate slightly differently by accident.
+ * exist right now).
  *
  * @return array{0: string[], 1: array} [errors, cleaned $data]
  */
@@ -175,89 +170,6 @@ function validate_resident_input(array $post, ?string $current_sitio = null): ar
     $data = array_merge($data, $census);
 
     return [$errors, $data];
-}
-
-function handle_add(): void {
-    global $pdo;
-
-    [$errors, $data] = validate_resident_input($_POST);
-
-    // A person who looks like someone already on file: say so, and let the Secretary confirm it is a different person.
-    if (empty($errors) && empty($_POST['confirm_new'])) {
-        $like = find_similar_residents($pdo, $data, null, true);
-        if ($like) {
-            $names = implode('; ', array_map('dup_person_label', $like));
-            flash_form_errors(['This person looks like someone already on file: ' . $names . '. If it is a different person, tick "This is a different person" and save again.'], $_POST + ['dup_found' => 1]);
-            redirect(BASE_URL . '/modules/admin/residents/form.php');
-        }
-    }
-
-    $image_path = null;
-    if (!empty($_FILES['image']['name'])) {
-        // Only JPG/PNG for resident ID photos (spec is explicitly
-        // narrower here than the general ALLOWED_IMAGE_TYPES constant,
-        // which also allows GIF for other upload contexts).
-        $upload = handle_image_upload($_FILES['image'], 'resident-ids', ['image/jpeg', 'image/png']);
-        if (!$upload['ok']) {
-            $errors[] = $upload['error'];
-        } else {
-            $image_path = $upload['path'];
-        }
-    }
-
-    // One Head per household (includes/census-fields.php).
-    if (($head_error = household_head_conflict($pdo, $data['household_id'], $data['position_in_family'])) !== null) {
-        $errors[] = $head_error;
-    }
-
-    if (!empty($errors)) {
-        flash_form_errors($errors, $_POST);
-        redirect(BASE_URL . '/modules/admin/residents/form.php');
-    }
-
-    // Note for Phase 10 (PayMongo): resident_records has no payment
-    // fields of its own, nothing to hash here. If a future module
-    // ever stores a resident-facing secret (it doesn't today; the
-    // resident portal password added in Phase 2 already goes through
-    // hash_password()), route it through hash_password() the same way,
-    // never store it as-is.
-    try {
-        $stmt = $pdo->prepare(
-            'INSERT INTO resident_records
-                (household_id, firstname, midname, lastname, dob, gender, civil_status, religion,
-                 nationality, pob_city, pob_province, email, contact_no, national_id_no, sitio, vaccination_status, vaccine_date, vaccine_brand,
-                 occupation, house_no, postal_code, image, voter_status, precinct_no,
-                 employment_status, educational_attainment, position_in_family, family_no,
-                 is_pwd, is_solo_parent, is_ofw, is_osy, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
-        );
-        $stmt->execute([
-            $data['household_id'], $data['firstname'], $data['midname'], $data['lastname'],
-            $data['dob'], $data['gender'], $data['civil_status'], $data['religion'],
-            $data['nationality'], $data['pob_city'], $data['pob_province'], $data['email'], $data['contact_no'],
-            $data['national_id_no'], $data['sitio'], $data['vaccination_status'], $data['vaccine_date'], $data['vaccine_brand'],
-            $data['occupation'], $data['house_no'], $data['postal_code'], $image_path, $data['voter_status'], $data['precinct_no'],
-            $data['employment_status'], $data['educational_attainment'],
-            $data['position_in_family'], $data['family_no'],
-            $data['is_pwd'], $data['is_solo_parent'], $data['is_ofw'], $data['is_osy'],
-        ]);
-
-        $new_id = $pdo->lastInsertId();
-
-        log_activity(
-            (int)$_SESSION['user_id'],
-            "Added resident record #$new_id"
-        );
-
-        redirect(BASE_URL . '/modules/admin/residents/index.php', 'Resident added successfully.', 'success');
-    } catch (PDOException $e) {
-        // Never show the user a raw database error (it can leak schema
-        // details, e.g. column/table names), log it server-side for
-        // whoever's debugging, show the user a generic message instead.
-        error_log('Add resident failed: ' . $e->getMessage());
-        flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
-        redirect(BASE_URL . '/modules/admin/residents/form.php');
-    }
 }
 
 function handle_edit(): void {

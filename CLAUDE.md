@@ -81,7 +81,7 @@ documents, that's stale  the four above are canonical.
 **2.0 Record Management System**  Chairman + Secretary do the records
 work here; the System Administrator does NOT (see the role table above).
 - 2.1 Barangay Employee Records (formerly Officials & Staff, renamed 2026-10 per adviser)  Chairman only
-- 2.2 Resident Records  Chairman + Secretary
+- 2.2 Resident Records  Chairman + Secretary. **No Add** (2026-11, user decision): residents enter through Census Review, BHW Field Work or Walk-in Registration; the proposal says add/update/archive, confirm with the adviser.
   - 2.2.1 Resident Verification (staff queue: ID review, approve/reject)
   - 2.2.2 Census Review & BHW Intake (staff review, Verify & Merge)
 - 2.2.3 Walk-in Registration *(new, 2026-11, defense panel G7)*  own module (`modules/admin/walk-in-registration/`, `resident_walkin.register`, Chairman + Secretary): registers a resident at the hall, Verified at once, temporary password + forced change at first login (`resident_records.must_change_password`, not in the approved data dictionary, confirm with adviser)

@@ -3,31 +3,19 @@
 require_once __DIR__ . '/../../../includes/init.php';
 
 $id = (int) ($_GET['id'] ?? 0);
-$editing = $id > 0;
+require_permission('residents.edit');
 
-// Add and edit are gated separately (CLAUDE.md role table; the longer
-// explanation is in role-guard.php). Barangay Health Worker has its own
-// data-collection path (the survey_submissions workflow), not this CRUD.
-require_permission($editing ? 'residents.edit' : 'residents.add');
-
-if ($editing) {
-    // Deliberately archive IS NULL, you can't open the edit form for an
-    // already-archived resident. Un-archiving (if ever needed) is a
-    // separate, explicit action, not a side effect of editing.
-    $stmt = $pdo->prepare('SELECT * FROM resident_records WHERE id = ? AND archive IS NULL');
-    $stmt->execute([$id]);
-    $resident = $stmt->fetch();
-    if (!$resident) {
-        http_response_code(404);
-        die('Resident not found or already archived.');
-    }
-    $form_action = 'controller.php?action=edit&id=' . $id;
-    $heading = 'Edit Resident: ' . $resident['firstname'] . ' ' . $resident['lastname'];
-} else {
-    $resident = []; // no DB row yet  _form.php falls back to $old, then blank
-    $form_action = 'controller.php?action=add';
-    $heading = 'Add Resident';
+// Edit only: there is no Add (a resident enters through Census Review, BHW intake or Walk-in Registration).
+// archive IS NULL: an archived resident cannot be edited.
+$stmt = $pdo->prepare('SELECT * FROM resident_records WHERE id = ? AND archive IS NULL');
+$stmt->execute([$id]);
+$resident = $stmt->fetch();
+if (!$resident) {
+    http_response_code(404);
+    die('Resident not found or already archived.');
 }
+$form_action = 'controller.php?action=edit&id=' . $id;
+$heading = 'Edit Resident: ' . $resident['firstname'] . ' ' . $resident['lastname'];
 
 $households = $pdo->query(
     'SELECT id, household_number, address, sitio FROM households WHERE archive IS NULL ORDER BY household_number'
@@ -67,7 +55,7 @@ $old = $flash['old'];
 
                 <?php require __DIR__ . '/_form.php'; ?>
 
-                <?php if ($editing && $resident['username'] !== null): $device_count = count(trusted_devices_list($pdo, 'resident', $id)); ?>
+                <?php if ($resident['username'] !== null): $device_count = count(trusted_devices_list($pdo, 'resident', $id)); ?>
                     <!-- docs/plans/OTP_PLAN.md: a resident who lost their phone. Saving a new
                          email or mobile number above signs them out too. -->
                     <div class="section mt-24">
