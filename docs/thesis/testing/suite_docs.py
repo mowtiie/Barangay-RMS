@@ -173,12 +173,12 @@ def run():
                 base['lastname'] = tag[:6] + '123'
                 tag = base['lastname']
             elif kind == 2:
-                base['contactno'] = 'abc'
+                base['dob'] = '2090-01-01'   # walk-ins no longer ask a contact number (no document prints it)
             else:
                 base['doc_type'] = ''
             res = sec.post('/modules/admin/document-requests/' + f_['action'], form_data(f_, **base), follow=False)
             n_rows = sql1("select count(*) from document_request where lastname='%s' or firstname='%s'" % (tag, base['firstname']))
-            return n_rows == '0', 'invalid walk-in was issued (%s)' % ['digit in first name', 'digits in last name', 'letters as contact number', 'no document'][kind]
+            return n_rows == '0', 'invalid walk-in was issued (%s)' % ['digit in first name', 'digits in last name', 'birth date in the future', 'no document'][kind]
         return f
     n, p, notes = check([bad_issue(i) for i in range(8)])
     RES.record(MOD, 'Walk-in with invalid details', 'Refused with a message; nothing is issued', n, p, notes)

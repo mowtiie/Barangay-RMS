@@ -207,7 +207,7 @@ def run():
             prefs = c.get(PROFILE_NOTIFY)
             row = sql("select firstname, lastname, username from resident_records where id=1")[0]
             ok = (r.status == 200 and 'My Details' in r.text and row[2] in r.text and row[0] in r.text and row[1] in r.text
-                  and prefs.status == 200 and 'Notification Preferences' in prefs.text)
+                  and prefs.status == 200 and 'notification preferences' in prefs.text.lower())
             return ok, 'profile does not show the account'
         return f
     n, p, notes = check([prof_view(i) for i in range(5)])

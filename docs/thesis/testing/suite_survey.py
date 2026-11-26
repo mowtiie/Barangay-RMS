@@ -14,8 +14,15 @@ def intake(bhw, first, last, dob='1991-07-07', **extra):
     if not f:
         return None
     d = form_data(f, firstname=first, lastname=last, midname='M', dob=dob, religion='Catholic', nationality='Filipino', pob_city='Lian', occupation='Farmer',
-                  contact_no='0917%07d' % random.randint(0, 9999999), sitio=SITIOS[0], house_no='7', **{'position_in_family': 'Son', **extra})
+                  contact_no='0917%07d' % random.randint(0, 9999999), sitio=SITIOS[0], house_no='7', **{'position_in_family': 'Son', 'voter_status': 'Not Registered', **extra})
     return bhw.post('/modules/admin/survey-review/' + f['action'], d, follow=False)
+
+
+def existing_resident(first, last):
+    """A resident already on file, inserted directly (Resident Records has no Add)."""
+    sql("insert into resident_records (firstname, midname, lastname, dob, gender, civil_status, religion, nationality, pob_city, occupation, email, contact_no, sitio, house_no, "
+        "voter_status, vaccination_status, date_added) values ('%s', 'M', '%s', '1988-02-03', 'Male', 'Single', 'Catholic', 'Filipino', 'Lian', 'Clerk', '%s', '09171234567', '%s', '3', "
+        "'Not Registered', 0, now())" % (first, last, last.lower() + '@example.com', SITIOS[0]))
 
 
 def sub_of(last):
@@ -55,10 +62,7 @@ def run():
         def f():
             first, last = letters(6), letters(8)
             # existing resident through the normal form
-            r = sec.get('/modules/admin/residents/form.php')
-            fm = find_form(r.text, 'action=add')
-            sec.post('/modules/admin/residents/' + fm['action'], form_data(fm, firstname=first, lastname=last, midname='M', dob='1988-02-03', religion='Catholic', nationality='Filipino', pob_city='Lian',
-                     occupation='Clerk', email=last.lower() + '@example.com', contact_no='09171234567', sitio=SITIOS[0], house_no='3'), follow=False)
+            existing_resident(first, last)
             rid = sql1("select id from resident_records where lastname='%s'" % last)
             intake(bhw, first, last, dob='1988-02-03')
             d = dup_of(last)
@@ -150,7 +154,7 @@ def run():
                 if not s:
                     return False, 'intake not saved'
                 pair.append(dict(first=first, last=last, id=int(s[0])))
-            tok = sec.csrf('/modules/admin/survey-review/index.php')
+            tok = sec.csrf('/modules/admin/residents/index.php')   # the review list has no form since its check boxes were removed
             before = int(sql1("select count(*) from resident_records"))
             sec.post('/modules/admin/survey-review/controller.php?action=bulk_verify', {'csrf_token': tok, 'ids[]': [str(p['id']) for p in pair] + [str(made[0]['id'])]}, follow=False)
             states = [sql1("select verification_status from survey_submissions where id=%d" % p['id']) for p in pair]
@@ -164,10 +168,7 @@ def run():
     # ------------- possible duplicates: not a duplicate, rejected
     def make_dup():
         first, last = letters(6), letters(8)
-        r = sec.get('/modules/admin/residents/form.php')
-        fm = find_form(r.text, 'action=add')
-        sec.post('/modules/admin/residents/' + fm['action'], form_data(fm, firstname=first, lastname=last, midname='M', dob='1988-02-03', religion='Catholic', nationality='Filipino', pob_city='Lian',
-                 occupation='Clerk', email=last.lower() + '@example.com', contact_no='09171234567', sitio=SITIOS[0], house_no='3'), follow=False)
+        existing_resident(first, last)
         rid = sql1("select id from resident_records where lastname='%s'" % last)
         intake(bhw, first, last, dob='1988-02-03')
         d = dup_of(last)
@@ -243,7 +244,7 @@ def run():
     def again(i):
         def f():
             m = made[i]
-            tok = re.search(r'name="csrf_token"\s+value="([0-9a-f]+)"', sec.get('/modules/admin/survey-review/index.php').text).group(1)
+            tok = sec.csrf('/modules/admin/residents/index.php')
             before = sql1("select count(*) from resident_records")
             sec.post('/modules/admin/survey-review/controller.php?action=decide', {'csrf_token': tok, 'id': m['id'], 'decision': 'verify', 'merge_mode': 'new'}, follow=False)
             after = sql1("select count(*) from resident_records")

@@ -154,7 +154,7 @@ if __name__ == '__main__':
             return out
         crud('Resident Records', sec, '/modules/admin/residents/', 'resident_records', 'lastname', add_over, edit_over, edit_check, seed=seed)
     if 'households' in which:
-        def a(key, i): return dict(household_number=key, address='House %d Street' % (i + 1), sitio=SITIOS[i % 4])
+        def a(key, i): return dict(household_number=key, address='House %d Street' % (i + 1), sitio=SITIOS[i % 4], usual_residents=str(i % 6 + 2))
         def e(key, i): return dict(address='Updated Address ' + letters(4))
         def c(rid, i): return 'Updated Address' in (sql1('select address from households where id=%d' % rid) or '')
         def extra(made):
@@ -174,7 +174,7 @@ if __name__ == '__main__':
                 r = bhw.get('/modules/admin/households/form.php')
                 form = find_form(r.text, 'action=add')
                 if not form: return False, 'no add form for BHW'
-                bhw.post('/modules/admin/households/' + form['action'], form_data(form, household_number='BH' + key, address='BHW house', sitio=SITIOS[1]), follow=False)
+                bhw.post('/modules/admin/households/' + form['action'], form_data(form, household_number='BH' + key, address='BHW house', sitio=SITIOS[1], usual_residents='3'), follow=False)
                 return sql1("select count(*) from households where household_number='BH%s'" % key) == '1', 'BHW add failed'
             return g
         n, p, notes = check([bhw_run(i) for i in range(5)])
@@ -188,10 +188,10 @@ if __name__ == '__main__':
         crud('Blotter Records', sec, '/modules/admin/blotters/', 'blotters', 'blotter_title', a, e, c)
 
     if 'officials' in which:
-        def a(key, i): return dict(firstname=letters(6), lastname=key, midname='M', position='Barangay Kagawad', start_term='2023', end_term='2026', dob='1980-04-1%d' % (i % 9), religion='Catholic', nationality='Filipino',
+        def a(key, i): return dict(firstname=letters(6), lastname=key, midname='M', position_choice='Barangay Kagawad', start_term='2023', end_term='2026', dob='1980-04-1%d' % (i % 9), religion='Catholic', nationality='Filipino',
                                    pob_city='Lian', occupation='Farmer', email=key.lower() + '@example.com', contact_no='0918%07d' % random.randint(0, 9999999), sitio=SITIOS[0], house_no=str(i + 1))
-        def e(key, i): return dict(position='Barangay Treasurer')
-        def c(rid, i): return sql1('select position from officials_staffs where id=%d' % rid) == 'Barangay Treasurer'
+        def e(key, i): return dict(position_choice='Barangay Tanod')   # several Tanods can be active; a single seat (e.g. Treasurer) may already be taken
+        def c(rid, i): return sql1('select position from officials_staffs where id=%d' % rid) == 'Barangay Tanod'
         crud('Barangay Employee Records', cha, '/modules/admin/officials/', 'officials_staffs', 'lastname', a, e, c)
 
     if 'users' in which:

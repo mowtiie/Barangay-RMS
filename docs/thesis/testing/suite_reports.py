@@ -10,16 +10,16 @@ def opts(text, name):
 
 
 def seed_residents(sec, count=16):
-    r = sec.get('/modules/admin/residents/form.php')
-    form = find_form(r.text, 'action=add')
-    genders, voters = opts(r.text, 'gender'), opts(r.text, 'voter_status')
+    """Residents inserted directly (Resident Records has no Add): a mix of sexes, voters, sitios, and four seniors."""
+    genders, voters = ['Male', 'Female'], ['Registered', 'Not Registered']
     made = []
     for i in range(count):
         ln = letters(8)
         dob = '1950-05-1%d' % (i % 9) if i < 4 else '19%02d-0%d-15' % (70 + i, i % 9 + 1)       # first four are seniors
-        d = form_data(form, firstname=letters(5), lastname=ln, midname='M', dob=dob, gender=genders[i % len(genders)], voter_status=voters[i % len(voters)], religion='Catholic', nationality='Filipino',
-                      pob_city='Lian', occupation='Worker', email=ln.lower() + '@example.com', contact_no='0917%07d' % random.randint(0, 9999999), sitio=SITIOS[i % 3], house_no=str(i + 1))
-        sec.post('/modules/admin/residents/' + form['action'], d, follow=False)
+        voter = voters[i % 2]
+        sql("insert into resident_records (firstname, midname, lastname, dob, gender, civil_status, religion, nationality, pob_city, occupation, email, contact_no, sitio, house_no, "
+            "voter_status, precinct_no, vaccination_status, date_added) values ('%s', 'M', '%s', '%s', '%s', 'Single', 'Catholic', 'Filipino', 'Lian', 'Worker', '%s', '0917%07d', '%s', '%d', '%s', %s, 0, now())"
+            % (letters(5), ln, dob, genders[i % 2], ln.lower() + '@example.com', random.randint(0, 9999999), SITIOS[i % 3], i + 1, voter, "'0101A'" if voter == 'Registered' else 'NULL'))
         rid = sql1("select id from resident_records where lastname='%s'" % ln)
         made.append((int(rid), ln))
     return made
@@ -218,7 +218,7 @@ def run():
             ln = letters(8)
             r = sec.get('/modules/admin/households/form.php')
             fm = find_form(r.text, 'action=add')
-            sec.post('/modules/admin/households/' + fm['action'], form_data(fm, household_number=ln, address='Audit test', sitio=SITIOS[0]), follow=False)
+            sec.post('/modules/admin/households/' + fm['action'], form_data(fm, household_number=ln, address='Audit test', sitio=SITIOS[0], usual_residents='2'), follow=False)
             hid = sql1("select id from households where household_number='%s'" % ln)
             last = sql("select user_id, description from user_logs order by id desc limit 1")[0]
             sid = sql1("select id from users where username='mock.secretary'")

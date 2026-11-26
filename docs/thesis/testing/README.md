@@ -20,7 +20,7 @@ database, seeds the demo accounts and renames them to the `mock.*` test logins w
 | `suite_resident.py` | resident login, online document request, payment webhook, My Documents, print copies |
 | `suite_court.py` | court booking, payment, reschedule, cancel, refund, blocked dates, expiry |
 | `suite_survey.py` | health-worker intake, online survey, duplicate check, review |
-| `suite_register.py` | resident registration, email code, ID upload, location, staff verification |
+| `suite_register.py` | resident registration (form and ID upload, then the email code), staff verification |
 | `suite_resident_extra.py` | validation, weeding, sorting, paging, bulk archive, role checks |
 | `suite_system.py` | announcements, permissions, e-service switches, fees, settings, purposes, chatbot, password reset, data retention, backup and restore |
 | `suite_census.py` | sitios, census rounds, field work, quarterly CBMR, vaccination, employment, educational attainment and household composition reports |
@@ -37,6 +37,8 @@ database, seeds the demo accounts and renames them to the `mock.*` test logins w
    `functionality_names.py` turns it into the short name when the result is recorded, and the Expected Outcome carries the explanation.
 5. `php build-test-tables.php 37` writes `../extracts/Test-Tables.docx`, the Word tables of the Testing section, from `results.json`
    (the number is the first table number; Table 37 is the summary). It stops with a message if a module of the results has no table.
+
+The copy's `.env` sets `ID_SCREENING_BLOCK=0`: the tests upload a 1-pixel image as the ID, which the screening would refuse. Screening still runs and records its verdict; its accuracy is tested separately (`id-screening-test.php`).
 
 Only the copy under `testapp/` is changed. The copy's payment address points
 at the stand-in service; the real `includes/paymongo-helper.php` is not touched.
