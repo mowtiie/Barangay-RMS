@@ -1,8 +1,8 @@
 # Automated tests used for Chapter 4
 
 These scripts produced the test results in the manuscript (Testing section,
-Tables 37 to 89). They were written by an AI assistant (Claude) for the group and last run on 21 October 2026.
-`results.json` is the output of that run: 329 functions and scenarios, 2,097 runs, 2,097 passed.
+Tables 43 to 95 once the six new data dictionary tables are in). They were written by an AI assistant (Claude) for the group and last run on 27 November 2026.
+`results.json` is the output of that run: 329 functions and scenarios, 2,085 runs, 2,085 passed.
 
 ## What they do
 
@@ -35,8 +35,8 @@ database, seeds the demo accounts and renames them to the `mock.*` test logins w
 3. `py -X utf8 show.py` prints the results. `results.json` is overwritten.
 4. The Functionality column of the tables holds short names (the adviser asked for names, not descriptions). The suites may keep their own wording:
    `functionality_names.py` turns it into the short name when the result is recorded, and the Expected Outcome carries the explanation.
-5. `php build-test-tables.php 37` writes `../extracts/Test-Tables.docx`, the Word tables of the Testing section, from `results.json`
-   (the number is the first table number; Table 37 is the summary). It stops with a message if a module of the results has no table.
+5. `php build-test-tables.php 43` writes `Test-Tables.docx` (in this folder), the Word tables of the Testing section, from `results.json`
+   (the number is the first table number, which is also the summary table). It stops with a message if a module of the results has no table.
 
 The copy's `.env` sets `ID_SCREENING_BLOCK=0`: the tests upload a 1-pixel image as the ID, which the screening would refuse. Screening still runs and records its verdict; its accuracy is tested separately (`id-screening-test.php`).
 
