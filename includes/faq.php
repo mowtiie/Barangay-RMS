@@ -59,6 +59,7 @@ function faq_groups(): array
             [
                 'q' => 'Which IDs are accepted?',
                 'a' => 'PhilSys ID, Driver\'s License, Passport, UMID, Postal ID, Voter\'s ID or Certification and Senior Citizen ID. '
+                    . 'For the Senior Citizen ID, a screenshot of your Digital NSCID from the eGov PH app is accepted. '
                     . 'If yours is not listed, choose Other and type its name.',
             ],
             [
