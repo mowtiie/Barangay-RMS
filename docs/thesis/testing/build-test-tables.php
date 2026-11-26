@@ -201,7 +201,7 @@ foreach ($text['approach'] as $p) {
     $body .= $bodyPara($fill($p));
 }
 $body .= para('TableCaption', 'Table ' . $numbers['summary'] . ': Summary of the Test Results');
-$body .= table(['Test level', 'Functions or scenarios', 'No. of times tested'], $sumRows, [2900, 3250, 1100, 1050, 1050], 1);
+$body .= table(['Test level', 'Functions or scenarios', 'No. of times tested'], $sumRows, [2501, 2804, 947, 904, 906], 1);
 $body .= para('Heading3', 'Unit Testing') . $bodyPara($fill($text['unit']));
 
 foreach ($tables as [$title, $mods]) {
@@ -243,7 +243,7 @@ foreach ($tables as [$title, $mods]) {
     }
     $body .= $bodyPara($fill($desc, $title));
     $body .= para('TableCaption', 'Table ' . $numbers[$title] . ': ' . $title);
-    $body .= table(['Functionality', 'Expected Outcome', 'No. of times tested'], $rows, [2900, 3250, 1100, 1050, 1050]);
+    $body .= table(['Functionality', 'Expected Outcome', 'No. of times tested'], $rows, [2501, 2804, 947, 904, 906]);
     if ($isScenario) {
         $body .= $bodyPara('The steps of each scenario:', 'TableNote');
         foreach ($text['integration_steps'] as $step) {
@@ -267,7 +267,7 @@ file_put_contents("$stage/[Content_Types].xml", $xml . '<Types xmlns="http://sch
 file_put_contents("$stage/_rels/.rels", $xml . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
 file_put_contents("$stage/word/_rels/document.xml.rels", $xml . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rSty" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rFtr" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/><Relationship Id="rSet" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rNum" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>');
 file_put_contents("$stage/word/numbering.xml", $xml . '<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="&#8226;"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="540" w:hanging="360"/></w:pPr><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/></w:rPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>');
-file_put_contents("$stage/word/settings.xml", $xml . '<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:defaultTabStop w:val="720"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>');
+file_put_contents("$stage/word/settings.xml", $xml . '<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:view w:val="print"/><w:defaultTabStop w:val="720"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>');
 
 $font = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/>';
 file_put_contents("$stage/word/styles.xml", $xml . '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
