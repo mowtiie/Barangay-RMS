@@ -523,6 +523,10 @@ textarea.is-invalid {
     color: var(--color-text-light);
 }
 
+.form-help[hidden] {
+    display: none; /* the display above would otherwise beat [hidden] */
+}
+
 /*
  * ANNOUNCEMENT RICH-TEXT EDITOR (Quill, assets/js/vendor/) 
  * modules/admin/announcements/_form.php + initAnnouncementEditor() in
