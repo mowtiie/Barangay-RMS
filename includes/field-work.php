@@ -18,7 +18,7 @@ function fieldwork_member_fields(): array
 {
     return [
         'position_in_family'     => 'Role in the family',
-        'family_no'              => 'Which family',
+        'family_no'              => 'Family number',
         'educational_attainment' => 'Highest education',
         'employment_status'      => 'Work',
     ];
@@ -40,7 +40,7 @@ function fieldwork_members(PDO $pdo, int $household_id): array
 {
     $stmt = $pdo->prepare(
         "SELECT id, firstname, midname, lastname, dob, gender, position_in_family, family_no,
-                educational_attainment, employment_status
+                educational_attainment, employment_status, username, email, contact_no
          FROM resident_records
          WHERE household_id = ? AND archive IS NULL AND residency_status = 'Active'
          ORDER BY family_no, (position_in_family = 'Head') DESC, dob, id"
@@ -70,9 +70,29 @@ function fieldwork_age(?string $dob): ?int
  */
 function fieldwork_waiting_ids(PDO $pdo, array $members): array
 {
+    if (!$members) {
+        return [];
+    }
+    // One read of everything waiting, instead of find_pending_survey_duplicate() (two queries) per member. Same match rule:
+    // first name, last name (trimmed, case folded) and birth date.
+    $key = static fn ($first, $last, $dob): string => mb_strtolower(trim((string) $first)) . '|' . mb_strtolower(trim((string) $last)) . '|' . $dob;
+    $pending = [];
+    $rows = $pdo->query(
+        "SELECT JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.firstname')) AS f, JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.lastname')) AS l,
+                JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.dob')) AS d
+           FROM survey_submissions WHERE verification_status = 'Pending'
+         UNION ALL
+         SELECT JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.firstname')), JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.lastname')),
+                JSON_UNQUOTE(JSON_EXTRACT(submitted_data, '$.dob'))
+           FROM survey_duplicates WHERE status = 'Waiting'"
+    );
+    foreach ($rows as $r) {
+        $pending[$key($r['f'], $r['l'], $r['d'])] = true;
+    }
+
     $waiting = [];
     foreach ($members as $m) {
-        if (find_pending_survey_duplicate($pdo, ['firstname' => $m['firstname'], 'lastname' => $m['lastname'], 'dob' => $m['dob']])) {
+        if (!empty($m['firstname']) && !empty($m['lastname']) && !empty($m['dob']) && isset($pending[$key($m['firstname'], $m['lastname'], $m['dob'])])) {
             $waiting[(int) $m['id']] = true;
         }
     }

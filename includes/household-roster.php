@@ -70,7 +70,7 @@ function household_reporter_check(PDO $pdo, array $resident): array
  */
 function validate_household_member(array $post): array
 {
-    [$errors, $d] = validate_survey_input($post);
+    [$errors, $d] = validate_survey_input($post, null, false);
 
     if (($d['dob'] ?? null) === null) {
         $errors[] = 'Date of birth is required.';

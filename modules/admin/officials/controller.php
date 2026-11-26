@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/input-validation.php';
 require_once __DIR__ . '/../../../includes/official-terms.php';
+require_once __DIR__ . '/../../../includes/census-fields.php';
 
 require_login();  // per-action gate is in the switch below (module 2.8.4)
 
@@ -49,13 +50,13 @@ switch ($action) {
 
 function validate_official_input(array $post, ?string $current_sitio = null, int $exclude_id = 0): array {
     global $pdo;
-    $errors = [];
+    [$post, $errors] = census_resolve_other_choices($post);
     $data = [];
 
     $data['firstname'] = trim($post['firstname'] ?? '');
     $data['midname'] = trim($post['midname'] ?? '') ?: null;
     $data['lastname'] = trim($post['lastname'] ?? '');
-    $data['position'] = trim($post['position'] ?? '');
+    $data['position'] = official_position_from_post($post);
     $data['status'] = ($post['status'] ?? '') !== '' ? (int)$post['status'] : null;
     $data['start_term'] = ($post['start_term'] ?? '') !== '' ? (int)$post['start_term'] : null;
     $data['end_term'] = ($post['end_term'] ?? '') !== '' ? (int)$post['end_term'] : null;
@@ -216,7 +217,7 @@ function handle_add(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            "Added barangay employee #$new_id, Position: " . $data['position']
+            "Added barangay employee record #$new_id, Position: " . $data['position']
         );
 
         redirect(BASE_URL . '/modules/admin/officials/index.php', 'Barangay employee added successfully.', 'success');
@@ -287,7 +288,7 @@ function handle_edit(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            "Edited barangay employee #$id, Position: " . $data['position']
+            "Edited barangay employee record #$id, Position: " . $data['position']
         );
 
         redirect(BASE_URL . '/modules/admin/officials/index.php', 'Barangay employee updated successfully.', 'success');
@@ -321,7 +322,7 @@ function handle_archive(): void {
 
     log_activity(
         (int)$_SESSION['user_id'],
-        "Archived barangay employee #$id, Position: " . $official['position']
+        "Archived barangay employee record #$id, Position: " . $official['position']
     );
 
     redirect(BASE_URL . '/modules/admin/officials/index.php', 'Barangay employee archived.', 'success');

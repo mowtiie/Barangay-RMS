@@ -334,8 +334,17 @@ function handle_bulk_verify(): void
     $verified = 0;
     $skipped = ['flagged' => 0, 'household' => 0, 'photo' => 0, 'incomplete' => 0, 'decided' => 0];
 
+    $stmt = $pdo->prepare('SELECT * FROM survey_submissions WHERE id = ?');
+    $insert = $pdo->prepare("INSERT INTO resident_records ($cols, date_added) VALUES ($placeholders, NOW())");
+    $hh = $pdo->prepare('SELECT 1 FROM households WHERE id = ? AND archive IS NULL');
+    $set_household = $pdo->prepare('UPDATE resident_records SET household_id = ? WHERE id = ?');
+    $upd = $pdo->prepare(
+        "UPDATE survey_submissions
+         SET resident_id = ?, verification_status = 'Verified', verified_by = ?, verified_date = NOW()
+         WHERE id = ? AND verification_status = 'Pending'"
+    );
+
     foreach ($ids as $id) {
-        $stmt = $pdo->prepare('SELECT * FROM survey_submissions WHERE id = ?');
         $stmt->execute([$id]);
         $row = $stmt->fetch();
         if (!$row || $row['verification_status'] !== VERIFICATION_PENDING) {
@@ -364,24 +373,17 @@ function handle_bulk_verify(): void
         try {
             $pdo->beginTransaction();
 
-            $pdo->prepare("INSERT INTO resident_records ($cols, date_added) VALUES ($placeholders, NOW())")
-                ->execute(array_map(fn ($f) => survey_save_value($data, $f), $fields));
+            $insert->execute(array_map(fn ($f) => survey_save_value($data, $f), $fields));
             $target_id = (int) $pdo->lastInsertId();
 
             $household_id = (int) ($data['_household_id'] ?? 0);
             if ($household_id > 0) {
-                $hh = $pdo->prepare('SELECT 1 FROM households WHERE id = ? AND archive IS NULL');
                 $hh->execute([$household_id]);
                 if ($hh->fetchColumn()) {
-                    $pdo->prepare('UPDATE resident_records SET household_id = ? WHERE id = ?')->execute([$household_id, $target_id]);
+                    $set_household->execute([$household_id, $target_id]);
                 }
             }
 
-            $upd = $pdo->prepare(
-                "UPDATE survey_submissions
-                 SET resident_id = ?, verification_status = 'Verified', verified_by = ?, verified_date = NOW()
-                 WHERE id = ? AND verification_status = 'Pending'"
-            );
             $upd->execute([$target_id, $staff_id, $id]);
             if ($upd->rowCount() === 0) { // decided by someone else in the meantime
                 $pdo->rollBack();
@@ -430,7 +432,12 @@ function handle_intake(): void
     // direct call shouldn't bypass the permission (module 2.8.4).
     require_permission('survey_review.intake');
 
-    [$errors, $data] = validate_survey_input($_POST);
+    // The BHW collects the roster in the field, so these are asked for here (the role only when the person is put in a household).
+    $require = ['pob', 'education', 'employment'];
+    if ((int) ($_POST['household_id'] ?? 0) > 0) {
+        $require[] = 'role';
+    }
+    [$errors, $data] = validate_survey_input($_POST, null, true, $require);
 
     // Already waiting in the queue (online or another BHW entry)? Don't add a second copy.
     if (empty($errors)) {
@@ -513,7 +520,7 @@ function handle_intake(): void
                 'last'         => $full_name,
                 'fw_round'     => (int) ($prev['fw_round'] ?? 0),
             ];
-            redirect('bhw-intake.php', "Saved $full_name. Add the next member below." . ($similar || $match ? ' Note: someone similar is already on file, so the Secretary will compare them.' : ''), 'success');
+            redirect('bhw-intake.php?form=1', "Saved $full_name. Add the next member below." . ($similar || $match ? ' Note: someone similar is already on file, so the Secretary will compare them.' : ''), 'success');
         }
         $back_round = (int) ($_SESSION['intake_ctx']['fw_round'] ?? 0);
         unset($_SESSION['intake_ctx']);

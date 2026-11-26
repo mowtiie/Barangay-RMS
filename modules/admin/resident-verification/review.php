@@ -1,15 +1,12 @@
 <?php
 /**
  * One registration: the uploaded government ID (rendered through serve-id.php, never a direct
- * /uploads/ link) and the reported location on an embedded map with the Barangay Balibago boundary
- * (includes/location-check.php). The map is drawn here, so the coordinates are not sent to Google (RA
- * 10173).
- * The location is a screening AID, not proof: a browser can report any position. Approve / Reject is a
- * human judgment call, not an automated check.
+ * /uploads/ link). Approve / Reject is a human judgment call, not an automated check.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
-require_once __DIR__ . '/../../../includes/location-check.php';
+
+require_once __DIR__ . '/../../../includes/id-screening.php';
 
 require_permission('resident_verification.view');
 
@@ -28,25 +25,24 @@ if (!$resident) {
 
 $is_pending = $resident['verification_status'] === VERIFICATION_PENDING;
 
-// Data retention (includes/data-retention.php): the ID photo and GPS
-// coordinates are erased N days after the approve/reject decision, the
-// ID type, verified_by and verified_date stay as the audit record.
+// Data retention (includes/data-retention.php): the ID photo is erased N days after the
+// approve/reject decision; the ID type, verified_by and verified_date stay as the audit record.
 $evidence_days = retention_rules()['resident_id_evidence']['days'];
 $evidence_erased = !$is_pending && !empty($resident['verified_date'])
     && strtotime($resident['verified_date']) < time() - $evidence_days * 86400;
 $evidence_erased_msg = 'Erased under the data retention policy, ' . $evidence_days . ' days after the verification decision. The decision itself (who, when, and the ID type) is kept above.';
 
+$screening = id_screening_for($pdo, $id);
+$staff_step = ID_SCREEN_STAFF_STEPS[(string) $resident['id_document_type']] ?? null;
+$census = $pdo->prepare(
+    'SELECT firstname, midname, lastname, dob, sitio FROM resident_records
+     WHERE archive IS NULL AND household_id IS NOT NULL AND firstname = ? AND lastname = ? AND id <> ? LIMIT 5'
+);
+$census->execute([$resident['firstname'], $resident['lastname'], $id]);
+$census_matches = $census->fetchAll();
+
 $ext = strtolower(pathinfo((string)$resident['id_document_path'], PATHINFO_EXTENSION));
 $is_pdf = $ext === 'pdf';
-
-// Inside / near / outside the Balibago boundary, plus the fix's accuracy.
-// A screening aid shown next to the map, not a substitute for the human look.
-$location = location_assessment(
-    $resident['gps_lat'],
-    $resident['gps_lng'],
-    $resident['gps_accuracy_m'] !== null ? (int) $resident['gps_accuracy_m'] : null,
-    $resident['gps_in_boundary'] !== null ? (int) $resident['gps_in_boundary'] : null
-);
 
 $message = get_message();
 ?>
@@ -83,12 +79,6 @@ $message = get_message();
         .detail-row dd {
             margin: 0;
         }
-        .location-map {
-            height: 380px;
-            border: 1px solid var(--color-border);
-            border-radius: var(--border-radius-md);
-            z-index: 0;
-        }
     </style>
 </head>
 <body>
@@ -111,7 +101,7 @@ $message = get_message();
                 <?php endif; ?>
 
                 <div class="grid grid-cols-2">
-                    <!-- RESIDENT DETAILS + GPS -->
+                    <!-- RESIDENT DETAILS -->
                     <div class="card">
                         <div class="card-header"><h2>Applicant Details</h2></div>
                         <div class="card-body">
@@ -158,20 +148,6 @@ $message = get_message();
                                         </div>
                                     <?php endif; ?>
                                 <?php endif; ?>
-                                <div class="detail-row">
-                                    <dt>Reported Location</dt>
-                                    <dd>
-                                        <?php if ($location): ?>
-                                            <p style="margin:0 0 var(--spacing-4);"><?= location_badge($location) ?></p>
-                                            <p class="form-help" style="margin:0;"><?= esc($location['detail']) ?></p>
-                                            <p class="form-help">
-                                                Self-reported device location: a screening aid, not proof. The map is below.
-                                            </p>
-                                        <?php else: ?>
-                                            <span class="text-muted"><?= $evidence_erased ? esc($evidence_erased_msg) : 'No location was captured.' ?></span>
-                                        <?php endif; ?>
-                                    </dd>
-                                </div>
                             </dl>
                         </div>
                     </div>
@@ -196,24 +172,65 @@ $message = get_message();
                     </div>
                 </div>
 
-                <?php if ($location): ?>
-                    <!-- LOCATION MAP: pin, accuracy circle, Balibago boundary -->
-                    <div class="card">
-                        <div class="card-header"><h2>Reported Location</h2></div>
-                        <div class="card-body">
-                            <div class="location-map" data-location-map
-                                 data-boundary-url="<?= esc(BASE_URL . LOCATION_BOUNDARY_URL_PATH) ?>"
-                                 data-lat="<?= esc($resident['gps_lat']) ?>"
-                                 data-lng="<?= esc($resident['gps_lng']) ?>"
-                                 data-accuracy="<?= (int) ($resident['gps_accuracy_m'] ?? 0) ?>"></div>
-                            <p class="form-help">
-                                Blue dot: the reported location. Shaded circle: how accurate the device said it was.
-                                Green dashed line: the <?= esc(BARANGAY_NAME) ?> boundary.
+                <!-- ID SCREENING -->
+                <div class="card">
+                    <div class="card-header"><h2>ID Check</h2></div>
+                    <div class="card-body">
+                        <?php if ($screening): ?>
+                            <p>
+                                <span class="badge" style="background-color:<?= id_screen_verdict_color($screening['verdict']) ?>;"><?= esc($screening['verdict']) ?></span>
+                                <?php if ($screening['verdict'] !== 'Not screened'): ?>Score <?= (int) $screening['score'] ?> of 100.<?php endif; ?>
                             </p>
-                        </div>
+                            <?php if ($screening['checks']): ?>
+                                <div class="table-container">
+                                    <table class="table-striped">
+                                        <thead><tr><th>Check</th><th>Result</th><th>Note</th></tr></thead>
+                                        <tbody>
+                                            <?php foreach ($screening['checks'] as $c): ?>
+                                                <tr>
+                                                    <td><?= esc($c['label']) ?></td>
+                                                    <td><span class="badge" style="background-color:<?= $c['result'] === 'pass' ? 'var(--color-success)' : ($c['result'] === 'fail' ? 'var(--color-warning)' : 'var(--color-text-light)') ?>;"><?= $c['result'] === 'pass' ? 'Passed' : ($c['result'] === 'fail' ? 'Flag' : 'Skipped') ?></span></td>
+                                                    <td><?= esc($c['reason']) ?></td>
+                                                </tr>
+                                            <?php endforeach; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <p class="text-muted">This registration was not screened automatically.</p>
+                        <?php endif; ?>
+                        <p class="text-muted"><small>The automatic check only flags things for you to look at. It cannot tell whether an ID is genuine, and it never decides. Nothing read from the ID is kept.</small></p>
+
+                        <h3>Census record with this name</h3>
+                        <?php if ($census_matches): ?>
+                            <ul>
+                                <?php foreach ($census_matches as $m): ?>
+                                    <li><?= esc(trim($m['firstname'] . ' ' . ($m['midname'] ?? '') . ' ' . $m['lastname'])) ?>, born <?= $m['dob'] ? esc(format_date($m['dob'], 'F j, Y')) : 'date not recorded' ?><?= $m['sitio'] ? esc(', ' . $m['sitio']) : '' ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                            <p class="text-muted"><small>Compare the birth date with the one on the ID.</small></p>
+                        <?php else: ?>
+                            <p class="text-muted">No resident in the census has this name.</p>
+                        <?php endif; ?>
+
+                        <?php if ($staff_step): ?>
+                            <h3>Check by hand: <?= esc($resident['id_document_type']) ?></h3>
+                            <p><?= esc($staff_step['text']) ?>
+                                <?php if ($staff_step['url']): ?><a href="<?= esc($staff_step['url']) ?>" target="_blank" rel="noopener noreferrer"><?= esc($staff_step['link']) ?></a><?php endif; ?></p>
+                            <?php if ($screening && $screening['staff_checked_at']): ?>
+                                <p><strong>&#10003; Checked by <?= esc($screening['staff_name'] ?: 'staff') ?> on <?= esc(format_date($screening['staff_checked_at'], 'F d, Y h:i A')) ?>.</strong></p>
+                            <?php elseif ($is_pending && has_permission('resident_verification.decide')): ?>
+                                <form method="post" action="controller.php">
+                                    <?= csrf_input() ?>
+                                    <input type="hidden" name="id" value="<?= (int)$resident['id'] ?>">
+                                    <input type="hidden" name="action" value="staff_check">
+                                    <button type="submit" class="btn btn-secondary"><?= esc($staff_step['button']) ?></button>
+                                </form>
+                            <?php endif; ?>
+                        <?php endif; ?>
                     </div>
-                    <?= location_map_assets() ?>
-                <?php endif; ?>
+                </div>
 
                 <!-- APPROVE / REJECT -->
                 <?php if ($is_pending): ?>
@@ -226,23 +243,17 @@ $message = get_message();
 
                                 <div class="form-group">
                                     <label for="rejection_reason">Rejection Reason</label>
-                                    <p class="text-muted"><small>Required only if rejecting. Tap a common reason to add it, then edit if needed.</small></p>
+                                    <p class="text-muted"><small>Required only if rejecting. Tap a common reason to add it, then edit if needed. The resident is emailed this message. Reasons are managed under Settings, Rejection Reasons.</small></p>
                                     <div class="quick-picks">
-                                        <?php foreach ([
-                                            'Your ID photo is unreadable.',
-                                            'The name on your ID does not match your registration.',
-                                            'Your ID is expired or not accepted.',
-                                            'Your location is outside ' . BARANGAY_NAME . '.',
-                                        ] as $pick): ?>
+                                        <?php foreach (rejection_reasons($pdo) as $pick): ?>
                                             <button type="button" class="quick-pick" data-reason="<?= esc($pick) ?>"><?= esc(strtok($pick, '.')) ?></button>
                                         <?php endforeach; ?>
                                     </div>
-                                    <textarea id="rejection_reason" name="rejection_reason" class="form-textarea" rows="3" placeholder="e.g. ID photo unreadable, location too far from <?= esc(BARANGAY_NAME) ?>, name doesn't match ID..."></textarea>
+                                    <textarea id="rejection_reason" name="rejection_reason" class="form-textarea" rows="3" placeholder="e.g. ID photo unreadable, name doesn't match ID..."></textarea>
                                 </div>
 
                                 <div class="form-actions">
                                     <button type="submit" name="decision" value="approve" class="btn btn-primary">Approve</button>
-                                    <button type="submit" name="decision" value="approve_next" class="btn btn-secondary">Approve &amp; review next</button>
                                     <button type="submit" name="decision" value="reject" class="btn btn-danger" id="reject-btn" data-confirm-label="Reject registration" data-confirm-title="Reject registration" data-confirm="Reject this registration? The resident is told the reason you entered.">Reject</button>
                                 </div>
                             </form>

@@ -158,10 +158,12 @@ function handle_add(): void
         if ($send_sms) {
             $sms_count = send_sms_broadcast_to_residents(
                 $pdo,
-                BARANGAY_NAME . ' announcement: ' . $data['announcement_title']
+                BARANGAY_NAME . ' announcement: ' . $data['announcement_title'],
+                $sms_failed
             );
             $channels[] = 'SMS';
-            $notes[] = "SMS sent to $sms_count resident(s)";
+            $notes[] = "SMS sent to $sms_count mobile number(s)"
+                . ($sms_failed > 0 ? " ($sms_failed could not be sent, see the server log)" : '');
         } elseif (isset($_POST['send_sms'])) {
             $notes[] = 'no SMS sent (SMS is switched off)';
         }

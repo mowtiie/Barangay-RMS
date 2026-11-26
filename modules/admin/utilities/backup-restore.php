@@ -35,6 +35,47 @@ $method = backup_method();
 $app_key_configured = backup_encryption_key() !== null;
 $auto_interval_hours = backup_auto_interval_hours();
 $message = get_message();
+
+// The status strip: is the newest backup recent enough, and when is the next one due.
+$last = $pdo->query("SELECT file_name, date_created FROM backup_logs WHERE action = 'Backup' ORDER BY date_created DESC, id DESC LIMIT 1")->fetch();
+$last_ts = $last ? strtotime((string) $last['date_created']) : null;
+$ago = static function (int $ts): string {
+    $s = max(0, time() - $ts);
+    if ($s < 3600) {
+        $n = max(1, (int) round($s / 60));
+        return $n . ' minute' . ($n === 1 ? '' : 's') . ' ago';
+    }
+    if ($s < 86400) {
+        $n = (int) round($s / 3600);
+        return $n . ' hour' . ($n === 1 ? '' : 's') . ' ago';
+    }
+    $n = (int) round($s / 86400);
+    return $n . ' day' . ($n === 1 ? '' : 's') . ' ago';
+};
+$stale_after_hours = $auto_interval_hours !== null ? $auto_interval_hours * 1.5 : 168;
+if (!$app_key_configured || $last_ts === null) {
+    $health = 'bad';
+} elseif ((time() - $last_ts) / 3600 > $stale_after_hours) {
+    $health = 'warn';
+} else {
+    $health = 'ok';
+}
+$last_kind = '';
+if ($last) {
+    $last_kind = str_starts_with($last['file_name'], 'auto-backup-') ? 'scheduled'
+        : (str_starts_with($last['file_name'], 'safety-backup-') ? 'pre-restore safety copy' : 'manual');
+}
+$schedule_choices = BACKUP_SCHEDULE_CHOICES;
+$schedule_selected = $auto_interval_hours === null ? '0' : rtrim(rtrim(number_format($auto_interval_hours, 1, '.', ''), '0'), '.');
+if (!isset($schedule_choices[$schedule_selected])) {
+    $schedule_choices[$schedule_selected] = backup_schedule_label($auto_interval_hours);
+}
+$schedule_from_env = backup_saved_setting('backup_interval_hours') === null;
+$scheduled_on_disk = count(glob($backup_dir . '/auto-backup-*.sql.enc') ?: []);
+$next_due = null;
+if ($auto_interval_hours !== null && $last_ts !== null) {
+    $next_due = $last_ts + (int) round($auto_interval_hours * 3600);
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -55,178 +96,99 @@ $message = get_message();
             <?php render_admin_sidebar('backup_restore'); ?>
 
             <div class="main-content">
-                <div class="page-header">
-                    <h1>Backup &amp; Restore</h1>
-                    <p class="text-muted">Database export, import, and restore history.</p>
+                <div class="page-header page-header--with-action">
+                    <div>
+                        <h1>Backup &amp; Restore</h1>
+                        <p class="text-muted">Database export, import, and restore history.</p>
+                    </div>
+                    <form method="post" action="backup-controller.php?action=backup" id="backup-form">
+                        <?= csrf_input() ?>
+                        <button type="submit" class="btn btn-primary" <?= $app_key_configured ? '' : 'disabled' ?>>Backup Now</button>
+                    </form>
                 </div>
 
                 <?php if ($message): ?>
                     <div class="alert alert-<?= $message['type'] === 'success' ? 'success' : 'error' ?>"><?= esc($message['text']) ?></div>
                 <?php endif; ?>
 
-                <div class="card-row">
-                    <div class="card">
-                        <div class="card-header"><h2><?= nav_icon('backup_restore') ?>Create Backup</h2></div>
-                        <div class="card-body">
-                            <p class="text-muted">Exports the full database to an encrypted backup file stored on the server and listed below.</p>
-
-                            <div class="backup-method-status">
-                                <span class="badge" style="background-color:<?= $method === 'mysqldump' ? 'var(--color-success)' : 'var(--color-warning)' ?>;">
-                                    Using: <?= esc(backup_method_label()) ?>
-                                </span>
-                                <span class="text-muted">
-                                    <?php if ($method === 'mysqldump'): ?>
-                                        <code>shell_exec()</code> and the <code>mysqldump</code>/<code>mysql</code> binaries are available, so backups use the standard mysqldump-based flow.
-                                    <?php else: ?>
-                                        <code>shell_exec()</code> is unavailable (or the mysqldump/mysql binaries couldn't be found), a common restriction on shared PHP hosting, so backups fall back to a pure-PHP export/import via PDO. Restore uses the same method automatically.
-                                    <?php endif; ?>
-                                </span>
-                            </div>
-
-                            <div class="backup-method-status">
-                                <span class="badge" style="background-color:<?= $auto_interval_hours !== null ? 'var(--color-success)' : 'var(--color-text-light)' ?>;">
-                                    Scheduled backups: <?= $auto_interval_hours !== null ? 'On' : 'Off' ?>
-                                </span>
-                                <span class="text-muted">
-                                    <?php if ($auto_interval_hours !== null): ?>
-                                        Runs automatically (app's built-in key) when it's been at least <?= esc(rtrim(rtrim(number_format($auto_interval_hours, 1), '0'), '.')) ?> hour(s) since the last backup of any kind &mdash; checked by the server's cron job if one is configured (see the deployment guide), and as a fallback, whenever a staff member logs in. Keeps the most recent <?= (int) backup_auto_retain_count() ?> scheduled backups; older ones are pruned automatically. Manual backups are never affected.
-                                    <?php else: ?>
-                                        Set .env's <code>BACKUP_AUTO_INTERVAL_HOURS</code> to turn this on &mdash; useful so a backup still happens even if nobody remembers to click "Backup Now."
-                                    <?php endif; ?>
-                                </span>
-                            </div>
-
-                            <form method="post" action="backup-controller.php?action=backup" id="backup-form">
-                                <?= csrf_input() ?>
-
-                                <div class="form-group">
-                                    <label class="option-card">
-                                        <input type="radio" name="backup_key_mode" value="app_key" id="mode-app-key" <?= $app_key_configured ? 'checked' : 'disabled' ?>>
-                                        <span class="option-card-title">Use the app's built-in key<?= $app_key_configured ? '' : ' (not configured &mdash; see .env)' ?></span>
-                                        <span class="option-card-desc">No extra step, restorable automatically. Protects the file itself, not against someone with full access to this server.</span>
-                                    </label>
-                                    <label class="option-card">
-                                        <input type="radio" name="backup_key_mode" value="passphrase" id="mode-passphrase" <?= $app_key_configured ? '' : 'checked' ?>>
-                                        <span class="option-card-title">Set a custom passphrase for this backup</span>
-                                        <span class="option-card-desc">Never stored anywhere in this app &mdash; safe even against a full server compromise, but there is no recovery if it's lost.</span>
-                                    </label>
-                                </div>
-
-                                <fieldset id="fs-passphrase" style="border:1px solid var(--color-border);padding:var(--spacing-16);margin-bottom:var(--spacing-16);">
-                                    <legend>Custom passphrase</legend>
-                                    <div class="form-group">
-                                        <label for="backup_passphrase">Passphrase *</label>
-                                        <p class="text-muted"><small>Encrypts this backup. It is never stored anywhere in this app &mdash; write it down somewhere safe. If it's lost, this backup cannot be recovered, by anyone, ever.</small></p>
-                                        <input type="password" id="backup_passphrase" name="backup_passphrase" class="form-input" minlength="8">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="backup_passphrase_confirm">Confirm Passphrase *</label>
-                                        <input type="password" id="backup_passphrase_confirm" name="backup_passphrase_confirm" class="form-input" minlength="8">
-                                    </div>
-                                </fieldset>
-
-                                <button type="submit" class="btn btn-primary">Backup Now</button>
-                            </form>
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-header"><h2><?= nav_icon('backup_restore') ?>Restore from Backup</h2></div>
-                        <div class="card-body">
-                            <?php if (!$app_key_configured): ?>
-                                <p class="alert alert-error">
-                                    <strong>Restore is unavailable.</strong> The app's built-in key isn't configured yet (.env's <code>BACKUP_ENCRYPTION_KEY</code>) &mdash; the automatic pre-restore safety backup needs it. Set that key first.
-                                </p>
+                <section class="backup-status backup-status--<?= $health ?>" aria-label="Backup status">
+                    <div class="backup-status__head">
+                        <span class="backup-status__icon" aria-hidden="true">
+                            <?php if ($health === 'ok'): ?>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+                            <?php else: ?>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
                             <?php endif; ?>
-                            <p class="alert alert-warning">
-                                This OVERWRITES all current data with the contents of the uploaded file.
-                                A safety backup of the current database is taken automatically first
-                                (encrypted with the app's built-in key, so it needs no extra passphrase
-                                here), but this cannot be undone from within the app once it starts
-                                only from that safety backup.
-                            </p>
-                            <form method="post" action="backup-controller.php?action=restore" enctype="multipart/form-data">
-                                <?= csrf_input() ?>
-                                <div class="form-group">
-                                    <label for="restore_file">.sql.enc backup file</label>
-                                    <input type="file" id="restore_file" name="restore_file" class="form-input" accept=".sql.enc" required <?= $app_key_configured ? '' : 'disabled' ?>>
-                                </div>
-                                <div class="form-group">
-                                    <label for="restore_passphrase">Passphrase</label>
-                                    <p class="text-muted"><small>Only needed if this specific backup used a custom passphrase (check the "Key" column in the history table below). Leave blank if it used the app's built-in key.</small></p>
-                                    <input type="password" id="restore_passphrase" name="restore_passphrase" class="form-input" <?= $app_key_configured ? '' : 'disabled' ?>>
-                                </div>
-                                <div class="form-group">
-                                    <label style="display:flex; align-items:center; gap:8px; font-weight:normal;">
-                                        <input type="checkbox" name="confirm_restore" value="1" required <?= $app_key_configured ? '' : 'disabled' ?>>
-                                        I understand this replaces all current data.
-                                    </label>
-                                </div>
-                                <button type="submit" class="btn btn-danger" data-confirm="This will overwrite the entire database with the uploaded file. A safety backup is taken first, but continue?" <?= $app_key_configured ? '' : 'disabled' ?>>Restore Now</button>
-                            </form>
+                        </span>
+                        <div>
+                            <?php if (!$app_key_configured): ?>
+                                <p class="backup-status__title">Backups are unavailable</p>
+                                <p class="backup-status__sub">The built-in key is not configured yet (.env's <code>BACKUP_ENCRYPTION_KEY</code>). Set it, then press Backup Now.</p>
+                            <?php elseif ($last_ts === null): ?>
+                                <p class="backup-status__title">No backup has been made yet</p>
+                                <p class="backup-status__sub">Press Backup Now to make the first one.</p>
+                            <?php elseif ($health === 'warn'): ?>
+                                <p class="backup-status__title">The last backup is getting old</p>
+                                <p class="backup-status__sub">Last backup <?= esc(format_date($last['date_created'], 'M d, Y g:i A')) ?> (<?= esc($ago($last_ts)) ?>, <?= esc($last_kind) ?>). Press Backup Now.</p>
+                            <?php else: ?>
+                                <p class="backup-status__title">Backups are up to date</p>
+                                <p class="backup-status__sub">Last backup <?= esc(format_date($last['date_created'], 'M d, Y g:i A')) ?> (<?= esc($ago($last_ts)) ?>, <?= esc($last_kind) ?>).</p>
+                            <?php endif; ?>
                         </div>
                     </div>
-                </div>
+                    <dl class="backup-status__facts">
+                        <div>
+                            <dt>Next backup</dt>
+                            <dd><?php if ($next_due === null): ?>Manual only<?php elseif ($next_due <= time()): ?>Due now<?php else: ?><?= esc(date('M d, g:i A', $next_due)) ?><?php endif; ?></dd>
+                        </div>
+                    </dl>
+                </section>
 
-                <p class="text-muted">
-                    History below. Note: a restore replaces the ENTIRE database, including this
-                    history table itself. After restoring, older entries may reappear or disappear
-                    to match the restored snapshot. The restore action is always logged again
-                    immediately afterward, and every backup file listed below stays on disk
-                    regardless of what this table currently shows.
-                </p>
-
-                <?php render_list_toolbar([
-                    'single' => [
-                        ['label' => 'Download', 'href' => 'backup-download.php?file={id}', 'class' => 'btn-primary'],
-                    ],
-                ]); ?>
-
+                <h2 class="backup-history-title">Backup history</h2>
                 <div class="table-container">
-                    <table class="table-striped" data-selectable>
+                    <table class="table-striped backup-history">
                         <thead>
                             <tr>
-                                <?= render_select_th() ?>
                                 <th>Date</th>
-                                <th>Action</th>
-                                <th>Method</th>
-                                <th>Key</th>
+                                <th>Backup</th>
                                 <th>File</th>
-                                <th>By First</th>
-                                <th>By Middle</th>
-                                <th>By Last</th>
+                                <th>Made by</th>
+                                <th><span class="sr-only">Download</span></th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($history)): ?>
-                                <tr><td colspan="9" class="text-center">No backups yet. Click "Backup Now" above to create the first one.</td></tr>
+                                <tr><td colspan="5" class="text-center">No backups yet. Press "Backup Now" at the top to make the first one.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($history as $h): ?>
                                 <?php
                                 $file_on_disk = is_file($backup_dir . '/' . $h['file_name']);
-                                $key_label = $file_on_disk ? backup_encryption_mode_label(backup_peek_encryption_mode($backup_dir . '/' . $h['file_name'])) : '';
+                                $file_mode = $file_on_disk ? backup_peek_encryption_mode($backup_dir . '/' . $h['file_name']) : null;
+                                $downloadable = $file_mode === BACKUP_ENC_MODE_APP_KEY;
                                 $is_automatic = str_starts_with($h['file_name'], 'auto-backup-');
                                 $is_safety = str_starts_with($h['file_name'], 'safety-backup-');
+                                $by = trim(implode(' ', array_filter([$h['fname'] ?? '', $h['mname'] ?? '', $h['lname'] ?? ''])));
                                 ?>
                                 <tr>
-                                    <?= render_select_td($h['file_name'], $file_on_disk) ?>
-                                    <td><?= esc(format_date($h['date_created'], 'M d, Y g:i A')) ?></td>
-                                    <td>
-                                        <span class="badge" style="background-color:<?= $h['action'] === 'Restore' ? 'var(--color-danger)' : 'var(--color-primary)' ?>;">
+                                    <td class="nowrap backup-date"><?= esc(format_date($h['date_created'], 'M d, Y g:i A')) ?></td>
+                                    <td class="nowrap backup-type" title="Method: <?= esc($h['method']) ?>">
+                                        <span class="badge" style="background-color:<?= $h['action'] === 'Restore' ? '#b91c1c' : 'var(--color-primary)' ?>;">
                                             <?= esc($h['action']) ?>
                                         </span>
-                                        <?php if ($is_automatic): ?><span class="text-muted"><small>(scheduled)</small></span><?php endif; ?>
-                                        <?php if ($is_safety): ?><span class="text-muted"><small>(pre-restore safety copy)</small></span><?php endif; ?>
+                                        <?php if ($is_automatic): ?><span class="text-muted"><small>scheduled</small></span><?php endif; ?>
+                                        <?php if ($is_safety): ?><span class="text-muted"><small>pre-restore safety copy</small></span><?php endif; ?>
                                     </td>
-                                    <td><?= esc($h['method']) ?></td>
-                                    <td><?= esc($key_label) ?></td>
-                                    <td>
-                                        <code><?= esc($h['file_name']) ?></code>
-                                        <?php if (!$file_on_disk): ?><span class="text-muted">  file removed</span><?php endif; ?>
+                                    <td class="backup-file"><code><?= esc($h['file_name']) ?></code></td>
+                                    <td class="backup-by"><?= $by !== '' ? esc($by) : 'Unknown' ?></td>
+                                    <td class="nowrap backup-download">
+                                        <?php if ($downloadable): ?>
+                                            <a href="backup-download.php?file=<?= esc(rawurlencode($h['file_name'])) ?>" class="btn btn-secondary btn-sm">Download</a>
+                                        <?php elseif (!$file_on_disk): ?>
+                                            <span class="text-muted"><small>File removed</small></span>
+                                        <?php else: ?>
+                                            <span class="text-muted" title="This file is not encrypted with the built-in key, so it cannot be downloaded."><small>Not downloadable</small></span>
+                                        <?php endif; ?>
                                     </td>
-                                    <td><?= esc($h['fname'] ?? 'Unknown') ?></td>
-                                    <td><?= esc($h['mname'] ?? '') ?></td>
-                                    <td><?= esc($h['lname'] ?? '') ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -244,37 +206,109 @@ $message = get_message();
                         <?php endfor; ?>
                     </div>
                 <?php endif; ?>
+
+                <section class="backup-schedule" aria-labelledby="schedule-title">
+                    <h2 id="schedule-title">Automatic backups</h2>
+                    <form method="post" action="backup-controller.php?action=schedule" class="backup-schedule__form" id="schedule-form" data-scheduled-on-disk="<?= (int) $scheduled_on_disk ?>">
+                        <?= csrf_input() ?>
+                        <div class="form-group">
+                            <label for="interval_hours">How often</label>
+                            <select id="interval_hours" name="interval_hours" class="form-input">
+                                <?php foreach ($schedule_choices as $value => $label): ?>
+                                    <option value="<?= esc((string) $value) ?>" <?= (string) $value === $schedule_selected ? 'selected' : '' ?>><?= esc($label) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="retain_count">Scheduled backups to keep</label>
+                            <input type="number" id="retain_count" name="retain_count" class="form-input" min="<?= BACKUP_RETAIN_MIN ?>" max="<?= BACKUP_RETAIN_MAX ?>" value="<?= (int) backup_auto_retain_count() ?>" required>
+                        </div>
+                        <button type="submit" class="btn btn-secondary" id="schedule-save" data-confirm="" data-confirm-when="[data-keep-lower]" data-confirm-title="Delete older backups?" data-confirm-label="Save and delete older backups">Save schedule</button>
+                    </form>
+                    <p class="backup-schedule__off text-muted" id="schedule-off-hint" <?= $schedule_selected === '0' ? '' : 'hidden' ?>>Off means a backup is made only when someone presses Backup Now.</p>
+                    <p class="text-muted"><small>Older scheduled backups are deleted automatically. Manual and pre-restore backups are never deleted.<?= $schedule_from_env ? ' No schedule has been saved yet, so the default applies: ' . esc(backup_schedule_label($auto_interval_hours)) . ', keeping ' . (int) backup_auto_retain_count() . '.' : '' ?></small></p>
+                </section>
+
+                <section class="danger-zone" aria-labelledby="restore-title">
+                    <p class="danger-zone__kicker">Danger zone</p>
+                    <h2 id="restore-title">Restore from a backup</h2>
+                    <p class="text-muted">Use this only to bring back an earlier copy of the database. Only backups made by this system can be restored.</p>
+
+                    <?php if (!$app_key_configured): ?>
+                        <p class="alert alert-error">
+                            <strong>Restore is unavailable.</strong> The app's built-in key isn't configured yet (.env's <code>BACKUP_ENCRYPTION_KEY</code>). The automatic pre-restore safety backup needs it. Set that key first.
+                        </p>
+                    <?php endif; ?>
+
+                    <form method="post" action="backup-controller.php?action=restore" enctype="multipart/form-data">
+                        <?= csrf_input() ?>
+                        <ol class="restore-steps">
+                            <li>
+                                <span class="restore-steps__n" aria-hidden="true">1</span>
+                                <div class="restore-steps__body">
+                                    <label for="restore_file">Choose the backup file (.sql.enc)</label>
+                                    <input type="file" id="restore_file" name="restore_file" class="form-input" accept=".sql.enc" required <?= $app_key_configured ? '' : 'disabled' ?>>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="restore-steps__n" aria-hidden="true">2</span>
+                                <div class="restore-steps__body">
+                                    <label class="restore-steps__check">
+                                        <input type="checkbox" name="confirm_restore" value="1" required <?= $app_key_configured ? '' : 'disabled' ?>>
+                                        I understand this replaces all current data.
+                                    </label>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="restore-steps__n" aria-hidden="true">3</span>
+                                <div class="restore-steps__body">
+                                    <p class="alert alert-warning">
+                                        This OVERWRITES all current data with the contents of the uploaded file.
+                                        A safety backup of the current database is taken automatically first,
+                                        but this cannot be undone from within the app once it starts, only
+                                        from that safety backup.
+                                    </p>
+                                    <button type="submit" class="btn btn-danger" data-confirm="This will overwrite the entire database with the uploaded file. A safety backup is taken first, but continue?" <?= $app_key_configured ? '' : 'disabled' ?>>Restore Now</button>
+                                </div>
+                            </li>
+                        </ol>
+                    </form>
+                </section>
             </div>
         </div>
     </div>
 
     <script src="<?= esc(BASE_URL) ?>/assets/js/ui.js"></script>
     <script>
-        // Show the custom-passphrase fields only when that mode is chosen.
-        // The server (handle_backup) re-validates regardless of this.
         (function () {
-            var modePassphrase = document.getElementById('mode-passphrase');
-            var modeAppKey = document.getElementById('mode-app-key');
-            var fsPassphrase = document.getElementById('fs-passphrase');
-            var passField = document.getElementById('backup_passphrase');
-            var confirmField = document.getElementById('backup_passphrase_confirm');
-
-            function sync() {
-                var usePassphrase = modePassphrase.checked;
-                fsPassphrase.hidden = !usePassphrase;
-                passField.required = usePassphrase;
-                confirmField.required = usePassphrase;
+            var form = document.getElementById('schedule-form');
+            if (form) {
+                var select = document.getElementById('interval_hours');
+                var keep = document.getElementById('retain_count');
+                var save = document.getElementById('schedule-save');
+                var hint = document.getElementById('schedule-off-hint');
+                var onDisk = parseInt(form.getAttribute('data-scheduled-on-disk'), 10) || 0;
+                var sync = function () {
+                    hint.hidden = select.value !== '0';
+                    var n = onDisk + 1 - (parseInt(keep.value, 10) || 0);
+                    if (select.value !== '0' && n > 0) {
+                        form.setAttribute('data-keep-lower', '');
+                        save.setAttribute('data-confirm', 'Keeping fewer backups means the next scheduled backup deletes ' + n + ' older scheduled backup' + (n === 1 ? '' : 's') + ' for good. Continue?');
+                    } else {
+                        form.removeAttribute('data-keep-lower');
+                    }
+                };
+                select.addEventListener('change', sync);
+                keep.addEventListener('input', sync);
+                sync();
             }
-            modePassphrase.addEventListener('change', sync);
-            modeAppKey.addEventListener('change', sync);
-            sync();
 
-            document.getElementById('backup-form').addEventListener('submit', function (e) {
-                if (modePassphrase.checked && passField.value !== confirmField.value) {
-                    e.preventDefault();
-                    alert('Passphrase and confirmation do not match.');
-                }
-            });
+            var tick = document.querySelector('.danger-zone input[name="confirm_restore"]');
+            var restore = document.querySelector('.danger-zone .btn-danger');
+            if (tick && restore && !tick.disabled) {
+                restore.disabled = !tick.checked;
+                tick.addEventListener('change', function () { restore.disabled = !tick.checked; });
+            }
         })();
     </script>
 </body>

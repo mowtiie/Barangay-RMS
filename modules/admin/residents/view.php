@@ -48,12 +48,13 @@ $sections = [
     ]],
     ['Contact Information', ['Email' => $r['email'], 'Contact number' => $r['contact_no']]],
     ['Address & Household', [
-        'Sitio' => $r['sitio'], 'House number' => $r['house_no'], 'Household' => $r['household_number'],
+        'Sitio' => $r['sitio'], 'House number' => $r['house_no'], 'Postal code' => $r['postal_code'], 'Household' => $r['household_number'],
         'Role in the family' => $r['position_in_family'], 'Family in the house' => $r['family_no'],
     ]],
     ['Civic & Health Records', [
         'Government ID number' => $r['national_id_no'], 'Voter status' => $r['voter_status'],
         'Precinct number' => $r['precinct_no'], 'Vaccination status' => $r['vaccination_status'],
+        'Latest dose' => record_view_date($r['vaccine_date']), 'Vaccine brand' => $r['vaccine_brand'],
     ]],
     ['Employment, Education & Sectors', [
         'Employment status' => $r['employment_status'], 'Highest education reached' => $r['educational_attainment'],
@@ -105,7 +106,7 @@ render_record_view([
     'sub'        => $full_view ? 'Read-only record' : 'Read-only roster details',
     'back_href'  => has_permission('residents.view') ? 'index.php' : '../households/index.php',
     'back_label' => has_permission('residents.view') ? 'Back to residents' : 'Back to households',
-    'photo'      => $full_view && $r['image'] ? BASE_URL . '/uploads/' . $r['image'] : '',
+    'photo'      => $full_view ? (resident_photo_data_uri($r['image']) ?? '') : '',
     'actions'    => $actions,
     'sections'   => $sections,
 ]);

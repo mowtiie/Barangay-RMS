@@ -67,6 +67,23 @@
     display: block;
 }
 
+.sidebar-menu a { position: relative; }
+
+.sidebar-menu .nav-count {
+    margin-left: auto;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #b91c1c;
+    color: #fff;
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+}
+
 /* =====================================================================
  * RESIDENT LAYOUT (public portal)
  * Typical structure (see modules/resident/partials/header.php + footer.php):
@@ -504,6 +521,11 @@ p:has(> .back-link) {
     padding-left: 38px;
 }
 
+.filterbar__inline {
+    flex: 0 0 200px;
+    width: 200px;
+}
+
 .filterbar__panel {
     display: flex;
     flex-wrap: wrap;
@@ -587,6 +609,11 @@ p:has(> .back-link) {
         flex-basis: auto;
     }
 
+    .filterbar__inline {
+        flex: 0 0 auto;
+        width: 100%;
+    }
+
     .filterbar__panel {
         flex-direction: column;
         align-items: stretch;
@@ -646,9 +673,16 @@ p:has(> .back-link) {
 
     .sidebar {
         display: block !important;
-        width: 250px;
+        width: 264px;
         flex-shrink: 0;
         transition: width 0.2s ease;
+        /* Stays in view under the sticky top bar while the page scrolls; a long menu scrolls inside itself. */
+        position: sticky;
+        top: var(--navbar-height, 59px);
+        align-self: flex-start;
+        height: calc(100vh - var(--navbar-height, 59px));
+        overflow-y: auto;
+        overscroll-behavior: contain;
     }
 
     /* Desktop collapse toggle (components.css's .sidebar-toggle), only
@@ -674,6 +708,49 @@ p:has(> .back-link) {
 
     .sidebar.sidebar-collapsed .sidebar-toggle {
         margin: 0 auto var(--spacing-8);
+    }
+
+    /* Staff sidebar: the menu fills the height, the collapse toggle sits in a footer at the bottom, and a soft
+       shadow on the right edge separates it from the page. */
+    .sidebar--staff {
+        display: flex !important;
+        flex-direction: column;
+        box-shadow: var(--shadow-sidebar);
+    }
+
+    .sidebar--staff .sidebar-menu {
+        flex: 1 0 auto;
+    }
+
+    .sidebar--staff .sidebar-footer {
+        display: block;
+        position: sticky;
+        bottom: calc(-1 * var(--spacing-16));
+        margin: var(--spacing-8) 0 calc(-1 * var(--spacing-16));
+        padding: var(--spacing-8) 0;
+        border-top: 1px solid var(--color-border);
+        background-color: var(--color-surface);
+    }
+
+    .sidebar.sidebar-collapsed .sidebar-toggle--footer {
+        margin: 0;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .sidebar.sidebar-collapsed .sidebar-toggle__label {
+        display: none;
+    }
+
+    .sidebar.sidebar-collapsed .nav-count {
+        position: absolute;
+        top: 8px;
+        right: 10px;
+        min-width: 10px;
+        width: 10px;
+        height: 10px;
+        padding: 0;
+        font-size: 0;
     }
 
     .sidebar.sidebar-collapsed .sidebar-menu a span,
@@ -793,4 +870,94 @@ p:has(> .back-link) {
 
 .resident-content:focus {
     outline: none;
+}
+
+/* Tablet: the staff sidebar opens over the page, not beside it. The rail keeps its 64px slot (the negative margin)
+   and the opened menu floats above the content with a dimmed backdrop. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+    .sidebar--staff.sidebar-overlay {
+        width: 264px;
+        min-width: 264px;
+        margin-right: -200px;
+        z-index: 40;
+        box-shadow: 10px 0 28px -8px rgba(15, 23, 42, 0.4);
+    }
+}
+
+/* The dimmed layer behind the tablet overlay and the phone drawer. */
+@media (max-width: 1023.98px) {
+    .sidebar-backdrop.is-open {
+        display: block;
+        position: fixed;
+        top: var(--navbar-height, 62px);
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 39;
+        background-color: rgba(15, 23, 42, 0.35);
+    }
+}
+
+/* Phone: the staff menu is one drawer that slides in over the page (no second panel under the bar). The theme,
+   profile and Log out rows live in its Account block (initMobileMenu() in ui.js builds it). */
+@media (max-width: 767.98px) {
+    .navbar--staff .navbar-menu-panel {
+        display: none;
+    }
+
+    .sidebar.sidebar--staff {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: var(--navbar-height, 62px);
+        bottom: 0;
+        left: 0;
+        width: min(86vw, 320px);
+        z-index: 40;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: var(--spacing-16) var(--spacing-8);
+        border-right: 1px solid var(--color-border);
+        border-bottom: 0;
+        box-shadow: 10px 0 28px -8px rgba(15, 23, 42, 0.4);
+        transform: translateX(-105%);
+        visibility: hidden;
+        transition: transform 0.25s ease, visibility 0s linear 0.25s;
+    }
+
+    .sidebar.sidebar--staff.mobile-open {
+        transform: none;
+        visibility: visible;
+        transition: transform 0.25s ease, visibility 0s;
+    }
+
+    .sidebar--staff .sidebar-menu {
+        flex: 0 0 auto;
+    }
+
+    .sidebar--staff .sidebar-account {
+        display: block;
+        margin-top: auto;
+        padding-top: var(--spacing-8);
+        border-top: 1px solid var(--color-border);
+    }
+
+    .sidebar--staff .sidebar-account-title {
+        margin: var(--spacing-8) var(--spacing-12) var(--spacing-4);
+        font-size: 13px;
+        font-weight: var(--font-weight-bold);
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        color: var(--color-text-light);
+    }
+
+    body.menu-open {
+        overflow: hidden;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar.sidebar--staff {
+        transition: none;
+    }
 }

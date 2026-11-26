@@ -29,6 +29,8 @@ if (!array_key_exists($status_filter, ISSUED_STATUS_FILTERS)) {
 
 $channel_filter = trim($_GET['channel'] ?? '');
 
+$when_filter = ($_GET['when'] ?? '') === 'today' ? 'today' : '';
+
 $doc_types = [];
 foreach ($pdo->query('SELECT id, doctype_name FROM document_type ORDER BY id') as $row) {
     $doc_types[(int) $row['id']] = $row['doctype_name'];
@@ -80,6 +82,9 @@ if ($channel_filter === DOCREQ_CHANNEL_ONLINE || $channel_filter === DOCREQ_CHAN
 if ($doc_filter > 0) {
     $where .= ' AND dr.doc_type = ?';
     $params[] = $doc_filter;
+}
+if ($when_filter === 'today') {
+    $where .= ' AND dr.issued_at >= CURDATE()';
 }
 
 // Same joins as the list query: the validity expressions read dt.
@@ -133,6 +138,7 @@ function dr_query(array $overrides = []): string
         'q' => $_GET['q'] ?? '',
         'status' => $_GET['status'] ?? '',
         'channel' => $_GET['channel'] ?? '',
+        'when' => $_GET['when'] ?? '',
         'doc' => $_GET['doc'] ?? '',
         'sort' => $_GET['sort'] ?? '',
         'dir' => $_GET['dir'] ?? '',
@@ -212,6 +218,16 @@ function dr_query(array $overrides = []): string
                             ],
                         ],
                         [
+                            'name'    => 'when',
+                            'chip'    => 'Issued',
+                            'value'   => $when_filter,
+                            'default' => '',
+                            'options' => [
+                                ''      => 'Any date',
+                                'today' => 'Today',
+                            ],
+                        ],
+                        [
                             'name'    => 'doc',
                             'chip'    => 'Document',
                             'value'   => (string) $doc_filter,
@@ -228,7 +244,7 @@ function dr_query(array $overrides = []): string
                     ],
                 ]); ?>
 
-                <div class="table-container">
+                <div class="table-container" data-autorefresh="45"<?= sse_region_attrs($pdo, 'documents') ?>>
                     <table class="table-striped" data-selectable>
                         <thead>
                             <tr>

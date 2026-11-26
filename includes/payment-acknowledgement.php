@@ -1,7 +1,7 @@
 <?php
 /**
  * Emails a resident an "Electronic Payment Acknowledgement" after an online PayMongo payment
- * (PayMongo's own receipt does not cover it: our Links checkout collects no email). Not titled
+ * (PayMongo's own receipt does not cover it: our checkout collects no email). Not titled
  * "Official Receipt": the barangay's OR is the COA-accountable printed form, which this system does
  * not issue.
  * Outbox pattern (table email_log):
@@ -63,7 +63,7 @@ function payment_ack_load(PDO $pdo, string $kind, int $record_id): ?array
                      JOIN payment_type pt ON pt.id = t.payment_type
                      JOIN document_request dr ON dr.id = t.docreq_id
                      LEFT JOIN document_type dt ON dt.id = dr.doc_type
-                     WHERE t.docreq_id = ? AND pt.type_name IN (?, ?)
+                     WHERE t.docreq_id = ? AND dr.paymongo_link_id IS NOT NULL AND pt.type_name IN (?, ?, ?, ?)
                      LIMIT 1',
         'court'  => 'SELECT t.id AS txn_id, t.amount, t.transac_date, t.firstname, t.midname, t.lastname,
                             cr.id AS record_id, cr.ref_code, cr.resident_id, NULL AS request_email,
@@ -71,7 +71,7 @@ function payment_ack_load(PDO $pdo, string $kind, int $record_id): ?array
                      FROM court_reservation_transactions t
                      JOIN payment_type pt ON pt.id = t.payment_type
                      JOIN court_reservations cr ON cr.id = t.reservation_id
-                     WHERE t.reservation_id = ? AND pt.type_name IN (?, ?)
+                     WHERE t.reservation_id = ? AND cr.paymongo_link_id IS NOT NULL AND pt.type_name IN (?, ?, ?, ?)
                      LIMIT 1',
         default  => null,
     };
@@ -89,14 +89,14 @@ function payment_ack_load_by_txn(PDO $pdo, string $kind, int $txn_id): ?array
                      JOIN payment_type pt ON pt.id = t.payment_type
                      JOIN document_request dr ON dr.id = t.docreq_id
                      LEFT JOIN document_type dt ON dt.id = dr.doc_type
-                     WHERE t.id = ? AND pt.type_name IN (?, ?)',
+                     WHERE t.id = ? AND dr.paymongo_link_id IS NOT NULL AND pt.type_name IN (?, ?, ?, ?)',
         'court'  => 'SELECT t.id AS txn_id, t.amount, t.transac_date, t.firstname, t.midname, t.lastname,
                             cr.id AS record_id, cr.ref_code, cr.resident_id, NULL AS request_email,
                             cr.paymongo_link_id, cr.reservation_date, cr.time_start, cr.time_end, cr.status AS court_status
                      FROM court_reservation_transactions t
                      JOIN payment_type pt ON pt.id = t.payment_type
                      JOIN court_reservations cr ON cr.id = t.reservation_id
-                     WHERE t.id = ? AND pt.type_name IN (?, ?)',
+                     WHERE t.id = ? AND cr.paymongo_link_id IS NOT NULL AND pt.type_name IN (?, ?, ?, ?)',
         default  => null,
     };
     return $sql === null ? null : payment_ack_fetch($pdo, $kind, $sql, $txn_id);
@@ -106,7 +106,7 @@ function payment_ack_load_by_txn(PDO $pdo, string $kind, int $txn_id): ?array
 function payment_ack_fetch(PDO $pdo, string $kind, string $sql, int $id): ?array
 {
     $stmt = $pdo->prepare($sql);
-    $stmt->execute([$id, ...paymongo_type_names()]);
+    $stmt->execute([$id, ...online_payment_type_names()]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$row) {
         return null;
@@ -332,7 +332,7 @@ function render_payment_ack_page(array $a): void
     </style>
 </head>
 <body>
-    <div class="toolbar"><button type="button" onclick="window.print()">Print / Save as PDF</button></div>
+    <div class="toolbar"><button type="button" onclick="window.print()">Print or save as PDF</button></div>
     <?= payment_ack_body_html($a) ?>
 </body>
 </html>
@@ -539,9 +539,6 @@ function email_process_queue(PDO $pdo, int $limit = 20, ?int $resident_id = null
 /** Staff page-load fallback trigger (require_login()), throttled per session. */
 function maybe_send_queued_emails(PDO $pdo): void
 {
-    if (app_read_only()) {
-        return;
-    }
     if ((time() - ($_SESSION['email_queue_checked_at'] ?? 0)) < EMAIL_STAFF_CHECK_THROTTLE_SECONDS) {
         return;
     }
@@ -552,9 +549,6 @@ function maybe_send_queued_emails(PDO $pdo): void
 /** Resident page-load trigger (require_resident_login()): only their own emails. */
 function maybe_send_resident_emails(PDO $pdo, int $resident_id): void
 {
-    if (app_read_only()) {
-        return;
-    }
     if ((time() - ($_SESSION['email_queue_checked_at'] ?? 0)) < EMAIL_RESIDENT_CHECK_THROTTLE_SECONDS) {
         return;
     }

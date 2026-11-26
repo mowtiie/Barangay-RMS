@@ -6,13 +6,11 @@ require_permission('blotters.view');
 
 $search = trim($_GET['q'] ?? '');
 
-// Status filter. Defaults to "Open" (Scheduled + Active) so the list is
-// the cases still needing attention, settled cases are history, reached
-// on purpose via the dropdown. Same defaulting shape as Resident Records.
-$status_options = ['Open', 'Scheduled', 'Active', 'Settled', 'All'];
-$status_filter = $_GET['status'] ?? 'Open';
+// "Unsettled" (Scheduled + Active) is the default so the list shows the cases still needing attention.
+$status_options = ['Active', 'Scheduled', 'Settled', 'Unsettled'];
+$status_filter = $_GET['status'] ?? 'Unsettled';
 if (!in_array($status_filter, $status_options, true)) {
-    $status_filter = 'Open';
+    $status_filter = 'Unsettled';
 }
 
 $page = max(1, (int)($_GET['page'] ?? 1));
@@ -42,9 +40,9 @@ if ($search !== '') {
     $params[] = $like;
 }
 
-if ($status_filter === 'Open') {
+if ($status_filter === 'Unsettled') {
     $where .= " AND status IN ('Scheduled', 'Active')";
-} elseif ($status_filter !== 'All') {
+} else {
     $where .= ' AND status = ?';
     $params[] = $status_filter;
 }
@@ -57,12 +55,8 @@ $total_pages = max(1, (int)ceil($total / $per_page));
 // Column sort (see resolve_sort() / sort_th() in includes/list-controls.php).
 $sort = resolve_sort([
     'id'               => 'id',
-    'owner_first'      => 'blotter_owner_firstname',
-    'owner_middle'     => 'blotter_owner_midname',
-    'owner_last'       => 'blotter_owner_lastname',
-    'to_first'         => 'blotter_to_firstname',
-    'to_middle'        => 'blotter_to_midname',
-    'to_last'          => 'blotter_to_lastname',
+    'owner'            => ['blotter_owner_lastname', 'blotter_owner_firstname', 'blotter_owner_midname'],
+    'to'               => ['blotter_to_lastname', 'blotter_to_firstname', 'blotter_to_midname'],
     'title'            => 'blotter_title',
     'status'           => 'status',
     'filed'            => 'date_filed',
@@ -135,13 +129,12 @@ function get_status_badge_color(string $status): string {
                             'name'    => 'status',
                             'chip'    => 'Status',
                             'value'   => $status_filter,
-                            'default' => 'Open',
+                            'default' => 'Unsettled',
                             'options' => [
-                                'Open'      => 'Open (Scheduled + Active)',
-                                'Scheduled' => 'Scheduled',
                                 'Active'    => 'Active',
+                                'Scheduled' => 'Scheduled',
                                 'Settled'   => 'Settled',
-                                'All'       => 'All statuses',
+                                'Unsettled' => 'Unsettled',
                             ],
                         ],
                     ],
@@ -170,38 +163,30 @@ function get_status_badge_color(string $status): string {
                             <tr>
                                 <?= render_select_th() ?>
                                 <?= sort_th('id', 'ID', $sort) ?>
-                                <?= sort_th('filed', 'Date Filed', $sort, 'desc') ?>
-                                <?= sort_th('owner_first', 'Complainant First', $sort) ?>
-                                <?= sort_th('owner_middle', 'Complainant Middle', $sort) ?>
-                                <?= sort_th('owner_last', 'Complainant Last', $sort) ?>
-                                <?= sort_th('to_first', 'Complainee First', $sort) ?>
-                                <?= sort_th('to_middle', 'Complainee Middle', $sort) ?>
-                                <?= sort_th('to_last', 'Complainee Last', $sort) ?>
-                                <?= sort_th('title', 'Reason', $sort) ?>
                                 <?= sort_th('status', 'Status', $sort) ?>
+                                <?= sort_th('filed', 'Date Filed', $sort, 'desc') ?>
+                                <?= sort_th('owner', 'Complainant', $sort) ?>
+                                <?= sort_th('to', 'Complainee', $sort) ?>
+                                <?= sort_th('title', 'Reason', $sort) ?>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($blotters)): ?>
-                                <tr><td colspan="11" class="text-center">No blotters found.</td></tr>
+                                <tr><td colspan="7" class="text-center">No blotters found.</td></tr>
                             <?php endif; ?>
                             <?php foreach ($blotters as $b): ?>
                                 <tr>
                                     <?= render_select_td((int)$b['id']) ?>
                                     <td><?= (int)$b['id'] ?></td>
-                                    <td><?= esc(format_date($b['date_filed'])) ?></td>
-                                    <td><?= esc($b['blotter_owner_firstname']) ?></td>
-                                    <td><?= esc($b['blotter_owner_midname'] ?? '') ?></td>
-                                    <td><?= esc($b['blotter_owner_lastname'] ?? '') ?></td>
-                                    <td><?= esc($b['blotter_to_firstname']) ?></td>
-                                    <td><?= esc($b['blotter_to_midname'] ?? '') ?></td>
-                                    <td><?= esc($b['blotter_to_lastname'] ?? '') ?></td>
-                                    <td><?= esc($b['blotter_title']) ?></td>
                                     <td>
                                         <span class="badge" style="background-color:<?= get_status_badge_color($b['status']) ?>; color:white; padding:4px 8px; border-radius:4px; font-size:12px; font-weight:bold;">
                                             <?= esc($b['status']) ?>
                                         </span>
                                     </td>
+                                    <td><?= esc(format_date($b['date_filed'])) ?></td>
+                                    <td><?= esc(trim(implode(' ', array_filter([$b['blotter_owner_firstname'], $b['blotter_owner_midname'], $b['blotter_owner_lastname']])))) ?></td>
+                                    <td><?= esc(trim(implode(' ', array_filter([$b['blotter_to_firstname'], $b['blotter_to_midname'], $b['blotter_to_lastname']])))) ?></td>
+                                    <td><?= esc($b['blotter_title']) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -216,7 +201,7 @@ function get_status_badge_color(string $status): string {
                             if ($search !== '') {
                                 $query['q'] = $search;
                             }
-                            if ($status_filter !== 'Open') {
+                            if ($status_filter !== 'Unsettled') {
                                 $query['status'] = $status_filter;
                             }
                             if (isset($_GET['sort'])) {

@@ -1,12 +1,13 @@
 <?php
 /**
- * Approve / Reject from review.php. No page renders here: every path ends in a redirect. The resident
- * is not notified; they find out when they try to log in (modules/resident/login.php reads
- * verification_status).
+ * Approve / Reject from review.php. No page renders here: every path ends in a redirect. A rejection
+ * emails the resident the reason; either decision also shows on their next login attempt
+ * (modules/resident/login.php reads verification_status).
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/sms-helper.php';
+require_once __DIR__ . '/../../../includes/id-screening.php';
 
 // Single action (approve/reject a registration), module 2.8.4 key.
 require_permission('resident_verification.decide');
@@ -23,40 +24,28 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
 $id = (int)($_POST['id'] ?? 0);
 $decision = $_POST['decision'] ?? '';
 
-// "Approve & review next" (2026-10): the same single approval, then straight
-// to the next waiting registration. Deliberately NOT a bulk approve: each
-// government ID photo still has to be opened and looked at by a person.
-$go_next = $decision === 'approve_next';
-if ($go_next) {
-    $decision = 'approve';
+if (($_POST['action'] ?? '') === 'staff_check') {
+    $row = $pdo->prepare('SELECT id_document_type, verification_status FROM resident_records WHERE id = ? AND username IS NOT NULL');
+    $row->execute([$id]);
+    $reg = $row->fetch();
+    if (!$reg || $reg['verification_status'] !== VERIFICATION_PENDING || !isset(ID_SCREEN_STAFF_STEPS[(string) $reg['id_document_type']]) || !id_screenings_available($pdo)) {
+        redirect('index.php', 'That check does not apply to this registration.', 'error');
+    }
+    id_screening_mark_staff_checked($pdo, $id, (int)$_SESSION['user_id']);
+    log_activity((int)$_SESSION['user_id'], "Marked the " . $reg['id_document_type'] . " check as done for resident registration #$id");
+    redirect('review.php?id=' . $id, 'Recorded.', 'success');
 }
 
 if ($id <= 0 || !in_array($decision, ['approve', 'reject'], true)) {
     redirect('index.php', 'Invalid request.', 'error');
 }
 
-/** Where to go after a decision: the oldest registration still waiting, or the queue. */
-$after_approve = static function (string $message) use ($pdo, $go_next): void {
-    if ($go_next) {
-        $next = $pdo->query(
-            "SELECT id FROM resident_records
-             WHERE verification_status = 'Pending' AND username IS NOT NULL AND archive IS NULL
-             ORDER BY date_added ASC, id ASC LIMIT 1"
-        )->fetchColumn();
-        if ($next) {
-            redirect('review.php?id=' . (int) $next, $message, 'success');
-        }
-        redirect('index.php', $message . ' No more registrations are waiting.', 'success');
-    }
-    redirect('index.php', $message, 'success');
-};
-
 // Re-fetch and re-check status here (not just trust the hidden id field)
 //  protects against two staff members opening the same review.php tab
 // and both submitting a decision: only the first UPDATE actually matches
 // a Pending row; the second's WHERE clause matches nothing.
 $stmt = $pdo->prepare(
-    "SELECT id, firstname, midname, lastname, verification_status
+    "SELECT id, firstname, midname, lastname, email, verification_status
      FROM resident_records WHERE id = ? AND username IS NOT NULL"
 );
 $stmt->execute([$id]);
@@ -84,7 +73,7 @@ if ($decision === 'approve') {
     if ($update->rowCount() > 0) {
         log_activity($staff_id, "Approved resident registration #$id");
         sms_notify_resident($pdo, $id, 'Your registration is approved. You can now log in to the resident portal.');
-        $after_approve("$full_name has been verified and can now log in.");
+        redirect('index.php', "$full_name has been verified and can now log in.", 'success');
     }
 
     redirect('index.php', 'This registration was already decided by someone else.', 'error');
@@ -106,7 +95,8 @@ $update->execute([VERIFICATION_REJECTED, $staff_id, $reason, $id]);
 if ($update->rowCount() > 0) {
     log_activity($staff_id, "Rejected resident registration #$id, reason: $reason");
     sms_notify_resident($pdo, $id, 'Your registration was not approved. Reason: ' . $reason . ' Visit the Barangay Hall if you need help.');
-    redirect('index.php', "$full_name's registration has been rejected.", 'success');
+    $emailed = rejection_notify_email(['email' => $resident['email'], 'firstname' => $resident['firstname']], $reason);
+    redirect('index.php', "$full_name's registration has been rejected." . ($emailed ? ' The reason was emailed to them.' : ''), 'success');
 }
 
 redirect('index.php', 'This registration was already decided by someone else.', 'error');

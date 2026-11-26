@@ -36,8 +36,8 @@ function court_booking_horizon_days(): int
 
 /**
  * How long a Pending-Payment reservation holds its slot before it
- * auto-expires and releases it (Phase 13). PayMongo Links never expire
- * on their own (see modules/webhooks/paymongo-webhook.php's header), so
+ * auto-expires and releases it (Phase 13). A PayMongo checkout is not
+ * closed when the hold lapses (a late payment is handled in modules/webhooks/paymongo-webhook.php), so
  * this is enforced entirely by court_expire_stale_pending_payments()'s
  * lazy sweep. Set in Barangay Settings (2026-10). A booking keeps the
  * window it was created with (payment_expires_at is stored), so a change
@@ -345,43 +345,69 @@ function court_reschedule_policy_issues(PDO $pdo, array $reservation): array
 }
 
 /**
- * The policy as plain-text bullet points grouped under short headings
- * (escape when printing). The resident booking dialog shows the groups;
- * court_policy_items() flattens them for the Terms of Service.
+ * The full reservation policy as short paragraphs under headings (escape when printing). One source for the booking
+ * form, the dialog under My Reservations, the Terms of Service and the FAQ. Docs: COURT_REVISION_PLAN.md section 4.
  *
- * @return array<string, string[]> heading => bullet points
+ * @return array<string, string[]> heading => paragraphs
  */
 function court_policy_groups(): array
 {
     $days = court_reschedule_notice_days();
     $limit = court_resident_reschedule_limit();
     $phone = trim(barangay_setting('contact_phone'));
-    $contact = 'contact the barangay hall' . ($phone !== '' ? ' (' . $phone . ')' : '');
+    $contact = 'contact the barangay hall' . ($phone !== '' ? ' on ' . $phone : '');
     $day_words = $days . ' day' . ($days === 1 ? '' : 's');
+    $minutes = court_payment_window_minutes();
 
     $groups = [
         'Payment and confirmation' => [
-            'Your reservation is confirmed as soon as your payment goes through.',
-            'Reservations are paid in advance and cannot be cancelled or refunded at your request.',
+            'Your reservation is confirmed **as soon as your payment goes through**. Reservations are paid in advance, and **the fee is paid in full when you book**.',
+            "Until you pay, the time you chose is held for you for **{$minutes} minutes**. If the payment is not completed in that time, the hold is released and someone else can book the same time.",
+        ],
+        'Cancelling and refunds' => [
+            '**You cannot cancel a reservation yourself**, and **a paid reservation cannot be refunded at your request**. This includes the case where you no longer need the court.',
+            'If you do not show up, or you ask to cancel late without a valid reason, **the fee is not refunded**.',
+            'Only the barangay can cancel a reservation, and only when the court cannot be used (see "If the barangay cancels or moves your reservation" below).',
         ],
     ];
     if ($limit > 0) {
-        $times = $limit === 1 ? 'once' : 'up to ' . $limit . ' times';
-        $groups['Changing your date'] = [
-            'Need a different date? ' . ucfirst($contact) . " at least {$day_words} before your reservation and we will move it {$times}, free of charge.",
+        $times = $limit === 1 ? 'one time' : "up to {$limit} times";
+        $groups['Changing your date (rescheduling)'] = [
+            'Need a different date? ' . ucfirst($contact) . " **at least {$day_words} before** your reservation. We will move it **{$times}, free of charge**, to another date and time that is open.",
+            'A change of date is **not a refund**. The fee you paid stays with the new date, and you do not pay again.',
+            "If you ask less than {$day_words} before, **the barangay decides case by case**. Emergencies are covered below.",
+        ];
+    } else {
+        $groups['Changing your date (rescheduling)'] = [
+            'A reservation cannot be moved at your request. If you have a problem with your date, ' . $contact . ' and explain.',
         ];
     }
     $groups['Emergencies'] = [
-        "For an emergency (illness, death in the family, calamity), {$contact} even if it is less than {$day_words} before. We will try to help.",
+        "For an emergency (illness, death in the family, calamity), {$contact} even if it is less than {$day_words} before. Staff **may move your reservation at their discretion**, and will write down the reason.",
     ];
-    $groups['If the barangay cancels or moves it'] = [
-        'If the barangay has to cancel or move your reservation, we will contact you to arrange a new schedule or a refund of your full payment.',
+    $groups['If the barangay cancels or moves your reservation'] = [
+        'If the court cannot be used on your date (for example an event, a repair or emergency use by the barangay, or a declared calamity or typhoon signal), we will contact you.',
+        'You can choose **a new schedule**, which the barangay will move as often as needed until it suits you, or **a refund of your full payment**.',
+        'A refund is arranged with you by the barangay hall. **It is not paid back through the website**, and we will agree with you how you receive it.',
     ];
     return $groups;
 }
 
+/** A policy paragraph for display: escaped, with **key terms** shown in bold. */
+function court_policy_html(string $paragraph): string
+{
+    return preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', esc($paragraph));
+}
+
+/** A policy paragraph as plain text (no bold markers). */
+function court_policy_plain(string $paragraph): string
+{
+    return str_replace('**', '', $paragraph);
+}
+
+
 /**
- * The policy as a flat list of plain-text bullet points (escape when printing).
+ * The policy as one flat list of paragraphs (escape when printing).
  *
  * @return string[]
  */
@@ -390,25 +416,10 @@ function court_policy_items(): array
     return array_merge(...array_values(court_policy_groups()));
 }
 
-/**
- * Three one-line key facts shown beside the booking form, so the points
- * that matter are seen without opening the full policy.
- *
- * @return string[]
- */
-function court_policy_highlights(): array
+/** Changes whenever the policy text does, so a remembered agreement never covers wording the resident has not seen. */
+function court_policy_hash(): string
 {
-    $days = court_reschedule_notice_days();
-    $limit = court_resident_reschedule_limit();
-
-    $points = [
-        'Paid in advance and confirmed as soon as payment goes through.',
-        'No cancellation or refund at your own request.',
-    ];
-    $points[] = $limit > 0
-        ? 'Free change of date if you contact the barangay ' . $days . ' day' . ($days === 1 ? '' : 's') . ' ahead.'
-        : 'To change your date, contact the barangay hall.';
-    return $points;
+    return md5(json_encode(court_policy_items()));
 }
 
 /**
@@ -537,12 +548,15 @@ function court_calendar_styles(): string
 
     /* Highlight today */
     .cal-cell.day--today { box-shadow: inset 0 0 0 3px var(--color-primary); }
-    .cal-cell.day--today .num { color: var(--color-primary); }
+    .cal-cell.day--today .num::after { content: ''; display: block; width: 6px; height: 6px; margin: 2px auto 0; border-radius: 50%; background: currentColor; }
 
     .cal-tag { display:block; margin-top: 3px; font-size: 10px; line-height: 1.2; font-weight: var(--font-weight-bold); overflow-wrap: break-word; }
     .cal-tag.t-reserved { color: var(--alert-error-text); }
     .cal-tag.t-pending { color: var(--alert-info-text); }
     .cal-tag.t-blocked { color: var(--alert-error-text); }
+    .cal-mark { display: block; margin-top: 3px; font-size: 12px; line-height: 1; font-weight: var(--font-weight-bold); }
+    .day--reserved .cal-mark, .day--blocked .cal-mark { color: var(--alert-error-text); }
+    .day--pending .cal-mark { color: var(--alert-info-text); }
 
     /* Phone-width calendar: cells shrink, drop the text tag for cleaner look */
     @media (max-width: 768px) {
@@ -583,26 +597,23 @@ function court_calendar_styles(): string
     .booking-form-wrapper .form-group { margin-bottom: var(--spacing-12); }
     .booking-form-wrapper .form-actions { margin-top: var(--spacing-16); }
 
-    /* Step indicator */
-    .booking-step-indicator { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--spacing-16); padding-bottom: var(--spacing-16); border-bottom: 1px solid var(--color-border); }
-    .step { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
-    .step-number { width: 28px; height: 28px; border-radius: 50%; background: var(--color-surface-2); border: 2px solid var(--color-border); color: var(--color-text-light); display: flex; align-items: center; justify-content: center; font-weight: var(--font-weight-bold); font-size: var(--font-size-small); transition: all 0.2s ease; }
-    .step.active .step-number { background: var(--color-success); color: var(--color-white); border-color: var(--color-success); }
-    .step-label { font-size: 11px; color: var(--color-text-light); text-align: center; }
-    .step-divider { width: 100%; height: 2px; background: var(--color-border); flex: 1; margin: 0 var(--spacing-4); margin-top: 14px; }
-
     @media (max-width: 768px) {
         .booking-panel { padding: var(--spacing-16); }
-        .booking-step-indicator { font-size: 12px; }
-        .step-number { width: 24px; height: 24px; font-size: 11px; }
     }
 </style>
 CSS;
 }
 
-/** The legend row that goes under the calendar. */
-function court_calendar_legend(): string
+/** The legend row that goes under the calendar. $resident: the shorter wording for the booking page. */
+function court_calendar_legend(bool $resident = false): string
 {
+    if ($resident) {
+        return '<div class="cal-legend">'
+            . '<span><span class="swatch" style="background:var(--alert-success-bg);border-color:var(--alert-success-text);"></span> Open</span>'
+            . '<span><span class="swatch" style="background:var(--alert-info-bg);border-color:var(--alert-info-text);"></span> Someone is paying (may free up)</span>'
+            . '<span><span class="swatch" style="background:var(--alert-error-bg);border-color:var(--alert-error-text);"></span> &#10005; Reserved or closed</span>'
+            . '</div>';
+    }
     return '<div class="cal-legend">'
         . '<span><span class="swatch" style="background:var(--alert-success-bg);border-color:var(--alert-success-text);"></span> Open</span>'
         . '<span><span class="swatch" style="background:var(--alert-info-bg);border-color:var(--alert-info-text);"></span> Awaiting payment</span>'
@@ -625,6 +636,8 @@ function court_calendar_legend(): string
  *      URL to make that day a clickable <a>, or null to keep it a plain
  *      read-only <div>. Called only for non-past, non-blocked days. Pass
  *      null for a fully read-only calendar (the staff overview).
+ * @param bool $marks  true: a small mark on busy days instead of the word tag (the resident page; the mark
+ *      shows at every width, so colour is not the only signal).
  */
 function court_render_calendar(
     int $year,
@@ -632,7 +645,8 @@ function court_render_calendar(
     array $avail,
     DateTimeImmutable $today,
     ?string $selectedDate = null,
-    ?callable $linkFor = null
+    ?callable $linkFor = null,
+    bool $marks = false
 ): string {
     $daysInMonth = (int) date('t', mktime(0, 0, 0, $month, 1, $year));
     $firstWeekday = (int) date('w', mktime(0, 0, 0, $month, 1, $year));
@@ -685,16 +699,24 @@ function court_render_calendar(
 
             $href = ($linkFor !== null && !$isPast && !$isBlocked) ? $linkFor($cellDate) : null;
             $titleAttr = $title !== '' ? ' title="' . esc($title) . '"' : '';
+            $stateWord = $isPast ? 'past' : ($isBlocked ? 'closed' : ($hasApproved ? 'has a reservation, other times may be open' : ($hasPending ? 'someone is paying' : 'open')));
+            $titleAttr .= ' aria-label="' . esc($cellDT->format('F j, Y') . ', ' . $stateWord) . '"';
+            $mark = $marks ? ($isBlocked || $hasApproved ? '&#10005;' : ($hasPending ? '&#8943;' : '')) : '';
+            if ($marks) {
+                $tag = null;
+            }
             ?>
             <?php if ($href !== null): ?>
                 <a class="cal-cell <?= $stateClass . $todayClass . $selectedClass ?>" href="<?= esc($href) ?>"<?= $titleAttr ?>>
                     <span class="num"><?= $dayNum ?></span>
                     <?php if ($tag !== null): ?><span class="cal-tag <?= $tagClass ?>"><?= esc($tag) ?></span><?php endif; ?>
+                    <?php if ($mark !== ''): ?><span class="cal-mark" aria-hidden="true"><?= $mark ?></span><?php endif; ?>
                 </a>
             <?php else: ?>
                 <div class="cal-cell <?= $stateClass . $todayClass . $selectedClass ?>"<?= $titleAttr ?>>
                     <span class="num"><?= $dayNum ?></span>
                     <?php if ($tag !== null): ?><span class="cal-tag <?= $tagClass ?>"><?= esc($tag) ?></span><?php endif; ?>
+                    <?php if ($mark !== ''): ?><span class="cal-mark" aria-hidden="true"><?= $mark ?></span><?php endif; ?>
                 </div>
             <?php endif; ?>
         <?php endfor; ?>

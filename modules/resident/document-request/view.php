@@ -8,7 +8,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/document-requests.php';
 require_once __DIR__ . '/../../../includes/qr.php';
 require_once __DIR__ . '/../../../includes/payment-acknowledgement.php';
-require_once __DIR__ . '/../../../includes/document-online.php'; // docreq_print_state(), DOCREQ_COPY_REOPEN_MINUTES (2026-10 revision)
+require_once __DIR__ . '/../../../includes/document-online.php'; // docreq_print_state()
 
 require_resident_login();
 
@@ -61,7 +61,7 @@ $message = get_message();
 // PayMongo (Phase 10): if this request is paid online and the payment
 // isn't through yet, offer the checkout link again, the resident may
 // have closed the tab before paying, or a previous attempt failed.
-$is_paymongo = in_array($r['payment_name'], paymongo_type_names(), true);
+$is_paymongo = in_array($r['payment_name'], online_payment_type_names(), true);
 $show_pay_button = $is_paymongo
     && !empty($r['paymongo_checkout_url'])
     && in_array($r['transac_status'], [DOCREQ_TRANSAC_PENDING, DOCREQ_TRANSAC_FAILED], true)
@@ -69,15 +69,12 @@ $show_pay_button = $is_paymongo
 // Electronic Payment Acknowledgement (emailed after a PayMongo payment)
 //  null until the webhook has recorded the payment.
 $payment_ack = $is_paymongo ? payment_ack_load($pdo, 'docreq', $id) : null;
-// Numbered copies (2026-10 revision, Phase 5): an online document issued
-// under the revision has a copy limit and is printed one counted copy at
-// a time; a pre-revision one (copies_allowed NULL) keeps its download.
-$copies = docreq_copies($pdo, $id);
+// An online document issued under the 2026-10 revision is printed from here without a limit; a
+// pre-revision one (copies_allowed NULL) keeps its single download.
 $copy_mode = $status === DOCREQ_STATUS_COMPLETED && $r['channel'] === DOCREQ_CHANNEL_ONLINE && $r['copies_allowed'] !== null;
 $print = $copy_mode ? docreq_print_state($r) : null;
-// Same badge + colour as this request's card on My Documents.
-$summary = docreq_resident_summary($r, count($copies));
-$retention_link = '<a href="' . esc(BASE_URL) . '/modules/resident/privacy-policy.php#retention">data retention policy</a>';
+// Same tag as this request's card on My Documents.
+$summary = docreq_resident_summary($r, 0);
 
 $page_title = ($r['doctype_name'] ?? 'Document') . ' (' . $r['ref_code'] . ') | ' . BARANGAY_NAME;
 $active = 'document_request';
@@ -89,24 +86,63 @@ require __DIR__ . '/../portal/partials/header.php';
     .panel h2 { margin-top: 0; font-size: var(--font-size-large); }
     .panel--action { border-left: 4px solid var(--doc-color); }
     .panel--action > :last-child { margin-bottom: 0; }
-    .doc-title { display: flex; align-items: center; gap: var(--spacing-12); flex-wrap: wrap; margin: 0; }
-    .detail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:var(--spacing-16) var(--spacing-24); margin: 0; }
-    .detail-grid dt { font-size:var(--font-size-small); color:var(--color-text-light); text-transform:uppercase; margin-bottom:2px; }
-    .detail-grid dd { margin:0; font-weight:var(--font-weight-medium); }
-    .detail-grid .detail-wide { grid-column: 1 / -1; }
-    .good-to-know { margin: 0; padding-left: var(--spacing-24); color: var(--color-text-light); font-size: var(--font-size-small); }
-    .good-to-know li + li { margin-top: var(--spacing-8); }
     .qr-box { display:flex; gap:var(--spacing-24); flex-wrap:wrap; align-items:flex-start; }
     .qr-box .qr-svg { border:1px solid var(--color-border); padding:8px; background:#fff; border-radius:var(--border-radius-md); }
+    .back-link { min-height: 44px; display: inline-flex; align-items: center; }
+
+    .dv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--spacing-16); flex-wrap: wrap; margin-bottom: var(--spacing-16); }
+    .dv-head h1 { margin: 0; display: flex; align-items: center; gap: var(--spacing-12); flex-wrap: wrap; }
+    .dv-head p { margin: 4px 0 0; color: var(--color-text-light); }
+    .dv-valid { text-align: right; }
+    .dv-valid small { display: block; color: var(--color-text-light); text-transform: uppercase; font-size: 12px; letter-spacing: .5px; }
+    .dv-valid strong { font-size: var(--font-size-large); }
+    .doc-tag { flex: 0 0 auto; font-size: 12px; font-weight: var(--font-weight-bold); padding: 3px 10px; border-radius: 999px; white-space: nowrap; background: var(--color-surface-2); color: var(--color-text-light); border: 1px solid var(--color-border); }
+    .doc-tag--warn { background: var(--alert-warning-bg); color: var(--alert-warning-text); border-color: transparent; }
+    .doc-tag--danger { background: var(--alert-error-bg); color: var(--alert-error-text); border-color: transparent; }
+
+    .dv-panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--border-radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: var(--spacing-24); }
+    .dv-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dv-block { padding: var(--spacing-24); }
+    .dv-block + .dv-block { border-left: 1px solid var(--color-border); }
+    .dv-block h2 { margin: 0 0 var(--spacing-16); font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--color-text-light); }
+    .dv-pay__top { display: flex; align-items: center; gap: var(--spacing-12); flex-wrap: wrap; }
+    .dv-pay__amount { font-size: 34px; font-weight: var(--font-weight-bold); line-height: 1.1; }
+    .dv-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: var(--font-weight-bold); }
+    .dv-chip--ok { background: var(--alert-success-bg); color: var(--alert-success-text); }
+    .dv-chip--warn { background: var(--alert-warning-bg); color: var(--alert-warning-text); }
+    .dv-chip--bad { background: var(--alert-error-bg); color: var(--alert-error-text); }
+    .dv-pay__method { margin: var(--spacing-8) 0 var(--spacing-4); color: var(--color-text-light); font-size: 14px; }
+    .dv-pay__link { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+    .dv-dates { margin: 0; }
+    .dv-dates div { padding: var(--spacing-12) 0; border-bottom: 1px solid var(--color-border); }
+    .dv-dates div:first-child { padding-top: 0; }
+    .dv-dates div:last-child { border-bottom: 0; padding-bottom: 0; }
+    .dv-dates dt { font-size: 14px; color: var(--color-text-light); }
+    .dv-dates dd { margin: 2px 0 0; font-weight: var(--font-weight-bold); }
+    .dv-actions { padding: var(--spacing-24); background: var(--color-surface-2); border-top: 1px solid var(--color-border); }
+    .dv-actions form { margin: 0; }
+    .dv-print { width: 100%; display: flex; justify-content: center; align-items: center; gap: var(--spacing-8); min-height: 56px; font-size: var(--font-size-large); }
+    @media (max-width: 899px) {
+        .dv-body { grid-template-columns: minmax(0, 1fr); }
+        .dv-block + .dv-block { border-left: 0; border-top: 1px solid var(--color-border); }
+        .dv-valid { text-align: left; }
+    }
 </style>
 
 <p><a href="index.php?tab=documents" class="back-link">&larr; Back to My Documents</a></p>
-<div class="page-header">
-    <h1 class="doc-title">
-        <?= esc($r['doctype_name'] ?? 'Unknown document') ?>
-        <span class="badge" style="background-color:<?= $summary['color'] ?>;"><?= esc($summary['label']) ?></span>
-    </h1>
-    <p class="text-muted">Ref <?= esc($r['ref_code']) ?> · Requested <?= esc(format_date($r['date_added'], 'F j, Y')) ?></p>
+<div class="dv-head">
+    <div>
+        <h1>
+            <?= esc($r['doctype_name'] ?? 'Unknown document') ?>
+            <?php if ($summary['tag']): ?><span class="doc-tag doc-tag--<?= esc($summary['tag'][1]) ?>"><?= esc($summary['tag'][0]) ?></span><?php endif; ?>
+        </h1>
+        <p>
+            <?php if ($r['docreq_purpose'] !== null && $r['docreq_purpose'] !== ''): ?><?= esc($r['docreq_purpose']) ?> &middot; <?php elseif ($expired): ?>Details erased &middot; <?php endif; ?>Ref <?= esc($r['ref_code']) ?>
+        </p>
+    </div>
+    <?php if ($status === DOCREQ_STATUS_COMPLETED): ?>
+        <div class="dv-valid"><small><?= $past_validity ? 'Expired on' : 'Valid until' ?></small><strong><?= $valid_until ? esc(format_date($valid_until, 'F j, Y')) : 'Does not expire' ?></strong></div>
+    <?php endif; ?>
 </div>
 
 <?php if ($message): ?>
@@ -115,49 +151,26 @@ require __DIR__ . '/../portal/partials/header.php';
     </div>
 <?php endif; ?>
 
-<div class="panel panel--action" style="--doc-color:<?= $summary['color'] ?>;">
-    <?php if ($status === DOCREQ_STATUS_REVOKED): ?>
+<?php if ($status === DOCREQ_STATUS_REVOKED): ?>
+    <div class="panel panel--action" style="--doc-color:<?= $summary['color'] ?>;">
         <div class="alert alert-error">
             The barangay <strong>revoked</strong> this document on <?= esc(format_date($r['revoked_at'], 'F j, Y')) ?>, so it is no longer valid
             and can't be downloaded. Reason: <?= esc((string) $r['revoke_reason']) ?>
         </div>
         <p>If you still need this document, <a href="index.php?tab=request">file a new request</a> or contact the barangay hall.</p>
-    <?php elseif ($status === DOCREQ_STATUS_COMPLETED && $r['channel'] === DOCREQ_CHANNEL_WALKIN): ?>
-        <?php // Read-only (plan D15): copies were printed at the counter; download.php refuses too. ?>
+    </div>
+<?php elseif ($status === DOCREQ_STATUS_COMPLETED && $r['channel'] === DOCREQ_CHANNEL_WALKIN): ?>
+    <?php // Read-only (plan D15): the document was printed at the counter; download.php refuses too. ?>
+    <div class="panel panel--action" style="--doc-color:<?= $summary['color'] ?>;">
         <p>
             Issued to you at the barangay hall on
-            <strong><?= esc(format_date(docreq_issued_on($r), 'F j, Y')) ?></strong>, and its copies were printed there.
-            It's listed here for your records. For another copy, ask at the barangay hall.
+            <strong><?= esc(format_date(docreq_issued_on($r), 'F j, Y')) ?></strong>.
+            It's listed here for your records. For another printed copy, ask at the barangay hall.
         </p>
-    <?php elseif ($copy_mode): ?>
-        <?php if ($print['can']): ?>
-            <form method="post" action="controller.php?action=print_copy&amp;id=<?= $id ?>" style="margin:0 0 var(--spacing-12);">
-                <?= csrf_input() ?>
-                <button type="submit" class="btn btn-primary">&#128424;&#65039; Print a copy</button>
-            </form>
-            <p class="text-muted">
-                Print by <strong><?= esc(date('F j, Y', min($expires_at, $valid_until ? strtotime($valid_until) : PHP_INT_MAX))) ?></strong>.
-            </p>
-        <?php else: ?>
-            <p class="alert alert-warning"><?= esc($print['reason']) ?></p>
-        <?php endif; ?>
-        <?php if ($copies): ?>
-            <table class="table-striped" style="margin-top:var(--spacing-16);">
-                <thead><tr><th>Copy</th><th>Printed</th><th></th></tr></thead>
-                <tbody>
-                    <?php foreach ($copies as $c): ?>
-                        <?php $reopen = strtotime($c['printed_at']) >= time() - DOCREQ_COPY_REOPEN_MINUTES * 60; ?>
-                        <tr>
-                            <td><?= esc(docreq_copy_label($c)) ?></td>
-                            <td><?= esc(format_date($c['printed_at'], 'M d, Y g:i A')) ?></td>
-                            <td><?php if ($reopen): ?><a href="download.php?id=<?= $id ?>&amp;copy=<?= (int) $c['copy_no'] ?>" target="_blank">Reopen</a><?php endif; ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        <?php endif; ?>
-    <?php elseif ($status === DOCREQ_STATUS_COMPLETED): ?>
-        <?php // Pre-revision online document: one downloadable copy. ?>
+    </div>
+<?php elseif ($status === DOCREQ_STATUS_COMPLETED && !$copy_mode): ?>
+    <?php // Pre-revision online document: one downloadable copy. ?>
+    <div class="panel panel--action" style="--doc-color:<?= $summary['color'] ?>;">
         <?php if ($expired): ?>
             <p>
                 The download period for this document ended on <strong><?= esc(date('F j, Y', $expires_at)) ?></strong>.
@@ -177,23 +190,22 @@ require __DIR__ . '/../portal/partials/header.php';
                 </p>
             <?php endif; ?>
         <?php endif; ?>
-    <?php elseif ($status === DOCREQ_STATUS_AWAITING_PAYMENT): ?>
+    </div>
+<?php elseif ($status === DOCREQ_STATUS_AWAITING_PAYMENT): ?>
+    <div class="panel panel--action" style="--doc-color:<?= $summary['color'] ?>;"<?= $status === DOCREQ_STATUS_AWAITING_PAYMENT ? ' data-autorefresh="15"' : '' ?>>
         <?php if ($show_pay_button): ?>
             <?php if ($r['transac_status'] === DOCREQ_TRANSAC_FAILED): ?>
-                <p class="alert alert-error">Your last payment attempt didn't go through. You can try again.</p>
+                <p class="alert alert-error">Your last payment attempt didn't go through.</p>
             <?php else: ?>
-                <p>Pay the fee and your document is issued automatically as soon as the payment goes through. No need to wait for staff.</p>
+                <p>Waiting for your payment. Your document is issued automatically as soon as it is confirmed, and this page updates by itself.</p>
             <?php endif; ?>
             <div class="form-actions" style="margin-top:0;">
-                <a href="<?= esc($r['paymongo_checkout_url']) ?>" target="_blank" rel="noopener" class="btn btn-primary">
-                    <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Retry payment' : 'Pay' ?> ₱<?= peso_plain($fee) ?>
-                </a>
                 <form method="post" action="controller.php?action=cancel&amp;id=<?= $id ?>" style="margin:0;">
                     <?= csrf_input() ?>
                     <button type="submit" class="btn btn-secondary" data-confirm="Cancel this request? Nothing has been paid or issued yet.">Cancel request</button>
                 </form>
             </div>
-            <p class="text-muted">Already paid? <a href="view.php?id=<?= $id ?>">Refresh this page</a>; it can take a moment to come through.</p>
+            <p class="text-muted"><a href="<?= esc($r['paymongo_checkout_url']) ?>"><?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Try the payment again' : 'Left the payment page without paying? Go back to it' ?></a></p>
         <?php else: ?>
             <?php if ($r['transac_status'] === DOCREQ_TRANSAC_SUCCESS): ?>
                 <p>&#10003; Payment received. Your document is being issued; <a href="view.php?id=<?= $id ?>">refresh this page</a> in a moment.</p>
@@ -203,72 +215,70 @@ require __DIR__ . '/../portal/partials/header.php';
                 <button type="submit" class="btn btn-secondary" data-confirm="Cancel this request? Nothing has been paid or issued yet.">Cancel request</button>
             </form>
         <?php endif; ?>
-    <?php else: ?>
+    </div>
+<?php elseif ($status !== DOCREQ_STATUS_COMPLETED): ?>
+    <div class="panel panel--action" style="--doc-color:<?= $summary['color'] ?>;">
         <p class="text-muted">This request was filed before online documents became instant and is being closed by the barangay. <a href="index.php?tab=request">File a new request</a> if you still need it.</p>
-    <?php endif; ?>
-</div>
-
-<div class="panel">
-    <h2>Request details</h2>
-    <dl class="detail-grid">
-        <div><dt>Reference code</dt><dd><?= esc($r['ref_code']) ?></dd></div>
-        <div><dt>Fee</dt><dd><?= $fee > 0 ? '₱' . peso_plain($fee) : 'Free' ?></dd></div>
-        <?php if ($fee > 0): ?>
-            <div>
-                <dt>Payment</dt>
-                <dd>
-                    <?= esc(implode(' · ', array_filter([payment_type_label($r['payment_name']), $r['transac_status']]))) ?>
-                    <?php if ($payment_ack): ?>
-                        <br><a href="<?= esc(BASE_URL) ?>/modules/resident/payment-acknowledgement.php?type=docreq&id=<?= $id ?>" target="_blank">View payment acknowledgement</a>
-                    <?php endif; ?>
-                </dd>
-            </div>
-        <?php endif; ?>
-        <div><dt>Date requested</dt><dd><?= esc(format_date($r['date_added'], 'M d, Y g:i A')) ?></dd></div>
-        <?php if ($status === DOCREQ_STATUS_COMPLETED): ?>
-            <div><dt>Issued</dt><dd><?= esc(format_date(docreq_issued_on($r), 'M d, Y')) ?></dd></div>
-            <div>
-                <dt>Valid until</dt>
-                <dd>
-                    <?= $valid_until ? esc(format_date($valid_until)) : 'Does not expire' ?>
-                    <?php if ($past_validity): ?>
-                        <span class="badge" style="background-color:var(--color-text-light);">Expired</span>
-                    <?php endif; ?>
-                </dd>
-            </div>
-        <?php endif; ?>
-        <div class="detail-wide">
-            <dt>Purpose</dt>
-            <?php if ($r['docreq_purpose'] === null && $expired): ?>
-                <dd class="text-muted">Erased under the data retention policy.</dd>
-            <?php else: ?>
-                <dd><?= nl2br(esc($r['docreq_purpose'] ?: '')) ?></dd>
-            <?php endif; ?>
-        </div>
-    </dl>
-</div>
-
-<?php // The fine print, kept out of the action panel so the main button stands out. ?>
-<?php if ($status === DOCREQ_STATUS_COMPLETED && $r['channel'] === DOCREQ_CHANNEL_ONLINE): ?>
-    <div class="panel">
-        <h2>Good to know</h2>
-        <ul class="good-to-know">
-            <?php if ($copy_mode): ?>
-                <li>Each copy is numbered and carries its own QR code, so anyone can check it's genuine.</li>
-                <li>When a copy opens, use your browser's Print or "Save as PDF". If printing fails, you can reopen that copy for <?= DOCREQ_COPY_REOPEN_MINUTES ?> minutes from the list above without using another one.</li>
-            <?php endif; ?>
-            <?php if ($expires_at): ?>
-                <li>
-                    <?= $expired ? 'Since' : 'After' ?> <?= esc(date('F j, Y', $expires_at)) ?>, the personal details on this request
-                    <?= $expired ? 'have been (or are about to be)' : 'are' ?> permanently erased under our <?= $retention_link ?>.
-                    <?= $expired ? 'Its QR code can still be verified.' : 'Save or print what you need before then.' ?>
-                </li>
-            <?php endif; ?>
-        </ul>
     </div>
 <?php endif; ?>
 
-<?php // Pre-revision online documents only: walk-ins and numbered online copies each carry their own QR code (document_copies), not this one. ?>
+<?php if ($copy_mode && !$print['can']): ?>
+    <p class="alert alert-warning"><?= esc($print['reason']) ?></p>
+<?php endif; ?>
+
+<?php
+$paid = in_array($r['transac_status'], [DOCREQ_TRANSAC_SUCCESS, DOCREQ_TRANSAC_PAID], true);
+$show_erase = $status === DOCREQ_STATUS_COMPLETED && $r['channel'] === DOCREQ_CHANNEL_ONLINE && $expires_at;
+?>
+<section class="dv-panel" aria-label="Request details">
+    <div class="dv-body">
+        <div class="dv-block">
+            <h2>Payment</h2>
+            <?php if ($fee > 0): ?>
+                <div class="dv-pay__top">
+                    <span class="dv-pay__amount">&#8369;<?= esc(peso_plain($fee)) ?></span>
+                    <?php if ($paid): ?>
+                        <span class="dv-chip dv-chip--ok">&#10003; Paid</span>
+                    <?php elseif ($r['transac_status'] === DOCREQ_TRANSAC_FAILED): ?>
+                        <span class="dv-chip dv-chip--bad">Payment failed</span>
+                    <?php else: ?>
+                        <span class="dv-chip dv-chip--warn">Waiting for payment</span>
+                    <?php endif; ?>
+                </div>
+                <p class="dv-pay__method"><?= esc(payment_type_label($r['payment_name'])) ?></p>
+                <?php if ($payment_ack): ?>
+                    <a href="<?= esc(BASE_URL) ?>/modules/resident/payment-acknowledgement.php?type=docreq&amp;id=<?= $id ?>" target="_blank" class="dv-pay__link">View payment acknowledgement &rarr;</a>
+                <?php endif; ?>
+            <?php else: ?>
+                <div class="dv-pay__top"><span class="dv-pay__amount">Free</span></div>
+            <?php endif; ?>
+        </div>
+
+        <div class="dv-block">
+            <h2>Dates</h2>
+            <dl class="dv-dates">
+                <div><dt>Requested</dt><dd><?= esc(format_date($r['date_added'], 'M j, Y, g:i A')) ?></dd></div>
+                <?php if ($status === DOCREQ_STATUS_COMPLETED): ?>
+                    <div><dt>Issued</dt><dd><?= esc(format_date(docreq_issued_on($r), 'M j, Y')) ?></dd></div>
+                <?php endif; ?>
+                <?php if ($show_erase): ?>
+                    <div><dt>Your details <?= $expired ? 'were' : 'are' ?> erased on</dt><dd><?= esc(date('F j, Y', $expires_at)) ?></dd></div>
+                <?php endif; ?>
+            </dl>
+        </div>
+    </div>
+
+    <?php if ($copy_mode && $print['can']): ?>
+        <div class="dv-actions">
+            <form method="post" action="controller.php?action=print_copy&amp;id=<?= $id ?>">
+                <?= csrf_input() ?>
+                <button type="submit" class="btn btn-primary dv-print">&#128424;&#65039; Print this document</button>
+            </form>
+        </div>
+    <?php endif; ?>
+</section>
+
+<?php // Pre-revision online documents only: every other document carries a QR code per print (document_copies), not this one. ?>
 <?php if ($status === DOCREQ_STATUS_COMPLETED && !empty($r['qr_code_value']) && $r['channel'] !== DOCREQ_CHANNEL_WALKIN && !$copy_mode): ?>
     <div class="panel">
         <h2>Verification QR</h2>

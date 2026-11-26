@@ -45,7 +45,7 @@ function resident_nav_icon(string $key): string
         'document_request'  => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
         'survey'             => '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
         'court_reservation'  => '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
-        'announcements'      => '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+        'announcements'      => '<path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
         'profile'            => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
         'household'          => '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
         default              => '',
@@ -87,8 +87,9 @@ function resident_landing_url(): string
 function render_resident_sidebar(string $active = ''): void
 {
     $base = defined('BASE_URL') ? BASE_URL : '';
+    $unread_announcements = (int) ($GLOBALS['unread_announcements'] ?? 0);
 
-    echo '            <nav class="sidebar">' . "\n";
+    echo '            <nav class="sidebar" id="portal-sidebar" aria-label="Menu">' . "\n";
     echo "                <script>(function(){try{if(localStorage.getItem('sidebar:collapsed')!=='0'){document.currentScript.parentElement.classList.add('sidebar-collapsed');}}catch(e){}})();</script>\n";
     echo '                <button type="button" class="sidebar-toggle" aria-label="Collapse sidebar" title="Collapse sidebar">'
         . '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>'
@@ -100,8 +101,11 @@ function render_resident_sidebar(string $active = ''): void
             continue;
         }
         $cls = ($item['key'] === $active) ? ' class="active"' : '';
+        $count = ($item['key'] === 'announcements' && $unread_announcements > 0)
+            ? '<b class="nav-count" aria-label="' . $unread_announcements . ' new">' . ($unread_announcements > 9 ? '9+' : $unread_announcements) . '</b>'
+            : '';
         echo '                    <li><a href="' . esc($base) . $item['path'] . '"' . $cls . ' title="' . esc($item['label']) . '">'
-            . resident_nav_icon($item['key']) . '<span>' . $item['label'] . '</span></a></li>' . "\n";
+            . resident_nav_icon($item['key']) . '<span>' . $item['label'] . '</span>' . $count . '</a></li>' . "\n";
     }
 
     echo '                </ul>' . "\n";

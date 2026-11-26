@@ -27,15 +27,11 @@ const OTP_RESEND_SECONDS = 60;
 const OTP_HOURLY_LIMIT = 5;
 const OTP_IP_HOURLY_LIMIT = 15;
 const OTP_PENDING_SECONDS = 600;
-const OTP_REGISTER_CONFIRM_SECONDS = 1800; // a confirmed email stays confirmed this long while the form is filled in
 
 /** .env OTP_ENABLED, blank/missing means ON. */
 function otp_enabled(): bool
 {
     global $env;
-    if (function_exists('app_read_only') && app_read_only()) {
-        return false; // a downtime copy is offline, so no code can be emailed
-    }
     $val = strtolower(trim((string) ($env['OTP_ENABLED'] ?? '')));
     return !in_array($val, ['0', 'false', 'off', 'no'], true);
 }
@@ -291,7 +287,7 @@ function otp_login_begin(PDO $pdo, string $type, array $account, string $identif
     $id = (int) $account['id'];
 
     if (!otp_enabled()) {
-        return ['done' => true, 'redirect' => otp_login_complete($pdo, $type, $account, 'login code step is switched off')];
+        return ['done' => true, 'redirect' => otp_login_complete($pdo, $type, $account, 'no login code needed')];
     }
     if (trusted_device_check($pdo, $type, $id)) {
         return ['done' => true, 'redirect' => otp_login_complete($pdo, $type, $account, 'remembered device')];
@@ -443,65 +439,12 @@ function otp_login_complete(PDO $pdo, string $type, array $account, string $how)
 }
 
 /* ---------------------------------------------------------------------
- * Registration (residents): confirm the email before submitting
+ * Registration (residents): the code is asked after the form is submitted (includes/resident-registration.php)
  * ------------------------------------------------------------------- */
 
 function otp_register_key(string $email): string
 {
     return 'register:' . mb_strtolower(trim($email));
-}
-
-/** @return array{ok: bool, error?: string, message?: string, resend_in?: int} */
-function otp_register_send(PDO $pdo, string $email): array
-{
-    $email = trim($email);
-    if ($problem = input_email_error($email)) { // valid, and short enough for resident_records.email
-        return ['ok' => false, 'error' => $problem];
-    }
-    // Registration already says this on submit; saying it before sending a
-    // code avoids emailing someone who already has an account.
-    $stmt = $pdo->prepare('SELECT 1 FROM resident_records WHERE email = ?');
-    $stmt->execute([$email]);
-    if ($stmt->fetchColumn()) {
-        return ['ok' => false, 'error' => 'That email is already registered. Log in instead, or use a different email.'];
-    }
-
-    $res = otp_issue($pdo, 'register', otp_register_key($email), null, null, 'email', $email);
-    if (!$res['ok']) {
-        return ['ok' => false, 'error' => $res['error'], 'resend_in' => $res['retry_after'] ?? 0];
-    }
-    unset($_SESSION['otp_register_email']);
-    return ['ok' => true, 'resend_in' => OTP_RESEND_SECONDS,
-            'message' => 'We emailed a 6-digit code to ' . otp_mask_email($email) . '. Check your Spam or Promotions folder if you don\'t see it.'];
-}
-
-/** @return array{ok: bool, error?: string, expired?: bool} */
-function otp_register_verify(PDO $pdo, string $email, string $code): array
-{
-    $res = otp_check($pdo, 'register', otp_register_key($email), $code);
-    if ($res['ok']) {
-        $_SESSION['otp_register_email'] = ['email' => mb_strtolower(trim($email)), 'at' => time()];
-    }
-    return $res;
-}
-
-/** The email this session confirmed recently, or null (lets register.php restore it after a refresh). */
-function otp_register_confirmed_email(): ?string
-{
-    $c = $_SESSION['otp_register_email'] ?? null;
-    if (is_array($c) && time() - (int) $c['at'] <= OTP_REGISTER_CONFIRM_SECONDS) {
-        return (string) $c['email'];
-    }
-    return null;
-}
-
-/** True when this session confirmed $email recently (register.php's submit check). */
-function otp_register_email_confirmed(string $email): bool
-{
-    $c = $_SESSION['otp_register_email'] ?? null;
-    return is_array($c)
-        && $c['email'] === mb_strtolower(trim($email))
-        && time() - (int) $c['at'] <= OTP_REGISTER_CONFIRM_SECONDS;
 }
 
 /* ---------------------------------------------------------------------
@@ -627,6 +570,7 @@ function render_otp_step(string $prefix, string $endpoint, ?array $state, string
                 <label for="<?= $p ?>-otp-code">6-digit code</label>
                 <input type="text" id="<?= $p ?>-otp-code" name="code" class="form-input otp-input"
                        inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+                <span class="form-help">The code is checked as soon as you enter the sixth digit.</span>
             </div>
             <div class="form-group">
                 <label class="otp-remember">
@@ -635,7 +579,6 @@ function render_otp_step(string $prefix, string $endpoint, ?array $state, string
                 </label>
                 <span class="form-help">Don't tick this on a shared or public computer.</span>
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">Verify</button>
         </form>
 
         <div class="otp-links">

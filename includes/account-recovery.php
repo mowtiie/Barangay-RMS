@@ -291,6 +291,43 @@ function recovery_email_send(PDO $pdo, int $id, string $password, string $new_em
 }
 
 /**
+ * Phone number (logged in): current password + the new number. No code is sent (SMS codes are only a login
+ * fallback); the old email gets the usual notice and remembered devices are signed out.
+ *
+ * @return array{ok: bool, error?: string}
+ */
+function recovery_phone_change(PDO $pdo, int $id, string $password, string $new_phone): array
+{
+    $account = otp_load_account($pdo, 'resident', $id);
+    if (!$account) {
+        return ['ok' => false, 'error' => 'We could not load your account. Please log in again.'];
+    }
+    if (login_is_locked_out($account['username'])) {
+        return ['ok' => false, 'error' => recovery_lockout_message()];
+    }
+    if (!verify_password($password, (string) $account['password'])) {
+        record_failed_login($account['username']);
+        return ['ok' => false, 'error' => 'Your current password is incorrect.'];
+    }
+
+    [$problem, $phone] = input_contact_check($new_phone, true);
+    if ($problem) {
+        return ['ok' => false, 'error' => $problem];
+    }
+    if ($phone === trim((string) $account['contact_no'])) {
+        return ['ok' => false, 'error' => 'That is already your phone number.'];
+    }
+
+    $pdo->prepare('UPDATE resident_records SET contact_no = ?, date_modified = NOW() WHERE id = ? AND archive IS NULL')
+        ->execute([$phone, $id]);
+    otp_login_details_changed($pdo, 'resident', $id, (string) $account['email'], false, ['phone number'], 'you, from My Profile');
+
+    clear_login_attempts($account['username']);
+    error_log("Resident changed phone number: resident_records.id={$id}");
+    return ['ok' => true];
+}
+
+/**
  * Step 2: the code from the new address. Only now does the email change.
  *
  * @return array{ok: bool, error?: string, restart?: bool}

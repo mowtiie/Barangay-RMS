@@ -65,18 +65,18 @@ function sms_is_configured(): bool
 /**
  * Low-level call to Semaphore's Send Message endpoint.
  *
- * @param string $contact_no PH mobile number, e.g. "09171234567"
+ * @param string $contact_no PH mobile number, e.g. "09171234567"; several can be joined with commas (up to 1000 per call)
  * @param string $message    SMS body
- * @return array{ok: bool, error: ?string}
+ * @return array{ok: bool, error: ?string, status: int} status is the HTTP code, 0 when nothing reached Semaphore
  */
 function semaphore_send_sms(string $contact_no, string $message): array
 {
     $cfg = sms_config();
     if (!$cfg['enabled']) {
-        return ['ok' => false, 'error' => 'SMS is switched off (.env SMS_ENABLED=0).'];
+        return ['ok' => false, 'error' => 'SMS is switched off (.env SMS_ENABLED=0).', 'status' => 0];
     }
     if ($cfg['api_key'] === '') {
-        return ['ok' => false, 'error' => 'Semaphore API key is not configured (.env SEMAPHORE_API_KEY).'];
+        return ['ok' => false, 'error' => 'Semaphore API key is not configured (.env SEMAPHORE_API_KEY).', 'status' => 0];
     }
 
     $fields = [
@@ -102,7 +102,7 @@ function semaphore_send_sms(string $contact_no, string $message): array
     curl_close($ch);
 
     if ($curl_errno !== 0) {
-        return ['ok' => false, 'error' => 'Network error talking to Semaphore: ' . $curl_error];
+        return ['ok' => false, 'error' => 'Network error talking to Semaphore: ' . $curl_error, 'status' => 0];
     }
 
     $decoded = json_decode((string) $raw, true);
@@ -111,12 +111,12 @@ function semaphore_send_sms(string $contact_no, string $message): array
         // Semaphore returns errors as a JSON object with a "message" key,
         // or sometimes a bare array of field errors.
         $detail = is_array($decoded) ? ($decoded['message'] ?? json_encode($decoded)) : ('HTTP ' . $status);
-        return ['ok' => false, 'error' => (string) $detail];
+        return ['ok' => false, 'error' => (string) $detail, 'status' => $status];
     }
 
     // Success responses are a JSON array of one message-status object
     // per recipient; a malformed-but-2xx body still counts as sent.
-    return ['ok' => true, 'error' => null];
+    return ['ok' => true, 'error' => null, 'status' => $status];
 }
 
 /**
@@ -163,23 +163,85 @@ function send_sms_notification(?string $contact_no, string $message): bool
     }
 }
 
-/**
- * Broadcast one message to every verified resident who has a contact
- * number on file. Used by the announcement controller's "add" action.
- * Returns the number of recipients logged.
- *
- * Semaphore bulk-sends are still one API call per recipient here (no
- * batching), fine at capstone-demo volume; a real deployment sending
- * to hundreds of residents per announcement would want Semaphore's
- * bulk endpoint instead.
- *
- * @param PDO $pdo
- * @param string $message
- * @return int
- */
-function send_sms_broadcast_to_residents(PDO $pdo, string $message): int
+const SMS_BATCH_SIZE = 100;
+const SMS_SPLIT_BUDGET = 30;
+const SMS_SPLIT_PROBE = 7;
+
+/** A Philippine mobile number as 09XXXXXXXXX, or null: a landline or a malformed number cannot receive a text. */
+function sms_mobile_number(string $raw): ?string
 {
-    if (!sms_enabled()) {
+    $digits = preg_replace('/[\s().-]/', '', trim($raw));
+    return preg_match('/^(?:\+?63|0)(9\d{9})$/', $digits, $m) ? '0' . $m[1] : null;
+}
+
+/**
+ * Sends $message to every number with as few Semaphore calls as possible (SMS_BATCH_SIZE numbers per call, the API takes up
+ * 1000). Semaphore does not say whether one bad number rejects its whole batch, so a batch refused as a client error is split
+ * in half and retried, to find the bad number without losing the rest; SMS_SPLIT_BUDGET splits per broadcast keep that bounded,
+ * and if nothing has succeeded after SMS_SPLIT_PROBE splits the cause is not one number, so it gives up.
+ * A network failure, server error, bad key, no credit or throttling stops the run at once instead of timing out on every batch.
+ * $sender(string $comma_separated_numbers, string $message) has semaphore_send_sms()'s return shape; tests pass a fake.
+ *
+ * @param string[] $numbers
+ * @return array{sent: string[], failed: string[]}
+ */
+function sms_send_many(array $numbers, string $message, ?callable $sender = null): array
+{
+    $sender ??= 'semaphore_send_sms';
+    $sent = [];
+    $failed = [];
+    $splits = SMS_SPLIT_BUDGET;
+    $probe = SMS_SPLIT_PROBE;
+    $any_ok = false;
+    $queue = array_chunk(array_values($numbers), SMS_BATCH_SIZE);
+
+    while ($queue) {
+        $batch = array_shift($queue);
+        @set_time_limit(30);
+        $res = $sender(implode(',', $batch), $message);
+        if ($res['ok']) {
+            $any_ok = true;
+            array_push($sent, ...$batch);
+            continue;
+        }
+
+        $status = (int) ($res['status'] ?? 0);
+        $rejected = $status >= 400 && $status < 500 && !in_array($status, [401, 402, 403, 429], true);
+        if ($rejected && count($batch) > 1 && $splits > 0 && ($any_ok || $probe > 0)) {
+            $splits--;
+            if (!$any_ok) {
+                $probe--;
+            }
+            [$first, $second] = array_chunk($batch, (int) ceil(count($batch) / 2));
+            array_unshift($queue, $first, $second);
+            continue;
+        }
+        if ($rejected && count($batch) === 1) {
+            error_log('SMS: Semaphore refused one number: ' . $res['error']);
+            $failed[] = $batch[0];
+            continue;
+        }
+
+        error_log('SMS broadcast stopped: ' . $res['error']);
+        $failed = array_merge($failed, $batch, ...$queue);
+        break;
+    }
+    return ['sent' => $sent, 'failed' => $failed];
+}
+
+/**
+ * Broadcast one message to every verified resident who has a mobile number on file and wants announcement texts. Used by the
+ * announcement controller's "add" action. Each distinct number gets one text (family members often share one), and each
+ * number Semaphore accepted is written to sms_log. With no API key nothing is sent and every number is logged (the
+ * "log only" mode). Returns how many numbers were accepted; $failed gets how many were not (details go to the error log).
+ *
+ * @param callable|null $sender replaces semaphore_send_sms(); for tests
+ */
+function send_sms_broadcast_to_residents(PDO $pdo, string $message, ?int &$failed = null, ?callable $sender = null): int
+{
+    $failed = 0;
+    $message = trim($message);
+    if ($message === '' || !sms_enabled()) {
         return 0;
     }
     $rows = $pdo->query(
@@ -191,13 +253,44 @@ function send_sms_broadcast_to_residents(PDO $pdo, string $message): int
            AND notify_announcements = 1"  // keep in step with ANNOUNCEMENT_SMS_WHERE (announcement-notify.php)
     )->fetchAll(PDO::FETCH_COLUMN);
 
-    $sent = 0;
-    foreach ($rows as $contact_no) {
-        if (send_sms_notification($contact_no, $message)) {
-            $sent++;
+    $numbers = [];
+    foreach ($rows as $raw) {
+        if (($mobile = sms_mobile_number((string) $raw)) !== null) {
+            $numbers[$mobile] = true;
         }
     }
-    return $sent;
+    $numbers = array_keys($numbers);
+    if (!$numbers) {
+        return 0;
+    }
+
+    if ($sender !== null || sms_is_configured()) {
+        $result = sms_send_many($numbers, $message, $sender);
+        $accepted = $result['sent'];
+        $failed = count($result['failed']);
+    } else {
+        $accepted = $numbers;
+    }
+
+    try {
+        $own_tx = !$pdo->inTransaction();
+        if ($own_tx) {
+            $pdo->beginTransaction();
+        }
+        $log = $pdo->prepare('INSERT INTO sms_log (contact_no, message, date_sent) VALUES (?, ?, NOW())');
+        foreach ($accepted as $number) {
+            $log->execute([$number, $message]);
+        }
+        if ($own_tx) {
+            $pdo->commit();
+        }
+    } catch (PDOException $e) {
+        if ($own_tx && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('send_sms_broadcast_to_residents: sms_log write failed: ' . $e->getMessage());
+    }
+    return count($accepted);
 }
 
 /**

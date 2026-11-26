@@ -216,6 +216,111 @@ label {
     margin-inline: auto;
 }
 
+/* Announcement form: the form card with a live preview of the resident card beside it. */
+.ann-form-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-24);
+    align-items: start;
+    max-width: 760px;
+    margin-inline: auto;
+}
+
+.ann-form-layout > form {
+    background-color: var(--color-surface);
+    padding: var(--spacing-24) 28px;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+/* .main-content scrolls on its own (overflow:auto), which would stop the save bar sticking to the window. */
+.main-content.main-content--sticky-actions {
+    overflow: visible;
+}
+
+.ann-form-layout .form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    padding-bottom: var(--spacing-16);
+    background-color: var(--color-surface);
+}
+
+.ann-preview {
+    display: none;
+}
+
+@media (min-width: 1100px) {
+    .ann-form-layout {
+        grid-template-columns: minmax(0, 720px) 340px;
+        max-width: 1100px;
+    }
+
+    .ann-preview {
+        display: block;
+        position: sticky;
+        top: calc(var(--navbar-height, 62px) + var(--spacing-16));
+    }
+}
+
+.ann-preview__title {
+    margin: 0 0 var(--spacing-12);
+    font-size: var(--font-size-base);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-light);
+}
+
+.ann-preview .announcement-card {
+    pointer-events: none;
+}
+
+.ann-preview .is-placeholder,
+.ann-preview .announcement-card-excerpt:empty {
+    color: var(--color-text-light);
+    opacity: 0.7;
+}
+
+/* Photo drop zone: a dashed target; the real file input sits invisibly on top for keyboard use. */
+.ann-drop {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    align-items: center;
+    padding: var(--spacing-24);
+    margin-bottom: var(--spacing-12);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--border-radius-md);
+    background-color: var(--color-surface-2);
+    text-align: center;
+    cursor: pointer;
+}
+
+.ann-drop:hover,
+.ann-drop.is-over {
+    border-color: var(--color-accent);
+    background-color: var(--color-nav-active-bg);
+}
+
+.ann-drop small {
+    color: var(--color-text-light);
+    font-weight: normal;
+}
+
+.ann-drop__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.ann-drop__input:focus-visible + .ann-image-previews,
+#announcement-images:has(.ann-drop__input:focus-visible) .ann-drop {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
 /* The many-field forms (Residents, Officials, Blotters) add
    class="form-grid" so their fields flow into columns and use the width
    instead of one long single-column scroll. Wide controls, a textarea,
@@ -416,6 +521,10 @@ textarea.is-invalid {
     margin-top: var(--spacing-4);
     font-size: var(--font-size-small);
     color: var(--color-text-light);
+}
+
+.form-help[hidden] {
+    display: none; /* the display above would otherwise beat [hidden] */
 }
 
 /*
@@ -837,6 +946,10 @@ table[data-selectable] tbody tr td.text-center {
     cursor: default;
 }
 
+table[data-row-links] tbody tr[data-href] {
+    cursor: pointer;
+}
+
 .selection-toolbar {
     display: flex;
     align-items: center;
@@ -1009,12 +1122,19 @@ table[data-selectable] tbody tr td.text-center {
    header + footer, only the document body scrolls, so the action
    buttons never scroll out of view. Full-screen sheet on phones. */
 .modal--document {
-    max-width: 760px;
+    max-width: 680px; /* about 70 characters per line at 16px */
     max-height: 88vh;
     display: flex;
     flex-direction: column;
     padding: 0;
     overflow: hidden;
+    border: 1px solid var(--color-border);
+}
+
+/* Extra scrim over the theme's overlay colour so the page behind stops competing with the text. */
+.modal-overlay:has(.modal--document) {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25));
+    backdrop-filter: blur(3px);
 }
 
 .modal-document-header {
@@ -1040,13 +1160,15 @@ table[data-selectable] tbody tr td.text-center {
     min-height: 0; /* lets the flex child shrink so overflow-y engages */
     overflow-y: auto;
     padding: var(--spacing-16) var(--spacing-24);
-    line-height: 1.6;
+    font-size: 16px;
+    line-height: 1.65;
 }
 
 /* Focused programmatically on open (so keyboard users can scroll it
    with arrows/PgDn straight away), inset ring instead of the global
    offset outline, which the header/footer borders would clip. */
 .modal-document-body:focus-visible {
+    outline: 2px solid var(--color-primary-light);
     outline-offset: -3px;
 }
 
@@ -1076,12 +1198,57 @@ table[data-selectable] tbody tr td.text-center {
     color: var(--color-text-light);
 }
 
+.modal-document-hint.is-done {
+    color: var(--alert-success-text);
+    font-weight: var(--font-weight-bold);
+}
+
+/* Reading progress under the header; the dialog's script sets the inner bar's width. */
+.modal-progress {
+    flex: 0 0 auto;
+    height: 4px;
+    background-color: var(--color-border);
+}
+
+.modal-progress[hidden] {
+    display: none;
+}
+
+.modal-progress span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background-color: var(--color-primary-light);
+    transition: width 0.15s ease-out;
+}
+
+.modal-progress.is-done span {
+    background-color: var(--color-success);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal-progress span {
+        transition: none;
+    }
+}
+
 /* A disabled button must read as unavailable everywhere (Register, I Agree, ...). */
 .btn:disabled:not(.is-submitting) {
     opacity: 0.45;
     cursor: not-allowed;
     box-shadow: none;
     filter: grayscale(0.4);
+}
+
+/* Locked "I agree": keep its colour and label readable, and mark it with a lock instead of a washed-out look. */
+.modal--document .btn-primary:disabled:not(.is-submitting) {
+    opacity: 0.7;
+    filter: none;
+}
+
+.modal--document .btn-primary:disabled::before {
+    content: "\1F512";
+    margin-right: var(--spacing-8);
 }
 
 .modal-document-body[hidden],
@@ -1108,12 +1275,24 @@ table[data-selectable] tbody tr td.text-center {
         padding-right: var(--spacing-16);
     }
 
+    .modal-document-header {
+        padding-top: var(--spacing-16);
+        padding-bottom: var(--spacing-12);
+    }
+
+    .modal-document-footer {
+        padding-top: var(--spacing-12);
+    }
+
+    /* Stacked full-width buttons, the main action on top (it comes last in the markup). */
     .modal--document .modal-actions {
-        flex-wrap: wrap;
+        flex-direction: column-reverse;
     }
 
     .modal--document .modal-actions .btn {
-        flex: 1 1 auto;
+        width: 100%;
+        min-height: 48px;
+        justify-content: center;
     }
 }
 
@@ -1446,8 +1625,112 @@ table[data-selectable] tbody tr td.text-center {
  * a sticky save bar at the bottom.
  * ===================================================================== */
 
+.perm-page > * {
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.perm-eservices {
+    margin: 0 0 var(--spacing-32);
+}
+
+.perm-section-title {
+    margin: 0 0 var(--spacing-12);
+}
+
 .perm-reset-form {
     flex-shrink: 0;
+}
+
+.perm-reset-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-16);
+    margin-top: var(--spacing-24);
+    padding-top: var(--spacing-16);
+    border-top: 1px solid var(--color-border);
+}
+
+/* The stock red button is white on #ef4444 (3.8:1); this quiet outline in the darker red passes AA. */
+.perm-reset-form .btn.btn-danger {
+    background: transparent;
+    color: #b91c1c;
+    border: 1px solid #b91c1c;
+}
+
+.perm-reset-form .btn.btn-danger:hover {
+    background: #b91c1c;
+    color: #fff;
+}
+
+:root[data-theme="dark"] .perm-reset-form .btn.btn-danger {
+    color: #fca5a5;
+    border-color: #fca5a5;
+}
+
+:root[data-theme="dark"] .perm-reset-form .btn.btn-danger:hover {
+    background: #b91c1c;
+    color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .perm-reset-form .btn.btn-danger {
+        color: #fca5a5;
+        border-color: #fca5a5;
+    }
+
+    :root:not([data-theme="light"]) .perm-reset-form .btn.btn-danger:hover {
+        background: #b91c1c;
+        color: #fff;
+    }
+}
+
+/* One role at a time on a phone; hidden on larger screens. */
+.perm-role-tabs {
+    display: none;
+    gap: var(--spacing-4);
+    padding: var(--spacing-4);
+    margin-bottom: var(--spacing-12);
+    background-color: var(--color-surface-3);
+    border-radius: var(--border-radius-md);
+}
+
+.perm-role-tab {
+    position: relative;
+    flex: 1;
+    height: 44px;
+    border: 0;
+    border-radius: var(--border-radius-md);
+    background: transparent;
+    color: var(--color-text-light);
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+}
+
+.perm-role-tab[aria-pressed="true"] {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-sm);
+}
+
+.perm-role-tab--dirty::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--color-warning);
+}
+
+/* The off track is #e5e7eb on white (1.2:1); an outline makes "off" visible without touching the shared switch. */
+.perm-table .switch input:not(:checked) ~ .switch__track,
+.perm-flag-card .switch input:not(:checked) ~ .switch__track {
+    outline: 1px solid var(--color-text-light);
+    outline-offset: -1px;
 }
 
 .perm-toolbar {
@@ -1460,22 +1743,24 @@ table[data-selectable] tbody tr td.text-center {
 }
 
 .perm-search {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: var(--spacing-8);
     flex: 1 1 auto;
 }
 
 .perm-search-icon {
+    position: absolute;
+    left: var(--spacing-12);
     width: 18px;
     height: 18px;
-    flex-shrink: 0;
+    pointer-events: none;
     color: var(--color-text-light);
 }
 
-.perm-search-input {
+.perm-search .perm-search-input {
     flex: 1 1 auto;
-    padding: var(--spacing-8) var(--spacing-12);
+    padding: var(--spacing-8) var(--spacing-12) var(--spacing-8) 40px;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
     font-size: var(--font-size-base);
@@ -1484,7 +1769,7 @@ table[data-selectable] tbody tr td.text-center {
     transition: border-color 0.15s ease;
 }
 
-.perm-search-input:focus {
+.perm-search .perm-search-input:focus {
     outline: none;
     border-color: var(--color-primary);
 }
@@ -1583,8 +1868,8 @@ table[data-selectable] tbody tr td.text-center {
     font-weight: var(--font-weight-bold);
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    font-size: 11px;
-    color: var(--color-text-light);
+    font-size: 12px;
+    color: var(--color-text);
     text-align: left;
     cursor: pointer;
     transition: background-color 0.15s ease;
@@ -1615,6 +1900,16 @@ table[data-selectable] tbody tr td.text-center {
     display: flex;
     align-items: center;
     gap: var(--spacing-8);
+    font-size: 14px;
+}
+
+.perm-table td.action-label {
+    padding-left: 38px;
+    font-size: 13px;
+}
+
+.perm-table tr.perm-action-row:hover td {
+    background-color: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
 }
 
 .perm-module-head svg {
@@ -1717,10 +2012,6 @@ table[data-selectable] tbody tr td.text-center {
     gap: var(--spacing-12);
 }
 
-.perm-note {
-    color: var(--color-text-light);
-    font-size: var(--font-size-small);
-}
 
 /* =====================================================================
  * NAVIGATION
@@ -1795,6 +2086,22 @@ table[data-selectable] tbody tr td.text-center {
 @media (max-width: 359.98px) {
     .resident-portal-brand {
         font-size: 16px;
+    }
+}
+
+/* The staff bar reuses the resident bar's brand (.resident-navbar-brand) and its height. */
+.navbar--staff {
+    min-height: var(--navbar-height);
+    gap: var(--spacing-8);
+}
+
+.navbar--staff .resident-navbar-brand-name {
+    font-size: 16px;
+}
+
+@media (min-width: 768px) {
+    .navbar--staff .resident-navbar-brand-name {
+        font-size: var(--font-size-large);
     }
 }
 
@@ -2140,10 +2447,18 @@ table[data-selectable] tbody tr td.text-center {
     align-items: center;
     gap: 10px;
     padding: 9px 12px;
+    min-height: 40px;
     color: var(--color-text);
     font-weight: var(--font-weight-bold);
     border-radius: var(--border-radius-md);
     transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+@media (max-width: 767.98px), (pointer: coarse) {
+    .sidebar-menu a,
+    .sidebar-menu .nav-group__summary {
+        min-height: 44px;
+    }
 }
 
 .sidebar-menu a:hover,
@@ -2192,6 +2507,31 @@ table[data-selectable] tbody tr td.text-center {
     display: none;                 /* Chrome/Safari: hide default triangle */
 }
 
+/* A group header is a section label (small caps, quiet), its pages are the real links; the group that holds
+   the current page is tinted with the accent so you can see where you are even when it is closed. */
+.sidebar-menu .nav-group__summary {
+    font-size: var(--font-size-small);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-light);
+}
+
+.sidebar-menu .nav-group__details:has(a.active) > .nav-group__summary {
+    color: var(--color-accent);
+}
+
+.sidebar-menu .nav-group__details:has(a.active) > .nav-group__summary .nav-icon {
+    opacity: 1;
+}
+
+.sidebar-menu > .nav-group {
+    margin-top: var(--spacing-8);
+}
+
+.sidebar-menu > .nav-group:first-child {
+    margin-top: 0;
+}
+
 .sidebar-menu .nav-group__summary span {
     flex: 1;
 }
@@ -2214,8 +2554,9 @@ table[data-selectable] tbody tr td.text-center {
 
 .sidebar-menu .nav-group__menu {
     list-style: none;
-    margin: 2px 0 0;
-    padding: 0 0 0 24px;           /* line up under the summary label */
+    margin: 2px 0 var(--spacing-4) 21px;   /* the guide line sits under the group icon */
+    padding: 0 0 0 var(--spacing-8);
+    border-left: 1px solid var(--color-border);
 }
 
 .sidebar-menu .nav-group__menu li {
@@ -2233,18 +2574,9 @@ table[data-selectable] tbody tr td.text-center {
     color: var(--color-text);
 }
 
-.sidebar-menu .nav-group__menu a::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: currentColor;
-    flex-shrink: 0;
-    opacity: 0.4;
-}
-
-.sidebar-menu .nav-group__menu a.active::before {
-    opacity: 1;
+.sidebar-menu .nav-group__menu a.active {
+    color: var(--color-accent);
+    font-weight: var(--font-weight-bold);
 }
 
 /* -------------------------------------------------------------------
@@ -2280,6 +2612,35 @@ table[data-selectable] tbody tr td.text-center {
 
 .sidebar-collapsed .sidebar-toggle svg {
     transform: rotate(180deg);
+}
+
+/* The staff sidebar's toggle lives in a footer pinned to the bottom of the menu. */
+.sidebar-footer {
+    display: none;
+}
+
+.sidebar-toggle--footer {
+    width: 100%;
+    height: 40px;
+    margin: 0;
+    padding: 0 12px;
+    justify-content: flex-start;
+    gap: 10px;
+    border: 0;
+    font: inherit;
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    background: transparent;
+}
+
+.sidebar-toggle--footer svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Tablet overlay backdrop (initSidebarCollapse() in ui.js); only shown between 768px and 1023px. */
+.sidebar-backdrop {
+    display: none;
 }
 
 /* =====================================================================
@@ -2536,35 +2897,61 @@ table[data-selectable] tbody tr td.text-center {
         position: static;
     }
 
+    .perm-role-tabs {
+        display: flex;
+    }
+
+    /* One compact row per action; the role tabs above pick which role's switch shows. */
     .perm-table tr.perm-action-row {
-        margin: var(--spacing-12) 0;
-        padding: var(--spacing-12);
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-12);
+        min-height: 56px;
+        margin: 0;
+        padding: 0 var(--spacing-12);
         background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--border-radius-md);
+        border: 0;
+        border-bottom: 1px solid var(--color-border);
+        border-radius: 0;
+    }
+
+    .perm-table tr.perm-action-row[hidden] {
+        display: none;
     }
 
     .perm-table tr.perm-action-row td.action-label {
-        padding: 0 0 var(--spacing-8);
+        flex: 1;
+        padding: var(--spacing-12) 0 var(--spacing-12) var(--spacing-24);
         border-bottom: none;
-        font-weight: var(--font-weight-bold);
+        font-size: var(--font-size-base);
+        font-weight: normal;
         color: var(--color-text);
     }
 
     .perm-table tr.perm-action-row td.role-col {
         display: flex;
+        flex: 0 0 auto;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-end;
         padding: var(--spacing-8) 0;
-    }
-
-    .perm-table tr.perm-action-row td.role-col:last-child {
         border-bottom: none;
     }
 
-    .perm-table tr.perm-action-row td.role-col::before {
-        content: attr(data-label);
-        color: var(--color-text-light);
+    .perm-table tr.perm-action-row td.role-col .switch {
+        --switch-w: 48px;
+        --switch-h: 28px;
+        --switch-thumb: 22px;
+    }
+
+    .perm-matrix-wrap[data-role-view="0"] td.role-col:not([data-role-index="0"]),
+    .perm-matrix-wrap[data-role-view="1"] td.role-col:not([data-role-index="1"]),
+    .perm-matrix-wrap[data-role-view="2"] td.role-col:not([data-role-index="2"]) {
+        display: none;
+    }
+
+    .perm-reset-row {
+        flex-direction: column;
+        align-items: stretch;
     }
 }
 
@@ -3025,6 +3412,15 @@ table[data-selectable] tbody tr td.text-center {
     cursor: pointer;
     padding: var(--spacing-4);
     line-height: 1;
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-grid;
+    place-items: center;
+}
+
+.bell-toggle .badge-count {
+    top: 4px;
+    right: 2px;
 }
 
 .badge-count {
@@ -3146,6 +3542,17 @@ table[data-selectable] tbody tr td.text-center {
     margin-bottom: var(--spacing-4);
 }
 
+.notification-dropdown .notification-item.is-unread .notification-item-title::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: var(--spacing-8);
+    border-radius: 50%;
+    background: #3b82f6;
+    vertical-align: middle;
+}
+
 .notification-item-date {
     font-size: var(--font-size-small);
     color: var(--color-text-light);
@@ -3166,10 +3573,14 @@ table[data-selectable] tbody tr td.text-center {
    nearly invisible on the light --color-surface-2 background; nesting
    under .notification-dropdown fixed it and is harmless to keep. */
 .notification-dropdown .notification-dropdown-footer {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     padding: var(--spacing-8) var(--spacing-16);
     text-align: center;
-    font-size: var(--font-size-small);
+    font-size: 14px;
+    font-weight: 600;
     background-color: var(--color-surface-2);
     color: var(--color-primary);
     border: none;
@@ -3179,6 +3590,18 @@ table[data-selectable] tbody tr td.text-center {
 .notification-dropdown .notification-dropdown-footer:hover {
     background-color: var(--color-surface-3);
     color: var(--color-primary);
+}
+
+/* --color-primary is a dark navy: unreadable on the dark panel. */
+:root[data-theme="dark"] .notification-dropdown .notification-dropdown-footer,
+:root[data-theme="dark"] .notification-dropdown .notification-dropdown-footer:hover {
+    color: #7db4fb;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .notification-dropdown .notification-dropdown-footer,
+    :root:not([data-theme="light"]) .notification-dropdown .notification-dropdown-footer:hover {
+        color: #7db4fb;
+    }
 }
 
 /* Staff notification bell redesign (2026-09-15) 
@@ -3393,12 +3816,68 @@ table[data-selectable] tbody tr td.text-center {
     margin-top: var(--spacing-12);
 }
 
-/* About This Portal: a tinted closing note with an accent bar on the
-   left, so it reads as "about the site" rather than another barangay
-   fact. */
-.about-card--highlight {
-    background-color: var(--color-surface-2);
+/* History beside a stack of Mission and Vision, then the portal note as a
+   slim full-width strip. One column on a phone, two equal columns from 768px. */
+.about-story {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-16);
+}
+
+.about-history {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     border-left: 4px solid var(--color-accent);
+}
+
+.about-history p {
+    font-size: 1rem;
+    line-height: 1.8;
+    max-width: none;
+}
+
+.about-pair {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-16);
+}
+
+.about-portal {
+    background-color: var(--color-surface-2);
+}
+
+.about-portal-body {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-12);
+}
+
+.about-portal-body p,
+.about-portal-body p + p {
+    margin: 0;
+    max-width: none;
+}
+
+@media (min-width: 768px) {
+    .about-history p {
+        font-size: 1.125rem;
+    }
+
+    .about-story {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--spacing-24);
+    }
+
+    .about-pair {
+        gap: var(--spacing-24);
+    }
+
+    .about-portal-body {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--spacing-32);
+    }
 }
 
 @media (min-width: 768px) {
@@ -3659,21 +4138,234 @@ table[data-selectable] tbody tr td.text-center {
     font-weight: var(--font-weight-bold);
 }
 
-/* Placeholder shown when an announcement has no image attached. */
-.announcement-card-media--empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 40px;
-    color: var(--color-primary-light);
-}
-
 .announcement-card-body {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-4);
     padding: var(--spacing-16);
     flex: 1;
+}
+
+.announcement-card-mediawrap[hidden],
+.announcement-card-top[hidden] {
+    display: none;
+}
+
+/* A card with no picture starts with its date as a line of text (and the New tag beside it). */
+.announcement-card-top {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+}
+
+.announcement-date-chip {
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-light);
+}
+
+.announcement-card-mediawrap .announcement-date {
+    position: absolute;
+    top: var(--spacing-12);
+    left: var(--spacing-12);
+}
+
+/* A post newer than the resident's last visit. */
+.announcement-new {
+    align-self: flex-start;
+    padding: 1px var(--spacing-8);
+    border-radius: 999px;
+    background-color: var(--color-success);
+    color: #fff;
+    font-size: 11px;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.announcement-card-more {
+    margin-top: auto;
+    padding-top: var(--spacing-8);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-accent);
+}
+
+/* The calendar tile (announcement_date_badge() in includes/announcement-display.php). */
+.announcement-date {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 56px;
+    padding: 6px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    line-height: 1;
+    text-align: center;
+}
+
+.announcement-date__month,
+.announcement-date__year {
+    font-size: 11px;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-light);
+}
+
+.announcement-date__day {
+    margin: 3px 0;
+    font-size: 24px;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-accent-strong);
+}
+
+/* Staff list (modules/admin/announcements/index.php): a thumbnail, the title and a one-line excerpt per row. */
+table[data-selectable] td.ann-list-cell {
+    white-space: normal;
+    min-width: 280px;
+}
+
+.ann-list-title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+}
+
+.ann-list-thumb {
+    width: 56px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: var(--border-radius-sm);
+    object-fit: cover;
+    background-color: var(--color-surface-3);
+}
+
+.ann-list-thumb--empty {
+    display: inline-block;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7'/%3E%3C/svg%3E") center / 20px no-repeat;
+}
+
+.ann-list-photos {
+    margin-left: var(--spacing-8);
+    padding: 1px var(--spacing-8);
+    border-radius: 999px;
+    background-color: var(--color-surface-3);
+    color: var(--color-text-light);
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+}
+
+.ann-list-excerpt,
+.ann-list-edited {
+    display: block;
+    color: var(--color-text-light);
+    font-size: var(--font-size-small);
+}
+
+.ann-list-excerpt {
+    max-width: 60ch;
+}
+
+/* Search and month on one row: the search grows, the month stepper (older, month menu, newer) stays compact. */
+.announcement-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-12);
+    margin-bottom: var(--spacing-24);
+}
+
+.announcement-search {
+    position: relative;
+    display: block;
+    flex: 1 1 260px;
+    margin: 0;
+}
+
+.announcement-search svg {
+    position: absolute;
+    top: 50%;
+    left: var(--spacing-12);
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    color: var(--color-text-light);
+    pointer-events: none;
+}
+
+.announcement-search input {
+    width: 100%;
+    height: 44px;
+    padding-left: 40px;
+}
+
+.month-stepper {
+    display: flex;
+    align-items: stretch;
+    height: 44px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    background-color: var(--color-surface);
+    overflow: hidden;
+}
+
+.month-stepper__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    flex: 0 0 44px;
+    color: var(--color-text);
+    background: transparent;
+}
+
+a.month-stepper__btn:hover {
+    background-color: var(--color-surface-2);
+    text-decoration: none;
+}
+
+.month-stepper__btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.month-stepper__btn[aria-disabled="true"] {
+    opacity: 0.3;
+}
+
+.month-stepper select {
+    flex: 1 1 auto;
+    min-width: 170px;
+    height: 100%;
+    margin: 0;
+    padding: 0 var(--spacing-12);
+    border: 0;
+    border-left: 1px solid var(--color-border);
+    border-right: 1px solid var(--color-border);
+    border-radius: 0;
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+    text-align-last: center;
+}
+
+.month-stepper.is-disabled {
+    opacity: 0.55;
+}
+
+.announcement-filter__note {
+    margin: calc(-1 * var(--spacing-12)) 0 var(--spacing-16);
+    font-size: var(--font-size-small);
+}
+
+@media (max-width: 599.98px) {
+    .month-stepper {
+        flex: 1 1 100%;
+    }
 }
 
 .announcement-card-body h2 {
@@ -3783,17 +4475,491 @@ table[data-selectable] tbody tr td.text-center {
     opacity: 1;
 }
 
-.announcement-detail-body {
-    padding: var(--spacing-24);
+/* Back link and post share one centred column so the text keeps a readable line length. */
+.announcement-detail-wrap {
+    max-width: 820px;
+    margin: 0 auto;
 }
 
-.announcement-detail-body h1 {
-    margin-top: 0;
+.announcement-header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-16);
+    padding: var(--spacing-24) var(--spacing-32);
+    background-color: var(--color-nav-active-bg);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.announcement-header--plain {
+    background-color: transparent;
+}
+
+.announcement-header {
+    flex-wrap: wrap;
+}
+
+.announcement-header__text {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.announcement-actions {
+    display: flex;
+    gap: var(--spacing-8);
+    flex-shrink: 0;
+}
+
+/* The links under a post: newer and older on either side, then the latest others. */
+.announcement-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-16);
+    margin-bottom: var(--spacing-24);
+}
+
+.announcement-nav__link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    padding: var(--spacing-12) var(--spacing-16);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    color: var(--color-accent-strong);
+    font-weight: var(--font-weight-bold);
+}
+
+.announcement-nav__link:hover {
+    border-color: var(--color-accent);
+    text-decoration: none;
+}
+
+.announcement-nav__link small {
+    color: var(--color-text-light);
+    font-weight: var(--font-weight-normal);
+}
+
+.announcement-nav__link--older {
+    text-align: right;
+    grid-column: 2;
+}
+
+@media (max-width: 599.98px) {
+    .announcement-nav {
+        grid-template-columns: 1fr;
+    }
+
+    .announcement-nav__link--older {
+        grid-column: 1;
+        text-align: left;
+    }
+}
+
+
+.announcement-kicker {
+    margin: 0 0 var(--spacing-4);
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+}
+
+.announcement-header h1 {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.25;
+}
+
+/* Staff read-only page (modules/admin/announcements/view.php): the post, with the posting details beside it. */
+.ann-view-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-24);
+    align-items: start;
+}
+
+@media (min-width: 1100px) {
+    .ann-view-layout {
+        grid-template-columns: minmax(0, 820px) 280px;
+    }
+}
+
+/* Backup & Restore status strip (modules/admin/utilities/backup-restore.php): is the newest backup recent enough. */
+.backup-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16) var(--spacing-32);
+    margin-bottom: var(--spacing-24);
+    padding: var(--spacing-16) var(--spacing-24);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: 4px solid var(--color-success);
+    border-radius: var(--border-radius-md);
+}
+
+.backup-status--warn {
+    border-left-color: #b45309;
+}
+
+.backup-status--bad {
+    border-left-color: var(--color-danger);
+}
+
+.backup-status__head {
+    display: flex;
+    gap: var(--spacing-12);
+    align-items: center;
+    min-width: 0;
+}
+
+.backup-status__icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #15803d;
+    color: #fff;
+}
+
+.backup-status--warn .backup-status__icon {
+    background-color: #b45309;
+}
+
+.backup-status--bad .backup-status__icon {
+    background-color: #b91c1c;
+}
+
+.backup-status__icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.backup-status__title {
+    margin: 0;
+    font-size: var(--font-size-large);
+    font-weight: var(--font-weight-bold);
+}
+
+.backup-status__sub {
+    margin: var(--spacing-4) 0 0;
+    color: var(--color-text-light);
+}
+
+.backup-status__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-16) var(--spacing-32);
+    margin: 0;
+}
+
+.backup-status__facts dt {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-light);
+}
+
+.backup-status__facts dd {
+    margin: 2px 0 0;
+    font-weight: var(--font-weight-bold);
+}
+
+/* Backup & Restore: the history table and the restore danger zone. */
+.backup-schedule {
+    margin-top: var(--spacing-32);
+    padding: var(--spacing-24);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+}
+
+.backup-schedule h2 {
+    margin: 0 0 var(--spacing-16);
+}
+
+.backup-schedule__form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-16);
+}
+
+.backup-schedule__form .form-group {
+    margin: 0;
+}
+
+.backup-schedule__form select,
+.backup-schedule__form input[type="number"],
+.backup-schedule__form .btn {
+    height: 40px;
+    box-sizing: border-box;
+}
+
+.backup-schedule__form select {
+    min-width: 12rem;
+}
+
+.backup-schedule__form input[type="number"] {
+    width: 8rem;
+}
+
+.backup-schedule__off {
+    margin: var(--spacing-12) 0 0;
+}
+
+.backup-schedule > p {
+    margin: var(--spacing-12) 0 0;
+}
+
+/* A phone: the fields and the Save button each take the full row, with 44px touch targets. */
+@media (max-width: 599.98px) {
+    .backup-schedule {
+        padding: var(--spacing-16);
+    }
+
+    .backup-schedule__form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .backup-schedule__form select,
+    .backup-schedule__form input[type="number"],
+    .backup-schedule__form .btn {
+        width: 100%;
+        height: 44px;
+    }
+}
+
+.backup-history-title {
+    margin: var(--spacing-24) 0 var(--spacing-8);
+}
+
+.backup-file code {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.backup-download {
+    text-align: right;
+}
+
+/* A phone: each backup is a small card (date and type, the file name on its own line, who made it, Download beside them). */
+@media (max-width: 599.98px) {
+    .backup-history thead {
+        display: none;
+    }
+
+    .backup-history,
+    .backup-history tbody {
+        display: block;
+    }
+
+    .backup-history tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "date download"
+            "type download"
+            "file file"
+            "by by";
+        gap: var(--spacing-4) var(--spacing-12);
+        padding: var(--spacing-12) var(--spacing-16);
+    }
+
+    .backup-history td {
+        padding: 0;
+        border: 0;
+        white-space: normal;
+    }
+
+    .backup-history .backup-date { grid-area: date; font-weight: var(--font-weight-bold); }
+    .backup-history .backup-type { grid-area: type; }
+    .backup-history .backup-file { grid-area: file; }
+    .backup-history .backup-by { grid-area: by; color: var(--color-text-light); }
+    .backup-history .backup-download { grid-area: download; align-self: center; }
+    .backup-history td[colspan] { grid-column: 1 / -1; }
+}
+
+.danger-zone {
+    margin-top: var(--spacing-32);
+    padding: var(--spacing-24);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-danger);
+    border-radius: var(--border-radius-lg);
+}
+
+.danger-zone__kicker {
+    margin: 0 0 var(--spacing-4);
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-danger) 80%, var(--color-text));
+}
+
+.danger-zone h2 {
+    margin: 0 0 var(--spacing-8);
+}
+
+/* White text on the stock red is 3.8:1; the one destructive button on this page uses the darker red (AA). */
+.danger-zone .btn-danger {
+    background-color: #b91c1c;
+    border-color: #b91c1c;
+}
+
+.danger-zone .btn-danger:hover {
+    background-color: #991b1b;
+    border-color: #991b1b;
+}
+
+.restore-steps {
+    list-style: none;
+    margin: var(--spacing-16) 0 0;
+    padding: 0;
+}
+
+.restore-steps li {
+    display: flex;
+    gap: var(--spacing-16);
+    padding: var(--spacing-16) 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.restore-steps__n {
+    flex: 0 0 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--color-surface-3);
+    font-weight: var(--font-weight-bold);
+}
+
+.restore-steps__body {
+    flex: 1;
+    min-width: 0;
+}
+
+.restore-steps__body label {
+    display: block;
+    margin-bottom: var(--spacing-8);
+}
+
+.restore-steps__body input[type="file"] {
+    width: 100%;
+}
+
+.restore-steps__body .restore-steps__check {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding-top: 4px;
+    font-weight: normal;
+}
+
+.restore-steps__body .alert {
+    margin-bottom: var(--spacing-12);
+}
+
+.announcement-view-title {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.25;
+}
+
+.ann-view-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--spacing-12);
+    padding: 0 var(--spacing-32) var(--spacing-32);
+}
+
+.ann-view-images a {
+    position: relative;
+    display: block;
+}
+
+.ann-view-images img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    display: block;
+}
+
+.ann-view-images .ann-cover-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+}
+
+.ann-view-info {
+    padding: var(--spacing-16) var(--spacing-24);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+}
+
+.ann-view-info h2 {
+    margin: 0 0 var(--spacing-12);
+    font-size: var(--font-size-base);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-light);
+}
+
+.ann-view-info dt {
+    margin-top: var(--spacing-12);
+    font-size: var(--font-size-small);
+    color: var(--color-text-light);
+}
+
+.ann-view-info dd {
+    margin: 0;
+    font-weight: var(--font-weight-bold);
+}
+
+.announcement-header .announcement-meta {
+    margin: var(--spacing-8) 0 0;
+}
+
+.announcement-detail-body {
+    padding: var(--spacing-24) var(--spacing-32) var(--spacing-32);
 }
 
 .announcement-detail-body .announcement-text {
-    margin-top: var(--spacing-16);
-    line-height: 1.7;
+    max-width: 68ch;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+}
+
+@media (max-width: 599.98px) {
+    .announcement-header {
+        padding: var(--spacing-16);
+    }
+
+    .announcement-header h1 {
+        font-size: 22px;
+    }
+
+    .announcement-detail-body {
+        padding: var(--spacing-16) var(--spacing-16) var(--spacing-24);
+    }
 }
 
 /* Typography for the sanitized rich-text markup includes/html-sanitizer.php
@@ -3945,6 +5111,12 @@ table[data-selectable] tbody tr td.text-center {
     .resident-nav-auth {
         padding-left: var(--spacing-16);
         border-left: 1px solid rgba(255, 255, 255, 0.25);
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+    }
+
+    .resident-nav-auth .btn {
+        white-space: nowrap;
     }
 
     /* Desktop: back to its natural width. The phone rule's grow-from-0
@@ -4370,6 +5542,226 @@ table[data-selectable] tbody tr td.text-center {
     overflow: hidden;
 }
 
+/* The Audit Trail's filters: one control height, equal-width fields that wrap in a grid, one per row on a phone. */
+.report-toolbar--audit {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--spacing-16);
+    align-items: end;
+}
+
+.report-toolbar--audit .form-group {
+    min-width: 0;
+}
+
+.report-toolbar--audit .form-input,
+.report-toolbar--audit .form-select {
+    width: 100%;
+    height: 40px;
+    box-sizing: border-box;
+}
+
+.report-toolbar--audit > .btn {
+    height: 40px;
+    box-sizing: border-box;
+}
+
+/* Clear is red like the other "undo what I set" actions; the darker red keeps the text AA on white. */
+.report-toolbar--audit > .btn-secondary {
+    background: transparent;
+    color: #b91c1c;
+    border: 1px solid #b91c1c;
+}
+
+.report-toolbar--audit > .btn-secondary:hover {
+    background: #b91c1c;
+    color: #fff;
+}
+
+:root[data-theme="dark"] .report-toolbar--audit > .btn-secondary {
+    color: #fca5a5;
+    border-color: #fca5a5;
+}
+
+:root[data-theme="dark"] .report-toolbar--audit > .btn-secondary:hover {
+    background: #b91c1c;
+    color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .report-toolbar--audit > .btn-secondary {
+        color: #fca5a5;
+        border-color: #fca5a5;
+    }
+
+    :root:not([data-theme="light"]) .report-toolbar--audit > .btn-secondary:hover {
+        background: #b91c1c;
+        color: #fff;
+    }
+}
+
+.report-toolbar--audit .report-period:has(.report-filter-range:not([hidden])) {
+    grid-column: span 2;
+}
+
+/* The active-filter pills sit between the filter bar and the table: even space above and below, roomier pills. */
+.report-toolbar--audit:has(+ .report-chips) {
+    margin-bottom: var(--spacing-12);
+}
+
+.report-toolbar--audit + .report-chips {
+    margin: 0 0 var(--spacing-16);
+    gap: var(--spacing-8) var(--spacing-12);
+}
+
+.report-toolbar--audit + .report-chips .chip {
+    padding: var(--spacing-4) var(--spacing-8) var(--spacing-4) var(--spacing-12);
+}
+
+.report-toolbar--audit .report-filter-range input[type="date"] {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+}
+
+@media (max-width: 599.98px) {
+    .report-toolbar--audit {
+        grid-template-columns: 1fr;
+    }
+
+    .report-toolbar--audit .report-period:has(.report-filter-range:not([hidden])) {
+        grid-column: auto;
+    }
+}
+
+/* The action-type tag in the Audit Trail's Type column. Colour only adds to the word, it never carries the meaning alone. */
+:root {
+    --tag-added: #166534;
+    --tag-edited: #1d4ed8;
+    --tag-archived: #92400e;
+    --tag-decided: #5b21b6;
+    --tag-export: #0f766e;
+    --tag-neutral: #475569;
+}
+
+:root[data-theme="dark"] {
+    --tag-added: #86efac;
+    --tag-edited: #93c5fd;
+    --tag-archived: #fcd34d;
+    --tag-decided: #c4b5fd;
+    --tag-export: #5eead4;
+    --tag-neutral: #cbd5e1;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --tag-added: #86efac;
+        --tag-edited: #93c5fd;
+        --tag-archived: #fcd34d;
+        --tag-decided: #c4b5fd;
+        --tag-export: #5eead4;
+        --tag-neutral: #cbd5e1;
+    }
+}
+
+.report-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, currentColor 12%, transparent);
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+    line-height: 1.5;
+    color: var(--tag-neutral);
+}
+
+.report-tag--added { color: var(--tag-added); }
+.report-tag--edited { color: var(--tag-edited); }
+.report-tag--archived { color: var(--tag-archived); }
+.report-tag--decided { color: var(--tag-decided); }
+.report-tag--export { color: var(--tag-export); }
+
+.report-table tr.report-day td {
+    padding: var(--spacing-8) var(--spacing-16);
+    background-color: var(--color-surface-3);
+    border-bottom: 1px solid var(--color-border);
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.02em;
+    color: var(--color-text-light);
+}
+
+.report-table tr.report-day:hover td {
+    background-color: var(--color-surface-3);
+}
+
+.report-actor--system {
+    color: var(--color-text-light);
+    font-style: italic;
+}
+
+@media print {
+    .report-tag {
+        padding: 0;
+        background: none;
+        color: #000;
+    }
+}
+
+/* The Audit Trail shows each entry in full at every width: a clipped entry with the rest in a hover tooltip can't be read on a phone or by keyboard. */
+.report-table--stack .report-clamp {
+    min-width: 0;
+    max-width: none;
+}
+
+.report-table--stack .report-clamp span {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+}
+
+/* A phone: each entry is a small card (date and actor on one line, the whole description below). */
+@media (max-width: 599.98px) {
+    /* Hidden from sight only: the column headings stay available to a screen reader. */
+    .report-table--stack thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .report-table--stack,
+    .report-table--stack tbody {
+        display: block;
+    }
+
+    .report-table--stack tr {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-areas:
+            "when who"
+            "type what";
+        gap: var(--spacing-8) var(--spacing-12);
+        align-items: start;
+        padding: var(--spacing-12) var(--spacing-16);
+    }
+
+    .report-table--stack td {
+        padding: 0;
+        border: 0;
+        white-space: normal;
+    }
+
+    .report-table--stack td:nth-child(1):not([colspan]) { grid-area: when; font-weight: var(--font-weight-bold); }
+    .report-table--stack td:nth-child(2):not([colspan]) { grid-area: who; color: var(--color-text-light); text-align: right; }
+    .report-table--stack td:nth-child(3):not([colspan]) { grid-area: type; }
+    .report-table--stack td:nth-child(4):not([colspan]) { grid-area: what; }
+    .report-table--stack td[colspan] { grid-column: 1 / -1; }
+}
+
 .col-picker {
     position: relative;
     display: inline-block;
@@ -4549,16 +5941,6 @@ table[data-selectable] tbody tr td.text-center {
     word-break: break-word;
 }
 
-/* Downtime copy banner (includes/read-only.php). */
-.readonly-banner {
-    background: var(--alert-warning-bg);
-    color: var(--color-text);
-    border-bottom: 2px solid var(--color-warning);
-    padding: var(--spacing-8) var(--spacing-16);
-    text-align: center;
-    font-size: var(--font-size-small);
-}
-
 /* ======================================================================
  * FAQ page (modules/resident/faq.php): grouped <details> list
  * ====================================================================== */
@@ -4644,6 +6026,26 @@ table[data-selectable] tbody tr td.text-center {
     background-color: var(--color-border);
 }
 
+.official-photo--large {
+    width: 128px;
+    height: 128px;
+}
+
+.official-featured {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--spacing-4, 4px);
+    padding-bottom: var(--spacing-24);
+    margin-bottom: var(--spacing-24);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.official-name--featured {
+    font-size: var(--font-size-large);
+}
+
 .official-photo--initials {
     display: inline-flex;
     align-items: center;
@@ -4660,7 +6062,7 @@ table[data-selectable] tbody tr td.text-center {
 
 .official-position {
     color: var(--color-text-light);
-    font-size: var(--font-size-small);
+    font-size: 14px;
 }
 
 /* Forgot-password page: split layout on desktop, single column on phones. */
@@ -4933,4 +6335,208 @@ table[data-selectable] tbody tr td.text-center {
 }
 .field-msg[hidden] {
     display: none;
+}
+.req {
+    color: var(--color-danger);
+    font-weight: var(--font-weight-bold);
+}
+
+/* =====================================================================
+ * RESIDENT PORTAL TOP BAR (design review 2026-11)
+ * Scoped to .navbar--portal (modules/resident/portal/partials/header.php); the staff bar is unchanged.
+ * One 62px row at every width; the brand wraps to two lines instead of pushing the hamburger down. From 600px the
+ * theme switch, username and Log out sit in the bar; below that they live in the menu (the sidebar), built by
+ * initMobileMenu() in assets/js/ui.js. Placed last so it wins over the older navbar rules above.
+ * ===================================================================== */
+:root { --navbar-height: 62px; }
+
+.navbar.navbar--portal {
+    flex-wrap: nowrap;
+    align-content: normal;
+    gap: var(--spacing-8);
+    height: var(--navbar-height);
+    min-height: var(--navbar-height);
+    padding: 0 var(--spacing-16);
+}
+
+@media (min-width: 600px) {
+    .navbar.navbar--portal { padding: 0 var(--spacing-24); }
+}
+
+.navbar--portal .resident-portal-brand { flex: 1 1 auto; min-width: 0; gap: 10px; }
+.navbar--portal .resident-portal-brand .navbar-logo { width: 40px; height: 40px; border-radius: 50%; flex: 0 0 auto; }
+.navbar--portal .resident-portal-brand span {
+    min-width: 0;
+    font-size: 16px;
+    line-height: 1.15;
+    white-space: normal;
+    text-overflow: clip;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+@media (min-width: 1024px) {
+    .navbar--portal .resident-portal-brand span { font-size: 17px; }
+}
+
+.navbar > .notification-bell { margin-left: 0; margin-right: 0; }
+.navbar--portal .bell-toggle,
+.navbar--portal .hamburger,
+.navbar--portal .theme-toggle { flex: 0 0 auto; min-width: 44px; }
+.navbar--portal .bell-toggle { border-radius: 10px; }
+.navbar--portal .bell-toggle svg { width: 22px; height: 22px; }
+.navbar--portal .bell-toggle:hover { background: rgba(255, 255, 255, 0.14); }
+.navbar--portal .bell-toggle .badge-count { font-size: 12px; min-width: 18px; height: 18px; border-radius: 9px; }
+
+.navbar--portal .hamburger {
+    order: 2;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 10px;
+}
+.navbar--portal .hamburger span { width: 22px; height: 2.5px; }
+.navbar--portal .hamburger:hover { background: rgba(255, 255, 255, 0.14); }
+
+.navbar--portal .hamburger:focus-visible,
+.navbar--portal .bell-toggle:focus-visible,
+.navbar--portal .navbar-menu a:focus-visible,
+.navbar--portal .theme-toggle:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* below 600px the account controls are in the menu, not in the bar */
+.navbar--portal .navbar-menu { display: none; order: 1; margin: 0; }
+
+@media (min-width: 600px) {
+    .navbar--portal .navbar-menu { display: flex; }
+    .navbar--portal .navbar-menu-panel {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--spacing-4);
+        position: static;
+        padding: 0;
+        background: none;
+        border: 0;
+        box-shadow: none;
+    }
+    .navbar--portal .navbar-menu-panel > * { min-height: 44px; }
+    .navbar--portal .theme-toggle { width: 44px; height: 44px; border-color: transparent; border-radius: 10px; }
+    .navbar--portal .theme-toggle:hover { background-color: rgba(255, 255, 255, 0.14); }
+    .navbar--portal .navbar-menu-panel > .navbar-identity {
+        min-height: 44px;
+        padding: 0 var(--spacing-16) 0 var(--spacing-8);
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        background: none;
+        font-size: 14px;
+        text-transform: none;
+    }
+    .navbar--portal .navbar-menu-panel > .navbar-identity:hover { background: rgba(255, 255, 255, 0.14); }
+    .navbar--portal .navbar-menu-panel > a:last-child {
+        min-height: 44px;
+        margin-left: 0;
+        padding: 0 var(--spacing-12);
+        border: 1px solid transparent;
+        border-radius: 10px;
+        font-size: 14px;
+    }
+    .navbar--portal .navbar-menu-panel > a:last-child:hover { background: rgba(255, 255, 255, 0.14) !important; }
+}
+
+/* 600 to 767px: the username is just its avatar, to leave room for the barangay name */
+@media (min-width: 600px) and (max-width: 767.98px) {
+    .navbar--portal .navbar-menu-panel > .navbar-identity { flex: 0 0 44px; width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+    .navbar--portal .navbar-identity-label { display: none; }
+}
+
+/* the menu's Account block (below 600px only; ui.js builds it inside the sidebar) */
+.sidebar .sidebar-account { display: none; }
+
+@media (max-width: 599.98px) {
+    .sidebar .sidebar-account {
+        display: block;
+        margin-top: var(--spacing-8);
+        padding-top: var(--spacing-8);
+        border-top: 1px solid var(--color-border);
+    }
+    .sidebar-account-title {
+        margin: var(--spacing-8) var(--spacing-12) var(--spacing-4);
+        font-size: 13px;
+        font-weight: var(--font-weight-bold);
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        color: var(--color-text-light);
+    }
+    .sidebar-account .sidebar-menu a { min-height: 48px; }
+}
+
+/* the chat bubble sits on the open phone menu */
+@media (max-width: 767.98px) {
+    body.menu-open #chatbot { display: none; }
+}
+
+/* --- Public pages: phone menu rows and 44px targets (design review, 2026-11) --- */
+.resident-nav-auth .btn,
+.resident-nav-auth .profile-menu-toggle,
+.resident-footer-link,
+.resident-footer-links a,
+#login-modal .form-input,
+.login-page-card .form-input,
+.register-form-wrap .form-input,
+.register-form-wrap .form-select {
+    min-height: 44px;
+}
+
+.resident-footer-link,
+.resident-footer-links a {
+    display: inline-flex;
+    align-items: center;
+}
+
+@media (max-width: 767.98px) {
+    .resident-nav-links {
+        align-items: stretch;
+    }
+
+    .resident-nav-links a:not(.btn) {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 0 var(--spacing-16);
+        font-size: var(--font-size-base);
+    }
+
+    .resident-nav-auth {
+        align-items: stretch;
+    }
+
+    .resident-nav-auth .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 48px;
+        font-size: var(--font-size-base);
+    }
+
+    .resident-nav-auth .theme-toggle {
+        min-height: 48px;
+    }
+}
+
+/* Larger pager targets (announcements list). */
+.pagination--large a,
+.pagination--large span {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }

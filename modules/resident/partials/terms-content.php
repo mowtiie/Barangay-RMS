@@ -21,8 +21,8 @@ $payments_in_test_mode = str_starts_with(paymongo_config()['secret_key'], 'sk_te
 <div class="section">
     <h2>1. Eligibility &amp; Accounts</h2>
     <ul>
-        <li>The Portal is for residents of Barangay Balibago, Lian, Batangas. Registration requires a valid government ID and a one-time device location check to confirm residency.</li>
-        <li>A new account is <strong>pending verification</strong> until the Barangay Chairman or Secretary reviews and approves it; access to services is granted only once verified. We may reject an account if the ID or location cannot be confirmed.</li>
+        <li>The Portal is for residents of Barangay Balibago, Lian, Batangas. Registration requires a valid government ID to confirm residency.</li>
+        <li>A new account is <strong>pending verification</strong> until the Barangay Chairman or Secretary reviews and approves it; access to services is granted only once verified. We may reject an account if the ID cannot be confirmed.</li>
         <li>One account per resident. You're responsible for keeping your username and password confidential and for all activity under your account.</li>
         <li>Information you submit must be true, accurate, and your own. Impersonating another resident or submitting a fraudulent ID is grounds for account rejection or termination, and may be reported to barangay officials or the police.</li>
     </ul>
@@ -62,17 +62,18 @@ $payments_in_test_mode = str_starts_with(paymongo_config()['secret_key'], 'sk_te
     <p>
         You agree to this policy each time you book the court, before you pay:
     </p>
-    <ul>
-        <?php foreach (court_policy_items() as $item): ?>
-            <li><?= esc($item) ?></li>
+    <?php foreach (court_policy_groups() as $heading => $paragraphs): ?>
+        <h4><?= esc($heading) ?></h4>
+        <?php foreach ($paragraphs as $paragraph): ?>
+            <p><?= court_policy_html($paragraph) ?></p>
         <?php endforeach; ?>
-    </ul>
+    <?php endforeach; ?>
 </div>
 
 <div class="section">
     <h2>4. Acceptable Use</h2>
     <ul>
-        <li>Do not submit false information, forged IDs, or spoofed location data.</li>
+        <li>Do not submit false information, or forged IDs.</li>
         <li>Do not attempt to access another resident's account or data, or to bypass the Portal's verification or access controls.</li>
         <li>Do not use the document request, blotter, or court reservation features for harassment, fraud, or any unlawful purpose.</li>
         <li>Do not attempt to disrupt, overload, or probe the Portal's systems.</li>
@@ -116,7 +117,7 @@ $payments_in_test_mode = str_starts_with(paymongo_config()['secret_key'], 'sk_te
             still be verified and barangay transactions remain auditable.
         </li>
         <li>
-            Your government ID photo and registration location are deleted
+            Your government ID photo, and the result of the automatic check on it, are deleted
             <?= (int) retention_rules()['resident_id_evidence']['days'] ?> days
             after your registration is reviewed.
         </li>

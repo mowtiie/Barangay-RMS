@@ -39,10 +39,6 @@ if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
 $action = $_GET['action'] ?? '';
 
 switch ($action) {
-    case 'add':
-        require_permission('residents.add');
-        handle_add();
-        break;
     case 'edit':
         require_permission('residents.edit');
         handle_edit();
@@ -77,14 +73,13 @@ switch ($action) {
 /**
  * Re-checks every rule _form.php's JS already checked client-side, plus
  * a couple only the server can verify (does this household_id actually
- * exist right now). Shared by both handle_add() and handle_edit() so
- * the two actions can never validate slightly differently by accident.
+ * exist right now).
  *
  * @return array{0: string[], 1: array} [errors, cleaned $data]
  */
 function validate_resident_input(array $post, ?string $current_sitio = null): array {
     global $pdo;
-    $errors = [];
+    [$post, $errors] = census_resolve_other_choices($post);
     $data = [];
 
     $data['firstname'] = trim($post['firstname'] ?? '');
@@ -109,6 +104,7 @@ function validate_resident_input(array $post, ?string $current_sitio = null): ar
     $data['vaccination_status'] = ($post['vaccination_status'] ?? '') !== '' ? (int)$post['vaccination_status'] : null;
     $data['occupation'] = trim($post['occupation'] ?? '') ?: null;
     $data['house_no'] = trim($post['house_no'] ?? '') ?: null;
+    $data['postal_code'] = trim($post['postal_code'] ?? '') ?: null;
     $data['voter_status'] = trim($post['voter_status'] ?? '') ?: null;
     $data['precinct_no'] = trim($post['precinct_no'] ?? '') ?: null;
     $data['household_id'] = ($post['household_id'] ?? '') !== '' ? (int)$post['household_id'] : null;
@@ -128,6 +124,7 @@ function validate_resident_input(array $post, ?string $current_sitio = null): ar
         input_text_error('Nationality', $data['nationality']),
         input_text_error('Sitio', $data['sitio']),
         input_text_error('House number', $data['house_no']),
+        input_postal_error($data['postal_code']),
         input_text_error('Precinct number', $data['precinct_no']),
         input_text_error('Occupation', $data['occupation'], INPUT_OCCUPATION_MAX),
     ] as $problem) {
@@ -138,6 +135,16 @@ function validate_resident_input(array $post, ?string $current_sitio = null): ar
     if (!in_array($data['gender'], GENDERS, true)) {
         $errors[] = 'Please choose a gender.';
     }
+    if (!in_array($data['civil_status'], CIVIL_STATUSES, true)) {
+        $errors[] = 'Please choose a civil status.';
+    }
+    $errors = array_merge($errors, input_voter_errors($data['dob'], $data['voter_status'], $data['precinct_no']));
+    if ($data['religion'] === null) {
+        $errors[] = 'Religion is required. Enter "' . RELIGION_NONE . '" if the person has no religion (for example a newborn).';
+    }
+    if ($data['nationality'] === null) {
+        $errors[] = 'Nationality is required.';
+    }
     [$contact_error, $contact] = input_contact_check($data['contact_no']);
     if ($contact_error !== null) {
         $errors[] = $contact_error;
@@ -147,6 +154,8 @@ function validate_resident_input(array $post, ?string $current_sitio = null): ar
     if ($data['vaccination_status'] !== null && ($data['vaccination_status'] < 0 || $data['vaccination_status'] > 3)) {
         $errors[] = 'Please choose a vaccination status from the list.';
     }
+    [$vaccine_errors, $data['vaccine_date'], $data['vaccine_brand']] = vaccine_details_validate($data['vaccination_status'], $post);
+    $errors = array_merge($errors, $vaccine_errors);
     if ($data['household_id'] !== null) {
         $stmt = $pdo->prepare('SELECT id FROM households WHERE id = ? AND archive IS NULL');
         $stmt->execute([$data['household_id']]);
@@ -161,89 +170,6 @@ function validate_resident_input(array $post, ?string $current_sitio = null): ar
     $data = array_merge($data, $census);
 
     return [$errors, $data];
-}
-
-function handle_add(): void {
-    global $pdo;
-
-    [$errors, $data] = validate_resident_input($_POST);
-
-    // A person who looks like someone already on file: say so, and let the Secretary confirm it is a different person.
-    if (empty($errors) && empty($_POST['confirm_new'])) {
-        $like = find_similar_residents($pdo, $data, null, true);
-        if ($like) {
-            $names = implode('; ', array_map('dup_person_label', $like));
-            flash_form_errors(['This person looks like someone already on file: ' . $names . '. If it is a different person, tick "This is a different person" and save again.'], $_POST + ['dup_found' => 1]);
-            redirect(BASE_URL . '/modules/admin/residents/form.php');
-        }
-    }
-
-    $image_path = null;
-    if (!empty($_FILES['image']['name'])) {
-        // Only JPG/PNG for resident ID photos (spec is explicitly
-        // narrower here than the general ALLOWED_IMAGE_TYPES constant,
-        // which also allows GIF for other upload contexts).
-        $upload = handle_image_upload($_FILES['image'], 'resident-ids', ['image/jpeg', 'image/png']);
-        if (!$upload['ok']) {
-            $errors[] = $upload['error'];
-        } else {
-            $image_path = $upload['path'];
-        }
-    }
-
-    // One Head per household (includes/census-fields.php).
-    if (($head_error = household_head_conflict($pdo, $data['household_id'], $data['position_in_family'])) !== null) {
-        $errors[] = $head_error;
-    }
-
-    if (!empty($errors)) {
-        flash_form_errors($errors, $_POST);
-        redirect(BASE_URL . '/modules/admin/residents/form.php');
-    }
-
-    // Note for Phase 10 (PayMongo): resident_records has no payment
-    // fields of its own, nothing to hash here. If a future module
-    // ever stores a resident-facing secret (it doesn't today; the
-    // resident portal password added in Phase 2 already goes through
-    // hash_password()), route it through hash_password() the same way,
-    // never store it as-is.
-    try {
-        $stmt = $pdo->prepare(
-            'INSERT INTO resident_records
-                (household_id, firstname, midname, lastname, dob, gender, civil_status, religion,
-                 nationality, pob_city, pob_province, email, contact_no, national_id_no, sitio, vaccination_status,
-                 occupation, house_no, image, voter_status, precinct_no,
-                 employment_status, educational_attainment, position_in_family, family_no,
-                 is_pwd, is_solo_parent, is_ofw, is_osy, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
-        );
-        $stmt->execute([
-            $data['household_id'], $data['firstname'], $data['midname'], $data['lastname'],
-            $data['dob'], $data['gender'], $data['civil_status'], $data['religion'],
-            $data['nationality'], $data['pob_city'], $data['pob_province'], $data['email'], $data['contact_no'],
-            $data['national_id_no'], $data['sitio'], $data['vaccination_status'],
-            $data['occupation'], $data['house_no'], $image_path, $data['voter_status'], $data['precinct_no'],
-            $data['employment_status'], $data['educational_attainment'],
-            $data['position_in_family'], $data['family_no'],
-            $data['is_pwd'], $data['is_solo_parent'], $data['is_ofw'], $data['is_osy'],
-        ]);
-
-        $new_id = $pdo->lastInsertId();
-
-        log_activity(
-            (int)$_SESSION['user_id'],
-            "Added resident #$new_id"
-        );
-
-        redirect(BASE_URL . '/modules/admin/residents/index.php', 'Resident added successfully.', 'success');
-    } catch (PDOException $e) {
-        // Never show the user a raw database error (it can leak schema
-        // details, e.g. column/table names), log it server-side for
-        // whoever's debugging, show the user a generic message instead.
-        error_log('Add resident failed: ' . $e->getMessage());
-        flash_form_errors(['Something went wrong while saving. Please try again.'], $_POST);
-        redirect(BASE_URL . '/modules/admin/residents/form.php');
-    }
 }
 
 function handle_edit(): void {
@@ -295,7 +221,7 @@ function handle_edit(): void {
             'UPDATE resident_records SET
                 household_id = ?, firstname = ?, midname = ?, lastname = ?, dob = ?, gender = ?,
                 civil_status = ?, religion = ?, nationality = ?, pob_city = ?, pob_province = ?, email = ?, contact_no = ?,
-                national_id_no = ?, sitio = ?, vaccination_status = ?, occupation = ?, house_no = ?,
+                national_id_no = ?, sitio = ?, vaccination_status = ?, vaccine_date = ?, vaccine_brand = ?, occupation = ?, house_no = ?, postal_code = ?,
                 image = ?, voter_status = ?, precinct_no = ?,
                 employment_status = ?, educational_attainment = ?, position_in_family = ?, family_no = ?,
                 is_pwd = ?, is_solo_parent = ?, is_ofw = ?, is_osy = ?,
@@ -306,8 +232,8 @@ function handle_edit(): void {
             $data['household_id'], $data['firstname'], $data['midname'], $data['lastname'],
             $data['dob'], $data['gender'], $data['civil_status'], $data['religion'],
             $data['nationality'], $data['pob_city'], $data['pob_province'], $data['email'], $data['contact_no'],
-            $data['national_id_no'], $data['sitio'], $data['vaccination_status'],
-            $data['occupation'], $data['house_no'], $image_path, $data['voter_status'], $data['precinct_no'],
+            $data['national_id_no'], $data['sitio'], $data['vaccination_status'], $data['vaccine_date'], $data['vaccine_brand'],
+            $data['occupation'], $data['house_no'], $data['postal_code'], $image_path, $data['voter_status'], $data['precinct_no'],
             $data['employment_status'], $data['educational_attainment'],
             $data['position_in_family'], $data['family_no'],
             $data['is_pwd'], $data['is_solo_parent'], $data['is_ofw'], $data['is_osy'],
@@ -316,7 +242,7 @@ function handle_edit(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            "Edited resident #$id"
+            "Edited resident record #$id"
         );
 
         // Portal account's login details (docs/plans/OTP_PLAN.md): an email or
@@ -360,7 +286,7 @@ function handle_revoke_devices(): void {
     }
 
     $n = trusted_devices_revoke_all($pdo, 'resident', $id);
-    log_activity((int)$_SESSION['user_id'], "Signed out {$n} remembered device(s) of resident #$id");
+    log_activity((int)$_SESSION['user_id'], "Logged out {$n} remembered device(s) of resident #$id");
     redirect(BASE_URL . '/modules/admin/residents/index.php', "Signed out {$n} remembered device" . ($n === 1 ? '' : 's') . '.', 'success');
 }
 
@@ -389,7 +315,7 @@ function handle_archive(): void {
 
     log_activity(
         (int)$_SESSION['user_id'],
-        "Archived resident #$id"
+        "Archived resident record #$id"
     );
 
     redirect(BASE_URL . '/modules/admin/residents/index.php', 'Resident archived.', 'success');
@@ -488,7 +414,7 @@ function handle_set_status(): void {
             $codes = $pdo->prepare('DELETE FROM otp_codes WHERE resident_id = ? AND consumed_at IS NULL');
             $codes->execute([$id]);
             if ($devices + $codes->rowCount() > 0) {
-                log_activity((int)$_SESSION['user_id'], "Signed out {$devices} remembered device(s) and cleared {$codes->rowCount()} login code(s) of weeded resident #$id");
+                log_activity((int)$_SESSION['user_id'], "Logged out {$devices} remembered device(s) and cleared {$codes->rowCount()} login code(s) of weeded resident #$id");
             }
         }
 

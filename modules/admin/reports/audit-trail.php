@@ -18,29 +18,34 @@ require_role([ROLE_ADMIN, ROLE_CHAIRMAN]);
 // log_resident_activity()), or an automatic action under the archived
 // `system` account. Both ids NULL = a resident since deleted by data
 // retention (resident_id is ON DELETE SET NULL); still a resident row.
-const AUDIT_ACTOR_TYPES = ['staff' => 'Staff', 'resident' => 'Resident', 'system' => 'System'];
+const AUDIT_ACTOR_TYPES = ['staff' => 'Staff', 'resident' => 'Residents', 'system' => 'System (automatic)'];
 
 /**
  * What kind of action a row records. Matched on the first word(s) of the description,
- * which log_activity() always starts with a verb. 'activity' is everything except sign-ins,
+ * which log_activity() always starts with a verb. 'activity' is everything except logins,
  * to cut through the login noise.
  */
 const AUDIT_ACTION_GROUPS = [
-    'signin'   => ['Sign-ins and security',  '^(Logged|Login|Failed|Invalid|Remembered|Access|Reset|Resent)'],
-    'added'    => ['Added or filed',         '^(Added|Posted|Created|Recorded|Requested|Request|Booked|Reserved|Submitted|Issued|Registered)'],
-    'edited'   => ['Edited or changed',      '^(Edited|Edit|Changed|Rescheduled|Role|Signed|Barangay|Census|Updated|Marked)'],
+    'signin'   => ['Logins and access',  '^(Logged|Login|Failed|Invalid|Remembered|Access|Reset|Resent)'],
+    'added'    => ['Added',         '^(Added|Posted|Created|Recorded|Requested|Request|Booked|Reserved|Submitted|Issued|Registered)'],
+    'edited'   => ['Edited',      '^(Edited|Edit|Changed|Rescheduled|Role|Signed|Barangay|Census|Updated|Marked)'],
     'archived' => ['Archived or blocked',    '^(Archived|Blocked|Unblocked|Closed|Deleted|Erased)'],
     'decided'  => ['Decisions',              '^(Verified|Approved|Rejected|Cancelled|Revoked|Reviewed|Granted|Payment|Refunded)'],
     'export'   => ['Exports and views',      '^(Exported|Downloaded|Printed|Reprinted|Viewed)'],
-    'system'   => ['Backups and system',     '^(Backup|Restore|Restored|Data|Automatic|Pre|System)'],
+    'system'   => ['Backups and maintenance',     '^(Backup|Restore|Restored|Data|Automatic|Pre|System)'],
+];
+
+const AUDIT_TYPE_LABELS = [
+    'signin' => 'Access', 'added' => 'Added', 'edited' => 'Edited', 'archived' => 'Archived',
+    'decided' => 'Decision', 'export' => 'Export', 'system' => 'Maintenance',
 ];
 
 $username_filter = trim($_GET['username'] ?? '');
 $keyword_filter = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100);
 $action_filter = ($_GET['action'] ?? '') === 'activity' || array_key_exists($_GET['action'] ?? '', AUDIT_ACTION_GROUPS) ? (string) $_GET['action'] : '';
 $actor_filter = array_key_exists($_GET['actor'] ?? '', AUDIT_ACTOR_TYPES) ? $_GET['actor'] : '';
-$from_date = $_GET['from'] ?? '';
-$to_date = $_GET['to'] ?? '';
+$from_date = report_filter_date($_GET['from'] ?? '') ?? '';
+$to_date = report_filter_date($_GET['to'] ?? '') ?? '';
 
 // Staff usernames for the dropdown (residents have no username).
 $usernames = $pdo->query(
@@ -81,13 +86,14 @@ if ($action_filter === 'activity') {
     $where .= ' AND ul.description REGEXP ?';
     $params[] = AUDIT_ACTION_GROUPS[$action_filter][1];
 }
+// Plain range on log_date (not DATE(log_date)) so idx_logs_date serves it; the end is the next midnight to keep the whole last day.
 if ($from_date !== '') {
-    $where .= ' AND DATE(ul.log_date) >= ?';
-    $params[] = $from_date;
+    $where .= ' AND ul.log_date >= ?';
+    $params[] = $from_date . ' 00:00:00';
 }
 if ($to_date !== '') {
-    $where .= ' AND DATE(ul.log_date) <= ?';
-    $params[] = $to_date;
+    $where .= ' AND ul.log_date < ?';
+    $params[] = (new DateTime($to_date))->modify('+1 day')->format('Y-m-d') . ' 00:00:00';
 }
 
 // LEFT JOIN: resident rows have no users row and must still show up.
@@ -111,15 +117,27 @@ function audit_actor_label(array $log): string
     return $log['resident_id'] !== null ? 'Resident #' . (int) $log['resident_id'] : 'Resident (deleted)';
 }
 
+/** The short label for what kind of action a description records (first matching group wins, as in the Action filter). */
+function audit_type_label(string $description): string
+{
+    foreach (AUDIT_TYPE_LABELS as $key => $label) {
+        if (preg_match('~' . AUDIT_ACTION_GROUPS[$key][1] . '~i', $description)) {
+            return $label;
+        }
+    }
+    return 'Other';
+}
+
 // Export rows, shared by the on-screen table, CSV and print-to-PDF.
-$columns = ['Date/Time', 'Actor', 'Action Description'];
+$columns = ['Date/Time', 'User', 'Activity', 'Details'];
 $rows = [];
 $ids = [];   // resident id for a resident's own action, so the Actor cell can link to the record
 foreach ($logs as $log) {
     $ids[] = ($log['user_id'] === null && $log['resident_id'] !== null) ? (int) $log['resident_id'] : null;
     $rows[] = [
-        format_date($log['log_date'], 'M d, Y h:i A'),
+        format_date($log['log_date'], 'M j, Y g:i A'),
         audit_actor_label($log),
+        audit_type_label((string) ($log['description'] ?? '')),
         $log['description'] ?? '',
     ];
 }
@@ -127,12 +145,12 @@ foreach ($logs as $log) {
 // The same removable chips the other reports show (this page has its own filter form).
 $filters = ['chips' => [], 'clear' => []];
 foreach ([
-    ['actor', 'Actor type', AUDIT_ACTOR_TYPES[$actor_filter] ?? ''],
-    ['username', 'User', $username_filter],
-    ['action', 'Action', $action_filter === 'activity' ? 'Everything except sign-ins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? '')],
-    ['q', 'Contains', $keyword_filter],
-    ['from', 'From', $from_date],
-    ['to', 'To', $to_date],
+    ['actor', 'User type', AUDIT_ACTOR_TYPES[$actor_filter] ?? ''],
+    ['username', 'Staff', $username_filter],
+    ['action', 'Activity', $action_filter === 'activity' ? 'Everything except logins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? '')],
+    ['q', 'Search', $keyword_filter],
+    ['from', 'From', $from_date !== '' ? date('M j, Y', strtotime($from_date)) : ''],
+    ['to', 'To', $to_date !== '' ? date('M j, Y', strtotime($to_date)) : ''],
 ] as [$param, $label, $value]) {
     if ($value !== '') {
         $filters['chips'][] = ['text' => $label . ': ' . $value, 'params' => [$param]];
@@ -141,16 +159,19 @@ foreach ([
 
 // On-screen view: ?sort applied (includes/report-view.php); the exports get the same order.
 $view = report_view($columns, $rows, ['ids' => $ids]);
+if ($view['sort']['key'] === '') {
+    $view['sort'] = ['key' => '0', 'dir' => 'desc'];   // newest first is the order the rows already come in: show it on the header
+}
 
 $meta = report_meta(
     'Audit Trail Report',
     [
-        'Actor type' => AUDIT_ACTOR_TYPES[$actor_filter] ?? '',
-        'User' => $username_filter,
-        'Action' => $action_filter === 'activity' ? 'Everything except sign-ins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? ''),
-        'Contains' => $keyword_filter,
-        'From date' => $from_date,
-        'To date' => $to_date,
+        'User type' => AUDIT_ACTOR_TYPES[$actor_filter] ?? '',
+        'Staff' => $username_filter,
+        'Activity' => $action_filter === 'activity' ? 'Everything except logins' : (AUDIT_ACTION_GROUPS[$action_filter][0] ?? ''),
+        'Search' => $keyword_filter,
+        'From date' => $from_date !== '' ? date('M j, Y', strtotime($from_date)) : '',
+        'To date' => $to_date !== '' ? date('M j, Y', strtotime($to_date)) : '',
     ],
     $total_logs
 );
@@ -164,6 +185,7 @@ handle_report_export('audit-trail-report', $meta, $columns, $view['rows'], repor
 // one unbounded scrolling table.
 $pagination = report_paginate($view['screen_rows']);
 $display_rows = $pagination['rows'];
+$by_date = $view['sort']['key'] === '0';   // newest first or oldest first: group the entries by day and show only the time in each row
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -195,40 +217,40 @@ $display_rows = $pagination['rows'];
             <?php render_admin_sidebar('audit_trail'); ?>
 
             <div class="main-content">
-                <?php render_report_header($meta, $filters, ['noun' => ['entry', 'entries'], 'export' => true]); ?>
+                <?php render_report_header($meta, $filters, ['noun' => ['entry', 'entries'], 'export' => true, 'chips' => false]); ?>
 
                 <?php if ($range_error): ?>
                     <div class="alert alert-error no-print" role="alert"><?= esc($range_error) ?></div>
                 <?php endif; ?>
-                <form method="get" action="audit-trail.php" class="report-toolbar no-print" data-autosubmit>
+                <form method="get" action="audit-trail.php" class="report-toolbar report-toolbar--audit no-print" data-autosubmit>
                     <?php report_filters_keep_view(); ?>
                     <div class="form-group">
-                        <label for="q">Contains</label>
+                        <label for="q">Search</label>
                         <input type="text" id="q" name="q" class="form-input" value="<?= esc($keyword_filter) ?>" placeholder="e.g. resident #12">
                     </div>
                     <div class="form-group">
-                        <label for="action">Action</label>
+                        <label for="action">Activity</label>
                         <select id="action" name="action" class="form-select">
-                            <option value="">All</option>
-                            <option value="activity" <?= $action_filter === 'activity' ? 'selected' : '' ?>>Everything except sign-ins</option>
+                            <option value="">All activities</option>
+                            <option value="activity" <?= $action_filter === 'activity' ? 'selected' : '' ?>>Everything except logins</option>
                             <?php foreach (AUDIT_ACTION_GROUPS as $key => [$label]): ?>
                                 <option value="<?= esc($key) ?>" <?= $action_filter === $key ? 'selected' : '' ?>><?= esc($label) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="actor">Actor Type</label>
+                        <label for="actor">User type</label>
                         <select id="actor" name="actor" class="form-select">
-                            <option value="">All</option>
+                            <option value="">Anyone</option>
                             <?php foreach (AUDIT_ACTOR_TYPES as $key => $label): ?>
                                 <option value="<?= esc($key) ?>" <?= $actor_filter === $key ? 'selected' : '' ?>><?= esc($label) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="username">User</label>
+                        <label for="username">Staff</label>
                         <select id="username" name="username" class="form-select">
-                            <option value="">All</option>
+                            <option value="">All staff</option>
                             <?php foreach ($usernames as $un): ?>
                                 <option value="<?= esc($un) ?>" <?= $username_filter === $un ? 'selected' : '' ?>>
                                     <?= esc($un) ?>
@@ -242,7 +264,17 @@ $display_rows = $pagination['rows'];
                     <?php endif; ?>
                 </form>
 
-                <?php render_report_table($view, $display_rows, $meta, 'No audit entries match the current filters.', report_resident_link($view, $pagination, 1)); ?>
+                <?php render_report_chips($filters); ?>
+
+                <?php render_report_table($view, $display_rows, $meta, 'No audit entries match the current filters.', report_resident_link($view, $pagination, 1, false), [], [
+                    'class' => 'report-table--stack',
+                    'days'  => $by_date ? ['col' => 0] : null,
+                    'tags'  => [
+                        'Date/Time' => fn (string $when) => $by_date ? ['class' => 'nowrap', 'text' => trim((string) preg_replace('/^[A-Z][a-z]{2} \d{1,2}, \d{4}/', '', $when))] : null,
+                        'Activity'  => fn (string $label) => ['label' => $label, 'kind' => (string) (array_search($label, AUDIT_TYPE_LABELS, true) ?: 'other')],
+                        'User' => fn (string $actor) => $actor === 'System' ? ['class' => 'report-actor--system'] : null,
+                    ],
+                ]); ?>
 
                 <?php render_report_pagination($pagination); ?>
             </div>

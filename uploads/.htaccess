@@ -14,16 +14,13 @@
 #     read path is modules/admin/resident-verification/serve-id.php
 #     after its own Admin/Secretary role check. See that folder's
 #     .htaccess for the full explanation.
-#   - uploads/resident-ids/, uploads/official-pics/, uploads/user-pics/
-#      admin-uploaded resident/official/staff photos. These ARE meant to
-#     be served directly: the admin edit forms render them with a plain
-#     <img src="/uploads/..."> (modules/admin/residents/_form.php,
-#     modules/admin/officials/_form.php, modules/admin/users/_form.php).
+#   - uploads/resident-ids/  resident photos (PII). Its own .htaccess
+#     denies all direct access; pages embed them as data: URIs.
+#   - uploads/official-pics/, uploads/user-pics/  official and staff
+#     photos, served directly (officials are public on the About page).
 #     Filenames are unguessable (bin2hex(random_bytes(16)) in
-#     includes/helpers.php's handle_image_upload()), so this folder-level
-#     protection (no PHP execution, no directory listing) is the right
-#     and sufficient level of lockdown for them  same treatment as
-#     uploads/announcements/ (public-facing post images).
+#     handle_image_upload()), so no PHP execution and no listing is
+#     enough here, same as uploads/announcements/.
 # =========================================================================
 <FilesMatch "\.(php|phtml|php3|php4|php5|phar)$">
     <IfModule mod_authz_core.c>

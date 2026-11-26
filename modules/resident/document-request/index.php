@@ -122,42 +122,33 @@ require __DIR__ . '/../portal/partials/header.php';
 <?php endif; ?>
 
 <style>
-    .docreq-panel {
-        background: var(--color-surface);
-        border-radius: var(--border-radius-lg);
-        box-shadow: var(--shadow-sm);
-        padding: var(--spacing-24);
-        max-width: 760px;
-        margin-inline: auto;
-    }
-
-    .docreq-step { margin-bottom: var(--spacing-24); }
-    .docreq-step h3 { font-size: var(--font-size-large); margin: 0 0 var(--spacing-8) 0; color: var(--color-text); }
-
-    .docreq-summary {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-        gap: var(--spacing-12) var(--spacing-24);
-        margin: 0 0 var(--spacing-16);
-        padding: var(--spacing-16);
-        border-radius: var(--border-radius-md);
-        background: var(--color-surface-2);
-    }
-    .docreq-summary dt { font-size: var(--font-size-small); color: var(--color-text-light); text-transform: uppercase; }
-    .docreq-summary dd { margin: 2px 0 0; font-weight: var(--font-weight-bold); }
-    .docreq-summary[hidden] { display: none; }
-
-    .docreq-issued-to { margin: 0 0 var(--spacing-16); font-size: var(--font-size-small); color: var(--color-text-light); }
-    .docreq-issued-to strong { color: var(--color-text); }
-    .docreq-pay-note { margin: var(--spacing-8) 0 0; font-size: var(--font-size-small); color: var(--color-text-light); }
-    .docreq-pay-note[hidden], [data-dup-warning][hidden], [data-emergency][hidden] { display: none; }
+    .docreq-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--spacing-24); align-items: start; }
+    .docreq-card { background: var(--color-surface); border-radius: var(--border-radius-lg); box-shadow: var(--shadow-sm); padding: var(--spacing-24); }
+    .docreq-card h2 { margin: 0 0 var(--spacing-16); font-size: var(--font-size-large); }
+    .docreq-section-title { margin: var(--spacing-24) 0 var(--spacing-4); font-size: var(--font-size-large); }
+    .docreq-hint { margin: 0 0 var(--spacing-12); color: var(--color-text-light); font-size: 14px; }
+    .docreq-summary-card { position: sticky; top: 80px; border: 2px solid var(--color-primary); }
+    .docreq-summary-empty { margin: 0; color: var(--color-text-light); }
+    .docreq-summary-list { margin: 0 0 var(--spacing-16); }
+    .docreq-summary-list dt { margin-top: var(--spacing-12); font-size: 12px; color: var(--color-text-light); text-transform: uppercase; letter-spacing: .5px; }
+    .docreq-summary-list dd { margin: 2px 0 0; font-weight: var(--font-weight-bold); }
+    .docreq-summary-list .docreq-fee { font-size: 28px; }
+    .docreq-issued { margin: 0 0 var(--spacing-16); padding: var(--spacing-12); border-radius: var(--border-radius-md); background: var(--color-surface-2); display: flex; flex-direction: column; gap: 2px; }
+    .docreq-issued small { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--color-text-light); }
+    .docreq-issued span { font-size: 14px; color: var(--color-text-light); }
+    .docreq-submit { width: 100%; min-height: 48px; }
+    .docreq-summary-empty[hidden], [data-summary][hidden], .docreq-submit[hidden] { display: none; }
+    [data-dup-warning][hidden], [data-emergency][hidden] { display: none; }
     .form-row { display: flex; gap: var(--spacing-16); flex-wrap: wrap; }
     .form-row-2col > .form-group { flex: 1; min-width: 200px; }
 
     /* My Documents */
     .docs-filter { display: flex; gap: var(--spacing-8); margin-bottom: var(--spacing-16); flex-wrap: wrap; }
     .docs-filter a {
-        padding: var(--spacing-4) var(--spacing-12);
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 var(--spacing-16);
         border: 1px solid var(--color-border);
         border-radius: 999px;
         font-size: var(--font-size-small);
@@ -165,27 +156,29 @@ require __DIR__ . '/../portal/partials/header.php';
         color: var(--color-text-light);
         text-decoration: none;
     }
-    .docs-filter a.is-active { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+    .docs-filter a.is-active { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
 
-    .doc-card {
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-left: 4px solid var(--doc-color, var(--color-border));
-        border-radius: var(--border-radius-lg);
-        padding: var(--spacing-16);
-        margin-bottom: var(--spacing-12);
-    }
-    .doc-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--spacing-16); }
+    .doc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: var(--spacing-12); }
+    .doc-card { display: flex; flex-direction: column; background: var(--color-surface); border: 1px solid var(--color-border); border-left: 4px solid var(--color-success); border-radius: var(--border-radius-lg); padding: var(--spacing-16); }
+    .doc-card--soon, .doc-card--awaiting { border-left-color: var(--color-warning); }
+    .doc-card--issued, .doc-card--expired, .doc-card--closed { border-left-color: var(--color-border); }
+    .doc-card--revoked { border-left-color: var(--color-danger); }
+    .doc-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--spacing-12); }
     .doc-card__title { margin: 0; font-size: var(--font-size-large); }
     .doc-card__title a { color: var(--color-text); text-decoration: none; }
     .doc-card__title a:hover { text-decoration: underline; }
-    .doc-card__sub { margin: 2px 0 0; font-size: var(--font-size-small); color: var(--color-text-light); }
-    .doc-card__note { margin: var(--spacing-12) 0 0; font-size: var(--font-size-small); color: var(--color-text); }
-    .doc-card__actions {
-        display: flex; gap: var(--spacing-8); align-items: center; flex-wrap: wrap;
-        margin-top: var(--spacing-12); padding-top: var(--spacing-12); border-top: 1px solid var(--color-border);
-    }
+    .doc-card__purpose { margin: 2px 0 0; font-size: 14px; color: var(--color-text-light); }
+    .doc-card__note { margin: var(--spacing-12) 0; font-size: 14px; color: var(--color-text-light); }
+    .doc-tag { flex: 0 0 auto; font-size: 12px; font-weight: var(--font-weight-bold); padding: 3px 10px; border-radius: 999px; white-space: nowrap; background: var(--color-surface-2); color: var(--color-text-light); border: 1px solid var(--color-border); }
+    .doc-tag--warn { background: var(--alert-warning-bg); color: var(--alert-warning-text); border-color: transparent; }
+    .doc-tag--danger { background: var(--alert-error-bg); color: var(--alert-error-text); border-color: transparent; }
+    .doc-valid { margin: var(--spacing-12) 0; }
+    .doc-valid small { display: block; font-size: 14px; color: var(--color-text-light); }
+    .doc-valid strong { font-size: var(--font-size-large); }
+    .doc-card__actions { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-8); flex-wrap: wrap; padding-top: var(--spacing-12); border-top: 1px solid var(--color-border); }
     .doc-card__actions form { margin: 0; }
+    .doc-card__actions .btn { min-height: 44px; }
+    .doc-ref { font-size: 14px; color: var(--color-text-light); font-family: ui-monospace, Consolas, monospace; }
 
     .docs-empty {
         text-align: center;
@@ -197,15 +190,19 @@ require __DIR__ . '/../portal/partials/header.php';
     .docs-empty h3 { margin: 0 0 var(--spacing-8) 0; }
     .docs-empty p { margin: 0 0 var(--spacing-16); color: var(--color-text-light); }
 
+    @media (max-width: 1099px) {
+        .docreq-grid { grid-template-columns: minmax(0, 1fr); }
+        .docreq-summary-card { position: static; }
+    }
     @media (max-width: 640px) {
-        .docreq-panel { padding: var(--spacing-16); }
+        .docreq-card { padding: var(--spacing-16); }
         .doc-card__head { flex-direction: column; gap: var(--spacing-8); }
     }
 </style>
 
 <nav class="page-tabs" aria-label="Document Request">
     <a href="<?= $self ?>?tab=request" class="page-tab<?= $tab === 'request' ? ' is-active" aria-current="page' : '' ?>">Request a Document</a>
-    <a href="<?= $self ?>?tab=documents" class="page-tab<?= $tab === 'documents' ? ' is-active" aria-current="page' : '' ?>">My Documents<?= $active_docs ? ' (' . count($active_docs) . ')' : '' ?></a>
+    <a href="<?= $self ?>?tab=documents" class="page-tab<?= $tab === 'documents' ? ' is-active" aria-current="page' : '' ?>">My Documents</a>
 </nav>
 
 <?php if ($message): ?>
@@ -216,117 +213,112 @@ require __DIR__ . '/../portal/partials/header.php';
 
     <div class="page-header">
         <h1>Request a Document</h1>
-        <p class="text-muted">Get a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID online. Free documents are issued right away, paid ones as soon as your online payment goes through, and you print it yourself.</p>
+        <p class="text-muted">Choose a document and why you need it. Pay online and print it right away.</p>
     </div>
 
     <?php if (!$is_verified): ?>
         <?php $notice_service = 'Document requests'; $notice_verb = 'apply'; require __DIR__ . '/../partials/verification-notice.php'; ?>
     <?php else: ?>
-        <div class="docreq-panel">
-            <?php if (!empty($errors)): ?>
-                <div class="alert alert-error" style="margin-bottom:var(--spacing-24);">
-                    <ul>
-                        <?php foreach ($errors as $err): ?>
-                            <li><?= esc($err) ?></li>
+        <?php if (!empty($errors)): ?>
+            <div class="alert alert-error">
+                <ul>
+                    <?php foreach ($errors as $err): ?>
+                        <li><?= esc($err) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        <?php endif; ?>
+
+        <form method="post" action="controller.php" id="docreq-form" class="docreq-grid" data-docreq-form data-required-blur data-required-submit>
+            <?= csrf_input() ?>
+
+            <div class="docreq-card">
+                <div class="form-group">
+                    <label for="doc_type">Document *</label>
+                    <select id="doc_type" name="doc_type" class="form-select" required data-req-msg="Choose a document.">
+                        <option value="">-- Select a document --</option>
+                        <?php foreach ($doc_types as $id => $name): $a = $availability[$id]; ?>
+                            <option value="<?= (int) $id ?>"
+                                    data-fee="<?= esc(number_format($a['fee'], 2, '.', '')) ?>"
+                                    data-validity="<?= (int) docreq_validity_months($id) ?>"
+                                    data-name="<?= esc($name) ?>"
+                                    <?= $a['ok'] ? '' : 'disabled' ?>
+                                    <?= $a['ok'] && (string) $val('doc_type') === (string) $id ? 'selected' : '' ?>>
+                                <?= esc($name) ?>  <?= $a['fee'] > 0 ? '₱' . peso_plain($a['fee']) : 'Free' ?><?= $a['ok'] ? '' : ' (not available online)' ?>
+                            </option>
                         <?php endforeach; ?>
-                    </ul>
-                </div>
-            <?php endif; ?>
-
-            <form method="post" action="controller.php" id="docreq-form" data-docreq-form>
-                <?= csrf_input() ?>
-
-                <div class="docreq-step">
-                    <h3>1. Document</h3>
-                    <div class="form-group">
-                        <label for="doc_type">Document *</label>
-                        <select id="doc_type" name="doc_type" class="form-select" required>
-                            <option value="">-- Select a document --</option>
-                            <?php foreach ($doc_types as $id => $name): $a = $availability[$id]; ?>
-                                <option value="<?= (int) $id ?>"
-                                        data-fee="<?= esc(number_format($a['fee'], 2, '.', '')) ?>"
-                                        data-validity="<?= (int) docreq_validity_months($id) ?>"
-                                        data-name="<?= esc($name) ?>"
-                                        <?= $a['ok'] ? '' : 'disabled' ?>
-                                        <?= $a['ok'] && (string) $val('doc_type') === (string) $id ? 'selected' : '' ?>>
-                                    <?= esc($name) ?>  <?= $a['fee'] > 0 ? '₱' . peso_plain($a['fee']) : 'Free' ?><?= $a['ok'] ? '' : ' (not available online)' ?>
-                                </option>
+                    </select>
+                    <?php $unavailable = array_filter($availability, fn ($a) => !$a['ok']); ?>
+                    <?php if ($unavailable): ?>
+                        <small class="text-muted">
+                            <?php foreach ($unavailable as $id => $a): ?>
+                                <strong><?= esc($doc_types[$id]) ?>:</strong> <?= esc($a['message']) ?><br>
                             <?php endforeach; ?>
-                        </select>
-                        <?php $unavailable = array_filter($availability, fn ($a) => !$a['ok']); ?>
-                        <?php if ($unavailable): ?>
-                            <small class="text-muted">
-                                <?php foreach ($unavailable as $id => $a): ?>
-                                    <strong><?= esc($doc_types[$id]) ?>:</strong> <?= esc($a['message']) ?><br>
-                                <?php endforeach; ?>
-                            </small>
-                        <?php endif; ?>
-                    </div>
+                        </small>
+                    <?php endif; ?>
                 </div>
 
-                <div class="docreq-step">
-                    <h3>2. Purpose</h3>
-                    <?php
-                    // Predefined purposes + "Other" (includes/document-purposes.php).
-                    render_purpose_fields(
-                        $doc_types,
-                        docreq_purposes_by_doctype($pdo),
-                        (string) $val('purpose_choice'),
-                        (string) $val('purpose_other')
-                    );
-                    ?>
-                    <div class="alert alert-warning" data-dup-warning hidden></div>
-                </div>
+                <?php
+                // Predefined purposes + "Other" (includes/document-purposes.php).
+                render_purpose_fields(
+                    $doc_types,
+                    docreq_purposes_by_doctype($pdo),
+                    (string) $val('purpose_choice'),
+                    (string) $val('purpose_other')
+                );
+                ?>
+                <div class="alert alert-warning" data-dup-warning hidden></div>
 
                 <?php // Barangay ID only (printed on the back of the card); shown by initDocreqForm(), required by the controller. ?>
-                <div class="docreq-step" data-emergency hidden>
-                    <h3>3. Emergency contact</h3>
-                    <p class="text-muted" style="margin-top:0;">Printed on the back of your Barangay ID: who to contact if something happens to you.</p>
+                <div data-emergency hidden>
+                    <h3 class="docreq-section-title">Emergency contact</h3>
+                    <p class="docreq-hint">Printed on the back of your Barangay ID, so people know who to call.</p>
                     <div class="form-row form-row-2col">
                         <div class="form-group">
                             <label for="emergency_name">Contact person *</label>
-                            <input type="text" id="emergency_name" name="emergency_name" class="form-input" maxlength="100"
+                            <input type="text" id="emergency_name" name="emergency_name" class="form-input" maxlength="100" data-req-msg="Enter the contact person's name."
                                    value="<?= esc((string) $val('emergency_name')) ?>" placeholder="e.g. Maria Dela Cruz">
                         </div>
                         <div class="form-group">
-                            <label for="emergency_contact">Their phone number *</label>
-                            <input type="text" id="emergency_contact" name="emergency_contact" class="form-input" maxlength="20"
-                                   value="<?= esc((string) $val('emergency_contact')) ?>" placeholder="e.g. 0917 123 4567">
+                            <label for="emergency_contact">Contact number *</label>
+                            <input type="tel" id="emergency_contact" name="emergency_contact" class="form-input" maxlength="11" minlength="11"
+                                   inputmode="numeric" pattern="[0-9]{11}" title="11 digits, e.g. 09171234567"
+                                   data-req-msg="Enter 11 digits, e.g. 09171234567." data-invalid-msg="Enter 11 digits, e.g. 09171234567."
+                                   value="<?= esc((string) $val('emergency_contact')) ?>" placeholder="e.g. 09171234567">
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <?php // Filled by initDocreqForm() (ui.js) once a document is picked. ?>
-                <dl class="docreq-summary" data-summary hidden>
-                    <div><dt>Fee</dt><dd data-summary-fee></dd></div>
-                    <div><dt>Valid for</dt><dd data-summary-validity></dd></div>
-                </dl>
-                <script type="application/json" id="docreq-blocking"><?= json_encode($blocking, JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
-
+            <aside class="docreq-card docreq-summary-card" aria-live="polite">
+                <h2>Your document</h2>
+                <p class="docreq-summary-empty" data-summary-empty>Choose a document to see its fee and how long it stays valid.</p>
                 <?php $pob = pob_format($resident['pob_city'], $resident['pob_province']); ?>
-                <p class="docreq-issued-to">
-                    Issued to <strong><?= esc(trim($resident['firstname'] . ' ' . ($resident['midname'] ? $resident['midname'] . ' ' : '') . $resident['lastname'])) ?></strong><?php
-                    if ($resident['dob']): ?> · born <?= esc(format_date($resident['dob'], 'F j, Y')) ?><?php endif;
-                    if ($pob !== ''): ?> in <?= esc($pob) ?><?php endif; ?>.
-                    These come from your verified record; to correct them, visit the barangay hall.
-                </p>
-
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary" data-submit-label data-confirm-label="Submit request" data-confirm-title="Submit your request" data-confirm="Submit this request? If the document has a fee you will be taken to PayMongo to pay it. A free document is issued right away.">Get Document</button>
-                    <a href="<?= esc(resident_landing_url()) ?>" class="btn btn-secondary">Cancel</a>
+                <div data-summary hidden>
+                    <dl class="docreq-summary-list">
+                        <dt>Document</dt><dd data-summary-name></dd>
+                        <dt>Fee</dt><dd class="docreq-fee" data-summary-fee></dd>
+                        <dt>Valid for</dt><dd data-summary-validity></dd>
+                    </dl>
+                    <div class="docreq-issued">
+                        <small>Issued to</small>
+                        <strong><?= esc(trim($resident['firstname'] . ' ' . ($resident['midname'] ? $resident['midname'] . ' ' : '') . $resident['lastname'])) ?></strong>
+                        <?php if ($resident['dob'] || $pob !== ''): ?>
+                            <span>Born <?= esc($resident['dob'] ? format_date($resident['dob'], 'F j, Y') : '') ?><?= $pob !== '' ? ' in ' . esc($pob) : '' ?></span>
+                        <?php endif; ?>
+                        <span>Taken from your verified record.</span>
+                    </div>
                 </div>
-                <p class="docreq-pay-note" data-pay-note hidden>
-                    Next you'll pay online through PayMongo. Your document is issued as soon as the payment goes through.
-                </p>
-            </form>
-        </div>
+                <script type="application/json" id="docreq-blocking"><?= json_encode($blocking, JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+                <button type="submit" class="btn btn-primary docreq-submit" data-submit-label hidden>Continue to payment</button>
+            </aside>
+        </form>
     <?php endif; ?>
 
 <?php else: ?>
 
     <div class="page-header" id="my-requests">
         <h1>My Documents</h1>
-        <p class="text-muted">Every document you've requested online or been issued at the barangay hall.</p>
     </div>
 
     <?php if (empty($my_requests)): ?>
@@ -355,34 +347,42 @@ require __DIR__ . '/../portal/partials/header.php';
             </div>
         <?php endif; ?>
 
+        <div class="doc-list">
         <?php foreach ($list as $r): $s = $r['summary']; $view_url = 'view.php?id=' . (int) $r['id']; ?>
-            <article class="doc-card" style="--doc-color:<?= $s['color'] ?>;">
+            <article class="doc-card doc-card--<?= esc($s['state']) ?><?= $s['tag'] && $s['tag'][1] === 'warn' ? ' doc-card--soon' : '' ?>">
                 <div class="doc-card__head">
                     <div>
                         <h2 class="doc-card__title"><a href="<?= esc($view_url) ?>"><?= esc($r['doctype_name'] ?? 'Unknown document') ?></a></h2>
-                        <p class="doc-card__sub">Ref <?= esc($r['ref_code']) ?><?= $r['docreq_purpose'] ? ' · ' . esc($r['docreq_purpose']) : '' ?></p>
+                        <?php if ($r['docreq_purpose']): ?><p class="doc-card__purpose"><?= esc($r['docreq_purpose']) ?></p><?php endif; ?>
                     </div>
-                    <span class="badge" style="background-color:<?= $s['color'] ?>;"><?= esc($s['label']) ?></span>
+                    <?php if ($s['tag']): ?><span class="doc-tag doc-tag--<?= esc($s['tag'][1]) ?>"><?= esc($s['tag'][0]) ?></span><?php endif; ?>
                 </div>
-                <p class="doc-card__note"><?= esc($s['note']) ?></p>
+                <?php if ($s['until'] !== null): ?>
+                    <p class="doc-valid"><small><?= $s['state'] === 'expired' ? 'Expired on' : 'Valid until' ?></small><strong><?= esc($s['until']) ?></strong></p>
+                <?php else: ?>
+                    <p class="doc-card__note"><?= esc($s['note']) ?></p>
+                <?php endif; ?>
                 <div class="doc-card__actions">
                     <?php if ($s['state'] === 'awaiting' && !empty($r['paymongo_checkout_url'])
                         && in_array($r['transac_status'], [DOCREQ_TRANSAC_PENDING, DOCREQ_TRANSAC_FAILED], true)): ?>
-                        <a href="<?= esc($r['paymongo_checkout_url']) ?>" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
-                            <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Retry payment' : 'Pay' ?> ₱<?= peso_plain(docreq_fee((int) $r['doc_type'])) ?>
+                        <a href="<?= esc($r['paymongo_checkout_url']) ?>" class="btn btn-primary">
+                            <?= $r['transac_status'] === DOCREQ_TRANSAC_FAILED ? 'Retry payment' : 'Continue to payment' ?>
                         </a>
                     <?php elseif ($s['state'] === 'ready' && $r['copies_allowed'] !== null): ?>
                         <form method="post" action="controller.php?action=print_copy&amp;id=<?= (int) $r['id'] ?>">
                             <?= csrf_input() ?>
-                            <button type="submit" class="btn btn-primary btn-sm">Print a copy</button>
+                            <button type="submit" class="btn btn-primary">Print</button>
                         </form>
                     <?php elseif ($s['state'] === 'ready'): ?>
-                        <a href="download.php?id=<?= (int) $r['id'] ?>" target="_blank" class="btn btn-primary btn-sm">Download</a>
+                        <a href="download.php?id=<?= (int) $r['id'] ?>" target="_blank" class="btn btn-primary">Download</a>
+                    <?php else: ?>
+                        <a href="<?= esc($view_url) ?>" class="btn btn-secondary">View details</a>
                     <?php endif; ?>
-                    <a href="<?= esc($view_url) ?>" class="btn btn-secondary btn-sm">View details</a>
+                    <span class="doc-ref"><?= esc($r['ref_code']) ?></span>
                 </div>
             </article>
         <?php endforeach; ?>
+        </div>
     <?php endif; ?>
 
 <?php endif; ?>

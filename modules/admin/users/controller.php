@@ -423,7 +423,7 @@ function handle_revoke_devices(): void {
     }
 
     $n = trusted_devices_revoke_all($pdo, 'staff', $id);
-    log_activity((int)$_SESSION['user_id'], "Signed out {$n} remembered device(s) of user #$id");
+    log_activity((int)$_SESSION['user_id'], "Logged out {$n} remembered device(s) of user #$id");
     staff_notify_chairmen($pdo, (int)$_SESSION['user_id'], 'signed out the remembered devices of a staff account', staff_account_label($account));
     redirect(BASE_URL . '/modules/admin/users/index.php', "Signed out {$n} remembered device" . ($n === 1 ? '' : 's') . '.', 'success');
 }

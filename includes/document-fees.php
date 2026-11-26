@@ -3,9 +3,8 @@
  * The peso fee of each of the 4 documents, read from document_type.fee_amount (2.6.1 Document Fee
  * Settings), so the Chairman/Secretary can change it without a deploy. The System Administrator
  * deliberately cannot (CLAUDE.md). docreq_fee() is the one function every caller uses.
- * PayMongo's Links API has a minimum charge of PHP 100 and cannot process PHP 0, so a document priced
- * below that cannot be paid through PayMongo checkout; the resident controller catches the API error
- * and falls back to "pay at the counter". The Fees page warns about this but does not block saving.
+ * A fee below PAYMONGO_MIN_AMOUNT_CENTAVOS cannot be paid through PayMongo checkout, so that document can
+ * only be requested at the hall. The Fees page warns about this but does not block saving.
  */
 
 /**

@@ -42,6 +42,9 @@ $pct = $all ? (int) round($done_count * 100 / count($all)) : 0;
 
 // ---- Who covers what --------------------------------------------------------
 $me = (int) $_SESSION['user_id'];
+$stmt = $pdo->prepare("SELECT CONCAT_WS(' ', fname, lname) FROM users WHERE id = ?");
+$stmt->execute([$me]);
+$my_name = (string) $stmt->fetchColumn();
 $coverage = sitio_coverage($pdo);
 $my_sitios = array_values(array_map(static fn ($c) => $c['sitio'], array_filter($coverage, static fn ($c) => (int) $c['user_id'] === $me)));
 $whose = in_array(($_GET['whose'] ?? ''), ['mine', 'all', 'none'], true) ? $_GET['whose'] : ($my_sitios ? 'mine' : 'all');
@@ -112,10 +115,13 @@ $self = 'fieldwork.php?id=' . $round_id;
         .fw-grid select, .fw-box select { width: 100%; min-height: 44px; }
         .fw-wide { grid-column: 1 / -1; }
         .fw-member h3 { margin: 0 0 .15rem; font-size: 1.05rem; }
+        .fw-account { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin-top: .9rem; padding-top: .75rem; border-top: 1px solid rgba(127,127,127,.35); }
+        .fw-account .btn { min-height: 44px; }
         .fw-badge { display: inline-block; padding: .05rem .5rem; border-radius: 999px; font-size: .75rem; border: 1px solid currentColor; }
         .fw-bar { position: sticky; bottom: 0; background: var(--color-surface, var(--color-bg, #fff)); border-top: 1px solid rgba(127,127,127,.35); padding: .75rem 0; display: flex; gap: .6rem; flex-wrap: wrap; z-index: 5; }
         .fw-bar .btn { min-height: 46px; flex: 1 1 180px; text-align: center; }
         @media (max-width: 359px) { .fw-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 767.98px) { .main-content { overflow: visible; } }
     </style>
 </head>
 <body>
@@ -162,19 +168,19 @@ $self = 'fieldwork.php?id=' . $round_id;
                         <input type="hidden" name="id" value="<?= $round_id ?>">
                         <?php if ($coverage): ?>
                             <div class="form-group">
-                                <label for="whose">Whose</label>
+                                <label for="whose">Assigned fieldwork</label>
                                 <select id="whose" name="whose" class="form-select">
-                                    <option value="mine" <?= $whose === 'mine' ? 'selected' : '' ?>>Mine</option>
-                                    <option value="all" <?= $whose === 'all' ? 'selected' : '' ?>>Everyone's</option>
-                                    <option value="none" <?= $whose === 'none' ? 'selected' : '' ?>>Nobody's yet</option>
+                                    <option value="mine" <?= $whose === 'mine' ? 'selected' : '' ?>>Mine<?= $my_name !== '' ? ' (' . esc($my_name) . ')' : '' ?></option>
+                                    <option value="all" <?= $whose === 'all' ? 'selected' : '' ?>>Everyone</option>
+                                    <option value="none" <?= $whose === 'none' ? 'selected' : '' ?>>Unassigned</option>
                                 </select>
                             </div>
                         <?php endif; ?>
                         <div class="form-group">
                             <label for="show">Show</label>
                             <select id="show" name="show" class="form-select">
-                                <option value="pending" <?= $show === 'pending' ? 'selected' : '' ?>>Still to visit</option>
-                                <option value="done" <?= $show === 'done' ? 'selected' : '' ?>>Done</option>
+                                <option value="pending" <?= $show === 'pending' ? 'selected' : '' ?>>Not completed</option>
+                                <option value="done" <?= $show === 'done' ? 'selected' : '' ?>>Completed</option>
                                 <option value="all" <?= $show === 'all' ? 'selected' : '' ?>>All</option>
                             </select>
                         </div>
@@ -228,7 +234,14 @@ $self = 'fieldwork.php?id=' . $round_id;
                         <div class="alert alert-info">No Health Worker has been given this household's sitio yet.</div>
                     <?php endif; ?>
                     <?php if ($already_done && $can_mark): ?>
-                        <div class="alert alert-info">This household is already marked as counted. You can still update it.</div>
+                        <div class="alert alert-info">
+                            This household is already marked as counted. You can still update it.
+                            <form method="post" action="controller.php?action=unmark&amp;id=<?= $round_id ?>">
+                                <?= csrf_input() ?>
+                                <input type="hidden" name="ids[]" value="<?= $household_id ?>">
+                                <button type="submit" class="btn btn-secondary btn-sm">Remove counted mark</button>
+                            </form>
+                        </div>
                     <?php endif; ?>
 
                     <div class="fw-box">
@@ -291,6 +304,15 @@ $self = 'fieldwork.php?id=' . $round_id;
                             <?php if (!$can_facilities): ?><p class="text-muted"><small>Your role cannot change these.</small></p><?php endif; ?>
                         </div>
 
+                        <div class="fw-box">
+                            <h2>Household counts</h2>
+                            <ul>
+                                <?php foreach (SECTOR_FLAGS as $flag => $flag_label): ?>
+                                    <li><?= esc($flag_label) ?>: <strong><?= esc(sector_count_label(household_sector_count($pdo, $household_id, $flag))) ?></strong></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </div>
+
                         <h2 class="fw-group">Members (<?= count($members) ?>)</h2>
                         <p class="text-muted"><small>A household has one head. Choose Family 2 only when a second family lives in the same house. For education, choose &ldquo;undergraduate&rdquo; if the level was not finished.</small></p>
                         <?php foreach ($members as $m): ?>
@@ -343,6 +365,16 @@ $self = 'fieldwork.php?id=' . $round_id;
                                             <?php endforeach; ?>
                                         </select>
                                     </div>
+                                </div>
+                                <div class="fw-account">
+                                    <strong>Website account</strong>
+                                    <?php if (!empty($m['username'])): ?>
+                                        <span class="fw-done">Has an account</span>
+                                    <?php elseif (has_permission('census_account.register')): ?>
+                                        <a class="btn btn-secondary" href="account.php?id=<?= $round_id ?>&amp;household=<?= $household_id ?>&amp;resident=<?= $rid ?>">Set up account</a>
+                                    <?php else: ?>
+                                        <span class="text-muted">None yet</span>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         <?php endforeach; ?>

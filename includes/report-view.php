@@ -14,7 +14,7 @@ const REPORT_NOWRAP_COLUMNS = [
 ];
 
 /** Columns that hold free text: clamped to a few lines on screen, in full on the printout and CSV. */
-const REPORT_LONGTEXT_COLUMNS = ['Description', 'Action Description', 'Remarks', 'Place of Death', 'Cause of Death', 'Occupation', 'Title'];
+const REPORT_LONGTEXT_COLUMNS = ['Description', 'Details', 'Remarks', 'Place of Death', 'Cause of Death', 'Occupation', 'Title'];
 
 /** "Last, First M." (the middle name as an initial). */
 function report_name_cell(string $last, string $first, string $middle = ''): string
@@ -152,19 +152,6 @@ function render_report_header(array $meta, array $filters, array $opts = []): vo
 {
     [$one, $many] = $opts['noun'] ?? ['record', 'records'];
     $total = (int) ($meta['total'] ?? 0);
-    $clear = $filters['clear'] ?? [];
-    $remove_url = static function (array $params) use ($clear): string {
-        $q = $_GET;
-        unset($q['page'], $q['export']);
-        foreach ($params as $p) {
-            if (array_key_exists($p, $clear)) {
-                $q[$p] = $clear[$p];   // e.g. Employment: removing the chip means "All", not "back to the default"
-            } else {
-                unset($q[$p]);
-            }
-        }
-        return '?' . http_build_query($q);
-    };
     ?>
     <header class="report-head">
         <div class="report-head__row">
@@ -190,15 +177,40 @@ function render_report_header(array $meta, array $filters, array $opts = []): vo
                 <p class="report-summary text-muted"><?= esc($meta['summary']) ?></p>
             <?php endif; ?>
         <?php endif; ?>
-        <?php if (!empty($filters['chips'])): ?>
-            <div class="filterbar__chips report-chips">
-                <span class="filterbar__chips-label">Showing</span>
-                <?php foreach ($filters['chips'] as $chip): ?>
-                    <span class="chip"><?= esc($chip['text']) ?><a class="chip__x no-print" href="<?= esc($remove_url($chip['params'])) ?>" aria-label="Remove filter: <?= esc($chip['text']) ?>">&times;</a></span>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
+        <?php if ($opts['chips'] ?? true) { render_report_chips($filters); } ?>
     </header>
+    <?php
+}
+
+/**
+ * The removable chips for the active filters. render_report_header() draws them under the title unless it is given
+ * 'chips' => false; a page can then place them itself, such as under its filter bar (the Audit Trail).
+ */
+function render_report_chips(array $filters): void
+{
+    if (empty($filters['chips'])) {
+        return;
+    }
+    $clear = $filters['clear'] ?? [];
+    $remove_url = static function (array $params) use ($clear): string {
+        $q = $_GET;
+        unset($q['page'], $q['export']);
+        foreach ($params as $p) {
+            if (array_key_exists($p, $clear)) {
+                $q[$p] = $clear[$p];   // e.g. Employment: removing the chip means "All", not "back to the default"
+            } else {
+                unset($q[$p]);
+            }
+        }
+        return '?' . http_build_query($q);
+    };
+    ?>
+    <div class="filterbar__chips report-chips">
+        <span class="filterbar__chips-label">Showing</span>
+        <?php foreach ($filters['chips'] as $chip): ?>
+            <span class="chip"><?= esc($chip['text']) ?><a class="chip__x no-print" href="<?= esc($remove_url($chip['params'])) ?>" aria-label="Remove filter: <?= esc($chip['text']) ?>">&times;</a></span>
+        <?php endforeach; ?>
+    </div>
     <?php
 }
 
@@ -207,13 +219,15 @@ function render_report_header(array $meta, array $filters, array $opts = []): vo
  * current page's slice of $view['screen_rows']. $link (report_resident_link())
  * turns one column into a link to the record behind each row.
  */
-function render_report_table(array $view, array $display_rows, array $meta, string $empty = 'No records match the current filters.', array $link = [], array $footer = []): void
+function render_report_table(array $view, array $display_rows, array $meta, string $empty = 'No records match the current filters.', array $link = [], array $footer = [], array $opts = []): void
 {
     $cols = $view['screen_columns'];
+    $stack = str_contains((string) ($opts['class'] ?? ''), 'report-table--stack');
     $sorted = $view['sort']['key'] !== '' ? ', sorted by ' . $cols[(int) $view['sort']['key']] . ' ' . ($view['sort']['dir'] === 'desc' ? 'descending' : 'ascending') : '';
     ?>
+    <?php if ($stack) { ob_start(); } ?>
     <div class="table-container">
-        <table class="table-striped report-table">
+        <table class="table-striped report-table<?= !empty($opts['class']) ? ' ' . esc($opts['class']) : '' ?>"<?= !empty($link['row']) ? ' data-row-links' : '' ?>>
             <caption class="sr-only"><?= esc($meta['title'] . ', ' . number_format((int) $meta['total']) . ' in all' . $sorted) ?></caption>
             <thead>
                 <tr>
@@ -226,14 +240,24 @@ function render_report_table(array $view, array $display_rows, array $meta, stri
                 <?php if (!$display_rows): ?>
                     <tr><td colspan="<?= count($cols) ?>" class="text-center"><?= esc($empty) ?><?php if (report_filters_on()): ?> Try changing a filter, or <a href="<?= esc((string) strtok($_SERVER['REQUEST_URI'] ?? '', '?')) ?>">clear all filters</a>.<?php endif; ?></td></tr>
                 <?php endif; ?>
+                <?php $prev_day = ''; ?>
                 <?php foreach ($display_rows as $n => $row): ?>
-                    <tr>
+                    <?php if (isset($opts['days']) && preg_match('/^[A-Z][a-z]{2} \d{1,2}, \d{4}/', (string) ($row[$opts['days']['col']] ?? ''), $day_match) && $day_match[0] !== $prev_day): ?>
+                        <?php $prev_day = $day_match[0]; ?>
+                        <tr class="report-day"><td colspan="<?= count($cols) ?>"><?= esc(date('l, F j, Y', (int) strtotime($day_match[0]))) ?></td></tr>
+                    <?php endif; ?>
+                    <tr<?= (!empty($link['row']) && !empty($link['ids'][$n])) ? ' data-href="' . esc($link['base'] . (int) $link['ids'][$n]) . '"' : '' ?>>
                         <?php foreach ($row as $i => $cell): ?>
                             <?php
                             $label = $cols[$i] ?? '';
                             $target = ($link && $i === ($link['col'] ?? 0) && !empty($link['ids'][$n])) ? $link['base'] . (int) $link['ids'][$n] : null;
                             ?>
-                            <?php if ($target !== null): ?>
+                            <?php $tag = !empty($opts['tags'][$label]) ? $opts['tags'][$label]((string) $cell) : null; ?>
+                            <?php if ($tag !== null && !empty($tag['label'])): ?>
+                                <td class="nowrap"><b class="report-tag report-tag--<?= esc($tag['kind']) ?>"><?= esc($tag['label']) ?></b></td>
+                            <?php elseif ($tag !== null): ?>
+                                <td class="<?= esc($tag['class'] ?? '') ?>"><?= esc((string) ($tag['text'] ?? $cell)) ?></td>
+                            <?php elseif ($target !== null): ?>
                                 <td><a class="report-link" href="<?= esc($target) ?>"><?= esc((string) $cell) ?></a></td>
                             <?php else: ?>
                             <?php if (in_array($label, REPORT_LONGTEXT_COLUMNS, true)): ?>
@@ -259,6 +283,23 @@ function render_report_table(array $view, array $display_rows, array $meta, stri
         </table>
     </div>
     <?php
+    if ($stack) {
+        echo report_table_roles((string) ob_get_clean());
+    }
+}
+
+/**
+ * A phone shows a stacked table as cards (display: block on the table parts), which makes browsers drop the table
+ * semantics. Writing the roles out keeps the column headings announced with each cell.
+ */
+function report_table_roles(string $html): string
+{
+    $roles = ['table' => 'table', 'thead' => 'rowgroup', 'tbody' => 'rowgroup', 'tfoot' => 'rowgroup', 'tr' => 'row', 'th' => 'columnheader', 'td' => 'cell'];
+    return (string) preg_replace_callback(
+        '/<(table|thead|tbody|tfoot|tr|th|td)(?=[\s>])/',
+        static fn (array $m): string => '<' . $m[1] . ' role="' . $roles[$m[1]] . '"',
+        $html
+    );
 }
 
 /** True when the page was opened with any filter set (not just a sort, page or column choice). */
@@ -334,14 +375,16 @@ function report_print_view(array $view): array
  * render_report_table() as its last argument.
  *
  * @param int $col which screen column holds the name (0 = the merged Name column)
+ * @param bool $whole_row also open the record when anywhere on the row is clicked
  */
-function report_resident_link(array $view, array $pagination, int $col = 0): array
+function report_resident_link(array $view, array $pagination, int $col = 0, bool $whole_row = true): array
 {
     if (empty($view['ids']) || !has_any_permission(['residents.view', 'residents.detail'])) {
         return [];
     }
     return [
         'col'  => $col,
+        'row'  => $whole_row,
         'ids'  => array_slice($view['ids'], ($pagination['page'] - 1) * $pagination['per_page'], $pagination['per_page']),
         'base' => BASE_URL . '/modules/admin/residents/view.php?id=',
     ];

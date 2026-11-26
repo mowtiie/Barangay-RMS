@@ -22,6 +22,7 @@ require_once __DIR__ . '/constants.php';
 require_once __DIR__ . '/activity-logger.php';
 require_once __DIR__ . '/document-requests.php'; // DOCREQ_STATUS_COMPLETED
 require_once __DIR__ . '/system-actor.php';
+require_once __DIR__ . '/id-screening.php';
 
 const RETENTION_RUN_INTERVAL_HOURS = 24;
 const RETENTION_CHECK_THROTTLE_SECONDS = 600; // per staff session, same as the backup check
@@ -46,7 +47,7 @@ function retention_rule_catalog(): array
             'label'  => 'Unpaid, cancelled or rejected document requests',
             'from'   => 'the cancellation date, or the filing date if never paid', // staff-facing (settings page)
             'default_days' => 30, 'min_days' => 7, 'max_days' => 365,
-            'short'  => 'unissued document requests deleted',
+            'short'  => 'unpaid, cancelled or rejected document requests deleted',
             'data'   => 'Document requests that were never issued: online requests never paid or cancelled before paying, and older requests that were rejected',
             'starts' => 'after the request was cancelled, or after it was filed if it was never paid',
             'action' => 'Deleted entirely.',
@@ -67,19 +68,19 @@ function retention_rule_catalog(): array
             'from'   => 'the rejection date', // staff-facing (settings page)
             'default_days' => 30, 'min_days' => 7, 'max_days' => 365,
             'short'  => 'rejected registrations deleted',
-            'data'   => 'Rejected portal registrations (the account, its ID photo and location)',
+            'data'   => 'Rejected portal registrations (the account and its ID photo)',
             'starts' => 'after the registration was rejected',
             'action' => 'Deleted entirely, which also frees the username and email to register again.',
             'kept'   => 'Only the activity-log entry recording the decision.',
         ],
         'resident_id_evidence' => [
-            'label'  => 'ID photos & registration locations',
+            'label'  => 'ID photos',
             'from'   => 'the approval/rejection decision', // staff-facing (settings page)
             'default_days' => 30, 'min_days' => 7, 'max_days' => 365,
-            'short'  => 'ID photos/locations erased',
-            'data'   => 'The government ID photo and the device location captured when you registered',
+            'short'  => 'ID photos erased',
+            'data'   => 'The government ID photo you uploaded when you registered, and the result of the automatic check on it',
             'starts' => 'after your registration was approved',
-            'action' => 'Permanently deleted (the photo file and the coordinates).',
+            'action' => 'Permanently deleted (the photo file and the check result).',
             'kept'   => 'Which type of ID you used, who reviewed your registration, and when.',
         ],
         'survey_reviewed' => [
@@ -244,9 +245,6 @@ function retention_kept_records(): array
 function retention_enabled(): bool
 {
     global $env;
-    if (function_exists('app_read_only') && app_read_only()) {
-        return false; // a downtime copy must not erase anything
-    }
     $val = strtolower(trim((string) ($env['DATA_RETENTION_ENABLED'] ?? '')));
     return !in_array($val, ['0', 'false', 'off', 'no'], true);
 }
@@ -291,7 +289,7 @@ function maybe_run_data_retention(PDO $pdo): void
     }
     $_SESSION['retention_checked_at'] = time();
 
-    run_data_retention($pdo, "a staff member's session");
+    run_data_retention($pdo, "a staff member's login");
 }
 
 /**
@@ -353,7 +351,7 @@ function run_data_retention(PDO $pdo, string $trigger, bool $dry_run = false, ?s
             }
             log_activity(
                 $actor,
-                RETENTION_RUN_LOG_PREFIX . " (triggered by {$trigger}): " . ($parts ? implode('; ', $parts) : 'nothing was due') . '.',
+                RETENTION_RUN_LOG_PREFIX . " (started by {$trigger}): " . ($parts ? implode('; ', $parts) : 'nothing was due') . '.',
                 $pdo
             );
         }
@@ -454,7 +452,7 @@ function retention_rule_docreq_unissued(PDO $pdo, int $actor, string $uploads_di
                     ]);
                     return $d->rowCount();
                 },
-                "Data retention: deleted unissued document request {$r['ref_code']} (#{$r['id']}), {$days} days after it was cancelled or left unpaid."
+                "Data retention: deleted unpaid or cancelled document request {$r['ref_code']}, {$days} days after it was cancelled or left unpaid."
             );
         }
     );
@@ -473,7 +471,7 @@ function retention_rule_docreq_released(PDO $pdo, int $actor, string $uploads_di
                 OR (dr.archive IS NOT NULL AND dr.archive < NOW() - INTERVAL ? DAY))
            AND (dr.dob IS NOT NULL OR dr.pob_city IS NOT NULL OR dr.pob_province IS NOT NULL OR dr.email IS NOT NULL OR dr.contactno IS NOT NULL
                 OR dr.docreq_purpose IS NOT NULL OR dr.paymongo_checkout_url IS NOT NULL
-                OR dr.address IS NOT NULL OR dr.sex IS NOT NULL OR dr.civil_status IS NOT NULL OR dr.photo_path IS NOT NULL
+                OR dr.address IS NOT NULL OR dr.postal_code IS NOT NULL OR dr.sex IS NOT NULL OR dr.civil_status IS NOT NULL OR dr.photo_path IS NOT NULL
                 OR dr.emergency_name IS NOT NULL OR dr.emergency_contact IS NOT NULL)',
         [DOCREQ_STATUS_COMPLETED, DOCREQ_STATUS_REVOKED, $days, $days], $dry_run,
         function (array $r) use ($pdo, $actor, $days): bool {
@@ -487,14 +485,14 @@ function retention_rule_docreq_released(PDO $pdo, int $actor, string $uploads_di
                         'UPDATE document_request
                          SET dob = NULL, pob_city = NULL, pob_province = NULL, email = NULL, contactno = NULL,
                              docreq_purpose = NULL, paymongo_checkout_url = NULL,
-                             address = NULL, sex = NULL, civil_status = NULL, emergency_name = NULL, emergency_contact = NULL,
+                             address = NULL, postal_code = NULL, sex = NULL, civil_status = NULL, emergency_name = NULL, emergency_contact = NULL,
                              photo_path = NULL
                          WHERE id = ?'
                     );
                     $u->execute([$r['id']]);
                     return $u->rowCount();
                 },
-                "Data retention: erased personal details of document request {$r['ref_code']} (#{$r['id']}), {$days} days after it was issued."
+                "Data retention: erased personal details of document request {$r['ref_code']}, {$days} days after it was issued."
             );
         }
     );
@@ -506,7 +504,7 @@ function retention_rule_resident_rejected(PDO $pdo, int $actor, string $uploads_
     // Skips any rejected registration that something else still points
     // at (shouldn't happen, a rejected account can't log in, but a FK
     // violation mid-run is worse than leaving one row for the next rule,
-    // which still erases its ID photo and location).
+    // which still erases its ID photo).
     return retention_each($pdo,
         'SELECT r.id, r.id_document_path FROM resident_records r
          WHERE r.verification_status = ? AND r.username IS NOT NULL
@@ -519,11 +517,12 @@ function retention_rule_resident_rejected(PDO $pdo, int $actor, string $uploads_
         function (array $r) use ($pdo, $actor, $days, $uploads_dir): bool {
             $ok = retention_apply($pdo, $actor,
                 function () use ($pdo, $r): int {
+                    id_screening_erase($pdo, (int) $r['id']);
                     $d = $pdo->prepare('DELETE FROM resident_records WHERE id = ? AND verification_status = ?');
                     $d->execute([$r['id'], VERIFICATION_REJECTED]);
                     return $d->rowCount();
                 },
-                "Data retention: deleted rejected registration of resident #{$r['id']} (account, ID photo, location), {$days} days after rejection."
+                "Data retention: deleted rejected registration of resident #{$r['id']} (account, ID photo), {$days} days after rejection."
             );
             if ($ok) {
                 retention_unlink_id_file($uploads_dir, $r['id_document_path']); // only after the commit
@@ -540,16 +539,17 @@ function retention_rule_resident_id_evidence(PDO $pdo, int $actor, string $uploa
         'SELECT id, id_document_path FROM resident_records
          WHERE verification_status IN (?, ?)
            AND verified_date IS NOT NULL AND verified_date < NOW() - INTERVAL ? DAY
-           AND (id_document_path IS NOT NULL OR gps_lat IS NOT NULL OR gps_lng IS NOT NULL)',
+           AND id_document_path IS NOT NULL',
         [VERIFICATION_VERIFIED, VERIFICATION_REJECTED, $days], $dry_run,
         function (array $r) use ($pdo, $actor, $days, $uploads_dir): bool {
             $ok = retention_apply($pdo, $actor,
                 function () use ($pdo, $r): int {
-                    $u = $pdo->prepare('UPDATE resident_records SET id_document_path = NULL, gps_lat = NULL, gps_lng = NULL, gps_accuracy_m = NULL WHERE id = ?');
+                    id_screening_erase($pdo, (int) $r['id']);
+                    $u = $pdo->prepare('UPDATE resident_records SET id_document_path = NULL WHERE id = ?');
                     $u->execute([$r['id']]);
                     return $u->rowCount();
                 },
-                "Data retention: erased government ID photo and registration location of resident #{$r['id']}, {$days} days after the verification decision."
+                "Data retention: erased government ID photo of resident #{$r['id']}, {$days} days after the verification decision."
             );
             if ($ok) {
                 retention_unlink_id_file($uploads_dir, $r['id_document_path']);

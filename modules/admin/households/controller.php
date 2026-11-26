@@ -62,6 +62,18 @@ function validate_household_input(array $post, ?string $current_sitio = null): a
         $errors[] = 'Household number is required.';
     }
 
+    $usual = trim((string) ($post['usual_residents'] ?? ''));
+    $data['usual_residents'] = null;
+    if ($usual === '') {
+        $errors[] = 'Enter how many people usually live in this household.';
+    } else {
+        if (!ctype_digit($usual) || (int) $usual < 1 || (int) $usual > HOUSEHOLD_USUAL_RESIDENTS_MAX) {
+            $errors[] = 'People who usually live here must be a whole number from 1 to ' . HOUSEHOLD_USUAL_RESIDENTS_MAX . '.';
+        } else {
+            $data['usual_residents'] = (int) $usual;
+        }
+    }
+
     // CBMR household facts (includes/census-fields.php); each is optional.
     $data['toilet_type'] = household_facility_value($post['toilet_type'] ?? '', HOUSEHOLD_TOILET_TYPES, 'toilet type', $errors);
     $data['water_source'] = household_facility_value($post['water_source'] ?? '', HOUSEHOLD_WATER_SOURCES, 'water source', $errors);
@@ -99,13 +111,14 @@ function handle_add(): void {
     try {
         $stmt = $pdo->prepare(
             'INSERT INTO households
-                (household_number, address, sitio, toilet_type, water_source, garbage_disposal, facilities_updated_at, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, NOW())'
+                (household_number, address, sitio, usual_residents, toilet_type, water_source, garbage_disposal, facilities_updated_at, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
             $data['household_number'],
             $data['address'],
             $data['sitio'],
+            $data['usual_residents'],
             $data['toilet_type'],
             $data['water_source'],
             $data['garbage_disposal'],
@@ -116,7 +129,7 @@ function handle_add(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            'Added household: ' . $data['household_number'] . " (#$new_id)"
+            "Added household record #$new_id"
         );
 
         redirect(BASE_URL . '/modules/admin/households/index.php', 'Household added successfully.', 'success');
@@ -154,7 +167,7 @@ function handle_edit(): void {
 
     try {
         $stmt = $pdo->prepare(
-            'UPDATE households SET household_number = ?, address = ?, sitio = ?,
+            'UPDATE households SET household_number = ?, address = ?, sitio = ?, usual_residents = ?,
                 toilet_type = ?, water_source = ?, garbage_disposal = ?, facilities_updated_at = ?,
                 date_modified = NOW() WHERE id = ?'
         );
@@ -162,6 +175,7 @@ function handle_edit(): void {
             $data['household_number'],
             $data['address'],
             $data['sitio'],
+            $data['usual_residents'],
             $data['toilet_type'],
             $data['water_source'],
             $data['garbage_disposal'],
@@ -171,7 +185,7 @@ function handle_edit(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            'Edited household: ' . $data['household_number'] . " (#$id)"
+            "Edited household record #$id"
         );
 
         redirect(BASE_URL . '/modules/admin/households/index.php', 'Household updated successfully.', 'success');
@@ -205,7 +219,7 @@ function handle_archive(): void {
 
     log_activity(
         (int)$_SESSION['user_id'],
-        'Archived household: ' . $household['household_number'] . " (#$id)"
+        "Archived household record #$id"
     );
 
     redirect(BASE_URL . '/modules/admin/households/index.php', 'Household archived.', 'success');

@@ -10,13 +10,13 @@
 
 require_once __DIR__ . '/../../includes/init.php';
 
-$page_title = 'Resident Login | Barangay Balibago, Lian, Batangas';
+$page_title = 'Log in | Barangay Balibago, Lian, Batangas';
 require __DIR__ . '/partials/header.php';
 ?>
 
 <div class="page-header login-page-header">
-    <h1>Welcome back</h1>
-    <p class="text-muted">Login to your barangay account</p>
+    <h1>Log in</h1>
+    <p class="text-muted">Log in to your barangay account.</p>
 </div>
 
 <div class="login-page-card">
@@ -29,7 +29,7 @@ require __DIR__ . '/partials/header.php';
                 <?= csrf_input() ?>
 
                 <div class="form-group">
-                    <label for="login-page-username">Username or Email</label>
+                    <label for="login-page-username">Username or email</label>
                     <input type="text" id="login-page-username" name="username" class="form-input" autocomplete="username" required autofocus>
                 </div>
 
@@ -39,11 +39,11 @@ require __DIR__ . '/partials/header.php';
                     <a href="<?= esc($portal) ?>/forgot-password.php" class="form-help">Forgot password?</a>
                 </div>
 
-                <button type="submit" class="btn btn-primary" style="width: 100%;">Log In</button>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Log in</button>
             </form>
 
             <p class="text-muted login-page-consent">
-                By signing in, you're agreeing to our
+                By logging in, you agree to our
                 <a href="<?= esc($portal) ?>/terms-of-service.php" target="_blank" rel="noopener">Terms of Service</a>
                 and
                 <a href="<?= esc($portal) ?>/privacy-policy.php" target="_blank" rel="noopener">Privacy Policy</a>.
@@ -55,7 +55,7 @@ require __DIR__ . '/partials/header.php';
                 <span style="flex: 1; height: 1px; background-color: var(--color-border);"></span>
             </div>
 
-            <a href="<?= esc($portal) ?>/register.php" class="btn btn-secondary" style="display: block; text-align: center; width: 100%;">Create an Account</a>
+            <a href="<?= esc($portal) ?>/register.php" class="btn btn-secondary" style="display: block; text-align: center; width: 100%;">Create account</a>
 
             </div>
 

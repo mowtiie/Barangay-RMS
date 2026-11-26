@@ -122,7 +122,7 @@ function handle_add(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            "Added dispute settlement (#$new_id)"
+            "Added dispute settlement record #$new_id"
         );
 
         redirect(BASE_URL . '/modules/admin/dispute-settlements/index.php', 'Dispute settlement added successfully.', 'success');
@@ -182,7 +182,7 @@ function handle_edit(): void {
 
         log_activity(
             (int)$_SESSION['user_id'],
-            "Edited dispute settlement (#$id)"
+            "Edited dispute settlement record #$id"
         );
 
         redirect(BASE_URL . '/modules/admin/dispute-settlements/index.php', 'Dispute settlement updated successfully.', 'success');
@@ -216,7 +216,7 @@ function handle_archive(): void {
 
     log_activity(
         (int)$_SESSION['user_id'],
-        "Archived dispute settlement (#$id)"
+        "Archived dispute settlement record #$id"
     );
 
     redirect(BASE_URL . '/modules/admin/dispute-settlements/index.php', 'Dispute settlement archived.', 'success');

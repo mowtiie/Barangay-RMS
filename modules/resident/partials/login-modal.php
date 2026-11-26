@@ -13,8 +13,9 @@ $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
 <div class="modal-overlay" id="login-modal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
         <div class="login-modal-header">
-            <button type="button" class="login-modal-close" aria-label="Close login" data-login-modal-close>&times;</button>
-            <h2 id="login-modal-title" class="modal-title">Login</h2>
+            <button type="button" class="login-modal-close" aria-label="Close" data-login-modal-close>&times;</button>
+            <h2 id="login-modal-title" class="modal-title">Log in</h2>
+            <p class="text-muted">Log in to your barangay account.</p>
         </div>
 
         <div class="alert alert-error" id="login-modal-error" hidden></div>
@@ -24,7 +25,7 @@ $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
             <?= csrf_input() ?>
 
             <div class="form-group">
-                <label for="login-modal-username">Username or Email</label>
+                <label for="login-modal-username">Username or email</label>
                 <input type="text" id="login-modal-username" name="username" class="form-input" autocomplete="username" required autofocus>
             </div>
 
@@ -35,12 +36,12 @@ $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
             </div>
 
             <div style="display: flex; flex-direction: column; gap: var(--spacing-8);">
-                <button type="submit" class="btn btn-primary" style="width: 100%;">Log In</button>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Log in</button>
             </div>
         </form>
 
         <p class="text-muted login-page-consent">
-            By signing in, you're agreeing to our
+            By logging in, you agree to our
             <a href="<?= esc($modal_portal) ?>/terms-of-service.php" target="_blank" rel="noopener">Terms of Service</a>
             and
             <a href="<?= esc($modal_portal) ?>/privacy-policy.php" target="_blank" rel="noopener">Privacy Policy</a>.
@@ -52,7 +53,7 @@ $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
             <span style="flex: 1; height: 1px; background-color: var(--color-border);"></span>
         </div>
 
-        <a href="<?= esc($modal_portal) ?>/register.php" class="btn btn-secondary" style="display: block; text-align: center; width: 100%;">Create an Account</a>
+        <a href="<?= esc($modal_portal) ?>/register.php" class="btn btn-secondary" style="display: block; text-align: center; width: 100%;">Create account</a>
 
         </div>
 

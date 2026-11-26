@@ -48,38 +48,30 @@ function require_login(): void {
         exit;
     }
 
+    // A resident's user_id is a resident_records.id, not a users.id. Letting it through would show and act on whichever staff
+    // account shares that number (profile, remembered devices, audit rows written in that staff member's name).
+    if (($_SESSION['user_access'] ?? null) === ROLE_RESIDENT) {
+        header('Location: ' . resident_landing_url());
+        exit;
+    }
+
     // H3, re-validate a STAFF session against its live account, so an
     // archived or demoted staff member loses access within the minute
     // instead of riding their cached role until the idle timeout.
-    // Residents live in resident_records and are handled by
-    // require_resident_login() below, so skip them here.
-    if (($_SESSION['user_access'] ?? null) !== ROLE_RESIDENT) {
-        revalidate_staff_session();
+    revalidate_staff_session();
 
-        // First login (or a new notice version, or a temporary password): nothing else opens until it is dealt with.
-        if (!empty($_SESSION['staff_notice_pending']) && !defined('STAFF_NOTICE_PAGE')) {
-            header('Location: ' . BASE_URL . '/modules/admin/first-login.php');
-            exit;
-        }
-
-        // Piggybacks the "is a scheduled backup overdue" check onto
-        // staff traffic only, never resident-facing pages, see
-        // includes/backup-helper.php's AUTOMATIC BACKUPS section. A
-        // no-op unless .env's BACKUP_AUTO_INTERVAL_HOURS is set, and
-        // throttled even then so this costs almost nothing per request.
-        global $pdo;
-        maybe_run_automatic_backup($pdo, (int) $_SESSION['user_id']);
-
-        // Same idea for the daily data-retention cleanup: a fallback for
-        // hosts without cron, throttled per session, a no-op when it
-        // already ran in the last 24h or DATA_RETENTION_ENABLED=0.
-        maybe_run_data_retention($pdo);
-
-        // Sends any queued payment-acknowledgement emails: a fallback for
-        // hosts without the every-5-minutes cron. Throttled per session;
-        // a single cheap query when nothing is queued.
-        maybe_send_queued_emails($pdo);
+    // First login (or a new notice version, or a temporary password): nothing else opens until it is dealt with.
+    if (!empty($_SESSION['staff_notice_pending']) && !defined('STAFF_NOTICE_PAGE')) {
+        header('Location: ' . BASE_URL . '/modules/admin/first-login.php');
+        exit;
     }
+
+    // Fallbacks for hosts without cron, on staff traffic only, each throttled and a no-op when switched off:
+    // the scheduled backup (BACKUP_AUTO_INTERVAL_HOURS), the daily data-retention cleanup, queued payment emails.
+    global $pdo;
+    maybe_run_automatic_backup($pdo, (int) $_SESSION['user_id']);
+    maybe_run_data_retention($pdo);
+    maybe_send_queued_emails($pdo);
 }
 
 /**
@@ -125,6 +117,33 @@ function revalidate_staff_session(): void {
 }
 
 /**
+ * "Barangay Secretary tried to open Audit Trail": who and which page, for the Audit Trail. The query string is
+ * dropped on purpose (it can hold what someone typed, such as a resident's name), and the base path with it.
+ */
+function denied_attempt_text(?string $role): string
+{
+    $path = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+    $base = defined('BASE_URL') ? (string) parse_url((string) BASE_URL, PHP_URL_PATH) : '';
+    if ($base !== '' && str_starts_with($path, $base)) {
+        $path = substr($path, strlen($base));
+    }
+
+    $page = null;
+    if ($path !== '' && function_exists('admin_nav_items')) {
+        foreach (admin_nav_items() as $group) {
+            foreach ($group['children'] ?? [] as $leaf) {
+                if (($leaf['path'] ?? '') !== '' && parse_url((string) $leaf['path'], PHP_URL_PATH) === $path) {
+                    $page = $leaf['label'];
+                    break 2;
+                }
+            }
+        }
+    }
+
+    return ($role ?? 'No role') . ' tried to open ' . ($page ?? ($path !== '' ? $path : 'an unknown page'));
+}
+
+/**
  * Restricts a page to a specific set of roles. Always call this at the
  * very top of a protected page, before any output or DB queries run.
  *
@@ -151,8 +170,7 @@ function require_role(array $allowed_roles): void {
         // linking somewhere it shouldn't.
         log_activity(
             (int)($_SESSION['user_id'] ?? 0),
-            'Access denied: tried to reach ' . ($_SERVER['REQUEST_URI'] ?? 'an unknown page')
-                . ' (role: ' . ($current_role ?? 'none') . ')'
+            'Access denied: ' . denied_attempt_text($current_role)
         );
 
         http_response_code(403);
@@ -187,9 +205,7 @@ function require_permission(string $key): void
 
     log_activity(
         (int) ($_SESSION['user_id'] ?? 0),
-        'Access denied (missing "' . $key . '"): tried to reach '
-            . ($_SERVER['REQUEST_URI'] ?? 'an unknown page')
-            . ' (role: ' . ($_SESSION['user_access'] ?? 'none') . ')'
+        'Access denied (missing "' . $key . '"): ' . denied_attempt_text($_SESSION['user_access'] ?? null)
     );
 
     http_response_code(403);
@@ -214,9 +230,7 @@ function require_any_permission(array $keys): void
 
     log_activity(
         (int) ($_SESSION['user_id'] ?? 0),
-        'Access denied (missing any of "' . implode('", "', $keys) . '"): tried to reach '
-            . ($_SERVER['REQUEST_URI'] ?? 'an unknown page')
-            . ' (role: ' . ($_SESSION['user_access'] ?? 'none') . ')'
+        'Access denied (missing any of "' . implode('", "', $keys) . '"): ' . denied_attempt_text($_SESSION['user_access'] ?? null)
     );
 
     http_response_code(403);
@@ -276,6 +290,11 @@ function require_resident_login(): void
     }
 
     revalidate_resident_session();
+
+    if (!empty($_SESSION['resident_password_pending']) && !defined('RESIDENT_FIRST_LOGIN_PAGE')) {
+        header('Location: ' . BASE_URL . '/modules/resident/first-login.php');
+        exit;
+    }
 
     // A resident back from PayMongo usually lands here before cron runs:
     // send their own queued payment acknowledgement now (throttled).
