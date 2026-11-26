@@ -7,7 +7,7 @@ TYPE_DISPLAY = {
     ('smallint', False): 'smallint(6)', ('smallint', True): 'smallint(5) unsigned',
     ('tinyint', False): 'tinyint(4)', ('tinyint', True): 'tinyint(3) unsigned',
 }
-SKIP = ('CONSTRAINT', 'PRIMARY KEY', 'UNIQUE KEY', 'UNIQUE INDEX', 'KEY ', 'INDEX ', 'FOREIGN KEY', 'CHECK')
+SKIP = ('CONSTRAINT', 'PRIMARY KEY', 'UNIQUE KEY', 'UNIQUE INDEX', 'KEY ', 'INDEX ', 'FOREIGN KEY', 'CHECK ', 'CHECK(')  # not a column named checks
 
 
 def display_type(raw):
