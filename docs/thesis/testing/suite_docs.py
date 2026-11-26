@@ -7,7 +7,7 @@ DT = {1: (150, 1), 2: (100, 8), 3: (150, 14), 4: (100, 20)}   # doc type -> (fee
 MOD = 'Document Request Module'
 
 
-def issue(sec, doc_type=None, last=None, copies='1', waive=False, expect_ok=True):
+def issue(sec, doc_type=None, last=None, copies='1', expect_ok=True, payment=None, **extra):
     dt = doc_type or random.choice([1, 2, 3, 4])
     fee, purpose = DT[dt]
     last = last or letters(8)
@@ -15,9 +15,8 @@ def issue(sec, doc_type=None, last=None, copies='1', waive=False, expect_ok=True
     f = find_form(r.text, 'issue_walkin')
     over = dict(firstname=letters(5), lastname=last, midname='M', dob='1992-03-04', pob_city='Lian', contactno='0917%07d' % random.randint(0, 9999999),
                 email=last.lower() + '@example.com', house_no='5', sitio=SITIOS[0], doc_type=str(dt), purpose_choice=str(purpose), copies=copies,
-                amount=str(fee), payment_type='4', emergency_name=letters(5) + ' ' + letters(5), emergency_contact='09181234567')
-    if waive:
-        over.update(fee_waived='1', amount='0', fee_note='Indigent, waived by the Barangay Captain')
+                payment_type=payment or sql1("select id from payment_type where type_name='Cash'"), emergency_name=letters(5) + ' ' + letters(5), emergency_contact='09181234567')
+    over.update(extra)
     d = form_data(f, **over)
     res = sec.post('/modules/admin/document-requests/' + f['action'], d, follow=False)
     row = sql("select id, ref_code, qr_code_value, copies_allowed from document_request where lastname='%s' order by id desc limit 1" % last)
@@ -43,6 +42,58 @@ def run():
         return f
     n, p, notes = check([add_run(i) for i in range(N)])
     RES.record(MOD, 'Add (walk-in request: issue on the spot)', 'Walk-in document is issued and the payment is recorded', n, p, notes)
+
+    # ---- Amount: the walk-in fee per copy x copies, not editable ----
+    copy_fee = float(sql1("select setting_value from barangay_settings where setting_key='walkin_copy_fee'") or 10)
+    def amount_run(i):
+        def f():
+            copies = str(i % 4 + 1)
+            row, last, res = issue(sec, copies=copies, amount='999', fee_waived='1', fee_note='tampered')   # a posted amount or waiver is ignored
+            if not row:
+                return False, 'not issued'
+            got = float(sql1("select amount from transactions where docreq_id=%s" % row[0]) or -1)
+            return abs(got - copy_fee * int(copies)) < 0.005, 'amount %s for %s copies at %s' % (got, copies, copy_fee)
+        return f
+    n, p, notes = check([amount_run(i) for i in range(6)])
+    RES.record(MOD, 'Walk-in amount is the walk-in fee per copy times the copies', 'The amount recorded is the fee per copy x copies; an amount or waiver sent by the form is ignored', n, p, notes)
+
+    page = sec.get('/modules/admin/document-requests/walkin.php').text
+    plain = 'fee_waived' not in page and 'fee_note' not in page and re.search(r'<output[^>]*id="amount"', page) is not None
+    RES.record(MOD, 'Walk-in form has no waiver and a read-only amount', 'No waiver box or reason field; the amount is shown, not an input', 1, 1 if plain else 0, '' if plain else 'waiver or amount input still on the page')
+
+    # ---- E-Wallet or Bank Transfer at the counter goes through PayMongo ----
+    def online_run(i):
+        def f():
+            kind, method = [('E-Wallet', 'gcash'), ('Bank Transfer', 'dob')][i % 2]
+            copies = str(i % 3 + 1)
+            row, last, res = issue(sec, copies=copies, payment=sql1("select id from payment_type where type_name='%s'" % kind))
+            if not row:
+                return False, 'not saved'
+            st = sql("select s.status_name, dr.paymongo_link_id, dr.fee_charged from document_request dr join document_request_status s on s.id = dr.docreq_status where dr.id=%s" % row[0])[0]
+            if st[0] != 'Awaiting Payment' or st[1] in (None, 'NULL') or 'walkin-pay.php' not in res.location:
+                return False, 'not waiting for payment: %s' % st
+            webhook(st[1], float(st[2]), method=method)
+            after = sql1("select s.status_name from document_request dr join document_request_status s on s.id = dr.docreq_status where dr.id=%s" % row[0])
+            n_copies = sql1("select count(*) from document_copies where docreq_id=%s" % row[0])
+            paid = sql1("select p.type_name from transactions t join payment_type p on p.id = t.payment_type where t.docreq_id=%s" % row[0])
+            return after == 'Completed' and n_copies == copies and paid == kind, 'status %s, copies %s of %s, paid by %s' % (after, n_copies, copies, paid)
+        return f
+    n, p, notes = check([online_run(i) for i in range(6)])
+    RES.record(MOD, 'Walk-in paid by E-Wallet or Bank Transfer through PayMongo', 'Waits for payment, then is issued with its numbered copies and the method used is recorded', n, p, notes)
+
+    def cancel_run(i):
+        def f():
+            row, last, res = issue(sec, payment=sql1("select id from payment_type where type_name='E-Wallet'"))
+            if not row:
+                return False, 'not saved'
+            tok = sec.csrf('/modules/admin/document-requests/walkin-pay.php?id=%s' % row[0])
+            sec.post('/modules/admin/document-requests/controller.php?action=cancel_walkin_pay', {'csrf_token': tok, 'id': row[0]}, follow=False)
+            gone = sql1("select archive is not null from document_request where id=%s" % row[0])
+            copies = sql1("select count(*) from document_copies where docreq_id=%s" % row[0])
+            return gone == '1' and copies == '0', 'archived %s, copies %s' % (gone, copies)
+        return f
+    n, p, notes = check([cancel_run(i) for i in range(3)])
+    RES.record(MOD, 'Cancel an unpaid walk-in payment', 'The request is archived and nothing is issued', n, p, notes)
 
     # ---- Search ----
     def search_run(i):

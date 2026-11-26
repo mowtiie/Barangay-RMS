@@ -13,6 +13,7 @@ require_once __DIR__ . '/../../../includes/init.php';
 require_once __DIR__ . '/../../../includes/barangay-settings.php'; // barangay_setting()
 require_once __DIR__ . '/../../../includes/court-reservations.php'; // court_reservation_fee_centavos()
 require_once __DIR__ . '/../../../includes/document-validity.php'; // DOCREQ_VALIDITY_MIN/MAX_MONTHS
+require_once __DIR__ . '/../../../includes/document-walkin.php'; // docreq_walkin_copy_fee_centavos()
 
 require_permission('document_settings.fees');
 
@@ -117,6 +118,19 @@ if ($blotter_fee_posted !== null) {
         $setting_changes['blotter_fee'] = [
             'value' => money_string($new_blotter_fee),
             'log'   => sprintf('Blotter Fee: from "%s" to "%s"', peso(blotter_fee_centavos() / 100), peso($new_blotter_fee / 100)),
+        ];
+    }
+}
+
+$walkin_fee_posted = $_POST['walkin_copy_fee'] ?? null;
+if ($walkin_fee_posted !== null) {
+    $new_walkin_fee = money_parse((string) $walkin_fee_posted);
+    if ($new_walkin_fee === null || $new_walkin_fee > DOCUMENT_FEE_MAX * 100) {
+        $errors[] = 'Walk-in: the fee per copy must be between ₱0 and ₱' . number_format(DOCUMENT_FEE_MAX) . ' with at most two decimals.';
+    } elseif ($new_walkin_fee !== docreq_walkin_copy_fee_centavos()) {
+        $setting_changes['walkin_copy_fee'] = [
+            'value' => money_string($new_walkin_fee),
+            'log'   => sprintf('Walk-in Fee per Copy: from "%s" to "%s"', peso(docreq_walkin_copy_fee_centavos() / 100), peso($new_walkin_fee / 100)),
         ];
     }
 }

@@ -30,6 +30,10 @@ NAMES = {
     'Script tags typed into a form field': 'Script injection',
     # documents
     'Add (walk-in request: issue on the spot)': 'Walk-in issuance',
+    'Walk-in amount is the walk-in fee per copy times the copies': 'Walk-in amount',
+    'Walk-in form has no waiver and a read-only amount': 'Amount not editable',
+    'Walk-in paid by E-Wallet or Bank Transfer through PayMongo': 'Counter e-payment',
+    'Cancel an unpaid walk-in payment': 'Cancel payment',
     'Print (generated document)': 'Print',
     'Reprint a walk-in document': 'Reprint',
     'Revoke an issued document': 'Revoke',

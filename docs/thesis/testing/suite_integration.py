@@ -221,7 +221,7 @@ def i4(i):
     st = {}
     sec = login('mock.secretary')
     dt = (i % 4) + 1
-    fee = {1: 150, 2: 100, 3: 150, 4: 100}[dt]
+    fee = float(sql1("select setting_value from barangay_settings where setting_key='walkin_copy_fee'") or 10)   # a walk-in costs the walk-in fee per copy (1 copy here)
 
     def go():
         st['rev0'] = float(sql1("select coalesce(sum(amount),0) from transactions"))

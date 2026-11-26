@@ -37,6 +37,7 @@ $val = function (string $key, ?string $residentKey = null) use ($old, $picked): 
 };
 
 $copies_val = (string) ($old['copies'] ?? '1');
+$copy_fee = docreq_walkin_copy_fee_centavos() / 100;
 $cash_id = array_search(DOCREQ_PAYMENT_CASH, $payment_types, true);
 $payment_val = (string) ($old['payment_type'] ?? ($cash_id !== false ? $cash_id : ''));
 ?>
@@ -58,6 +59,7 @@ $payment_val = (string) ($old['payment_type'] ?? ($cash_id !== false ? $cash_id 
         .walkin-picked[hidden], .walkin-warning[hidden], [data-emergency][hidden] { display: none; } /* their own display rules would beat [hidden] */
         .walkin-hint { margin: var(--spacing-8) 0 var(--spacing-16); color: var(--color-text-light); font-size: var(--font-size-small); }
         .walkin-total { margin: 0 0 var(--spacing-16); color: var(--color-text-light); font-size: var(--font-size-small); }
+        .walkin-amount { display: block; padding: var(--spacing-8) 0; font-size: var(--font-size-large, 1.25rem); font-weight: var(--font-weight-bold); }
         .walkin-total strong { color: var(--color-text); }
         .walkin-warning { margin-top: var(--spacing-8); }
         .checkbox-label { display: flex; align-items: center; gap: var(--spacing-8); font-weight: var(--font-weight-normal); }
@@ -86,7 +88,7 @@ $payment_val = (string) ($old['payment_type'] ?? ($cash_id !== false ? $cash_id 
                 <?php endif; ?>
 
                 <form method="post" action="controller.php?action=issue_walkin" id="walkin-form" data-warn-unsaved class="form-sections"
-                      data-walkin-form data-search-url="resident-search.php">
+                      data-walkin-form data-search-url="resident-search.php" data-copy-fee="<?= esc(number_format($copy_fee, 2, '.', '')) ?>">
                     <?= csrf_input() ?>
 
                     <?php if (!empty($errors)): ?>
@@ -180,10 +182,8 @@ $payment_val = (string) ($old['payment_type'] ?? ($cash_id !== false ? $cash_id 
                                 <select id="doc_type" name="doc_type" class="form-select" required>
                                     <option value="">-- Select a document --</option>
                                     <?php foreach ($doc_types as $id => $name): ?>
-                                        <option value="<?= (int) $id ?>" data-name="<?= esc($name) ?>" data-fee="<?= esc(number_format(docreq_fee((int) $id), 2, '.', '')) ?>"
-                                            <?= (string) ($old['doc_type'] ?? '') === (string) $id ? 'selected' : '' ?>>
-                                            <?= esc($name) ?>  ₱<?= peso_plain(docreq_fee((int) $id)) ?> per copy
-                                        </option>
+                                        <option value="<?= (int) $id ?>" data-name="<?= esc($name) ?>"
+                                            <?= (string) ($old['doc_type'] ?? '') === (string) $id ? 'selected' : '' ?>><?= esc($name) ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
@@ -227,36 +227,24 @@ $payment_val = (string) ($old['payment_type'] ?? ($cash_id !== false ? $cash_id 
                                 <input type="number" id="copies" name="copies" class="form-input" min="1" max="<?= DOCREQ_WALKIN_MAX_COPIES ?>" step="1" required value="<?= esc($copies_val) ?>">
                             </div>
                             <div class="form-group">
-                                <label for="amount">Amount collected (₱) *</label>
-                                <input type="text" id="amount" name="amount" class="form-input" inputmode="decimal" required
-                                       pattern="\d{1,6}(\.\d{1,2})?" value="<?= esc((string) ($old['amount'] ?? '')) ?>">
+                                <label for="amount">Amount to collect</label>
+                                <output id="amount" class="walkin-amount" for="copies" aria-live="polite"><?= esc(peso($copy_fee)) ?></output>
                             </div>
                             <div class="form-group">
                                 <label for="payment_type">Payment Method *</label>
                                 <select id="payment_type" name="payment_type" class="form-select" required>
                                     <?php foreach ($payment_types as $id => $name): ?>
-                                        <option value="<?= (int) $id ?>" <?= $payment_val === (string) $id ? 'selected' : '' ?>><?= esc($name) ?></option>
+                                        <option value="<?= (int) $id ?>" data-online="<?= in_array($name, [PAYMENT_TYPE_EWALLET, DOCREQ_PAYMENT_BANK], true) ? '1' : '0' ?>" <?= $payment_val === (string) $id ? 'selected' : '' ?>><?= esc($name) ?></option>
                                     <?php endforeach; ?>
                                 </select>
-                                <small class="text-muted">Records how the fee was received at the counter. The system does not process the payment.</small>
+                                <small class="text-muted" data-pay-help>Cash is recorded at the counter. E-Wallet or Bank Transfer shows a PayMongo QR code that the resident pays on their phone, and the document is issued once the payment goes through.</small>
                             </div>
                         </div>
-                        <p class="walkin-total" data-expected>Choose a document to see the fee.</p>
-                        <div class="form-group">
-                            <label class="checkbox-label">
-                                <input type="checkbox" name="fee_waived" value="1" id="fee_waived" <?= !empty($old['fee_waived']) ? 'checked' : '' ?>>
-                                Waive the fee (₱0 collected)
-                            </label>
-                        </div>
-                        <div class="form-group" data-fee-note>
-                            <label for="fee_note">Reason the amount differs from the fee</label>
-                            <input type="text" id="fee_note" name="fee_note" class="form-input" maxlength="255"
-                                   value="<?= esc((string) ($old['fee_note'] ?? '')) ?>" placeholder="e.g. indigent senior citizen, fee waived by the Punong Barangay">
-                        </div>
+                        <p class="walkin-total" data-expected><?= esc(peso($copy_fee)) ?> per copy, set by the Chairman under Fees &amp; Validity.</p>
                     </fieldset>
 
                     <div class="form-actions">
-                        <button type="submit" class="btn btn-primary" data-confirm-label="Issue the document" data-confirm-title="Issue &amp; Print" data-confirm="Issue this document now? It is numbered, the amount collected is recorded in Revenue Records, and it cannot be undone (it can only be revoked).">Issue &amp; Print</button>
+                        <button type="submit" class="btn btn-primary" data-walkin-submit data-confirm-label="Issue the document" data-confirm-title="Issue &amp; Print" data-confirm="Issue this document now? It is numbered, the amount collected is recorded in Revenue Records, and it cannot be undone (it can only be revoked).">Issue &amp; Print</button>
                     </div>
                 </form>
             </div>

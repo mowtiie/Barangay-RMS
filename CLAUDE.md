@@ -115,7 +115,7 @@ work here; the System Administrator does NOT (see the role table above).
 - 2.6 Revenue Records  **separate module**, transactions tied to document fees  Chairman + Secretary
 - 2.6.1 Document Fee Settings *(new, 2026-09)*  the **Chairman** (`document_settings.fees`,
   2026-10-12 least-privilege review; the Secretary keeps Document Purposes) sets the
-  peso fee for each of the four documents, the court reservation fee and the blotter fee (₱15 by default, counted in Revenue Records when ticked on a blotter),
+  peso fee for each of the four documents (₱50 online by default), the court reservation fee (₱100), the walk-in fee per copy (₱10, whatever the document; staff cannot change or waive it, and E-Wallet or Bank Transfer at the counter goes through a PayMongo checkout) and the blotter fee (₱15 by default, counted in Revenue Records when ticked on a blotter),
   previously hardcoded constants. Shown to staff as "Fees". Not the
   System Administrator  resident-facing service content, not IT config.
 - 2.7 Reports  Population, Gender List, Voter Status, Vaccination, Employment, Senior Citizen, Deceased Residents, Blotter (Chairman + Secretary);

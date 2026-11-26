@@ -89,10 +89,10 @@ CREATE TABLE document_type (
 ) ENGINE=InnoDB;
 
 INSERT INTO document_type (doctype_name, fee_amount, validity_months) VALUES
-  ('Barangay Clearance', 150.00, 6),
-  ('Certificate of Indigency', 100.00, 6),
-  ('Certificate of Residency', 150.00, 6),
-  ('Barangay ID', 100.00, 36);
+  ('Barangay Clearance', 50.00, 6),
+  ('Certificate of Indigency', 50.00, 6),
+  ('Certificate of Residency', 50.00, 6),
+  ('Barangay ID', 50.00, 36);
 
 -- ---------------------------------------------------------------------
 -- document_purpose -- 2026-10 PROPOSED ADDITION (adviser, not in the

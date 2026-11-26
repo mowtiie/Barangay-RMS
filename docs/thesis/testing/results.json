@@ -397,6 +397,42 @@
    "src": "Add (walk-in request: issue on the spot)"
   },
   {
+   "f": "Walk-in amount",
+   "e": "The amount recorded is the fee per copy x copies; an amount or waiver sent by the form is ignored",
+   "n": 6,
+   "p": 6,
+   "x": 0,
+   "notes": "",
+   "src": "Walk-in amount is the walk-in fee per copy times the copies"
+  },
+  {
+   "f": "Amount not editable",
+   "e": "No waiver box or reason field; the amount is shown, not an input",
+   "n": 1,
+   "p": 1,
+   "x": 0,
+   "notes": "",
+   "src": "Walk-in form has no waiver and a read-only amount"
+  },
+  {
+   "f": "Counter e-payment",
+   "e": "Waits for payment, then is issued with its numbered copies and the method used is recorded",
+   "n": 6,
+   "p": 6,
+   "x": 0,
+   "notes": "",
+   "src": "Walk-in paid by E-Wallet or Bank Transfer through PayMongo"
+  },
+  {
+   "f": "Cancel payment",
+   "e": "The request is archived and nothing is issued",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": "",
+   "src": "Cancel an unpaid walk-in payment"
+  },
+  {
    "f": "Search",
    "e": "Show the issued document that was searched",
    "n": 10,
@@ -1755,7 +1791,7 @@
  "Fees and Validity Module": [
   {
    "f": "Change fee",
-   "e": "The new fee is saved and shown on the walk-in and resident forms",
+   "e": "The new fee is saved and shown on the Fees page and the resident form",
    "n": 5,
    "p": 5,
    "x": 0,
@@ -3005,7 +3041,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.08 s, slowest 0.11 s",
+   "notes": "average 0.07 s, slowest 0.09 s",
    "src": "Resident list"
   },
   {
@@ -3014,7 +3050,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.09 s, slowest 0.14 s",
+   "notes": "average 0.09 s, slowest 0.20 s",
    "src": "Resident search"
   },
   {
@@ -3032,7 +3068,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.13 s, slowest 0.17 s",
+   "notes": "average 0.12 s, slowest 0.14 s",
    "src": "Population report export (CSV, all residents)"
   },
   {
@@ -3041,7 +3077,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.11 s, slowest 0.13 s",
+   "notes": "average 0.08 s, slowest 0.10 s",
    "src": "Senior citizen report"
   },
   {
@@ -3050,7 +3086,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.10 s, slowest 0.12 s",
+   "notes": "average 0.09 s, slowest 0.12 s",
    "src": "Audit trail"
   },
   {
@@ -3059,7 +3095,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.09 s, slowest 0.13 s",
+   "notes": "average 0.07 s, slowest 0.10 s",
    "src": "Document request form (resident side)"
   },
   {
@@ -3068,7 +3104,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.07 s",
+   "notes": "average 0.06 s, slowest 0.08 s",
    "src": "Public document verification page"
   }
  ]

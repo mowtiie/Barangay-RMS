@@ -129,11 +129,17 @@ function barangay_settings_catalog(): array
         // BARANGAY_SETTINGS_PAGE_GROUPS in modules/admin/barangay-settings/.
         'court_reservation_fee' => [
             'label' => 'Court Reservation Fee', 'group' => 'Fees',
-            'default' => '300.00', 'type' => 'number',
+            'default' => '100.00', 'type' => 'number',
         ],
         'blotter_fee' => [
             'label' => 'Blotter Fee', 'group' => 'Fees',
             'default' => '15.00', 'type' => 'number',
+        ],
+        // A walk-in document costs this per copy, whatever the document (2026-11, user decision); the four document
+        // fees are what residents pay online.
+        'walkin_copy_fee' => [
+            'label' => 'Walk-in Fee per Copy', 'group' => 'Fees',
+            'default' => '10.00', 'type' => 'number',
         ],
     ];
 }
