@@ -14,11 +14,15 @@ require_once __DIR__ . '/../config/db.php'; // not strictly needed, but keeps th
 
 const PAYMONGO_API_BASE = 'https://api.paymongo.com/v1';
 
-/** Smallest fee collected online (₱20.00). PayMongo accepted ₱1 in test mode; raise this if a live method refuses small amounts. */
-const PAYMONGO_MIN_AMOUNT_CENTAVOS = 2000;
+/** Smallest amount collected through PayMongo (₱1.00, PayMongo's documented minimum; BDO alone needs ₱100, so it is not offered). */
+const PAYMONGO_MIN_AMOUNT_CENTAVOS = 100;
 
 /** Offered at checkout: GCash, Maya, GrabPay (all recorded as E-Wallet) and card. */
 const PAYMONGO_METHODS = ['gcash', 'paymaya', 'grab_pay', 'card'];
+
+/** A walk-in paid at the counter through PayMongo is limited to what staff chose: e-wallets, or online banking (BPI, UnionBank, Landbank). */
+const PAYMONGO_EWALLET_METHODS = ['gcash', 'paymaya', 'grab_pay'];
+const PAYMONGO_BANK_METHODS = ['dob', 'dob_ubp', 'brankas_landbank'];
 
 /**
  * Read the PayMongo settings out of .env once and cache them.
@@ -130,7 +134,7 @@ function paymongo_request(string $method, string $path, ?array $body = null): ar
  *
  * @return array{ok: bool, checkout_url: ?string, session_id: ?string, error: ?string}
  */
-function create_checkout_session(int $centavos, string $description, string $reference_number, string $success_url, string $cancel_url): array
+function create_checkout_session(int $centavos, string $description, string $reference_number, string $success_url, string $cancel_url, array $methods = PAYMONGO_METHODS): array
 {
     $fail = static fn (string $why): array => ['ok' => false, 'checkout_url' => null, 'session_id' => null, 'error' => $why];
 
@@ -147,7 +151,7 @@ function create_checkout_session(int $centavos, string $description, string $ref
                     'currency' => 'PHP',
                     'quantity' => 1,
                 ]],
-                'payment_method_types' => PAYMONGO_METHODS,
+                'payment_method_types' => $methods,
                 'description'          => mb_substr($description, 0, 255),
                 'reference_number'     => mb_substr($reference_number, 0, 255),
                 'success_url'          => $success_url,
@@ -193,6 +197,7 @@ function paymongo_method_type_name(?string $source_type): string
     return match ($source_type) {
         'card' => PAYMENT_TYPE_CARD,
         'gcash', 'paymaya', 'grab_pay' => PAYMENT_TYPE_EWALLET,
+        'dob', 'dob_ubp', 'brankas', 'brankas_landbank', 'brankas_bdo', 'brankas_metrobank' => 'Bank Transfer',
         default => PAYMENT_TYPE_PAYMONGO,
     };
 }

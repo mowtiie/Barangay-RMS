@@ -423,8 +423,13 @@ that links to a verification page confirming authenticity.
 > with no Submitted/Evaluation steps: staff look the person up in
 > Resident Records (autofill; their details are re-read server-side) or
 > type them in, pick the document and purpose, and record copies and the
-> amount collected (fee × copies by default; a changed or waived amount
-> needs a reason; Cash is a payment method). Issue & Print creates the
+> payment method. The amount is the **walk-in fee per copy** (Fees & Validity, `walkin_copy_fee`, ₱10 by default,
+> whatever the document) × copies, shown and computed on the server; staff cannot change or waive it (2026-11, user
+> decision; the waiver and its reason field were removed). **Cash** issues on the spot. **E-Wallet** or **Bank Transfer**
+> makes a PayMongo Checkout Session limited to that method (GCash, Maya and GrabPay; or BPI, UnionBank and Landbank
+> online banking): the request waits as Awaiting Payment, `walkin-pay.php` shows its QR code for the resident to scan,
+> and the webhook issues it with its numbered copies when PayMongo confirms; Cancel payment archives an unpaid one.
+> Issue & Print (Cash) creates the
 > document, its **numbered copies** ("Copy 1 of 2", each with its own QR
 > code, `document_copies`), and the Revenue row in one transaction. Staff
 > can reprint ("Reprint, Copy 3") from the document's page in Issued Documents (filter Issued: Today). The QR
@@ -652,8 +657,10 @@ of a full CRUD module, the four document types themselves stay fixed
 (CLAUDE.md: "do not add a 5th"), only the fee is editable.
 
 A fee of ₱0 is allowed (free document, still logged in Revenue
-Records); a nonzero fee below the online minimum (₱20, `PAYMONGO_MIN_AMOUNT_CENTAVOS`) can't
-be paid online and is requested at the hall instead.
+Records); a nonzero fee below the online minimum (₱1, `PAYMONGO_MIN_AMOUNT_CENTAVOS`, PayMongo's documented minimum;
+2026-11, was ₱20) can't be paid online and is requested at the hall instead. Defaults (2026-11, user decision): ₱50 for
+each document online, ₱100 for the court reservation, ₱10 per copy for a walk-in (`scripts/migrations/migrate-default-fees.php`
+sets an existing database to them).
 
 **Online checkout (2026-11, defense panel G8/M1).** Online payments use a PayMongo **Checkout Session** (not a
 payment link) that offers E-Wallets (GCash, Maya, GrabPay) and Credit/Debit Card. The webhook records the method

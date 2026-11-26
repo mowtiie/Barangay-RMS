@@ -6,8 +6,18 @@
  * includes/document-requests.php.
  */
 
+require_once __DIR__ . '/barangay-settings.php';
+require_once __DIR__ . '/money.php';
+
 const DOCREQ_WALKIN_MAX_COPIES = 10;
 const DOCREQ_PAYMENT_CASH = 'Cash';      // payment_type row added by scripts/migrations/migrate-docreq-revision.php
+const DOCREQ_PAYMENT_BANK = 'Bank Transfer';
+
+/** What a walk-in copy costs, whatever the document (Fees & Validity, setting walkin_copy_fee). */
+function docreq_walkin_copy_fee_centavos(): int
+{
+    return money_parse((string) barangay_setting('walkin_copy_fee')) ?? 0;
+}
 
 /**
  * SQL condition (alias `rr`) for a resident the walk-in search may offer

@@ -202,6 +202,11 @@ if ($request !== null) {
         if ($request['archive'] === null) {
             $issued_now = docreq_issue_online($pdo, $request_id, (int) $request['doc_type'], DOCREQ_TRANSAC_SUCCESS);
         }
+        // A walk-in paid at the counter by E-Wallet or Bank Transfer gets the numbered copies the staff member chose.
+        if ($issued_now && $request['channel'] === DOCREQ_CHANNEL_WALKIN) {
+            docreq_add_copies($pdo, $request_id, max(1, (int) $request['copies_allowed']), 'original',
+                $request['issued_by'] !== null ? (int) $request['issued_by'] : null);
+        }
 
         // One transactions row per request, the webhook can be delivered
         // more than once, and Phase 5A's release flow also guards on this

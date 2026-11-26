@@ -2802,8 +2802,8 @@ function initFeeSettings() {
     function collect() {
         var changes = [];
 
-        form.querySelectorAll('tr[data-doc-row], tr[data-court-row], tr[data-blotter-row]').forEach(function (row) {
-            var plain = row.hasAttribute('data-blotter-row');
+        form.querySelectorAll('tr[data-doc-row], tr[data-court-row], tr[data-blotter-row], tr[data-walkin-row]').forEach(function (row) {
+            var plain = row.hasAttribute('data-blotter-row') || row.hasAttribute('data-walkin-row');
             var court = row.hasAttribute('data-court-row');
             var name = row.dataset.name;
             var feeInput = row.querySelector('[data-fee]');
@@ -3188,9 +3188,8 @@ function initPartySearch() {
  *      ?id= and fills + locks the applicant fields and resident_id.
  *      "Not this person / clear" unlocks them for manual entry. The
  *      server re-reads a picked resident's details itself.
- *   2. Amount: fee x copies until staff type their own amount; the
- *      reason field shows (and is required) whenever the amount differs
- *      or the fee is waived. The server enforces the same rule.
+ *   2. Amount: the walk-in fee per copy x copies, shown and not editable (the server computes it again);
+ *      E-Wallet or Bank Transfer turns the button into "Show payment QR".
  *   3. A soft warning when the picked resident already holds a valid
  *      document for the same document + purpose (walk-ins aren't
  *      blocked by the duplicate rule; staff decide).
@@ -3214,10 +3213,10 @@ function initWalkinForm() {
     var purposeOther = form.querySelector('#purpose_other');
     var copies = form.querySelector('#copies');
     var amount = form.querySelector('#amount');
-    var waive = form.querySelector('#fee_waived');
-    var noteGroup = form.querySelector('[data-fee-note]');
-    var note = form.querySelector('#fee_note');
+    var copyFee = parseFloat(form.dataset.copyFee) || 0;
     var expectedEl = form.querySelector('[data-expected]');
+    var paySel = form.querySelector('#payment_type');
+    var submitBtn = form.querySelector('[data-walkin-submit]');
     var dupWarning = form.querySelector('[data-dup-warning]');
     var fieldIds = ['firstname', 'midname', 'lastname', 'dob', 'house_no', 'sitio', 'sex', 'civil_status'];
     var validDocs = [];
@@ -3370,55 +3369,31 @@ function initWalkinForm() {
         loadResident(residentId.value, false);
     }
 
-    /* ---- 2. amount ----------------------------------------------- */
-    var dirty = amount.value !== '';
-
-    function expected() {
-        var opt = docSel.options[docSel.selectedIndex];
-        var fee = opt && opt.dataset.fee ? parseFloat(opt.dataset.fee) : 0;
-        var n = parseInt(copies.value, 10);
-        return { fee: fee, n: n > 0 ? n : 0, total: Math.round(fee * (n > 0 ? n : 0) * 100) / 100, chosen: !!(opt && opt.value) };
-    }
-
+    /* ---- 2. amount: the walk-in fee per copy x copies, not editable ---- */
     function updateAmount() {
-        var e = expected();
-        if (waive.checked) {
-            amount.value = '0.00';
-            amount.readOnly = true;
-        } else {
-            amount.readOnly = false;
-            if (!dirty && e.chosen) { amount.value = e.total.toFixed(2); }
-        }
-        expectedEl.innerHTML = '';
-        if (e.chosen) {
-            expectedEl.append('Fee ' + peso(e.fee) + ' × ' + e.n + (e.n === 1 ? ' copy' : ' copies') + ' = ');
-            var strong = document.createElement('strong');
-            strong.textContent = peso(e.total);
-            expectedEl.append(strong);
-        } else {
-            expectedEl.textContent = 'Choose a document to see the fee.';
-        }
-        var a = parseFloat(amount.value);
-        var differs = waive.checked || (e.chosen && !isNaN(a) && Math.abs(a - e.total) >= 0.005);
-        noteGroup.hidden = !differs;
-        note.required = differs;
-        noteGroup.querySelector('label').textContent = waive.checked
-            ? 'Reason for waiving the fee *'
-            : 'Reason the amount differs from ' + peso(e.total) + ' *';
+        var n = parseInt(copies.value, 10);
+        n = n > 0 ? n : 0;
+        var total = Math.round(copyFee * n * 100) / 100;
+        amount.value = peso(total);
+        expectedEl.textContent = peso(copyFee) + ' per copy × ' + n + (n === 1 ? ' copy' : ' copies') + ' = ' + peso(total);
     }
-
-    amount.addEventListener('input', function () {
-        var a = parseFloat(amount.value);
-        dirty = amount.value !== '' && !(Math.abs(a - expected().total) < 0.005);
-        updateAmount();
-    });
-    // Unticking "waive" goes back to fee x copies rather than leaving 0.00.
-    waive.addEventListener('change', function () { if (!waive.checked) { dirty = false; } });
-    [docSel, copies, waive].forEach(function (el) {
-        el.addEventListener('change', updateAmount);
-        el.addEventListener('input', updateAmount);
-    });
+    copies.addEventListener('input', updateAmount);
+    copies.addEventListener('change', updateAmount);
     updateAmount();
+
+    // E-Wallet or Bank Transfer goes through PayMongo: the button makes a QR code for the resident instead of issuing now.
+    function updateSubmit() {
+        var opt = paySel.options[paySel.selectedIndex];
+        var online = !!(opt && opt.dataset.online === '1');
+        submitBtn.textContent = online ? 'Show payment QR' : 'Issue & Print';
+        submitBtn.dataset.confirmTitle = online ? 'Show payment QR' : 'Issue & Print';
+        submitBtn.dataset.confirmLabel = online ? 'Show the QR code' : 'Issue the document';
+        submitBtn.dataset.confirm = online
+            ? 'Make a PayMongo payment for this document? The resident scans the QR code and pays by ' + opt.text + '; the document is issued and numbered once the payment goes through.'
+            : 'Issue this document now? It is numbered, the amount collected is recorded in Revenue Records, and it cannot be undone (it can only be revoked).';
+    }
+    paySel.addEventListener('change', updateSubmit);
+    updateSubmit();
 
     /* ---- 3. "already holds this" warning ---------------------- */
     function norm(s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); }

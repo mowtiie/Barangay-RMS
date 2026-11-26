@@ -455,7 +455,7 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
     $ins_ct = $pdo->prepare('INSERT INTO court_reservation_transactions (reservation_id, payment_type, firstname, midname, lastname, amount, transac_date) VALUES (?, ?, ?, ?, ?, ?, ?)');
     $slots = [['08:00:00', '10:00:00'], ['10:00:00', '12:00:00'], ['13:00:00', '15:00:00'], ['15:00:00', '17:00:00'], ['18:00:00', '20:00:00']];
     $court_purposes = ['Basketball practice', 'Birthday party', 'Zumba session', 'Barangay league game', 'Church youth activity', 'Volleyball tournament', 'Family reunion', 'School PE activity'];
-    $fee = 300.00;
+    $fee = 100.00;
     $cancelled_count = 0;
     $span = max(20, intdiv($n * 4, 5));        // days covered, half in the past, half ahead
     for ($i = 0; $i < $n; $i++) {

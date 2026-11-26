@@ -54,12 +54,12 @@ function docreq_issue_online(PDO $pdo, int $id, int $docTypeId, string $transacS
     $stmt = $pdo->prepare(
         'UPDATE document_request
             SET docreq_status = ?, transac_status = ?, qr_code_value = COALESCE(qr_code_value, ?),
-                issued_at = NOW(), validity_months_at_release = ?, copies_allowed = ?, signatory_id = ?, date_modified = NOW()
+                issued_at = NOW(), validity_months_at_release = ?, copies_allowed = IF(channel = ?, copies_allowed, ?), signatory_id = ?, date_modified = NOW()
           WHERE id = ? AND docreq_status = ?'
     );
     $stmt->execute([
         docreq_status_id($pdo, DOCREQ_STATUS_COMPLETED), $transacStatus, bin2hex(random_bytes(16)),
-        docreq_validity_months($docTypeId), 0, current_signatory_id($pdo),
+        docreq_validity_months($docTypeId), DOCREQ_CHANNEL_WALKIN, 0, current_signatory_id($pdo),   // a walk-in keeps the copies it was paid for
         $id, docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT),
     ]);
     return $stmt->rowCount() > 0;
