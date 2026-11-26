@@ -33,7 +33,7 @@ Six points per drill. Four or more is a pass.
 
 ## Level A: Labels and looks (target 5 minutes each)
 
-**A1. Rename a button.** On the Resident Records list, the green button says `+ Add Resident`. Make it say `+ New Resident`.
+**A1. Rename a button.** On the Household Records list, the green button says `+ Add Household`. Make it say `+ New Household`.
 
 **A2. Rename a column heading.** On the same list, change the column `DOB` to `Date of Birth`.
 
@@ -71,7 +71,7 @@ Six points per drill. Four or more is a pass.
 
 **B8. Show a total.** On the Resident Records list, show `N residents` above the table, where N is the total number matching the current filters.
 
-**B9. Remove a button inside a table.** On Walk-in Issuance, in the "Issued today" table, remove the **Reprint** button.
+**B9. Remove a button inside a table.** On an issued walk-in document's page (`view.php`), remove the **Reprint (new copy)** button.
 
 ## Level C: Adding functionality (target 20 to 30 minutes each)
 
@@ -102,11 +102,11 @@ Do not scroll past this line until you have tried the drill.
 ## Level A
 
 ### A1. Rename a button
-Search `+ Add Resident`. File: `modules/admin/residents/index.php`, in `render_list_toolbar`.
+Search `+ Add Household`. File: `modules/admin/households/index.php`, in `render_list_toolbar`.
 ```php
-'add'    => ['label' => '+ New Resident', 'href' => 'form.php'],
+'add'    => ['label' => '+ New Household', 'href' => 'form.php'],
 ```
-Elsewhere: only this list. The form page heading `Add Resident` is a separate string in `form.php`.
+Elsewhere: only this list. The form page heading `Add Household` is a separate string in `form.php`.
 
 ### A2. Column heading
 Search `'DOB'`. File: `modules/admin/residents/index.php`.
@@ -268,7 +268,7 @@ File: `modules/admin/residents/index.php`, just above the table (`<!-- RESIDENTS
 `$total` is already computed by the count query at the top, with the same search and status filters, so it follows the filters for free.
 
 ### B9. Remove the Reprint button
-File: `modules/admin/document-requests/walkin.php`. In the "Issued today" table, delete the whole `<td> ... <form action="controller.php?action=reprint&id=..."> ... </form> </td>` cell, **and** the empty `<th></th>` at the end of the heading row, or the table will have a header with no cells under it. The reprint action is still protected in `controller.php`.
+File: `modules/admin/document-requests/view.php`. Delete the `<form action="controller.php?action=reprint&id=...">` block that holds the **Reprint (new copy)** button. The reprint action is still protected in `controller.php`.
 
 ## Level C
 
@@ -341,7 +341,7 @@ Two places (verified by search):
 - `assets/js/ui.js`: `const PASSWORD_MIN = 8;` JavaScript cannot read a PHP constant, so the browser checklist (`At least N characters`) has its own copy, with a comment that says to keep them equal.
 
 Lesson: a rule that exists in the browser **and** the server has two sources. Change the PHP constant and forget `ui.js`, and the checklist says 8 while the server demands 10. Search for both `INPUT_PASSWORD_MIN` and `PASSWORD_MIN`.
-Note that the Backup passphrase (`backup-controller.php`) has its own separate 8 and is a different rule; ask whether the panel means it. The server constant is the real enforcement; the browser copy keeps the form honest.
+The server constant is the real enforcement; the browser copy keeps the form honest.
 
 ### D4. Explain `handle_add()`
 In order:

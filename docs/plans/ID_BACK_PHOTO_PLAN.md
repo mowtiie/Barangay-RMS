@@ -20,7 +20,7 @@ the adviser before building anything (CLAUDE.md, "Working agreements").
 - The Barangay Secretary sees it on the registration review page
   (`modules/admin/resident-verification/review.php`), served by `serve-id.php`
   only to a logged-in staff member who may review registrations.
-- The location check (GPS point inside the barangay boundary), the email code
+- The email code (the location check was removed 2026-11)
   and the Secretary's decision are the other checks.
 - The data retention rule "ID photos and registration locations" erases the
   photo and the location 30 days after the decision (the period can be set

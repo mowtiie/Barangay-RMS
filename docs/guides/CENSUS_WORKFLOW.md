@@ -142,8 +142,8 @@ The Chairman cannot propose member changes in Field Work (that is the Health Wor
 
 **A. Plan the day**
 1. Log in. Open **Census, Census Rounds** and press **Start field work**.
-2. The list opens on **Whose: Mine**, the households of your own sitios. Change it to **Everyone's** or
-   **Nobody's yet** when you need to. It shows only households still to visit, with what is missing in
+2. The list opens on **Assigned fieldwork: Mine**, the households of your own sitios. Change it to **Everyone** or
+   **Unassigned** when you need to. It shows only households not completed, with what is missing in
    each ("No head set", "3 of 5 have a role"). Narrow it further with the **Sitio** filter.
 3. Use the search box for a house number or address.
 
@@ -168,7 +168,7 @@ The Chairman cannot propose member changes in Field Work (that is the Health Wor
   waiting cannot be changed again until it is approved (their fields are greyed out).
 
 **D. Fixing a mistake**
-- On the round page you can tick a household and press **Remove mark** to un-survey it, then
+- Open the household in Field Work and press **Remove counted mark** to un-survey it, then
   visit again.
 
 **E. The quarterly CBMR**
@@ -243,7 +243,7 @@ The Administrator has no role in collecting or reporting census data.
 | No round is open | **Start field work** is not offered. Households and BHW Intake still work. | The Chairman schedules a round. |
 | A round is already open | A second cannot be opened. | Close the current one first. |
 | Target date has passed | A "Past target date" label appears. Nothing is blocked. | Finish the visits or close the round. |
-| A household was marked by mistake | Its card shows Done. | **Remove mark** on the round page, then visit again. |
+| A household was marked by mistake | Its card shows Done. | **Remove counted mark** on the household's Field Work page, then visit again. |
 | Roster edited after the household was marked | The mark stays. | Revisit if the change matters. |
 | Round closed too early | A closed round cannot be reopened. Its totals are frozen. | Open a new round. Marks do not carry over. |
 | Households were never visited | They count as not counted in the closing totals. | Accept this in the report, or visit and re-run in a new round. |

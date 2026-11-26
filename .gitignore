@@ -32,6 +32,11 @@
 /uploads/document-images/*
 !/uploads/document-images/.htaccess
 
+# Resident Records photos (resident_photo_data_uri() in includes/helpers.php).
+!/uploads/resident-ids/
+/uploads/resident-ids/*
+!/uploads/resident-ids/.htaccess
+
 # Unreviewed ID photos attached to survey submissions (includes/survey.php).
 !/uploads/survey-photos/
 /uploads/survey-photos/*
@@ -51,9 +56,11 @@
 # (docs/thesis/references/): third-party content with other people's names.
 /docs/thesis/references/
 
-# More photos of past capstones, kept locally as references for the paper
-# (docs/thesis/references-new/): other people's work, never committed.
-/docs/thesis/references-new/
+# Regenerated on every /paper-sync run (docs/plans/PAPER_SYNC_AGENT_PLAN.md).
+/docs/thesis/notes/PAPER_SYNC_REPORT.md
+# Paper index (Phase 2A): generated from the manuscript, which is itself git-ignored.
+/docs/thesis/paper-index/paper-index.json
+/docs/thesis/paper-index/paper-text.txt
 
 # The user acceptance answers (docs/thesis/uat/) are the participants' own; only the tool and the blank templates are committed.
 /docs/thesis/uat/ratings.csv
@@ -75,7 +82,5 @@ __pycache__/
 # Weekly accomplishment reports (signatures and personal details)
 /docs/thesis/ACR/
 /docs/thesis/appendices/stage/
-
-/config/downtime.json
 
 /docs/guides/demo-assets/*.local.txt

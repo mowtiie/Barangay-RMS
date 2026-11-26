@@ -1,4 +1,4 @@
-"""A stand-in for the PayMongo Links API, used only against the isolated test copy of the app."""
+"""A stand-in for the PayMongo Checkout Sessions API (and the older Links API), used only against the isolated test copy of the app."""
 import json, uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -25,6 +25,12 @@ class H(BaseHTTPRequestHandler):
             lid = 'link_' + uuid.uuid4().hex[:12]
             LINKS[lid] = attr
             self._send(200, {'data': {'id': lid, 'type': 'link', 'attributes': {'amount': attr['amount'], 'remarks': attr.get('remarks'), 'checkout_url': 'http://127.0.0.1:8098/checkout/' + lid, 'status': 'unpaid'}}})
+        elif self.path.rstrip('/') == '/v1/checkout_sessions':
+            attr = body['data']['attributes']
+            sid = 'cs_' + uuid.uuid4().hex[:24]
+            LINKS[sid] = {'amount': sum(i['amount'] * i.get('quantity', 1) for i in attr.get('line_items', [])), 'remarks': attr.get('reference_number')}
+            self._send(200, {'data': {'id': sid, 'type': 'checkout_session', 'attributes': {'checkout_url': 'http://127.0.0.1:8098/checkout/' + sid, 'status': 'active',
+                                                                                          'reference_number': attr.get('reference_number')}}})
         else:
             self._send(404, {'errors': [{'detail': 'not found'}]})
 

@@ -1,7 +1,6 @@
 <?php
 /**
- * The single source of the staff nav and of admin_landing_url() (where staff land after login: the
- * first item their role can open; the System Administrator always lands on My Profile).
+ * The single source of the staff nav and of admin_landing_url() (where every staff role lands after login: My Profile).
  * A group with only one visible child renders as a plain link.
  * The sidebar only hides links; access control is each page's own require_permission(). A link that
  * shows but 403s means the two have drifted.
@@ -39,12 +38,13 @@ function admin_nav_items(): array
 
         ['key' => 'records', 'label' => 'Records', 'children' => [
             ['key' => 'blotters', 'label' => 'Blotter Records', 'path' => '/modules/admin/blotters/index.php', 'visible' => has_permission('blotters.view')],
-            ['key' => 'dispute_settlements', 'label' => 'Dispute Records', 'path' => '/modules/admin/dispute-settlements/index.php', 'visible' => has_permission('dispute_settlements.view')],
+            ['key' => 'dispute_settlements', 'label' => 'Dispute Settlement Records', 'path' => '/modules/admin/dispute-settlements/index.php', 'visible' => has_permission('dispute_settlements.view')],
             ['key' => 'households', 'label' => 'Households', 'path' => '/modules/admin/households/index.php', 'visible' => has_permission('households.view')],
             ['key' => 'officials', 'label' => 'Barangay Employee', 'path' => '/modules/admin/officials/index.php', 'visible' => has_permission('officials.view')],
             ['key' => 'resident_verification', 'label' => 'Resident Verification', 'path' => '/modules/admin/resident-verification/index.php', 'visible' => has_permission('resident_verification.view')],
             ['key' => 'residents', 'label' => 'Residents', 'path' => '/modules/admin/residents/index.php', 'visible' => has_permission('residents.view')],
             ['key' => 'revenue', 'label' => 'Revenue', 'path' => '/modules/admin/revenue/index.php', 'visible' => has_permission('revenue.view')],
+            ['key' => 'resident_walkin', 'label' => 'Walk-in Registration', 'path' => '/modules/admin/walk-in-registration/index.php', 'visible' => has_permission('resident_walkin.register')],
         ]],
 
         ['key' => 'reports', 'label' => 'Reports', 'children' => [
@@ -65,6 +65,9 @@ function admin_nav_items(): array
         ['key' => 'settings', 'label' => 'Settings', 'children' => [
             ['key' => 'barangay_settings', 'label' => 'Barangay Information', 'path' => '/modules/admin/barangay-settings/index.php', 'visible' => has_any_permission(['barangay_settings.edit', 'barangay_settings.signature'])],
             ['key' => 'blotter_reasons', 'label' => 'Blotter Reasons', 'path' => '/modules/admin/blotter-reasons/index.php', 'visible' => has_permission('blotter_reasons.edit')],
+            ['key' => 'rejection_reasons', 'label' => 'Rejection Reasons', 'path' => '/modules/admin/rejection-reasons/index.php', 'visible' => has_permission('rejection_reasons.edit')],
+            ['key' => 'civil_statuses', 'label' => 'Civil Statuses', 'path' => '/modules/admin/civil-statuses/index.php', 'visible' => has_permission('civil_statuses.edit')],
+            ['key' => 'religions', 'label' => 'Religions', 'path' => '/modules/admin/religions/index.php', 'visible' => has_permission('religions.edit')],
             ['key' => 'data_retention', 'label' => 'Data Retention', 'path' => '/modules/admin/data-retention/index.php', 'visible' => has_permission('data_retention.edit')],
             ['key' => 'document_purposes', 'label' => 'Document Purposes', 'path' => '/modules/admin/document-purposes/index.php', 'visible' => has_permission('document_settings.edit')],
             ['key' => 'document_settings', 'label' => 'Fees & Validity', 'path' => '/modules/admin/document-settings/index.php', 'visible' => has_permission('document_settings.fees')],
@@ -88,6 +91,7 @@ function nav_icon(string $key): string
     $paths = match ($key) {
         'residents'             => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
         'resident_verification' => '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/>',
+        'resident_walkin'       => '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>',
         'survey_review'         => '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
         'officials'             => '<circle cx="12" cy="8" r="6"/><path d="M15.5 12.5L18 22l-6-3-6 3 2.5-9.5"/>',
         'households'            => '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
@@ -100,6 +104,9 @@ function nav_icon(string $key): string
         'sitio_bhw'            => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
         'sitios'               =>'<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
         'blotter_reasons'      => '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+        'rejection_reasons'    => '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+        'civil_statuses'       => '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+        'religions'            => '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
         'document_purposes'    => '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
         'document_settings'    => '<path d="M20.59 13.41L13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
         'data_retention'       => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
@@ -126,42 +133,14 @@ function nav_icon(string $key): string
 }
 
 /**
- * Absolute URL of the first LEAF the current session can open, the
- * post-login landing page, and the fallback for anything that used to
- * send staff to the dashboard. Groups are walked into. Every valid
- * staff role has at least one visible leaf; the logout fallback is
- * paranoia.
+ * Where staff land after login, and the fallback for anything that used to send them to a dashboard: their own
+ * profile, for every staff role (2026-11). There is no operational home page; the menu starts folded.
  */
 function admin_landing_url(): string
 {
     $base = defined('BASE_URL') ? BASE_URL : '';
 
-    // The System Administrator has no operational "home" under the
-    // 2026-09 least-privilege revision (RBAC: Admin is IT-only, see
-    // CLAUDE.md's role table), their only nav items are Staff Accounts,
-    // Backup & Restore, and the shared Audit Trail, none of which reads
-    // as a natural landing page. Walking the nav below would otherwise
-    // land them on Backup & Restore (alphabetically first); send them to
-    // their own profile instead, same as every other role can reach via
-    // the navbar identity link (modules/admin/profile/index.php).
-    if (($_SESSION['user_access'] ?? '') === ROLE_ADMIN) {
-        return $base . '/modules/admin/profile/index.php';
-    }
-
-    foreach (admin_nav_items() as $item) {
-        if (isset($item['children'])) {
-            foreach ($item['children'] as $child) {
-                if (!empty($child['visible'])) {
-                    return $base . $child['path'];
-                }
-            }
-            continue;
-        }
-        if (!empty($item['path']) && !empty($item['visible'])) {
-            return $base . $item['path'];
-        }
-    }
-    return $base . '/modules/admin/login.php?logout=1';
+    return $base . '/modules/admin/profile/index.php';
 }
 
 /**
@@ -180,7 +159,7 @@ function admin_landing_url(): string
 function report_hints(): array
 {
     return [
-        'Audit Trail' => 'Who did what and when, for troubleshooting and oversight.',
+        'Audit Trail' => 'A record of who did what and when, for troubleshooting and oversight.',
         'CBMR' => 'The quarterly Community Based Monitoring Report for the whole barangay.',
         'Blotter' => 'Blotter cases by status and date.',
         'Deceased Residents' => 'Residents recorded as deceased, with date and cause.',
@@ -211,18 +190,15 @@ function render_admin_sidebar(string $active = ''): void
     $base = defined('BASE_URL') ? BASE_URL : '';
 
     $leaf = function (array $it, bool $withIcon = true) use ($base, $active): string {
-        $cls = ($it['key'] === $active) ? ' class="active"' : '';
+        $cls = ($it['key'] === $active) ? ' class="active" aria-current="page"' : '';
         $icon = $withIcon ? nav_icon($it['key']) : '';
         $hint = report_hints()[$it['label']] ?? null;
         return '<li><a href="' . esc($base) . $it['path'] . '"' . $cls . ' title="' . esc($it['label'] . ($hint ? ': ' . $hint : '')) . '">'
             . $icon . '<span>' . $it['label'] . '</span></a></li>';
     };
 
-    echo '            <nav class="sidebar">' . "\n";
-    echo "                <script>(function(){try{if(localStorage.getItem('sidebar:collapsed')!=='0'){document.currentScript.parentElement.classList.add('sidebar-collapsed');}}catch(e){}})();</script>\n";
-    echo '                <button type="button" class="sidebar-toggle" aria-label="Collapse sidebar" title="Collapse sidebar">'
-        . '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>'
-        . '</button>' . "\n";
+    echo '            <nav class="sidebar sidebar--staff" aria-label="Main menu">' . "\n";
+    echo "                <script>(function(){try{if(localStorage.getItem('sidebar:collapsed')==='1'||matchMedia('(min-width:768px) and (max-width:1023.98px)').matches){document.currentScript.parentElement.classList.add('sidebar-collapsed');}}catch(e){}})();</script>\n";
     echo '                <ul class="sidebar-menu">' . "\n";
 
     foreach (admin_nav_items() as $item) {
@@ -274,5 +250,10 @@ function render_admin_sidebar(string $active = ''): void
     }
 
     echo '                </ul>' . "\n";
+    echo '                <div class="sidebar-footer">'
+        . '<button type="button" class="sidebar-toggle sidebar-toggle--footer" aria-label="Collapse sidebar" title="Collapse sidebar">'
+        . '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>'
+        . '<span class="sidebar-toggle__label">Collapse menu</span>'
+        . '</button></div>' . "\n";
     echo '            </nav>' . "\n";
 }

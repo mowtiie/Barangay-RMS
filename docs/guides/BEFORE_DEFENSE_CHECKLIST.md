@@ -14,28 +14,39 @@ Related: [Deployment Guide](DEPLOYMENT_GUIDE.md) · [Defense Demo Guide](DEFENSE
 These are in the code and docs but were never in the approved proposal. Get a yes or a decision on each, and
 write down who said it and when.
 
-- [ ] **System Administrator is an IT role only**, not a super-user (the written proposal still says full access).
-- [ ] **BHW role additions**: Household Records view/add/edit, Census Rounds marking, CBMR, two reports, and the
+- [x] **System Administrator is an IT role only**, not a super-user (the written proposal still says full access).
+- [x] **BHW role additions**: Household Records view/add/edit, Census Rounds marking, CBMR, two reports, and the
       read-only resident record. The notes say the adviser approved them verbally but no document is on file.
-- [ ] **Head BHW and one BHW per sitio** (Chairman's instruction, 2026-10-12). New columns `sitios.bhw_user_id`
+- [x] **Head BHW and one BHW per sitio** (Chairman's instruction, 2026-10-12). New columns `sitios.bhw_user_id`
       and `users.is_head_bhw`.
-- [ ] **Census Rounds**: the term "Schedule", and who may schedule and close a round (Chairman only schedules; the
+- [x] **Census Rounds**: the term "Schedule", and who may schedule and close a round (Chairman only schedules; the
       Chairman or Head BHW closes).
-- [ ] **New tables not in the approved data dictionary**: `households`, `survey_submissions`, `sitios`,
+- [x] **New tables not in the approved data dictionary**: `households`, `survey_submissions`, `sitios`,
       `survey_rounds`, `survey_round_households`, `cbmr_reports`, `dispute_settlements`, `blotter_reasons`,
       `document_signatories`, `survey_duplicates`, `email_log`, `login_attempts` and the others listed in
       `CLAUDE.md`. Ask whether the panel expects the ERD to match 1:1.
-- [ ] **Submodule numbers** 2.2.1 to 2.3.3, 2.5.2, 2.5.3, 2.6.2, 2.8.7 are not in the approved spec.
-- [ ] **Activity Logs withdrawn** (2.8.2), because the Audit Trail report reads the same table.
-- [ ] **Court and Document Request revisions**: the sign-off lists in `docs/plans/COURT_REVISION_PLAN.md` §13 and
+- [x] **Submodule numbers** 2.2.1 to 2.3.3, 2.5.2, 2.5.3, 2.6.2, 2.8.7 are not in the approved spec.
+- [x] **Activity Logs withdrawn** (2.8.2), because the Audit Trail report reads the same table.
+- [x] **Court and Document Request revisions**: the sign-off lists in `docs/plans/COURT_REVISION_PLAN.md` §13 and
       `docs/plans/DOCREQ_REVISION_PLAN.md` §15.
-- [ ] **Staff account safeguards** (`docs/plans/STAFF_ACCOUNTS_PLAN.md`): temporary passwords that must be changed at first
+- [x] **Staff account safeguards** (`docs/plans/STAFF_ACCOUNTS_PLAN.md`): temporary passwords that must be changed at first
       login, a staff responsibilities notice at first login, the Chairman emailed on every staff-account change, and the last
       administrator can never be removed. New columns `users.must_change_password`, `notice_version`, `notice_acknowledged_at`.
       Also ask about the System Users to Staff Accounts rename (done 2026-10-13) and about Chairman approval for privileged accounts (proposed, not built).
-- [ ] **Consent record** for registration (`resident_records.consent_version`, `consent_at`): built; it needs the adviser's OK
+- [x] **Consent record** for registration (`resident_records.consent_version`, `consent_at`): built; it needs the adviser's OK
       on the two columns.
-- [ ] **Backup Restore runs SQL by design** (audit item D1 in `docs/testing/SQLI_AUDIT.md`). Decide how to explain
+- [x] **Schema additions from the defense feedback (2026-11)**, none in the approved data dictionary: `civil_statuses` (G2),
+      `rejection_reasons`, `id_screenings` (ID screening), `households.usual_residents` (C5), `blotters.fee_amount` and
+      `fee_paid_at` (G10), the vaccine date and brand columns (G5), the Postal Code columns, and the Credit/Debit Card payment
+      type (G8). The stored registration GPS columns were dropped (A4, D3): the written paper still describes the location
+      check and Downtime Copy (2.6.4), so the paper needs the same edit.
+- [x] **Built, needs the adviser's OK**: the `religions` table and `religions.edit` permission
+      (`docs/plans/RELIGION_SETTINGS_PLAN.md`) and the public-site redesign (`docs/plans/PUBLIC_SITE_PLAN.md`).
+- [ ] **Needs a yes first**: ID validation. Walk-in registration (G7) is built for the Secretary (adviser to confirm; live database needs `migrate-resident-walkin`)
+      (`docs/plans/ID_VALIDATION_PLAN.md` §11).
+- [ ] **Panel "maybe" items still undecided**: R2, R3 (Resident Records add, view, edit, weed, archive), Q4 (waive fee),
+      T5, T6 (court pricing by time, minimum or maximum time).
+- [x] **Backup Restore runs SQL by design** (audit item D1 in `docs/testing/SQLI_AUDIT.md`). Decide how to explain
       it, and do not click Restore during the demo.
 
 ### Live site
@@ -59,6 +70,17 @@ write down who said it and when.
 - [ ] `git pull` on the server, then run the migrations the live database does not have yet. Each is a dry run
       without `--apply` and safe to re-run ([Appendix C](DEPLOYMENT_GUIDE.md#appendix-c-updating-an-existing-live-site)).
       The recent ones to check (only on an older database; a fresh import already has all of them):
+      - [ ] `migrate-drop-location.php --apply` (erases the stored registration coordinates for good; do it after a backup)
+      - [ ] `migrate-payment-methods.php --apply` (adds the Credit/Debit Card payment type)
+      - [ ] `migrate-id-screening.php --apply` (adds the id_screenings table)
+      - [ ] `migrate-usual-residents.php --apply` (adds households.usual_residents)
+      - [ ] `migrate-blotter-fee.php --apply` (adds blotters.fee_amount and fee_paid_at)
+      - [ ] `migrate-civil-statuses.php --apply` (creates the Civil Statuses list and turns Divorced into Annulled)
+      - [ ] `migrate-vaccine-details.php --apply` (adds the vaccine date and brand columns)
+      - [ ] `migrate-postal-code.php --apply` (adds the Postal Code columns; existing residents get 4216)
+      - [ ] `migrate-resident-walkin.php --apply` (adds `resident_records.must_change_password` for walk-in registration)
+      - [ ] `migrate-position-other.php --apply` (family role "Other" becomes "Other relative")
+      - [ ] `migrate-rejection-reasons.php --apply` (creates the Rejection Reasons list used when rejecting a registration)
       - [ ] `migrate-blotter-reasons.php --apply` (adds the missing foreign key from blotters to blotter reasons if the database was built from the schema file)
       - [ ] `migrate-sitio-bhw.php --apply`
       - [ ] `migrate-staff-notice.php --apply` (every staff member then sees the responsibilities notice once)
@@ -67,6 +89,21 @@ write down who said it and when.
       - [ ] `drop-round-ranges.php --apply` (removes the unused old table)
       - [ ] `migrate-tighten-roles.php --apply` (one time)
       - [ ] `migrate-permissions.php --apply` (optional: new permissions take their defaults without it)
+      - [ ] `migrate-religions.php --apply` (creates the Religions list with the ten starting religions)
+      - [ ] `migrate-indexes.php --apply` (indexes and checks; the only data change trims spaces around resident names
+            and ID numbers; if it reports shared QR tokens or invalid JSON, it skips that item and prints the query to
+            find the rows)
+      - [ ] Not sure which ones the live database has? Dry-run them all, then apply only those that print "would":
+            `for f in scripts/migrations/*.php; do echo "== $f"; php "$f"; done`
+            (older migrations, such as `migrate-otp.php`, `migrate-name-split.php` and `migrate-court-payment.php`, are not
+            listed above because a database set up after October already has them; `migrate-court-revision.php` prints
+            "would" in two lines that are only status messages).
+      - [ ] Order for a database from before November: `migrate-payment-methods`, `migrate-id-screening`,
+            `migrate-usual-residents`, `migrate-blotter-fee`, `migrate-civil-statuses`, `migrate-vaccine-details`,
+            `migrate-postal-code`, `migrate-position-other`, `migrate-rejection-reasons`, then `migrate-drop-location`
+            last (after the backup, because it erases data).
+      - [x] If `sse-check.php` was ever copied to the live web root (`scripts/diagnostics/sse-check.php` is the repo copy),
+            delete the live copy through cPanel File Manager.
 - [ ] The live database matches `docs/DATABASE_SCHEMA.sql` (no missing column errors when you click through).
 
 ### Settings on the live site
@@ -102,8 +139,8 @@ write down who said it and when.
 - [ ] Run the full [Regression Checklist](../testing/REGRESSION_CHECKLIST.md) on the live site. Note every failure.
 - [ ] Run a **fresh security audit**. The earlier audits predate census rounds, CBMR, Dispute Settlement and the
       host split, and the Medium and Low findings were never triaged.
-- [ ] Test on a **phone with GPS on**: registration refuses locations less accurate than 500 m. Do one **complete registration on
-      the live site** (email code, ID upload, location, consent), then check the review page shows the consent version and date.
+- [ ] Do one **complete registration on
+      the live site** (email code, ID upload, consent), then check the review page shows the consent version and date.
       A bug that blocked every registration when email codes were on was fixed on 2026-10-12, so this test matters.
 - [ ] Try the staff "Forgot your password?" page once with a real email.
 - [ ] Test the resident, Secretary, BHW, Chairman and Administrator logins, and that each role is refused the pages
@@ -166,8 +203,6 @@ write down who said it and when.
 - [ ] Sample ID image ready: `docs/guides/demo-assets/sample-gov-id.png`.
 
 ### Fallbacks
-- [ ] Prepare the **downtime copy** in case the internet fails: `docs/guides/DOWNTIME_COPY.md`
-      (`READ_ONLY_MODE=1` lookups-only copy). Never set it on the live site.
 - [ ] A phone hotspot is ready, and the live site loads over it.
 - [ ] A recorded video or screenshots of the main flows, in case nothing works.
 - [ ] A printed copy of the Demo Guide, the cast and passwords table, and this checklist.
@@ -202,11 +237,10 @@ write down who said it and when.
 
 | What fails | Do this |
 |---|---|
-| Internet or live site is down | Switch to the local XAMPP copy; if there is no network at all, use the downtime copy. |
+| Internet or live site is down | Switch to the local XAMPP copy. |
 | Email never arrives | Set `OTP_ENABLED=0` in `.env` (login codes are the emergency switch), and say the mail provider is the cause. |
 | A staff member forgot their password | The System Administrator sets a new temporary password in Staff Accounts and they must change it at login, or they use "Forgot your password?" if their email works. |
 | PayMongo payment stays pending | Check the ngrok address and webhook URL. Without the webhook a payment is taken but the request never completes. Use a free document instead. |
-| Location check refuses | Use the phone with GPS, or show the pre-recorded step. |
 | A page errors | Go back, say it is the first time you have seen it, and continue with the next step. Note it for the fix list. |
 | Wrong data shows | Do not delete anything live. Switch to the freshly reset local copy. |
 | Everything is down | Show the recorded video and screenshots and walk through the code and database instead. |

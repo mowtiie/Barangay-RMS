@@ -15,6 +15,11 @@
  * and survey-round tables exist.
  */
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit("This script is command-line only.\n");
+}
+
 require_once __DIR__ . '/../../includes/survey-rounds.php';   // household_composition_*(), survey_round_*()
 require_once __DIR__ . '/../../includes/cbmr.php';            // quarters, cbmr_derived(), cbmr_typed_keys()
 

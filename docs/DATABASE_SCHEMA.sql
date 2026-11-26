@@ -55,7 +55,7 @@ CREATE TABLE payment_type (
 -- dictionary -- confirm): payment at the counter for walk-in issuance
 -- (docs/plans/DOCREQ_REVISION_PLAN.md D12).
 INSERT INTO payment_type (type_name) VALUES
-  ('E-Wallet'), ('Bank Transfer'), ('PayMongo'), ('Cash');
+  ('E-Wallet'), ('Bank Transfer'), ('PayMongo'), ('Cash'), ('Credit/Debit Card');
 
 -- ---------------------------------------------------------------------
 -- Table 6: document_type -- FROM THESIS
@@ -89,10 +89,10 @@ CREATE TABLE document_type (
 ) ENGINE=InnoDB;
 
 INSERT INTO document_type (doctype_name, fee_amount, validity_months) VALUES
-  ('Barangay Clearance', 150.00, 6),
-  ('Certificate of Indigency', 100.00, 6),
-  ('Certificate of Residency', 150.00, 6),
-  ('Barangay ID', 100.00, 36);
+  ('Barangay Clearance', 50.00, 6),
+  ('Certificate of Indigency', 50.00, 6),
+  ('Certificate of Residency', 50.00, 6),
+  ('Barangay ID', 50.00, 36);
 
 -- ---------------------------------------------------------------------
 -- document_purpose -- 2026-10 PROPOSED ADDITION (adviser, not in the
@@ -194,6 +194,7 @@ CREATE TABLE households (
   household_number VARCHAR(20) NOT NULL UNIQUE,
   address VARCHAR(150),
   sitio VARCHAR(50),
+  usual_residents TINYINT UNSIGNED NULL,     -- PROPOSED ADDITION (2026-11, defense panel C5): how many people usually live here (migrate-usual-residents.php)
   toilet_type VARCHAR(30) NULL,              -- PROPOSED ADDITION (2026-10-09, docs/plans/CENSUS_FIELDS_PLAN.md 7.5): CBMR household facts.
   water_source VARCHAR(30) NULL,             --   Option lists live in PHP, so they can change without a migration.
   garbage_disposal VARCHAR(30) NULL,         --   Applied via scripts/migrations/migrate-roster-fields.php --apply.
@@ -215,7 +216,7 @@ CREATE TABLE households (
 -- represents. Nullable because BHW/Secretary-encoded offline residents
 -- (no portal account) won't have a username/password.
 --
--- verification_status / id_document_* / gps_* / verified_* / rejection_reason
+-- verification_status / id_document_* / verified_* / rejection_reason
 -- -- PROPOSED ADDITION (Phase 6B, confirm with adviser): supports the
 -- Registration verification step in MODULE_SPEC.md ("must verify via
 -- GPS location check + uploaded valid government ID... only after
@@ -308,10 +309,13 @@ CREATE TABLE resident_records (
   email VARCHAR(50) UNIQUE,
   username VARCHAR(30) NULL UNIQUE,
   password VARCHAR(255) NULL,
+  must_change_password TINYINT(1) NOT NULL DEFAULT 0,  -- PROPOSED ADDITION (2026-11, defense panel G7): 1 = registered in person with a temporary password (migrate-resident-walkin.php)
   contact_no VARCHAR(20),
   national_id_no VARCHAR(50),
   sitio VARCHAR(50),
   vaccination_status INT,
+  vaccine_date DATE NULL,                 -- PROPOSED ADDITION (2026-11, defense panel): latest dose (migrate-vaccine-details.php)
+  vaccine_brand VARCHAR(50) NULL,         -- PROPOSED ADDITION (2026-11): brand of the latest dose
   occupation LONGTEXT,
   employment_status VARCHAR(20) NULL,        -- PROPOSED ADDITION (2026-10, not in the approved data dictionary: confirm with adviser).
   educational_attainment VARCHAR(40) NULL,   --   Census details the paper promises (unemployed list, education, sectors); option lists in includes/census-fields.php. Widened 30 -> 40 on 2026-10-09 for the refined levels.
@@ -320,19 +324,16 @@ CREATE TABLE resident_records (
   is_ofw TINYINT(1) NOT NULL DEFAULT 0,
   is_osy TINYINT(1) NOT NULL DEFAULT 0,      --   Applied via scripts/migrations/migrate-census-fields.php --apply.
   position_in_family VARCHAR(20) NULL,       -- PROPOSED ADDITION (2026-10-09, docs/plans/CENSUS_FIELDS_PLAN.md 7.2): Head / Spouse / Partner / Son / Daughter /
-  family_no TINYINT UNSIGNED NOT NULL DEFAULT 1, --   Parent / Other relative / Other. One Head per household (checked in PHP). family_no = which family in the
+  family_no TINYINT UNSIGNED NOT NULL DEFAULT 1, --   Parent / Other relative ("Other" removed 2026-11, migrate-position-other.php). One Head per household (checked in PHP). family_no = which family in the
                                              --   household (2 = a second family); families are counted from it. scripts/migrations/migrate-roster-fields.php --apply.
   house_no VARCHAR(50),
+  postal_code VARCHAR(10) NULL,           -- PROPOSED ADDITION (2026-11, defense panel): 4 digits, 4216 for Lian, Batangas (migrate-postal-code.php)
   image LONGTEXT,
   voter_status VARCHAR(20),
   precinct_no VARCHAR(50),
   verification_status ENUM('Pending','Verified','Rejected') NULL DEFAULT NULL,
   id_document_type VARCHAR(50) NULL,
   id_document_path VARCHAR(255) NULL,
-  gps_lat DECIMAL(10,7) NULL,
-  gps_lng DECIMAL(10,7) NULL,
-  gps_accuracy_m INT UNSIGNED NULL,      -- PROPOSED ADDITION (2026-10): device-reported accuracy of the fix, metres
-  gps_in_boundary TINYINT(1) NULL,       -- PROPOSED ADDITION (2026-10): 1 inside the Balibago boundary, 0 outside (includes/location-check.php)
   verified_by INT NULL,
   verified_date DATETIME NULL,
   rejection_reason TEXT NULL,
@@ -353,12 +354,16 @@ CREATE TABLE resident_records (
   email_verified_at DATETIME NULL,                          -- PROPOSED ADDITION (2026-10): email confirmed by a one-time code (docs/plans/OTP_PLAN.md)
   consent_version SMALLINT UNSIGNED NULL,                   -- PROPOSED ADDITION (2026-10-12): Terms/Privacy Policy version agreed to at registration (POLICY_VERSION)
   consent_at DATETIME NULL,                                 -- when; NULL = registered before consent tracking
+  guardian_consent_name VARCHAR(100) NULL,                  -- PROPOSED ADDITION (2026-11, census account setup): the parent or guardian who agreed for a child (migrate-resident-walkin.php)
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
   archive DATETIME NULL,
   CONSTRAINT fk_resident_household FOREIGN KEY (household_id) REFERENCES households(id),
   CONSTRAINT fk_resident_verified_by FOREIGN KEY (verified_by) REFERENCES users(id),
-  CONSTRAINT fk_resident_status_updated_by FOREIGN KEY (status_updated_by) REFERENCES users(id)
+  CONSTRAINT fk_resident_status_updated_by FOREIGN KEY (status_updated_by) REFERENCES users(id),
+  KEY idx_resident_name_dob (lastname, firstname, dob),  -- 2026-11 database review (migrate-indexes.php)
+  KEY idx_resident_natid (national_id_no),
+  KEY idx_resident_dob (dob)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -377,6 +382,78 @@ CREATE TABLE announcements (
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
+-- civil_statuses -- PROPOSED ADDITION (2026-11, defense panel; not in the
+-- approved data dictionary -- confirm with the adviser). The civil status drop-down list,
+-- edited under Settings > Civil Statuses. Records store the label itself (resident_records,
+-- officials_staffs, document_request), so renaming a status renames it on those rows.
+-- scripts/migrations/migrate-civil-statuses.php (also turns Divorced into Annulled).
+-- ---------------------------------------------------------------------
+CREATE TABLE civil_statuses (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  label VARCHAR(20) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  date_modified DATETIME NULL,
+  archive DATETIME NULL
+) ENGINE=InnoDB;
+
+INSERT INTO civil_statuses (label, sort_order) VALUES
+  ('Single', 10),
+  ('Married', 20),
+  ('Widowed', 30),
+  ('Separated', 40),
+  ('Annulled', 50);
+
+-- ---------------------------------------------------------------------
+-- religions -- PROPOSED ADDITION (2026-11, census review; not in the
+-- approved data dictionary -- confirm with the adviser). The religion drop-down list,
+-- edited under Settings > Religions. Records store the label itself (resident_records,
+-- officials_staffs), so renaming a religion renames it on those rows.
+-- scripts/migrations/migrate-religions.php. See docs/plans/RELIGION_SETTINGS_PLAN.md.
+-- ---------------------------------------------------------------------
+CREATE TABLE religions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  label VARCHAR(50) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  date_modified DATETIME NULL,
+  archive DATETIME NULL
+) ENGINE=InnoDB;
+
+INSERT INTO religions (label, sort_order) VALUES
+  ('Roman Catholic', 10),
+  ('Iglesia ni Cristo', 20),
+  ('Islam', 30),
+  ('Born Again Christian', 40),
+  ('Aglipayan', 50),
+  ('Seventh-day Adventist', 60),
+  ('Baptist', 70),
+  ('Jehovah''s Witnesses', 80),
+  ('Latter-day Saints', 90),
+  ('None', 100);
+
+-- ---------------------------------------------------------------------
+-- rejection_reasons -- PROPOSED ADDITION (2026-11, defense panel; not in the
+-- approved data dictionary -- confirm with the adviser). The quick reasons offered
+-- when rejecting a self-registration, edited under Settings > Rejection Reasons.
+-- resident_records.rejection_reason keeps the wording, so there is no foreign key.
+-- scripts/migrations/migrate-rejection-reasons.php (also seeds three reasons).
+-- ---------------------------------------------------------------------
+CREATE TABLE rejection_reasons (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  label VARCHAR(200) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  date_modified DATETIME NULL,
+  archive DATETIME NULL
+) ENGINE=InnoDB;
+
+INSERT INTO rejection_reasons (label, sort_order) VALUES
+  ('Your ID photo is unreadable.', 10),
+  ('The name on your ID does not match your registration.', 20),
+  ('Your ID is expired or not accepted.', 30);
+
+-- ---------------------------------------------------------------------
 -- blotter_reasons -- PROPOSED ADDITION (2026-10-12, per adviser; not in the
 -- approved data dictionary -- confirm with the adviser). The predefined reasons a
 -- blotter is filed under, edited under Settings > Blotter Reasons. "Other" is not a
@@ -392,6 +469,20 @@ CREATE TABLE blotter_reasons (
   date_modified DATETIME NULL,
   archive DATETIME NULL
 ) ENGINE=InnoDB;
+
+INSERT INTO blotter_reasons (label, sort_order) VALUES
+  ('Noise complaint', 10),
+  ('Physical altercation', 20),
+  ('Verbal abuse or threats', 30),
+  ('Harassment', 40),
+  ('Theft', 50),
+  ('Vandalism or damage to property', 60),
+  ('Property or boundary dispute', 70),
+  ('Debt or unpaid obligation', 80),
+  ('Family or domestic dispute', 90),
+  ('Animal-related complaint', 100),
+  ('Trespassing', 110),
+  ('Public disturbance', 120);
 
 -- ---------------------------------------------------------------------
 -- Table 4: blotters -- FROM THESIS
@@ -423,6 +514,8 @@ CREATE TABLE blotters (
   reason_id INT NULL,                       -- 2026-10-12: the chosen blotter_reasons row (NULL = "Other" or an older blotter); blotter_title keeps the wording
   status VARCHAR(20) DEFAULT 'Scheduled',   -- Active / Settled / Scheduled
   date_filed DATE,
+  fee_amount DECIMAL(10,2) NULL,            -- PROPOSED ADDITION (2026-11, defense panel G10): the filing fee the complainant paid at the counter; NULL = none collected
+  fee_paid_at DATETIME NULL,                --   when it was recorded (migrate-blotter-fee.php); counted in Revenue Records
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   date_modified DATETIME NULL,
   archive DATETIME NULL,
@@ -525,6 +618,7 @@ CREATE TABLE document_request (
   -- request is made, like dob/pob above. Erased by the docreq_released
   -- retention rule. scripts/migrations/migrate-document-details.php.
   address VARCHAR(150) NULL,             -- house no. + sitio
+  postal_code VARCHAR(10) NULL,          -- 2026-11: printed after the place on the Barangay ID (migrate-postal-code.php)
   sex VARCHAR(10) NULL,
   civil_status VARCHAR(20) NULL,
   photo_path VARCHAR(255) NULL,          -- Barangay ID: the Resident Records photo at the time (uploads/resident-ids/...)
@@ -547,7 +641,7 @@ CREATE TABLE document_request (
   revoked_at DATETIME NULL,
   revoked_by INT NULL,
   revoke_reason TEXT NULL,
-  fee_note VARCHAR(255) NULL,          -- walk-in: reason the amount was waived or changed
+  fee_note VARCHAR(255) NULL,          -- no longer filled: walk-in fees cannot be waived (f34d372)
   -- 2026-10 (adviser, not in the original data dictionary -- confirm):
   -- document_type.validity_months FROZEN at the moment this request was
   -- released (set once, in the same UPDATE that sets docreq_status to
@@ -576,7 +670,9 @@ CREATE TABLE document_request (
   CONSTRAINT fk_docreq_purpose FOREIGN KEY (purpose_id) REFERENCES document_purpose(id),
   CONSTRAINT fk_docreq_issued_by FOREIGN KEY (issued_by) REFERENCES users(id),
   CONSTRAINT fk_docreq_revoked_by FOREIGN KEY (revoked_by) REFERENCES users(id),
-  CONSTRAINT fk_docreq_signatory FOREIGN KEY (signatory_id) REFERENCES document_signatories(id)
+  CONSTRAINT fk_docreq_signatory FOREIGN KEY (signatory_id) REFERENCES document_signatories(id),
+  UNIQUE KEY uq_docreq_qr (qr_code_value),              -- 2026-11 database review (migrate-indexes.php)
+  KEY idx_docreq_paymongo (paymongo_link_id)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -688,7 +784,8 @@ CREATE TABLE user_logs (
   description TEXT NOT NULL,
   log_date DATETIME DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_logs_user FOREIGN KEY (user_id) REFERENCES users(id),
-  CONSTRAINT fk_logs_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id) ON DELETE SET NULL
+  CONSTRAINT fk_logs_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id) ON DELETE SET NULL,
+  KEY idx_logs_date (log_date)                            -- 2026-11 database review (migrate-indexes.php)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -784,7 +881,8 @@ CREATE TABLE court_reservations (
   CONSTRAINT fk_court_cancelled_by FOREIGN KEY (cancelled_by) REFERENCES users(id),
   CONSTRAINT fk_court_refunded_by FOREIGN KEY (refunded_by) REFERENCES users(id),
   UNIQUE KEY uq_court_active_slot (slot_lock),
-  UNIQUE KEY uq_court_ref_code (ref_code)
+  UNIQUE KEY uq_court_ref_code (ref_code),
+  KEY idx_court_paymongo (paymongo_link_id)              -- 2026-11 database review (migrate-indexes.php)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -859,6 +957,7 @@ CREATE TABLE survey_submissions (
   verified_date DATETIME NULL,
   date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_survey_submitter (submitted_by_resident_id),
+  INDEX idx_survey_status (verification_status),          -- 2026-11 database review (migrate-indexes.php)
   CONSTRAINT fk_survey_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id),
   CONSTRAINT fk_survey_submitter FOREIGN KEY (submitted_by_resident_id) REFERENCES resident_records(id),
   CONSTRAINT fk_survey_verifier FOREIGN KEY (verified_by) REFERENCES users(id)
@@ -891,7 +990,8 @@ CREATE TABLE survey_duplicates (
   INDEX idx_dup_submitter (submitted_by_resident_id),
   CONSTRAINT fk_dup_submitter FOREIGN KEY (submitted_by_resident_id) REFERENCES resident_records(id),
   CONSTRAINT fk_dup_match FOREIGN KEY (match_resident_id) REFERENCES resident_records(id),
-  CONSTRAINT fk_dup_resolver FOREIGN KEY (resolved_by) REFERENCES users(id)
+  CONSTRAINT fk_dup_resolver FOREIGN KEY (resolved_by) REFERENCES users(id),
+  CONSTRAINT chk_dup_json CHECK (JSON_VALID(submitted_data))  -- 2026-11 database review (migrate-indexes.php)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -1096,6 +1196,37 @@ CREATE TABLE email_log (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------
+-- id_screenings -- PROPOSED ADDITION (defense panel A3, 2026-11)
+-- One row per registration: the server-side check of the uploaded ID photo.
+-- Holds the verdict, a score and each check's short result. It never holds the
+-- text read from the ID or the ID number (only a salted hash, for the
+-- duplicate check). staff_checked_* records that a Secretary checked the PhilSys
+-- QR or the voter record by hand. Erased with the ID photo by the data retention job.
+-- Plan: docs/plans/ID_VALIDATION_PLAN.md.
+-- Not in the original data dictionary -- confirm with the adviser.
+-- ---------------------------------------------------------------------
+CREATE TABLE id_screenings (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  resident_id INT NOT NULL,
+  verdict ENUM('Looks valid','Needs attention','Not screened') NOT NULL DEFAULT 'Not screened',
+  score TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  checks JSON NULL,
+  image_hash CHAR(64) NULL,
+  idnum_hash CHAR(64) NULL,
+  engine VARCHAR(40) NOT NULL DEFAULT 'none',
+  staff_checked_by INT NULL,
+  staff_checked_at DATETIME NULL,
+  date_added DATETIME DEFAULT CURRENT_TIMESTAMP,
+  date_modified DATETIME NULL,
+  archive DATETIME NULL,
+  UNIQUE KEY uq_id_screenings_resident (resident_id),
+  INDEX idx_id_screenings_image (image_hash),
+  INDEX idx_id_screenings_idnum (idnum_hash),
+  CONSTRAINT fk_id_screenings_resident FOREIGN KEY (resident_id) REFERENCES resident_records(id),
+  CONSTRAINT fk_id_screenings_staff FOREIGN KEY (staff_checked_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
 -- login_attempts -- PROPOSED ADDITION
 -- Phase 11 (security hardening). Rate-limits both logins (staff
 -- modules/admin/login.php and resident modules/resident/login.php):
@@ -1112,7 +1243,8 @@ CREATE TABLE login_attempts (
   username VARCHAR(50) NOT NULL,
   ip_address VARCHAR(45) NOT NULL,      -- fits an IPv6 address
   attempt_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_login_attempts_lookup (username, ip_address, attempt_time)
+  INDEX idx_login_attempts_lookup (username, ip_address, attempt_time),
+  INDEX idx_login_attempts_ip (ip_address, attempt_time)  -- 2026-11 database review (migrate-indexes.php)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------

@@ -19,11 +19,14 @@ require_once __DIR__ . '/../../../includes/paymongo-helper.php'; // PAYMONGO_MIN
 require_once __DIR__ . '/../../../includes/barangay-settings.php'; // barangay_setting()
 require_once __DIR__ . '/../../../includes/court-reservations.php'; // court_reservation_fee()
 require_once __DIR__ . '/../../../includes/document-validity.php'; // DOCREQ_VALIDITY_MAX_MONTHS, docreq_validity_presets()
+require_once __DIR__ . '/../../../includes/document-walkin.php'; // docreq_walkin_copy_fee_centavos()
 
 require_permission('document_settings.fees');
 
 $doc_types = $pdo->query('SELECT id, doctype_name, fee_amount, validity_months FROM document_type ORDER BY id')->fetchAll();
 $court_fee = court_reservation_fee();
+$blotter_fee = blotter_fee_centavos() / 100;
+$walkin_fee = docreq_walkin_copy_fee_centavos() / 100;
 
 $paymongo_min = PAYMONGO_MIN_AMOUNT_CENTAVOS / 100;
 $paymongo_ready = paymongo_is_configured();
@@ -120,7 +123,7 @@ $peso = fn (float $n): string => number_format($n, 2, '.', '');
             <div class="main-content">
                 <div class="page-header">
                     <h1>Fees &amp; Validity</h1>
-                    <p class="text-muted">What residents pay for each document and the court, and how long an issued document stays valid. Changes apply right away and are recorded in the Audit Trail.</p>
+                    <p class="text-muted">What residents pay online for each document and the court, the walk-in fee per copy, the blotter fee, and how long an issued document stays valid. Changes apply right away and are recorded in the Audit Trail.</p>
                 </div>
 
                 <?php if ($message): ?>
@@ -230,6 +233,64 @@ $peso = fn (float $n): string => number_format($n, 2, '.', '');
                                             </span>
                                         </td>
                                         <td data-label="Online booking"><span data-fee-status></span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="fees-section">
+                        <h2>Walk-in documents</h2>
+                        <p class="text-muted">What a document issued at the counter costs per copy, whatever the document. Staff cannot change or waive it on the Walk-in Issuance form. The fees above are what residents pay online.</p>
+                        <div class="table-container">
+                            <table class="fees-table">
+                                <thead>
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Fee per copy</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr data-walkin-row data-name="Walk-in">
+                                        <td>Walk-in document</td>
+                                        <td data-label="Fee per copy">
+                                            <span class="input-affix">
+                                                <span>₱</span>
+                                                <input type="number" step="0.01" min="0" class="form-input"
+                                                       name="walkin_copy_fee" aria-label="Walk-in fee per copy"
+                                                       value="<?= esc($peso($walkin_fee)) ?>"
+                                                       data-fee data-initial="<?= esc($peso($walkin_fee)) ?>" required>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="fees-section">
+                        <h2>Blotter</h2>
+                        <p class="text-muted">Paid by the complainant at the counter, in cash, on a blotter that needs it. Staff tick it on the blotter record, and it is counted in Revenue Records.</p>
+                        <div class="table-container">
+                            <table class="fees-table">
+                                <thead>
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Fee</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr data-blotter-row data-name="Blotter">
+                                        <td>Blotter</td>
+                                        <td data-label="Fee">
+                                            <span class="input-affix">
+                                                <span>₱</span>
+                                                <input type="number" step="0.01" min="0" class="form-input"
+                                                       name="blotter_fee" aria-label="Blotter fee"
+                                                       value="<?= esc($peso($blotter_fee)) ?>"
+                                                       data-fee data-initial="<?= esc($peso($blotter_fee)) ?>" required>
+                                            </span>
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>

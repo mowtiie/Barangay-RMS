@@ -65,13 +65,14 @@ function survey_field_labels(): array
         'civil_status'   => 'Civil status',
         'religion'       => 'Religion',
         'nationality'    => 'Nationality',
-        'pob_city'       => 'City/municipality of birth',
-        'pob_province'   => 'Province of birth',
+        'pob_city'       => 'Place of Birth (City/Municipality)',
+        'pob_province'   => 'Place of Birth (Province)',
         'contact_no'     => 'Contact number',
         'national_id_no' => 'Government ID number',
         'sitio'          => 'Sitio',
         'occupation'     => 'Occupation',
         'house_no'       => 'House number',
+        'postal_code'    => 'Postal code',
         'voter_status'   => 'Voter status',
         'precinct_no'    => 'Precinct number',
     ];
@@ -112,7 +113,7 @@ function survey_update_fields(array $data): array
     $extras = census_extra_labels();
     return array_values(array_filter(
         array_keys(survey_field_labels()),
-        static fn (string $f) => !array_key_exists($f, $extras) || array_key_exists($f, $data)
+        static fn (string $f) => (!array_key_exists($f, $extras) && $f !== 'postal_code') || array_key_exists($f, $data)
     ));
 }
 
@@ -151,10 +152,10 @@ function survey_head_conflict(PDO $pdo, array $data, ?array $match = null): ?str
  *
  * @return array{0: string[], 1: array} [errors, cleaned data]
  */
-function validate_survey_input(array $post, ?string $current_sitio = null): array
+function validate_survey_input(array $post, ?string $current_sitio = null, bool $full_record = true, array $require = []): array
 {
     global $pdo;
-    $errors = [];
+    [$post, $errors] = census_resolve_other_choices($post);
     $d = [];
 
     $d['firstname'] = trim($post['firstname'] ?? '');
@@ -165,16 +166,19 @@ function validate_survey_input(array $post, ?string $current_sitio = null): arra
     $d['civil_status'] = trim($post['civil_status'] ?? '') ?: null;
     $d['religion'] = trim($post['religion'] ?? '') ?: null;
     $d['nationality'] = trim($post['nationality'] ?? '') ?: null;
-    [$pob_errors, $d['pob_city'], $d['pob_province']] = pob_validate($post);
+    [$pob_errors, $d['pob_city'], $d['pob_province']] = pob_validate($post, in_array('pob', $require, true));
     $errors = array_merge($errors, $pob_errors);
     $d['contact_no'] = trim($post['contact_no'] ?? '') ?: null;
     $d['national_id_no'] = trim($post['national_id_no'] ?? '') ?: null;
     [$d['sitio'], $sitio_error] = sitio_resolve($pdo, $post['sitio'] ?? '', $current_sitio);
     if ($sitio_error) {
         $errors[] = $sitio_error;
+    } elseif ($full_record && $d['sitio'] === null) {
+        $errors[] = 'Please choose a sitio.';
     }
     $d['occupation'] = trim($post['occupation'] ?? '') ?: null;
     $d['house_no'] = trim($post['house_no'] ?? '') ?: null;
+    $d['postal_code'] = trim($post['postal_code'] ?? '') ?: null;
     $d['voter_status'] = trim($post['voter_status'] ?? '') ?: null;
     $d['precinct_no'] = trim($post['precinct_no'] ?? '') ?: null;
 
@@ -193,6 +197,7 @@ function validate_survey_input(array $post, ?string $current_sitio = null): arra
         input_text_error('Nationality', $d['nationality']),
         input_text_error('Sitio', $d['sitio']),
         input_text_error('House number', $d['house_no']),
+        input_postal_error($d['postal_code']),
         input_text_error('Precinct number', $d['precinct_no']),
         input_text_error('Occupation', $d['occupation'], INPUT_OCCUPATION_MAX),
     ] as $problem) {
@@ -206,10 +211,26 @@ function validate_survey_input(array $post, ?string $current_sitio = null): arra
     } else {
         $d['contact_no'] = $contact;
     }
-    if ($d['gender'] !== null && !in_array($d['gender'], GENDERS, true)) {
+    if ($full_record) {
+        $errors = array_merge($errors, input_voter_errors($d['dob'], $d['voter_status'], $d['precinct_no']));
+        if ($d['religion'] === null) {
+            $errors[] = 'Religion is required. Enter "' . RELIGION_NONE . '" if the person has no religion (for example a newborn).';
+        }
+        if ($d['nationality'] === null) {
+            $errors[] = 'Nationality is required.';
+        }
+        if ($d['postal_code'] === null) {
+            $errors[] = 'Postal code is required.';
+        }
+    }
+    if ($d['gender'] === null) {
+        $errors[] = 'Please choose a gender.';
+    } elseif (!in_array($d['gender'], GENDERS, true)) {
         $errors[] = 'Invalid gender selected.';
     }
-    if ($d['civil_status'] !== null && !in_array($d['civil_status'], CIVIL_STATUSES, true)) {
+    if ($d['civil_status'] === null) {
+        $errors[] = 'Please choose a civil status.';
+    } elseif (!in_array($d['civil_status'], CIVIL_STATUSES, true)) {
         $errors[] = 'Invalid civil status selected.';
     }
     if ($d['voter_status'] !== null && !in_array($d['voter_status'], SURVEY_VOTER_STATUSES, true)) {
@@ -220,6 +241,21 @@ function validate_survey_input(array $post, ?string $current_sitio = null): arra
     [$census_errors, $census] = census_extra_validate($post);
     $errors = array_merge($errors, $census_errors);
     $d = array_merge($d, $census);
+
+    // Extra rules for a form that collects the roster in the field (BHW intake): $require may hold 'pob' (handled above), 'education',
+    // 'employment' (from age 15) and 'role'.
+    if (in_array('education', $require, true) && $d['educational_attainment'] === null) {
+        $errors[] = 'Please choose the highest education reached. Choose "No formal education" if the person has not started school.';
+    }
+    if (in_array('role', $require, true) && $d['position_in_family'] === null) {
+        $errors[] = 'Please choose the role in the family.';
+    }
+    if (in_array('employment', $require, true) && $d['employment_status'] === null && $d['dob'] !== null && input_dob_error($d['dob']) === null) {
+        $age = (new DateTime($d['dob']))->diff(new DateTime('today'))->y;
+        if ($age >= 15) {
+            $errors[] = 'Please choose an employment status.';
+        }
+    }
 
     return [$errors, $d];
 }
@@ -374,16 +410,19 @@ function find_matching_resident(PDO $pdo, array $data): ?array
     $conditions = [];
     $params = [];
 
+    // Plain column comparisons so idx_resident_name_dob / idx_resident_natid can be used (wrapping a column in LOWER() or
+    // TRIM() forces a read of every row). The collation already ignores case and trailing spaces; leading spaces in stored
+    // values are trimmed by scripts/migrations/migrate-indexes.php, and every form trims on save.
     if (!empty($data['firstname']) && !empty($data['lastname']) && !empty($data['dob'])) {
-        $conditions[] = '(LOWER(TRIM(firstname)) = ? AND LOWER(TRIM(lastname)) = ? AND dob = ?)';
-        $params[] = mb_strtolower(trim($data['firstname']));
-        $params[] = mb_strtolower(trim($data['lastname']));
+        $conditions[] = '(lastname = ? AND firstname = ? AND dob = ?)';
+        $params[] = trim($data['lastname']);
+        $params[] = trim($data['firstname']);
         $params[] = $data['dob'];
     }
 
     if (!empty($data['national_id_no'])) {
-        $conditions[] = "(national_id_no IS NOT NULL AND national_id_no <> '' AND UPPER(TRIM(national_id_no)) = ?)";
-        $params[] = mb_strtoupper(trim($data['national_id_no']));
+        $conditions[] = '(national_id_no = ?)';
+        $params[] = trim($data['national_id_no']);
     }
 
     if (empty($conditions)) {
@@ -531,21 +570,21 @@ function survey_photo_promote(?string $relativePath): ?string
 }
 
 /** The optional photo field, shared by the resident survey and the BHW intake form. */
-function render_survey_photo_field(string $who = 'your'): void
+function render_survey_photo_field(string $who = 'your', bool $bare = false): void
 { ?>
-    <fieldset class="survey-photo">
-        <legend>ID photo (optional)</legend>
+    <<?= $bare ? 'div' : 'fieldset' ?> class="survey-photo<?= $bare ? ' survey-photo--bare' : '' ?>">
+        <?php if (!$bare): ?><legend>ID photo (optional)</legend><?php endif; ?>
         <p class="text-muted" style="margin-top:0;">
-            Used for <?= esc($who) ?> Barangay ID once barangay staff have checked it. A clear, recent photo of
-            the face only: plain light background, facing the camera, no hat or sunglasses, no filters.
-            JPG, PNG, or WebP, up to <?= (int) (MAX_UPLOAD_SIZE / 1024 / 1024) ?> MB.
+            For <?= esc($who) ?> Barangay ID. A clear, recent face photo on a plain light background, no hat or filters.
+            JPG, PNG or WebP, up to <?= (int) (MAX_UPLOAD_SIZE / 1024 / 1024) ?> MB.
         </p>
         <div class="survey-photo__row">
             <img class="survey-photo__preview" alt="" data-photo-preview hidden>
             <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" capture="user" data-photo-input>
         </div>
-    </fieldset>
+    </<?= $bare ? 'div' : 'fieldset' ?>>
     <style>
+        .survey-photo--bare { border: 0; padding: 0; margin: 0 0 var(--spacing-16); }
         .survey-photo { border: 1px solid var(--color-border); border-radius: var(--border-radius-md); padding: var(--spacing-12) var(--spacing-16); margin: 0 0 var(--spacing-16); }
         .survey-photo legend { font-weight: var(--font-weight-bold); padding: 0 var(--spacing-4); }
         .survey-photo__row { display: flex; gap: var(--spacing-16); align-items: center; flex-wrap: wrap; }

@@ -38,6 +38,11 @@ $filters = report_filters([
             'unrecorded'     => 'Not recorded',
         ],
     ],
+    'vaccine_brand' => [
+        'type'    => 'select',
+        'label'   => 'Vaccine brand',
+        'options' => VACCINE_BRANDS,
+    ],
     'sitio' => [
         'type'    => 'select',
         'label'   => 'Sitio',
@@ -54,13 +59,13 @@ $filters = report_filters([
         'column' => $age_expr,
     ],
     'age_group' => report_age_band_filter($age_expr),
-], ['more' => ['recorded', 'gender', 'age']]);
+], ['more' => ['recorded', 'gender', 'age', 'vaccine_brand']]);
 
 $where  = $active_scope . $filters['sql'];
 $params = $filters['params'];
 
 $stmt = $pdo->prepare(
-    "SELECT id, firstname, midname, lastname, dob, $age_expr AS age, gender, sitio, contact_no, vaccination_status
+    "SELECT id, firstname, midname, lastname, dob, $age_expr AS age, gender, sitio, contact_no, vaccination_status, vaccine_date, vaccine_brand
      FROM resident_records
      WHERE $where
      ORDER BY vaccination_status IS NULL, vaccination_status DESC, lastname, firstname"
@@ -83,7 +88,7 @@ foreach ($residents as $r) {
 $summary = 'Fully vaccinated: ' . $counts['full'] . ' · Partially: ' . $counts['partial']
          . ' · Not vaccinated: ' . $counts['none'] . ' · Not recorded: ' . $counts['unrecorded'];
 
-$columns = ['First Name', 'Middle Name', 'Last Name', 'DOB', 'Age', 'Gender', 'Sitio', 'Contact Number', 'Vaccination Status'];
+$columns = ['First Name', 'Middle Name', 'Last Name', 'DOB', 'Age', 'Gender', 'Sitio', 'Contact Number', 'Vaccination Status', 'Vaccine Brand', 'Date of Latest Dose'];
 $rows = [];
 $ids = [];   // resident id behind each row: lets the Name column link to the record
 foreach ($residents as $r) {
@@ -98,6 +103,8 @@ foreach ($residents as $r) {
         $r['sitio'] ?? '',
         $r['contact_no'] ?? '',
         $r['vaccination_status'] === null ? 'Not recorded' : (VACCINATION_LABELS[(int) $r['vaccination_status']] ?? 'Not recorded'),
+        $r['vaccine_brand'] ?? '',
+        $r['vaccine_date'] ? format_date($r['vaccine_date']) : '',
     ];
 }
 

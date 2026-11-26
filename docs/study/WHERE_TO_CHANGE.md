@@ -5,7 +5,7 @@ Use this page as a lookup. Read `STACK_MAP.md` first.
 
 ## The 60-second method
 
-1. **Look at what is on screen.** Copy the exact visible text, such as `+ Add Resident`.
+1. **Look at what is on screen.** Copy the exact visible text, such as `+ Add Household`.
 2. **Search the whole project for it:** in VS Code press `Ctrl+Shift+F`, paste the text, search.
 3. **Read the match.** It is in one of four kinds of place:
    - HTML inside a `.php` page: change it right there.
@@ -51,12 +51,12 @@ If searching for the text finds nothing, search for the **URL part** instead (fo
 
 ### A. A button label (list page)
 
-`modules/admin/residents/index.php`
+`modules/admin/households/index.php`
 ```php
 // before
-'add'    => ['label' => '+ Add Resident', 'href' => 'form.php'],
+'add'    => ['label' => '+ Add Household', 'href' => 'form.php'],
 // after
-'add'    => ['label' => '+ New Resident', 'href' => 'form.php'],
+'add'    => ['label' => '+ New Household', 'href' => 'form.php'],
 ```
 
 ### B. A column heading

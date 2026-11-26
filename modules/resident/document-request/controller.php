@@ -117,7 +117,7 @@ function handle_submit(array $resident): void
         if ($block !== null) {
             $errors[] = $block['kind'] === 'awaiting'
                 ? "You already have this request waiting for payment (ref {$block['ref']}). Complete or cancel it from My Documents first."
-                : "You already have a valid {$doc_name} for this purpose (ref {$block['ref']}) with copies left. Print another copy from My Documents instead.";
+                : "You already have a valid {$doc_name} for this purpose (ref {$block['ref']}). Open it from My Documents to print it again.";
         }
     }
 
@@ -138,15 +138,15 @@ function handle_submit(array $resident): void
         $pdo->prepare(
             'INSERT INTO document_request
                 (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
-                 dob, pob_city, pob_province, address, sex, civil_status, photo_path, emergency_name, emergency_contact,
+                 dob, pob_city, pob_province, address, postal_code, sex, civil_status, photo_path, emergency_name, emergency_contact,
                  email, contactno, docreq_status, docreq_purpose, purpose_id,
                  transac_status, fee_charged, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
         )->execute([
             $ref_code, $resident_id, DOCREQ_CHANNEL_ONLINE, $doc_type, $free ? null : $paymongo_id,
             $resident['firstname'], $resident['midname'] ?: null, $resident['lastname'], $resident['dob'] ?: null,
             $resident['pob_city'] ?: null, $resident['pob_province'] ?: null,
-            $details['address'], $details['sex'], $details['civil_status'], $details['photo_path'], $emergency_name, $emergency_contact,
+            $details['address'], $details['postal_code'], $details['sex'], $details['civil_status'], $details['photo_path'], $emergency_name, $emergency_contact,
             $resident['email'] ?: null,
             $resident['contact_no'] ?: null, docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT),
             $purpose_text, $purpose_id, DOCREQ_TRANSAC_PENDING, money_string($fee),
@@ -179,28 +179,23 @@ function handle_submit(array $resident): void
         log_resident_activity($resident_id, "Issued document request {$ref_code} (#{$id}) (no fee)");
         redirect(
             BASE_URL . '/modules/resident/document-request/view.php?id=' . $id,
-            "Your {$doc_name} is ready (reference {$ref_code}). Print your copies below.",
+            "Your {$doc_name} is ready (reference {$ref_code}). Print it below.",
             'success'
         );
     }
 
-    $link = create_payment_link($fee, $doc_name . ' fee - ' . BARANGAY_NAME . ' (Ref ' . $ref_code . ')', $ref_code);
+    $view_url = APP_BASE_URL . '/modules/resident/document-request/view.php?id=' . $id;
+    $link = create_checkout_session($fee, $doc_name . ' fee - ' . BARANGAY_NAME . ' (Ref ' . $ref_code . ')', $ref_code, $view_url, $view_url);
     if (!empty($link['ok'])) {
         $pdo->prepare('UPDATE document_request SET paymongo_link_id = ?, paymongo_checkout_url = ?, date_modified = NOW() WHERE id = ?')
-            ->execute([$link['link_id'], $link['checkout_url'], $id]);
-        // To the request page, not straight to PayMongo: Links has no return
-        // URL, so its "Complete payment" button opens checkout in a new tab
-        // and this tab is where the resident sees the document appear.
-        redirect(
-            BASE_URL . '/modules/resident/document-request/view.php?id=' . $id,
-            "Request saved (reference {$ref_code}). Pay " . peso($fee / 100) . ' below and your document is issued as soon as the payment goes through.',
-            'success'
-        );
+            ->execute([$link['session_id'], $link['checkout_url'], $id]);
+        // Straight to PayMongo in this tab; its success and cancel links return to view.php, which waits for the webhook.
+        redirect($link['checkout_url']);
     }
 
     // No pay-at-the-counter fallback (plan D1): remove it rather than leave
     // an unpaid request that would block a retry under the duplicate rule.
-    error_log("Resident document request #{$id} (ref {$ref_code}): PayMongo link creation failed  " . ($link['error'] ?? 'unknown') . '. Request removed.');
+    error_log("Resident document request #{$id} (ref {$ref_code}): PayMongo checkout creation failed  " . ($link['error'] ?? 'unknown') . '. Request removed.');
     $pdo->prepare('DELETE FROM document_request WHERE id = ? AND docreq_status = ?')
         ->execute([$id, docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT)]);
     log_resident_activity($resident_id, "Document request {$ref_code} (#{$id}) withdrawn automatically: online payment could not be started");
@@ -252,7 +247,7 @@ function handle_print_copy(int $resident_id): void
             $pdo->rollBack();
         }
         error_log('Resident print copy failed: ' . $e->getMessage());
-        redirect($view, 'Something went wrong. Please try again; no copy was used.', 'error');
+        redirect($view, 'Something went wrong. Please try again.', 'error');
     }
 
     log_resident_activity($resident_id, "Printed copy {$copy_no} of document request {$r['ref_code']} (#{$id})");

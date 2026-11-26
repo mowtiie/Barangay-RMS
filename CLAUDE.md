@@ -28,8 +28,8 @@ scope from memory or ask to have the thesis re-pasted.
 | **System Administrator** | **IT role only, NOT a super-user** (adviser revision 2026-09): staff user accounts (2.8.1), Backup & Restore (2.8.3), and the Audit Trail report (read  for troubleshooting). **No** access to any resident / household / blotter / document / revenue / officials record, resident verification, census review, announcements, or the operational reports. |
 | **Barangay Chairman** | Everything the Secretary can do, **plus** Barangay Employee records and the Audit Trail report. **No** user accounts, **no** backup/restore. |
 | **Barangay Secretary** | Resident/household/blotter/document/revenue records, resident verification, census review, the five operational reports, announcements, court reservations. **No** Officials records, **no** Audit Trail, **no** system config. Verifies and finalizes resident data that BHWs collect. Sees Census Round progress but does **not** do Field Work or mark households counted (BHW only, 2026-10-23); approves the member changes a visit proposes. |
-| **Barangay Health Worker (BHW)** | Data-collection modules only (and, 2026-10-12, a read-only resident record, `residents.detail`, limited to the roster fields (no contact details, ID number, voter or health records) and to residents of the households the BHW covers in the open round, opened from a household's member list; not in the approved role table, confirm with the adviser): Census intake + review, and (2026-10, to take work off the Secretary) **Household Records view/add/edit** (not archive). Intake can pin a household and add its members in a row ("Save and add another member"). Also (2026-10-09, household roster work): marks households counted in a **Census Round** (`survey_rounds.view/mark`; scheduling a round is the Chairman only, closing it the Chairman or Head BHW (2026-10-12)), enters and submits the quarterly **CBMR** (`cbmr.view/edit/submit`; totals only, no per-person health data), and can open two reports, **Household Composition** and **Educational Attainment** (the ALS list). **No** document processing, the other operational reports, system config, or audit trail. *None of this is in the approved role table: the user reported on 2026-10-09 that the adviser approved it, but no document is on file, so confirm before defense.* |
-| **Resident** | Public portal: register (GPS + gov-ID verification), request documents, track requests, reserve the court, take the census, view announcements, use the chatbot. |
+| **Barangay Health Worker (BHW)** | Data-collection modules only (and, 2026-10-12, a read-only resident record, `residents.detail`, limited to the roster fields (no contact details, ID number, voter or health records) and to residents of the households the BHW covers in the open round, opened from a household's member list; not in the approved role table, confirm with the adviser): Census intake + review, and (2026-10, to take work off the Secretary) **Household Records view/add/edit** (not archive). Intake can pin a household and add its members in a row ("Save and add another member"). Also (2026-10-09, household roster work): marks households counted in a **Census Round** (`survey_rounds.view/mark`; scheduling a round is the Chairman only, closing it the Chairman or Head BHW (2026-10-12)), enters and submits the quarterly **CBMR** (`cbmr.view/edit/submit`; totals only, no per-person health data), and can open two reports, **Household Composition** and **Educational Attainment** (the ALS list). **No** document processing, the other operational reports, system config, or audit trail. *None of this is in the approved role table: the user reported on 2026-10-09 that the adviser approved it, but no document is on file, so confirm before defense.* Also (2026-11, user decision) sets up a website account for a household member during **Field Work** (`census_account.register`, `survey-rounds/account.php`; a child needs a guardian's name and consent). From the household's intake the BHW searches that household's members first; someone not found can be added with a record and account at once (`new-member.php`, no Secretary review of that record). Not in the approved role table, confirm with the adviser. |
+| **Resident** | Public portal: register (gov-ID verification), request documents, track requests, reserve the court, take the census, view announcements, use the chatbot. |
 
 Every new endpoint/page: gate it explicitly, never rely on hiding a menu
 link. For an **operational module** (records, services, reports), add a
@@ -38,8 +38,8 @@ gate with `require_permission('module.action')` (page top, and the top
 of each controller `case`). Only the Administrator-fixed things
 (Staff Accounts, Role Permissions, Backup & Restore, Audit Trail) use
 `require_role([...])`. There is no dashboard  after login (and anywhere
-that used to point at one) staff go to `admin_landing_url()`, the first
-nav item their role can open (`includes/admin-sidebar.php`).
+that used to point at one) staff go to `admin_landing_url()`, their own
+My Profile page for every role (`includes/admin-sidebar.php`).
 
 > REVISION (2026-09, per adviser): the System Administrator was previously
 > "everything, all modules." The adviser required that the Administrator
@@ -81,9 +81,10 @@ documents, that's stale  the four above are canonical.
 **2.0 Record Management System**  Chairman + Secretary do the records
 work here; the System Administrator does NOT (see the role table above).
 - 2.1 Barangay Employee Records (formerly Officials & Staff, renamed 2026-10 per adviser)  Chairman only
-- 2.2 Resident Records  Chairman + Secretary
-  - 2.2.1 Resident Verification (staff queue: ID + GPS review, approve/reject)
+- 2.2 Resident Records  Chairman + Secretary. **No Add** (2026-11, user decision): residents enter through Census Review, BHW Field Work or Walk-in Registration; the proposal says add/update/archive, confirm with the adviser.
+  - 2.2.1 Resident Verification (staff queue: ID review, approve/reject)
   - 2.2.2 Census Review & BHW Intake (staff review, Verify & Merge)
+- 2.2.3 Walk-in Registration *(new, 2026-11, defense panel G7)*  own module (`modules/admin/walk-in-registration/`, `resident_walkin.register`, Chairman + Secretary): registers a resident at the hall, Verified at once, temporary password + forced change at first login (`resident_records.must_change_password`, not in the approved data dictionary, confirm with adviser)
 - 2.3 Document Request (Walk-in Issuance + Issued Documents, QR generation)  Chairman + Secretary
   > REVISION (2026-10, per adviser): no staff review  online requests
   > issue instantly (free, or when PayMongo confirms payment), walk-ins
@@ -114,7 +115,7 @@ work here; the System Administrator does NOT (see the role table above).
 - 2.6 Revenue Records  **separate module**, transactions tied to document fees  Chairman + Secretary
 - 2.6.1 Document Fee Settings *(new, 2026-09)*  the **Chairman** (`document_settings.fees`,
   2026-10-12 least-privilege review; the Secretary keeps Document Purposes) sets the
-  peso fee for each of the four documents and the court reservation fee,
+  peso fee for each of the four documents (₱50 online by default), the court reservation fee (₱100), the walk-in fee per copy (₱10, whatever the document; staff cannot change or waive it, and E-Wallet or Bank Transfer at the counter goes through a PayMongo checkout) and the blotter fee (₱15 by default, counted in Revenue Records when ticked on a blotter),
   previously hardcoded constants. Shown to staff as "Fees". Not the
   System Administrator  resident-facing service content, not IT config.
 - 2.7 Reports  Population, Gender List, Voter Status, Vaccination, Employment, Senior Citizen, Deceased Residents, Blotter (Chairman + Secretary);
@@ -170,9 +171,10 @@ work here; the System Administrator does NOT (see the role table above).
   (`includes/host-split.php`). Blank = one host (local dev). Not in the
   approved proposal, confirm with adviser.
 - 2.8.7 Data Retention Periods and 2.6.2 Document Purposes are Settings pages (see MODULE_SPEC); the 2.2.1 to 2.3.3, 2.5.2, 2.6.2, 2.8.7 numbers are not in the approved spec, confirm with the adviser.
-- Downtime copy (2026-10, per adviser): `.env` `READ_ONLY_MODE=1` makes a laptop copy at the hall lookups only when the
-  internet is down (`includes/read-only.php`, `scripts/tools/downtime-restore.php`, `docs/guides/DOWNTIME_COPY.md`). Never set on
-  the live site. Not in the approved proposal, confirm with the adviser.
+- Registration location check (GPS point, Balibago boundary map, Location column): **removed 2026-11, per the defense panel** (`docs/plans/DEFENSE_FEEDBACK_PLAN.md` A4, D3). Residents are verified by ID photo and email code only. The written paper still describes it; confirm with the adviser.
+- Downtime copy: **removed 2026-11, per the defense panel** (`docs/plans/DEFENSE_FEEDBACK_PLAN.md` G9, D2). The written paper still describes it as 2.6.4; confirm with the adviser.
+- 2.8.9 Religions *(new, 2026-11, census review)*  Chairman/Secretary edit the religion drop-down (`religions.edit`, `modules/admin/religions/`,
+  `includes/religions.php`); "Other (please specify)" keeps typed answers. The `religions` table is not in the approved data dictionary, confirm with adviser.
 - 2.8.6 Sitios *(new, 2026-10)*  Chairman/Secretary manage the barangay's
   list of sitios (`barangay_settings.edit`); every sitio field is a drop-down
   of it (`includes/sitios.php`, `sitio_resolve()` validates). The `sitios`

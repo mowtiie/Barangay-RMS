@@ -3,7 +3,7 @@ import sys, re, random, datetime
 from tl import *
 from suite_crud import RES, letters, listed, login
 from suite_resident import resident_login, submit_request
-from suite_register import register, email_confirm
+from suite_register import register
 from suite_docs import issue
 from suite_court import book, day
 from suite_survey import intake
@@ -113,7 +113,7 @@ def i1(i):
         n_ = sql1("select count(*) from user_logs where resident_id=%d or description like '%%%s%%'" % (st['rid'], st['ref']))
         return n_ != '0'
 
-    return steps(('register with email code, ID and location', reg), ('registration appears in the Secretary\'s queue', bell), ('Secretary approves', approve), ('resident logs in with a one-time code', login_code),
+    return steps(('register with an ID and the email code', reg), ('registration appears in the Secretary\'s queue', bell), ('Secretary approves', approve), ('resident logs in with a one-time code', login_code),
                  ('resident requests a document', request), ('payment confirmed by PayMongo', pay), ('resident prints a copy', print_copy), ('anyone verifies the QR code', verify_qr),
                  ('payment appears in Revenue Records', revenue), ('the actions are in the audit trail', audit))
 
@@ -221,7 +221,7 @@ def i4(i):
     st = {}
     sec = login('mock.secretary')
     dt = (i % 4) + 1
-    fee = {1: 150, 2: 100, 3: 150, 4: 100}[dt]
+    fee = float(sql1("select setting_value from barangay_settings where setting_key='walkin_copy_fee'") or 10)   # a walk-in costs the walk-in fee per copy (1 copy here)
 
     def go():
         st['rev0'] = float(sql1("select coalesce(sum(amount),0) from transactions"))
@@ -339,7 +339,7 @@ def i6(i):
         sec = login('mock.secretary')
         r = sec.get('/modules/admin/households/form.php')
         fm = find_form(r.text, 'action=add')
-        sec.post('/modules/admin/households/' + fm['action'], form_data(fm, household_number=marker, address='x', sitio=SITIOS[0]), follow=False)
+        sec.post('/modules/admin/households/' + fm['action'], form_data(fm, household_number=marker, address='x', sitio=SITIOS[0], usual_residents='2'), follow=False)
         return sql1("select count(*) from households where household_number='%s'" % marker) == '1'
 
     def restore():

@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -I docs/thesis/dictionary/dict_check.py*)",
+      "Bash(python -I docs/thesis/dictionary/dict_build.py*)",
+      "Bash(python -I docs/thesis/paper-index/check_index.py*)",
+      "Bash(python -I docs/thesis/paper-index/build_index.py*)",
+      "Bash(py -3 -I docs/thesis/dictionary/dict_check.py*)",
+      "Bash(py -3 -I docs/thesis/dictionary/dict_build.py*)",
+      "Bash(py -3 -I docs/thesis/paper-index/check_index.py*)",
+      "Bash(py -3 -I docs/thesis/paper-index/build_index.py*)"
+    ]
+  }
+}

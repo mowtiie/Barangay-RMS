@@ -1,0 +1,10 @@
+# Resident Records photos (and census ID photos staff approved), personal data under RA 10173. Denies EVERY direct
+# request; pages embed a photo as a data: URI read off disk after their own permission check (resident_photo_data_uri()
+# in includes/helpers.php). Same both-syntax block as uploads/id-verification/.htaccess.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

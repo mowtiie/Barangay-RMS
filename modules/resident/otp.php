@@ -1,9 +1,9 @@
 <?php
 /**
  * JSON, POST-only, CSRF-checked. The login code step (after login.php accepts the password):
- * action=verify (code, remember) and action=resend (channel=email|sms). The registration email box in
- * register.php: action=register_send (email) and action=register_verify (email, code). All logic is in
- * includes/otp.php.
+ * action=verify (code, remember) and action=resend (channel=email|sms). The registration confirm page
+ * (register-confirm.php): action=register_confirm (code) and action=register_resend. The logic is in
+ * includes/otp.php and includes/resident-registration.php.
  */
 
 require_once __DIR__ . '/../../includes/init.php';
@@ -18,15 +18,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $action = $_POST['action'] ?? '';
 
-if ($action === 'register_send' || $action === 'register_verify') {
+if ($action === 'register_confirm' || $action === 'register_resend') {
     if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
         echo json_encode(['ok' => false, 'error' => 'Your session expired. Please refresh the page and try again.']);
         exit;
     }
-    $email = (string) ($_POST['email'] ?? '');
-    echo json_encode($action === 'register_send'
-        ? otp_register_send($pdo, $email)
-        : otp_register_verify($pdo, $email, (string) ($_POST['code'] ?? '')));
+    echo json_encode($action === 'register_confirm'
+        ? register_pending_confirm($pdo, (string) ($_POST['code'] ?? ''))
+        : register_pending_send_code($pdo));
     exit;
 }
 

@@ -243,12 +243,12 @@ def run_settings():
             d = form_data(fm, **{'fee[1]': str(newfee)})
             cha.post('/modules/admin/document-settings/' + fm['action'], d, follow=False)
             db = sql1("select fee_amount from document_type where id=1")
-            walkin = sec.get('/modules/admin/document-requests/walkin.php').text
+            staff = cha.get('/modules/admin/document-settings/index.php').text   # the walk-in form shows only the walk-in fee per copy
             res = c.get('/modules/resident/document-request/index.php?tab=request').text
-            return float(db) == float(newfee) and ('%d.00' % newfee) in walkin and ('%d.00' % newfee) in res, 'fee %s; shown to staff %s; shown to resident %s' % (db, ('%d.00' % newfee) in walkin, ('%d.00' % newfee) in res)
+            return float(db) == float(newfee) and ('%d.00' % newfee) in staff and ('%d.00' % newfee) in res, 'fee %s; shown to staff %s; shown to resident %s' % (db, ('%d.00' % newfee) in staff, ('%d.00' % newfee) in res)
         return f
     n, p, notes = check([fee(i) for i in range(5)])
-    RES.record(mod, 'Change a document fee', 'The new fee is saved and shown on the walk-in and resident forms', n, p, notes)
+    RES.record(mod, 'Change a document fee', 'The new fee is saved and shown on the Fees page and the resident form', n, p, notes)
 
     def bad_fee(i):
         def f():

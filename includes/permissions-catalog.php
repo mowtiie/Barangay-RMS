@@ -26,18 +26,19 @@ require_once __DIR__ . '/constants.php';
  */
 function permission_modules(): array
 {
-    $crud = ['view' => 'View & search', 'add' => 'Add', 'edit' => 'Edit', 'archive' => 'Archive'];
+    $crud = ['view' => 'View and search', 'add' => 'Add', 'edit' => 'Edit', 'archive' => 'Archive'];
 
     return [
         // ---- Records -------------------------------------------------
         'residents' => [
-            'label'   => 'Resident Records',
+            'label'   => 'Residents',
             'group'   => 'Records',
             'route'   => '/modules/admin/residents/index.php',
-            'actions' => $crud + ['weed' => 'Weed out (mark deceased / moved-out)', 'detail' => "Open a resident's full record (read-only)"],
+            // No Add: a resident enters through Census Review, BHW intake or Walk-in Registration (2026-11, user decision).
+            'actions' => ['view' => $crud['view'], 'edit' => $crud['edit'], 'archive' => $crud['archive'], 'weed' => 'Mark as deceased or moved out', 'detail' => "View a resident's record (read-only)"],
         ],
         'households' => [
-            'label'   => 'Household Records',
+            'label'   => 'Households',
             'group'   => 'Records',
             'route'   => '/modules/admin/households/index.php',
             'actions' => $crud,
@@ -49,13 +50,13 @@ function permission_modules(): array
             'actions' => $crud,
         ],
         'dispute_settlements' => [
-            'label'   => 'Dispute Settlement',
+            'label'   => 'Dispute Settlement Records',
             'group'   => 'Records',
             'route'   => '/modules/admin/dispute-settlements/index.php',
             'actions' => $crud,
         ],
         'officials' => [
-            'label'   => 'Barangay Employee Records',
+            'label'   => 'Barangay Employee',
             'group'   => 'Records',
             'route'   => '/modules/admin/officials/index.php',
             'actions' => $crud,
@@ -64,14 +65,14 @@ function permission_modules(): array
         // ---- Services (staff side) ---------------------------------
         'document_requests' => [
             'label'   => 'Document Requests',
-            'group'   => 'Services',
+            'group'   => 'Requests & Services',
             'route'   => '/modules/admin/document-requests/index.php',
             // add / edit / process (the Submitted -> Evaluation -> Completed
             // review flow) were retired by the 2026-10 revision
             // (docs/plans/DOCREQ_REVISION_PLAN.md, Phases 3 and 5).
             'actions' => [
-                'view'       => 'View issued documents & detail',
-                'revoke'     => 'Revoke an issued document / archive an unpaid request',
+                'view'       => 'View issued documents',
+                'revoke'     => 'Revoke a document or archive an unpaid request',
             ],
         ],
         // 2026-10 revision: walk-ins are issued on the spot from their own
@@ -79,36 +80,52 @@ function permission_modules(): array
         // Phase 3; the key exists now so it can be seeded and toggled.
         'document_walkin' => [
             'label'   => 'Walk-in Issuance',
-            'group'   => 'Services',
+            'group'   => 'Requests & Services',
             'route'   => '/modules/admin/document-requests/walkin.php',
             'actions' => [
-                'issue' => 'Issue & print a walk-in document',
+                'issue' => 'Issue and print a walk-in document',
             ],
         ],
         'resident_verification' => [
             'label'   => 'Resident Verification',
-            'group'   => 'Services',
+            'group'   => 'Records',
             'route'   => '/modules/admin/resident-verification/index.php',
             'actions' => [
                 'view'   => 'View pending registrations',
-                'decide' => 'Approve / reject a registration',
+                'decide' => 'Approve or reject a registration',
+            ],
+        ],
+        'census_account' => [
+            'label'   => 'Census Website Accounts',
+            'group'   => 'Census',
+            'route'   => '/modules/admin/survey-rounds/index.php',
+            'actions' => [
+                'register' => "Set up a resident's website account during field work",
+            ],
+        ],
+        'resident_walkin' => [
+            'label'   => 'Walk-in Registration',
+            'group'   => 'Records',
+            'route'   => '/modules/admin/walk-in-registration/index.php',
+            'actions' => [
+                'register' => 'Register a resident in person (temporary password)',
             ],
         ],
         'survey_review' => [
             'label'   => 'Census Review',
-            'group'   => 'Services',
+            'group'   => 'Census',
             'route'   => '/modules/admin/survey-review/index.php',
             'actions' => [
-                'view'   => 'View submission queue',
-                'intake' => 'Encode a BHW-assisted census',
-                'decide' => 'Verify & merge / reject a submission',
+                'view'   => 'View census submissions',
+                'intake' => 'Encode a Health Worker-assisted census',
+                'decide' => 'Approve or reject a census submission',
             ],
         ],
         // The household sweep a DILG request triggers (includes/survey-rounds.php). Only the BHW does field work
         // and marks households counted; the Chairman schedules and closes a round (a Head BHW can also close it).
         'survey_rounds' => [
             'label'   => 'Census Rounds',
-            'group'   => 'Services',
+            'group'   => 'Census',
             'route'   => '/modules/admin/survey-rounds/index.php',
             'actions' => [
                 'view'   => 'View rounds and household coverage',
@@ -121,50 +138,50 @@ function permission_modules(): array
         // and only the Chairman chooses who the Head BHW is.
         'sitio_bhw' => [
             'label'   => 'Sitio Health Workers',
-            'group'   => 'Services',
+            'group'   => 'Census',
             'route'   => '/modules/admin/sitio-bhw/index.php',
             'actions' => [
                 'view' => 'View which Health Worker covers each sitio',
-                'head' => 'Choose the Head BHW',
+                'head' => 'Choose the Head Health Worker',
             ],
         ],
         'court_reservations' => [
             'label'   => 'Court Reservations',
-            'group'   => 'Services',
+            'group'   => 'Requests & Services',
             'route'   => '/modules/admin/court-reservations/index.php',
             'actions' => [
-                'view'          => 'View reservations & calendar',
+                'view'          => 'View reservations and calendar',
                 // 2026-10 revision: replaces 'decide' (approve/reject); no
                 // staff approval any more. Renamed in role_permissions by
                 // scripts/migrations/migrate-court-revision.php.
-                'manage'        => 'Cancel / reschedule / mark refunded',
-                'blocked_dates' => 'Add / remove blocked dates',
+                'manage'        => 'Cancel, reschedule or mark refunded',
+                'blocked_dates' => 'Add or remove blocked dates',
             ],
         ],
         'announcements' => [
             'label'   => 'Announcements',
-            'group'   => 'Services',
+            'group'   => 'Requests & Services',
             'route'   => '/modules/admin/announcements/index.php',
             'actions' => $crud,
         ],
 
         // ---- Revenue ----------------------------------------------
         'revenue' => [
-            'label'   => 'Revenue Records',
-            'group'   => 'Revenue',
+            'label'   => 'Revenue',
+            'group'   => 'Records',
             'route'   => '/modules/admin/revenue/index.php',
             'actions' => ['view' => 'View transactions'],
         ],
         'document_settings' => [
-            'label'   => 'Document Fee, Validity & Purpose Settings',
-            'group'   => 'Revenue',
+            'label'   => 'Fees, Validity & Purposes',
+            'group'   => 'Settings',
             'route'   => '/modules/admin/document-settings/index.php',
             // Also gates Settings -> Document Purposes (2026-10 revision,
             // docs/plans/DOCREQ_REVISION_PLAN.md §8): same people, same kind of
             // resident-facing service content.
             'actions' => [
                 'edit' => 'Edit document purposes',
-                'fees' => 'Change document fees, validity periods and the court fee',
+                'fees' => 'Change fees and document validity periods',
             ],
         ],
 
@@ -173,18 +190,36 @@ function permission_modules(): array
             'label'   => 'Blotter Reasons',
             'group'   => 'Settings',
             'route'   => '/modules/admin/blotter-reasons/index.php',
-            'actions' => ['edit' => 'Add, rename, reorder and archive blotter reasons'],
+            'actions' => ['edit' => 'Manage blotter reasons'],
+        ],
+        'rejection_reasons' => [
+            'label'   => 'Rejection Reasons',
+            'group'   => 'Settings',
+            'route'   => '/modules/admin/rejection-reasons/index.php',
+            'actions' => ['edit' => 'Manage registration rejection reasons'],
+        ],
+        'civil_statuses' => [
+            'label'   => 'Civil Statuses',
+            'group'   => 'Settings',
+            'route'   => '/modules/admin/civil-statuses/index.php',
+            'actions' => ['edit' => 'Manage civil statuses'],
+        ],
+        'religions' => [
+            'label'   => 'Religions',
+            'group'   => 'Settings',
+            'route'   => '/modules/admin/religions/index.php',
+            'actions' => ['edit' => 'Manage religions'],
         ],
         'barangay_settings' => [
-            'label'   => 'Barangay Settings',
+            'label'   => 'Barangay Information',
             'group'   => 'Settings',
             'route'   => '/modules/admin/barangay-settings/index.php',
             'actions' => [
-                'edit'      => 'Edit contact info, letterhead seals & court hours',
+                'edit'      => 'Edit contact info, letterhead seals and court hours',
                 // 2026-10: the Punong Barangay's name + signature on issued
                 // documents (includes/document-signatory.php). Its own key,
                 // default Chairman only: it's the Chairman's own mark.
-                'signature' => 'Change the Punong Barangay name & signature on documents',
+                'signature' => 'Change the Punong Barangay name and signature on documents',
             ],
         ],
         // 2026-10: how long personal data is kept before the daily
@@ -192,20 +227,20 @@ function permission_modules(): array
         // key, not barangay_settings.edit, so the Administrator can narrow
         // who may SHORTEN a deletion period without touching contact info.
         'data_retention' => [
-            'label'   => 'Data Retention Periods',
+            'label'   => 'Data Retention',
             'group'   => 'Settings',
             'route'   => '/modules/admin/data-retention/index.php',
-            'actions' => ['edit' => 'Change data retention periods'],
+            'actions' => ['edit' => 'Change how long records are kept'],
         ],
 
         // ---- CBMR: the quarterly report the BHWs submit (2026-10-09) ----
         // Totals only, no per-person health data (includes/cbmr.php).
         'cbmr' => [
-            'label'   => 'CBMR',
+            'label'   => 'CBMR (Community Based Monitoring Report)',
             'group'   => 'Reports',
             'route'   => '/modules/admin/cbmr/index.php',
             'actions' => [
-                'view'   => 'View & print',
+                'view'   => 'View and print',
                 'edit'   => 'Start a quarter and enter its totals',
                 'submit' => 'Submit a quarter (locks it)',
                 'reopen' => 'Reopen a submitted quarter to correct it',
@@ -214,52 +249,52 @@ function permission_modules(): array
 
         // ---- Reports (each individually toggleable) ---------------
         'report_population' => [
-            'label'   => 'Population Report',
+            'label'   => 'Population',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/population.php',
-            'actions' => ['view' => 'View & print'],
+            'actions' => ['view' => 'View and print'],
         ],
         'report_gender' => [
-            'label'   => 'Gender List Report',
+            'label'   => 'Gender List',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/gender.php',
-            'actions' => ['view' => 'View & print'],
+            'actions' => ['view' => 'View and print'],
         ],
         'report_voter' => [
-            'label'   => 'Voter Status Report',
+            'label'   => 'Voter Status',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/voter-status.php',
-            'actions' => ['view' => 'View & print'],
+            'actions' => ['view' => 'View and print'],
         ],
         'report_senior' => [
-            'label'   => 'Senior Citizen Report',
+            'label'   => 'Senior Citizen',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/senior-citizen.php',
-            'actions' => ['view' => 'View & print'],
+            'actions' => ['view' => 'View and print'],
         ],
         'report_blotter' => [
-            'label'   => 'Blotter Report',
+            'label'   => 'Blotter',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/blotter.php',
-            'actions' => ['view' => 'View & print'],
+            'actions' => ['view' => 'View and print'],
         ],
         'report_deceased' => [
-            'label'   => 'Deceased Residents Report',
+            'label'   => 'Deceased Residents',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/deceased.php',
-            'actions' => ['view' => 'View & print'],
+            'actions' => ['view' => 'View and print'],
         ],
         'report_vaccination' => [
-            'label'   => 'Vaccination Report',
+            'label'   => 'Vaccination',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/vaccination.php',
-            'actions' => ['view' => 'View & print'],
+            'actions' => ['view' => 'View and print'],
         ],
         'report_employment' => [
-            'label'   => 'Employment Report',
+            'label'   => 'Employment',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/employment.php',
-            'actions' => ['view' => 'View & print'],
+            'actions' => ['view' => 'View and print'],
         ],
         // 2026-10-09: page 2 of the barangay's Data of Household form, counted
         // from the roster (docs/plans/CENSUS_FIELDS_PLAN.md 7.3). Also granted to
@@ -267,16 +302,16 @@ function permission_modules(): array
         // 2026-10-09: the list the barangay gives ALS (name, age, education,
         // sitio, contact). Same access as the household-composition report.
         'report_education' => [
-            'label'   => 'Educational Attainment Report',
+            'label'   => 'Educational Attainment',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/education.php',
-            'actions' => ['view' => 'View & print'],
+            'actions' => ['view' => 'View and print'],
         ],
         'report_household_composition' => [
-            'label'   => 'Household Composition Report',
+            'label'   => 'Household Composition',
             'group'   => 'Reports',
             'route'   => '/modules/admin/reports/household-composition.php',
-            'actions' => ['view' => 'View & print'],
+            'actions' => ['view' => 'View and print'],
         ],
     ];
 }
@@ -324,13 +359,13 @@ function permission_default_grants(): array
     // Chairman's grant FROM Secretary's instead of maintaining two lists
     // that can drift apart (see 2026-09-19 RBAC review).
     $secretary_grants = array_merge(
-        $crud('residents'), ['residents.weed', 'residents.detail'],
+        ['residents.view', 'residents.edit', 'residents.archive', 'residents.weed', 'residents.detail'],
         $crud('households'), $crud('blotters'), $crud('dispute_settlements'),
         $crud('announcements'),
         $docreq,
         ['revenue.view', 'document_settings.edit'],
-        ['barangay_settings.edit', 'blotter_reasons.edit'],
-        ['resident_verification.view', 'resident_verification.decide'],
+        ['barangay_settings.edit', 'blotter_reasons.edit', 'rejection_reasons.edit', 'civil_statuses.edit', 'religions.edit'],
+        ['resident_verification.view', 'resident_verification.decide', 'resident_walkin.register'],
         ['survey_review.view', 'survey_review.decide'],
         // CBMR: the BHW enters and submits it; the Chairman and Secretary
         // review, print and can reopen a submitted one (the Secretary can
@@ -369,6 +404,8 @@ function permission_default_grants(): array
             // 2026-10-09: the BHW does the door-to-door sweep, so sees coverage and marks households (not open / close).
             'survey_rounds.view', 'survey_rounds.mark',
             'sitio_bhw.view',
+            // 2026-11 (user decision): the BHW sets up a resident's website account during field work. Not in the approved role table; confirm with the adviser.
+            'census_account.register',
         ],
     ];
 }
@@ -383,6 +420,6 @@ function feature_flag_catalog(): array
     return [
         'eservice.document_request' => 'Document Request',
         'eservice.court_reservation' => 'Court Reservation',
-        'eservice.survey'            => 'Census',
+        'eservice.survey'            => 'Online Census',
     ];
 }

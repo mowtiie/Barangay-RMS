@@ -14,6 +14,7 @@
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
+require_once __DIR__ . '/../../../includes/paymongo-helper.php';
 require_once __DIR__ . '/../../../includes/input-validation.php'; // shared name / contact rules (2026-10)
 require_once __DIR__ . '/../../../includes/document-requests.php';
 require_once __DIR__ . '/../../../includes/qr.php';
@@ -45,6 +46,10 @@ switch ($action) {
     case 'reprint':
         require_permission('document_walkin.issue');
         handle_reprint();
+        break;
+    case 'cancel_walkin_pay':
+        require_permission('document_walkin.issue');
+        handle_cancel_walkin_pay();
         break;
     case 'revoke':
         require_permission('document_requests.revoke');
@@ -117,9 +122,9 @@ function handle_archive(): void
  * a resident's name with someone else's details. Otherwise they're
  * validated as typed (someone not in the census yet).
  *
- * Amount: defaults to fee x copies; staff may change or waive it, but
- * then must say why (fee_note). Revenue records what was actually
- * collected, ₱0 included. Replaces the old "walk-in is always free" rule.
+ * Amount: the walk-in fee per copy (Fees & Validity) x copies, computed here; staff cannot change or waive it
+ * (2026-11, user decision). Cash is issued on the spot. E-Wallet or Bank Transfer makes a PayMongo checkout limited
+ * to that method; the request waits as Awaiting Payment and the webhook issues it with its numbered copies.
  */
 function handle_issue_walkin(): void
 {
@@ -140,8 +145,8 @@ function handle_issue_walkin(): void
         } else {
             $a = [
                 'firstname' => $res['firstname'], 'midname' => $res['midname'] ?: null, 'lastname' => $res['lastname'],
-                'dob' => $res['dob'] ?: null, 'pob_city' => $res['pob_city'] ?: null, 'pob_province' => $res['pob_province'] ?: null,
-                'email' => $res['email'] ?: null, 'contactno' => $res['contact_no'] ?: null,
+                'dob' => $res['dob'] ?: null, 'pob_city' => null, 'pob_province' => null,
+                'email' => null, 'contactno' => null,
             ];
         }
     } else {
@@ -149,9 +154,8 @@ function handle_issue_walkin(): void
         $a['midname'] = trim($_POST['midname'] ?? '') ?: null;
         $a['lastname'] = trim($_POST['lastname'] ?? '');
         $a['dob'] = trim($_POST['dob'] ?? '') ?: null;
-        [$pob_errors, $a['pob_city'], $a['pob_province']] = pob_validate($_POST);
-        $a['email'] = trim($_POST['email'] ?? '') ?: null;
-        $a['contactno'] = trim($_POST['contactno'] ?? '') ?: null;
+        // Place of birth, email and contact number are not printed on any walk-in document, so they are not asked.
+        $a['pob_city'] = $a['pob_province'] = $a['email'] = $a['contactno'] = null;
 
         // Same shared rules the Resident Records form uses (includes/input-validation.php).
         foreach ([
@@ -162,16 +166,6 @@ function handle_issue_walkin(): void
             if ($problem !== null) {
                 $errors[] = $problem;
             }
-        }
-        [$contact_error, $contact] = input_contact_check($a['contactno']);
-        if ($contact_error !== null) {
-            $errors[] = $contact_error;
-        } else {
-            $a['contactno'] = $contact;
-        }
-        $errors = array_merge($errors, $pob_errors);
-        if ($a['email'] !== null && !is_valid_email($a['email'])) {
-            $errors[] = 'Please enter a valid email address.';
         }
         if ($a['dob'] !== null) {
             $dt = DateTime::createFromFormat('Y-m-d', $a['dob']);
@@ -206,16 +200,23 @@ function handle_issue_walkin(): void
     } else {
         $sex = trim((string) ($_POST['sex'] ?? ''));
         $civil = trim((string) ($_POST['civil_status'] ?? ''));
-        if ($sex !== '' && !in_array($sex, GENDERS, true)) {
-            $errors[] = 'Please choose a valid sex.';
+        if (in_array((string) $doc_name, DOCREQ_SEX_DOCS, true) ? !in_array($sex, GENDERS, true) : ($sex !== '' && !in_array($sex, GENDERS, true))) {
+            $errors[] = 'Please choose the applicant\'s sex.';
         }
-        if ($civil !== '' && !in_array($civil, CIVIL_STATUSES, true)) {
-            $errors[] = 'Please choose a valid civil status.';
+        if (!in_array($civil, CIVIL_STATUSES, true)) {
+            $errors[] = 'Please choose the applicant\'s civil status.';
+        }
+        if ($a['dob'] === null) {
+            $errors[] = 'Date of birth is required.';
+        }
+        if (trim((string) ($_POST['sitio'] ?? '')) === '') {
+            $errors[] = 'Please choose the applicant\'s sitio.';
         }
         $details = [
             'address'      => docreq_format_address(mb_substr(trim((string) ($_POST['house_no'] ?? '')), 0, 50), mb_substr(trim((string) ($_POST['sitio'] ?? '')), 0, 50)) ?: null,
-            'sex'          => in_array($sex, GENDERS, true) ? $sex : null,
+            'sex'          => in_array($doc_name_s, DOCREQ_SEX_DOCS, true) && in_array($sex, GENDERS, true) ? $sex : null,
             'civil_status' => in_array($civil, CIVIL_STATUSES, true) ? $civil : null,
+            'postal_code'  => DEFAULT_POSTAL_CODE,
             'photo_path'   => null,
         ];
     }
@@ -257,22 +258,16 @@ function handle_issue_walkin(): void
         $errors[] = 'Please choose how the fee was paid.';
     }
 
-    $expected = ($doc_name !== false && $copies > 0) ? docreq_fee_centavos($doc_type) * $copies : 0;
-    $waived = !empty($_POST['fee_waived']);
-    $fee_note = trim((string) ($_POST['fee_note'] ?? ''));
-    $amount_raw = trim((string) ($_POST['amount'] ?? ''));
-    $amount = $waived ? 0 : money_parse($amount_raw);
-    if ($amount === null) {
-        $errors[] = 'Amount collected must be a peso amount, e.g. 150 or 150.00.';
-    }
-    if (mb_strlen($fee_note) > 255) {
-        $errors[] = 'The reason can be at most 255 characters.';
-    }
-    $differs = $amount !== null && $amount !== $expected;
-    if ($differs && $fee_note === '') {
-        $errors[] = $waived
-            ? 'Give a reason for waiving the fee.'
-            : 'Give a reason when the amount collected differs from ' . peso($expected / 100) . ' (fee × copies).';
+    $amount = docreq_walkin_copy_fee_centavos() * max(0, $copies);
+    $methods = match ($payment_types[$payment_type] ?? '') {
+        PAYMENT_TYPE_EWALLET => PAYMONGO_EWALLET_METHODS,
+        DOCREQ_PAYMENT_BANK => PAYMONGO_BANK_METHODS,
+        default => null,
+    };
+    if ($methods !== null && $amount < PAYMONGO_MIN_AMOUNT_CENTAVOS) {
+        $errors[] = 'There is nothing to pay online for ' . peso($amount / 100) . '. Choose Cash.';
+    } elseif ($methods !== null && !paymongo_is_configured()) {
+        $errors[] = 'Online payment is not set up on this server. Choose Cash.';
     }
 
     if (!empty($errors)) {
@@ -281,7 +276,10 @@ function handle_issue_walkin(): void
     }
 
     $staff_id = (int) $_SESSION['user_id'];
-    $stored_note = $differs ? ($waived ? 'Waived: ' : '') . $fee_note : null;
+    if ($methods !== null) {
+        walkin_start_paymongo($a, $details, $resident_id, $doc_type, (string) $doc_name, $purpose_text, $purpose_id,
+            $payment_type, (string) $payment_types[$payment_type], $methods, $copies, $amount, $emergency_name, $emergency_contact, $staff_id, $back, $blotter_override);
+    }
 
     try {
         $pdo->beginTransaction();
@@ -290,17 +288,17 @@ function handle_issue_walkin(): void
         $stmt = $pdo->prepare(
             'INSERT INTO document_request
                 (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
-                 dob, pob_city, pob_province, address, sex, civil_status, photo_path, emergency_name, emergency_contact,
+                 dob, pob_city, pob_province, address, postal_code, sex, civil_status, photo_path, emergency_name, emergency_contact,
                  email, contactno, docreq_status, docreq_purpose, purpose_id,
                  transac_status, qr_code_value, issued_at, validity_months_at_release, signatory_id, issued_by, fee_note, date_added)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?, ?, NOW())'
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?, ?, NOW())'
         );
         $stmt->execute([
             $ref_code, $resident_id ?: null, DOCREQ_CHANNEL_WALKIN, $doc_type, $payment_type,
             $a['firstname'], $a['midname'], $a['lastname'], $a['dob'], $a['pob_city'], $a['pob_province'],
-            $details['address'], $details['sex'], $details['civil_status'], $details['photo_path'], $emergency_name, $emergency_contact,
+            $details['address'], $details['postal_code'], $details['sex'], $details['civil_status'], $details['photo_path'], $emergency_name, $emergency_contact,
             $a['email'], $a['contactno'], docreq_status_id($pdo, DOCREQ_STATUS_COMPLETED), $purpose_text, $purpose_id,
-            DOCREQ_TRANSAC_PAID, qr_code_token(), docreq_validity_months($doc_type), current_signatory_id($pdo), $staff_id, $stored_note,
+            DOCREQ_TRANSAC_PAID, qr_code_token(), docreq_validity_months($doc_type), current_signatory_id($pdo), $staff_id, null,
         ]);
         $id = (int) $pdo->lastInsertId();
 
@@ -325,7 +323,7 @@ function handle_issue_walkin(): void
     log_activity(
         $staff_id,
         "Issued walk-in document request {$ref_code} (#{$id}), {$copies} " . ($copies === 1 ? 'copy' : 'copies')
-            . ', ' . peso($amount / 100) . ($waived ? ' (fee waived)' : ($differs ? ' (amount changed)' : ''))
+            . ', ' . peso($amount / 100) . ' in cash'
             . ($blotter_override ? '; staff confirmed applicant is not the respondent in blotter #' . implode(', #', $blotter_override) : '')
     );
 
@@ -335,6 +333,80 @@ function handle_issue_walkin(): void
         "Issued {$ref_code}: {$doc_name}, {$copies} " . ($copies === 1 ? 'copy' : 'copies') . '.',
         'success'
     );
+}
+
+/**
+ * A walk-in paid by E-Wallet or Bank Transfer: saved as Awaiting Payment with its copies and fee, then a PayMongo
+ * checkout limited to that method. Staff show its QR code (walkin-pay.php); the webhook issues the document and
+ * makes the numbered copies when PayMongo confirms. Never returns.
+ */
+function walkin_start_paymongo(array $a, array $details, int $resident_id, int $doc_type, string $doc_name, ?string $purpose_text,
+    ?int $purpose_id, int $payment_type, string $method_name, array $methods, int $copies, int $amount, ?string $emergency_name,
+    ?string $emergency_contact, int $staff_id, string $back, array $blotter_override): void
+{
+    global $pdo;
+
+    try {
+        $pdo->beginTransaction();
+        $ref_code = generate_ref_code($pdo);
+        $pdo->prepare(
+            'INSERT INTO document_request
+                (ref_code, resident_id, channel, doc_type, payment_type, firstname, midname, lastname,
+                 dob, pob_city, pob_province, address, postal_code, sex, civil_status, photo_path, emergency_name, emergency_contact,
+                 email, contactno, docreq_status, docreq_purpose, purpose_id,
+                 transac_status, fee_charged, copies_allowed, issued_by, date_added)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())'
+        )->execute([
+            $ref_code, $resident_id ?: null, DOCREQ_CHANNEL_WALKIN, $doc_type, $payment_type,
+            $a['firstname'], $a['midname'], $a['lastname'], $a['dob'], $a['pob_city'], $a['pob_province'],
+            $details['address'], $details['postal_code'], $details['sex'], $details['civil_status'], $details['photo_path'], $emergency_name, $emergency_contact,
+            $a['email'], $a['contactno'], docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT), $purpose_text, $purpose_id,
+            DOCREQ_TRANSAC_PENDING, money_string($amount), $copies, $staff_id,
+        ]);
+        $id = (int) $pdo->lastInsertId();
+        $pdo->commit();
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('Walk-in PayMongo request failed: ' . $e->getMessage());
+        flash_form_errors(['Something went wrong while saving the request. Nothing was saved; please try again.'], $_POST);
+        redirect($back);
+    }
+
+    $home = APP_BASE_URL . '/index.php';
+    $label = $doc_name . ', ' . $copies . ($copies === 1 ? ' copy' : ' copies') . ' - ' . BARANGAY_NAME . ' (Ref ' . $ref_code . ')';
+    $link = create_checkout_session($amount, $label, $ref_code, $home, $home, $methods);
+    if (empty($link['ok'])) {
+        error_log("Walk-in request #{$id} (ref {$ref_code}): PayMongo checkout creation failed " . ($link['error'] ?? 'unknown') . '. Request removed.');
+        $pdo->prepare('DELETE FROM document_request WHERE id = ? AND docreq_status = ?')
+            ->execute([$id, docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT)]);
+        flash_form_errors(['PayMongo could not start the payment just now. Nothing was saved; try again or choose Cash.'], $_POST);
+        redirect($back);
+    }
+    $pdo->prepare('UPDATE document_request SET paymongo_link_id = ?, paymongo_checkout_url = ?, date_modified = NOW() WHERE id = ?')
+        ->execute([$link['session_id'], $link['checkout_url'], $id]);
+
+    log_activity($staff_id, "Started a PayMongo payment for walk-in document request {$ref_code} (#{$id}), {$copies} "
+        . ($copies === 1 ? 'copy' : 'copies') . ', ' . peso($amount / 100) . " by {$method_name}"
+        . ($blotter_override ? '; staff confirmed applicant is not the respondent in blotter #' . implode(', #', $blotter_override) : ''));
+
+    redirect(BASE_URL . '/modules/admin/document-requests/walkin-pay.php?id=' . $id);
+}
+
+/** Drops a walk-in still waiting for its PayMongo payment (the resident left or chose another way to pay). */
+function handle_cancel_walkin_pay(): void
+{
+    global $pdo;
+    $id = (int) ($_POST['id'] ?? 0);
+    $stmt = $pdo->prepare('UPDATE document_request SET archive = NOW(), date_modified = NOW()
+                            WHERE id = ? AND channel = ? AND docreq_status = ? AND archive IS NULL');
+    $stmt->execute([$id, DOCREQ_CHANNEL_WALKIN, docreq_status_id($pdo, DOCREQ_STATUS_AWAITING_PAYMENT)]);
+    if ($stmt->rowCount() === 0) {
+        redirect(BASE_URL . '/modules/admin/document-requests/walkin.php', 'That payment was already completed or cancelled.', 'warning');
+    }
+    log_activity((int) $_SESSION['user_id'], "Cancelled the unpaid walk-in document request #{$id}");
+    redirect(BASE_URL . '/modules/admin/document-requests/walkin.php', 'The payment was cancelled; nothing was issued.', 'success');
 }
 
 /**
@@ -478,7 +550,7 @@ function handle_revoke(): void
     if ($r['resident_id'] !== null && docreq_walkin_resident($pdo, (int) $r['resident_id'])) {
         $prefill['resident_id'] = (string) $r['resident_id'];
     } else {
-        foreach (['firstname', 'midname', 'lastname', 'dob', 'pob_city', 'pob_province', 'email', 'contactno'] as $f) {
+        foreach (['firstname', 'midname', 'lastname', 'dob'] as $f) {
             $prefill[$f] = (string) ($r[$f] ?? '');
         }
     }

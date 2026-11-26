@@ -20,6 +20,42 @@ require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/document-requests.php'; // DOCREQ_STATUS_* + docreq_status_id()
 
 /**
+ * What is waiting for the signed-in staff member, one number per queue, each with the same WHERE as the list
+ * page it points to. Shared by the bell and the sidebar badges so the two cannot disagree. A queue the user has
+ * no permission for stays 0.
+ *
+ * @return array{court_refunds:int, registrations:int, census:int, cbmr:int}
+ */
+function staff_queue_counts(PDO $pdo): array
+{
+    static $counts = null;
+    if ($counts !== null) {
+        return $counts;
+    }
+
+    $counts = ['court_refunds' => 0, 'registrations' => 0, 'census' => 0, 'cbmr' => 0];
+
+    if (has_permission('court_reservations.manage')) {
+        $counts['court_refunds'] = (int) $pdo->query("SELECT COUNT(*) FROM court_reservations WHERE refund_status = 'Due'")->fetchColumn();
+    }
+    if (has_permission('resident_verification.view')) {
+        $counts['registrations'] = (int) $pdo->query(
+            "SELECT COUNT(*) FROM resident_records
+             WHERE verification_status = 'Pending' AND username IS NOT NULL AND archive IS NULL"
+        )->fetchColumn();
+    }
+    if (has_permission('survey_review.view')) {
+        $counts['census'] = (int) $pdo->query("SELECT COUNT(*) FROM survey_submissions WHERE verification_status = 'Pending'")->fetchColumn();
+    }
+    if (has_permission('cbmr.edit')) {
+        require_once __DIR__ . '/cbmr.php';
+        $counts['cbmr'] = cbmr_pending_report($pdo) ? 1 : 0;
+    }
+
+    return $counts;
+}
+
+/**
  * Emit the bell + dropdown, or nothing at all if the current session
  * has permission to none of the three queues (Admin, BHW, or a resident
  *  resident pages never call this, but a role check would be cheap
@@ -30,6 +66,7 @@ function render_staff_notification_bell(): void
     global $pdo;
 
     $sections = [];
+    $counts = staff_queue_counts($pdo);
 
     // No Document Requests entry since the 2026-10 revision (Phase 5):
     // online requests are issued automatically, so there's no staff queue
@@ -40,28 +77,21 @@ function render_staff_notification_bell(): void
     // staff is paying back a cancelled reservation). Same filter as the
     // list page link: ?status=All&refund=Due. ----------------------------
     if (has_permission('court_reservations.manage')) {
-        $count_stmt = $pdo->query("SELECT COUNT(*) FROM court_reservations WHERE refund_status = 'Due'");
-
         $sections[] = [
             'label' => 'Court Reservations',
             'href'  => '/modules/admin/court-reservations/index.php?status=All&refund=Due',
             'noun'  => ['refund owed', 'refunds owed'],
-            'count' => (int) $count_stmt->fetchColumn(),
+            'count' => $counts['court_refunds'],
         ];
     }
 
     // --- Resident Verification (Secretary/Chairman; same WHERE as
     // modules/admin/resident-verification/index.php). ----------------
     if (has_permission('resident_verification.view')) {
-        $count_stmt = $pdo->query(
-            "SELECT COUNT(*) FROM resident_records
-             WHERE verification_status = 'Pending' AND username IS NOT NULL AND archive IS NULL"
-        );
-
         $sections[] = [
             'label' => 'Resident Registrations',
             'href'  => '/modules/admin/resident-verification/index.php',
-            'count' => (int) $count_stmt->fetchColumn(),
+            'count' => $counts['registrations'],
         ];
     }
 

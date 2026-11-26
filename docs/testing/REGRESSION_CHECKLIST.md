@@ -34,19 +34,19 @@ steps 2–4 actually happens live.
 
 ### A1. Register
 - [ ] `modules/resident/register.php` → fill all fields, select a
-      Government ID Type, upload any JPG/PNG as the ID photo, click
-      **Verify My Location** and allow the browser's location prompt →
-      "Location not yet verified" changes to a verified state.
-- [ ] On opening the page, the **Terms of Service** modal (Step 1 of 2)
-      appears on its own and the form behind it is dimmed and can't be
-      clicked. **I Agree and Continue** stays disabled until you scroll to the
-      end of the text; Esc and clicking the backdrop do NOT close it.
-- [ ] Scroll to the end → **I Agree and Continue** → **Privacy Policy** (Step
-      2 of 2), its **I Agree** disabled again until scrolled; **← Back**
+      Government ID type, upload any JPG/PNG as the ID photo → **Create account** becomes
+      available (there is no location step).
+- [ ] The page has no "What you need" card and no small grey captions ("YOUR EMAIL", "YOUR NAME", "CONTACT AND LOGIN") inside the two
+      numbered cards. The **Terms of Service** dialog opens by itself on arrival (not after a validation error where you already
+      agreed, and not on the success page); behind it the form is dimmed and can't be clicked.
+- [ ] **Read and accept** (or the dialog on arrival) shows the **Terms of Service** modal (Step 1 of 2). **I agree and continue** stays disabled until you
+      scroll to the end of the text; Esc and clicking the backdrop do NOT close it.
+- [ ] Scroll to the end → **I agree and continue** → **Privacy Policy** (Step
+      2 of 2), its **I agree** disabled again until scrolled; **← Back**
       returns to the Terms with its button still enabled.
-- [ ] **I Do Not Agree** (either step) → back on Home with a warning
+- [ ] **I do not agree** (either step) → back on Home with a warning
       that registration needs agreement; nothing saved.
-- [ ] Accept both → modal closes, focus lands on First Name, the bar
+- [ ] Accept both → modal closes, focus lands on First name, the bar
       above the form reads "✓ You agreed…"; **Review again** reopens the
       modal (now closable with Esc).
 - [ ] Fill everything, submit with a taken username → the error page
@@ -77,11 +77,13 @@ steps 2–4 actually happens live.
 ### A5. Document request (issued instantly)
 - [ ] Services → **Document Request** → your details are read-only (from
       the verified record), no payment-method field → pick a document
-      with a fee ≥₱100 and a purpose → button reads **Pay ₱X with
-      PayMongo** → Submit → `view.php` shows **Awaiting Payment** with
-      **Complete Payment** (opens checkout in a new tab) and **Cancel
-      request**. (No ngrok? Use the ₱0 document from Setup: it is issued
-      on submit and you skip the payment step.)
+      with a fee and a purpose → button reads **Continue to payment · ₱X**
+      → one click (no confirmation dialog) → this same tab goes straight
+      to the PayMongo checkout. **Return to merchant** (or the back arrow)
+      lands on `view.php` in the same tab: **Awaiting Payment** with
+      "Waiting for your payment", **Cancel request** and a small link back
+      to the payment page. (No ngrok? Use the ₱0 document from Setup: it
+      is issued on submit and you skip the payment step.)
 - [ ] Pay with the success test card `4343 4343 4343 4345` → refresh the
       RMS tab → status **Issued**, "You can print 3 more copies". No staff
       step.
@@ -96,37 +98,69 @@ steps 2–4 actually happens live.
 
 ### A7. My Documents + print + QR
 - [ ] Back on the resident side as `qatest1`: **My Documents** (bottom of
-      the Document Request page) → "3 copies left to print" → open it →
-      **Print a copy** → confirm → printout shows **COPY 1 OF 3** and its
-      own QR, browser print dialog opens.
-- [ ] Print until the limit → the next one is refused ("You have printed
-      all 3 copies"). **Reopen** shows only for copies printed in the last
-      15 minutes.
+      the Document Request page) → a card with the title, purpose, a large
+      **Valid until** date and a **Print** button (no "Ready to print" badge, no
+      print count) → open it → one panel: **Payment**, **Dates** (including "Your
+      details are erased on ...") and a full-width **Print this document** button
+      at the bottom → the printout has its own QR and no "Copy" line, and the
+      browser print dialog opens.
+- [ ] Print the same document several times → never refused, no limit message.
+      A document expiring within 30 days shows an amber "Expires in N days" tag.
 - [ ] Scan a copy's QR (or open its URL) in a new **incognito/no-login**
       tab → `modules/verify-document.php?code=...` shows the status banner,
-      document type, ref code, release date, **Valid until** and the
-      **Copy** line ("Copy 1"). It must NOT show the person's name, the purpose
-      or the print time.
+      **Issued to** (the holder's full name), document type, ref code, release date and
+      **Valid until**. An online document shows no "Copy" line (a hall-issued one
+      still does). It must NOT show the purpose, any contact detail or the print time.
+- [ ] **Verify a Document, landing (2026-11)**: with no code the page has the shield, "Verify a barangay document", the code box
+      and two hints (scan the QR code; **What you will see**: name, document, code and dates, never the purpose or contact
+      details). Typing `httv 5p` becomes `HTTV5P`; pasting the full verify link leaves only its code; the phone keyboard
+      shows a "Go" key. At 390px nothing scrolls sideways.
+- [ ] **Verify a Document, results (2026-11)**: a released code shows a green **Genuine document** banner, **Issued to** at 20px, the
+      reference code in monospace at 18px, one divider line across both columns, a bordered **Compare it with the paper**
+      callout and "Checked on ...". A revoked code shows a red **Revoked: not valid** banner with the details dimmed and
+      Valid until struck through. A wrong or unreleased code (for example one still "Awaiting Payment") shows an **amber**
+      **No matching document** banner with "Checked on" above a divider and the retry form; a code containing 0, 1, I or O adds
+      a "Check your typing" line. Several wrong codes in a row show **Too many attempts**. All states are readable in dark mode.
 
 ### A8. Submit a census
-- [ ] Services → **Census** → the four sections (Personal, Background,
-      Contact and address, Voter information and ID photo) are pre-filled
-      from `qatest1`'s profile (filled fields have a blue edge) → submit →
+- [ ] Services → **Census** → the six numbered cards (Personal, Background,
+      Contact and address, Work, education and sectors, Voter information,
+      ID photo) are pre-filled from `qatest1`'s profile → submit →
       the button shows "Submitting…" and a **Census submitted**
-      confirmation card replaces the form. Open **Census** again: a **Waiting for review** status card shows, the form is pre-filled with what you submitted, and saving **Update My Census** replaces it (staff queue still shows one row, not two). (Not verification-gated by
+      confirmation card replaces the form. Open **Census** again: a **Waiting for review** status card shows, the form is pre-filled with what you submitted, and saving **Update census** replaces it (staff queue still shows one row, not two). (Not verification-gated by
       design, this would work even on a Pending account, but `qatest1`
       is already Verified at this point.)
+- [ ] **Census page (design review 2026-11)**: with an **Approved** census, only the status card and **My details
+      changed** show; the button opens the form. Waiting and Not accepted open it at once. Required fields (names, date
+      of birth, gender, civil status, religion, nationality, sitio, **postal code**) turn red with a message when left empty
+      or on Submit; postal code accepts digits only. **Nationality**: Filipino, **Dual citizen** (a box asks for the other
+      citizenship; the saved nationality reads "Dual citizen (United States)") or **Other (please specify)** (a box asks
+      for it). **Religion**: the usual choices or **Other (please specify)**. A filled-in Other box must not be empty.
+      The place of birth shows **City** and **Province**; Contact number, Sitio and Role in the family have no helper
+      text; the four sector rows sit two per row on a wide screen, one per row on a phone, under "Do any of these apply
+      to you?". On a phone the Submit bar stays at the bottom. BHW Census Intake still saves a nationality typed in its
+      own box and now requires the postal code.
 
 ### A9. Reserve the court (confirmed on payment, 2026-10 revision)
 - [ ] Services → **Court Reservation** → pick any open (green) future
-      date → fill a time range + purpose. A **Before you pay** card shows
-      three key points; the agreement checkbox is locked until you open
-      **Read the full policy**, scroll to the end and click **I Agree**
-      (which ticks it). Submitting without it is refused with "tick the
-      box to agree".
-- [ ] With the box ticked → **Proceed to Payment** → **My Reservations** shows it as
-      **Pending Payment** with a **Pay Now** button; the day turns blue
-      ("Awaiting payment") on the calendar.
+      date → fill a time range + purpose (the purpose box cannot be resized).
+      The summary, total and **Continue to payment** button sit in the right
+      panel under the form. With empty fields the button only shows the red
+      messages. With everything filled it opens the **Reservation Policy**
+      dialog: **I agree and pay** stays locked until the text is scrolled to
+      the end; Cancel, Esc or a click outside closes it without booking.
+      The header shows the date, time and total; a key points strip leads the
+      text; a progress bar fills as you scroll and the hint turns green when
+      the button unlocks. On a phone the buttons stack full width, main action
+      on top.
+- [ ] **I agree and pay** → this same tab goes straight to the PayMongo checkout. Use its
+      back arrow: **My Reservations** (a tab beside **Reserve the Court**) shows
+      it as **Pending Payment** with a full-width **Continue to payment** button
+      and the hold time; the day turns blue (a "..." mark) on the calendar.
+      **Active** and **Past & closed** filter the list (the count is on the pill
+      only); the page opens on My Reservations when a payment is pending or
+      there is an unseen change. A Confirmed card leads with its large reference
+      code and has no "Requested" date.
 - [ ] Pay in PayMongo test mode → back on **My Reservations**: a green
       "Your payment went through … is confirmed" line, an **Updated**
       badge and status **Confirmed**; reload → the badge is gone. The
@@ -142,9 +176,13 @@ steps 2–4 actually happens live.
 ### A11. Notifications bell
 - [ ] As `secretary` (or `chairman`): **Announcements** → post a new
       announcement.
-- [ ] As `qatest1`: reload any portal page → bell shows an unread badge
-      → click it → the new announcement is listed → click **View all
-      announcements** → reload → badge is gone.
+- [ ] As `qatest1`: reload any portal page → the bell and the **Announcements**
+      sidebar item (a megaphone icon, not a bell) both show the same unread number
+      → open the bell: the badge stays, new posts have a blue dot, and a waiting
+      document or court update is listed first under its own heading → click an
+      announcement → its own page opens **inside the portal** (sidebar and bell
+      still there) → open **View all announcements** → both numbers are gone.
+      Opening an older announcement does not clear newer unread ones.
 - [ ] **Several images**: post an announcement with 3 images → the grid
       card shows the first with a "3 photos" badge → the detail page shows
       Previous / Next, a "1 / 3" counter and a thumbnail strip, and clicking
@@ -152,6 +190,27 @@ steps 2–4 actually happens live.
       choose another as **Cover**, add a new one → saved order and cover are
       right, and a 7th image is refused. An older single-image post still
       shows normally.
+
+- [ ] **Announcements list (2026-11)**: signed out or as a resident, the page opens on the **current month** with a "‹ November 2026 ›"
+      control beside the search (one 44px row; two rows on a phone). The month menu lists only months that have posts, with no
+      "Any month" and no counts. ‹ and › move to the older and newer month and are greyed at the ends; changing the menu or typing
+      in the search reloads the list by itself. Typing a word searches **every month**, greys out the month control and shows
+      "Searching every month. Clear the search to browse by month."; a word with no match says so. A post with a photo shows it
+      with a date tile; a text-only post has no picture and starts with its date line; posts newer than your last visit (a visitor:
+      the last 7 days) have a green **New** tag. Cards end in "Read more", RSS is a labelled button, and the pager keeps the month or search.
+- [ ] **Announcement page (2026-11)**: it is one centred column with a header (date tile, "ANNOUNCEMENT", the title), the text about 68
+      characters wide, **Copy link** (the button says "Link copied" for two seconds), and **Newer** / **Older** links to the posts
+      either side. There is no Print button and no "More announcements" list. Phone: nothing scrolls sideways and the two links stack.
+- [ ] **Announcements, staff list (2026-11)**: a search and a **Posted** filter (All time, Last 7 days, Last 30 days, This year) work
+      together and with sorting and paging; the table has **Announcement** (thumbnail or an icon box, title, "N photos" chip, one-line
+      excerpt), **Posted by** (one full name) and **Posted** (date, and "Edited ..." under it when edited). No match says "No announcements
+      match the current filters."
+- [ ] **Announcements, staff form (2026-11)**: a new post with Email or SMS ticked and at least one resident on that channel asks
+      **Alert residents?** naming the channel and the count (Cancel changes nothing); with 0 residents, or on edit, it saves without
+      asking. From 1100px a "How residents will see it" card follows the title, text and first photo; dropping photos on the drop zone
+      shows thumbnails and a Cover badge on the first; Save and Cancel stay visible at the bottom while you scroll.
+- [ ] **Announcements, staff view (2026-11)**: **View** on a row opens the post as residents see it (date header, text, photo grid with
+      the cover marked) with a **Posting** card (posted by, posted, last edited, photos) and **Edit** if you may edit.
 
 ### A12. Chatbot
 - [ ] Click the floating chat bubble (bottom-right, any resident page,
@@ -176,10 +235,35 @@ to keep one continuous story. What's left:
       open it → since it matches `qatest1`'s own existing record, confirm
       the side-by-side comparison shows against that record → choose
       **Verify & Merge** (update existing) → submission leaves the queue.
-- [ ] **Input validation (2026-10, `includes/input-validation.php`)**: on the resident Census, BHW Intake, Resident Records add/edit and Register, each refuses with a clear message: a name with digits or symbols or over 50 characters; a date of birth before 1900 or in the future; a contact number that isn't a Philippine mobile (e.g. `abc`, `12345`) or landline; a government ID number with odd symbols; religion/sitio/house/precinct over 50 characters; occupation over 255; a Register email over 50 characters or a username over 30 / with spaces. A mobile typed as `+63 917 123 4567` is saved as `09171234567`. Submitting a census for a person who already has one waiting (same name + date of birth) is refused, for the BHW and for a resident (a resident's own pending census is simply updated).
+- [ ] **Input validation (2026-10, `includes/input-validation.php`)**: on the resident Census, BHW Intake, Resident Records edit and Register, each refuses with a clear message: a name with digits or symbols or over 50 characters; a date of birth before 1900 or in the future; a contact number that isn't a Philippine mobile (e.g. `abc`, `12345`) or landline; a government ID number with odd symbols; religion/sitio/house/precinct over 50 characters; occupation over 255; a Register email over 50 characters or a username over 30 / with spaces. A mobile typed as `+63 917 123 4567` is saved as `09171234567`. Submitting a census for a person who already has one waiting (same name + date of birth) is refused, for the BHW and for a resident (a resident's own pending census is simply updated).
 - [ ] **BHW household intake**: as `bhw` (Households now in the sidebar, view/add/edit but no archive) → Census Review → **+ BHW Intake** → pick a household → fill a member → **Save and add another member** → the form returns with the household, sitio and house number kept and "N added so far"; a second member → **Submit Census** (ends the household). As the Secretary, **Review** shows "Household set by the BHW"; **Verify & Merge** puts the resident in that household (Household Records → members).
-- [ ] **Bulk verify clean ones**: as the Secretary, tick several Pending submissions (some with an ID photo, some clean; a possible duplicate is not in this queue) → **Verify clean ones** → only the clean ones become new residents; the message lists what was left for a normal review; Audit Trail rows end with "(bulk)".
-- [ ] **Approve & review next**: Resident Verification → open a registration → **Approve & review next** → lands on the next waiting registration (the ID photo is still opened and checked each time).
+- [ ] **Census Review list (2026-11, BHW feedback)**: no check boxes and no Verify clean ones button; the first name is a link and a click anywhere on a row opens its review; the BHW still sees **+ BHW Intake**.
+- [ ] **Census Review page**: one **Place of Birth** row (for example "Lian, Batangas"); PWD, Solo parent, OFW and Out-of-school youth show **None** or a number, in the Submitted and Existing columns, counting the household's active members.
+- [ ] **Blotter Records**: Status offers Active, Scheduled, Settled, Unsettled (default Unsettled = Scheduled + Active); columns are ID, Status, Date Filed, Complainant, Complainee, Reason; sort by Complainant and Complainee works. The Blotter Report offers the same four statuses.
+- [ ] **Household Records**: Size offers Small, Medium, Large and Custom range (From and To, with a chip); Status has only Active and Archived; the member view has no Family column; the household form refuses an empty "How many people usually live" (marked with an asterisk).
+- [ ] **Landing page**: after login every staff role (System Administrator, Chairman, Secretary, Health Worker) opens **My Profile**, with every menu group folded. The seal and name in the top bar, and "Back to the admin panel" on a 404, go back to it.
+- [ ] **Staff My Profile (2026-11)**: as each staff role, My Profile shows the header card (initials or photo, role, @username, Staff since) and tabs **My Details** and **Security**, like the resident's. Security: a wrong current password is refused for change password, email and phone; a correct one changes it, shows a toast, signs out remembered devices and sends a notice to the old email (saved in `uploads/mail-preview/` locally). Change email: the code arrives at the NEW address and the email changes only after the code. Email and phone changes also email the Chairman. The Audit Trail has "Changed own password / email address / phone number from My Profile". Remembered Devices is on the Security tab and sign-out returns there. The resident's My Profile looks and works as before. Phone width and light mode read well.
+- [ ] **Sidebar groups**: every staff page starts with the menu groups folded, and only the group holding the current page is open. Opening one folds the others. Nothing is remembered: after a reload, or on My Profile, all groups are folded.
+- [ ] **Row click**: on Resident Verification and the Population, Gender List, Employment, Senior Citizen, Vaccination, Voter Status and Deceased reports, clicking anywhere on a row opens the record (the Audit Trail rows stay plain). The sidebar item reads **Dispute Settlement Records**.
+- [ ] **Walk-in registration (G7)**: as the Secretary, Records → **Walk-in Registration** → fill in with a new email and username → tick both confirmations (the **Create account** button stays off until you do) → **Create account** → the slip shows the username and a temporary password once; reload the page: the password is gone. The resident shows under Status **Approved**. Log in as that resident with the temporary password and the emailed code → you land on **Choose your own password**; any other portal URL sends you back there; the temporary password is refused as the new one; a valid new password lands on My Profile, and the old one no longer logs in. A duplicate username or email is refused. Register someone whose name matches a census record with no account: the form stops and lists that record, **Create account** stays off until one is chosen, choosing it keeps the birth date and sitio and adds no second row in Residents, and "None of these" creates a new record. As the BHW and as the Administrator the menu item and `modules/admin/walk-in-registration/` are not available (403). Census: as the BHW, Field Work → a household → a member without an account shows **Set up account** (a member with one shows "Has an account"); the form is prefilled, the button stays off until both boxes are ticked; for a member under 18 the guardian's name is required, and the slip then works as above. Run `migrate-resident-walkin.php --apply` first (it adds the guardian column too). The Secretary sees no Set up account button. Intake lookup: Field Work → a household → **Add a member who is not listed** → the page opens on a search of that household's members; typing filters them; picking someone without an account offers **Set up account** and **Just update census details**, picking one with an account says so; **Add person and create account** needs birth date and gender, shows the guardian field for a birth date under 18, creates the person in the household with an account (check Residents and the Household view), and refuses a name already in the household; **Add through the census form only** opens the form in sections: pinned to a household it shows the household header with no picker, sitio or postal code, and the green button is Save and add another member, with Finish household beside it; opened from the menu it shows the picker and Submit Census. Save and add another member returns to the form, not the search. On a phone (390px) the two main buttons stay pinned to the bottom of the screen while scrolling the intake form and the Field Work household screen, with Cancel after the form. The form opens with a one-line note about required fields, "Which family" is a Family 1 to 9 select, and the ID photo help is two short lines. The resident's own census page (`modules/resident/survey/`) only gets the shorter photo help. Required in the BHW form: Place of Birth, Highest education reached, Role in the family (when a household is pinned or picked) and Employment status from age 15 all show a red star, and leaving one out is refused with a clear message (a 5-year-old needs no employment status; "No formal education" is accepted). Voter status shows its star from age 18. After a refused save the page scrolls to the list of problems, marks every field the server refused, and keeps what was typed. The old "Adding members of one household" banner is gone; the household card shows how many were added this visit. Audit Trail has both entries. Run `migrate-resident-walkin.php --apply` first on each database.
+- [ ] **Resident Records has no Add (2026-11)**: as the Secretary and the Chairman, Records > Residents shows no **+ Add Resident** button; `modules/admin/residents/form.php` without `?id=` answers 404; Edit, View, Weed and Archive still work. Role Permissions shows Residents with View, Edit, Archive, Weed and Detail, no Add.
+- [ ] **Walk-in fee and counter payment (2026-11)**: Settings > Fees & Validity has a **Walk-in documents** row (₱10 per copy by default); change it and save. Walk-in Issuance: the document list shows no prices, there is no waiver box or reason field, and **Amount to collect** is plain text that cannot be clicked or tabbed into; it shows the walk-in fee × copies and changes as Copies changes. With **Cash** the button is Issue & Print and works as before. Choose **E-Wallet**: the button reads **Show payment QR**; confirm and a page shows a QR code, the amount and Open the payment page (the PayMongo page offers only GCash, Maya and GrabPay). **Bank Transfer** offers only BPI, UnionBank and Landbank. Pay in test mode: the page updates by itself to Payment received with a **Print** button for the numbered copies, and Revenue shows the method used. **Cancel payment** on an unpaid one archives it and nothing is issued. Run `php scripts/migrations/migrate-default-fees.php --apply` to set ₱50 per document, ₱100 for the court and ₱10 per walk-in copy.
+- [ ] **Rejection reasons**: Settings → **Rejection Reasons** → add, rename, reorder and archive a reason. Resident Verification → open a Pending registration → the quick-pick buttons match the list; tap one, edit it, **Reject** → the resident gets an email with that reason (or the saved preview in `uploads/mail-preview/` when mail is not configured) and sees it on login.
+- [ ] **Required fields (G1)**: on the resident Census and BHW Intake, leave Gender, Civil status or Sitio empty → the browser blocks the submit and the server refuses with "Please choose a gender / civil status / sitio". Religion (type or choose; **None** for a newborn) and Nationality are required there and on Resident Records edit. Voter status is required once the date of birth makes the person 18 or older (the label gains a red *), and Precinct number once Voter status is Registered; a child leaves both blank. My Household needs Civil status; Resident Records edit needs Civil status. Walk-in with a typed-in applicant needs Date of birth, Sitio and Civil status, plus Sex for a Clearance or Barangay ID; picking a resident from the search fills these from the record.
+- [ ] **Postal code (G4)**: Resident Records edit shows Postal Code; "42" or "abcd" is refused ("Postal code must be 4 digits"); the resident's View page shows it. Census and BHW Intake also prefill 4216, and Verify & Merge keeps it. Issue a Barangay ID: the card's address ends "Lian, Batangas 4216".
+- [ ] **Vaccine date and brand (G5)**: Resident Records edit: the Date and Brand boxes appear once a vaccinated status is picked and hide for Not Vaccinated or blank; a future date, a date before 2020 or an unknown brand is refused; saving a resident as Not Vaccinated clears both. View shows Latest dose and Vaccine brand. Reports → Vaccination has the two new columns and a Vaccine brand filter (More filters), and the CSV export has them.
+- [ ] **Civil statuses (G2)**: Settings → **Civil Statuses** lists Single, Married, Widowed, Separated, Annulled (no Divorced). Add "Live-in", rename it, reorder it, archive it; a duplicate is refused. Residents, the census, My Household, walk-in documents, Barangay Employee and the report filters offer exactly the active list. Rename "Live-in" after giving a resident that status: the resident's record shows the new name. A resident whose status was archived keeps showing it until edited, and must pick an active one to save.
+- [ ] **Religions (2026-11)**: Settings → **Religions** lists the ten starting religions. Add "Methodist", rename it, reorder it, archive it; a duplicate is refused. The edit form of a religion in use says how many records have it. The census, Resident Records, Barangay Employee and BHW intake show the same drop-down with **Other (please specify)**: choosing Other shows a text box that must be filled, and the typed text is what is saved (check the resident's record). Editing a record whose old religion is not on the list shows it under Other and saves it unchanged. Only the Chairman and Secretary see the menu item; the BHW and the System Administrator do not. Run `php scripts/migrations/migrate-religions.php --apply` first.
+- [ ] **Court booking layout (T1)**: pick a date: choosing a start time makes the end box refuse anything earlier; both times filled shows the "Sat, Nov 14, 2:00 PM to 4:00 PM (2 hours)" line, and an end before the start shows the red message. The "Thursday, Nov 14, 2026" panel has no step bar; the checkout card at the end shows the date, the time line, the ₱ total, the agree box and the button (no Cancel button). The picked day is filled and ringed; reserved and closed days carry a cross at every width. My Reservations cards wrap on a 390px phone.
+- [ ] **PayMongo checkout (G8)**: in test mode, file a paid document request and a court booking. The PayMongo page offers GCash, Maya, GrabPay and Card. Pay once by e-wallet and once by test card: Revenue Records shows `E-Wallet` / `Credit/Debit Card`, the request page and the acknowledgement email name the same method, and the document issues / the reservation confirms. A ₱20 to ₱99 fee can now be paid online. Re-send the webhook from the PayMongo dashboard: nothing is recorded twice.
+- [ ] **Revenue Records (M1 to M6)**: columns are Service, Transaction ID, Ref Code, Particulars, Paid By, Payment Type, Amount, Transaction Date (no Status). IDs read `DOC-2026-000123` / `CRT-2026-000045`. A document row shows "Barangay Clearance, <purpose>", a court row "Court reservation, Nov 14, 2026, 2:00 PM to 4:00 PM" with a Refunded or Refund due tag when it applies. Searching a ref code, a transaction ID or part of a name finds the row. Payment Type filter lists Credit/Debit Card after the G8 migration. The total row still matches the filtered count.
+- [ ] **ID screening, image checks (A3 phase 2)**: register with a normal sharp ID photo: it goes to the email code step. Upload a blank image, a tiny image (under 300 px) or a renamed text file: registration is refused with "We could not read an ID in this photo..." and no email is sent. A blurry, dark or very small (300 to 599 px) photo is accepted and, after the account exists, `id_screenings.verdict` is `Needs attention`. Registering twice with the same image: the second `checks` shows "Used before" as fail. A PDF is accepted and stored as `Not screened`. With `ID_SCREENING=0` nothing is screened and no row is saved; with `ID_SCREENING_BLOCK=0` the blank image is accepted but flagged. Registration still works if the `id_screenings` table is missing.
+- [ ] **ID screening, text checks (A3 phase 3)**: with `TESSERACT_PATH` set, register with a clear photo of a (mock) ID of the chosen type and your real name: `checks` show C4 to C6 as pass. Choose a different ID type than the photo: C4 fails and names the type it looks like. Type a different last name: C6 fails. A photo with no text is refused. A resident with a census record and birth date whose ID shows that date: C10 passes; a different date: C10 fails. With `TESSERACT_PATH` blank, registration still works and C4 to C6 and C10 read "skipped". Registering a second account with an ID of the same number: C8 fails.
+- [ ] **ID screening, measured results (A3 phase 5)**: `php docs/thesis/testing/id-screening-test.php` shows every acceptable photo as Looks valid and none refused, with and without Tesseract (needs GD with FreeType). Re-run after changing a threshold or a rule in `includes/id-screening*.php` and save with `--write`.
+- [ ] **ID screening, staff side (A3 phase 4)**: after `migrate-id-screening.php --apply`, the Resident Verification queue shows an ID Check column and an ID check filter; filtering to Needs attention lists only flagged registrations; a registration made before screening shows "Not screened" or a dash. Open a review page: the ID Check card lists each check with Passed / Flag / Skipped and its note, and the census record with the same name and birth date (or "No resident in the census has this name"). For a PhilSys ID or a Voter's ID registration the hand-check step shows; pressing the button records "Checked by <name>" and one audit row, and the button is gone afterwards. It does not show for other ID types or after a decision. Before the migration is run, the queue and review page still open normally. Retention: `php scripts/cron/run-data-retention.php --dry-run` on an approved registration past the ID photo period lists it; after a real run the `id_screenings` row is gone with the photo, and a rejected registration past its period is deleted without a foreign key error. The Terms and Privacy Policy mention the automatic check and show "Last updated November 8, 2026".
+- [ ] **Place of Birth block and household head-count (C3, C5)**: every form with a place of birth (Resident Records, Barangay Employee, Walk-in Issuance, Census, BHW intake) shows one "Place of Birth" label with the city box and the province list side by side; saving still stores both and a view shows "Lian, Batangas". Households form: "How many people usually live in this household?" saves a number from 1 to 60 (blank allowed, 0 and 61 refused) and the household view shows "People usually living here". Person forms say "Family number in the household". After `migrate-usual-residents.php --apply`.
+- [ ] **Blotter fee (G10)**: Fees & Validity has a "Blotter" row (default ₱15.00) that saves and is audit-logged. Add a blotter and tick "needed the payment": the record view says "Paid, ₱15.00, <date>"; Revenue Records lists "Blotter", `BLT-<year>-<id>`, "Blotter filing fee (blotter #id)", the complainant, Cash, ₱15.00; the Audit Trail has "Blotter fee collected". Edit it and untick: the Revenue row disappears and the Audit Trail says "marked as not collected". Editing a paid blotter later keeps its original amount even if the fee setting changed. With the fee set to 0 the box is hidden on a new blotter. Run `migrate-blotter-fee.php --apply` first.
+- [ ] **Automatic refresh (G11)**: open Resident Verification as staff in one tab; register a resident in another. Within about 45 seconds the first tab reloads itself with the new row and the bell count goes up. With a row checkbox ticked, or the cursor in the search box, it does not reload: a note "This page has new information. Refresh now" appears instead. Same for Document Requests and Court Reservations. As a resident with a request Awaiting Payment (or a reservation Pending Payment), pay in test mode: the page updates within about 15 seconds without pressing refresh, and the reservation still shows the "Updated" badge. Leave a staff list open for more than 30 minutes without touching it: the next check sends the tab to the login page (the background check must not keep the session alive). A flash message set in another tab is still there when you next open a page. **Server push:** with the staff list open, register a resident in another browser: the first tab reacts within a few seconds (not 45). In the browser's Network tab, `events.php?topic=...` stays open about 25 seconds and then reopens. Open more tabs than `SSE_MAX_CONNECTIONS` allows: the extra tabs get a `busy` event and keep working with the timed refresh. Set `SSE_MAX_CONNECTIONS=0`: no `events.php` request is made at all. Sign out in another tab: the stream request answers 401 and the page falls back.
 - [ ] **Census status**: submit another census as the resident, then **Reject** it as staff with a plain reason → the resident's **Census** page shows **Not accepted** with "Reason from the barangay"; Verify one instead → **Approved**.
 - [ ] **Census ID photo**: submit a census with a photo (resident online,
       and once as BHW intake) → the review page shows it next to the current
@@ -197,11 +281,11 @@ to keep one continuous story. What's left:
       the peso total.
 
 ### B3. Generate each of the 8 reports
-- [ ] **Report printout layout**: **Print / Save as PDF** on Population, Blotter and Household Composition shows the seal(s), a box with **Printed by** (name and
+- [ ] **Report printout layout**: **Print or save as PDF** on Population, Blotter and Household Composition shows the seal(s), a box with **Printed by** (name and
       username), **Role**, **Date and time**, **Total records**, **Filters applied** and **Breakdown**, the confidentiality note, a **No.** column, right-aligned numbers,
       one-line dates, a bold Total row (Household Composition), and **Prepared by** / **Noted by, Punong Barangay** lines at the end. More than 8 columns prints in
       landscape. Household Composition headers read "Without Mother or Female Guardian, With ..." (no "..." prefixes). Check page numbers in your own browser.
-- [ ] Reports → **Population Report** → loads with data. **Print / Save as PDF** opens the letterhead page in
+- [ ] Reports → **Population Report** → loads with data. **Print or save as PDF** opens the letterhead page in
       a new tab (compact columns, "Sorted by" line after you sort, no Email column); **Export CSV** offers
       **Data only** (first line is the column headings, opens cleanly in Excel) and **With report details**
       (letterhead, filters and totals above the data). Both CSVs keep every column. Each export appears in the
@@ -226,21 +310,17 @@ to keep one continuous story. What's left:
 - [ ] Reports → **Senior Citizen Report** → loads with data.
 - [ ] **Weeded accounts cannot sign in**: mark a resident with a portal account **Deceased** (or Moved Out) → the resident login shows "User not found or incorrect
       password." with the right password too, by username and by email, the same message as for an unknown account or a wrong password; **Forgot password** gives
-      the usual reply and sends no code; a session already open is cut off within a minute; remembered devices are signed out and unused codes cleared (Audit Trail: "Signed
-      out ... remembered device(s)"); the Audit Trail shows "Failed sign-in on a Deceased account (refused)" for the attempt (Exports and views / sign-ins filter). **Restore to Active**
+      the usual reply and sends no code; a session already open is cut off within a minute; remembered devices are signed out and unused codes cleared (Audit Trail: "Logged
+      out ... remembered device(s)"); the Audit Trail shows "Failed login on a Deceased account (refused)" for the attempt (Exports and views / logins filter). **Restore to Active**
       → the resident can sign in again.
 - [ ] Reports → **Deceased Residents Report** → loads (may be empty if
       no seeded weeded residents, that's a valid pass, not a bug).
 - [ ] Reports → **Blotter Report** → loads with data.
-- [ ] **Downtime copy** (on a test install, not live): with `READ_ONLY_MODE=1` the staff pages show the yellow banner; Residents, Blotter, reports
-      and View pages open; any Save returns "This is the downtime copy" and nothing is written; staff login works with no emailed code;
-      `php scripts/tools/downtime-restore.php <backup.sql.enc>` refuses without the mode on, with a non-local `DB_HOST`, with a wrong passphrase
-      and with a file that is not a backup, and restores a good backup (the banner then shows its date).
 - [ ] **Blotter reasons**: Settings → **Blotter Reasons** → add "Loud karaoke", rename it, reorder it; adding "Other" or a duplicate is refused. **Blotter Records → + Add** shows a
       required **Reason** drop-down (the active reasons plus Other); choosing Other shows a text box. Saving with no reason is refused. The Blotter list
       and report show a **Reason** column. Rename or archive a reason → blotters already filed keep their wording; an older blotter opens with "Other" and its
       old title. The BHW and System Administrator get 403 on the settings page.
-- [ ] **View pages**: on Residents, Blotter Records, Dispute Records, Barangay Employee, Households and Announcements, tick a row → **View** → the whole
+- [ ] **View pages**: on Residents, Blotter Records, Dispute Settlement Records, Barangay Employee, Households and Announcements, tick a row → **View** → the whole
       record shows read-only, with **Edit** only for roles that may edit. A report's first-name cell and a household's member names open the
       resident's View page. Audit Trail (filter Exports and views) shows "Viewed ... record #id" for residents, blotters, disputes and employees.
       As the BHW: a household's Members page links to the resident's View page; the Residents list, Blotter and Barangay Employee stay 403. The
@@ -263,12 +343,14 @@ to keep one continuous story. What's left:
       button. As Secretary or Chairman, click a name on the Population Report (also after sorting, and on page 2):
       Resident Records opens for that same person. On the Audit Trail, a "Resident #N" actor opens that resident;
       as the System Administrator the Audit Trail has no links at all.
+      The **User type** filter (Staff, Residents, System) narrows the list and shows a "User type: ..." chip; each row has an Activity tag;
+      entries sit under a day heading; at phone width each entry is a stacked card with no side scrolling.
 
 - [ ] **Report filters (2026-10)**: on the Population Report change Gender (the list updates at once, no Apply
       click), type in Name or the Age boxes (it updates about a second after you stop), then sort a column and
       change a filter: the sort stays. Try Age group, Employment, Education and Sector; each shows a chip and the
       count matches Resident Records. Senior Citizen: Voter Status, Civil Status, Sector. Deceased: Cause of death.
-      Audit Trail: Action "Everything except sign-ins" hides the login rows; Contains "resident #1" finds only
+      Audit Trail: Action "Everything except logins" hides the login rows; Search "resident #1" finds only
       matching rows; CSV and PDF exports follow the same filters.
 
 ### B4. Audit Trail shows everything above
@@ -278,8 +360,8 @@ to keep one continuous story. What's left:
       "Submitted ..." by **Resident #n**, "Payment confirmed; issued ..."
       by **System**, each "Printed copy ..." by the resident), court
       reservation Approve (A10), census Verify & Merge (B1), and the
-      announcement post (A11). The **Actor type** filter separates
-      Staff / Resident / System.
+      announcement post (A11). The filter bar has **Search**, **Activity**,
+      **User type**, **Staff** and **Period** (the User type filter, which replaced the removed Actor type filter, was added back in 2026-11).
 
 ---
 
@@ -384,7 +466,7 @@ use that one as `resident2` below, or register another and verify it.
       details fill and lock → document, purpose, 2 copies → amount =
       fee × 2; change it or tick **Waive the fee** → a reason is required
       → **Issue & Print** → COPY 1 OF 2 / COPY 2 OF 2 on separate pages →
-      listed under **Issued today** → **Reprint** prints "Reprint, Copy 3".
+      listed under **Issued Documents** (filter Issued: Today) → open it → **Reprint (new copy)** prints "Reprint, Copy 3".
       Revenue shows the amount collected with Cash.
 - [ ] The same walk-in shows read-only in that resident's My Documents
       (no download).
@@ -394,7 +476,7 @@ use that one as `resident2` below, or register another and verify it.
       **Revoke & re-issue** on another one opens Walk-in Issuance with the
       details filled in.
 - [ ] As a resident, print an issued online document 4 or more times →
-      no limit message, copies read "Copy 1", "Copy 2", ...; staff see
+      no limit message and no "Copy" wording on the resident side; staff see
       the count on the document's detail page.
 - [ ] **Settings → Document Purposes**: add, rename, reorder, archive; an
       archived purpose disappears from both request forms; issued
@@ -466,6 +548,7 @@ Run after A9/A10 with `qatest1`'s confirmed booking, as `secretary`.
       **Expired**), then pay its PayMongo link → it becomes **Confirmed**
       if nobody took the time; if someone did, it stays Expired with
       **Refund due**.
+- [ ] **Full reservation policy (T2)**: after picking a date on the Court Reservation page, the whole policy appears only in the dialog opened by **Continue to payment** (scroll-to-the-end lock on **I agree and pay**). After one agreement in the session, the next booking shows a short reminder of the key terms (with **Read the full policy**) instead; every booking still stores its own agreement time, and the full text returns if the policy wording changes. "Read the policy" under My Reservations opens the same text. The Terms and the FAQ answer "Can I cancel or get a refund?" use the same wording.
 - [ ] **Terms of Service** section 3 shows the court reservation policy;
       **Barangay Settings** → change the reschedule notice days → the
       policy text on the booking form, My Reservations and Terms changes
@@ -483,21 +566,35 @@ Run after A9/A10 with `qatest1`'s confirmed booking, as `secretary`.
 back up before Parts A–E, restoring later erases all of that test data.
 Do it in this order so only the one throwaway change gets reverted:
 
-- [ ] As `admin`: **Backup & Restore** → **Backup Now** → a new backup
-      file appears in the list (note its name/timestamp).
+- [ ] As `admin`: open **Backup & Restore**. The header has **Backup Now**;
+      the status strip shows Schedule and Next backup (green when the newest
+      backup is recent, amber when overdue, red when none or no key).
+- [ ] **Backup Now** → a new backup row appears under **Backup history**
+      (Date, Backup tag, File, Made by; note its name/timestamp).
+- [ ] **Automatic backups** form: pick a different "How often" and a new
+      "Scheduled backups to keep" (1 to 60) → **Save schedule** → "Backup
+      schedule saved", the form shows the new value and the status strip's Next
+      backup follows it, and the Audit Trail has a "Backup schedule ..." row. Saving again with
+      no change says "The schedule is unchanged". A retention of 0 or 61 is
+      refused. Choosing Off shows a one-line hint; typing a keep-count below
+      the scheduled backups on disk asks "Delete older backups?" first.
+      **Restore Now** stays disabled until the confirm box is ticked.
+- [ ] The new row has a **Download** button; scheduled and pre-restore
+      safety rows carry their tag. On a phone width each row is a stacked card.
 - [ ] Make one small, obviously-reversible change, e.g. archive a
       random test blotter entry, or edit Barangay Settings' phone number
       to a junk value.
-- [ ] **Restore from Backup** → pick the backup just created → confirm
-      the "this will overwrite the entire database" prompt → **Restore
-      Now**.
+- [ ] In the **Danger zone**: step 1 choose the backup file just created,
+      step 2 tick "I understand this replaces all current data", step 3
+      **Restore Now** → confirm the "this will overwrite the entire database"
+      prompt.
 - [ ] Confirm the throwaway change from the previous step is reverted
       (blotter un-archived / phone number back to what it was).
 - [ ] Confirm everything from Parts A–E is still present (residents
       table still has `qatest1`, the document request/survey/reservation
       are all still there), restoring the backup taken *after* those
       steps should not have touched them.
-- [ ] Check `backup_logs` (via the page itself) shows both the manual
+- [ ] Check Backup history (the `backup_logs` table) shows both the manual
       backup and the automatic pre-restore safety backup Restore always
       takes first.
 
@@ -522,14 +619,14 @@ when done.
       date): staff view shows "Erased (data retention)" for
       DOB/POB/email/contact/purpose and no Reprint / Print button; every
       copy's QR still verifies with the original issue date.
-- [ ] Same request as the resident: no **Print a copy** ("The printing
+- [ ] Same request as the resident: no **Print** button ("The printing
       period for this document has ended ..."). A document issued under
-      30 days ago shows "Print by ...".
+      30 days ago shows "Your details are erased on ..." in Dates.
 - [ ] An online request left **Awaiting Payment** (never paid) or
       cancelled more than 30 days ago is deleted; one with a payment on
       record is kept.
 - [ ] Resident Verification → a resident decided over 30 days ago: ID
-      photo and location both say "Erased under the data retention
+      photo says "Erased under the data retention
       policy"; ID type / decided-on date still shown.
 - [ ] Revenue Records totals unchanged; confirmed court reservations and
       anything with a payment still present.
@@ -551,7 +648,7 @@ when done.
       `php scripts/cron/run-data-retention.php --dry-run` after confirming.
       **Cancel** → nothing saved. Repeat and **Confirm & save** → saved.
 - [ ] After the change, Terms §6, the Privacy Policy, the resident's
-      "Print by ..." date and the staff "Reprintable until ..." date all
+      "Your details are erased on ..." date and the staff "Reprintable until ..." date all
       show the new period.
 
 ---
@@ -589,7 +686,7 @@ valid for its purpose, not how long we keep its data.
       personal fields were already erased by retention still verifies
       and still shows its correct issue/valid-until dates (only the
       Purpose line goes blank). A document past its validity gets no new
-      copies (the resident's Print a copy and staff Reprint both refuse),
+      copies (the resident's Print and staff Reprint both refuse),
       but its existing copies still verify as "Genuine, but expired".
 
 ---
@@ -600,18 +697,21 @@ Needs working email (`MAIL_*` in `.env`) and accounts with real email
 addresses. Use your own inbox.
 
 **Registration**
-- [ ] Register page: **Register** is disabled with "Confirm your email
-      (step 1) to continue."; "Send code" with a blank/invalid email →
-      "Enter a valid email address first."
-- [ ] An email that's already registered → "That email is already
-      registered..." and no email is sent.
-- [ ] Send code → email arrives with the code **in the subject**; the
-      code box appears; the button counts down "Resend code (60s)".
-- [ ] Wrong code → "That code is incorrect. 4 tries left."; right code →
-      "✓ Email confirmed." and Register unlocks.
-- [ ] Change the email field after confirming → Register locks again.
-- [ ] Finish registering → account is Pending as before; its
-      `email_verified_at` is set.
+- [ ] Leave any required Register field empty and tab away (name, contact
+      number, username, password, ID type, ID file): "This field is
+      required." shows under it and clears once filled. Required labels
+      end in a red asterisk (also on the other forms).
+- [ ] Register page (codes on): fill the whole form and press **Create account** → the **Confirm Your Email** page shows a
+      masked address, and no resident row exists yet (check Resident Verification: nothing new).
+- [ ] An email or username that's already registered → refused on the form, no code is sent.
+- [ ] The email arrives with the code **in the subject**; the Resend button counts down 60 s.
+- [ ] Wrong code → "That code is incorrect. 4 tries left."; right code → the register page says "Your email is confirmed.
+      Your account has been created and is pending verification", and the registration now appears in Resident Verification
+      with its ID photo.
+- [ ] **Start over** (wrong email) clears the waiting details and returns to an empty form. Opening
+      `register-confirm.php` directly with nothing waiting bounces to the form with a message.
+- [ ] Wait over 30 minutes on the confirm page, then enter a code → "Your registration expired. Please fill in the form again."
+- [ ] Finish registering → account is Pending as before; its `email_verified_at` is set.
 
 **Resident login**
 - [ ] Correct password → the popup switches to "Enter your login code",
@@ -696,7 +796,7 @@ addresses. Use your own inbox.
       message. With `SMS_ENABLED=0` the link is not shown.
 - [ ] **Send a new code** works (once a minute); 5 wrong codes → locked
       out for 15 minutes; **Use a different account** returns to step 1. Reloading the code step keeps the countdowns correct (they come from the server, not from the page).
-- [ ] My Profile → **Sign-in Details → Change password**: wrong current
+- [ ] My Profile → **Security → Change password**: wrong current
       password refused; same password refused; a valid change shows a success
       message and sends the notice email.
 - [ ] **Change email address**: current password + a new address → a code
@@ -706,27 +806,26 @@ addresses. Use your own inbox.
       is refused; **Cancel this change** drops it.
 - [ ] After changing the email, log out and back in with the new address
       (and the login code arrives there).
+- [ ] **Change phone number** (Security tab): wrong current password refused; a malformed number ("123", letters)
+      refused with the format message; the same number refused ("already your phone number"); a valid number
+      saves, the Details tab shows it, the old email gets the security notice and remembered devices are signed out.
+      The **Change** links next to Email and Phone number on My Details open the right fold.
+- [ ] **My Profile redesign (2026-11)**: My Details shows only filled fields plus one "Not on record: ..." line per
+      group (no "Not provided" rows); every group has a chevron and starts open, also at 390px; Government ID and
+      voting and Health are masked, **Show details** reveals the whole group and it hides again after 15 seconds.
+      Every group is a card with a tinted title band; sensitive groups show a lock; the Verified chip is pale
+      green (not white on green); "Change" links are readable in both light and dark mode; there is no banner above
+      the groups. Notifications: each switch reads On or Off, **Save preferences** is disabled until one changes, a hint says
+      "You have unsaved changes.", and leaving the page then asks first. No horizontal scroll at 390px.
 
 **Off-switch**
 - [ ] `.env` `OTP_ENABLED=0` → logins skip the code, registration has no
       email-confirm box. Set it back to blank afterwards.
 
-## Part J: Registration location check (`includes/location-check.php`)
+## Part J: Registration location check (removed 2026-11)
 
-Needs a phone with GPS (or Chrome DevTools → Sensors → Location to fake one).
-
-- [ ] Register → **Verify My Location** → a map appears with a blue dot,
-      a shaded accuracy circle and the green dashed Barangay Balibago, Lian boundary;
-      the status says "accurate to about N m"; the button becomes "Try again".
-- [ ] Submit without ticking "Yes, the blue dot is at or near my home"
-      → blocked with a message.
-- [ ] Fake a location with poor accuracy (DevTools: accuracy 2000)
-      → "only accurate to about 2,000 m", no map, can't submit.
-- [ ] As the Secretary, **Resident Verification** shows a **Location**
-      column: "Inside Balibago, Lian" / "Near the boundary" / "Outside Balibago, Lian"
-      with the accuracy; sorting it puts outside/near first.
-- [ ] **Review** shows the same badge and an embedded map; there is no
-      Google Maps link anywhere on the page.
+The location check was removed per the defense panel. Check instead that the Register page has no location section, that
+Resident Verification has no Location column, and that Review shows no map.
 
 ## Part M: Household roster, reports and the quarterly CBMR (`docs/plans/CENSUS_FIELDS_PLAN.md` section 7)
 
@@ -742,7 +841,7 @@ scripts, not by clicking, so this is the real click-through.
 - [ ] A resident whose education was saved before the split shows it as "(older entry: please update)" and
       saving the form without touching it keeps it.
 - [ ] BHW intake with a household pinned and position **Head**, when it already has a head → blocked
-      at intake; "Verify clean ones" leaves such a submission in the queue.
+      at intake.
 - [ ] Households add/edit has **Toilet / Water source / Garbage disposal**; the "last updated" date
       only changes when one of them changes. Members page shows Position and Family.
 
@@ -771,23 +870,35 @@ scripts, not by clicking, so this is the real click-through.
 - [ ] As a verified resident linked to a household, the sidebar has **My Household**; the page names your household and
       offers the form. A resident who is not verified, or has no household, sees a clear message instead.
 - [ ] If the household has a recorded Head who is someone else, you are told only the head can add members.
-- [ ] Send a member: it appears under "Reports you have sent" as **Waiting for review**. Sending the same name and
-      date of birth again is refused. A second Head is refused when one is already recorded.
+- [ ] Send a member: you land on the **Reports sent** tab and it appears there as **Waiting for review**. Sending the
+      same name and date of birth again is refused. A second Head is refused when one is already recorded.
+- [ ] **Design review (2026-11)**: two tabs above the title, **Report a person** and **Reports sent** with a count (the
+      tab shows "You have not sent any reports yet." when empty). The form is three numbered cards in the same column
+      as the title; empty required fields turn red with a message ("Enter their first name.") and the first is
+      focused. A resident who cannot report sees one notice and no tabs. On a phone the **Send for review** bar stays at
+      the bottom and no control is under 44px. Report cards show the name, role, a pale status chip, the dates, and a
+      red reason block for **Not accepted**.
 - [ ] The form never asks for an ID number, photo, voter details or any disability / health marker.
 - [ ] As Secretary or BHW, the census queue shows the report as **Household report**; its review page says it was
-      reported by a household member, and **Verify clean ones** leaves it in the queue.
+      reported by a household member.
 - [ ] Approving it as an update to someone already on file changes only what was reported: religion, voter details,
       ID number and the sector markers are unchanged. Approving as a new resident adds them to the household with the
       right position and sitio.
 - [ ] After review, the resident's list shows **Approved** or **Not accepted** with the reviewer's reason.
+- [ ] A **Not accepted** report shows a **Send again** button. It opens Report a person with that report's answers filled in and a note above; sending creates a new waiting report and leaves the old one as it was. A waiting or approved report has no button, and `?again=` with someone else's report id (or an approved one) shows an empty form.
 - [ ] Switching off the Census e-service (Role Permissions) hides My Household too.
+- [ ] Role Permissions layout: e-services card first, then Staff permissions. At phone width the
+      Chairman / Secretary / Health Worker tabs pick which role's switches show (a dot on a tab
+      means unsaved changes there); the search box does not submit the form on Enter; Reset to
+      defaults is at the bottom and asks first.
 
 ### M4. Census rounds
 Run `php scripts/migrations/migrate-survey-rounds.php --apply` and `php scripts/migrations/migrate-permissions.php --apply` first.
 - [ ] As Chairman, **Census > Census Rounds** > schedule a round with a name and dates; scheduling a second
       one while it is open is refused. The Secretary and the BHW have no schedule form.
-- [ ] On the round page the household list opens on **Not yet counted**. Tick households and **Mark selected as
-      counted**: the progress bar, the per-sitio table and the household's "Counted" column update. **Remove mark** undoes it.
+- [ ] On the round page the household list opens on **Not completed** and has no check boxes. Click a household to open its
+      Field Work visit and press **Save and mark counted**: the progress bar, the per-sitio table and the household's "Counted"
+      column update. **Remove counted mark** on that household's Field Work page undoes it.
 - [ ] A household with no Head, or with members whose position is blank, shows that in the list.
 - [ ] The BHW can mark but has no **Close round** button (the Head BHW does); the Chairman does too, and its
       confirmation names how many households are not yet counted.
@@ -802,7 +913,7 @@ Run `php scripts/migrations/migrate-survey-rounds.php --apply` and `php scripts/
 ### M4d. Sitio Health Workers in field work
 Run `php scripts/migrations/migrate-sitio-bhw.php --apply` first on an existing database.
 - [ ] As the Head BHW, **Census, Sitio Health Workers**: give a sitio to a Health Worker. The Secretary and a plain Health Worker see the list but no controls (403 if they post).
-- [ ] As that Health Worker, **Start field work** opens on **Whose: Mine** (their sitios). **Everyone's** shows the others' households with
+- [ ] As that Health Worker, **Start field work** opens on **Assigned fieldwork: Mine** (their sitios, with their name). **Everyone** shows the others' households with
       their owner's name; opening one shows a warning but still lets you edit.
 - [ ] After **Save and mark counted**, the next household offered is one of your own.
 - [ ] Open the same household as two people, change different facilities and save both: the second says the changes were
@@ -831,7 +942,7 @@ Run `php scripts/migrations/migrate-sitios.php --apply` first on an existing dat
 
 ### M4a. Field Work (BHW household visit)
 - [ ] With a round open, **Census Rounds** shows **Start field work**. As BHW, the list shows cards grouped by sitio,
-      opens on **Still to visit**, and a house number or address search narrows it. Each card says what is missing.
+      opens on **Not completed**, and a house number or address search narrows it. Each card says what is missing.
 - [ ] **Visit** opens one household: a "things left to fill in" checklist, toilet/water/garbage, and every active member
       with role, which family, highest education and work. On a phone width the fields stack in one column.
 - [ ] Change a facility and press **Save**: it is saved at once. Change a member's education and press **Save**: the record
@@ -848,4 +959,26 @@ Run `php scripts/migrations/migrate-sitios.php --apply` first on an existing dat
 - [ ] The CBMR draft shows "N of 35 totals still need a number" (it updates as you type) and "last quarter: N" under each box.
 - [ ] Leaving the Field Work, CBMR, Household or BHW intake form after changing a field asks before discarding; saving does not.
 - [ ] Hover a Reports menu item: a one-line description. Each report page shows the same line under its title.
-- [ ] Forms say "Role in the family" and "Which family in the house" (Residents, BHW intake, My Household), not "Position" / "Family number".
+- [ ] Forms say "Role in the family" and "Family number in the household" (Residents, BHW intake, Census, My Household), not "Position".
+- [ ] **Resident top bar (2026-11)**: at 1536, 820, 640, 390 and 360px the bar is one 62px row and the page never scrolls sideways.
+      The name reads "Barangay Balibago, Lian" (two lines at 360px). At 768px and up there is no menu button; the
+      sidebar shows. At 600 to 767px the theme switch, an avatar-only profile button and **Log out** are in the bar and
+      the menu button opens only the page links. Below 600px the bar has just the bell and the menu button; the menu
+      lists the page links first, then an **Account** block (theme switch, username, Log out) with 48px rows; the chat
+      bubble hides while it is open, and Escape closes it. Every bar control is at least 44px, the username shows as
+      typed ("juan.delacruz"), and the bell's accessible label includes the unread count. The staff bar follows the next item.
+- [ ] **Staff top bar (2026-11)**: at 1536, 820 and 390px the bar is one 62px row with the seal, "Barangay Balibago, Lian" and (from 768px) a "Records Management System" line; the brand opens the first page the role can use; the bell, theme switch, profile chip and Log out work; nothing scrolls sideways.
+- [ ] **Staff menu behaviour (2026-11)**: with the saved menu settings cleared, a staff login opens the sidebar **expanded**. Opening one group closes the others, and the current page's group is open on load. **Collapse menu** (bottom of the sidebar) shrinks it to the icon rail and back, and the choice is remembered. Groups read as small uppercase labels, the current page is bold in the accent colour, "Dispute Settlement Records" stays on one line, and the menu has `aria-label="Main menu"` with `aria-current="page"` on the current link.
+- [ ] **Staff menu has no counts (2026-11)**: no menu item or group header carries a red number in any role; waiting work shows only on the top-bar bell (as the Chairman: court refunds, resident registrations and the CBMR, as a BHW: only what that role can open).
+- [ ] **Staff menu on a tablet (2026-11)**: at 820px the menu is the 64px rail; **Expand** floats the full menu over the page with a dimmed backdrop and the page does not move; Escape or a click on the backdrop closes it; the desktop collapse choice is unchanged afterwards.
+- [ ] **Staff menu on a phone (2026-11)**: at 390px there is no panel under the top bar. The hamburger slides one drawer in from the left over the page (rows 44px, the page behind does not scroll or move); the **Account** block at the bottom has Switch theme, your name and **Log out**; Escape, a tap on the backdrop or a tap on a link closes it.
+- [ ] **Sidebar stays in view (2026-11)**: on a long page (a staff list as each role, My Profile or the Census as a resident) at 768px or wider, scroll down: the menu stays under the top bar and fills the height, with no gap above it; a long staff menu scrolls inside itself; the collapse toggle (bottom of the staff menu) still shrinks it to the icon rail. Below 768px the staff menu is a slide-in drawer (see the staff menu items above) and the resident menu opens above the content as before.
+- [ ] **Request a Document (design review)**: the page has a form on the left and a "Your document" card on the right. Before a document is chosen the card only says to choose one and there is no payment button. Choose Barangay ID: the card shows the fee, validity, who it is issued to, and "Continue to payment · ₱X"; Emergency contact appears with "Contact number". Leave Purpose empty and press the button: every empty or wrong field turns red with its own message ("Choose a purpose.", "Enter the contact person's name.", "Enter 11 digits, e.g. 09171234567.") and the first is focused; there is no browser pop-up. Leaving a required field empty and tabbing away shows its message at once.
+- [ ] **Court booking errors (design review)**: pick a date and press **Continue to payment** with the times and purpose empty: each turns red with a message ("Choose a start time.", "Enter what the court is for.") and the start time is focused.
+- [ ] **My Reservations cards (design review)**: a confirmed future reservation has no "Confirmed" badge, only its large reference code; a pending one shows "Waiting for payment" and a **Continue to payment** button; a past one under **Past & closed** shows "Completed", an expired one "Expired", a cancelled one "Cancelled by the barangay".
+
+- [ ] **Public site wording (2026-11)**: signed out, the header buttons read **Create account** and **Log in**. The login dialog (desktop) and the login page (phone) share one text: title "Log in", "Log in to your barangay account.", "Username or email", "Forgot password?", "By logging in, you agree to our...", "or", **Create account**.
+- [ ] **Public Home (2026-11)**: signed out, the hero shows only the headline and one line of text (no buttons and no "Verify a document" link; the header has **Create account** and **Log in**). Signed in, the hero shows only the greeting. The section is "Our services"; the cards end in "Request a document", "Take the census", "Reserve the court" and "Verify a document"; "Login required" shows on the first three only. No text says "court/hall".
+- [ ] **Public About (2026-11)**: the Punong Barangay is shown first and larger, with a line under it, and the other officials follow in the grid (if no one has the Punong Barangay position, all show in the grid). History sits beside a stack of Mission and Vision (two equal columns from 768px, one column below), then About this portal is a tinted full-width strip with two text columns. Position lines are 14px. No em-dashes in the About text.
+- [ ] **Public header at tablet width (2026-11)**: at 768 and 820px **Create account** and **Log in** each stay on one line (44px tall).
+- [ ] **Public phone menu and targets (2026-11)**: at 390px the menu opened from the hamburger has full-width 48px rows (Home, Services, Announcements, About), then **Create account** and **Log in** as full-width buttons, then the theme switch; the page never scrolls sideways. At every width the header buttons, footer links and the login and registration form fields are at least 44px tall.

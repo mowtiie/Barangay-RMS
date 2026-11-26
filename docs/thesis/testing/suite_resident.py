@@ -80,8 +80,8 @@ def run():
                 return False, 'request not saved: %s' % msg
             rid, st, link, ref = row[0]
             reqs.append(dict(id=int(rid), link=link, dt=dt, pu=pu, ref=ref))
-            pay_page = c.get(res.location).text if res.location else ''
-            return st == '4' and link not in (None, 'NULL') and ('checkout/' + link) in pay_page, 'status %s, link %s, pay button on the page: %s' % (st, link, ('checkout/' + str(link)) in pay_page)
+            to_checkout = ('checkout/' + str(link)) in res.location   # a paid request goes straight to the PayMongo checkout
+            return st == '4' and link not in (None, 'NULL') and to_checkout, 'status %s, link %s, sent to the checkout: %s' % (st, link, to_checkout)
         return f
     n, p, notes = check([submit_run(i) for i in range(10)])
     RES.record(MOD, 'Submit request', 'The request is saved as Awaiting Payment and the resident is sent to the payment page', n, p, notes)

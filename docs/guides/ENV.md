@@ -116,7 +116,6 @@ without it.
 | Key | Req. | Blank means | Notes |
 |---|---|---|---|
 | `BASE_URL` | ✅ | site at the domain root | Path the app is served under, no trailing slash. `/Barangay-RMS` under XAMPP; **blank** on the live domain. Every link and redirect is built from it. |
-| `READ_ONLY_MODE` | | blank (off) | `1` makes this install a lookups-only **downtime copy** for a laptop at the hall when the internet is down: every save (POST, except the staff login) is refused, a banner shows the backup's date, and the emailed login code, automatic backups, data retention and queued email switch off. Never set it on the live site. See `docs/guides/DOWNTIME_COPY.md`. |
 | `STAFF_HOST` | prod | blank (no split) | Host name of the private staff site, e.g. `staff.balibago-rms.online`, no scheme or slash. Set: that host serves only `modules/admin/` (its home page goes to the staff login) and the public host returns 404 for `modules/admin/`, `/staff` and `staff.php`. Webhooks and the QR verify page stay on the public host. Blank = one host for everything. |
 | `APP_BASE_URL` | prod | guessed from the current request | Full public address: scheme + host + `BASE_URL`, no trailing slash. Used for the QR verification link on released documents and the PayMongo webhook address, which must be right no matter which host staff are on. Always set it outside solo local dev. |
 
@@ -145,6 +144,11 @@ Locally that needs a tunnel: see [§5.2](#52-local--tunnel-paymongo-testing).
 | `SEMAPHORE_API_KEY` | | log only | semaphore.co → Account → API Key. Blank: each SMS is still written to `sms_log` but nothing is sent. |
 | `SEMAPHORE_SENDER_NAME` | | shared default sender | A custom name needs Semaphore's manual approval; leave blank until approved. |
 | `SMS_ENABLED` | | **on** | Set to `0` to switch SMS off entirely: no message is sent **or** written to `sms_log` (announcement broadcast, document request and court reservation notices), and the login code screen hides "Send by SMS instead" (codes go by email only). Residents' SMS preferences are kept. Use it for a demo or when Semaphore credit runs out; a blank `SEMAPHORE_API_KEY` is the softer "log only" mode. Write `0`, not `off` (§3). |
+
+An announcement's SMS option texts each distinct mobile number once (family members who share a number get one text), in
+batches of 100 numbers per Semaphore call, so a large list finishes in a few seconds. Landline numbers are skipped. A number
+Semaphore refuses is left out and the rest still go; the Announcements page says how many could not be sent and the reason
+is in the server error log. Only numbers Semaphore accepted are written to `sms_log`.
 
 ### 4.5 Email (SMTP)
 
@@ -181,8 +185,8 @@ in, or nobody can log in.
 | Key | Req. | Blank means | Notes |
 |---|---|---|---|
 | `BACKUP_ENCRYPTION_KEY` | prod | Restore disabled, scheduled backups skipped | Every backup is AES-256-GCM encrypted. This is the "app's built-in key". Generate once: `php -r "echo bin2hex(random_bytes(32));"`. **Read §6.3 before ever changing it.** |
-| `BACKUP_AUTO_INTERVAL_HOURS` | | scheduled backups off | e.g. `24` = daily. Cron setup: `docs/guides/DEPLOYMENT_GUIDE.md` Step 10. |
-| `BACKUP_AUTO_RETAIN` | | 14 | How many scheduled backups to keep. Manual and pre-restore backups are never auto-deleted. |
+| `BACKUP_AUTO_INTERVAL_HOURS` | | scheduled backups off | e.g. `24` = daily. Only the starting default: a schedule saved on the Backup & Restore page wins. Cron setup: `docs/guides/DEPLOYMENT_GUIDE.md` Step 10. |
+| `BACKUP_AUTO_RETAIN` | | 14 | How many scheduled backups to keep. Also only a default; the page's saved value wins. Manual and pre-restore backups are never auto-deleted. |
 | `BACKUP_FORCE_METHOD` | | auto-detect | `mysqldump` or `PHP-native`. Testing only; blank it again afterwards. |
 | `MYSQLDUMP_PATH` | | `mysqldump` | Locally: `C:\xampp\mysql\bin\mysqldump.exe` (XAMPP doesn't put it on PATH). |
 | `MYSQL_CLI_PATH` | | `mysql` | Locally: `C:\xampp\mysql\bin\mysql.exe`. |
@@ -201,6 +205,21 @@ Retention), not here.
 | Key | Req. | Blank means | Notes |
 |---|---|---|---|
 | `GOOGLE_SITE_VERIFICATION` | | no tag | Search Console → Settings → Ownership verification → **HTML tag**: copy only the `content="..."` value (letters, digits, `-`, `_`). The public portal pages then carry the verification tag. Anything else in the value is ignored. See `docs/plans/SEO_PLAN.md`. |
+
+### 4.10 ID screening
+
+| Key | Req. | Blank means | Notes |
+|---|---|---|---|
+| `ID_SCREENING` | | **on** | The uploaded ID photo is checked on the server at registration. `0` turns it off. |
+| `TESSERACT_PATH` | | text checks skipped | Full path to the Tesseract program, for reading the text on the ID. The image checks run without it. Install notes: `docs/guides/TESSERACT_SETUP.md`. Leave blank on a host without Tesseract. |
+| `ID_SCREENING_BLOCK` | | **on** | A photo that is clearly not an ID (blank, tiny, no text) is refused. `0` only flags it for staff. |
+| `ID_HASH_SALT` | | built-in default | Private text mixed into the hash of the ID number used to spot the same ID on two accounts. Set it to any long random text; changing it later only stops old numbers from matching. |
+
+### 4.11 Live updates (server push)
+
+| Key | Req. | Blank means | Notes |
+|---|---|---|---|
+| `SSE_MAX_CONNECTIONS` | | **8** | The most staff pages that may hold a live update stream open at once. Each open stream is one running PHP process, and shared hosting limits those (error 508 when exceeded), so keep it below the host's limit. A page with no free slot uses the timed refresh. `0` turns server push off. Tested on the live host up to 10. Plan: `docs/plans/AUTOREFRESH_SSE_PLAN.md`. |
 
 ---
 
@@ -314,9 +333,13 @@ PC. Switch that copy back to your local values right after.
 
 ### 6.3 `BACKUP_ENCRYPTION_KEY` is special
 
-Backups made with "the app's built-in key" can **only** be restored with
-the exact key that made them. Change or lose the key and those backups
-are unrestorable, and Restore is disabled entirely while it's blank.
+Every backup is encrypted with this key (there is no custom-passphrase
+option, 2026-11: a passphrase the Administrator chose would let the
+IT-only role read every resident record offline). Backups can **only** be
+restored with the exact key that made them. Change or lose the key and
+those backups are unrestorable, and Backup and Restore are both disabled
+while it's blank. Downloads and restores accept only files encrypted with
+it, so the Administrator cannot read a download or restore a hand-made file.
 
 - Generate it **once** per live site and keep an **offline copy**
   (printed and kept with the barangay, or in a password manager the
@@ -325,8 +348,9 @@ are unrestorable, and Restore is disabled entirely while it's blank.
   backup right after, and keep the old key for as long as you keep the
   old backups.
 - It protects a stolen backup *file*, not a fully compromised server
-  that can read `.env` too. For that, use a custom passphrase on the
-  Backup form (never stored anywhere; unrecoverable if lost).
+  that can read `.env` too. Whoever holds the hosting login holds this
+  key, so keep that login away from the System Administrator's role if
+  separation of duties matters.
 
 ### 6.4 Rotating a secret
 

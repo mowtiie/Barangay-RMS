@@ -59,6 +59,7 @@ function faq_groups(): array
             [
                 'q' => 'Which IDs are accepted?',
                 'a' => 'PhilSys ID, Driver\'s License, Passport, UMID, Postal ID, Voter\'s ID or Certification and Senior Citizen ID. '
+                    . 'For the Senior Citizen ID, a screenshot of your Digital NSCID from the eGov PH app is accepted. '
                     . 'If yours is not listed, choose Other and type its name.',
             ],
             [
@@ -118,7 +119,7 @@ function faq_groups(): array
             ],
             [
                 'q' => 'Can I cancel or get a refund?',
-                'a' => esc(implode(' ', court_policy_groups()['Payment and confirmation'])) . ' '
+                'a' => esc(court_policy_plain(implode(' ', court_policy_groups()['Cancelling and refunds']))) . ' '
                     . 'If the barangay has to cancel or move your reservation, we contact you to arrange a new schedule or a full refund.',
             ],
             [

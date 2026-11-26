@@ -12,6 +12,11 @@
  * Only defines functions; it must be called inside the caller's transaction.
  */
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit("This script is command-line only.\n");
+}
+
 require_once __DIR__ . '/mock-roster-data.php';   // 2026-10-09: families, facilities, survey rounds, CBMR, household reports
 
 function mk_rnd(int $a, int $b): int { return mt_rand($a, $b); }
@@ -151,10 +156,10 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
             (household_id, firstname, midname, lastname, dob, gender, civil_status, religion, nationality, pob_city, pob_province,
              email, username, password, contact_no, national_id_no, sitio, vaccination_status, occupation, employment_status,
              educational_attainment, is_pwd, is_solo_parent, is_ofw, is_osy, house_no, voter_status, precinct_no,
-             verification_status, id_document_type, gps_lat, gps_lng, gps_accuracy_m, gps_in_boundary, verified_by, verified_date,
+             verification_status, id_document_type, verified_by, verified_date,
              rejection_reason, residency_status, date_of_death, place_of_death, cause_of_death, moved_out_date, moved_out_to,
              status_remarks, status_updated_by, status_updated_at, date_added, archive)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
 
     // Which resident number plays which special role (fixed positions, so the UI always has examples when n >= 25).
@@ -207,7 +212,7 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
         $voter = $age >= 18 ? (mk_chance(72) ? 'Registered' : 'Not Registered') : null;
         $precinct = $voter === 'Registered' ? sprintf('%04dA', mk_rnd(1, 12)) : null;
 
-        $username = $password = $verification = $id_type = $gps_lat = $gps_lng = $gps_acc = $gps_in = $verified_by = $verified_date = $reject = null;
+        $username = $password = $verification = $id_type = $verified_by = $verified_date = $reject = null;
         $residency = 'Active'; $dod = $pod = $cod = $moved_date = $moved_to = $remarks = $status_by = $status_at = $archive = null;
         $added = mk_ago(5, 150);
 
@@ -215,14 +220,13 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
             case 'pending':
                 $username = mk_username($first, $last, $i); $password = $unusable_hash; $verification = 'Pending';
                 $id_type = mk_pick(['PhilSys ID', 'Driver\'s License', 'UMID', 'Voter\'s ID']);
-                $gps_lat = 14.0319 + mk_rnd(-40, 40) / 10000; $gps_lng = 120.6502 + mk_rnd(-40, 40) / 10000; $gps_acc = mk_rnd(15, 180);
-                $gps_in = ($i % 5 === 0) ? 0 : 1; $added = mk_ago(0, 6); $civil = $age < 18 ? 'Single' : $civil;
+                $added = mk_ago(0, 6); $civil = $age < 18 ? 'Single' : $civil;
                 break;
             case 'rejected':
                 $username = mk_username($first, $last, $i); $password = $unusable_hash; $verification = 'Rejected';
-                $id_type = mk_pick(['PhilSys ID', 'UMID']); $gps_lat = 14.0319 + mk_rnd(-60, 60) / 10000; $gps_lng = 120.6502 + mk_rnd(-60, 60) / 10000;
-                $gps_acc = mk_rnd(20, 400); $gps_in = 0; $verified_by = $sec; $verified_date = mk_ago(2, 25);
-                $reject = mk_pick(['The ID photo is blurry; please upload a clearer picture.', 'The location is outside the barangay boundary.', 'The name on the ID does not match the registration.']);
+                $id_type = mk_pick(['PhilSys ID', 'UMID']);
+                $verified_by = $sec; $verified_date = mk_ago(2, 25);
+                $reject = mk_pick(['The ID photo is blurry; please upload a clearer picture.', 'The name on the ID does not match the registration.']);
                 break;
             case 'deceased':
                 $residency = 'Deceased'; $dod = date('Y-m-d', $now - mk_rnd(20, 400) * 86400); $pod = mk_pick(['At home, ' . $h['sitio'], 'Lian District Hospital', 'Batangas Medical Center']);
@@ -244,7 +248,7 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
             mk_email($first, $last, $i), $username, $password, mk_phone('res', $i),
             ($age >= 18 && mk_chance(60)) ? sprintf('%04d-%04d-%04d-%04d', crc32("id1$i") % 10000, crc32("id2$i") % 10000, crc32("id3$i") % 10000, crc32("id4$i") % 10000) : null, $h['sitio'], $vacc, $job, $emp,
             $edu, $pwd, $solo, $ofw, $osy, $h['no'], $voter, $precinct,
-            $verification, $id_type, $gps_lat, $gps_lng, $gps_acc, $gps_in, $verified_by, $verified_date,
+            $verification, $id_type, $verified_by, $verified_date,
             $reject, $residency, $dod, $pod, $cod, $moved_date, $moved_to,
             $remarks, $status_by, $status_at, $added, $archive,
         ]);
@@ -451,7 +455,7 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
     $ins_ct = $pdo->prepare('INSERT INTO court_reservation_transactions (reservation_id, payment_type, firstname, midname, lastname, amount, transac_date) VALUES (?, ?, ?, ?, ?, ?, ?)');
     $slots = [['08:00:00', '10:00:00'], ['10:00:00', '12:00:00'], ['13:00:00', '15:00:00'], ['15:00:00', '17:00:00'], ['18:00:00', '20:00:00']];
     $court_purposes = ['Basketball practice', 'Birthday party', 'Zumba session', 'Barangay league game', 'Church youth activity', 'Volleyball tournament', 'Family reunion', 'School PE activity'];
-    $fee = 300.00;
+    $fee = 100.00;
     $cancelled_count = 0;
     $span = max(20, intdiv($n * 4, 5));        // days covered, half in the past, half ahead
     for ($i = 0; $i < $n; $i++) {
@@ -547,12 +551,12 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
     // ================================================================ audit trail
     $ins = $pdo->prepare('INSERT INTO user_logs (user_id, resident_id, description, log_date) VALUES (?, ?, ?, ?)');
     $actions = [
-        fn ($id) => "Added resident #$id", fn ($id) => "Edited resident #$id", fn ($id) => "Archived resident #$id", fn ($id) => "Added household #$id",
-        fn ($id) => "Edited household #$id", fn ($id) => "Added blotter #$id", fn ($id) => "Edited blotter #$id", fn ($id) => "Posted announcement #$id",
+        fn ($id) => "Added resident record #$id", fn ($id) => "Edited resident record #$id", fn ($id) => "Archived resident record #$id", fn ($id) => "Added household record #$id",
+        fn ($id) => "Edited household record #$id", fn ($id) => "Added blotter record #$id", fn ($id) => "Edited blotter record #$id", fn ($id) => "Posted announcement #$id",
         fn ($id) => "Issued walk-in document #$id", fn ($id) => "Revoked document #$id", fn ($id) => "Verified survey submission #$id", fn ($id) => "Cancelled court reservation #$id",
         fn ($id) => "Approved resident registration #$id", fn ($id) => "Logged in", fn ($id) => "Exported Population Report",
     ];
-    $resident_actions = [fn ($id) => "Requested document #$id", fn ($id) => "Reserved the court #$id", fn ($id) => "Submitted a survey", fn ($id) => "Registered an account"];
+    $resident_actions = [fn ($id) => "Requested a document (request #$id)", fn ($id) => "Reserved the court (reservation #$id)", fn ($id) => "Submitted a survey", fn ($id) => "Registered a resident account"];
     $actors = array_values(array_filter([$sec, $chair, $bhw]));
     for ($i = 1; $i <= $n + 10; $i++) {
         $when = mk_ago(0, 60);

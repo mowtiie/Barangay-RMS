@@ -108,15 +108,15 @@ Do this the day before and again one hour before.
   then **I Agree**).
 - **Say:** "A resident must give an ID and agree to the privacy terms. The system collects only
   what it needs, as the Data Privacy Act requires."
-- **Expect:** The form stays open until the terms are accepted.
+- **Expect:** The form stays open until the terms are accepted. After **Register**, a **Confirm Your Email** page
+  asks for the 6-digit code emailed to the address (see 1.4).
 
-### 1.4 Verify her location (rehearse)
-- **Where:** The **Location Verification** section of the same form.
-- **Do:** In Chrome press F12, open **Sensors**, set **Location** to Other with latitude
-  `13.9343` and longitude `120.6348` (inside Balibago). Press **Verify My Location**, allow
-  location access, tick "Yes, the blue dot is at or near my home", then press **Register**.
-- **Say:** "The browser's location is checked against the real boundary of Balibago from
-  OpenStreetMap. It is only a screening aid; staff still compare the ID."
+### 1.4 Submit the registration
+- **Where:** The bottom of the same form.
+- **Do:** Press **Register** once every field is filled and the ID is chosen. On the **Confirm Your Email** page,
+  enter the 6-digit code from the inbox (it is also in the email subject).
+- **Say:** "The account is created only after the email is confirmed with a code, and the government ID is
+  checked by a person. There is no location check."
 - **Expect:** A message that the registration is waiting for verification. Maribel cannot log in
   yet.
 
@@ -124,7 +124,7 @@ Do this the day before and again one hour before.
 - **Where:** Home page **Login**, then **Document Request** in the sidebar.
 - **Do:** Log in as `juan.delacruz`. On **Request a Document** choose **Barangay Clearance**,
   choose a Purpose such as "Employment", fill in the emergency contact (Contact person and phone),
-  and press the payment button (labelled "Continue to payment").
+  and press the payment button (labelled "Continue to payment"). There is no confirmation dialog; the same tab goes straight to PayMongo.
 - **Say:** "Online documents need no staff approval. They are issued the moment payment is
   confirmed, or immediately if the fee is zero."
 - **Expect:** A PayMongo checkout page. Pay with the test card `4343 4343 4343 4345`, any future
@@ -142,7 +142,7 @@ Do this the day before and again one hour before.
 ### 1.7 Reserve the court
 - **Where:** **Court Reservation** in the sidebar.
 - **Do:** Choose a free date in the calendar, set a start and end time, enter a purpose, tick the
-  policy agreement and press **Proceed to Payment**. Pay with the same test card.
+  policy agreement and press **Proceed to Payment** (it goes straight to PayMongo, no confirmation dialog). Pay with the same test card.
 - **Say:** "A paid reservation is confirmed straight away. Staff can cancel or reschedule, and
   refunds are tracked. The policy is shown before payment."
 - **Expect:** The reservation appears under **My Reservations** as Confirmed.
@@ -166,9 +166,9 @@ Use the incognito window. Log in at `<site>/staff` as `tristan.cabasis`.
 
 ### 2.1 Verify the new resident
 - **Where:** **Records**, **Resident Verification**.
-- **Do:** Open Maribel's row with **Review**. Look at the location map and the ID photo, then press
+- **Do:** Open Maribel's row with **Review**. Look at the ID photo, then press
   **Approve**.
-- **Say:** "A person checks the ID and the location before anyone can use the e-services. The
+- **Say:** "A person checks the ID before anyone can use the e-services. The
   Administrator cannot do this; it is a record-keeping task."
 - **Expect:** She disappears from the pending list. Switch to the resident window and log in as
   `maribel.aguilar` to show it now works. Log out again.
@@ -184,9 +184,11 @@ Use the incognito window. Log in at `<site>/staff` as `tristan.cabasis`.
 - **Where:** A new tab at `<site>/modules/verify-document.php`.
 - **Do:** Type the reference code from step 1.6 and search.
 - **Say:** "A bank or employer can check the document without logging in. The page shows only the
-  minimum: the status, document type, reference code, release date and validity. It never shows the
-  person's name or the purpose, so a stranger who scans a QR learns nothing personal."
-- **Expect:** A "genuine" result with the release date, and no name on the page.
+  minimum: the status, who it was issued to, the document type, reference code, release date and
+  validity. It never shows the purpose or any contact detail, so a stranger who scans a QR learns
+  only what is on the paper in front of them."
+- **Expect:** A green "Genuine document" banner with the holder's name, the document, the reference
+  code and both dates, and a "Compare it with the paper" box. No purpose and no contact details.
 
 ### 2.4 Walk-in issuance
 - **Where:** **Document Requests**, tab **Walk-in Issuance**.
@@ -195,7 +197,7 @@ Use the incognito window. Log in at `<site>/staff` as `tristan.cabasis`.
   **Issue & Print**.
 - **Say:** "People without internet are served on the spot. The cash goes into Revenue
   automatically."
-- **Expect:** A printable certificate with a small QR code, and the entry in **Issued today**.
+- **Expect:** A printable certificate with a small QR code, and the entry in **Issued Documents** (filter Issued: Today).
 
 ### 2.5 Review what residents sent
 - **Where:** **Census**, **Census Review**.
@@ -229,7 +231,7 @@ Log out and log in as `carlo.perez`.
 
 ### 3.1 The household visit list
 - **Where:** **Census**, **Census Rounds**, then **Start field work**.
-- **Do:** Leave **Whose** on **Mine** (the seeded data gives Carlo the first sitio), then choose **Sitio Aplaya** in the Sitio filter.
+- **Do:** Leave **Assigned fieldwork** on **Mine** (the seeded data gives Carlo the first sitio), then choose **Sitio Aplaya** in the Sitio filter.
 - **Say:** "Carlo is going door to door. The Head BHW gave them a sitio, so this
   list shows only their own houses that still need a visit, and tells them what is missing in each."
 - **Expect:** Cards for the households. Find **HH-0015** (House 14).
@@ -293,7 +295,7 @@ Log out and log in as `dave.ferrer`.
 ### 4.2 The household reports
 - **Where:** **Reports**, **Household Composition**.
 - **Do:** Show **By sitio**, then **Each household**. Look at the row for Sitio Aplaya and press
-  **Print / Save as PDF**.
+  **Print or save as PDF**.
 - **Say:** "This is the report DILG asks for: households without a mother or female guardian,
   counted per sitio. The numbers come from the roster the health worker just updated."
 - **Expect:** A table with a totals row and a printable page with the barangay letterhead.
@@ -391,8 +393,8 @@ birth date, and by ID number. A suspected duplicate is held in its own table, ap
 calls our webhook, which verifies its signature, marks the request paid and issues the document.
 Only test mode is used in the demo.
 
-**Can a resident fake the location?** The browser location is a screening aid, not proof. Staff
-check the ID photo and the map before approving.
+**Is there a location check?** No. It was removed after the defense. Staff compare the ID photo with the
+details before approving.
 
 **How is a printed document verified?** Its QR code and short reference code open a public page
 showing only the minimum details.
@@ -434,6 +436,5 @@ not deleted. They drop out of the active reports and the household counts, but t
 |---|---|
 | PayMongo page does not open | Check ngrok and `APP_BASE_URL`. Fall back to the walk-in step (2.4) and say online payment needs the internet. |
 | Payment done but status stays pending | The webhook did not arrive. Refresh after 10 seconds. If still pending, show the Issued Documents list instead. |
-| "Verify My Location" fails | Re-check the DevTools **Sensors** location. Accuracy must be under 500 metres. |
 | A login fails | Re-read the password table. Passwords are random per seed and case-sensitive. |
 | The data looks wrong | Run Chapter 0 step 2 again. It takes under a minute and gives new passwords. |

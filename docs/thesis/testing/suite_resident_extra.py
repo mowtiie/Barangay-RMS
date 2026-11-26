@@ -7,17 +7,23 @@ MOD = 'Resident Records Module'
 
 
 def add_resident(sec, **over):
-    r = sec.get('/modules/admin/residents/form.php')
-    form = find_form(r.text, 'action=add')
-    last = over.pop('lastname', None)
-    if last is None:
-        last = letters(8)
-    base = dict(firstname=letters(6), lastname=last, midname='M', dob='1990-05-15', religion='Catholic', nationality='Filipino', pob_city='Lian', occupation='Teacher',
-                email=(last.lower() or letters(6).lower()) + '@example.com', contact_no='0917%07d' % random.randint(0, 9999999), sitio=SITIOS[0], house_no='1')
+    """A valid resident inserted directly (Resident Records has no Add; residents come from Census Review or Walk-in)."""
+    last = over.pop('lastname', None) or letters(8)
+    base = dict(firstname=letters(6), lastname=last, email=last.lower() + '@example.com', contact_no='0917%07d' % random.randint(0, 9999999))
     base.update(over)
-    sec.post('/modules/admin/residents/' + form['action'], form_data(form, **base), follow=False)
+    sql("insert into resident_records (firstname, midname, lastname, dob, gender, civil_status, religion, nationality, pob_city, occupation, email, contact_no, sitio, house_no, vaccination_status, voter_status, date_added) "
+        "values ('%s', 'M', '%s', '1990-05-15', 'Female', 'Single', 'Catholic', 'Filipino', 'Lian', 'Teacher', '%s', '%s', '%s', '1', 0, 'Not Registered', now())"
+        % (base['firstname'], base['lastname'], base['email'], base['contact_no'], SITIOS[0]))
     row = sql("select id from resident_records where lastname='%s' and archive is null" % base['lastname'])
     return (int(row[0][0]) if row else None), base
+
+
+def edit_resident(sec, rid, **over):
+    sec.get('/modules/admin/residents/form.php?id=%d' % rid)   # drains a refused edit's values, which the form shows again once
+    r = sec.get('/modules/admin/residents/form.php?id=%d' % rid)
+    fm = find_form(r.text, 'action=edit')
+    sec.post('/modules/admin/residents/' + fm['action'], form_data(fm, **over), follow=False)
+    return sql("select lastname,email,contact_no,firstname,dob from resident_records where id=%d" % rid)[0]
 
 
 def run():
@@ -25,7 +31,7 @@ def run():
     sec = login('mock.secretary')
     adm = login('mock.admin')
 
-    # ---------------- validation on add ----------------
+    # ---------------- validation (edit; there is no Add) ----------------
     cases = [
         ('digit in first name', dict(firstname='Ab1cd')), ('digit in last name', dict(lastname='Smith9')), ('symbol in last name', dict(lastname='Smith@')),
         ('invalid email', dict(email='not-an-email')), ('invalid contact number', dict(contact_no='12345')), ('letters in contact number', dict(contact_no='abcdefghijk')),
@@ -33,42 +39,26 @@ def run():
     ]
     def bad(name, over):
         def f():
-            before = int(sql1("select count(*) from resident_records"))
-            kw = dict(over)
-            if 'lastname' not in kw:
-                kw['lastname'] = letters(8)
-            add_resident(sec, **kw)
-            after = int(sql1("select count(*) from resident_records"))
-            return after == before, '%s was accepted' % name
+            rid, base = add_resident(sec)
+            row = edit_resident(sec, rid, **over)
+            same = row[0] == base['lastname'] and row[1] == base['email'] and row[2] == base['contact_no'] and row[3] == base['firstname'] and row[4] == '1990-05-15'
+            good = edit_resident(sec, rid, firstname='Valid' + letters(4))[3].startswith('Valid')   # a valid edit of the same record still saves
+            return same and good, '%s was accepted: %s' % (name, row) if not same else 'a valid edit was refused too'
         return f
     n, p, notes = check([bad(nm, ov) for nm, ov in cases for _ in range(2)])
-    RES.record(MOD, 'Add with invalid details', 'Refused with a message; nothing saved', n, p, notes)
+    RES.record(MOD, 'Edit with invalid details', 'Refused; the old values stay', n, p, notes)
 
     # duplicate email
     def dup_email(i):
         def f():
+            _, first = add_resident(sec)
             rid, base = add_resident(sec)
-            before = int(sql1("select count(*) from resident_records"))
-            add_resident(sec, email=base['email'])
-            return int(sql1("select count(*) from resident_records")) == before, 'duplicate email accepted'
+            row = edit_resident(sec, rid, email=first['email'])
+            good = edit_resident(sec, rid, email='ok' + base['email'])[1] == 'ok' + base['email']
+            return row[1] == base['email'] and good, 'duplicate email accepted' if row[1] != base['email'] else 'a valid email change was refused too'
         return f
     n, p, notes = check([dup_email(i) for i in range(4)])
-    RES.record(MOD, 'Add with an email already used', 'Refused', n, p, notes)
-
-    # validation on edit
-    def edit_bad(i):
-        def f():
-            rid, base = add_resident(sec)
-            r = sec.get('/modules/admin/residents/form.php?id=%d' % rid)
-            fm = find_form(r.text, 'action=edit')
-            bad = [dict(lastname='Smith9'), dict(email='nope'), dict(contact_no='123'), dict(firstname='')][i % 4]
-            sec.post('/modules/admin/residents/' + fm['action'], form_data(fm, **bad), follow=False)
-            row = sql("select lastname,email,contact_no,firstname from resident_records where id=%d" % rid)[0]
-            same = row[0] == base['lastname'] and row[1] == base['email'] and row[3] == base['firstname']
-            return same, 'invalid edit saved: %s' % row
-        return f
-    n, p, notes = check([edit_bad(i) for i in range(8)])
-    RES.record(MOD, 'Edit with invalid details', 'Refused; the old values stay', n, p, notes)
+    RES.record(MOD, 'Edit to an email already used', 'Refused', n, p, notes)
 
     # ---------------- weeding ----------------
     made = []
@@ -177,15 +167,17 @@ def run():
 
     # unauthorised changes
     bhw = login('mock.bhw')
-    def bhw_add(i):
+    def direct_add(client, tok_page):
         def f():
-            tok = bhw.csrf('/modules/admin/survey-review/bhw-intake.php')
+            tok = client.csrf(tok_page)
             before = int(sql1("select count(*) from resident_records"))
-            r = bhw.post('/modules/admin/residents/controller.php?action=add', {'csrf_token': tok, 'firstname': 'Hack', 'lastname': letters(7), 'dob': '1990-01-01'}, follow=False)
-            return int(sql1("select count(*) from resident_records")) == before and r.status in (302, 403), 'a health worker added a resident record'
+            r = client.post('/modules/admin/residents/controller.php?action=add', {'csrf_token': tok, 'firstname': 'Hack', 'lastname': letters(7), 'dob': '1990-01-01'}, follow=False)
+            return int(sql1("select count(*) from resident_records")) == before and r.status in (302, 400, 403), 'a resident record was added directly'
         return f
-    n, p, notes = check([bhw_add(i) for i in range(3)])
+    n, p, notes = check([direct_add(bhw, '/modules/admin/survey-review/bhw-intake.php') for i in range(3)])
     RES.record(MOD, 'Health worker posts directly to add a resident', 'Refused (no permission)', n, p, notes)
+    n, p, notes = check([direct_add(sec, '/modules/admin/residents/index.php') for i in range(3)])
+    RES.record(MOD, 'Secretary posts directly to add a resident', 'Refused (Resident Records has no Add; residents come from Census Review or Walk-in Registration)', n, p, notes)
 
     def adm_arch(i):
         def f():

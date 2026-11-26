@@ -88,43 +88,46 @@ if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
 } else {
     $dateObj = DateTimeImmutable::createFromFormat('Y-m-d', $date);
     if (!$dateObj || $dateObj->format('Y-m-d') !== $date) {
-        $errors[] = 'That date is not valid.';
+        $errors[] = 'Please choose a valid date from the calendar.';
         $dateObj = null;
     } else {
         $dateObj = $dateObj->setTime(0, 0);
         if ($dateObj < $today) {
-            $errors[] = 'That date has already passed.';
+            $errors[] = 'Please choose today or a later date.';
         } elseif ($dateObj > $maxDate) {
-            $errors[] = 'That date is too far ahead to book yet.';
+            $errors[] = 'That date is too far ahead to book yet. Please choose an earlier date.';
         }
     }
 }
 
 $timeRe = '/^([01][0-9]|2[0-3]):[0-5][0-9]$/';
 if (!preg_match($timeRe, $time_start)) {
-    $errors[] = 'Start time is not valid.';
+    $errors[] = 'Please choose a start time.';
 }
 if (!preg_match($timeRe, $time_end)) {
-    $errors[] = 'End time is not valid.';
+    $errors[] = 'Please choose an end time.';
 }
 
 if (preg_match($timeRe, $time_start) && preg_match($timeRe, $time_end)) {
     if ($time_start >= $time_end) {
-        $errors[] = 'The end time must be later than the start time.';
+        $errors[] = 'Please choose an end time that is after the start time.';
     }
     if ($time_start < court_hour_open() || $time_end > court_hour_close()) {
-        $errors[] = 'Bookings must be within court hours ('
+        $errors[] = 'Please choose a time within court hours ('
             . date('g:i A', strtotime(court_hour_open())) . ' – '
             . date('g:i A', strtotime(court_hour_close())) . ').';
     }
 }
 
 if ($purpose === '') {
-    $errors[] = 'Please state the purpose of your reservation.';
+    $errors[] = 'Please tell us what the reservation is for.';
 }
 
 if (!$accepted_policy) {
-    $errors[] = 'Please read the reservation policy and tick the box to agree to it.';
+    $errors[] = 'Please read and agree to the reservation policy to continue.';
+} else {
+    // Lets the booking page show the short reminder instead of the full policy again; policy_accepted_at is still stored per reservation.
+    $_SESSION['court_policy_seen'] = court_policy_hash();
 }
 
 // Build the DATETIME values only once everything above checks out.
@@ -133,7 +136,7 @@ if (empty($errors) && $dateObj !== null) {
     $startDT = $date . ' ' . $time_start . ':00';
     $endDT = $date . ' ' . $time_end . ':00';
     if (new DateTimeImmutable($startDT) <= $now) {
-        $errors[] = 'The start time must be in the future.';
+        $errors[] = 'Please select a date and time that has not yet passed.';
     }
 }
 
@@ -199,23 +202,22 @@ log_resident_activity($resident_id, "Booked court reservation #{$new_id}, accept
 // reservations (see the file header), a failure here means the whole
 // booking attempt is abandoned, not silently left unpaid.
 // ---------------------------------------------------------------------
-$link = create_payment_link(
+$back_url = APP_BASE_URL . '/modules/resident/court-reservation/index.php?tab=reservations';
+$link = create_checkout_session(
     $court_fee,
     'Court Reservation fee - ' . BARANGAY_NAME . ' (Ref ' . $ref_code . ')',
-    $ref_code
+    $ref_code,
+    $back_url,
+    $back_url
 );
 
 if (!empty($link['ok'])) {
     $upd = $pdo->prepare(
         'UPDATE court_reservations SET paymongo_link_id = ?, paymongo_checkout_url = ? WHERE id = ?'
     );
-    $upd->execute([$link['link_id'], $link['checkout_url'], $new_id]);
+    $upd->execute([$link['session_id'], $link['checkout_url'], $new_id]);
 
-    redirect(
-        BASE_URL . '/modules/resident/court-reservation/index.php#my-reservations',
-        "Reservation created (reference {$ref_code}). Complete the payment below to confirm it.",
-        'success'
-    );
+    redirect($link['checkout_url']);
 }
 
 // Payment couldn't be started, remove the provisional hold rather than
@@ -229,7 +231,7 @@ try {
     error_log("Court reservation #{$new_id}: failed to clean up after a payment-link error: " . $e->getMessage());
 }
 
-error_log("Court reservation #{$new_id} (ref {$ref_code}): PayMongo link creation failed  " . ($link['error'] ?? 'unknown error') . '. Booking abandoned.');
+error_log("Court reservation #{$new_id} (ref {$ref_code}): PayMongo checkout creation failed  " . ($link['error'] ?? 'unknown error') . '. Booking abandoned.');
 
 redirect(
     BASE_URL . '/modules/resident/court-reservation/index.php',

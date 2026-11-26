@@ -27,18 +27,18 @@ def sitio_names():
 def add_household(sec, number, sitio):
     r = sec.get('/modules/admin/households/form.php')
     f = find_form(r.text, 'action=add')
-    sec.post('/modules/admin/households/' + f['action'], form_data(f, household_number=number, address='Census test %s' % number, sitio=sitio), follow=False)
+    sec.post('/modules/admin/households/' + f['action'], form_data(f, household_number=number, address='Census test %s' % number, sitio=sitio, usual_residents='3'), follow=False)
     return sql1("select id from households where household_number='%s'" % number)
 
 
 def add_member(sec, hid, sitio, position='Son', fam='1', **extra):
-    r = sec.get('/modules/admin/residents/form.php')
-    f = find_form(r.text, 'action=add')
+    """A household member inserted directly (Resident Records has no Add)."""
     ln = letters(8)
-    d = form_data(f, firstname=letters(6), lastname=ln, midname='M', dob=extra.pop('dob', '1990-04-05'), religion='Catholic', nationality='Filipino', pob_city='Lian',
-                  occupation='Worker', email=ln.lower() + '@example.com', contact_no='0917%07d' % random.randint(0, 9999999), sitio=sitio, house_no='1',
-                  household_id=str(hid), position_in_family=position, family_no=fam, **extra)
-    sec.post('/modules/admin/residents/' + f['action'], d, follow=False)
+    cols = dict(firstname=letters(6), midname='M', lastname=ln, dob=extra.pop('dob', '1990-04-05'), gender='Male', civil_status='Single', religion='Catholic',
+                nationality='Filipino', pob_city='Lian', occupation='Worker', email=ln.lower() + '@example.com', contact_no='0917%07d' % random.randint(0, 9999999),
+                sitio=sitio, house_no='1', household_id=str(hid), position_in_family=position, family_no=fam, voter_status='Not Registered', vaccination_status='0')
+    cols.update({k: str(v) for k, v in extra.items()})
+    sql("insert into resident_records (%s, date_added) values (%s, now())" % (', '.join(cols), ', '.join("'%s'" % v.replace("'", "''") for v in cols.values())))
     rid = sql1("select id from resident_records where lastname='%s'" % ln)
     return int(rid) if rid else None
 
@@ -133,7 +133,7 @@ def run():
             key = 'XS' + letters(5)
             r = sec.get('/modules/admin/households/form.php')
             fm = find_form(r.text, 'action=add')
-            sec.post('/modules/admin/households/' + fm['action'], form_data(fm, household_number=key, address='x', sitio='Not a listed sitio %d' % i), follow=False)
+            sec.post('/modules/admin/households/' + fm['action'], form_data(fm, household_number=key, address='x', sitio='Not a listed sitio %d' % i, usual_residents='3'), follow=False)
             return sql1("select count(*) from households where household_number='%s'" % key) == '0', 'household saved with an unlisted sitio'
         return f
     n, p, notes = check([f_dropdown(i) for i in range(5)])
@@ -243,7 +243,7 @@ def run():
     def f_mark(i):
         def f():
             h = hh[i]['id']
-            mark(sec if i % 2 == 0 else bhw, main, [h])
+            mark(bhw, main, [h])   # only the Health Worker marks households (2026-10-23)
             return sql1("select count(*) from survey_round_households where round_id=%s and household_id=%s" % (main, h)) == '1', 'household not marked'
         return f
     n, p, notes = check([f_mark(i) for i in range(N)])
@@ -252,7 +252,7 @@ def run():
     def f_mark_twice(i):
         def f():
             h = hh[i]['id']
-            mark(sec, main, [h])
+            mark(bhw, main, [h])
             return sql1("select count(*) from survey_round_households where round_id=%s and household_id=%s" % (main, h)) == '1', 'marked twice'
         return f
     n, p, notes = check([f_mark_twice(i) for i in range(5)])
@@ -261,7 +261,7 @@ def run():
     def f_unmark(i):
         def f():
             h = hh[i]['id']
-            mark(sec, main, [h], 'unmark')
+            mark(bhw, main, [h], 'unmark')
             return sql1("select count(*) from survey_round_households where round_id=%s and household_id=%s" % (main, h)) == '0', 'mark not removed'
         return f
     n, p, notes = check([f_unmark(i) for i in range(5)])
@@ -270,11 +270,22 @@ def run():
     def f_mark_empty(i):
         def f():
             before = sql1('select count(*) from survey_round_households')
-            mark(sec, main, [999990 + i])
+            mark(bhw, main, [999990 + i])
             return sql1('select count(*) from survey_round_households') == before, 'unknown household marked'
         return f
     n, p, notes = check([f_mark_empty(i) for i in range(3)])
     RES.record(RND, 'Mark a household that is not part of the round', 'Refused; nothing is marked', n, p, notes)
+
+    def f_mark_sec(i):
+        def f():
+            h = hh[N + i]['id'] if len(hh) > N + i else hh[-1 - i]['id']
+            before = sql1("select count(*) from survey_round_households where round_id=%s and household_id=%s" % (main, h))
+            mark(sec, main, [h])
+            after = sql1("select count(*) from survey_round_households where round_id=%s and household_id=%s" % (main, h))
+            return after == before, 'the Secretary marked a household'
+        return f
+    n, p, notes = check([f_mark_sec(i) for i in range(3)])
+    RES.record(RND, 'Secretary posts directly to mark a household', 'Refused: only the Health Worker marks households counted', n, p, notes)
 
     # ---- Health Workers of the sitios (replaces the household-number ranges, removed 2026-10-12)
     SB = '/modules/admin/sitio-bhw/'

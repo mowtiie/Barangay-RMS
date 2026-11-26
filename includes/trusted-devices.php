@@ -27,11 +27,10 @@ function trusted_device_cookie_tokens(string $type): array
 
 function trusted_device_set_cookie(string $type, array $tokens): void
 {
-    $is_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? null) == 443);
     setcookie(trusted_device_cookie_name($type), implode('.', $tokens), [
         'expires'  => $tokens ? time() + TRUSTED_DEVICE_DAYS * 86400 : time() - 3600,
         'path'     => '/',
-        'secure'   => $is_https,
+        'secure'   => request_is_https(),
         'httponly' => true,
         'samesite' => 'Lax',
     ]);

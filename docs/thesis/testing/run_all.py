@@ -30,7 +30,7 @@ def main(only=None):
     open(os.path.join(app, '.env'), 'w').write('\n'.join([
         'DB_HOST=localhost', 'DB_NAME=census_test', 'DB_USER=root', 'DB_PASS=', 'APP_TIMEZONE=', 'BASE_URL=', 'APP_BASE_URL=http://127.0.0.1:8099',
         'PAYMONGO_SECRET_KEY=sk_test_dummy', 'PAYMONGO_PUBLIC_KEY=pk_test_dummy', 'PAYMONGO_WEBHOOK_SECRET=whsk_testsecret', 'SMS_ENABLED=0', 'MAIL_HOST=', 'OTP_ENABLED=0',
-        'DATA_RETENTION_ENABLED=', 'BACKUP_ENCRYPTION_KEY=' + 'a1' * 32, 'MYSQLDUMP_PATH=C:/xampp/mysql/bin/mysqldump.exe', 'MYSQL_CLI_PATH=C:/xampp/mysql/bin/mysql.exe', '']))
+        'DATA_RETENTION_ENABLED=', 'ID_SCREENING_BLOCK=0', 'BACKUP_ENCRYPTION_KEY=' + 'a1' * 32, 'MYSQLDUMP_PATH=C:/xampp/mysql/bin/mysqldump.exe', 'MYSQL_CLI_PATH=C:/xampp/mysql/bin/mysql.exe', '']))
     # the stand-in PayMongo (test copy only)
     p = os.path.join(app, 'includes', 'paymongo-helper.php')
     s = open(p, encoding='utf-8').read()

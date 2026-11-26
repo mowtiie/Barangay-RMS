@@ -170,12 +170,27 @@ function initNavMenuPanel() {
  * function) and is never touched by any of this.
  * Defensive checks so the function works on both admin and resident pages.
  */
+function sidebarBackdrop() {
+    let el = document.querySelector('.sidebar-backdrop');
+    if (!el) {
+        el = document.createElement('div');
+        el.className = 'sidebar-backdrop';
+        document.body.appendChild(el);
+    }
+    return el;
+}
+
 function initMobileMenu() {
     const hamburger = document.querySelector('.hamburger');
     const sidebar = document.querySelector('.sidebar');
     const adminLayout = document.querySelector('.admin-layout');
-    const residentPortalMenu = document.querySelector('.navbar-menu.resident-portal-menu > .navbar-menu-panel');
-    const adminNavMenu = document.querySelector('.navbar-menu:not(.resident-portal-menu) > .navbar-menu-panel');
+    // The resident portal bar (.navbar--portal) keeps its account controls in the bar from 600px and in the
+    // sidebar (an Account block, built below) under it, so its own panel is never toggled.
+    const portalBar = document.querySelector('.navbar--portal');
+    const residentPortalMenu = portalBar ? null : document.querySelector('.navbar-menu.resident-portal-menu > .navbar-menu-panel');
+    // The staff bar has no dropdown panel on a phone: its drawer (the sidebar) carries an Account block instead.
+    const staffBar = document.querySelector('.navbar--staff');
+    const adminNavMenu = staffBar ? null : document.querySelector('.navbar-menu:not(.resident-portal-menu) > .navbar-menu-panel');
     // Only one of the two ever exists on a given page (admin vs. resident
     // portal) -- whichever it is, this is "the account panel", if any.
     const panel = residentPortalMenu || adminNavMenu;
@@ -206,6 +221,19 @@ function initMobileMenu() {
         adminLayout.style.marginTop = isOpen ? panel.offsetHeight + 'px' : '';
     }
 
+    const drawerBackdrop = staffBar ? sidebarBackdrop() : null;
+
+    function syncOpenState() {
+        const open = sidebar.classList.contains('mobile-open');
+        hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (portalBar || staffBar) {
+            document.body.classList.toggle('menu-open', open);
+        }
+        if (drawerBackdrop && window.innerWidth < 768) {
+            drawerBackdrop.classList.toggle('is-open', open);
+        }
+    }
+
     function closeAll() {
         sidebar.classList.remove('mobile-open');
         if (residentPortalMenu) {
@@ -215,6 +243,7 @@ function initMobileMenu() {
             adminNavMenu.classList.remove('mobile-open');
         }
         syncLayoutOffset();
+        syncOpenState();
     }
 
     // Toggle sidebar visibility when hamburger is clicked.
@@ -230,6 +259,14 @@ function initMobileMenu() {
             adminNavMenu.classList.toggle('mobile-open');
         }
         syncLayoutOffset();
+        syncOpenState();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && sidebar.classList.contains('mobile-open')) {
+            closeAll();
+            hamburger.focus();
+        }
     });
 
     // Auto-close sidebar when any link inside it is clicked
@@ -238,6 +275,13 @@ function initMobileMenu() {
     sidebarLinks.forEach(link => {
         link.addEventListener('click', closeAll);
     });
+
+    if (portalBar) {
+        buildPortalAccount(sidebar);
+    }
+    if (staffBar) {
+        buildPortalAccount(sidebar, '.navbar--staff');
+    }
 
     // Auto-close resident portal menu when any link inside it is clicked
     if (residentPortalMenu) {
@@ -269,6 +313,65 @@ function initMobileMenu() {
 }
 
 /**
+ * The Account block at the bottom of the resident portal's menu (the sidebar), shown below 600px only (CSS): the
+ * theme switch, the username and Log out, copied from the bar so there is one source for each. The theme row clicks
+ * the bar's own button, so the choice is stored the same way.
+ */
+function buildPortalAccount(sidebar, bar) {
+    bar = bar || '.navbar--portal';
+    const toggle = document.querySelector(bar + ' .theme-toggle');
+    const identity = document.querySelector(bar + ' .navbar-identity');
+    const logout = document.querySelector(bar + ' .navbar-menu-panel > a:last-child');
+    if (sidebar.querySelector('.sidebar-account') || !toggle || !identity || !logout) {
+        return;
+    }
+
+    function icon(paths) {
+        return '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+    }
+    const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>';
+    const MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+    const USER = '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>';
+    const OUT = '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>';
+
+    function row(href, paths, label) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = href;
+        a.innerHTML = icon(paths);
+        const span = document.createElement('span');
+        span.textContent = label;
+        a.appendChild(span);
+        li.appendChild(a);
+        return { li: li, link: a, label: span };
+    }
+
+    const box = document.createElement('div');
+    box.className = 'sidebar-account';
+    const title = document.createElement('div');
+    title.className = 'sidebar-account-title';
+    title.textContent = 'Account';
+    const list = document.createElement('ul');
+    list.className = 'sidebar-menu';
+
+    const theme = row('#', currentTheme() === 'dark' ? SUN : MOON, toggle.getAttribute('aria-label') || 'Switch theme');
+    theme.link.addEventListener('click', function (e) {
+        e.preventDefault();
+        toggle.click();
+        theme.label.textContent = toggle.getAttribute('aria-label') || 'Switch theme';
+        theme.link.querySelector('svg').outerHTML = icon(currentTheme() === 'dark' ? SUN : MOON);
+    });
+
+    const who = row(identity.getAttribute('href') || '#', USER, identity.textContent.trim());
+    const out = row(logout.getAttribute('href') || '#', OUT, logout.textContent.trim() || 'Log out');
+
+    [theme, who, out].forEach(function (r) { list.appendChild(r.li); });
+    box.appendChild(title);
+    box.appendChild(list);
+    sidebar.appendChild(box);
+}
+
+/**
  * DESKTOP SIDEBAR COLLAPSE
  * A slim icon-only rail (assets/css/layout.css's .sidebar-collapsed,
  * min-width:768px only), separate from the mobile hamburger above,
@@ -286,20 +389,72 @@ function initSidebarCollapse() {
         return;
     }
 
+    // The staff sidebar is a 64px rail on a tablet; opening it there floats it over the page (with a backdrop)
+    // instead of pushing the content, and that choice is not saved, so the desktop preference is untouched.
+    const staff = sidebar.classList.contains('sidebar--staff');
+    const tablet = window.matchMedia('(min-width: 768px) and (max-width: 1023.98px)');
+    const isOverlay = function () { return staff && tablet.matches; };
+    let backdrop = null;
+
+    if (staff) {
+        backdrop = sidebarBackdrop();
+        backdrop.addEventListener('click', function () {
+            if (isOverlay()) {
+                setCollapsed(true);
+            }
+        });
+    }
+
     function labelFor(collapsed) {
         return collapsed ? 'Expand sidebar' : 'Collapse sidebar';
     }
 
-    function setCollapsed(collapsed) {
+    function savedCollapsed() {
+        try {
+            const v = localStorage.getItem('sidebar:collapsed');
+            return staff ? v === '1' : v !== '0';
+        } catch (e) {
+            return !staff;
+        }
+    }
+
+    function apply(collapsed) {
         sidebar.classList.toggle('sidebar-collapsed', collapsed);
+        sidebar.classList.toggle('sidebar-overlay', isOverlay() && !collapsed);
+        if (backdrop) {
+            backdrop.classList.toggle('is-open', isOverlay() && !collapsed);
+        }
         toggle.setAttribute('aria-label', labelFor(collapsed));
         toggle.setAttribute('title', labelFor(collapsed));
+        toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+
+    function setCollapsed(collapsed) {
+        apply(collapsed);
+        if (isOverlay()) {
+            return;
+        }
         try {
             localStorage.setItem('sidebar:collapsed', collapsed ? '1' : '0');
         } catch (e) { /* storage blocked, state just won't persist */ }
     }
 
-    toggle.setAttribute('aria-label', labelFor(sidebar.classList.contains('sidebar-collapsed')));
+    apply(isOverlay() ? true : sidebar.classList.contains('sidebar-collapsed'));
+
+    if (staff) {
+        const onResize = function () { apply(isOverlay() ? true : savedCollapsed()); };
+        if (tablet.addEventListener) {
+            tablet.addEventListener('change', onResize);
+        } else if (tablet.addListener) {
+            tablet.addListener(onResize);
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && sidebar.classList.contains('sidebar-overlay')) {
+                setCollapsed(true);
+                toggle.focus();
+            }
+        });
+    }
 
     toggle.addEventListener('click', function () {
         setCollapsed(!sidebar.classList.contains('sidebar-collapsed'));
@@ -325,34 +480,27 @@ function initSidebarCollapse() {
 
 /**
  * COLLAPSIBLE SIDEBAR GROUPS
- * Each group in the admin sidebar is a <details data-group="reports">.
- * The server renders it open when one of its links is the current page;
- * otherwise we restore whatever the user last chose (per group, in
- * localStorage) and remember every toggle. Fails silently if storage
- * is unavailable (private window, etc.).
+ * Each group in the staff sidebar is a <details data-group="reports">, and only one is open at a time.
+ * Every page starts with the groups folded; the server opens only the group that holds the current page.
+ * Nothing is remembered between pages, so a landing page such as My Profile always starts fully folded.
  */
 function initNavGroups() {
-    var groups = document.querySelectorAll('.sidebar .nav-group__details[data-group]');
+    var groups = Array.prototype.slice.call(document.querySelectorAll('.sidebar .nav-group__details[data-group]'));
+
+    try {
+        localStorage.removeItem('navgroup:open');   // an earlier version remembered the last opened group
+    } catch (e) { /* storage blocked: nothing to clear */ }
 
     groups.forEach(function (details) {
-        var storageKey = 'navgroup:' + details.dataset.group;
-        var hasActiveChild = !!details.querySelector('a.active');
-
-        if (!hasActiveChild) {
-            try {
-                var saved = localStorage.getItem(storageKey);
-                if (saved === 'open') {
-                    details.open = true;
-                } else if (saved === 'closed') {
-                    details.open = false;
-                }
-            } catch (e) { /* storage blocked, leave server default */ }
-        }
-
         details.addEventListener('toggle', function () {
-            try {
-                localStorage.setItem(storageKey, details.open ? 'open' : 'closed');
-            } catch (e) { /* ignore */ }
+            if (!details.open) {
+                return;
+            }
+            groups.forEach(function (other) {
+                if (other !== details && other.open) {
+                    other.open = false;
+                }
+            });
         });
     });
 }
@@ -644,13 +792,147 @@ function initProfileMenu() {
 }
 
 /**
- * RESIDENT PORTAL: NOTIFICATION BELL DROPDOWN
- * Toggles the unread-announcements panel open/closed. The unread COUNT
- * and the list come from a server-side query (see partials/header.php).
- * Opening the panel the first time POSTs to announcements-seen.php,
- * which sets resident_records.last_seen_announcements = NOW(), so the
- * count is 0 on the next page load, and the badge is removed right
- * away for immediate feedback (Phase 9A).
+ * Keeps a list or status panel current without a manual refresh (defense panel G11). Put data-autorefresh="<seconds>"
+ * on the element to watch. The same page is fetched in the background (marked X-Auto-Refresh, so it neither extends
+ * the idle timeout nor uses up a message); when that element's text or links changed, the page reloads once the person
+ * is idle, or a note offers a reload while they are busy (typing, a dialog open, a row selected). The staff bell is
+ * refreshed from the same fetch. Checking pauses while the tab is hidden and stops after repeated failures.
+ * Staff lists also carry data-autorefresh-stream and data-autorefresh-sig: the page then listens to a Server-Sent
+ * Events stream (modules/shared/events.php) and checks the moment the server says "changed"; the timed check stays
+ * as the fallback and as a slow safety net while the stream is live (docs/plans/AUTOREFRESH_SSE_PLAN.md).
+ */
+function initAutoRefresh() {
+    var region = document.querySelector('[data-autorefresh]');
+    if (!region) { return; }
+    var seconds = Math.max(10, parseInt(region.getAttribute('data-autorefresh'), 10) || 45);
+    var changed = false;
+    var failures = 0;
+    var timer = null;
+    var note = null;
+    var streamUrl = region.getAttribute('data-autorefresh-stream');
+    var streamSig = region.getAttribute('data-autorefresh-sig') || '';
+    var stream = null;
+    var streamLive = false;
+    var streamRetry = null;
+
+    function sig(el) {
+        var links = Array.prototype.map.call(el.querySelectorAll('a[href]'), function (a) { return a.getAttribute('href'); });
+        return el.textContent.replace(/\s+/g, ' ').trim() + '|' + links.join(',');
+    }
+    var current = sig(region);
+
+    function busy() {
+        var a = document.activeElement;
+        if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button' && a.type !== 'submit') { return true; }
+        if (document.querySelector('.modal-overlay:not([hidden])')) { return true; }
+        return !!region.querySelector('input[type="checkbox"]:checked');
+    }
+
+    function showNote() {
+        if (note) { return; }
+        note = document.createElement('div');
+        note.className = 'alert alert-info';
+        note.setAttribute('role', 'status');
+        note.innerHTML = 'This page has new information. <a href="#">Refresh now</a>';
+        note.querySelector('a').addEventListener('click', function (e) { e.preventDefault(); window.location.reload(); });
+        region.parentNode.insertBefore(note, region);
+    }
+
+    function updateBell(doc) {
+        var fresh = doc.querySelector('.notification-bell');
+        var bell = document.querySelector('.notification-bell');
+        if (!fresh || !bell || !fresh.querySelector('.staff-notif-header')) { return; }
+        var toggle = bell.querySelector('.bell-toggle');
+        var oldBadge = toggle.querySelector('.badge-count');
+        var newBadge = fresh.querySelector('.bell-toggle .badge-count');
+        if (oldBadge) { oldBadge.remove(); }
+        if (newBadge) { toggle.appendChild(document.importNode(newBadge, true)); }
+        bell.querySelector('.notification-dropdown').innerHTML = fresh.querySelector('.notification-dropdown').innerHTML;
+    }
+
+    function check() {
+        if (document.hidden) { return Promise.resolve(); }
+        return fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store', headers: { 'X-Auto-Refresh': '1' } })
+            .then(function (res) {
+                if (res.redirected && new URL(res.url).pathname !== window.location.pathname) {
+                    window.location.reload(); // signed out: show the login page
+                    return null;
+                }
+                if (!res.ok) { throw new Error('status ' + res.status); }
+                return res.text();
+            })
+            .then(function (html) {
+                if (typeof html !== 'string') { return; }
+                failures = 0;
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                updateBell(doc);
+                var fresh = doc.querySelector('[data-autorefresh]');
+                if (!fresh || sig(fresh) !== current) { changed = true; }
+                if (fresh && fresh.getAttribute('data-autorefresh-sig')) {
+                    streamSig = fresh.getAttribute('data-autorefresh-sig');
+                }
+            })
+            .catch(function () { failures += 1; });
+    }
+
+    function stopStream() {
+        if (stream) { stream.close(); }
+        stream = null;
+        streamLive = false;
+    }
+
+    function startStream() {
+        if (!streamUrl || !window.EventSource || stream || changed || document.hidden || failures >= 5) { return; }
+        clearTimeout(streamRetry);
+        stream = new EventSource(streamUrl + '&sig=' + encodeURIComponent(streamSig));
+        stream.addEventListener('ready', function () { streamLive = true; });
+        stream.addEventListener('changed', function () {
+            stopStream();
+            clearTimeout(timer);
+            tick();
+        });
+        stream.addEventListener('end', function () { stopStream(); startStream(); });
+        stream.addEventListener('busy', function () {
+            stopStream();
+            streamRetry = setTimeout(startStream, 120000);
+        });
+        stream.onerror = function () {
+            stopStream();
+            streamRetry = setTimeout(startStream, 60000);
+        };
+    }
+
+    function tick() {
+        (changed ? Promise.resolve() : check()).then(function () {
+            if (changed) {
+                if (!busy()) { window.location.reload(); return; }
+                showNote();
+            }
+            if (!changed) { startStream(); }
+            if (failures < 5) {
+                var wait = changed ? 5 : (streamLive ? 300 : seconds);
+                timer = setTimeout(tick, wait * 1000);
+            }
+        });
+    }
+
+    timer = setTimeout(tick, seconds * 1000);
+    startStream();
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+            stopStream();
+        } else {
+            clearTimeout(timer);
+            tick();
+        }
+    });
+}
+
+/**
+ * NOTIFICATION BELL DROPDOWN
+ * Toggles the panel open/closed. The count and the list come from the server (the portal header, or the staff bell).
+ * The staff bell drops its badge when opened; the resident bell (data-keep-badge) keeps it until the announcements page
+ * or the item it names has been opened.
  */
 function initNotificationBell() {
     const bell = document.querySelector('.notification-bell');
@@ -661,22 +943,9 @@ function initNotificationBell() {
         return; // not logged in / no bell on this page
     }
 
-    let marked = false;
-    function markSeen() {
-        if (marked) return;
-        marked = true;
-
+    function dropBadge() {
         const badge = bell.querySelector('.badge-count');
         if (badge) badge.remove();
-
-        const url = bell.dataset.seenUrl;
-        const csrf = bell.dataset.csrf;
-        if (!url || !csrf) return;
-
-        const body = new FormData();
-        body.append('csrf_token', csrf);
-        fetch(url, { method: 'POST', body: body, credentials: 'same-origin' })
-            .catch(function () { /* non-critical, the count also clears on the announcements page */ });
     }
 
     // Below 768px (components.css switches the dropdown to position:fixed
@@ -702,7 +971,7 @@ function initNotificationBell() {
         const opening = !dropdown.classList.contains('open');
         dropdown.classList.toggle('open');
         if (opening) {
-            markSeen();
+            if (!bell.hasAttribute('data-keep-badge')) { dropBadge(); }
             positionDropdownForMobile();
         }
     });
@@ -1288,6 +1557,10 @@ function initDestructiveActions() {
 
     buttons.forEach(button => {
         button.addEventListener('click', function (e) {
+            const when = this.getAttribute('data-confirm-when');
+            if (when && this.form && !(this.form.matches(when) || this.form.querySelector(when))) {
+                return;
+            }
             e.preventDefault();
             if (this.form && !this.form.reportValidity()) {
                 return;
@@ -1331,6 +1604,20 @@ function initDestructiveActions() {
  *     hidden <form> with one <input name="ids[]"> per selected row
  * No-ops on any page without a <table data-selectable>.
  */
+function initRowLinks() {
+    document.querySelectorAll('table[data-row-links] tbody tr[data-href]').forEach(tr => {
+        tr.addEventListener('click', function (e) {
+            if (e.target.closest('a, button, input, label, select, textarea')) {
+                return;
+            }
+            if (window.getSelection && String(window.getSelection())) {
+                return;
+            }
+            window.location.href = tr.dataset.href;
+        });
+    });
+}
+
 function initTableSelection() {
     const table = document.querySelector('table[data-selectable]');
     const toolbar = document.querySelector('[data-selection-toolbar]');
@@ -1806,8 +2093,11 @@ function showOtpStep(step, state, onBack) {
                 codeInput.focus();
                 return;
             }
-            const submitBtn = form.querySelector('button[type="submit"]');
-            submitBtn.disabled = true;
+            if (form.dataset.busy) {
+                return;
+            }
+            form.dataset.busy = '1';
+            codeInput.readOnly = true;
             const remember = form.querySelector('input[name="remember"]');
             post({ action: 'verify', code: code, remember: remember && remember.checked ? '1' : '' })
                 .then(function (data) {
@@ -1815,8 +2105,8 @@ function showOtpStep(step, state, onBack) {
                         window.location.href = data.redirect;
                         return;
                     }
-                    submitBtn.disabled = false;
-                    submitBtn.classList.remove('is-submitting');
+                    delete form.dataset.busy;
+                    codeInput.readOnly = false;
                     if (data.restart) {
                         restart(data.error);
                         return;
@@ -1828,8 +2118,8 @@ function showOtpStep(step, state, onBack) {
                     }
                 })
                 .catch(function () {
-                    submitBtn.disabled = false;
-                    submitBtn.classList.remove('is-submitting');
+                    delete form.dataset.busy;
+                    codeInput.readOnly = false;
                     showMessage(errorBox, 'Something went wrong. Please check your connection and try again.');
                 });
         });
@@ -2285,6 +2575,7 @@ function initUI() {
     initResidentNav();
     initProfileMenu();
     initNotificationBell();
+    initAutoRefresh();
     initLoginModal();
     initLoginPage();
     initOtpSteps();
@@ -2296,9 +2587,15 @@ function initUI() {
     initFaqFilter();
     initDestructiveActions();
     initTableSelection();
+    initRowLinks();
     initListFilters();
     initPasswordToggle();
     initFieldRules();
+    initRequiredOnBlur();
+    initRequiredMarks();
+    initVoterRules();
+    initConditionalRequired();
+    initOtherChoices();
     initAlertAutoDismiss();
     initLightbox();
     initImagePreview();
@@ -2365,9 +2662,10 @@ function initDocreqForm() {
     var purposeSel = form.querySelector('#purpose_choice');
     var other = form.querySelector('#purpose_other');
     var summary = form.querySelector('[data-summary]');
+    var summaryName = form.querySelector('[data-summary-name]');
+    var summaryEmpty = form.querySelector('[data-summary-empty]');
     var summaryFee = form.querySelector('[data-summary-fee]');
     var summaryValidity = form.querySelector('[data-summary-validity]');
-    var payNote = form.querySelector('[data-pay-note]');
     var emergency = form.querySelector('[data-emergency]'); // Barangay ID only (2026-10)
     var button = form.querySelector('[data-submit-label]');
     var warning = form.querySelector('[data-dup-warning]');
@@ -2386,18 +2684,19 @@ function initDocreqForm() {
         var months = chosen ? parseInt(opt.dataset.validity, 10) || 0 : 0;
 
         summary.hidden = !chosen;
+        if (summaryEmpty) { summaryEmpty.hidden = !!chosen; }
+        button.hidden = !chosen;
         if (chosen) {
+            summaryName.textContent = opt.dataset.name || '';
             summaryFee.textContent = fee > 0 ? peso(fee) : 'Free';
             summaryValidity.textContent = months > 0 ? months + ' month' + (months === 1 ? '' : 's') : 'Does not expire';
         }
-        payNote.hidden = !(chosen && fee > 0);
         if (emergency) {
             var isId = !!(chosen && opt.dataset.name === 'Barangay ID');
             emergency.hidden = !isId;
             emergency.querySelectorAll('input').forEach(function (el) { el.required = isId; });
         }
-        button.textContent = !chosen ? 'Get Document'
-            : fee > 0 ? 'Continue to payment · ' + peso(fee) : 'Get it now · Free';
+        button.textContent = fee > 0 ? 'Continue to payment · ' + peso(fee) : 'Get it now · Free';
 
         var choice = purposeSel ? purposeSel.value : '';
         var match = null;
@@ -2415,10 +2714,10 @@ function initDocreqForm() {
             warning.innerHTML = '';
             warning.append(match.kind === 'awaiting'
                 ? 'You already have this request waiting for payment (ref ' + match.ref + '). '
-                : 'You already have a valid ' + (opt.dataset.name || 'document') + ' for this purpose (ref ' + match.ref + ') with copies left. ');
+                : 'You already have a valid ' + (opt.dataset.name || 'document') + ' for this purpose (ref ' + match.ref + '). ');
             var a = document.createElement('a');
             a.href = 'view.php?id=' + match.id;
-            a.textContent = match.kind === 'awaiting' ? 'Complete or cancel it' : 'Print another copy instead';
+            a.textContent = match.kind === 'awaiting' ? 'Complete or cancel it' : 'Open it to print again';
             warning.append(a, '.');
         }
     }
@@ -2503,11 +2802,12 @@ function initFeeSettings() {
     function collect() {
         var changes = [];
 
-        form.querySelectorAll('tr[data-doc-row], tr[data-court-row]').forEach(function (row) {
+        form.querySelectorAll('tr[data-doc-row], tr[data-court-row], tr[data-blotter-row], tr[data-walkin-row]').forEach(function (row) {
+            var plain = row.hasAttribute('data-blotter-row') || row.hasAttribute('data-walkin-row');
             var court = row.hasAttribute('data-court-row');
             var name = row.dataset.name;
             var feeInput = row.querySelector('[data-fee]');
-            var s = renderStatus(row, court);
+            var s = plain ? null : renderStatus(row, court);
             var oldFee = fee(feeInput.dataset.initial);
             var newFee = fee(feeInput.value);
             var feeChanged = newFee !== null && newFee !== oldFee;
@@ -2517,7 +2817,7 @@ function initFeeSettings() {
                     + (s && !s.ok ? ' (' + (court ? 'turns off online booking' : 'walk-in only') + ')' : ''));
             }
 
-            if (court) { return; }
+            if (court || plain) { return; }
             var sel = row.querySelector('[data-validity-preset]');
             var wrap = row.querySelector('[data-validity-custom-wrap]');
             var custom = row.querySelector('[data-validity-custom]');
@@ -2888,9 +3188,8 @@ function initPartySearch() {
  *      ?id= and fills + locks the applicant fields and resident_id.
  *      "Not this person / clear" unlocks them for manual entry. The
  *      server re-reads a picked resident's details itself.
- *   2. Amount: fee x copies until staff type their own amount; the
- *      reason field shows (and is required) whenever the amount differs
- *      or the fee is waived. The server enforces the same rule.
+ *   2. Amount: the walk-in fee per copy x copies, shown and not editable (the server computes it again);
+ *      E-Wallet or Bank Transfer turns the button into "Show payment QR".
  *   3. A soft warning when the picked resident already holds a valid
  *      document for the same document + purpose (walk-ins aren't
  *      blocked by the duplicate rule; staff decide).
@@ -2914,12 +3213,12 @@ function initWalkinForm() {
     var purposeOther = form.querySelector('#purpose_other');
     var copies = form.querySelector('#copies');
     var amount = form.querySelector('#amount');
-    var waive = form.querySelector('#fee_waived');
-    var noteGroup = form.querySelector('[data-fee-note]');
-    var note = form.querySelector('#fee_note');
+    var copyFee = parseFloat(form.dataset.copyFee) || 0;
     var expectedEl = form.querySelector('[data-expected]');
+    var paySel = form.querySelector('#payment_type');
+    var submitBtn = form.querySelector('[data-walkin-submit]');
     var dupWarning = form.querySelector('[data-dup-warning]');
-    var fieldIds = ['firstname', 'midname', 'lastname', 'dob', 'pob_city', 'pob_province', 'contactno', 'email', 'house_no', 'sitio', 'sex', 'civil_status'];
+    var fieldIds = ['firstname', 'midname', 'lastname', 'dob', 'house_no', 'sitio', 'sex', 'civil_status'];
     var validDocs = [];
 
     function peso(n) {
@@ -2990,7 +3289,6 @@ function initWalkinForm() {
 
     function fill(d) {
         var map = { firstname: d.firstname, midname: d.midname, lastname: d.lastname, dob: d.dob,
-                    pob_province: d.pob_province, contactno: d.contactno, email: d.email,
                     house_no: d.house_no, sitio: d.sitio, sex: d.sex, civil_status: d.civil_status };
         Object.keys(map).forEach(function (id) {
             var el = form.querySelector('#' + id);
@@ -3001,10 +3299,6 @@ function initWalkinForm() {
             }
             el.value = v;
         });
-        var prov = form.querySelector('#pob_province');
-        if (prov) { prov.dispatchEvent(new Event('change')); }
-        var city = form.querySelector('#pob_city');
-        if (city) { city.value = d.pob_city || ''; }
     }
 
     function loadResident(id, focusNext) {
@@ -3075,55 +3369,31 @@ function initWalkinForm() {
         loadResident(residentId.value, false);
     }
 
-    /* ---- 2. amount ----------------------------------------------- */
-    var dirty = amount.value !== '';
-
-    function expected() {
-        var opt = docSel.options[docSel.selectedIndex];
-        var fee = opt && opt.dataset.fee ? parseFloat(opt.dataset.fee) : 0;
-        var n = parseInt(copies.value, 10);
-        return { fee: fee, n: n > 0 ? n : 0, total: Math.round(fee * (n > 0 ? n : 0) * 100) / 100, chosen: !!(opt && opt.value) };
-    }
-
+    /* ---- 2. amount: the walk-in fee per copy x copies, not editable ---- */
     function updateAmount() {
-        var e = expected();
-        if (waive.checked) {
-            amount.value = '0.00';
-            amount.readOnly = true;
-        } else {
-            amount.readOnly = false;
-            if (!dirty && e.chosen) { amount.value = e.total.toFixed(2); }
-        }
-        expectedEl.innerHTML = '';
-        if (e.chosen) {
-            expectedEl.append('Fee ' + peso(e.fee) + ' × ' + e.n + (e.n === 1 ? ' copy' : ' copies') + ' = ');
-            var strong = document.createElement('strong');
-            strong.textContent = peso(e.total);
-            expectedEl.append(strong);
-        } else {
-            expectedEl.textContent = 'Choose a document to see the fee.';
-        }
-        var a = parseFloat(amount.value);
-        var differs = waive.checked || (e.chosen && !isNaN(a) && Math.abs(a - e.total) >= 0.005);
-        noteGroup.hidden = !differs;
-        note.required = differs;
-        noteGroup.querySelector('label').textContent = waive.checked
-            ? 'Reason for waiving the fee *'
-            : 'Reason the amount differs from ' + peso(e.total) + ' *';
+        var n = parseInt(copies.value, 10);
+        n = n > 0 ? n : 0;
+        var total = Math.round(copyFee * n * 100) / 100;
+        amount.value = peso(total);
+        expectedEl.textContent = peso(copyFee) + ' per copy × ' + n + (n === 1 ? ' copy' : ' copies') + ' = ' + peso(total);
     }
-
-    amount.addEventListener('input', function () {
-        var a = parseFloat(amount.value);
-        dirty = amount.value !== '' && !(Math.abs(a - expected().total) < 0.005);
-        updateAmount();
-    });
-    // Unticking "waive" goes back to fee x copies rather than leaving 0.00.
-    waive.addEventListener('change', function () { if (!waive.checked) { dirty = false; } });
-    [docSel, copies, waive].forEach(function (el) {
-        el.addEventListener('change', updateAmount);
-        el.addEventListener('input', updateAmount);
-    });
+    copies.addEventListener('input', updateAmount);
+    copies.addEventListener('change', updateAmount);
     updateAmount();
+
+    // E-Wallet or Bank Transfer goes through PayMongo: the button makes a QR code for the resident instead of issuing now.
+    function updateSubmit() {
+        var opt = paySel.options[paySel.selectedIndex];
+        var online = !!(opt && opt.dataset.online === '1');
+        submitBtn.textContent = online ? 'Show payment QR' : 'Issue & Print';
+        submitBtn.dataset.confirmTitle = online ? 'Show payment QR' : 'Issue & Print';
+        submitBtn.dataset.confirmLabel = online ? 'Show the QR code' : 'Issue the document';
+        submitBtn.dataset.confirm = online
+            ? 'Make a PayMongo payment for this document? The resident scans the QR code and pays by ' + opt.text + '; the document is issued and numbered once the payment goes through.'
+            : 'Issue this document now? It is numbered, the amount collected is recorded in Revenue Records, and it cannot be undone (it can only be revoked).';
+    }
+    paySel.addEventListener('change', updateSubmit);
+    updateSubmit();
 
     /* ---- 3. "already holds this" warning ---------------------- */
     function norm(s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
@@ -3167,6 +3437,19 @@ function initWalkinForm() {
     }
     docSel.addEventListener('change', updateEmergency);
     updateEmergency();
+
+    /* ---- 5. fields only some documents print (data-docs="A|B") -- */
+    var docFields = form.querySelectorAll('[data-docs]');
+    function updateDocFields() {
+        var opt = docSel.options[docSel.selectedIndex];
+        var name = opt ? (opt.dataset.name || '') : '';
+        docFields.forEach(function (group) {
+            group.hidden = group.dataset.docs.split('|').indexOf(name) === -1;
+            group.querySelectorAll('select').forEach(function (el) { el.required = !group.hidden; });
+        });
+    }
+    docSel.addEventListener('change', updateDocFields);
+    updateDocFields();
 }
 
 /**
@@ -3368,6 +3651,250 @@ function fieldKind(input, form) {
     return '';
 }
 
+const REQUIRED_MSG = 'This field is required.';
+
+function requiredBlurForm(input) {
+    return input.required && input.form !== null && input.form.hasAttribute('data-required-blur');
+}
+
+/**
+ * Forms marked data-required-blur tell the person as soon as they leave a required field empty (text, select,
+ * file). Fields that already have a rule (bindFieldRule) report this themselves. Forms that also carry
+ * data-required-submit show every missing or invalid required field at once when submitted and focus the first,
+ * instead of the browser's own pop-up. A field can set its own wording with data-req-msg (empty) and
+ * data-invalid-msg (wrong format).
+ */
+function initRequiredOnBlur() {
+    function isEmpty(el) {
+        if (el.type === 'file') {
+            return el.files.length === 0;
+        }
+        if (el.type === 'checkbox' || el.type === 'radio') {
+            return !el.checked;
+        }
+        return el.value.trim() === '';
+    }
+    function message(el) {
+        return el.dataset.reqMsg || REQUIRED_MSG;
+    }
+    function show(el, text) {
+        let msg = el._reqMsg;
+        if (!msg && text === '') {
+            return;
+        }
+        if (!msg) {
+            msg = document.createElement('p');
+            msg.className = 'field-msg';
+            msg.id = (el.id || el.name) + '-req-msg';
+            msg.setAttribute('role', 'alert');
+            const anchor = el.type === 'checkbox' && el.closest('label') ? el.closest('label') : el;
+            anchor.insertAdjacentElement('afterend', msg);
+            el.setAttribute('aria-describedby', ((el.getAttribute('aria-describedby') || '') + ' ' + msg.id).trim());
+            el._reqMsg = msg;
+        }
+        msg.textContent = text;
+        msg.hidden = text === '';
+        el.classList.toggle('is-invalid', text !== '');
+        el.setAttribute('aria-invalid', text !== '' ? 'true' : 'false');
+    }
+    function problem(el) {
+        if (isEmpty(el)) {
+            return message(el);
+        }
+        if (el.type !== 'checkbox' && el.type !== 'radio' && !el.checkValidity()) {
+            return el.dataset.invalidMsg || el.validationMessage;
+        }
+        return '';
+    }
+    function target(e) {
+        const el = e.target;
+        if (!(el instanceof HTMLElement) || !el.matches('input, select, textarea') || el._fieldRule) {
+            return null;
+        }
+        if (el.type === 'hidden' || el.type === 'checkbox' || el.type === 'radio' || el.hidden || !requiredBlurForm(el)) {
+            return null;
+        }
+        return el;
+    }
+    document.querySelectorAll('form[data-required-submit]').forEach(function (form) {
+        form.noValidate = true;
+    });
+    document.addEventListener('focusout', function (e) {
+        const el = target(e);
+        if (el) {
+            show(el, isEmpty(el) ? message(el) : '');
+        }
+    });
+    ['input', 'change'].forEach(function (type) {
+        document.addEventListener(type, function (e) {
+            const el = target(e);
+            if (el && el._reqMsg && !isEmpty(el)) {
+                show(el, '');
+            }
+            const box = e.target;
+            if (box instanceof HTMLInputElement && box.type === 'checkbox' && box._reqMsg && box.checked) {
+                show(box, '');
+            }
+        });
+    });
+    document.addEventListener('submit', function (e) {
+        const form = e.target;
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-required-submit')) {
+            return;
+        }
+        let first = null;
+        Array.from(form.elements).forEach(function (el) {
+            if (!el.matches('input, select, textarea') || !el.required || el.disabled || el.type === 'hidden'
+                || el.closest('[hidden]') || el.getClientRects().length === 0) {
+                return;
+            }
+            const text = problem(el);
+            show(el, text);
+            if (text !== '' && first === null) {
+                first = el;
+            }
+        });
+        if (first !== null) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            first.scrollIntoView({ block: 'center' });
+            first.focus();
+        }
+    }, true);
+}
+
+/** A trailing "*" in a label becomes a red required mark. */
+function initRequiredMarks() {
+    function mark() {
+        document.querySelectorAll('label').forEach(function (label) {
+            const last = label.lastChild;
+            if (!last || last.nodeType !== Node.TEXT_NODE || label.querySelector('.req')) {
+                return;
+            }
+            const m = last.nodeValue.match(/^([\s\S]*?)\s*\*\s*$/);
+            if (!m) {
+                return;
+            }
+            last.nodeValue = m[1];
+            const span = document.createElement('span');
+            span.className = 'req';
+            span.setAttribute('aria-hidden', 'true');
+            span.textContent = ' *';
+            label.appendChild(span);
+        });
+    }
+    mark();
+    new MutationObserver(mark).observe(document.body, { childList: true, subtree: true });
+}
+
+/**
+ * Voter details (feedback G1): on a form with #dob, #voter_status and #precinct_no, Voter status becomes required
+ * from age 18 and Precinct number when the person is Registered. includes/input-validation.php is the real check.
+ */
+/** A drop-down with data-other-for shows its text box for "Other" (and for "Dual citizen"), and requires it then. */
+function initOtherChoices() {
+    document.querySelectorAll('select[data-other-for]').forEach(function (s) {
+        var box = document.getElementById(s.dataset.otherFor);
+        if (!box) { return; }
+        function sync() {
+            var dual = s.value === 'Dual citizen';
+            var show = dual || s.value === '__other';
+            box.style.display = show ? '' : 'none';
+            box.required = show;
+            box.placeholder = dual ? box.dataset.dualHint : s.dataset.otherHint;
+            box.dataset.reqMsg = dual ? 'Enter your other citizenship.' : s.dataset.otherMsg;
+            box.maxLength = dual ? parseInt(box.dataset.dualMax, 10) : 50;
+            if (!show) { box.value = ''; }
+        }
+        s.addEventListener('change', function () { sync(); if (box.style.display === '') { box.focus(); } });
+        sync();
+    });
+}
+
+/** data-required-from-age="N" (needs #dob): required from that age. data-required-with="id": required while that field has a value. */
+function initConditionalRequired() {
+    function setRequired(input, on) {
+        input.required = on;
+        var label = document.querySelector('label[for="' + input.id + '"]');
+        if (!label) { return; }
+        var star = label.querySelector('.req');
+        if (on && !star) {
+            star = document.createElement('span');
+            star.className = 'req';
+            star.setAttribute('aria-hidden', 'true');
+            star.textContent = ' *';
+            label.appendChild(star);
+        } else if (!on && star) {
+            star.remove();
+        }
+    }
+    var dob = document.getElementById('dob');
+    document.querySelectorAll('[data-required-from-age]').forEach(function (input) {
+        if (!dob) { return; }
+        var min = parseInt(input.dataset.requiredFromAge, 10);
+        function update() {
+            var d = new Date(dob.value);
+            var age = null;
+            if (!isNaN(d.getTime())) {
+                var t = new Date();
+                age = t.getFullYear() - d.getFullYear();
+                if (t.getMonth() < d.getMonth() || (t.getMonth() === d.getMonth() && t.getDate() < d.getDate())) { age -= 1; }
+            }
+            setRequired(input, age !== null && age >= min);
+        }
+        dob.addEventListener('input', update);
+        dob.addEventListener('change', update);
+        update();
+    });
+    document.querySelectorAll('[data-required-with]').forEach(function (input) {
+        var other = document.getElementById(input.dataset.requiredWith);
+        if (!other) { return; }
+        function update() { setRequired(input, other.value !== ''); }
+        other.addEventListener('change', update);
+        update();
+    });
+}
+
+function initVoterRules() {
+    var status = document.getElementById('voter_status');
+    var precinct = document.getElementById('precinct_no');
+    var dob = document.getElementById('dob');
+    if (!status || !precinct || !dob) { return; }
+
+    function mark(input, on) {
+        input.required = on;
+        var label = document.querySelector('label[for="' + input.id + '"]');
+        if (!label) { return; }
+        var star = label.querySelector('.req');
+        if (on && !star) {
+            star = document.createElement('span');
+            star.className = 'req';
+            star.setAttribute('aria-hidden', 'true');
+            star.textContent = ' *';
+            label.appendChild(star);
+        } else if (!on && star) {
+            star.remove();
+        }
+    }
+    function adult() {
+        var d = new Date(dob.value);
+        if (isNaN(d.getTime())) { return false; }
+        var t = new Date();
+        var age = t.getFullYear() - d.getFullYear();
+        if (t.getMonth() < d.getMonth() || (t.getMonth() === d.getMonth() && t.getDate() < d.getDate())) { age -= 1; }
+        return age >= 18;
+    }
+    function update() {
+        mark(status, adult());
+        mark(precinct, status.value === 'Registered');
+    }
+    ['input', 'change'].forEach(function (type) {
+        dob.addEventListener(type, update);
+        status.addEventListener(type, update);
+    });
+    update();
+}
+
 function initFieldRules() {
     function bindAll() {
         document.querySelectorAll('form').forEach(function (form) {
@@ -3396,7 +3923,7 @@ function bindFieldRule(form, input, kind) {
     let meter = null;
 
     function showMessage(text) {
-        if (kind === 'new-password') {
+        if (kind === 'new-password' && text !== REQUIRED_MSG) {
             return;
         }
         if (!msg) {
@@ -3417,7 +3944,7 @@ function bindFieldRule(form, input, kind) {
     function problem() {
         const v = input.value;
         if (v === '') {
-            return '';
+            return requiredBlurForm(input) ? REQUIRED_MSG : '';
         }
         switch (kind) {
             case 'name':

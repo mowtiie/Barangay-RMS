@@ -77,7 +77,15 @@ function redirect($url, $message = null, $type = 'info') {
 }
 
 // Get and clear flash message
+/** True for the page's own background check (initAutoRefresh in ui.js): it must not consume messages or mark things seen. */
+function is_auto_refresh_request(): bool {
+    return ($_SERVER['HTTP_X_AUTO_REFRESH'] ?? '') === '1' || defined('SSE_REQUEST');
+}
+
 function get_message() {
+    if (is_auto_refresh_request()) {
+        return null;
+    }
     if (isset($_SESSION['message'])) {
         $message = $_SESSION['message'];
         unset($_SESSION['message']);
@@ -112,6 +120,9 @@ function flash_form_errors(array $errors, array $old = []): void {
  * @return array{errors: string[], old: array}
  */
 function get_form_errors(): array {
+    if (is_auto_refresh_request()) {
+        return ['errors' => [], 'old' => []];
+    }
     $errors = $_SESSION['form_errors'] ?? [];
     $old = $_SESSION['form_old'] ?? [];
     unset($_SESSION['form_errors'], $_SESSION['form_old']);
@@ -145,6 +156,37 @@ function get_form_errors(): array {
  *         is relative to /uploads/, e.g. 'resident-ids/ab12....jpg' 
  *         store THAT in the database, not a full filesystem path
  */
+/**
+ * Re-encodes a stored JPEG or WebP photo so its metadata (phone GPS location, camera, date) is gone (RA 10173: collect only
+ * what is needed). The phone's rotation flag is applied first, or the photo would show sideways once the flag is dropped.
+ * PNG has no camera metadata in practice and is left as is, so transparent signatures and seals keep their alpha.
+ * Best effort: without GD, or if the image cannot be read, the original stays and the reason goes to the error log.
+ */
+function image_strip_metadata(string $path, string $mime): void {
+    $readers = ['image/jpeg' => 'imagecreatefromjpeg', 'image/webp' => 'imagecreatefromwebp'];
+    $writers = ['image/jpeg' => 'imagejpeg', 'image/webp' => 'imagewebp'];
+    if (!isset($readers[$mime]) || !function_exists($readers[$mime]) || !function_exists($writers[$mime])) {
+        return;
+    }
+    $img = @$readers[$mime]($path);
+    if ($img === false) {
+        error_log('image_strip_metadata: could not read ' . basename($path) . '; kept as uploaded.');
+        return;
+    }
+    if ($mime === 'image/jpeg' && function_exists('exif_read_data')) {
+        $orientation = (int) (@exif_read_data($path)['Orientation'] ?? 1);
+        $angle = [3 => 180, 6 => -90, 8 => 90][$orientation] ?? 0;
+        if ($angle !== 0 && ($rotated = imagerotate($img, $angle, 0)) !== false) {
+            imagedestroy($img);
+            $img = $rotated;
+        }
+    }
+    if (!$writers[$mime]($img, $path, 90)) {
+        error_log('image_strip_metadata: could not rewrite ' . basename($path) . '; kept as uploaded.');
+    }
+    imagedestroy($img);
+}
+
 function handle_image_upload(array $file, string $sub_dir, array $allowed_mime_types): array {
     // No file chosen isn't an error, the image field is optional.
     if (!isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
@@ -179,6 +221,7 @@ function handle_image_upload(array $file, string $sub_dir, array $allowed_mime_t
     if (!move_uploaded_file($file['tmp_name'], $upload_dir . $filename)) {
         return ['ok' => false, 'path' => null, 'error' => 'Could not save the uploaded file.'];
     }
+    image_strip_metadata($upload_dir . $filename, $mime);
 
     return ['ok' => true, 'path' => $sub_dir . '/' . $filename, 'error' => null];
 }
@@ -212,7 +255,7 @@ function handle_image_upload(array $file, string $sub_dir, array $allowed_mime_t
  *         is relative to /uploads/, e.g. 'id-verification/ab12....pdf' 
  *         store THAT in resident_records.id_document_path
  */
-function handle_id_document_upload(array $file): array {
+function handle_id_document_upload(array $file, string $sub_dir = 'id-verification'): array {
     if (!isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
         return ['ok' => false, 'path' => null, 'error' => 'Please upload a copy of a valid government ID.'];
     }
@@ -240,7 +283,6 @@ function handle_id_document_upload(array $file): array {
     // reason to leak that into a filename on disk).
     $filename = bin2hex(random_bytes(16)) . '.' . $ext;
 
-    $sub_dir = 'id-verification';
     $upload_dir = dirname(__DIR__) . '/uploads/' . $sub_dir . '/';
     if (!is_dir($upload_dir)) {
         mkdir($upload_dir, 0755, true);
@@ -249,8 +291,29 @@ function handle_id_document_upload(array $file): array {
     if (!move_uploaded_file($file['tmp_name'], $upload_dir . $filename)) {
         return ['ok' => false, 'path' => null, 'error' => 'Could not save the uploaded ID file.'];
     }
+    image_strip_metadata($upload_dir . $filename, $mime);
 
     return ['ok' => true, 'path' => $sub_dir . '/' . $filename, 'error' => null];
+}
+
+/**
+ * A resident's photo (uploads/resident-ids/) as a data: URI, or null if there is none, the path is not one, or the file is
+ * gone. That folder denies direct requests (RA 10173), so the page's own access check is the only way to see a photo.
+ */
+function resident_photo_data_uri(?string $relativePath): ?string
+{
+    if (!$relativePath || str_contains($relativePath, '..') || !str_starts_with($relativePath, 'resident-ids/')) {
+        return null;
+    }
+    $full = dirname(__DIR__) . '/uploads/' . $relativePath;
+    if (!is_file($full)) {
+        return null;
+    }
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($full);
+    if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+        return null;
+    }
+    return 'data:' . $mime . ';base64,' . base64_encode((string) file_get_contents($full));
 }
 
 // Date formatting

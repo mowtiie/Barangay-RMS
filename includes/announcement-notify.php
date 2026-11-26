@@ -58,16 +58,31 @@ function announcement_queue_emails(PDO $pdo, int $announcement_id, ?int $staff_i
          VALUES ('announcement', ?, ?, ?, 'Pending', ?, ?, NOW(), NOW())"
     );
 
+    // One transaction for the whole list: each row committing on its own costs a disk sync per resident.
+    $own_tx = !$pdo->inTransaction();
+    if ($own_tx) {
+        $pdo->beginTransaction();
+    }
     $queued = 0;
-    foreach ($residents as $r) {
-        $insert->execute([
-            $announcement_id,
-            $r['email'],
-            $subject,
-            'announcement:' . $announcement_id . ':' . (int) $r['id'],
-            $staff_id,
-        ]);
-        $queued += $insert->rowCount();
+    try {
+        foreach ($residents as $r) {
+            $insert->execute([
+                $announcement_id,
+                $r['email'],
+                $subject,
+                'announcement:' . $announcement_id . ':' . (int) $r['id'],
+                $staff_id,
+            ]);
+            $queued += $insert->rowCount();
+        }
+        if ($own_tx) {
+            $pdo->commit();
+        }
+    } catch (PDOException $e) {
+        if ($own_tx && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
     }
     return $queued;
 }

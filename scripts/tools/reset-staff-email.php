@@ -49,7 +49,7 @@ otp_login_details_changed($pdo, 'staff', (int) $user['id'], $user['email'], true
 
 $actor = system_actor_user_id($pdo);
 if ($actor !== null) {
-    log_activity($actor, "Reset login email of user #{$user['id']} from the command line; remembered devices signed out", $pdo);
+    log_activity($actor, "Reset login email of user #{$user['id']} from the command line; remembered devices logged out", $pdo);
 }
 
 echo "Done. {$username}'s email is now {$email}; their next login code goes there.\n";

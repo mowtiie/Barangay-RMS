@@ -1,10 +1,12 @@
 <?php
 /**
- * Module 2.8.3. POST-only, CSRF-checked, System Administrator only (require_role). Two actions: backup
- * (a fresh dump using the backend backup_method() picked) and restore (an uploaded .sql file: it first
+ * Module 2.8.3. POST-only, CSRF-checked, System Administrator only (require_role). Backup and restore use only the built-in key
+ * (.env BACKUP_ENCRYPTION_KEY), never a passphrase the Administrator knows. Two actions: backup
+ * (a fresh dump using the backend backup_method() picked) and restore (an uploaded .sql.enc file: it first
  * backs up the CURRENT database as a safety net and refuses to proceed if that fails, then overwrites
  * the live database). Restore is the most destructive action in the app, so it also needs an explicit
  * confirmation checkbox.
+ * The schedule action saves the interval and retention to barangay_settings (not in the approved data dictionary, confirm with adviser).
  * Each run gets a backup_logs row (file_name, action, method) and the usual log_activity() row.
  * GOTCHA (expected, not a bug): backup_logs is itself a table in the database being backed up or
  * restored. A backup can never contain its own log row (written after the dump closes), and a restore
@@ -37,6 +39,9 @@ switch ($action) {
     case 'restore':
         handle_restore();
         break;
+    case 'schedule':
+        handle_schedule();
+        break;
     default:
         http_response_code(400);
         die('Unknown action.');
@@ -59,28 +64,14 @@ function handle_backup(): void
 {
     global $pdo;
 
-    $key_mode = ($_POST['backup_key_mode'] ?? '') === 'passphrase'
-        ? BACKUP_ENC_MODE_PASSPHRASE
-        : BACKUP_ENC_MODE_APP_KEY;
-
-    if ($key_mode === BACKUP_ENC_MODE_PASSPHRASE) {
-        $passphrase = (string) ($_POST['backup_passphrase'] ?? '');
-        $passphrase_confirm = (string) ($_POST['backup_passphrase_confirm'] ?? '');
-
-        if (strlen($passphrase) < 8) {
-            backup_redirect('Passphrase must be at least 8 characters.', 'error');
-        }
-        if ($passphrase !== $passphrase_confirm) {
-            backup_redirect('Passphrase and confirmation do not match.', 'error');
-        }
-    } else {
-        $passphrase = backup_encryption_key();
-        if ($passphrase === null) {
-            backup_redirect('No app-wide backup key is configured yet (.env\'s BACKUP_ENCRYPTION_KEY). Set one, or choose "Set a custom passphrase" instead.', 'error');
-        }
+    // App key only: a passphrase the Administrator chose would let them decrypt every resident record offline, which the
+    // IT-only role must not reach (CLAUDE.md, RA 10173).
+    $key = backup_encryption_key();
+    if ($key === null) {
+        backup_redirect('No backup key is configured yet (.env\'s BACKUP_ENCRYPTION_KEY). Set one first.', 'error');
     }
 
-    $result = backup_run($pdo, $key_mode, $passphrase);
+    $result = backup_run($pdo, BACKUP_ENC_MODE_APP_KEY, $key);
 
     if (!$result['ok']) {
         log_activity((int) $_SESSION['user_id'], 'Backup attempt FAILED (method: ' . $result['method'] . '): ' . $result['error']);
@@ -88,9 +79,63 @@ function handle_backup(): void
     }
 
     record_backup_log($pdo, 'Backup', $result['method'], $result['file_name']);
-    log_activity((int) $_SESSION['user_id'], "Created backup {$result['file_name']} (method: {$result['method']})");
+    log_activity((int) $_SESSION['user_id'], "Backup created: {$result['file_name']}");
 
     backup_redirect("Backup created: {$result['file_name']} (using {$result['method']}).", 'success');
+}
+
+function handle_schedule(): void
+{
+    global $pdo;
+
+    $interval = (string) ($_POST['interval_hours'] ?? '');
+    $retain = (string) ($_POST['retain_count'] ?? '');
+    $current_hours = backup_auto_interval_hours();
+    $current_choice = $current_hours === null ? '0' : rtrim(rtrim(number_format($current_hours, 1, '.', ''), '0'), '.');
+
+    // The current value is always accepted back (it may come from .env and not be in the list), so saving only
+    // the retention does not force a change to the interval.
+    if (!isset(BACKUP_SCHEDULE_CHOICES[$interval]) && $interval !== $current_choice) {
+        backup_redirect('Choose how often backups should run from the list.', 'error');
+    }
+    if (!ctype_digit($retain) || (int) $retain < BACKUP_RETAIN_MIN || (int) $retain > BACKUP_RETAIN_MAX) {
+        backup_redirect('Keep between ' . BACKUP_RETAIN_MIN . ' and ' . BACKUP_RETAIN_MAX . ' scheduled backups.', 'error');
+    }
+
+    $old_label = backup_schedule_label($current_hours);
+    $old_retain = backup_auto_retain_count();
+    $new_hours = (float) $interval > 0 ? (float) $interval : null;
+    $new_label = backup_schedule_label($new_hours);
+
+    $upsert = $pdo->prepare(
+        'INSERT INTO barangay_settings (setting_key, setting_value, date_modified, modified_by)
+         VALUES (?, ?, NOW(), ?)
+         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), date_modified = NOW(), modified_by = VALUES(modified_by)'
+    );
+    $staff_id = (int) $_SESSION['user_id'];
+    $changes = [];
+
+    $pdo->beginTransaction();
+    try {
+        if ($new_label !== $old_label) {
+            $upsert->execute(['backup_interval_hours', $interval, $staff_id]);
+            $changes[] = "how often from \"{$old_label}\" to \"{$new_label}\"";
+        }
+        if ((int) $retain !== $old_retain) {
+            $upsert->execute(['backup_retain_count', (string) (int) $retain, $staff_id]);
+            $changes[] = "scheduled backups to keep from {$old_retain} to " . (int) $retain;
+        }
+        foreach ($changes as $c) {
+            log_activity($staff_id, 'Backup schedule changed: ' . $c);
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        error_log('Backup schedule save failed: ' . $e->getMessage());
+        backup_redirect('The schedule could not be saved. Try again.', 'error');
+    }
+
+    backup_redirect($changes === [] ? 'The schedule is unchanged.' : 'Backup schedule saved.', 'success');
 }
 
 function handle_restore(): void
@@ -115,30 +160,14 @@ function handle_restore(): void
         backup_redirect('Only .sql.enc encrypted backup files can be restored.', 'error');
     }
 
-    // Which key this specific file needs is recorded IN the file (the
-    // mode byte backup_encrypt_file() wrote), peek it before asking for
-    // anything, so we know whether a typed passphrase is even required
-    // for this particular upload, rather than making the Admin guess or
-    // always filling in a field that might not apply.
-    $file_mode = backup_peek_encryption_mode($file['tmp_name']);
-    if ($file_mode === null) {
-        backup_redirect("That file doesn't look like one of this app's encrypted backups. Restore cancelled.", 'error');
+    // Only a file encrypted under this server's key: the GCM tag proves the server wrote it. A passphrase file could be built
+    // by hand with any SQL in it, and restoring it would run that SQL against the live database.
+    if (backup_peek_encryption_mode($file['tmp_name']) !== BACKUP_ENC_MODE_APP_KEY) {
+        backup_redirect('Only backups made by this system with its built-in key can be restored. Restore cancelled.', 'error');
     }
-
-    if ($file_mode === BACKUP_ENC_MODE_PASSPHRASE) {
-        // No confirm field: this is unlocking something that already
-        // exists, like a login password, not creating something new. A
-        // typo just fails cleanly (see the decrypt precheck below), it
-        // can't silently corrupt anything.
-        $restore_passphrase = (string) ($_POST['restore_passphrase'] ?? '');
-        if ($restore_passphrase === '') {
-            backup_redirect('This backup was encrypted with a custom passphrase. Enter it to restore.', 'error');
-        }
-    } else {
-        $restore_passphrase = backup_encryption_key();
-        if ($restore_passphrase === null) {
-            backup_redirect('This backup used the app-wide key, but BACKUP_ENCRYPTION_KEY is not configured on this server. Cannot restore it.', 'error');
-        }
+    $restore_passphrase = backup_encryption_key();
+    if ($restore_passphrase === null) {
+        backup_redirect('BACKUP_ENCRYPTION_KEY is not configured on this server, so this backup cannot be restored.', 'error');
     }
 
     // The automatic pre-restore safety backup (below) always uses the
@@ -178,7 +207,7 @@ function handle_restore(): void
         backup_redirect('Restore cancelled: could not take a safety backup first (' . $pre['error'] . '). Nothing was changed.', 'error');
     }
     record_backup_log($pdo, 'Backup', $pre['method'], $pre['file_name']);
-    log_activity((int) $_SESSION['user_id'], "Automatic pre-restore safety backup: {$pre['file_name']} (method: {$pre['method']})");
+    log_activity((int) $_SESSION['user_id'], "Pre-restore backup created: {$pre['file_name']}");
 
     $result = backup_restore($pdo, $stored_path, $restore_passphrase);
     record_backup_log($pdo, 'Restore', $result['method'], $stored_name);

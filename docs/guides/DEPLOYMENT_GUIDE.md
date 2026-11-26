@@ -68,7 +68,7 @@ VPS, a dedicated server, or a "business/pro" tier. Check the plan has:
 | PHP extensions **PDO_MySQL, fileinfo, curl, mbstring** | Queries, upload checks, PayMongo/SMS calls, text. Check `phpinfo()` or ask support. |
 | **Argon2 password hashing** | Passwords are hashed with Argon2id. A few cPanel builds lack it; Step 3 checks. |
 | **Apache with `.htaccess`** (`AllowOverride All`, `mod_rewrite`, `mod_headers`) | `.htaccess` forces HTTPS, blocks `.env` and `.git`, and sets security headers. **Avoid nginx-only hosting**: it ignores `.htaccess` and would serve your `.env`. |
-| **Free SSL** (AutoSSL / Let's Encrypt) | HTTPS is required (location check, logins). |
+| **Free SSL** (AutoSSL / Let's Encrypt) | HTTPS is required (logins, payments). |
 | **Cron jobs** | Backups, data retention and email run on a schedule (Step 10). |
 | **Terminal or SSH** | Steps 3, 4 and 7 run commands. Without it, see Appendix B. |
 | Uploads: `upload_max_filesize` ≥ 8 MB, `post_max_size` ≥ 10 MB | The app accepts 5 MB uploads. Editable in cPanel → MultiPHP INI Editor. |
@@ -258,13 +258,6 @@ emailed one-time code.
 
 ---
 
-### Prepare the downtime copy
-
-So the hall can still look things up when the internet is down, set up a laptop as described in `docs/guides/DOWNTIME_COPY.md`
-and have the System Administrator download a backup every week. `READ_ONLY_MODE` must stay blank on the live site.
-
----
-
 ## Step 9. Set up email
 
 Payment acknowledgements and every one-time login code go by email, so
@@ -320,7 +313,8 @@ and use its full path instead of `php` below, e.g.
 ### 10.2 Turn on scheduled backups
 
 In `.env`: `BACKUP_AUTO_INTERVAL_HOURS=24` (and `BACKUP_ENCRYPTION_KEY`,
-set in Step 6). See [`docs/guides/ENV.md` §4.7](ENV.md#47-backup--restore).
+set in Step 6). Afterwards the System Administrator can change how often and how
+many to keep on the Backup & Restore page, and that saved value wins over `.env`. See [`docs/guides/ENV.md` §4.7](ENV.md#47-backup--restore).
 
 ### 10.3 Run each one by hand first
 
@@ -385,10 +379,12 @@ Skip this if residents will pay at the counter.
    ```
    https://balibago-rms.online/modules/webhooks/paymongo-webhook.php
    ```
-   Event: **`link.payment.paid`** (the only one Links sends). Copy its
-   signing secret into `PAYMONGO_WEBHOOK_SECRET`.
-3. PayMongo's minimum is ₱100, so a test checkout only completes on a
-   document whose fee is at least ₱100 (admin sidebar → **Settings → Fees & Validity**).
+   Event: **`checkout_session.payment.paid`** (add `link.payment.paid` too only if payment links made
+   before the switch to Checkout Sessions may still be paid). Copy its signing secret into
+   `PAYMONGO_WEBHOOK_SECRET`.
+3. The online minimum is ₱20 (`PAYMONGO_MIN_AMOUNT_CENTAVOS`), so a test checkout only completes on a
+   document whose fee is at least that (admin sidebar → **Settings → Fees & Validity**). GCash, Maya, GrabPay and
+   card must be enabled on the PayMongo account.
 
 ---
 
@@ -411,11 +407,8 @@ see "A test site becomes the real one" in
 ## Step 13. Test everything on the live site
 
 "Works on localhost" isn't "works live": file permissions, PHP version
-and disabled functions are the usual surprises. Use **a phone with GPS
-on** (registration refuses locations less precise than 500 m, which a
-laptop on Wi-Fi often is).
-
-- [ ] Register a resident (location check, ID upload, email code)
+and disabled functions are the usual surprises. 
+- [ ] Register a resident (ID upload, email code)
 - [ ] Staff verify the resident
 - [ ] Staff and resident logins both ask for a code, and it arrives
 - [ ] Document request → payment (test card) → acknowledgement email
@@ -442,8 +435,7 @@ Full click-through: [`docs/testing/REGRESSION_CHECKLIST.md`](../testing/REGRESSI
 | `/staff` gives 404 | Either `mod_rewrite` is off (use `/modules/admin/login.php`), or `STAFF_HOST` is set and you are on the public host: use the staff host. |
 | Logins never get a code | Email isn't working: Step 9, test command. |
 | Cron job does nothing | Run its command by hand (10.3) to see the error; check the PHP path (10.1) and the home folder. |
-| Automatic backup never appears | `BACKUP_AUTO_INTERVAL_HOURS` or `BACKUP_ENCRYPTION_KEY` blank, or no active System Administrator account. |
-| Registration can't get the location | The site isn't on HTTPS (Step 8), or the device has no GPS fix. |
+| Automatic backup never appears | The schedule is Off (Backup & Restore page, or `BACKUP_AUTO_INTERVAL_HOURS` blank), `BACKUP_ENCRYPTION_KEY` blank, or no active System Administrator account. |
 | `curl -I` fails in Windows PowerShell | PowerShell's `curl` is a different command. Use `curl.exe -I ...`. |
 
 ---

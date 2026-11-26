@@ -1,6 +1,23 @@
 <?php
 /** Longest allowed term (in years) per Barangay Employee position, first match wins. Elected: 5 years (RA 12326); the appointed Secretary and Treasurer: 4. */
 
+/** Positions offered in the Position drop-down; anything else is typed under "Other". */
+const OFFICIAL_POSITIONS = [
+    'Punong Barangay', 'Barangay Kagawad', 'Barangay Secretary', 'Barangay Treasurer',
+    'SK Chairperson', 'SK Kagawad', 'Barangay Tanod',
+];
+const OFFICIAL_POSITION_OTHER = 'other';
+
+/** Position from the drop-down (position_choice) plus the typed text when Other was chosen. */
+function official_position_from_post(array $post): string
+{
+    $choice = trim((string) ($post['position_choice'] ?? ''));
+    if ($choice === OFFICIAL_POSITION_OTHER) {
+        return trim((string) ($post['position_other'] ?? ''));
+    }
+    return in_array($choice, OFFICIAL_POSITIONS, true) ? $choice : '';
+}
+
 const OFFICIAL_TERM_DEFAULT_YEARS = 5;
 const OFFICIAL_TERM_RULES = [
     ['\b(sk|sangguniang kabataan)\b', 5],

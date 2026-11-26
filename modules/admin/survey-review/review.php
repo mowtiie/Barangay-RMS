@@ -43,10 +43,11 @@ $is_pending = $submission['verification_status'] === VERIFICATION_PENDING;
 // the Admin has granted survey_review.decide (default: Secretary).
 $can_decide = has_permission('survey_review.decide');
 $labels = survey_field_labels();
+unset($labels['pob_province']);
+$labels['pob_city'] = 'Place of Birth';
 // Optional ID photo (2026-10, includes/survey.php): shown embedded, never linked.
 $photo_uri = survey_photo_data_uri($data['_photo'] ?? null);
-$current_photo = $match && !empty($match['image']) && str_starts_with((string) $match['image'], 'resident-ids/') && !str_contains((string) $match['image'], '..')
-    ? BASE_URL . '/uploads/' . $match['image'] : null;
+$current_photo = $match ? resident_photo_data_uri($match['image'] ?? null) : null;
 
 $review_household = null;
 if (!empty($data['_household_id'])) {
@@ -54,6 +55,9 @@ if (!empty($data['_household_id'])) {
     $hh->execute([(int) $data['_household_id']]);
     $review_household = $hh->fetch() ?: null;
 }
+
+$sector_household_id = (int) ($data['_household_id'] ?? ($match['household_id'] ?? 0));
+$match_id = $match ? (int) $match['id'] : null;
 
 $message = get_message();
 ?>
@@ -183,6 +187,16 @@ $message = get_message();
                                         $submitted_display = $key === 'dob' && $submitted_val ? format_date($submitted_val) : census_display_value($key, $submitted_val);
                                         $existing_display = $match ? (($key === 'dob' && $existing_val) ? format_date($existing_val) : census_display_value($key, $existing_val)) : '';
                                         $differs = $match && (string) $submitted_val !== (string) $existing_val;
+                                        if ($key === 'pob_city') {
+                                            $submitted_display = pob_format($data['pob_city'] ?? null, $data['pob_province'] ?? null);
+                                            $existing_display = $match ? pob_format($match['pob_city'] ?? null, $match['pob_province'] ?? null) : '';
+                                            $differs = $match && $submitted_display !== $existing_display;
+                                        } elseif (array_key_exists($key, SECTOR_FLAGS)) {
+                                            $others = household_sector_count($pdo, $sector_household_id, $key, $match_id);
+                                            $submitted_display = sector_count_label($others + ((int) $submitted_val === 1 ? 1 : 0));
+                                            $existing_display = $sector_household_id > 0 ? sector_count_label($others + ($match && (int) $existing_val === 1 ? 1 : 0)) : ($match ? sector_count_label((int) $existing_val === 1 ? 1 : 0) : '');
+                                            $differs = $match && $submitted_display !== $existing_display;
+                                        }
                                         ?>
                                         <tr class="<?= $differs ? 'diff' : '' ?>">
                                             <td><?= esc($label) ?></td>

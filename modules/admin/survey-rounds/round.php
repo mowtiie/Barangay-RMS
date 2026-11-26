@@ -245,7 +245,7 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                                 'chip'    => 'Show',
                                 'value'   => $status_filter,
                                 'default' => 'pending',
-                                'options' => ['pending' => 'Not yet counted', 'surveyed' => 'Counted', 'all' => 'All'],
+                                'options' => ['pending' => 'Not completed', 'surveyed' => 'Completed', 'all' => 'All'],
                             ],
                             [
                                 'name'    => 'sitio',
@@ -257,25 +257,12 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                         ],
                     ]);
 
-                    if ($can_mark) {
-                        $mark_query = '&id=' . $id . '&f_sitio=' . urlencode($sitio_filter) . '&f_status=' . urlencode($status_filter);
-                        render_list_toolbar([
-                            'single' => [
-                                ['label' => 'Visit', 'href' => 'fieldwork.php?id=' . $id . '&household={id}', 'class' => 'btn-primary'],
-                            ],
-                            'bulk' => [
-                                ['label' => 'Mark as counted', 'class' => 'btn-primary', 'no_confirm' => true, 'verb' => 'Mark', 'noun' => 'household', 'noun_plural' => 'households', 'form_action' => 'controller.php?action=mark' . $mark_query],
-                                ['label' => 'Remove mark', 'class' => 'btn-secondary', 'no_confirm' => true, 'verb' => 'Remove the counted mark from', 'noun' => 'household', 'noun_plural' => 'households', 'form_action' => 'controller.php?action=unmark' . $mark_query],
-                            ],
-                        ]);
-                    }
                     ?>
 
                     <div class="table-container">
-                        <table class="table-striped"<?= $can_mark ? ' data-selectable' : '' ?>>
+                        <table class="table-striped"<?= $can_mark ? ' data-row-links' : '' ?>>
                             <thead>
                                 <tr>
-                                    <?php if ($can_mark): ?><?= render_select_th() ?><?php endif; ?>
                                     <?= sort_th('household', 'Household No.', $sort) ?>
                                     <?= sort_th('sitio', 'Sitio', $sort) ?>
                                     <?= sort_th('address', 'Address', $sort) ?>
@@ -288,11 +275,10 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                             </thead>
                             <tbody>
                                 <?php if (!$pagination['rows']): ?>
-                                    <tr><td colspan="<?= $can_mark ? 9 : 8 ?>" class="text-center"><?= $status_filter === 'pending' ? 'Every household here has been counted.' : 'No households match.' ?></td></tr>
+                                    <tr><td colspan="8" class="text-center"><?= $status_filter === 'pending' ? 'Every household here has been counted.' : 'No households match.' ?></td></tr>
                                 <?php endif; ?>
                                 <?php foreach ($pagination['rows'] as $h): ?>
-                                    <tr>
-                                        <?php if ($can_mark): ?><?= render_select_td((int) $h['id']) ?><?php endif; ?>
+                                    <tr<?= $can_mark ? ' data-href="fieldwork.php?id=' . $id . '&household=' . (int) $h['id'] . '"' : '' ?>>
                                         <td><?= esc($h['household_number']) ?></td>
                                         <td><?= esc($h['sitio'] ?? '') ?></td>
                                         <td><?= esc($h['address'] ?? '') ?></td>
@@ -310,7 +296,7 @@ $category_keys = ['no_female_guardian', 'no_female_guardian_girls', 'no_female_g
                     </div>
 
                     <?php render_report_pagination($pagination); ?>
-                    <p class="text-muted no-print"><small>Mark a household once its roster is complete and confirmed. Marks only record coverage; the household's records are edited in Household and Resident Records or through BHW intake.</small></p>
+                    <p class="text-muted no-print"><small>Click a household to visit it, and mark it once its roster is complete and confirmed. Marks only record coverage; the household's records are edited in Household and Resident Records or through BHW intake.</small></p>
                 <?php endif; ?>
             </div>
         </div>

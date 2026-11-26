@@ -195,7 +195,14 @@ Status updates (157, 198), the duplicate-transaction check (206) and the transac
 
 No injection in any of these. Ranked; nothing above Low.
 
-### D1: Restore executes arbitrary SQL, by design · *discuss with adviser*
+### D1: Restore executes arbitrary SQL, by design · *narrowed 2026-11*
+
+> 2026-11 security review: restore now accepts only a file encrypted with the server's
+> `BACKUP_ENCRYPTION_KEY` (AES-GCM, so the server must have written it), and the
+> custom-passphrase option is gone. The Administrator can no longer hand-write a restore file
+> or decrypt a download. Restoring an older genuine snapshot (which also rolls back
+> `user_logs`) is still possible and still needs the adviser's sign-off. Line numbers below
+> predate the change.
 
 `modules/admin/utilities/backup-controller.php:43–145` → `includes/backup-helper.php:403–436`
 

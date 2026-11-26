@@ -66,6 +66,12 @@ if (!$household && !array_key_exists('household_number', $old)) {
         <?php render_sitio_field($pdo, 'sitio', 'sitio', field_value('sitio', $old, $household)); ?>
     </div>
 
+    <div class="form-group">
+        <label for="usual_residents">How many people usually live in this household? *</label>
+        <input type="number" id="usual_residents" name="usual_residents" class="form-input" min="1" max="<?= (int) HOUSEHOLD_USUAL_RESIDENTS_MAX ?>" value="<?= esc(field_value('usual_residents', $old, $household)) ?>" required>
+        <span class="form-help">Everyone who usually sleeps in the house, including children and people away for work or study. It can differ from the members listed.</span>
+    </div>
+
     <fieldset class="form-section">
         <legend>Household facilities (for the quarterly CBMR)</legend>
         <p class="text-muted"><small>Optional. Update these whenever they change, so the quarterly report counts them correctly.

@@ -179,6 +179,8 @@ require __DIR__ . '/resident/partials/header.php';
     .verify {
         max-width: 560px;
         margin: 0 auto;
+        /* The page's quiet text: the theme's text colour at 75%, which stays above 4.5:1 on the card and the page in both themes. */
+        --verify-muted: color-mix(in srgb, var(--color-text) 75%, transparent);
     }
 
     .verify-intro {
@@ -193,7 +195,7 @@ require __DIR__ . '/resident/partials/header.php';
 
     .verify-intro p {
         margin: 0;
-        color: var(--color-text-light);
+        color: var(--verify-muted);
         line-height: 1.6;
     }
 
@@ -271,7 +273,7 @@ require __DIR__ . '/resident/partials/header.php';
     .verify-help {
         margin: var(--spacing-12) 0 0;
         font-size: var(--font-size-small);
-        color: var(--color-text-light);
+        color: var(--verify-muted);
         line-height: 1.6;
     }
 
@@ -282,9 +284,19 @@ require __DIR__ . '/resident/partials/header.php';
         margin-top: var(--spacing-16);
         padding-top: var(--spacing-16);
         border-top: 1px solid var(--color-border);
-        color: var(--color-text-light);
+        color: var(--verify-muted);
         font-size: var(--font-size-small);
         line-height: 1.6;
+    }
+
+    .verify-qr-tip + .verify-qr-tip {
+        margin-top: var(--spacing-12);
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .verify-qr-tip strong {
+        color: var(--color-text);
     }
 
     .verify-qr-tip svg {
@@ -309,7 +321,7 @@ require __DIR__ . '/resident/partials/header.php';
 
     .verify-result--genuine  { background-color: #15803d; }
     .verify-result--expired  { background-color: #b45309; }
-    .verify-result--notfound { background-color: #b91c1c; }
+    .verify-result--notfound { background-color: #b45309; }
     .verify-result--revoked  { background-color: #b91c1c; }
     .verify-result--locked   { background-color: #475569; }
 
@@ -348,28 +360,28 @@ require __DIR__ . '/resident/partials/header.php';
 
     /* --- Details list ------------------------------------------------- */
 
+    /* Rows run edge to edge (negative margin, padding inside each cell) so one divider line crosses both columns. */
     .verify-details {
-        margin: 0;
+        margin: 0 calc(-1 * var(--spacing-12));
         display: grid;
         grid-template-columns: 1fr;
-        gap: var(--spacing-12);
+        gap: 0;
     }
 
     .verify-details div {
-        padding-bottom: var(--spacing-12);
+        padding: var(--spacing-12);
         border-bottom: 1px solid var(--color-border);
     }
 
     .verify-details div:last-child {
         border-bottom: none;
-        padding-bottom: 0;
     }
 
     .verify-details dt {
         font-size: var(--font-size-small);
         text-transform: uppercase;
         letter-spacing: 0.04em;
-        color: var(--color-text-light);
+        color: var(--verify-muted);
         margin-bottom: 2px;
     }
 
@@ -379,9 +391,24 @@ require __DIR__ . '/resident/partials/header.php';
         overflow-wrap: anywhere;
     }
 
+    .verify-name {
+        font-size: 20px;
+        line-height: 1.3;
+    }
+
     .verify-code {
         font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 18px;
         letter-spacing: 0.15em;
+    }
+
+    /* A revoked document: the details stay readable (they identify it) but dimmed, and the validity is struck out. */
+    .verify-card-body--revoked .verify-details {
+        opacity: 0.6;
+    }
+
+    .verify-card-body--revoked .verify-valid-until {
+        text-decoration: line-through;
     }
 
     .verify-expired-tag {
@@ -401,22 +428,30 @@ require __DIR__ . '/resident/partials/header.php';
         padding: var(--spacing-12);
         border-radius: var(--border-radius-md);
         background-color: var(--color-surface-2);
-        font-size: var(--font-size-small);
+        border: 1px solid var(--color-border);
+        border-left: 4px solid #b45309;
+        font-size: var(--font-size-base);
         line-height: 1.6;
     }
 
     .verify-warning svg {
         flex-shrink: 0;
-        width: 18px;
-        height: 18px;
-        margin-top: 2px;
+        width: 22px;
+        height: 22px;
+        margin-top: 1px;
         color: #b45309;
+    }
+
+    .verify-retry {
+        margin-top: var(--spacing-16);
+        padding-top: var(--spacing-16);
+        border-top: 1px solid var(--color-border);
     }
 
     .verify-checked {
         margin: var(--spacing-16) 0 0;
         font-size: var(--font-size-small);
-        color: var(--color-text-light);
+        color: var(--verify-muted);
     }
 
     .verify-actions {
@@ -426,7 +461,6 @@ require __DIR__ . '/resident/partials/header.php';
     @media (min-width: 560px) {
         .verify-details {
             grid-template-columns: 1fr 1fr;
-            column-gap: var(--spacing-24);
         }
 
         /* The copy line can be long: give it the full row. */
@@ -436,7 +470,6 @@ require __DIR__ . '/resident/partials/header.php';
 
         .verify-details div:nth-last-child(2):not(.verify-details-wide) {
             border-bottom: none;
-            padding-bottom: 0;
         }
     }
 </style>
@@ -449,6 +482,7 @@ $icon = [
     'alert'   => '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path>',
     'x'       => '<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>',
     'clock'   => '<circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path>',
+    'lock'    => '<rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>',
     'qr'      => '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3z"></path><path d="M20 14v.01"></path><path d="M14 20h.01"></path><path d="M17 17h4v4h-4z"></path>',
 ];
 $svg = static fn (string $name): string =>
@@ -463,7 +497,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
         <div class="verify-form-row">
             <input type="text" id="verify-code" name="code" value="<?= esc($value) ?>"
                    placeholder="e.g. HTTV5P"
-                   autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"
+                   autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"
                    aria-describedby="verify-code-help" required<?= $autofocus ? ' autofocus' : '' ?>>
             <button type="submit" class="btn btn-primary">Verify</button>
         </div>
@@ -489,7 +523,11 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
             <?php $render_form('', true); ?>
             <div class="verify-qr-tip">
                 <?= $svg('qr') ?>
-                <span>Have the paper document? Scan its QR code with your phone's camera instead: it opens this page with the result.</span>
+                <span><strong>Have the paper document?</strong> Scan its QR code with your phone's camera instead. It opens this page with the result.</span>
+            </div>
+            <div class="verify-qr-tip">
+                <?= $svg('lock') ?>
+                <span><strong>What you will see:</strong> only the name, the document, its reference code and the dates. Never the purpose or any contact details.</span>
             </div>
         </div>
     </div>
@@ -512,7 +550,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
                 <?php endif; ?>
             </div>
         </div>
-        <div class="verify-card-body">
+        <div class="verify-card-body<?= $state === 'revoked' ? ' verify-card-body--revoked' : '' ?>">
             <?php if ($state === 'expired'): ?>
                 <p>It is no longer valid for its original purpose. Ask the bearer to request a new one.</p>
             <?php elseif ($state === 'revoked'): ?>
@@ -522,7 +560,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
             <dl class="verify-details">
                 <div class="verify-details-wide">
                     <dt>Issued to</dt>
-                    <dd><?= esc(trim($record['firstname'] . ' ' . ($record['midname'] ?? '') . ' ' . $record['lastname'])) ?></dd>
+                    <dd class="verify-name"><?= esc(trim($record['firstname'] . ' ' . ($record['midname'] ?? '') . ' ' . $record['lastname'])) ?></dd>
                 </div>
                 <div>
                     <dt>Document</dt>
@@ -532,7 +570,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
                     <dt>Reference code</dt>
                     <dd class="verify-code"><?= esc($record['ref_code']) ?></dd>
                 </div>
-                <?php if (!empty($record['copy_no'])): ?>
+                <?php if (!empty($record['copy_no']) && ($record['channel'] ?? '') !== DOCREQ_CHANNEL_ONLINE): ?>
                     <div class="verify-details-wide">
                         <dt>Copy</dt>
                         <dd><?= esc(docreq_copy_label($record)) ?></dd>
@@ -544,7 +582,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
                 </div>
                 <div>
                     <dt>Valid until</dt>
-                    <dd>
+                    <dd class="verify-valid-until">
                         <?= $valid_until ? esc(format_date($valid_until, 'F d, Y')) : 'Does not expire' ?>
                         <?php if ($state === 'expired'): ?><span class="verify-expired-tag">Expired</span><?php endif; ?>
                     </dd>
@@ -553,7 +591,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
 
             <div class="verify-warning">
                 <?= $svg('alert') ?>
-                <span>If the name, reference code, document or dates here differ from the printout in front of you, don't accept the document, and contact the barangay hall.</span>
+                <span><strong>Compare it with the paper.</strong> If the name, reference code, document or dates here differ from the printout in front of you, don't accept the document, and contact the barangay hall.</span>
             </div>
 
             <p class="verify-checked">Checked on <?= esc($checked_at) ?></p>
@@ -568,7 +606,7 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
 
     <div class="verify-card">
         <div class="verify-result verify-result--notfound">
-            <span class="verify-result-icon"><?= $svg('x') ?></span>
+            <span class="verify-result-icon"><?= $svg('alert') ?></span>
             <div>
                 <h1>No matching document</h1>
                 <p>We couldn't find a released document with this code.</p>
@@ -589,9 +627,11 @@ $render_form = static function (string $value, bool $autofocus) use ($verify_url
                 </p>
             <?php endif; ?>
 
-            <?php $render_form($retry_value, false); ?>
-
             <p class="verify-checked">Checked on <?= esc($checked_at) ?></p>
+
+            <div class="verify-retry">
+                <?php $render_form($retry_value, false); ?>
+            </div>
         </div>
     </div>
 

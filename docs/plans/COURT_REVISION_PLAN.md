@@ -277,3 +277,5 @@ CREATE TABLE court_reservation_reschedules (
    the approved data dictionary.
 6. The written proposal still describes staff approval; MODULE_SPEC 1.1.4 will
    be updated to match.
+
+> 2026-11-08 (defense panel T2): the section 4 rules are unchanged. The policy text is now longer, with headings for payment, cancelling, rescheduling, emergencies and a barangay-initiated change, and is shown in full on the booking form (`court_policy_groups()`).

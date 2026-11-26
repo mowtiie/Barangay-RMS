@@ -1,73 +1,31 @@
-# PayMongo checkout methods plan (DRAFT, not approved)
+# PayMongo checkout: E-Wallet and Credit/Debit Card
 
-Status: draft for review. Nothing in code has changed.
-Not in the approved proposal (it names PayMongo, not Links vs Checkout Sessions): confirm with the adviser.
+Defense panel items **G8** (E-Wallet and Credit/Debit Card at PayMongo checkout) and the data half of **M1** (Revenue shows the real payment method). Decisions made 2026-11-08:
 
-## 1. Problem
+1. Switch from the Links API to **Checkout Sessions**.
+2. Record e-wallets as one group, **E-Wallet** (GCash, Maya, GrabPay); cards as **Credit/Debit Card**.
+3. GrabPay is offered as well.
 
-Other groups show card and e-wallet checkout in test mode. Ours sends a Payment Link
-(`create_payment_link()`, `POST /v1/links`) with only `amount`, `description`, `remarks`, so the
-hosted page offers only the methods the PayMongo account has enabled. We have not yet confirmed
-what that page shows for our test account.
+## Verified in test mode (2026-11-08)
 
-## 2. Step 0: observe before changing (no code)
+- `POST /v1/checkout_sessions` with `payment_method_types: ["gcash","paymaya","grab_pay","card"]` is accepted on this account; the response echoes all four.
+- Amounts of ₱1, ₱20, ₱30 and ₱100 were all accepted, so the old ₱100 Links floor is gone. `PAYMONGO_MIN_AMOUNT_CENTAVOS` is now ₱20 (a cautious floor: re-check it in live mode).
+- The paid event is `checkout_session.payment.paid`; the method is at `payments[].attributes.source.type`, the order reference at `reference_number`.
 
-1. Set a fee of at least 100 pesos (Fees page; the Links API minimum is `PAYMONGO_MIN_AMOUNT_CENTAVOS`).
-2. Run one online document request and one court reservation to the PayMongo page with test keys.
-3. Record which methods appear (card, GCash, Maya, GrabPay, QR Ph, banks).
-4. If cards and e-wallets already show: stop here, no code change. Only a dashboard step is left
-   (Developers, Payment Methods, enable for test mode).
-5. If they do not show and the dashboard cannot enable them: continue to section 3.
+## What changed
 
-## 3. Proposed change: Checkout Sessions with an explicit method list
+| Area | Change |
+|---|---|
+| `includes/paymongo-helper.php` | `create_checkout_session()` replaces `create_payment_link()`; `PAYMONGO_METHODS`; `paymongo_paid_payment()`, `paymongo_method_type_name()` |
+| Resident document-request and court-reservation controllers | Create a session with return URLs back to the request or reservation; the session id is stored in the existing `paymongo_link_id` column, the URL in `paymongo_checkout_url` (no schema change) |
+| `modules/webhooks/paymongo-webhook.php` | Handles `checkout_session.payment.paid` as well as `link.payment.paid` (links made before the switch still settle); reads amount and method from the paid payment; records `E-Wallet` or `Credit/Debit Card`; also sets `document_request.payment_type` |
+| `payment_type` | New row `Credit/Debit Card` (`migrate-payment-methods.php`, schema seed). `E-Wallet` already existed (it is also a counter option, so the walk-in list still offers it; the card is hidden there). Old payments keep `PayMongo` |
+| Lookups that meant "paid through PayMongo" | `online_payment_type_names()` plus a `paymongo_link_id IS NOT NULL` check, so a counter E-Wallet payment is never treated as online |
 
-| Item | Now (Links) | Proposed (Checkout Sessions) |
-|---|---|---|
-| Create call | `POST /v1/links` | `POST /v1/checkout_sessions` |
-| Methods | Account defaults | `payment_method_types`: `card`, `gcash`, `paymaya`, `grab_pay` (QR Ph and banks only if enabled) |
-| Paid event | `link.payment.paid` | `checkout_session.payment.paid` (keep `payment.paid`) |
-| Failed event | none | `payment.failed` |
-| Lifetime | reusable until paid | expires; "Complete Payment" must create a new session |
-| Our reference | link `remarks` | session `reference_number` plus `metadata` (ref_code, kind) |
+## Open items
 
-Line items: one item, amount in centavos, `currency` PHP, name from the document/court description.
-Success and cancel URLs: back to the tracker / my-reservations page.
-
-### Files likely touched
-
-- `includes/paymongo-helper.php`: add `create_checkout_session()`; keep `create_payment_link()` until cutover; add the new event names; amount and id extraction for the session shape.
-- `modules/webhooks/paymongo-webhook.php`: accept `checkout_session.payment.paid` and `payment.failed`; match by stored session id, falling back to `reference_number` / metadata (the current 6-char ref_code regex fallback stays).
-- `modules/resident/document-request/controller.php` (line ~187) and `modules/resident/court-reservation/controller.php` (line ~202): call the new function.
-- "Complete Payment" retry path in the tracker and my-reservations: create a fresh session when the stored one is expired or unknown.
-- `.env.example` and `docs/guides/ENV.md` §4: no new setting expected. A `PAYMONGO_METHODS` list is optional; blank = the default four.
-- `docs/MODULE_SPEC.md`, `README.md`, regression checklist (payment rows): update wording from "payment link" to "checkout".
-
-### Database
-
-No new tables. Reuse `paymongo_link_id` and `paymongo_checkout_url` for the session id and URL
-(`cs_...` fits). Flag for the adviser: the column names then say "link" but hold a session; a rename
-is optional and would be a migration on `document_request` and `court_reservations`.
-
-## 4. Risks and open decisions
-
-1. Session expiry: unpaid sessions expire. Decide the retry behavior (new session on "Complete Payment") and confirm the court slot lock outlives a session, since the reservation row is inserted before payment.
-2. Double payment: an old session could still be paid after a new one is created. Webhook already guards on one `transactions` row per request; add a check for the court path and log the duplicate.
-3. Amount check: keep `paymongo_audit_amount_mismatch()` on the new payload shape.
-4. Webhook registration: add the new events in the PayMongo dashboard for both local (ngrok) and deployed URLs.
-5. Method availability is account-level. Live mode needs activation per method, so the defense stays on test mode.
-6. Minimum amount: Checkout Sessions may allow different minimums than Links; verify against the API reference before relaxing `PAYMONGO_MIN_AMOUNT_CENTAVOS`.
-7. Keep Links as a fallback behind one switch until the new flow passes testing.
-
-## 5. Phases
-
-1. Observe (section 2). Decision point: stop or continue.
-2. Helper: `create_checkout_session()`, event and payload parsing, unit-style checks with sample payloads.
-3. Webhook: new events, matching, idempotency, failed event.
-4. Wire document requests, then court reservations, including the retry path.
-5. Test in test mode: card success and failure, GCash, Maya, GrabPay, cancel, expiry, repeated webhook delivery, mismatched amount. Add rows to `docs/testing/REGRESSION_CHECKLIST.md`.
-6. Docs: MODULE_SPEC, README, ENV guide; adviser sign-off noted here.
-
-## 6. Adviser sign-off
-
-- [ ] Links to Checkout Sessions change accepted
-- [ ] Column naming left as is or renamed
+- **Manual test needed** (MySQL was not running in the build session): the regression checklist entry "PayMongo checkout (G8)". Includes a duplicate webhook delivery.
+- The webhook endpoint must also subscribe to `checkout_session.payment.paid` in the PayMongo dashboard.
+- A checkout session may expire sooner than a payment link did. A court hold is swept by `court_expire_stale_pending_payments()` and a late payment is handled; for a document request whose session has lapsed, a "start a new checkout" action may be needed (not built, add if testing shows it).
+- Revenue M1 (renaming the column and showing the method there) is the next step and now has the data it needs.
+- Paper: the PayMongo section still describes payment links. Run `/paper-sync`.

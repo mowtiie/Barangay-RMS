@@ -51,8 +51,9 @@ $services = [
     [
         'icon'  => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M8 13h8"></path><path d="M8 17h5"></path>',
         'title' => 'Document Request',
-        'desc'  => 'Get a Barangay Clearance, Certificate of Indigency, Certificate of Residency, or Barangay ID online, issued right away, and print your own copies.',
+        'desc'  => 'Get a Barangay Clearance, Certificate of Indigency, Certificate of Residency or Barangay ID online, issued right away, and print your own copies.',
         'href'  => BASE_URL . '/modules/resident/document-request/index.php',
+        'button' => 'Request a document',
         'flag'  => 'eservice.document_request',
         'login' => true,
     ],
@@ -61,21 +62,23 @@ $services = [
         'title' => 'Census',
         'desc'  => 'Help us keep barangay records accurate and up to date by answering the resident census.',
         'href'  => BASE_URL . '/modules/resident/survey/index.php',
+        'button' => 'Take the census',
         'flag'  => 'eservice.survey',
         'login' => true,
     ],
     [
         'icon'  => '<rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path><path d="M8 15h2"></path><path d="M14 15h2"></path>',
         'title' => 'Court Reservation',
-        'desc'  => 'Reserve the barangay court/hall for your event. See open dates and submit a request.',
+        'desc'  => 'Reserve the barangay court for your event. See the open dates and book online.',
         'href'  => BASE_URL . '/modules/resident/court-reservation/index.php',
+        'button' => 'Reserve the court',
         'flag'  => 'eservice.court_reservation',
         'login' => true,
     ],
     [
         'icon'  => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path>',
         'title' => 'Verify a Document',
-        'desc'  => 'Confirm a released barangay document is genuine using its QR code or reference code.',
+        'desc'  => 'Confirm a released barangay document is genuine, using its QR code or reference code. No account needed.',
         'href'  => BASE_URL . '/modules/verify-document.php',
         'button' => 'Verify a document',
         'flag'  => null,
@@ -252,6 +255,12 @@ require __DIR__ . '/partials/header.php';
         .hero-description {
             font-size: var(--font-size-base);
         }
+
+    }
+
+    /* The negative margin above cancels the gap an alert would leave; with one just above, keep its own spacing. */
+    .alert ~ .hero {
+        margin-top: 0;
     }
 
     @media (min-width: 768px) {
@@ -277,8 +286,7 @@ require __DIR__ . '/partials/header.php';
 <?php /* No barangay name here: the top bar right above already says
          "Barangay Balibago" / "Lian, Batangas". The headline says what
          the portal does instead; a logged-in resident gets a personal
-         greeting as the headline. No buttons on purpose (user decision,
-         2026-10-04), the Services cards are the next thing on the page. */ ?>
+         greeting as the headline. */ ?>
 <div class="hero">
     <div class="hero-content">
         <?php if ($is_resident): ?>
@@ -295,11 +303,11 @@ require __DIR__ . '/partials/header.php';
 
 <section id="services" class="home-section reveal-on-scroll">
     <div class="page-header">
-        <h2>Our E-Services</h2>
+        <h2>Our services</h2>
         <p class="text-muted">
             <?= $is_resident
                 ? 'Everything you need from the barangay, in one place.'
-                : 'Everything you need from the barangay, available online. Log in or register to get started.' ?>
+                : 'Everything you need from the barangay, online. Log in or create an account to get started.' ?>
         </p>
     </div>
 
@@ -337,7 +345,7 @@ require __DIR__ . '/partials/header.php';
                 <p><?= esc($service['desc']) ?></p>
 
                 <?php if ($service_on): ?>
-                    <span class="service-card-cta" aria-hidden="true"><?= esc($service['button'] ?? 'Get started') ?> &rarr;</span>
+                    <span class="service-card-cta" aria-hidden="true"><?= esc($service['button']) ?> &rarr;</span>
                 <?php endif; ?>
             </article>
         <?php endforeach; ?>
@@ -347,42 +355,106 @@ require __DIR__ . '/partials/header.php';
 <section id="about" class="home-section reveal-on-scroll">
     <div class="page-header">
         <h2>About <?= esc(BARANGAY_NAME) ?></h2>
-        <p class="text-muted">Province of Batangas</p>
+        <p class="text-muted">Who we are and who serves you.</p>
     </div>
 
-    <?php /* History full width, Mission + Vision side by side, the portal
-             card tinted as a closing note. Styles: .about-* in
-             assets/css/components.css. Icons are aria-hidden; each card's
-             <h3> already says what it is. */ ?>
+    <?php /* History beside Mission and Vision, the portal note as a strip, then the
+             officials (the Punong Barangay featured). Styles: .about-* in
+             assets/css/components.css. Icons are aria-hidden; each heading
+             already says what it is. */ ?>
     <div class="about-grid">
-        <article class="about-card about-card--wide">
+        <div class="about-story">
+            <article class="about-card about-history">
+                <div class="about-card-header">
+                    <span class="about-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg>
+                    </span>
+                    <h3>Our history</h3>
+                </div>
+                <p>
+                    Barangay Balibago is one of the barangays of the Municipality of
+                    Lian, in the Province of Batangas. Like many barangays in the
+                    region, it has grown from a small farming and fishing community
+                    into an increasingly connected part of the municipality, while
+                    keeping the close-knit, community-first character that has
+                    always defined it.
+                </p>
+                <?php // TODO (content): placeholder, replace with Barangay Balibago's
+                      // actual founding history and milestones. Kept out of the page
+                      // so residents don't see a "(Placeholder)" note. ?>
+            </article>
+            <div class="about-pair">
+                <article class="about-card">
+                    <div class="about-card-header">
+                        <span class="about-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                        </span>
+                        <h3>Mission</h3>
+                    </div>
+                    <p>
+                        To deliver responsive, transparent and accessible public
+                        service to every resident of <?= esc(BARANGAY_NAME) ?>, safeguarding
+                        the welfare of our constituents and promoting the sustainable
+                        development of our community.
+                    </p>
+                </article>
+                <article class="about-card">
+                    <div class="about-card-header">
+                        <span class="about-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </span>
+                        <h3>Vision</h3>
+                    </div>
+                    <p>
+                        A progressive, peaceful and self-reliant barangay where every
+                        resident has access to efficient government services, quality
+                        education, a safe environment, and opportunities to thrive.
+                    </p>
+                </article>
+            </div>
+        </div>
+
+        <article class="about-card about-card--wide about-portal">
             <div class="about-card-header">
                 <span class="about-card-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
                 </span>
-                <h3>Our History</h3>
+                <h3>About this portal</h3>
             </div>
-            <p>
-                Barangay Balibago is one of the barangays of the Municipality of
-                Lian, in the Province of Batangas. Like many barangays in the
-                region, it has grown from a small farming and fishing community
-                into an increasingly connected part of the municipality, while
-                keeping the close-knit, community-first character that has
-                always defined it.
-            </p>
-            <?php // TODO (content): placeholder, replace with Barangay Balibago's
-                  // actual founding history and milestones. Kept out of the page
-                  // so residents don't see a "(Placeholder)" note. ?>
+            <div class="about-portal-body">
+                <p>
+                    This portal brings the census records and everyday transactions of <?= esc(BARANGAY_NAME) ?> online, so residents
+                    can request documents, track applications, take part in the
+                    census, reserve the barangay court and read announcements
+                    without a trip to the barangay hall for every step.
+                </p>
+                <p>
+                    It was developed as a capstone project by BSIT students of STI
+                    College Balayan, with the officials and staff of <?= esc(BARANGAY_NAME) ?>.
+                </p>
+            </div>
         </article>
 
-        <?php if ($officials): ?>
+        <?php if ($officials):
+            $featured = $officials[0]['rank'] === 1 ? array_shift($officials) : null; ?>
         <article class="about-card about-card--wide" aria-labelledby="officials-title">
             <div class="about-card-header">
                 <span class="about-card-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                 </span>
-                <h3 id="officials-title">Your Barangay Officials</h3>
+                <h3 id="officials-title">Your barangay officials</h3>
             </div>
+            <?php if ($featured): ?>
+                <div class="official-featured">
+                    <?php if ($featured['image']): ?>
+                        <img class="official-photo official-photo--large" src="<?= esc(BASE_URL . '/uploads/' . $featured['image']) ?>" alt="<?= esc($featured['name']) ?>" width="128" height="128" loading="lazy">
+                    <?php else: ?>
+                        <span class="official-photo official-photo--large official-photo--initials" aria-hidden="true"><?= esc(mb_strtoupper(mb_substr($featured['name'], 0, 1))) ?></span>
+                    <?php endif; ?>
+                    <span class="official-name official-name--featured"><?= esc($featured['name']) ?></span>
+                    <span class="official-position"><?= esc($featured['position']) ?></span>
+                </div>
+            <?php endif; ?>
             <ul class="official-grid">
                 <?php foreach ($officials as $o): ?>
                     <li class="official-card">
@@ -398,55 +470,6 @@ require __DIR__ . '/partials/header.php';
             </ul>
         </article>
         <?php endif; ?>
-
-        <article class="about-card">
-            <div class="about-card-header">
-                <span class="about-card-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
-                </span>
-                <h3>Mission</h3>
-            </div>
-            <p>
-                To deliver responsive, transparent, and accessible public
-                service to every resident of <?= esc(BARANGAY_NAME) ?> &mdash; safeguarding
-                the welfare of our constituents and promoting the sustainable
-                development of our community.
-            </p>
-        </article>
-
-        <article class="about-card">
-            <div class="about-card-header">
-                <span class="about-card-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                </span>
-                <h3>Vision</h3>
-            </div>
-            <p>
-                A progressive, peaceful, and self-reliant barangay where every
-                resident has access to efficient government services, quality
-                education, a safe environment, and opportunities to thrive.
-            </p>
-        </article>
-
-        <article class="about-card about-card--wide about-card--highlight">
-            <div class="about-card-header">
-                <span class="about-card-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
-                </span>
-                <h3>About This Portal</h3>
-            </div>
-            <p>
-                This E-Services Portal was built to bring the census records and everyday transactions of <?= esc(BARANGAY_NAME) ?> online &mdash; so residents
-                can request documents, track applications, take part in the
-                community census, reserve the barangay court, and stay informed
-                through announcements, without needing to make a trip to the
-                barangay hall for every step.
-            </p>
-            <p>
-                It was developed as a capstone project by BSIT students of STI
-                College Balayan, in partnership with the officials and staff of <?= esc(BARANGAY_NAME) ?>.
-            </p>
-        </article>
     </div>
 </section>
 

@@ -24,7 +24,8 @@ class Resp:
 
     @property
     def location(self):
-        return self.headers.get('Location', '')
+        loc = self.headers.get('Location', '')
+        return urllib.parse.urljoin(self.url, loc) if loc else ''   # some pages redirect to a relative address
 
 
 class Client:
@@ -265,9 +266,14 @@ import hmac, hashlib
 from functionality_names import short
 
 
-def webhook(link_id, amount_pesos, secret='whsk_testsecret', event='link.payment.paid', sign=True, ts=None):
-    payload = json.dumps({'data': {'attributes': {'type': event, 'data': {'id': link_id, 'type': 'link', 'attributes': {
-        'amount': int(round(amount_pesos * 100)), 'status': 'paid', 'payments': [{'data': {'attributes': {'amount': int(round(amount_pesos * 100))}}}]}}}}})
+def webhook(link_id, amount_pesos, secret='whsk_testsecret', event='checkout_session.payment.paid', sign=True, ts=None, method='gcash'):
+    centavos = int(round(amount_pesos * 100))
+    paid = {'data': {'attributes': {'amount': centavos, 'status': 'paid', 'source': {'type': method}}}}
+    if event.startswith('checkout_session'):   # a checkout session carries the amount on its paid payment, not on itself
+        resource = {'id': link_id, 'type': 'checkout_session', 'attributes': {'status': 'active', 'payments': [paid]}}
+    else:
+        resource = {'id': link_id, 'type': 'link', 'attributes': {'amount': centavos, 'status': 'paid', 'payments': [paid]}}
+    payload = json.dumps({'data': {'attributes': {'type': event, 'data': resource}}})
     ts = ts or int(time.time())
     sig = hmac.new(secret.encode(), ('%d.%s' % (ts, payload)).encode(), hashlib.sha256).hexdigest()
     h = {'Content-Type': 'application/json'}

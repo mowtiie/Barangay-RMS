@@ -6,9 +6,18 @@
  * includes/document-requests.php.
  */
 
+require_once __DIR__ . '/barangay-settings.php';
+require_once __DIR__ . '/money.php';
+
 const DOCREQ_WALKIN_MAX_COPIES = 10;
-const DOCREQ_WALKIN_RECENT_LIMIT = 10;   // the "Issued today" strip
 const DOCREQ_PAYMENT_CASH = 'Cash';      // payment_type row added by scripts/migrations/migrate-docreq-revision.php
+const DOCREQ_PAYMENT_BANK = 'Bank Transfer';
+
+/** What a walk-in copy costs, whatever the document (Fees & Validity, setting walkin_copy_fee). */
+function docreq_walkin_copy_fee_centavos(): int
+{
+    return money_parse((string) barangay_setting('walkin_copy_fee')) ?? 0;
+}
 
 /**
  * SQL condition (alias `rr`) for a resident the walk-in search may offer
@@ -42,7 +51,7 @@ function docreq_walkin_resident(PDO $pdo, int $residentId): ?array
 
 /**
  * Payment methods offered at the counter: every payment_type except
- * PayMongo (an online checkout, not something taken at the hall), Cash
+ * PayMongo and Credit/Debit Card (online checkout, not taken at the hall), Cash
  * first.
  *
  * @return array<int, string> id => name
@@ -50,8 +59,8 @@ function docreq_walkin_resident(PDO $pdo, int $residentId): ?array
 function docreq_walkin_payment_types(PDO $pdo): array
 {
     $out = [];
-    $stmt = $pdo->prepare('SELECT id, type_name FROM payment_type WHERE type_name NOT IN (?, ?) ORDER BY type_name = ? DESC, id');
-    $stmt->execute([...paymongo_type_names(), DOCREQ_PAYMENT_CASH]);
+    $stmt = $pdo->prepare('SELECT id, type_name FROM payment_type WHERE type_name NOT IN (?, ?, ?) ORDER BY type_name = ? DESC, id');
+    $stmt->execute([...paymongo_type_names(), PAYMENT_TYPE_CARD, DOCREQ_PAYMENT_CASH]);
     foreach ($stmt as $row) {
         $out[(int) $row['id']] = $row['type_name'];
     }

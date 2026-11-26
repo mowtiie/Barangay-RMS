@@ -8,19 +8,21 @@ Everything for the written paper (documentation research paper) lives here.
 docs/thesis/
   paper/            the current manuscript (latest version only)
   paper/archive/    the original and earlier versions
-  extracts/         parts pulled out of the paper, as Word files and as markdown drafts:
+  extracts/         drafts not yet in the paper, as markdown and Word files:
                       Implementation-Plan-and-Results-FINAL-DRAFT.md, Development-DRAFT.md,
-                      Description-of-Prototype-DRAFT.md, Users-Guide-DRAFT.md,
-                      Appendix-Updates-DRAFT.md (kept in step with the system, see
-                      notes/FINAL_PAPER_UPDATE.md), plus the Implementation Plan, Test Tables,
-                      Development and Dates text and User Acceptance Letter .docx files
+                      Objectives-and-Recommendations-DRAFT.md, Appendix-Updates-DRAFT.md
+                      (kept in step with the system, see notes/FINAL_PAPER_UPDATE.md), the Evidence
+                      Kit, and the diagram descriptions. The sections already merged into the paper
+                      (Users Guide, Description of Prototype, Conclusion, Synthesis, data dictionaries,
+                      test tables, references) were removed on 2026-10-24; rebuild the tables with
+                      testing/build-test-tables.php and the references with build-references.php
   template/         Manuscript.docx, the school template the paper follows
   notes/            working notes (tracked):
                       TODO.md                          the checklist: what to gather, edit and prove
                       PAPER_VS_SYSTEM.md               every place the paper and the built system
                                                        disagree, with a status
                       REFERENCE_AUDIT.md               check of every citation
-                      DICTIONARIES_AND_DIAGRAMS.txt    data dictionaries and the plan for every figure
+                      DICTIONARIES_AND_DIAGRAMS.txt    the plan for every figure (the data dictionaries are in extracts/)
                       FINAL_PAPER_UPDATE.md            running list of what changed in the system and
                                                        the paper, newest items last: edit the .docx from it
   diagrams/         draw.io sources for every figure
@@ -38,8 +40,8 @@ docs/thesis/
                     roster, the Household Composition report and the CBMR
   planning/         Gantt chart workbooks
   ACR/              the group's ACR PDFs, by date range (git-ignored, kept locally)
-  references/       photos of another group's capstone, kept as a reference only (git-ignored, kept locally)
-  references-new/   reference material per chapter (git-ignored, kept locally)
+  references/       summaries (CONTEXT-*.md) of earlier groups' capstones, plus three photos that cannot be recreated
+                    (git-ignored, kept locally; the other photos were deleted 2026-10-24)
 ```
 
 ## Rules for this folder

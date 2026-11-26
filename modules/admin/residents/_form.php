@@ -95,8 +95,8 @@ foreach ($households as $h) {
             </div>
 
             <div class="form-group">
-                <label for="civil_status">Civil Status</label>
-                <select class="form-select" id="civil_status" name="civil_status">
+                <label for="civil_status">Civil Status *</label>
+                <select class="form-select" id="civil_status" name="civil_status" required>
                     <option value="">-- Select --</option>
                     <?php foreach (CIVIL_STATUSES as $cs): ?>
                         <option value="<?= esc($cs) ?>" <?= field_value('civil_status', $old, $resident) === $cs ? 'selected' : '' ?>><?= esc($cs) ?></option>
@@ -105,13 +105,13 @@ foreach ($households as $h) {
             </div>
 
             <div class="form-group">
-                <label for="religion">Religion</label>
-                <input type="text" class="form-input" id="religion" name="religion" value="<?= esc(field_value('religion', $old, $resident)) ?>">
+                <label for="religion">Religion *</label>
+                <?php render_religion_select(field_value('religion', $old, $resident), (string) ($old['religion_other'] ?? ''), 'form-select', true, true); ?>
             </div>
 
             <div class="form-group">
-                <label for="nationality">Nationality</label>
-                <input type="text" class="form-input" id="nationality" name="nationality" value="<?= esc(field_value('nationality', $old, $resident, 'Filipino')) ?>">
+                <label for="nationality">Nationality *</label>
+                <input type="text" class="form-input" id="nationality" name="nationality" required value="<?= esc(field_value('nationality', $old, $resident, 'Filipino')) ?>">
             </div>
 
             <?php render_pob_fields(field_value('pob_city', $old, $resident), field_value('pob_province', $old, $resident)); ?>
@@ -149,6 +149,12 @@ foreach ($households as $h) {
             <div class="form-group">
                 <label for="house_no">House Number</label>
                 <input type="text" class="form-input" id="house_no" name="house_no" value="<?= esc(field_value('house_no', $old, $resident)) ?>">
+            </div>
+
+            <div class="form-group">
+                <label for="postal_code">Postal Code</label>
+                <input type="text" class="form-input" id="postal_code" name="postal_code" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="4 digits, for example <?= esc(DEFAULT_POSTAL_CODE) ?>"
+                       value="<?= esc(field_value('postal_code', $old, $resident, DEFAULT_POSTAL_CODE)) ?>">
             </div>
 
             <div class="form-group">
@@ -206,8 +212,37 @@ foreach ($households as $h) {
                     <?php endforeach; ?>
                 </select>
             </div>
+
+            <div class="form-group" data-vaccine-detail>
+                <label for="vaccine_date">Date of Latest Dose</label>
+                <input type="date" class="form-input" id="vaccine_date" name="vaccine_date" max="<?= date('Y-m-d') ?>" min="2020-01-01"
+                       value="<?= esc(field_value('vaccine_date', $old, $resident)) ?>">
+            </div>
+
+            <div class="form-group" data-vaccine-detail>
+                <label for="vaccine_brand">Vaccine Brand</label>
+                <select class="form-select" id="vaccine_brand" name="vaccine_brand">
+                    <option value="">-- Select --</option>
+                    <?php foreach (VACCINE_BRANDS as $brand): ?>
+                        <option value="<?= esc($brand) ?>" <?= field_value('vaccine_brand', $old, $resident) === $brand ? 'selected' : '' ?>><?= esc($brand) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
         </div>
     </fieldset>
+
+    <script>
+        (function () {
+            var status = document.getElementById('vaccination_status');
+            var fields = document.querySelectorAll('[data-vaccine-detail]');
+            function sync() {
+                var vaccinated = status.value !== '' && parseInt(status.value, 10) >= 1;
+                fields.forEach(function (f) { f.hidden = !vaccinated; });
+            }
+            status.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
 
     <fieldset class="form-section">
         <legend>Employment, Education &amp; Sectors</legend>
@@ -245,7 +280,7 @@ foreach ($households as $h) {
             </div>
 
             <div class="form-group">
-                <label for="family_no">Which family in the house</label>
+                <label for="family_no">Family number in the household</label>
                 <input type="number" class="form-input" id="family_no" name="family_no" min="1" max="<?= (int) FAMILY_NO_MAX ?>" value="<?= esc(field_value('family_no', $old, $resident, '1')) ?>">
                 <p class="text-muted"><small>1 unless a second family lives in the same household (then 2).</small></p>
             </div>
@@ -269,23 +304,14 @@ foreach ($households as $h) {
             <div class="form-group">
                 <label for="image">ID / Photo</label>
                 <p class="text-muted"><small>JPG or PNG.</small></p>
-                <?php if (!empty($resident['image'])): ?>
-                    <div><img src="<?= esc(BASE_URL . '/uploads/' . $resident['image']) ?>" alt="Current photo" style="max-width:150px;display:block;margin-bottom:var(--spacing-8);"></div>
+                <?php if ($current_photo = resident_photo_data_uri($resident['image'] ?? null)): ?>
+                    <div><img src="<?= esc($current_photo) ?>" alt="Current photo" style="max-width:150px;display:block;margin-bottom:var(--spacing-8);"></div>
                     <p class="text-muted" style="font-size:var(--font-size-small);">Uploading a new file will replace this.</p>
                 <?php endif; ?>
                 <input type="file" id="image" name="image" accept="image/jpeg,image/png">
             </div>
         </div>
     </fieldset>
-
-    <?php if (!empty($old['dup_found']) || !empty($old['confirm_new'])): ?>
-        <div class="form-group">
-            <label class="check-row" style="display:flex; gap:var(--spacing-8); align-items:flex-start; font-weight:normal; cursor:pointer;">
-                <input type="checkbox" name="confirm_new" value="1" <?= !empty($old['confirm_new']) ? 'checked' : '' ?> style="margin-top:4px;">
-                <span>This is a different person from the one(s) named above</span>
-            </label>
-        </div>
-    <?php endif; ?>
 
     <div class="form-actions">
         <button type="submit" class="btn btn-primary">Save</button>

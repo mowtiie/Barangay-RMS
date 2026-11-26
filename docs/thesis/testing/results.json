@@ -1,13 +1,13 @@
 {
  "Resident Records": [
   {
-   "f": "Add",
-   "e": "New record will be added",
+   "f": "No add",
+   "e": "No add form or Add button is offered",
    "n": 10,
    "p": 10,
    "x": 0,
    "notes": "",
-   "src": "Add (new record)"
+   "src": "No Add (records come from Census Review or Walk-in Registration)"
   },
   {
    "f": "Search",
@@ -395,6 +395,42 @@
    "x": 0,
    "notes": "",
    "src": "Add (walk-in request: issue on the spot)"
+  },
+  {
+   "f": "Walk-in amount",
+   "e": "The amount recorded is the fee per copy x copies; an amount or waiver sent by the form is ignored",
+   "n": 6,
+   "p": 6,
+   "x": 0,
+   "notes": "",
+   "src": "Walk-in amount is the walk-in fee per copy times the copies"
+  },
+  {
+   "f": "Amount not editable",
+   "e": "No waiver box or reason field; the amount is shown, not an input",
+   "n": 1,
+   "p": 1,
+   "x": 0,
+   "notes": "",
+   "src": "Walk-in form has no waiver and a read-only amount"
+  },
+  {
+   "f": "Counter e-payment",
+   "e": "Waits for payment, then is issued with its numbered copies and the method used is recorded",
+   "n": 6,
+   "p": 6,
+   "x": 0,
+   "notes": "",
+   "src": "Walk-in paid by E-Wallet or Bank Transfer through PayMongo"
+  },
+  {
+   "f": "Cancel payment",
+   "e": "The request is archived and nothing is issued",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": "",
+   "src": "Cancel an unpaid walk-in payment"
   },
   {
    "f": "Search",
@@ -1354,34 +1390,25 @@
  "Registration Module": [
   {
    "f": "Register",
-   "e": "Account is created as Pending verification with the ID photo and location kept for review",
+   "e": "Account is created as Pending verification with the ID photo kept for review",
    "n": 10,
    "p": 10,
    "x": 0,
    "notes": "",
-   "src": "Register an account (email code, ID, location)"
+   "src": "Register an account (ID, then the email code)"
   },
   {
    "f": "Invalid registration",
-   "e": "Refused with a message: bad location, password, contact, name, consent or ID file",
-   "n": 24,
-   "p": 24,
+   "e": "Refused with a message: bad password, contact, name, consent or ID file",
+   "n": 20,
+   "p": 20,
    "x": 0,
    "notes": "",
    "src": "Registration with invalid details"
   },
   {
-   "f": "Location check",
-   "e": "Inside the boundary is marked inside; outside is marked outside and shown to the Secretary for review",
-   "n": 6,
-   "p": 6,
-   "x": 0,
-   "notes": "",
-   "src": "Location checked against the barangay boundary"
-  },
-  {
    "f": "Email confirmation",
-   "e": "Refused: the email must be confirmed with a code first",
+   "e": "No account is created until the email code is confirmed",
    "n": 4,
    "p": 4,
    "x": 0,
@@ -1428,12 +1455,12 @@
  "Resident Verification Module": [
   {
    "f": "View",
-   "e": "The review page shows the details, ID and location",
+   "e": "The review page shows the details and the ID",
    "n": 10,
    "p": 10,
    "x": 0,
    "notes": "",
-   "src": "View a registration (ID photo and map)"
+   "src": "View a registration (ID photo)"
   },
   {
    "f": "Pending queue",
@@ -1492,13 +1519,13 @@
  ],
  "Resident Records Module": [
   {
-   "f": "Invalid add",
-   "e": "Refused with a message; nothing saved",
+   "f": "Invalid edit",
+   "e": "Refused; the old values stay",
    "n": 18,
    "p": 18,
    "x": 0,
    "notes": "",
-   "src": "Add with invalid details"
+   "src": "Edit with invalid details"
   },
   {
    "f": "Duplicate email",
@@ -1507,16 +1534,7 @@
    "p": 4,
    "x": 0,
    "notes": "",
-   "src": "Add with an email already used"
-  },
-  {
-   "f": "Invalid edit",
-   "e": "Refused; the old values stay",
-   "n": 8,
-   "p": 8,
-   "x": 0,
-   "notes": "",
-   "src": "Edit with invalid details"
+   "src": "Edit to an email already used"
   },
   {
    "f": "Mark deceased",
@@ -1589,6 +1607,15 @@
    "x": 0,
    "notes": "",
    "src": "Health worker posts directly to add a resident"
+  },
+  {
+   "f": "Direct add",
+   "e": "Refused (Resident Records has no Add; residents come from Census Review or Walk-in Registration)",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": "",
+   "src": "Secretary posts directly to add a resident"
   },
   {
    "f": "Administrator access",
@@ -1764,7 +1791,7 @@
  "Fees and Validity Module": [
   {
    "f": "Change fee",
-   "e": "The new fee is saved and shown on the walk-in and resident forms",
+   "e": "The new fee is saved and shown on the Fees page and the resident form",
    "n": 5,
    "p": 5,
    "x": 0,
@@ -2238,6 +2265,15 @@
    "x": 0,
    "notes": "",
    "src": "Mark a household that is not part of the round"
+  },
+  {
+   "f": "Secretary access",
+   "e": "Refused: only the Health Worker marks households counted",
+   "n": 3,
+   "p": 3,
+   "x": 0,
+   "notes": "",
+   "src": "Secretary posts directly to mark a household"
   },
   {
    "f": "Name Head BHW",
@@ -3005,7 +3041,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.07 s",
+   "notes": "average 0.07 s, slowest 0.09 s",
    "src": "Resident list"
   },
   {
@@ -3014,7 +3050,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.07 s",
+   "notes": "average 0.09 s, slowest 0.20 s",
    "src": "Resident search"
   },
   {
@@ -3023,7 +3059,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.07 s, slowest 0.11 s",
+   "notes": "average 0.12 s, slowest 0.14 s",
    "src": "Population report"
   },
   {
@@ -3032,7 +3068,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.09 s, slowest 0.11 s",
+   "notes": "average 0.12 s, slowest 0.14 s",
    "src": "Population report export (CSV, all residents)"
   },
   {
@@ -3041,7 +3077,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.06 s, slowest 0.08 s",
+   "notes": "average 0.08 s, slowest 0.10 s",
    "src": "Senior citizen report"
   },
   {
@@ -3050,7 +3086,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.06 s, slowest 0.08 s",
+   "notes": "average 0.09 s, slowest 0.12 s",
    "src": "Audit trail"
   },
   {
@@ -3059,7 +3095,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.06 s, slowest 0.07 s",
+   "notes": "average 0.07 s, slowest 0.10 s",
    "src": "Document request form (resident side)"
   },
   {
@@ -3068,7 +3104,7 @@
    "n": 10,
    "p": 10,
    "x": 0,
-   "notes": "average 0.05 s, slowest 0.05 s",
+   "notes": "average 0.06 s, slowest 0.08 s",
    "src": "Public document verification page"
   }
  ]

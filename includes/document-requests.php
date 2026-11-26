@@ -82,11 +82,19 @@ const DOCREQ_TRANSAC_FAILED  = 'Failed';
  */
 const PAYMENT_TYPE_PAYMONGO = 'PayMongo';
 const PAYMENT_TYPE_PAYMONGO_OLD = 'PayMongo (Test Mode)';
+const PAYMENT_TYPE_EWALLET = 'E-Wallet';
+const PAYMENT_TYPE_CARD = 'Credit/Debit Card';
 
 /** Both names of the PayMongo row: a database made before the rename keeps the old one until scripts/migrations/migrate-paymongo-label.php runs. */
 function paymongo_type_names(): array
 {
     return [PAYMENT_TYPE_PAYMONGO, PAYMENT_TYPE_PAYMONGO_OLD];
+}
+
+/** Every payment_type a PayMongo checkout can be recorded under. E-Wallet is shared with the counter option. */
+function online_payment_type_names(): array
+{
+    return [PAYMENT_TYPE_PAYMONGO, PAYMENT_TYPE_PAYMONGO_OLD, PAYMENT_TYPE_EWALLET, PAYMENT_TYPE_CARD];
 }
 
 /** How a payment type is shown to people. */
@@ -112,6 +120,12 @@ function payment_type_id(PDO $pdo, string $name): ?int
         return $byName[PAYMENT_TYPE_PAYMONGO] ?? $byName[PAYMENT_TYPE_PAYMONGO_OLD] ?? null;
     }
     return $byName[$name] ?? null;
+}
+
+/** The id for a PayMongo source type, or the plain PayMongo row on a database without the new types. */
+function paymongo_method_type_id(PDO $pdo, ?string $source_type): ?int
+{
+    return payment_type_id($pdo, paymongo_method_type_name($source_type)) ?? payment_type_id($pdo, PAYMENT_TYPE_PAYMONGO);
 }
 
 /**

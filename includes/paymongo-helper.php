@@ -1,7 +1,7 @@
 <?php
 /**
  * Everything that talks to the PayMongo REST API, so the rest of the app never sees a key or a curl
- * handle. create_payment_link() makes a hosted checkout for a fee; verify_webhook_signature() proves a
+ * handle. create_checkout_session() makes a hosted checkout for a fee; verify_webhook_signature() proves a
  * webhook came from PayMongo before we act on it.
  * Test mode only for the capstone demo. Keys come from .env, never hardcoded or committed (CLAUDE.md);
  * test keys are sk_test_ / pk_test_, the webhook secret is whsk_.
@@ -9,17 +9,20 @@
  */
 
 require_once __DIR__ . '/money.php';
+require_once __DIR__ . '/document-requests.php'; // PAYMENT_TYPE_* names
 require_once __DIR__ . '/../config/db.php'; // not strictly needed, but keeps the include style consistent with sms-helper.php
 
 const PAYMONGO_API_BASE = 'https://api.paymongo.com/v1';
 
-/**
- * PayMongo's Links API minimum charge, in centavos (₱100.00). A fee
- * below this can't be collected through a payment link, the resident
- * controller checks this before even calling create_payment_link() and
- * falls back to manual "pay at the counter".
- */
-const PAYMONGO_MIN_AMOUNT_CENTAVOS = 10000;
+/** Smallest amount collected through PayMongo (₱1.00, PayMongo's documented minimum; BDO alone needs ₱100, so it is not offered). */
+const PAYMONGO_MIN_AMOUNT_CENTAVOS = 100;
+
+/** Offered at checkout: GCash, Maya, GrabPay (all recorded as E-Wallet) and card. */
+const PAYMONGO_METHODS = ['gcash', 'paymaya', 'grab_pay', 'card'];
+
+/** A walk-in paid at the counter through PayMongo is limited to what staff chose: e-wallets, or online banking (BPI, UnionBank, Landbank). */
+const PAYMONGO_EWALLET_METHODS = ['gcash', 'paymaya', 'grab_pay'];
+const PAYMONGO_BANK_METHODS = ['dob', 'dob_ubp', 'brankas_landbank'];
 
 /**
  * Read the PayMongo settings out of .env once and cache them.
@@ -125,62 +128,78 @@ function paymongo_request(string $method, string $path, ?array $body = null): ar
 }
 
 /**
- * Create a PayMongo hosted payment link for one document-request fee.
+ * Create a hosted Checkout Session for one fee. The methods are named here (not left to the dashboard), so
+ * the resident always sees E-Wallets (GCash, Maya, GrabPay) and Credit/Debit Card. Plan:
+ * docs/plans/PAYMONGO_CHECKOUT_PLAN.md.
  *
- * @param float, $amount            fee in PESOS (e.g. 100.00), converted
- *                                  to centavos for the API
- * @param string $description       shown on the checkout page, e.g.
- *                                  "Barangay Clearance, Barangay Balibago"
- * @param string $reference_number, our own reference (the request's
- *                                  ref_code), stored in the link's
- *                                  "remarks" so it's visible in the
- *                                  PayMongo dashboard next to the payment
- *
- * @return array{ok: bool, checkout_url: ?string, link_id: ?string, error: ?string}
- *         On success, redirect the resident to checkout_url and store
- *         link_id on the document_request row (document_request.paymongo_link_id).
+ * @return array{ok: bool, checkout_url: ?string, session_id: ?string, error: ?string}
  */
-function create_payment_link(int $centavos, string $description, string $reference_number): array
+function create_checkout_session(int $centavos, string $description, string $reference_number, string $success_url, string $cancel_url, array $methods = PAYMONGO_METHODS): array
 {
+    $fail = static fn (string $why): array => ['ok' => false, 'checkout_url' => null, 'session_id' => null, 'error' => $why];
 
     if ($centavos < PAYMONGO_MIN_AMOUNT_CENTAVOS) {
-        return [
-            'ok'           => false,
-            'checkout_url' => null,
-            'link_id'      => null,
-            'error'        => sprintf(
-                'Amount ₱%.2f is below PayMongo\'s ₱%.2f minimum for payment links.',
-                $centavos / 100,
-                PAYMONGO_MIN_AMOUNT_CENTAVOS / 100
-            ),
-        ];
+        return $fail(sprintf('Amount %s is below the %s online-payment minimum.', peso($centavos / 100), peso(PAYMONGO_MIN_AMOUNT_CENTAVOS / 100)));
     }
 
-    // POST /v1/links, creates the link and returns it with a
-    // checkout_url the resident's browser can be sent straight to.
-    $res = paymongo_request('POST', '/links', [
+    $res = paymongo_request('POST', '/checkout_sessions', [
         'data' => [
             'attributes' => [
-                'amount'      => $centavos,
-                'description' => mb_substr($description, 0, 255),
-                'remarks'     => mb_substr($reference_number, 0, 255),
+                'line_items'           => [[
+                    'name'     => mb_substr($description, 0, 255),
+                    'amount'   => $centavos,
+                    'currency' => 'PHP',
+                    'quantity' => 1,
+                ]],
+                'payment_method_types' => $methods,
+                'description'          => mb_substr($description, 0, 255),
+                'reference_number'     => mb_substr($reference_number, 0, 255),
+                'success_url'          => $success_url,
+                'cancel_url'           => $cancel_url,
             ],
         ],
     ]);
-
     if (!$res['ok']) {
-        return ['ok' => false, 'checkout_url' => null, 'link_id' => null, 'error' => $res['error']];
+        return $fail((string) $res['error']);
     }
 
-    $attr = $res['body']['data']['attributes'] ?? [];
-    $link_id = $res['body']['data']['id'] ?? null;
-    $checkout_url = $attr['checkout_url'] ?? null;
-
-    if ($link_id === null || $checkout_url === null) {
-        return ['ok' => false, 'checkout_url' => null, 'link_id' => null, 'error' => 'PayMongo did not return a checkout URL.'];
+    $session_id = $res['body']['data']['id'] ?? null;
+    $checkout_url = $res['body']['data']['attributes']['checkout_url'] ?? null;
+    if ($session_id === null || $checkout_url === null) {
+        return $fail('PayMongo did not return a checkout URL.');
     }
+    return ['ok' => true, 'checkout_url' => $checkout_url, 'session_id' => $session_id, 'error' => null];
+}
 
-    return ['ok' => true, 'checkout_url' => $checkout_url, 'link_id' => $link_id, 'error' => null];
+/**
+ * The payment that settled a paid event, as [attributes, source type]. A checkout session lists its
+ * attempts under payments[] (the paid one is the one to read); an older payment link carries
+ * payments[0].data. Both shapes are accepted so links issued before the switch still settle.
+ *
+ * @return array{0: array, 1: ?string}
+ */
+function paymongo_paid_payment(array $resource_attr): array
+{
+    foreach ((array) ($resource_attr['payments'] ?? []) as $p) {
+        $p = $p['data'] ?? $p;
+        $attr = $p['attributes'] ?? $p;
+        $status = $attr['status'] ?? $p['status'] ?? 'paid';
+        if ($status === 'paid') {
+            return [$attr, $attr['source']['type'] ?? null];
+        }
+    }
+    return [[], null];
+}
+
+/** The payment_type name a PayMongo source type is recorded under. */
+function paymongo_method_type_name(?string $source_type): string
+{
+    return match ($source_type) {
+        'card' => PAYMENT_TYPE_CARD,
+        'gcash', 'paymaya', 'grab_pay' => PAYMENT_TYPE_EWALLET,
+        'dob', 'dob_ubp', 'brankas', 'brankas_landbank', 'brankas_bdo', 'brankas_metrobank' => 'Bank Transfer',
+        default => PAYMENT_TYPE_PAYMONGO,
+    };
 }
 
 /**

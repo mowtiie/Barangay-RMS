@@ -15,7 +15,7 @@ require_once __DIR__ . '/../../includes/account-recovery.php'; // recovery_passw
 require_login();
 
 $self = BASE_URL . '/modules/admin/first-login.php';
-$logout = BASE_URL . '/modules/admin/login.php?logout=1';
+$logout = logout_url('staff');
 $uid = (int) $_SESSION['user_id'];
 
 $stmt = $pdo->prepare('SELECT id, password, must_change_password, notice_version FROM users WHERE id = ? AND archive IS NULL');

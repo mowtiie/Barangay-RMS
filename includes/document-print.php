@@ -15,7 +15,7 @@
 
 require_once __DIR__ . '/barangay-settings.php'; // seal_barangay / seal_municipal
 require_once __DIR__ . '/document-signatory.php'; // the signatory frozen on the document + the seal images
-require_once __DIR__ . '/document-details.php';   // DOCREQ_DOCTYPE_*, docreq_photo_data_uri(), docreq_age_on()
+require_once __DIR__ . '/document-details.php';   // DOCREQ_DOCTYPE_*, docreq_age_on()
 
 /** The place line used in the wording and on the ID. */
 const DOCREQ_PRINT_PLACE = 'Barangay Balibago, Lian, Batangas';
@@ -97,7 +97,7 @@ function render_document_printout(array $r, string $back_url, array $copies = []
     // One entry per sheet: [verify token, copy line or null].
     $sheets = [];
     foreach ($copies as $c) {
-        $sheets[] = [$c['qr_token'], docreq_copy_label($c)];
+        $sheets[] = [$c['qr_token'], ($c['channel'] ?? '') === DOCREQ_CHANNEL_ONLINE ? null : docreq_copy_label($c)];
     }
     if (!$sheets) {
         $sheets[] = [$r['qr_code_value'], null];
@@ -201,11 +201,11 @@ function render_document_printout(array $r, string $back_url, array $copies = []
 </head>
 <body>
     <div class="toolbar">
-        <button type="button" onclick="window.print()">Print / Save as PDF</button>
+        <button type="button" onclick="window.print()">Print or save as PDF</button>
         <a href="<?= esc($back_url) ?>">Back</a>
         <span class="note">
             Print on A4 at 100% scale (turn off "Fit to page").
-            <?= count($sheets) > 1 ? count($sheets) . ' copies, each on its own page with its own verification code.' : '' ?>
+            <?= count($sheets) > 1 && ($copies[0]['channel'] ?? '') !== DOCREQ_CHANNEL_ONLINE ? count($sheets) . ' copies, each on its own page with its own verification code.' : '' ?>
             <?= $is_id ? 'Cut the card out along the dotted lines; fold or laminate front and back together.' : '' ?>
         </span>
     </div>
@@ -253,7 +253,7 @@ function render_document_printout(array $r, string $back_url, array $copies = []
 
         <?php else: ?>
             <?php
-            $photo = docreq_photo_data_uri($r['photo_path'] ?? null);
+            $photo = resident_photo_data_uri($r['photo_path'] ?? null);
             $card_name = mb_strtoupper($r['lastname']) . ', ' . $r['firstname'] . ($r['midname'] ? ' ' . mb_substr($r['midname'], 0, 1) . '.' : '');
             ?>
             <div class="page id-page">
@@ -280,7 +280,7 @@ function render_document_printout(array $r, string $back_url, array $copies = []
                                 <?php endif; ?>
                                 <div class="fields">
                                     <span class="lbl">Name</span><span class="val val--name"><?= esc($card_name) ?></span>
-                                    <span class="lbl">Address</span><span class="val"><?= esc(($r['address'] ? $r['address'] . ', ' : '') . DOCREQ_PRINT_PLACE) ?></span>
+                                    <span class="lbl">Address</span><span class="val"><?= esc(($r['address'] ? $r['address'] . ', ' : '') . DOCREQ_PRINT_PLACE . (!empty($r['postal_code']) ? ' ' . $r['postal_code'] : '')) ?></span>
                                     <div class="row">
                                         <div><span class="lbl">Birth date</span><span class="val"><?= $r['dob'] ? esc(format_date($r['dob'], 'M d, Y')) : '' ?></span></div>
                                         <div><span class="lbl">Sex</span><span class="val"><?= esc((string) ($r['sex'] ?: '')) ?></span></div>
