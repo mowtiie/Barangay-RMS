@@ -44,43 +44,20 @@
 
 .claude/settings.local.json
 
-# The capstone paper (docs/thesis/): Word/PDF manuscripts carry the proponents'
-# contact details and interview material, so they stay out of git. Markdown
-# notes and the folder's .htaccess are still tracked.
-/docs/thesis/**/*.docx
-/docs/thesis/**/*.doc
-/docs/thesis/**/*.pdf
-/docs/thesis/_private/
-
-# Photos of another group's capstone, kept locally as a reference only
-# (docs/thesis/references/): third-party content with other people's names.
-/docs/thesis/references/
-
-# Regenerated on every /paper-sync run (docs/plans/PAPER_SYNC_AGENT_PLAN.md).
-/docs/thesis/notes/PAPER_SYNC_REPORT.md
-# Paper index (Phase 2A): generated from the manuscript, which is itself git-ignored.
-/docs/thesis/paper-index/paper-index.json
-/docs/thesis/paper-index/paper-text.txt
-
-# The user acceptance answers (docs/thesis/uat/) are the participants' own; only the tool and the blank templates are committed.
-/docs/thesis/uat/ratings.csv
-/docs/thesis/uat/tasks.csv
-/docs/thesis/uat/results.md
-
-# Word's temporary lock files (created while a .docx is open) and Python caches.
+# Editor lock files and Python caches.
 ~$*
 __pycache__/
 *.pyc
 
-# Automated test tooling (docs/thesis/testing/) builds a throwaway copy of the
-# app, a test database login list and run logs; none of that is committed.
-/docs/thesis/testing/testapp/
-/docs/thesis/testing/test_creds.txt
-/docs/thesis/testing/made_*.json
-/docs/thesis/testing/*.log
+# Automated tests (tests/): the throwaway copy of the app, its logins, logs and results.
+/tests/testapp/
+/tests/test_creds.txt
+/tests/made_*.json
+/tests/*.log
+/tests/results.json
+/tests/id-screening-results.md
 
-# Weekly accomplishment reports (signatures and personal details)
-/docs/thesis/ACR/
-/docs/thesis/appendices/stage/
+# This PC's own seeder accounts (real e-mail addresses), see scripts/seed/seed-demo-data.php.
+/scripts/seed/accounts.local.php
 
 /docs/guides/demo-assets/*.local.txt
