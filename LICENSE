@@ -1,0 +1,16 @@
+Copyright (c) 2026 the proponents of the Web-Based Census Record Management System
+with E-Services Portal, a BSIT capstone project of STI College Balayan.
+
+All rights reserved.
+
+This source code is published so that it can be read and reviewed. No permission is
+granted to copy, modify, distribute, or use it, in whole or in part, without prior
+written permission from the copyright holders.
+
+Third-party components keep their own licenses, which this notice does not change:
+
+  includes/lib/phpmailer/       PHPMailer, GNU LGPL 2.1 (see its LICENSE file)
+  includes/lib/qrcode.php       psyon/php-qrcode, MIT (notice in the file)
+  assets/js/vendor/quill.min.js Quill 2, BSD 3-Clause
+  assets/images/hero-photo.*    Wikimedia Commons, CC BY-SA 4.0
+                                (see assets/images/hero-photo-CREDIT.txt)
