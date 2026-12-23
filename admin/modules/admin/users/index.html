@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow"><script src="../../../../demo.js"></script><link rel="stylesheet" href="../../../../demo.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Accounts | Barangay Balibago, Lian RMS</title>
+    <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="../../../../assets/css/base.css">
+    <link rel="stylesheet" href="../../../../assets/css/components.css">
+    <link rel="stylesheet" href="../../../../assets/css/layout.css">
+</head>
+<body><div class="demo-bar"><span>Read-only demo with made-up data. A student project, not the official barangay website.</span><a href="../../../../index.html">Switch role</a><a href="https://github.com/mowtiie/Barangay-RMS">Source code</a></div>
+    <div class="admin-container">
+            <header class="navbar navbar--staff">
+        <a href="../profile/index.html" class="resident-navbar-brand">
+            <img class="navbar-logo" src="../../../../assets/images/icons/icon-192.png" alt="" width="40" height="40">
+            <span class="resident-navbar-brand-text">
+                <span class="resident-navbar-brand-name">Barangay Balibago, Lian</span>
+                <span class="resident-navbar-brand-sub">Records Management System</span>
+            </span>
+        </a>
+        <nav class="navbar-menu">
+                        <a href="../profile/index.html" class="navbar-identity">demo.admin</a>
+            <a href="../../../../index.html">Log out</a>
+        </nav>
+        <button class="hamburger" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </header>
+        
+        <div class="admin-layout">
+                        <nav class="sidebar sidebar--staff" aria-label="Main menu">
+                <script>(function(){try{if(localStorage.getItem('sidebar:collapsed')==='1'||matchMedia('(min-width:768px) and (max-width:1023.98px)').matches){document.currentScript.parentElement.classList.add('sidebar-collapsed');}}catch(e){}})();</script>
+                <ul class="sidebar-menu">
+                    <li><a href="../reports/audit-trail.html" title="Audit Trail: A record of who did what and when, for troubleshooting and oversight."><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Audit Trail</span></a></li>
+                    <li class="nav-group">
+                        <details class="nav-group__details" data-group="utilities" open>
+                            <summary class="nav-group__summary" title="Utilities"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Utilities</span></summary>
+                            <ul class="nav-group__menu">
+                            <li><a href="../utilities/backup-restore.html" title="Backup &amp; Restore"><span>Backup & Restore</span></a></li>
+                            <li><a href="../permissions/index.html" title="Role Permissions"><span>Role Permissions</span></a></li>
+                            <li><a href="index.html" class="active" aria-current="page" title="Staff Accounts"><span>Staff Accounts</span></a></li>
+                            </ul>
+                        </details>
+                    </li>
+                </ul>
+                <div class="sidebar-footer"><button type="button" class="sidebar-toggle sidebar-toggle--footer" aria-label="Collapse sidebar" title="Collapse sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg><span class="sidebar-toggle__label">Collapse menu</span></button></div>
+            </nav>
+
+            <div class="main-content">
+                <div class="page-header">
+                    <h1>Staff Accounts</h1>
+                </div>
+
+                
+                <div class="toolbar">
+                    <form method="get" action="index.php" class="toolbar-search" data-autosubmit>
+                        <input type="text" name="q" placeholder="Search by name, email, or username..." value="">
+                                            </form>
+                </div>
+
+                    <div class="selection-toolbar" data-selection-toolbar>
+        <span class="selection-count" data-selection-count>No rows selected</span>
+        <div class="selection-toolbar__actions">
+                            <a href="form.html" class="btn btn-primary">+ Add User</a>
+            
+                            <button type="button"
+                        class="btn btn-secondary"
+                        data-sel-action
+                        data-sel-mode="single"
+                        data-sel-href="form__id-{id}.html"
+                        disabled>Edit</button>
+            
+                            <button type="button"
+                        class="btn btn-danger"
+                        data-sel-action
+                        data-sel-mode="bulk"
+                        data-sel-form="bulk-form-0"
+                        data-sel-verb="Archive"
+                        data-sel-noun="user"
+                        data-sel-noun-plural="users"
+                                                disabled>Archive</button>
+                    </div>
+    </div>
+
+            <form id="bulk-form-0" method="post" action="controller.php?action=bulk_archive" hidden>
+            <input type="hidden" name="csrf_token" value="demo">        </form>
+    
+            <div class="modal-overlay" data-selection-modal hidden>
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="selection-modal-title">
+                <h2 class="modal-title" id="selection-modal-title" data-selection-modal-title>Confirm</h2>
+                <p class="modal-body" data-selection-modal-body></p>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" data-selection-modal-cancel>Cancel</button>
+                    <button type="button" class="btn btn-danger" data-selection-modal-confirm>Confirm</button>
+                </div>
+            </div>
+        </div>
+        
+                <div class="table-container">
+                    <table class="table-striped" data-selectable>
+                        <thead>
+                            <tr>
+                                <th class="select-col"><input type="checkbox" class="row-select-all" aria-label="Select every row on this page"></th>                                <th scope="col" class="th-sort"><a href="#" data-demo-off>ID<span class="th-sort__arrow" aria-hidden="true"></span></a></th>                                <th scope="col" class="th-sort"><a href="#" data-demo-off>First Name<span class="th-sort__arrow" aria-hidden="true"></span></a></th>                                <th scope="col" class="th-sort"><a href="#" data-demo-off>Middle Name<span class="th-sort__arrow" aria-hidden="true"></span></a></th>                                <th scope="col" class="th-sort is-sorted" aria-sort="ascending"><a href="#" data-demo-off>Last Name<span class="th-sort__arrow" aria-hidden="true">▲</span></a></th>                                <th scope="col" class="th-sort"><a href="#" data-demo-off>Email<span class="th-sort__arrow" aria-hidden="true"></span></a></th>                                <th scope="col" class="th-sort"><a href="#" data-demo-off>Username<span class="th-sort__arrow" aria-hidden="true"></span></a></th>                                <th scope="col" class="th-sort"><a href="#" data-demo-off>Role<span class="th-sort__arrow" aria-hidden="true"></span></a></th>                            </tr>
+                        </thead>
+                        <tbody>
+                                                                                                                        <tr>
+                                    <td class="select-col"></td>                                    <td>1 <span class="text-muted">(you)</span></td>
+                                    <td>Marco</td>
+                                    <td>Lim</td>
+                                    <td>Aquino</td>
+                                    <td>demo.admin@example.com</td>
+                                    <td>demo.admin</td>
+                                    <td>
+                                        <span class="badge" style="background-color:#7c3aed;">
+                                            System Administrator                                        </span>
+                                    </td>
+                                </tr>
+                                                                                            <tr>
+                                    <td class="select-col"><input type="checkbox" class="row-select" value="2" aria-label="Select this row"></td>                                    <td>2</td>
+                                    <td>Ramon</td>
+                                    <td>Villar</td>
+                                    <td>Castillo</td>
+                                    <td>demo.chairman@example.com</td>
+                                    <td>demo.chairman</td>
+                                    <td>
+                                        <span class="badge" style="background-color:#2563eb;">
+                                            Barangay Chairman                                        </span>
+                                    </td>
+                                </tr>
+                                                                                            <tr>
+                                    <td class="select-col"><input type="checkbox" class="row-select" value="3" aria-label="Select this row"></td>                                    <td>3</td>
+                                    <td>Elena</td>
+                                    <td>Cruz</td>
+                                    <td>Navarro</td>
+                                    <td>demo.secretary@example.com</td>
+                                    <td>demo.secretary</td>
+                                    <td>
+                                        <span class="badge" style="background-color:var(--color-success);">
+                                            Barangay Secretary                                        </span>
+                                    </td>
+                                </tr>
+                                                                                            <tr>
+                                    <td class="select-col"><input type="checkbox" class="row-select" value="4" aria-label="Select this row"></td>                                    <td>4</td>
+                                    <td>Lorna</td>
+                                    <td>Diaz</td>
+                                    <td>Salazar</td>
+                                    <td>demo.bhw@example.com</td>
+                                    <td>demo.bhw</td>
+                                    <td>
+                                        <span class="badge" style="background-color:#f59e0b;">
+                                            Barangay Health Worker                                        </span>
+                                    </td>
+                                </tr>
+                                                    </tbody>
+                    </table>
+                </div>
+
+                            </div>
+        </div>
+    </div>
+
+    <script src="../../../../assets/js/ui.js"></script>
+</body>
+</html>

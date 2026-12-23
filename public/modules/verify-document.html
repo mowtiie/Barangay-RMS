@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow"><script src="../../demo.js"></script><link rel="stylesheet" href="../../demo.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify a Document | Barangay Balibago, Lian, Batangas</title>
+    <meta name="description" content="Request barangay documents, reserve the court, take the community census and read announcements online. Barangay Balibago, Lian, Batangas.">
+        <meta name="robots" content="noindex, nofollow">
+        <meta property="og:site_name" content="Barangay Balibago, Lian">
+    <meta property="og:locale" content="en_PH">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Verify a Document | Barangay Balibago, Lian, Batangas">
+    <meta property="og:description" content="Request barangay documents, reserve the court, take the community census and read announcements online. Barangay Balibago, Lian, Batangas.">
+    <meta property="og:url" content="https://mowtiie.github.io/Barangay-RMS/modules/verify-document.php">
+    <meta property="og:image" content="https://mowtiie.github.io/Barangay-RMS/assets/images/og-default.png">
+        <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="Verify a Document | Barangay Balibago, Lian, Batangas">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Verify a Document | Barangay Balibago, Lian, Batangas">
+    <meta name="twitter:description" content="Request barangay documents, reserve the court, take the community census and read announcements online. Barangay Balibago, Lian, Batangas.">
+    <meta name="twitter:image" content="https://mowtiie.github.io/Barangay-RMS/assets/images/og-default.png">
+            <link rel="alternate" type="application/rss+xml" title="Barangay Balibago, Lian Announcements" href="#" data-demo-off>
+        <link rel="manifest" href="#" data-demo-off>
+    <meta name="theme-color" content="#1e3a8a">
+    <link rel="icon" type="image/png" href="../../assets/images/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="../../assets/images/icons/icon-192-maskable.png">
+    <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/layout.css">
+</head>
+<body><div class="demo-bar"><span>Read-only demo with made-up data. A student project, not the official barangay website.</span><a href="../../index.html">Switch role</a><a href="https://github.com/mowtiie/Barangay-RMS">Source code</a></div>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div class="resident-container">
+        <header class="resident-header">
+            <div class="resident-navbar">
+                                <a href="resident/index.html" class="resident-navbar-brand">
+                    <img class="navbar-logo" src="../../assets/images/icons/icon-192.png" alt="" width="40" height="40">
+                    <span class="resident-navbar-brand-text">
+                        <span class="resident-navbar-brand-name">Barangay Balibago, Lian</span>
+                        <span class="resident-navbar-brand-sub">Province of Batangas</span>
+                    </span>
+                </a>
+                <button type="button" class="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="resident-nav-menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <nav class="resident-nav-menu" id="resident-nav-menu" aria-label="Main">
+                    <div class="resident-nav-links">
+                        <a href="resident/index.html">Home</a>
+                        <a href="resident/index.html#services">Services</a>
+                        <a href="resident/announcements.html">Announcements</a>
+                        <a href="resident/index.html#about">About</a>
+                    </div>
+
+                    <div class="resident-nav-auth">
+                                                    <a href="resident/register.html" class="btn btn-primary btn-sm">Create account</a>
+                            <a href="resident/login-page.html" class="btn btn-secondary btn-sm" data-login-modal-trigger>Log in</a>
+                                            </div>
+                </nav>
+            </div>
+        </header>
+
+        <main class="resident-content" id="main-content" tabindex="-1">
+            <div class="resident-content-inner">
+                                
+<style>
+    /* Page-local, like the hero styles on index.php: nothing else uses
+       these. Card look matches the Home page's .service-card/.about-card
+       (surface, 12px radius, border, soft shadow). */
+    .verify {
+        max-width: 560px;
+        margin: 0 auto;
+        /* The page's quiet text: the theme's text colour at 75%, which stays above 4.5:1 on the card and the page in both themes. */
+        --verify-muted: color-mix(in srgb, var(--color-text) 75%, transparent);
+    }
+
+    .verify-intro {
+        text-align: center;
+        margin-bottom: var(--spacing-24);
+    }
+
+    .verify-intro h1 {
+        margin: var(--spacing-12) 0 var(--spacing-8);
+        font-size: var(--font-size-xl);
+    }
+
+    .verify-intro p {
+        margin: 0;
+        color: var(--verify-muted);
+        line-height: 1.6;
+    }
+
+    .verify-intro-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        background-color: var(--color-surface-3);
+        color: var(--color-accent);
+    }
+
+    .verify-intro-icon svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .verify-card {
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 12px;
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+
+    .verify-card + .verify-card,
+    .verify-card + .verify-actions {
+        margin-top: var(--spacing-16);
+    }
+
+    .verify-card-body {
+        padding: var(--spacing-24);
+    }
+
+    /* --- The code form ------------------------------------------------ */
+
+    .verify-form label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: var(--spacing-8);
+    }
+
+    .verify-form-row {
+        display: flex;
+        gap: var(--spacing-8);
+    }
+
+    /* Big, monospaced, spaced-out: easy to compare character by
+       character against the printout. */
+    .verify-form input {
+        flex: 1;
+        min-width: 0;
+        height: 52px;
+        padding: 0 var(--spacing-16);
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 20px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+    }
+
+    .verify-form input::placeholder {
+        letter-spacing: normal;
+        font-family: inherit;
+        font-size: var(--font-size-base);
+        text-transform: none;
+    }
+
+    .verify-form .btn {
+        height: 52px;
+        padding: 0 var(--spacing-24);
+    }
+
+    .verify-help {
+        margin: var(--spacing-12) 0 0;
+        font-size: var(--font-size-small);
+        color: var(--verify-muted);
+        line-height: 1.6;
+    }
+
+    .verify-qr-tip {
+        display: flex;
+        gap: var(--spacing-12);
+        align-items: flex-start;
+        margin-top: var(--spacing-16);
+        padding-top: var(--spacing-16);
+        border-top: 1px solid var(--color-border);
+        color: var(--verify-muted);
+        font-size: var(--font-size-small);
+        line-height: 1.6;
+    }
+
+    .verify-qr-tip + .verify-qr-tip {
+        margin-top: var(--spacing-12);
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .verify-qr-tip strong {
+        color: var(--color-text);
+    }
+
+    .verify-qr-tip svg {
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        color: var(--color-accent);
+    }
+
+    /* --- Result band -------------------------------------------------- */
+
+    /* One-second read: big icon + headline on a solid colour. The white
+       text on these four fills is the same pairing the app's buttons and
+       badges already use. */
+    .verify-result {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-16);
+        padding: var(--spacing-24);
+        color: #fff;
+    }
+
+    .verify-result--genuine  { background-color: #15803d; }
+    .verify-result--expired  { background-color: #b45309; }
+    .verify-result--notfound { background-color: #b45309; }
+    .verify-result--revoked  { background-color: #b91c1c; }
+    .verify-result--locked   { background-color: #475569; }
+
+    .verify-result-icon {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .verify-result-icon svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .verify-result h1 {
+        margin: 0;
+        font-size: var(--font-size-xl);
+        line-height: 1.2;
+        color: #fff;
+    }
+
+    .verify-result p {
+        margin: var(--spacing-4) 0 0;
+        opacity: 0.95;
+    }
+
+    .verify-card-body > p {
+        margin: 0 0 var(--spacing-16);
+        line-height: 1.6;
+    }
+
+    /* --- Details list ------------------------------------------------- */
+
+    /* Rows run edge to edge (negative margin, padding inside each cell) so one divider line crosses both columns. */
+    .verify-details {
+        margin: 0 calc(-1 * var(--spacing-12));
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .verify-details div {
+        padding: var(--spacing-12);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .verify-details div:last-child {
+        border-bottom: none;
+    }
+
+    .verify-details dt {
+        font-size: var(--font-size-small);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--verify-muted);
+        margin-bottom: 2px;
+    }
+
+    .verify-details dd {
+        margin: 0;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .verify-name {
+        font-size: 20px;
+        line-height: 1.3;
+    }
+
+    .verify-code {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 18px;
+        letter-spacing: 0.15em;
+    }
+
+    /* A revoked document: the details stay readable (they identify it) but dimmed, and the validity is struck out. */
+    .verify-card-body--revoked .verify-details {
+        opacity: 0.6;
+    }
+
+    .verify-card-body--revoked .verify-valid-until {
+        text-decoration: line-through;
+    }
+
+    .verify-expired-tag {
+        display: inline-block;
+        margin-left: var(--spacing-8);
+        padding: 0 var(--spacing-8);
+        border-radius: 999px;
+        font-size: var(--font-size-small);
+        background-color: #b45309;
+        color: #fff;
+    }
+
+    .verify-warning {
+        display: flex;
+        gap: var(--spacing-8);
+        margin-top: var(--spacing-16);
+        padding: var(--spacing-12);
+        border-radius: var(--border-radius-md);
+        background-color: var(--color-surface-2);
+        border: 1px solid var(--color-border);
+        border-left: 4px solid #b45309;
+        font-size: var(--font-size-base);
+        line-height: 1.6;
+    }
+
+    .verify-warning svg {
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        margin-top: 1px;
+        color: #b45309;
+    }
+
+    .verify-retry {
+        margin-top: var(--spacing-16);
+        padding-top: var(--spacing-16);
+        border-top: 1px solid var(--color-border);
+    }
+
+    .verify-checked {
+        margin: var(--spacing-16) 0 0;
+        font-size: var(--font-size-small);
+        color: var(--verify-muted);
+    }
+
+    .verify-actions {
+        text-align: center;
+    }
+
+    @media (min-width: 560px) {
+        .verify-details {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        /* The copy line can be long: give it the full row. */
+        .verify-details .verify-details-wide {
+            grid-column: 1 / -1;
+        }
+
+        .verify-details div:nth-last-child(2):not(.verify-details-wide) {
+            border-bottom: none;
+        }
+    }
+</style>
+
+
+<div class="verify">
+
+
+    <div class="verify-intro">
+        <span class="verify-intro-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
+        <h1>Verify a barangay document</h1>
+        <p>Check that a Barangay Clearance, Certificate or Barangay ID was really issued by Barangay Balibago, Lian.</p>
+    </div>
+
+    <div class="verify-card">
+        <div class="verify-card-body">
+                <form method="get" action="/modules/verify-document.php" class="verify-form" data-verify-form>
+        <label for="verify-code">Reference code</label>
+        <div class="verify-form-row">
+            <input type="text" id="verify-code" name="code" value=""
+                   placeholder="e.g. HTTV5P"
+                   autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"
+                   aria-describedby="verify-code-help" required autofocus>
+            <button type="submit" class="btn btn-primary">Verify</button>
+        </div>
+        <p class="verify-help" id="verify-code-help">
+            6 characters, printed on the document next to its QR code. You can also paste the full verification link.
+        </p>
+    </form>
+            <div class="verify-qr-tip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3z"></path><path d="M20 14v.01"></path><path d="M14 20h.01"></path><path d="M17 17h4v4h-4z"></path></svg>                <span><strong>Have the paper document?</strong> Scan its QR code with your phone's camera instead. It opens this page with the result.</span>
+            </div>
+            <div class="verify-qr-tip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>                <span><strong>What you will see:</strong> only the name, the document, its reference code and the dates. Never the purpose or any contact details.</span>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+<script>
+    // Smart code box: as the person types or pastes, keep just the code.
+    // A pasted verify link becomes its code; spaces and dashes go;
+    // letters go uppercase. The server does the same cleanup, so this is
+    // only so what they see matches what gets checked.
+    document.querySelectorAll('[data-verify-form] input[name="code"]').forEach(function (input) {
+        input.addEventListener('input', function () {
+            var v = input.value;
+            var m = v.match(/[?&]code=([A-Za-z0-9]+)/);
+            if (m) {
+                v = m[1];
+            }
+            v = v.replace(/[\s-]+/g, '');
+            // 32-character QR tokens are lowercase hex: leave those alone.
+            if (v.length <= 6) {
+                v = v.toUpperCase();
+            }
+            if (v !== input.value) {
+                input.value = v;
+            }
+        });
+    });
+</script>
+
+            </div>
+        </main>
+
+        <footer class="resident-footer" aria-label="Barangay contact information">
+            <div class="resident-footer-contacts">
+                                    <div class="resident-footer-item">
+                        <svg class="resident-footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                        <p class="resident-footer-text"><span class="sr-only">Address: </span>Barangay Hall, Barangay Balibago, Lian, Batangas</p>
+                    </div>
+                
+                                    <div class="resident-footer-item">
+                        <svg class="resident-footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        <p class="resident-footer-text"><span class="sr-only">Office hours: </span>Monday to Friday, 8:00 AM to 5:00 PM</p>
+                    </div>
+                
+                                    <div class="resident-footer-item">
+                        <svg class="resident-footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                        </svg>
+                        <span class="sr-only">Phone: </span><a class="resident-footer-link" href="tel:0435550100">(043) 555-0100</a>
+                    </div>
+                
+                                    <div class="resident-footer-item">
+                        <svg class="resident-footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                        </svg>
+                        <span class="sr-only">Email: </span><a class="resident-footer-link" href="mailto:support@example.com">support@example.com</a>
+                    </div>
+                            </div>
+
+            <div class="resident-footer-bottom">
+                <span>&copy; 2026 Barangay Balibago, Lian, Batangas</span>
+                <nav class="resident-footer-links" aria-label="Legal">
+                    <a href="resident/faq.html">FAQ</a>
+                    <a href="resident/terms-of-service.html">Terms of Service</a>
+                    <a href="resident/privacy-policy.html">Privacy Policy</a>
+                </nav>
+            </div>
+        </footer>
+    </div>
+
+    <div class="chatbot" id="chatbot"
+     data-endpoint="/modules/resident/chatbot/controller.php"
+     data-csrf="d98eeb7aed26e832c3fdb792477e1662d58b7e226f5094ede4b096cc5ce32cf5">
+
+    <button type="button" class="chatbot-toggle" aria-label="Open the barangay assistant" aria-expanded="false">
+        <span class="chatbot-toggle-icon" aria-hidden="true">&#128172;</span>
+    </button>
+
+    <div class="chatbot-window" role="dialog" aria-label="Barangay assistant">
+        <div class="chatbot-header">
+            <span>Barangay Assistant</span>
+            <button type="button" class="chatbot-close" aria-label="Close chat">&times;</button>
+        </div>
+
+        <div class="chatbot-messages" id="chatbot-messages" aria-live="polite">
+            <div class="chatbot-msg chatbot-msg--bot">
+                Hi! I'm the Barangay Balibago, Lian assistant. Ask me about requesting a document,
+                reserving the court, the census, or registering your account.
+            </div>
+            <div class="chatbot-suggestions" id="chatbot-suggestions">
+                <button type="button" class="chatbot-suggestion" data-q="I want to request a document">Request a document</button>
+                <button type="button" class="chatbot-suggestion" data-q="I want to reserve the court">Reserve the court</button>
+            </div>
+        </div>
+
+        <form class="chatbot-form" id="chatbot-form" autocomplete="off">
+            <input type="text" id="chatbot-text" name="message"
+                   placeholder="Type your question…" maxlength="500" aria-label="Your message">
+            <button type="submit" class="chatbot-send" aria-label="Send">&#10148;</button>
+        </form>
+    </div>
+</div>
+<div class="modal-overlay" id="login-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
+        <div class="login-modal-header">
+            <button type="button" class="login-modal-close" aria-label="Close" data-login-modal-close>&times;</button>
+            <h2 id="login-modal-title" class="modal-title">Log in</h2>
+            <p class="text-muted">Log in to your barangay account.</p>
+        </div>
+
+        <div class="alert alert-error" id="login-modal-error" hidden></div>
+
+        <div data-login-password-step>
+        <form method="post" action="/modules/resident/login.php" id="login-modal-form" data-otp-step-id="login-modal-otp">
+            <input type="hidden" name="csrf_token" value="demo">
+            <div class="form-group">
+                <label for="login-modal-username">Username or email</label>
+                <input type="text" id="login-modal-username" name="username" class="form-input" autocomplete="username" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="login-modal-password">Password</label>
+                <input type="password" id="login-modal-password" name="password" class="form-input" autocomplete="current-password" required>
+                <a href="resident/forgot-password.html" class="form-help">Forgot password?</a>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: var(--spacing-8);">
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Log in</button>
+            </div>
+        </form>
+
+        <p class="text-muted login-page-consent">
+            By logging in, you agree to our
+            <a href="resident/terms-of-service.html" target="_blank" rel="noopener">Terms of Service</a>
+            and
+            <a href="resident/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>.
+        </p>
+
+        <div style="display: flex; align-items: center; gap: var(--spacing-12); margin: var(--spacing-16) 0; color: var(--color-text-light); font-size: var(--font-size-small);">
+            <span style="flex: 1; height: 1px; background-color: var(--color-border);"></span>
+            <span>or</span>
+            <span style="flex: 1; height: 1px; background-color: var(--color-border);"></span>
+        </div>
+
+        <a href="resident/register.html" class="btn btn-secondary" style="display: block; text-align: center; width: 100%;">Create account</a>
+
+        </div>
+
+            <div class="otp-step" id="login-modal-otp" data-otp-step data-endpoint="/modules/resident/otp.php"
+         data-state="null" hidden>
+        <h2 class="otp-title">Enter your login code</h2>
+        <p class="otp-sent" data-otp-sent>
+            We <span data-otp-verb>emailed</span> a 6-digit code to <strong data-otp-dest></strong>.
+            It expires in 10 minutes. Check your Spam or Promotions folder if you don't see it.
+        </p>
+        <div class="alert alert-error" data-otp-error hidden></div>
+        <div class="alert alert-success" data-otp-info hidden></div>
+
+        <form data-otp-form novalidate>
+            <input type="hidden" name="csrf_token" value="demo">            <div class="form-group">
+                <label for="login-modal-otp-code">6-digit code</label>
+                <input type="text" id="login-modal-otp-code" name="code" class="form-input otp-input"
+                       inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+                <span class="form-help">The code is checked as soon as you enter the sixth digit.</span>
+            </div>
+            <div class="form-group">
+                <label class="otp-remember">
+                    <input type="checkbox" name="remember" value="1">
+                    Remember this device for 30 days
+                </label>
+                <span class="form-help">Don't tick this on a shared or public computer.</span>
+            </div>
+        </form>
+
+        <div class="otp-links">
+            <p data-otp-resend-row>
+                <button type="button" class="btn-link" data-otp-resend disabled>Resend code</button>
+                <span class="text-muted" data-otp-countdown></span>
+            </p>
+            <div class="otp-switch" data-otp-switch hidden>
+                <p class="text-muted" data-otp-switch-label>Can't get the email?</p>
+                <button type="button" class="btn btn-secondary" style="width:100%;" data-otp-switch-btn></button>
+                <span class="text-muted" data-otp-switch-countdown></span>
+            </div>
+            <p class="text-muted" data-otp-help hidden>No mobile number on your account. Visit the Barangay Hall to update your details.</p>
+            <p>
+                                    <button type="button" class="btn-link" data-otp-back>&larr; Back to login</button>
+                            </p>
+        </div>
+    </div>
+        </div>
+</div>
+
+<style>
+    .login-modal-header {
+        position: relative;
+        text-align: center;
+        margin-bottom: var(--spacing-16);
+    }
+
+    .login-modal-header .modal-title {
+        font-size: 36px;
+        font-weight: var(--font-weight-bold);
+        margin-bottom: 0;
+    }
+
+    .login-modal-close {
+        position: absolute;
+        top: 0;
+        right: 0;
+        background: none;
+        border: none;
+        font-size: 28px;
+        cursor: pointer;
+        padding: 0;
+        color: var(--color-text);
+        opacity: 0.7;
+        transition: opacity 150ms ease;
+        line-height: 1;
+    }
+    .login-modal-close:hover {
+        opacity: 1;
+    }
+    .login-modal-close:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+        border-radius: var(--border-radius-sm);
+    }
+</style>
+
+    <script src="../../assets/js/ui.js"></script>
+</body>
+</html>

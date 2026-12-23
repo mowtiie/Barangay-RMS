@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow"><script src="../../../../demo.js"></script><link rel="stylesheet" href="../../../../demo.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field Work | Barangay Balibago, Lian RMS</title>
+    <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="../../../../assets/css/base.css">
+    <link rel="stylesheet" href="../../../../assets/css/components.css">
+    <link rel="stylesheet" href="../../../../assets/css/layout.css">
+    <style>
+        .fw-meter { height: .7rem; border-radius: 999px; background: rgba(127,127,127,.25); overflow: hidden; max-width: 460px; margin: .35rem 0 1rem; }
+        .fw-meter > span { display: block; height: 100%; background: var(--color-success, #15803d); }
+        .fw-group { margin: 1.25rem 0 .5rem; font-size: 1.05rem; }
+        .fw-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .75rem; }
+        .fw-card { border: 1px solid rgba(127,127,127,.35); border-radius: 12px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .35rem; }
+        .fw-card h3 { margin: 0; font-size: 1.05rem; }
+        .fw-card .btn { margin-top: .4rem; text-align: center; min-height: 44px; }
+        .fw-done { color: var(--color-success, #15803d); font-weight: 600; }
+        .fw-box { border: 1px solid rgba(127,127,127,.35); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
+        .fw-box h2 { margin: 0 0 .6rem; font-size: 1.1rem; }
+        .fw-check { list-style: none; margin: 0; padding: 0; }
+        .fw-check li { padding: .3rem 0; display: flex; gap: .55rem; align-items: baseline; }
+        .fw-check .mark { font-weight: 700; width: 1.2rem; flex: none; }
+        .fw-check .ok .mark { color: var(--color-success, #15803d); }
+        .fw-check .todo .mark { color: var(--color-danger, #b91c1c); }
+        .fw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+        .fw-grid label { display: block; font-size: .85rem; margin-bottom: .15rem; }
+        .fw-grid select, .fw-box select { width: 100%; min-height: 44px; }
+        .fw-wide { grid-column: 1 / -1; }
+        .fw-member h3 { margin: 0 0 .15rem; font-size: 1.05rem; }
+        .fw-account { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin-top: .9rem; padding-top: .75rem; border-top: 1px solid rgba(127,127,127,.35); }
+        .fw-account .btn { min-height: 44px; }
+        .fw-badge { display: inline-block; padding: .05rem .5rem; border-radius: 999px; font-size: .75rem; border: 1px solid currentColor; }
+        .fw-bar { position: sticky; bottom: 0; background: var(--color-surface, var(--color-bg, #fff)); border-top: 1px solid rgba(127,127,127,.35); padding: .75rem 0; display: flex; gap: .6rem; flex-wrap: wrap; z-index: 5; }
+        .fw-bar .btn { min-height: 46px; flex: 1 1 180px; text-align: center; }
+        @media (max-width: 359px) { .fw-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 767.98px) { .main-content { overflow: visible; } }
+    </style>
+</head>
+<body><div class="demo-bar"><span>Read-only demo with made-up data. A student project, not the official barangay website.</span><a href="../../../../index.html">Switch role</a><a href="https://github.com/mowtiie/Barangay-RMS">Source code</a></div>
+    <div class="admin-container">
+            <header class="navbar navbar--staff">
+        <a href="../profile/index.html" class="resident-navbar-brand">
+            <img class="navbar-logo" src="../../../../assets/images/icons/icon-192.png" alt="" width="40" height="40">
+            <span class="resident-navbar-brand-text">
+                <span class="resident-navbar-brand-name">Barangay Balibago, Lian</span>
+                <span class="resident-navbar-brand-sub">Records Management System</span>
+            </span>
+        </a>
+        <nav class="navbar-menu">
+            <div class="notification-bell">
+    <button type="button" class="bell-toggle" aria-label="Notifications">
+        &#128276;
+        <span class="badge-count">1</span>
+    </button>
+    <div class="notification-dropdown">
+        <div class="staff-notif-header">Pending Items</div>
+        <a href="../cbmr/index.html" class="staff-notif-item">
+            <div class="staff-notif-item__icon">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <div class="staff-notif-item__content">
+                <div class="staff-notif-item__title">CBMR</div>
+                <div class="staff-notif-item__status">1 quarterly report overdue</div>
+            </div>
+            <div class="staff-notif-item__count">1</div>
+        </a>
+    </div>
+</div>
+            <a href="../profile/index.html" class="navbar-identity">demo.bhw</a>
+            <a href="../../../../index.html">Log out</a>
+        </nav>
+        <button class="hamburger" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </header>
+        
+        <div class="admin-layout">
+                        <nav class="sidebar sidebar--staff" aria-label="Main menu">
+                <script>(function(){try{if(localStorage.getItem('sidebar:collapsed')==='1'||matchMedia('(min-width:768px) and (max-width:1023.98px)').matches){document.currentScript.parentElement.classList.add('sidebar-collapsed');}}catch(e){}})();</script>
+                <ul class="sidebar-menu">
+                    <li class="nav-group">
+                        <details class="nav-group__details" data-group="census" open>
+                            <summary class="nav-group__summary" title="Census"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Census</span></summary>
+                            <ul class="nav-group__menu">
+                            <li><a href="../survey-review/index.html" title="Census Review"><span>Census Review</span></a></li>
+                            <li><a href="index.html" class="active" aria-current="page" title="Census Rounds"><span>Census Rounds</span></a></li>
+                            <li><a href="../sitio-bhw/index.html" title="Sitio Health Workers"><span>Sitio Health Workers</span></a></li>
+                            </ul>
+                        </details>
+                    </li>
+                    <li><a href="../households/index.html" title="Households"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Households</span></a></li>
+                    <li class="nav-group">
+                        <details class="nav-group__details" data-group="reports">
+                            <summary class="nav-group__summary" title="Reports"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Reports</span></summary>
+                            <ul class="nav-group__menu">
+                            <li><a href="../cbmr/index.html" title="CBMR: The quarterly Community Based Monitoring Report for the whole barangay."><span>CBMR</span></a></li>
+                            <li><a href="../reports/education.html" title="Educational Attainment: The highest education of residents, for the ALS (Alternative Learning System) list."><span>Educational Attainment</span></a></li>
+                            <li><a href="../reports/household-composition.html" title="Household Composition: Households without a mother or female guardian, by sitio."><span>Household Composition</span></a></li>
+                            </ul>
+                        </details>
+                    </li>
+                </ul>
+                <div class="sidebar-footer"><button type="button" class="sidebar-toggle sidebar-toggle--footer" aria-label="Collapse sidebar" title="Collapse sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg><span class="sidebar-toggle__label">Collapse menu</span></button></div>
+            </nav>
+
+            <div class="main-content">
+                                    <p><a href="fieldwork__id-2.html" class="back-link">&larr; Back to the household list</a></p>
+                
+                <div class="page-header">
+                    <h1>Household HH-0011</h1>
+                    <p class="text-muted">
+                        Sitio Looban · House 10, Sitio Looban, Balibago, Lian, Batangas                    </p>
+                </div>
+
+                                
+                                                                                <div class="alert alert-info">No Health Worker has been given this household's sitio yet.</div>
+                                        
+                    <div class="fw-box">
+                        <h2>Nothing left to fill in</h2>
+                        <ul class="fw-check">
+                                                            <li class="ok"><span class="mark" aria-hidden="true">✓</span><span>Head of the household is set</span></li>
+                                                            <li class="ok"><span class="mark" aria-hidden="true">✓</span><span>Everyone has a role in the family</span></li>
+                                                            <li class="ok"><span class="mark" aria-hidden="true">✓</span><span>Highest education is filled in</span></li>
+                                                            <li class="ok"><span class="mark" aria-hidden="true">✓</span><span>Toilet, water and garbage are filled in</span></li>
+                                                    </ul>
+                    </div>
+
+                    
+                                        <form method="post" action="controller.php?action=fw_save&amp;id=2" data-warn-unsaved>
+                        <input type="hidden" name="csrf_token" value="demo">                        <input type="hidden" name="household_id" value="11">
+                        <input type="hidden" name="sitio" value="">
+                        <input type="hidden" name="base_fac" value="{&quot;toilet_type&quot;:&quot;Sanitary&quot;,&quot;water_source&quot;:&quot;Safe&quot;,&quot;garbage_disposal&quot;:&quot;Burning&quot;}">
+
+                        <div class="fw-box">
+                            <h2>Toilet, water and garbage</h2>
+                            <div class="fw-grid">
+                                                                                                        <div>
+                                        <label for="toilet_type">Toilet</label>
+                                        <select id="toilet_type" name="toilet_type" class="form-select" >
+                                            <option value="">Not recorded</option>
+                                                                                            <option value="Sanitary" selected>Sanitary</option>
+                                                                                            <option value="Unsanitary" >Unsanitary</option>
+                                                                                            <option value="No toilet" >No toilet</option>
+                                                                                    </select>
+                                    </div>
+                                                                                                        <div>
+                                        <label for="water_source">Water source</label>
+                                        <select id="water_source" name="water_source" class="form-select" >
+                                            <option value="">Not recorded</option>
+                                                                                            <option value="Safe" selected>Safe</option>
+                                                                                            <option value="For follow-up" >For follow-up</option>
+                                                                                            <option value="Danger" >Danger</option>
+                                                                                    </select>
+                                    </div>
+                                                                                                        <div>
+                                        <label for="garbage_disposal">Garbage disposal</label>
+                                        <select id="garbage_disposal" name="garbage_disposal" class="form-select" >
+                                            <option value="">Not recorded</option>
+                                                                                            <option value="With cover" >With cover</option>
+                                                                                            <option value="Without cover" >Without cover</option>
+                                                                                            <option value="Burning" selected>Burning</option>
+                                                                                            <option value="Garbage truck" >Garbage truck</option>
+                                                                                            <option value="No garbage" >No garbage</option>
+                                                                                    </select>
+                                    </div>
+                                                            </div>
+                                                    </div>
+
+                        <div class="fw-box">
+                            <h2>Household counts</h2>
+                            <ul>
+                                                                    <li>Person with disability (PWD): <strong>None</strong></li>
+                                                                    <li>Solo parent: <strong>None</strong></li>
+                                                                    <li>Overseas Filipino worker (OFW): <strong>None</strong></li>
+                                                                    <li>Out-of-school youth: <strong>None</strong></li>
+                                                            </ul>
+                        </div>
+
+                        <h2 class="fw-group">Members (1)</h2>
+                        <p class="text-muted"><small>A household has one head. Choose Family 2 only when a second family lives in the same house. For education, choose &ldquo;undergraduate&rdquo; if the level was not finished.</small></p>
+                                                                                <div class="fw-box fw-member">
+                                <h3>Cecilia M. Reyes</h3>
+                                <p class="text-muted">
+                                    88 yrs · Female                                                                    </p>
+                                <div class="fw-grid">
+                                    <div>
+                                        <label for="pos-17">Role in the family</label>
+                                        <select id="pos-17" name="m[17][position_in_family]" class="form-select" >
+                                            <option value="">Not recorded</option>
+                                                                                            <option value="Head" selected>Head</option>
+                                                                                            <option value="Spouse" >Spouse</option>
+                                                                                            <option value="Partner" >Partner</option>
+                                                                                            <option value="Son" >Son</option>
+                                                                                            <option value="Daughter" >Daughter</option>
+                                                                                            <option value="Parent" >Parent</option>
+                                                                                            <option value="Other relative" >Other relative</option>
+                                                                                    </select>
+                                    </div>
+                                    <div>
+                                        <label for="fam-17">Which family</label>
+                                        <select id="fam-17" name="m[17][family_no]" class="form-select" >
+                                                                                            <option value="1" selected>Family 1</option>
+                                                                                            <option value="2" >Family 2</option>
+                                                                                            <option value="3" >Family 3</option>
+                                                                                            <option value="4" >Family 4</option>
+                                                                                            <option value="5" >Family 5</option>
+                                                                                            <option value="6" >Family 6</option>
+                                                                                            <option value="7" >Family 7</option>
+                                                                                            <option value="8" >Family 8</option>
+                                                                                            <option value="9" >Family 9</option>
+                                                                                    </select>
+                                    </div>
+                                    <div class="fw-wide">
+                                        <label for="edu-17">Highest education</label>
+                                        <select id="edu-17" name="m[17][educational_attainment]" class="form-select" >
+                                            <option value="">Not recorded</option>
+                                                                                            <option value="No formal education" >No formal education</option>
+                                                                                            <option value="Elementary undergraduate" >Elementary undergraduate</option>
+                                                                                            <option value="Elementary graduate" >Elementary graduate</option>
+                                                                                            <option value="High school undergraduate" selected>High school undergraduate</option>
+                                                                                            <option value="High school graduate" >High school graduate</option>
+                                                                                            <option value="Senior high school undergraduate" >Senior high school undergraduate</option>
+                                                                                            <option value="Senior high school graduate" >Senior high school graduate</option>
+                                                                                            <option value="Vocational / technical" >Vocational / technical</option>
+                                                                                            <option value="College undergraduate" >College undergraduate</option>
+                                                                                            <option value="College graduate" >College graduate</option>
+                                                                                            <option value="Postgraduate" >Postgraduate</option>
+                                                                                    </select>
+                                    </div>
+                                    <div>
+                                        <label for="emp-17">Work</label>
+                                        <select id="emp-17" name="m[17][employment_status]" class="form-select" >
+                                            <option value="">Not recorded</option>
+                                                                                            <option value="Employed" >Employed</option>
+                                                                                            <option value="Self-employed" >Self-employed</option>
+                                                                                            <option value="Unemployed" >Unemployed</option>
+                                                                                            <option value="Student" >Student</option>
+                                                                                            <option value="Retired" selected>Retired</option>
+                                                                                            <option value="Homemaker" >Homemaker</option>
+                                                                                    </select>
+                                    </div>
+                                </div>
+                                <div class="fw-account">
+                                    <strong>Website account</strong>
+                                                                            <a class="btn btn-secondary" href="account__id-2-household-11-resident-17.html">Set up account</a>
+                                                                    </div>
+                            </div>
+                        
+                                                    <p>
+                                <a class="btn btn-secondary" href="../survey-review/bhw-intake__household-id-11-round-2.html">Add a member who is not listed</a>
+                            </p>
+                            <p class="text-muted"><small>Changes to members go to the Secretary for review before they appear in the records. Facilities are saved right away.</small></p>
+                        
+                        <div class="fw-bar">
+                            <button type="submit" class="btn btn-secondary">Save</button>
+                                                                                            <button type="submit" class="btn btn-primary" name="mark" value="1">
+                                    Save and mark counted
+                                </button>
+                                                    </div>
+                    </form>
+                                                </div>
+        </div>
+    </div>
+
+    <script src="../../../../assets/js/ui.js"></script>
+</body>
+</html>

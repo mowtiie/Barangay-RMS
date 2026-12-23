@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow"><script src="../../../../demo.js"></script><link rel="stylesheet" href="../../../../demo.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backup &amp; Restore | Barangay Balibago, Lian RMS</title>
+    <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="../../../../assets/css/base.css">
+    <link rel="stylesheet" href="../../../../assets/css/components.css">
+    <link rel="stylesheet" href="../../../../assets/css/layout.css">
+</head>
+<body><div class="demo-bar"><span>Read-only demo with made-up data. A student project, not the official barangay website.</span><a href="../../../../index.html">Switch role</a><a href="https://github.com/mowtiie/Barangay-RMS">Source code</a></div>
+    <div class="admin-container">
+            <header class="navbar navbar--staff">
+        <a href="../profile/index.html" class="resident-navbar-brand">
+            <img class="navbar-logo" src="../../../../assets/images/icons/icon-192.png" alt="" width="40" height="40">
+            <span class="resident-navbar-brand-text">
+                <span class="resident-navbar-brand-name">Barangay Balibago, Lian</span>
+                <span class="resident-navbar-brand-sub">Records Management System</span>
+            </span>
+        </a>
+        <nav class="navbar-menu">
+                        <a href="../profile/index.html" class="navbar-identity">demo.admin</a>
+            <a href="../../../../index.html">Log out</a>
+        </nav>
+        <button class="hamburger" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </header>
+        
+        <div class="admin-layout">
+                        <nav class="sidebar sidebar--staff" aria-label="Main menu">
+                <script>(function(){try{if(localStorage.getItem('sidebar:collapsed')==='1'||matchMedia('(min-width:768px) and (max-width:1023.98px)').matches){document.currentScript.parentElement.classList.add('sidebar-collapsed');}}catch(e){}})();</script>
+                <ul class="sidebar-menu">
+                    <li><a href="../reports/audit-trail.html" title="Audit Trail: A record of who did what and when, for troubleshooting and oversight."><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Audit Trail</span></a></li>
+                    <li class="nav-group">
+                        <details class="nav-group__details" data-group="utilities" open>
+                            <summary class="nav-group__summary" title="Utilities"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Utilities</span></summary>
+                            <ul class="nav-group__menu">
+                            <li><a href="backup-restore.html" class="active" aria-current="page" title="Backup &amp; Restore"><span>Backup & Restore</span></a></li>
+                            <li><a href="../permissions/index.html" title="Role Permissions"><span>Role Permissions</span></a></li>
+                            <li><a href="../users/index.html" title="Staff Accounts"><span>Staff Accounts</span></a></li>
+                            </ul>
+                        </details>
+                    </li>
+                </ul>
+                <div class="sidebar-footer"><button type="button" class="sidebar-toggle sidebar-toggle--footer" aria-label="Collapse sidebar" title="Collapse sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg><span class="sidebar-toggle__label">Collapse menu</span></button></div>
+            </nav>
+
+            <div class="main-content">
+                <div class="page-header page-header--with-action">
+                    <div>
+                        <h1>Backup &amp; Restore</h1>
+                        <p class="text-muted">Database export, import, and restore history.</p>
+                    </div>
+                    <form method="post" action="backup-controller.php?action=backup" id="backup-form">
+                        <input type="hidden" name="csrf_token" value="demo">                        <button type="submit" class="btn btn-primary" disabled>Backup Now</button>
+                    </form>
+                </div>
+
+                
+                <section class="backup-status backup-status--bad" aria-label="Backup status">
+                    <div class="backup-status__head">
+                        <span class="backup-status__icon" aria-hidden="true">
+                                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+                                                    </span>
+                        <div>
+                                                            <p class="backup-status__title">Backups are unavailable</p>
+                                <p class="backup-status__sub">The built-in key is not configured yet (.env's <code>BACKUP_ENCRYPTION_KEY</code>). Set it, then press Backup Now.</p>
+                                                    </div>
+                    </div>
+                    <dl class="backup-status__facts">
+                        <div>
+                            <dt>Next backup</dt>
+                            <dd>Manual only</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <h2 class="backup-history-title">Backup history</h2>
+                <div class="table-container">
+                    <table class="table-striped backup-history">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Backup</th>
+                                <th>File</th>
+                                <th>Made by</th>
+                                <th><span class="sr-only">Download</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                                                            <tr><td colspan="5" class="text-center">No backups yet. Press "Backup Now" at the top to make the first one.</td></tr>
+                                                                                </tbody>
+                    </table>
+                </div>
+
+                
+                <section class="backup-schedule" aria-labelledby="schedule-title">
+                    <h2 id="schedule-title">Automatic backups</h2>
+                    <form method="post" action="backup-controller.php?action=schedule" class="backup-schedule__form" id="schedule-form" data-scheduled-on-disk="0">
+                        <input type="hidden" name="csrf_token" value="demo">                        <div class="form-group">
+                            <label for="interval_hours">How often</label>
+                            <select id="interval_hours" name="interval_hours" class="form-input">
+                                                                    <option value="0" selected>Off (manual only)</option>
+                                                                    <option value="6" >Every 6 hours</option>
+                                                                    <option value="12" >Every 12 hours</option>
+                                                                    <option value="24" >Every day</option>
+                                                                    <option value="48" >Every 2 days</option>
+                                                                    <option value="168" >Every week</option>
+                                                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="retain_count">Scheduled backups to keep</label>
+                            <input type="number" id="retain_count" name="retain_count" class="form-input" min="1" max="60" value="14" required>
+                        </div>
+                        <button type="submit" class="btn btn-secondary" id="schedule-save" data-confirm="" data-confirm-when="[data-keep-lower]" data-confirm-title="Delete older backups?" data-confirm-label="Save and delete older backups">Save schedule</button>
+                    </form>
+                    <p class="backup-schedule__off text-muted" id="schedule-off-hint" >Off means a backup is made only when someone presses Backup Now.</p>
+                    <p class="text-muted"><small>Older scheduled backups are deleted automatically. Manual and pre-restore backups are never deleted. No schedule has been saved yet, so the default applies: Off (manual only), keeping 14.</small></p>
+                </section>
+
+                <section class="danger-zone" aria-labelledby="restore-title">
+                    <p class="danger-zone__kicker">Danger zone</p>
+                    <h2 id="restore-title">Restore from a backup</h2>
+                    <p class="text-muted">Use this only to bring back an earlier copy of the database. Only backups made by this system can be restored.</p>
+
+                                            <p class="alert alert-error">
+                            <strong>Restore is unavailable.</strong> The app's built-in key isn't configured yet (.env's <code>BACKUP_ENCRYPTION_KEY</code>). The automatic pre-restore safety backup needs it. Set that key first.
+                        </p>
+                    
+                    <form method="post" action="backup-controller.php?action=restore" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="demo">                        <ol class="restore-steps">
+                            <li>
+                                <span class="restore-steps__n" aria-hidden="true">1</span>
+                                <div class="restore-steps__body">
+                                    <label for="restore_file">Choose the backup file (.sql.enc)</label>
+                                    <input type="file" id="restore_file" name="restore_file" class="form-input" accept=".sql.enc" required disabled>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="restore-steps__n" aria-hidden="true">2</span>
+                                <div class="restore-steps__body">
+                                    <label class="restore-steps__check">
+                                        <input type="checkbox" name="confirm_restore" value="1" required disabled>
+                                        I understand this replaces all current data.
+                                    </label>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="restore-steps__n" aria-hidden="true">3</span>
+                                <div class="restore-steps__body">
+                                    <p class="alert alert-warning">
+                                        This OVERWRITES all current data with the contents of the uploaded file.
+                                        A safety backup of the current database is taken automatically first,
+                                        but this cannot be undone from within the app once it starts, only
+                                        from that safety backup.
+                                    </p>
+                                    <button type="submit" class="btn btn-danger" data-confirm="This will overwrite the entire database with the uploaded file. A safety backup is taken first, but continue?" disabled>Restore Now</button>
+                                </div>
+                            </li>
+                        </ol>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../../../assets/js/ui.js"></script>
+    <script>
+        (function () {
+            var form = document.getElementById('schedule-form');
+            if (form) {
+                var select = document.getElementById('interval_hours');
+                var keep = document.getElementById('retain_count');
+                var save = document.getElementById('schedule-save');
+                var hint = document.getElementById('schedule-off-hint');
+                var onDisk = parseInt(form.getAttribute('data-scheduled-on-disk'), 10) || 0;
+                var sync = function () {
+                    hint.hidden = select.value !== '0';
+                    var n = onDisk + 1 - (parseInt(keep.value, 10) || 0);
+                    if (select.value !== '0' && n > 0) {
+                        form.setAttribute('data-keep-lower', '');
+                        save.setAttribute('data-confirm', 'Keeping fewer backups means the next scheduled backup deletes ' + n + ' older scheduled backup' + (n === 1 ? '' : 's') + ' for good. Continue?');
+                    } else {
+                        form.removeAttribute('data-keep-lower');
+                    }
+                };
+                select.addEventListener('change', sync);
+                keep.addEventListener('input', sync);
+                sync();
+            }
+
+            var tick = document.querySelector('.danger-zone input[name="confirm_restore"]');
+            var restore = document.querySelector('.danger-zone .btn-danger');
+            if (tick && restore && !tick.disabled) {
+                restore.disabled = !tick.checked;
+                tick.addEventListener('change', function () { restore.disabled = !tick.checked; });
+            }
+        })();
+    </script>
+</body>
+</html>

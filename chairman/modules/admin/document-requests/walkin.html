@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow"><script src="../../../../demo.js"></script><link rel="stylesheet" href="../../../../demo.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Walk-in Issuance | Barangay Balibago, Lian RMS</title>
+    <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="../../../../assets/css/base.css">
+    <link rel="stylesheet" href="../../../../assets/css/components.css">
+    <link rel="stylesheet" href="../../../../assets/css/layout.css">
+    <style>
+        .walkin-search { max-width: 560px; }
+        .walkin-search .combobox-options li small { display: block; color: var(--color-text-light); font-size: var(--font-size-small); }
+        .walkin-picked { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-8) var(--spacing-16); margin: var(--spacing-8) 0 var(--spacing-16); padding: var(--spacing-8) var(--spacing-16); border-radius: var(--border-radius-md); background: var(--color-surface-2); border: 1px solid var(--color-border); }
+        .walkin-picked strong { font-size: var(--font-size-base); }
+        .walkin-picked[hidden], .walkin-warning[hidden], [data-emergency][hidden] { display: none; } /* their own display rules would beat [hidden] */
+        .walkin-hint { margin: var(--spacing-8) 0 var(--spacing-16); color: var(--color-text-light); font-size: var(--font-size-small); }
+        .walkin-total { margin: 0 0 var(--spacing-16); color: var(--color-text-light); font-size: var(--font-size-small); }
+        .walkin-amount { display: block; padding: var(--spacing-8) 0; font-size: var(--font-size-large, 1.25rem); font-weight: var(--font-weight-bold); }
+        .walkin-total strong { color: var(--color-text); }
+        .walkin-warning { margin-top: var(--spacing-8); }
+        .checkbox-label { display: flex; align-items: center; gap: var(--spacing-8); font-weight: var(--font-weight-normal); }
+        input.is-locked, select.is-locked { background: var(--color-surface-2); cursor: not-allowed; }
+    </style>
+</head>
+<body><div class="demo-bar"><span>Read-only demo with made-up data. A student project, not the official barangay website.</span><a href="../../../../index.html">Switch role</a><a href="https://github.com/mowtiie/Barangay-RMS">Source code</a></div>
+    <div class="admin-container">
+            <header class="navbar navbar--staff">
+        <a href="../profile/index.html" class="resident-navbar-brand">
+            <img class="navbar-logo" src="../../../../assets/images/icons/icon-192.png" alt="" width="40" height="40">
+            <span class="resident-navbar-brand-text">
+                <span class="resident-navbar-brand-name">Barangay Balibago, Lian</span>
+                <span class="resident-navbar-brand-sub">Records Management System</span>
+            </span>
+        </a>
+        <nav class="navbar-menu">
+            <div class="notification-bell">
+    <button type="button" class="bell-toggle" aria-label="Notifications">
+        &#128276;
+        <span class="badge-count">6</span>
+    </button>
+    <div class="notification-dropdown">
+        <div class="staff-notif-header">Pending Items</div>
+        <a href="../court-reservations/index__status-All-refund-Due.html" class="staff-notif-item">
+            <div class="staff-notif-item__icon">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="staff-notif-item__content">
+                <div class="staff-notif-item__title">Court Reservations</div>
+                <div class="staff-notif-item__status">1 refund owed</div>
+            </div>
+            <div class="staff-notif-item__count">1</div>
+        </a>
+        <a href="../resident-verification/index.html" class="staff-notif-item">
+            <div class="staff-notif-item__icon">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+            </div>
+            <div class="staff-notif-item__content">
+                <div class="staff-notif-item__title">Resident Registrations</div>
+                <div class="staff-notif-item__status">4 awaiting action</div>
+            </div>
+            <div class="staff-notif-item__count">4</div>
+        </a>
+        <a href="../cbmr/index.html" class="staff-notif-item">
+            <div class="staff-notif-item__icon">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <div class="staff-notif-item__content">
+                <div class="staff-notif-item__title">CBMR</div>
+                <div class="staff-notif-item__status">1 quarterly report overdue</div>
+            </div>
+            <div class="staff-notif-item__count">1</div>
+        </a>
+    </div>
+</div>
+            <a href="../profile/index.html" class="navbar-identity">demo.chairman</a>
+            <a href="../../../../index.html">Log out</a>
+        </nav>
+        <button class="hamburger" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </header>
+        
+        <div class="admin-layout">
+                        <nav class="sidebar sidebar--staff" aria-label="Main menu">
+                <script>(function(){try{if(localStorage.getItem('sidebar:collapsed')==='1'||matchMedia('(min-width:768px) and (max-width:1023.98px)').matches){document.currentScript.parentElement.classList.add('sidebar-collapsed');}}catch(e){}})();</script>
+                <ul class="sidebar-menu">
+                    <li class="nav-group">
+                        <details class="nav-group__details" data-group="requests_services" open>
+                            <summary class="nav-group__summary" title="Requests &amp; Services"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span>Requests & Services</span></summary>
+                            <ul class="nav-group__menu">
+                            <li><a href="../announcements/index.html" title="Announcements"><span>Announcements</span></a></li>
+                            <li><a href="../court-reservations/index.html" title="Court Reservations"><span>Court Reservations</span></a></li>
+                            <li><a href="walkin.html" class="active" aria-current="page" title="Document Requests"><span>Document Requests</span></a></li>
+                            </ul>
+                        </details>
+                    </li>
+                    <li class="nav-group">
+                        <details class="nav-group__details" data-group="census">
+                            <summary class="nav-group__summary" title="Census"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Census</span></summary>
+                            <ul class="nav-group__menu">
+                            <li><a href="../survey-review/index.html" title="Census Review"><span>Census Review</span></a></li>
+                            <li><a href="../survey-rounds/index.html" title="Census Rounds"><span>Census Rounds</span></a></li>
+                            <li><a href="../sitio-bhw/index.html" title="Sitio Health Workers"><span>Sitio Health Workers</span></a></li>
+                            </ul>
+                        </details>
+                    </li>
+                    <li class="nav-group">
+                        <details class="nav-group__details" data-group="records">
+                            <summary class="nav-group__summary" title="Records"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>Records</span></summary>
+                            <ul class="nav-group__menu">
+                            <li><a href="../blotters/index.html" title="Blotter Records"><span>Blotter Records</span></a></li>
+                            <li><a href="../dispute-settlements/index.html" title="Dispute Settlement Records"><span>Dispute Settlement Records</span></a></li>
+                            <li><a href="../households/index.html" title="Households"><span>Households</span></a></li>
+                            <li><a href="../officials/index.html" title="Barangay Employee"><span>Barangay Employee</span></a></li>
+                            <li><a href="../resident-verification/index.html" title="Resident Verification"><span>Resident Verification</span></a></li>
+                            <li><a href="../residents/index.html" title="Residents"><span>Residents</span></a></li>
+                            <li><a href="../revenue/index.html" title="Revenue"><span>Revenue</span></a></li>
+                            <li><a href="../walk-in-registration/index.html" title="Walk-in Registration"><span>Walk-in Registration</span></a></li>
+                            </ul>
+                        </details>
+                    </li>
+                    <li class="nav-group">
+                        <details class="nav-group__details" data-group="reports">
+                            <summary class="nav-group__summary" title="Reports"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Reports</span></summary>
+                            <ul class="nav-group__menu">
+                            <li><a href="../reports/audit-trail.html" title="Audit Trail: A record of who did what and when, for troubleshooting and oversight."><span>Audit Trail</span></a></li>
+                            <li><a href="../reports/blotter.html" title="Blotter: Blotter cases by status and date."><span>Blotter</span></a></li>
+                            <li><a href="../cbmr/index.html" title="CBMR: The quarterly Community Based Monitoring Report for the whole barangay."><span>CBMR</span></a></li>
+                            <li><a href="../reports/deceased.html" title="Deceased Residents: Residents recorded as deceased, with date and cause."><span>Deceased Residents</span></a></li>
+                            <li><a href="../reports/education.html" title="Educational Attainment: The highest education of residents, for the ALS (Alternative Learning System) list."><span>Educational Attainment</span></a></li>
+                            <li><a href="../reports/employment.html" title="Employment: Residents by work status and occupation."><span>Employment</span></a></li>
+                            <li><a href="../reports/gender.html" title="Gender List: Residents by gender, with age and sitio."><span>Gender List</span></a></li>
+                            <li><a href="../reports/household-composition.html" title="Household Composition: Households without a mother or female guardian, by sitio."><span>Household Composition</span></a></li>
+                            <li><a href="../reports/population.html" title="Population: Everyone living in the barangay, with filters for age, sitio and more."><span>Population</span></a></li>
+                            <li><a href="../reports/senior-citizen.html" title="Senior Citizen: Residents aged 60 and over."><span>Senior Citizen</span></a></li>
+                            <li><a href="../reports/vaccination.html" title="Vaccination: Residents by vaccination status."><span>Vaccination</span></a></li>
+                            <li><a href="../reports/voter-status.html" title="Voter Status: Registered and non-registered voters."><span>Voter Status</span></a></li>
+                            </ul>
+                        </details>
+                    </li>
+                    <li class="nav-group">
+                        <details class="nav-group__details" data-group="settings">
+                            <summary class="nav-group__summary" title="Settings"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></summary>
+                            <ul class="nav-group__menu">
+                            <li><a href="../barangay-settings/index.html" title="Barangay Information"><span>Barangay Information</span></a></li>
+                            <li><a href="../blotter-reasons/index.html" title="Blotter Reasons"><span>Blotter Reasons</span></a></li>
+                            <li><a href="../rejection-reasons/index.html" title="Rejection Reasons"><span>Rejection Reasons</span></a></li>
+                            <li><a href="../civil-statuses/index.html" title="Civil Statuses"><span>Civil Statuses</span></a></li>
+                            <li><a href="../religions/index.html" title="Religions"><span>Religions</span></a></li>
+                            <li><a href="../data-retention/index.html" title="Data Retention"><span>Data Retention</span></a></li>
+                            <li><a href="../document-purposes/index.html" title="Document Purposes"><span>Document Purposes</span></a></li>
+                            <li><a href="../document-settings/index.html" title="Fees &amp; Validity"><span>Fees & Validity</span></a></li>
+                            <li><a href="../sitios/index.html" title="Sitios"><span>Sitios</span></a></li>
+                            </ul>
+                        </details>
+                    </li>
+                </ul>
+                <div class="sidebar-footer"><button type="button" class="sidebar-toggle sidebar-toggle--footer" aria-label="Collapse sidebar" title="Collapse sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg><span class="sidebar-toggle__label">Collapse menu</span></button></div>
+            </nav>
+
+            <div class="main-content">
+                <nav class="page-tabs" aria-label="Document Requests"><a href="walkin.html" class="page-tab is-active" aria-current="page">Walk-in Issuance</a><a href="index.html" class="page-tab">Issued Documents</a></nav>
+                <div class="page-header">
+                    <h1>Walk-in Issuance</h1>
+                    <p>Issue a document to someone at the counter. It's issued and printed right away.</p>
+                </div>
+
+                
+                <form method="post" action="controller.php?action=issue_walkin" id="walkin-form" data-warn-unsaved class="form-sections"
+                      data-walkin-form data-search-url="resident-search.php" data-copy-fee="10.00">
+                    <input type="hidden" name="csrf_token" value="demo">
+                    
+                    <!-- 1. WHO -->
+                    <fieldset class="form-section">
+                        <legend>1. Who</legend>
+
+                        <div class="form-group walkin-search">
+                            <label for="resident_search">Search Resident Records</label>
+                            <div class="combobox" data-resident-search>
+                                <input type="text" id="resident_search" class="form-input" autocomplete="off"
+                                       placeholder="Type a name, e.g. dela cruz" role="combobox" aria-expanded="false"
+                                       aria-controls="resident_search_results" aria-autocomplete="list">
+                                <ul id="resident_search_results" class="combobox-options" role="listbox" hidden></ul>
+                            </div>
+                        </div>
+                        <input type="hidden" name="resident_id" id="resident_id" value="">
+
+                        <div class="walkin-picked" data-picked hidden>
+                            <span>Issuing to <strong data-picked-name></strong>
+                                (from Resident Records; details locked)</span>
+                            <button type="button" class="btn btn-secondary btn-sm" data-picked-clear>Not this person / clear</button>
+                        </div>
+                        <p class="walkin-hint" data-manual-hint >
+                            Not in Resident Records? Just type their details below.
+                        </p>
+
+                        <div class="form-section-grid" data-applicant>
+                            <div class="form-group">
+                                <label for="firstname">First name *</label>
+                                <input type="text" id="firstname" name="firstname" class="form-input" maxlength="50" required value="">
+                            </div>
+                            <div class="form-group">
+                                <label for="midname">Middle name</label>
+                                <input type="text" id="midname" name="midname" class="form-input" maxlength="50" value="">
+                            </div>
+                            <div class="form-group">
+                                <label for="lastname">Last name *</label>
+                                <input type="text" id="lastname" name="lastname" class="form-input" maxlength="50" required value="">
+                            </div>
+                            <div class="form-group">
+                                <label for="dob">Date of birth *</label>
+                                <input type="date" id="dob" name="dob" class="form-input" required max="2026-12-23" value="">
+                            </div>
+                                                        <div class="form-group">
+                                <label for="house_no">House no.</label>
+                                <input type="text" id="house_no" name="house_no" class="form-input" maxlength="50" value="">
+                            </div>
+                            <div class="form-group">
+                                <label for="sitio">Sitio *</label>
+                                <select id="sitio" name="sitio" class="form-select" required><option value="">-- Select a sitio --</option><option value="Sitio Aplaya">Sitio Aplaya</option><option value="Sitio Bagong Silang">Sitio Bagong Silang</option><option value="Sitio Centro">Sitio Centro</option><option value="Sitio Hulo">Sitio Hulo</option><option value="Sitio Looban">Sitio Looban</option><option value="Sitio Mabini">Sitio Mabini</option><option value="Sitio Riverside">Sitio Riverside</option></select>                            </div>
+                                                        <div class="form-group" data-docs="Barangay Clearance|Barangay ID" hidden>
+                                <label for="sex">Sex *</label>
+                                <select id="sex" name="sex" class="form-select">
+                                    <option value="">-- Select --</option>
+                                                                            <option value="Male" >Male</option>
+                                                                            <option value="Female" >Female</option>
+                                                                    </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="civil_status">Civil status *</label>
+                                <select id="civil_status" name="civil_status" class="form-select" required>
+                                    <option value="">-- Select --</option>
+                                                                            <option value="Single" >Single</option>
+                                                                            <option value="Married" >Married</option>
+                                                                            <option value="Widowed" >Widowed</option>
+                                                                            <option value="Separated" >Separated</option>
+                                                                            <option value="Annulled" >Annulled</option>
+                                                                    </select>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- 2. DOCUMENT & PURPOSE -->
+                    <fieldset class="form-section">
+                        <legend>2. Document &amp; Purpose</legend>
+                        <div class="form-section-grid">
+                            <div class="form-group">
+                                <label for="doc_type">Document *</label>
+                                <select id="doc_type" name="doc_type" class="form-select" required>
+                                    <option value="">-- Select a document --</option>
+                                                                            <option value="1" data-name="Barangay Clearance"
+                                            >Barangay Clearance</option>
+                                                                            <option value="2" data-name="Certificate of Indigency"
+                                            >Certificate of Indigency</option>
+                                                                            <option value="3" data-name="Certificate of Residency"
+                                            >Certificate of Residency</option>
+                                                                            <option value="4" data-name="Barangay ID"
+                                            >Barangay ID</option>
+                                                                    </select>
+                            </div>
+                            <div>
+                                    <div class="form-group">
+        <label for="purpose_choice">Purpose *</label>
+        <select id="purpose_choice" name="purpose_choice" class="form-select" required data-req-msg="Choose a purpose."
+                data-purpose-select data-doc-select="doc_type">
+            <option value="">-- Select a purpose --</option>
+                                            <optgroup label="Barangay Clearance" data-doc="1">
+                                            <option value="1" >Employment / Job application</option>
+                                            <option value="2" >Business permit</option>
+                                            <option value="3" >Police clearance</option>
+                                            <option value="4" >NBI clearance</option>
+                                            <option value="5" >Loan application</option>
+                                            <option value="6" >Travel / Passport</option>
+                                            <option value="7" >Firearm license</option>
+                                    </optgroup>
+                                            <optgroup label="Certificate of Indigency" data-doc="2">
+                                            <option value="8" >Medical / Hospital assistance</option>
+                                            <option value="9" >Burial assistance</option>
+                                            <option value="10" >Scholarship / Educational assistance</option>
+                                            <option value="11" >Financial assistance (DSWD / AICS)</option>
+                                            <option value="12" >PAO legal assistance</option>
+                                            <option value="13" >PhilHealth</option>
+                                    </optgroup>
+                                            <optgroup label="Certificate of Residency" data-doc="3">
+                                            <option value="14" >School enrollment</option>
+                                            <option value="15" >Scholarship</option>
+                                            <option value="16" >Bank account opening</option>
+                                            <option value="17" >Postal ID / Government ID</option>
+                                            <option value="18" >Voter registration</option>
+                                            <option value="19" >Proof of address</option>
+                                    </optgroup>
+                                            <optgroup label="Barangay ID" data-doc="4">
+                                            <option value="20" >Identification</option>
+                                            <option value="21" >Proof of residency</option>
+                                    </optgroup>
+                        <option value="other" >Other (type it below)</option>
+        </select>
+    </div>
+    <div class="form-group" data-purpose-other>
+        <label for="purpose_other">If Other, type the purpose</label>
+        <input type="text" id="purpose_other" name="purpose_other" class="form-input" data-req-msg="Type the purpose."
+               maxlength="150" value=""
+               placeholder="e.g. requirement for a travel permit">
+    </div>
+                                </div>
+                        </div>
+                        <div class="alert alert-warning walkin-warning" data-dup-warning hidden></div>
+
+                                                <div class="form-section-grid" data-emergency hidden>
+                            <div class="form-group">
+                                <label for="emergency_name">Emergency contact person *</label>
+                                <input type="text" id="emergency_name" name="emergency_name" class="form-input" maxlength="100"
+                                       value="" placeholder="Who to contact in an emergency">
+                            </div>
+                            <div class="form-group">
+                                <label for="emergency_contact">Contact number *</label>
+                                <input type="tel" id="emergency_contact" name="emergency_contact" class="form-input" maxlength="11" minlength="11"
+                                       inputmode="numeric" pattern="[0-9]{11}" title="11 digits, e.g. 09171234567"
+                                       value="" placeholder="e.g. 09171234567">
+                            </div>
+                        </div>
+
+                                            </fieldset>
+
+                    <!-- 3. COPIES & PAYMENT -->
+                    <fieldset class="form-section">
+                        <legend>3. Copies &amp; Payment</legend>
+                        <div class="form-section-grid">
+                            <div class="form-group">
+                                <label for="copies">Copies *</label>
+                                <input type="number" id="copies" name="copies" class="form-input" min="1" max="10" step="1" required value="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="amount">Amount to collect</label>
+                                <output id="amount" class="walkin-amount" for="copies" aria-live="polite">₱10.00</output>
+                            </div>
+                            <div class="form-group">
+                                <label for="payment_type">Payment Method *</label>
+                                <select id="payment_type" name="payment_type" class="form-select" required>
+                                                                            <option value="4" data-online="0" selected>Cash</option>
+                                                                            <option value="1" data-online="1" >E-Wallet</option>
+                                                                            <option value="2" data-online="1" >Bank Transfer</option>
+                                                                    </select>
+                                <small class="text-muted" data-pay-help>Cash is recorded at the counter. E-Wallet or Bank Transfer shows a PayMongo QR code that the resident pays on their phone, and the document is issued once the payment goes through.</small>
+                            </div>
+                        </div>
+                        <p class="walkin-total" data-expected>₱10.00 per copy, set by the Chairman under Fees &amp; Validity.</p>
+                    </fieldset>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" data-walkin-submit data-confirm-label="Issue the document" data-confirm-title="Issue &amp; Print" data-confirm="Issue this document now? It is numbered, the amount collected is recorded in Revenue Records, and it cannot be undone (it can only be revoked).">Issue &amp; Print</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../../../assets/js/ui.js"></script>
+</body>
+</html>

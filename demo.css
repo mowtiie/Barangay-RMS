@@ -1,0 +1,9 @@
+
+.demo-bar { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: center; padding: 8px 16px;
+    background: #fde68a; color: #1f2937; font: 600 13px/1.5 system-ui, sans-serif; text-align: center; }
+.demo-bar a { color: #1e3a8a; text-decoration: underline; }
+#demo-note { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 100000;
+    max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 8px; background: #111827; color: #fff;
+    font: 14px/1.4 system-ui, sans-serif; opacity: 0; pointer-events: none; transition: opacity .2s; }
+#demo-note.on { opacity: 1; }
+@media print { .demo-bar, #demo-note { display: none !important; } }

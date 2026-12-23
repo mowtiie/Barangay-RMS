@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow"><script src="../../../../demo.js"></script><link rel="stylesheet" href="../../../../demo.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Staff Account | Barangay Balibago, Lian RMS</title>
+    <script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="../../../../assets/css/base.css">
+    <link rel="stylesheet" href="../../../../assets/css/components.css">
+    <link rel="stylesheet" href="../../../../assets/css/layout.css">
+</head>
+<body><div class="demo-bar"><span>Read-only demo with made-up data. A student project, not the official barangay website.</span><a href="../../../../index.html">Switch role</a><a href="https://github.com/mowtiie/Barangay-RMS">Source code</a></div>
+    <div class="admin-container">
+            <header class="navbar navbar--staff">
+        <a href="../profile/index.html" class="resident-navbar-brand">
+            <img class="navbar-logo" src="../../../../assets/images/icons/icon-192.png" alt="" width="40" height="40">
+            <span class="resident-navbar-brand-text">
+                <span class="resident-navbar-brand-name">Barangay Balibago, Lian</span>
+                <span class="resident-navbar-brand-sub">Records Management System</span>
+            </span>
+        </a>
+        <nav class="navbar-menu">
+                        <a href="../profile/index.html" class="navbar-identity">demo.admin</a>
+            <a href="../../../../index.html">Log out</a>
+        </nav>
+        <button class="hamburger" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </header>
+        
+        <div class="admin-layout">
+                        <nav class="sidebar sidebar--staff" aria-label="Main menu">
+                <script>(function(){try{if(localStorage.getItem('sidebar:collapsed')==='1'||matchMedia('(min-width:768px) and (max-width:1023.98px)').matches){document.currentScript.parentElement.classList.add('sidebar-collapsed');}}catch(e){}})();</script>
+                <ul class="sidebar-menu">
+                    <li><a href="../reports/audit-trail.html" title="Audit Trail: A record of who did what and when, for troubleshooting and oversight."><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Audit Trail</span></a></li>
+                    <li class="nav-group">
+                        <details class="nav-group__details" data-group="utilities" open>
+                            <summary class="nav-group__summary" title="Utilities"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Utilities</span></summary>
+                            <ul class="nav-group__menu">
+                            <li><a href="../utilities/backup-restore.html" title="Backup &amp; Restore"><span>Backup & Restore</span></a></li>
+                            <li><a href="../permissions/index.html" title="Role Permissions"><span>Role Permissions</span></a></li>
+                            <li><a href="index.html" class="active" aria-current="page" title="Staff Accounts"><span>Staff Accounts</span></a></li>
+                            </ul>
+                        </details>
+                    </li>
+                </ul>
+                <div class="sidebar-footer"><button type="button" class="sidebar-toggle sidebar-toggle--footer" aria-label="Collapse sidebar" title="Collapse sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg><span class="sidebar-toggle__label">Collapse menu</span></button></div>
+            </nav>
+
+            <div class="main-content">
+                <p><a href="index.html" class="back-link">&larr; Back to list</a></p>
+
+                <div class="page-header">
+                    <h1>Add Staff Account</h1>
+                </div>
+
+                
+<form method="post" action="controller.php?action=add" data-warn-unsaved enctype="multipart/form-data" id="user-form" class="form-grid">
+    <input type="hidden" name="csrf_token" value="demo">
+    <div class="form-group">
+        <label for="fname">First Name *</label>
+        <input
+            type="text"
+            id="fname"
+            name="fname"
+            class="form-input"
+            value=""
+            required
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="mname">Middle Name</label>
+        <input
+            type="text"
+            id="mname"
+            name="mname"
+            class="form-input"
+            value=""
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="lname">Last Name *</label>
+        <input
+            type="text"
+            id="lname"
+            name="lname"
+            class="form-input"
+            value=""
+            required
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="email">Email *</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-input"
+            value=""
+            required
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="username">Username *</label>
+        <input
+            type="text"
+            id="username"
+            name="username"
+            class="form-input"
+            value=""
+            minlength="4"
+            required
+        >
+        <small class="text-muted">At least 4 characters.</small>
+    </div>
+
+    <div class="form-group">
+        <label for="contact_no">Contact Number</label>
+        <input
+            type="text"
+            id="contact_no"
+            name="contact_no"
+            class="form-input"
+            value=""
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="profile_pic">Photo</label>
+                <input type="file" id="profile_pic" name="profile_pic" class="form-input" accept="image/jpeg,image/png,image/webp" data-image-preview>
+        <small class="text-muted">JPG, PNG or WebP, up to 5MB. Shown on this account's navbar chip and profile page.</small>
+    </div>
+
+    <div class="form-group">
+        <label for="password">Temporary password *</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-input"
+            minlength="8"
+            autocomplete="new-password"
+            required        >
+        <small class="text-muted">8 to 64 characters, with an uppercase letter, a lowercase letter, a number and a symbol. The person must choose their own at first login. Hand it over privately, never in a group chat.</small>
+    </div>
+
+    <div class="form-group">
+        <label for="password_confirm">Confirm Password *</label>
+        <input
+            type="password"
+            id="password_confirm"
+            name="password_confirm"
+            class="form-input"
+            minlength="8"
+            autocomplete="new-password"
+            required        >
+    </div>
+
+        <div class="form-group">
+        <label for="user_access">Role *</label>
+                <select id="user_access" name="user_access" class="form-select" required>
+            <option value="">-- Select Role --</option>
+                            <option value="1" >
+                    System Administrator                </option>
+                            <option value="2" >
+                    Barangay Secretary                </option>
+                            <option value="3" >
+                    Barangay Chairman                </option>
+                            <option value="4" >
+                    Barangay Health Worker                </option>
+                    </select>
+            </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save User</button>
+        <a href="index.html" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+<script>
+document.getElementById('user-form').addEventListener('submit', function (e) {
+    var password = document.getElementById('password').value;
+    var confirm = document.getElementById('password_confirm').value;
+
+    // Blank + blank is allowed on edit (means "keep current password").
+    if (password === '' && confirm === '') {
+        return;
+    }
+    if (password !== confirm) {
+        e.preventDefault();
+        alert('Password and confirmation do not match.');
+        return;
+    }
+    if (password.length < 8) {
+        e.preventDefault();
+        alert('Password must be at least 8 characters.');
+    }
+});
+</script>
+
+
+                            </div>
+        </div>
+    </div>
+
+    <script src="../../../../assets/js/ui.js"></script>
+</body>
+</html>
