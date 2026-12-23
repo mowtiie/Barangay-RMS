@@ -43,3 +43,7 @@ Pass `--apply` (or `--yes` for the seeder) to make changes.
 If a script belongs in a different folder, move it with `git mv` and fix the
 `require_once __DIR__ . '/../../...'` lines at its top (the project root is two
 levels up from `scripts/<folder>/`).
+
+## Static demo
+
+`python scripts/demo/build-static-demo.py <empty folder>` builds the read-only demo from the last commit (MySQL must be running). To update https://mowtiie.github.io/Barangay-RMS/, commit that folder as the `gh-pages` branch.

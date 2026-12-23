@@ -8,6 +8,8 @@ A web system that keeps a barangay's census records and lets residents request d
 
 Sample data. [More screenshots](docs/SCREENSHOTS.md)
 
+**[Try the live demo](https://mowtiie.github.io/Barangay-RMS/):** browse the system as a visitor, a resident or any staff role. It is read-only.
+
 ## Features
 
 - Barangay documents issued online, each copy verifiable by QR code
