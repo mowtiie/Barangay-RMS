@@ -1,1 +1,78 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Demo: Barangay Balibago, Lian</title><style>body{margin:0;background:#f3f4f6;color:#1f2937;font:16px/1.6 system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:48px 20px}h1{line-height:1.25;color:#1e3a8a}ul{list-style:none;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}li a{display:block;height:100%;box-sizing:border-box;padding:16px 20px;background:#fff;border:1px solid #d1d5db;border-radius:12px;color:inherit;text-decoration:none}li a:hover,li a:focus{border-color:#1e3a8a}li strong{display:block;color:#1e3a8a}small{color:#4b5563}a{color:#1e3a8a}</style></head><body><main><h1>Barangay Balibago, Lian<br>Census Records and E-Services Portal</h1><p>A read-only demo of a BSIT capstone project. Choose who to explore as.</p><ul><li><a href="public/modules/resident/index.html"><strong>Public visitor</strong>The website before signing in.</a></li><li><a href="resident/modules/resident/profile/index.html"><strong>Resident</strong>Documents, court reservation, census and household.</a></li><li><a href="chairman/modules/admin/profile/index.html"><strong>Barangay Chairman</strong>Records, reports and barangay settings.</a></li><li><a href="secretary/modules/admin/profile/index.html"><strong>Barangay Secretary</strong>Daily records, documents and verification.</a></li><li><a href="bhw/modules/admin/profile/index.html"><strong>Health Worker</strong>Census rounds, field work and households.</a></li><li><a href="admin/modules/admin/profile/index.html"><strong>System Administrator</strong>Accounts, permissions, backup and audit trail.</a></li></ul><p>All names and records are made up. Nothing is saved or sent: signing in, saving, searching and payment are switched off. This is not the official barangay website.</p><p><a href="https://github.com/mowtiie/Barangay-RMS">Source code and setup</a></p><p><small>Home page photo: <a href="https://commons.wikimedia.org/wiki/File:Cebu_City_Hall_Cebu_Philippines.jpg">Wikimedia Commons</a> (CC BY-SA 4.0), a placeholder, not the barangay.</small></p></main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Read-only demo of a census records and e-services system, a BSIT capstone project.">
+<title>Demo: Barangay Balibago, Lian</title>
+<link rel="icon" href="assets/images/seal-placeholder.svg">
+<link rel="preload" href="start/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="start/start.css">
+<script>document.documentElement.className = 'js';</script>
+<script src="start/start.js" defer></script>
+</head>
+<body>
+<main class="switcher">
+    <header class="intro">
+        <p class="place"><img src="assets/images/seal-placeholder.svg" alt="" width="52" height="52">Barangay Balibago, Lian</p>
+        <h1>Census Records and E-Services Portal</h1>
+        <p>Staff keep the barangay's census records, and residents request documents and reserve the court online. Choose a role to see what that person sees.</p>
+        <p class="notice">A read-only demo with made-up data. Not the official barangay website.</p>
+    </header>
+    <h2 class="role"><button type="button" data-role="chairman" aria-expanded="true" aria-controls="view-chairman">Barangay Chairman</button></h2>
+    <section class="view open" id="view-chairman" aria-label="Barangay Chairman">
+        <a class="shot" href="chairman/modules/admin/profile/index.html" tabindex="-1" aria-hidden="true"><img src="start/chairman.webp" alt="" width="1280" height="800" loading="lazy"></a>
+        <p>Oversees the barangay's records and reports, and sets fees, data retention, the document signature and census rounds.</p>
+        <a class="go" href="chairman/modules/admin/profile/index.html">Explore as Barangay Chairman</a>
+    </section>
+    <h2 class="role"><button type="button" data-role="secretary" aria-expanded="true" aria-controls="view-secretary">Barangay Secretary</button></h2>
+    <section class="view open" id="view-secretary" aria-label="Barangay Secretary">
+        <a class="shot" href="secretary/modules/admin/profile/index.html" tabindex="-1" aria-hidden="true"><img src="start/secretary.webp" alt="" width="1280" height="800" loading="lazy"></a>
+        <p>Runs the daily work: resident, household and blotter records, issued documents, verification and announcements.</p>
+        <a class="go" href="secretary/modules/admin/profile/index.html">Explore as Barangay Secretary</a>
+    </section>
+    <h2 class="role"><button type="button" data-role="bhw" aria-expanded="true" aria-controls="view-bhw">Barangay Health Worker</button></h2>
+    <section class="view open" id="view-bhw" aria-label="Barangay Health Worker">
+        <a class="shot" href="bhw/modules/admin/profile/index.html" tabindex="-1" aria-hidden="true"><img src="start/bhw.webp" alt="" width="1280" height="800" loading="lazy"></a>
+        <p>Goes house to house during a census round, records visits and updates households, with limited access to resident details.</p>
+        <a class="go" href="bhw/modules/admin/profile/index.html">Explore as a Health Worker</a>
+    </section>
+    <h2 class="role"><button type="button" data-role="admin" aria-expanded="true" aria-controls="view-admin">System Administrator</button></h2>
+    <section class="view open" id="view-admin" aria-label="System Administrator">
+        <a class="shot" href="admin/modules/admin/profile/index.html" tabindex="-1" aria-hidden="true"><img src="start/admin.webp" alt="" width="1280" height="800" loading="lazy"></a>
+        <p>Manages staff accounts, role permissions and backups, and cannot open any resident record.</p>
+        <a class="go" href="admin/modules/admin/profile/index.html">Explore as System Administrator</a>
+    </section>
+    <h2 class="role"><button type="button" data-role="resident" aria-expanded="true" aria-controls="view-resident">Resident</button></h2>
+    <section class="view open" id="view-resident" aria-label="Resident">
+        <a class="shot" href="resident/modules/resident/profile/index.html" tabindex="-1" aria-hidden="true"><img src="start/resident.webp" alt="" width="1280" height="800" loading="lazy"></a>
+        <p>Requests documents, reserves the barangay court, answers the census and manages their own profile.</p>
+        <a class="go" href="resident/modules/resident/profile/index.html">Explore as a resident</a>
+    </section>
+    <h2 class="role"><button type="button" data-role="public" aria-expanded="true" aria-controls="view-public">Public visitor</button></h2>
+    <section class="view open" id="view-public" aria-label="Public visitor">
+        <a class="shot" href="public/modules/resident/index.html" tabindex="-1" aria-hidden="true"><img src="start/public.webp" alt="" width="1280" height="800" loading="lazy"></a>
+        <p>Reads announcements, learns about the barangay and checks that a document is genuine, without an account.</p>
+        <a class="go" href="public/modules/resident/index.html">Explore as a public visitor</a>
+    </section>
+</main>
+
+<section class="built" aria-labelledby="built-title">
+    <h2 id="built-title">How it was built</h2>
+    <dl>
+        <div><dt>No framework</dt><dd>PHP 8, MariaDB, and plain HTML, CSS and JavaScript, with no build step.</dd></div>
+        <div><dt>Access by role</dt><dd>The server checks permissions on every page, not just which links are shown.</dd></div>
+        <div><dt>Online payment</dt><dd>Documents and court bookings are paid through PayMongo, tested in its test mode.</dd></div>
+        <div><dt>Tested end to end</dt><dd>333 automated tests drive a throwaway copy of the system over HTTP.</dd></div>
+    </dl>
+    <p><a href="https://github.com/mowtiie/Barangay-RMS">Read the source code and setup guide</a></p>
+</section>
+
+<footer>
+    <p>Built by <a href="https://github.com/mowtiie">mowtiie</a> and team as a BSIT capstone project at STI College Balayan, 2026.</p>
+    <p>In this demo, signing in, saving, searching and payment are switched off. Nothing you type is saved or sent.</p>
+    <p>Home page photo from <a href="https://commons.wikimedia.org/wiki/File:Cebu_City_Hall_Cebu_Philippines.jpg">Wikimedia Commons</a> (CC BY-SA 4.0), a placeholder and not the barangay. Typeface: <a href="start/OFL.txt">Overpass</a>.</p>
+</footer>
+</body>
+</html>
