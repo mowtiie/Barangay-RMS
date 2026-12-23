@@ -238,7 +238,7 @@ function id_screen_text_checks(?string $text, array $claim, ?PDO $pdo): array
     $checks = [];
     $number = null;
 
-    $real = array_filter($words, fn($w) => strlen($w) >= 3 && !ctype_digit($w));
+    $real = array_unique(array_filter($words, fn($w) => strlen($w) >= 3 && !ctype_digit($w)));
     if (count($real) < ID_SCREEN_MIN_WORDS) {
         $checks[] = id_screen_check('C4', $label['C4'], 'fail', 'No readable text was found in the picture.');
         foreach (['C5', 'C6', 'C10'] as $k) {
@@ -302,7 +302,14 @@ function id_screen_text_checks(?string $text, array $claim, ?PDO $pdo): array
             : id_screen_check('C10', $label['C10'], 'fail', 'The birth date in the census record was not found on the ID.');
     }
 
-    return ['checks' => $checks, 'refuse' => false, 'idnum_hash' => $number !== null ? id_screen_number_hash($number) : null];
+    // Nothing on the picture ties it to an ID: no ID wording of any type, no ID number, neither typed name.
+    $id_wording = ($keywords && array_filter($keywords, fn($k) => id_screen_phrase_in($k, $words))) || id_screen_other_type($words, $type) !== null;
+    $refuse = !$id_wording && $number === null && count($missing) === 2;
+    if ($refuse) {
+        $checks[0] = id_screen_check('C4', $label['C4'], 'fail', 'No ID wording, ID number or the name you typed was found in the picture.');
+    }
+
+    return ['checks' => $checks, 'refuse' => $refuse, 'idnum_hash' => $number !== null ? id_screen_number_hash($number) : null];
 }
 
 /**
