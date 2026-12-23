@@ -135,7 +135,7 @@ $peso = fn (float $n): string => number_format($n, 2, '.', '');
                 <details class="fees-help">
                     <summary>How these settings work</summary>
                     <ul>
-                        <li><strong>Fees apply online and at the counter.</strong> Online, the resident pays through PayMongo. Walk-in Issuance charges the fee per copy, and staff can change or waive it there with a reason.</li>
+                        <li><strong>Online and counter fees are separate.</strong> Online, the resident pays the document's fee through PayMongo. At the counter, Walk-in Issuance charges the walk-in fee per copy, which staff cannot change or waive.</li>
                         <li><strong>₱0 means free.</strong> A free document is issued online right away and still logged in Revenue Records, with no payment collected.</li>
                         <li><strong>PayMongo's minimum is ₱<?= esc(peso_plain($paymongo_min)) ?>.</strong> A document with a fee between ₱0.01 and ₱<?= esc(peso_plain($paymongo_min - 0.01)) ?> can't be requested online, only at the barangay hall. A court fee under the minimum turns off online court booking.</li>
                         <li><strong>Validity</strong> is how long an issued document stays good for its purpose. It's printed on the document and checked on the public QR verification page. A change applies only to documents issued <strong>after</strong> you save; ones already issued keep the period they were issued with.</li>

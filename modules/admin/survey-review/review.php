@@ -234,10 +234,8 @@ $message = get_message();
 
                 <?php if ($is_pending && !$can_decide): ?>
                     <div class="alert alert-info">
-                        This submission is still pending. A Barangay Secretary or the
-                        System Administrator reviews and finalizes census submissions 
-                        your role collects census data but does not merge it into
-                        Resident Records.
+                        This submission is still pending. The Barangay Secretary or Chairman reviews and finalizes census submissions.
+                        Your role collects census data but does not merge it into Resident Records.
                     </div>
                 <?php elseif ($is_pending): ?>
                     <div class="card">

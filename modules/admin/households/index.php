@@ -215,7 +215,7 @@ $message = get_message();
                         ['label' => 'Edit', 'href' => 'form.php?id={id}'],
                         ['label' => 'Members', 'href' => 'view-members.php?id={id}'],
                     ],
-                    'bulk'   => [
+                    'bulk'   => has_permission('households.archive') ? [
                         [
                             'label'       => 'Archive',
                             'form_action' => 'controller.php?action=bulk_archive',
@@ -223,7 +223,7 @@ $message = get_message();
                             'noun'        => 'household',
                             'verb'        => 'Archive',
                         ],
-                    ],
+                    ] : [],
                 ]); ?>
 
                 <div class="table-container">
