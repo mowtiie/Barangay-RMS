@@ -1,89 +1,49 @@
 # Barangay Balibago, Lian: Census Records and E-Services Portal
 
-A web-based Census Record Management System with an E-Services Portal for Barangay Balibago, Lian, Batangas. It replaces paper census records with a searchable system and lets residents complete common barangay transactions online.
+A web system that keeps a barangay's census records and lets residents request documents and reserve the court online. It was built for Barangay Balibago, Lian, Batangas, as a BSIT capstone project at STI College Balayan (2026).
 
-BSIT capstone project, STI College Balayan (2026).
-
-![Public home page](docs/screenshots/home.png)
-
-## What it does
-
-**Residents Portal** (public)
-
-- Register with a government ID, which staff verify before the account gets full access
-- Request a Barangay Clearance, Certificate of Indigency, Certificate of Residency or Barangay ID, issued on the spot when free or as soon as payment goes through
-- Reserve the barangay court and pay online
-- Take the census and report household members
-- Read announcements, ask the rule-based FAQ assistant, and check any issued document by its QR code
-
-**Record Management System** (staff)
-
-- Resident, household, blotter, dispute and barangay employee records
-- Census review with duplicate detection, one-time census rounds, field work and the quarterly Community Based Monitoring Report
-- Walk-in registration and walk-in document issuance
-- Fees, revenue and payment acknowledgements
-- Population, voter, vaccination, employment, education, household, senior citizen, deceased resident, blotter and audit trail reports, with CSV and print export
-- Staff accounts, a role permission matrix, encrypted backup and restore, and configurable data retention
-
-## Screenshots
-
-| Court reservation | Resident records |
+| Residents Portal | Record Management System |
 |---|---|
-| ![Court reservation calendar](docs/screenshots/court.png) | ![Resident records list](docs/screenshots/residents.png) |
+| ![Public home page](docs/screenshots/home.png) | ![Resident records list](docs/screenshots/residents.png) |
 
-| Document request | Census reports |
-|---|---|
-| ![Document request](docs/screenshots/documents.png) | ![Household composition report](docs/screenshots/report.png) |
+Sample data. [More screenshots](docs/SCREENSHOTS.md)
 
-All names and records shown are made-up sample data.
+## Features
 
-## Roles
+- Barangay documents issued online, each copy verifiable by QR code
+- Court reservations with online payment
+- Census submissions, review, rounds and household field work
+- Resident, household and blotter records, with printable reports
+- Role permissions, audit trail, encrypted backups and data retention
 
-| Role | Scope |
-|---|---|
-| Barangay Chairman | Everything the Secretary does, plus employee records, audit trail, fees, data retention and census rounds |
-| Barangay Secretary | Records, verification, census review, documents, reservations, announcements and reports |
-| Barangay Health Worker | Census data collection and household field work |
-| System Administrator | IT only: staff accounts, permissions, backup and restore, audit trail. No access to resident records |
-| Resident | The public portal |
+[Full feature list and roles](docs/FEATURES.md)
 
-Every page and endpoint checks permissions on the server.
+## Built with
 
-## Tech stack
-
-- PHP 8 (no framework, no Composer), MySQL or MariaDB through PDO
-- Plain HTML, CSS and JavaScript, no build step
-- PayMongo (payments), Semaphore (SMS), SMTP via PHPMailer (email), all optional and off until configured
+PHP 8, MySQL or MariaDB, and plain HTML, CSS and JavaScript. No framework or build step. PayMongo, SMS and email are optional.
 
 ## Quick start
 
-Requires XAMPP, or Apache with PHP 8 and MariaDB.
+With XAMPP, or Apache, PHP 8 and MariaDB. Clone into the web root (`htdocs` in XAMPP):
 
 ```bash
 git clone https://github.com/mowtiie/Barangay-RMS.git
 cd Barangay-RMS
 cp .env.example .env                                      # set the database name and password
-php scripts/setup/setup-database.php --apply              # create the database and permissions
-php scripts/setup/create-admin.php                        # the first System Administrator
-php scripts/seed/seed-demo-data.php --mode=mock --yes     # optional: sample accounts and records
+php scripts/setup/setup-database.php --apply              # create the database
+php scripts/seed/seed-demo-data.php --mode=mock --yes     # sample accounts and records
 ```
 
-The seeder prints the demo passwords once. Set `OTP_ENABLED=0` in `.env` to sign in locally without a mail server. Then open the project in your browser; staff sign in at `/staff`. Full instructions are in [docs/guides/SETUP.md](docs/guides/SETUP.md).
-
-## Tests
-
-`tests/` holds end-to-end suites that run against a throwaway copy of the app and database: 333 functions and scenarios, 2,101 runs. See [tests/README.md](tests/README.md). They expect a Windows XAMPP install.
-
-## Security and privacy
-
-The system handles personal data under the Data Privacy Act of 2012 (RA 10173): role-based access, prepared statements, CSRF protection, output escaping, one-time login codes, an audit trail, and scheduled deletion of personal data. It is an academic project and has not had an independent security review. Review it, and keep PHP patched, before using it with real data.
+The last command prints the demo passwords once. Set `OTP_ENABLED=0` in `.env` to sign in without a mail server. Staff sign in at `/staff`.
 
 ## Documentation
 
-See [docs/](docs/README.md): functional spec, database schema, setup, deployment and testing guides.
+[Features](docs/FEATURES.md) · [Setup](docs/guides/SETUP.md) · [Deployment](docs/guides/DEPLOYMENT_GUIDE.md) · [Settings](docs/guides/ENV.md) · [Tests](tests/README.md) · [All docs](docs/README.md)
 
-## Credits and license
+## Privacy
 
-Built by the proponents as their capstone project.
+The system handles personal data under the Data Privacy Act of 2012 (RA 10173). It is an academic project without an independent security review, so review it before using real data.
 
-All rights reserved, see [LICENSE](LICENSE). It bundles PHPMailer (LGPL 2.1), php-qrcode (MIT) and Quill (BSD 3-Clause). The home page photo is a placeholder from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cebu_City_Hall_Cebu_Philippines.jpg), CC BY-SA 4.0, and is not a photo of the barangay.
+## License
+
+All rights reserved. See [LICENSE](LICENSE) for this and the bundled third-party parts. The home page photo is a placeholder from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cebu_City_Hall_Cebu_Philippines.jpg) (CC BY-SA 4.0), not a photo of the barangay.

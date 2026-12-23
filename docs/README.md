@@ -2,6 +2,8 @@
 
 | File | What it is |
 |---|---|
+| [`FEATURES.md`](FEATURES.md) | What the system does and who can use it, on one page. |
+| [`SCREENSHOTS.md`](SCREENSHOTS.md) | What it looks like. |
 | [`MODULE_SPEC.md`](MODULE_SPEC.md) | The functional spec, module by module, with dated revisions. |
 | [`DATABASE_SCHEMA.sql`](DATABASE_SCHEMA.sql) | The database schema and data dictionary. `scripts/setup/setup-database.php` imports it. |
 
