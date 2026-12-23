@@ -469,7 +469,9 @@ function seed_mock_bulk(PDO $pdo, int $n, array $staff, int $mock_res): array
         elseif ($i % 8 === 6) { $state = 'Expired'; }
         elseif (!$past && $i % 5 === 4) { $state = 'Pending Payment'; }
         else { $state = 'Confirmed'; }
-        $created = date('Y-m-d H:i:s', strtotime($date) - mk_rnd(2, 10) * 86400);
+        // Never later than 3 days ago, so the payment, cancellation and refund that follow are not dated in the future.
+        $created_ts = min(strtotime($date) - mk_rnd(2, 10) * 86400, $now - 3 * 86400);
+        $created = date('Y-m-d H:i:s', $state === 'Pending Payment' ? $now - 600 : $created_ts);
         $confirmed = in_array($state, ['Confirmed', 'Cancelled'], true) ? date('Y-m-d H:i:s', strtotime($created) + 600) : null;
         $cancel_reason = $cancelled_by = $cancelled_at = $refund = $refunded_at = $refunded_by = $refund_note = null;
         if ($state === 'Cancelled') {

@@ -274,9 +274,11 @@ def run():
 
     def rev_total(i):
         def f():
-            r = sec.get('/modules/admin/revenue/index.php?from=2026-01-01&to=2026-12-31')
+            start, end = sql('select curdate() - interval 30 day, curdate()')[0]
+            r = sec.get('/modules/admin/revenue/index.php?from=%s&to=%s' % (start, end))
             t = html.unescape(re.sub(r'<[^>]+>', ' ', r.text))
-            db_total = float(sql1('select coalesce(sum(amount),0) from transactions') or 0) + float(sql1('select coalesce(sum(amount),0) from court_reservation_transactions') or 0)
+            sources = [('transactions', 'transac_date', 'amount'), ('court_reservation_transactions', 'transac_date', 'amount'), ('blotters', 'fee_paid_at', 'fee_amount')]
+            db_total = sum(float(sql1("select coalesce(sum(%s),0) from %s where date(%s) between '%s' and '%s'" % (amount, table, day, start, end)) or 0) for table, day, amount in sources)
             m = re.findall(r'Total \([^)]*\)\s*₱([\d,]+\.\d{2})', t)
             shown = [float(x.replace(',', '')) for x in m]
             return any(abs(s - db_total) < 0.01 for s in shown), 'total shown %s, database %s' % (shown, db_total)
