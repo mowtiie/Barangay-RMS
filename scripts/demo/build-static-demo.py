@@ -32,16 +32,24 @@ REPO = 'https://github.com/mowtiie/Barangay-RMS'
 SITE_PATH = '/Barangay-RMS/'
 VARIANTS = 30
 
+# In the order the start page lists them; the first one is shown there first.
+ROLES = [
+    ('chairman', 'Barangay Chairman', 'Barangay Chairman', 'demo.chairman',
+     "Oversees the barangay's records and reports, and sets fees, data retention, the document signature and census rounds."),
+    ('secretary', 'Barangay Secretary', 'Barangay Secretary', 'demo.secretary',
+     'Runs the daily work: resident, household and blotter records, issued documents, verification and announcements.'),
+    ('bhw', 'Barangay Health Worker', 'a Health Worker', 'demo.bhw',
+     'Goes house to house during a census round, records visits and updates households, with limited access to resident details.'),
+    ('admin', 'System Administrator', 'System Administrator', 'demo.admin',
+     'Manages staff accounts, role permissions and backups, and cannot open any resident record.'),
+    ('resident', 'Resident', 'a resident', 'juan.delacruz',
+     'Requests documents, reserves the barangay court, answers the census and manages their own profile.'),
+    ('public', 'Public visitor', 'a public visitor', None,
+     'Reads announcements, learns about the barangay and checks that a document is genuine, without an account.'),
+]
 HOME = 'modules/resident/index.php'
 STAFF_LOGIN = 'modules/admin/login.php'
-ROLES = [
-    ('public', 'Public visitor', 'The website before signing in.', None, HOME),
-    ('resident', 'Resident', 'Documents, court reservation, census and household.', 'juan.delacruz', None),
-    ('chairman', 'Barangay Chairman', 'Records, reports and barangay settings.', 'demo.chairman', None),
-    ('secretary', 'Barangay Secretary', 'Daily records, documents and verification.', 'demo.secretary', None),
-    ('bhw', 'Health Worker', 'Census rounds, field work and households.', 'demo.bhw', None),
-    ('admin', 'System Administrator', 'Accounts, permissions, backup and audit trail.', 'demo.admin', None),
-]
+START = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'start')
 PUBLIC_SEEDS = ['modules/verify-document.php', 'modules/resident/register.php', 'modules/resident/login-page.php']
 SKIP = re.compile(r'(logout|controller\.php|backup-download|undo\.php|sw\.js|resident-search|-feed\.php|stream|\.sql)', re.I)
 SKIP_PARAMS = {'sort', 'dir', 'q', 'export', 'format', 'login', 'from', 'to'}
@@ -323,32 +331,31 @@ def write_pages(role, pages, resources, out):
             f.write(text)
 
 
-def simple_page(title, body, base=''):
-    return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">'
-            '<meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title><style>'
-            'body{margin:0;background:#f3f4f6;color:#1f2937;font:16px/1.6 system-ui,sans-serif}'
-            'main{max-width:760px;margin:0 auto;padding:48px 20px}h1{line-height:1.25;color:#1e3a8a}'
-            'ul{list-style:none;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}'
-            'li a{display:block;height:100%%;box-sizing:border-box;padding:16px 20px;background:#fff;border:1px solid #d1d5db;'
-            'border-radius:12px;color:inherit;text-decoration:none}li a:hover,li a:focus{border-color:#1e3a8a}'
-            'li strong{display:block;color:#1e3a8a}small{color:#4b5563}a{color:#1e3a8a}'
-            '</style></head><body><main>%s</main></body></html>') % (title, body)
+def fill(name, values):
+    with open(os.path.join(START, name), encoding='utf-8') as f:
+        text = f.read()
+    for key, value in values.items():
+        text = text.replace('{{%s}}' % key, value)
+    return text
+
+
+def role_block(key, label, phrase, text, landing):
+    return ('    <h2 class="role"><button type="button" data-role="%(key)s" aria-expanded="true" aria-controls="view-%(key)s">'
+            '%(label)s</button></h2>\n'
+            '    <section class="view open" id="view-%(key)s" aria-label="%(label)s">\n'
+            '        <a class="shot" href="%(href)s" tabindex="-1" aria-hidden="true">'
+            '<img src="start/%(key)s.webp" alt="" width="1280" height="800" loading="lazy"></a>\n'
+            '        <p>%(text)s</p>\n'
+            '        <a class="go" href="%(href)s">Explore as %(phrase)s</a>\n'
+            '    </section>') % {'key': key, 'label': label, 'phrase': phrase, 'text': text, 'href': landing}
 
 
 def write_shell(landings, out):
-    cards = ''.join('<li><a href="%s"><strong>%s</strong>%s</a></li>' % (landings[r], label, text)
-                    for r, label, text, _, _ in ROLES)
-    body = ('<h1>Barangay Balibago, Lian<br>Census Records and E-Services Portal</h1>'
-            '<p>A read-only demo of a BSIT capstone project. Choose who to explore as.</p><ul>%s</ul>'
-            '<p>All names and records are made up. Nothing is saved or sent: signing in, saving, searching and '
-            'payment are switched off. This is not the official barangay website.</p>'
-            '<p><a href="%s">Source code and setup</a></p><p><small>Home page photo: '
-            '<a href="https://commons.wikimedia.org/wiki/File:Cebu_City_Hall_Cebu_Philippines.jpg">Wikimedia Commons</a>'
-            ' (CC BY-SA 4.0), a placeholder, not the barangay.</small></p>') % (cards, REPO)
+    shutil.copytree(START, os.path.join(out, 'start'), ignore=shutil.ignore_patterns('*.html'))
+    roles = '\n'.join(role_block(key, label, phrase, text, landings[key]) for key, label, phrase, _, text in ROLES)
     files = {
-        'index.html': simple_page('Demo: Barangay Balibago, Lian', body),
-        '404.html': simple_page('Not in the demo', '<h1>That page is not part of the demo</h1>'
-                                '<p><a href="%sindex.html">Back to the start</a></p>' % SITE_PATH),
+        'index.html': fill('index.html', {'roles': roles, 'repo': REPO}),
+        '404.html': fill('404.html', {'base': SITE_PATH}),
         'demo.js': DEMO_JS, 'demo.css': DEMO_CSS, '.nojekyll': '',
         'robots.txt': 'User-agent: *\nDisallow: /\n',
     }
@@ -379,8 +386,9 @@ def main():
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
         landings, assets = {}, set()
-        for role, _, _, user, start in ROLES:
+        for role, _, _, user, _ in ROLES:
             session = Session(base)
+            start = HOME
             if user:
                 start = session.login(user)
             seeds = [start] + (PUBLIC_SEEDS if role == 'public' else [])

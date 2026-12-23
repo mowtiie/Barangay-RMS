@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Read-only demo of a census records and e-services system, a BSIT capstone project.">
+<title>Demo: Barangay Balibago, Lian</title>
+<link rel="icon" href="assets/images/seal-placeholder.svg">
+<link rel="preload" href="start/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="start/start.css">
+<script>document.documentElement.className = 'js';</script>
+<script src="start/start.js" defer></script>
+</head>
+<body>
+<main class="switcher">
+    <header class="intro">
+        <p class="place"><img src="assets/images/seal-placeholder.svg" alt="" width="52" height="52">Barangay Balibago, Lian</p>
+        <h1>Census Records and E-Services Portal</h1>
+        <p>Staff keep the barangay's census records, and residents request documents and reserve the court online. Choose a role to see what that person sees.</p>
+        <p class="notice">A read-only demo with made-up data. Not the official barangay website.</p>
+    </header>
+{{roles}}
+</main>
+
+<section class="built" aria-labelledby="built-title">
+    <h2 id="built-title">How it was built</h2>
+    <dl>
+        <div><dt>No framework</dt><dd>PHP 8, MariaDB, and plain HTML, CSS and JavaScript, with no build step.</dd></div>
+        <div><dt>Access by role</dt><dd>The server checks permissions on every page, not just which links are shown.</dd></div>
+        <div><dt>Online payment</dt><dd>Documents and court bookings are paid through PayMongo, tested in its test mode.</dd></div>
+        <div><dt>Tested end to end</dt><dd>333 automated tests drive a throwaway copy of the system over HTTP.</dd></div>
+    </dl>
+    <p><a href="{{repo}}">Read the source code and setup guide</a></p>
+</section>
+
+<footer>
+    <p>Built by <a href="https://github.com/mowtiie">mowtiie</a> and team as a BSIT capstone project at STI College Balayan, 2026.</p>
+    <p>In this demo, signing in, saving, searching and payment are switched off. Nothing you type is saved or sent.</p>
+    <p>Home page photo from <a href="https://commons.wikimedia.org/wiki/File:Cebu_City_Hall_Cebu_Philippines.jpg">Wikimedia Commons</a> (CC BY-SA 4.0), a placeholder and not the barangay. Typeface: <a href="start/OFL.txt">Overpass</a>.</p>
+</footer>
+</body>
+</html>

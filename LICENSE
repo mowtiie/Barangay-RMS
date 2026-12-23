@@ -12,5 +12,7 @@ Third-party components keep their own licenses, which this notice does not chang
   includes/lib/phpmailer/       PHPMailer, GNU LGPL 2.1 (see its LICENSE file)
   includes/lib/qrcode.php       psyon/php-qrcode, MIT (notice in the file)
   assets/js/vendor/quill.min.js Quill 2, BSD 3-Clause
+  scripts/demo/start/*.woff2    Overpass typeface, SIL Open Font License 1.1
+                                (see scripts/demo/start/OFL.txt)
   assets/images/hero-photo.*    Wikimedia Commons, CC BY-SA 4.0
                                 (see assets/images/hero-photo-CREDIT.txt)
