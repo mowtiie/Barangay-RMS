@@ -628,7 +628,7 @@ and resident records; a **round** is a wrapper around a campaign.
 
 ### 2.5.2 CBMR *(Reports menu)*
 The quarterly Community Based Monitoring Report (`modules/admin/cbmr/`; permissions `cbmr.view`, `.edit`, `.submit`, `.reopen`).
-It is listed under **Census** in the sidebar and is not one of the operational reports. The full description of its lines is in
+It is listed under **Reports** in the sidebar but is not one of the operational reports. The full description of its lines is in
 2.7. In short: the BHW or Secretary starts a quarter and enters the typed totals, then **Submit** freezes the counted figures and
 locks it; the Chairman or Secretary can **Reopen** with a logged reason. Totals only, with no per-person health data.
 
@@ -1108,6 +1108,11 @@ instead, so nothing they are doing is lost. Checks pause while the browser tab i
   in `uploads/.sse/`); a page that gets no slot, a browser without `EventSource`, or a failed stream falls back to the timed check, which
   also stays on as a 5-minute safety net while the stream is live. Residents stay on the 15 second check. Stream requests never extend
   the idle timeout. Not WebSockets: shared hosting cannot run a persistent socket server.
+
+## Private staff address *(new, 2026-10, per adviser: cross-cutting)*
+No resident page links to the staff login. With `.env` `STAFF_HOST` set, the staff system answers only on that private
+host name, and the public host returns 404 for `modules/admin/` and `/staff` (`includes/host-split.php`). Blank means one
+host, for local development. Not in the approved proposal, confirm with the adviser.
 
 ## Deployment notes (from revisions)
 - Shared PHP/MySQL hosting, registered domain, **SSL/HTTPS required**.
