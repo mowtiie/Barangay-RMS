@@ -10,7 +10,7 @@ Steps to get the project running on a new machine (e.g. a groupmate's PC).
 - A code editor (VS Code, etc.), optional but recommended.
 
 You do **not** need Composer, Node, or any JS build tool, this project
-has no framework and no build step (see `CLAUDE.md`).
+has no framework and no build step.
 
 ## 2. Get the code
 
@@ -95,9 +95,7 @@ pass `--mode=live` or `--mode=mock`, for example
 `php scripts/seed/seed-demo-data.php --mode=mock --yes`.
 
 Run this from the project root (Command Prompt/PowerShell) with PHP on
-PATH, or via `C:\xampp\php\php.exe scripts\seed-demo-data.php --yes`.
-
-It creates, in one transaction:
+PATH, or via `C:\xampp\php\php.exe scripts\seed\seed-demo-data.php --yes`.
 
 **Live accounts** (`--mode=live`) create, in one transaction:
 
@@ -108,16 +106,14 @@ It creates, in one transaction:
 - **One Verified resident** with a household (`modules/resident/login.php`).
 - **Four announcements**, posted by the Chairman.
 
-The accounts (names, usernames, emails, contact numbers and password
-hashes) are written in the script; the plain passwords are not stored
-anywhere in the repo. The emails must be **real and reachable**, every
-login asks for a code sent there (`docs/plans/OTP_PLAN.md`).
+The accounts are fictional (`demo.chairman`, `demo.secretary`, `demo.bhw`, `demo.admin`, `juan.delacruz`) and get
+random passwords, printed once when the seeder finishes. Every login asks for a code sent to the account's email, so
+either set `OTP_ENABLED=0` for local testing, or copy `scripts/seed/accounts.local.example.php` to
+`accounts.local.php` (git-ignored) and put reachable emails in it.
 
 **The demo set** (`--mode=mock`) adds the same four accounts and the resident, plus the System
-Administrator (`vrix.eliponga`), so there is one login per role, and the four announcements.
-The emails and numbers of these five are reachable, so every login code reaches a real inbox (mail must
-be set up, or use `OTP_ENABLED=0` for a quick test). Only hashes are stored. Use only one of the two
-modes per database, since they share the same accounts.
+Administrator (`demo.admin`), so there is one login per role, and the four announcements.
+Use only one of the two modes per database, since they share the same accounts.
 
 **The demo set also fills the whole system with sample records** (25 of each by default), so every list,
 report, queue and calendar has something to show while you test the UI: households, residents (including
@@ -183,8 +179,7 @@ touches.
 
 RA 10173 (Data Privacy Act) note: `resident-ids/` and `id-verification/`
 hold real gov-ID scans and photos once residents start registering 
-`--apply` is irreversible. Fine for local dev / a not-yet-live demo (see
-CLAUDE.md); confirm it's actually wanted before running it against
+`--apply` is irreversible. Fine for local dev / a not-yet-live demo but confirm it's actually wanted before running it against
 anything holding real resident data.
 
 ## 5. Set up the `.env` file

@@ -1,20 +1,11 @@
 <?php
 /**
- * Adds accounts to a freshly set-up database (import docs/DATABASE_SCHEMA.sql first). Choose with
- * --mode=live|mock, or it asks.
- * - LIVE: the real accounts (Chairman, Secretary, Health Worker and a Verified resident in their own
- *   household). Emails and numbers are reachable on purpose: every login asks for a one-time code by
- *   email, so an unreachable address would lock the account out (docs/plans/OTP_PLAN.md). The System
- *   Administrator comes only from scripts/setup/create-admin.php, never from here.
- * - MOCK (the demo set): the same accounts plus the System Administrator, and the whole system filled with
- *   sample records (scripts/seed/mock-bulk-data.php); --bulk=N (default 25, at most 500) sets how many of
- *   each, --no-bulk adds only the accounts. The sample people have realistic usernames, emails and
- *   numbers that cannot receive a code (example.com mail, unassigned mobile prefix).
- * Passwords are stored as hashes only; the plain text is not in this file.
- * Without --yes it only reports what it would add. It refuses if any of its usernames or emails
- * already exist and inserts everything in one transaction, so a failure leaves the database untouched.
- * Both modes use the same accounts, so run only one of them per database. Both also post 4 generic
- * announcements. email_verified_at is left empty; the first successful code login sets it.
+ * Adds accounts to a freshly set-up database (import docs/DATABASE_SCHEMA.sql first). Choose with --mode=live|mock, or it asks.
+ * - LIVE: a Chairman, Secretary, Health Worker and Verified resident. The System Administrator comes only from scripts/setup/create-admin.php.
+ * - MOCK: the same plus the System Administrator and sample records (mock-bulk-data.php); --bulk=N (default 25, at most 500) or --no-bulk.
+ * The accounts are fictional and get random passwords, printed once. Every login asks for a code by email, so to use real
+ * addresses copy them into accounts.local.php (git-ignored, see accounts.local.example.php).
+ * Without --yes it only reports. It refuses if a username or email already exists, and inserts everything in one transaction.
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -82,25 +73,39 @@ if ($mode === null) {
 // ---------------------------------------------------------------------
 // The plans
 // ---------------------------------------------------------------------
-// [role, first, middle, last, username, password HASH, email, contact_no]. Reachable emails and numbers on purpose:
-// every login asks for a one-time code by email (docs/plans/OTP_PLAN.md).
-$real_staff = [
-    ROLE_ADMIN     => ['Vrixzandro', 'Cunamay', 'Eliponga', 'vrix.eliponga', 'REDACTED-HASH', 'user5@example.com', '09000000004'],
-    ROLE_CHAIRMAN  => ['Dave Andrew', 'Pascual', 'Ferrer', 'dave.ferrer', 'REDACTED-HASH', 'user1@example.com', '09000000001'],
-    ROLE_SECRETARY => ['Tristan Jude', 'Macapagal', 'Cabasis', 'tristan.cabasis', 'REDACTED-HASH', 'user2@example.com', '09000000002'],
-    ROLE_BHW       => ['John Carlo', 'Perez', 'Perez', 'carlo.perez', 'REDACTED-HASH', 'user3@example.com', '09000000003'],
+// [first, middle, last, username, password hash or null for a random one, email, contact_no]. example.com and the 0900
+// prefix cannot receive a code.
+$accounts = [
+    'staff' => [
+        ROLE_ADMIN     => ['Marco', 'Lim', 'Aquino', 'demo.admin', null, 'demo.admin@example.com', '09000000001'],
+        ROLE_CHAIRMAN  => ['Ramon', 'Villar', 'Castillo', 'demo.chairman', null, 'demo.chairman@example.com', '09000000002'],
+        ROLE_SECRETARY => ['Elena', 'Cruz', 'Navarro', 'demo.secretary', null, 'demo.secretary@example.com', '09000000003'],
+        ROLE_BHW       => ['Lorna', 'Diaz', 'Salazar', 'demo.bhw', null, 'demo.bhw@example.com', '09000000004'],
+    ],
+    'resident' => ['Juan', 'Dela Cruz', 'Ramos', 'juan.delacruz', null, 'juan.delacruz@example.com', '09000000005'],
 ];
-// [first, middle, last, username, password HASH, email, contact_no]
-$real_resident = ['Juan', 'Dela Cruz', 'Ramos', 'juan.delacruz', 'REDACTED-HASH', 'user4@example.com', '09000000005'];
+if (is_file(__DIR__ . '/accounts.local.php')) {
+    $accounts = array_replace_recursive($accounts, require __DIR__ . '/accounts.local.php');
+}
+
+// username => the password to print; only the hash is stored.
+$passwords = [];
+$with_password = static function (array $row) use (&$passwords): array {
+    if ($row[4] === null) {
+        $passwords[$row[3]] = 'Aa1!' . bin2hex(random_bytes(5));
+        $row[4] = hash_password($passwords[$row[3]]);
+    }
+    return $row;
+};
 
 $staff_plan = [];
-foreach ($real_staff as $role => $row) {
+foreach ($accounts['staff'] as $role => $row) {
     if ($role === ROLE_ADMIN && $mode === 'live') {
         continue; // the Administrator comes only from scripts/setup/create-admin.php on a live database
     }
-    $staff_plan[] = [$role, ...$row];
+    $staff_plan[] = [$role, ...$with_password($row)];
 }
-$resident_plan = [$real_resident];
+$resident_plan = [$with_password($accounts['resident'])];
 
 if ($mode === 'live') {
     $bulk = 0; // sample records are for the demo set only
@@ -237,7 +242,7 @@ try {
     }
     echo "Seeded " . count($staff_plan) . " staff accounts.\n";
 
-    // Barangay Employee Records for the real officers, so the public About page and the staff list agree with the logins.
+    // Barangay Employee Records for the officers, so the public About page and the staff list agree with the logins.
     $employee_positions = [
         ROLE_CHAIRMAN  => ['Punong Barangay', 2023, 2028],
         ROLE_SECRETARY => ['Barangay Secretary', 2023, 2027],
@@ -301,13 +306,13 @@ try {
 
     $pdo->commit();
 
-    echo "\nDone. Accounts created (only password hashes are stored; the passwords are the ones you chose):\n";
-    printf("  %-24s %s\n", 'Role', 'Username');
+    echo "\nDone. Accounts created. Note the passwords now: only their hashes are stored.\n";
+    printf("  %-24s %-18s %s\n", 'Role', 'Username', 'Password');
     foreach ($staff_plan as [$role, , , , $username]) {
-        printf("  %-24s %s\n", $role, $username);
+        printf("  %-24s %-18s %s\n", $role, $username, $passwords[$username] ?? '(from accounts.local.php)');
     }
     foreach ($resident_plan as [, , , $username]) {
-        printf("  %-24s %s\n", 'Resident', $username);
+        printf("  %-24s %-18s %s\n", 'Resident', $username, $passwords[$username] ?? '(from accounts.local.php)');
     }
     if ($admin_id === null) {
         echo "\nNext: create the System Administrator with  php scripts/setup/create-admin.php\n";

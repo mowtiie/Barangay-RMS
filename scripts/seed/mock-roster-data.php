@@ -382,7 +382,7 @@ function mock_roster_extras(PDO $pdo, array $open_households, array $staff, int 
 }
 
 /**
- * The household the defense guide visits in Field Work (docs/guides/DEFENSE_DEMO_GUIDE.md): a family in
+ * The household the demo visits in Field Work: a family in
  * Sitio Aplaya with no head set, two members without a role, two without education and no facilities, so
  * the checklist has things to show. It is created after the survey rounds, so it is not yet surveyed.
  *

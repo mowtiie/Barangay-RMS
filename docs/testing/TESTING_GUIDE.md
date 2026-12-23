@@ -214,7 +214,7 @@ otherwise the attempt is only logged to `sms_log`, no message goes out.
    `SEMAPHORE_SENDER_NAME` blank for now, see
    [`docs/guides/ENV.md` §4.4](../guides/ENV.md#44-sms-semaphore).
 5. **Use a real phone number on the test data.** The seeded accounts use
-   the real contact numbers in `scripts/seed/seed-demo-data.php`; any
+   made-up contact numbers (unless you set your own in `scripts/seed/accounts.local.php`); any
    resident you create by hand with a made-up number wastes a credit and
    nothing arrives. Before testing B2/B4 below (or the Announcements
    SMS-fallback banner), make sure the resident's contact number is your own
@@ -227,11 +227,10 @@ otherwise the attempt is only logged to `sms_log`, no message goes out.
 
 ## 6. Test credentials
 
-Accounts come from `scripts/seed/seed-demo-data.php` (usernames there; only
-password hashes, so use the passwords from your own notes), see
+Accounts come from `scripts/seed/seed-demo-data.php` (fictional accounts with
+random passwords, printed when the seeder finishes), see
 `docs/guides/SETUP.md`. Every
-login sends a code to the account's email, so keep that mailbox open
-(`docs/plans/OTP_PLAN.md`).
+login sends a code to the account's email, so keep that mailbox open.
 
 | Role | Login | Account |
 |---|---|---|
@@ -261,7 +260,7 @@ PayMongo test cards (test mode only, never real cards):
 
 ## Part A: Document Request
 
-Since the 2026-10 adviser revision (`docs/plans/DOCREQ_REVISION_PLAN.md`) there
+Since the 2026-10 adviser revision there
 is **no staff review**: an online request is issued instantly (free
 documents on submit, paid ones the moment PayMongo confirms payment), and
 a walk-in is issued on the spot from **Walk-in Issuance**. The resident

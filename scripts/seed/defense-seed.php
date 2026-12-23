@@ -63,10 +63,10 @@ line('=====================================================================');
 $demo_settings = [
     'contact_phone' => '(043) 555-0100',
     'contact_email' => 'support@balibago-rms.online',
-    'privacy_contact_name' => 'Vrixzandro C. Eliponga',
-    'privacy_contact_phone' => '09000000004',
+    'privacy_contact_name' => 'Marco L. Aquino',
+    'privacy_contact_phone' => '09000000001',
 ];
-$demo_signatory = 'Dave Andrew P. Ferrer';
+$demo_signatory = 'Ramon V. Castillo';
 $demo_images = [
     'seal_barangay' => 'demo-seal-barangay.png',
     'seal_municipal' => 'demo-seal-municipal.png',
@@ -138,10 +138,10 @@ if ($code !== 0) {
     exit(1);
 }
 $logins = [];
-if (preg_match('/Role\s+Username\n(.*?)\n\n/s', $seed_out, $m)) {
+if (preg_match('/Role\s+Username\s+Password\n(.*?)(\n\n|$)/s', $seed_out, $m)) {
     foreach (explode("\n", trim($m[1])) as $row) {
-        if (preg_match('/^\s*(.{1,24}?)\s{2,}(\S+)\s*$/', $row, $c)) {
-            $logins[] = [trim($c[1]), $c[2]];
+        if (preg_match('/^\s*(.{1,24}?)\s{2,}(\S+)\s+(.+?)\s*$/', $row, $c)) {
+            $logins[] = [trim($c[1]), $c[2], $c[3]];
         }
     }
 }
@@ -151,9 +151,9 @@ line("\n4. Final touches and checks...");
 require_once $root . '/config/db.php'; // $pdo, now that the database exists
 
 $pdo->exec("UPDATE users SET is_head_bhw = 0");
-$pdo->exec("UPDATE users SET is_head_bhw = 1 WHERE username = 'carlo.perez' AND archive IS NULL");
-
 require_once $root . '/includes/constants.php';
+$pdo->exec("UPDATE users u JOIN user_access a ON a.id = u.user_access SET u.is_head_bhw = 1 WHERE a.access_name = '" . ROLE_BHW . "' AND u.archive IS NULL");
+
 require_once $root . '/includes/document-signatory.php';
 $images_dir = $root . '/uploads/' . DOCUMENT_IMAGES_DIR;
 if (!is_dir($images_dir)) {
@@ -185,7 +185,7 @@ $checks = [
     ['The Health Worker covers a sitio', $count("SELECT COUNT(*) FROM sitios WHERE bhw_user_id IS NOT NULL AND archive IS NULL") >= 1],
     ['Seven sitios', $count("SELECT COUNT(*) FROM sitios WHERE archive IS NULL") >= 7],
     ['Residents seeded', $count("SELECT COUNT(*) FROM resident_records WHERE archive IS NULL") >= $bulk],
-    ['A verified portal login (juan.delacruz)', $count("SELECT COUNT(*) FROM resident_records WHERE username = 'juan.delacruz' AND verification_status = 'Verified'") === 1],
+    ['A verified portal login', $count("SELECT COUNT(*) FROM resident_records WHERE username IS NOT NULL AND verification_status = 'Verified' AND archive IS NULL") >= 1],
     ['A scheduled census round and a closed one', $count("SELECT COUNT(*) FROM survey_rounds WHERE status = 'Open'") === 1 && $count("SELECT COUNT(*) FROM survey_rounds WHERE status = 'Closed'") >= 1],
     ['CBMR reports', $count("SELECT COUNT(*) FROM cbmr_reports") >= 3],
     ['Announcements', $count("SELECT COUNT(*) FROM announcements") >= 4],
@@ -193,7 +193,7 @@ $checks = [
     ['Contact details, seals and the Punong Barangay signature set', $count("SELECT COUNT(*) FROM barangay_settings WHERE setting_key IN ('contact_phone','contact_email','privacy_contact_name','privacy_contact_phone','seal_barangay','seal_municipal') AND setting_value <> ''") === 6
         && $count("SELECT COUNT(*) FROM document_signatories WHERE archive IS NULL AND signatory_name <> '' AND signature_path IS NOT NULL") === 1
         && is_file($images_dir . '/' . $demo_images['seal_barangay']) && is_file($images_dir . '/' . $demo_images['seal_municipal']) && is_file($images_dir . '/' . $demo_signature)],
-    ['The real Chairman, Secretary and Health Worker are in Barangay Employee Records', $count("SELECT COUNT(*) FROM officials_staffs o JOIN users u ON u.fname = o.firstname AND u.lname = o.lastname AND u.email = o.email
+    ['The Chairman, Secretary and Health Worker are in Barangay Employee Records', $count("SELECT COUNT(*) FROM officials_staffs o JOIN users u ON u.fname = o.firstname AND u.lname = o.lastname AND u.email = o.email
         WHERE o.archive IS NULL AND o.status = 1 AND u.archive IS NULL AND o.position IN ('Punong Barangay','Barangay Secretary','Barangay Health Worker')") === 3],
     ['One active Punong Barangay, Secretary, Treasurer and SK Chairperson', $count("SELECT COUNT(*) FROM officials_staffs WHERE archive IS NULL AND status = 1 AND position IN ('Punong Barangay','Barangay Secretary','Barangay Treasurer','SK Chairperson')") === 4],
     ['Employee terms within the allowed length', $count("SELECT COUNT(*) FROM officials_staffs WHERE archive IS NULL AND start_term IS NOT NULL AND end_term IS NOT NULL
@@ -219,12 +219,12 @@ if ($failed > 0) {
     line('=====================================================================');
     exit(1);
 }
-line(' Ready. Sign in with the passwords you chose for these accounts (only hashes are stored).');
+line(' Ready. Note these passwords now: only their hashes are stored.');
 line('=====================================================================');
 line();
-printf("  %-24s %s\n", 'Role', 'Username');
-foreach ($logins as [$role, $username]) {
-    printf("  %-24s %s\n", $role, $username);
+printf("  %-24s %-18s %s\n", 'Role', 'Username', 'Password');
+foreach ($logins as [$role, $username, $password]) {
+    printf("  %-24s %-18s %s\n", $role, $username, $password);
 }
 printf("  %-24s %s\n", 'New resident (live)', 'maribel.aguilar (register her during the demo)');
 line();

@@ -397,7 +397,7 @@ Skip this if residents will pay at the counter.
    them. Don't pre-load residents.
 
 For a demo-only site you can run `php scripts/seed/seed-demo-data.php --mode=live --yes`
-instead of step 1: it creates the three staff accounts (with real emails)
+instead of step 1: it creates the three staff accounts (put real emails in `scripts/seed/accounts.local.php` first)
 plus a sample resident, household and announcements. Before real use,
 see "A test site becomes the real one" in
 [Appendix C](#appendix-c-updating-an-existing-live-site).
