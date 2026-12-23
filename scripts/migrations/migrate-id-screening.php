@@ -1,7 +1,7 @@
 <?php
 /**
  * Creates id_screenings (the server-side ID photo check, defense panel A3). Not in the approved data
- * dictionary; confirm with the adviser. Plan: docs/plans/ID_VALIDATION_PLAN.md section 9.
+ * dictionary; confirm with the adviser.
  * Run: php scripts/migrations/migrate-id-screening.php [--apply]. Idempotent.
  */
 

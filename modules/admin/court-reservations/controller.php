@@ -3,7 +3,7 @@
  * Every write for the staff side of Court Reservation, by ?action=: reschedule, cancel, mark_refunded,
  * block / unblock / bulk_unblock. Permissions: court_reservations.manage and
  * court_reservations.blocked_dates.
- * There is no approve or reject (docs/plans/COURT_REVISION_PLAN.md): payment confirms a reservation
+ * There is no approve or reject: payment confirms a reservation
  * (the webhook). Staff act only when the court cannot be used, by rescheduling or cancelling after
  * talking with the resident. Refunds happen outside the system: a cancelled paid reservation is marked
  * refund_status 'Due' and staff mark it 'Refunded' once paid back.

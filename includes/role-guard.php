@@ -4,7 +4,7 @@
  * protected page does, and again at the top of each controller case. Never rely on hiding a menu link:
  * the URL must be guarded too. require_role([...]) is only for the Administrator-fixed pages (System
  * Users, Backup & Restore, Role Permissions, Audit Trail).
- * Who may do what is in CLAUDE.md ("Roles & access") and includes/permissions-catalog.php; it is not
+ * Who may do what is in includes/permissions-catalog.php; it is not
  * repeated here.
  */
 

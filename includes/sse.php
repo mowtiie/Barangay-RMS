@@ -1,6 +1,6 @@
 <?php
 /**
- * Server push for the staff lists (Server-Sent Events), defense item G11 step 2. Plan: docs/plans/AUTOREFRESH_SSE_PLAN.md.
+ * Server push for the staff lists (Server-Sent Events), defense item G11 step 2.
  * The endpoint (modules/shared/events.php) holds one request open per staff page and says "changed" when a topic's
  * signature differs from the one the page was drawn with. Shared hosting limits concurrent PHP processes, so the number
  * of open streams is capped with lock-file slots; a page that gets no slot keeps the timed refresh in ui.js.

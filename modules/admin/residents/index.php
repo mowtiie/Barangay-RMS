@@ -3,7 +3,7 @@
 require_once __DIR__ . '/../../../includes/init.php';
 
 // Only System Administrator, Barangay Chairman, and Barangay Secretary
-// reach Resident Records (CLAUDE.md's role table), anyone else hitting
+// reach Resident Records (see permissions-catalog.php), anyone else hitting
 // this URL directly gets a 403, not just a hidden menu link.
 require_permission('residents.view');
 

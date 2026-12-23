@@ -58,7 +58,7 @@ $old = $flash['old'];
 
 
                 <?php if ($is_edit): $device_count = count(trusted_devices_list($pdo, 'staff', $id)); ?>
-                    <!-- docs/plans/OTP_PLAN.md: lost/stolen phone or laptop. Saving a new
+                    <!-- Lost/stolen phone or laptop. Saving a new
                          email, mobile number or password above signs them out too. -->
                     <div class="section mt-24">
                         <h2>Remembered Devices</h2>

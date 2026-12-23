@@ -1,8 +1,7 @@
 <?php
 /**
  * Recovery for a staff member who cannot receive login codes and cannot be fixed from Staff Accounts,
- * above all the System Administrator, since nobody in the app is above them (docs/plans/OTP_PLAN.md
- * 8a). It needs server access (cPanel Terminal / SSH), which is the point: it cannot be done from a
+ * above all the System Administrator, since nobody in the app is above them. It needs server access (cPanel Terminal / SSH), which is the point: it cannot be done from a
  * browser.
  * Sets the new email, clears email_verified_at, signs out every remembered device, emails the OLD
  * address a notice (as Staff Accounts does) and writes an Audit Trail row under the `system` account.

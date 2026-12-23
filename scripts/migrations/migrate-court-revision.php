@@ -1,6 +1,6 @@
 <?php
 /**
- * The 2026-10 adviser revision (docs/plans/COURT_REVISION_PLAN.md): the staff approval step is gone (a
+ * The 2026-10 adviser revision: the staff approval step is gone (a
  * paid reservation is Confirmed) and staff can cancel, reschedule and track manual refunds. Brings an
  * EXISTING database up to date; a fresh install gets the schema from docs/DATABASE_SCHEMA.sql. Not in
  * the approved data dictionary; confirm with the adviser (plan section 9).

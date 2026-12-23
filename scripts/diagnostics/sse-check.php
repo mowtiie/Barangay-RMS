@@ -1,6 +1,6 @@
 <?php
 /**
- * Temporary host check for Server-Sent Events (defense item G11, docs/plans/AUTOREFRESH_SSE_PLAN.md).
+ * Temporary host check for Server-Sent Events (defense item G11).
  * Standalone: copy this one file to the web root of the host, set $KEY below, open sse-check.php?k=YOUR_KEY,
  * run the two tests, then DELETE the file. It refuses to run until a key is set, so it is safe in the repo.
  */

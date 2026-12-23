@@ -179,7 +179,7 @@ function get_resident_from_db(string $identifier) {
  * @param string $user_access the ROLE NAME string (e.g. 'System
  *        Administrator'), not the numeric user_access.id, role-guard.php
  *        compares $_SESSION['user_access'] against the human-readable
- *        role names listed in CLAUDE.md, so we resolve the id to a name
+ *        role names in includes/constants.php, so we resolve the id to a name
  *        once here (get_user_from_db() already joins it in) instead of
  *        every page having to look it up again.
  * @param string|null $profile_pic users.profile_pic (a relative

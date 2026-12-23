@@ -63,7 +63,7 @@ function resident_nav_icon(string $key): string
  * Absolute URL of the best "take me into the portal" landing page, the
  * resident-side counterpart to admin_landing_url(). No separate portal
  * hub/dashboard page (same "no dashboard" convention as the staff side,
- * CLAUDE.md): login.php, the public header's profile dropdown,
+ * role rules): login.php, the public header's profile dropdown,
  * require_feature()'s bounce, and services.php's legacy redirect all
  * land here directly.
  *

@@ -1,6 +1,6 @@
 <?php
 /**
- * Removes the registration location check (defense panel, 2026-11, docs/plans/DEFENSE_FEEDBACK_PLAN.md A4): drops
+ * Removes the registration location check (defense panel, 2026-11): drops
  * resident_records.gps_lat, gps_lng, gps_accuracy_m and gps_in_boundary. DESTRUCTIVE: the stored coordinates are erased for good.
  * Run: php scripts/migrations/migrate-drop-location.php [--apply]. Idempotent per column.
  */

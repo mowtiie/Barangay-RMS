@@ -1,7 +1,6 @@
 <?php
 /**
- * A verified resident reports the people in their own household from the portal
- * (docs/plans/CENSUS_FIELDS_PLAN.md 7.6). Rules, enforced here or in the controller, never only in the
+ * A verified resident reports the people in their own household from the portal. Rules, enforced here or in the controller, never only in the
  * page:
  * - The reporter is verified and linked to a household; the household comes from THEIR record, never
  *   the form.

@@ -1,6 +1,6 @@
 <?php
 /**
- * Server-Sent Events stream for the staff lists (docs/plans/AUTOREFRESH_SSE_PLAN.md). Sends only event names, never data.
+ * Server-Sent Events stream for the staff lists. Sends only event names, never data.
  * ready: stream open. changed: the topic differs from ?sig=. end: time is up, reconnect. busy: no free slot, use polling.
  */
 

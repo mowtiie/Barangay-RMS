@@ -2,7 +2,7 @@
 
 Click-through checklist for a full manual pass across the system. Written
 2026-09-13; document request steps (A5–A7, B2, B4, D, Part K) rewritten
-2026-10-05 for the document request revision (`docs/plans/DOCREQ_REVISION_PLAN.md`:
+2026-10-05 for the document request revision:
 no staff review, instant issuance, numbered copies). Verified against the
 current codebase.
 
@@ -259,7 +259,7 @@ to keep one continuous story. What's left:
 - [ ] **Revenue Records (M1 to M6)**: columns are Service, Transaction ID, Ref Code, Particulars, Paid By, Payment Type, Amount, Transaction Date (no Status). IDs read `DOC-2026-000123` / `CRT-2026-000045`. A document row shows "Barangay Clearance, <purpose>", a court row "Court reservation, Nov 14, 2026, 2:00 PM to 4:00 PM" with a Refunded or Refund due tag when it applies. Searching a ref code, a transaction ID or part of a name finds the row. Payment Type filter lists Credit/Debit Card after the G8 migration. The total row still matches the filtered count.
 - [ ] **ID screening, image checks (A3 phase 2)**: register with a normal sharp ID photo: it goes to the email code step. Upload a blank image, a tiny image (under 300 px) or a renamed text file: registration is refused with "We could not read an ID in this photo..." and no email is sent. A blurry, dark or very small (300 to 599 px) photo is accepted and, after the account exists, `id_screenings.verdict` is `Needs attention`. Registering twice with the same image: the second `checks` shows "Used before" as fail. A PDF is accepted and stored as `Not screened`. With `ID_SCREENING=0` nothing is screened and no row is saved; with `ID_SCREENING_BLOCK=0` the blank image is accepted but flagged. Registration still works if the `id_screenings` table is missing.
 - [ ] **ID screening, text checks (A3 phase 3)**: with `TESSERACT_PATH` set, register with a clear photo of a (mock) ID of the chosen type and your real name: `checks` show C4 to C6 as pass. Choose a different ID type than the photo: C4 fails and names the type it looks like. Type a different last name: C6 fails. A photo with no text is refused. A resident with a census record and birth date whose ID shows that date: C10 passes; a different date: C10 fails. With `TESSERACT_PATH` blank, registration still works and C4 to C6 and C10 read "skipped". Registering a second account with an ID of the same number: C8 fails.
-- [ ] **ID screening, measured results (A3 phase 5)**: `php docs/thesis/testing/id-screening-test.php` shows every acceptable photo as Looks valid and none refused, with and without Tesseract (needs GD with FreeType). Re-run after changing a threshold or a rule in `includes/id-screening*.php` and save with `--write`.
+- [ ] **ID screening, measured results (A3 phase 5)**: `php tests/id-screening-test.php` shows every acceptable photo as Looks valid and none refused, with and without Tesseract (needs GD with FreeType). Re-run after changing a threshold or a rule in `includes/id-screening*.php` and save with `--write`.
 - [ ] **ID screening, staff side (A3 phase 4)**: after `migrate-id-screening.php --apply`, the Resident Verification queue shows an ID Check column and an ID check filter; filtering to Needs attention lists only flagged registrations; a registration made before screening shows "Not screened" or a dash. Open a review page: the ID Check card lists each check with Passed / Flag / Skipped and its note, and the census record with the same name and birth date (or "No resident in the census has this name"). For a PhilSys ID or a Voter's ID registration the hand-check step shows; pressing the button records "Checked by <name>" and one audit row, and the button is gone afterwards. It does not show for other ID types or after a decision. Before the migration is run, the queue and review page still open normally. Retention: `php scripts/cron/run-data-retention.php --dry-run` on an approved registration past the ID photo period lists it; after a real run the `id_screenings` row is gone with the photo, and a rejected registration past its period is deleted without a foreign key error. The Terms and Privacy Policy mention the automatic check and show "Last updated November 8, 2026".
 - [ ] **Place of Birth block and household head-count (C3, C5)**: every form with a place of birth (Resident Records, Barangay Employee, Walk-in Issuance, Census, BHW intake) shows one "Place of Birth" label with the city box and the province list side by side; saving still stores both and a view shows "Lian, Batangas". Households form: "How many people usually live in this household?" saves a number from 1 to 60 (blank allowed, 0 and 61 refused) and the household view shows "People usually living here". Person forms say "Family number in the household". After `migrate-usual-residents.php --apply`.
 - [ ] **Blotter fee (G10)**: Fees & Validity has a "Blotter" row (default ₱15.00) that saves and is audit-logged. Add a blotter and tick "needed the payment": the record view says "Paid, ₱15.00, <date>"; Revenue Records lists "Blotter", `BLT-<year>-<id>`, "Blotter filing fee (blotter #id)", the complainant, Cash, ₱15.00; the Audit Trail has "Blotter fee collected". Edit it and untick: the Revenue row disappears and the Audit Trail says "marked as not collected". Editing a paid blotter later keeps its original amount even if the fee setting changed. With the fee set to 0 the box is hidden on a new blotter. Run `migrate-blotter-fee.php --apply` first.
@@ -439,7 +439,7 @@ use that one as `resident2` below, or register another and verify it.
 - [ ] Public **Privacy Policy** and **Terms of Service** pages (footer
       links, every resident page) load with no login required.
 
-### Announcement rich-text formatting (`docs/ANNOUNCEMENTS_FORMATTING_PLAN.md`)
+### Announcement rich-text formatting
 - [ ] As `secretary`: **Announcements** → **New Announcement** → use every
       toolbar button (bold, italic, underline, H3, blockquote, ordered
       list, bullet list, link) → **Save** → confirm each renders correctly
@@ -460,7 +460,7 @@ use that one as `resident2` below, or register another and verify it.
 
 ---
 
-## Part K: Document request revision, staff side (`docs/plans/DOCREQ_REVISION_PLAN.md`)
+## Part K: Document request revision, staff side
 
 - [ ] **Walk-in Issuance**: search Resident Records → pick someone →
       details fill and lock → document, purpose, 2 copies → amount =
@@ -519,7 +519,7 @@ use that one as `resident2` below, or register another and verify it.
 
 ---
 
-## Part L: Court reservation revision (`docs/plans/COURT_REVISION_PLAN.md`)
+## Part L: Court reservation revision
 
 Run after A9/A10 with `qatest1`'s confirmed booking, as `secretary`.
 
@@ -691,7 +691,7 @@ valid for its purpose, not how long we keep its data.
 
 ---
 
-## Part I: One-time codes (OTP) (`docs/plans/OTP_PLAN.md`)
+## Part I: One-time codes (OTP)
 
 Needs working email (`MAIL_*` in `.env`) and accounts with real email
 addresses. Use your own inbox.
@@ -827,7 +827,7 @@ addresses. Use your own inbox.
 The location check was removed per the defense panel. Check instead that the Register page has no location section, that
 Resident Verification has no Location column, and that Review shows no map.
 
-## Part M: Household roster, reports and the quarterly CBMR (`docs/plans/CENSUS_FIELDS_PLAN.md` section 7)
+## Part M: Household roster, reports and the quarterly CBMR
 
 Run `php scripts/migrations/migrate-roster-fields.php --apply`, `php scripts/migrations/migrate-cbmr.php --apply` and
 `php scripts/migrations/migrate-permissions.php --apply` first. The save actions below were tested with

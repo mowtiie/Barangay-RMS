@@ -3,7 +3,7 @@
  * The only writer of document purposes: add, edit (rename / reorder; the document itself is fixed, see
  * _form.php), archive and bulk_archive. All use document_settings.edit (see index.php).
  * Archiving never touches existing requests: each keeps its purpose_id and its docreq_purpose label
- * snapshot (docs/plans/DOCREQ_REVISION_PLAN.md section 8). An archived purpose just stops being
+ * snapshot. An archived purpose just stops being
  * offered.
  */
 

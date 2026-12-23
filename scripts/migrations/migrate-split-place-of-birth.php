@@ -10,7 +10,7 @@
  * Batangas" -> Lian / Batangas). Anything it cannot place goes into the city field for staff to
  * correct, never discarded.
  * Idempotent and resumable (a run interrupted between ADD and DROP picks up where it left off). The
- * SQL is literal per table, listed in MIGRATIONS below, because CLAUDE.md forbids string-built
+ * SQL is literal per table, listed in MIGRATIONS below, because the project forbids string-built
  * queries. Back up first on a real deployment.
  * Run: php scripts/migrations/migrate-split-place-of-birth.php [--apply].
  */

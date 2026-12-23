@@ -4,8 +4,7 @@
  * mandatory). POST-only, CSRF-checked, resident-gated, verification re-checked. Unlike the
  * document-request controller there is NO offline fallback (it would reopen free spam bookings): if
  * create_payment_link() fails, the just-inserted row is DELETED and the resident retries.
- * Double-booking prevention (there is no staff approval any more; docs/plans/COURT_REVISION_PLAN.md
- * section 6):
+ * Double-booking prevention (there is no staff approval any more):
  * 1. court_date_lock() takes a per-date named lock (GET_LOCK), so bookings for one day run in turn.
  *    The webhook's confirm and the staff reschedule take the same lock.
  * 2. court_slot_conflict() refuses the slot if the date is blocked or the time overlaps a Confirmed

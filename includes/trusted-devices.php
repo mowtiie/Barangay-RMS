@@ -1,7 +1,7 @@
 <?php
 /**
  * "Remember this device": after a correct login code the person may skip the code on that browser for
- * TRUSTED_DEVICE_DAYS (the password is still required; docs/plans/OTP_PLAN.md). The browser holds a
+ * TRUSTED_DEVICE_DAYS (the password is still required). The browser holds a
  * random token in a cookie (Secure on HTTPS, HttpOnly, SameSite=Lax); the database keeps only its
  * SHA-256, so a leaked database cannot become working cookies. One cookie per side holds up to
  * TRUSTED_DEVICE_COOKIE_MAX tokens, so a shared office PC can remember several staff.

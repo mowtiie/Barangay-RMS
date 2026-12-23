@@ -69,14 +69,14 @@ function permission_modules(): array
             'route'   => '/modules/admin/document-requests/index.php',
             // add / edit / process (the Submitted -> Evaluation -> Completed
             // review flow) were retired by the 2026-10 revision
-            // (docs/plans/DOCREQ_REVISION_PLAN.md, Phases 3 and 5).
+            //.
             'actions' => [
                 'view'       => 'View issued documents',
                 'revoke'     => 'Revoke a document or archive an unpaid request',
             ],
         ],
         // 2026-10 revision: walk-ins are issued on the spot from their own
-        // tab (docs/plans/DOCREQ_REVISION_PLAN.md §5.2). The page itself lands in
+        // tab. The page itself lands in
         // Phase 3; the key exists now so it can be seeded and toggled.
         'document_walkin' => [
             'label'   => 'Walk-in Issuance',
@@ -176,8 +176,7 @@ function permission_modules(): array
             'label'   => 'Fees, Validity & Purposes',
             'group'   => 'Settings',
             'route'   => '/modules/admin/document-settings/index.php',
-            // Also gates Settings -> Document Purposes (2026-10 revision,
-            // docs/plans/DOCREQ_REVISION_PLAN.md §8): same people, same kind of
+            // Also gates Settings -> Document Purposes (2026-10 revision): same people, same kind of
             // resident-facing service content.
             'actions' => [
                 'edit' => 'Edit document purposes',
@@ -297,7 +296,7 @@ function permission_modules(): array
             'actions' => ['view' => 'View and print'],
         ],
         // 2026-10-09: page 2 of the barangay's Data of Household form, counted
-        // from the roster (docs/plans/CENSUS_FIELDS_PLAN.md 7.3). Also granted to
+        // from the roster. Also granted to
         // the BHW by default, who is otherwise kept out of reports.
         // 2026-10-09: the list the barangay gives ALS (name, age, education,
         // sitio, contact). Same access as the household-composition report.
@@ -354,7 +353,7 @@ function permission_default_grants(): array
         'document_requests.revoke', 'document_walkin.issue',
     ];
 
-    // Per CLAUDE.md's role table, the Chairman gets "everything the
+    // The Chairman gets "everything the
     // Secretary can do, plus Barangay Employee records", so build
     // Chairman's grant FROM Secretary's instead of maintaining two lists
     // that can drift apart (see 2026-09-19 RBAC review).

@@ -1,6 +1,6 @@
 <?php
 /**
- * First login after being registered in person (DEFENSE_FEEDBACK_PLAN.md G7): the resident replaces the
+ * First login after being registered in person: the resident replaces the
  * temporary password before any portal page opens. require_resident_login() sends them here while
  * $_SESSION['resident_password_pending'] is set (create_session()).
  */

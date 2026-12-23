@@ -27,7 +27,7 @@ function log_activity(int $user_id, string $description, ?PDO $db_override = nul
 
 /**
  * Same as log_activity(), for an action a RESIDENT performed in the
- * portal (2026-10, docs/plans/DOCREQ_REVISION_PLAN.md §10). Writes the same
+ * portal (2026-10). Writes the same
  * user_logs table with resident_id set and user_id NULL; the Audit Trail
  * report shows the actor as "Resident #id". Same message rule as staff
  * rows: action + record #id, no names or other personal data.

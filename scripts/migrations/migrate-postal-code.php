@@ -1,6 +1,6 @@
 <?php
 /**
- * Defense panel (2026-11, docs/plans/DEFENSE_FEEDBACK_PLAN.md G4): a Postal Code on the resident record and the census.
+ * Defense panel (2026-11): a Postal Code on the resident record and the census.
  * Adds resident_records.postal_code and document_request.postal_code (the code printed on a Barangay ID, frozen at issue
  * like the address). Existing residents get the barangay's code, 4216 (Lian, Batangas). Not in the approved data
  * dictionary; confirm with the adviser.

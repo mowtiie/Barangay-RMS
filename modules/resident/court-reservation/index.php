@@ -1,8 +1,7 @@
 <?php
 /**
  * Month calendar of court availability plus the booking form (MODULE_SPEC 1.1.4). A booking starts as
- * 'Pending Payment' and the PayMongo webhook makes it 'Confirmed' once paid
- * (docs/plans/COURT_REVISION_PLAN.md). Continue to payment opens the reservation policy dialog
+ * 'Pending Payment' and the PayMongo webhook makes it 'Confirmed' once paid. Continue to payment opens the reservation policy dialog
  * (court_policy_groups()); the resident must agree there before the form is sent.
  * Access: Resident AND verification_status = 'Verified', re-checked against the live row here and
  * again in controller.php (a reservation ties up a shared public facility, so a confirmed identity

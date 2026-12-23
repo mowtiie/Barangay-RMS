@@ -1,6 +1,6 @@
 <?php
 /**
- * Step 2 of staff login (docs/plans/OTP_PLAN.md): login.php checked the password and emailed a code;
+ * Step 2 of staff login: login.php checked the password and emailed a code;
  * this page takes it. GET shows the code screen (render_otp_step()), or goes back to login.php if
  * there is no pending login. POST returns JSON for showOtpStep() in assets/js/ui.js: action=verify
  * (code, remember) or action=resend (channel).

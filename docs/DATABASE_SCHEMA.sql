@@ -39,8 +39,7 @@ CREATE TABLE document_request_status (
 ) ENGINE=InnoDB;
 
 -- 'Awaiting Payment' and 'Revoked' are 2026-10 additions (adviser, not
--- in the original data dictionary -- confirm; docs/plans/DOCREQ_REVISION_PLAN.md
--- §4). 'Completed' is shown to users as "Issued". 'Submitted' and
+-- in the original data dictionary -- confirm). 'Completed' is shown to users as "Issued". 'Submitted' and
 -- 'Evaluation' are retired once the revision's Phase 5 lands (kept as
 -- rows so old FKs stay valid).
 INSERT INTO document_request_status (status_name) VALUES
@@ -53,7 +52,6 @@ CREATE TABLE payment_type (
 
 -- 'Cash' is a 2026-10 addition (adviser, not in the original data
 -- dictionary -- confirm): payment at the counter for walk-in issuance
--- (docs/plans/DOCREQ_REVISION_PLAN.md D12).
 INSERT INTO payment_type (type_name) VALUES
   ('E-Wallet'), ('Bank Transfer'), ('PayMongo'), ('Cash'), ('Credit/Debit Card');
 
@@ -101,7 +99,7 @@ INSERT INTO document_type (doctype_name, fee_amount, validity_months) VALUES
 -- Document Purposes). "Other" is NOT a row: it is purpose_id NULL plus
 -- free text in document_request.docreq_purpose. A request snapshots the
 -- label into docreq_purpose, so renaming/archiving a purpose never
--- changes an issued document. See docs/plans/DOCREQ_REVISION_PLAN.md §8.
+-- changes an issued document.
 -- ---------------------------------------------------------------------
 CREATE TABLE document_purpose (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -174,7 +172,7 @@ CREATE TABLE users (
   date_modified DATETIME NULL,
   modified_by INT NULL,
   archive DATETIME NULL,
-  email_verified_at DATETIME NULL,   -- PROPOSED ADDITION (2026-10): email confirmed by a login code (docs/plans/OTP_PLAN.md)
+  email_verified_at DATETIME NULL,   -- PROPOSED ADDITION (2026-10): email confirmed by a login code
   is_head_bhw TINYINT(1) NOT NULL DEFAULT 0,   -- PROPOSED ADDITION (2026-10-12): the Head BHW, who assigns a Health Worker to each sitio
   must_change_password TINYINT(1) NOT NULL DEFAULT 0,        -- PROPOSED ADDITION (2026-10-12): a password the administrator set is temporary
   notice_version SMALLINT UNSIGNED NOT NULL DEFAULT 0,       -- PROPOSED ADDITION (2026-10-12): staff responsibilities notice agreed to
@@ -195,7 +193,7 @@ CREATE TABLE households (
   address VARCHAR(150),
   sitio VARCHAR(50),
   usual_residents TINYINT UNSIGNED NULL,     -- PROPOSED ADDITION (2026-11, defense panel C5): how many people usually live here (migrate-usual-residents.php)
-  toilet_type VARCHAR(30) NULL,              -- PROPOSED ADDITION (2026-10-09, docs/plans/CENSUS_FIELDS_PLAN.md 7.5): CBMR household facts.
+  toilet_type VARCHAR(30) NULL,              -- PROPOSED ADDITION (2026-10-09): CBMR household facts.
   water_source VARCHAR(30) NULL,             --   Option lists live in PHP, so they can change without a migration.
   garbage_disposal VARCHAR(30) NULL,         --   Applied via scripts/migrations/migrate-roster-fields.php --apply.
   facilities_updated_at DATETIME NULL,       --   When a BHW last confirmed the three facts above.
@@ -323,7 +321,7 @@ CREATE TABLE resident_records (
   is_solo_parent TINYINT(1) NOT NULL DEFAULT 0,  -- staff-only, never printed or shown on the resident portal.
   is_ofw TINYINT(1) NOT NULL DEFAULT 0,
   is_osy TINYINT(1) NOT NULL DEFAULT 0,      --   Applied via scripts/migrations/migrate-census-fields.php --apply.
-  position_in_family VARCHAR(20) NULL,       -- PROPOSED ADDITION (2026-10-09, docs/plans/CENSUS_FIELDS_PLAN.md 7.2): Head / Spouse / Partner / Son / Daughter /
+  position_in_family VARCHAR(20) NULL,       -- PROPOSED ADDITION (2026-10-09): Head / Spouse / Partner / Son / Daughter /
   family_no TINYINT UNSIGNED NOT NULL DEFAULT 1, --   Parent / Other relative ("Other" removed 2026-11, migrate-position-other.php). One Head per household (checked in PHP). family_no = which family in the
                                              --   household (2 = a second family); families are counted from it. scripts/migrations/migrate-roster-fields.php --apply.
   house_no VARCHAR(50),
@@ -351,7 +349,7 @@ CREATE TABLE resident_records (
   notify_court_reservations TINYINT(1) NOT NULL DEFAULT 1,  -- Phase 17: SMS opt-in, Profile page
   notify_announcements TINYINT(1) NOT NULL DEFAULT 0,       -- Phase 17: SMS opt-OUT by default (2026-09), Profile page
   notify_announcements_email TINYINT(1) NOT NULL DEFAULT 0, -- 2026-10: email opt-IN for announcements, Profile page
-  email_verified_at DATETIME NULL,                          -- PROPOSED ADDITION (2026-10): email confirmed by a one-time code (docs/plans/OTP_PLAN.md)
+  email_verified_at DATETIME NULL,                          -- PROPOSED ADDITION (2026-10): email confirmed by a one-time code
   consent_version SMALLINT UNSIGNED NULL,                   -- PROPOSED ADDITION (2026-10-12): Terms/Privacy Policy version agreed to at registration (POLICY_VERSION)
   consent_at DATETIME NULL,                                 -- when; NULL = registered before consent tracking
   guardian_consent_name VARCHAR(100) NULL,                  -- PROPOSED ADDITION (2026-11, census account setup): the parent or guardian who agreed for a child (migrate-resident-walkin.php)
@@ -409,7 +407,7 @@ INSERT INTO civil_statuses (label, sort_order) VALUES
 -- approved data dictionary -- confirm with the adviser). The religion drop-down list,
 -- edited under Settings > Religions. Records store the label itself (resident_records,
 -- officials_staffs), so renaming a religion renames it on those rows.
--- scripts/migrations/migrate-religions.php. See docs/plans/RELIGION_SETTINGS_PLAN.md.
+-- scripts/migrations/migrate-religions.php.
 -- ---------------------------------------------------------------------
 CREATE TABLE religions (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -602,7 +600,7 @@ CREATE TABLE document_request (
   -- 2026-10 (adviser, not in the original data dictionary -- confirm):
   -- how the request came in. Walk-ins can now be linked to the resident
   -- they were autofilled from, so resident_id IS NULL no longer means
-  -- "walk-in" -- read this column instead. docs/plans/DOCREQ_REVISION_PLAN.md S1.
+  -- "walk-in" -- read this column instead.
   channel ENUM('online','walkin') NOT NULL DEFAULT 'online',
   doc_type INT NOT NULL,
   payment_type INT NULL,
@@ -632,7 +630,7 @@ CREATE TABLE document_request (
   transac_status VARCHAR(20) DEFAULT 'Pending',   -- Pending / Success / Failed / Paid
   qr_code_value VARCHAR(64) NULL,
   -- 2026-10 PROPOSED ADDITIONS (adviser, not in the original data
-  -- dictionary -- confirm). docs/plans/DOCREQ_REVISION_PLAN.md S3-S7.
+  -- dictionary -- confirm).
   issued_at DATETIME NULL,             -- when the document was issued; validity counts from here (not date_modified, which later updates would shift)
   fee_charged DECIMAL(10,2) NULL,      -- PROPOSED ADDITION: fee frozen when requested (migrate-money-columns.php)
   copies_allowed INT NULL,             -- online: 0 = numbered-copy printing with no limit; NULL = pre-revision single download
@@ -683,7 +681,7 @@ CREATE TABLE document_request (
 -- one of printed_by_user (staff: walk-in issue/reprint) or
 -- printed_by_resident (online "Print a copy") is set. Pre-revision
 -- documents have no rows here and verify by document_request.qr_code_value.
--- docs/plans/DOCREQ_REVISION_PLAN.md S8, §6.
+--
 -- ---------------------------------------------------------------------
 CREATE TABLE document_copies (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -775,7 +773,7 @@ CREATE TABLE transactions (
 -- CHECK on a column with ON DELETE SET NULL). Both NULL happens only when the retention job deletes a
 -- resident (ON DELETE SET NULL) -- the description still names
 -- "Resident #id". This table itself is never purged.
--- docs/plans/DOCREQ_REVISION_PLAN.md S12, §10.
+--
 -- ---------------------------------------------------------------------
 CREATE TABLE user_logs (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -832,7 +830,7 @@ CREATE TABLE user_logs (
 --    to 1 once the resident opens the Court Reservation page's My
 --    Reservations section. See scripts/migrations/migrate-request-notifications.php.
 --
--- 2026-10 ADVISER REVISION (docs/plans/COURT_REVISION_PLAN.md, confirm with
+-- 2026-10 ADVISER REVISION (confirm with
 -- adviser -- NOT in the approved data dictionary): staff approval is
 -- removed. Paid = 'Confirmed' (replaces 'Pending' + 'Approved'); staff can
 -- cancel ('Cancelled', frees the slot) or reschedule; refunds happen
@@ -909,7 +907,7 @@ CREATE TABLE court_reservation_transactions (
 
 -- ---------------------------------------------------------------------
 -- court_reservation_reschedules -- PROPOSED ADDITION, 2026-10 adviser
--- revision (docs/plans/COURT_REVISION_PLAN.md §9, confirm with adviser). One row
+-- revision (confirm with adviser). One row
 -- per staff reschedule of a confirmed reservation: old and new times, who
 -- asked ('Barangay' | 'Resident' -- a resident request counts toward the
 -- one-free-reschedule policy), whether staff made a valid-reason exception,
@@ -997,7 +995,7 @@ CREATE TABLE survey_duplicates (
 -- ---------------------------------------------------------------------
 -- cbmr_reports -- PROPOSED ADDITION (2026-10-09, not in the approved data
 -- dictionary: confirm with adviser). The quarterly Community Based
--- Monitoring Report (docs/plans/CENSUS_FIELDS_PLAN.md 7.5, includes/cbmr.php):
+-- Monitoring Report (includes/cbmr.php):
 -- one row per quarter. typed_data = the totals the BHW types; frozen_data =
 -- the figures counted from the roster plus the typed ones, fixed at submit.
 -- Health items are TOTALS ONLY: no resident is named against a health
@@ -1044,7 +1042,7 @@ CREATE TABLE cbmr_reports (
 -- survey_rounds + survey_round_households -- PROPOSED ADDITIONS
 -- (2026-10-09, not in the approved data dictionary: confirm with adviser).
 -- The one-time household sweep a DILG request triggers
--- (docs/plans/CENSUS_FIELDS_PLAN.md 7.8, includes/survey-rounds.php). A round has
+-- (includes/survey-rounds.php). A round has
 -- a name, dates and Open / Closed; while open, households are MARKED
 -- counted one by one (survey_round_households); closing freezes the
 -- per-sitio totals into frozen_data (aggregates only, no personal data).
@@ -1115,7 +1113,7 @@ CREATE TABLE court_blocked_dates (
 --   ('mysqldump'|'PHP-native') records which backend actually ran:
 --   includes/backup-helper.php falls back to a pure-PDO implementation
 --   whenever shell_exec() is disabled or the mysqldump/mysql binaries
---   aren't reachable -- both routine on shared PHP hosting (CLAUDE.md's
+--   aren't reachable -- both routine on shared PHP hosting (the
 --   deployment target) -- and an admin reading this history later
 --   needs to know which one produced (or restored) a given file, not
 --   just that "a backup happened".
@@ -1202,7 +1200,6 @@ CREATE TABLE email_log (
 -- text read from the ID or the ID number (only a salted hash, for the
 -- duplicate check). staff_checked_* records that a Secretary checked the PhilSys
 -- QR or the voter record by hand. Erased with the ID photo by the data retention job.
--- Plan: docs/plans/ID_VALIDATION_PLAN.md.
 -- Not in the original data dictionary -- confirm with the adviser.
 -- ---------------------------------------------------------------------
 CREATE TABLE id_screenings (
@@ -1250,7 +1247,7 @@ CREATE TABLE login_attempts (
 -- ---------------------------------------------------------------------
 -- otp_codes -- PROPOSED ADDITION (2026-10, per adviser)
 -- One-time codes for resident registration (confirm the email) and for
--- resident + staff login (includes/otp.php, docs/plans/OTP_PLAN.md). Only a
+-- resident + staff login (includes/otp.php). Only a
 -- password_hash() of the code is stored. account_key groups a person's
 -- codes for rate limiting and lookup ('user:3', 'resident:151', or
 -- 'register:<email>' before an account exists); user_id / resident_id

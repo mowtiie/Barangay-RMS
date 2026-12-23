@@ -1,6 +1,6 @@
 <?php
 /**
- * Defense panel (2026-11, docs/plans/DEFENSE_FEEDBACK_PLAN.md C4): the family role "Other" is gone; "Other relative" stays.
+ * Defense panel (2026-11): the family role "Other" is gone; "Other relative" stays.
  * Rewrites resident_records.position_in_family = 'Other' to 'Other relative', and the same value inside waiting census
  * submissions (survey_submissions.submitted_data). No schema change.
  * Run: php scripts/migrations/migrate-position-other.php [--apply]. Idempotent.

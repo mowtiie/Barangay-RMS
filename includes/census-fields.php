@@ -48,7 +48,7 @@ const HOUSEHOLD_USUAL_RESIDENTS_MAX = 60;
 /** Most families counted inside one household (resident_records.family_no, 1 = the first family). */
 const FAMILY_NO_MAX = 9;
 
-/** households.toilet_type / water_source / garbage_disposal: the CBMR household facts (docs/plans/CENSUS_FIELDS_PLAN.md 7.5). */
+/** households.toilet_type / water_source / garbage_disposal: the CBMR household facts. */
 const HOUSEHOLD_TOILET_TYPES = ['Sanitary', 'Unsanitary', 'No toilet'];
 const HOUSEHOLD_WATER_SOURCES = ['Safe', 'For follow-up', 'Danger'];
 const HOUSEHOLD_GARBAGE_DISPOSALS = ['With cover', 'Without cover', 'Burning', 'Garbage truck', 'No garbage'];

@@ -1,7 +1,7 @@
 <?php
 /**
  * Gives every page the PDO connection `$pdo`, using the DB_* settings in .env (docs/guides/ENV.md).
- * All SQL in the project goes through prepared statements on this connection (CLAUDE.md).
+ * All SQL in the project goes through prepared statements on this connection.
  * The tables are described in docs/DATABASE_SCHEMA.sql.
  */
 

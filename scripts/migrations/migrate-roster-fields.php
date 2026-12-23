@@ -1,7 +1,7 @@
 <?php
 /**
  * Adds the columns behind the household roster survey and the quarterly CBMR
- * (docs/plans/CENSUS_FIELDS_PLAN.md section 7), taken from the barangay's "Data of Household" form.
+ *, taken from the barangay's "Data of Household" form.
  * Not in the approved data dictionary; confirm with the adviser (the user reported the adviser
  * approved these on 2026-10-09).
  * - resident_records.position_in_family VARCHAR(20) NULL (Head, Spouse, Partner, Son, Daughter,

@@ -1,7 +1,7 @@
 <?php
 /**
  * The numbers behind the Household Composition report (page 2 of the barangay's "Data of Household"
- * form, docs/plans/CENSUS_FIELDS_PLAN.md 7.3): households WITHOUT a mother or female guardian, split
+ * form): households WITHOUT a mother or female guardian, split
  * by the children living there and by a male companion. COUNTED from the roster, never typed, so they
  * cannot disagree with the household records.
  * Definitions (provisional, confirm with the barangay):

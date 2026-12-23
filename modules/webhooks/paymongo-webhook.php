@@ -6,7 +6,7 @@
  * against PAYMONGO_WEBHOOK_SECRET.
  * Register {APP_BASE_URL}/modules/webhooks/paymongo-webhook.php in the PayMongo dashboard once, and
  * again by hand whenever APP_BASE_URL changes (ngrok restart, going live). Subscribe to checkout_session.payment.paid (new checkouts) and link.payment.paid (links made
- * before the switch to Checkout Sessions, plan docs/plans/PAYMONGO_CHECKOUT_PLAN.md). An unpaid request
+ * before the switch to Checkout Sessions). An unpaid request
  * just stays Pending and "Complete Payment" reopens its checkout.
  * Flow:
  * 1. Read the raw body and the Paymongo-Signature header; verify_webhook_signature() or reject with
@@ -194,7 +194,7 @@ if ($request !== null) {
         );
         $stmt->execute([DOCREQ_TRANSAC_SUCCESS, $method_type_id, $request_id]);
 
-        // 2026-10 revision, Phase 5 (docs/plans/DOCREQ_REVISION_PLAN.md §3.1): the
+        // 2026-10 revision, Phase 5: the
         // payment IS the go-ahead, an online request still Awaiting Payment
         // (and not cancelled by the resident) is issued right here, in the
         // same transaction as its Revenue row. docreq_issue_online() is
@@ -306,7 +306,7 @@ $amount_centavos ??= $expected_centavos;
 $amount_pesos = money_string($amount_centavos);
 paymongo_audit_amount_mismatch($pdo, 'Court reservation', $reservation_id, $amount_centavos, $expected_centavos);
 
-// 2026-10 revision (docs/plans/COURT_REVISION_PLAN.md §7): payment confirms the
+// 2026-10 revision: payment confirms the
 // reservation; there is no staff approval. Everything below runs under the
 // per-date lock the booking and reschedule steps also take, so the
 // confirm-time overlap check can't race them.

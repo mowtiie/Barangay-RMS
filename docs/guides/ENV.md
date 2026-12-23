@@ -204,7 +204,7 @@ Retention), not here.
 
 | Key | Req. | Blank means | Notes |
 |---|---|---|---|
-| `GOOGLE_SITE_VERIFICATION` | | no tag | Search Console → Settings → Ownership verification → **HTML tag**: copy only the `content="..."` value (letters, digits, `-`, `_`). The public portal pages then carry the verification tag. Anything else in the value is ignored. See `docs/plans/SEO_PLAN.md`. |
+| `GOOGLE_SITE_VERIFICATION` | | no tag | Search Console → Settings → Ownership verification → **HTML tag**: copy only the `content="..."` value (letters, digits, `-`, `_`). The public portal pages then carry the verification tag. Anything else in the value is ignored. |
 
 ### 4.10 ID screening
 
@@ -219,7 +219,7 @@ Retention), not here.
 
 | Key | Req. | Blank means | Notes |
 |---|---|---|---|
-| `SSE_MAX_CONNECTIONS` | | **8** | The most staff pages that may hold a live update stream open at once. Each open stream is one running PHP process, and shared hosting limits those (error 508 when exceeded), so keep it below the host's limit. A page with no free slot uses the timed refresh. `0` turns server push off. Tested on the live host up to 10. Plan: `docs/plans/AUTOREFRESH_SSE_PLAN.md`. |
+| `SSE_MAX_CONNECTIONS` | | **8** | The most staff pages that may hold a live update stream open at once. Each open stream is one running PHP process, and shared hosting limits those (error 508 when exceeded), so keep it below the host's limit. A page with no free slot uses the timed refresh. `0` turns server push off. Tested on the live host up to 10. |
 
 ---
 

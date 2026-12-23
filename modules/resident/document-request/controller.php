@@ -2,7 +2,7 @@
 /**
  * The only resident-side writer for document_request. POST-only, CSRF-checked, resident-gated,
  * verification re-checked against the live row. No staff review: the document is issued instantly
- * (docs/plans/DOCREQ_REVISION_PLAN.md 3.1, 6, 7). Actions (?action=):
+ * Actions (?action=):
  * - (none): submit. Applicant details are copied from the resident's own verified record; anything
  *   posted for them is ignored. Refused if the same document and purpose is still valid with copies
  *   left, or is awaiting payment. A free document is issued on the spot; a paid one is saved as Awaiting

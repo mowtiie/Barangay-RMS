@@ -38,7 +38,7 @@ DEALINGS IN THE SOFTWARE.
  *      this XAMPP build ships with ext/gd disabled, and SVG needs no
  *      extension, scales cleanly, and prints sharply.
  * Upstream: https://github.com/psyon/php-qrcode  (MIT). Vendored, not
- * via Composer, per CLAUDE.md's "no framework / no Composer-heavy stack".
+ * via Composer, per the project's "no framework, no Composer" stack.
  * ------------------------------------------------------------------- */
 
 class QRCode {

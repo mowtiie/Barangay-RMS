@@ -2,7 +2,7 @@
 /**
  * What each ID type should say and how its number looks, plus the word matching the text checks use.
  * Keywords and number formats are from published descriptions of the cards, not yet checked against real
- * samples (docs/plans/ID_VALIDATION_PLAN.md phase 5). A type with no stable format has no number rule.
+ * samples. A type with no stable format has no number rule.
  */
 
 const ID_SCREEN_RULES = [

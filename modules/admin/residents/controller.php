@@ -6,7 +6,7 @@
  * - POST-only and CSRF-checked first. Each case calls require_permission('residents.<action>') before
  *   any query; require_login() at the top only proves someone is signed in. Hiding a menu link is never
  *   enough, since a request can POST straight here.
- * - Prepared statements only (CLAUDE.md).
+ * - Prepared statements only.
  * - Archive is a soft delete (`archive` = NOW(); active means archive IS NULL): past documents,
  *   blotters and transactions still point at the resident, and an accidental archive can be undone.
  * - Every case logs with log_activity() AFTER the write succeeds, so a failed save never leaves a
@@ -245,7 +245,7 @@ function handle_edit(): void {
             "Edited resident record #$id"
         );
 
-        // Portal account's login details (docs/plans/OTP_PLAN.md): an email or
+        // Portal account's login details: an email or
         // mobile number corrected by staff (e.g. the resident lost access
         // to the old one) signs out their remembered devices, needs the
         // new email confirmed by the next login code, and tells the old
@@ -273,7 +273,7 @@ function handle_edit(): void {
     }
 }
 
-/** Sign out every remembered device of a resident's portal account (docs/plans/OTP_PLAN.md). */
+/** Sign out every remembered device of a resident's portal account. */
 function handle_revoke_devices(): void {
     global $pdo;
 

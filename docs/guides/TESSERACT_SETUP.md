@@ -1,6 +1,6 @@
 # Tesseract and GD setup (ID screening)
 
-The ID photo check (defense item A3, `docs/plans/ID_VALIDATION_PLAN.md`) has two parts:
+The ID photo check (defense item A3) has two parts:
 
 - **Image checks** need only the PHP **GD** extension. They run everywhere GD is on.
 - **Text checks** need the **Tesseract** program. If it is missing, they are skipped and
@@ -34,5 +34,5 @@ Delete any temporary test page (for example `tess-check.php`) from the live site
 
 ## 5. Check that screening works
 
-`php docs/thesis/testing/id-screening-test.php` draws sample cards and prints how the screening judges them (add `--write` to save
-`docs/thesis/testing/id-screening-results.md`). It reads `TESSERACT_PATH` from `.env`; without it only the image checks run.
+`php tests/id-screening-test.php` draws sample cards and prints how the screening judges them (add `--write` to save
+`tests/id-screening-results.md`). It reads `TESSERACT_PATH` from `.env`; without it only the image checks run.

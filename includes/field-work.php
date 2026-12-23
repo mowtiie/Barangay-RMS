@@ -3,7 +3,7 @@
  * Helpers for the BHW Field Work page (modules/admin/survey-rounds/fieldwork.php): one screen per
  * household visit. Facilities save straight to the household (households.edit). A change to a member
  * is NEVER written to resident_records here: it becomes a Pending BHW-Assisted roster submission that
- * the Secretary reviews, like every other BHW-collected change (CLAUDE.md, Roles).
+ * the Secretary reviews, like every other BHW-collected change.
  */
 
 require_once __DIR__ . '/survey-rounds.php';

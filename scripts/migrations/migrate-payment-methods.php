@@ -1,7 +1,7 @@
 <?php
 /**
  * Adds the 'Credit/Debit Card' payment type (and 'E-Wallet' on a database that lacks it) so an online
- * checkout is recorded under the method the resident really used. Plan: docs/plans/PAYMONGO_CHECKOUT_PLAN.md.
+ * checkout is recorded under the method the resident really used.
  * Run: php scripts/migrations/migrate-payment-methods.php [--apply]. Idempotent.
  */
 

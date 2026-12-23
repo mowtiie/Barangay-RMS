@@ -1,6 +1,6 @@
 <?php
 /**
- * The "Issued Documents" tab (docs/plans/DOCREQ_REVISION_PLAN.md 5.3): a read-only log of every
+ * The "Issued Documents" tab: a read-only log of every
  * document issued online or at the counter, with search and Status / Channel / Document filters. No
  * Add (walk-ins are issued from the Walk-in tab) and no Edit: an issued document is corrected by
  * Revoke & Re-issue from view.php.

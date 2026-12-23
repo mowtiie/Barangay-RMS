@@ -4,7 +4,7 @@
  * say "Copy 2 of 3") and who printed it. Kinds: 'original', 'reprint' (walk-in) and 'granted' (an
  * extra online copy).
  * Pre-revision documents have no rows and verify by document_request.qr_code_value.
- * Loaded by includes/document-requests.php (docs/plans/DOCREQ_REVISION_PLAN.md section 6).
+ * Loaded by includes/document-requests.php.
  */
 
 /**

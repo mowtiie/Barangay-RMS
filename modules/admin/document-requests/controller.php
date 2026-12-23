@@ -7,7 +7,7 @@
  * - revoke: with a reason. Status Revoked, its QR codes show REVOKED, no more copies, the resident is
  *   told. With `reissue` it opens Walk-in Issuance prefilled.
  * - archive: soft-delete a request that was never issued; an issued one is revoked instead.
- * Staff no longer review requests (docs/plans/DOCREQ_REVISION_PLAN.md): online requests are issued
+ * Staff no longer review requests: online requests are issued
  * automatically by the resident controller and the PayMongo webhook.
  * Revoking calls notify_resident_of_docreq() (includes/document-online.php): SMS through
  * send_sms_notification() plus the portal bell's unseen flag.
@@ -113,7 +113,7 @@ function handle_archive(): void
 }
 
 /**
- * Walk-in Issuance (2026-10 revision, docs/plans/DOCREQ_REVISION_PLAN.md §3.2).
+ * Walk-in Issuance (2026-10 revision).
  * The document is issued on the spot: no Submitted/Evaluation steps.
  *
  * Applicant details: when a resident was picked in the autofill search
@@ -466,8 +466,7 @@ function handle_reprint(): void
 }
 
 /**
- * Revoke an issued document (2026-10 revision, docs/plans/DOCREQ_REVISION_PLAN.md
- * §9): a walk-in typo, a verification later found fake, or a document
+ * Revoke an issued document (2026-10 revision): a walk-in typo, a verification later found fake, or a document
  * issued by mistake. Status -> Revoked with who/when/why. Its QR codes
  * then show REVOKED on the verify page (every copy, printed or not), no
  * more copies can be printed, and the resident is told (SMS + bell).

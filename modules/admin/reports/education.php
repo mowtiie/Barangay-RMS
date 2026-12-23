@@ -2,7 +2,7 @@
 /**
  * The list the barangay hands ALS (DepEd's Alternative Learning System): active residents with their
  * highest educational attainment. The barangay does NOT decide who is out of school
- * (docs/plans/CENSUS_FIELDS_PLAN.md 7.2); ALS does.
+ *; ALS does.
  * Deliberately minimal columns (RA 10173): name, age, education, sitio, contact number. Sharing the
  * list with ALS / DepEd is sharing personal data with a third party: the Chairman or Secretary decides
  * who receives it, and every export is logged by handle_report_export().

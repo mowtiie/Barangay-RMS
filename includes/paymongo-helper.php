@@ -3,7 +3,7 @@
  * Everything that talks to the PayMongo REST API, so the rest of the app never sees a key or a curl
  * handle. create_checkout_session() makes a hosted checkout for a fee; verify_webhook_signature() proves a
  * webhook came from PayMongo before we act on it.
- * Test mode only for the capstone demo. Keys come from .env, never hardcoded or committed (CLAUDE.md);
+ * Test mode only for the capstone demo. Keys come from .env, never hardcoded or committed;
  * test keys are sk_test_ / pk_test_, the webhook secret is whsk_.
  * Not auto-loaded: only the resident document-request controller and the webhook endpoint need it.
  */
@@ -130,7 +130,6 @@ function paymongo_request(string $method, string $path, ?array $body = null): ar
 /**
  * Create a hosted Checkout Session for one fee. The methods are named here (not left to the dashboard), so
  * the resident always sees E-Wallets (GCash, Maya, GrabPay) and Credit/Debit Card. Plan:
- * docs/plans/PAYMONGO_CHECKOUT_PLAN.md.
  *
  * @return array{ok: bool, checkout_url: ?string, session_id: ?string, error: ?string}
  */

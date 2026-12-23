@@ -4,7 +4,7 @@
  * This is the real security boundary, not the editor's toolbar: a staff account's input becomes every
  * resident's raw HTML (modules/resident/announcements-view.php prints the column WITHOUT esc() because
  * of this), and a modified POST can send anything.
- * Built on DOMDocument, not a Composer package (CLAUDE.md). Whitelist: p, br, strong, em, u, ol, ul,
+ * Built on DOMDocument, not a Composer package. Whitelist: p, br, strong, em, u, ol, ul,
  * li, h3, blockquote, a (href only, scheme-checked). Other tags are unwrapped (text kept); dangerous
  * ones (script, style, iframe, img, svg, object, form, ...) are dropped with their contents. HTML
  * comments are dropped.

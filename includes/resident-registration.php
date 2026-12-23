@@ -1,7 +1,6 @@
 <?php
 /**
- * Resident self-registration with the email code asked AFTER the form is submitted
- * (docs/plans/DEFENSE_FEEDBACK_PLAN.md A1). With codes on, nothing is written to resident_records until the code
+ * Resident self-registration with the email code asked AFTER the form is submitted. With codes on, nothing is written to resident_records until the code
  * is right: the validated details wait in $_SESSION['reg_pending'] (password already hashed) and the ID photo in
  * uploads/id-verification/pending/, which register_pending_sweep() empties after an hour. With codes off the row
  * is created straight away.

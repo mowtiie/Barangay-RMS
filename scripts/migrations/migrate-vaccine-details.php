@@ -1,6 +1,6 @@
 <?php
 /**
- * Defense panel (2026-11, docs/plans/DEFENSE_FEEDBACK_PLAN.md G5): the date and brand of a resident's latest vaccine dose, next to
+ * Defense panel (2026-11): the date and brand of a resident's latest vaccine dose, next to
  * the existing vaccination status. Adds resident_records.vaccine_date (DATE) and vaccine_brand (VARCHAR 50), both NULL.
  * Not in the approved data dictionary; confirm with the adviser.
  * Run: php scripts/migrations/migrate-vaccine-details.php [--apply]. Idempotent.

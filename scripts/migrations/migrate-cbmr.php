@@ -1,6 +1,6 @@
 <?php
 /**
- * Creates cbmr_reports (docs/plans/CENSUS_FIELDS_PLAN.md 7.5, includes/cbmr.php): one row per quarter,
+ * Creates cbmr_reports (includes/cbmr.php): one row per quarter,
  * the BHW-typed totals (typed_data) and, once submitted, the frozen figures (frozen_data). Health
  * items are totals only (RA 10173). Not in the approved data dictionary; confirm with the adviser.
  * Run: php scripts/migrations/migrate-cbmr.php [--apply]. Idempotent: skipped if the table exists.

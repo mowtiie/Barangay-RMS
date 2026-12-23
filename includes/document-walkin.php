@@ -1,6 +1,6 @@
 <?php
 /**
- * Walk-in Issuance helpers (docs/plans/DOCREQ_REVISION_PLAN.md 3.2, 5.2): who can be autofilled, which
+ * Walk-in Issuance helpers: who can be autofilled, which
  * payment methods the counter takes, how many copies. Shared by the Walk-in tab, its resident search
  * endpoint and the controller's issue_walkin / reprint actions. Loaded by
  * includes/document-requests.php.

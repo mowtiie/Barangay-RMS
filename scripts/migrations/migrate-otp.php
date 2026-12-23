@@ -1,8 +1,7 @@
 <?php
 /**
  * Creates otp_codes (one row per code sent, hash only) and trusted_devices (remembered browsers, token
- * hash only), and adds resident_records.email_verified_at and users.email_verified_at
- * (docs/plans/OTP_PLAN.md). Not in the approved data dictionary; confirm with the adviser.
+ * hash only), and adds resident_records.email_verified_at and users.email_verified_at. Not in the approved data dictionary; confirm with the adviser.
  * Run: php scripts/migrations/migrate-otp.php [--apply]. Idempotent per part.
  */
 

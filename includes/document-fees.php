@@ -2,7 +2,7 @@
 /**
  * The peso fee of each of the 4 documents, read from document_type.fee_amount (2.6.1 Document Fee
  * Settings), so the Chairman/Secretary can change it without a deploy. The System Administrator
- * deliberately cannot (CLAUDE.md). docreq_fee() is the one function every caller uses.
+ * deliberately cannot. docreq_fee() is the one function every caller uses.
  * A fee below PAYMONGO_MIN_AMOUNT_CENTAVOS cannot be paid through PayMongo checkout, so that document can
  * only be requested at the hall. The Fees page warns about this but does not block saving.
  */
@@ -36,7 +36,7 @@ function docreq_fee(int $docTypeId): float
 }
 
 /**
- * The earlier walk-in-is-free plan (replaced, docs/plans/DOCREQ_REVISION_PLAN.md 5.2), confirmed with barangay officials:
+ * The earlier walk-in-is-free plan (replaced), confirmed with barangay officials:
  * a document requested IN PERSON at the barangay hall is free; only an
  * online (resident-portal) request owes document_type.fee_amount.
  *
@@ -46,7 +46,7 @@ function docreq_fee(int $docTypeId): float
  *
  * SUPERSEDED in the 2026-10 revision's Phase 3: walk-ins then record the
  * amount actually collected (fee x copies, editable), and this function
- * goes away with the old release flow (docs/plans/DOCREQ_REVISION_PLAN.md §5.2).
+ * goes away with the old release flow.
  */
 function docreq_effective_fee(string $channel, int $docTypeId): float
 {

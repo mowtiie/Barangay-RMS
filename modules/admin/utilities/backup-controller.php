@@ -65,7 +65,7 @@ function handle_backup(): void
     global $pdo;
 
     // App key only: a passphrase the Administrator chose would let them decrypt every resident record offline, which the
-    // IT-only role must not reach (CLAUDE.md, RA 10173).
+    // IT-only role must not reach (RA 10173).
     $key = backup_encryption_key();
     if ($key === null) {
         backup_redirect('No backup key is configured yet (.env\'s BACKUP_ENCRYPTION_KEY). Set one first.', 'error');

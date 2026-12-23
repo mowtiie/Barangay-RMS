@@ -1,6 +1,6 @@
 <?php
 /**
- * The quarterly Community Based Monitoring Report (docs/plans/CENSUS_FIELDS_PLAN.md 7.5): one per
+ * The quarterly Community Based Monitoring Report: one per
  * calendar quarter, barangay-wide (no sitio breakdown, since small health counts by sitio could
  * identify a person). cbmr_layout() lays it out in the paper form's order.
  * - 'derived' lines are counted from the roster and FROZEN into frozen_data on submit. Never typed.

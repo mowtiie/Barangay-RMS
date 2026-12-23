@@ -1,6 +1,6 @@
 <?php
 /**
- * A staff member who forgot their password resets it (docs/plans/STAFF_ACCOUNTS_PLAN.md), no login needed. Two steps on one URL
+ * A staff member who forgot their password resets it, no login needed. Two steps on one URL
  * held together by $_SESSION['staff_pw']: enter username or email (a 6-digit code is emailed), then the code and a new password.
  * All logic and the security rules are in includes/staff-accounts.php. Every POST redirects back here with a flash message.
  */

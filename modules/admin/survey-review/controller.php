@@ -417,9 +417,7 @@ function handle_bulk_verify(): void
 }
 
 /**
- * BHW (or Admin, per CLAUDE.md's "System Administrator: ... all
- * modules") encoding a survey on behalf of a resident visited in
- * person, MODULE_SPEC.md 1.1.3's "seniors / non-tech residents can
+ * BHW encoding a survey on behalf of a resident visited in person, MODULE_SPEC.md 1.1.3's "seniors / non-tech residents can
  * still be surveyed in person by a BHW." By default only the BHW holds
  * survey_review.intake (Secretary already has direct Resident Records
  * CRUD); the System Administrator can change that in the 2.8.4 matrix.

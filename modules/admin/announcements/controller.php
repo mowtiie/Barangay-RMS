@@ -64,7 +64,7 @@ function validate_announcement_input(array $post): array
     $data = [];
 
     $data['announcement_title'] = trim($post['announcement_title'] ?? '');
-    // The editor posts HTML (docs/ANNOUNCEMENTS_FORMATTING_PLAN.md), this
+    // The editor posts HTML, this
     // is the security boundary: whatever the browser sent is re-parsed and
     // whitelisted here BEFORE it's treated as trusted, storable markup. Never
     // move this sanitize call, and never skip it for any caller of this

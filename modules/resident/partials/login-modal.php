@@ -57,7 +57,7 @@ $modal_portal = $portal ?? (BASE_URL . '/modules/resident');
 
         </div>
 
-        <?php // One-time code step (docs/plans/OTP_PLAN.md): hidden until login.php answers otp_required.
+        <?php // One-time code step: hidden until login.php answers otp_required.
         render_otp_step('login-modal', $modal_portal . '/otp.php', null); ?>
     </div>
 </div>

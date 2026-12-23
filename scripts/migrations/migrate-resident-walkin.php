@@ -1,6 +1,6 @@
 <?php
 /**
- * Defense panel (2026-11, DEFENSE_FEEDBACK_PLAN.md G7): walk-in registration. A resident registered at the Barangay Hall
+ * Defense panel (2026-11): walk-in registration. A resident registered at the Barangay Hall
  * gets a temporary password and must choose their own at first login, so resident_records needs the same flag as
  * users.must_change_password; guardian_consent_name records who agreed for a child registered during the census.
  * Not in the approved data dictionary; confirm with the adviser.

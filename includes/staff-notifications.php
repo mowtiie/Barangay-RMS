@@ -70,7 +70,7 @@ function render_staff_notification_bell(): void
 
     // No Document Requests entry since the 2026-10 revision (Phase 5):
     // online requests are issued automatically, so there's no staff queue
-    // to count (docs/plans/DOCREQ_REVISION_PLAN.md §13).
+    // to count.
 
     // --- Court Reservations: refunds owed (2026-10 revision, bookings
     // confirm on payment, so there is no approval queue; what still needs

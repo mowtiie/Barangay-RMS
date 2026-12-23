@@ -1,6 +1,6 @@
 <?php
 /**
- * The one-time household sweep a DILG request triggers (docs/plans/CENSUS_FIELDS_PLAN.md 7.8). The
+ * The one-time household sweep a DILG request triggers. The
  * roster lives permanently in the household and resident records; a round is only a wrapper: a name,
  * dates, Open / Closed, and which households were confirmed.
  * - A household is MARKED surveyed explicitly, because one whose roster did not change files no

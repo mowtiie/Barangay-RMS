@@ -4,7 +4,7 @@
  * table). The account starts verification_status = 'Pending' and is NOT logged in; staff approve or
  * reject in modules/admin/resident-verification/, and only a 'Verified' account can log in.
  * Verification is a government ID upload that staff compare by eye. There is no location check
- * (removed 2026-11, docs/plans/DEFENSE_FEEDBACK_PLAN.md A4).
+ * (removed 2026-11).
  * No log_activity() for registration: user_logs.user_id is NOT NULL with an FK to staff `users`, so a
  * brand-new resident has no id to attach; it uses error_log().
  */
@@ -146,7 +146,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     //
     // Not persisted anywhere yet, resident_records has no column for
     // "accepted terms on <date>". Adding one is a schema change (see
-    // CLAUDE.md: flag new columns for adviser confirmation), so for now
+    // new columns are flagged for adviser confirmation), so for now
     // this is enforced at submission time only, same as the CSRF check
     // above. Revisit if the panel wants a stored audit trail of consent.
     if (empty($_POST['accepted_terms']) || empty($_POST['accepted_privacy'])) {

@@ -1,7 +1,6 @@
 <?php
 /**
- * Instant issuance of a verified resident's online request (docs/plans/DOCREQ_REVISION_PLAN.md
- * sections 3.1, 6, 7): on submit when the document is free, otherwise the moment PayMongo confirms
+ * Instant issuance of a verified resident's online request: on submit when the document is free, otherwise the moment PayMongo confirms
  * payment (the webhook). No staff review. The resident then prints their numbered copies.
  * Shared by the resident document-request pages, the PayMongo webhook and the staff controller. Loaded
  * explicitly, not by init.php: the webhook does not use init.php.

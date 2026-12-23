@@ -1,7 +1,7 @@
 <?php
 /**
  * Server-side screening of the ID photo uploaded at registration (defense panel A3).
- * Plan: docs/plans/ID_VALIDATION_PLAN.md. It flags; staff decide. Only a photo that clearly is not an
+ * It flags; staff decide. Only a photo that clearly is not an
  * ID (cannot be read, tiny, blank) is refused, and only while ID_SCREENING_BLOCK is not 0.
  * Image checks: C1 quality, C2 shape, C3 edit traces. Text checks (need Tesseract, skipped without it): C4 wording of
  * the chosen ID type, C5 number format, C6 typed name, C10 census birth date. C8: same image or number on another

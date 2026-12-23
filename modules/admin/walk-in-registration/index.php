@@ -1,6 +1,6 @@
 <?php
 /**
- * Registers a resident who comes to the Barangay Hall for a portal account (DEFENSE_FEEDBACK_PLAN.md G7). The Secretary checks
+ * Registers a resident who comes to the Barangay Hall for a portal account. The Secretary checks
  * the original ID in person, so the account is created Verified with a temporary password, shown once on a slip to hand over.
  * The resident must choose their own password at first login (modules/resident/first-login.php).
  */

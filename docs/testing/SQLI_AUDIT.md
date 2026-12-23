@@ -8,7 +8,7 @@
 ## Verdict
 
 **247 SQL call sites across 88 PHP files. Zero SQL injection vulnerabilities.**
-The `CLAUDE.md` rule, *"All SQL through PDO prepared statements. No string-concatenated
+The project's rule, *"All SQL through PDO prepared statements. No string-concatenated
 queries anywhere, no exceptions"*, holds empirically.
 
 - No `mysqli_*`, no `mysql_*`, no `sprintf()`-built SQL.

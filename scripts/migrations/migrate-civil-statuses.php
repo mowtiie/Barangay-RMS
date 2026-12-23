@@ -1,6 +1,6 @@
 <?php
 /**
- * Defense panel (2026-11, docs/plans/DEFENSE_FEEDBACK_PLAN.md G2): there is no divorce in the Philippines, and the civil status list
+ * Defense panel (2026-11): there is no divorce in the Philippines, and the civil status list
  * becomes editable. Creates civil_statuses (Single, Married, Widowed, Separated, Annulled) and turns every stored "Divorced" into
  * "Annulled" on residents, employees, documents and waiting census submissions. Not in the approved data dictionary; confirm with
  * the adviser. Run afterwards: php scripts/migrations/migrate-permissions.php --apply is NOT needed (the catalog default applies).

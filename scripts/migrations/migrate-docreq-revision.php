@@ -1,7 +1,7 @@
 <?php
 /**
- * Phase 1 of docs/plans/DOCREQ_REVISION_PLAN.md (steps S1 to S12 of its section 11). None of it is in
- * the original data dictionary; confirm with the adviser (plan section 15). S13 (the online copy
+ * Schema changes for the 2026-10 Document Request revision. None of it is in
+ * the original data dictionary; confirm with the adviser . S13 (the online copy
  * limit) is a barangay_settings key with a catalog default, so it needs no DDL.
  * - S1 document_request.channel ('online' | 'walkin'), backfilled 'walkin' where resident_id IS NULL
  *   (walk-ins now link to a resident, so "no resident" no longer means walk-in).

@@ -1,6 +1,6 @@
 <?php
 /**
- * Quick rejection reasons for Resident Verification (defense panel, 2026-11, docs/plans/DEFENSE_FEEDBACK_PLAN.md V5).
+ * Quick rejection reasons for Resident Verification (defense panel, 2026-11).
  * Creates rejection_reasons with a starting list. Not in the approved data dictionary; confirm with the adviser.
  * Run: php scripts/migrations/migrate-rejection-reasons.php [--apply]. Idempotent.
  */

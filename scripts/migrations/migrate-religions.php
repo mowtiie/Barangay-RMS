@@ -1,6 +1,6 @@
 <?php
 /**
- * Census review (2026-11, docs/plans/RELIGION_SETTINGS_PLAN.md): the religion drop-down becomes an editable list. Creates religions
+ * Census review (2026-11): the religion drop-down becomes an editable list. Creates religions
  * and seeds the ten starting religions. Not in the approved data dictionary; confirm with the adviser.
  * Run: php scripts/migrations/migrate-religions.php [--apply]. Idempotent.
  */

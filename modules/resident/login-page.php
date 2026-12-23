@@ -59,7 +59,7 @@ require __DIR__ . '/partials/header.php';
 
             </div>
 
-            <?php // One-time code step (docs/plans/OTP_PLAN.md): hidden until login.php answers otp_required.
+            <?php // One-time code step: hidden until login.php answers otp_required.
             render_otp_step('login-page', $portal . '/otp.php', null); ?>
         </div>
     </div>

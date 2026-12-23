@@ -13,7 +13,7 @@
 // login would silently appear to fail (you'd be logged in for exactly
 // one request, then look logged out again). So we detect HTTPS at
 // runtime: cookies are locked to HTTPS-only once this actually runs on
-// the production domain (CLAUDE.md requires SSL/HTTPS for deployment),
+// the production domain (deployment requires SSL/HTTPS),
 // but local dev over http keeps working.
 // X-Forwarded-Proto counts too: behind a TLS-terminating proxy (ngrok, a shared host's balancer) Apache sees plain http,
 // and the cookies would otherwise go out without Secure. Trusting the header is safe here: a forged "https" can only

@@ -5,8 +5,6 @@ order, and what to do when real life does not fit the form. Written for the peop
 it (Secretary, Chairman, Health Workers, residents) and for the System Administrator who keeps it
 running.
 
-For the click-by-click demo script see `DEFENSE_DEMO_GUIDE.md`. For the design reasons see
-`docs/plans/CENSUS_FIELDS_PLAN.md`.
 
 ## 1. The census in one page
 

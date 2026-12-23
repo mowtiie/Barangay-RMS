@@ -1,6 +1,6 @@
 <?php
 /**
- * Website account for one household member, set up during field work (docs/plans/DEFENSE_FEEDBACK_PLAN.md G7, census
+ * Website account for one household member, set up during field work (census
  * integration). The account attaches to the member's existing record, is active at once, and gets a temporary password shown
  * once on a slip; the resident replaces it at first login. A child needs a parent or guardian's consent.
  */

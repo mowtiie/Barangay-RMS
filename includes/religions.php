@@ -1,6 +1,6 @@
 <?php
 /**
- * The religion drop-down list (table religions, edited under Settings > Religions; docs/plans/RELIGION_SETTINGS_PLAN.md).
+ * The religion drop-down list (table religions, edited under Settings > Religions).
  * RELIGIONS is defined from it on every request. If the table is missing (a database not yet migrated) the default list is used.
  */
 

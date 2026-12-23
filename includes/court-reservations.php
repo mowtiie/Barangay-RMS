@@ -3,7 +3,7 @@
  * Shared logic for Court Reservation (MODULE_SPEC 1.1.4), used by the resident booking pages and the
  * staff pages.
  * Status values: 'Pending Payment' | 'Confirmed' | 'Cancelled' | 'Expired', plus legacy 'Pending' /
- * 'Rejected' (COURT_STATUS_* in includes/constants.php; docs/plans/COURT_REVISION_PLAN.md).
+ * 'Rejected' (COURT_STATUS_* in includes/constants.php).
  * Not auto-loaded by init.php.
  */
 
@@ -180,7 +180,7 @@ function court_overlap_exists(
 }
 
 /* ---------------------------------------------------------------------
- * 2026-10 revision (docs/plans/COURT_REVISION_PLAN.md §6): there is no staff
+ * 2026-10 revision: there is no staff
  * approval step any more, so the partial-overlap check that approval used
  * to do now happens when a slot is booked, confirmed or rescheduled. All
  * three take the same per-date named lock first, so two requests for the
@@ -285,7 +285,7 @@ function court_notify_resident(PDO $pdo, array $reservation, string $message): v
 }
 
 /* ---------------------------------------------------------------------
- * Reservation policy (docs/plans/COURT_REVISION_PLAN.md §4, balanced version,
+ * Reservation policy (balanced version,
  * pending adviser approval). One source for the booking form, the
  * confirmation and Terms of Service, reading the same settings staff are
  * warned against when they reschedule.
@@ -346,7 +346,7 @@ function court_reschedule_policy_issues(PDO $pdo, array $reservation): array
 
 /**
  * The full reservation policy as short paragraphs under headings (escape when printing). One source for the booking
- * form, the dialog under My Reservations, the Terms of Service and the FAQ. Docs: COURT_REVISION_PLAN.md section 4.
+ * form, the dialog under My Reservations, the Terms of Service and the FAQ.
  *
  * @return array<string, string[]> heading => paragraphs
  */

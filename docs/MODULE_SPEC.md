@@ -20,8 +20,7 @@ of Residency, Barangay ID. Pays via E-wallet or bank transfer
 (PayMongo, test mode during demo). On submit, creates a
 `document_request` row with status "Submitted."
 
-> REVISION (2026-10, per adviser, confirm; `docs/plans/DOCREQ_REVISION_PLAN.md`
-> Phase 5). No staff review: a verified resident's document is **issued
+> REVISION (2026-10, per adviser, confirm). No staff review: a verified resident's document is **issued
 > instantly**, on submit when the document is free, or the moment
 > PayMongo confirms payment (the webhook). Details come from the
 > resident's own verified record (read-only on the form). PayMongo is the
@@ -76,8 +75,7 @@ in person by a BHW, who encodes on their behalf (`submitted_via =
 > number, photo, voter or sector / disability information. It is stored as a
 > Pending submission like any other; staff review it, a report about
 > someone already on file is a proposed edit that writes only the filled-in
-> fields, and "Verify clean ones" never approves it in bulk. See
-> `docs/plans/CENSUS_FIELDS_PLAN.md` 7.6.
+> fields, and "Verify clean ones" never approves it in bulk.
 
 > ADDITION (2026-10): **ID photo.** A census can carry an optional
 > 1×1-style photo (the resident uploads it online, or the BHW takes it
@@ -96,7 +94,7 @@ in person by a BHW, who encodes on their behalf (`submitted_via =
 > red with a message. **Postal code** is now required (4 digits, numbers only). **Nationality** is a drop-down: Filipino,
 > Dual citizen (asks for the other citizenship, saved as "Dual citizen (United States)") or Other (please specify).
 > **Religion** is a drop-down of the usual choices plus Other (please specify); the list is a fixed one for now and becomes
-> a staff-edited Settings list under `docs/plans/RELIGION_SETTINGS_PLAN.md` (new table, confirm with the adviser).
+> a staff-edited Settings list under 2.8.9 (new table, confirm with the adviser).
 > The voter rules are unchanged: status from age 18, precinct number for a registered voter.
 
 > REVISION (2026-11, design review of My Household): two tabs, **Report a person** (three numbered cards, red messages on
@@ -120,9 +118,8 @@ in-app notification.
 > **reschedule** it after talking with the resident; refunds are done
 > manually outside the system and tracked as Refund due → Refunded.
 > Residents cannot cancel or get a refund on their own (one free
-> reschedule with notice; staff exceptions for valid reasons). Full detail:
-> `docs/plans/COURT_REVISION_PLAN.md`. All five phases done 2026-10-06; adviser
-> sign-offs pending (that plan's §13).
+> reschedule with notice; staff exceptions for valid reasons). All five phases done 2026-10-06; adviser
+> sign-offs pending.
 
 ### My Profile (staff, 2026-11)
 Every staff role has the same page as the resident's (`modules/admin/profile/`, shared styling `assets/css/profile.css` and shared pieces in `includes/profile-ui.php`): a header card, then **My Details** (Contact and Role and account, read-only) and **Security** (change password, change email with a code sent to the new address, change phone, remembered devices). The self-service logic is `includes/staff-self-service.php` (posts to `profile/account.php`): the current password is required and a wrong one counts toward the login lockout, a change signs out remembered devices and emails the old address, an email or phone change also notifies the Chairman, and every change is in the Audit Trail. The name, username and role are still changed only by the System Administrator in Staff Accounts. The staff photo is still set there too (as for residents, who cannot change theirs). Self-service email and phone change for staff is a 2026-11 user decision; confirm with the adviser.
@@ -185,7 +182,7 @@ Static info: barangay history, mission/vision, purpose of the portal. Since 2026
 officials (`includes/public-officials.php`): active, in-term Punong Barangay, Kagawads, SK Chairperson, Secretary and
 Treasurer from `officials_staffs`, showing name, position and photo only. Other staff and SK members are never listed.
 
-> REVISION (2026-11, design review, `docs/plans/PUBLIC_SITE_PLAN.md`): the public pages use one wording: **Log in** and
+> REVISION (2026-11, design review): the public pages use one wording: **Log in** and
 > **Create account** (header, login dialog and login page identical; "Services" / "Our services"; sentence-case labels).
 > Home has the two buttons in the hero with a "Verify a document" link, and each service card ends in a link named for the
 > job ("Request a document", "Take the census", "Reserve the court"). The registration page opens with a **What you need**
@@ -352,7 +349,7 @@ upload folder is deny-all). **Approve** gives the resident full e-services; **Re
 they also see it on their next login attempt. The `rejection_reasons` table is not in the approved data dictionary; confirm with the adviser. Every decision goes to the Audit Trail.
 
 
-**ID screening (defense panel A3, 2026-11, in progress).** The uploaded ID photo is to be checked on the server at registration (image checks, optional text reading, duplicate and census match) and the verdict shown to staff, who still decide. Built so far: the `id_screenings` table, `.env` settings, setup notes, and the image checks (quality, card shape, edit traces, same image on another account) run at registration before the code is emailed; a photo that is clearly not an ID (unreadable, tiny, blank) is refused with a message, anything else only gets a flag. Where Tesseract is installed the text on the ID is read too: its wording against the chosen ID type, the number format, the typed name, and the birth date of a matching census record; a photo with no readable text is refused. Without Tesseract those checks are shown as skipped. The review page has an **ID Check** card: the verdict and score, each check with its note, the census record(s) with the same name and their birth date (to compare by eye, no OCR needed), and, for a PhilSys ID or a Voter's ID, a hand check (PhilSys Check for the QR code, COMELEC's Precinct Finder) that the Secretary ticks once done (audit-logged; PhilSys Check has no public interface a program can use). The queue has an ID Check column and filter. The screening is erased with the ID photo (Data Retention, ID photos), and the Privacy Policy and Terms say so (policy version 2). The table is not in the approved data dictionary; confirm with the adviser. Plan: `docs/plans/ID_VALIDATION_PLAN.md`.
+**ID screening (defense panel A3, 2026-11, in progress).** The uploaded ID photo is to be checked on the server at registration (image checks, optional text reading, duplicate and census match) and the verdict shown to staff, who still decide. Built so far: the `id_screenings` table, `.env` settings, setup notes, and the image checks (quality, card shape, edit traces, same image on another account) run at registration before the code is emailed; a photo that is clearly not an ID (unreadable, tiny, blank) is refused with a message, anything else only gets a flag. Where Tesseract is installed the text on the ID is read too: its wording against the chosen ID type, the number format, the typed name, and the birth date of a matching census record; a photo with no readable text is refused. Without Tesseract those checks are shown as skipped. The review page has an **ID Check** card: the verdict and score, each check with its note, the census record(s) with the same name and their birth date (to compare by eye, no OCR needed), and, for a PhilSys ID or a Voter's ID, a hand check (PhilSys Check for the QR code, COMELEC's Precinct Finder) that the Secretary ticks once done (audit-logged; PhilSys Check has no public interface a program can use). The queue has an ID Check column and filter. The screening is erased with the ID photo (Data Retention, ID photos), and the Privacy Policy and Terms say so (policy version 2). The table is not in the approved data dictionary; confirm with the adviser.
 
 ### 2.2.2 Census Review and BHW Intake *(staff)*
 The staff side of the resident census (1.1.3) at `modules/admin/survey-review/` (permissions `survey_review.view`, `.intake`,
@@ -408,8 +405,7 @@ that links to a verification page confirming authenticity.
 > QR code with a phone camera, and **What you will see** (only the name, the document, its reference code and the dates; never
 > the purpose or any contact details). The page's quiet text is the theme text at 75% so it passes AA contrast in both themes.
 
-> REVISION IN PROGRESS (2026-10, per adviser, confirm;
-> `docs/plans/DOCREQ_REVISION_PLAN.md`). Document Requests is now two tabs:
+> REVISION IN PROGRESS (2026-10, per adviser, confirm). Document Requests is now two tabs:
 > **Walk-in Issuance** (default, `walkin.php`, permission
 > `document_walkin.issue`) and **Issued Documents** (`index.php`, a log
 > of every issued document, online and walk-in: Issued / Expired /
@@ -488,7 +484,7 @@ that links to a verification page confirming authenticity.
 ### 2.3.1 Court Reservations *(staff side)*
 `modules/admin/court-reservations/` (permissions `court_reservations.view`, `.manage`, `.blocked_dates`, default Chairman and
 Secretary). A list and calendar of reservations. There is no approve or reject: a paid reservation is Confirmed when PayMongo
-confirms payment (`docs/plans/COURT_REVISION_PLAN.md`). Staff can **reschedule** (same date lock and conflict check as booking),
+confirms payment. Staff can **reschedule** (same date lock and conflict check as booking),
 **cancel** after talking with the resident, and mark a cancelled paid reservation **Refunded** once it is paid back outside the
 system (`refund_status` Due, then Refunded). **Blocked dates** lets staff close the court for events and holidays. Each change is
 logged, and the reschedule history is kept on the reservation.
@@ -556,7 +552,7 @@ every request, so every form, filter, report and check follows the list. Renamin
 document and waiting census submission that has it; archiving only stops it being offered. The migration turns every stored Divorced into
 Annulled. The `civil_statuses` table is not in the approved data dictionary; confirm with the adviser.
 
-### 2.8.9 Religions *(new, 2026-11, census review; `docs/plans/RELIGION_SETTINGS_PLAN.md`)*
+### 2.8.9 Religions *(new, 2026-11, census review)*
 Religion is a drop-down on the resident Census, the Resident Records form, Barangay Employee and the BHW intake, and the list is
 editable under **Settings, Religions** (`modules/admin/religions/`, permission `religions.edit`, default Chairman and Secretary): add,
 rename, reorder and archive. `RELIGIONS` (`includes/religions.php`) is built from the `religions` table on every request (the ten starting
@@ -581,7 +577,7 @@ keeps its own copy (`document_request.postal_code`, frozen at issue like the add
 the family** (Head, Spouse, Partner, Son, Daughter, Parent, Other relative) and a **family number** (1, or 2 for a second family in the same
 household); a household has **one Head**. A household also records its
 toilet, water source and garbage disposal, with the date they were last
-updated (the CBMR counts them). See `docs/plans/CENSUS_FIELDS_PLAN.md` section 7.
+updated (the CBMR counts them).
 
 ### 2.5.1 Census Rounds *(new, 2026-10-09; not in the approved data dictionary)*
 The one-time household sweep a DILG request triggers (`includes/survey-rounds.php`,
@@ -654,7 +650,7 @@ without a code deploy; now `document_type.fee_amount` (a proposed
 schema addition, not in the original data dictionary, flagged in
 `docs/DATABASE_SCHEMA.sql`), edited through this one small page instead
 of a full CRUD module, the four document types themselves stay fixed
-(CLAUDE.md: "do not add a 5th"), only the fee is editable.
+(no fifth type), only the fee is editable.
 
 A fee of ₱0 is allowed (free document, still logged in Revenue
 Records); a nonzero fee below the online minimum (₱1, `PAYMONGO_MIN_AMOUNT_CENTAVOS`, PayMongo's documented minimum;
@@ -665,7 +661,7 @@ sets an existing database to them).
 **Online checkout (2026-11, defense panel G8/M1).** Online payments use a PayMongo **Checkout Session** (not a
 payment link) that offers E-Wallets (GCash, Maya, GrabPay) and Credit/Debit Card. The webhook records the method
 actually used: `transactions.payment_type` is `E-Wallet` or `Credit/Debit Card` (the `Credit/Debit Card` `payment_type` row
-is new; confirm with the adviser). Older payments keep `PayMongo`. Plan: `docs/plans/PAYMONGO_CHECKOUT_PLAN.md`.
+is new; confirm with the adviser). Older payments keep `PayMongo`.
 
 Every change is written to the Audit Trail
 (`log_activity()`), same as a Role Permissions edit.
@@ -680,7 +676,7 @@ Every change is written to the Audit Trail
 > the earlier walk-in-is-free plan (removed 2026-10-09, in git history); since the 2026-10 revision it's
 > the `document_request.channel` column, and the 2026-10 revision's
 > Phase 3 replaces "walk-in is free" with the amount actually collected
-> (`docs/plans/DOCREQ_REVISION_PLAN.md` §5.2). Confirm with the adviser before
+>. Confirm with the adviser before
 > defense, same as the fee-editing feature itself.
 
 **Document purposes** *(new, 2026-10, per adviser, confirm)*, the
@@ -690,8 +686,7 @@ and type it. Chairman/Secretary maintain the list on **Settings →
 Document Purposes** (`modules/admin/document-purposes/`, standard
 index/form/controller/_form CRUD; add, rename, reorder, archive), under
 `document_settings.edit` (the Secretary keeps this one; changing fees is the separate `document_settings.fees`). Table
-`document_purpose` (proposed addition, seeded with the list in
-`docs/plans/DOCREQ_REVISION_PLAN.md` §8). A request stores `purpose_id`
+`document_purpose` (proposed addition, seeded from the schema). A request stores `purpose_id`
 (NULL = Other) **and** a snapshot of the label in `docreq_purpose`, so
 renaming or archiving a purpose never changes an issued document. A
 purpose's document is fixed once created. Shared helpers:
@@ -846,8 +841,7 @@ leaving the system is logged).
   name. Least schooling first. Columns are kept to name, age, education,
   sitio and contact number (no date of birth, address or ID), and every
   export is logged. Chairman, Secretary and BHW (permission
-  `report_education.view`); not the System Administrator. See
-  `docs/plans/CENSUS_FIELDS_PLAN.md` 7.2 and 7.3a.
+  `report_education.view`); not the System Administrator.
 - **Household Composition Report** (2026-10-09), page 2 of the barangay's
   "Data of Household" form, counted from the roster (position in the family,
   gender, household): households **without a mother or female guardian**,
@@ -859,7 +853,7 @@ leaving the system is logged).
   never as having no mother. Chairman, Secretary and BHW (permission
   `report_household_composition.view`); not the System Administrator. The
   BHW having reports is outside the approved role table. See
-  `docs/plans/CENSUS_FIELDS_PLAN.md` section 7.3 and `includes/household-composition.php`.
+  `includes/household-composition.php`.
 - **Senior Citizen Report**, senior residents + demographics.
 - **Deceased Residents Report**, residents marked Deceased (2.2 weeding):
   name, DOB, age at death, date / place / cause of death, filterable by
@@ -881,7 +875,7 @@ leaving the system is logged).
 
 ### 2.8 Utilities
 - **2.8.1 Staff Accounts**, Administrator adds/edits/archives staff
-  accounts and access rights. **Safeguards (2026-10-12, `docs/plans/STAFF_ACCOUNTS_PLAN.md`):**
+  accounts and access rights. **Safeguards (2026-10-12):**
   - **Temporary passwords.** The administrator types a temporary password; the account is flagged
     (`users.must_change_password`) and the person must choose their own at first login. A password the administrator
     resets later is temporary too (not on their own account). A staff "Forgot your password?" page

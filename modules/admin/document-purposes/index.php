@@ -1,6 +1,6 @@
 <?php
 /**
- * Settings > Document Purposes (docs/plans/DOCREQ_REVISION_PLAN.md section 8): the predefined purposes
+ * Settings > Document Purposes: the predefined purposes
  * offered for each document.
  * One permission for every action, document_settings.edit (Chairman + Secretary; changing fees is the
  * separate document_settings.fees, Chairman only), rather than the usual view/add/edit/archive set, because this is a small

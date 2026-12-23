@@ -13,7 +13,7 @@ require_permission('court_reservations.view');
 court_expire_stale_pending_payments($pdo); // no cron, keep the calendar/queue fresh on every load
 
 // --- reservation list -------------------------------------------------
-// 2026-10 revision (docs/plans/COURT_REVISION_PLAN.md §3.2): no approval queue.
+// 2026-10 revision: no approval queue.
 // The default view is UPCOMING confirmed reservations (soonest first)
 // the ones staff might need to reschedule or cancel. 'Confirmed' includes
 // past ones; Pending Payment shows in-flight checkouts; Cancelled /

@@ -1,6 +1,6 @@
 <?php
 /**
- * Staff account safeguards (docs/plans/STAFF_ACCOUNTS_PLAN.md):
+ * Staff account safeguards:
  * - the last-administrator count, so the system never loses its only admin;
  * - notices to the Chairman when a staff account is created, changed or archived (best effort, never blocks the action);
  * - a staff member who forgot their password resets it with an emailed code (the staff counterpart of

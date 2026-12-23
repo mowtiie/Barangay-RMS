@@ -1,6 +1,6 @@
 <?php
 /**
- * One-time codes (docs/plans/OTP_PLAN.md): a resident confirms their email at registration, and after
+ * One-time codes: a resident confirms their email at registration, and after
  * a correct password both residents and ALL staff roles enter a code unless the browser is a
  * remembered device (includes/trusted-devices.php).
  * - The code goes by email first; SMS is a fallback the person asks for (the "Text the code" button, available at once), to
@@ -198,7 +198,7 @@ function otp_email_message(string $code, string $purpose): array
     require_once __DIR__ . '/mail-helper.php';
     $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
     // The code is in the subject so it can be read from the phone's
-    // notification without opening the email (docs/plans/OTP_PLAN.md §8b).
+    // notification without opening the email.
     $subject = "{$code} is your " . BARANGAY_NAME . " verification code";
     [$title, $intro] = match ($purpose) {
         'register' => ['Confirm your email address',
@@ -448,7 +448,7 @@ function otp_register_key(string $email): string
 }
 
 /* ---------------------------------------------------------------------
- * Changed login details (docs/plans/OTP_PLAN.md §8a)
+ * Changed login details
  * ------------------------------------------------------------------- */
 
 /**

@@ -799,7 +799,7 @@ function initProfileMenu() {
  * refreshed from the same fetch. Checking pauses while the tab is hidden and stops after repeated failures.
  * Staff lists also carry data-autorefresh-stream and data-autorefresh-sig: the page then listens to a Server-Sent
  * Events stream (modules/shared/events.php) and checks the moment the server says "changed"; the timed check stays
- * as the fallback and as a slow safety net while the stream is live (docs/plans/AUTOREFRESH_SSE_PLAN.md).
+ * as the fallback and as a slow safety net while the stream is live.
  */
 function initAutoRefresh() {
     var region = document.querySelector('[data-autorefresh]');
@@ -1388,7 +1388,7 @@ function initCombobox() {
 }
 
 /**
- * ANNOUNCEMENT RICH-TEXT EDITOR (docs/ANNOUNCEMENTS_FORMATTING_PLAN.md)
+ * ANNOUNCEMENT RICH-TEXT EDITOR
  * Wraps the Quill editor (assets/js/vendor/quill.min.js, loaded before
  * this file on modules/admin/announcements/form.php only) over the
  * hidden #announcement_desc field that actually gets posted. The
@@ -1895,7 +1895,7 @@ function bindLoginForm(form, errorBox) {
             .then(function (data) {
                 if (data.ok && data.otp_required) {
                     // Password was right; now the one-time code step
-                    // (docs/plans/OTP_PLAN.md). Swap the password step for the
+                    // Swap the password step for the
                     // code step rendered next to this form.
                     resetButton();
                     const step = document.getElementById(form.dataset.otpStepId || '');
@@ -1940,7 +1940,7 @@ function bindLoginForm(form, errorBox) {
 }
 
 /**
- * ONE-TIME LOGIN CODE STEP (docs/plans/OTP_PLAN.md, 2026-10)
+ * ONE-TIME LOGIN CODE STEP (2026-10)
  * Drives the code screen rendered by render_otp_step() (includes/otp.php):
  * the resident login modal / mobile login page (shown by bindLoginForm()
  * once login.php answers otp_required) and the staff verify-otp.php page

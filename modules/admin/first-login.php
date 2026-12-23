@@ -1,6 +1,6 @@
 <?php
 /**
- * First login (docs/plans/STAFF_ACCOUNTS_PLAN.md): before any page opens, a staff member agrees to the responsibilities notice
+ * First login: before any page opens, a staff member agrees to the responsibilities notice
  * (includes/staff-notice.php) and, if the System Administrator set a temporary password, chooses their own. require_login() sends
  * staff here while $_SESSION['staff_notice_pending'] is set (create_session() sets it at login). The agreement and the password
  * change are written to the Audit Trail.

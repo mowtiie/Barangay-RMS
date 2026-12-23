@@ -2,7 +2,7 @@
 /**
  * The resident's own copy of an issued document: the same printable sheet as the staff side
  * (includes/document-print.php), gated by ownership instead of a role. "Download" is the browser's
- * print-to-PDF (the shared template fires window.print()); there is no PDF library (CLAUDE.md).
+ * print-to-PDF (the shared template fires window.print()); there is no PDF library.
  */
 
 require_once __DIR__ . '/../../../includes/init.php';
@@ -54,8 +54,7 @@ if (docreq_is_expired($r)) {
     die('The download period for this document has ended and its details were erased under the data retention policy. Please file a new request if you need another copy.');
 }
 
-// Numbered copies (2026-10 revision, Phase 5, docs/plans/DOCREQ_REVISION_PLAN.md
-// §6). Each print is a numbered copy made by controller.php?action=print_copy
+// Numbered copies (2026-10 revision, Phase 5). Each print is a numbered copy made by controller.php?action=print_copy
 // (no limit), and this page only shows that copy. It can be reopened for
 // DOCREQ_COPY_REOPEN_MINUTES (a cancelled print dialog, a jammed printer);
 // after that, another print is another copy. A pre-revision request

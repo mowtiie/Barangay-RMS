@@ -2,7 +2,7 @@
 /**
  * Creates survey_rounds (name, dates, Open / Closed and, once closed, the frozen totals: aggregates
  * only) and survey_round_households (which households were marked surveyed in a round, by whom and
- * when) for the one-time household sweep (docs/plans/CENSUS_FIELDS_PLAN.md 7.8,
+ * when) for the one-time household sweep (
  * includes/survey-rounds.php). Not in the approved data dictionary; confirm with the adviser (the user
  * reported the adviser approved these on 2026-10-09).
  * Run: php scripts/migrations/migrate-survey-rounds.php [--apply]. Idempotent per table.

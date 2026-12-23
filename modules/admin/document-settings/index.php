@@ -3,13 +3,13 @@
  * Fees & Validity (module 2.6.1): the one place staff set what residents pay, on one form and one
  * save: the fee and the validity of each of the 4 canonical documents (months; 0 = never expires,
  * bounded by DOCREQ_VALIDITY_MIN/MAX_MONTHS), and the flat court reservation fee. The 4 document types
- * are fixed (CLAUDE.md), so this edits values only: no add or archive. Validity is about the issued
+ * are fixed, so this edits values only: no add or archive. Validity is about the issued
  * document, not data retention (includes/document-validity.php).
  * The folder name and the `document_settings` key predate the label "Fees & Validity" and were
  * left unchanged to avoid a rename cascade. The two barangay_settings keys are in the 'Fees' catalog
  * group, which is how this page and Barangay Settings split one catalog.
  * Gated by require_permission() (default Chairman + Secretary), deliberately NOT the System
- * Administrator: fees are a barangay policy and revenue decision (CLAUDE.md role table).
+ * Administrator: fees are a barangay policy and revenue decision.
  * initFeeSettings() in ui.js shows what each value means for residents, highlights changes and
  * confirms old -> new.
  */
